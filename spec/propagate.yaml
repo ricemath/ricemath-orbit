@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: propagate
+module: propagate
+status: planned
+row: UNIVERSAL-PROPAGATION
+functions: [universal_anomaly, propagate]
+signatures: |
+  pub fn universal_anomaly<T: Float>(r0: T, rv0: T, alpha: T, dt: T, mu: T) -> Result<T, Error>
+  pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Error>
+summary: "the universal anomaly and the Kepler propagation of a state by the universal variable, for every conic"
+fixture: values.tsv universal_anomaly
+formula: "(rv0/sqrt(mu)) chi^2 c2 + (1 - alpha r0) chi^3 c3 + r0 chi = sqrt(mu) dt; f = 1 - chi^2 c2 / r0, g = chi (r0 (1 - psi c3) + (rv0/sqrt(mu)) chi c2) / sqrt(mu), fdot = sqrt(mu) chi (psi c3 - 1) / (r0 r), gdot = 1 - chi^2 c2 / r"
+range_note: "r0, mu finite and > 0; rv0, alpha, dt finite; state parts finite, r not zero (InvalidInput r, v); NoValue for an overflow; fixtures: circular, elliptic (e to 0.9), parabolic and near-parabolic, hyperbolic states, dt from 1e-9 periods to 100 periods and negative"
+citations:
+  - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.optimize.brentq, scipy.integrate.solve_ivp); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: the root of the universal Kepler equation by bisection and the f and g functions (route S: the element route, Kepler's equation of the conic in mpmath, for every non-parabolic case); the bound and the condition scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/propagate.rs
+  - route: X
+    what: "scipy.integrate.solve_ivp (DOP853, rtol 1e-13) of the two-body equations for arcs up to 3 periods; scipy.optimize.brentq of the universal equation; the x column, check as in the fixture header"
+    test: tests/propagate.rs
+  - route: P
+    what: "dt = 0 gives the same bits; forward then backward gives the start; energy and angular momentum are kept; f gdot - fdot g = 1"
+    test: tests/propagate.rs
+types: [f32, f64]

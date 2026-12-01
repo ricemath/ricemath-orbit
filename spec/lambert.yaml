@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lambert
+module: lambert
+status: planned
+row: LAMBERT-UNIVERSAL
+functions: [lambert]
+signatures: |
+  pub fn lambert<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T, direction: Direction) -> Result<Lambert<T>, Error>
+summary: "the Lambert problem without a full revolution by the universal-variable method: the velocities at both ends of a transfer of given time"
+fixture: values.tsv lambert
+formula: "A = tm sqrt(2 n1 n2) cos(theta/2); y = n1 + n2 + A (psi c3 - 1) / sqrt(c2); t = (chi^3 c3 + A sqrt(y)) / sqrt(mu), chi = sqrt(y / c2); f = 1 - y/n1, g = A sqrt(y/mu), gdot = 1 - y/n2; v1 = (r2 - f r1)/g, v2 = (gdot r2 - r1)/g"
+range_note: "r1, r2 parts finite and not zero (InvalidInput r1, r2); tof, mu > 0; NoValue for collinear positions; fixtures: 90 degree, near 180 degree, short hyperbolic, long elliptic, inclined transfers, both directions"
+citations:
+  - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Izzo, D., Revisiting Lambert's problem (paper, 2015; named by the plan row ASTRO-2; not read: the 0.1 method is the universal-variable method, not Izzo's)"
+    locator: "missing"
+    read: none
+  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.optimize.brentq, scipy.integrate.solve_ivp); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: psi by bisection of the time equation (route S: the element-route propagation of (r1, v1) by tof reaches r2 with v2); the bound and the condition scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/lambert.rs
+  - route: X
+    what: "numpy float64 of the textbook method with scipy.optimize.brentq; the x column, check as in the fixture header"
+    test: tests/lambert.rs
+  - route: P
+    what: "r1 x v1 = r2 x v2 and the energy at both ends is the same; a 90 degree transfer of a quarter circular period gives the circular speeds; the two directions swap the long and the short way; f32 agrees with f64"
+    test: tests/lambert.rs
+types: [f32, f64]

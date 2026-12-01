@@ -1,0 +1,41 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: anomaly
+module: anomaly
+status: implemented
+row: seed
+functions: [true_from_eccentric, eccentric_from_true, mean_from_eccentric, true_from_hyperbolic, hyperbolic_from_true, mean_from_hyperbolic]
+signatures: |
+  pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error>
+  pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
+  pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error>
+  pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error>
+  pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
+  pub fn mean_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error>
+summary: "conversions between the true, eccentric (hyperbolic) and mean anomaly of an ellipse and a hyperbola"
+fixture: values.tsv true_from_eccentric
+formula: "beta = e / (1 + sqrt(1 - e^2)); nu = E + 2 atan2(beta sin E, (1 - beta) + 2 beta sin^2(E/2)); E = nu - 2 atan2(beta sin nu, (1 - beta) + 2 beta cos^2(nu/2)); M = E - e sin E, |E| <= 1: (1 - e) E + e (E - sin E) by series; nu = 2 atan2(sqrt(e+1) tanh(H/2), sqrt(e-1)); H = 2 atanh(sqrt(e-1) tan(nu/2) / sqrt(e+1)); M = e sinh H - H, |H| <= 1: (e - 1) H + e (sinh H - H) by series"
+range_note: "anomalies finite (else InvalidInput with the name); ellipse e in [0, 1), hyperbola e > 1 (else InvalidInput e); NoValue at or beyond an asymptote and for an overflow; fixtures: E -50 to 1e4, e 0 to 1 - 2^-52, H -3 to 700, e 1 + 2^-52 to 1e6"
+citations:
+  - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.optimize.brentq, scipy.integrate.solve_ivp); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the defining relations (route S: the half-angle forms with the turn restored, mpmath.quad of dM/dE, the cosh and cos relations; O and S agree); the bound and the condition scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/anomaly.rs
+  - route: X
+    what: "numpy float64 of the textbook half-angle forms and of E - e sin E, e sinh H - H; the x column, check as in the fixture header"
+    test: tests/anomaly.rs
+  - route: P
+    what: "the true/eccentric maps are inverse, odd and keep the turns; M rises with E and M <= E; the hyperbolic maps stay between the asymptotes; f32 agrees with f64"
+    test: tests/anomaly.rs
+types: [f32, f64]

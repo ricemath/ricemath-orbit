@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: classical
+module: classical
+status: planned
+row: CLASSICAL-ELEMENTS
+functions: [classical_to_state, state_to_classical]
+signatures: |
+  pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<State<T>, Error>
+  pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<T>, Error>
+summary: "conversions between a state and the classical elements (p, e, i, raan, argp, nu) for every conic"
+fixture: values.tsv classical_to_state
+formula: "r = p / (1 + e cos nu) along rhat(raan, i, argp + nu), v = sqrt(mu/p) (e sin nu rhat + (1 + e cos nu) that); h = r x v, p = h^2/mu, i = atan2(hypot(hx, hy), hz), ev = v x h / mu - r/|r|"
+range_note: "p, mu > 0, e >= 0, i in [0, pi], angles finite (InvalidInput with the field name); NoValue beyond the asymptote, for h = 0; raan, argp in [0, 2 pi), nu in (-pi, pi]; raan = 0 for an equatorial and argp = 0 for a circular orbit"
+citations:
+  - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.optimize.brentq, scipy.integrate.solve_ivp); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the perifocal form and of the vector algorithm (route S: the state through the equinoctial elements; the round trip of the route O elements back to the input state); the bound and the condition scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/classical.rs
+  - route: X
+    what: "numpy float64 of the rotation-matrix form and of the textbook algorithm with acos; the x column, check as in the fixture header"
+    test: tests/classical.rs
+  - route: P
+    what: "round trips state -> elements -> state; the rules of the equatorial and the circular orbit; energy -mu (1 - e^2) / (2 p) from the state; f32 agrees with f64"
+    test: tests/classical.rs
+types: [f32, f64]

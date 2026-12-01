@@ -1,0 +1,42 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: equinoctial
+module: equinoctial
+status: planned
+row: EQUINOCTIAL-ELEMENTS
+functions: [equinoctial_to_state, state_to_equinoctial, classical_to_equinoctial, equinoctial_to_classical]
+signatures: |
+  pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result<State<T>, Error>
+  pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoctial<T>, Error>
+  pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equinoctial<T>, Error>
+  pub fn equinoctial_to_classical<T: Float>(elements: Equinoctial<T>) -> Result<Classical<T>, Error>
+summary: "the modified equinoctial elements (p, f, g, h, k, l): conversions with a state and with the classical elements"
+fixture: values.tsv equinoctial_to_state
+formula: "fhat = [1 - k^2 + h^2, 2hk, -2k] / s2, ghat = [2hk, 1 + k^2 - h^2, 2h] / s2; r = p / (1 + f cos l + g sin l) (cos l fhat + sin l ghat); v = sqrt(mu/p) (-(g + sin l) fhat + (f + cos l) ghat); f = e cos(argp + raan), h = tan(i/2) cos raan, l = raan + argp + nu"
+range_note: "p, mu > 0, other fields finite (InvalidInput with the field name); NoValue for w <= 0, h = 0 and i = pi; l of state_to_equinoctial in [0, 2 pi)"
+citations:
+  - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Walker, M. J. H., Ireland, B. and Owens, J., A set of modified equinoctial orbit elements (paper, 1985; the usual source of the element set; not read)"
+    locator: "missing"
+    read: none
+  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.optimize.brentq, scipy.integrate.solve_ivp); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the equinoctial relations (route S: the same conversion through the classical elements and the state); the bound and the condition scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/equinoctial.rs
+  - route: X
+    what: "numpy float64 of the textbook relations (state_to_equinoctial: through numpy classical elements); none for equinoctial_to_state; the x column, check as in the fixture header"
+    test: tests/equinoctial.rs
+  - route: P
+    what: "round trips with the state and with the classical elements; no jump at e = 0 or i = 0; f32 agrees with f64"
+    test: tests/equinoctial.rs
+types: [f32, f64]
