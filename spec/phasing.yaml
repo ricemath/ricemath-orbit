@@ -1,0 +1,28 @@
+name: phasing
+module: maneuver
+status: implemented
+row: ORBIT-DEPARTURE-AND-PHASING-MANEUVERS
+functions: [departure_delta_v, phasing, rendezvous_phase_angle]
+signatures: |
+  pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error>
+  pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>, Error>
+  pub fn rendezvous_phase_angle<T: Float>(r1: T, r2: T, mu: T) -> Result<T, Error>
+summary: "Hyperbolic departure, two-burn phasing, and Hohmann rendezvous lead angle"
+fixture: ../data/phasing.tsv phasing
+formula: "departure = sqrt(v_inf^2 + 2 mu/r) - sqrt(mu/r); P = (2 pi revs - phase)/(revs sqrt(mu/r^3)); a = (mu (P/(2 pi))^2)^(1/3); dv = abs(sqrt(mu (2/r - 1/a)) - sqrt(mu/r)); tof = revs P; rendezvous = pi (1 - ((r1+r2)/(2 r2))^(3/2))"
+range_note: "Finite positive radii and mu; finite nonnegative v_inf; abs(phase) < 2 pi, revs > 0, positive period and other apsis. Inputs checked in argument order. LEO to GEO, v_inf 0 to 10, phase -3 to 3, revs 1 to 5 and u32 maximum; small phases."
+citations:
+  - source: "Two-body relations; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Closed forms at 60 digits; 32 eps condition scale; f32 inputs rounded before reference evaluation; InvalidInput argument names"
+    test: tests/phasing.rs
+  - route: X
+    what: "Independent numpy float64 closed forms within 1e-6 condition scale"
+    test: tests/phasing.rs
+  - route: P
+    what: "Zero phase gives zero burns and revs circular periods; zero excess speed gives (sqrt(2)-1) circular speed; equal radii give zero rendezvous angle"
+    test: tests/phasing.rs
+types: [f32, f64]
