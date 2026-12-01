@@ -1,13 +1,6 @@
 //! The solutions of Kepler's equation: the eccentric, hyperbolic and true anomaly from the mean
 //! anomaly, for the ellipse, the parabola and the hyperbola.
 //!
-//! Status: planned. Row `KEPLER-EQUATION` writes this module and its test file
-//! `tests/kepler.rs`, and sets `status: implemented` in `spec/kepler.yaml`. Nothing else is in
-//! this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
 //! ```text
 //! pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
 //! pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
