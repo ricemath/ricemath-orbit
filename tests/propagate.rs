@@ -34,7 +34,15 @@ fn pick<T: Copy>(state: &State<T>, field: &str) -> Result<T, Error> {
 }
 
 fn at(v: [f64; 3], dt: f64) -> State<f64> {
-    propagate(State { r: [1.0, 0.0, 0.0], v }, dt, MU).unwrap()
+    propagate(
+        State {
+            r: [1.0, 0.0, 0.0],
+            v,
+        },
+        dt,
+        MU,
+    )
+    .unwrap()
 }
 
 fn within(a: &State<f64>, b: &State<f64>, tol: f64) -> bool {
@@ -135,7 +143,10 @@ fn replay_f32() {
 #[test]
 fn dt_zero_is_the_same_bits() {
     for v in SPEEDS {
-        let start = State { r: [1.0, 0.0, 0.0], v };
+        let start = State {
+            r: [1.0, 0.0, 0.0],
+            v,
+        };
         let out = at(v, 0.0);
         assert!(same_bits(&out, &start), "{v:?}");
     }
@@ -145,7 +156,10 @@ fn dt_zero_is_the_same_bits() {
 #[test]
 fn forward_then_back() {
     for v in SPEEDS {
-        let start = State { r: [1.0, 0.0, 0.0], v };
+        let start = State {
+            r: [1.0, 0.0, 0.0],
+            v,
+        };
         let mid = at(v, 2.5);
         let back = propagate(mid, -2.5, MU).unwrap();
         assert!(within(&back, &start, 1e-12), "{v:?} {back:?}");
