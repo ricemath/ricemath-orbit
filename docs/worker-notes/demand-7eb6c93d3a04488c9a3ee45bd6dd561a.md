@@ -5,3 +5,4 @@ Read the five specs and implementation docs; confirmed the exact 14-function sco
 - 2026-12-01T17:03:04Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-7eb6c93d3a04488c9a3ee45bd6dd561a.md.
 Added Usage and See also to all 14 functions, plural Examples with crate-root imports, and explicit inherited errors. Focused doctests are running; next review documentation-only diff and run the full gate.
 All 31 doctests passed; all 14 requested docs have the required heading order and Usage within eight lines. Full gate has passed fixture/spec, formatting, and lint checks and is running the complete test suites.
+Full default/no_std suites passed; rustdoc rejected ambiguous function/module links for lambert and propagate. Made link targets explicitly functions, removed duplicate blank doc lines, and will rerun the gate.

@@ -90,7 +90,6 @@ fn half_period<T: Float>(a: T, mu: T) -> T {
 /// [`Error::InvalidInput`] `"r1"`, `"r2"` or `"mu"` when that argument is not finite and
 /// greater than 0. [`Error::NoValue`] when a result is not a finite value of the type.
 ///
-///
 /// # Examples
 ///
 /// ```
@@ -104,7 +103,7 @@ fn half_period<T: Float>(a: T, mu: T) -> T {
 /// # See also
 ///
 /// [`bielliptic`] uses three burns; [`plane_change`] changes the plane at fixed speed;
-/// [`crate::lambert`] solves a transfer between arbitrary noncollinear endpoints.
+/// [`lambert`](crate::lambert()) solves a transfer between arbitrary noncollinear endpoints.
 pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
     check_positive("r1", r1)?;
     check_positive("r2", r2)?;
@@ -150,7 +149,6 @@ pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
 /// [`Error::InvalidInput`] `"r1"`, `"rb"`, `"r2"` or `"mu"` when that argument is not finite
 /// and greater than 0, and `"rb"` when `rb` is below `r1` or `r2`. [`Error::NoValue`] when a
 /// result is not a finite value of the type.
-///
 ///
 /// # Examples
 ///
@@ -214,7 +212,6 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
 /// `angle` is not finite and in `[0, pi]` (at most the `f64` value of pi). [`Error::NoValue`]
 /// when the result is not a finite value of the type.
 ///
-///
 /// # Examples
 ///
 /// ```
@@ -254,7 +251,6 @@ pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"v1"` or `"v2"` when that speed is not finite and at least 0, or
 /// `"angle"` when `angle` is not finite and in `[0, pi]` (at most the `f64` value of pi).
 /// [`Error::NoValue`] when the result is not a finite value of the type.
-///
 ///
 /// # Examples
 ///

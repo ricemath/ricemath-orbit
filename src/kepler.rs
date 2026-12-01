@@ -114,7 +114,6 @@ fn newton<T: Float>(lo: T, hi: T, f: impl Fn(T) -> T, df: impl Fn(T) -> T) -> Re
 /// [`Error::InvalidInput`] `"mean_anomaly"` or `"e"` for an input outside its domain;
 /// [`Error::NoConvergence`] after 100 steps; [`Error::NoValue`] for a result that is not finite.
 ///
-///
 /// # Examples
 ///
 /// ```
@@ -180,7 +179,6 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
 /// [`Error::InvalidInput`] `"mean_anomaly"` or `"e"` for an input outside its domain;
 /// [`Error::NoConvergence`] after 100 steps; [`Error::NoValue`] for a result that is not finite.
 ///
-///
 /// # Examples
 ///
 /// ```
@@ -233,7 +231,6 @@ pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` for a value that is not finite.
 ///
-///
 /// # Examples
 ///
 /// ```
@@ -268,7 +265,6 @@ pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"true_anomaly"` for a value that is not finite; [`Error::NoValue`]
 /// for `|nu| >= pi` and for an overflow.
-///
 ///
 /// # Examples
 ///

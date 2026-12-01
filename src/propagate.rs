@@ -205,7 +205,6 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
 /// `mu`). [`Error::NoValue`] when the bracket does not close or a value is not finite.
 /// [`Error::NoConvergence`] when the Newton steps do not meet the stop rule.
 ///
-///
 /// # Examples
 ///
 /// ```
@@ -285,7 +284,7 @@ fn new_state<T: Float>(state: State<T>, r0: T, mu: T, dt: T) -> Result<State<T>,
 /// # Usage
 ///
 /// Advance or rewind an unperturbed two-body state on any conic;
-/// use [`crate::lambert`] to determine velocities from two endpoint positions.
+/// use [`lambert`](crate::lambert()) to determine velocities from two endpoint positions.
 /// `state.r` has finite components in `L` and is nonzero; `state.v` has finite
 /// components in `L/t`. `dt` is finite in `t` (negative rewinds, zero keeps the bits);
 /// `mu` is finite and positive in `L^3/t^2`. The output uses the same units.
@@ -312,7 +311,7 @@ fn new_state<T: Float>(state: State<T>, r0: T, mu: T, dt: T) -> Result<State<T>,
 ///
 /// # See also
 ///
-/// [`universal_anomaly`] returns only `chi`; [`crate::lambert`] finds endpoint velocities;
+/// [`universal_anomaly`] returns only `chi`; [`lambert`](crate::lambert()) finds endpoint velocities;
 /// [`crate::true_from_mean`] advances the anomaly representation of a conic.
 pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Error> {
     check_parts("r", state.r)?;
