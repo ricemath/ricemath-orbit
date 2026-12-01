@@ -29,6 +29,16 @@
 //!    `v1 = (r2 - f r1) / g`, `v2 = (gdot r2 - r1) / g`, each part through
 //!    `crate::error::value`.
 //!
+//! Evaluation uses equivalent half-angle forms to avoid cancellation. With
+//! `b = sqrt(2) A` and `C = cos(sqrt(psi)/2)` (or `cosh(sqrt(-psi)/2)`),
+//! `y = y0 + b psi c2(psi/4)/4`, where `y0 = n1 + n2 - b` is computed
+//! from squared radius and quarter-angle differences for the short direction.
+//! For a short hyperbolic transfer, Illinois steps use `y` as the coordinate of
+//! `psi = -16 asinh(sqrt((y0-y)/(2b)))^2`; this preserves a tiny positive y.
+//! The bracket tolerance is tightened to relative coordinate precision near zero.
+//! Long hyperbolic times combine the cancelling terms analytically; near opposite
+//! endpoints the f/g velocities are resolved in a radial and transverse basis.
+//!
 //! The tolerance of the rows is `k = 128` times `eps` times the condition scale (the scale is
 //! large near `theta = pi`, where the plane of the transfer is ill-conditioned).
 
@@ -267,6 +277,27 @@ pub fn lambert<T: Float>(
         coordinate
     };
     if half_cos < T::HALF {
+        return plane_velocities(r1, r2, psi, y, mu, a, half_cos);
+    }
+    let f = T::ONE - y / n1;
+    let g = a * (y / mu).sqrt();
+    let gdot = T::ONE - y / n2;
+    let [vx, vy, vz] = sub(r2, scale(f, r1));
+    let [wx, wy, wz] = sub(scale(gdot, r2), r1);
+    Ok(Lambert {
+        v1: [value(vx / g)?, value(vy / g)?, value(vz / g)?],
+        v2: [value(wx / g)?, value(wy / g)?, value(wz / g)?],
+    })
+}
+
+/// Evaluates f/g in a radial and transverse basis near antipodal endpoints.
+fn plane_velocities<T: Float>(
+    r1: [T; 3], r2: [T; 3], psi: T, y: T, mu: T, a: T, half_cos: T,
+) -> Result<Lambert<T>, Error> {
+    let n1 = norm(r1);
+    let n2 = norm(r2);
+    let cr = cross(r1, r2);
+    let cr_norm = norm(cr);
         // Resolve velocities in the transfer plane. The direct f/g numerator
         // loses its radial component near an antipodal endpoint.
         let c = if psi >= T::ZERO {
@@ -286,18 +317,8 @@ pub fn lambert<T: Float>(
         let v2 = crate::vector::add(scale(vr2, e2), scale(n1 * sin_theta / g, cross(normal, e2)));
         let [x1, y1, z1] = v1;
         let [x2, y2, z2] = v2;
-        return Ok(Lambert {
+        Ok(Lambert {
             v1: [value(x1)?, value(y1)?, value(z1)?],
             v2: [value(x2)?, value(y2)?, value(z2)?],
-        });
-    }
-    let f = T::ONE - y / n1;
-    let g = a * (y / mu).sqrt();
-    let gdot = T::ONE - y / n2;
-    let [vx, vy, vz] = sub(r2, scale(f, r1));
-    let [wx, wy, wz] = sub(scale(gdot, r2), r1);
-    Ok(Lambert {
-        v1: [value(vx / g)?, value(vy / g)?, value(vz / g)?],
-        v2: [value(wx / g)?, value(wy / g)?, value(wz / g)?],
-    })
+        })
 }
