@@ -1,0 +1,20 @@
+description = "Two-body orbital mechanics in Rust for engineers and scientists: solve Kepler and Barker equations, propagate states with universal variables, convert classical and modified equinoctial elements, solve Lambert transfers, and compute Hohmann maneuvers, plane changes and J2 secular rates. Supports f32, f64 and no_std."
+topics = ["astrodynamics", "orbital-mechanics", "two-body-problem", "kepler-equation", "barker-equation", "universal-variables", "stumpff-functions", "orbit-propagation", "orbital-elements", "equinoctial-elements", "lambert-problem", "hohmann-transfer", "bi-elliptic-transfer", "plane-change", "j2-perturbation", "sun-synchronous-orbit", "rust", "no-std"]
+search_phrases = [
+    "Rust orbital mechanics library",
+    "solve Kepler equation Rust",
+    "eccentric anomaly from mean anomaly",
+    "hyperbolic Kepler equation solver",
+    "Barker equation parabolic orbit",
+    "universal variable orbit propagation Rust",
+    "Stumpff c2 c3 functions",
+    "Cartesian state to Keplerian elements",
+    "modified equinoctial elements conversion",
+    "Lambert transfer universal variables Rust",
+    "Hohmann transfer delta v time of flight",
+    "bi elliptic orbit transfer",
+    "combined speed and plane change delta v",
+    "J2 secular precession rates",
+    "sun synchronous orbit inclination",
+    "no_std astrodynamics f32 f64",
+]
