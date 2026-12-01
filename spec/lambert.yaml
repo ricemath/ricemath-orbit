@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: lambert
 module: lambert
-status: planned
+status: implemented
 row: LAMBERT-UNIVERSAL
 functions: [lambert]
 signatures: |
