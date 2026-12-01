@@ -136,11 +136,8 @@ fn classical_round_trips() {
         let c = classical(&[2.0, e, i, raan, argp, nu]);
         let back = equinoctial_to_classical(classical_to_equinoctial(c).unwrap()).unwrap();
         for field in ["p", "e", "i"] {
-            close(
-                pick_c(c, field).unwrap(),
-                pick_c(back, field).unwrap(),
-                1e-12,
-            );
+            let (a, b) = (pick_c(c, field).unwrap(), pick_c(back, field).unwrap());
+            close(a, b, 1e-12);
         }
         for field in ["raan", "argp", "nu"] {
             angle_close(pick_c(c, field).unwrap(), pick_c(back, field).unwrap());
@@ -157,14 +154,12 @@ fn circular_equatorial_and_domain_rules() {
     for field in ["f", "g", "h", "k", "l"] {
         assert!(pick_q(q, field).unwrap().abs() <= 1e-15);
     }
+    let retrograde = State {
+        v: [0.0, -1.0, 0.0],
+        ..s
+    };
     assert!(matches!(
-        state_to_equinoctial(
-            State {
-                v: [0.0, -1.0, 0.0],
-                ..s
-            },
-            1.0
-        ),
+        state_to_equinoctial(retrograde, 1.0),
         Err(Error::NoValue { .. })
     ));
     let c = classical(&[1.0, 0.0, core::f64::consts::PI, 0.0, 0.0, 0.0]);
