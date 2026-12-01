@@ -84,17 +84,37 @@ fn wrap_signed<T: Float>(x: T) -> T {
 /// Converts elements using `r = p / (1 + f cos(l) + g sin(l))` and the frame above.
 /// All fields must be finite, with `p > 0` and finite `mu > 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid fields or `mu`, and [`Error::NoValue`]
-/// for `w <= 0` or a result outside the finite range of the type.
+/// # Usage
 ///
-/// # Example
+/// Use this to obtain a Cartesian state without classical circular/equatorial
+/// angle singularities; use [`crate::classical_to_state`] for classical inputs.
+/// All fields must be finite: `p > 0` in `L`, dimensionless `f`, `g`, `h`, `k`,
+/// and longitude `l` in radians. Finite `mu > 0` is in `L^3 / t^2`; output position
+/// is in `L` and velocity in `L / t`.
+/// Do not pass degrees or a longitude with `1 + f cos(l) + g sin(l) <= 0`.
+/// This element set is singular at inclination pi.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite field, `p <= 0`, or nonfinite
+/// or nonpositive `mu`, checked in field order then `mu`.
+/// Returns [`Error::NoValue`] when `w = 1 + f cos(l) + g sin(l) <= 0`, or when
+/// an output component is nonfinite, including overflow in the frame calculation.
+///
+/// # Examples
+///
 /// ```
+/// use ricemath_orbit::equinoctial_to_state;
 /// use ricemath_orbit::Equinoctial;
 /// let q = Equinoctial { p: 1.0_f64, f: 0.0, g: 0.0, h: 0.0, k: 0.0, l: 0.0 };
-/// let s = ricemath_orbit::equinoctial::equinoctial_to_state(q, 1.0).unwrap();
+/// let s = equinoctial_to_state(q, 1.0).unwrap();
 /// assert_eq!(s.r, [1.0, 0.0, 0.0]);
 /// ```
+///
+/// # See also
+///
+/// [`state_to_equinoctial`] is the inverse; [`crate::classical_to_state`] accepts
+/// classical elements; [`equinoctial_to_classical`] changes element sets.
 pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result<State<T>, Error> {
     check_elements(elements)?;
     positive("mu", mu)?;
@@ -119,17 +139,37 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
 /// Converts a state by `p = |r x v|^2 / mu` and eccentricity projections on the frame above.
 /// Longitude is in `[0, 2 pi)`. Components must be finite, `r` nonzero, and `mu > 0` finite.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `r`, `v` or `mu`, and
-/// [`Error::NoValue`] for radial motion, inclination pi or a nonfinite result.
+/// # Usage
 ///
-/// # Example
+/// Use this to recover elements smoothly through circular and equatorial motion;
+/// use [`crate::state_to_classical`] when classical orientation angles are needed.
+/// Position must be finite and nonzero in `L`, velocity finite in `L / t`, and
+/// `mu` finite and positive in `L^3 / t^2`. Output `p` is in `L`, `f`, `g`, `h`, `k`
+/// are dimensionless, and longitude `l` is in `[0, 2 pi)` radians.
+/// Do not mix length units. Radial motion and inclination pi have no frame in
+/// this element set; the classical set can represent a nonradial orbit at pi.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite or zero position, nonfinite
+/// velocity, or nonfinite or nonpositive `mu`, checked in that order.
+/// Returns [`Error::NoValue`] for zero angular momentum (radial motion), a zero
+/// frame denominator (inclination pi), or a nonfinite output field.
+///
+/// # Examples
+///
 /// ```
+/// use ricemath_orbit::state_to_equinoctial;
 /// use ricemath_orbit::State;
 /// let s = State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
-/// let q = ricemath_orbit::equinoctial::state_to_equinoctial(s, 1.0).unwrap();
+/// let q = state_to_equinoctial(s, 1.0).unwrap();
 /// assert_eq!((q.p, q.f), (1.0, 0.0));
 /// ```
+///
+/// # See also
+///
+/// [`equinoctial_to_state`] reconstructs a state; [`crate::state_to_classical`]
+/// returns classical elements; [`equinoctial_to_classical`] converts the result.
 pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoctial<T>, Error> {
     for x in state.r {
         check_finite("r", x)?;
@@ -178,18 +218,37 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
 /// `h = tan(i/2) cos(raan)` and `k = tan(i/2) sin(raan)`; `l` keeps its turns.
 /// Fields must be finite, `p > 0`, `e >= 0` and `i` in `[0, pi]`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid field and [`Error::NoValue`]
-/// for a nonfinite result. `f64::PI` is below true pi, so it is accepted;
-/// `f32::PI` is above that value and is rejected.
+/// # Usage
 ///
-/// # Example
+/// Use this to change element sets without computing a state; use
+/// [`crate::classical_to_state`] when position and velocity are needed.
+/// All fields must be finite: `p > 0` in `L`, dimensionless `e >= 0`, `i` in
+/// `[0, pi]`, and `raan`, `argp`, `nu` in radians. Output `p` retains its units;
+/// `f`, `g`, `h`, `k` are dimensionless and `l = raan + argp + nu` keeps its turns.
+/// Do not pass degrees. The set is singular at true inclination pi: `f64::PI`
+/// lies below pi and is accepted, while `f32::PI` lies above pi and is rejected.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite field, `p <= 0`, `e < 0`,
+/// or `i` outside `[0, pi]`, checked in field order. In particular, `f32::PI`
+/// is rejected as an inclination. Returns [`Error::NoValue`] for a nonfinite
+/// output field, including overflow in the sums of input angles.
+///
+/// # Examples
+///
 /// ```
+/// use ricemath_orbit::classical_to_equinoctial;
 /// use ricemath_orbit::Classical;
 /// let c = Classical { p: 1.0_f64, e: 0.5, i: 0.0, raan: 0.0, argp: 0.0, nu: 0.0 };
-/// let q = ricemath_orbit::equinoctial::classical_to_equinoctial(c).unwrap();
+/// let q = classical_to_equinoctial(c).unwrap();
 /// assert_eq!(q.f, 0.5);
 /// ```
+///
+/// # See also
+///
+/// [`equinoctial_to_classical`] reverses the element conversion;
+/// [`crate::classical_to_state`] produces a Cartesian state.
 pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equinoctial<T>, Error> {
     let Classical {
         p,
@@ -226,17 +285,35 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
 /// Fields must be finite with `p > 0`. Node and periapsis argument are in `[0, 2 pi)`,
 /// true anomaly in `(-pi, pi]`; zero node/eccentricity uses zero node/periapsis longitude.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid fields or [`Error::NoValue`]
-/// for a nonfinite result.
+/// # Usage
 ///
-/// # Example
+/// Use this to recover classical elements without computing a state; use
+/// [`equinoctial_to_state`] when position and velocity are needed.
+/// All fields must be finite: `p > 0` in `L`, dimensionless `f`, `g`, `h`, `k`,
+/// and longitude `l` in radians. Output `p` retains its units; `e` is dimensionless,
+/// `i` is in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, and `nu` in `(-pi, pi]` radians.
+/// Do not pass degrees. Zero `h`, `k` sets the node to zero; zero `f`, `g` sets
+/// periapsis longitude to zero. Classical angles are ill-conditioned near these limits.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite field or `p <= 0`, checked
+/// in field order. Returns [`Error::NoValue`] if `hypot(f, g)` is nonfinite.
+///
+/// # Examples
+///
 /// ```
+/// use ricemath_orbit::equinoctial_to_classical;
 /// use ricemath_orbit::Equinoctial;
 /// let q = Equinoctial { p: 1.0_f64, f: 0.5, g: 0.0, h: 0.0, k: 0.0, l: 0.0 };
-/// let c = ricemath_orbit::equinoctial::equinoctial_to_classical(q).unwrap();
+/// let c = equinoctial_to_classical(q).unwrap();
 /// assert_eq!(c.e, 0.5);
 /// ```
+///
+/// # See also
+///
+/// [`classical_to_equinoctial`] converts back; [`equinoctial_to_state`] produces
+/// a Cartesian state without passing through classical angles.
 pub fn equinoctial_to_classical<T: Float>(elements: Equinoctial<T>) -> Result<Classical<T>, Error> {
     check_elements(elements)?;
     let Equinoctial { p, f, g, h, k, l } = elements;
