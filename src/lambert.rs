@@ -46,7 +46,7 @@ use crate::error::{Error, invalid, no_value, value};
 use crate::float::Float;
 use crate::stumpff::{stumpff_c2, stumpff_c3};
 use crate::types::{Direction, Lambert};
-use crate::vector::{cross, dot, norm, scale, sub};
+use crate::vector::{add, cross, dot, norm, scale, sub};
 
 /// The scalar time equation with geometry and units held fixed.
 struct TimeEquation<T> {
@@ -61,24 +61,20 @@ struct TimeEquation<T> {
 impl<T: Float> TimeEquation<T> {
     /// Returns y and the time residual. A negative y is below every positive time.
     fn sample(&self, coordinate: T) -> Result<(T, T), Error> {
-        if self.short {
-            // On the short hyperbolic branch use y as a coordinate for psi.
-            // psi = -16 asinh(sqrt((y0-y)/(2 sqrt(2) A)))^2.
-            // This retains the small positive y instead of subtracting it out.
-            let y = coordinate;
-            let psi = self.short_psi(y);
-            let c2 = stumpff_c2(psi)?;
-            let c3 = stumpff_c3(psi)?;
-            let chi = (y / c2).sqrt();
-            let time = (chi * chi * chi * c3 + self.a * y.sqrt()) / self.sqrt_mu;
-            return Ok((y, value(time - self.tof)?));
-        }
-        let psi = coordinate;
+        let psi = if self.short {
+            self.short_psi(coordinate)
+        } else {
+            coordinate
+        };
         let c2 = stumpff_c2(psi)?;
         let c3 = stumpff_c3(psi)?;
-        // Half-angle identities avoid cancellation in psi*c3 - 1 and in y.
         let b = T::TWO.sqrt() * self.a;
-        let y = value(self.y0 + b * psi * stumpff_c2(psi / T::from(4))? / T::from(4))?;
+        // The short branch retains y directly; the other branch uses a half angle.
+        let y = if self.short {
+            coordinate
+        } else {
+            value(self.y0 + b * psi * stumpff_c2(psi / T::from(4))? / T::from(4))?
+        };
         if y < T::ZERO {
             return Ok((y, -self.tof));
         }
@@ -161,21 +157,21 @@ impl<T: Float> TimeEquation<T> {
                 lo = psi;
                 lower = sample;
                 wl = sample.1;
-                if previous_lower == Some(true) {
-                    wh = wh * T::HALF;
+                wh = if previous_lower == Some(true) {
+                    wh * T::HALF
                 } else {
-                    wh = upper.1;
-                }
+                    upper.1
+                };
                 previous_lower = Some(true);
             } else {
                 hi = psi;
                 upper = sample;
                 wh = sample.1;
-                if previous_lower == Some(false) {
-                    wl = wl * T::HALF;
+                wl = if previous_lower == Some(false) {
+                    wl * T::HALF
                 } else {
-                    wl = lower.1;
-                }
+                    lower.1
+                };
                 previous_lower = Some(false);
             }
         }
@@ -276,51 +272,33 @@ pub fn lambert<T: Float>(
     } else {
         coordinate
     };
-    if half_cos < T::HALF {
-        return plane_velocities(r1, r2, psi, y, mu, a, half_cos);
-    }
-    let f = T::ONE - y / n1;
     let g = a * (y / mu).sqrt();
-    let gdot = T::ONE - y / n2;
-    let [vx, vy, vz] = sub(r2, scale(f, r1));
-    let [wx, wy, wz] = sub(scale(gdot, r2), r1);
-    Ok(Lambert {
-        v1: [value(vx / g)?, value(vy / g)?, value(vz / g)?],
-        v2: [value(wx / g)?, value(wy / g)?, value(wz / g)?],
-    })
-}
-
-/// Evaluates f/g in a radial and transverse basis near antipodal endpoints.
-fn plane_velocities<T: Float>(
-    r1: [T; 3],
-    r2: [T; 3],
-    psi: T,
-    y: T,
-    mu: T,
-    a: T,
-    half_cos: T,
-) -> Result<Lambert<T>, Error> {
-    let n1 = norm(r1);
-    let n2 = norm(r2);
-    let cr = cross(r1, r2);
-    let cr_norm = norm(cr);
-    // Resolve velocities in the transfer plane. The direct f/g numerator
-    // loses its radial component near an antipodal endpoint.
-    let c = if psi >= T::ZERO {
-        (psi.sqrt() * T::HALF).cos()
+    let (v1, v2) = if half_cos < T::HALF {
+        // Near antipodal endpoints, resolve f/g in a radial/transverse basis.
+        let c = if psi >= T::ZERO {
+            (psi.sqrt() * T::HALF).cos()
+        } else {
+            ((-psi).sqrt() * T::HALF).cosh()
+        };
+        let radial = c * (T::TWO * mu / y).sqrt();
+        let vr1 = T::TWO * n2 * half_cos * half_cos / g - radial;
+        let vr2 = radial - T::TWO * n1 * half_cos * half_cos / g;
+        let e1 = scale(T::ONE / n1, r1);
+        let e2 = scale(T::ONE / n2, r2);
+        let normal = scale(T::ONE / cr_norm, cr);
+        let sin_theta = cr_norm / (n1 * n2);
+        (
+            add(scale(vr1, e1), scale(n2 * sin_theta / g, cross(normal, e1))),
+            add(scale(vr2, e2), scale(n1 * sin_theta / g, cross(normal, e2))),
+        )
     } else {
-        ((-psi).sqrt() * T::HALF).cosh()
+        let f = T::ONE - y / n1;
+        let gdot = T::ONE - y / n2;
+        (
+            sub(r2, scale(f, r1)).map(|v| v / g),
+            sub(scale(gdot, r2), r1).map(|v| v / g),
+        )
     };
-    let g = a * (y / mu).sqrt();
-    let radial = c * (T::TWO * mu / y).sqrt();
-    let vr1 = T::TWO * n2 * half_cos * half_cos / g - radial;
-    let vr2 = radial - T::TWO * n1 * half_cos * half_cos / g;
-    let e1 = scale(T::ONE / n1, r1);
-    let e2 = scale(T::ONE / n2, r2);
-    let normal = scale(T::ONE / cr_norm, cr);
-    let sin_theta = cr_norm / (n1 * n2);
-    let v1 = crate::vector::add(scale(vr1, e1), scale(n2 * sin_theta / g, cross(normal, e1)));
-    let v2 = crate::vector::add(scale(vr2, e2), scale(n1 * sin_theta / g, cross(normal, e2)));
     let [x1, y1, z1] = v1;
     let [x2, y2, z2] = v2;
     Ok(Lambert {
