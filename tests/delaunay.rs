@@ -21,6 +21,10 @@ fn circular_actions() -> Result<(), Error> {
 }
 
 fn evaluate<T: ricemath_orbit::Float>(function: &str, field: &str, a: [T; 7]) -> Result<T, Error> {
+    assert!(matches!(
+        function,
+        "classical_to_delaunay" | "delaunay_to_classical"
+    ));
     let [a1, a2, a3, a4, a5, a6, mu] = a;
     if function == "classical_to_delaunay" {
         let d = classical_to_delaunay(
@@ -96,10 +100,6 @@ where
             k,
             x,
         ] = cells;
-        assert!(matches!(
-            function,
-            "classical_to_delaunay" | "delaunay_to_classical"
-        ));
         let parse = |s: &str| s.parse::<T>().map_err(|e| format!("{s}: {e:?}"));
         let a = [
             parse(a1)?,
