@@ -1,44 +1,28 @@
-//! Kepler propagation of a state by the universal variable (all conics, no reduction to the
-//! element sets), and the universal anomaly itself.
+//! Kepler propagation of a state by the universal variable (all conics), and the universal
+//! anomaly itself. Fixture rows: `universal_anomaly` (arguments `r0 rv0 alpha dt mu`) and
+//! `propagate` (variants `r_x`..`v_z`; arguments `r_x r_y r_z v_x v_y v_z dt mu`).
 //!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`: `universal_anomaly`
-//! (variant `-`, arguments `r0 rv0 alpha dt mu`) and `propagate` (variant `r_x`, `r_y`, `r_z`,
-//! `v_x`, `v_y`, `v_z`: the field of the result; arguments `r_x r_y r_z v_x v_y v_z dt mu`).
+//! Inputs are checked first, in argument order: `r0` and `mu` finite and greater than 0; `rv0`
+//! (`r . v`), `alpha` (`2 / r0 - v^2 / mu`) and `dt` finite. `propagate`: `state.r` finite and
+//! not zero (name `"r"`), `state.v` finite (`"v"`), `dt` finite, `mu` valid.
 //!
-//! Inputs, checked first in the order of the arguments: `r0` finite and greater than 0; `rv0`
-//! (the dot product `r . v`), `alpha` (`2 / r0 - v^2 / mu`, the reciprocal of the semi-major
-//! axis) and `dt` finite; `mu` finite and greater than 0. `propagate`: each part of
-//! `state.r` finite and `state.r` not the zero vector (name `"r"`), each part of `state.v`
-//! finite (name `"v"`), `dt` finite, `mu` finite and greater than 0. Use
-//! `crate::error::{check_finite, invalid, value}`.
+//! Method (design point C9 of `PLAN.md`), `psi = alpha chi^2`, `c2`, `c3` from `crate::stumpff`:
 //!
-//! Method (design point C9 of `PLAN.md`):
-//!
-//! 1. The universal Kepler equation in `chi` with `psi = alpha chi^2`, `c2`, `c3` from
-//!    `crate::stumpff`:
-//!    `F(chi) = (rv0 / sqrt(mu)) chi^2 c2 + (1 - alpha r0) chi^3 c3 + r0 chi - sqrt(mu) dt`.
-//!    `F'(chi) = chi^2 c2 + (rv0 / sqrt(mu)) chi (1 - psi c3) + r0 (1 - psi c2)` (the radius,
-//!    greater than 0), so `F` rises. `dt == 0` gives 0.
-//! 2. Bracket: `lo = 0`, `hi = sqrt(mu) dt / r0`. If `F(hi)` has no finite Stumpff value, halve
-//!    `hi` until it does (the guess ran past the range of those functions; a finite time has its
-//!    root closer to 0). Then, while `F(hi)` has the sign of `-dt`, set `lo = hi`, `hi = 2 hi`
-//!    (at most 2000 times, then `Error::NoValue`). An error of a Stumpff function (an overflow)
-//!    passes through as `Error::NoValue`.
-//! 3. Newton steps from `hi` with the bracket as a guard: a step outside the bracket takes the
-//!    middle; the bracket end on the side of the sign of `F` moves to the new point. Stop when
-//!    `F == 0`, when the step is at most `2 EPSILON |chi|`, when the bracket width is at most
-//!    `2 EPSILON max(|lo|, |hi|)`, or when the step repeats the previous point within
-//!    `256 EPSILON |chi|` (`F` is at rounding and cannot reach 0). At most 200 steps, then
-//!    `Error::NoConvergence`.
-//! 4. `propagate`: `r0 = |r|` (`crate::vector::norm`), `rv0 = r . v`, `alpha = 2 / r0 - (v . v)
-//!    / mu`, `chi = universal_anomaly(r0, rv0, alpha, dt, mu)`, `psi = alpha chi^2`. Then
-//!    `f = 1 - chi^2 c2 / r0` and the stable form
-//!    `g = chi (r0 (1 - psi c3) + (rv0 / sqrt(mu)) chi c2) / sqrt(mu)` (the textbook
-//!    `dt - chi^3 c3 / sqrt(mu)` subtracts two large terms after many revolutions); `r1 = f r + g v`, `n = |r1|`;
-//!    `fdot = sqrt(mu) chi (psi c3 - 1) / (r0 n)`, `gdot = 1 - chi^2 c2 / n`;
+//! 1. `F(chi) = (rv0 / sqrt(mu)) chi^2 c2 + (1 - alpha r0) chi^3 c3 + r0 chi - sqrt(mu) dt`;
+//!    `F'(chi)` is the radius, greater than 0, so `F` rises. `dt == 0` gives 0.
+//! 2. Bracket: `lo = 0`, `hi = sqrt(mu) dt / r0`, halved until `F(hi)` is finite, then doubled
+//!    while `F(hi)` has the sign of `-dt` (at most 2000 times, then `Error::NoValue`). A Stumpff
+//!    error passes through as `Error::NoValue`.
+//! 3. Newton steps from `hi`, guarded by the bracket (a step outside takes the middle; a step
+//!    that keeps most of the bracket is followed by a bisection). Stop when `F == 0`, the step
+//!    or bracket is at most `2 EPSILON` relative, or the step repeats the previous point within
+//!    `256 EPSILON` (`F` at rounding). At most 200 steps, then `Error::NoConvergence`.
+//! 4. `propagate`: `f = 1 - chi^2 c2 / r0`, the stable
+//!    `g = chi (r0 (1 - psi c3) + (rv0 / sqrt(mu)) chi c2) / sqrt(mu)`, `r1 = f r + g v`,
+//!    `n = |r1|`, `fdot = sqrt(mu) chi (psi c3 - 1) / (r0 n)`, `gdot = 1 - chi^2 c2 / n`,
 //!    `v1 = fdot r + gdot v`. Each part goes through `crate::error::value`.
 //!
-//! A state with `dt = 0` comes back with the same bits. The tolerance of the rows is `k = 64`
+//! A state with `dt = 0` comes back with the same bits. Row tolerance: `k = 64`
 //! (`universal_anomaly`) and `k = 128` (`propagate`) times `eps` times the condition scale.
 
 use crate::error::{Error, check_finite, invalid, no_value, value};
@@ -56,16 +40,12 @@ const NEWTON_STEPS: u16 = 200;
 /// Ulps inside which a repeated Newton point is the root (`F` is at rounding).
 const CYCLE_ULPS: u16 = 256;
 
-/// Coefficients of `F` and `F'` that do not depend on `chi`.
 #[derive(Clone, Copy)]
 struct Coeff<T> {
     r0: T,
-    /// `rv0 / sqrt(mu)`.
     rv_over_sqrt_mu: T,
     alpha: T,
-    /// `sqrt(mu) dt`.
     target: T,
-    /// `-dt`, the sign the bracket keeps on `lo`.
     neg_dt: T,
 }
 
@@ -131,29 +111,21 @@ fn residual<T: Float>(c: &Coeff<T>, chi: T) -> Result<(T, T), Error> {
     }
 }
 
-/// Halve `hi` until `F(hi)` is finite. A huge first guess (a hyperbola, a long
-/// time) sits past the range of the Stumpff functions; the root is closer to 0.
-fn finite_end<T: Float>(c: &Coeff<T>, hi: &mut T) -> Result<(), Error> {
-    for _ in 0..BRACKET_DOUBLINGS {
-        if residual(c, *hi).is_ok() {
-            return Ok(());
-        }
-        *hi = *hi * T::HALF;
-        if !hi.is_finite() || *hi == T::ZERO {
-            return Err(no_value("the universal anomaly bracket is not finite"));
-        }
-    }
-    Err(no_value("the universal anomaly bracket did not close"))
-}
-
 /// `[lo, hi]` with `F(lo)` on the side of `-dt` and `F(hi)` off that side.
 fn open_bracket<T: Float>(c: &Coeff<T>) -> Result<(T, T), Error> {
+    let unbounded = || no_value("the universal anomaly bracket is not finite");
     let mut lo = T::ZERO;
     let mut hi = c.target / c.r0;
-    if !hi.is_finite() {
-        return Err(no_value("the universal anomaly bracket is not finite"));
+    // A huge first guess sits past the range of the Stumpff functions: halve it.
+    for _ in 0..BRACKET_DOUBLINGS {
+        if !hi.is_finite() || hi == T::ZERO {
+            return Err(unbounded());
+        }
+        if residual(c, hi).is_ok() {
+            break;
+        }
+        hi = hi * T::HALF;
     }
-    finite_end(c, &mut hi)?;
     for _ in 0..BRACKET_DOUBLINGS {
         if !same_sign(residual(c, hi)?.0, c.neg_dt) {
             return Ok((lo, hi));
@@ -161,14 +133,10 @@ fn open_bracket<T: Float>(c: &Coeff<T>) -> Result<(T, T), Error> {
         lo = hi;
         hi = hi * T::TWO;
         if !hi.is_finite() {
-            return Err(no_value("the universal anomaly bracket is not finite"));
+            return Err(unbounded());
         }
     }
-    if same_sign(residual(c, hi)?.0, c.neg_dt) {
-        Err(no_value("the universal anomaly bracket did not close"))
-    } else {
-        Ok((lo, hi))
-    }
+    Err(no_value("the universal anomaly bracket did not close"))
 }
 
 /// `true` when `step` or the bracket is at most `factor` ulps of the larger end.
