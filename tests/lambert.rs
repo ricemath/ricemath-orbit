@@ -10,9 +10,7 @@ fn dir(option: &str) -> Result<Direction, Error> {
     match option {
         "prograde" => Ok(Direction::Prograde),
         "retrograde" => Ok(Direction::Retrograde),
-        _ => Err(Error::NoValue {
-            reason: "direction",
-        }),
+        _ => Err(Error::NoValue { reason: "option" }),
     }
 }
 
@@ -36,12 +34,10 @@ fn replay<T: Float + core::str::FromStr>() {
     .unwrap();
     assert_eq!((r.rows, r.error_rows), (164, 32));
 }
-
 #[test]
 fn replay_f64() {
     replay::<f64>();
 }
-
 #[test]
 fn replay_f32() {
     replay::<f32>();
@@ -49,11 +45,10 @@ fn replay_f32() {
 
 fn cases<T: Float>() -> [([T; 3], [T; 3], T); 6] {
     let r1 = [T::ONE, T::ZERO, T::ZERO];
-    let planar = [90, 135, 179, 30].map(|degrees| {
+    let [a, b, c, d] = [90, 135, 179, 30].map(|degrees| {
         let theta = T::from(degrees) * T::PI / T::from(180);
         (r1, [theta.cos(), theta.sin(), T::ZERO], T::TWO)
     });
-    let [a, b, c, d] = planar;
     [
         a,
         b,
@@ -63,7 +58,6 @@ fn cases<T: Float>() -> [([T; 3], [T; 3], T); 6] {
         (r1, [T::ZERO, T::TWO, T::ZERO], T::ONE / T::from(10)),
     ]
 }
-
 #[test]
 fn angular_momentum_and_energy() {
     for (r1, r2, tof) in cases::<f64>() {
@@ -81,7 +75,6 @@ fn angular_momentum_and_energy() {
         }
     }
 }
-
 #[test]
 fn quarter_circle_and_long_way() {
     let r1 = [1.0_f64, 0.0, 0.0];
@@ -97,7 +90,6 @@ fn quarter_circle_and_long_way() {
     assert!(norm(sub(reverse.v1, l.v2.map(|v| -v))) < 1e-12);
     assert!(norm(sub(reverse.v2, l.v1.map(|v| -v))) < 1e-12);
 }
-
 #[test]
 fn invalid_and_collinear_inputs() {
     fn invalid(result: Result<Lambert<f64>, Error>, expected: &str) {
@@ -122,7 +114,6 @@ fn invalid_and_collinear_inputs() {
         }
     }
 }
-
 #[test]
 fn f32_agrees_with_f64() {
     for ((r1, r2, tof), (s1, s2, time)) in cases::<f64>().into_iter().zip(cases::<f32>()) {
@@ -162,7 +153,6 @@ fn check_endpoint(r2: [f64; 3], tof: f64, direction: Direction) {
     assert!(norm(sub([x, y, z], r2)) < 2e-11);
     assert!(norm(sub([wx, wy, wz], l.v2)) < 2e-11 * norm(l.v2));
 }
-
 #[test]
 fn propagation_through_cancellation_cases() {
     for delta in [1e-4_f64, 1e-6, 1e-8] {
