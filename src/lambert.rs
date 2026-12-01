@@ -251,22 +251,37 @@ impl<T: Float> TimeEquation<T> {
 /// Direction selects angular momentum about z. Positions must be finite and
 /// nonzero; time and mu finite and positive, with consistent units L, t, L^3/t^2.
 ///
+/// # Usage
+///
+/// Find endpoint velocities from two positions and a flight time; use
+/// [`propagate`](crate::propagate()) when the initial velocity is already known, or
+/// [`lambert_multi`] for transfers with complete revolutions.
+/// `r1` and `r2` have finite components in one length unit `L` and are nonzero;
+/// `tof` is finite and positive in `t`, and `mu` is finite and positive in `L^3/t^2`.
+/// Returned velocities are in `L/t`; `direction` selects angular momentum about z.
+/// Do not mix length units or supply collinear endpoints, even opposite ones.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `r1`, `r2`, `tof`, or `mu`, checked in order;
 /// [`Error::NoValue`] for collinearity, unrepresentable values, or bracket failure;
 /// [`Error::NoConvergence`] after 300 iterations without a resolved bracket.
 ///
-/// # Example
+/// # Examples
 ///
-/// Quarter circular orbit, with velocity error below `1e-12`:
 /// ```
-/// use ricemath_orbit::{Direction, lambert::lambert};
+/// use ricemath_orbit::{Direction, lambert};
+/// // A quarter circular period in consistent normalized units.
 /// let transfer = lambert([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0],
 ///     core::f64::consts::FRAC_PI_2, 1.0, Direction::Prograde).unwrap();
-/// assert!(transfer.v1[0].abs() < 1e-12);
-/// assert!((transfer.v1[1] - 1.0).abs() < 1e-12);
+/// assert!(transfer.v1[0].abs() <= 128.0 * f64::EPSILON);
+/// assert!((transfer.v1[1] - 1.0).abs() <= 128.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`lambert_multi`] permits complete revolutions; [`propagate`](crate::propagate()) advances
+/// a known state; [`crate::hohmann`] plans a circular coplanar transfer.
 pub fn lambert<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
