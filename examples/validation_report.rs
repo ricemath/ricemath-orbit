@@ -243,15 +243,12 @@ fn evaluate<T: Float>(name: &str, option: &str, field: &str, a: &[T]) -> Result<
 }
 
 fn entry(out: &mut String, name: &str, ty: &str, r: common::Report) -> Result<(), String> {
-    writeln!(out,
+    write!(out,
         "  {{\"name\":\"{name}\",\"type\":\"{ty}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}",
         r.rows, r.error_rows, r.x_rows, r.worst).map_err(|e| e.to_string())
 }
 
-fn main() -> Result<(), String> {
-    let path = std::env::args_os()
-        .nth(1)
-        .ok_or("expected an output path")?;
+fn render() -> Result<String, String> {
     let mut out = String::from("[\n");
     let mut first = true;
     for name in FUNCTIONS {
@@ -263,9 +260,49 @@ fn main() -> Result<(), String> {
             }
             first = false;
             entry(&mut out, name, ty, report)?;
-            out.pop(); // Put commas at the end of the preceding entry, on the same line.
         }
     }
     out.push_str("\n]\n");
-    std::fs::write(path, out).map_err(|e| e.to_string())
+    Ok(out)
+}
+
+fn main() -> Result<(), String> {
+    let path = std::env::args_os()
+        .nth(1)
+        .ok_or("expected an output path")?;
+    std::fs::write(path, render()?).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn report_covers_every_fixture_function_for_both_types() {
+        let report = super::render().unwrap();
+        assert_eq!(report, super::render().unwrap());
+        let entries: Vec<_> = report
+            .lines()
+            .filter(|line| line.starts_with("  {"))
+            .collect();
+        assert_eq!(entries.len(), 56);
+        let fixture = include_str!("../tests/fixtures/values.tsv");
+        let names: std::collections::BTreeSet<_> = fixture
+            .lines()
+            .filter(|line| !line.starts_with('#'))
+            .skip(1)
+            .filter_map(|line| line.split('\t').next())
+            .collect();
+        assert_eq!(names.len(), 28);
+        for name in names {
+            for ty in ["f64", "f32"] {
+                let prefix = format!("  {{\"name\":\"{name}\",\"type\":\"{ty}\",");
+                assert_eq!(
+                    entries
+                        .iter()
+                        .filter(|line| line.starts_with(&prefix))
+                        .count(),
+                    1
+                );
+            }
+        }
+    }
 }
