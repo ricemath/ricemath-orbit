@@ -155,6 +155,9 @@ fn guide_rust_blocks_match_runnable_tests() {
         include_str!("../docs/guide/compute-stumpff-functions.md"),
         include_str!("../docs/guide/propagate-orbit-with-universal-variables.md"),
         include_str!("../docs/guide/convert-orbital-elements.md"),
+        include_str!("../docs/guide/compute-j2-rates-and-sun-synchronous-inclination.md"),
+        include_str!("../docs/guide/compute-orbit-transfer-maneuvers.md"),
+        include_str!("../docs/guide/solve-lambert-transfer.md"),
     ] {
         let mut blocks = 0;
         for section in page.split("```rust\n").skip(1) {
@@ -212,4 +215,53 @@ fn guide_links_resolve_and_index_covers_readme_tasks() -> Result<(), Box<dyn std
         }
     }
     Ok(())
+}
+
+#[test]
+fn solve_lambert_transfer_block_1() -> Result<(), ricemath_orbit::Error> {
+    // Given the guide inputs, when the public API runs, then the stated orbit property holds.
+    use ricemath_orbit::{Direction, Error, State, lambert, propagate};
+    let r1 = [1.0_f64, 0.0, 0.0];
+    let r2 = [0.0, 1.0, 0.0];
+    let tof = core::f64::consts::FRAC_PI_2;
+    let transfer = lambert(r1, r2, tof, 1.0, Direction::Prograde)?;
+    println!("v1 = {:?} L/t, v2 = {:?} L/t", transfer.v1, transfer.v2);
+    let arrival = propagate(State { r: r1, v: transfer.v1 }, tof, 1.0)?;
+    assert!((transfer.v1[1] - 1.0).abs() <= 128.0 * f64::EPSILON);
+    assert!((arrival.r[1] - r2[1]).abs() <= 128.0 * f64::EPSILON);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn compute_orbit_transfer_maneuvers_block_1() -> Result<(), ricemath_orbit::Error> {
+    // Given the guide inputs, when the public API runs, then the stated orbit property holds.
+    use ricemath_orbit::{Error, bielliptic, combined_plane_change, hohmann, plane_change};
+    let direct = hohmann(1.0_f64, 2.0, 1.0)?;
+    let via_apoapsis = bielliptic(1.0_f64, 4.0, 2.0, 1.0)?;
+    let direct_budget = direct.dv1.abs() + direct.dv2.abs();
+    let via_budget = via_apoapsis.dv1.abs() + via_apoapsis.dv2.abs() + via_apoapsis.dv3.abs();
+    let simple = plane_change(1.0_f64, 0.1)?;
+    let combined = combined_plane_change(1.0_f64, 0.5, 0.1)?;
+    println!("Hohmann: {direct_budget} L/t, {} t", direct.tof);
+    println!("bi-elliptic: {via_budget} L/t, {} t", via_apoapsis.tof);
+    println!("plane change: {simple} L/t; combined: {combined} L/t");
+    assert!(direct.dv1 > 0.0 && direct.dv2 > 0.0);
+    assert!(via_apoapsis.dv3 < 0.0);
+    assert!(combined <= simple + 0.5);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn compute_j2_rates_and_sun_synchronous_inclination_block_1() -> Result<(), ricemath_orbit::Error> {
+    // Given the guide inputs, when the public API runs, then the stated orbit property holds.
+    use ricemath_orbit::{Error, j2_rates, sun_synchronous_inclination};
+    let target = 0.0001_f64;
+    let inclination = sun_synchronous_inclination(1.0, 0.0, target, 1.0, 0.001, 1.0)?;
+    let rates = j2_rates(1.0, 0.0, inclination, 1.0, 0.001, 1.0)?;
+    println!("inclination = {inclination} rad");
+    println!("node = {}, periapsis = {} rad/t", rates.raan_dot, rates.argp_dot);
+    println!("mean anomaly = {} rad/t", rates.mean_anomaly_dot);
+    assert!(inclination > core::f64::consts::FRAC_PI_2);
+    assert!((rates.raan_dot - target).abs() <= 32.0 * f64::EPSILON * target);
+    Ok::<(), Error>(())
 }
