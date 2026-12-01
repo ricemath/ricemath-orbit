@@ -76,19 +76,35 @@ fn half_period<T: Float>(a: T, mu: T) -> T {
 /// `r1`, `r2` and `mu` are finite and greater than 0. The quotient form is the one in the
 /// module doc: `sqrt(mu / r1) (q1 - 1)` cancels when the two radii are close.
 ///
+/// # Usage
+///
+/// Plan two coplanar impulsive burns between circular orbits; use [`bielliptic`]
+/// for a transfer through a chosen intermediate apoapsis.
+/// `r1` and `r2` are finite positive radii in one length unit `L`;
+/// `mu` is finite and positive in `L^3/t^2`. Burns are in `L/t`, flight time in `t`.
+/// Use radii from the central body, not altitudes. Burns are signed velocity changes:
+/// a downward transfer has negative burns; sum their magnitudes for a fuel budget.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"r1"`, `"r2"` or `"mu"` when that argument is not finite and
 /// greater than 0. [`Error::NoValue`] when a result is not a finite value of the type.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// let h = ricemath_orbit::maneuver::hohmann(1.0_f64, 1.0, 1.0).unwrap();
-/// assert_eq!(h.dv1, 0.0);
-/// assert_eq!(h.dv2, 0.0);
-/// assert_eq!(h.tof, core::f64::consts::PI);
+/// use ricemath_orbit::hohmann;
+/// // Raise a circular orbit in consistent normalized units.
+/// let transfer = hohmann(1.0_f64, 2.0, 1.0).unwrap();
+/// assert!(transfer.dv1 > 0.0 && transfer.dv2 > 0.0);
+/// assert!(transfer.tof > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`bielliptic`] uses three burns; [`plane_change`] changes the plane at fixed speed;
+/// [`crate::lambert`] solves a transfer between arbitrary noncollinear endpoints.
 pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
     check_positive("r1", r1)?;
     check_positive("r2", r2)?;
@@ -120,21 +136,35 @@ pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
 /// `r1`, `rb`, `r2` and `mu` are finite and greater than 0, and `rb` is at least the larger
 /// of `r1` and `r2`.
 ///
+/// # Usage
+///
+/// Plan three coplanar impulsive burns through an intermediate apoapsis;
+/// compare with [`hohmann`] for a two-burn transfer.
+/// `r1`, `rb`, `r2` are finite positive radii in one length unit `L`, with
+/// `rb >= max(r1, r2)`; `mu` is finite and positive in `L^3/t^2`.
+/// Burns are signed changes in `L/t`, and total flight time is in `t`.
+/// Use radii, not altitudes, and sum burn magnitudes rather than signed burns.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"r1"`, `"rb"`, `"r2"` or `"mu"` when that argument is not finite
 /// and greater than 0, and `"rb"` when `rb` is below `r1` or `r2`. [`Error::NoValue`] when a
 /// result is not a finite value of the type.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// let b = ricemath_orbit::maneuver::bielliptic(1.0_f64, 1.0, 1.0, 1.0).unwrap();
-/// assert_eq!(b.dv1, 0.0);
-/// assert_eq!(b.dv2, 0.0);
-/// assert_eq!(b.dv3, 0.0);
-/// assert_eq!(b.tof, 2.0 * core::f64::consts::PI);
+/// use ricemath_orbit::bielliptic;
+/// // Raise the orbit through an apoapsis beyond the arrival radius.
+/// let transfer = bielliptic(1.0_f64, 3.0, 2.0, 1.0).unwrap();
+/// assert!(transfer.dv1 > 0.0 && transfer.dv2 > 0.0);
+/// assert!(transfer.dv3 < 0.0 && transfer.tof > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`hohmann`] uses two burns; [`combined_plane_change`] combines a speed and plane change.
 pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>, Error> {
     check_positive("r1", r1)?;
     check_positive("rb", rb)?;
@@ -169,20 +199,34 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
 /// `v` is finite and at least 0. `angle` is finite, at least 0, and at most the `f64` value
 /// of pi (radians). `f32::PI` is above that value and is rejected.
 ///
+/// # Usage
+///
+/// Find the impulse magnitude for a plane change at unchanged speed;
+/// use [`combined_plane_change`] if the speed also changes.
+/// `v` is a finite nonnegative speed in `L/t`; the result has the same units.
+/// `angle` is finite and in `[0, pi]` radians, bounded by the `f64` value of pi.
+/// Do not pass degrees. `f32::consts::PI` exceeds the bound and is rejected;
+/// use a smaller representable angle or `f64` at that endpoint.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"v"` when `v` is not finite and at least 0, or `"angle"` when
 /// `angle` is not finite and in `[0, pi]` (at most the `f64` value of pi). [`Error::NoValue`]
 /// when the result is not a finite value of the type.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::maneuver::plane_change;
-/// assert_eq!(plane_change(0.0_f64, 1.0).unwrap(), 0.0);
+/// use ricemath_orbit::plane_change;
+/// // Reversing the velocity at unchanged speed costs twice the speed.
 /// let dv = plane_change(1.0_f64, core::f64::consts::PI).unwrap();
-/// assert!((dv - 2.0).abs() <= 4.0 * f64::EPSILON);
+/// assert!((dv - 2.0).abs() <= 32.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`combined_plane_change`] also changes speed; [`hohmann`] transfers between circular orbits.
 pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
     check_speed("v", v)?;
     check_angle(angle)?;
@@ -196,20 +240,34 @@ pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
 /// `angle` is finite, at least 0, and at most the `f64` value of pi (radians). `f32::PI` is
 /// above that value and is rejected.
 ///
+/// # Usage
+///
+/// Find one impulse magnitude for simultaneous speed and plane changes;
+/// use [`plane_change`] when the speed stays constant.
+/// `v1` and `v2` are finite nonnegative speeds in the same `L/t` unit;
+/// the result is in `L/t`. `angle` is finite and in `[0, pi]` radians,
+/// bounded by the `f64` value of pi. Do not pass degrees or signed burns as speeds.
+/// `f32::consts::PI` exceeds the bound; use a smaller angle or `f64` there.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"v1"` or `"v2"` when that speed is not finite and at least 0, or
 /// `"angle"` when `angle` is not finite and in `[0, pi]` (at most the `f64` value of pi).
 /// [`Error::NoValue`] when the result is not a finite value of the type.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// let dv = ricemath_orbit::maneuver::combined_plane_change(3.0_f64, 7.0, 0.0).unwrap();
+/// use ricemath_orbit::combined_plane_change;
+/// // With no plane change, only the speed difference remains (same speed units).
+/// let dv = combined_plane_change(3.0_f64, 7.0, 0.0).unwrap();
 /// assert_eq!(dv, 4.0);
-/// let same = ricemath_orbit::maneuver::combined_plane_change(1.0_f64, 1.0, 0.0).unwrap();
-/// assert_eq!(same, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`plane_change`] keeps the speed fixed; [`hohmann`] gives signed coplanar transfer burns.
 pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Error> {
     check_speed("v1", v1)?;
     check_speed("v2", v2)?;

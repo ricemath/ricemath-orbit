@@ -189,19 +189,36 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
 /// with `psi = alpha chi^2` (module doc). `r0` and `mu` are finite and greater than 0;
 /// `rv0`, `alpha` and `dt` are finite. `dt = 0` gives 0.
 ///
+/// # Usage
+///
+/// Solve for `chi` (units `sqrt(L)`) for any conic; use [`propagate`] to obtain a state.
+/// `r0` is finite and positive in `L`; `rv0 = r . v` is finite in `L^2/t`;
+/// `alpha = 2/r0 - |v|^2/mu` is finite in `1/L`, not an eccentricity.
+/// `dt` is any finite time step in `t`, including negative or zero;
+/// `mu` is finite and positive in `L^3/t^2`.
+/// Use consistent length units and the position/velocity dot product for `rv0`,
+/// not the radial speed alone.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first bad argument (order `r0`, `rv0`, `alpha`, `dt`,
 /// `mu`). [`Error::NoValue`] when the bracket does not close or a value is not finite.
 /// [`Error::NoConvergence`] when the Newton steps do not meet the stop rule.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// // A circular orbit, r0 = 1, alpha = 1, mu = 1: chi = dt (here exact).
-/// let chi = ricemath_orbit::propagate::universal_anomaly(1.0_f64, 0.0, 1.0, 2.0, 1.0).unwrap();
-/// assert_eq!(chi, 2.0_f64);
+/// use ricemath_orbit::universal_anomaly;
+/// // Circular orbit in normalized units: chi = dt exactly here.
+/// let chi = universal_anomaly(1.0_f64, 0.0, 1.0, 2.0, 1.0).unwrap();
+/// assert_eq!(chi, 2.0);
 /// ```
+///
+/// # See also
+///
+/// [`propagate`] returns the propagated state; [`stumpff_c2`] and [`stumpff_c3`]
+/// evaluate the coefficients used in the universal Kepler equation.
 pub fn universal_anomaly<T: Float>(r0: T, rv0: T, alpha: T, dt: T, mu: T) -> Result<T, Error> {
     check_positive("r0", r0)?;
     check_finite("rv0", rv0)?;
@@ -265,25 +282,38 @@ fn new_state<T: Float>(state: State<T>, r0: T, mu: T, dt: T) -> Result<State<T>,
 /// `state.r` is finite and not zero, `state.v` and `dt` are finite, `mu > 0`.
 /// `dt = 0` returns the same bits.
 ///
+/// # Usage
+///
+/// Advance or rewind an unperturbed two-body state on any conic;
+/// use [`crate::lambert`] to determine velocities from two endpoint positions.
+/// `state.r` has finite components in `L` and is nonzero; `state.v` has finite
+/// components in `L/t`. `dt` is finite in `t` (negative rewinds, zero keeps the bits);
+/// `mu` is finite and positive in `L^3/t^2`. The output uses the same units.
+/// Do not mix position and velocity length units or start at the zero radius.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] named `"r"`, `"v"`, `"dt"` or `"mu"` (first failure in that
-/// order). [`Error::NoValue`] when a value is not finite. [`Error::NoConvergence`] when
-/// `chi` does not converge.
+/// [`Error::InvalidInput`] for non-finite position or velocity components, a zero
+/// position, non-finite `dt`, or non-finite or nonpositive `mu`, checked in that order;
+/// also for invalid derived inputs passed to [`universal_anomaly`].
+/// [`Error::NoValue`] for overflow, a failed anomaly bracket, or a zero or non-finite
+/// propagated radius. [`Error::NoConvergence`] if the anomaly solver reaches 200 steps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::State;
-/// // dt = 0 returns the same bits.
-/// let state = State {
-///     r: [1.0_f64, 0.0, 0.0],
-///     v: [0.0, 1.0, 0.0],
-/// };
-/// let out = ricemath_orbit::propagate::propagate(state, 0.0, 1.0).unwrap();
-/// assert_eq!(out.r, state.r);
-/// assert_eq!(out.v, state.v);
+/// use ricemath_orbit::{State, propagate};
+/// let state = State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+/// // Advance a circular orbit by a quarter period in normalized units.
+/// let out = propagate(state, core::f64::consts::FRAC_PI_2, 1.0).unwrap();
+/// assert!(out.r[0].abs() <= 128.0 * f64::EPSILON);
+/// assert!((out.r[1] - 1.0).abs() <= 128.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`universal_anomaly`] returns only `chi`; [`crate::lambert`] finds endpoint velocities;
+/// [`crate::true_from_mean`] advances the anomaly representation of a conic.
 pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Error> {
     check_parts("r", state.r)?;
     let r0 = norm(state.r);

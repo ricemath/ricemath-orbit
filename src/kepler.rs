@@ -101,18 +101,33 @@ fn newton<T: Float>(lo: T, hi: T, f: impl Fn(T) -> T, df: impl Fn(T) -> T) -> Re
 /// `mean_anomaly` is any finite `M`, `e` is finite, at least 0 and less than 1. The method is
 /// safeguarded Newton steps on the stable residual of `crate::anomaly::mean_from_eccentric`.
 ///
+/// # Usage
+///
+/// Solve elliptic Kepler motion when you need eccentric anomaly; use
+/// [`true_from_mean`] when you need the orbital angle instead.
+/// `mean_anomaly` is any finite angle in radians, and dimensionless `e` is finite
+/// with `0 <= e < 1`. The output is in radians and preserves complete turns.
+/// Do not pass degrees or use this elliptic solver for `e = 1`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` or `"e"` for an input outside its domain;
 /// [`Error::NoConvergence`] after 100 steps; [`Error::NoValue`] for a result that is not finite.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::kepler::eccentric_from_mean;
-/// // e = 0: E = M exactly.
-/// assert_eq!(eccentric_from_mean(1.25_f64, 0.0), Ok(1.25));
+/// use ricemath_orbit::eccentric_from_mean;
+/// let e = 0.5;
+/// let eccentric = eccentric_from_mean(1.0_f64, e).unwrap();
+/// assert!((eccentric - e * eccentric.sin() - 1.0).abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`mean_from_eccentric`] is the inverse; [`true_from_mean`] returns true anomaly;
+/// [`hyperbolic_from_mean`] solves the hyperbolic equation.
 pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("mean_anomaly", mean_anomaly)?;
     check_elliptic_e(e)?;
@@ -152,18 +167,33 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
 /// `M`. The method is safeguarded Newton steps on the stable residual of
 /// `crate::anomaly::mean_from_hyperbolic`.
 ///
+/// # Usage
+///
+/// Solve hyperbolic Kepler motion when you need `H`; use [`true_from_mean`]
+/// for the true anomaly, or [`eccentric_from_mean`] for an ellipse.
+/// `mean_anomaly` is any finite, dimensionless hyperbolic mean anomaly;
+/// `e` is finite and greater than 1. The output `H` is dimensionless.
+/// Do not wrap the mean anomaly into one revolution or pass `e = 1`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` or `"e"` for an input outside its domain;
 /// [`Error::NoConvergence`] after 100 steps; [`Error::NoValue`] for a result that is not finite.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::kepler::hyperbolic_from_mean;
-/// // M = 0 gives H = 0 exactly.
-/// assert_eq!(hyperbolic_from_mean(0.0_f64, 2.0), Ok(0.0));
+/// use ricemath_orbit::hyperbolic_from_mean;
+/// let e = 2.0;
+/// let h = hyperbolic_from_mean(1.0_f64, e).unwrap();
+/// assert!((e * h.sinh() - h - 1.0).abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`mean_from_hyperbolic`] is the inverse; [`true_from_mean`] returns true anomaly;
+/// [`eccentric_from_mean`] solves the elliptic equation.
 pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("mean_anomaly", mean_anomaly)?;
     check_hyperbolic_e(e)?;
@@ -191,17 +221,30 @@ pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
 /// `mean_anomaly` is any finite `M`. The real root of the cubic is
 /// `D = 2 sinh(asinh(3 M / 2) / 3)`, and the result is `2 atan(D)`.
 ///
+/// # Usage
+///
+/// Solve Barker's equation for a parabolic orbit; use [`true_from_mean`]
+/// when the eccentricity may describe another conic.
+/// `mean_anomaly` is finite and dimensionless: `M = sqrt(mu / (2 q^3)) (t - tp)`,
+/// where `q` is periapsis radius, `tp` is periapsis time, and `mu` has units `L^3/t^2`.
+/// The result is in radians. Do not substitute an elliptic mean angle for Barker's `M`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` for a value that is not finite.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::kepler::true_from_parabolic_mean;
-/// // M = 0 gives nu = 0 exactly.
-/// assert_eq!(true_from_parabolic_mean(0.0_f64), Ok(0.0));
+/// use ricemath_orbit::true_from_parabolic_mean;
+/// let nu = true_from_parabolic_mean(4.0_f64 / 3.0).unwrap();
+/// assert!((nu - core::f64::consts::FRAC_PI_2).abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`parabolic_mean_from_true`] is the inverse; [`true_from_mean`] handles any conic.
 pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error> {
     check_finite("mean_anomaly", mean_anomaly)?;
     let d = T::TWO * ((small::<T>(3) * mean_anomaly * T::HALF).asinh() / small::<T>(3)).sinh();
@@ -213,18 +256,32 @@ pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error> {
 /// `true_anomaly` is finite with `|nu| < pi` for the real pi. Thus `f64::PI` is inside the
 /// domain, while `f32::PI` is outside it.
 ///
+/// # Usage
+///
+/// Convert a parabolic orbital angle to Barker's dimensionless mean anomaly;
+/// use [`true_from_parabolic_mean`] for the inverse conversion.
+/// `true_anomaly` is finite, in radians, with `|nu| < pi` for the real pi.
+/// `f64::consts::PI` is inside that bound; `f32::consts::PI` is outside it.
+/// Do not pass degrees or the parabolic asymptote; near it the result can overflow.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"true_anomaly"` for a value that is not finite; [`Error::NoValue`]
 /// for `|nu| >= pi` and for an overflow.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::kepler::parabolic_mean_from_true;
-/// // nu = 0 gives M = 0 exactly.
-/// assert_eq!(parabolic_mean_from_true(0.0_f64), Ok(0.0));
+/// use ricemath_orbit::parabolic_mean_from_true;
+/// let mean = parabolic_mean_from_true(core::f64::consts::FRAC_PI_2).unwrap();
+/// assert!((mean - 4.0 / 3.0).abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`true_from_parabolic_mean`] is the inverse; [`crate::mean_from_eccentric`]
+/// converts eccentric anomaly for an ellipse.
 pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error> {
     check_finite("true_anomaly", true_anomaly)?;
     let a = true_anomaly.abs();
@@ -247,18 +304,35 @@ pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error> {
 /// `e < 1` uses [`eccentric_from_mean`], `e == 1` uses [`true_from_parabolic_mean`] (`M` is the
 /// parabolic mean anomaly), `e > 1` uses [`hyperbolic_from_mean`]. `e` is finite and at least 0.
 ///
+/// # Usage
+///
+/// Get the orbital angle directly for any conic; use [`eccentric_from_mean`]
+/// or [`hyperbolic_from_mean`] when you need the intermediate anomaly.
+/// `mean_anomaly` is finite; `e` is finite, dimensionless and at least 0.
+/// For `e < 1`, `M` is in radians and complete turns are preserved; for `e > 1`,
+/// `M` is the dimensionless hyperbolic mean anomaly. The output is in radians.
+/// At `e = 1`, supply Barker's `M = D + D^3 / 3`, not an elliptic mean angle.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"mean_anomaly"` or `"e"` for an input outside its domain, and the
-/// errors of the function used.
+/// [`Error::InvalidInput`] for non-finite `mean_anomaly`, or non-finite or negative `e`.
+/// [`Error::NoConvergence`] if the elliptic or hyperbolic solver reaches 100 steps;
+/// [`Error::NoValue`] if a solver or anomaly conversion produces a non-finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::kepler::true_from_mean;
-/// // e = 0: nu = M exactly.
-/// assert_eq!(true_from_mean(0.5_f64, 0.0), Ok(0.5));
+/// use ricemath_orbit::true_from_mean;
+/// // On a circular orbit the true and mean angles are identical.
+/// let nu = true_from_mean(core::f64::consts::FRAC_PI_2, 0.0).unwrap();
+/// assert_eq!(nu, core::f64::consts::FRAC_PI_2);
 /// ```
+///
+/// # See also
+///
+/// [`eccentric_from_mean`] returns elliptic eccentric anomaly;
+/// [`hyperbolic_from_mean`] returns hyperbolic anomaly;
+/// [`true_from_parabolic_mean`] accepts Barker's mean anomaly.
 pub fn true_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("mean_anomaly", mean_anomaly)?;
     if !(e.is_finite() && e >= T::ZERO) {
