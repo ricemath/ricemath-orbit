@@ -61,11 +61,7 @@ struct TimeEquation<T> {
 impl<T: Float> TimeEquation<T> {
     /// Returns y and the time residual. A negative y is below every positive time.
     fn sample(&self, coordinate: T) -> Result<(T, T), Error> {
-        let psi = if self.short {
-            self.short_psi(coordinate)
-        } else {
-            coordinate
-        };
+        let psi = self.psi(coordinate);
         let c2 = stumpff_c2(psi)?;
         let c3 = stumpff_c3(psi)?;
         let b = T::TWO.sqrt() * self.a;
@@ -93,9 +89,12 @@ impl<T: Float> TimeEquation<T> {
         Ok((y, value(residual)?))
     }
 
-    /// Inverts the half-angle identity on the short hyperbolic branch.
-    fn short_psi(&self, y: T) -> T {
-        let h = ((self.y0 - y).max(T::ZERO) / (T::TWO * T::TWO.sqrt() * self.a))
+    /// Converts the coordinate, inverting the half-angle identity for short transfers.
+    fn psi(&self, coordinate: T) -> T {
+        if !self.short {
+            return coordinate;
+        }
+        let h = ((self.y0 - coordinate).max(T::ZERO) / (T::TWO * T::TWO.sqrt() * self.a))
             .sqrt()
             .asinh();
         -T::from(16) * h * h
@@ -104,73 +103,63 @@ impl<T: Float> TimeEquation<T> {
     /// Brackets the zero-revolution root and applies safeguarded Illinois steps.
     fn solve(&self) -> Result<T, Error> {
         let limit = T::from(4) * T::PI * T::PI;
-        let mut hi = if self.short {
+        let hi = if self.short {
             self.y0
         } else {
             limit * (T::ONE - T::EPSILON)
         };
         let mut lo = if self.short { T::ZERO } else { -limit };
-        let mut lower = self.sample(lo)?;
         for step in 0..2000 {
-            if lower.0 < T::ZERO || lower.1 <= T::ZERO {
+            if self.sample(lo)?.1 <= T::ZERO {
                 break;
             }
             if step == 1999 {
                 return Err(no_value("Lambert time bracket limit"));
             }
             lo = lo * T::TWO;
-            lower = self.sample(lo)?;
         }
-        let mut upper = self.sample(hi)?;
-        let mut wl = lower.1;
-        let mut wh = upper.1;
+        // Endpoints hold coordinate, true residual, and Illinois weight.
+        let residual = self.sample(lo)?.1;
+        let mut lower = (lo, residual, residual);
+        let residual = self.sample(hi)?.1;
+        let mut upper = (hi, residual, residual);
         let mut previous_lower = None;
         for _ in 0..300 {
-            let width = hi - lo;
-            let magnitude = lo.abs().max(hi.abs());
-            // Resolve small coordinates relatively to preserve short-transfer y.
-            let tolerance = T::TWO * T::EPSILON * magnitude.max(T::MIN_POSITIVE);
-            if width <= tolerance {
+            let width = upper.0 - lower.0;
+            let magnitude = lower.0.abs().max(upper.0.abs()).max(T::MIN_POSITIVE);
+            // Relative resolution preserves short-transfer y near zero.
+            if width <= T::TWO * T::EPSILON * magnitude {
                 return Ok(if lower.1.abs() < upper.1.abs() {
-                    lo
+                    lower.0
                 } else {
-                    hi
+                    upper.0
                 });
             }
-            // Keep the Illinois secant away from the ends to guarantee bracket contraction.
-            let fraction = -wl / (wh - wl);
+            let fraction = -lower.2 / (upper.2 - lower.2);
             let fraction = if fraction > T::ONE / T::from(10) && fraction < T::from(9) / T::from(10)
             {
                 fraction
             } else {
                 T::HALF
             };
-            let psi = lo + fraction * width;
-            let sample = self.sample(psi)?;
-            if sample.1 == T::ZERO {
-                return Ok(psi);
+            let coordinate = lower.0 + fraction * width;
+            let residual = self.sample(coordinate)?.1;
+            if residual == T::ZERO {
+                return Ok(coordinate);
             }
-            if sample.1 < T::ZERO {
-                lo = psi;
-                lower = sample;
-                wl = sample.1;
-                wh = if previous_lower == Some(true) {
-                    wh * T::HALF
-                } else {
-                    upper.1
-                };
-                previous_lower = Some(true);
+            let is_lower = residual < T::ZERO;
+            let (replaced, retained) = if is_lower {
+                (&mut lower, &mut upper)
             } else {
-                hi = psi;
-                upper = sample;
-                wh = sample.1;
-                wl = if previous_lower == Some(false) {
-                    wl * T::HALF
-                } else {
-                    lower.1
-                };
-                previous_lower = Some(false);
-            }
+                (&mut upper, &mut lower)
+            };
+            *replaced = (coordinate, residual, residual);
+            retained.2 = if previous_lower == Some(is_lower) {
+                retained.2 * T::HALF
+            } else {
+                retained.1
+            };
+            previous_lower = Some(is_lower);
         }
         Err(Error::NoConvergence {
             reason: "Lambert time equation",
@@ -210,16 +199,7 @@ pub fn lambert<T: Float>(
     mu: T,
     direction: Direction,
 ) -> Result<Lambert<T>, Error> {
-    for (name, r) in [("r1", r1), ("r2", r2)] {
-        if r.iter().any(|x| !x.is_finite()) || r.iter().all(|x| *x == T::ZERO) {
-            return Err(invalid(name, "must have finite parts and be nonzero"));
-        }
-    }
-    for (name, x) in [("tof", tof), ("mu", mu)] {
-        if !x.is_finite() || x <= T::ZERO {
-            return Err(invalid(name, "must be finite and greater than 0"));
-        }
-    }
+    check_inputs(r1, r2, tof, mu)?;
     let n1 = value(norm(r1))?;
     let n2 = value(norm(r2))?;
     let cr = cross(r1, r2);
@@ -261,11 +241,7 @@ pub fn lambert<T: Float>(
     equation.short = a > T::ZERO && equation.sample(T::ZERO)?.1 > T::ZERO;
     let coordinate = equation.solve()?;
     let (y, _) = equation.sample(coordinate)?;
-    let psi = if equation.short {
-        equation.short_psi(y)
-    } else {
-        coordinate
-    };
+    let psi = equation.psi(coordinate);
     let g = a * (y / mu).sqrt();
     let (v1, v2) = if half_cos < T::HALF {
         // Near antipodal endpoints, resolve f/g in a radial/transverse basis.
@@ -299,4 +275,19 @@ pub fn lambert<T: Float>(
         v1: [value(x1)?, value(y1)?, value(z1)?],
         v2: [value(x2)?, value(y2)?, value(z2)?],
     })
+}
+
+/// Checks inputs in signature order before computing geometry.
+fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), Error> {
+    for (name, r) in [("r1", r1), ("r2", r2)] {
+        if r.iter().any(|x| !x.is_finite()) || r.iter().all(|x| *x == T::ZERO) {
+            return Err(invalid(name, "must have finite parts and be nonzero"));
+        }
+    }
+    for (name, x) in [("tof", tof), ("mu", mu)] {
+        if !x.is_finite() || x <= T::ZERO {
+            return Err(invalid(name, "must be finite and greater than 0"));
+        }
+    }
+    Ok(())
 }
