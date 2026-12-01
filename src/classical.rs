@@ -207,3 +207,144 @@ fn positive_angle<T: Float>(angle: T) -> T {
         angle
     }
 }
+
+/// Canonical Delaunay actions and angles of an elliptic orbit.
+///
+/// Actions have units of specific angular momentum. Angles are in radians;
+/// the mean anomaly retains the turns of the supplied true anomaly.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Delaunay<T> {
+    /// Action `sqrt(mu a)`.
+    pub big_l: T,
+    /// Action `sqrt(mu p)`.
+    pub big_g: T,
+    /// Signed action `G cos(i)`.
+    pub big_h: T,
+    /// Mean anomaly.
+    pub l: T,
+    /// Argument of periapsis.
+    pub g: T,
+    /// Longitude of the ascending node.
+    pub h: T,
+}
+
+/// Converts classical elliptic elements to Delaunay actions and angles.
+///
+/// Angular coordinates are retained even for circular or equatorial orbits.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid fields in the order `p`, `e`,
+/// `i`, `raan`, `argp`, `nu`, then `mu`. Requires finite inputs, `p, mu > 0`,
+/// `0 <= e < 1` and `0 <= i <= pi`. Returns [`Error::NoValue`] for overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::{Classical, classical::classical_to_delaunay};
+/// let c = Classical { p: 1.0_f64, e: 0.0, i: 0.0, raan: 0.0, argp: 0.0, nu: 0.5 };
+/// let d = classical_to_delaunay(c, 1.0)?;
+/// assert_eq!(d.big_l, 1.0);
+/// assert_eq!(d.l, 0.5);
+/// # Ok::<(), ricemath_orbit::Error>(())
+/// ```
+pub fn classical_to_delaunay<T: Float>(
+    elements: Classical<T>,
+    mu: T,
+) -> Result<Delaunay<T>, Error> {
+    let Classical {
+        p,
+        e,
+        i,
+        raan,
+        argp,
+        nu,
+    } = elements;
+    check_positive("p", p)?;
+    crate::error::check_elliptic_e(e)?;
+    if !(i.is_finite() && i >= T::ZERO && i.to_f64() <= core::f64::consts::PI) {
+        return Err(invalid("i", "must be finite and in [0, pi]"));
+    }
+    check_finite("raan", raan)?;
+    check_finite("argp", argp)?;
+    check_finite("nu", nu)?;
+    check_positive("mu", mu)?;
+    let big_g = value(mu.sqrt() * p.sqrt())?;
+    let big_l = value(big_g / ((T::ONE - e) * (T::ONE + e)).sqrt())?;
+    let eccentric = crate::anomaly::eccentric_from_true(nu, e)?;
+    Ok(Delaunay {
+        big_l,
+        big_g,
+        big_h: big_g * i.cos(),
+        l: crate::anomaly::mean_from_eccentric(eccentric, e)?,
+        g: argp,
+        h: raan,
+    })
+}
+
+/// Converts Delaunay actions and angles to classical elliptic elements.
+///
+/// Uses `e = sqrt((L-G)/L) sqrt(1+G/L)` and the angular momentum
+/// triangle for inclination. Angles retain their supplied turns.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid fields in the order `big_l`,
+/// `big_g`, `big_h`, `l`, `g`, `h`, then `mu`. Requires finite inputs,
+/// `L > 0`, `0 < G <= L`, `|H| <= G` and `mu > 0`.
+/// Returns [`Error::NoValue`] for overflow or an unrepresentable ellipse,
+/// or [`Error::NoConvergence`] if Kepler's equation does not converge.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::classical::{Delaunay, delaunay_to_classical};
+/// let d = Delaunay { big_l: 1.0_f64, big_g: 1.0, big_h: 1.0, l: 0.5, g: 0.0, h: 0.0 };
+/// let c = delaunay_to_classical(d, 1.0)?;
+/// assert_eq!(c.p, 1.0);
+/// assert_eq!(c.nu, 0.5);
+/// # Ok::<(), ricemath_orbit::Error>(())
+/// ```
+pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classical<T>, Error> {
+    let Delaunay {
+        big_l,
+        big_g,
+        big_h,
+        l,
+        g,
+        h,
+    } = d;
+    check_positive("big_l", big_l)?;
+    if !(big_g.is_finite() && big_g > T::ZERO && big_g <= big_l) {
+        return Err(invalid("big_g", "must be finite and in (0, L]"));
+    }
+    if !(big_h.is_finite() && big_h.abs() <= big_g) {
+        return Err(invalid("big_h", "must be finite and in [-G, G]"));
+    }
+    check_finite("l", l)?;
+    check_finite("g", g)?;
+    check_finite("h", h)?;
+    check_positive("mu", mu)?;
+    let ratio = big_g / big_l;
+    let e = ((big_l - big_g) / big_l).sqrt() * (T::ONE + ratio).sqrt();
+    if e >= T::ONE {
+        return Err(no_value(
+            "the eccentricity rounds outside the elliptic domain",
+        ));
+    }
+    let root_p = big_g / mu.sqrt();
+    let p = value(root_p * root_p)?;
+    if p <= T::ZERO {
+        return Err(no_value("the semi-latus rectum underflows"));
+    }
+    let cosine = big_h / big_g;
+    let sine = ((big_g - big_h.abs()) / big_g).sqrt() * (T::ONE + cosine.abs()).sqrt();
+    Ok(Classical {
+        p,
+        e,
+        i: sine.atan2(cosine),
+        raan: h,
+        argp: g,
+        nu: crate::kepler::true_from_mean(l, e)?,
+    })
+}
