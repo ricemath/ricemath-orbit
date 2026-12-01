@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: kepler
 module: kepler
-status: planned
+status: implemented
 row: KEPLER-EQUATION
 functions: [eccentric_from_mean, hyperbolic_from_mean, true_from_parabolic_mean, parabolic_mean_from_true, true_from_mean]
 signatures: |
