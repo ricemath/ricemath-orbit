@@ -66,40 +66,56 @@ fn pick_s<T: Copy>(s: State<T>, field: &str) -> Result<T, Error> {
         _ => Err(Error::NoValue { reason: "field" }),
     }
 }
-fn replay<T: Float + FromStr>(counts: [(usize, usize); 4]) {
-    let s = common::replay::<T, _>("equinoctial_to_state", |_, f, a| {
-        equinoctial_to_state(equinoctial(a), a[6]).and_then(|s| pick_s(s, f))
+fn replay<T: Float + FromStr>(name: &str, counts: (usize, usize)) {
+    let r = common::replay::<T, _>(name, |_, field, a| match name {
+        "equinoctial_to_state" => {
+            equinoctial_to_state(equinoctial(a), a[6]).and_then(|s| pick_s(s, field))
+        }
+        "state_to_equinoctial" => {
+            state_to_equinoctial(state(a), a[6]).and_then(|q| pick_q(q, field))
+        }
+        "classical_to_equinoctial" => {
+            classical_to_equinoctial(classical(a)).and_then(|q| pick_q(q, field))
+        }
+        "equinoctial_to_classical" => {
+            equinoctial_to_classical(equinoctial(a)).and_then(|c| pick_c(c, field))
+        }
+        _ => Err(Error::NoValue { reason: "function" }),
     })
     .unwrap();
-    let q = common::replay::<T, _>("state_to_equinoctial", |_, f, a| {
-        state_to_equinoctial(state(a), a[6]).and_then(|q| pick_q(q, f))
-    })
-    .unwrap();
-    let cq = common::replay::<T, _>("classical_to_equinoctial", |_, f, a| {
-        classical_to_equinoctial(classical(a)).and_then(|q| pick_q(q, f))
-    })
-    .unwrap();
-    let qc = common::replay::<T, _>("equinoctial_to_classical", |_, f, a| {
-        equinoctial_to_classical(equinoctial(a)).and_then(|c| pick_c(c, f))
-    })
-    .unwrap();
-    assert_eq!(
-        [
-            (s.rows, s.error_rows),
-            (q.rows, q.error_rows),
-            (cq.rows, cq.error_rows),
-            (qc.rows, qc.error_rows)
-        ],
-        counts
-    );
+    assert_eq!((r.rows, r.error_rows), counts);
 }
 #[test]
-fn replay_f64() {
-    replay::<f64>([(96, 24), (138, 24), (103, 19), (97, 19)]);
+fn replay_f64_equinoctial_to_state() {
+    replay::<f64>("equinoctial_to_state", (96, 24));
 }
 #[test]
-fn replay_f32() {
-    replay::<f32>([(96, 24), (138, 24), (98, 20), (97, 19)]);
+fn replay_f64_state_to_equinoctial() {
+    replay::<f64>("state_to_equinoctial", (138, 24));
+}
+#[test]
+fn replay_f64_classical_to_equinoctial() {
+    replay::<f64>("classical_to_equinoctial", (103, 19));
+}
+#[test]
+fn replay_f64_equinoctial_to_classical() {
+    replay::<f64>("equinoctial_to_classical", (97, 19));
+}
+#[test]
+fn replay_f32_equinoctial_to_state() {
+    replay::<f32>("equinoctial_to_state", (96, 24));
+}
+#[test]
+fn replay_f32_state_to_equinoctial() {
+    replay::<f32>("state_to_equinoctial", (138, 24));
+}
+#[test]
+fn replay_f32_classical_to_equinoctial() {
+    replay::<f32>("classical_to_equinoctial", (98, 20));
+}
+#[test]
+fn replay_f32_equinoctial_to_classical() {
+    replay::<f32>("equinoctial_to_classical", (97, 19));
 }
 
 // Independent Cartesian construction using radial and transverse classical frame vectors.
