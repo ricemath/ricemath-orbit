@@ -5,7 +5,8 @@
 //!
 //! Inputs, checked first in the order of the arguments: `r1`, `rb`, `r2`, `mu` finite and
 //! greater than 0; `bielliptic` then `rb >= max(r1, r2)`, else `InvalidInput` `"rb"`; `v`,
-//! `v1`, `v2` finite and at least 0; `angle` finite in `[0, pi]`.
+//! `v1`, `v2` finite and at least 0; `angle` finite, at least 0, and at most the `f64` value
+//! of pi (`f32::PI` is larger than that value, so it is rejected).
 //!
 //! Method (design point C11 of `PLAN.md`; each difference of two square roots is written as a
 //! quotient, so that a transfer between two near radii keeps its relative accuracy):
@@ -47,9 +48,11 @@ fn check_speed<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     }
 }
 
-/// Finite and in `[0, pi]`.
+/// Finite, at least 0, and at most the `f64` value of pi.
+///
+/// `f32::PI` is above that value, so the same bound rejects it (the f32 fixture does).
 fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
-    if angle.is_finite() && angle >= T::ZERO && angle <= T::PI {
+    if angle.is_finite() && angle >= T::ZERO && angle.to_f64() <= core::f64::consts::PI {
         Ok(())
     } else {
         Err(invalid("angle", "must be finite and in [0, pi]"))
@@ -163,13 +166,14 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
 
 /// The speed change of a plane change by `angle` at speed `v`: `2 v sin(angle / 2)`.
 ///
-/// `v` is finite and at least 0. `angle` is finite and in `[0, pi]` (radians).
+/// `v` is finite and at least 0. `angle` is finite, at least 0, and at most the `f64` value
+/// of pi (radians). `f32::PI` is above that value and is rejected.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"v"` when `v` is not finite and at least 0, or `"angle"` when
-/// `angle` is not finite and in `[0, pi]`. [`Error::NoValue`] when the result is not a finite
-/// value of the type.
+/// `angle` is not finite and in `[0, pi]` (at most the `f64` value of pi). [`Error::NoValue`]
+/// when the result is not a finite value of the type.
 ///
 /// # Example
 ///
@@ -189,13 +193,14 @@ pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
 ///
 /// `hypot(v1 - v2, 2 sqrt(v1 v2) sin(angle / 2))`. The law of cosines cancels when the angle is
 /// small and the two speeds are close (module doc). `v1` and `v2` are finite and at least 0.
-/// `angle` is finite and in `[0, pi]` (radians).
+/// `angle` is finite, at least 0, and at most the `f64` value of pi (radians). `f32::PI` is
+/// above that value and is rejected.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"v1"` or `"v2"` when that speed is not finite and at least 0, or
-/// `"angle"` when `angle` is not finite and in `[0, pi]`. [`Error::NoValue`] when the result is
-/// not a finite value of the type.
+/// `"angle"` when `angle` is not finite and in `[0, pi]` (at most the `f64` value of pi).
+/// [`Error::NoValue`] when the result is not a finite value of the type.
 ///
 /// # Example
 ///
