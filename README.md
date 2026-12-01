@@ -6,7 +6,7 @@ length and time units and angles in radians.
 
 ## What you can compute
 
-The guide links below reserve page names for the next documentation rows; these pages are planned.
+Use the [guide index and question-to-function map](docs/guide/index.md) to choose a calculation.
 
 - [Convert anomalies and solve Kepler and Barker equations](docs/guide/solve-kepler-and-barker-equations.md).
 - [Compute Stumpff functions c2 and c3](docs/guide/compute-stumpff-functions.md).

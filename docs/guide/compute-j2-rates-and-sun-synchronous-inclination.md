@@ -16,7 +16,10 @@ let target = 0.0001_f64;
 let inclination = sun_synchronous_inclination(1.0, 0.0, target, 1.0, 0.001, 1.0)?;
 let rates = j2_rates(1.0, 0.0, inclination, 1.0, 0.001, 1.0)?;
 println!("inclination = {inclination} rad");
-println!("node = {}, periapsis = {} rad/t", rates.raan_dot, rates.argp_dot);
+println!(
+    "node = {}, periapsis = {} rad/t",
+    rates.raan_dot, rates.argp_dot
+);
 println!("mean anomaly = {} rad/t", rates.mean_anomaly_dot);
 assert!(inclination > core::f64::consts::FRAC_PI_2);
 assert!((rates.raan_dot - target).abs() <= 32.0 * f64::EPSILON * target);

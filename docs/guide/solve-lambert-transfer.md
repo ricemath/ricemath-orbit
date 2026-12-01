@@ -16,7 +16,14 @@ let r2 = [0.0, 1.0, 0.0];
 let tof = core::f64::consts::FRAC_PI_2;
 let transfer = lambert(r1, r2, tof, 1.0, Direction::Prograde)?;
 println!("v1 = {:?} L/t, v2 = {:?} L/t", transfer.v1, transfer.v2);
-let arrival = propagate(State { r: r1, v: transfer.v1 }, tof, 1.0)?;
+let arrival = propagate(
+    State {
+        r: r1,
+        v: transfer.v1,
+    },
+    tof,
+    1.0,
+)?;
 assert!((transfer.v1[1] - 1.0).abs() <= 128.0 * f64::EPSILON);
 assert!((arrival.r[1] - r2[1]).abs() <= 128.0 * f64::EPSILON);
 Ok::<(), Error>(())

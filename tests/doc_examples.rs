@@ -187,16 +187,35 @@ fn guide_links_resolve_and_index_covers_readme_tasks() -> Result<(), Box<dyn std
     let guide = root.join("docs/guide");
     let index = std::fs::read_to_string(guide.join("index.md"))?;
     assert!(index.contains("## Which function do I need?"));
-    for question in ["mean anomaly", "state vector", "time of flight", "delta-v", "sun-synchronous"] {
-        assert!(index.contains(question), "missing question or synonym: {question}");
+    for question in [
+        "mean anomaly",
+        "state vector",
+        "time of flight",
+        "delta-v",
+        "sun-synchronous",
+    ] {
+        assert!(
+            index.contains(question),
+            "missing question or synonym: {question}"
+        );
     }
     let readme = std::fs::read_to_string(root.join("README.md"))?;
-    let (_, tasks) = readme.split_once("## What you can compute").ok_or("missing task group")?;
-    let (tasks, _) = tasks.split_once("## Install").ok_or("missing install section")?;
+    let (_, tasks) = readme
+        .split_once("## What you can compute")
+        .ok_or("missing task group")?;
+    let (tasks, _) = tasks
+        .split_once("## Install")
+        .ok_or("missing install section")?;
     for link in tasks.split("](docs/guide/").skip(1) {
         let (target, _) = link.split_once(')').ok_or("unterminated task link")?;
         assert!(guide.join(target).is_file(), "missing guide: {target}");
-        assert!(index.contains(&format!("]({target})")), "guide absent from index: {target}");
+        if target == "index.md" {
+            continue;
+        }
+        assert!(
+            index.contains(&format!("]({target})")),
+            "guide absent from index: {target}"
+        );
     }
     let mut pages = vec![root.join("README.md")];
     for entry in std::fs::read_dir(&guide)? {
@@ -210,8 +229,15 @@ fn guide_links_resolve_and_index_covers_readme_tasks() -> Result<(), Box<dyn std
         for link in text.split("](").skip(1) {
             let (target, _) = link.split_once(')').ok_or("unterminated link")?;
             let target = target.split('#').next().unwrap_or_default();
-            let resolved = page.parent().ok_or("missing parent")?.join(target).canonicalize()?;
-            assert!(resolved.starts_with(&root), "link leaves repository: {target}");
+            let resolved = page
+                .parent()
+                .ok_or("missing parent")?
+                .join(target)
+                .canonicalize()?;
+            assert!(
+                resolved.starts_with(&root),
+                "link leaves repository: {target}"
+            );
         }
     }
     Ok(())
@@ -226,7 +252,14 @@ fn solve_lambert_transfer_block_1() -> Result<(), ricemath_orbit::Error> {
     let tof = core::f64::consts::FRAC_PI_2;
     let transfer = lambert(r1, r2, tof, 1.0, Direction::Prograde)?;
     println!("v1 = {:?} L/t, v2 = {:?} L/t", transfer.v1, transfer.v2);
-    let arrival = propagate(State { r: r1, v: transfer.v1 }, tof, 1.0)?;
+    let arrival = propagate(
+        State {
+            r: r1,
+            v: transfer.v1,
+        },
+        tof,
+        1.0,
+    )?;
     assert!((transfer.v1[1] - 1.0).abs() <= 128.0 * f64::EPSILON);
     assert!((arrival.r[1] - r2[1]).abs() <= 128.0 * f64::EPSILON);
     Ok::<(), Error>(())
@@ -259,7 +292,10 @@ fn compute_j2_rates_and_sun_synchronous_inclination_block_1() -> Result<(), rice
     let inclination = sun_synchronous_inclination(1.0, 0.0, target, 1.0, 0.001, 1.0)?;
     let rates = j2_rates(1.0, 0.0, inclination, 1.0, 0.001, 1.0)?;
     println!("inclination = {inclination} rad");
-    println!("node = {}, periapsis = {} rad/t", rates.raan_dot, rates.argp_dot);
+    println!(
+        "node = {}, periapsis = {} rad/t",
+        rates.raan_dot, rates.argp_dot
+    );
     println!("mean anomaly = {} rad/t", rates.mean_anomaly_dot);
     assert!(inclination > core::f64::consts::FRAC_PI_2);
     assert!((rates.raan_dot - target).abs() <= 32.0 * f64::EPSILON * target);
