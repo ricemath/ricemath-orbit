@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-orbit"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Two-body orbital mechanics for f32 and f64: anomaly conversions, Kepler solvers (elliptic, hyperbolic, parabolic, universal variables), classical and modified equinoctial elements, Lambert, Hohmann and bi-elliptic transfers, plane changes and J2 secular rates; no_std, no allocation, bit-identical on every platform through libm."
