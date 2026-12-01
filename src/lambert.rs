@@ -292,33 +292,39 @@ pub fn lambert<T: Float>(
 
 /// Evaluates f/g in a radial and transverse basis near antipodal endpoints.
 fn plane_velocities<T: Float>(
-    r1: [T; 3], r2: [T; 3], psi: T, y: T, mu: T, a: T, half_cos: T,
+    r1: [T; 3],
+    r2: [T; 3],
+    psi: T,
+    y: T,
+    mu: T,
+    a: T,
+    half_cos: T,
 ) -> Result<Lambert<T>, Error> {
     let n1 = norm(r1);
     let n2 = norm(r2);
     let cr = cross(r1, r2);
     let cr_norm = norm(cr);
-        // Resolve velocities in the transfer plane. The direct f/g numerator
-        // loses its radial component near an antipodal endpoint.
-        let c = if psi >= T::ZERO {
-            (psi.sqrt() * T::HALF).cos()
-        } else {
-            ((-psi).sqrt() * T::HALF).cosh()
-        };
-        let g = a * (y / mu).sqrt();
-        let radial = c * (T::TWO * mu / y).sqrt();
-        let vr1 = T::TWO * n2 * half_cos * half_cos / g - radial;
-        let vr2 = radial - T::TWO * n1 * half_cos * half_cos / g;
-        let e1 = scale(T::ONE / n1, r1);
-        let e2 = scale(T::ONE / n2, r2);
-        let normal = scale(T::ONE / cr_norm, cr);
-        let sin_theta = cr_norm / (n1 * n2);
-        let v1 = crate::vector::add(scale(vr1, e1), scale(n2 * sin_theta / g, cross(normal, e1)));
-        let v2 = crate::vector::add(scale(vr2, e2), scale(n1 * sin_theta / g, cross(normal, e2)));
-        let [x1, y1, z1] = v1;
-        let [x2, y2, z2] = v2;
-        Ok(Lambert {
-            v1: [value(x1)?, value(y1)?, value(z1)?],
-            v2: [value(x2)?, value(y2)?, value(z2)?],
-        })
+    // Resolve velocities in the transfer plane. The direct f/g numerator
+    // loses its radial component near an antipodal endpoint.
+    let c = if psi >= T::ZERO {
+        (psi.sqrt() * T::HALF).cos()
+    } else {
+        ((-psi).sqrt() * T::HALF).cosh()
+    };
+    let g = a * (y / mu).sqrt();
+    let radial = c * (T::TWO * mu / y).sqrt();
+    let vr1 = T::TWO * n2 * half_cos * half_cos / g - radial;
+    let vr2 = radial - T::TWO * n1 * half_cos * half_cos / g;
+    let e1 = scale(T::ONE / n1, r1);
+    let e2 = scale(T::ONE / n2, r2);
+    let normal = scale(T::ONE / cr_norm, cr);
+    let sin_theta = cr_norm / (n1 * n2);
+    let v1 = crate::vector::add(scale(vr1, e1), scale(n2 * sin_theta / g, cross(normal, e1)));
+    let v2 = crate::vector::add(scale(vr2, e2), scale(n1 * sin_theta / g, cross(normal, e2)));
+    let [x1, y1, z1] = v1;
+    let [x2, y2, z2] = v2;
+    Ok(Lambert {
+        v1: [value(x1)?, value(y1)?, value(z1)?],
+        v2: [value(x2)?, value(y2)?, value(z2)?],
+    })
 }

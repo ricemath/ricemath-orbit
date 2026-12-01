@@ -141,3 +141,47 @@ fn f32_agrees_with_f64() {
         }
     }
 }
+
+// Independent integration checks transfer time as well as the endpoint invariants.
+fn integrate(mut state: [f64; 6], tof: f64) -> [f64; 6] {
+    fn derivative([x, y, z, vx, vy, vz]: [f64; 6]) -> [f64; 6] {
+        let radius = (x * x + y * y + z * z).sqrt();
+        let factor = -1.0 / (radius * radius * radius);
+        [vx, vy, vz, factor * x, factor * y, factor * z]
+    }
+    let dt = tof / 2048.0;
+    for _ in 0..2048 {
+        let k1 = derivative(state);
+        let k2 = derivative(core::array::from_fn(|i| state[i] + dt * k1[i] / 2.0));
+        let k3 = derivative(core::array::from_fn(|i| state[i] + dt * k2[i] / 2.0));
+        let k4 = derivative(core::array::from_fn(|i| state[i] + dt * k3[i]));
+        state = core::array::from_fn(|i| {
+            state[i] + dt * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]) / 6.0
+        });
+    }
+    state
+}
+
+fn check_endpoint(r2: [f64; 3], tof: f64, direction: Direction) {
+    let l = lambert([1.0, 0.0, 0.0], r2, tof, 1.0, direction).unwrap();
+    let [vx, vy, vz] = l.v1;
+    let [x, y, z, wx, wy, wz] = integrate([1.0, 0.0, 0.0, vx, vy, vz], tof);
+    assert!(norm(sub([x, y, z], r2)) < 2e-11);
+    assert!(norm(sub([wx, wy, wz], l.v2)) < 2e-11 * norm(l.v2));
+}
+
+#[test]
+fn propagation_through_cancellation_cases() {
+    for delta in [1e-4_f64, 1e-6, 1e-8] {
+        let r2 = [-delta.cos(), delta.sin(), 0.0];
+        for direction in [Direction::Prograde, Direction::Retrograde] {
+            check_endpoint(r2, 3.0, direction);
+        }
+    }
+    for angle in [0.02_f64, 0.002] {
+        let r2 = [angle.cos(), angle.sin(), 0.0];
+        for tof in [angle, angle / 100.0] {
+            check_endpoint(r2, tof, Direction::Prograde);
+        }
+    }
+}
