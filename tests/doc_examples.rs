@@ -81,3 +81,98 @@ fn readme_rust_blocks_match_runnable_tests() {
     }
     assert!(blocks > 0);
 }
+
+#[test]
+fn solve_kepler_and_barker_equations_block_1() -> Result<(), ricemath_orbit::Error> {
+    // Given a mean anomaly, when Kepler's equation is solved, then E gives M back.
+    use ricemath_orbit::{Error, eccentric_from_mean, mean_from_eccentric, true_from_mean};
+    let (m, e) = (1.0_f64, 0.5);
+    let big_e = eccentric_from_mean(m, e)?;
+    let nu = true_from_mean(m, e)?;
+    let nu_parabola = true_from_mean(1.0_f64, 1.0)?;
+    let nu_hyperbola = true_from_mean(1.0_f64, 2.0)?;
+    println!("E = {big_e} rad, nu = {nu} rad");
+    println!("parabola nu = {nu_parabola} rad, hyperbola nu = {nu_hyperbola} rad");
+    assert!((mean_from_eccentric(big_e, e)? - m).abs() < 1e-12);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn compute_stumpff_functions_block_1() -> Result<(), ricemath_orbit::Error> {
+    // Given psi = pi^2, when c2 and c3 are computed, then they match the closed forms.
+    use ricemath_orbit::{Error, stumpff_c2, stumpff_c3};
+    let pi = core::f64::consts::PI;
+    let at_zero = (stumpff_c2(0.0_f64)?, stumpff_c3(0.0_f64)?);
+    let c2 = stumpff_c2(pi * pi)?;
+    let c3 = stumpff_c3(pi * pi)?;
+    println!("c2(0) = {}, c3(0) = {}", at_zero.0, at_zero.1);
+    println!("c2(pi^2) = {c2}, c3(pi^2) = {c3}");
+    assert!((c2 - 2.0 / (pi * pi)).abs() < 1e-15);
+    assert!((c3 - 1.0 / (pi * pi)).abs() < 1e-15);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn propagate_orbit_with_universal_variables_block_1() -> Result<(), ricemath_orbit::Error> {
+    // Given a circular orbit, when propagated a quarter period, then position and speed turn.
+    use ricemath_orbit::{Error, State, propagate};
+    let start = State {
+        r: [1.0_f64, 0.0, 0.0],
+        v: [0.0, 1.0, 0.0],
+    };
+    let end = propagate(start, core::f64::consts::FRAC_PI_2, 1.0)?;
+    println!("r = {:?} L, v = {:?} L/t", end.r, end.v);
+    assert!((end.r[1] - 1.0).abs() < 1e-12);
+    assert!((end.v[0] + 1.0).abs() < 1e-12);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn convert_orbital_elements_block_1() -> Result<(), ricemath_orbit::Error> {
+    // Given a state, when converted to both element sets and back, then it returns.
+    use ricemath_orbit::{Error, State, classical_to_equinoctial, classical_to_state};
+    use ricemath_orbit::{equinoctial_to_state, state_to_classical};
+    let state = State {
+        r: [1.0_f64, 0.0, 0.0],
+        v: [0.0, 1.1, 0.1],
+    };
+    let elements = state_to_classical(state, 1.0)?;
+    let equinoctial = classical_to_equinoctial(elements)?;
+    println!("{elements:?}\n{equinoctial:?}");
+    let from_classical = classical_to_state(elements, 1.0)?;
+    let from_equinoctial = equinoctial_to_state(equinoctial, 1.0)?;
+    assert!((from_classical.v[1] - state.v[1]).abs() < 1e-12);
+    assert!((from_equinoctial.v[2] - state.v[2]).abs() < 1e-12);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_rust_blocks_match_runnable_tests() {
+    // Given guide Rust blocks, when matched with tests, then every body is run verbatim.
+    let tests = include_str!("doc_examples.rs");
+    for page in [
+        include_str!("../docs/guide/solve-kepler-and-barker-equations.md"),
+        include_str!("../docs/guide/compute-stumpff-functions.md"),
+        include_str!("../docs/guide/propagate-orbit-with-universal-variables.md"),
+        include_str!("../docs/guide/convert-orbital-elements.md"),
+    ] {
+        let mut blocks = 0;
+        for section in page.split("```rust\n").skip(1) {
+            let (body, _) = section.split_once("```").unwrap_or_default();
+            let mut indented = String::new();
+            for line in body.lines() {
+                indented.push_str("    ");
+                indented.push_str(line);
+                indented.push('\n');
+            }
+            assert_ne!(body, "");
+            assert!(
+                tests.contains(&indented),
+                "guide example differs from its test: {body}"
+            );
+            blocks += 1;
+        }
+        assert!(blocks > 0);
+        assert!(page.lines().count() <= 70, "guide page is too long");
+    }
+}
