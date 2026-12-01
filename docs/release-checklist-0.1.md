@@ -24,6 +24,7 @@ Release preparation only: nothing has been published or tagged. `publish = false
 ## Package contents
 
 Captured with `cargo package --offline --locked --list --allow-dirty`, with publishing disabled.
+
 Both `tests/fixtures/` and `tools/` **are included** in this package list. The fixture files total
 651,702 bytes (about 1 MB). The owner decides whether the published package should include them.
 

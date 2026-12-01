@@ -12,14 +12,15 @@ unsafe code, results bit-identical on every platform (all transcendental math th
 Release 0.1.0 is implemented and validated. The owner publishes the first release. Nothing is on
 crates.io yet; the crate keeps `publish = false`. See [the release checklist](docs/release-checklist-0.1.md).
 
-Every function is checked against an mpmath oracle at 60 digits and a second, independent mpmath route
+Validation uses an mpmath oracle at 60 digits and a second, independent mpmath route
 (for the propagation: numerical integration of the two-body equations), against numpy or scipy in float64
 (for the propagation: `scipy.integrate.solve_ivp`), and by properties (round trips, conservation of
 energy and angular momentum, symmetries). Each tolerance is a small multiple of the rounding unit times
 the condition scale of the row; the textbook forms fail it where their cancellation is larger than the
 condition of the problem (a small Stumpff argument, the law of cosines of a small plane change, a nearly
 equatorial inclination by `acos`; `PLAN.md` lists the cases). There is no comparison
-with another astrodynamics package yet.
+with another astrodynamics package yet. The validation report records route X coverage;
+some functions have no route X rows.
 
 ```rust
 use ricemath_orbit::{mean_from_eccentric, true_from_eccentric};
@@ -69,7 +70,7 @@ acceptance bound `k * eps * scale`. These are measured fixture results, not glob
 | `state_to_classical` | Classical elements from a state, every conic | mu > 0; nonradial state; raan, argp ∈ [0, 2 pi), nu ∈ (-pi, pi] | 8.041e-1 | 5.270e-1 |
 | `equinoctial_to_state` | State from modified equinoctial elements | p, mu > 0; finite fields; w > 0; i ≠ pi | 5.400e-1 | 5.370e-1 |
 | `state_to_equinoctial` | Modified equinoctial elements from a state | mu > 0; nonradial state; i ≠ pi; l ∈ [0, 2 pi) | 7.409e-1 | 7.931e-1 |
-| `classical_to_equinoctial` | Modified equinoctial from classical elements | p > 0; finite fields; i ≠ pi | 4.167e-1 | 2.995e-1 |
+| `classical_to_equinoctial` | Modified equinoctial from classical elements | p > 0; e ≥ 0; 0 ≤ i < pi; finite angles | 4.167e-1 | 2.995e-1 |
 | `equinoctial_to_classical` | Classical from modified equinoctial elements | p > 0; finite fields; w > 0; i ≠ pi | 4.474e-1 | 7.283e-1 |
 | `j2_rates` | First-order J2 secular node, periapsis and mean-anomaly rates | a, mu, r_eq > 0; 0 ≤ e < 1; 0 ≤ i ≤ pi; finite j2 | 2.954e-1 | 1.702e-1 |
 | `sun_synchronous_inclination` | Inclination for a specified sun-synchronous node rate | a, mu, r_eq > 0; 0 ≤ e < 1; finite rates; K ≠ 0; abs(raan_dot/K) ≤ 1 | 3.651e-1 | 4.032e-1 |
@@ -85,7 +86,7 @@ acceptance bound `k * eps * scale`. These are measured fixture results, not glob
 | `combined_plane_change` | Combined speed and plane-change velocity increment | Finite speeds ≥ 0; angle ∈ [0, pi] | 2.525e-1 | 2.161e-1 |
 | `universal_anomaly` | Universal anomaly, every conic | Finite r0, mu > 0; finite rv0, alpha, dt; no overflow | 5.375e-1 | 4.199e-1 |
 | `propagate` | Kepler propagation of a state, every conic | Finite state, dt; nonzero position; mu > 0; no overflow | 4.992e1 | 4.562e0 |
-| `stumpff_c2` | Universal-variable Stumpff function c2 | Finite psi; no result overflow (c2: about -5.24e5 f64, -9.7e3 f32) excludes lower psi | 1.702e0 | 2.199e0 |
+| `stumpff_c2` | Universal-variable Stumpff function c2 | Finite psi; no overflow (lower limit about -5.24e5 f64, -9.7e3 f32) | 1.702e0 | 2.199e0 |
 | `stumpff_c3` | Universal-variable Stumpff function c3 | Finite psi; no result overflow | 1.852e0 | 1.791e0 |
 
 ## Licence
