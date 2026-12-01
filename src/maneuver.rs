@@ -217,3 +217,108 @@ pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Erro
     let lateral = T::TWO * (v1 * v2).sqrt() * (angle * T::HALF).sin();
     value((v1 - v2).hypot(lateral))
 }
+
+/// The burn from a circular orbit of radius `r` to hyperbolic excess speed `v_inf`.
+///
+/// Returns `sqrt(v_inf^2 + 2 mu/r) - sqrt(mu/r)` as a rationalized
+/// difference, with scaled products to avoid squaring the excess speed.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonpositive or nonfinite `r` or `mu`,
+/// or negative or nonfinite `v_inf`, checked in argument order.
+/// Returns [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let dv = ricemath_orbit::maneuver::departure_delta_v(1.0_f64, 0.0, 1.0).unwrap();
+/// assert!((dv - (2.0_f64.sqrt() - 1.0)).abs() < 1e-15);
+/// ```
+pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
+    check_positive("r", r)?;
+    check_speed("v_inf", v_inf)?;
+    check_positive("mu", mu)?;
+    let circular = (mu / r).sqrt();
+    let hyperbolic = v_inf.hypot(T::TWO.sqrt() * circular);
+    let ratio = circular / hyperbolic;
+    value((v_inf * (v_inf / hyperbolic) + circular * ratio) / (T::ONE + ratio))
+}
+
+/// Two equal burn magnitudes and the elapsed time for a phasing maneuver.
+///
+/// The target leads by `phase` radians, with `abs(phase) < 2 pi`. The chaser
+/// completes `revs` ellipses of period `(2 pi revs - phase) / (revs n)`, where
+/// `n = sqrt(mu/r^3)`. The ellipse passes through radius `r`; both burns are
+/// the absolute difference between its vis-viva speed and circular speed.
+/// Logarithmic forms retain small phase angles without subtracting near speeds.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonpositive or nonfinite `r` or `mu`,
+/// nonfinite or out-of-range `phase`, or zero `revs`, in argument order.
+/// An ellipse with nonpositive period or other apsis returns `"phase"`.
+/// Returns [`Error::NoValue`] if a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let h = ricemath_orbit::maneuver::phasing(1.0_f64, 0.0, 2, 1.0).unwrap();
+/// assert_eq!(h.dv1, 0.0);
+/// assert!((h.tof - 4.0 * core::f64::consts::PI).abs() < 1e-14);
+/// ```
+pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>, Error> {
+    check_positive("r", r)?;
+    if !phase.is_finite() || phase.abs().to_f64() >= core::f64::consts::TAU {
+        return Err(invalid(
+            "phase",
+            "must be finite and have magnitude below 2 pi",
+        ));
+    }
+    if revs == 0 {
+        return Err(invalid("revs", "must be greater than 0"));
+    }
+    check_positive("mu", mu)?;
+    let [lo1, lo2, hi1, hi2] = revs.to_le_bytes();
+    let turns = T::from(u16::from_le_bytes([hi1, hi2])) * T::from(256) * T::from(256)
+        + T::from(u16::from_le_bytes([lo1, lo2]));
+    let fraction = -phase / (T::TAU * turns);
+    // r/a - 1, computed without rounding a/r to one at a small phase.
+    let gap = (-(T::TWO / T::from(3)) * fraction.ln_1p()).exp_m1();
+    if fraction <= -T::ONE || gap >= T::ONE {
+        return Err(invalid("phase", "period and other apsis must be positive"));
+    }
+    let circular = (mu / r).sqrt();
+    let dv = circular * gap.abs() / ((T::ONE - gap).sqrt() + T::ONE);
+    let tof = (T::TAU * turns - phase) * r / circular;
+    Ok(Hohmann {
+        dv1: value(dv)?,
+        dv2: value(dv)?,
+        tof: value(tof)?,
+    })
+}
+
+/// Initial target lead angle for a Hohmann rendezvous from `r1` to `r2`.
+///
+/// Returns `pi (1 - ((r1 + r2)/(2 r2))^(3/2))` in radians, without wrapping.
+/// The logarithmic form preserves the angle when the radii are nearly equal.
+/// `mu` is checked for consistency with the Hohmann inputs; the angle is independent of it.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonpositive or nonfinite `r1`, `r2`,
+/// or `mu`, checked in argument order. Returns [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// let angle = ricemath_orbit::maneuver::rendezvous_phase_angle(1.0_f64, 1.0, 1.0).unwrap();
+/// assert_eq!(angle, 0.0);
+/// ```
+pub fn rendezvous_phase_angle<T: Float>(r1: T, r2: T, mu: T) -> Result<T, Error> {
+    check_positive("r1", r1)?;
+    check_positive("r2", r2)?;
+    check_positive("mu", mu)?;
+    let offset = ((r1 - r2) / r2) * T::HALF;
+    value(-T::PI * ((T::ONE + T::HALF) * offset.ln_1p()).exp_m1())
+}
