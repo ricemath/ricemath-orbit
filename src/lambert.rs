@@ -300,6 +300,13 @@ pub fn lambert<T: Float>(
 /// variable root; false selects the smaller root. Both roots merge at the minimum.
 /// Units and direction conventions are the same as [`lambert`].
 ///
+/// # Usage
+///
+/// Supply endpoint positions in one length unit, positive flight time `tof`, and
+/// positive `mu` in the corresponding length and time units. Select the direction,
+/// number of complete revolutions, and root branch. Returned velocities use the
+/// same length unit per time unit.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid positions, time, or mu, in argument order.
@@ -314,6 +321,10 @@ pub fn lambert<T: Float>(
 ///     10.0, 1.0, Direction::Prograde, 1, false).unwrap();
 /// assert!(transfer.v1.iter().all(|v| v.is_finite()));
 /// ```
+///
+/// # See also
+///
+/// [`lambert`] solves the zero-revolution case; [`Direction`] selects the orbit direction.
 pub fn lambert_multi<T: Float>(
     r1: [T; 3],
     r2: [T; 3],

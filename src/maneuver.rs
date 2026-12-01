@@ -277,6 +277,12 @@ pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Erro
 /// Returns `sqrt(v_inf^2 + 2 mu/r) - sqrt(mu/r)` as a rationalized
 /// difference, with scaled products to avoid squaring the excess speed.
 ///
+/// # Usage
+///
+/// Supply positive circular-orbit radius `r`, nonnegative excess speed `v_inf`,
+/// and positive gravitational parameter `mu`. Use consistent length and time
+/// units; the returned burn magnitude has the same speed unit as `v_inf`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonpositive or nonfinite `r` or `mu`,
@@ -289,6 +295,11 @@ pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Erro
 /// let dv = ricemath_orbit::maneuver::departure_delta_v(1.0_f64, 0.0, 1.0).unwrap();
 /// assert!((dv - (2.0_f64.sqrt() - 1.0)).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`hohmann`] computes burns between circular orbits; [`combined_plane_change`]
+/// combines a speed change with an inclination change.
 pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_speed("v_inf", v_inf)?;
@@ -307,6 +318,13 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
 /// the absolute difference between its vis-viva speed and circular speed.
 /// Logarithmic forms retain small phase angles without subtracting near speeds.
 ///
+/// # Usage
+///
+/// Supply the shared circular-orbit radius `r`, target lead `phase` in radians,
+/// positive revolution count `revs`, and positive gravitational parameter `mu`.
+/// Use consistent length and time units. The result holds the two burn magnitudes
+/// and total flight time.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonpositive or nonfinite `r` or `mu`,
@@ -321,6 +339,11 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
 /// assert_eq!(h.dv1, 0.0);
 /// assert!((h.tof - 4.0 * core::f64::consts::PI).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`rendezvous_phase_angle`] gives the lead for a Hohmann rendezvous;
+/// [`Hohmann`] describes the returned burn magnitudes and time.
 pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>, Error> {
     check_positive("r", r)?;
     if !phase.is_finite() || phase.abs().to_f64() >= core::f64::consts::TAU {
@@ -358,6 +381,12 @@ pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>,
 /// The logarithmic form preserves the angle when the radii are nearly equal.
 /// `mu` is checked for consistency with the Hohmann inputs; the angle is independent of it.
 ///
+/// # Usage
+///
+/// Supply positive departure and target radii `r1` and `r2` in one length unit,
+/// with positive `mu` in matching length and time units. The returned angle is
+/// the target's initial lead in radians for the transfer computed by [`hohmann`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonpositive or nonfinite `r1`, `r2`,
@@ -369,6 +398,11 @@ pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>,
 /// let angle = ricemath_orbit::maneuver::rendezvous_phase_angle(1.0_f64, 1.0, 1.0).unwrap();
 /// assert_eq!(angle, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`hohmann`] computes the transfer burns and time; [`phasing`] adjusts phase
+/// while returning to the same circular orbit.
 pub fn rendezvous_phase_angle<T: Float>(r1: T, r2: T, mu: T) -> Result<T, Error> {
     check_positive("r1", r1)?;
     check_positive("r2", r2)?;
