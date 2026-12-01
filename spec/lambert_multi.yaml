@@ -1,0 +1,27 @@
+# Universal-variable multi-revolution Lambert transfers.
+name: lambert_multi
+module: lambert
+status: implemented
+row: ORBIT-LAMBERT-MULTI-REVOLUTION
+functions: [lambert_multi]
+signatures: |
+  pub fn lambert_multi<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T, direction: Direction, revs: u32, right_branch: bool) -> Result<Lambert<T>, Error>
+summary: "Lambert endpoint velocities for N full revolutions and either universal-variable branch"
+fixture: ../data/lambert_multi.tsv lambert_multi
+formula: "y = n1+n2+A(psi c3-1)/sqrt(c2); chi=sqrt(y/c2); t=(chi^3 c3+A sqrt(y))/sqrt(mu); bisect t slope for the minimum, then bisect the selected side"
+range_note: "Finite nonzero positions, positive finite time and mu; collinearity, time below minimum and unrepresentable intervals give NoValue; N=0 exactly delegates to lambert"
+citations:
+  - source: "Two-body universal-variable relations; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath findroot; independent element propagation checks r2 and v2; 128 eps C13 scale; six geometries, N=0..3, two times, directions and branches, below-minimum errors"
+    test: tests/lambert_multi.rs
+  - route: X
+    what: "Float64 time equation and scipy brentq, checked against O within 1e-6 scale"
+    test: tests/lambert_multi.rs
+  - route: P
+    what: "Zero-revolution bit equality; propagation reaches r2 within a bound from time and velocity scale; orbital period verifies revolution count; ordered input validation"
+    test: tests/lambert_multi.rs
+types: [f32, f64]
