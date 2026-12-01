@@ -10,6 +10,7 @@ where
 {
     let mut counts = [0_usize; 3];
     let mut errors = [0_usize; 3];
+    let mut cross_counts = [0_usize; 3];
     for line in text.lines().filter(|line| !line.starts_with('#')) {
         let fields: Vec<_> = line.split_whitespace().collect();
         let [
@@ -70,12 +71,14 @@ where
             "{line}: got {got}, bound {bound}"
         );
         if *cross != "-" {
+            cross_counts[index] += 1;
             let cross = cross.parse::<f64>().unwrap();
             assert!((cross - want).abs() <= 1e-6 * scale, "route X: {line}");
         }
     }
-    assert_eq!(counts, [41, 113, 42]);
-    assert_eq!(errors, [11, 14, 12]);
+    assert_eq!(counts, [41, 115, 42]);
+    assert_eq!(errors, [11, 16, 12]);
+    assert!(cross_counts.into_iter().all(|count| count >= 30));
 }
 
 #[test]

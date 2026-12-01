@@ -6,12 +6,15 @@ import argparse
 import itertools
 import pathlib
 import platform
-from collections.abc import Iterator
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
 import scipy
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MU = 398600.4418
@@ -72,7 +75,15 @@ def error_cases() -> Iterator[tuple]:
         for index, name in enumerate(names):
             bad_values = (0,) if name == "revs" else (-1, 0, float("nan"), float("inf"))
             if name == "phase":
-                bad_values = (-7, 7, 6, float("nan"), float("inf"))
+                bad_values = (
+                    -7,
+                    7,
+                    -2 * np.pi,
+                    2 * np.pi,
+                    6,
+                    float("nan"),
+                    float("inf"),
+                )
             for bad in bad_values:
                 if name == "v_inf" and bad == 0:
                     continue
@@ -106,11 +117,12 @@ def reference(function: str, variant: str, args: list[float | int]) -> list[str]
     return [mp.nstr(oracle, 65), mp.nstr(scale, 65), "32", cross_text]
 
 
-def generate(date: str, dtype: type[np.float32] | type[np.float64], name: str) -> None:
+def generate(date: str, dtype: type[np.float32 | np.float64], name: str) -> None:
     """Round inputs first, then calculate references for those exact inputs."""
     lines = [
         "# generator: tools/oracle/gen_phasing.py version 1",
-        f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
+        f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; scipy {scipy.__version__}",
         f"# date: {date}; route O: 60 digits; route X: numpy float64 closed forms",
         "# bound: abs(y-o) <= 32 eps scale; scale = abs(o) + sum abs(ai * doi/dai)",
         "# X is omitted (-) when the textbook form exceeds 1e-6 scale, per PLAN C13",
