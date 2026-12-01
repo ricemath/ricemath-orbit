@@ -254,7 +254,7 @@ impl<T: Float> TimeEquation<T> {
 /// # Usage
 ///
 /// Find endpoint velocities from two positions and a flight time; use
-/// [`crate::propagate`] when the initial velocity is already known, or
+/// [`propagate`](crate::propagate()) when the initial velocity is already known, or
 /// [`lambert_multi`] for transfers with complete revolutions.
 /// `r1` and `r2` have finite components in one length unit `L` and are nonzero;
 /// `tof` is finite and positive in `t`, and `mu` is finite and positive in `L^3/t^2`.
@@ -266,7 +266,6 @@ impl<T: Float> TimeEquation<T> {
 /// [`Error::InvalidInput`] for invalid `r1`, `r2`, `tof`, or `mu`, checked in order;
 /// [`Error::NoValue`] for collinearity, unrepresentable values, or bracket failure;
 /// [`Error::NoConvergence`] after 300 iterations without a resolved bracket.
-///
 ///
 /// # Examples
 ///
@@ -281,7 +280,7 @@ impl<T: Float> TimeEquation<T> {
 ///
 /// # See also
 ///
-/// [`lambert_multi`] permits complete revolutions; [`crate::propagate`] advances
+/// [`lambert_multi`] permits complete revolutions; [`propagate`](crate::propagate()) advances
 /// a known state; [`crate::hohmann`] plans a circular coplanar transfer.
 pub fn lambert<T: Float>(
     r1: [T; 3],
