@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: j2
 module: j2
-status: planned
+status: implemented
 row: J2-SECULAR-RATES
 functions: [j2_rates, sun_synchronous_inclination]
 signatures: |
