@@ -27,6 +27,18 @@
 //! // c2(0) = 1/2.
 //! assert_eq!(stumpff_c2(0.0_f32).unwrap(), 0.5);
 //! ```
+//!
+//! All orbital solvers are also available at the crate root:
+//!
+//! ```
+//! use ricemath_orbit::{
+//!     eccentric_from_mean, true_from_mean, universal_anomaly, propagate,
+//!     classical_to_state, state_to_classical, equinoctial_to_state, state_to_equinoctial,
+//!     classical_to_equinoctial, equinoctial_to_classical, lambert, hohmann, bielliptic,
+//!     plane_change, combined_plane_change, j2_rates, sun_synchronous_inclination,
+//!     State, Classical, Direction,
+//! };
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
