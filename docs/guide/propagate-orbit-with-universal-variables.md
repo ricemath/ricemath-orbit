@@ -64,5 +64,4 @@ They are not a global accuracy guarantee.
 
 `universal_anomaly`, `stumpff_c2`, `stumpff_c3`, `state_to_classical`.
 Pages: [Stumpff functions](compute-stumpff-functions.md),
-[orbital element conversion](convert-orbital-elements.md),
-[Lambert transfer](solve-lambert-transfer.md).
+[orbital element conversion](convert-orbital-elements.md).
