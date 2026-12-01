@@ -6,3 +6,4 @@ Plan: read AGENTS.md, PLAN.md, src/equinoctial.rs, tests/equinoctial.rs, spec/eq
 
 Next: open those files and the failing test output.
 - 2026-12-01T09:13:49Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-a24e77ada04045a8bfa0eb37aba012c4.md, spec/classical.yaml, src/classical.rs, tests/classical.rs.
+- 2026-12-01T09:14:49Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-a24e77ada04045a8bfa0eb37aba012c4.md, spec/classical.yaml, src/classical.rs, tests/classical.rs.
