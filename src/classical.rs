@@ -1,16 +1,5 @@
 //! Conversions between a state and the classical elements (with the semi-latus rectum `p`).
 //!
-//! Status: planned. Row `CLASSICAL-ELEMENTS` writes this module and its test file
-//! `tests/classical.rs`, and sets `status: implemented` in `spec/classical.yaml`. Nothing else
-//! is in this file yet.
-//!
-//! Functions to write (keep each signature exactly):
-//!
-//! ```text
-//! pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<State<T>, Error>
-//! pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<T>, Error>
-//! ```
-//!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`: `classical_to_state`
 //! (variant: the field `r_x` .. `v_z` of the result; arguments `p e i raan argp nu mu`) and
 //! `state_to_classical` (variant: the field `p`, `e`, `i`, `raan`, `argp`, `nu`; arguments
@@ -42,3 +31,179 @@
 //! The tolerance of the rows is `k = 128` times `eps` times the condition scale of the row;
 //! the scale of an angle of a nearly circular or nearly equatorial orbit is large (the angle
 //! is ill-conditioned there), and the fixtures have no result within `1e-6` of a range edge.
+
+use crate::error::{Error, check_finite, invalid, no_value, value};
+use crate::float::Float;
+use crate::types::{Classical, State};
+use crate::vector::{add, cross, dot, norm, scale, sub};
+
+/// Converts classical elements to a Cartesian state for any conic.
+///
+/// With `d = 1 + e cos(nu)`, the radius is `p / d` and the radial and transverse
+/// velocities are `sqrt(mu / p) e sin(nu)` and `sqrt(mu / p) d`.
+/// Inputs must be finite, with `p, mu > 0`, `e >= 0` and `i` in `[0, pi]`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid input, checked in field order,
+/// then `mu`. Returns [`Error::NoValue`] beyond a conic's asymptote, when
+/// `e >= 1` and `|nu| >= pi`, or when the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orbit::Classical;
+/// let elements = Classical {
+///     p: 1.0_f64, e: 0.0, i: 0.0, raan: 0.0, argp: 0.0, nu: 0.0,
+/// };
+/// let state = ricemath_orbit::classical::classical_to_state(elements, 1.0)?;
+/// // The unit circular orbit is exact at this angle.
+/// assert_eq!(state.r, [1.0, 0.0, 0.0]);
+/// assert_eq!(state.v, [0.0, 1.0, 0.0]);
+/// # Ok::<(), ricemath_orbit::Error>(())
+/// ```
+pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<State<T>, Error> {
+    let Classical {
+        p,
+        e,
+        i,
+        raan,
+        argp,
+        nu,
+    } = elements;
+    check_positive("p", p)?;
+    if !(e.is_finite() && e >= T::ZERO) {
+        return Err(invalid("e", "must be finite and at least 0"));
+    }
+    // Compare the represented input with pi before rounding pi to the input type.
+    if !(i.is_finite() && i >= T::ZERO && i.to_f64() <= core::f64::consts::PI) {
+        return Err(invalid("i", "must be finite and in [0, pi]"));
+    }
+    check_finite("raan", raan)?;
+    check_finite("argp", argp)?;
+    check_finite("nu", nu)?;
+    check_positive("mu", mu)?;
+
+    let d = T::ONE + e * nu.cos();
+    if d <= T::ZERO || (e >= T::ONE && nu.abs() >= T::PI) {
+        return Err(no_value("no point of the conic at this true anomaly"));
+    }
+    let u = value(argp + nu)?;
+    let (co, so) = (raan.cos(), raan.sin());
+    let (cu, su) = (u.cos(), u.sin());
+    let (ci, si) = (i.cos(), i.sin());
+    let radial = [co * cu - so * su * ci, so * cu + co * su * ci, su * si];
+    let transverse = [-co * su - so * cu * ci, -so * su + co * cu * ci, cu * si];
+    let k = (mu / p).sqrt();
+    let r = scale(p / d, radial);
+    let v = add(scale(k * e * nu.sin(), radial), scale(k * d, transverse));
+    check_result_vector(r)?;
+    check_result_vector(v)?;
+    Ok(State { r, v })
+}
+
+/// Converts a Cartesian state to classical elements using angular momentum.
+///
+/// Computes `h = r x v`, `p = |h|^2 / mu` and the eccentricity vector
+/// `(v x h) / mu - r / |r|`. Inclination uses `atan2(hypot(hx, hy), hz)`.
+/// Inputs must be finite, with nonzero position and `mu > 0`.
+/// The node angle is zero for an equatorial orbit; the periapsis angle is zero
+/// for exactly zero eccentricity. The returned `raan` and `argp` are in
+/// `[0, 2 pi)` and `nu` is in `(-pi, pi]`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid position, velocity or `mu`,
+/// checked in that order. Returns [`Error::NoValue`] for zero angular momentum
+/// or a result that is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orbit::State;
+/// let state = State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+/// let elements = ricemath_orbit::classical::state_to_classical(state, 1.0)?;
+/// // These elements of the unit circle are exact.
+/// assert_eq!(elements.p, 1.0);
+/// assert_eq!(elements.e, 0.0);
+/// assert_eq!(elements.i, 0.0);
+/// assert_eq!(elements.raan, 0.0);
+/// assert_eq!(elements.argp, 0.0);
+/// assert_eq!(elements.nu, 0.0);
+/// # Ok::<(), ricemath_orbit::Error>(())
+/// ```
+pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<T>, Error> {
+    let State { r, v } = state;
+    if !r.into_iter().all(Float::is_finite) || r.into_iter().all(|x| x == T::ZERO) {
+        return Err(invalid("r", "must be finite and not the zero vector"));
+    }
+    if !v.into_iter().all(Float::is_finite) {
+        return Err(invalid("v", "must be finite"));
+    }
+    check_positive("mu", mu)?;
+
+    let h = cross(r, v);
+    let hn = value(norm(h))?;
+    if hn == T::ZERO {
+        return Err(no_value("a straight-line orbit has no orbital plane"));
+    }
+    let p = value(hn * hn / mu)?;
+    let [hx, hy, hz] = h;
+    let nn = hx.hypot(hy);
+    let i = nn.atan2(hz);
+    let (raan, xhat) = if nn > T::ZERO {
+        (positive_angle(hx.atan2(-hy)), [-hy / nn, hx / nn, T::ZERO])
+    } else {
+        (T::ZERO, [T::ONE, T::ZERO, T::ZERO])
+    };
+    let yhat = cross(h.map(|x| x / hn), xhat);
+    let rn = value(norm(r))?;
+    let ev = sub(cross(v, h).map(|x| x / mu), r.map(|x| x / rn));
+    let e = value(norm(ev))?;
+    let argp = if e == T::ZERO {
+        T::ZERO
+    } else {
+        dot(ev, yhat).atan2(dot(ev, xhat))
+    };
+    let u = dot(r, yhat).atan2(dot(r, xhat));
+    let nu = u - argp;
+    let nu = if nu <= -T::PI {
+        nu + T::TAU
+    } else if nu > T::PI {
+        nu - T::TAU
+    } else {
+        nu
+    };
+    Ok(Classical {
+        p,
+        e,
+        i: value(i)?,
+        raan: value(raan)?,
+        argp: value(positive_angle(argp))?,
+        nu: value(nu)?,
+    })
+}
+
+fn check_positive<T: Float>(name: &'static str, x: T) -> Result<(), Error> {
+    if x.is_finite() && x > T::ZERO {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be finite and greater than 0"))
+    }
+}
+
+fn check_result_vector<T: Float>(v: [T; 3]) -> Result<(), Error> {
+    for x in v {
+        value(x)?;
+    }
+    Ok(())
+}
+
+fn positive_angle<T: Float>(angle: T) -> T {
+    if angle < T::ZERO {
+        let wrapped = angle + T::TAU;
+        if wrapped >= T::TAU { T::ZERO } else { wrapped }
+    } else {
+        angle
+    }
+}
