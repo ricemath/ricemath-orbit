@@ -121,8 +121,10 @@ def generate(date: str, dtype: type[np.float32 | np.float64], name: str) -> None
     """Round inputs first, then calculate references for those exact inputs."""
     lines = [
         "# generator: tools/oracle/gen_phasing.py version 1",
-        f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-        f"numpy {np.__version__}; scipy {scipy.__version__}",
+        (
+            f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}"
+        ),
         f"# date: {date}; route O: 60 digits; route X: numpy float64 closed forms",
         "# bound: abs(y-o) <= 32 eps scale; scale = abs(o) + sum abs(ai * doi/dai)",
         "# X is omitted (-) when the textbook form exceeds 1e-6 scale, per PLAN C13",
