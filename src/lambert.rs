@@ -111,17 +111,15 @@ impl<T: Float> TimeEquation<T> {
         };
         let mut lo = if self.short { T::ZERO } else { -limit };
         let mut lower = self.sample(lo)?;
-        let mut bracketed = false;
-        for _ in 0..2000 {
+        for step in 0..2000 {
             if lower.0 < T::ZERO || lower.1 <= T::ZERO {
-                bracketed = true;
                 break;
+            }
+            if step == 1999 {
+                return Err(no_value("Lambert time bracket limit"));
             }
             lo = lo * T::TWO;
             lower = self.sample(lo)?;
-        }
-        if !bracketed {
-            return Err(no_value("Lambert time bracket limit"));
         }
         let mut upper = self.sample(hi)?;
         let mut wl = lower.1;
@@ -130,8 +128,7 @@ impl<T: Float> TimeEquation<T> {
         for _ in 0..300 {
             let width = hi - lo;
             let magnitude = lo.abs().max(hi.abs());
-            // A small positive psi also needs relative resolution: an absolute
-            // epsilon in psi can be a large fraction of a short transfer's y.
+            // Resolve small coordinates relatively to preserve short-transfer y.
             let tolerance = T::TWO * T::EPSILON * magnitude.max(T::MIN_POSITIVE);
             if width <= tolerance {
                 return Ok(if lower.1.abs() < upper.1.abs() {
@@ -183,19 +180,16 @@ impl<T: Float> TimeEquation<T> {
 
 /// Velocities at the ends of a transfer without a full revolution.
 ///
-/// Solves the universal-variable time equation using Stumpff functions, then returns
-/// `v1 = (r2 - f r1) / g` and `v2 = (gdot r2 - r1) / g`. The direction selects the
-/// sign of angular momentum about the z axis. The module doc describes the method.
-/// Each position must have finite components and a nonzero norm; `tof` and `mu` must
-/// be finite and positive. Units must be consistent: positions in L, time in t,
-/// and `mu` in L^3/t^2.
+/// Solves the universal-variable time equation, returning `v1 = (r2 - f r1) / g`
+/// and `v2 = (gdot r2 - r1) / g`. Direction selects angular momentum about z.
+/// Positions must be finite and nonzero; `tof` and `mu` finite and positive.
+/// Units must agree: position L, time t, `mu` L^3/t^2. Method in the module doc.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `r1`, `r2`, `tof`, or `mu`, checked in
-/// that order. Returns [`Error::NoValue`] for collinear positions, an unrepresentable
-/// intermediate or result, or failure to bracket the time. Returns
-/// [`Error::NoConvergence`] if 300 iterations do not resolve the root bracket.
+/// [`Error::InvalidInput`] for invalid `r1`, `r2`, `tof`, or `mu`, checked in order;
+/// [`Error::NoValue`] for collinearity, unrepresentable values, or bracket failure;
+/// [`Error::NoConvergence`] after 300 iterations without a resolved bracket.
 ///
 /// # Example
 ///

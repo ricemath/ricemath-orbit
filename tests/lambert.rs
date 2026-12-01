@@ -109,24 +109,16 @@ fn invalid_and_collinear_inputs() {
         ));
     }
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            lambert(r1, r2, bad, 1.0, Direction::Prograde),
-            Err(Error::InvalidInput { name: "tof", .. })
-        ));
-        assert!(matches!(
-            lambert(r1, r2, 1.0, bad, Direction::Prograde),
-            Err(Error::InvalidInput { name: "mu", .. })
-        ));
+        for (tof, mu, expected) in [(bad, 1.0, "tof"), (1.0, bad, "mu")] {
+            assert!(matches!(lambert(r1, r2, tof, mu, Direction::Prograde),
+                Err(Error::InvalidInput { name, .. }) if name == expected));
+        }
     }
     for bad in [[0.0; 3], [1.0, f64::NAN, 0.0], [0.0, 1.0, f64::INFINITY]] {
-        assert!(matches!(
-            lambert(bad, bad, 0.0, 0.0, Direction::Prograde),
-            Err(Error::InvalidInput { name: "r1", .. })
-        ));
-        assert!(matches!(
-            lambert(r1, bad, 0.0, 0.0, Direction::Prograde),
-            Err(Error::InvalidInput { name: "r2", .. })
-        ));
+        for (a, b, expected) in [(bad, bad, "r1"), (r1, bad, "r2")] {
+            assert!(matches!(lambert(a, b, 0.0, 0.0, Direction::Prograde),
+                Err(Error::InvalidInput { name, .. }) if name == expected));
+        }
     }
 }
 
