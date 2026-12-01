@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 import platform
 import sys
-from dataclasses import dataclass
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 import mpmath as mp
@@ -77,7 +77,9 @@ class Problem:
                 scales[j] += abs((vplus[j] - vminus[j]) / (2 * delta) - vp[j] * dt / slope)
         return scales
 
-    def cross_check(self, args: list[mp.mpf], interval: tuple[mp.mpf, mp.mpf]) -> list[mp.mpf]:
+    def cross_check(
+        self, args: list[mp.mpf], interval: tuple[mp.mpf, mp.mpf],
+    ) -> list[float]:
         """Route X: float64 time equation with scipy brentq."""
         n1, n2, a = map(float, self.parts(args))
         mu, tof = float(args[7]), float(args[6])
@@ -92,7 +94,13 @@ class Problem:
         edge = 1e-6
         lo, hi = lo + edge, hi - edge
         psi = brentq(time, lo, hi, xtol=1e-12)
-        return self.velocities(mp.mpf(psi), args)
+        s = np.sqrt(psi)
+        c2, c3 = (1 - np.cos(s)) / psi, (s - np.sin(s)) / s**3
+        y = n1 + n2 + a * (psi * c3 - 1) / np.sqrt(c2)
+        g = a * np.sqrt(y / mu)
+        r1, r2 = np.array(args[:3], dtype=float), np.array(args[3:6], dtype=float)
+        return [*list((r2 - (1 - y / n1) * r1) / g),
+                *list(((1 - y / n2) * r2 - r1) / g)]
 
 
 def rows(problem: Problem, args: list[mp.mpf], interval: tuple[mp.mpf, mp.mpf]) -> Iterator[str]:
@@ -139,8 +147,10 @@ def generate(dtype: Callable) -> Iterator[str]:
                         args[6] = mp.mpf(float(dtype(minimum_time / 2)))
                         direction = "prograde" if prograde else "retrograde"
                         yield "\t".join(["lambert_multi", direction + "/v1_x",
-                                         ",".join(map(str, args[:3])), ",".join(map(str, args[3:6])),
-                                         str(args[6]), str(args[7]), direction, str(revs), str(int(right)),
+                                         ",".join(map(str, args[:3])),
+                                         ",".join(map(str, args[3:6])),
+                                         str(args[6]), str(args[7]), direction,
+                                         str(revs), str(int(right)),
                                          "NoValue", "-", "-", "128", "-"])
 
 

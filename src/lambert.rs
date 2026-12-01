@@ -136,9 +136,9 @@ impl<T: Float> TimeEquation<T> {
             if mid <= lo || mid >= hi {
                 return Ok(if lo <= low {
                     hi
-                } else if hi >= high {
-                    lo
-                } else if self.multi_sample(lo)?.1.abs() < self.multi_sample(hi)?.1.abs() {
+                } else if hi >= high
+                    || self.multi_sample(lo)?.1.abs() < self.multi_sample(hi)?.1.abs()
+                {
                     lo
                 } else {
                     hi
@@ -397,6 +397,11 @@ fn transfer<T: Float>(
             sub(scale(gdot, r2), r1).map(|v| v / g),
         )
     };
+    checked_velocities(v1, v2)
+}
+
+/// Rejects unrepresentable endpoint components.
+fn checked_velocities<T: Float>(v1: [T; 3], v2: [T; 3]) -> Result<Lambert<T>, Error> {
     let [x1, y1, z1] = v1;
     let [x2, y2, z2] = v2;
     Ok(Lambert {
