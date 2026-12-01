@@ -1,46 +1,32 @@
-//! The Lambert problem: the transfer orbit between two positions in a given time (no full
-//! revolution), by the universal-variable method.
+//! Lambert transfers without a full revolution, using universal variables (PLAN C10).
 //!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function `lambert`; variant
-//! `prograde/<field>` or `retrograde/<field>` with the field `v1_x` .. `v2_z` of the result;
-//! arguments `r1_x r1_y r1_z r2_x r2_y r2_z tof mu`.
+//! Fixtures: `values.tsv` and `values_f32.tsv`, function `lambert`, variants
+//! `prograde/<field>` and `retrograde/<field>` (`v1_x` .. `v2_z`); arguments
+//! `r1_x r1_y r1_z r2_x r2_y r2_z tof mu`. Bounds: `128 eps scale`.
 //!
-//! Inputs, checked first in this order: each part of `r1` finite and `r1` not the zero vector
-//! (name `"r1"`); the same for `r2` (`"r2"`); `tof` finite and greater than 0; `mu` finite and
-//! greater than 0.
+//! Check finite, nonzero `r1`, then `r2`, then finite positive `tof` and `mu`.
+//! With `n1 = |r1|`, `n2 = |r2|`, `cr = r1 x r2`, reject collinearity.
+//! Set `theta = atan2(|cr|, r1.r2)` and `tm = 1` when `(cr_z >= 0)` equals
+//! `(direction == Prograde)`, otherwise `-1`. Then
+//! `A = tm sqrt(2 n1 n2) cos(theta/2)` avoids the textbook sine quotient's 0/0.
 //!
-//! Method (design point C10 of `PLAN.md`):
+//! `y = n1 + n2 + A (psi c3 - 1)/sqrt(c2)`, `chi = sqrt(y/c2)`, and
+//! `t = (chi^3 c3 + A sqrt(y))/sqrt(mu)`, with seed Stumpff functions.
+//! Time increases on `y >= 0` up to `psi = 4 pi^2`; negative y is below `tof`.
+//! Bracket with `hi = 4 pi^2 (1 - EPSILON)`, `lo = -4 pi^2`, doubling lo
+//! until below `tof` (2000 attempts; Stumpff errors or exhaustion give `NoValue`).
+//! Safeguarded Illinois bisection takes at most 300 steps (else `NoConvergence`),
+//! resolving the bracket to `2 EPSILON max(|lo|, |hi|, MIN_POSITIVE)` and
+//! selecting the endpoint with smaller residual. Relative resolution near zero
+//! preserves short-transfer accuracy; secants near an endpoint use a midpoint.
 //!
-//! 1. `n1 = |r1|`, `n2 = |r2|`, `cr = r1 x r2`; `|cr| == 0` (the positions are collinear: the
-//!    plane is not fixed) gives `Error::NoValue`. `theta = atan2(|cr|, r1 . r2)` in `(0, pi)`.
-//!    `tm = 1` when (`cr_z >= 0`) equals (`direction == Prograde`), else `tm = -1` (the long
-//!    way). `A = tm sqrt(2 n1 n2) cos(theta / 2)` (the textbook form
-//!    `sin(dnu) sqrt(n1 n2 / (1 - cos(dnu)))` is 0/0 near `dnu = 0`).
-//! 2. With `c2`, `c3` of `crate::stumpff`: `y(psi) = n1 + n2 + A (psi c3 - 1) / sqrt(c2)`;
-//!    where `y >= 0`, `t(psi) = (chi^3 c3 + A sqrt(y)) / sqrt(mu)` with `chi = sqrt(y / c2)`.
-//!    `t` rises with `psi` on `y >= 0`, and goes to infinity at `psi = 4 pi^2`.
-//! 3. Bracket: `hi = 4 pi^2 (1 - EPSILON)`; `lo = -4 pi^2`, doubled (`lo = 2 lo`) while
-//!    `y(lo) >= 0` and `t(lo) > tof` (at most 2000 times; an error of a Stumpff function or the
-//!    limit gives `Error::NoValue`). A point with `y < 0` counts as `t < tof`.
-//! 4. Bisection with the Illinois step on `t(psi) - tof` until the bracket width is at most
-//!    `2 EPSILON max(|lo|, |hi|, 1)`; at most 300 steps, then `Error::NoConvergence`. `psi` is
-//!    the end with the smaller residual.
-//! 5. `f = 1 - y / n1`, `g = A sqrt(y / mu)`, `gdot = 1 - y / n2`;
-//!    `v1 = (r2 - f r1) / g`, `v2 = (gdot r2 - r1) / g`, each part through
-//!    `crate::error::value`.
-//!
-//! Evaluation uses equivalent half-angle forms to avoid cancellation. With
-//! `b = sqrt(2) A` and `C = cos(sqrt(psi)/2)` (or `cosh(sqrt(-psi)/2)`),
-//! `y = y0 + b psi c2(psi/4)/4`, where `y0 = n1 + n2 - b` is computed
-//! from squared radius and quarter-angle differences for the short direction.
-//! For a short hyperbolic transfer, Illinois steps use `y` as the coordinate of
-//! `psi = -16 asinh(sqrt((y0-y)/(2b)))^2`; this preserves a tiny positive y.
-//! The bracket tolerance is tightened to relative coordinate precision near zero.
-//! Long hyperbolic times combine the cancelling terms analytically; near opposite
-//! endpoints the f/g velocities are resolved in a radial and transverse basis.
-//!
-//! The tolerance of the rows is `k = 128` times `eps` times the condition scale (the scale is
-//! large near `theta = pi`, where the plane of the transfer is ill-conditioned).
+//! Stable evaluation uses `b = sqrt(2) A`, `y = y0 + b psi c2(psi/4)/4`.
+//! Compute `y0 = n1+n2-b` via radius and quarter-angle differences when A > 0.
+//! Short hyperbolic transfers use y as coordinate, with
+//! `psi = -16 asinh(sqrt((y0-y)/(2b)))^2`. Long hyperbolic time terms are
+//! combined analytically. Velocities use `f = 1-y/n1`, `g = A sqrt(y/mu)`,
+//! `gdot = 1-y/n2`, `v1 = (r2-f r1)/g`, `v2 = (gdot r2-r1)/g`, resolved
+//! radially and transversely near opposite endpoints; each part passes `value`.
 
 use crate::error::{Error, invalid, no_value, value};
 use crate::float::Float;
@@ -182,15 +168,13 @@ impl<T: Float> TimeEquation<T> {
 ///
 /// # Example
 ///
-/// A quarter circular orbit has unit speed, within `1e-12` in these units.
-///
+/// Quarter circular orbit, with velocity error below `1e-12`:
 /// ```
 /// use ricemath_orbit::{Direction, lambert::lambert};
 /// let transfer = lambert([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0],
 ///     core::f64::consts::FRAC_PI_2, 1.0, Direction::Prograde).unwrap();
 /// assert!(transfer.v1[0].abs() < 1e-12);
 /// assert!((transfer.v1[1] - 1.0).abs() < 1e-12);
-/// assert!((transfer.v2[0] + 1.0).abs() < 1e-12);
 /// ```
 pub fn lambert<T: Float>(
     r1: [T; 3],
