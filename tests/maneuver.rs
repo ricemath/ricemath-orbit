@@ -123,7 +123,7 @@ fn equal_orbit_burns_are_zero() {
     for (r, mu) in [
         (1.0, 1.0),
         (6.6, 1.0),
-        (7_000.0, 398_600.4418),
+        (7_000.0, 398_600.441_8),
         (42_164.0, 1.0),
     ] {
         let h = hohmann(r, r, mu).unwrap();
@@ -137,7 +137,7 @@ fn equal_orbit_burns_are_zero() {
 fn reversed_transfer_negates_burns() {
     let tol = 4.0 * f64::EPSILON;
     for (r1, r2) in [(1.0, 6.6), (7_000.0, 42_164.0), (2.0, 1.5)] {
-        for mu in [1.0, 398_600.4418] {
+        for mu in [1.0, 398_600.441_8] {
             let up = hohmann(r1, r2, mu).unwrap();
             let down = hohmann(r2, r1, mu).unwrap();
             assert!(
@@ -162,7 +162,7 @@ fn reversed_transfer_negates_burns() {
 fn bielliptic_with_rb_at_r2_is_hohmann() {
     let tol = 1e-14;
     for (r1, r2) in [(1.0, 1.0), (1.0, 6.6), (7_000.0, 42_164.0), (1.5, 2.0)] {
-        for mu in [1.0, 398_600.4418] {
+        for mu in [1.0, 398_600.441_8] {
             let h = hohmann(r1, r2, mu).unwrap();
             let b = bielliptic(r1, r2, r2, mu).unwrap();
             assert!(within(b.dv1, h.dv1, tol), "dv1 r1={r1} r2={r2}");
@@ -209,7 +209,7 @@ fn combined_plane_change_bounds() {
         for &v2 in &speeds {
             for &angle in &angles {
                 let combined = combined_plane_change(v1, v2, angle).unwrap();
-                let parts = (v1 - v2).abs() + plane_change(v1.min(v2), angle).unwrap() * 1.0000001;
+                let parts = (v1 - v2).abs() + plane_change(v1.min(v2), angle).unwrap() * 1.000_000_1;
                 assert!(
                     combined <= parts,
                     "v1={v1} v2={v2} angle={angle}: {combined} > {parts}"
@@ -230,7 +230,7 @@ fn bad_inputs() {
         plane_change(1.0, 4.0),
         Err(Error::InvalidInput { name: "angle", .. })
     ));
-    let pi = f32::consts::PI;
+    let pi = core::f32::consts::PI;
     assert!(plane_change(1.0_f32, pi).is_ok());
     let above = f32::from_bits(pi.to_bits() + 1);
     assert!(matches!(
