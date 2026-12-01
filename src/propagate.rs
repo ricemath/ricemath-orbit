@@ -60,12 +60,7 @@ fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 
 /// Each part of `v` finite.
 fn check_parts<T: Float>(name: &'static str, v: [T; 3]) -> Result<(), Error> {
-    let [x, y, z] = v;
-    if x.is_finite() && y.is_finite() && z.is_finite() {
-        Ok(())
-    } else {
-        Err(invalid(name, "must be finite"))
-    }
+    v.iter().try_for_each(|&x| check_finite(name, x))
 }
 
 /// Both strictly positive, or both strictly negative. Zero has no sign.
@@ -113,7 +108,7 @@ fn residual<T: Float>(c: &Coeff<T>, chi: T) -> Result<(T, T), Error> {
 
 /// `[lo, hi]` with `F(lo)` on the side of `-dt` and `F(hi)` off that side.
 fn open_bracket<T: Float>(c: &Coeff<T>) -> Result<(T, T), Error> {
-    let unbounded = || no_value("the universal anomaly bracket is not finite");
+    let unbounded = || no_value("the bracket is not finite");
     let mut lo = T::ZERO;
     let mut hi = c.target / c.r0;
     // A huge first guess sits past the range of the Stumpff functions: halve it.
@@ -189,24 +184,16 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
     })
 }
 
-/// The universal anomaly `chi` for a time step `dt`.
-///
-/// `chi` solves
-/// `(rv0 / sqrt(mu)) chi^2 c2 + (1 - alpha r0) chi^3 c3 + r0 chi = sqrt(mu) dt`,
-/// with `psi = alpha chi^2` and the Stumpff functions `c2(psi)` and `c3(psi)`.
-/// The derivative is the radius
-/// `chi^2 c2 + (rv0 / sqrt(mu)) chi (1 - psi c3) + r0 (1 - psi c2)`.
-///
-/// `r0` and `mu` are finite and greater than 0. `rv0`, `alpha` and `dt` are finite.
-/// `dt = 0` gives 0. The root is a safeguarded Newton iteration on a doubling bracket
-/// (at most 2000 doublings and 200 steps; module doc).
+/// The universal anomaly `chi` for a time step `dt`: the root of
+/// `(rv0 / sqrt(mu)) chi^2 c2 + (1 - alpha r0) chi^3 c3 + r0 chi = sqrt(mu) dt`
+/// with `psi = alpha chi^2` (module doc). `r0` and `mu` are finite and greater than 0;
+/// `rv0`, `alpha` and `dt` are finite. `dt = 0` gives 0.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] when an input is outside its domain. The name is the first
-/// failing argument, in the order `r0`, `rv0`, `alpha`, `dt`, `mu`. [`Error::NoValue`]
-/// when the bracket does not close, when a Stumpff value is not finite, or when the result
-/// is not finite. [`Error::NoConvergence`] when the Newton steps do not meet the stop rule.
+/// [`Error::InvalidInput`] for the first bad argument (order `r0`, `rv0`, `alpha`, `dt`,
+/// `mu`). [`Error::NoValue`] when the bracket does not close or a value is not finite.
+/// [`Error::NoConvergence`] when the Newton steps do not meet the stop rule.
 ///
 /// # Example
 ///
@@ -271,28 +258,18 @@ fn new_state<T: Float>(state: State<T>, r0: T, mu: T, dt: T) -> Result<State<T>,
     })
 }
 
-/// The state at time `dt` from `state`, for every conic, by the universal variable.
-///
-/// With `r0 = |r|`, `rv0 = r . v`, `alpha = 2 / r0 - (v . v) / mu`,
-/// `chi` from [`universal_anomaly`] and `psi = alpha chi^2`:
-/// `f = 1 - chi^2 c2 / r0`,
-/// `g = chi (r0 (1 - psi c3) + (rv0 / sqrt(mu)) chi c2) / sqrt(mu)`,
-/// `fdot = sqrt(mu) chi (psi c3 - 1) / (r0 |r1|)`,
-/// `gdot = 1 - chi^2 c2 / |r1|`,
-/// `r1 = f r + g v` and `v1 = fdot r + gdot v`.
-///
-/// The textbook `g = dt - chi^3 c3 / sqrt(mu)` subtracts two large terms after many
-/// revolutions; this `g` does not. A state with `dt = 0` comes back with the same bits.
-///
-/// Each part of `state.r` is finite and `state.r` is not the zero vector. Each part of
-/// `state.v` is finite. `dt` is finite. `mu` is finite and greater than 0.
+/// The state at time `dt` from `state`, for every conic, by the universal variable:
+/// `r1 = f r + g v` and `v1 = fdot r + gdot v` with `chi` from [`universal_anomaly`],
+/// `f = 1 - chi^2 c2 / r0`, the stable `g = chi (r0 (1 - psi c3) + (rv0 / sqrt(mu)) chi c2)
+/// / sqrt(mu)`, `fdot = sqrt(mu) chi (psi c3 - 1) / (r0 |r1|)`, `gdot = 1 - chi^2 c2 / |r1|`.
+/// `state.r` is finite and not zero, `state.v` and `dt` are finite, `mu > 0`.
+/// `dt = 0` returns the same bits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain. The name is `"r"`, `"v"`,
-/// `"dt"` or `"mu"`, the first failure in that order. [`Error::NoValue`] when the
-/// universal anomaly has no finite value or a part of the new state is not finite.
-/// [`Error::NoConvergence`] when `chi` does not converge.
+/// [`Error::InvalidInput`] named `"r"`, `"v"`, `"dt"` or `"mu"` (first failure in that
+/// order). [`Error::NoValue`] when a value is not finite. [`Error::NoConvergence`] when
+/// `chi` does not converge.
 ///
 /// # Example
 ///
