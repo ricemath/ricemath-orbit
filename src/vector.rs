@@ -7,6 +7,30 @@
 use crate::float::Float;
 
 /// The sum `a + b`.
+///
+/// # Usage
+///
+/// Use it to add two vectors part by part; for a difference use [`sub`].
+/// Both inputs must have the same unit (for example both a length `L`) and the same frame.
+/// There is no range check: `NaN` and infinite parts follow the float arithmetic.
+/// `f32` and `f64` both work; the result has the type of the inputs.
+/// Common mistake: adding a velocity (`L / t`) to a position without first using [`scale`]
+/// to multiply it by a time.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::vector::add;
+///
+/// let position = [7000.0_f64, 0.0, 0.0];
+/// let step = [0.0, 75.0, -5.0];
+/// assert_eq!(add(position, step), [7000.0, 75.0, -5.0]);
+/// ```
+///
+/// # See also
+///
+/// - [`sub`]: the difference `a - b`.
+/// - [`scale`]: multiplies a vector by a number.
 #[must_use]
 pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -14,6 +38,30 @@ pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 }
 
 /// The difference `a - b`.
+///
+/// # Usage
+///
+/// Use it for a relative vector or a change, for example a velocity change; for a sum use
+/// [`add`].
+/// Both inputs must have the same unit and the same frame; the result has that unit.
+/// There is no range check: `NaN` and infinite parts follow the float arithmetic.
+/// Nearly equal inputs lose relative precision; prefer `f64` over `f32` then.
+/// Common mistake: swapping the arguments, which reverses the sign (use `sub(new, old)`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::vector::sub;
+///
+/// let before = [0.0_f64, 7.5, 0.0];
+/// let after = [0.0, 7.75, 0.5];
+/// assert_eq!(sub(after, before), [0.0, 0.25, 0.5]);
+/// ```
+///
+/// # See also
+///
+/// - [`add`]: the sum `a + b`.
+/// - [`norm`]: the length of the difference, for example the size of a velocity change.
 #[must_use]
 pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -21,6 +69,29 @@ pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 }
 
 /// The product `s a`.
+///
+/// # Usage
+///
+/// Use it to multiply each part of a vector by one number; to combine two vectors use [`add`],
+/// [`sub`], [`dot`] or [`cross`].
+/// The unit of the result is the unit of `s` times the unit of `a` (for example `t` times
+/// `L / t` gives `L`).
+/// There is no range check; a product too large for the type becomes infinite, sooner in `f32`.
+/// Common mistake: a time `s` in a unit other than the time unit of the velocity.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::vector::scale;
+///
+/// let velocity = [0.0_f64, 7.5, -0.5];
+/// assert_eq!(scale(10.0, velocity), [0.0, 75.0, -5.0]);
+/// ```
+///
+/// # See also
+///
+/// - [`add`]: adds the scaled vector to another vector.
+/// - [`norm`]: the length, which `scale` by its reciprocal turns into a unit vector.
 #[must_use]
 pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3] {
     let [ax, ay, az] = a;
@@ -28,6 +99,30 @@ pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3] {
 }
 
 /// The dot product `ax bx + ay by + az bz`, summed in this order.
+///
+/// # Usage
+///
+/// Use it for a projection or a test of perpendicular vectors; for the normal of the two
+/// vectors use [`cross`], and for a length use [`norm`].
+/// The inputs must share a frame; the unit of the result is the product of their units.
+/// There is no scaling: large or small parts can overflow or underflow, sooner in `f32`.
+/// Common mistakes: reading the result as a cosine without dividing by both norms; testing a
+/// rounded result for exact zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::vector::dot;
+///
+/// let position = [7000.0_f64, 0.0, 0.0];
+/// let velocity = [0.5, 7.5, 0.0];
+/// assert_eq!(dot(position, velocity), 3500.0);
+/// ```
+///
+/// # See also
+///
+/// - [`cross`]: the vector product of the same two inputs.
+/// - [`norm`]: `sqrt(dot(a, a))` with scaling against overflow and underflow.
 #[must_use]
 pub fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -35,6 +130,30 @@ pub fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
 }
 
 /// The cross product `a x b`.
+///
+/// # Usage
+///
+/// Use it for a vector perpendicular to both inputs, for example the specific angular
+/// momentum `r x v`; for the scalar product use [`dot`].
+/// The inputs must share a frame; the unit of the result is the product of their units.
+/// Parallel inputs give a zero vector in exact arithmetic, so no direction is defined.
+/// Nearly parallel inputs lose relative precision; prefer `f64` over `f32` then.
+/// Common mistake: swapping the arguments, which reverses the sign (`v x r` is not `r x v`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::vector::cross;
+///
+/// let position = [7000.0_f64, 0.0, 0.0];
+/// let velocity = [0.0, 7.5, 0.0];
+/// assert_eq!(cross(position, velocity), [0.0, 0.0, 52500.0]);
+/// ```
+///
+/// # See also
+///
+/// - [`dot`]: the scalar product of the same two inputs.
+/// - [`norm`]: the length of the result.
 #[must_use]
 pub fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -46,6 +165,28 @@ pub fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 /// Method: `m` is the largest absolute part; the result is `m sqrt((ax/m)^2 + (ay/m)^2 +
 /// (az/m)^2)`, and 0 when `m` is 0. `NaN` when a part is `NaN`; infinite when a part is
 /// infinite.
+///
+/// # Usage
+///
+/// Use it for the length of a vector, such as a radius or a speed, in the unit of the parts.
+/// Prefer it to `sqrt(dot(a, a))` (see [`dot`]), which can overflow or underflow.
+/// Any parts are accepted; a `NaN` part gives `NaN`, even beside an infinite part.
+/// `f32` and `f64` both work, but a length above the largest value of the type is infinite.
+/// Common mistake: using a zero length as a divisor to make a unit vector.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::vector::norm;
+///
+/// assert_eq!(norm([3.0_f64, 4.0, 12.0]), 13.0);
+/// ```
+///
+/// # See also
+///
+/// - [`dot`]: the scalar product, without the scaling.
+/// - [`sub`]: gives the vector between two points, whose norm is their distance.
+/// - [`scale`]: divides a vector by its length when called with the reciprocal.
 #[must_use]
 pub fn norm<T: Float>(a: [T; 3]) -> T {
     let [ax, ay, az] = a;
