@@ -60,5 +60,4 @@ These figures hold for the tested rows. They are not a global accuracy guarantee
 
 `universal_anomaly`, `propagate`, `lambert` use these functions.
 Pages: [universal-variable propagation](propagate-orbit-with-universal-variables.md),
-[Lambert transfer](solve-lambert-transfer.md),
 [Kepler and Barker equations](solve-kepler-and-barker-equations.md).

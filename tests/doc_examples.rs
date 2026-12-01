@@ -147,38 +147,6 @@ fn convert_orbital_elements_block_1() -> Result<(), ricemath_orbit::Error> {
 }
 
 #[test]
-fn solve_lambert_transfer_block_1() -> Result<(), ricemath_orbit::Error> {
-    // Given a quarter circle, when Lambert's problem is solved, then the speeds are circular.
-    use ricemath_orbit::{Direction, Error, lambert};
-    let r1 = [1.0_f64, 0.0, 0.0];
-    let r2 = [0.0, 1.0, 0.0];
-    let tof = core::f64::consts::FRAC_PI_2;
-    let transfer = lambert(r1, r2, tof, 1.0, Direction::Prograde)?;
-    println!("v1 = {:?} L/t, v2 = {:?} L/t", transfer.v1, transfer.v2);
-    // This is a quarter of the unit circular orbit.
-    assert!((transfer.v1[1] - 1.0).abs() < 1e-12);
-    assert!((transfer.v2[0] + 1.0).abs() < 1e-12);
-    Ok::<(), Error>(())
-}
-
-#[test]
-fn compute_orbit_transfer_maneuvers_block_1() -> Result<(), ricemath_orbit::Error> {
-    // Given circular radii, when maneuvers are computed, then the burns have the right signs.
-    use ricemath_orbit::{Error, bielliptic, combined_plane_change, hohmann, plane_change};
-    let transfer = hohmann(1.0_f64, 4.0, 1.0)?;
-    let three_burn = bielliptic(1.0_f64, 8.0, 4.0, 1.0)?;
-    let turn = plane_change(1.0_f64, 0.5)?;
-    let combined = combined_plane_change(1.0_f64, 0.5, 0.5)?;
-    println!("{transfer:?}");
-    println!("{three_burn:?}");
-    println!("plane change = {turn} L/t, combined = {combined} L/t");
-    assert!(transfer.dv1 > 0.0 && transfer.dv2 > 0.0);
-    assert!(three_burn.dv3 < 0.0);
-    assert!((turn - 2.0 * 0.25_f64.sin()).abs() < 1e-12);
-    Ok::<(), Error>(())
-}
-
-#[test]
 fn guide_rust_blocks_match_runnable_tests() {
     // Given guide Rust blocks, when matched with tests, then every body is run verbatim.
     let tests = include_str!("doc_examples.rs");
@@ -187,8 +155,6 @@ fn guide_rust_blocks_match_runnable_tests() {
         include_str!("../docs/guide/compute-stumpff-functions.md"),
         include_str!("../docs/guide/propagate-orbit-with-universal-variables.md"),
         include_str!("../docs/guide/convert-orbital-elements.md"),
-        include_str!("../docs/guide/solve-lambert-transfer.md"),
-        include_str!("../docs/guide/compute-orbit-transfer-maneuvers.md"),
     ] {
         let mut blocks = 0;
         for section in page.split("```rust\n").skip(1) {
