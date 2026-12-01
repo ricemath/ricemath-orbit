@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: equinoctial
 module: equinoctial
-status: planned
+status: implemented
 row: EQUINOCTIAL-ELEMENTS
 functions: [equinoctial_to_state, state_to_equinoctial, classical_to_equinoctial, equinoctial_to_classical]
 signatures: |
