@@ -2,3 +2,4 @@ Continue the existing Lambert implementation and preserve its acceptance criteri
 Reproduce both replay failures before editing numerical code.
 Limit implementation changes to the Lambert source, tests and spec; keep this required record.
 Run focused Rust tests, no_std tests and the declared project gate.
+Reproduced 22 f64 and 24 f32 failing replay rows; replacing cancelling half-angle geometry and hyperbolic time expressions with algebraic equivalents.
