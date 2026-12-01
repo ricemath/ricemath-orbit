@@ -256,6 +256,12 @@ pub struct Delaunay<T> {
 ///
 /// Angular coordinates are retained even for circular or equatorial orbits.
 ///
+/// # Usage
+///
+/// Supply elliptic classical elements and a positive gravitational parameter `mu`.
+/// Angles are in radians; use consistent length and time units for `p` and `mu`.
+/// The returned actions have units of length squared per unit time.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid fields in the order `p`, `e`,
@@ -272,6 +278,10 @@ pub struct Delaunay<T> {
 /// assert_eq!(d.l, 0.5);
 /// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`delaunay_to_classical`] performs the inverse conversion; [`Delaunay`] describes the fields.
 pub fn classical_to_delaunay<T: Float>(
     elements: Classical<T>,
     mu: T,
@@ -311,6 +321,12 @@ pub fn classical_to_delaunay<T: Float>(
 /// Uses `e = sqrt((L-G)/L) sqrt(1+G/L)` and the angular momentum
 /// triangle for inclination. Angles retain their supplied turns.
 ///
+/// # Usage
+///
+/// Supply Delaunay actions in length squared per unit time and angles in radians.
+/// Use a positive `mu` in the matching length and time units. The result describes
+/// an elliptic orbit with semi-latus rectum `p` in those length units.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid fields in the order `big_l`,
@@ -329,6 +345,10 @@ pub fn classical_to_delaunay<T: Float>(
 /// assert_eq!(c.nu, 0.5);
 /// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`classical_to_delaunay`] performs the inverse conversion; [`Classical`] describes the fields.
 pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classical<T>, Error> {
     let Delaunay {
         big_l,

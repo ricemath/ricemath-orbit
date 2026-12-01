@@ -17,7 +17,12 @@ fn check(source: &str) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .expect("start documentation lint");
-    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     child.wait_with_output().unwrap()
 }
 
@@ -43,11 +48,19 @@ fn given_missing_sections_when_checked_then_each_is_reported() {
 fn given_documented_functions_when_checked_then_attributes_and_multiline_results_work() {
     let valid = check(&format!("{DOCS}#[must_use]\npub fn plain() -> u32 {{ 1 }}"));
     assert!(valid.status.success(), "{valid:?}");
+    let callback = check(&format!(
+        "{DOCS}pub fn callback<F: Fn() -> Result<(), Error>>(f: F, g: fn() -> Result<(), Error>) {{}}"
+    ));
+    assert!(callback.status.success(), "{callback:?}");
     let missing = check(&format!(
         "{DOCS}#[must_use]\npub\nfn example<T>(\n value: T,\n) -> core::result::Result<T, Error>\nwhere T: Copy\n{{ Ok(value) }}"
     ));
     assert_eq!(missing.status.code(), Some(1));
-    assert!(String::from_utf8(missing.stdout).unwrap().contains("Errors"));
+    assert!(
+        String::from_utf8(missing.stdout)
+            .unwrap()
+            .contains("Errors")
+    );
 }
 
 #[test]
@@ -61,5 +74,22 @@ fn given_non_items_and_fenced_headings_when_checked_then_they_do_not_satisfy_doc
     );
     assert_eq!(fenced.status.code(), Some(1));
     let bare = check("pub fn bare() {}\n");
-    assert!(String::from_utf8(bare.stdout).unwrap().contains("sample.rs:1"));
+    assert!(
+        String::from_utf8(bare.stdout)
+            .unwrap()
+            .contains("sample.rs:1")
+    );
+}
+
+#[test]
+fn given_the_crate_when_linted_from_another_directory_then_it_passes() {
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py"),
+        ])
+        .current_dir(std::env::temp_dir())
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
 }

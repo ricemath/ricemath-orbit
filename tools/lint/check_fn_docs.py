@@ -93,15 +93,32 @@ def check_source(path: str, text: str) -> list[str]:
         doc = ""
         for end, candidate in docs:
             if end <= function.start() and not source[end : function.start()].strip():
-                doc = candidate
-        signature = re.split(r"[;{]", source[function.end() :], maxsplit=1)[0]
-        required = (*REQUIRED, "Errors") if RESULT.search(signature) else REQUIRED
+                doc += candidate
+        required = (*REQUIRED, "Errors") if returns_result(source[function.end() :]) else REQUIRED
         present = headings(doc)
         missing = [section for section in required if section not in present]
         if missing:
             line = text.count("\n", 0, function.start()) + 1
             faults.append(f"{path}:{line}: {function[1]}: missing " + ", ".join(missing))
     return faults
+
+
+def returns_result(signature: str) -> bool:
+    """Inspect the return type after the parameter list, excluding callback types."""
+    angles = 0
+    parentheses = 0
+    for position, char in enumerate(signature):
+        if char == "<":
+            angles += 1
+        elif char == ">" and signature[position - 1] != "-":
+            angles -= 1
+        elif char == "(" and (parentheses or not angles):
+            parentheses += 1
+        elif char == ")" and parentheses:
+            parentheses -= 1
+            if not parentheses:
+                return RESULT.match(signature[position + 1 :].lstrip()) is not None
+    return False
 
 
 def main() -> int:
