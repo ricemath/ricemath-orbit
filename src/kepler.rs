@@ -40,8 +40,10 @@
 //! 3. `true_from_parabolic_mean`: the parabolic mean anomaly is `M = D + D^3 / 3` with
 //!    `D = tan(nu / 2)` (that is `M = sqrt(mu / (2 q^3)) (t - tp)`, `q` the periapsis radius).
 //!    `D = 2 sinh(asinh(3 M / 2) / 3)` (the real root of the cubic), `nu = 2 atan(D)`.
-//! 4. `parabolic_mean_from_true`: `|nu| >= pi` gives `Error::NoValue`; else `D = tan(nu / 2)`,
-//!    `M = D + D^3 / 3` computed as `D (1 + D^2 / 3)`; an overflow gives `Error::NoValue`.
+//! 4. `parabolic_mean_from_true`: `|nu| >= pi` uses the real pi, so `f64::PI` is finite and
+//!    `f32::PI` gives `Error::NoValue`. Reject `a = |nu| > T::PI`; else `D = tan(a / 2)` must
+//!    be finite and nonnegative. Compute `M = D (1 + D^2 / 3)` with the sign of `nu`;
+//!    an overflow gives `Error::NoValue`.
 //! 5. `true_from_mean`: `e < 1`: `crate::anomaly::true_from_eccentric(eccentric_from_mean(M, e),
 //!    e)`; `e == 1`: `true_from_parabolic_mean(M)` (`M` is then the parabolic mean anomaly of
 //!    3); `e > 1`: `crate::anomaly::true_from_hyperbolic(hyperbolic_from_mean(M, e), e)`.
@@ -208,7 +210,8 @@ pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error> {
 
 /// The parabolic mean anomaly `M = D (1 + D^2 / 3)`, `D = tan(nu / 2)`, from the true anomaly.
 ///
-/// `true_anomaly` is finite with `|nu| < pi`.
+/// `true_anomaly` is finite with `|nu| < pi` for the real pi. Thus `f64::PI` is inside the
+/// domain, while `f32::PI` is outside it.
 ///
 /// # Errors
 ///
@@ -224,13 +227,19 @@ pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error> {
 /// ```
 pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error> {
     check_finite("true_anomaly", true_anomaly)?;
-    if true_anomaly.abs() >= T::PI {
+    let a = true_anomaly.abs();
+    if a > T::PI {
         return Err(Error::NoValue {
             reason: "the parabola has no point at |true anomaly| >= pi",
         });
     }
-    let d = (true_anomaly * T::HALF).tan();
-    value(d * (T::ONE + d * d / small::<T>(3)))
+    let d = (a * T::HALF).tan();
+    if !d.is_finite() || d < T::ZERO {
+        return Err(Error::NoValue {
+            reason: "the parabola has no point at |true anomaly| >= pi",
+        });
+    }
+    value((d * (T::ONE + d * d / small::<T>(3))).copysign(true_anomaly))
 }
 
 /// The true anomaly from the mean anomaly for any conic, chosen by `e`.
