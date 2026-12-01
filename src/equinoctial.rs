@@ -21,9 +21,11 @@
 //!    cancellation); `c == 0` (`i = pi`) gives `Error::NoValue`. `h = -hy / c`, `k = hx / c`,
 //!    `p = hn^2 / mu`; `ev = (v x hv) / mu - r / |r|`; `f = ev . fhat`, `g = ev . ghat`;
 //!    `l = atan2(r . ghat, r . fhat)` in `[0, 2 pi)` (rule of `crate::classical`).
-//! 3. `classical_to_equinoctial`: `i == pi` gives `Error::NoValue`; `t = tan(i / 2)`,
-//!    `lp = argp + raan`; `f = e cos lp`, `g = e sin lp`, `h = t cos raan`, `k = t sin raan`,
-//!    `l = raan + argp + nu` (no reduction).
+//! 3. `classical_to_equinoctial`: `t = tan(i / 2)`, `lp = argp + raan`; `f = e cos lp`,
+//!    `g = e sin lp`, `h = t cos raan`, `k = t sin raan`, `l = raan + argp + nu` (no
+//!    reduction). True inclination pi is not a valid float: `f64::PI` is below pi, so `t`
+//!    is finite there, and `f32::PI` fails the input check. A non-finite result gives
+//!    `Error::NoValue`.
 //! 4. `equinoctial_to_classical`: `e = hypot(f, g)`, `t = hypot(h, k)`, `i = 2 atan(t)`;
 //!    `raan = atan2(k, h)` (0 when `t == 0`); `lp = atan2(g, f)` (0 when `e == 0`);
 //!    `argp = lp - raan` and `raan` in `[0, 2 pi)`, `nu = l - lp` in `(-pi, pi]`.
@@ -178,7 +180,8 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an invalid field and [`Error::NoValue`]
-/// for inclination pi or a nonfinite result.
+/// for a nonfinite result. `f64::PI` is below true pi, so it is accepted;
+/// `f32::PI` is above that value and is rejected.
 ///
 /// # Example
 /// ```
@@ -206,9 +209,7 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
     check_finite("raan", raan)?;
     check_finite("argp", argp)?;
     check_finite("nu", nu)?;
-    if i == T::PI {
-        return Err(no_value("inclination pi has no equinoctial frame"));
-    }
+    // f64::PI is below true pi, so tan(i/2) stays finite. f32::PI fails the check above.
     let t = (i * T::HALF).tan();
     let lp = argp + raan;
     checked_elements(Equinoctial {
