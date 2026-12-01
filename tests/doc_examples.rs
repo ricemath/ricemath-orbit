@@ -176,3 +176,40 @@ fn guide_rust_blocks_match_runnable_tests() {
         assert!(page.lines().count() <= 70, "guide page is too long");
     }
 }
+
+#[test]
+fn guide_links_resolve_and_index_covers_readme_tasks() -> Result<(), Box<dyn std::error::Error>> {
+    // Given README tasks, when following documentation links, then each guide and index entry exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let guide = root.join("docs/guide");
+    let index = std::fs::read_to_string(guide.join("index.md"))?;
+    assert!(index.contains("## Which function do I need?"));
+    for question in ["mean anomaly", "state vector", "time of flight", "delta-v", "sun-synchronous"] {
+        assert!(index.contains(question), "missing question or synonym: {question}");
+    }
+    let readme = std::fs::read_to_string(root.join("README.md"))?;
+    let (_, tasks) = readme.split_once("## What you can compute").ok_or("missing task group")?;
+    let (tasks, _) = tasks.split_once("## Install").ok_or("missing install section")?;
+    for link in tasks.split("](docs/guide/").skip(1) {
+        let (target, _) = link.split_once(')').ok_or("unterminated task link")?;
+        assert!(guide.join(target).is_file(), "missing guide: {target}");
+        assert!(index.contains(&format!("]({target})")), "guide absent from index: {target}");
+    }
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(&guide)? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        for link in text.split("](").skip(1) {
+            let (target, _) = link.split_once(')').ok_or("unterminated link")?;
+            let target = target.split('#').next().unwrap_or_default();
+            let resolved = page.parent().ok_or("missing parent")?.join(target).canonicalize()?;
+            assert!(resolved.starts_with(&root), "link leaves repository: {target}");
+        }
+    }
+    Ok(())
+}
