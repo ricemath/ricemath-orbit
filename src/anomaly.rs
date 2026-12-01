@@ -59,23 +59,32 @@ fn odd_tail<T: Float>(x: T, sign: T) -> T {
 
 /// The true anomaly of an ellipse from the eccentric anomaly.
 ///
-/// `eccentric_anomaly` is any finite angle `E` (radians) and `e` the eccentricity, finite, at
-/// least 0 and less than 1. The result `nu` has the same number of turns as `E`: it is the
-/// angle with `tan(nu / 2) = sqrt((1 + e) / (1 - e)) tan(E / 2)` and `|nu - E| < pi`
-/// (module doc).
+/// # Usage
+///
+/// Use this to turn an elliptic eccentric anomaly into true anomaly; use
+/// [`crate::true_from_mean`] if the known angle is mean anomaly instead.
+/// `eccentric_anomaly` is any finite angle in radians; dimensionless `e` must be
+/// finite in `[0, 1)`. The result is in radians and keeps the input's turns.
+/// Do not pass degrees or use this for a parabola (`e = 1`).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"eccentric_anomaly"` or `"e"` for an input outside its domain.
+/// [`Error::InvalidInput`] `"eccentric_anomaly"` or `"e"` for a nonfinite anomaly or nonfinite eccentricity outside its domain.
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::anomaly::true_from_eccentric;
+/// use ricemath_orbit::true_from_eccentric;
 /// // cos(nu) = (cos E - e) / (1 - e cos E) = -0.6 at E = pi / 2, e = 0.6.
 /// let nu = true_from_eccentric(core::f64::consts::FRAC_PI_2, 0.6).unwrap();
 /// assert!((nu - 2.214_297_435_588_181).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`eccentric_from_true`] is the inverse; [`mean_from_eccentric`] gives mean
+/// anomaly from the same input; [`crate::true_from_mean`] starts from mean anomaly.
 pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("eccentric_anomaly", eccentric_anomaly)?;
     check_elliptic_e(e)?;
@@ -87,21 +96,31 @@ pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 
 /// The eccentric anomaly of an ellipse from the true anomaly.
 ///
-/// `true_anomaly` is any finite angle `nu` (radians) and `e` as in [`true_from_eccentric`].
-/// The result `E` has the same number of turns as `nu` (the inverse of
-/// [`true_from_eccentric`]).
+/// # Usage
+///
+/// Use this to recover eccentric anomaly from an elliptic true anomaly; use
+/// [`crate::eccentric_from_mean`] when starting from mean anomaly.
+/// `true_anomaly` is any finite angle in radians; dimensionless `e` must be finite
+/// in `[0, 1)`. The result is in radians and keeps the input's turns.
+/// Do not pass degrees; for a hyperbola use [`hyperbolic_from_true`].
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"true_anomaly"` or `"e"` for an input outside its domain.
+/// [`Error::InvalidInput`] `"true_anomaly"` or `"e"` for a nonfinite anomaly or nonfinite eccentricity outside its domain.
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::anomaly::eccentric_from_true;
+/// use ricemath_orbit::eccentric_from_true;
 /// let e = eccentric_from_true(2.214_297_435_588_181_f64, 0.6).unwrap();
 /// assert!((e - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`true_from_eccentric`] is the inverse; [`mean_from_eccentric`] gives mean
+/// anomaly from the result; [`hyperbolic_from_true`] handles hyperbolas.
 pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("true_anomaly", true_anomaly)?;
     check_elliptic_e(e)?;
@@ -113,21 +132,32 @@ pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> 
 
 /// The mean anomaly of an ellipse from the eccentric anomaly (Kepler's equation).
 ///
-/// `M = E - e sin E` for any finite `E` (no reduction: `M` has the same number of turns as
-/// `E`), with the series form of the module doc for `|E| <= 1`. `e` as in
-/// [`true_from_eccentric`].
+/// # Usage
+///
+/// Use this to evaluate elliptic Kepler's equation `M = E - e sin(E)`;
+/// [`crate::eccentric_from_mean`] solves the inverse problem.
+/// `eccentric_anomaly` is any finite angle in radians; dimensionless `e` must be
+/// finite in `[0, 1)`. The result is in radians, without turn reduction.
+/// Do not pass true anomaly as `E`; convert it with [`eccentric_from_true`] first.
+/// The series form avoids cancellation near `e = 1` and small `E`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"eccentric_anomaly"` or `"e"` for an input outside its domain.
+/// [`Error::InvalidInput`] `"eccentric_anomaly"` or `"e"` for a nonfinite anomaly or nonfinite eccentricity outside its domain.
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::anomaly::mean_from_eccentric;
+/// use ricemath_orbit::mean_from_eccentric;
 /// let m = mean_from_eccentric(core::f64::consts::FRAC_PI_2, 0.6).unwrap();
 /// assert!((m - (core::f64::consts::FRAC_PI_2 - 0.6)).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`crate::eccentric_from_mean`] is the inverse; [`true_from_eccentric`] gives
+/// true anomaly; [`mean_from_hyperbolic`] evaluates hyperbolic Kepler's equation.
 pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("eccentric_anomaly", eccentric_anomaly)?;
     check_elliptic_e(e)?;
@@ -141,22 +171,33 @@ pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 
 /// The true anomaly of a hyperbola from the hyperbolic anomaly.
 ///
-/// `hyperbolic_anomaly` is any finite `H` and `e` the eccentricity, finite and greater than 1.
-/// The result is `2 atan2(sqrt(e + 1) tanh(H / 2), sqrt(e - 1))`, in the open interval between
-/// the two asymptotes `-acos(-1 / e)` and `acos(-1 / e)`.
+/// # Usage
+///
+/// Use this to obtain true anomaly from a hyperbolic anomaly `H`; use
+/// [`crate::true_from_mean`] when starting from mean anomaly instead.
+/// `hyperbolic_anomaly` is any finite, dimensionless `H`; dimensionless `e` must be
+/// finite and greater than 1. The result is in radians between the asymptotes
+/// `-acos(-1 / e)` and `acos(-1 / e)`, subject to rounding near the endpoints.
+/// Do not wrap `H` as a periodic angle or use elliptic eccentric anomaly here.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"hyperbolic_anomaly"` or `"e"` for an input outside its domain.
+/// [`Error::InvalidInput`] `"hyperbolic_anomaly"` or `"e"` for a nonfinite anomaly or nonfinite eccentricity outside its domain.
+/// [`Error::NoValue`] if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::anomaly::true_from_hyperbolic;
+/// use ricemath_orbit::true_from_hyperbolic;
 /// // e = 2, nu = pi / 2: cosh H = (e + cos nu) / (1 + e cos nu) = 2.
 /// let nu = true_from_hyperbolic(1.316_957_896_924_816_6_f64, 2.0).unwrap();
 /// assert!((nu - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`hyperbolic_from_true`] is the inverse; [`mean_from_hyperbolic`] gives mean
+/// anomaly from the same input; [`true_from_eccentric`] handles ellipses.
 pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("hyperbolic_anomaly", hyperbolic_anomaly)?;
     check_hyperbolic_e(e)?;
@@ -166,8 +207,14 @@ pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, 
 
 /// The hyperbolic anomaly of a hyperbola from the true anomaly.
 ///
-/// `true_anomaly` is a finite `nu` and `e` as in [`true_from_hyperbolic`]. The result is
-/// `2 atanh(sqrt(e - 1) tan(nu / 2) / sqrt(e + 1))`.
+/// # Usage
+///
+/// Use this to recover `H` from a hyperbolic true anomaly; use
+/// [`crate::hyperbolic_from_mean`] when starting from mean anomaly instead.
+/// `true_anomaly` must be finite in radians and strictly between the asymptotes
+/// `-acos(-1 / e)` and `acos(-1 / e)`; dimensionless `e` must be finite and greater
+/// than 1. The returned hyperbolic anomaly is dimensionless.
+/// Do not pass degrees or add full turns to the true anomaly.
 ///
 /// # Errors
 ///
@@ -175,14 +222,19 @@ pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, 
 /// [`Error::NoValue`] when `|nu|` is at least `pi`, or when the argument of `atanh` is at least
 /// 1 in size (`nu` at or beyond an asymptote, `|nu| >= acos(-1 / e)`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::anomaly::hyperbolic_from_true;
+/// use ricemath_orbit::hyperbolic_from_true;
 /// let h = hyperbolic_from_true(core::f64::consts::FRAC_PI_2, 2.0).unwrap();
 /// assert!((h - 1.316_957_896_924_816_6).abs() < 1e-15);
 /// assert!(hyperbolic_from_true(2.1_f64, 2.0).is_err()); // beyond acos(-1/2) = 2.094...
 /// ```
+///
+/// # See also
+///
+/// [`true_from_hyperbolic`] is the inverse; [`mean_from_hyperbolic`] gives mean
+/// anomaly from the result; [`eccentric_from_true`] handles ellipses.
 pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("true_anomaly", true_anomaly)?;
     check_hyperbolic_e(e)?;
@@ -199,22 +251,33 @@ pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
 /// The mean anomaly of a hyperbola from the hyperbolic anomaly (Kepler's equation of the
 /// hyperbola).
 ///
-/// `M = e sinh H - H`, with the series form of the module doc for `|H| <= 1`. Inputs as in
-/// [`true_from_hyperbolic`].
+/// # Usage
+///
+/// Use this to evaluate hyperbolic Kepler's equation `M = e sinh(H) - H`;
+/// [`crate::hyperbolic_from_mean`] solves the inverse problem.
+/// `hyperbolic_anomaly` is any finite, dimensionless `H`; dimensionless `e` must be
+/// finite and greater than 1. The returned mean anomaly is dimensionless.
+/// Do not wrap `H` as a periodic angle; large `H` can overflow the result.
+/// The series form avoids cancellation near `e = 1` and small `H`.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"hyperbolic_anomaly"` or `"e"` for an input outside its domain;
 /// [`Error::NoValue`] when the result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::anomaly::mean_from_hyperbolic;
+/// use ricemath_orbit::mean_from_hyperbolic;
 /// // e = 2, cosh H = 2: M = 2 sqrt(3) - H.
 /// let m = mean_from_hyperbolic(1.316_957_896_924_816_6_f64, 2.0).unwrap();
 /// assert!((m - 2.147_143_718_212_937_8).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`crate::hyperbolic_from_mean`] is the inverse; [`true_from_hyperbolic`] gives
+/// true anomaly; [`mean_from_eccentric`] evaluates elliptic Kepler's equation.
 pub fn mean_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("hyperbolic_anomaly", hyperbolic_anomaly)?;
     check_hyperbolic_e(e)?;
