@@ -231,11 +231,12 @@ fn bad_inputs() {
         plane_change(1.0, 4.0),
         Err(Error::InvalidInput { name: "angle", .. })
     ));
+    // `f32::PI` is above the f64 value of pi, so it is outside the domain. The previous f32 is inside.
     let pi = core::f32::consts::PI;
-    assert!(plane_change(1.0_f32, pi).is_ok());
-    let above = f32::from_bits(pi.to_bits() + 1);
     assert!(matches!(
-        plane_change(1.0_f32, above),
+        plane_change(1.0_f32, pi),
         Err(Error::InvalidInput { name: "angle", .. })
     ));
+    let below = f32::from_bits(pi.to_bits() - 1);
+    assert!(plane_change(1.0_f32, below).is_ok());
 }
