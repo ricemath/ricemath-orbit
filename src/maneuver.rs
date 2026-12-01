@@ -1,18 +1,5 @@
 //! Impulsive transfers between circular orbits (Hohmann and bi-elliptic) and plane changes.
 //!
-//! Status: planned. Row `TRANSFERS-AND-PLANE-CHANGES` writes this module and its test file
-//! `tests/maneuver.rs`, and sets `status: implemented` in `spec/maneuver.yaml`. Nothing else is
-//! in this file yet.
-//!
-//! Functions to write (keep each signature exactly):
-//!
-//! ```text
-//! pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error>
-//! pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>, Error>
-//! pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error>
-//! pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Error>
-//! ```
-//!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
 //! names; variant: the field (`dv1`, `dv2`, `dv3`, `tof`) or `-`.
 //!
@@ -37,3 +24,194 @@
 //!    cosines `sqrt(v1^2 + v2^2 - 2 v1 v2 cos(angle))` cancels at a small angle and near speeds).
 //!
 //! The tolerance of the rows is `k = 32` times `eps` times the condition scale.
+
+use crate::error::{Error, invalid, value};
+use crate::float::Float;
+use crate::types::{BiElliptic, Hohmann};
+
+/// Finite and strictly positive (`r1`, `rb`, `r2`, `mu`).
+fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
+    if v.is_finite() && v > T::ZERO {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be finite and greater than 0"))
+    }
+}
+
+/// Finite and at least 0 (a speed).
+fn check_speed<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
+    if v.is_finite() && v >= T::ZERO {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be finite and at least 0"))
+    }
+}
+
+/// Finite and in `[0, pi]`.
+fn check_angle<T: Float>(angle: T) -> Result<(), Error> {
+    if angle.is_finite() && angle >= T::ZERO && angle <= T::PI {
+        Ok(())
+    } else {
+        Err(invalid("angle", "must be finite and in [0, pi]"))
+    }
+}
+
+/// Half a period of the ellipse with semi-major axis `a`: `pi a sqrt(a / mu)`.
+fn half_period<T: Float>(a: T, mu: T) -> T {
+    T::PI * a * (a / mu).sqrt()
+}
+
+/// The Hohmann transfer between two circular orbits of radii `r1` and `r2`.
+///
+/// `dv1` is the burn on the first orbit and `dv2` the burn on the second (negative when the
+/// transfer is downward). `tof` is half the period of the transfer ellipse. With
+/// `s = r1 + r2`, `d = (r2 - r1) / s`, `q1 = sqrt(2 r2 / s)` and `q2 = sqrt(2 r1 / s)`:
+///
+/// `dv1 = sqrt(mu / r1) d / (q1 + 1)`, `dv2 = sqrt(mu / r2) d / (1 + q2)`,
+/// `tof = pi a sqrt(a / mu)` with `a = s / 2`.
+///
+/// `r1`, `r2` and `mu` are finite and greater than 0. The quotient form is the one in the
+/// module doc: `sqrt(mu / r1) (q1 - 1)` cancels when the two radii are close.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"r1"`, `"r2"` or `"mu"` when that argument is not finite and
+/// greater than 0. [`Error::NoValue`] when a result is not a finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// let h = ricemath_orbit::maneuver::hohmann(1.0_f64, 1.0, 1.0).unwrap();
+/// assert_eq!(h.dv1, 0.0);
+/// assert_eq!(h.dv2, 0.0);
+/// assert_eq!(h.tof, core::f64::consts::PI);
+/// ```
+pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
+    check_positive("r1", r1)?;
+    check_positive("r2", r2)?;
+    check_positive("mu", mu)?;
+    let s = r1 + r2;
+    let d = (r2 - r1) / s;
+    let q_to = (T::TWO * r2 / s).sqrt();
+    let q_from = (T::TWO * r1 / s).sqrt();
+    let dv1 = (mu / r1).sqrt() * d / (q_to + T::ONE);
+    let dv2 = (mu / r2).sqrt() * d / (T::ONE + q_from);
+    let tof = half_period(s * T::HALF, mu);
+    Ok(Hohmann {
+        dv1: value(dv1)?,
+        dv2: value(dv2)?,
+        tof: value(tof)?,
+    })
+}
+
+/// The bi-elliptic transfer from radius `r1` through apoapsis `rb` to radius `r2`.
+///
+/// `dv1` is the Hohmann departure burn from `r1` to `rb`. At `rb`,
+/// `dv2 = sqrt(2 mu / rb) (x - y) / (sqrt(x) + sqrt(y))` with `x = r2 / (r2 + rb)`,
+/// `y = r1 / (r1 + rb)` and `x - y = rb (r2 - r1) / ((r2 + rb) (r1 + rb))` (negative when
+/// `r2 < r1`). The arrival burn is
+/// `dv3 = -(sqrt(mu / r2) (rb - r2) / (r2 + rb) / (1 + sqrt(2 rb / (r2 + rb))))`.
+/// `tof = pi (a1 sqrt(a1 / mu) + a2 sqrt(a2 / mu))` with `a1 = (r1 + rb) / 2` and
+/// `a2 = (r2 + rb) / 2`.
+///
+/// `r1`, `rb`, `r2` and `mu` are finite and greater than 0, and `rb` is at least the larger
+/// of `r1` and `r2`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"r1"`, `"rb"`, `"r2"` or `"mu"` when that argument is not finite
+/// and greater than 0, and `"rb"` when `rb` is below `r1` or `r2`. [`Error::NoValue`] when a
+/// result is not a finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// let b = ricemath_orbit::maneuver::bielliptic(1.0_f64, 1.0, 1.0, 1.0).unwrap();
+/// assert_eq!(b.dv1, 0.0);
+/// assert_eq!(b.dv2, 0.0);
+/// assert_eq!(b.dv3, 0.0);
+/// assert_eq!(b.tof, 2.0 * core::f64::consts::PI);
+/// ```
+pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>, Error> {
+    check_positive("r1", r1)?;
+    check_positive("rb", rb)?;
+    check_positive("r2", r2)?;
+    check_positive("mu", mu)?;
+    if rb < r1.max(r2) {
+        return Err(invalid(
+            "rb",
+            "must be at least the larger of r1 and r2",
+        ));
+    }
+    let s = r1 + rb;
+    let d = (rb - r1) / s;
+    let q_to = (T::TWO * rb / s).sqrt();
+    let dv1 = (mu / r1).sqrt() * d / (q_to + T::ONE);
+    let x = r2 / (r2 + rb);
+    let y = r1 / (r1 + rb);
+    let gap = rb * (r2 - r1) / ((r2 + rb) * (r1 + rb));
+    let dv2 = (T::TWO * mu / rb).sqrt() * gap / (x.sqrt() + y.sqrt());
+    let q_rb = (T::TWO * rb / (r2 + rb)).sqrt();
+    let dv3 = -((mu / r2).sqrt() * (rb - r2) / (r2 + rb) / (T::ONE + q_rb));
+    let a1 = (r1 + rb) * T::HALF;
+    let a2 = (r2 + rb) * T::HALF;
+    let tof = T::PI * (a1 * (a1 / mu).sqrt() + a2 * (a2 / mu).sqrt());
+    Ok(BiElliptic {
+        dv1: value(dv1)?,
+        dv2: value(dv2)?,
+        dv3: value(dv3)?,
+        tof: value(tof)?,
+    })
+}
+
+/// The speed change of a plane change by `angle` at speed `v`: `2 v sin(angle / 2)`.
+///
+/// `v` is finite and at least 0. `angle` is finite and in `[0, pi]` (radians).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"v"` when `v` is not finite and at least 0, or `"angle"` when
+/// `angle` is not finite and in `[0, pi]`. [`Error::NoValue`] when the result is not a finite
+/// value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orbit::maneuver::plane_change;
+/// assert_eq!(plane_change(0.0_f64, 1.0).unwrap(), 0.0);
+/// let dv = plane_change(1.0_f64, core::f64::consts::PI).unwrap();
+/// assert!((dv - 2.0).abs() <= 4.0 * f64::EPSILON);
+/// ```
+pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
+    check_speed("v", v)?;
+    check_angle(angle)?;
+    value(T::TWO * v * (angle * T::HALF).sin())
+}
+
+/// The speed change of a burn that changes the speed from `v1` to `v2` and the plane by `angle`.
+///
+/// `hypot(v1 - v2, 2 sqrt(v1 v2) sin(angle / 2))`. The law of cosines cancels when the angle is
+/// small and the two speeds are close (module doc). `v1` and `v2` are finite and at least 0.
+/// `angle` is finite and in `[0, pi]` (radians).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"v1"` or `"v2"` when that speed is not finite and at least 0, or
+/// `"angle"` when `angle` is not finite and in `[0, pi]`. [`Error::NoValue`] when the result is
+/// not a finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// let dv = ricemath_orbit::maneuver::combined_plane_change(3.0_f64, 7.0, 0.0).unwrap();
+/// assert_eq!(dv, 4.0);
+/// let same = ricemath_orbit::maneuver::combined_plane_change(1.0_f64, 1.0, 0.0).unwrap();
+/// assert_eq!(same, 0.0);
+/// ```
+pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Error> {
+    check_speed("v1", v1)?;
+    check_speed("v2", v2)?;
+    check_angle(angle)?;
+    let lateral = T::TWO * (v1 * v2).sqrt() * (angle * T::HALF).sin();
+    value((v1 - v2).hypot(lateral))
+}
