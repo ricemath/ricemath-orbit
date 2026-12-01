@@ -1,16 +1,6 @@
 //! The Lambert problem: the transfer orbit between two positions in a given time (no full
 //! revolution), by the universal-variable method.
 //!
-//! Status: planned. Row `LAMBERT-UNIVERSAL` writes this module and its test file
-//! `tests/lambert.rs`, and sets `status: implemented` in `spec/lambert.yaml`. Nothing else is in
-//! this file yet.
-//!
-//! Function to write (keep the signature exactly):
-//!
-//! ```text
-//! pub fn lambert<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T, direction: Direction) -> Result<Lambert<T>, Error>
-//! ```
-//!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function `lambert`; variant
 //! `prograde/<field>` or `retrograde/<field>` with the field `v1_x` .. `v2_z` of the result;
 //! arguments `r1_x r1_y r1_z r2_x r2_y r2_z tof mu`.
@@ -41,3 +31,185 @@
 //!
 //! The tolerance of the rows is `k = 128` times `eps` times the condition scale (the scale is
 //! large near `theta = pi`, where the plane of the transfer is ill-conditioned).
+
+use crate::error::{Error, invalid, no_value, value};
+use crate::float::Float;
+use crate::stumpff::{stumpff_c2, stumpff_c3};
+use crate::types::{Direction, Lambert};
+use crate::vector::{cross, dot, norm, scale, sub};
+
+/// The scalar time equation with geometry and units held fixed.
+struct TimeEquation<T> {
+    radii: T,
+    a: T,
+    sqrt_mu: T,
+    tof: T,
+}
+
+impl<T: Float> TimeEquation<T> {
+    /// Returns y and the time residual. A negative y is below every positive time.
+    fn sample(&self, psi: T) -> Result<(T, T), Error> {
+        let c2 = stumpff_c2(psi)?;
+        let c3 = stumpff_c3(psi)?;
+        let y = value(self.radii + self.a * (psi * c3 - T::ONE) / c2.sqrt())?;
+        if y < T::ZERO {
+            return Ok((y, -self.tof));
+        }
+        let chi = (y / c2).sqrt();
+        let residual = (chi * chi * chi * c3 + self.a * y.sqrt()) / self.sqrt_mu - self.tof;
+        Ok((y, value(residual)?))
+    }
+
+    /// Brackets the zero-revolution root and applies safeguarded Illinois steps.
+    fn solve(&self) -> Result<T, Error> {
+        let limit = T::from(4) * T::PI * T::PI;
+        let mut hi = limit * (T::ONE - T::EPSILON);
+        let mut lo = -limit;
+        let mut lower = self.sample(lo)?;
+        let mut bracketed = false;
+        for _ in 0..2000 {
+            if lower.0 < T::ZERO || lower.1 <= T::ZERO {
+                bracketed = true;
+                break;
+            }
+            lo = lo * T::TWO;
+            lower = self.sample(lo)?;
+        }
+        if !bracketed {
+            return Err(no_value("Lambert time bracket limit"));
+        }
+        let mut upper = self.sample(hi)?;
+        let mut wl = lower.1;
+        let mut wh = upper.1;
+        let mut previous_lower = None;
+        for _ in 0..300 {
+            let width = hi - lo;
+            let tolerance = T::TWO * T::EPSILON * lo.abs().max(hi.abs()).max(T::ONE);
+            if width <= tolerance {
+                return Ok(if lower.1.abs() < upper.1.abs() {
+                    lo
+                } else {
+                    hi
+                });
+            }
+            // Keep the Illinois secant away from the ends to guarantee bracket contraction.
+            let fraction = -wl / (wh - wl);
+            let fraction = if fraction > T::ONE / T::from(10) && fraction < T::from(9) / T::from(10)
+            {
+                fraction
+            } else {
+                T::HALF
+            };
+            let psi = lo + fraction * width;
+            let sample = self.sample(psi)?;
+            if sample.1 == T::ZERO {
+                return Ok(psi);
+            }
+            if sample.1 < T::ZERO {
+                lo = psi;
+                lower = sample;
+                wl = sample.1;
+                if previous_lower == Some(true) {
+                    wh = wh * T::HALF;
+                } else {
+                    wh = upper.1;
+                }
+                previous_lower = Some(true);
+            } else {
+                hi = psi;
+                upper = sample;
+                wh = sample.1;
+                if previous_lower == Some(false) {
+                    wl = wl * T::HALF;
+                } else {
+                    wl = lower.1;
+                }
+                previous_lower = Some(false);
+            }
+        }
+        Err(Error::NoConvergence {
+            reason: "Lambert time equation",
+        })
+    }
+}
+
+/// Velocities at the ends of a transfer without a full revolution.
+///
+/// Solves the universal-variable time equation using Stumpff functions, then returns
+/// `v1 = (r2 - f r1) / g` and `v2 = (gdot r2 - r1) / g`. The direction selects the
+/// sign of angular momentum about the z axis. The module doc describes the method.
+/// Each position must have finite components and a nonzero norm; `tof` and `mu` must
+/// be finite and positive. Units must be consistent: positions in L, time in t,
+/// and `mu` in L^3/t^2.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `r1`, `r2`, `tof`, or `mu`, checked in
+/// that order. Returns [`Error::NoValue`] for collinear positions, an unrepresentable
+/// intermediate or result, or failure to bracket the time. Returns
+/// [`Error::NoConvergence`] if 300 iterations do not resolve the root bracket.
+///
+/// # Example
+///
+/// A quarter circular orbit has unit speed, within `1e-12` in these units.
+///
+/// ```
+/// use ricemath_orbit::{Direction, lambert::lambert};
+/// let transfer = lambert([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0],
+///     core::f64::consts::FRAC_PI_2, 1.0, Direction::Prograde).unwrap();
+/// assert!(transfer.v1[0].abs() < 1e-12);
+/// assert!((transfer.v1[1] - 1.0).abs() < 1e-12);
+/// assert!((transfer.v2[0] + 1.0).abs() < 1e-12);
+/// ```
+pub fn lambert<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+) -> Result<Lambert<T>, Error> {
+    for (name, r) in [("r1", r1), ("r2", r2)] {
+        if r.iter().any(|x| !x.is_finite()) || r.iter().all(|x| *x == T::ZERO) {
+            return Err(invalid(name, "must have finite parts and be nonzero"));
+        }
+    }
+    for (name, x) in [("tof", tof), ("mu", mu)] {
+        if !x.is_finite() || x <= T::ZERO {
+            return Err(invalid(name, "must be finite and greater than 0"));
+        }
+    }
+    let n1 = value(norm(r1))?;
+    let n2 = value(norm(r2))?;
+    let cr = cross(r1, r2);
+    let cr_norm = value(norm(cr))?;
+    if cr_norm == T::ZERO {
+        return Err(no_value("collinear positions do not fix a transfer plane"));
+    }
+    let [_, _, cr_z] = cr;
+    let theta = cr_norm.atan2(value(dot(r1, r2))?);
+    let tm = if (cr_z >= T::ZERO) == (direction == Direction::Prograde) {
+        T::ONE
+    } else {
+        -T::ONE
+    };
+    let a = value(tm * (T::TWO * n1 * n2).sqrt() * (theta * T::HALF).cos())?;
+    let equation = TimeEquation {
+        radii: value(n1 + n2)?,
+        a,
+        sqrt_mu: mu.sqrt(),
+        tof,
+    };
+    let psi = equation.solve()?;
+    let (y, _) = equation.sample(psi)?;
+    let f = T::ONE - y / n1;
+    let g = a * (y / mu).sqrt();
+    let gdot = T::ONE - y / n2;
+    let v1 = scale(T::ONE / g, sub(r2, scale(f, r1)));
+    let v2 = scale(T::ONE / g, sub(scale(gdot, r2), r1));
+    let [vx, vy, vz] = v1;
+    let [wx, wy, wz] = v2;
+    Ok(Lambert {
+        v1: [value(vx)?, value(vy)?, value(vz)?],
+        v2: [value(wx)?, value(wy)?, value(wz)?],
+    })
+}
