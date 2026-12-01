@@ -96,8 +96,10 @@ fn wrap_signed<T: Float>(x: T) -> T {
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid fields or `mu`, and [`Error::NoValue`]
-/// for `w <= 0` or a result outside the finite range of the type.
+/// Returns [`Error::InvalidInput`] for a nonfinite field, `p <= 0`, or nonfinite
+/// or nonpositive `mu`, checked in field order then `mu`.
+/// Returns [`Error::NoValue`] when `w = 1 + f cos(l) + g sin(l) <= 0`, or when
+/// an output component is nonfinite, including overflow in the frame calculation.
 ///
 /// # Examples
 ///
@@ -149,8 +151,10 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `r`, `v` or `mu`, and
-/// [`Error::NoValue`] for radial motion, inclination pi or a nonfinite result.
+/// Returns [`Error::InvalidInput`] for nonfinite or zero position, nonfinite
+/// velocity, or nonfinite or nonpositive `mu`, checked in that order.
+/// Returns [`Error::NoValue`] for zero angular momentum (radial motion), a zero
+/// frame denominator (inclination pi), or a nonfinite output field.
 ///
 /// # Examples
 ///
@@ -226,9 +230,10 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid field and [`Error::NoValue`]
-/// for a nonfinite result. `f64::PI` is below true pi, so it is accepted;
-/// `f32::PI` is above that value and is rejected.
+/// Returns [`Error::InvalidInput`] for a nonfinite field, `p <= 0`, `e < 0`,
+/// or `i` outside `[0, pi]`, checked in field order. In particular, `f32::PI`
+/// is rejected as an inclination. Returns [`Error::NoValue`] for a nonfinite
+/// output field, including overflow in the sums of input angles.
 ///
 /// # Examples
 ///
@@ -292,8 +297,8 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid fields or [`Error::NoValue`]
-/// for a nonfinite result.
+/// Returns [`Error::InvalidInput`] for a nonfinite field or `p <= 0`, checked
+/// in field order. Returns [`Error::NoValue`] if `hypot(f, g)` is nonfinite.
 ///
 /// # Examples
 ///
