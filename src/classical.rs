@@ -39,29 +39,42 @@ use crate::vector::{add, cross, dot, norm, scale, sub};
 
 /// Converts classical elements to a Cartesian state for any conic.
 ///
-/// With `d = 1 + e cos(nu)`, the radius is `p / d` and the radial and transverse
-/// velocities are `sqrt(mu / p) e sin(nu)` and `sqrt(mu / p) d`.
-/// Inputs must be finite, with `p, mu > 0`, `e >= 0` and `i` in `[0, pi]`.
+/// # Usage
+///
+/// Use this for a Cartesian position and velocity from classical elements of any
+/// conic, including `e = 1`; use [`crate::equinoctial_to_state`] for that element set.
+/// All fields must be finite: `p > 0` in length units `L`, dimensionless `e >= 0`,
+/// `i` in `[0, pi]`, and `raan`, `argp`, `nu` in radians. Finite `mu > 0` is in
+/// `L^3 / t^2`; output position is in `L` and velocity in `L / t`.
+/// Use semi-latus rectum `p`, not semi-major axis; stay inside the conic's asymptotes.
+/// `f32::PI` rounds above mathematical pi and is rejected as an inclination.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid input, checked in field order,
-/// then `mu`. Returns [`Error::NoValue`] beyond a conic's asymptote, when
-/// `e >= 1` and `|nu| >= pi`, or when the result is not finite.
+/// Returns [`Error::InvalidInput`] for a nonfinite field or `mu`, `p <= 0`,
+/// `e < 0`, `i` outside `[0, pi]`, or `mu <= 0`, checked in field order then `mu`.
+/// Returns [`Error::NoValue`] when `1 + e cos(nu) <= 0`, when `e >= 1` and
+/// `|nu| >= pi`, or when an intermediate angle or output component is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_orbit::classical_to_state;
 /// use ricemath_orbit::Classical;
 /// let elements = Classical {
 ///     p: 1.0_f64, e: 0.0, i: 0.0, raan: 0.0, argp: 0.0, nu: 0.0,
 /// };
-/// let state = ricemath_orbit::classical::classical_to_state(elements, 1.0)?;
+/// let state = classical_to_state(elements, 1.0)?;
 /// // The unit circular orbit is exact at this angle.
 /// assert_eq!(state.r, [1.0, 0.0, 0.0]);
 /// assert_eq!(state.v, [0.0, 1.0, 0.0]);
 /// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`state_to_classical`] is the inverse; [`crate::equinoctial_to_state`] accepts
+/// modified equinoctial elements; [`crate::classical_to_equinoctial`] changes element sets.
 pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<State<T>, Error> {
     let Classical {
         p,
@@ -104,25 +117,31 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
 
 /// Converts a Cartesian state to classical elements using angular momentum.
 ///
-/// Computes `h = r x v`, `p = |h|^2 / mu` and the eccentricity vector
-/// `(v x h) / mu - r / |r|`. Inclination uses `atan2(hypot(hx, hy), hz)`.
-/// Inputs must be finite, with nonzero position and `mu > 0`.
-/// The node angle is zero for an equatorial orbit; the periapsis angle is zero
-/// for exactly zero eccentricity. The returned `raan` and `argp` are in
-/// `[0, 2 pi)` and `nu` is in `(-pi, pi]`.
+/// # Usage
+///
+/// Use this to recover classical elements from position and velocity; prefer
+/// [`crate::state_to_equinoctial`] near circular or equatorial orbits, where
+/// classical orientation angles are ill-conditioned.
+/// Position must be finite and nonzero in `L`, velocity finite in `L / t`, and
+/// `mu` finite and positive in `L^3 / t^2`. Output `p` is in `L`, `e` dimensionless,
+/// `i` in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, and `nu` in `(-pi, pi]`, in radians.
+/// The node is zero for equatorial motion and `argp` zero for exactly circular motion.
+/// Do not mix length units; a radial state has no orbital plane.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid position, velocity or `mu`,
-/// checked in that order. Returns [`Error::NoValue`] for zero angular momentum
-/// or a result that is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite or zero position, nonfinite
+/// velocity, or nonfinite or nonpositive `mu`, checked in that order.
+/// Returns [`Error::NoValue`] for zero angular momentum (radial motion), or
+/// when a checked intermediate quantity or result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_orbit::state_to_classical;
 /// use ricemath_orbit::State;
 /// let state = State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
-/// let elements = ricemath_orbit::classical::state_to_classical(state, 1.0)?;
+/// let elements = state_to_classical(state, 1.0)?;
 /// // These elements of the unit circle are exact.
 /// assert_eq!(elements.p, 1.0);
 /// assert_eq!(elements.e, 0.0);
@@ -132,6 +151,11 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
 /// assert_eq!(elements.nu, 0.0);
 /// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`classical_to_state`] reconstructs a state; [`crate::state_to_equinoctial`]
+/// avoids circular/equatorial angle singularities.
 pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<T>, Error> {
     let State { r, v } = state;
     if !r.into_iter().all(Float::is_finite) || r.into_iter().all(|x| x == T::ZERO) {
