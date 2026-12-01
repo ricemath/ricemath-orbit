@@ -204,12 +204,10 @@ pub fn lambert<T: Float>(
     let f = T::ONE - y / n1;
     let g = a * (y / mu).sqrt();
     let gdot = T::ONE - y / n2;
-    let v1 = scale(T::ONE / g, sub(r2, scale(f, r1)));
-    let v2 = scale(T::ONE / g, sub(scale(gdot, r2), r1));
-    let [vx, vy, vz] = v1;
-    let [wx, wy, wz] = v2;
+    let [vx, vy, vz] = sub(r2, scale(f, r1));
+    let [wx, wy, wz] = sub(scale(gdot, r2), r1);
     Ok(Lambert {
-        v1: [value(vx)?, value(vy)?, value(vz)?],
-        v2: [value(wx)?, value(wy)?, value(wz)?],
+        v1: [value(vx / g)?, value(vy / g)?, value(vz / g)?],
+        v2: [value(wx / g)?, value(wy / g)?, value(wz / g)?],
     })
 }
