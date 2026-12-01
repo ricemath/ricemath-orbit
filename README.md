@@ -1,94 +1,124 @@
 # ricemath-orbit
 
-Two-body orbital mechanics in Rust for `f32` and `f64`: the anomaly conversions and the solutions of
-Kepler's equation for the ellipse, the parabola and the hyperbola; propagation of a state by the universal
-variable; conversions between a state and the classical or the modified equinoctial elements; the Lambert
-problem (no full revolution, universal variables); Hohmann and bi-elliptic transfers and plane changes;
-and the secular rates of the `J2` term with the sun-synchronous inclination. `no_std`, no allocation, no
-unsafe code, results bit-identical on every platform (all transcendental math through `libm`).
+Compute two-body orbits in Rust for engineers and scientists with Kepler and Barker equations,
+universal variables, Lambert transfers, Hohmann maneuvers and first-order J2 rates, using consistent
+length and time units and angles in radians.
 
-## Status: release 0.1 ready for the owner
+## What you can compute
 
-Release 0.1.0 is implemented and validated. The owner publishes the first release. Nothing is on
-crates.io yet; the crate keeps `publish = false`. See [the release checklist](docs/release-checklist-0.1.md).
+The guide links below reserve page names for the next documentation rows; these pages are planned.
 
-Validation uses an mpmath oracle at 60 digits and a second, independent mpmath route
-(for the propagation: numerical integration of the two-body equations), against numpy or scipy in float64
-(for the propagation: `scipy.integrate.solve_ivp`), and by properties (round trips, conservation of
-energy and angular momentum, symmetries). Each tolerance is a small multiple of the rounding unit times
-the condition scale of the row; the textbook forms fail it where their cancellation is larger than the
-condition of the problem (a small Stumpff argument, the law of cosines of a small plane change, a nearly
-equatorial inclination by `acos`; `PLAN.md` lists the cases). There is no comparison
-with another astrodynamics package yet. The validation report records route X coverage;
-some functions have no route X rows.
+- [Convert anomalies and solve Kepler and Barker equations](docs/guide/solve-kepler-and-barker-equations.md).
+- [Compute Stumpff functions c2 and c3](docs/guide/compute-stumpff-functions.md).
+- [Propagate a Cartesian state with universal variables](docs/guide/propagate-orbit-with-universal-variables.md).
+- [Convert Cartesian states, classical and modified equinoctial elements](docs/guide/convert-orbital-elements.md).
+- [Solve a Lambert transfer with universal variables](docs/guide/solve-lambert-transfer.md).
+- [Compute Hohmann, bi-elliptic transfers and plane changes](docs/guide/compute-orbit-transfer-maneuvers.md).
+- [Compute J2 secular rates and sun-synchronous inclination](docs/guide/compute-j2-rates-and-sun-synchronous-inclination.md).
 
-```rust
-use ricemath_orbit::{mean_from_eccentric, true_from_eccentric};
+## Install and propagate an orbit
 
-let nu = true_from_eccentric(1.0_f64, 0.5).unwrap(); // 1.5155...
-let m = mean_from_eccentric(1.0_f64, 0.5).unwrap(); // 0.5792...
+Release 0.1.0 is ready for the owner and is not published. From a local checkout, add this dependency
+to your application's `Cargo.toml`, adjusting the path to the checkout:
+
+```toml
+[dependencies]
+ricemath-orbit = { path = "../ricemath-orbit" }
 ```
 
-For a circular orbit with radius 1 and `mu = 1`, the period is `2 pi`. Propagate by a quarter period:
+Propagate a circular orbit by a quarter period. Here length, time and `mu` use normalized units.
+This example returns `Result<(), ricemath_orbit::Error>` so `?` passes errors to the caller.
 
 ```rust
-use ricemath_orbit::{propagate, State};
-
+use ricemath_orbit::{Error, State, propagate};
+// A circular orbit with radius 1 and mu = 1 has period 2 pi.
 let initial = State {
     r: [1.0_f64, 0.0, 0.0],
     v: [0.0, 1.0, 0.0],
 };
-let next = propagate(initial, core::f64::consts::FRAC_PI_2, 1.0).unwrap();
-for (got, expected) in next.r.into_iter().zip([0.0, 1.0, 0.0]) {
-    assert!((got - expected).abs() < 1e-12);
-}
-for (got, expected) in next.v.into_iter().zip([-1.0, 0.0, 0.0]) {
-    assert!((got - expected).abs() < 1e-12);
-}
+let next = propagate(initial, core::f64::consts::FRAC_PI_2, 1.0)?;
+assert!(next.r[0].abs() <= 128.0 * f64::EPSILON);
+assert!((next.r[1] - 1.0).abs() <= 128.0 * f64::EPSILON);
+Ok::<(), Error>(())
 ```
 
-The crate is unit-neutral: give all lengths in one unit `L` and all times in one unit `t`; the
-gravitational parameter `mu` is then in `L^3 / t^2` and a speed in `L / t`. Angles are in radians.
+## Find a function and its units
 
-## Functions
+Every function re-exported by [the crate root](src/lib.rs) is listed below and returns a `Result`.
+Use one length unit `L` and one time unit `t` throughout; `mu` is the gravitational parameter
+in `L^3/t^2`. For example, km and s require `mu` in km³/s² and give velocities in km/s.
+All angles are in radians; eccentricity `e`, hyperbolic anomaly `H`, hyperbolic mean anomaly
+and parabolic mean anomaly are dimensionless. Elliptic `E`, elliptic `M` and true anomaly `nu`
+are angles. No unit conversion is performed.
 
-The 28 orbital functions below are available at the crate root. Descriptions and short ranges follow
-[`spec/`](spec/). All inputs must be finite; invalid domains and overflows return an error as specified.
-The last two columns copy `worst` from [the validation report](docs/validation-report.json): maximum
-route O error in units of `eps * scale` of each fixture row, **not** absolute error or units of its
-acceptance bound `k * eps * scale`. These are measured fixture results, not global error guarantees.
+`State` contains position `r` in `L` and velocity `v` in `L/t`.
+`Classical` contains semi-latus rectum `p` in `L`, dimensionless `e`, and angles `i`, `raan`,
+`argp`, `nu` in rad. `Equinoctial` contains `p` in `L`, dimensionless `f`, `g`, `h`, `k`,
+and true longitude `l` in rad. The table uses these units wherever those types appear.
 
-| Function | What it gives | Stated range (short form) | f64 route O | f32 route O |
-|---|---|---|---:|---:|
-| `true_from_eccentric` | True anomaly from eccentric anomaly (ellipse) | Finite anomaly; 0 ≤ e < 1 | 4.489e-1 | 3.223e-1 |
-| `eccentric_from_true` | Eccentric anomaly from true anomaly (ellipse) | Finite anomaly; 0 ≤ e < 1 | 4.387e-1 | 2.600e-1 |
-| `mean_from_eccentric` | Mean anomaly from eccentric anomaly (ellipse) | Finite anomaly; 0 ≤ e < 1 | 6.013e-1 | 2.125e-1 |
-| `true_from_hyperbolic` | True anomaly from hyperbolic anomaly | Finite anomaly; e > 1; no asymptote or overflow | 7.486e-1 | 4.637e-1 |
-| `hyperbolic_from_true` | Hyperbolic anomaly from true anomaly | Finite anomaly; e > 1; no asymptote or overflow | 5.196e-1 | 3.998e-1 |
-| `mean_from_hyperbolic` | Mean anomaly from hyperbolic anomaly | Finite anomaly; e > 1; no asymptote or overflow | 3.277e-1 | 4.652e-1 |
-| `classical_to_state` | State from classical elements, every conic | p, mu > 0; e ≥ 0; 0 ≤ i ≤ pi; finite angles; within asymptote | 3.490e-1 | 3.353e-1 |
-| `state_to_classical` | Classical elements from a state, every conic | mu > 0; nonradial state; raan, argp ∈ [0, 2 pi), nu ∈ (-pi, pi] | 8.041e-1 | 5.270e-1 |
-| `equinoctial_to_state` | State from modified equinoctial elements | p, mu > 0; finite fields; w > 0; i ≠ pi | 5.400e-1 | 5.370e-1 |
-| `state_to_equinoctial` | Modified equinoctial elements from a state | mu > 0; nonradial state; i ≠ pi; l ∈ [0, 2 pi) | 7.409e-1 | 7.931e-1 |
-| `classical_to_equinoctial` | Modified equinoctial from classical elements | p > 0; e ≥ 0; 0 ≤ i < pi; finite angles | 4.167e-1 | 2.995e-1 |
-| `equinoctial_to_classical` | Classical from modified equinoctial elements | p > 0; finite fields; w > 0; i ≠ pi | 4.474e-1 | 7.283e-1 |
-| `j2_rates` | First-order J2 secular node, periapsis and mean-anomaly rates | a, mu, r_eq > 0; 0 ≤ e < 1; 0 ≤ i ≤ pi; finite j2 | 2.954e-1 | 1.702e-1 |
-| `sun_synchronous_inclination` | Inclination for a specified sun-synchronous node rate | a, mu, r_eq > 0; 0 ≤ e < 1; finite rates; K ≠ 0; abs(raan_dot/K) ≤ 1 | 3.651e-1 | 4.032e-1 |
-| `eccentric_from_mean` | Elliptic Kepler solution: eccentric anomaly | Finite M; 0 ≤ e < 1 | 5.345e-1 | 4.783e-1 |
-| `hyperbolic_from_mean` | Hyperbolic Kepler solution: hyperbolic anomaly | Finite M; e > 1; no overflow | 4.489e-1 | 5.217e-1 |
-| `true_from_parabolic_mean` | Barker solution: true anomaly from parabolic mean anomaly | Finite M; no overflow | 4.787e-1 | 4.123e-1 |
-| `parabolic_mean_from_true` | Parabolic mean anomaly from true anomaly | Finite nu; abs(nu) < pi; no overflow | 3.463e-1 | 2.775e-1 |
-| `true_from_mean` | True anomaly from mean anomaly, every conic | Finite M; e ≥ 0; no overflow | 3.202e-1 | 3.131e-1 |
-| `lambert` | Endpoint velocities for a given transfer time; no full revolution | Finite nonzero r1, r2; tof, mu > 0; noncollinear; both directions | 3.586e0 | 2.420e0 |
-| `hohmann` | Hohmann transfer between circular orbits | Finite radii, mu > 0 | 3.490e-1 | 7.423e-1 |
-| `bielliptic` | Bi-elliptic transfer between circular orbits | Finite radii, mu > 0; rb ≥ max(r1, r2) | 6.408e-1 | 3.873e-1 |
-| `plane_change` | Simple plane-change velocity increment | Finite speed ≥ 0; angle ∈ [0, pi] | 2.277e-1 | 1.377e-1 |
-| `combined_plane_change` | Combined speed and plane-change velocity increment | Finite speeds ≥ 0; angle ∈ [0, pi] | 2.525e-1 | 2.161e-1 |
-| `universal_anomaly` | Universal anomaly, every conic | Finite r0, mu > 0; finite rv0, alpha, dt; no overflow | 5.375e-1 | 4.199e-1 |
-| `propagate` | Kepler propagation of a state, every conic | Finite state, dt; nonzero position; mu > 0; no overflow | 4.992e1 | 4.562e0 |
-| `stumpff_c2` | Universal-variable Stumpff function c2 | Finite psi; no overflow (lower limit about -5.24e5 f64, -9.7e3 f32) | 1.702e0 | 2.199e0 |
-| `stumpff_c3` | Universal-variable Stumpff function c3 | Finite psi; no result overflow | 1.852e0 | 1.791e0 |
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `true_from_eccentric` | `nu` (rad) | `E` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
+| `eccentric_from_true` | `E` (rad) | `nu` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
+| `mean_from_eccentric` | `M` (rad) | `E` (rad), `e` (dimensionless) | Stable form of Kepler's equation. |
+| `true_from_hyperbolic` | `nu` (rad) | `H`, `e` (dimensionless) | Hyperbolic half-angle map. |
+| `hyperbolic_from_true` | `H` (dimensionless) | `nu` (rad), `e` (dimensionless) | Requires a point inside the asymptotes. |
+| `mean_from_hyperbolic` | `M` (dimensionless) | `H`, `e` (dimensionless) | Hyperbolic Kepler equation. |
+| `classical_to_state` | `State` (`L`, `L/t`) | `Classical` (units above), `mu` (`L^3/t^2`) | Semi-latus rectum allows every conic. |
+| `state_to_classical` | `Classical` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Radial motion has no element set. |
+| `classical_to_equinoctial` | `Equinoctial` (units above) | `Classical` (units above) | True longitude keeps turns. |
+| `equinoctial_to_classical` | `Classical` (units above) | `Equinoctial` (units above) | Returns principal angular ranges. |
+| `equinoctial_to_state` | `State` (`L`, `L/t`) | `Equinoctial` (units above), `mu` (`L^3/t^2`) | Requires positive conic radius. |
+| `state_to_equinoctial` | `Equinoctial` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Singular for radial motion or inclination pi. |
+| `j2_rates` | Node, periapsis, mean-anomaly rates (rad/t) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `i` (rad), `mu` (`L^3/t^2`) | First-order J2; mean-anomaly rate includes mean motion. |
+| `sun_synchronous_inclination` | Inclination (rad) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `raan_dot` (rad/t), `mu` (`L^3/t^2`) | Caller supplies desired node rate. |
+| `eccentric_from_mean` | `E` (rad) | `M` (rad), `e` (dimensionless) | Elliptic Kepler equation; safeguarded Newton steps. |
+| `hyperbolic_from_mean` | `H` (dimensionless) | `M`, `e` (dimensionless) | Hyperbolic Kepler equation; safeguarded Newton steps. |
+| `true_from_parabolic_mean` | `nu` (rad) | Parabolic `M` (dimensionless) | Solves Barker's equation. |
+| `parabolic_mean_from_true` | Parabolic `M` (dimensionless) | `nu` (rad) | Barker map: `D + D^3/3`, `D = tan(nu/2)`. |
+| `true_from_mean` | `nu` (rad) | `M` (rad for ellipse, dimensionless otherwise), `e` (dimensionless) | Selects the conic; `e = 1` uses Barker's equation. |
+| `lambert` | Endpoint velocities `v1`, `v2` (`L/t`) | `r1`, `r2` (`L`), `tof` (`t`), `mu` (`L^3/t^2`), `Direction` | Universal variables; no full revolution. |
+| `hohmann` | Signed `dv1`, `dv2` (`L/t`), `tof` (`t`) | Circular radii `r1`, `r2` (`L`), `mu` (`L^3/t^2`) | Coplanar circular orbits; inward burns are negative. |
+| `bielliptic` | Signed `dv1`, `dv2`, `dv3` (`L/t`), `tof` (`t`) | `r1`, `rb`, `r2` (`L`), `mu` (`L^3/t^2`) | Intermediate apoapsis `rb` must reach both radii. |
+| `plane_change` | Delta-v magnitude (`L/t`) | Speed `v` (`L/t`), `angle` (rad) | Equal speeds before and after. |
+| `combined_plane_change` | Delta-v magnitude (`L/t`) | Speeds `v1`, `v2` (`L/t`), `angle` (rad) | Changes speed and plane together. |
+| `universal_anomaly` | `chi` (`sqrt(L)`) | `r0` (`L`), `rv0 = r·v` (`L^2/t`), `alpha` (`1/L`), `dt` (`t`), `mu` (`L^3/t^2`) | `alpha = 2/r0 - v^2/mu`; all conics. |
+| `propagate` | `State` (`L`, `L/t`) | `State` (`L`, `L/t`), `dt` (`t`), `mu` (`L^3/t^2`) | Universal-variable f and g propagation; negative steps allowed. |
+| `stumpff_c2` | `c2` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c2(0) = 1/2`. |
+| `stumpff_c3` | `c3` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c3(0) = 1/6`. |
 
-## Licence
+## Handle errors and choose a float type
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+All orbital functions return `Result<T, Error>` or a result struct wrapped in `Result`.
+[Error](src/error.rs) is non-exhaustive and implements `Display` and `core::error::Error`.
+
+- `InvalidInput { name, reason }`: a nonfinite input or an input outside its domain.
+  Checks run in argument order and report the first failure. Elliptic functions require
+  `0 <= e < 1`; hyperbolic functions require `e > 1`; `true_from_mean` accepts `e >= 0`.
+  Lengths such as radii and `p`, and `mu`, must be positive. Plane-change speeds must be
+  nonnegative and their angle in `[0, pi]`. J2 rates require an ellipse.
+- `NoValue { reason }`: valid inputs with no finite answer. Examples include a hyperbolic
+  asymptote, an overflowing result, radial motion in state-to-element conversion, collinear
+  Lambert endpoints, or an unattainable sun-synchronous node rate.
+- `NoConvergence { reason }`: Kepler, universal-anomaly or Lambert iterations reach their limit.
+  Propagation and `true_from_mean` pass through their solver errors.
+
+See [the specs](spec/) and each public function's rustdoc for exact domains and error rules.
+Classical angles returned from a state use `i` in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`,
+and `nu` in `(-pi, pi]`. Circular states use `argp = 0`; equatorial states use `raan = 0`.
+Modified equinoctial elements avoid circular and equatorial singularities but are singular at `i = pi`.
+Bounds involving mathematical pi can reject `f32::PI`, which lies above pi; see the function's spec.
+
+The sealed `Float` trait supports `f32` and `f64`. Choose a type with a suffix such as `1.0_f64`
+or `1.0_f32`; all scalar inputs to a call use the same type. Overflow limits differ by type.
+The library allocates nothing and uses `libm` for transcendental math.
+For `no_std`, disable default features in the dependency:
+
+```toml
+[dependencies]
+ricemath-orbit = { path = "../ricemath-orbit", default-features = false }
+```
+
+## Check accuracy and validation
+
+[The validation report](docs/validation-report.json) covers 28 root functions for both `f64` and `f32`; rows count scalar outputs, including struct components and errors.
