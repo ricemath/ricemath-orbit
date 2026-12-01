@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: stumpff
+module: stumpff
+status: implemented
+row: seed
+functions: [stumpff_c2, stumpff_c3]
+signatures: |
+  pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error>
+  pub fn stumpff_c3<T: Float>(psi: T) -> Result<T, Error>
+summary: "the Stumpff functions c2 and c3 of the universal-variable formulation"
+fixture: values.tsv stumpff_c2
+formula: "c2 = (1 - cos s) / psi = 2 (sin(s/2) / s)^2, s = sqrt(psi); c3 = (s - sin s) / (psi s); psi < 0: sinh and cosh forms; |psi| <= 1: the series to k = 12; c3 = exp(s - 3 ln s) / 2 where sinh s overflows"
+range_note: "psi finite (else InvalidInput psi); NoValue when the result overflows (psi below about -5.24e5 in f64, -9.7e3 in f32 for c2); fixtures: value rows at psi -3e5 to 1e12 (error rows below) with the series edge 1 + 2^-20 and the zero of c2 at 4 pi^2"
+citations:
+  - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.optimize.brentq, scipy.integrate.solve_ivp); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: mpmath.quad of the integral forms int (1 - t) cos(s t) dt and int (1 - t)^2 / 2 cos(s t) dt for |psi| <= 1e4); the bound and the condition scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/stumpff.rs
+  - route: X
+    what: "float64 of the textbook forms (1 - cos s) / psi and (s - sin s) / (psi s); the x column, check as in the fixture header"
+    test: tests/stumpff.rs
+  - route: P
+    what: "2 c2(4 psi) = (1 - psi c3(psi))^2; both fall and are positive up to 4 pi^2; the branches join at |psi| = 1; f32 agrees with f64"
+    test: tests/stumpff.rs
+types: [f32, f64]

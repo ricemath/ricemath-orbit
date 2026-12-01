@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: kepler
+module: kepler
+status: planned
+row: KEPLER-EQUATION
+functions: [eccentric_from_mean, hyperbolic_from_mean, true_from_parabolic_mean, parabolic_mean_from_true, true_from_mean]
+signatures: |
+  pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
+  pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
+  pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error>
+  pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error>
+  pub fn true_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
+summary: "the solutions of Kepler's equation for the ellipse, the parabola (Barker) and the hyperbola, and the true anomaly from the mean anomaly for any conic"
+fixture: values.tsv eccentric_from_mean
+formula: "E - e sin E = M (same turns); e sinh H - H = M; parabola M = D + D^3/3, D = tan(nu/2) = 2 sinh(asinh(3M/2)/3); true_from_mean dispatches by e"
+range_note: "anomalies finite; e as the conic needs (InvalidInput e); NoValue for |nu| >= pi (parabola) and overflow; fixtures: M -3 to 1e5 with e up to 1 - 2^-52, M up to 1e300 for the hyperbola"
+citations:
+  - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.optimize.brentq, scipy.integrate.solve_ivp); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: the root of the defining equation by bisection, the Cardano root of the Barker cubic (route S: the forward map of the root gives M back, the cubic solved by bisection, mpmath.quad of dM/dnu); the bound and the condition scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/kepler.rs
+  - route: X
+    what: "scipy.optimize.brentq in float64 of the textbook equations; numpy of the Barker forms; the x column, check as in the fixture header"
+    test: tests/kepler.rs
+  - route: P
+    what: "round trips with the seed functions of src/anomaly.rs; E - M has the sign of sin E and |E - M| <= e; odd in M; true_from_mean is continuous in e across 1 for a small M"
+    test: tests/kepler.rs
+types: [f32, f64]

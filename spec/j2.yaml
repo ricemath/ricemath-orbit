@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: j2
+module: j2
+status: planned
+row: J2-SECULAR-RATES
+functions: [j2_rates, sun_synchronous_inclination]
+signatures: |
+  pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2Rates<T>, Error>
+  pub fn sun_synchronous_inclination<T: Float>(a: T, e: T, raan_dot: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+summary: "the first-order secular rates of the node, the periapsis and the mean anomaly from J2, and the sun-synchronous inclination"
+fixture: values.tsv j2_rates
+formula: "K = 3 n J2 (r_eq/p)^2 / 2; raan_dot = -K cos i; argp_dot = K (5 cos^2 i - 1) / 2; mean_anomaly_dot = n + K sqrt(1 - e^2) (3 cos^2 i - 1) / 2; i = acos(-raan_dot / K)"
+range_note: "a, mu, r_eq > 0; e in [0, 1); i in [0, pi]; j2, raan_dot finite; NoValue when K = 0 or |raan_dot / K| > 1"
+citations:
+  - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.optimize.brentq, scipy.integrate.solve_ivp); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the first-order relations (route S: the Lagrange planetary equations with the orbit average of the J2 disturbing function by mpmath.quad and mpmath.diff; bisection of raan_dot(i) for the inclination); the bound and the condition scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/j2.rs
+  - route: X
+    what: "numpy float64 of the textbook relations; the x column, check as in the fixture header"
+    test: tests/j2.rs
+  - route: P
+    what: "raan_dot changes sign at i = pi/2; argp_dot is 0 at the critical inclination within the bound; the inclination gives back the rate through j2_rates; linear in j2"
+    test: tests/j2.rs
+types: [f32, f64]

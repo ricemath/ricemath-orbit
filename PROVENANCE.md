@@ -1,0 +1,35 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S, including `mpmath.odefun` for the numerical integration of the two-body equations), imported by `tools/oracle/formulas.py` |
+| numpy | 2.5.5 | BSD-3-Clause | documentation | route X values (float64 of the textbook forms) |
+| scipy (`scipy.optimize.brentq`, `scipy.integrate.solve_ivp`) | 1.18.1 | BSD-3-Clause | documentation | route X values of the equations and of the propagation; source not read |
+| Vallado, D. A., Fundamentals of Astrodynamics and Applications | as published | book (cite, no text copied) | text | named by the plan as a source; not read for the seed (`read: none`), not on the machine of the seed session |
+| Izzo, D., Revisiting Lambert's problem (2015) | as published | paper (cite, no text copied) | text | named by the plan; not read; release 0.1 uses the universal-variable method instead |
+| Walker, Ireland and Owens, A set of modified equinoctial orbit elements (1985) | as published | paper (cite, no text copied) | text | the usual source of the modified equinoctial set; not read |
+
+The oracle packages live in a separate Python environment (owner approval 2026-11-30). The seed session
+CALLED mpmath, numpy and scipy for values only; it did not READ their source to write the Rust code. The
+Rust code is written new from the mathematical relations (Kepler's equation, the conic equation, the
+universal Kepler equation with the Stumpff functions, the f and g functions, the perifocal frame, the
+equinoctial frame, vis-viva, the time-of-flight equation of the universal-variable Lambert method, the
+first-order secular J2 rates). No upstream code is ported. The stable forms of the stub docs (for example
+`M = (1 - e) E + e (E - sin E)` with a series, the half-angle forms of the Stumpff functions, the stable
+`g` function, `i = atan2(hypot(hx, hy), hz)`, the quotient forms of the Hohmann burns and
+`A = sqrt(2 n1 n2) cos(theta / 2)` of the Lambert method) were derived in the seed session from these
+relations and checked against the oracle.
+
+The Python package poliastro (MIT, archived, named by the plan as a source): no poliastro code was read
+or copied for this repository, and poliastro was not installed where the fixtures were made. There is no
+independent astrodynamics package among the validation routes of the seed. A later row may add a
+comparison with published test cases when a session reads them; that row adds the source as read in the
+table above first.
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
+GPL or LGPL code. Their existence may be named; their text and code may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
+Numerical Recipes or of poliastro while writing this repository. Nothing was downloaded.

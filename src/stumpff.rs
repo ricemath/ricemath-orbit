@@ -1,0 +1,151 @@
+//! The Stumpff functions `c2` and `c3` of the universal-variable formulation of two-body motion.
+//!
+//! Row: seed. Spec: `spec/stumpff.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
+//! `_f32` twin), functions `stumpff_c2` and `stumpff_c3`.
+//!
+//! ```text
+//! c2(psi) = sum_{k>=0} (-psi)^k / (2k + 2)!        c3(psi) = sum_{k>=0} (-psi)^k / (2k + 3)!
+//! psi > 1,  s = sqrt(psi):   c2 = 2 (sin(s / 2) / s)^2          c3 = (s - sin s) / (psi s)
+//! psi < -1, s = sqrt(-psi):  c2 = 2 (sinh(s / 2) / s)^2         c3 = (sinh s - s) / (-psi s)
+//! |psi| <= 1:                the two series to k = 12, summed from k = 0
+//! ```
+//!
+//! The textbook forms `(1 - cos s) / psi` and `(cosh s - 1) / (-psi)` cancel at a small `psi`;
+//! the half-angle forms do not, and the series is exact near 0 (design point C8 of `PLAN.md`).
+//! For `psi < -1`, when `sinh s` is not finite (`s` above about 710 in `f64`, 89 in `f32`),
+//! `c3 = exp(s - 3 ln s) / 2` (the omitted part `s + exp(-s) / 2` is far below the rounding).
+//! A result above the largest value of the type is [`Error::NoValue`].
+
+use crate::error::{Error, check_finite, value};
+use crate::float::Float;
+
+/// `sum_{k=0..12} (-psi)^k / (2k + first)!` for `first` 2 or 3.
+fn series<T: Float>(psi: T, first: u16) -> T {
+    let mut fact = T::ONE;
+    for j in 2..=first {
+        fact = fact * T::from(j);
+    }
+    let mut term = T::ONE / fact;
+    let mut sum = term;
+    for k in 1_u16..=12 {
+        let n = 2 * k + first;
+        term = term * (-psi) / T::from((n - 1) * n);
+        sum = sum + term;
+    }
+    sum
+}
+
+/// The Stumpff function `c2(psi) = (1 - cos(sqrt(psi))) / psi`, continued to `psi <= 0`
+/// (`c2(0) = 1 / 2`, `(cosh(sqrt(-psi)) - 1) / (-psi)` for `psi < 0`).
+///
+/// `psi` is any finite value. Method in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"psi"` when `psi` is not finite; [`Error::NoValue`] when the result
+/// is above the largest value of the type (`psi` below about `-5.24e5` in `f64`, `-9.7e3` in
+/// `f32`).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orbit::stumpff::stumpff_c2;
+/// assert_eq!(stumpff_c2(0.0_f64).unwrap(), 0.5);
+/// let pi = core::f64::consts::PI;
+/// assert!((stumpff_c2(pi * pi).unwrap() - 2.0 / (pi * pi)).abs() < 1e-16);
+/// ```
+pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error> {
+    check_finite("psi", psi)?;
+    if psi.abs() <= T::ONE {
+        return value(series(psi, 2));
+    }
+    let s = psi.abs().sqrt();
+    let h = if psi > T::ZERO {
+        (s * T::HALF).sin() / s
+    } else {
+        (s * T::HALF).sinh() / s
+    };
+    value(T::TWO * h * h)
+}
+
+/// The Stumpff function `c3(psi) = (sqrt(psi) - sin(sqrt(psi))) / sqrt(psi)^3`, continued to
+/// `psi <= 0` (`c3(0) = 1 / 6`, `(sinh(s) - s) / s^3` with `s = sqrt(-psi)` for `psi < 0`).
+///
+/// `psi` is any finite value. Method in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"psi"` when `psi` is not finite; [`Error::NoValue`] when the result
+/// is above the largest value of the type (`psi` below about `-5.33e5` in `f64`, `-1.07e4` in
+/// `f32`).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orbit::stumpff::stumpff_c3;
+/// assert!((stumpff_c3(0.0_f64).unwrap() - 1.0 / 6.0).abs() < 1e-17);
+/// let pi = core::f64::consts::PI;
+/// assert!((stumpff_c3(pi * pi).unwrap() - 1.0 / (pi * pi)).abs() < 1e-16);
+/// ```
+pub fn stumpff_c3<T: Float>(psi: T) -> Result<T, Error> {
+    check_finite("psi", psi)?;
+    if psi.abs() <= T::ONE {
+        return value(series(psi, 3));
+    }
+    let s = psi.abs().sqrt();
+    if psi > T::ZERO {
+        return value((s - s.sin()) / (psi * s));
+    }
+    let sh = s.sinh();
+    if sh.is_finite() {
+        value((sh - s) / (-psi * s))
+    } else {
+        value((s - T::from(3) * s.ln()).exp() * T::HALF)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{series, stumpff_c2, stumpff_c3};
+    use crate::error::Error;
+    use crate::float::Float;
+
+    fn near(a: f64, b: f64, k: f64) -> bool {
+        Float::abs(a - b) <= k * f64::EPSILON * Float::abs(b)
+    }
+
+    #[test]
+    fn values_at_zero_and_series_join() {
+        assert_eq!(stumpff_c2(0.0_f64).map(f64::to_bits), Ok(0.5_f64.to_bits()));
+        assert_eq!(stumpff_c2(0.0_f32).map(f32::to_bits), Ok(0.5_f32.to_bits()));
+        assert!(near(stumpff_c3(0.0_f64).unwrap(), 1.0 / 6.0, 1.0));
+        for psi in [1.0_f64, -1.0] {
+            let s = Float::sqrt(Float::abs(psi));
+            let (c2, c3) = if psi > 0.0 {
+                ((1.0 - Float::cos(s)) / psi, (s - Float::sin(s)) / (psi * s))
+            } else {
+                (
+                    (Float::cosh(s) - 1.0) / -psi,
+                    (Float::sinh(s) - s) / (-psi * s),
+                )
+            };
+            assert!(near(series(psi, 2), c2, 8.0), "{psi}");
+            assert!(near(series(psi, 3), c3, 16.0), "{psi}");
+        }
+    }
+
+    #[test]
+    fn identity_and_large_negative_psi() {
+        let (c2, c3) = (stumpff_c2(9.0_f64).unwrap(), stumpff_c3(9.0_f64).unwrap());
+        assert!(near(c2, (1.0 - Float::cos(3.0_f64)) / 9.0, 8.0));
+        assert!(near(c3, (3.0 - Float::sin(3.0_f64)) / 27.0, 8.0));
+        let big = stumpff_c3(-715.0_f64 * 715.0).unwrap();
+        assert!(big.is_finite() && big > 1e300);
+        assert!(matches!(stumpff_c2(-1e7_f64), Err(Error::NoValue { .. })));
+        assert!(matches!(stumpff_c3(-1e7_f32), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            stumpff_c2(f64::INFINITY),
+            Err(Error::InvalidInput { name: "psi", .. })
+        ));
+    }
+}

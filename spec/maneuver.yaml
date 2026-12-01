@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: maneuver
+module: maneuver
+status: planned
+row: TRANSFERS-AND-PLANE-CHANGES
+functions: [hohmann, bielliptic, plane_change, combined_plane_change]
+signatures: |
+  pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error>
+  pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>, Error>
+  pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error>
+  pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Error>
+summary: "Hohmann and bi-elliptic transfers between circular orbits, and simple and combined plane changes"
+fixture: values.tsv hohmann
+formula: "dv1 = sqrt(mu/r1) (sqrt(2 r2/(r1 + r2)) - 1), dv2 = sqrt(mu/r2) (1 - sqrt(2 r1/(r1 + r2))), tof = pi sqrt(a^3/mu) (quotient forms); bi-elliptic by vis-viva; 2 v sin(angle/2); hypot(v1 - v2, 2 sqrt(v1 v2) sin(angle/2))"
+range_note: "radii and mu finite and > 0; rb >= max(r1, r2) (else InvalidInput rb); speeds >= 0; angle in [0, pi]; fixtures: LEO to GEO, near radii 1 + 2^-30, transfers down"
+citations:
+  - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.optimize.brentq, scipy.integrate.solve_ivp); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the textbook relations (route S: vis-viva speeds, mpmath.quad of the half periods, the law of cosines); the bound and the condition scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/maneuver.rs
+  - route: X
+    what: "numpy float64 of the textbook relations; the x column, check as in the fixture header"
+    test: tests/maneuver.rs
+  - route: P
+    what: "r1 = r2 gives 0; swapping r1 and r2 swaps and negates the burns; a bi-elliptic transfer with rb = r2 is the Hohmann transfer; the combined change is at most the sum of the parts"
+    test: tests/maneuver.rs
+types: [f32, f64]
