@@ -100,6 +100,9 @@ fn quarter_circle_and_long_way() {
 
 #[test]
 fn invalid_and_collinear_inputs() {
+    fn invalid(result: Result<Lambert<f64>, Error>, expected: &str) {
+        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+    }
     let r1 = [1.0_f64, 0.0, 0.0];
     let r2 = [0.0, 1.0, 0.0];
     for collinear in [[2.0, 0.0, 0.0], [-1.0, 0.0, 0.0]] {
@@ -110,14 +113,12 @@ fn invalid_and_collinear_inputs() {
     }
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         for (tof, mu, expected) in [(bad, 1.0, "tof"), (1.0, bad, "mu")] {
-            assert!(matches!(lambert(r1, r2, tof, mu, Direction::Prograde),
-                Err(Error::InvalidInput { name, .. }) if name == expected));
+            invalid(lambert(r1, r2, tof, mu, Direction::Prograde), expected);
         }
     }
     for bad in [[0.0; 3], [1.0, f64::NAN, 0.0], [0.0, 1.0, f64::INFINITY]] {
         for (a, b, expected) in [(bad, bad, "r1"), (r1, bad, "r2")] {
-            assert!(matches!(lambert(a, b, 0.0, 0.0, Direction::Prograde),
-                Err(Error::InvalidInput { name, .. }) if name == expected));
+            invalid(lambert(a, b, 0.0, 0.0, Direction::Prograde), expected);
         }
     }
 }
