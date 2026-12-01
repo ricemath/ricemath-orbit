@@ -10,7 +10,9 @@ fn dir(option: &str) -> Result<Direction, Error> {
     match option {
         "prograde" => Ok(Direction::Prograde),
         "retrograde" => Ok(Direction::Retrograde),
-        _ => Err(Error::NoValue { reason: "direction" }),
+        _ => Err(Error::NoValue {
+            reason: "direction",
+        }),
     }
 }
 
@@ -28,14 +30,8 @@ fn pick<T: Float>(l: &Lambert<T>, field: &str) -> Result<T, Error> {
 
 fn replay<T: Float + core::str::FromStr>() {
     let r = common::replay::<T, _>("lambert", |o, f, a| {
-        lambert(
-            [a[0], a[1], a[2]],
-            [a[3], a[4], a[5]],
-            a[6],
-            a[7],
-            dir(o)?,
-        )
-        .and_then(|l| pick(&l, f))
+        lambert([a[0], a[1], a[2]], [a[3], a[4], a[5]], a[6], a[7], dir(o)?)
+            .and_then(|l| pick(&l, f))
     })
     .unwrap();
     assert_eq!((r.rows, r.error_rows), (164, 32));
