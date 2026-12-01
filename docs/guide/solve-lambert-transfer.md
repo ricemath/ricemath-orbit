@@ -49,8 +49,7 @@ Largest error of `lambert` against 60-digit mpmath values in the
 
 - Positions are vectors from the centre of the attracting body, not altitudes.
 - Use one length unit and one time unit; `mu` must match them.
-- A transfer angle of exactly 0 or 180 degrees has no unique plane. Near these angles the result
-  is sensitive to small input changes.
+- A transfer angle of exactly 0 or 180 degrees has no unique plane and gives `NoValue`.
 - `Direction` is relative to the `z` axis of your frame.
 - The root `lambert` has no full revolution before arrival.
 

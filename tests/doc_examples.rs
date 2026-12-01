@@ -138,8 +138,7 @@ fn convert_orbital_elements_block_1() -> Result<(), ricemath_orbit::Error> {
     };
     let elements = state_to_classical(state, 1.0)?;
     let equinoctial = classical_to_equinoctial(elements)?;
-    println!("{elements:?}");
-    println!("{equinoctial:?}");
+    println!("{elements:?}\n{equinoctial:?}");
     let from_classical = classical_to_state(elements, 1.0)?;
     let from_equinoctial = equinoctial_to_state(equinoctial, 1.0)?;
     assert!((from_classical.v[1] - state.v[1]).abs() < 1e-12);

@@ -1,9 +1,8 @@
 # Convert state vectors to orbital elements (and back) in Rust
 
-This page converts a Cartesian state vector (position, velocity) to classical Keplerian orbital
-elements `p, e, i, raan, argp, nu` (RAAN, argument of periapsis, true anomaly) or to modified
-equinoctial elements `p, f, g, h, k, l` (the set of Walker, Ireland and Owens), and back.
-Lengths are in L, times in t, angles in rad.
+This page converts a state vector (position, velocity) to classical Keplerian orbital elements
+`p, e, i, raan, argp, nu` or to modified equinoctial elements `p, f, g, h, k, l` (the set of
+Walker, Ireland and Owens), and back. Lengths are in L, times in t, angles in rad.
 
 ## Compute classical and equinoctial elements from a state vector
 
@@ -18,8 +17,7 @@ let state = State {
 };
 let elements = state_to_classical(state, 1.0)?;
 let equinoctial = classical_to_equinoctial(elements)?;
-println!("{elements:?}");
-println!("{equinoctial:?}");
+println!("{elements:?}\n{equinoctial:?}");
 let from_classical = classical_to_state(elements, 1.0)?;
 let from_equinoctial = equinoctial_to_state(equinoctial, 1.0)?;
 assert!((from_classical.v[1] - state.v[1]).abs() < 1e-12);
@@ -37,14 +35,13 @@ Ok::<(), Error>(())
 | `p` (semi-latus rectum) | L | finite, `> 0` | `InvalidInput` `p` |
 | `e` | dimensionless | finite, `>= 0` | `InvalidInput` `e` |
 | `i` | rad | `[0, pi]` | `InvalidInput` `i` |
-| `raan`, `argp`, `nu`, `l` | rad | finite | `InvalidInput` with the field name |
-| `f`, `g`, `h`, `k` | dimensionless | finite | `InvalidInput` with the field name |
+| `raan`, `argp`, `nu`, `l` (rad); `f`, `g`, `h`, `k` (dimensionless) | as listed | finite | `InvalidInput` with the field name |
 
 ## Handle errors
 
 Each function returns `Result<_, Error>`. `NoValue` means: radial motion (zero angular momentum);
-`nu` or `l` with no point on the conic (at or beyond an asymptote); inclination pi in
-`state_to_equinoctial`; or a result that is not finite.
+`nu` or `l` with no point on the conic; inclination pi in `state_to_equinoctial`; or a result that
+is not finite.
 
 ## Check accuracy
 
@@ -67,10 +64,8 @@ These figures hold for the tested rows. They are not a global accuracy guarantee
 - Near circular or equatorial orbits, classical angles are ill-conditioned; use equinoctial elements.
 - Circular orbits give `argp = 0`; equatorial orbits give `raan = 0`.
 - Equinoctial elements are singular at `i = pi`. `f32::PI` lies above pi and is rejected as `i`.
-- `classical_to_equinoctial` keeps the turns of the true longitude `l`.
 
 ## Related
 
-`equinoctial_to_classical`, `propagate`, `j2_rates`.
-Pages: [universal-variable propagation](propagate-orbit-with-universal-variables.md),
-[Kepler and Barker equations](solve-kepler-and-barker-equations.md).
+`equinoctial_to_classical`, `propagate`, `j2_rates`. Pages:
+[propagation](propagate-orbit-with-universal-variables.md), [Kepler](solve-kepler-and-barker-equations.md).

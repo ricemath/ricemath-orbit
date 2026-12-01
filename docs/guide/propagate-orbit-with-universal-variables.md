@@ -57,7 +57,7 @@ They are not a global accuracy guarantee.
 - Use one length unit and one time unit. With km and s, `mu` is in km^3/s^2.
 - This is two-body motion only: no `J2`, drag or third body.
 - `dt = 0` returns the input state with the same bits.
-- A long time step is ill-conditioned: a small input change gives a large position change.
+- `alpha` is `2/r0 - v^2/mu` (1/L); do not pass the semi-major axis in its place.
 - In `f32`, the type rounds the inputs and overflows earlier than `f64`.
 
 ## Related
