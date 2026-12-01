@@ -10,25 +10,25 @@ use ricemath_orbit::{Error, State};
 const COUNTS_F64: [(usize, usize); 2] = [(38, 17), (152, 26)];
 const COUNTS_F32: [(usize, usize); 2] = [(38, 17), (152, 26)];
 
-/// Route P: `mu = 1` and `r = [1, 0, 0]`.
+/// Route P: `mu = 1` and `r = [1, 0, 0]`. The third speed is the parabola `sqrt(2)`.
 const MU: f64 = 1.0;
 const SPEEDS: [[f64; 3]; 4] = [
     [0.0, 1.0, 0.0],
     [0.3, 1.1, 0.2],
-    [0.0, 1.414_213_562_373_095_1, 0.0],
+    [0.0, core::f64::consts::SQRT_2, 0.0],
     [0.5, 2.0, 0.1],
 ];
 
+/// Maps a field name to the state part. An unknown name is `NoValue` `"field"`.
 fn pick<T: Copy>(state: &State<T>, field: &str) -> Result<T, Error> {
-    let [r_x, r_y, r_z] = state.r;
-    let [v_x, v_y, v_z] = state.v;
+    let ([ax, ay, az], [bx, by, bz]) = (state.r, state.v);
     match field {
-        "r_x" => Ok(r_x),
-        "r_y" => Ok(r_y),
-        "r_z" => Ok(r_z),
-        "v_x" => Ok(v_x),
-        "v_y" => Ok(v_y),
-        "v_z" => Ok(v_z),
+        "r_x" => Ok(ax),
+        "r_y" => Ok(ay),
+        "r_z" => Ok(az),
+        "v_x" => Ok(bx),
+        "v_y" => Ok(by),
+        "v_z" => Ok(bz),
         _ => Err(Error::NoValue { reason: "field" }),
     }
 }
@@ -45,30 +45,23 @@ fn at(v: [f64; 3], dt: f64) -> State<f64> {
     .unwrap()
 }
 
-fn within(a: &State<f64>, b: &State<f64>, tol: f64) -> bool {
-    let [a_x, a_y, a_z] = a.r;
-    let [b_x, b_y, b_z] = b.r;
-    let [a_vx, a_vy, a_vz] = a.v;
-    let [b_vx, b_vy, b_vz] = b.v;
-    (a_x - b_x).abs() <= tol
-        && (a_y - b_y).abs() <= tol
-        && (a_z - b_z).abs() <= tol
-        && (a_vx - b_vx).abs() <= tol
-        && (a_vy - b_vy).abs() <= tol
-        && (a_vz - b_vz).abs() <= tol
+/// Each part of `got` is within `tol` of `want`.
+fn parts_within(got: [f64; 3], want: [f64; 3], tol: f64) -> bool {
+    let ([ax, ay, az], [bx, by, bz]) = (got, want);
+    (ax - bx).abs() <= tol && (ay - by).abs() <= tol && (az - bz).abs() <= tol
 }
 
-fn same_bits(a: &State<f64>, b: &State<f64>) -> bool {
-    let [a_x, a_y, a_z] = a.r;
-    let [b_x, b_y, b_z] = b.r;
-    let [a_vx, a_vy, a_vz] = a.v;
-    let [b_vx, b_vy, b_vz] = b.v;
-    a_x.to_bits() == b_x.to_bits()
-        && a_y.to_bits() == b_y.to_bits()
-        && a_z.to_bits() == b_z.to_bits()
-        && a_vx.to_bits() == b_vx.to_bits()
-        && a_vy.to_bits() == b_vy.to_bits()
-        && a_vz.to_bits() == b_vz.to_bits()
+fn within(got: &State<f64>, want: &State<f64>, tol: f64) -> bool {
+    parts_within(got.r, want.r, tol) && parts_within(got.v, want.v, tol)
+}
+
+fn same_part_bits(got: [f64; 3], want: [f64; 3]) -> bool {
+    let ([ax, ay, az], [bx, by, bz]) = (got, want);
+    ax.to_bits() == bx.to_bits() && ay.to_bits() == by.to_bits() && az.to_bits() == bz.to_bits()
+}
+
+fn same_bits(got: &State<f64>, want: &State<f64>) -> bool {
+    same_part_bits(got.r, want.r) && same_part_bits(got.v, want.v)
 }
 
 /// Specific energy `v.v / 2 - mu / |r|`.
@@ -83,12 +76,9 @@ fn close_rel(got: f64, reference: f64) -> bool {
     diff <= 1e-12 * scale || (diff <= 1e-12 && scale <= 1e-12)
 }
 
-fn ang_kept(got: [f64; 3], reference: [f64; 3]) -> bool {
-    let scale = norm(got).max(norm(reference));
-    let [g_x, g_y, g_z] = got;
-    let [r_x, r_y, r_z] = reference;
-    let tol = 1e-12 * scale;
-    (g_x - r_x).abs() <= tol && (g_y - r_y).abs() <= tol && (g_z - r_z).abs() <= tol
+fn ang_kept(got: [f64; 3], want: [f64; 3]) -> bool {
+    let scale = norm(got).max(norm(want));
+    parts_within(got, want, 1e-12 * scale)
 }
 
 #[test]
