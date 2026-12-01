@@ -5,9 +5,9 @@ from __future__ import annotations
 import argparse
 import platform
 import sys
-from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
@@ -16,6 +16,9 @@ from scipy.optimize import brentq
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import formulas as fm
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 FIELDS = ("v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z")
 ROOT = Path(__file__).resolve().parents[2]
@@ -164,8 +167,8 @@ def main() -> None:
     output.mkdir(exist_ok=True)
     for dtype, suffix in ((float, ""), (np.float32, "_f32")):
         header = ["# gen_lambert_multi.py version 1; date " + options.date,
-                  f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-                  f"numpy {np.__version__}; scipy {scipy.__version__}",
+                  (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                  f"numpy {np.__version__}; scipy {scipy.__version__}"),
                   "# O: 60 digits findroot; S: element propagation; X: float64 scipy brentq",
                   "# bound: |value-o| <= k eps scale; C13 implicit central differences",
                   "# eps=2^-52 (f64) or 2^-23 (f32)",
