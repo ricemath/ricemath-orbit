@@ -1,0 +1,3 @@
+# Worker notes: demand-ea40cf1addef4e569b973fba64b93f13
+
+- 2026-12-01T09:35:38Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: spec/equinoctial.yaml, src/equinoctial.rs, tests/equinoctial.rs.
