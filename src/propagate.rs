@@ -183,13 +183,15 @@ fn within_ulps<T: Float>(step: T, chi: T, next: T, lo: T, hi: T, factor: u16) ->
 fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> {
     let mut chi = hi;
     let mut older = hi;
+    let mut bisect = false;
     for _ in 0..NEWTON_STEPS {
         let (f, fp) = residual(c, chi)?;
         if f == T::ZERO {
             return value(chi);
         }
         let proposed = chi - f / fp;
-        let next = if in_bracket(proposed, lo, hi) {
+        let width_before = (hi - lo).abs();
+        let next = if !bisect && in_bracket(proposed, lo, hi) {
             proposed
         } else {
             lo * T::HALF + hi * T::HALF
@@ -201,6 +203,8 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
         } else {
             hi = next;
         }
+        // A Newton step that keeps most of the bracket (an exponential `F`) is followed by a bisection.
+        bisect = !bisect && (hi - lo).abs() > T::HALF * width_before;
         let done = f_next == T::ZERO || within_ulps(step, chi, next, lo, hi, 2);
         if done {
             return value(next);
