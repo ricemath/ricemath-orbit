@@ -181,7 +181,7 @@ fn guide_rust_blocks_match_runnable_tests() {
 }
 
 #[test]
-fn guide_links_resolve_and_index_covers_readme_tasks() -> Result<(), Box<dyn std::error::Error>> {
+fn guide_links_resolve_and_index_covers_readme_tasks() -> Result<(), Box<dyn core::error::Error>> {
     // Given README tasks, when following documentation links, then each guide and index entry exists.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
     let guide = root.join("docs/guide");
