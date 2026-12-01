@@ -1,0 +1,3 @@
+# Worker notes: demand-7d1b395bb74a4d349f479dc66aa4d3df
+
+- 2026-12-01T09:10:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: spec/classical.yaml, src/classical.rs, tests/classical.rs.
