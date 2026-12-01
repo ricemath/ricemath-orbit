@@ -58,7 +58,6 @@ fn pick_state<T: Copy>(state: &State<T>, field: &str) -> Result<T, Error> {
         _ => Err(Error::NoValue { reason: "field" }),
     }
 }
-
 fn pick_classical<T: Float>(c: &Classical<T>, field: &str) -> Result<T, Error> {
     match field {
         "p" => Ok(c.p),
@@ -70,7 +69,6 @@ fn pick_classical<T: Float>(c: &Classical<T>, field: &str) -> Result<T, Error> {
         _ => Err(Error::NoValue { reason: "field" }),
     }
 }
-
 fn pick_rates<T: Copy>(rates: &J2Rates<T>, field: &str) -> Result<T, Error> {
     match field {
         "raan_dot" => Ok(rates.raan_dot),
@@ -79,7 +77,6 @@ fn pick_rates<T: Copy>(rates: &J2Rates<T>, field: &str) -> Result<T, Error> {
         _ => Err(Error::NoValue { reason: "field" }),
     }
 }
-
 fn pick_hohmann<T: Copy>(h: &Hohmann<T>, field: &str) -> Result<T, Error> {
     match field {
         "dv1" => Ok(h.dv1),
@@ -88,7 +85,6 @@ fn pick_hohmann<T: Copy>(h: &Hohmann<T>, field: &str) -> Result<T, Error> {
         _ => Err(Error::NoValue { reason: "field" }),
     }
 }
-
 fn pick_bi<T: Copy>(b: &BiElliptic<T>, field: &str) -> Result<T, Error> {
     match field {
         "dv1" => Ok(b.dv1),
@@ -98,7 +94,6 @@ fn pick_bi<T: Copy>(b: &BiElliptic<T>, field: &str) -> Result<T, Error> {
         _ => Err(Error::NoValue { reason: "field" }),
     }
 }
-
 fn pick_lambert<T: Float>(l: &Lambert<T>, field: &str) -> Result<T, Error> {
     let ([ax, ay, az], [bx, by, bz]) = (l.v1, l.v2);
     match field {
@@ -111,7 +106,6 @@ fn pick_lambert<T: Float>(l: &Lambert<T>, field: &str) -> Result<T, Error> {
         _ => Err(Error::NoValue { reason: "field" }),
     }
 }
-
 fn pick_equinoctial<T: Copy>(q: Equinoctial<T>, field: &str) -> Result<T, Error> {
     match field {
         "p" => Ok(q.p),
@@ -279,11 +273,13 @@ mod tests {
     fn report_covers_every_fixture_function_for_both_types() {
         let report = super::render().unwrap();
         assert_eq!(report, super::render().unwrap());
-        let entries: Vec<_> = report
-            .lines()
-            .filter(|line| line.starts_with("  {"))
-            .collect();
-        assert_eq!(entries.len(), 56);
+        assert_eq!(
+            report
+                .lines()
+                .filter(|line| line.starts_with("  {"))
+                .count(),
+            56
+        );
         let fixture = include_str!("../tests/fixtures/values.tsv");
         let names: std::collections::BTreeSet<_> = fixture
             .lines()
@@ -295,13 +291,7 @@ mod tests {
         for name in names {
             for ty in ["f64", "f32"] {
                 let prefix = format!("  {{\"name\":\"{name}\",\"type\":\"{ty}\",");
-                assert_eq!(
-                    entries
-                        .iter()
-                        .filter(|line| line.starts_with(&prefix))
-                        .count(),
-                    1
-                );
+                assert_eq!(report.matches(&prefix).count(), 1);
             }
         }
     }
