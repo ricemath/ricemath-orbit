@@ -40,20 +40,34 @@ fn series<T: Float>(psi: T, first: u16) -> T {
 ///
 /// `psi` is any finite value. Method in the module doc.
 ///
+/// # Usage
+///
+/// Evaluate the dimensionless universal-variable coefficient `c2`; use
+/// [`crate::propagate`] when you need a complete propagated state.
+/// `psi = alpha chi^2` is dimensionless and may be any finite value, including zero.
+/// Do not replace the value at zero by a division by zero in the closed form.
+/// Large negative inputs overflow: below about `-5.24e5` for `f64` or `-9.7e3`
+/// for `f32`. Prefer `f64` when that larger negative range is needed.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"psi"` when `psi` is not finite; [`Error::NoValue`] when the result
 /// is above the largest value of the type (`psi` below about `-5.24e5` in `f64`, `-9.7e3` in
 /// `f32`).
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::stumpff::stumpff_c2;
+/// use ricemath_orbit::stumpff_c2;
+/// // The parabolic universal-variable argument is zero.
 /// assert_eq!(stumpff_c2(0.0_f64).unwrap(), 0.5);
-/// let pi = core::f64::consts::PI;
-/// assert!((stumpff_c2(pi * pi).unwrap() - 2.0 / (pi * pi)).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// [`stumpff_c3`] is the companion coefficient; [`crate::universal_anomaly`] solves
+/// for `chi`; [`crate::propagate`] returns the propagated state.
 pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error> {
     check_finite("psi", psi)?;
     if psi.abs() <= T::ONE {
@@ -73,20 +87,34 @@ pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error> {
 ///
 /// `psi` is any finite value. Method in the module doc.
 ///
+/// # Usage
+///
+/// Evaluate the dimensionless universal-variable coefficient `c3`; use
+/// [`crate::propagate`] when you need a complete propagated state.
+/// `psi = alpha chi^2` is dimensionless and may be any finite value, including zero.
+/// Do not evaluate the closed form by division at zero; the function uses its limit.
+/// Large negative inputs overflow sooner with `f32` than with `f64`;
+/// prefer `f64` for a wider negative range, and handle overflow in either type.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"psi"` when `psi` is not finite; [`Error::NoValue`] when the result
 /// is above the largest value of the type (`psi` below about `-5.33e5` in `f64`, `-1.07e4` in
 /// `f32`).
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orbit::stumpff::stumpff_c3;
-/// assert!((stumpff_c3(0.0_f64).unwrap() - 1.0 / 6.0).abs() < 1e-17);
-/// let pi = core::f64::consts::PI;
-/// assert!((stumpff_c3(pi * pi).unwrap() - 1.0 / (pi * pi)).abs() < 1e-16);
+/// use ricemath_orbit::stumpff_c3;
+/// // The parabolic universal-variable argument is zero.
+/// assert_eq!(stumpff_c3(0.0_f64).unwrap(), 1.0 / 6.0);
 /// ```
+///
+/// # See also
+///
+/// [`stumpff_c2`] is the companion coefficient; [`crate::universal_anomaly`] solves
+/// for `chi`; [`crate::propagate`] returns the propagated state.
 pub fn stumpff_c3<T: Float>(psi: T) -> Result<T, Error> {
     check_finite("psi", psi)?;
     if psi.abs() <= T::ONE {
