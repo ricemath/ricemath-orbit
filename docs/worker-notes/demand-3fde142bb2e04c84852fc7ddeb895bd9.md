@@ -3,3 +3,4 @@ Read the repository method and shared numeric helpers before writing code.
 First add replay and physical-invariant tests and confirm they fail against the stub.
 Implement the prescribed bracket and Illinois iteration, then run focused tests and the project gate.
 This required progress note is the sole additional path requested by the launcher.
+Confirmed the supplied method and validation routes; wrote replay and physical-invariant tests before implementation.
