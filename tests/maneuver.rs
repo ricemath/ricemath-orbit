@@ -209,7 +209,8 @@ fn combined_plane_change_bounds() {
         for &v2 in &speeds {
             for &angle in &angles {
                 let combined = combined_plane_change(v1, v2, angle).unwrap();
-                let parts = (v1 - v2).abs() + plane_change(v1.min(v2), angle).unwrap() * 1.000_000_1;
+                let parts =
+                    (v1 - v2).abs() + plane_change(v1.min(v2), angle).unwrap() * 1.000_000_1;
                 assert!(
                     combined <= parts,
                     "v1={v1} v2={v2} angle={angle}: {combined} > {parts}"
