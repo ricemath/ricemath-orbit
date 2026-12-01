@@ -6,8 +6,8 @@ revolution. Positions use L, time uses t, and velocities use L/t.
 
 ## Compute velocities between two positions
 
-Inputs: `r1 = [1, 0, 0]` L, `r2 = [0, 1, 0]` L, `tof = pi/2` t,
-`mu = 1` L^3/t^2, prograde motion. This is a quarter circular orbit in normalized units.
+Inputs: `r1 = [1, 0, 0]` L, `r2 = [0, 1, 0]` L, `tof = pi/2` t, `mu = 1` L^3/t^2,
+prograde motion. This is a quarter circular orbit in normalized units.
 
 ```rust
 use ricemath_orbit::{Direction, Error, State, lambert, propagate};
@@ -54,8 +54,7 @@ Largest error in the [validation report](../validation-report.json), in units of
 | `lambert` | 3.586 | 2.420 | 128 |
 
 These figures hold for the tested rows. They are not a global accuracy guarantee.
-The report has no route X rows for `lambert`; see [the spec](../../spec/lambert.yaml)
-for the oracle and conservation checks.
+The report has no route X rows for `lambert`; see [the spec](../../spec/lambert.yaml) for the oracle and conservation checks.
 
 ## Avoid pitfalls
 
@@ -66,7 +65,6 @@ for the oracle and conservation checks.
 - Keep one length unit and one time unit; no unit conversion is performed.
 
 ## Related
-
 [Propagate the departure state](propagate-orbit-with-universal-variables.md),
 [compute Stumpff functions](compute-stumpff-functions.md),
 [compare circular-orbit maneuvers](compute-orbit-transfer-maneuvers.md), [guide index](index.md).
