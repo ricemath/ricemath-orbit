@@ -66,8 +66,8 @@ fn factors<T: Float>(a: T, e: T, mu: T, j2: T, r_eq: T) -> (T, T, T) {
 /// `raan_dot = -K c`, `argp_dot = K (5 c^2 - 1) / 2` and
 /// `mean_anomaly_dot = n + K eta (3 c^2 - 1) / 2`.
 ///
-/// `a`, `mu` and `r_eq` are finite and greater than 0. `e` is finite, at least 0 and less than
-/// 1. `i` is finite and in `[0, pi]` (pi is the mathematical constant; `f32::PI` lies above it).
+/// `a`, `mu` and `r_eq` are finite and greater than 0. `e` is finite, at least 0 and less than 1.
+/// `i` is finite and in `[0, pi]` (pi is the mathematical constant; `f32::PI` lies above it).
 /// `j2` is finite and may have either sign. Rates are in radians per unit time.
 ///
 /// # Errors
@@ -111,9 +111,9 @@ pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2R
 /// With `K` of [`j2_rates`], `c = -raan_dot / K` and the inclination is `acos(c)`, in radians,
 /// in `[0, pi]`.
 ///
-/// `a`, `mu` and `r_eq` are finite and greater than 0. `e` is finite, at least 0 and less than
-/// 1. `raan_dot` and `j2` are finite (`j2` may have either sign). `raan_dot` is in radians per
-/// unit time.
+/// `a`, `mu` and `r_eq` are finite and greater than 0. `e` is finite, at least 0 and less than 1.
+/// `raan_dot` and `j2` are finite (`j2` may have either sign). `raan_dot` is in radians per unit
+/// time.
 ///
 /// # Errors
 ///
