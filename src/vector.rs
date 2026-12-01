@@ -7,6 +7,30 @@
 use crate::float::Float;
 
 /// The sum `a + b`.
+///
+/// # Usage
+///
+/// Use it to add two vectors part by part; for a difference use [`sub`].
+/// Both inputs must have the same unit (for example both a length `L`) and the same frame.
+/// There is no range check: `NaN` and infinite parts follow the float arithmetic.
+/// `f32` and `f64` both work; the result has the type of the inputs.
+/// Common mistake: adding a velocity (`L / t`) to a position without first using [`scale`]
+/// to multiply it by a time.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::vector::add;
+///
+/// let position = [7000.0_f64, 0.0, 0.0];
+/// let step = [0.0, 75.0, -5.0];
+/// assert_eq!(add(position, step), [7000.0, 75.0, -5.0]);
+/// ```
+///
+/// # See also
+///
+/// - [`sub`]: the difference `a - b`.
+/// - [`scale`]: multiplies a vector by a number.
 #[must_use]
 pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -14,6 +38,30 @@ pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 }
 
 /// The difference `a - b`.
+///
+/// # Usage
+///
+/// Use it for a relative vector or a change, for example a velocity change; for a sum use
+/// [`add`].
+/// Both inputs must have the same unit and the same frame; the result has that unit.
+/// There is no range check: `NaN` and infinite parts follow the float arithmetic.
+/// Nearly equal inputs lose relative precision; prefer `f64` over `f32` then.
+/// Common mistake: swapping the arguments, which reverses the sign (use `sub(new, old)`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::vector::sub;
+///
+/// let before = [0.0_f64, 7.5, 0.0];
+/// let after = [0.0, 7.75, 0.5];
+/// assert_eq!(sub(after, before), [0.0, 0.25, 0.5]);
+/// ```
+///
+/// # See also
+///
+/// - [`add`]: the sum `a + b`.
+/// - [`norm`]: the length of the difference, for example the size of a velocity change.
 #[must_use]
 pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -21,6 +69,29 @@ pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 }
 
 /// The product `s a`.
+///
+/// # Usage
+///
+/// Use it to multiply each part of a vector by one number; to combine two vectors use [`add`],
+/// [`sub`], [`dot`] or [`cross`].
+/// The unit of the result is the unit of `s` times the unit of `a` (for example `t` times
+/// `L / t` gives `L`).
+/// There is no range check; a product too large for the type becomes infinite, sooner in `f32`.
+/// Common mistake: a time `s` in a unit other than the time unit of the velocity.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::vector::scale;
+///
+/// let velocity = [0.0_f64, 7.5, -0.5];
+/// assert_eq!(scale(10.0, velocity), [0.0, 75.0, -5.0]);
+/// ```
+///
+/// # See also
+///
+/// - [`add`]: adds the scaled vector to another vector.
+/// - [`norm`]: the length, which `scale` by its reciprocal turns into a unit vector.
 #[must_use]
 pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3] {
     let [ax, ay, az] = a;
