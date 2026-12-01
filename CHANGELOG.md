@@ -1,12 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded (gate, rules, licences, lint standard v1 in `tools/lint/`).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, the structs
-  `State`, `Classical`, `Equinoctial`, `Lambert`, `Hohmann`, `BiElliptic`, `J2Rates` and the enum
-  `Direction`, and the vector helpers of `vector`.
-- The anomaly conversions of `anomaly` and the Stumpff functions `stumpff_c2` and `stumpff_c3`, with unit
-  tests and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 20 functions; fixtures for all of them with an mpmath oracle, an
-  independent mpmath route and numpy or scipy values; fixture and spec checks in the gate.
+- Shared API: sealed `Float` trait for f32 and f64 through libm, `Error`, `State`, `Classical`,
+  `Equinoctial`, `Lambert`, `Hohmann`, `BiElliptic`, `J2Rates`, `Direction` and vector helpers.
+- Anomalies: `true_from_eccentric`, `eccentric_from_true`, `mean_from_eccentric`,
+  `true_from_hyperbolic`, `hyperbolic_from_true`, `mean_from_hyperbolic`.
+- Stumpff functions: `stumpff_c2`, `stumpff_c3`.
+- Kepler solvers: `eccentric_from_mean`, `hyperbolic_from_mean`, `true_from_parabolic_mean`,
+  `parabolic_mean_from_true`, `true_from_mean`.
+- Universal variables: `universal_anomaly`, `propagate`.
+- Classical elements: `classical_to_state`, `state_to_classical`.
+- Modified equinoctial elements: `equinoctial_to_state`, `state_to_equinoctial`,
+  `classical_to_equinoctial`, `equinoctial_to_classical`.
+- Zero-revolution Lambert transfer: `lambert`.
+- Maneuvers: `hohmann`, `bielliptic`, `plane_change`, `combined_plane_change`.
+- J2: `j2_rates`, `sun_synchronous_inclination`.
+- All 28 orbital functions are re-exported at the crate root, with f64 and f32 fixture replays and
+  property tests. [The validation report](docs/validation-report.json) records route O errors and
+  route X coverage; the gate checks its committed output against `examples/validation_report.rs`.
+- `no_std`, no allocation, libm as the only dependency; lint standard v1 and offline gate.
+- [Owner release checklist](docs/release-checklist-0.1.md); publishing remains disabled.
