@@ -4,3 +4,4 @@ Validate f32/f64, domain errors, and round-trip properties, then run the reposit
 Read repository rules; CodeGraph has zero indexed files, so direct reads are required. The specified oracle interpreter is absent; checking available packages.
 Initial Rust test fails as required: Delaunay API does not exist. Offline package resolution failed; checking existing oracle environments without network.
 Implemented elliptic conversions with field-ordered checks and stable action differences. Found an existing Python environment with mpmath, numpy and scipy; generating independent references.
+- 2026-12-01T15:43:29Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-dde6419bf1a843da93022ca17ea6d2f4.md, src/classical.rs, tests/data/delaunay.tsv, tests/data/delaunay_f32.tsv, tests/delaunay.rs, tools/oracle/gen_delaunay.py.
