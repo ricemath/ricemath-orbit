@@ -248,8 +248,18 @@ pub struct Delaunay<T> {
 /// assert_eq!(d.l, 0.5);
 /// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
-pub fn classical_to_delaunay<T: Float>(elements: Classical<T>, mu: T) -> Result<Delaunay<T>, Error> {
-    let Classical { p, e, i, raan, argp, nu } = elements;
+pub fn classical_to_delaunay<T: Float>(
+    elements: Classical<T>,
+    mu: T,
+) -> Result<Delaunay<T>, Error> {
+    let Classical {
+        p,
+        e,
+        i,
+        raan,
+        argp,
+        nu,
+    } = elements;
     check_positive("p", p)?;
     crate::error::check_elliptic_e(e)?;
     if !(i.is_finite() && i >= T::ZERO && i.to_f64() <= core::f64::consts::PI) {
@@ -296,7 +306,14 @@ pub fn classical_to_delaunay<T: Float>(elements: Classical<T>, mu: T) -> Result<
 /// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
 pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classical<T>, Error> {
-    let Delaunay { big_l, big_g, big_h, l, g, h } = d;
+    let Delaunay {
+        big_l,
+        big_g,
+        big_h,
+        l,
+        g,
+        h,
+    } = d;
     check_positive("big_l", big_l)?;
     if !(big_g.is_finite() && big_g > T::ZERO && big_g <= big_l) {
         return Err(invalid("big_g", "must be finite and in (0, L]"));
@@ -311,7 +328,9 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
     let ratio = big_g / big_l;
     let e = ((big_l - big_g) / big_l).sqrt() * (T::ONE + ratio).sqrt();
     if e >= T::ONE {
-        return Err(no_value("the eccentricity rounds outside the elliptic domain"));
+        return Err(no_value(
+            "the eccentricity rounds outside the elliptic domain",
+        ));
     }
     let root_p = big_g / mu.sqrt();
     let p = value(root_p * root_p)?;
@@ -321,7 +340,11 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
     let cosine = big_h / big_g;
     let sine = ((big_g - big_h.abs()) / big_g).sqrt() * (T::ONE + cosine.abs()).sqrt();
     Ok(Classical {
-        p, e, i: sine.atan2(cosine), raan: h, argp: g,
+        p,
+        e,
+        i: sine.atan2(cosine),
+        raan: h,
+        argp: g,
         nu: crate::kepler::true_from_mean(l, e)?,
     })
 }
