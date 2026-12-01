@@ -45,11 +45,25 @@ struct TimeEquation<T> {
     sqrt_mu: T,
     tof: T,
     y0: T,
+    short: bool,
 }
 
 impl<T: Float> TimeEquation<T> {
     /// Returns y and the time residual. A negative y is below every positive time.
-    fn sample(&self, psi: T) -> Result<(T, T), Error> {
+    fn sample(&self, coordinate: T) -> Result<(T, T), Error> {
+        if self.short {
+            // On the short hyperbolic branch use y as a coordinate for psi.
+            // psi = -16 asinh(sqrt((y0-y)/(2 sqrt(2) A)))^2.
+            // This retains the small positive y instead of subtracting it out.
+            let y = coordinate;
+            let psi = self.short_psi(y);
+            let c2 = stumpff_c2(psi)?;
+            let c3 = stumpff_c3(psi)?;
+            let chi = (y / c2).sqrt();
+            let time = (chi * chi * chi * c3 + self.a * y.sqrt()) / self.sqrt_mu;
+            return Ok((y, value(time - self.tof)?));
+        }
+        let psi = coordinate;
         let c2 = stumpff_c2(psi)?;
         let c3 = stumpff_c3(psi)?;
         // Half-angle identities avoid cancellation in psi*c3 - 1 and in y.
@@ -64,8 +78,7 @@ impl<T: Float> TimeEquation<T> {
             let s = (-psi).sqrt();
             let h = (s * T::HALF).sinh();
             let c = (s * T::HALF).cosh();
-            let numerator = self.radii * (T::TWO * h * c - s)
-                + b * (s * c - T::TWO * h);
+            let numerator = self.radii * (T::TWO * h * c - s) + b * (s * c - T::TWO * h);
             y.sqrt() * numerator / (T::TWO * T::TWO.sqrt() * h * h * h)
         } else {
             chi * chi * chi * c3 + self.a * y.sqrt()
@@ -74,11 +87,23 @@ impl<T: Float> TimeEquation<T> {
         Ok((y, value(residual)?))
     }
 
+    /// Inverts the half-angle identity on the short hyperbolic branch.
+    fn short_psi(&self, y: T) -> T {
+        let h = ((self.y0 - y).max(T::ZERO) / (T::TWO * T::TWO.sqrt() * self.a))
+            .sqrt()
+            .asinh();
+        -T::from(16) * h * h
+    }
+
     /// Brackets the zero-revolution root and applies safeguarded Illinois steps.
     fn solve(&self) -> Result<T, Error> {
         let limit = T::from(4) * T::PI * T::PI;
-        let mut hi = limit * (T::ONE - T::EPSILON);
-        let mut lo = -limit;
+        let mut hi = if self.short {
+            self.y0
+        } else {
+            limit * (T::ONE - T::EPSILON)
+        };
+        let mut lo = if self.short { T::ZERO } else { -limit };
         let mut lower = self.sample(lo)?;
         let mut bracketed = false;
         for _ in 0..2000 {
@@ -98,7 +123,10 @@ impl<T: Float> TimeEquation<T> {
         let mut previous_lower = None;
         for _ in 0..300 {
             let width = hi - lo;
-            let tolerance = T::TWO * T::EPSILON * lo.abs().max(hi.abs()).max(T::ONE);
+            let magnitude = lo.abs().max(hi.abs());
+            // A small positive psi also needs relative resolution: an absolute
+            // epsilon in psi can be a large fraction of a short transfer's y.
+            let tolerance = T::TWO * T::EPSILON * magnitude.max(T::MIN_POSITIVE);
             if width <= tolerance {
                 return Ok(if lower.1.abs() < upper.1.abs() {
                     lo
@@ -222,15 +250,47 @@ pub fn lambert<T: Float>(
     } else {
         n1 + n2 + T::TWO * root_product * half_cos
     };
-    let equation = TimeEquation {
+    let mut equation = TimeEquation {
         radii: value(n1 + n2)?,
         a,
         sqrt_mu: mu.sqrt(),
         tof,
         y0,
+        short: false,
     };
-    let psi = equation.solve()?;
-    let (y, _) = equation.sample(psi)?;
+    equation.short = a > T::ZERO && equation.sample(T::ZERO)?.1 > T::ZERO;
+    let coordinate = equation.solve()?;
+    let (y, _) = equation.sample(coordinate)?;
+    let psi = if equation.short {
+        equation.short_psi(y)
+    } else {
+        coordinate
+    };
+    if half_cos < T::HALF {
+        // Resolve velocities in the transfer plane. The direct f/g numerator
+        // loses its radial component near an antipodal endpoint.
+        let c = if psi >= T::ZERO {
+            (psi.sqrt() * T::HALF).cos()
+        } else {
+            ((-psi).sqrt() * T::HALF).cosh()
+        };
+        let g = a * (y / mu).sqrt();
+        let radial = c * (T::TWO * mu / y).sqrt();
+        let vr1 = T::TWO * n2 * half_cos * half_cos / g - radial;
+        let vr2 = radial - T::TWO * n1 * half_cos * half_cos / g;
+        let e1 = scale(T::ONE / n1, r1);
+        let e2 = scale(T::ONE / n2, r2);
+        let normal = scale(T::ONE / cr_norm, cr);
+        let sin_theta = cr_norm / (n1 * n2);
+        let v1 = crate::vector::add(scale(vr1, e1), scale(n2 * sin_theta / g, cross(normal, e1)));
+        let v2 = crate::vector::add(scale(vr2, e2), scale(n1 * sin_theta / g, cross(normal, e2)));
+        let [x1, y1, z1] = v1;
+        let [x2, y2, z2] = v2;
+        return Ok(Lambert {
+            v1: [value(x1)?, value(y1)?, value(z1)?],
+            v2: [value(x2)?, value(y2)?, value(z2)?],
+        });
+    }
     let f = T::ONE - y / n1;
     let g = a * (y / mu).sqrt();
     let gdot = T::ONE - y / n2;
