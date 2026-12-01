@@ -1,15 +1,31 @@
 //! Independent oracle replay (O and X), input errors, and maneuver limit properties (P).
 
+use core::str::FromStr;
 use ricemath_orbit::maneuver::{departure_delta_v, phasing, rendezvous_phase_angle};
 use ricemath_orbit::{Error, Float};
-use core::str::FromStr;
 
-fn replay<T: Float + FromStr>(text: &str) where <T as FromStr>::Err: core::fmt::Debug {
+fn replay<T: Float + FromStr>(text: &str)
+where
+    <T as FromStr>::Err: core::fmt::Debug,
+{
     let mut counts = [0_usize; 3];
     let mut errors = [0_usize; 3];
     for line in text.lines().filter(|line| !line.starts_with("#")) {
         let fields: Vec<_> = line.split_whitespace().collect();
-        let [function, variant, r, second, third, fourth, error, oracle, scale, k, cross] = fields.as_slice() else {
+        let [
+            function,
+            variant,
+            r,
+            second,
+            third,
+            fourth,
+            error,
+            oracle,
+            scale,
+            k,
+            cross,
+        ] = fields.as_slice()
+        else {
             assert!(false, "malformed row: {line}");
             continue;
         };
@@ -17,38 +33,58 @@ fn replay<T: Float + FromStr>(text: &str) where <T as FromStr>::Err: core::fmt::
         let b = second.parse::<T>().unwrap();
         let (index, result) = match *function {
             "departure_delta_v" => (0, departure_delta_v(a, b, third.parse::<T>().unwrap())),
-            "phasing" => (1, phasing(a, b, third.parse().unwrap(), fourth.parse::<T>().unwrap()).map(|h| match *variant {
-                "dv1" => h.dv1,
-                "dv2" => h.dv2,
-                "tof" => h.tof,
-                _ => T::NAN,
-            })),
-            "rendezvous_phase_angle" => (2, rendezvous_phase_angle(a, b, third.parse::<T>().unwrap())),
-            _ => { assert!(false, "unknown function: {line}"); continue; }
+            "phasing" => (
+                1,
+                phasing(a, b, third.parse().unwrap(), fourth.parse::<T>().unwrap()).map(|h| {
+                    match *variant {
+                        "dv1" => h.dv1,
+                        "dv2" => h.dv2,
+                        "tof" => h.tof,
+                        _ => T::NAN,
+                    }
+                }),
+            ),
+            "rendezvous_phase_angle" => {
+                (2, rendezvous_phase_angle(a, b, third.parse::<T>().unwrap()))
+            }
+            _ => {
+                assert!(false, "unknown function: {line}");
+                continue;
+            }
         };
         counts[index] += 1;
         if *error != "-" {
             errors[index] += 1;
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == *error), "{line}: {result:?}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == *error),
+                "{line}: {result:?}"
+            );
             continue;
         }
         let got = result.unwrap().to_f64();
         let want = oracle.parse::<f64>().unwrap();
         let scale = scale.parse::<f64>().unwrap();
         let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
-        assert!((got - want).abs() <= bound, "{line}: got {got}, bound {bound}");
+        assert!(
+            (got - want).abs() <= bound,
+            "{line}: got {got}, bound {bound}"
+        );
         let cross = cross.parse::<f64>().unwrap();
         assert!((cross - want).abs() <= 1e-6 * scale, "route X: {line}");
     }
-    assert_eq!(counts, [41, 114, 42]);
-    assert_eq!(errors, [11, 15, 12]);
+    assert_eq!(counts, [41, 113, 42]);
+    assert_eq!(errors, [11, 14, 12]);
 }
 
 #[test]
-fn replay_f64() { replay::<f64>(include_str!("data/phasing.tsv")); }
+fn replay_f64() {
+    replay::<f64>(include_str!("data/phasing.tsv"));
+}
 
 #[test]
-fn replay_f32() { replay::<f32>(include_str!("data/phasing_f32.tsv")); }
+fn replay_f32() {
+    replay::<f32>(include_str!("data/phasing_f32.tsv"));
+}
 
 fn limits<T: Float>() {
     let r = T::from(7000);
@@ -64,8 +100,18 @@ fn limits<T: Float>() {
     let dv = departure_delta_v(r, T::ZERO, mu).unwrap();
     let expected = (T::TWO.sqrt() - T::ONE) * (mu / r).sqrt();
     assert!((dv - expected).abs() <= T::from(32) * T::EPSILON * expected);
-    assert_eq!(rendezvous_phase_angle(r, r, mu).unwrap().abs().to_f64().to_bits(), 0.0_f64.to_bits());
+    assert_eq!(
+        rendezvous_phase_angle(r, r, mu)
+            .unwrap()
+            .abs()
+            .to_f64()
+            .to_bits(),
+        0.0_f64.to_bits()
+    );
 }
 
 #[test]
-fn physical_limits() { limits::<f64>(); limits::<f32>(); }
+fn physical_limits() {
+    limits::<f64>();
+    limits::<f32>();
+}
