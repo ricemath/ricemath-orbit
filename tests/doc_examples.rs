@@ -22,7 +22,7 @@ fn readme_has_ordered_sections_and_complete_function_index() -> Result<(), Strin
     let (_, exports) = root
         .split_once("// Root-level re-exports of the orbital functions.")
         .unwrap_or_default();
-    assert!(!exports.is_empty());
+    assert_ne!(exports, "");
     for export in exports.split("pub use ").skip(1) {
         let (declaration, _) = export.split_once(';').unwrap_or_default();
         let (_, names) = declaration.split_once("::").unwrap_or_default();
@@ -66,8 +66,13 @@ fn readme_rust_blocks_match_runnable_tests() {
     let mut blocks = 0;
     for section in readme.split("```rust\n").skip(1) {
         let (body, _) = section.split_once("```").unwrap_or_default();
-        let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
-        assert!(!body.is_empty());
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
+        assert_ne!(body, "");
         assert!(
             tests.contains(&indented),
             "README example differs from its test"
