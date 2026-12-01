@@ -61,14 +61,14 @@ fn checked_elements<T: Float>(q: Equinoctial<T>) -> Result<Equinoctial<T>, Error
 }
 
 fn frame<T: Float>(h: T, k: T) -> ([T; 3], [T; 3]) {
-    let s2 = T::ONE + h * h + k * k;
+    let inverse = T::ONE / (T::ONE + h * h + k * k);
     (
         scale(
-            T::ONE / s2,
+            inverse,
             [T::ONE - k * k + h * h, T::TWO * h * k, -T::TWO * k],
         ),
         scale(
-            T::ONE / s2,
+            inverse,
             [T::TWO * h * k, T::ONE + k * k - h * h, T::TWO * h],
         ),
     )
@@ -78,11 +78,7 @@ fn wrap_positive<T: Float>(x: T) -> T {
     // atan2 reduces arbitrary finite angles without a quotient that can overflow.
     let a = x.sin().atan2(x.cos());
     let b = if a < T::ZERO { a + T::TAU } else { a };
-    if b >= T::TAU || b == T::ZERO {
-        T::ZERO
-    } else {
-        b
-    }
+    if b >= T::TAU { T::ZERO } else { b.abs() }
 }
 
 fn wrap_signed<T: Float>(x: T) -> T {
@@ -102,9 +98,8 @@ fn wrap_signed<T: Float>(x: T) -> T {
 /// ```
 /// use ricemath_orbit::Equinoctial;
 /// let q = Equinoctial { p: 1.0_f64, f: 0.0, g: 0.0, h: 0.0, k: 0.0, l: 0.0 };
-/// let s = ricemath_orbit::equinoctial::equinoctial_to_state(q, 1.0)?;
+/// let s = ricemath_orbit::equinoctial::equinoctial_to_state(q, 1.0).unwrap();
 /// assert_eq!(s.r, [1.0, 0.0, 0.0]);
-/// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
 pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result<State<T>, Error> {
     check_elements(elements)?;
@@ -140,10 +135,9 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
 /// ```
 /// use ricemath_orbit::State;
 /// let s = State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
-/// let q = ricemath_orbit::equinoctial::state_to_equinoctial(s, 1.0)?;
+/// let q = ricemath_orbit::equinoctial::state_to_equinoctial(s, 1.0).unwrap();
 /// assert_eq!(q.p, 1.0);
 /// assert_eq!(q.f, 0.0);
-/// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
 pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoctial<T>, Error> {
     for x in state.r {
@@ -205,9 +199,8 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
 /// ```
 /// use ricemath_orbit::Classical;
 /// let c = Classical { p: 1.0_f64, e: 0.5, i: 0.0, raan: 0.0, argp: 0.0, nu: 0.0 };
-/// let q = ricemath_orbit::equinoctial::classical_to_equinoctial(c)?;
+/// let q = ricemath_orbit::equinoctial::classical_to_equinoctial(c).unwrap();
 /// assert_eq!(q.f, 0.5);
-/// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
 pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equinoctial<T>, Error> {
     let Classical {
@@ -256,9 +249,8 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
 /// ```
 /// use ricemath_orbit::Equinoctial;
 /// let q = Equinoctial { p: 1.0_f64, f: 0.5, g: 0.0, h: 0.0, k: 0.0, l: 0.0 };
-/// let c = ricemath_orbit::equinoctial::equinoctial_to_classical(q)?;
+/// let c = ricemath_orbit::equinoctial::equinoctial_to_classical(q).unwrap();
 /// assert_eq!(c.e, 0.5);
-/// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
 pub fn equinoctial_to_classical<T: Float>(elements: Equinoctial<T>) -> Result<Classical<T>, Error> {
     check_elements(elements)?;
