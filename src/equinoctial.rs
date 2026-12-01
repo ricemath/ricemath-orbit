@@ -62,16 +62,9 @@ fn checked_elements<T: Float>(q: Equinoctial<T>) -> Result<Equinoctial<T>, Error
 
 fn frame<T: Float>(h: T, k: T) -> ([T; 3], [T; 3]) {
     let inverse = T::ONE / (T::ONE + h * h + k * k);
-    (
-        scale(
-            inverse,
-            [T::ONE - k * k + h * h, T::TWO * h * k, -T::TWO * k],
-        ),
-        scale(
-            inverse,
-            [T::TWO * h * k, T::ONE + k * k - h * h, T::TWO * h],
-        ),
-    )
+    let fhat = [T::ONE - k * k + h * h, T::TWO * h * k, -T::TWO * k];
+    let ghat = [T::TWO * h * k, T::ONE + k * k - h * h, T::TWO * h];
+    (scale(inverse, fhat), scale(inverse, ghat))
 }
 
 fn wrap_positive<T: Float>(x: T) -> T {
@@ -86,9 +79,8 @@ fn wrap_signed<T: Float>(x: T) -> T {
     if a <= -T::PI { T::PI } else { a }
 }
 
-/// Converts elements with `r = p / w`, `w = 1 + f cos(l) + g sin(l)` and the
-/// equinoctial frame velocity `sqrt(mu/p) (-(g + sin(l)) fhat + (f + cos(l)) ghat)`.
-/// Inputs require finite fields, `p > 0` and finite `mu > 0`.
+/// Converts elements using `r = p / (1 + f cos(l) + g sin(l))` and the frame above.
+/// All fields must be finite, with `p > 0` and finite `mu > 0`.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid fields or `mu`, and [`Error::NoValue`]
@@ -122,10 +114,8 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
     Ok(State { r, v })
 }
 
-/// Converts a state using angular momentum `hv = r x v`, `p = |hv|^2 / mu`
-/// and projections of the eccentricity vector on the equinoctial frame.
-/// The longitude is in `[0, 2 pi)`. Position must be nonzero, all components finite,
-/// and `mu` finite and positive.
+/// Converts a state by `p = |r x v|^2 / mu` and eccentricity projections on the frame above.
+/// Longitude is in `[0, 2 pi)`. Components must be finite, `r` nonzero, and `mu > 0` finite.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `r`, `v` or `mu`, and
@@ -136,8 +126,7 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
 /// use ricemath_orbit::State;
 /// let s = State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
 /// let q = ricemath_orbit::equinoctial::state_to_equinoctial(s, 1.0).unwrap();
-/// assert_eq!(q.p, 1.0);
-/// assert_eq!(q.f, 0.0);
+/// assert_eq!((q.p, q.f), (1.0, 0.0));
 /// ```
 pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoctial<T>, Error> {
     for x in state.r {
@@ -179,11 +168,7 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
         g: dot(ev, ghat),
         h,
         k,
-        l: if l >= T::TAU || l == T::ZERO {
-            T::ZERO
-        } else {
-            l
-        },
+        l: if l >= T::TAU { T::ZERO } else { l.abs() },
     })
 }
 
@@ -236,10 +221,9 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
     })
 }
 
-/// Converts with `e = hypot(f, g)`, `i = 2 atan(hypot(h, k))` and
-/// the node and periapsis longitudes from `atan2`. Inputs require finite fields and `p > 0`.
-/// Node and periapsis argument are in `[0, 2 pi)`, true anomaly in `(-pi, pi]`;
-/// the node is zero when `h = k = 0`, and periapsis longitude is zero when `e = 0`.
+/// Converts by `e = hypot(f, g)`, `i = 2 atan(hypot(h, k))` and the longitudes above.
+/// Fields must be finite with `p > 0`. Node and periapsis argument are in `[0, 2 pi)`,
+/// true anomaly in `(-pi, pi]`; zero node/eccentricity uses zero node/periapsis longitude.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid fields or [`Error::NoValue`]

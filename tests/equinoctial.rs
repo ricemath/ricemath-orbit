@@ -29,15 +29,11 @@ fn state<T: Copy>(a: &[T]) -> State<T> {
     }
 }
 fn pick_s<T: Copy>(s: State<T>, field: &str) -> Result<T, Error> {
-    match field {
-        "r_x" => Ok(s.r[0]),
-        "r_y" => Ok(s.r[1]),
-        "r_z" => Ok(s.r[2]),
-        "v_x" => Ok(s.v[0]),
-        "v_y" => Ok(s.v[1]),
-        "v_z" => Ok(s.v[2]),
-        _ => Err(Error::NoValue { reason: "field" }),
-    }
+    ["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"]
+        .into_iter()
+        .zip(components(s))
+        .find_map(|(name, value)| (name == field).then_some(value))
+        .ok_or(Error::NoValue { reason: "field" })
 }
 macro_rules! replay_tests {
     ($($test:ident: $t:ty, $counts:expr, $function:ident, $input:ident, $pick:ident $(, $mu:literal)?;)*) => {
