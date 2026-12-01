@@ -2,3 +2,4 @@ Document the 14 requested public functions using repository specs and implementa
 Preserve summaries, signatures, behavior, tests, and fixtures; add concise usage, errors, examples, and related links.
 Validate runnable examples, rustdoc links, and the declared project gate.
 Read the five specs and implementation docs; confirmed the exact 14-function scope and existing precision edge cases. Next: add sections and root-path doctests without changing executable code.
+- 2026-12-01T17:03:04Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-7eb6c93d3a04488c9a3ee45bd6dd561a.md.
