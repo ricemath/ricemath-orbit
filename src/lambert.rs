@@ -70,8 +70,10 @@ impl<T: Float> TimeEquation<T> {
         let c3 = stumpff_c3(psi)?;
         let y = self.radii + self.a * (psi * c3 - T::ONE) / c2.sqrt();
         let chi = (y / c2).sqrt();
-        Ok((value(y)?, value((chi * chi * chi * c3 + self.a * y.sqrt())
-            / self.sqrt_mu - self.tof)?))
+        Ok((
+            value(y)?,
+            value((chi * chi * chi * c3 + self.a * y.sqrt()) / self.sqrt_mu - self.tof)?,
+        ))
     }
 
     /// Analytic derivative of the time equation; its sign brackets the minimum.
@@ -83,8 +85,10 @@ impl<T: Float> TimeEquation<T> {
         let d3 = (c2 - T::from(3) * c3) / (T::TWO * psi);
         let dy = self.a * c2.sqrt() / T::from(4);
         let chi = (y / c2).sqrt();
-        value(chi * chi * chi * (d3 + T::from(3) * T::HALF * c3 * (dy / y - d2 / c2))
-            + self.a * dy / (T::TWO * y.sqrt()))
+        value(
+            chi * chi * chi * (d3 + T::from(3) * T::HALF * c3 * (dy / y - d2 / c2))
+                + self.a * dy / (T::TWO * y.sqrt()),
+        )
     }
 
     /// Bisects the slope, then the selected monotone side of the time curve.
@@ -92,7 +96,9 @@ impl<T: Float> TimeEquation<T> {
         // Split the integer into exactly representable u16 limbs; no narrowing casts.
         let base = T::from(u16::MAX) + T::ONE;
         let n = T::from(u16::try_from(revs >> 16).map_err(|_| no_value("revolutions"))?) * base
-            + T::from(u16::try_from(revs & u32::from(u16::MAX)).map_err(|_| no_value("revolutions"))?);
+            + T::from(
+                u16::try_from(revs & u32::from(u16::MAX)).map_err(|_| no_value("revolutions"))?,
+            );
         let limit = T::from(4) * T::PI * T::PI;
         let low = limit * n * n;
         let high = limit * (n + T::ONE) * (n + T::ONE);
@@ -102,26 +108,55 @@ impl<T: Float> TimeEquation<T> {
         let (mut lo, mut hi) = (low, high);
         for _ in 0..300 {
             let mid = lo + (hi - lo) * T::HALF;
-            if mid <= lo || mid >= hi { break; }
-            if self.slope(mid)? < T::ZERO { lo = mid; } else { hi = mid; }
+            if mid <= lo || mid >= hi {
+                break;
+            }
+            if self.slope(mid)? < T::ZERO {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
         }
         let minimum = lo + (hi - lo) * T::HALF;
         let residual = self.multi_sample(minimum)?.1;
-        if residual > T::ZERO { return Err(no_value("time below multi-revolution minimum")); }
-        if residual == T::ZERO { return Ok(minimum); }
+        if residual > T::ZERO {
+            return Err(no_value("time below multi-revolution minimum"));
+        }
+        if residual == T::ZERO {
+            return Ok(minimum);
+        }
         // Singular endpoints have infinite time and need never be evaluated.
-        let (mut lo, mut hi) = if right { (minimum, high) } else { (low, minimum) };
+        let (mut lo, mut hi) = if right {
+            (minimum, high)
+        } else {
+            (low, minimum)
+        };
         for _ in 0..300 {
             let mid = lo + (hi - lo) * T::HALF;
             if mid <= lo || mid >= hi {
-                return Ok(if lo <= low { hi } else if hi >= high { lo }
-                    else if self.multi_sample(lo)?.1.abs() < self.multi_sample(hi)?.1.abs() { lo } else { hi });
+                return Ok(if lo <= low {
+                    hi
+                } else if hi >= high {
+                    lo
+                } else if self.multi_sample(lo)?.1.abs() < self.multi_sample(hi)?.1.abs() {
+                    lo
+                } else {
+                    hi
+                });
             }
             let residual = self.multi_sample(mid)?.1;
-            if residual == T::ZERO { return Ok(mid); }
-            if (residual < T::ZERO) == right { lo = mid; } else { hi = mid; }
+            if residual == T::ZERO {
+                return Ok(mid);
+            }
+            if (residual < T::ZERO) == right {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
         }
-        Err(Error::NoConvergence { reason: "multi-revolution Lambert time equation" })
+        Err(Error::NoConvergence {
+            reason: "multi-revolution Lambert time equation",
+        })
     }
     /// Converts the coordinate, inverting the half-angle identity for short transfers.
     fn psi(&self, coordinate: T) -> T {
@@ -255,8 +290,13 @@ pub fn lambert<T: Float>(
 /// assert!(transfer.v1.iter().all(|v| v.is_finite()));
 /// ```
 pub fn lambert_multi<T: Float>(
-    r1: [T; 3], r2: [T; 3], tof: T, mu: T,
-    direction: Direction, revs: u32, right_branch: bool,
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+    revs: u32,
+    right_branch: bool,
 ) -> Result<Lambert<T>, Error> {
     if revs == 0 {
         return lambert(r1, r2, tof, mu, direction);
@@ -266,8 +306,12 @@ pub fn lambert_multi<T: Float>(
 
 /// Shared input validation, geometry, and endpoint velocities.
 fn transfer<T: Float>(
-    r1: [T; 3], r2: [T; 3], tof: T, mu: T,
-    direction: Direction, multi: Option<(u32, bool)>,
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+    multi: Option<(u32, bool)>,
 ) -> Result<Lambert<T>, Error> {
     check_inputs(r1, r2, tof, mu)?;
     let n1 = value(norm(r1))?;
@@ -331,7 +375,9 @@ fn transfer<T: Float>(
         // sqrt(c2) uses |sin(sqrt(psi)/2)| across every revolution.
         let c = if multi.is_some() && (psi.sqrt() * T::HALF).sin() < T::ZERO {
             -c
-        } else { c };
+        } else {
+            c
+        };
         let radial = c * (T::TWO * mu / y).sqrt();
         let vr1 = T::TWO * n2 * half_cos * half_cos / g - radial;
         let vr2 = radial - T::TWO * n1 * half_cos * half_cos / g;
