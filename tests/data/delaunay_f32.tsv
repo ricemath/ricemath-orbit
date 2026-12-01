@@ -2,7 +2,7 @@
 # Python 3.13.16; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3
 # O/S: 60 digits; S: high precision round trip; X: numpy float64 and scipy brentq
 # bound: abs(y-o) <= 64 eps scale; C13 condition by differences at 1e-20
-# differences are one-sided at real-domain boundaries; x absent when farther than 1e-6 scale
+# differences one-sided at domain boundaries; x absent beyond 1e-6 scale
 # eps = 2^-23 for f32, 2^-52 for f64; inputs rounded before oracle evaluation
 function	variant	a1	a2	a3	a4	a5	a6	a7	error	o	scale	k	x
 classical_to_delaunay	big_l	1.0	0.0	0.0	0.699999988079071044921875	1.2000000476837158203125	-5.900000095367431640625	1.0	-	1.0	2.0000000000000000000000000000000000000000059157334914852393506513	64	1.0

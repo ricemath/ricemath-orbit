@@ -75,7 +75,7 @@ where
         .lines()
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
-        let cells: [&str; 15] = line
+        let cells: [&str; 14] = line
             .split_whitespace()
             .collect::<Vec<_>>()
             .try_into()

@@ -6,3 +6,4 @@ Initial Rust test fails as required: Delaunay API does not exist. Offline packag
 Implemented elliptic conversions with field-ordered checks and stable action differences. Found an existing Python environment with mpmath, numpy and scipy; generating independent references.
 - 2026-12-01T15:43:29Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-dde6419bf1a843da93022ca17ea6d2f4.md, src/classical.rs, tests/data/delaunay.tsv, tests/data/delaunay_f32.tsv, tests/delaunay.rs, tools/oracle/gen_delaunay.py.
 Generated both oracle files with 480 value rows and five domain errors each. Added replay, action invariants, round trips and invalid-field tests; focused checks underway.
+Both precision replays and domain/property checks pass: five tests in 0.01 seconds. Finishing generator lint and running the complete gate next.
