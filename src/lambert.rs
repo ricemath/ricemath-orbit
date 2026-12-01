@@ -1,32 +1,23 @@
-//! Lambert transfers without a full revolution, using universal variables (PLAN C10).
+//! Lambert transfers without a full revolution, by universal variables (PLAN C10).
+//! Fixtures: `values.tsv` / `values_f32.tsv`, `lambert`, `prograde/<field>` or
+//! `retrograde/<field>` (`v1_x` .. `v2_z`), arguments `r1 r2 tof mu`; bound `128 eps scale`.
 //!
-//! Fixtures: `values.tsv` and `values_f32.tsv`, function `lambert`, variants
-//! `prograde/<field>` and `retrograde/<field>` (`v1_x` .. `v2_z`); arguments
-//! `r1_x r1_y r1_z r2_x r2_y r2_z tof mu`. Bounds: `128 eps scale`.
+//! Check finite nonzero r1, then r2, then finite positive tof and mu; reject collinearity.
+//! With `n1=|r1|`, `n2=|r2|`, `cr=r1 x r2`, `theta=atan2(|cr|,r1.r2)`, set
+//! `tm=1` when `(cr_z>=0)==(direction==Prograde)`, else -1; `A=tm sqrt(2 n1 n2) cos(theta/2)`.
+//! Seed Stumpff functions give `y=n1+n2+A(psi c3-1)/sqrt(c2)`, `chi=sqrt(y/c2)`,
+//! `t=(chi^3 c3+A sqrt(y))/sqrt(mu)`. Negative y counts as below the target time.
+//! Bracket with `hi=4 pi^2(1-EPSILON)`, `lo=-4 pi^2`, doubling lo until below tof
+//! (2000 attempts; errors or exhaustion give `NoValue`). Safeguarded Illinois bisection
+//! takes at most 300 steps (else `NoConvergence`), resolving the bracket to
+//! `2 EPSILON max(|lo|,|hi|,MIN_POSITIVE)` and selecting the end with smaller residual.
 //!
-//! Check finite, nonzero `r1`, then `r2`, then finite positive `tof` and `mu`.
-//! With `n1 = |r1|`, `n2 = |r2|`, `cr = r1 x r2`, reject collinearity.
-//! Set `theta = atan2(|cr|, r1.r2)` and `tm = 1` when `(cr_z >= 0)` equals
-//! `(direction == Prograde)`, otherwise `-1`. Then
-//! `A = tm sqrt(2 n1 n2) cos(theta/2)` avoids the textbook sine quotient's 0/0.
-//!
-//! `y = n1 + n2 + A (psi c3 - 1)/sqrt(c2)`, `chi = sqrt(y/c2)`, and
-//! `t = (chi^3 c3 + A sqrt(y))/sqrt(mu)`, with seed Stumpff functions.
-//! Time increases on `y >= 0` up to `psi = 4 pi^2`; negative y is below `tof`.
-//! Bracket with `hi = 4 pi^2 (1 - EPSILON)`, `lo = -4 pi^2`, doubling lo
-//! until below `tof` (2000 attempts; Stumpff errors or exhaustion give `NoValue`).
-//! Safeguarded Illinois bisection takes at most 300 steps (else `NoConvergence`),
-//! resolving the bracket to `2 EPSILON max(|lo|, |hi|, MIN_POSITIVE)` and
-//! selecting the endpoint with smaller residual. Relative resolution near zero
-//! preserves short-transfer accuracy; secants near an endpoint use a midpoint.
-//!
-//! Stable evaluation uses `b = sqrt(2) A`, `y = y0 + b psi c2(psi/4)/4`.
-//! Compute `y0 = n1+n2-b` via radius and quarter-angle differences when A > 0.
-//! Short hyperbolic transfers use y as coordinate, with
-//! `psi = -16 asinh(sqrt((y0-y)/(2b)))^2`. Long hyperbolic time terms are
-//! combined analytically. Velocities use `f = 1-y/n1`, `g = A sqrt(y/mu)`,
-//! `gdot = 1-y/n2`, `v1 = (r2-f r1)/g`, `v2 = (gdot r2-r1)/g`, resolved
-//! radially and transversely near opposite endpoints; each part passes `value`.
+//! Stable forms: `b=sqrt(2)A`, `y=y0+b psi c2(psi/4)/4`; compute `y0=n1+n2-b`
+//! via radius and quarter-angle differences for A>0. Short hyperbolic transfers use y
+//! as coordinate: `psi=-16 asinh(sqrt((y0-y)/(2b)))^2`. Combine cancelling long
+//! hyperbolic time terms analytically. With `f=1-y/n1`, `g=A sqrt(y/mu)`, `gdot=1-y/n2`,
+//! velocities are `v1=(r2-f r1)/g`, `v2=(gdot r2-r1)/g`, resolved radially/transversely
+//! near opposite endpoints; each component passes `value`.
 
 use crate::error::{Error, invalid, no_value, value};
 use crate::float::Float;
@@ -43,7 +34,6 @@ struct TimeEquation<T> {
     y0: T,
     short: bool,
 }
-
 impl<T: Float> TimeEquation<T> {
     /// Returns y and the time residual. A negative y is below every positive time.
     fn sample(&self, coordinate: T) -> Result<(T, T), Error> {
@@ -74,7 +64,6 @@ impl<T: Float> TimeEquation<T> {
         let residual = time / self.sqrt_mu - self.tof;
         Ok((y, value(residual)?))
     }
-
     /// Converts the coordinate, inverting the half-angle identity for short transfers.
     fn psi(&self, coordinate: T) -> T {
         if !self.short {
@@ -85,7 +74,6 @@ impl<T: Float> TimeEquation<T> {
             .asinh();
         -T::from(16) * h * h
     }
-
     /// Brackets the zero-revolution root and applies safeguarded Illinois steps.
     fn solve(&self) -> Result<T, Error> {
         let limit = T::from(4) * T::PI * T::PI;
@@ -155,10 +143,9 @@ impl<T: Float> TimeEquation<T> {
 
 /// Velocities at the ends of a transfer without a full revolution.
 ///
-/// Solves the universal-variable time equation, returning `v1 = (r2 - f r1) / g`
-/// and `v2 = (gdot r2 - r1) / g`. Direction selects angular momentum about z.
-/// Positions must be finite and nonzero; `tof` and `mu` finite and positive.
-/// Units must agree: position L, time t, `mu` L^3/t^2. Method in the module doc.
+/// Returns `v1=(r2-f r1)/g`, `v2=(gdot r2-r1)/g`; method in the module doc.
+/// Direction selects angular momentum about z. Positions must be finite and
+/// nonzero; time and mu finite and positive, with consistent units L, t, L^3/t^2.
 ///
 /// # Errors
 ///
