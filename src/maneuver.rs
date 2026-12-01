@@ -138,10 +138,7 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
     check_positive("r2", r2)?;
     check_positive("mu", mu)?;
     if rb < r1.max(r2) {
-        return Err(invalid(
-            "rb",
-            "must be at least the larger of r1 and r2",
-        ));
+        return Err(invalid("rb", "must be at least the larger of r1 and r2"));
     }
     let s = r1 + rb;
     let d = (rb - r1) / s;

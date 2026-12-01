@@ -50,7 +50,8 @@ fn replay_f64() {
         bielliptic(a[0], a[1], a[2], a[3]).and_then(|b| pick_bi(&b, f))
     })
     .unwrap();
-    let plane = common::replay::<f64, _>("plane_change", |_, _, a| plane_change(a[0], a[1])).unwrap();
+    let plane =
+        common::replay::<f64, _>("plane_change", |_, _, a| plane_change(a[0], a[1])).unwrap();
     let combined = common::replay::<f64, _>("combined_plane_change", |_, _, a| {
         combined_plane_change(a[0], a[1], a[2])
     })
@@ -76,7 +77,8 @@ fn replay_f32() {
         bielliptic(a[0], a[1], a[2], a[3]).and_then(|b| pick_bi(&b, f))
     })
     .unwrap();
-    let plane = common::replay::<f32, _>("plane_change", |_, _, a| plane_change(a[0], a[1])).unwrap();
+    let plane =
+        common::replay::<f32, _>("plane_change", |_, _, a| plane_change(a[0], a[1])).unwrap();
     let combined = common::replay::<f32, _>("combined_plane_change", |_, _, a| {
         combined_plane_change(a[0], a[1], a[2])
     })
@@ -118,7 +120,12 @@ fn unknown_field_is_no_value() {
 /// Route P: a transfer between one radius and itself has both burns zero.
 #[test]
 fn equal_orbit_burns_are_zero() {
-    for (r, mu) in [(1.0, 1.0), (6.6, 1.0), (7_000.0, 398_600.4418), (42_164.0, 1.0)] {
+    for (r, mu) in [
+        (1.0, 1.0),
+        (6.6, 1.0),
+        (7_000.0, 398_600.4418),
+        (42_164.0, 1.0),
+    ] {
         let h = hohmann(r, r, mu).unwrap();
         assert!(is_zero(h.dv1), "r={r} mu={mu} dv1={}", h.dv1);
         assert!(is_zero(h.dv2), "r={r} mu={mu} dv2={}", h.dv2);
