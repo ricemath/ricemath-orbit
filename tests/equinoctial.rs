@@ -142,10 +142,22 @@ fn circular_equatorial_and_domain_rules() {
         state_to_equinoctial(retrograde, 1.0),
         Err(Error::NoValue { .. })
     ));
-    let c = classical(&[1.0, 0.0, core::f64::consts::PI, 0.0, 0.0, 0.0]);
+    // The same retrograde direction as classical elements: f64::PI is below true pi, so
+    // tan(i/2) is finite (the fixture value row). f32::PI is above true pi.
+    let near_pi = classical(&[1.0, 0.5, core::f64::consts::PI, 1.0, 2.0, 0.5]);
+    let q_pi = classical_to_equinoctial(near_pi).unwrap();
+    assert!(q_pi.h.abs() > 1.0e15 && q_pi.k.abs() > 1.0e15);
+    let over_pi = Classical {
+        p: 1.0_f32,
+        e: 0.5,
+        i: core::f32::consts::PI,
+        raan: 1.0,
+        argp: 2.0,
+        nu: 0.5,
+    };
     assert!(matches!(
-        classical_to_equinoctial(c),
-        Err(Error::NoValue { .. })
+        classical_to_equinoctial(over_pi),
+        Err(Error::InvalidInput { name: "i", .. })
     ));
     assert!(matches!(
         equinoctial_to_state(Equinoctial { p: -1.0, ..q }, 1.0),
