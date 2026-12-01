@@ -60,12 +60,10 @@ These figures hold for the tested rows. They are not a global accuracy guarantee
 
 ## Avoid pitfalls
 
-- `p` is the semi-latus rectum, not the semi-major axis.
+- `p` is the semi-latus rectum, not the semi-major axis. Angles are radians, not degrees.
 - Near circular or equatorial orbits, classical angles are ill-conditioned; use equinoctial elements.
-- Circular orbits give `argp = 0`; equatorial orbits give `raan = 0`.
+  Circular orbits give `argp = 0`; equatorial orbits give `raan = 0`.
 - Equinoctial elements are singular at `i = pi`. `f32::PI` lies above pi and is rejected as `i`.
-
 ## Related
-
 `equinoctial_to_classical`, `propagate`, `j2_rates`. Pages:
 [propagation](propagate-orbit-with-universal-variables.md), [Kepler](solve-kepler-and-barker-equations.md).
