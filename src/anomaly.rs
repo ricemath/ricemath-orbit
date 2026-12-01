@@ -69,8 +69,8 @@ fn odd_tail<T: Float>(x: T, sign: T) -> T {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"eccentric_anomaly"` or `"e"` for a nonfinite anomaly or nonfinite eccentricity outside its domain.
-/// [`Error::NoValue`] if the computed result is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite `eccentric_anomaly`, or for `e`
+/// nonfinite or outside `[0, 1)`. Returns [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
@@ -106,8 +106,8 @@ pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"true_anomaly"` or `"e"` for a nonfinite anomaly or nonfinite eccentricity outside its domain.
-/// [`Error::NoValue`] if the computed result is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite `true_anomaly`, or for `e`
+/// nonfinite or outside `[0, 1)`. Returns [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
@@ -143,8 +143,8 @@ pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> 
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"eccentric_anomaly"` or `"e"` for a nonfinite anomaly or nonfinite eccentricity outside its domain.
-/// [`Error::NoValue`] if the computed result is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite `eccentric_anomaly`, or for `e`
+/// nonfinite or outside `[0, 1)`. Returns [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
@@ -182,8 +182,8 @@ pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"hyperbolic_anomaly"` or `"e"` for a nonfinite anomaly or nonfinite eccentricity outside its domain.
-/// [`Error::NoValue`] if the computed result is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite `hyperbolic_anomaly`, or for `e`
+/// nonfinite or at most 1. Returns [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
@@ -218,9 +218,10 @@ pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, 
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"true_anomaly"` or `"e"` for an input outside its domain;
-/// [`Error::NoValue`] when `|nu|` is at least `pi`, or when the argument of `atanh` is at least
-/// 1 in size (`nu` at or beyond an asymptote, `|nu| >= acos(-1 / e)`).
+/// Returns [`Error::InvalidInput`] for nonfinite `true_anomaly`, or for `e`
+/// nonfinite or at most 1. Returns [`Error::NoValue`] when `|true_anomaly| >= pi`,
+/// when the computed `atanh` argument has magnitude at least 1 (at or beyond an
+/// asymptote), or when the result is nonfinite.
 ///
 /// # Examples
 ///
@@ -262,8 +263,9 @@ pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"hyperbolic_anomaly"` or `"e"` for an input outside its domain;
-/// [`Error::NoValue`] when the result is above the largest value of the type.
+/// Returns [`Error::InvalidInput`] for nonfinite `hyperbolic_anomaly`, or for `e`
+/// nonfinite or at most 1. Returns [`Error::NoValue`] for a nonfinite result,
+/// including overflow of `sinh(H)` or `e sinh(H) - H`.
 ///
 /// # Examples
 ///

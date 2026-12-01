@@ -51,9 +51,10 @@ use crate::vector::{add, cross, dot, norm, scale, sub};
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid input, checked in field order,
-/// then `mu`. Returns [`Error::NoValue`] beyond a conic's asymptote, when
-/// `e >= 1` and `|nu| >= pi`, or when the result is not finite.
+/// Returns [`Error::InvalidInput`] for a nonfinite field or `mu`, `p <= 0`,
+/// `e < 0`, `i` outside `[0, pi]`, or `mu <= 0`, checked in field order then `mu`.
+/// Returns [`Error::NoValue`] when `1 + e cos(nu) <= 0`, when `e >= 1` and
+/// `|nu| >= pi`, or when an intermediate angle or output component is nonfinite.
 ///
 /// # Examples
 ///
@@ -129,9 +130,10 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid position, velocity or `mu`,
-/// checked in that order. Returns [`Error::NoValue`] for zero angular momentum
-/// or a result that is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite or zero position, nonfinite
+/// velocity, or nonfinite or nonpositive `mu`, checked in that order.
+/// Returns [`Error::NoValue`] for zero angular momentum (radial motion), or
+/// when a checked intermediate quantity or result is nonfinite.
 ///
 /// # Examples
 ///
