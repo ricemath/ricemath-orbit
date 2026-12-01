@@ -67,15 +67,21 @@ fn small<T: Float>(n: u16) -> T {
 /// Newton steps from `hi` (where `f >= 0`) on a rising convex `f` with derivative `df`; `lo`
 /// is a lower bound of the root. A step outside `[lo, x]` becomes the midpoint.
 fn newton<T: Float>(lo: T, hi: T, f: impl Fn(T) -> T, df: impl Fn(T) -> T) -> Result<T, Error> {
+    let (mut lo, mut hi) = (lo, hi);
     let mut x = hi;
     for _ in 0..MAX_STEPS {
         let fx = f(x);
         if fx == T::ZERO {
             return Ok(x);
         }
+        if fx > T::ZERO {
+            hi = x;
+        } else {
+            lo = x;
+        }
         let mut next = x - fx / df(x);
-        if !(next >= lo && next <= x) {
-            next = (lo + x) * T::HALF;
+        if !(next >= lo && next <= hi) {
+            next = (lo + hi) * T::HALF;
         }
         if (next - x).abs() <= T::TWO * T::EPSILON * next {
             return Ok(next);
