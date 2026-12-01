@@ -1,0 +1,28 @@
+# Delaunay action-angle elements for elliptic two-body orbits.
+name: delaunay
+module: classical
+status: implemented
+row: ORBIT-DELAUNAY-ELEMENTS
+functions: [classical_to_delaunay, delaunay_to_classical]
+signatures: |
+  pub fn classical_to_delaunay<T: Float>(elements: Classical<T>, mu: T) -> Result<Delaunay<T>, Error>
+  pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classical<T>, Error>
+summary: "elliptic classical elements to and from Delaunay actions L, G, H and angles l, g, h"
+fixture: ../data/delaunay.tsv classical_to_delaunay
+formula: "L = sqrt(mu p/(1-e^2)), G = sqrt(mu p), H = G cos(i), l = E-e sin(E), g = argp, h = raan; p = G^2/mu, e = sqrt(1-(G/L)^2), i = acos(H/G), nu from Kepler equation"
+range_note: "finite inputs; p, mu > 0; 0 <= e < 1; 0 <= i <= pi; L > 0, 0 < G <= L, |H| <= G; InvalidInput uses field names; NoValue for overflow or unrepresentable output; angles retain turns and singular-orbit coordinates"
+citations:
+  - source: "The defining two-body action-angle relations; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; S verifies high precision round trips; 40 ellipses, mu 1 and 398600.4418; separately rounded f32/f64 inputs; 64 eps C13 scales"
+    test: tests/delaunay.rs
+  - route: X
+    what: "numpy float64 closed forms and scipy brentq; check retained x values within 1e-6 scale of O"
+    test: tests/delaunay.rs
+  - route: P
+    what: "round trips, H/G = cos(i), L^2/mu = a, circular and retrograde limits, nonfinite and domain errors in both types"
+    test: tests/delaunay.rs
+types: [f32, f64]
