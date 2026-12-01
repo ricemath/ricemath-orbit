@@ -32,7 +32,7 @@
 //! the scale of an angle of a nearly circular or nearly equatorial orbit is large (the angle
 //! is ill-conditioned there), and the fixtures have no result within `1e-6` of a range edge.
 
-use crate::error::{check_finite, invalid, no_value, value};
+use crate::error::{Error, check_finite, invalid, no_value, value};
 use crate::float::Float;
 use crate::types::{Classical, State};
 use crate::vector::{add, cross, dot, norm, scale, sub};
@@ -75,7 +75,8 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
     if !(e.is_finite() && e >= T::ZERO) {
         return Err(invalid("e", "must be finite and at least 0"));
     }
-    if !(i.is_finite() && i >= T::ZERO && i <= T::PI) {
+    // Compare the represented input with pi before rounding pi to the input type.
+    if !(i.is_finite() && i >= T::ZERO && i.to_f64() <= core::f64::consts::PI) {
         return Err(invalid("i", "must be finite and in [0, pi]"));
     }
     check_finite("raan", raan)?;
