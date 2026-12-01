@@ -122,3 +122,28 @@ ricemath-orbit = { path = "../ricemath-orbit", default-features = false }
 ## Check accuracy and validation
 
 [The validation report](docs/validation-report.json) covers 28 root functions for both `f64` and `f32`; rows count scalar outputs, including struct components and errors.
+There are 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
+Route O uses mpmath at 60 digits: `worst` is error divided by `eps * scale`, with maxima 49.92 (`f64`) and 4.562 (`f32`); each row's bound is `k * eps * scale`, not a global accuracy guarantee.
+Route S independently checks oracle values; propagation includes numerical integration at 35 digits for the subset described in [the plan](PLAN.md).
+Route X supplies numpy/scipy float64 checks for 2,055 `f64` rows and 1,763 `f32` rows; coverage is partial and absent for some functions.
+Route P tests round trips, conservation laws and limit relations; see [the Rust tests](tests/) and [validation route definitions](PLAN.md#sources-and-validation-routes).
+
+## Citations and licence
+
+[The specs](spec/) record these citations with `read: none`; source locators are `missing`
+unless identified as reference-value routes. Listing a citation does not claim its text was read.
+
+- D. A. Vallado, *Fundamentals of Astrodynamics and Applications*: named by the plan;
+  `read: none`, locator `missing`.
+- D. Izzo, *Revisiting Lambert's problem* (2015): `read: none`, locator `missing`.
+  The root Lambert function uses universal variables; it does not implement Izzo's method.
+- M. J. H. Walker, B. Ireland and J. Owens, *A set of modified equinoctial orbit elements*
+  (1985): `read: none`, locator `missing`.
+- poliastro: named by the plan; `read: none`, locator `missing`; no code read or copied,
+  and no validation comparison with that package.
+- Two-body mathematical relations: `read: none`, locator `missing`; no source text read.
+- numpy and scipy: `read: none`; locator is route X reference values only, source not read.
+  [Provenance](PROVENANCE.md) also records mpmath as the reference-value source for routes O and S.
+
+Licence: `MIT OR Apache-2.0`, as recorded in [Cargo.toml](Cargo.toml).
+See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
