@@ -124,7 +124,16 @@ fn error_cases() {
         Err(Error::InvalidInput { name: "e", .. })
     ));
     assert!(matches!(
-        parabolic_mean_from_true(PI),
+        parabolic_mean_from_true(3.2_f64),
         Err(Error::NoValue { .. })
     ));
+    assert!(matches!(
+        parabolic_mean_from_true(core::f32::consts::PI),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(parabolic_mean_from_true(PI).unwrap().is_finite());
+    assert_eq!(
+        parabolic_mean_from_true(-PI).unwrap().to_bits(),
+        (-parabolic_mean_from_true(PI).unwrap()).to_bits()
+    );
 }
