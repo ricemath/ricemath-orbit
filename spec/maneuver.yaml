@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: maneuver
 module: maneuver
-status: planned
+status: implemented
 row: TRANSFERS-AND-PLANE-CHANGES
 functions: [hohmann, bielliptic, plane_change, combined_plane_change]
 signatures: |
