@@ -7,52 +7,26 @@ use ricemath_orbit::equinoctial::{
 };
 use ricemath_orbit::{Classical, Equinoctial, Error, Float, State};
 
-fn equinoctial<T: Copy>(a: &[T]) -> Equinoctial<T> {
-    Equinoctial {
-        p: a[0],
-        f: a[1],
-        g: a[2],
-        h: a[3],
-        k: a[4],
-        l: a[5],
-    }
+// Both element sets use declaration-order fixture arguments and named result fields.
+macro_rules! element_adapter {
+    ($make:ident, $pick:ident, $ty:ident, $($field:ident: $index:literal),+) => {
+        fn $make<T: Copy>(a: &[T]) -> $ty<T> {
+            $ty { $($field: a[$index]),+ }
+        }
+        fn $pick<T: Copy>(q: $ty<T>, field: &str) -> Result<T, Error> {
+            match field {
+                $(stringify!($field) => Ok(q.$field),)+
+                _ => Err(Error::NoValue { reason: "field" }),
+            }
+        }
+    };
 }
-fn classical<T: Copy>(a: &[T]) -> Classical<T> {
-    Classical {
-        p: a[0],
-        e: a[1],
-        i: a[2],
-        raan: a[3],
-        argp: a[4],
-        nu: a[5],
-    }
-}
+element_adapter!(equinoctial, pick_q, Equinoctial, p: 0, f: 1, g: 2, h: 3, k: 4, l: 5);
+element_adapter!(classical, pick_c, Classical, p: 0, e: 1, i: 2, raan: 3, argp: 4, nu: 5);
 fn state<T: Copy>(a: &[T]) -> State<T> {
     State {
         r: [a[0], a[1], a[2]],
         v: [a[3], a[4], a[5]],
-    }
-}
-fn pick_q<T: Copy>(q: Equinoctial<T>, field: &str) -> Result<T, Error> {
-    match field {
-        "p" => Ok(q.p),
-        "f" => Ok(q.f),
-        "g" => Ok(q.g),
-        "h" => Ok(q.h),
-        "k" => Ok(q.k),
-        "l" => Ok(q.l),
-        _ => Err(Error::NoValue { reason: "field" }),
-    }
-}
-fn pick_c<T: Copy>(c: Classical<T>, field: &str) -> Result<T, Error> {
-    match field {
-        "p" => Ok(c.p),
-        "e" => Ok(c.e),
-        "i" => Ok(c.i),
-        "raan" => Ok(c.raan),
-        "argp" => Ok(c.argp),
-        "nu" => Ok(c.nu),
-        _ => Err(Error::NoValue { reason: "field" }),
     }
 }
 fn pick_s<T: Copy>(s: State<T>, field: &str) -> Result<T, Error> {
@@ -86,36 +60,16 @@ fn replay<T: Float + FromStr>(name: &str, counts: (usize, usize)) {
     assert_eq!((r.rows, r.error_rows), counts);
 }
 #[test]
-fn replay_f64_equinoctial_to_state() {
-    replay::<f64>("equinoctial_to_state", (96, 24));
-}
-#[test]
-fn replay_f64_state_to_equinoctial() {
-    replay::<f64>("state_to_equinoctial", (138, 24));
-}
-#[test]
-fn replay_f64_classical_to_equinoctial() {
-    replay::<f64>("classical_to_equinoctial", (103, 19));
-}
-#[test]
-fn replay_f64_equinoctial_to_classical() {
-    replay::<f64>("equinoctial_to_classical", (97, 19));
-}
-#[test]
-fn replay_f32_equinoctial_to_state() {
-    replay::<f32>("equinoctial_to_state", (96, 24));
-}
-#[test]
-fn replay_f32_state_to_equinoctial() {
-    replay::<f32>("state_to_equinoctial", (138, 24));
-}
-#[test]
-fn replay_f32_classical_to_equinoctial() {
-    replay::<f32>("classical_to_equinoctial", (98, 20));
-}
-#[test]
-fn replay_f32_equinoctial_to_classical() {
-    replay::<f32>("equinoctial_to_classical", (97, 19));
+fn fixture_replays() {
+    for (name, f64_counts, f32_counts) in [
+        ("equinoctial_to_state", (96, 24), (96, 24)),
+        ("state_to_equinoctial", (138, 24), (138, 24)),
+        ("classical_to_equinoctial", (103, 19), (98, 20)),
+        ("equinoctial_to_classical", (97, 19), (97, 19)),
+    ] {
+        replay::<f64>(name, f64_counts);
+        replay::<f32>(name, f32_counts);
+    }
 }
 
 // Independent Cartesian construction using radial and transverse classical frame vectors.
@@ -134,6 +88,9 @@ fn sample_state<T: Float>(n: u16) -> State<T> {
     let v = core::array::from_fn(|j| (e * nu.sin() * radial[j] + w * transverse[j]) / p.sqrt());
     State { r, v }
 }
+fn components<T>(s: State<T>) -> impl Iterator<Item = T> {
+    s.r.into_iter().chain(s.v)
+}
 fn close(a: f64, b: f64, tol: f64) {
     assert!(
         (a - b).abs() <= tol * a.abs().max(b.abs()).max(1e-15),
@@ -146,21 +103,13 @@ fn state_round_trips_and_precision() {
         let s = sample_state::<f64>(n);
         let q = state_to_equinoctial(s, 1.0).unwrap();
         let restored = equinoctial_to_state(q, 1.0).unwrap();
-        for (a, b) in
-            s.r.into_iter()
-                .chain(s.v)
-                .zip(restored.r.into_iter().chain(restored.v))
-        {
+        for (a, b) in components(s).zip(components(restored)) {
             close(a, b, 1e-12);
         }
         let s32 = sample_state::<f32>(n);
         let q32 = state_to_equinoctial(s32, 1.0).unwrap();
         let restored32 = equinoctial_to_state(q32, 1.0).unwrap();
-        for (a, b) in
-            s.r.into_iter()
-                .chain(s.v)
-                .zip(restored32.r.into_iter().chain(restored32.v))
-        {
+        for (a, b) in components(s).zip(components(restored32)) {
             close(a, f64::from(b), 1e-4);
         }
         for field in ["p", "f", "g", "h", "k", "l"] {
@@ -184,14 +133,7 @@ fn classical_round_trips() {
         (0.9, 2.9, 4.0, 0.1, 0.7),
         (1.2, 2.0, 0.1, 6.0, 0.5),
     ] {
-        let c = Classical {
-            p: 2.0,
-            e,
-            i,
-            raan,
-            argp,
-            nu,
-        };
+        let c = classical(&[2.0, e, i, raan, argp, nu]);
         let back = equinoctial_to_classical(classical_to_equinoctial(c).unwrap()).unwrap();
         for field in ["p", "e", "i"] {
             close(
@@ -225,14 +167,7 @@ fn circular_equatorial_and_domain_rules() {
         ),
         Err(Error::NoValue { .. })
     ));
-    let c = Classical {
-        p: 1.0,
-        e: 0.0,
-        i: core::f64::consts::PI,
-        raan: 0.0,
-        argp: 0.0,
-        nu: 0.0,
-    };
+    let c = classical(&[1.0, 0.0, core::f64::consts::PI, 0.0, 0.0, 0.0]);
     assert!(matches!(
         classical_to_equinoctial(c),
         Err(Error::NoValue { .. })
