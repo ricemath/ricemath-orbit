@@ -1,7 +1,6 @@
 //! Fixture replay and independent round-trip properties for modified equinoctial elements.
 mod common;
 
-use core::str::FromStr;
 use ricemath_orbit::equinoctial::{
     classical_to_equinoctial, equinoctial_to_classical, equinoctial_to_state, state_to_equinoctial,
 };
@@ -40,36 +39,26 @@ fn pick_s<T: Copy>(s: State<T>, field: &str) -> Result<T, Error> {
         _ => Err(Error::NoValue { reason: "field" }),
     }
 }
-fn replay<T: Float + FromStr>(name: &str, counts: (usize, usize)) {
-    let r = common::replay::<T, _>(name, |_, field, a| match name {
-        "equinoctial_to_state" => {
-            equinoctial_to_state(equinoctial(a), a[6]).and_then(|s| pick_s(s, field))
-        }
-        "state_to_equinoctial" => {
-            state_to_equinoctial(state(a), a[6]).and_then(|q| pick_q(q, field))
-        }
-        "classical_to_equinoctial" => {
-            classical_to_equinoctial(classical(a)).and_then(|q| pick_q(q, field))
-        }
-        "equinoctial_to_classical" => {
-            equinoctial_to_classical(equinoctial(a)).and_then(|c| pick_c(c, field))
-        }
-        _ => Err(Error::NoValue { reason: "function" }),
-    })
-    .unwrap();
-    assert_eq!((r.rows, r.error_rows), counts);
+macro_rules! replay_tests {
+    ($($test:ident: $t:ty, $counts:expr, $function:ident, $input:ident, $pick:ident $(, $mu:literal)?;)*) => {
+        $(#[test]
+        fn $test() {
+            let r = common::replay::<$t, _>(stringify!($function), |_, field, a| {
+                $function($input(a) $(, a[$mu])?).and_then(|q| $pick(q, field))
+            }).unwrap();
+            assert_eq!((r.rows, r.error_rows), $counts);
+        })*
+    };
 }
-#[test]
-fn fixture_replays() {
-    for (name, f64_counts, f32_counts) in [
-        ("equinoctial_to_state", (96, 24), (96, 24)),
-        ("state_to_equinoctial", (138, 24), (138, 24)),
-        ("classical_to_equinoctial", (103, 19), (98, 20)),
-        ("equinoctial_to_classical", (97, 19), (97, 19)),
-    ] {
-        replay::<f64>(name, f64_counts);
-        replay::<f32>(name, f32_counts);
-    }
+replay_tests! {
+    state64: f64, (96, 24), equinoctial_to_state, equinoctial, pick_s, 6;
+    state32: f32, (96, 24), equinoctial_to_state, equinoctial, pick_s, 6;
+    equinoctial64: f64, (138, 24), state_to_equinoctial, state, pick_q, 6;
+    equinoctial32: f32, (138, 24), state_to_equinoctial, state, pick_q, 6;
+    from_classical64: f64, (103, 19), classical_to_equinoctial, classical, pick_q;
+    from_classical32: f32, (98, 20), classical_to_equinoctial, classical, pick_q;
+    to_classical64: f64, (97, 19), equinoctial_to_classical, equinoctial, pick_c;
+    to_classical32: f32, (97, 19), equinoctial_to_classical, equinoctial, pick_c;
 }
 
 // Independent Cartesian construction using radial and transverse classical frame vectors.
@@ -92,10 +81,8 @@ fn components<T>(s: State<T>) -> impl Iterator<Item = T> {
     s.r.into_iter().chain(s.v)
 }
 fn close(a: f64, b: f64, tol: f64) {
-    assert!(
-        (a - b).abs() <= tol * a.abs().max(b.abs()).max(1e-15),
-        "{a} vs {b}"
-    );
+    let bound = tol * a.abs().max(b.abs()).max(1e-15);
+    assert!((a - b).abs() <= bound, "{a} vs {b}");
 }
 #[test]
 fn state_round_trips_and_precision() {
@@ -120,10 +107,6 @@ fn state_round_trips_and_precision() {
         }
     }
 }
-fn angle_close(a: f64, b: f64) {
-    let d = (a - b).sin().atan2((a - b).cos());
-    assert!(d.abs() <= 1e-12, "{a} vs {b}");
-}
 #[test]
 fn classical_round_trips() {
     for (e, i, raan, argp, nu) in [
@@ -140,7 +123,8 @@ fn classical_round_trips() {
             close(a, b, 1e-12);
         }
         for field in ["raan", "argp", "nu"] {
-            angle_close(pick_c(c, field).unwrap(), pick_c(back, field).unwrap());
+            let d = pick_c(c, field).unwrap() - pick_c(back, field).unwrap();
+            assert!(d.sin().atan2(d.cos()).abs() <= 1e-12, "{field}: {d}");
         }
     }
 }
