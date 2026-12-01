@@ -19,13 +19,17 @@
 //!    `F(chi) = (rv0 / sqrt(mu)) chi^2 c2 + (1 - alpha r0) chi^3 c3 + r0 chi - sqrt(mu) dt`.
 //!    `F'(chi) = chi^2 c2 + (rv0 / sqrt(mu)) chi (1 - psi c3) + r0 (1 - psi c2)` (the radius,
 //!    greater than 0), so `F` rises. `dt == 0` gives 0.
-//! 2. Bracket: `lo = 0`, `hi = sqrt(mu) dt / r0`; while `F(hi)` has the sign of `-dt`, set
-//!    `lo = hi`, `hi = 2 hi` (at most 2000 times, then `Error::NoValue`). An error of a Stumpff
-//!    function (an overflow) passes through as `Error::NoValue`.
+//! 2. Bracket: `lo = 0`, `hi = sqrt(mu) dt / r0`. If `F(hi)` has no finite Stumpff value, halve
+//!    `hi` until it does (the guess ran past the range of those functions; a finite time has its
+//!    root closer to 0). Then, while `F(hi)` has the sign of `-dt`, set `lo = hi`, `hi = 2 hi`
+//!    (at most 2000 times, then `Error::NoValue`). An error of a Stumpff function (an overflow)
+//!    passes through as `Error::NoValue`.
 //! 3. Newton steps from `hi` with the bracket as a guard: a step outside the bracket takes the
 //!    middle; the bracket end on the side of the sign of `F` moves to the new point. Stop when
-//!    `F == 0`, when the step is at most `2 EPSILON |chi|`, or when the bracket width is at most
-//!    `2 EPSILON max(|lo|, |hi|)`; at most 200 steps, then `Error::NoConvergence`.
+//!    `F == 0`, when the step is at most `2 EPSILON |chi|`, when the bracket width is at most
+//!    `2 EPSILON max(|lo|, |hi|)`, or when the step repeats the previous point within
+//!    `256 EPSILON |chi|` (`F` is at rounding and cannot reach 0). At most 200 steps, then
+//!    `Error::NoConvergence`.
 //! 4. `propagate`: `r0 = |r|` (`crate::vector::norm`), `rv0 = r . v`, `alpha = 2 / r0 - (v . v)
 //!    / mu`, `chi = universal_anomaly(r0, rv0, alpha, dt, mu)`, `psi = alpha chi^2`. Then
 //!    `f = 1 - chi^2 c2 / r0` and the stable form
@@ -48,6 +52,9 @@ const BRACKET_DOUBLINGS: u16 = 2000;
 
 /// Newton steps before [`Error::NoConvergence`].
 const NEWTON_STEPS: u16 = 200;
+
+/// Ulps inside which a repeated Newton point is the root (`F` is at rounding).
+const CYCLE_ULPS: u16 = 256;
 
 /// Coefficients of `F` and `F'` that do not depend on `chi`.
 #[derive(Clone, Copy)]
@@ -124,6 +131,21 @@ fn residual<T: Float>(c: &Coeff<T>, chi: T) -> Result<(T, T), Error> {
     }
 }
 
+/// Halve `hi` until `F(hi)` is finite. A huge first guess (a hyperbola, a long
+/// time) sits past the range of the Stumpff functions; the root is closer to 0.
+fn finite_end<T: Float>(c: &Coeff<T>, hi: &mut T) -> Result<(), Error> {
+    for _ in 0..BRACKET_DOUBLINGS {
+        if residual(c, *hi).is_ok() {
+            return Ok(());
+        }
+        *hi = *hi * T::HALF;
+        if !hi.is_finite() || *hi == T::ZERO {
+            return Err(no_value("the universal anomaly bracket is not finite"));
+        }
+    }
+    Err(no_value("the universal anomaly bracket did not close"))
+}
+
 /// `[lo, hi]` with `F(lo)` on the side of `-dt` and `F(hi)` off that side.
 fn open_bracket<T: Float>(c: &Coeff<T>) -> Result<(T, T), Error> {
     let mut lo = T::ZERO;
@@ -131,6 +153,7 @@ fn open_bracket<T: Float>(c: &Coeff<T>) -> Result<(T, T), Error> {
     if !hi.is_finite() {
         return Err(no_value("the universal anomaly bracket is not finite"));
     }
+    finite_end(c, &mut hi)?;
     for _ in 0..BRACKET_DOUBLINGS {
         if !same_sign(residual(c, hi)?.0, c.neg_dt) {
             return Ok((lo, hi));
@@ -148,9 +171,18 @@ fn open_bracket<T: Float>(c: &Coeff<T>) -> Result<(T, T), Error> {
     }
 }
 
+/// `true` when `step` or the bracket is at most `factor` ulps of the larger end.
+fn within_ulps<T: Float>(step: T, chi: T, next: T, lo: T, hi: T, factor: u16) -> bool {
+    let scale = T::from(factor) * T::EPSILON;
+    let reach = chi.abs().max(next.abs());
+    let width = lo.abs().max(hi.abs());
+    step <= scale * reach || (hi - lo).abs() <= scale * width
+}
+
 /// Safeguarded Newton from `hi`. `lo` stays where `F` has the sign of `-dt`.
 fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> {
     let mut chi = hi;
+    let mut older = hi;
     for _ in 0..NEWTON_STEPS {
         let (f, fp) = residual(c, chi)?;
         if f == T::ZERO {
@@ -169,12 +201,15 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
         } else {
             hi = next;
         }
-        let converged = f_next == T::ZERO
-            || step <= T::TWO * T::EPSILON * chi.abs().max(next.abs())
-            || (hi - lo).abs() <= T::TWO * T::EPSILON * lo.abs().max(hi.abs());
-        if converged {
+        let done = f_next == T::ZERO || within_ulps(step, chi, next, lo, hi, 2);
+        if done {
             return value(next);
         }
+        // `F` at rounding bounces between two points and never hits 0.
+        if next == older && within_ulps(step, chi, next, lo, hi, CYCLE_ULPS) {
+            return value(if f.abs() <= f_next.abs() { chi } else { next });
+        }
+        older = chi;
         chi = next;
     }
     Err(Error::NoConvergence {
