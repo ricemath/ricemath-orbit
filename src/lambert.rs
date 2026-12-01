@@ -64,6 +64,16 @@ impl<T: Float> TimeEquation<T> {
         let residual = time / self.sqrt_mu - self.tof;
         Ok((y, value(residual)?))
     }
+    /// Selects a root coordinate while preserving the zero-revolution method.
+    fn coordinate(&mut self, multi: Option<(u32, bool)>) -> Result<T, Error> {
+        if let Some((revs, right)) = multi {
+            self.solve_multi(revs, right)
+        } else {
+            self.short = self.a > T::ZERO && self.sample(T::ZERO)?.1 > T::ZERO;
+            self.solve()
+        }
+    }
+
     /// Time residual and y with the absolute half-angle required beyond 2 pi.
     fn multi_sample(&self, psi: T) -> Result<(T, T), Error> {
         let c2 = stumpff_c2(psi)?;
@@ -352,12 +362,7 @@ fn transfer<T: Float>(
         y0,
         short: false,
     };
-    let coordinate = if let Some((revs, right)) = multi {
-        equation.solve_multi(revs, right)?
-    } else {
-        equation.short = a > T::ZERO && equation.sample(T::ZERO)?.1 > T::ZERO;
-        equation.solve()?
-    };
+    let coordinate = equation.coordinate(multi)?;
     let (y, _) = if multi.is_some() {
         equation.multi_sample(coordinate)?
     } else {
