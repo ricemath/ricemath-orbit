@@ -44,6 +44,7 @@ struct TimeEquation<T> {
     a: T,
     sqrt_mu: T,
     tof: T,
+    y0: T,
 }
 
 impl<T: Float> TimeEquation<T> {
@@ -51,12 +52,25 @@ impl<T: Float> TimeEquation<T> {
     fn sample(&self, psi: T) -> Result<(T, T), Error> {
         let c2 = stumpff_c2(psi)?;
         let c3 = stumpff_c3(psi)?;
-        let y = value(self.radii + self.a * (psi * c3 - T::ONE) / c2.sqrt())?;
+        // Half-angle identities avoid cancellation in psi*c3 - 1 and in y.
+        let b = T::TWO.sqrt() * self.a;
+        let y = value(self.y0 + b * psi * stumpff_c2(psi / T::from(4))? / T::from(4))?;
         if y < T::ZERO {
             return Ok((y, -self.tof));
         }
         let chi = (y / c2).sqrt();
-        let residual = (chi * chi * chi * c3 + self.a * y.sqrt()) / self.sqrt_mu - self.tof;
+        let time = if psi < -T::ONE && self.a < T::ZERO {
+            // Expand the cancelling hyperbolic time terms before evaluating them.
+            let s = (-psi).sqrt();
+            let h = (s * T::HALF).sinh();
+            let c = (s * T::HALF).cosh();
+            let numerator = self.radii * (T::TWO * h * c - s)
+                + b * (s * c - T::TWO * h);
+            y.sqrt() * numerator / (T::TWO * T::TWO.sqrt() * h * h * h)
+        } else {
+            chi * chi * chi * c3 + self.a * y.sqrt()
+        };
+        let residual = time / self.sqrt_mu - self.tof;
         Ok((y, value(residual)?))
     }
 
@@ -186,18 +200,34 @@ pub fn lambert<T: Float>(
         return Err(no_value("collinear positions do not fix a transfer plane"));
     }
     let [_, _, cr_z] = cr;
-    let theta = cr_norm.atan2(value(dot(r1, r2))?);
+    let product = value(dot(r1, r2))?;
+    let theta = cr_norm.atan2(product);
     let tm = if (cr_z >= T::ZERO) == (direction == Direction::Prograde) {
         T::ONE
     } else {
         -T::ONE
     };
-    let a = value(tm * (T::TWO * n1 * n2).sqrt() * (theta * T::HALF).cos())?;
+    let half_cos = if product < T::ZERO {
+        (cr_norm.atan2(-product) * T::HALF).sin()
+    } else {
+        (theta * T::HALF).cos()
+    };
+    let root_product = (n1 * n2).sqrt();
+    let a = value(tm * T::TWO.sqrt() * root_product * half_cos)?;
+    let radial_difference = n1.sqrt() - n2.sqrt();
+    let quarter_sin = (theta / T::from(4)).sin();
+    let y0 = if tm > T::ZERO {
+        radial_difference * radial_difference
+            + T::from(4) * root_product * quarter_sin * quarter_sin
+    } else {
+        n1 + n2 + T::TWO * root_product * half_cos
+    };
     let equation = TimeEquation {
         radii: value(n1 + n2)?,
         a,
         sqrt_mu: mu.sqrt(),
         tof,
+        y0,
     };
     let psi = equation.solve()?;
     let (y, _) = equation.sample(psi)?;
