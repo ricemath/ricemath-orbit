@@ -1,4 +1,4 @@
-//! Lambert transfers without a full revolution, by universal variables (PLAN C10).
+//! Lambert transfers with zero or more full revolutions, by universal variables (PLAN C10).
 //! Fixtures: `values.tsv` / `values_f32.tsv`, `lambert`, `prograde/<field>` or
 //! `retrograde/<field>` (`v1_x` .. `v2_z`), arguments `r1 r2 tof mu`; bound `128 eps scale`.
 //!
@@ -63,6 +63,110 @@ impl<T: Float> TimeEquation<T> {
         };
         let residual = time / self.sqrt_mu - self.tof;
         Ok((y, value(residual)?))
+    }
+    /// Selects a root coordinate while preserving the zero-revolution method.
+    fn coordinate(&mut self, multi: Option<(u32, bool)>) -> Result<T, Error> {
+        if let Some((revs, right)) = multi {
+            self.solve_multi(revs, right)
+        } else {
+            self.short = self.a > T::ZERO && self.sample(T::ZERO)?.1 > T::ZERO;
+            self.solve()
+        }
+    }
+
+    /// Time residual and y with the absolute half-angle required beyond 2 pi.
+    fn multi_sample(&self, psi: T) -> Result<(T, T), Error> {
+        let c2 = stumpff_c2(psi)?;
+        let c3 = stumpff_c3(psi)?;
+        let y = self.radii + self.a * (psi * c3 - T::ONE) / c2.sqrt();
+        let chi = (y / c2).sqrt();
+        Ok((
+            value(y)?,
+            value((chi * chi * chi * c3 + self.a * y.sqrt()) / self.sqrt_mu - self.tof)?,
+        ))
+    }
+
+    /// Analytic derivative of the time equation; its sign brackets the minimum.
+    fn slope(&self, psi: T) -> Result<T, Error> {
+        let c2 = stumpff_c2(psi)?;
+        let c3 = stumpff_c3(psi)?;
+        let (y, _) = self.multi_sample(psi)?;
+        let d2 = (T::ONE - psi * c3 - T::TWO * c2) / (T::TWO * psi);
+        let d3 = (c2 - T::from(3) * c3) / (T::TWO * psi);
+        let dy = self.a * c2.sqrt() / T::from(4);
+        let chi = (y / c2).sqrt();
+        value(
+            chi * chi * chi * (d3 + T::from(3) * T::HALF * c3 * (dy / y - d2 / c2))
+                + self.a * dy / (T::TWO * y.sqrt()),
+        )
+    }
+
+    /// Bisects the slope, then the selected monotone side of the time curve.
+    fn solve_multi(&self, revs: u32, right: bool) -> Result<T, Error> {
+        // Split the integer into exactly representable u16 limbs; no narrowing casts.
+        let base = T::from(u16::MAX) + T::ONE;
+        let n = T::from(u16::try_from(revs >> 16).map_err(|_| no_value("revolutions"))?) * base
+            + T::from(
+                u16::try_from(revs & u32::from(u16::MAX)).map_err(|_| no_value("revolutions"))?,
+            );
+        let limit = T::from(4) * T::PI * T::PI;
+        let low = limit * n * n;
+        let high = limit * (n + T::ONE) * (n + T::ONE);
+        if high - low <= T::from(16) * T::EPSILON * high {
+            return Err(no_value("revolution interval is not representable"));
+        }
+        let (mut lo, mut hi) = (low, high);
+        for _ in 0..300 {
+            let mid = lo + (hi - lo) * T::HALF;
+            if mid <= lo || mid >= hi {
+                break;
+            }
+            if self.slope(mid)? < T::ZERO {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let minimum = lo + (hi - lo) * T::HALF;
+        let residual = self.multi_sample(minimum)?.1;
+        if residual > T::ZERO {
+            return Err(no_value("time below multi-revolution minimum"));
+        }
+        if residual == T::ZERO {
+            return Ok(minimum);
+        }
+        // Singular endpoints have infinite time and need never be evaluated.
+        let (mut lo, mut hi) = if right {
+            (minimum, high)
+        } else {
+            (low, minimum)
+        };
+        for _ in 0..300 {
+            let mid = lo + (hi - lo) * T::HALF;
+            if mid <= lo || mid >= hi {
+                return Ok(if lo <= low {
+                    hi
+                } else if hi >= high
+                    || self.multi_sample(lo)?.1.abs() < self.multi_sample(hi)?.1.abs()
+                {
+                    lo
+                } else {
+                    hi
+                });
+            }
+            let residual = self.multi_sample(mid)?.1;
+            if residual == T::ZERO {
+                return Ok(mid);
+            }
+            if (residual < T::ZERO) == right {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        Err(Error::NoConvergence {
+            reason: "multi-revolution Lambert time equation",
+        })
     }
     /// Converts the coordinate, inverting the half-angle identity for short transfers.
     fn psi(&self, coordinate: T) -> T {
@@ -170,6 +274,55 @@ pub fn lambert<T: Float>(
     mu: T,
     direction: Direction,
 ) -> Result<Lambert<T>, Error> {
+    transfer(r1, r2, tof, mu, direction, None)
+}
+
+/// Velocities for a transfer with `revs` complete revolutions.
+///
+/// For zero revolutions this returns exactly [`lambert`], on either branch.
+/// Otherwise the time minimum is found by bisection on the analytic slope in
+/// `(4 pi² N², 4 pi² (N+1)²)`. `right_branch` selects the larger universal
+/// variable root; false selects the smaller root. Both roots merge at the minimum.
+/// Units and direction conventions are the same as [`lambert`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid positions, time, or mu, in argument order.
+/// [`Error::NoValue`] for collinearity, time below the minimum, or an
+/// unrepresentable bracket or result. [`Error::NoConvergence`] if bisection fails.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::{Direction, lambert::lambert_multi};
+/// let transfer = lambert_multi([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0],
+///     10.0, 1.0, Direction::Prograde, 1, false).unwrap();
+/// assert!(transfer.v1.iter().all(|v| v.is_finite()));
+/// ```
+pub fn lambert_multi<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+    revs: u32,
+    right_branch: bool,
+) -> Result<Lambert<T>, Error> {
+    if revs == 0 {
+        return lambert(r1, r2, tof, mu, direction);
+    }
+    transfer(r1, r2, tof, mu, direction, Some((revs, right_branch)))
+}
+
+/// Shared input validation, geometry, and endpoint velocities.
+fn transfer<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+    multi: Option<(u32, bool)>,
+) -> Result<Lambert<T>, Error> {
     check_inputs(r1, r2, tof, mu)?;
     let n1 = value(norm(r1))?;
     let n2 = value(norm(r2))?;
@@ -209,9 +362,12 @@ pub fn lambert<T: Float>(
         y0,
         short: false,
     };
-    equation.short = a > T::ZERO && equation.sample(T::ZERO)?.1 > T::ZERO;
-    let coordinate = equation.solve()?;
-    let (y, _) = equation.sample(coordinate)?;
+    let coordinate = equation.coordinate(multi)?;
+    let (y, _) = if multi.is_some() {
+        equation.multi_sample(coordinate)?
+    } else {
+        equation.sample(coordinate)?
+    };
     let psi = equation.psi(coordinate);
     let g = a * (y / mu).sqrt();
     let (v1, v2) = if half_cos < T::HALF {
@@ -220,6 +376,12 @@ pub fn lambert<T: Float>(
             (psi.sqrt() * T::HALF).cos()
         } else {
             ((-psi).sqrt() * T::HALF).cosh()
+        };
+        // sqrt(c2) uses |sin(sqrt(psi)/2)| across every revolution.
+        let c = if multi.is_some() && (psi.sqrt() * T::HALF).sin() < T::ZERO {
+            -c
+        } else {
+            c
         };
         let radial = c * (T::TWO * mu / y).sqrt();
         let vr1 = T::TWO * n2 * half_cos * half_cos / g - radial;
@@ -240,6 +402,11 @@ pub fn lambert<T: Float>(
             sub(scale(gdot, r2), r1).map(|v| v / g),
         )
     };
+    checked_velocities(v1, v2)
+}
+
+/// Rejects unrepresentable endpoint components.
+fn checked_velocities<T: Float>(v1: [T; 3], v2: [T; 3]) -> Result<Lambert<T>, Error> {
     let [x1, y1, z1] = v1;
     let [x2, y2, z2] = v2;
     Ok(Lambert {
