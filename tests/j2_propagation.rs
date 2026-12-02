@@ -1,7 +1,7 @@
 //! Given elliptic mean elements, secular propagation meets oracle bounds and reversible limits.
 
 use core::str::FromStr;
-use ricemath_orbit::propagate::propagate_j2_secular;
+use ricemath_orbit::propagate::propagate_j2_secular as secular;
 use ricemath_orbit::{Classical, Error, Float, classical_to_state, propagate};
 
 fn elements<T: Float>() -> Classical<T> {
@@ -39,7 +39,7 @@ where
             argp,
             nu,
         };
-        let result = propagate_j2_secular(c, dt, mu, j2, radius);
+        let result = secular(c, dt, mu, j2, radius);
         if fields[12] != "-" {
             errors += 1;
             assert!(
@@ -88,7 +88,7 @@ fn given_f32_oracle_when_replayed_then_all_bounds_and_errors_hold() {
 }
 
 fn advance<T: Float>(c: Classical<T>, dt: T, j2: T) -> Classical<T> {
-    propagate_j2_secular(c, dt, T::ONE, j2, T::ONE).unwrap()
+    secular(c, dt, T::ONE, j2, T::ONE).unwrap()
 }
 
 fn near<T: Float>(got: T, want: T, scale: f64) {
@@ -145,26 +145,14 @@ fn edges<T: Float>() {
     c.p = -T::ONE;
     c.e = T::NAN;
     assert!(matches!(
-        propagate_j2_secular(c, T::NAN, T::ZERO, T::NAN, T::ZERO),
+        secular(c, T::NAN, T::ZERO, T::NAN, T::ZERO),
         Err(Error::InvalidInput { name: "p", .. })
     ));
     c = elements();
     let no_value = |r| matches!(r, Err(Error::NoValue { .. }));
-    assert!(no_value(propagate_j2_secular(
-        c,
-        T::MAX,
-        T::ONE,
-        T::MAX,
-        T::ONE
-    )));
+    assert!(no_value(secular(c, T::MAX, T::ONE, T::MAX, T::ONE)));
     c.p = T::MAX;
-    assert!(no_value(propagate_j2_secular(
-        c,
-        T::ONE,
-        T::ONE,
-        T::ZERO,
-        T::ONE
-    )));
+    assert!(no_value(secular(c, T::ONE, T::ONE, T::ZERO, T::ONE)));
     c = elements();
     c.e = T::ZERO;
     c.raan = T::TAU;
