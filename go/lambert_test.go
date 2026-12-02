@@ -57,10 +57,7 @@ func lambertReplay[T Float](t *testing.T, suffix string) {
 				t.Errorf("%s%s row %d: %v", name, suffix, i+1, fails)
 			}
 		}
-		want := [2]int{174, 30}
-		if name == "lambert_multi" {
-			want = [2]int{1224, 72}
-		}
+		want := map[string][2]int{"lambert_multi": {1224, 72}, "lambert_bounds": {174, 30}}[name]
 		if rep.rows != want[0] || rep.errorRows != want[1] {
 			t.Errorf("counts %+v", rep)
 		}
@@ -72,12 +69,11 @@ func lambertDataValue[T Float](t *testing.T, r []string) (T, error) {
 	t.Helper()
 	// The common parser rounds each input directly to the precision under test.
 	fields := append(strings.Split(r[2], ","), strings.Split(r[3], ",")...)
-	fields = append(fields, r[5])
-	if r[4] != "-" {
-		fields = append(fields, r[4])
-	} else {
-		fields = append(fields, "1")
+	tof := r[4]
+	if tof == "-" {
+		tof = "1"
 	}
+	fields = append(fields, r[5], tof)
 	a, e := replayArgs[T](replayColumns{args: [8]int{0, 1, 2, 3, 4, 5, 6, 7}}, fields)
 	if e != nil {
 		t.Fatal(e)
