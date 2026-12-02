@@ -327,3 +327,84 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
     }
     new_state(state, r0, mu, dt)
 }
+
+/// Propagates elliptic mean elements with the first-order J2 secular rates.
+///
+/// # Usage
+///
+/// `elements.p` and `r_eq` are positive lengths, `mu` is positive in `L^3/t^2`,
+/// and `dt` is a finite time, with either sign. All inputs are finite; `e` is in
+/// `[0, 1)`, `i` in `[0, pi]`, and `j2` may have either sign. Angles are radians.
+/// The result keeps `p`, `e`, and `i`; node and periapsis are in `[0, 2 pi)`,
+/// true anomaly in `(-pi, pi]`. These are mean elements, without periodic terms.
+/// As in [`crate::j2::j2_rates`], `f32::PI` is above the inclination limit.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid field or argument, in order
+/// `p`, `e`, `i`, `raan`, `argp`, `nu`, `dt`, `mu`, `j2`, `r_eq`.
+/// [`Error::NoValue`] reports nonfinite derived axes, rates, or angles.
+/// [`Error::NoConvergence`] reports failure of the elliptic Kepler solver.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::{Classical, propagate::propagate_j2_secular};
+/// let elements = Classical {
+///     p: 1.0_f64, e: 0.0, i: 0.0, raan: 0.0, argp: 0.0, nu: 0.0,
+/// };
+/// let out = propagate_j2_secular(elements, 1.0, 1.0, 0.0, 1.0)?;
+/// assert!((out.nu - 1.0).abs() <= 128.0 * f64::EPSILON);
+/// # Ok::<(), ricemath_orbit::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`crate::j2::j2_rates`] gives the secular rates; [`propagate`] advances a
+/// Cartesian state without perturbations.
+pub fn propagate_j2_secular<T: Float>(
+    elements: crate::types::Classical<T>, dt: T, mu: T, j2: T, r_eq: T,
+) -> Result<crate::types::Classical<T>, Error> {
+    let crate::types::Classical { p, e, i, raan, argp, nu } = elements;
+    check_positive("p", p)?;
+    crate::error::check_elliptic_e(e)?;
+    if !(i.is_finite() && i >= T::ZERO && i.to_f64() <= core::f64::consts::PI) {
+        return Err(invalid("i", "must be finite and in [0, pi]"));
+    }
+    check_finite("raan", raan)?;
+    check_finite("argp", argp)?;
+    check_finite("nu", nu)?;
+    check_finite("dt", dt)?;
+    check_positive("mu", mu)?;
+    check_finite("j2", j2)?;
+    check_positive("r_eq", r_eq)?;
+    let a = value(p / ((T::ONE - e) * (T::ONE + e)))?;
+    if a <= T::ZERO {
+        return Err(no_value("the semi-major axis is not positive"));
+    }
+    let rates = crate::j2::j2_rates(a, e, i, mu, j2, r_eq)?;
+    let eccentric = crate::anomaly::eccentric_from_true(nu, e)?;
+    let mean = crate::anomaly::mean_from_eccentric(eccentric, e)?;
+    let mean1 = secular_signed_angle(value(mean + value(rates.mean_anomaly_dot * dt)?)?)?;
+    Ok(crate::types::Classical {
+        p, e, i,
+        raan: secular_positive_angle(value(raan + value(rates.raan_dot * dt)?)?)?,
+        argp: secular_positive_angle(value(argp + value(rates.argp_dot * dt)?)?)?,
+        nu: secular_signed_angle(crate::kepler::true_from_mean(mean1, e)?)?,
+    })
+}
+
+/// Reduce a finite angle to `(-pi, pi]` without a loop over revolutions.
+fn secular_signed_angle<T: Float>(angle: T) -> Result<T, Error> {
+    let wrapped = value(angle - T::TAU * (angle / T::TAU).round())?;
+    value(if wrapped <= -T::PI { wrapped + T::TAU }
+        else if wrapped > T::PI { wrapped - T::TAU }
+        else { wrapped })
+}
+
+/// Reduce a finite angle to `[0, 2 pi)`, including rounding at the upper edge.
+fn secular_positive_angle<T: Float>(angle: T) -> Result<T, Error> {
+    let signed = secular_signed_angle(angle)?;
+    let positive = if signed < T::ZERO { signed + T::TAU } else { signed };
+    Ok(if positive >= T::TAU { T::ZERO } else { positive })
+}
