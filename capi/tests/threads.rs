@@ -86,53 +86,58 @@ fn observe(row: &Row<'_>) -> Observation {
         v1: [123.0; 3],
         v2: [123.0; 3],
     };
-    // SAFETY: each pointer refers to a live aligned object of the declared type;
-    // inputs, output and this call's detail have disjoint storage.
-    let (code, values) = unsafe {
-        match row.function {
-            "true_from_mean" => (
-                rm_orbit_true_from_mean(a[0], a[1], &raw mut scalar, &raw mut d),
-                vec![scalar],
-            ),
-            "sun_synchronous_inclination" => (
-                rm_orbit_sun_synchronous_inclination(
-                    a[0],
-                    a[1],
-                    a[2],
-                    a[3],
-                    a[4],
-                    a[5],
-                    &raw mut scalar,
-                    &raw mut d,
-                ),
-                vec![scalar],
-            ),
-            "propagate" => {
-                let input = RmOrbitState {
-                    r: [a[0], a[1], a[2]],
-                    v: [a[3], a[4], a[5]],
-                };
-                let code =
-                    rm_orbit_propagate(&raw const input, a[6], a[7], &raw mut state, &raw mut d);
-                (code, state.r.into_iter().chain(state.v).collect())
-            }
-            "lambert" => {
-                let r1 = [a[0], a[1], a[2]];
-                let r2 = [a[3], a[4], a[5]];
-                let direction = i32::from(row.variant.starts_with("retrograde"));
-                let code = rm_orbit_lambert(
-                    &raw const r1,
-                    &raw const r2,
-                    a[6],
-                    a[7],
-                    direction,
-                    &raw mut lam,
-                    &raw mut d,
-                );
-                (code, lam.v1.into_iter().chain(lam.v2).collect())
-            }
-            _ => unreachable!("filtered row"),
+    macro_rules! call {
+        ($function:ident($($arg:expr),*)) => {{
+            // SAFETY: pointers refer to live aligned objects of the declared types;
+            // inputs, output and this call's detail have disjoint storage.
+            unsafe { $function($($arg,)* &raw mut d) }
+        }};
+    }
+    let (code, values) = match row.function {
+        "true_from_mean" => (
+            call!(rm_orbit_true_from_mean(a[0], a[1], &raw mut scalar)),
+            vec![scalar],
+        ),
+        "sun_synchronous_inclination" => (
+            call!(rm_orbit_sun_synchronous_inclination(
+                a[0],
+                a[1],
+                a[2],
+                a[3],
+                a[4],
+                a[5],
+                &raw mut scalar
+            )),
+            vec![scalar],
+        ),
+        "propagate" => {
+            let input = RmOrbitState {
+                r: [a[0], a[1], a[2]],
+                v: [a[3], a[4], a[5]],
+            };
+            let code = call!(rm_orbit_propagate(
+                &raw const input,
+                a[6],
+                a[7],
+                &raw mut state
+            ));
+            (code, state.r.into_iter().chain(state.v).collect())
         }
+        "lambert" => {
+            let r1 = [a[0], a[1], a[2]];
+            let r2 = [a[3], a[4], a[5]];
+            let direction = i32::from(row.variant.starts_with("retrograde/"));
+            let code = call!(rm_orbit_lambert(
+                &raw const r1,
+                &raw const r2,
+                a[6],
+                a[7],
+                direction,
+                &raw mut lam
+            ));
+            (code, lam.v1.into_iter().chain(lam.v2).collect())
+        }
+        _ => unreachable!("filtered row"),
     };
     let detail = detail_bytes(d);
     assert_eq!(detail.len(), 208);
@@ -165,18 +170,18 @@ fn concurrent_calls_match_serial_bits_and_details() {
     }
     assert!(rows.iter().any(|r| r.error == "NoValue"));
     let expected: Vec<_> = rows.iter().map(observe).collect();
+    let version = rm_orbit_version().addr();
+    let names = [0, 1, 2, 3, 4, 5, 6, 99].map(|c| rm_orbit_error_kind_name(c).addr());
     std::thread::scope(|scope| {
         for thread in 0..4 {
             let rows = &rows;
             let expected = &expected;
             scope.spawn(move || {
-                assert!(core::ptr::eq(rm_orbit_version(), rm_orbit_version()));
-                for code in 0..=6 {
-                    assert!(core::ptr::eq(
-                        rm_orbit_error_kind_name(code),
-                        rm_orbit_error_kind_name(code)
-                    ));
-                }
+                assert_eq!(rm_orbit_version().addr(), version);
+                assert_eq!(
+                    [0, 1, 2, 3, 4, 5, 6, 99].map(|c| rm_orbit_error_kind_name(c).addr()),
+                    names
+                );
                 for round in 0..3 {
                     for offset in 0..rows.len() {
                         let index = (thread * rows.len() / 4 + offset) % rows.len();
