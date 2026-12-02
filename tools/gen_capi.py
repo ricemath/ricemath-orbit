@@ -95,8 +95,8 @@ def signatures(source: str) -> dict[int, tuple[str, str, str]]:
     pattern = (r'#\[unsafe\(no_mangle\)\]\s*pub (?:unsafe )?extern "C" '
                r"fn (\$?\w+)\((.*?)\) -> ([^{]+)\{")
     for match in re.finditer(pattern, source, re.DOTALL):
-        result[source.count("\n", 0, match.start()) + 1] = tuple(
-            " ".join(s.split()) for s in match.groups())
+        line = source.count("\n", 0, match.start()) + 1
+        result[line] = tuple(" ".join(s.split()) for s in match.groups())
     if len(result) != source.count("#[unsafe(no_mangle)]"):
         fail(1, "unreadable #[unsafe(no_mangle)] signature")
     if sum(n == "$name" for n, _a, _r in result.values()) != len(TEMPLATES):
