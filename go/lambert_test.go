@@ -15,10 +15,7 @@ func lambertPick[T Float](l Lambert[T], field string) T {
 }
 
 func lambertDirection(s string) Direction {
-	if s == "prograde" {
-		return DirectionPrograde
-	}
-	return DirectionRetrograde
+	return map[string]Direction{"prograde": DirectionPrograde, "retrograde": DirectionRetrograde}[s]
 }
 
 // Given generated tables, when both precisions run, then all values and typed errors meet O/X checks.
@@ -44,12 +41,11 @@ func lambertReplay[T Float](t *testing.T, suffix string) {
 		rep = replayReport{}
 		for i, r := range table.Rows {
 			y, err := lambertDataValue[T](t, r)
-			row := slices.Clone(r)
-			if row[9] != "-" && row[9] != "NoValue" {
-				row[9] = "InvalidInput:" + row[9]
+			if r[9] != "-" && r[9] != "NoValue" {
+				r[9] = "InvalidInput:" + r[9]
 			}
 			rep.rows++
-			fails, err := replayCheckRow(replayColumns{errorCol: 9, o: 10, scale: 11, k: 12, x: 13}, row, y, err, &rep)
+			fails, err := replayCheckRow(replayColumns{errorCol: 9, o: 10, scale: 11, k: 12, x: 13}, r, y, err, &rep)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -69,11 +65,7 @@ func lambertDataValue[T Float](t *testing.T, r []string) (T, error) {
 	t.Helper()
 	// The common parser rounds each input directly to the precision under test.
 	fields := append(strings.Split(r[2], ","), strings.Split(r[3], ",")...)
-	tof := r[4]
-	if tof == "-" {
-		tof = "1"
-	}
-	fields = append(fields, r[5], tof)
+	fields = append(fields, r[5], r[4])
 	a, e := replayArgs[T](replayColumns{args: [8]int{0, 1, 2, 3, 4, 5, 6, 7}}, fields)
 	if e != nil {
 		t.Fatal(e)
