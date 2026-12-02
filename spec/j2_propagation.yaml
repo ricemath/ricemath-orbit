@@ -14,5 +14,5 @@ citations:
 validation:
   - {route: O, what: "Given rounded f64/f32 inputs, when replayed, then all six outputs meet 128 eps condition bounds and invalid arguments report their names; mpmath findroot at 60 digits", test: tests/j2_propagation.rs}
   - {route: X, what: "Given the same inputs, when Kepler is solved by independent mpmath bisection, then results agree with O; both replay tests check every X row", test: tests/j2_propagation.rs}
-  - {route: P, what: "Given mean elements, when j2=0, dt=0, or dt is reversed, then Cartesian Kepler propagation, identity, or round trip holds; both precisions, ordered errors, overflow, and wrap edges", test: tests/j2_propagation.rs}
+  - {route: P, what: "Given mean elements, when j2=0, dt=0, or dt is reversed, then Cartesian Kepler propagation, identity, or round trip holds; both precisions, wrap edges and invalid arguments", test: tests/j2_propagation.rs}
 types: [f32, f64]

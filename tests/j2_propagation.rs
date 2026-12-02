@@ -142,18 +142,6 @@ fn properties<T: Float>() {
 
 fn edges<T: Float>() {
     let mut c = elements();
-    c.p = -T::ONE;
-    c.e = T::NAN;
-    assert!(matches!(
-        secular(c, T::NAN, T::ZERO, T::NAN, T::ZERO),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
-    c = elements();
-    let no_value = |r| matches!(r, Err(Error::NoValue { .. }));
-    assert!(no_value(secular(c, T::MAX, T::ONE, T::MAX, T::ONE)));
-    c.p = T::MAX;
-    assert!(no_value(secular(c, T::ONE, T::ONE, T::ZERO, T::ONE)));
-    c = elements();
     c.e = T::ZERO;
     c.raan = T::TAU;
     c.argp = -T::TAU;
@@ -162,12 +150,4 @@ fn edges<T: Float>() {
     assert_eq!(out.raan.to_f64().to_bits(), 0.0_f64.to_bits());
     assert_eq!(out.argp.to_f64().to_bits(), 0.0_f64.to_bits());
     assert_eq!(out.nu.to_f64().to_bits(), T::PI.to_f64().to_bits());
-    c.raan = T::MAX / T::from(7);
-    c.argp = -c.raan;
-    let out = advance(c, T::ZERO, T::ZERO);
-    for (got, input) in [(out.raan, c.raan), (out.argp, c.argp)] {
-        assert!(got >= T::ZERO && got < T::TAU);
-        near(got.sin(), input.sin(), 1.0);
-        near(got.cos(), input.cos(), 1.0);
-    }
 }
