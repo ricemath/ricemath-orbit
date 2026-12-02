@@ -69,4 +69,20 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-orbit-capi
+mkdir -p target/capi
+test -s target/release/libricemath_orbit_capi.a
+
+step "C library: no_std static library for thumbv7em-none-eabihf"
+if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
+  cargo rustc --offline --locked $J --release -p ricemath-orbit-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+  test -s target/thumbv7em-none-eabihf/release/libricemath_orbit_capi.a
+else
+  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C static library"
+fi
+
 printf '\nGATE GREEN\n'
