@@ -68,6 +68,7 @@ func TestEquinoctialToStateReplay(t *testing.T) {
 }
 
 var longitudeNames = []string{"mean_longitude_from_true", "eccentric_longitude_from_mean", "true_longitude_from_mean"}
+
 func longitudeEval[T Float](name string, f, g, angle T) (T, error) {
 	return []func(T, T, T) (T, error){MeanLongitudeFromTrue[T], EccentricLongitudeFromMean[T], TrueLongitudeFromMean[T]}[slices.Index(longitudeNames, name)](f, g, angle)
 }

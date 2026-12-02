@@ -63,7 +63,7 @@ func EquinoctialToState[T Float](elements Equinoctial[T], mu T) (State[T], error
 	}
 	fhat, ghat := equinoctialFrame(elements.H, elements.K)
 	r := Scale(p/w, Add(Scale(cl, fhat), Scale(sl, ghat)))
-	v := Scale(sqrt(mu/p), Add(Scale(-(g + sl), fhat), Scale(f+cl, ghat)))
+	v := Scale(sqrt(mu/p), Add(Scale(-(g+sl), fhat), Scale(f+cl, ghat)))
 	if err := finiteResults(r[0], r[1], r[2], v[0], v[1], v[2]); err != nil {
 		return State[T]{}, err
 	}
