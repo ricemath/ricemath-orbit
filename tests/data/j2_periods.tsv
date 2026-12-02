@@ -3,7 +3,8 @@
 # date: 2026-12-01; route O: 60 digits; route S: a put back into the rate formula; route X: numpy float64 closed forms
 # bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai * doi/dai); k = 32
 # X is omitted (-) when the textbook form exceeds 1e-6 scale, per PLAN C13
-# arguments: a e i mu j2 r_eq (periods); e i raan_dot mu j2 r_eq (axis); error is - or a name
+# arguments: a e i mu j2 r_eq (periods); e i raan_dot mu j2 r_eq (axis)
+# error is - or a name
 # function	variant	a1	a2	a3	a4	a5	a6	error	o	scale	k	x
 nodal_period	earth	6505.69974	0.0	0.0	398600.4418	0.00108262668	6378.137	-	5197.8423669726893592240362663909981715941838420402410480882038873	15714.65804612369821140248661224456708432238570615357975228317582	32	5197.842366972689
 apsidal_period	earth	6505.69974	0.0	0.0	398600.4418	0.00108262668	6378.137	-	1672832.1503248998453887454380632276516525042149514477409909553129	13382657.202599198763109963504505821213221265383090617105009230982	32	1672832.1503248997
