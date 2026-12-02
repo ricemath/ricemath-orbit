@@ -5,12 +5,14 @@ import "math"
 func checkEquinoctial[T Float](q Equinoctial[T]) error {
 	return firstError(checkPositive("p", q.P), checkFinite("f", q.F), checkFinite("g", q.G), checkFinite("h", q.H), checkFinite("k", q.K), checkFinite("l", q.L))
 }
+
 func checkedEquinoctial[T Float](q Equinoctial[T]) (Equinoctial[T], error) {
 	if err := finiteResults(q.P, q.F, q.G, q.H, q.K, q.L); err != nil {
 		return Equinoctial[T]{}, err
 	}
 	return q, nil
 }
+
 func checkVector[T Float](name string, v [3]T) error {
 	if !finiteVector(v) {
 		return invalid(name, "must be finite")
@@ -35,6 +37,7 @@ func positive[T Float](a T) T {
 	}
 	return abs(a)
 }
+
 func wrapSigned[T Float](x T) T {
 	a := atan2(sin(x), cos(x))
 	if a <= -T(math.Pi) {
