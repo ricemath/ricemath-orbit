@@ -39,6 +39,108 @@ pub const RM_ORBIT_DIRECTION_PROGRADE: i32 = 0;
 /// Retrograde direction.
 pub const RM_ORBIT_DIRECTION_RETROGRADE: i32 = 1;
 
+/// Validity bit for `expected`.
+pub const RM_ORBIT_DETAIL_EXPECTED: u32 = 1;
+/// Validity bit for `found`.
+pub const RM_ORBIT_DETAIL_FOUND: u32 = 2;
+/// Validity bit for `index`.
+pub const RM_ORBIT_DETAIL_INDEX: u32 = 4;
+/// Validity bit for `expected_value`.
+pub const RM_ORBIT_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Validity bit for `found_value`.
+pub const RM_ORBIT_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned details, shared by f64 and f32 calls; absent numbers are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmOrbitErrorDetail {
+    /// Status code returned by the call.
+    pub code: i32,
+    /// Validity bits for numeric fields; current core errors always give zero.
+    pub set: u32,
+    /// Expected count, valid only with `RM_ORBIT_DETAIL_EXPECTED`.
+    pub expected: u64,
+    /// Observed count, valid only with `RM_ORBIT_DETAIL_FOUND`.
+    pub found: u64,
+    /// Input index, valid only with `RM_ORBIT_DETAIL_INDEX`.
+    pub index: u64,
+    /// Expected value, valid only with `RM_ORBIT_DETAIL_EXPECTED_VALUE`.
+    pub expected_value: f64,
+    /// Observed value, valid only with `RM_ORBIT_DETAIL_FOUND_VALUE`.
+    pub found_value: f64,
+    /// Core input name as NUL-terminated UTF-8, with zero-filled trailing bytes.
+    pub field: [c_char; 32],
+    /// Reason as NUL-terminated UTF-8, with zero-filled trailing bytes.
+    pub reason: [c_char; 128],
+}
+
+/// Compact failure information used before the final C boundary write.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// Preserve the core field and reason while encoding the C argument position.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+impl Fault {
+    /// Expand this fault to a fully initialized, caller-owned detail struct.
+    #[must_use]
+    pub fn detail(&self) -> RmOrbitErrorDetail {
+        RmOrbitErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: copy_text(self.field),
+            reason: copy_text(self.reason),
+        }
+    }
+}
+
+fn copy_text<const N: usize>(text: &str) -> [c_char; N] {
+    let mut result = [0; N];
+    let mut length = text.len().min(N.saturating_sub(1));
+    while !text.is_char_boundary(length) {
+        length -= 1;
+    }
+    for (dest, byte) in result.iter_mut().zip(text.bytes().take(length)) {
+        *dest = c_char::from_ne_bytes([byte]);
+    }
+    result
+}
+
+// Called only at the C boundary, whose contract guarantees writable, disjoint detail storage.
+fn finish(result: Result<(), Fault>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: RM_ORBIT_OK,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: the exporting caller guarantees aligned storage for one struct; null was checked.
+        unsafe { detail.write(fault.detail()) };
+    }
+    fault.code
+}
+
 /// Encode a core error, including the position of a named invalid input.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -118,24 +220,31 @@ pub extern "C" fn rm_orbit_version() -> *const c_char {
 }
 
 // Called only by the unsafe C exports, whose contracts guarantee writable outputs.
-fn output<T>(out: *mut T, inputs: &[&str], call: impl FnOnce() -> Result<T, Error>) -> i32 {
+fn output<T>(
+    out: *mut T,
+    inputs: &[&str],
+    call: impl FnOnce() -> Result<T, Error>,
+) -> Result<(), Fault> {
     if out.is_null() {
-        return RM_ORBIT_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1);
+        return Err(Fault {
+            code: RM_ORBIT_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     #[cfg(feature = "std")]
-    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
-        return RM_ORBIT_PANIC;
-    };
+    let result =
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
+            code: RM_ORBIT_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        })?;
     #[cfg(not(feature = "std"))]
     let result = call();
-    match result {
-        Ok(value) => {
-            // SAFETY: the exporting caller guarantees a valid aligned output; null was checked above.
-            unsafe { out.write(value) };
-            RM_ORBIT_OK
-        }
-        Err(e) => error_code(&e, inputs),
-    }
+    let value = result.map_err(|e| fault_of(&e, inputs))?;
+    // SAFETY: the exporting caller guarantees a valid aligned output; null was checked above.
+    unsafe { out.write(value) };
+    Ok(())
 }
 
 macro_rules! one {
@@ -156,10 +265,13 @@ macro_rules! scalar {
         ///
         /// # Safety
         /// `out` must be null or valid and aligned for one write.
+        /// `detail` is null, or aligned and valid for a write of one struct,
+        /// and it does not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[must_use]
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut $t) -> i32 {
-            output(out, &[$(stringify!($arg)),+], || $core($($arg),+))
+        pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut $t, detail: *mut RmOrbitErrorDetail) -> i32 {
+            finish(output(out, &[$(stringify!($arg)),+], || $core($($arg),+)), detail)
         }
     };
 }
@@ -204,28 +316,28 @@ mod tests {
                 let mut out: $t = 123.0;
                 for (a, e, expected) in [(1.0, 1.0, 513), (<$t>::NAN, 0.5, 257)] {
                     // SAFETY: out is a live, aligned scalar for one write.
-                    assert_eq!(unsafe { $ecc(a, e, &raw mut out) }, expected);
+                    assert_eq!(unsafe { $ecc(a, e, &raw mut out, core::ptr::null_mut()) }, expected);
                     assert_eq!(out.to_bits(), <$t>::from(123_u16).to_bits());
                     assert_eq!(rm_orbit_error_kind(expected), 1);
                 }
                 // SAFETY: out is a live, aligned scalar for one write.
-                assert_eq!(unsafe { $hyper(3.0, 2.0, &raw mut out) }, 2);
+                assert_eq!(unsafe { $hyper(3.0, 2.0, &raw mut out, core::ptr::null_mut()) }, 2);
                 assert_eq!(out.to_bits(), <$t>::from(123_u16).to_bits());
                 // SAFETY: null is explicitly accepted and checked before core evaluation.
-                assert_eq!(unsafe { $c2(<$t>::NAN, core::ptr::null_mut()) }, 516);
+                assert_eq!(unsafe { $c2(<$t>::NAN, core::ptr::null_mut(), core::ptr::null_mut()) }, 516);
                 // SAFETY: null is explicitly accepted and checked before core evaluation.
-                assert_eq!(unsafe { $mean(<$t>::NAN, 1.0, core::ptr::null_mut()) }, 772);
+                assert_eq!(unsafe { $mean(<$t>::NAN, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 772);
                 assert_eq!(rm_orbit_error_kind(772), 4);
                 // SAFETY: out is a live, aligned scalar for one write.
-                assert_eq!(unsafe { $c2(0.0, &raw mut out) }, 0);
+                assert_eq!(unsafe { $c2(0.0, &raw mut out, core::ptr::null_mut()) }, 0);
                 assert_eq!(out.to_bits(), (<$t>::from(1_u16) / <$t>::from(2_u16)).to_bits());
                 // SAFETY: out is a live, aligned scalar for one write.
-                assert_eq!(unsafe { $true(0.0, 0.5, &raw mut out) }, 0);
+                assert_eq!(unsafe { $true(0.0, 0.5, &raw mut out, core::ptr::null_mut()) }, 0);
                 assert_eq!(out.to_bits(), <$t>::from(0_u16).to_bits());
                 $(for a in [0.0, 0.5, 2.0, -3.0, 1.0, -40.0, 1000.0, <$t>::NAN, -6e5] {
                     let mut out: $t = 123.0;
                     // SAFETY: out is a live, aligned scalar for one write.
-                    let code = unsafe { $one(a, &raw mut out) };
+                    let code = unsafe { $one(a, &raw mut out, core::ptr::null_mut()) };
                     match $core_one(a) {
                         Ok(v) => { assert_eq!(code, 0); assert_eq!(out.to_bits(), v.to_bits()); }
                         Err(e) => { assert_eq!(code, error_code(&e, &[match e { Error::InvalidInput { name, .. } => name, _ => "psi" }])); assert_eq!(out.to_bits(), <$t>::from(123_u16).to_bits()); }
@@ -235,7 +347,7 @@ mod tests {
                     for e in [0.0, 0.3, 0.9, 1.0, 1.5, 4.0] {
                         let mut out: $t = 123.0;
                         // SAFETY: out is a live, aligned scalar for one write.
-                        let code = unsafe { $two(a, e, &raw mut out) };
+                        let code = unsafe { $two(a, e, &raw mut out, core::ptr::null_mut()) };
                         match $core_two(a, e) {
                             Ok(v) => { assert_eq!(code, 0); assert_eq!(out.to_bits(), v.to_bits()); }
                             Err(err) => {
@@ -282,26 +394,26 @@ mod tests {
         let mut out = 123.0_f64;
         for (a, e, expected) in [(1.0, 1.0, 513), (f64::NAN, 0.5, 257)] {
             // SAFETY: out is a live, aligned scalar for one write.
-            assert_eq!(unsafe { rm_orbit_eccentric_from_true(a, e, &raw mut out) }, expected);
+            assert_eq!(unsafe { rm_orbit_eccentric_from_true(a, e, &raw mut out, core::ptr::null_mut()) }, expected);
             assert_eq!(out.to_bits(), 123.0_f64.to_bits());
         }
         // SAFETY: out is a live, aligned scalar for one write.
-        assert_eq!(unsafe { rm_orbit_hyperbolic_from_true(3.0, 2.0, &raw mut out) }, 2);
+        assert_eq!(unsafe { rm_orbit_hyperbolic_from_true(3.0, 2.0, &raw mut out, core::ptr::null_mut()) }, 2);
         assert_eq!(out.to_bits(), 123.0_f64.to_bits());
         for (psi, expected) in [(f64::NAN, 257), (-6e5, 2)] {
             // SAFETY: out is a live, aligned scalar for one write.
-            assert_eq!(unsafe { rm_orbit_stumpff_c2(psi, &raw mut out) }, expected);
+            assert_eq!(unsafe { rm_orbit_stumpff_c2(psi, &raw mut out, core::ptr::null_mut()) }, expected);
             assert_eq!(out.to_bits(), 123.0_f64.to_bits());
         }
         // SAFETY: null is explicitly accepted and checked before core evaluation.
-        assert_eq!(unsafe { rm_orbit_stumpff_c2(f64::NAN, core::ptr::null_mut()) }, 516);
+        assert_eq!(unsafe { rm_orbit_stumpff_c2(f64::NAN, core::ptr::null_mut(), core::ptr::null_mut()) }, 516);
         // SAFETY: null is explicitly accepted and checked before core evaluation.
-        assert_eq!(unsafe { rm_orbit_true_from_mean(f64::NAN, 1.0, core::ptr::null_mut()) }, 772);
+        assert_eq!(unsafe { rm_orbit_true_from_mean(f64::NAN, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 772);
         // SAFETY: out is a live, aligned scalar for one write.
-        assert_eq!(unsafe { rm_orbit_stumpff_c2(0.0, &raw mut out) }, 0);
+        assert_eq!(unsafe { rm_orbit_stumpff_c2(0.0, &raw mut out, core::ptr::null_mut()) }, 0);
         assert_eq!(out.to_bits(), 0.5_f64.to_bits());
         // SAFETY: out is a live, aligned scalar for one write.
-        assert_eq!(unsafe { rm_orbit_true_from_eccentric(0.0, 0.5, &raw mut out) }, 0);
+        assert_eq!(unsafe { rm_orbit_true_from_eccentric(0.0, 0.5, &raw mut out, core::ptr::null_mut()) }, 0);
         assert_eq!(out.to_bits(), 0.0_f64.to_bits());
     }
 
@@ -326,7 +438,7 @@ mod tests {
 
     fn assert_text<const N: usize>(actual: [c_char; N], expected: &str) {
         let bytes = actual.map(|b| u8::from_ne_bytes(b.to_ne_bytes()));
-        let text = core::ffi::CStr::from_bytes_until_nul(&bytes).expect("terminated text");
+        let text = CStr::from_bytes_until_nul(&bytes).expect("terminated text");
         assert_eq!(text.to_str().expect("UTF-8 text"), expected);
         assert!(bytes.iter().skip(expected.len()).all(|b| *b == 0));
     }
@@ -359,7 +471,7 @@ mod tests {
             #[test]
             fn $test() {
                 let mut out: $t = 123.0;
-                let mut detail = dirty_detail();
+                let mut detail;
                 for (a, e, code, field, reason) in [
                     (1.0, 1.0, 513, "e", "must be finite, at least 0 and less than 1"),
                     (<$t>::NAN, 0.5, 257, "true_anomaly", "must be finite")
