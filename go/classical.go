@@ -85,13 +85,10 @@ func StateToClassical[T Float](s State[T], mu T) (Classical[T], error) {
 		xhat = [3]T{-h[1] / nn, h[0] / nn, 0}
 	}
 	yhat := Cross(divideVector(h, hn), xhat)
-	rn, err := value(Norm(r))
-	if err != nil {
-		return Classical[T]{}, err
-	}
+	rn := Norm(r)
 	ev := Sub(divideVector(Cross(v, h), mu), divideVector(r, rn))
-	e, err := value(Norm(ev))
-	if err != nil {
+	e := Norm(ev)
+	if err := finiteResults(rn, e); err != nil {
 		return Classical[T]{}, err
 	}
 	argp := T(0)
@@ -105,8 +102,7 @@ func StateToClassical[T Float](s State[T], mu T) (Classical[T], error) {
 	} else if nu > T(math.Pi) {
 		nu -= T(2 * math.Pi)
 	}
-	argp = positiveAngle(argp)
-	return Classical[T]{p, e, i, raan, argp, nu}, finiteResults(i, raan, argp, nu)
+	return Classical[T]{p, e, i, raan, positiveAngle(argp), nu}, finiteResults(i, raan, argp, nu)
 }
 
 // ClassicalToDelaunay returns L=sqrt(mu*p)/sqrt(1-e²), G=sqrt(mu*p), H=G*cos(i). Actions use L²/t, mu L³/t², angles radians. InvalidInputError checks elliptic elements in field order then mu; NoValueError reports nonfinite results.
@@ -114,12 +110,9 @@ func ClassicalToDelaunay[T Float](c Classical[T], mu T) (Delaunay[T], error) {
 	if err := checkClassical(c, mu, true); err != nil {
 		return Delaunay[T]{}, err
 	}
-	g, err := value(sqrt(mu) * sqrt(c.P))
-	if err != nil {
-		return Delaunay[T]{}, err
-	}
-	l, err := value(g / sqrt((1-c.E)*(1+c.E)))
-	if err != nil {
+	g := sqrt(mu) * sqrt(c.P)
+	l := g / sqrt((1-c.E)*(1+c.E))
+	if err := finiteResults(g, l); err != nil {
 		return Delaunay[T]{}, err
 	}
 	eccentric, err := EccentricFromTrue(c.Nu, c.E)
@@ -156,15 +149,12 @@ func DelaunayToClassical[T Float](d Delaunay[T], mu T) (Classical[T], error) {
 }
 
 func conicComponents[T Float](e, nu T) (T, T, error) {
-	d, err := value(1 + T(e*cos(nu)))
-	if err != nil {
-		return 0, 0, err
-	}
+	d := 1 + T(e*cos(nu))
 	if d <= 0 {
 		return 0, 0, noValue("no point of the conic at this true anomaly")
 	}
-	radial, err := value(e * sin(nu))
-	return d, radial, err
+	radial := e * sin(nu)
+	return d, radial, finiteResults(d, radial)
 }
 
 // FlightPathAngle returns atan2(e*sin(nu),1+e*cos(nu)) in radians. Inputs are dimensionless. InvalidInputError checks e then nu; NoValueError reports an asymptote or nonfinite result.

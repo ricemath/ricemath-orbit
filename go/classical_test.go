@@ -29,11 +29,10 @@ func classicalEval[T Float](n, f string, a []T) (T, error) {
 	}
 	// Fixture field names differ from exported names only by case and underscores.
 	v := reflect.ValueOf(out)
-	path := strings.Split(f, "_")
-	if len(path) == 2 && (path[0] == "r" || path[0] == "v") {
-		return T(v.FieldByName(strings.ToUpper(path[0])).Index(strings.Index("xyz", path[1])).Float()), nil
-	}
 	field := v.FieldByNameFunc(func(name string) bool { return strings.EqualFold(name, strings.ReplaceAll(f, "_", "")) })
+	if v.Field(0).Kind() == reflect.Array {
+		field = v.FieldByName(strings.ToUpper(f[:1])).Index(strings.Index("xyz", f[2:]))
+	}
 	return T(field.Float()), nil
 }
 
@@ -55,16 +54,13 @@ func classicalReplay[T Float](t *testing.T) {
 }
 
 func orbitSupplement[T Float](t *testing.T, name string, nargs, want int, eval func(string, string, []T) (T, error)) {
-	suffix := ""
-	if is32[T]() {
-		suffix = "_f32"
-	}
+	suffix := map[bool]string{true: "_f32"}[is32[T]()]
 	table, e := fixture.Read("../tests/data/" + name + suffix + ".tsv")
 	if e != nil {
 		t.Fatal(e)
 	}
 	c := replayColumns{errorCol: nargs + 2, o: nargs + 3, scale: nargs + 4, k: nargs + 5, x: nargs + 6}
-	rep := replayReport{}
+	rep := replayReport{rows: len(table.Rows)}
 	for _, row := range table.Rows {
 		values, e := fixture.Floats(strings.Join(row[2:2+nargs], ","), ",")
 		if e != nil {
@@ -75,7 +71,6 @@ func orbitSupplement[T Float](t *testing.T, name string, nargs, want int, eval f
 			a[i] = T(v)
 		}
 		y, e := eval(row[0], row[1], a)
-		rep.rows++
 		if row[c.errorCol] != "-" && row[c.errorCol] != "NoValue" {
 			row[c.errorCol] = "InvalidInput:" + row[c.errorCol]
 		}
