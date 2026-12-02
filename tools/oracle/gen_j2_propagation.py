@@ -107,8 +107,8 @@ def generate(date: str, dtype: type, suffix: str) -> None:
     """Round inputs before computing each reference, including f32 inclination pi."""
     lines = [
         "# generator: tools/oracle/gen_j2_propagation.py version 1",
-        f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-        f"numpy {np.__version__}; scipy {version('scipy')}",
+        f"# Python {platform.python_version()}; mpmath {mp.__version__}",
+        f"# numpy {np.__version__}; scipy {version('scipy')}",
         f"# date: {date}; precision: 60 digits; O: mpmath findroot; X: mpmath bisection",
         "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); k = 128",
         "# eps: 2^-52 (f64), 2^-23 (f32); scale zero requires exact output",
@@ -126,9 +126,9 @@ def generate(date: str, dtype: type, suffix: str) -> None:
             rows = list(zip(FIELDS, references(args), strict=True))
         for field, tail in rows:
             edge = mp.pi if field == "nu" else 0
-            if error == "-" and field in FIELDS[3:]:
-                if abs(f.wrap_sym(mp.mpf(tail[0]) - edge)) < mp.mpf("1e-6"):
-                    continue
+            distance = abs(f.wrap_sym(mp.mpf(tail[0]) - edge))
+            if error == "-" and field in FIELDS[3:] and distance < mp.mpf("1e-6"):
+                continue
             prefix = ["propagate_j2_secular", field, *(str(a) for a in args), error]
             lines.append("\t".join([*prefix, *tail]))
     (ROOT / "tests" / "data" / f"j2_propagation{suffix}.tsv").write_text(
