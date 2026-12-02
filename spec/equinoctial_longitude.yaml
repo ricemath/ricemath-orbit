@@ -9,7 +9,7 @@ signatures: |
   pub fn true_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error>
 summary: "Elliptic mean, eccentric and true longitude without circular or equatorial singularities"
 fixture: ../data/equinoctial_longitude.tsv true_longitude_from_mean
-formula: "lambda = F - f sin F + g cos F; safeguarded Newton in [lambda - e, lambda + e], at most 100 steps; F = E + lp, L = nu + lp, lp = atan2(g, f)"
+formula: "lambda = F - f sin F + g cos F; safeguarded Newton in [lambda - e, lambda + e], at most 100 steps; mean from true via F = L + 2 atan2(g cos L - f sin L, 1 + sqrt(1 - e^2) + f cos L + g sin L); F = E + lp, L = nu + lp, lp = atan2(g, f)"
 range_note: "Finite f, g, longitude; e = hypot(f, g) < 1. InvalidInput checked f, g, e, longitude. Results in [0, 2 pi). NoConvergence after 100 steps. Circular orbits return reduced input."
 citations:
   - source: "Two-body Kepler and anomaly relations; no source text was read"

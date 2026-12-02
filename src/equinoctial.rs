@@ -374,8 +374,11 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
     if e == T::ZERO {
         return Ok(l);
     }
-    let lp = g.atan2(f);
-    let big_f = crate::anomaly::eccentric_from_true(l - lp, e)? + lp;
+    // Rotate the anomaly half-angle identity into f, g to avoid subtracting
+    // and adding a periapsis angle when eccentricity and longitude are tiny.
+    let s = ((T::ONE - e) * (T::ONE + e)).sqrt();
+    let (sl, cl) = (l.sin(), l.cos());
+    let big_f = l + T::TWO * (g * cl - f * sl).atan2(T::ONE + s + f * cl + g * sl);
     Ok(wrap_positive(big_f - f * big_f.sin() + g * big_f.cos()))
 }
 
