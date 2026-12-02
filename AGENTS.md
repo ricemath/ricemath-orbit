@@ -112,3 +112,11 @@ or the lint tables.
 | `tools/lint/` | Lint standard v1 (do not edit) |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is caller-owned `detail`; null is allowed.
+`rm_orbit_error_kind`, `rm_orbit_error_kind_name` and `rm_orbit_version` have no detail argument.
+Use compact `Fault` results and call `finish` for the single whole-struct detail write, including panics.
+The write order is null checks, core call, output on success, detail, return.
+The code gives the C argument position; `field` gives the core name, also for a field of an input struct.
+Each call in progress uses its own detail struct; the library stores no error state.
