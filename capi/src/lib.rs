@@ -224,27 +224,31 @@ fn output<T>(
     out: *mut T,
     inputs: &[&str],
     call: impl FnOnce() -> Result<T, Error>,
-) -> Result<(), Fault> {
-    if out.is_null() {
-        return Err(Fault {
-            code: RM_ORBIT_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1),
-            field: "out",
-            reason: "the pointer is null",
-        });
-    }
-    #[cfg(feature = "std")]
-    let result =
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
-            code: RM_ORBIT_PANIC,
-            field: "",
-            reason: "the library had an internal error",
-        })?;
-    #[cfg(not(feature = "std"))]
-    let result = call();
-    let value = result.map_err(|e| fault_of(&e, inputs))?;
-    // SAFETY: the exporting caller guarantees a valid aligned output; null was checked above.
-    unsafe { out.write(value) };
-    Ok(())
+    detail: *mut RmOrbitErrorDetail,
+) -> i32 {
+    let result = (|| {
+        if out.is_null() {
+            return Err(Fault {
+                code: RM_ORBIT_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1),
+                field: "out",
+                reason: "the pointer is null",
+            });
+        }
+        #[cfg(feature = "std")]
+        let result =
+            std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
+                code: RM_ORBIT_PANIC,
+                field: "",
+                reason: "the library had an internal error",
+            })?;
+        #[cfg(not(feature = "std"))]
+        let result = call();
+        let value = result.map_err(|e| fault_of(&e, inputs))?;
+        // SAFETY: the exporting caller guarantees a valid aligned output; null was checked above.
+        unsafe { out.write(value) };
+        Ok(())
+    })();
+    finish(result, detail)
 }
 
 macro_rules! one {
@@ -271,7 +275,7 @@ macro_rules! scalar {
         #[must_use]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut $t, detail: *mut RmOrbitErrorDetail) -> i32 {
-            finish(output(out, &[$(stringify!($arg)),+], || $core($($arg),+)), detail)
+            output(out, &[$(stringify!($arg)),+], || $core($($arg),+), detail)
         }
     };
 }
@@ -537,8 +541,7 @@ mod tests {
     fn panic_detail() {
         let mut out = 123.0_f64;
         let mut detail = dirty_detail();
-        let result = output(&raw mut out, &["x"], || panic!("test panic"));
-        assert_eq!(finish(result, &raw mut detail), 5);
+        assert_eq!(output(&raw mut out, &["x"], || panic!("test panic"), &raw mut detail), 5);
         assert_detail(detail, 5, "", "the library had an internal error");
         assert_eq!(out.to_bits(), 123.0_f64.to_bits());
     }
