@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import platform
 import sys
+from functools import partial
 from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -46,16 +47,16 @@ def universal(args: list[mp.mpf], *, prograde: bool) -> list[mp.mpf]:
         y = n1 + n2 + a * (psi * c3 - 1) / mp.sqrt(c2)
         return y / (c2 * psi)
 
-    minimum = mp.findroot(lambda p: mp.diff(axis, p),
+    minimum = mp.findroot(partial(mp.diff, axis),
                           (mp.mpf("1e-25"), 4 * mp.pi**2 - mp.mpf("1e-25")),
                           solver="bisect", tol=mp.mpf("1e-55"), maxsteps=240)
     return [axis(minimum), fm.lambert_time(minimum, n1, n2, a, args[6]),
             fm.lambert_time(mp.mpf(0), n1, n2, a, args[6])]
 
 
-def generate(dtype: Callable) -> list[str]:
+def cases(dtype: Callable) -> list[tuple[list[mp.mpf], bool, str]]:
     """Cover radius ratios 0.3..5, near-zero/opposite angles, planes and directions."""
-    cases = []
+    result = []
     for index, degrees in enumerate(("0.0001", "1", "30", "60", "90", "120", "170", "179.9999")):
         angle = mp.pi * mp.mpf(degrees) / 180
         for ratio in ("0.3", "1", "5"):
@@ -67,8 +68,7 @@ def generate(dtype: Callable) -> list[str]:
             if index % 2:
                 raw[4] = -raw[4]
             args = [mp.mpf(float(dtype(v))) for v in raw]
-            for prograde in (True, False):
-                cases.append((args, prograde, "-"))
+            result.extend((args, prograde, "-") for prograde in (True, False))
 
     # Invalid position/mu inputs and both collinear orientations.
     base = [mp.mpf(v) for v in (1, 0, 0, 0, 1, 0, 1)]
@@ -76,23 +76,28 @@ def generate(dtype: Callable) -> list[str]:
         for bad in ("nan", "inf", "-inf"):
             args = base.copy()
             args[index] = mp.mpf(bad)
-            cases.append((args, True, name))
+            result.append((args, True, name))
     for position in (0, 3):
         args = base.copy()
         args[position:position + 3] = [mp.mpf(0)] * 3
-        cases.append((args, True, "r1" if position == 0 else "r2"))
+        result.append((args, True, "r1" if position == 0 else "r2"))
     for mu in (0, -1):
         args = base.copy()
         args[6] = mp.mpf(mu)
-        cases.append((args, True, "mu"))
+        result.append((args, True, "mu"))
     for r2 in ((1, 0, 0), (-1, 0, 0)):
         args = base.copy()
         args[3:6] = map(mp.mpf, r2)
-        cases.append((args, True, "NoValue"))
+        result.append((args, True, "NoValue"))
+    return result
+
+
+def generate(dtype: Callable) -> list[str]:
+    """Emit O/X references, C13 scales, and domain errors in the shared format."""
     rows = []
     fields = [("lambert_min_energy", "a_m"), ("lambert_min_energy", "t_m"),
               ("lambert_parabolic_time", "-")]
-    for args, prograde, error in cases:
+    for args, prograde, error in cases(dtype):
         # Shared geometry columns for successful references and domain errors.
         geometry = [",".join(map(str, args[:3])), ",".join(map(str, args[3:6])),
                     "0", str(args[6]), "prograde" if prograde else "retrograde", "0", "0"]
