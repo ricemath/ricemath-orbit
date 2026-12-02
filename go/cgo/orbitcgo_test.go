@@ -186,6 +186,39 @@ func TestFixtureAgreement(t *testing.T) {
 	}
 }
 
+// Given each input position, when it is invalid, then errors.As reports the same input name in both packages.
+func TestInvalidInputAgreement(t *testing.T) {
+	for _, precision := range []struct {
+		suffix string
+		bits   int
+	}{{"", 64}, {"_f32", 32}} {
+		table := tableFor(t, precision.suffix)
+		for _, f := range agreementFunctions {
+			for _, row := range table.Rows {
+				if row[table.Col("function")] != f.name || row[table.Col("error")] != "-" {
+					continue
+				}
+				args := fixtureArgs(t, table, row, precision.bits)
+				gofn, cfn := f.go64, f.c64
+				if precision.bits == 32 {
+					gofn, cfn = f.go32, f.c32
+				}
+				for i := range args {
+					bad := slices.Clone(args)
+					bad[i] = math.NaN()
+					_, ge := callFixture(gofn, bad, row[table.Col("variant")])
+					_, ce := callFixture(cfn, bad, row[table.Col("variant")])
+					var gi, ci *orbit.InvalidInputError
+					if !errors.As(ge, &gi) || !errors.As(ce, &ci) || gi.Name != ci.Name {
+						t.Errorf("%s/%d argument %d: Go %v; cgo %v", f.name, precision.bits, i, ge, ce)
+					}
+				}
+				break
+			}
+		}
+	}
+}
+
 // Given eight concurrent callers, when valid and invalid calls mix, then details stay local.
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
