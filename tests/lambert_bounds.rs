@@ -23,7 +23,7 @@ fn properties<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> 
         let actual = energy(time)?;
         assert!(
             (if negative { -actual } else { actual }) > T::ZERO,
-            "threshold: {r1:?} {r2:?} {direction:?}, energy={actual}"
+            "energy={actual}"
         );
     }
     Ok(())
@@ -95,7 +95,7 @@ where
         let value = result.map_err(|e| format!("{line}: {e}"))?.to_f64();
         assert!(
             (value - oracle).abs() <= bound,
-            "{line}: got {value}, bound {bound}"
+            "{line}: {value}, bound {bound}"
         );
         assert_eq!(number(k)?.to_bits(), 128.0_f64.to_bits());
         assert!((number(x)? - oracle).abs() <= 1e-40 * scale, "X: {line}");

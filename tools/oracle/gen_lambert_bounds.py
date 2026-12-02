@@ -70,7 +70,6 @@ def cases(dtype: Callable) -> list[tuple[list[mp.mpf], bool, str]]:
             args = [mp.mpf(float(dtype(v))) for v in raw]
             result.extend((args, prograde, "-") for prograde in (True, False))
 
-    # Invalid position/mu inputs and both collinear orientations.
     base = [mp.mpf(v) for v in (1, 0, 0, 0, 1, 0, 1)]
     edits = [(slice(i, i + 1), [bad], name) for i, name in ((0, "r1"), (3, "r2"), (6, "mu"))
              for bad in ("nan", "inf", "-inf")]
@@ -90,7 +89,6 @@ def generate(dtype: Callable) -> list[str]:
     fields = [("lambert_min_energy", "a_m"), ("lambert_min_energy", "t_m"),
               ("lambert_parabolic_time", "-")]
     for args, prograde, error in cases(dtype):
-        # Shared geometry columns for successful references and domain errors.
         geometry = [",".join(map(str, args[:3])), ",".join(map(str, args[3:6])),
                     "0", str(args[6]), "prograde" if prograde else "retrograde", "0", "0"]
         if error != "-":

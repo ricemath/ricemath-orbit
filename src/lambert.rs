@@ -459,8 +459,7 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
 /// Semi-major axis and time of the minimum-energy zero-revolution transfer.
 ///
 /// # Usage
-/// Returns `(a_m, t_m)` in `L` and `t`, for positions in `L` and `mu` in `L^3/t^2`.
-/// Direction follows [`lambert`]; the semi-major axis is half the semiperimeter.
+/// Returns `(a_m, t_m)` in `L, t` for positions in `L`, positive `mu` in `L^3/t^2`.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for invalid positions then `mu`, in argument order;
@@ -468,10 +467,12 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
 ///
 /// # Examples
 /// ```
-/// use ricemath_orbit::{Direction, lambert::lambert_min_energy};
+/// use ricemath_orbit::{Direction, lambert::{lambert_min_energy, lambert_parabolic_time}};
 /// let (axis, time) = lambert_min_energy([1.0_f64, 0.0, 0.0],
 ///     [0.0, 1.0, 0.0], 1.0, Direction::Prograde).unwrap();
-/// assert!(axis > 0.0 && time > 0.0);
+/// let parabolic = lambert_parabolic_time([1.0, 0.0, 0.0],
+///     [0.0, 1.0, 0.0], 1.0, Direction::Prograde).unwrap();
+/// assert!(axis > 0.0 && time > parabolic && parabolic > 0.0);
 /// ```
 ///
 /// # See also
@@ -498,23 +499,17 @@ pub fn lambert_min_energy<T: Float>(
 /// Flight time at the parabolic (zero-energy) transfer threshold.
 ///
 /// # Usage
-/// Returns time in `t`, for positions in `L` and positive `mu` in `L^3/t^2`.
-/// Direction follows [`lambert`]; the Euler form uses a stable `s-c`.
+/// Returns time in `t` for positions in `L`, positive `mu` in `L^3/t^2`.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for invalid positions then `mu`, in argument order;
 /// [`Error::NoValue`] for collinear endpoints or unrepresentable values.
 ///
 /// # Examples
-/// ```
-/// use ricemath_orbit::{Direction, lambert::lambert_parabolic_time};
-/// let time = lambert_parabolic_time([1.0_f64, 0.0, 0.0],
-///     [0.0, 1.0, 0.0], 1.0, Direction::Prograde).unwrap();
-/// assert!(time > 0.0);
-/// ```
+/// See the runnable example of [`lambert_min_energy`], including the parabolic bound.
 ///
 /// # See also
-/// [`lambert_min_energy`] gives the minimum-energy ellipse; [`lambert`] gives velocities.
+/// [`lambert`] gives endpoint velocities; direction conventions match both bounds.
 pub fn lambert_parabolic_time<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
