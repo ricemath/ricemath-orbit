@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from formulas import mpf
+    from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -29,7 +29,7 @@ K = 64
 
 
 
-def oracle(function: str, args: list) -> mpf:
+def oracle(function: str, args: list) -> Any:
     """Route O: the equinoctial equation and longitude half-angle identities."""
     f, g, angle = args
     s = mp.sqrt(1 - f * f - g * g)
@@ -101,6 +101,8 @@ def reference(function: str, args: list[float]) -> list[str]:
             + lp
         )
     assert abs(fm.wrap_sym(cross - value)) <= mp.mpf("1e-50") * (1 + scale)
+    # Use the equivalent X angle nearest O so float parsing preserves the seam.
+    cross = value + fm.wrap_sym(cross - value)
     return [mp.nstr(value, 65), mp.nstr(scale, 65), str(K), mp.nstr(cross, 65)]
 
 
