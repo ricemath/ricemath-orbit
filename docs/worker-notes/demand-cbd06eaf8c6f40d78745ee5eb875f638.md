@@ -7,3 +7,4 @@ Wrote fixture and property tests before implementation; captured the missing-API
 Focused tests pass: 326/317 main rows plus 485 Delaunay and 137 conic rows per precision; all reports include O/X and error counts.
 The focused suite passes. Lint found two overly complex test functions and two missing slice capacities; split tests and preallocate without exemptions.
 Split Stumpff tests to satisfy complexity limits. The implementation plus tests totals 768 Go lines; the full gate is running.
+Added Delaunay action invariants and round trips for every forward fixture case. Go lint passes without exceptions; all source/test files remain below 800 total lines.
