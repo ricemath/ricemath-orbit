@@ -52,92 +52,73 @@ typedef struct { double dv1; double dv2; double dv3; double tof; } rm_orbit_biel
 typedef struct { float dv1; float dv2; float dv3; float tof; } rm_orbit_bielliptic_result_f32;
 typedef struct { double raan_dot; double argp_dot; double mean_anomaly_dot; } rm_orbit_j2_rates_result;
 typedef struct { float raan_dot; float argp_dot; float mean_anomaly_dot; } rm_orbit_j2_rates_result_f32;
-/* Status kinds and static strings. */
+/* status: lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_error_kind(int32_t code);
 const char *rm_orbit_error_kind_name(int32_t code);
 const char *rm_orbit_version(void);
-/* Compute true from eccentric; the result is in radians. */
+/* anomaly/kepler: lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_true_from_eccentric(double eccentric_anomaly, double e, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_true_from_eccentric_f32(float eccentric_anomaly, float e, float *out, rm_orbit_error_detail *detail);
-/* Compute eccentric from true; the result is in radians. */
 int32_t rm_orbit_eccentric_from_true(double true_anomaly, double e, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_eccentric_from_true_f32(float true_anomaly, float e, float *out, rm_orbit_error_detail *detail);
-/* Compute mean from eccentric; the result is in radians. */
 int32_t rm_orbit_mean_from_eccentric(double eccentric_anomaly, double e, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_mean_from_eccentric_f32(float eccentric_anomaly, float e, float *out, rm_orbit_error_detail *detail);
-/* Compute true from hyperbolic; the result is in radians. */
 int32_t rm_orbit_true_from_hyperbolic(double hyperbolic_anomaly, double e, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_true_from_hyperbolic_f32(float hyperbolic_anomaly, float e, float *out, rm_orbit_error_detail *detail);
-/* Compute hyperbolic from true; the result is in radians. */
 int32_t rm_orbit_hyperbolic_from_true(double true_anomaly, double e, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_hyperbolic_from_true_f32(float true_anomaly, float e, float *out, rm_orbit_error_detail *detail);
-/* Compute mean from hyperbolic; the result is in radians. */
 int32_t rm_orbit_mean_from_hyperbolic(double hyperbolic_anomaly, double e, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_mean_from_hyperbolic_f32(float hyperbolic_anomaly, float e, float *out, rm_orbit_error_detail *detail);
-/* Compute eccentric from mean; the result is in radians. */
 int32_t rm_orbit_eccentric_from_mean(double mean_anomaly, double e, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_eccentric_from_mean_f32(float mean_anomaly, float e, float *out, rm_orbit_error_detail *detail);
-/* Compute hyperbolic from mean; the result is in radians. */
 int32_t rm_orbit_hyperbolic_from_mean(double mean_anomaly, double e, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_hyperbolic_from_mean_f32(float mean_anomaly, float e, float *out, rm_orbit_error_detail *detail);
-/* Compute true from parabolic mean; the result is in radians. */
 int32_t rm_orbit_true_from_parabolic_mean(double mean_anomaly, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_true_from_parabolic_mean_f32(float mean_anomaly, float *out, rm_orbit_error_detail *detail);
-/* Compute parabolic mean from true; the result is in radians. */
 int32_t rm_orbit_parabolic_mean_from_true(double true_anomaly, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_parabolic_mean_from_true_f32(float true_anomaly, float *out, rm_orbit_error_detail *detail);
-/* Compute true from mean; the result is in radians. */
 int32_t rm_orbit_true_from_mean(double mean_anomaly, double e, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_true_from_mean_f32(float mean_anomaly, float e, float *out, rm_orbit_error_detail *detail);
-/* Compute stumpff c2; the result is dimensionless. */
+/* stumpff (dimensionless): lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_stumpff_c2(double psi, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_stumpff_c2_f32(float psi, float *out, rm_orbit_error_detail *detail);
-/* Compute stumpff c3; the result is dimensionless. */
 int32_t rm_orbit_stumpff_c3(double psi, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_stumpff_c3_f32(float psi, float *out, rm_orbit_error_detail *detail);
-/* Compute `classical_to_state`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
+/* elements: lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_classical_to_state(const rm_orbit_classical *elements, double mu, rm_orbit_state *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_classical_to_state_f32(const rm_orbit_classical_f32 *elements, float mu, rm_orbit_state_f32 *out, rm_orbit_error_detail *detail);
-/* Compute `state_to_classical`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
 int32_t rm_orbit_state_to_classical(const rm_orbit_state *state, double mu, rm_orbit_classical *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_state_to_classical_f32(const rm_orbit_state_f32 *state, float mu, rm_orbit_classical_f32 *out, rm_orbit_error_detail *detail);
-/* Compute `equinoctial_to_state`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
 int32_t rm_orbit_equinoctial_to_state(const rm_orbit_equinoctial *elements, double mu, rm_orbit_state *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_equinoctial_to_state_f32(const rm_orbit_equinoctial_f32 *elements, float mu, rm_orbit_state_f32 *out, rm_orbit_error_detail *detail);
-/* Compute `state_to_equinoctial`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
 int32_t rm_orbit_state_to_equinoctial(const rm_orbit_state *state, double mu, rm_orbit_equinoctial *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_state_to_equinoctial_f32(const rm_orbit_state_f32 *state, float mu, rm_orbit_equinoctial_f32 *out, rm_orbit_error_detail *detail);
-/* Compute `classical_to_equinoctial`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
 int32_t rm_orbit_classical_to_equinoctial(const rm_orbit_classical *elements, rm_orbit_equinoctial *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_classical_to_equinoctial_f32(const rm_orbit_classical_f32 *elements, rm_orbit_equinoctial_f32 *out, rm_orbit_error_detail *detail);
-/* Compute `equinoctial_to_classical`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
 int32_t rm_orbit_equinoctial_to_classical(const rm_orbit_equinoctial *elements, rm_orbit_classical *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_equinoctial_to_classical_f32(const rm_orbit_equinoctial_f32 *elements, rm_orbit_classical_f32 *out, rm_orbit_error_detail *detail);
-/* Compute `propagate`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
+/* propagate: lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_propagate(const rm_orbit_state *state, double dt, double mu, rm_orbit_state *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_propagate_f32(const rm_orbit_state_f32 *state, float dt, float mu, rm_orbit_state_f32 *out, rm_orbit_error_detail *detail);
-/* Compute `j2_rates`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
+/* j2: lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_j2_rates(double a, double e, double i, double mu, double j2, double r_eq, rm_orbit_j2_rates_result *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_j2_rates_f32(float a, float e, float i, float mu, float j2, float r_eq, rm_orbit_j2_rates_result_f32 *out, rm_orbit_error_detail *detail);
-/* Compute `hohmann`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
+/* maneuver: lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_hohmann(double r1, double r2, double mu, rm_orbit_hohmann_result *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_hohmann_f32(float r1, float r2, float mu, rm_orbit_hohmann_result_f32 *out, rm_orbit_error_detail *detail);
-/* Compute `bielliptic`; lengths in L, times in t, mu in L^3/t^2, angles in radians. */
 int32_t rm_orbit_bielliptic(double r1, double rb, double r2, double mu, rm_orbit_bielliptic_result *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_bielliptic_f32(float r1, float rb, float r2, float mu, rm_orbit_bielliptic_result_f32 *out, rm_orbit_error_detail *detail);
-/* Speed in L/t, angle in radians; burn in L/t. */
 int32_t rm_orbit_plane_change(double v, double angle, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_plane_change_f32(float v, float angle, float *out, rm_orbit_error_detail *detail);
-/* Speeds in L/t, angle in radians; burn in L/t. */
 int32_t rm_orbit_combined_plane_change(double v1, double v2, double angle, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_combined_plane_change_f32(float v1, float v2, float angle, float *out, rm_orbit_error_detail *detail);
-/* Inputs in L, L^2/t, 1/L, t, L^3/t^2; anomaly in sqrt(L). */
+/* universal anomaly (sqrt(L)): lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_universal_anomaly(double r0, double rv0, double alpha, double dt, double mu, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_universal_anomaly_f32(float r0, float rv0, float alpha, float dt, float mu, float *out, rm_orbit_error_detail *detail);
-/* Lengths in L, dimensionless e and j2, rate in radians/t, mu in L^3/t^2; inclination in radians. */
+/* j2: lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_sun_synchronous_inclination(double a, double e, double raan_dot, double mu, double j2, double r_eq, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_sun_synchronous_inclination_f32(float a, float e, float raan_dot, float mu, float j2, float r_eq, float *out, rm_orbit_error_detail *detail);
-/* Lambert: L, t, L/t. */
+/* lambert: lengths L, times t, velocities L/t, angles radians, rates radians/t. */
 int32_t rm_orbit_lambert(const double *r1, const double *r2, double tof, double mu, int32_t direction, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_f32(const float *r1, const float *r2, float tof, float mu, int32_t direction, rm_orbit_lambert_result_f32 *out, rm_orbit_error_detail *detail);
 #ifdef __cplusplus
