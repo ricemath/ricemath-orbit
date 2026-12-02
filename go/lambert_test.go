@@ -238,3 +238,54 @@ func TestNewLambertInvalidAndCollinearInputs(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+// Given cancellation-prone endpoints, when independently integrated, then transfer time and both endpoint vectors agree.
+func TestNewLambertPropagationThroughCancellationCases(t *testing.T) {
+	check := func(r2 [3]float64, tof float64, d Direction) {
+		t.Helper()
+		l, e := NewLambert([3]float64{1, 0, 0}, r2, tof, 1, d)
+		if e != nil {
+			t.Fatal(e)
+		}
+		state := [6]float64{1, 0, 0, l.V1[0], l.V1[1], l.V1[2]}
+		dt := tof / 2048
+		for range 2048 {
+			k1 := lambertDerivative(state)
+			a := state
+			for i := range a {
+				a[i] = state[i] + dt*k1[i]/2
+			}
+			k2 := lambertDerivative(a)
+			for i := range a {
+				a[i] = state[i] + dt*k2[i]/2
+			}
+			k3 := lambertDerivative(a)
+			for i := range a {
+				a[i] = state[i] + dt*k3[i]
+			}
+			k4 := lambertDerivative(a)
+			for i := range state {
+				state[i] += dt * (k1[i] + 2*k2[i] + 2*k3[i] + k4[i]) / 6
+			}
+		}
+		if Norm(Sub([3]float64{state[0], state[1], state[2]}, r2)) >= 2e-11 || Norm(Sub([3]float64{state[3], state[4], state[5]}, l.V2)) >= 2e-11*Norm(l.V2) {
+			t.Fatal("integrated endpoint", state, r2, l)
+		}
+	}
+	for _, delta := range []float64{1e-4, 1e-6, 1e-8} {
+		for _, d := range []Direction{DirectionPrograde, DirectionRetrograde} {
+			check([3]float64{-math.Cos(delta), math.Sin(delta), 0}, 3, d)
+		}
+	}
+	for _, angle := range []float64{0.02, 0.002} {
+		for _, tof := range []float64{angle, angle / 100} {
+			check([3]float64{math.Cos(angle), math.Sin(angle), 0}, tof, DirectionPrograde)
+		}
+	}
+}
+
+func lambertDerivative(s [6]float64) [6]float64 {
+	radius := math.Sqrt(s[0]*s[0] + s[1]*s[1] + s[2]*s[2])
+	factor := -1 / (radius * radius * radius)
+	return [6]float64{s[3], s[4], s[5], factor * s[0], factor * s[1], factor * s[2]}
+}
