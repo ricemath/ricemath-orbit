@@ -15,33 +15,27 @@ func stumpffSeries[T Float](psi T, first int) T {
 	return sum
 }
 
-// StumpffC2 returns dimensionless c2(psi) = sum (-psi)^k/(2k+2)!.
-// InvalidInputError names nonfinite psi; NoValueError reports overflow.
-func StumpffC2[T Float](psi T) (T, error) {
-	if err := checkFinite("psi", psi); err != nil {
-		return 0, err
-	}
-	if abs(psi) <= 1 {
-		return value(stumpffSeries(psi, 2))
-	}
-	s := sqrt(abs(psi))
-	h := sin(s/2) / s
-	if psi < 0 {
-		h = sinh(s/2) / s
-	}
-	return value(T(2*h) * h)
-}
+// StumpffC2 returns dimensionless c2(psi) = sum (-psi)^k/(2k+2)!. InvalidInputError names nonfinite psi; NoValueError reports overflow.
+func StumpffC2[T Float](psi T) (T, error) { return stumpff(psi, 2) }
 
-// StumpffC3 returns dimensionless c3(psi) = sum (-psi)^k/(2k+3)!.
-// InvalidInputError names nonfinite psi; NoValueError reports overflow.
-func StumpffC3[T Float](psi T) (T, error) {
+// StumpffC3 returns dimensionless c3(psi) = sum (-psi)^k/(2k+3)!. InvalidInputError names nonfinite psi; NoValueError reports overflow.
+func StumpffC3[T Float](psi T) (T, error) { return stumpff(psi, 3) }
+
+func stumpff[T Float](psi T, first int) (T, error) {
 	if err := checkFinite("psi", psi); err != nil {
 		return 0, err
 	}
 	if abs(psi) <= 1 {
-		return value(stumpffSeries(psi, 3))
+		return value(stumpffSeries(psi, first))
 	}
 	s := sqrt(abs(psi))
+	if first == 2 {
+		h := sin(s/2) / s
+		if psi < 0 {
+			h = sinh(s/2) / s
+		}
+		return value(T(2*h) * h)
+	}
 	if psi > 0 {
 		return value((s - sin(s)) / (psi * s))
 	}

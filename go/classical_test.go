@@ -33,12 +33,8 @@ func classicalEval[T Float](n, f string, a []T) (T, error) {
 	if len(path) == 2 && (path[0] == "r" || path[0] == "v") {
 		return T(v.FieldByName(strings.ToUpper(path[0])).Index(strings.Index("xyz", path[1])).Float()), nil
 	}
-	for i := 0; i < v.NumField(); i++ {
-		if strings.EqualFold(v.Type().Field(i).Name, strings.ReplaceAll(f, "_", "")) {
-			return T(v.Field(i).Float()), nil
-		}
-	}
-	return 0, noValue("unknown field")
+	field := v.FieldByNameFunc(func(name string) bool { return strings.EqualFold(name, strings.ReplaceAll(f, "_", "")) })
+	return T(field.Float()), nil
 }
 
 func conicEval[T Float](n, _ string, a []T) (T, error) {
@@ -51,7 +47,6 @@ func conicEval[T Float](n, _ string, a []T) (T, error) {
 }
 
 func classicalReplay[T Float](t *testing.T) {
-	t.Helper()
 	for _, n := range []string{"classical_to_state", "state_to_classical"} {
 		replay(t, n, func(_, f string, a []T) (T, error) { return classicalEval(n, f, a) })
 	}
@@ -60,7 +55,6 @@ func classicalReplay[T Float](t *testing.T) {
 }
 
 func orbitSupplement[T Float](t *testing.T, name string, nargs, want int, eval func(string, string, []T) (T, error)) {
-	t.Helper()
 	suffix := ""
 	if is32[T]() {
 		suffix = "_f32"
@@ -86,11 +80,8 @@ func orbitSupplement[T Float](t *testing.T, name string, nargs, want int, eval f
 			row[c.errorCol] = "InvalidInput:" + row[c.errorCol]
 		}
 		failures, pe := replayCheckRow(c, row, y, e, &rep)
-		if pe != nil {
-			t.Fatal(pe)
-		}
-		for _, f := range failures {
-			t.Errorf("%s %v: %s", name, row, f)
+		if pe != nil || len(failures) > 0 {
+			t.Fatalf("%s %v: %v %v", name, row, failures, pe)
 		}
 	}
 	t.Logf("%s %T: %+v", name, *new(T), rep)
