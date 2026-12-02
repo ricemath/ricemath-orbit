@@ -103,8 +103,15 @@ pub extern "C" fn rm_orbit_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_orbit_version() -> *const c_char {
     static VERSION: [u8; ricemath_orbit::VERSION.len() + 1] = {
         let mut result = [0; ricemath_orbit::VERSION.len() + 1];
-        let (bytes, _) = result.split_at_mut(ricemath_orbit::VERSION.len());
-        bytes.copy_from_slice(ricemath_orbit::VERSION.as_bytes());
+        let mut source = ricemath_orbit::VERSION.as_bytes();
+        let mut target: &mut [u8] = &mut result;
+        while let (Some((byte, rest)), Some((dest, tail))) =
+            (source.split_first(), target.split_first_mut())
+        {
+            *dest = *byte;
+            source = rest;
+            target = tail;
+        }
         result
     };
     VERSION.as_ptr().cast()
@@ -116,9 +123,8 @@ fn output<T>(out: *mut T, inputs: &[&str], call: impl FnOnce() -> Result<T, Erro
         return RM_ORBIT_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1);
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) {
-        Ok(result) => result,
-        Err(_) => return RM_ORBIT_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
+        return RM_ORBIT_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = call();
@@ -192,9 +198,30 @@ mod tests {
     use core::ffi::CStr;
 
     macro_rules! scalar_tests {
-        ($test:ident, $t:ty, $($one:ident => $core_one:path),*; $($two:ident => $core_two:path),*) => {
+        ($test:ident, $t:ty, $c2:ident, $true:ident, $ecc:ident, $hyper:ident, $mean:ident; $($one:ident => $core_one:path),*; $($two:ident => $core_two:path),*) => {
             #[test]
             fn $test() {
+                let mut out: $t = 123.0;
+                for (a, e, expected) in [(1.0, 1.0, 513), (<$t>::NAN, 0.5, 257)] {
+                    // SAFETY: out is a live, aligned scalar for one write.
+                    assert_eq!(unsafe { $ecc(a, e, &raw mut out) }, expected);
+                    assert_eq!(out.to_bits(), <$t>::from(123_u16).to_bits());
+                    assert_eq!(rm_orbit_error_kind(expected), 1);
+                }
+                // SAFETY: out is a live, aligned scalar for one write.
+                assert_eq!(unsafe { $hyper(3.0, 2.0, &raw mut out) }, 2);
+                assert_eq!(out.to_bits(), <$t>::from(123_u16).to_bits());
+                // SAFETY: null is explicitly accepted and checked before core evaluation.
+                assert_eq!(unsafe { $c2(<$t>::NAN, core::ptr::null_mut()) }, 516);
+                // SAFETY: null is explicitly accepted and checked before core evaluation.
+                assert_eq!(unsafe { $mean(<$t>::NAN, 1.0, core::ptr::null_mut()) }, 772);
+                assert_eq!(rm_orbit_error_kind(772), 4);
+                // SAFETY: out is a live, aligned scalar for one write.
+                assert_eq!(unsafe { $c2(0.0, &raw mut out) }, 0);
+                assert_eq!(out.to_bits(), (<$t>::from(1_u16) / <$t>::from(2_u16)).to_bits());
+                // SAFETY: out is a live, aligned scalar for one write.
+                assert_eq!(unsafe { $true(0.0, 0.5, &raw mut out) }, 0);
+                assert_eq!(out.to_bits(), <$t>::from(0_u16).to_bits());
                 $(for a in [0.0, 0.5, 2.0, -3.0, 1.0, -40.0, 1000.0, <$t>::NAN, -6e5] {
                     let mut out: $t = 123.0;
                     // SAFETY: out is a live, aligned scalar for one write.
@@ -222,7 +249,7 @@ mod tests {
             }
         };
     }
-    scalar_tests!(bits_f64, f64,
+    scalar_tests!(bits_f64, f64, rm_orbit_stumpff_c2, rm_orbit_true_from_eccentric, rm_orbit_eccentric_from_true, rm_orbit_hyperbolic_from_true, rm_orbit_true_from_mean;
         rm_orbit_true_from_parabolic_mean => ricemath_orbit::kepler::true_from_parabolic_mean,
         rm_orbit_parabolic_mean_from_true => ricemath_orbit::kepler::parabolic_mean_from_true,
         rm_orbit_stumpff_c2 => ricemath_orbit::stumpff::stumpff_c2,
@@ -236,7 +263,7 @@ mod tests {
         rm_orbit_eccentric_from_mean => ricemath_orbit::kepler::eccentric_from_mean,
         rm_orbit_hyperbolic_from_mean => ricemath_orbit::kepler::hyperbolic_from_mean,
         rm_orbit_true_from_mean => ricemath_orbit::kepler::true_from_mean);
-    scalar_tests!(bits_f32, f32,
+    scalar_tests!(bits_f32, f32, rm_orbit_stumpff_c2_f32, rm_orbit_true_from_eccentric_f32, rm_orbit_eccentric_from_true_f32, rm_orbit_hyperbolic_from_true_f32, rm_orbit_true_from_mean_f32;
         rm_orbit_true_from_parabolic_mean_f32 => ricemath_orbit::kepler::true_from_parabolic_mean,
         rm_orbit_parabolic_mean_from_true_f32 => ricemath_orbit::kepler::parabolic_mean_from_true,
         rm_orbit_stumpff_c2_f32 => ricemath_orbit::stumpff::stumpff_c2,
@@ -276,6 +303,10 @@ mod tests {
         // SAFETY: out is a live, aligned scalar for one write.
         assert_eq!(unsafe { rm_orbit_true_from_eccentric(0.0, 0.5, &raw mut out) }, 0);
         assert_eq!(out.to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
+    fn codes_and_static_strings() {
         assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 3);
         assert_eq!(direction(0), Ok(Direction::Prograde));
         assert_eq!(direction(1), Ok(Direction::Retrograde));
