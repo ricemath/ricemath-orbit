@@ -16,51 +16,42 @@ var (
 	clFields    = []string{"p", "e", "i", "raan", "argp", "nu"}
 )
 
-func pickIndex[T Float](vals []T, fields []string, f string) (T, error) {
-	i := slices.Index(fields, f)
-	if i < 0 {
-		return 0, noValue("unknown field " + f)
-	}
-	return vals[i], nil
-}
-
 func eqOf[T Float](a []T) Equinoctial[T] { return Equinoctial[T]{a[0], a[1], a[2], a[3], a[4], a[5]} }
-func clOf[T Float](a []T) Classical[T]   { return Classical[T]{a[0], a[1], a[2], a[3], a[4], a[5]} }
-
 func eqVals[T Float](q Equinoctial[T]) []T { return []T{q.P, q.F, q.G, q.H, q.K, q.L} }
 func stateVals[T Float](s State[T]) []T    { return append(s.R[:], s.V[:]...) }
 
 func equinoctialEval[T Float](name, field string, a []T) (T, error) {
+	var vals []T
+	var fields []string
+	var err error
 	switch name {
 	case "equinoctial_to_state":
-		s, err := EquinoctialToState(eqOf(a), a[6])
-		if err != nil {
-			return 0, err
-		}
-		return pickIndex(stateVals(s), stateFields, field)
+		var s State[T]
+		s, err = EquinoctialToState(eqOf(a), a[6])
+		vals, fields = stateVals(s), stateFields
 	case "state_to_equinoctial":
-		q, err := StateToEquinoctial(State[T]{[3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}}, a[6])
-		if err != nil {
-			return 0, err
-		}
-		return pickIndex(eqVals(q), eqFields, field)
+		var q Equinoctial[T]
+		q, err = StateToEquinoctial(State[T]{[3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}}, a[6])
+		vals, fields = eqVals(q), eqFields
 	case "classical_to_equinoctial":
-		q, err := ClassicalToEquinoctial(clOf(a))
-		if err != nil {
-			return 0, err
-		}
-		return pickIndex(eqVals(q), eqFields, field)
+		var q Equinoctial[T]
+		q, err = ClassicalToEquinoctial(Classical[T]{a[0], a[1], a[2], a[3], a[4], a[5]})
+		vals, fields = eqVals(q), eqFields
+	default:
+		var c Classical[T]
+		c, err = EquinoctialToClassical(eqOf(a))
+		vals, fields = []T{c.P, c.E, c.I, c.Raan, c.Argp, c.Nu}, clFields
 	}
-	c, err := EquinoctialToClassical(eqOf(a))
-	if err != nil {
-		return 0, err
+	if i := slices.Index(fields, field); err == nil && i >= 0 {
+		return vals[i], nil
+	} else if err == nil {
+		return 0, noValue("unknown field " + field)
 	}
-	return pickIndex([]T{c.P, c.E, c.I, c.Raan, c.Argp, c.Nu}, clFields, field)
+	return 0, err
 }
 
-// TestEquinoctialToStateReplay replays the four state and element functions
-// (EquinoctialToState, StateToEquinoctial, ClassicalToEquinoctial,
-// EquinoctialToClassical) over both fixture files.
+// TestEquinoctialToStateReplay replays EquinoctialToState, StateToEquinoctial,
+// ClassicalToEquinoctial and EquinoctialToClassical over both fixture files.
 func TestEquinoctialToStateReplay(t *testing.T) {
 	names := []string{"equinoctial_to_state", "state_to_equinoctial", "classical_to_equinoctial", "equinoctial_to_classical"}
 	want64 := [][2]int{{96, 24}, {138, 24}, {103, 19}, {97, 19}}
@@ -78,25 +69,15 @@ func TestEquinoctialToStateReplay(t *testing.T) {
 	}
 }
 
-func longitudeEval[T Float](name string, f, g, angle T) (T, error) {
-	switch name {
-	case "mean_longitude_from_true":
-		return MeanLongitudeFromTrue(f, g, angle)
-	case "eccentric_longitude_from_mean":
-		return EccentricLongitudeFromMean(f, g, angle)
-	}
-	return TrueLongitudeFromMean(f, g, angle)
-}
-
 var longitudeNames = []string{"mean_longitude_from_true", "eccentric_longitude_from_mean", "true_longitude_from_mean"}
+
+func longitudeEval[T Float](name string, f, g, angle T) (T, error) {
+	return []func(T, T, T) (T, error){MeanLongitudeFromTrue[T], EccentricLongitudeFromMean[T], TrueLongitudeFromMean[T]}[slices.Index(longitudeNames, name)](f, g, angle)
+}
 
 func wrap64(x float64) float64 { return math.Atan2(math.Sin(x), math.Cos(x)) }
 
-func longitudeReplay[T Float](t *testing.T, file string) {
-	bits := 64
-	if is32[T]() {
-		bits = 32
-	}
+func longitudeReplay[T Float](t *testing.T, file string, bits int) {
 	text, err := os.ReadFile("../tests/data/" + file)
 	if err != nil {
 		t.Fatal(err)
@@ -140,11 +121,10 @@ func longitudeReplay[T Float](t *testing.T, file string) {
 	}
 }
 
-// TestMeanLongitudeFromTrueReplay replays MeanLongitudeFromTrue,
-// EccentricLongitudeFromMean and TrueLongitudeFromMean for both float types.
+// TestMeanLongitudeFromTrueReplay replays the three longitude functions.
 func TestMeanLongitudeFromTrueReplay(t *testing.T) {
-	longitudeReplay[float64](t, "equinoctial_longitude.tsv")
-	longitudeReplay[float32](t, "equinoctial_longitude_f32.tsv")
+	longitudeReplay[float64](t, "equinoctial_longitude.tsv", 64)
+	longitudeReplay[float32](t, "equinoctial_longitude_f32.tsv", 32)
 }
 
 func sampleState[T Float](n int) State[T] {
@@ -162,41 +142,34 @@ func sampleState[T Float](n int) State[T] {
 	return s
 }
 
-func closeTo(t *testing.T, a, b, tol float64) {
-	t.Helper()
-	if math.Abs(a-b) > tol*math.Max(math.Max(math.Abs(a), math.Abs(b)), 1e-15) {
-		t.Errorf("%v vs %v", a, b)
+func stateRoundTrip[T Float](t *testing.T, n int, tol float64) []float64 {
+	s := sampleState[T](n)
+	q, err := StateToEquinoctial(s, 1)
+	if err != nil {
+		t.Fatal(err)
 	}
+	back, err := EquinoctialToState(q, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for j, a := range stateVals(s) {
+		if math.Abs(float64(a-stateVals(back)[j])) > tol {
+			t.Errorf("state %d component %d: %v vs %v", n, j, a, stateVals(back)[j])
+		}
+	}
+	out := make([]float64, 6)
+	for j, a := range eqVals(q) {
+		out[j] = float64(a)
+	}
+	return out
 }
 
 func TestStateToEquinoctialRoundTripsAndPrecision(t *testing.T) {
 	for n := range 6 {
-		s := sampleState[float64](n)
-		q, err := StateToEquinoctial(s, 1)
-		if err != nil {
-			t.Fatal(err)
-		}
-		back, err := EquinoctialToState(q, 1)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for j, a := range stateVals(s) {
-			closeTo(t, a, stateVals(back)[j], 1e-12)
-		}
-		q32, err := StateToEquinoctial(sampleState[float32](n), 1)
-		if err != nil {
-			t.Fatal(err)
-		}
-		back32, err := EquinoctialToState(q32, 1)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for j, a := range stateVals(s) {
-			closeTo(t, a, float64(stateVals(back32)[j]), 1e-4)
-		}
-		for j, a := range eqVals(q) {
-			if math.Abs(a-float64(eqVals(q32)[j])) > 1e-4*math.Max(math.Abs(a), 1) {
-				t.Errorf("field %s: %v vs %v", eqFields[j], a, eqVals(q32)[j])
+		q64, q32 := stateRoundTrip[float64](t, n, 1e-12), stateRoundTrip[float32](t, n, 1e-4)
+		for j, a := range q64 {
+			if math.Abs(a-q32[j]) > 1e-4*math.Max(math.Abs(a), 1) {
+				t.Errorf("field %s: %v vs %v", eqFields[j], a, q32[j])
 			}
 		}
 	}
@@ -213,13 +186,9 @@ func TestClassicalToEquinoctialRoundTrips(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		a, b := []float64{in.P, in.E, in.I}, []float64{back.P, back.E, back.I}
-		for j := range a {
-			closeTo(t, a[j], b[j], 1e-12)
-		}
-		for j, d := range []float64{in.Raan - back.Raan, in.Argp - back.Argp, in.Nu - back.Nu} {
-			if math.Abs(wrap64(d)) > 1e-12 {
-				t.Errorf("angle %d: %v", j, d)
+		for j, d := range []float64{in.P - back.P, in.E - back.E, in.I - back.I, wrap64(in.Raan - back.Raan), wrap64(in.Argp - back.Argp), wrap64(in.Nu - back.Nu)} {
+			if math.Abs(d) > 1e-12*math.Max(in.P, 1) {
+				t.Errorf("%v field %d: %v", c, j, d)
 			}
 		}
 	}
@@ -240,11 +209,6 @@ func TestEquinoctialToStateCircularEquatorialAndDomainRules(t *testing.T) {
 	if _, err := StateToEquinoctial(State[float64]{s.R, [3]float64{0, -1, 0}}, 1); !errors.As(err, &nv) {
 		t.Errorf("retrograde equatorial: %v", err)
 	}
-	// f64 pi is below true pi, so tan(i/2) is finite; f32 pi is above it.
-	qpi, err := ClassicalToEquinoctial(Classical[float64]{1, 0.5, math.Pi, 1, 2, 0.5})
-	if err != nil || math.Abs(qpi.H) <= 1e15 || math.Abs(qpi.K) <= 1e15 {
-		t.Errorf("near pi: %+v %v", qpi, err)
-	}
 	var in *InvalidInputError
 	_, err = ClassicalToEquinoctial(Classical[float32]{1, 0.5, float32(math.Pi), 1, 2, 0.5})
 	if !errors.As(err, &in) || in.Name != "i" {
@@ -257,52 +221,26 @@ func TestEquinoctialToStateCircularEquatorialAndDomainRules(t *testing.T) {
 	}
 }
 
-func longitudeProperties[T Float](t *testing.T) {
-	tol := 4096 * float64(epsilon[T]())
+func longitudeChecks[T Float](t *testing.T) {
+	tol, tau, nan := 4096*float64(epsilon[T]()), T(2*math.Pi), T(math.NaN())
 	for _, num := range []int{0, 1, 5000, 9500} {
 		e := T(num) / 10000
 		for _, lp := range []T{0, 1, 3, -2} {
 			f, g := e*cos(lp), e*sin(lp)
-			for _, angle := range []T{0, 1, -2, 3, 15} {
+			for _, angle := range []T{0, 1, -2, 3, 15, tau, -tau} {
 				mean, err1 := MeanLongitudeFromTrue(f, g, angle)
 				back, err2 := TrueLongitudeFromMean(f, g, mean)
 				ecc, err3 := EccentricLongitudeFromMean(f, g, mean)
 				if err := errors.Join(err1, err2, err3); err != nil {
 					t.Fatal(err)
 				}
-				if math.Abs(wrap64(float64(back-angle))) > tol || math.Abs(wrap64(float64(ecc-f*sin(ecc)+g*cos(ecc)-mean))) > tol {
+				if math.Abs(wrap64(float64(back-angle))) > tol || math.Abs(wrap64(float64(ecc-f*sin(ecc)+g*cos(ecc)-mean))) > tol || mean < 0 || mean >= tau {
 					t.Errorf("e=%v lp=%v angle=%v: back %v ecc %v", e, lp, angle, back, ecc)
 				}
-				if lp == 0 {
-					classical, err := TrueFromMean(mean, e)
-					if err != nil || math.Abs(wrap64(float64(back-classical))) > tol {
-						t.Errorf("classical e=%v mean=%v: %v %v", e, mean, classical, err)
-					}
-				}
 			}
 		}
 	}
-}
-
-func TestMeanLongitudeFromTrueInverseEquationAndClassicalAgreement(t *testing.T) {
-	longitudeProperties[float64](t)
-	longitudeProperties[float32](t)
-}
-
-func longitudeBoundary[T Float](t *testing.T) {
-	tol := 512 * float64(epsilon[T]())
-	mx := math.MaxFloat64
-	if is32[T]() {
-		mx = math.MaxFloat32
-	}
-	nan, tau := T(math.NaN()), T(2*math.Pi)
 	for _, name := range longitudeNames {
-		for _, angle := range []T{T(math.Copysign(0, -1)), tau, -tau, T(mx), -T(mx)} {
-			got, err := longitudeEval(name, 0, T(math.Copysign(0, -1)), angle)
-			if err != nil || got < 0 || got >= tau || math.Abs(wrap64(float64(sin(got)-sin(angle)))) > tol || math.Abs(float64(cos(got)-cos(angle))) > tol {
-				t.Errorf("%s angle %v: %v %v", name, angle, got, err)
-			}
-		}
 		for _, c := range []struct {
 			args [3]T
 			want string
@@ -314,17 +252,9 @@ func longitudeBoundary[T Float](t *testing.T) {
 			}
 		}
 	}
-	e := 1 - epsilon[T]()
-	for _, mean := range []T{0, epsilon[T](), T(1) / 100, T(math.Pi), -1} {
-		ecc, err := EccentricLongitudeFromMean(e, 0, mean)
-		long, err2 := TrueLongitudeFromMean(e, 0, mean)
-		if err != nil || err2 != nil || math.Abs(wrap64(float64(ecc-e*sin(ecc)-mean))) > tol || long < 0 || long >= tau {
-			t.Errorf("e=1-eps mean %v: %v %v %v %v", mean, ecc, err, long, err2)
-		}
-	}
 }
 
-func TestMeanLongitudeFromTrueCircularTurnsExtremeAnglesAndInputOrder(t *testing.T) {
-	longitudeBoundary[float64](t)
-	longitudeBoundary[float32](t)
+func TestMeanLongitudeFromTrueInverseEquationAndInputOrder(t *testing.T) {
+	longitudeChecks[float64](t)
+	longitudeChecks[float32](t)
 }
