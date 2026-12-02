@@ -60,7 +60,6 @@ func tableFor(t testing.TB, suffix string) *fixture.Table {
 }
 
 func numberFor(t testing.TB, s string, bits int) float64 {
-	t.Helper()
 	x, err := strconv.ParseFloat(s, bits)
 	if err != nil {
 		t.Fatal(err)
@@ -99,45 +98,35 @@ func callFixture(fn any, args []float64, variant string) (reflect.Value, error) 
 		}
 	}
 	out := f.Call(in)
-	if !out[1].IsNil() {
-		err, _ := out[1].Interface().(error)
-		return out[0], err
-	}
-	return out[0], nil
+	err, _ := out[1].Interface().(error)
+	return out[0], err
 }
 
 func resultField(v reflect.Value, field string) float64 {
 	if v.Kind() != reflect.Struct {
 		return v.Float()
 	}
-	normalized := strings.ReplaceAll(field, "_", "")
-	for i := 0; i < v.NumField(); i++ {
-		name := v.Type().Field(i).Name
-		if strings.EqualFold(name, normalized) {
-			return v.Field(i).Float()
-		}
-		if v.Field(i).Kind() == reflect.Array && strings.HasPrefix(field, strings.ToLower(name)+"_") {
-			return v.Field(i).Index(strings.Index("xyz", field[len(field)-1:])).Float()
-		}
+	parts := strings.Split(field, "_")
+	if axis := strings.Index("xyz", parts[len(parts)-1]); len(parts) == 2 && len(parts[1]) == 1 && axis >= 0 {
+		return v.FieldByNameFunc(func(n string) bool { return strings.EqualFold(n, parts[0]) }).Index(axis).Float()
 	}
-	panic("unknown result field " + field)
+	return v.FieldByNameFunc(func(n string) bool { return strings.EqualFold(n, strings.ReplaceAll(field, "_", "")) }).Float()
 }
 
 func errorKind(err error) string {
-	if err == nil {
-		return "-"
-	}
 	var in *orbit.InvalidInputError
-	if errors.As(err, &in) {
+	switch {
+	case err == nil:
+		return "-"
+	case errors.As(err, &in):
 		return "InvalidInput:" + in.Name
-	}
-	if errors.Is(err, orbit.ErrNoValue) {
+	case errors.Is(err, orbit.ErrNoValue):
 		return "NoValue"
-	}
-	if errors.Is(err, orbit.ErrNoConvergence) {
+	case errors.Is(err, orbit.ErrNoConvergence):
 		return "NoConvergence"
+	default:
+		return err.Error()
 	}
-	return err.Error()
 }
 
 // Given every fixture row, when both implementations run, then bounds and typed errors agree.
@@ -210,14 +199,17 @@ func TestConcurrentCalls(t *testing.T) {
 				if err != nil || math.Float64bits(got) != math.Float64bits(x) {
 					t.Errorf("worker %d: %g %v", worker, got, err)
 				}
-				_, err = UniversalAnomaly(0, 0, 1, x, 1)
-				var detail *orbit.InvalidInputError
-				if !errors.As(err, &detail) || detail.Name != "r0" {
-					t.Errorf("worker %d: %v", worker, err)
-				}
-				_, err = TrueFromEccentric(math.NaN(), 0)
-				if !errors.As(err, &detail) || detail.Name != "eccentric_anomaly" {
-					t.Errorf("worker %d: %v", worker, err)
+				for _, c := range []struct {
+					name string
+					call func() error
+				}{
+					{"r0", func() error { _, e := UniversalAnomaly(0, 0, 1, x, 1); return e }},
+					{"eccentric_anomaly", func() error { _, e := TrueFromEccentric(math.NaN(), 0); return e }},
+				} {
+					var detail *orbit.InvalidInputError
+					if err := c.call(); !errors.As(err, &detail) || detail.Name != c.name {
+						t.Errorf("worker %d: %v", worker, err)
+					}
 				}
 			}
 		}()

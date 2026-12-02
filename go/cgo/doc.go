@@ -4,7 +4,6 @@
 // It needs cgo, a C compiler and target/release/libricemath_orbit_capi.a;
 // build that library with cargo build --release -p ricemath-orbit-capi first.
 // Functions use float64; the F32 suffix selects float32. Errors use orbit types.
-// Each call owns its error detail record; concurrent calls are supported.
 // The pure Go package orbit is the default and also supports builds without cgo.
 //
 // The following functions have no mathematical C entry point and remain pure Go:
