@@ -35,7 +35,7 @@ extern "C" {
  * Success writes *out; errors leave out untouched. out may equal an input struct of the same type.
  * Null required inputs/outputs give null_pointer; others must be valid and aligned. Arrays: 3.
  * Null detail is allowed, never null_pointer; success zeros it. detail must not overlap other args.
- * One detail per call in progress. No state; concurrent calls allowed. Strings are static: never free.
+ * One detail per call in progress. No state; calls may run concurrently. Static strings: do not free.
  */"""
 
 
