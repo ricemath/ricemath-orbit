@@ -489,10 +489,16 @@ pub fn lambert_min_energy<T: Float>(
     mu: T,
     direction: Direction,
 ) -> Result<(T, T), Error> {
-    let (s, difference, sign) = bound_geometry(r1, r2, mu, direction)?;
+    let (s, difference, chord, sign) = bound_geometry(r1, r2, mu, direction)?;
     let axis = s * T::HALF;
-    let beta = sign * T::TWO * (difference / s).sqrt().asin();
-    let time = axis * (axis / mu).sqrt() * (T::PI - beta + beta.sin());
+    // delta = pi - |beta| avoids asin near one and cancellation at tiny chords.
+    let delta = T::TWO * chord.sqrt().atan2(difference.sqrt());
+    let factor = if sign > T::ZERO {
+        delta + delta.sin()
+    } else {
+        T::TAU - delta - delta.sin()
+    };
+    let time = axis * (axis / mu).sqrt() * factor;
     Ok((value(axis)?, value(time)?))
 }
 
@@ -529,20 +535,25 @@ pub fn lambert_parabolic_time<T: Float>(
     mu: T,
     direction: Direction,
 ) -> Result<T, Error> {
-    let (s, difference, sign) = bound_geometry(r1, r2, mu, direction)?;
-    value(
-        T::TWO.sqrt() * (s * (s / mu).sqrt() - sign * difference * (difference / mu).sqrt())
-            / T::from(3),
-    )
+    let (s, difference, chord, sign) = bound_geometry(r1, r2, mu, direction)?;
+    let root_s = s.sqrt();
+    let root_d = difference.sqrt();
+    let numerator = if sign > T::ZERO {
+        // Factor the difference of cubes, using s-d=c without subtraction.
+        chord * ((s + root_s * root_d + difference) / (root_s + root_d))
+    } else {
+        s * root_s + difference * root_d
+    };
+    value(T::TWO.sqrt() * numerator / mu.sqrt() / T::from(3))
 }
 
-/// Semiperimeter, stable s-c, and the sign of the selected Lagrange angle.
+/// Semiperimeter, stable s-c, chord, and sign of the selected Lagrange angle.
 fn bound_geometry<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
     mu: T,
     direction: Direction,
-) -> Result<(T, T, T), Error> {
+) -> Result<(T, T, T, T), Error> {
     check_inputs(r1, r2, T::ONE, mu)?;
     let n1 = value(norm(r1))?;
     let n2 = value(norm(r2))?;
@@ -564,7 +575,8 @@ fn bound_geometry<T: Float>(
     } else {
         (theta * T::HALF).cos()
     };
-    let perimeter = value(n1 + n2 + norm(sub(r2, r1)))?;
+    let chord = value(norm(sub(r2, r1)))?;
+    let perimeter = value(n1 + n2 + chord)?;
     let difference = value(T::TWO * (n1 / perimeter) * half_cos * n2 * half_cos)?;
-    Ok((perimeter * T::HALF, difference, sign))
+    Ok((perimeter * T::HALF, difference, chord, sign))
 }
