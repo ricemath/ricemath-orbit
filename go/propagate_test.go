@@ -18,35 +18,16 @@ func propagationReplay[T Float](t *testing.T) {
 		if err != nil {
 			return 0, err
 		}
-		return propagationPart(s, field)
+		return stateVals(s)[strings.Index("rv", field[:1])*3+strings.Index("xyz", field[2:])], nil
 	})
 	if chi.rows != 38 || chi.errorRows != 17 || prop.rows != 152 || prop.errorRows != 26 {
 		t.Fatalf("unexpected reports: %+v %+v", chi, prop)
 	}
 }
 
-func propagationPart[T Float](s State[T], field string) (T, error) {
-	switch field {
-	case "r_x":
-		return s.R[0], nil
-	case "r_y":
-		return s.R[1], nil
-	case "r_z":
-		return s.R[2], nil
-	case "v_x":
-		return s.V[0], nil
-	case "v_y":
-		return s.V[1], nil
-	case "v_z":
-		return s.V[2], nil
-	default:
-		return 0, noValue("field")
-	}
-}
 func TestPropagateReplayF64(t *testing.T) { propagationReplay[float64](t) }
 func TestPropagateReplayF32(t *testing.T) { propagationReplay[float32](t) }
 
-func propagationStart(v [3]float64) State[float64] { return State[float64]{[3]float64{1, 0, 0}, v} }
 func propagationAt(t *testing.T, s State[float64], dt float64) State[float64] {
 	t.Helper()
 	got, err := Propagate(s, dt, 1)
@@ -56,52 +37,37 @@ func propagationAt(t *testing.T, s State[float64], dt float64) State[float64] {
 	return got
 }
 
-func propagationNear(t *testing.T, got, want State[float64], tol float64) {
-	t.Helper()
-	for _, pair := range [][2][3]float64{{got.R, want.R}, {got.V, want.V}} {
-		for i, y := range pair[0] {
-			if math.Abs(y-pair[1][i]) > tol {
-				t.Fatalf("got %+v want %+v tolerance %g", got, want, tol)
-			}
-		}
-	}
-}
-
-// Given every conic, when time is zero, reversed, or split, then bits and group properties hold.
+// Given every conic, when time reverses or adds, then the states agree.
 func TestPropagateProperties(t *testing.T) {
+	energy := func(s State[float64]) float64 { return Dot(s.V, s.V)*.5 - 1/Norm(s.R) }
 	for _, v := range [][3]float64{{0, 1, 0}, {.3, 1.1, .2}, {0, math.Sqrt2, 0}, {.5, 2, .1}} {
-		s := propagationStart(v)
-		t.Run("dt_zero_is_the_same_bits", func(t *testing.T) {
-			got := propagationAt(t, s, 0)
-			for _, pair := range [][2][3]float64{{got.R, s.R}, {got.V, s.V}} {
-				for i, y := range pair[0] {
-					if math.Float64bits(y) != math.Float64bits(pair[1][i]) {
-						t.Fatal("bits changed")
-					}
+		s := State[float64]{[3]float64{1, 0, 0}, v}
+		for _, tc := range []struct {
+			name      string
+			got, want State[float64]
+			tol       float64
+		}{
+			{"forward_then_back", propagationAt(t, propagationAt(t, s, 2.5), -2.5), s, 1e-12},
+			{"time_adds", propagationAt(t, propagationAt(t, s, 1.5), 2), propagationAt(t, s, 3.5), 1e-11},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				for i, y := range stateVals(tc.got) {
+					equinoctialClose(t, y, stateVals(tc.want)[i], tc.tol)
 				}
-			}
-		})
-		t.Run("forward_then_back", func(t *testing.T) { propagationNear(t, propagationAt(t, propagationAt(t, s, 2.5), -2.5), s, 1e-12) })
-		t.Run("time_adds", func(t *testing.T) {
-			propagationNear(t, propagationAt(t, propagationAt(t, s, 1.5), 2), propagationAt(t, s, 3.5), 1e-11)
-		})
+			})
+		}
 		t.Run("energy_and_angular_momentum", func(t *testing.T) {
-			energy := func(s State[float64]) float64 { return Dot(s.V, s.V)*.5 - 1/Norm(s.R) }
 			e0, h0 := energy(s), Cross(s.R, s.V)
 			for _, dt := range []float64{.1, 7, -3} {
 				got := propagationAt(t, s, dt)
 				e := energy(got)
-				scale := math.Max(math.Abs(e), math.Abs(e0))
-				diff := math.Abs(e - e0)
+				scale, diff := math.Max(math.Abs(e), math.Abs(e0)), math.Abs(e-e0)
 				if !(diff <= 1e-12*scale || (diff <= 1e-12 && scale <= 1e-12)) {
 					t.Fatal("energy", v, dt)
 				}
 				h := Cross(got.R, got.V)
-				tol := 1e-12 * math.Max(Norm(h), Norm(h0))
 				for i, y := range h {
-					if math.Abs(y-h0[i]) > tol {
-						t.Fatal("angular momentum", v, dt)
-					}
+					equinoctialClose(t, y, h0[i], 1e-12*math.Max(Norm(h), Norm(h0)))
 				}
 			}
 		})
@@ -137,15 +103,16 @@ func TestUniversalAnomalyRejectedInputs(t *testing.T) {
 
 // Given J2 oracle rows, when both types run, then all fields and error names match.
 func secularReplay[T Float](t *testing.T) {
- t.Helper()
- supplemental[T](t, "j2_propagation", 10, 221, func(_, field string, a []T, _ uint32) (T, error) {
-  c, err := PropagateJ2Secular(Classical[T]{a[0], a[1], a[2], a[3], a[4], a[5]}, a[6], a[7], a[8], a[9])
-  if err == nil && (c.Raan < 0 || c.Raan >= T(2*math.Pi) || c.Argp < 0 || c.Argp >= T(2*math.Pi) || c.Nu <= -T(math.Pi) || c.Nu > T(math.Pi)) {
-   t.Fatal("angle range", c)
-  }
-  return map[string]T{"p": c.P, "e": c.E, "i": c.I, "raan": c.Raan, "argp": c.Argp, "nu": c.Nu}[field], err
- })
+	t.Helper()
+	supplemental[T](t, "j2_propagation", 10, 221, func(_, field string, a []T, _ uint32) (T, error) {
+		c, err := PropagateJ2Secular(Classical[T]{a[0], a[1], a[2], a[3], a[4], a[5]}, a[6], a[7], a[8], a[9])
+		if err == nil && (c.Raan < 0 || c.Raan >= T(2*math.Pi) || c.Argp < 0 || c.Argp >= T(2*math.Pi) || c.Nu <= -T(math.Pi) || c.Nu > T(math.Pi)) {
+			t.Fatal("angle range", c)
+		}
+		return map[string]T{"p": c.P, "e": c.E, "i": c.I, "raan": c.Raan, "argp": c.Argp, "nu": c.Nu}[field], err
+	})
 }
+
 func TestPropagateJ2SecularReplay(t *testing.T) { secularReplay[float64](t); secularReplay[float32](t) }
 
 // Given the Rust public modules, when their function set changes, then every Go port must match.
@@ -238,14 +205,15 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 }
 
+// Given signed zeros and every conic, when dt is zero, then every state bit is preserved.
 func TestPropagateZeroPreservesSignedBits(t *testing.T) {
-	negativeZero := math.Copysign(0, -1)
-	s := State[float64]{[3]float64{1, negativeZero, 0}, [3]float64{negativeZero, 1, negativeZero}}
-	out := propagationAt(t, s, negativeZero)
-	for _, pair := range [][2][3]float64{{out.R, s.R}, {out.V, s.V}} {
-		for i, y := range pair[0] {
-			if math.Float64bits(y) != math.Float64bits(pair[1][i]) {
-				t.Fatal("signed bits changed")
+	z := math.Copysign(0, -1)
+	for _, v := range [][3]float64{{z, 1, z}, {.3, 1.1, .2}, {0, math.Sqrt2, 0}, {.5, 2, .1}} {
+		s := State[float64]{[3]float64{1, z, 0}, v}
+		out := propagationAt(t, s, z)
+		for i, y := range stateVals(out) {
+			if math.Float64bits(y) != math.Float64bits(stateVals(s)[i]) {
+				t.Fatal("bits changed")
 			}
 		}
 	}
