@@ -30,7 +30,11 @@ func keplerResidual[T Float](m, e T, forward func(T, T) (T, error)) func(T) T {
 	return func(x T) T {
 		v, err := forward(x, e)
 		if err != nil {
-			return maxKeplerValue[T]()
+			maxValue := fromF64[T](math.MaxFloat64)
+			if is32[T]() {
+				maxValue = T(math.MaxFloat32)
+			}
+			return maxValue
 		}
 		return v - m
 	}
@@ -130,10 +134,6 @@ func composeAnomaly[T Float](x, e T, first, second func(T, T) (T, error)) (T, er
 	return second(v, e)
 }
 
-func checkConic[T Float](p, e, mu T) error {
-	return firstError(inputError(isFinite(p) && p > 0, "p", "must be finite and positive"), checkSpeed("e", e), inputError(isFinite(mu) && mu > 0, "mu", "must be finite and positive"))
-}
-
 func meanAndMotion[T Float](p, e, nu, mu T) (T, T, error) {
 	p3 := p * p * p
 	if e == 1 {
@@ -148,16 +148,13 @@ func meanAndMotion[T Float](p, e, nu, mu T) (T, T, error) {
 		first, second = HyperbolicFromTrue[T], MeanFromHyperbolic[T]
 	}
 	mean, err := composeAnomaly(nu, e, first, second)
-	if err != nil {
-		return 0, 0, err
-	}
-	n, err := value(sqrt(mu * q * q * q / p3))
-	return mean, n, err
+	n := sqrt(mu * q * q * q / p3)
+	return mean, n, firstError(err, finiteResults(n))
 }
 
 // TimeOfFlight returns (M2-M1)/n in t, reduced to [0,period) for an ellipse. p uses L, e is dimensionless, nu1/nu2 radians, and mu L³/t². InvalidInputError checks p,e,mu,nu1,nu2 in that order; NoValueError reports an unreachable anomaly or nonfinite arithmetic.
 func TimeOfFlight[T Float](p T, e T, nu1 T, nu2 T, mu T) (T, error) {
-	if err := firstError(checkConic(p, e, mu), checkFinite("nu1", nu1), checkFinite("nu2", nu2)); err != nil {
+	if err := firstError(firstError(inputError(isFinite(p) && p > 0, "p", "must be finite and positive"), checkSpeed("e", e), inputError(isFinite(mu) && mu > 0, "mu", "must be finite and positive")), checkFinite("nu1", nu1), checkFinite("nu2", nu2)); err != nil {
 		return 0, err
 	}
 	m1, n, err := meanAndMotion(p, e, nu1, mu)
@@ -177,7 +174,7 @@ func TimeOfFlight[T Float](p T, e T, nu1 T, nu2 T, mu T) (T, error) {
 
 // TrueAtTime solves M=M0+n dt and returns true anomaly in (-pi,pi] radians. p uses L, dt t and mu L³/t². InvalidInputError checks p,e,mu,nu0,dt; NoValueError reports unreachable/nonfinite values and NoConvergenceError reports the Kepler iteration limit.
 func TrueAtTime[T Float](p T, e T, nu0 T, dt T, mu T) (T, error) {
-	if err := firstError(checkConic(p, e, mu), checkFinite("nu0", nu0), checkFinite("dt", dt)); err != nil {
+	if err := firstError(firstError(inputError(isFinite(p) && p > 0, "p", "must be finite and positive"), checkSpeed("e", e), inputError(isFinite(mu) && mu > 0, "mu", "must be finite and positive")), checkFinite("nu0", nu0), checkFinite("dt", dt)); err != nil {
 		return 0, err
 	}
 	m0, n, err := meanAndMotion(p, e, nu0, mu)
@@ -186,13 +183,6 @@ func TrueAtTime[T Float](p T, e T, nu0 T, dt T, mu T) (T, error) {
 	}
 	nu, err := TrueFromMean(m0+T(n*dt), e)
 	return checkedValue(wrapTurns(nu, T(2*math.Pi), true), err)
-}
-
-func maxKeplerValue[T Float]() T {
-	if is32[T]() {
-		return T(math.MaxFloat32)
-	}
-	return fromF64[T](math.MaxFloat64)
 }
 
 func wrapTurns[T Float](x, period T, principal bool) T {
