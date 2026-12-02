@@ -25,6 +25,7 @@ func propagationReplay[T Float](t *testing.T) {
 		t.Fatalf("unexpected reports: %+v %+v", chi, prop)
 	}
 }
+
 func propagationPart[T Float](s State[T], field string) (T, error) {
 	switch field {
 	case "r_x":
@@ -55,6 +56,7 @@ func propagationAt(t *testing.T, s State[float64], dt float64) State[float64] {
 	}
 	return got
 }
+
 func propagationNear(t *testing.T, got, want State[float64], tol float64) {
 	t.Helper()
 	for _, pair := range [][2][3]float64{{got.R, want.R}, {got.V, want.V}} {
@@ -114,8 +116,11 @@ func TestUniversalAnomalyRejectedInputs(t *testing.T) {
 		a    [5]float64
 		name string
 	}{
-		{[5]float64{0, nan, nan, nan, 0}, "r0"}, {[5]float64{1, nan, nan, nan, 0}, "rv0"},
-		{[5]float64{1, 0, nan, nan, 0}, "alpha"}, {[5]float64{1, 0, 1, nan, 0}, "dt"}, {[5]float64{1, 0, 1, 1, 0}, "mu"},
+		{[5]float64{0, nan, nan, nan, 0}, "r0"},
+		{[5]float64{1, nan, nan, nan, 0}, "rv0"},
+		{[5]float64{1, 0, nan, nan, 0}, "alpha"},
+		{[5]float64{1, 0, 1, nan, 0}, "dt"},
+		{[5]float64{1, 0, 1, 1, 0}, "mu"},
 	} {
 		a := tc.a
 		_, err := UniversalAnomaly(a[0], a[1], a[2], a[3], a[4])
@@ -216,6 +221,7 @@ func secularReplay[T Float](t *testing.T) {
 	}
 	t.Logf("%s: rows %d, error rows %d, x rows %d, worst %.3g", file, 180+errorRows, errorRows, xRows, worst)
 }
+
 func TestPropagateJ2SecularReplay(t *testing.T) { secularReplay[float64](t); secularReplay[float32](t) }
 
 // Given the Rust public modules, when their function set changes, then every Go port must match.
@@ -312,6 +318,7 @@ func secularAdvanceTest[T Float](t *testing.T, c Classical[T], dt, j2 T) Classic
 	}
 	return got
 }
+
 func secularNear[T Float](t *testing.T, got, want T, scale float64) {
 	t.Helper()
 	if math.Abs(float64(got-want)) > 128*float64(epsilon[T]())*scale {
@@ -374,6 +381,7 @@ func secularProperties[T Float](t *testing.T) {
 		t.Fatal("pi angle bits", out)
 	}
 }
+
 func TestPropagateJ2SecularProperties(t *testing.T) {
 	secularProperties[float64](t)
 	secularProperties[float32](t)
