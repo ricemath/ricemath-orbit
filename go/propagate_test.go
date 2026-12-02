@@ -289,12 +289,6 @@ func TestUniversalAnomalyErrorsBothPrecisions(t *testing.T) {
 // Given elliptic elements, when J2 time reverses or J2 vanishes, then the Rust secular properties hold.
 func secularProperties[T Float](t *testing.T) {
 	t.Helper()
-	near := func(got, want T, scale float64) {
-		t.Helper()
-		if diff := math.Abs(float64(got - want)); math.IsNaN(diff) || diff > 128*float64(epsilon[T]())*scale {
-			t.Fatalf("got %g, want %g, scale %g", got, want, scale)
-		}
-	}
 	advance := func(c Classical[T], dt, j2 T) Classical[T] {
 		t.Helper()
 		out, err := PropagateJ2Secular(c, dt, 1, j2, 1)
@@ -303,24 +297,23 @@ func secularProperties[T Float](t *testing.T) {
 		}
 		return out
 	}
-	parts := func(c Classical[T]) [6]T { return [6]T{c.P, c.E, c.I, c.Raan, c.Argp, c.Nu} }
 	j := T(1) / 1000
 	for _, e := range []T{0, T(1) / 5, T(4) / 5} {
 		c := Classical[T]{P: 2, E: e, I: 1, Raan: -1, Argp: T(2*math.Pi) + 2, Nu: .5}
 		zero := advance(c, 0, j)
 		want := c
 		want.Raan, want.Argp = T(2*math.Pi)-1, 2
-		for i, got := range parts(zero) {
-			near(got, parts(want)[i], 1+math.Abs(float64(parts(want)[i])))
+		for i, got := range secularParts(zero) {
+			secularNear(t, got, secularParts(want)[i], 1+math.Abs(float64(secularParts(want)[i])))
 		}
 		for _, dt := range []T{-50, -1, T(1) / 10, 50} {
 			a := c.P / ((1 - e) * (1 + e))
 			condition := (1 + math.Abs(float64(dt/(a*sqrt(a))))) / math.Pow(1-float64(e), 2)
 			for _, j2 := range []T{-j, 0, j} {
 				back := advance(advance(c, dt, j2), -dt, j2)
-				for i, got := range parts(back) {
-					d := got - parts(zero)[i]
-					near(atan2(sin(d), cos(d)), 0, condition)
+				for i, got := range secularParts(back) {
+					d := got - secularParts(zero)[i]
+					secularNear(t, atan2(sin(d), cos(d)), 0, condition)
 				}
 			}
 			got, err := ClassicalToState(advance(c, dt, 0), 1)
@@ -337,7 +330,7 @@ func secularProperties[T Float](t *testing.T) {
 			}
 			scales := [2]T{a * (1 + e), (1 + e) / sqrt(c.P)}
 			for i, y := range stateVals(got) {
-				near(y, stateVals(expected)[i], condition*float64(scales[i/3]))
+				secularNear(t, y, stateVals(expected)[i], condition*float64(scales[i/3]))
 			}
 		}
 	}
@@ -346,4 +339,15 @@ func secularProperties[T Float](t *testing.T) {
 func TestPropagateJ2SecularProperties(t *testing.T) {
 	secularProperties[float64](t)
 	secularProperties[float32](t)
+}
+
+func secularParts[T Float](c Classical[T]) [6]T {
+	return [6]T{c.P, c.E, c.I, c.Raan, c.Argp, c.Nu}
+}
+
+func secularNear[T Float](t *testing.T, got, want T, scale float64) {
+	t.Helper()
+	if diff := math.Abs(float64(got - want)); math.IsNaN(diff) || diff > 128*float64(epsilon[T]())*scale {
+		t.Fatalf("got %g, want %g, scale %g", got, want, scale)
+	}
 }
