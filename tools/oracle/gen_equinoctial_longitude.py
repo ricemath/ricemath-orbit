@@ -13,8 +13,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from typing import Any
-
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 fm = importlib.import_module("formulas")
@@ -28,8 +26,7 @@ FUNCTIONS = (
 K = 64
 
 
-
-def oracle(function: str, args: list) -> Any:
+def oracle(function: str, args: list) -> object:
     """Route O: the equinoctial equation and longitude half-angle identities."""
     f, g, angle = args
     s = mp.sqrt(1 - f * f - g * g)
@@ -55,7 +52,6 @@ def oracle(function: str, args: list) -> Any:
     ))
 
 
-
 def cases() -> Iterator[tuple[str, tuple, str]]:
     """All quadrants, circular and small eccentricity limits, turns, and invalid inputs."""
     for function in FUNCTIONS:
@@ -79,7 +75,7 @@ def cases() -> Iterator[tuple[str, tuple, str]]:
 def reference(function: str, args: list[float]) -> list[str]:
     """Condition scale from central differences of route O, independently of Rust."""
     numbers = [mp.mpf(a) for a in args]
-    value = oracle(function, numbers)
+    value = mp.mpf(oracle(function, numbers))
     scale = abs(value)
     for index, a in enumerate(numbers):
         if not a:
@@ -87,7 +83,8 @@ def reference(function: str, args: list[float]) -> list[str]:
         step = abs(a) * mp.mpf("1e-22")
         low, high = numbers.copy(), numbers.copy()
         low[index], high[index] = a - step, a + step
-        scale += abs(a * fm.wrap_sym(oracle(function, high) - oracle(function, low)) / (2 * step))
+        delta = mp.fsub(oracle(function, high), oracle(function, low))
+        scale += abs(a * fm.wrap_sym(delta) / (2 * step))
     # Route X reuses the classical half-angle chain, independent of route O.
     f, g, angle = numbers
     e, lp = mp.hypot(f, g), mp.atan2(g, f)
