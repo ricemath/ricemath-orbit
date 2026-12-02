@@ -56,8 +56,7 @@ func NewJ2Rates[T Float](a T, e T, i T, mu T, j2 T, rEq T) (J2Rates[T], error) {
 	}
 	n, k, eta := j2Factors(a, e, mu, j2, rEq)
 	c := cos(i)
-	c2 := c * c
-	r := J2Rates[T]{-k * c, k * (T(5*c2) - 1) / 2, n + T(k*eta*(T(3*c2)-1)/2)}
+	r := J2Rates[T]{-k * c, k * (T(5*T(c*c)) - 1) / 2, n + T(k*eta*(T(3*T(c*c))-1)/2)}
 	return r, finiteResults(r.RaanDot, r.ArgpDot, r.MeanAnomalyDot)
 }
 
