@@ -122,28 +122,18 @@ func lambertDataValue[T Float](t *testing.T, r []string, num func(string) T, vec
 	return y, e
 }
 
-func lambertCases[T Float]() []struct {
+type lambertCase[T Float] struct {
 	r1, r2 [3]T
 	tof    T
-} {
-	out := make([]struct {
-		r1, r2 [3]T
-		tof    T
-	}, 0, 6)
+}
+
+func lambertCases[T Float]() []lambertCase[T] {
+	out := make([]lambertCase[T], 0, 6)
 	for _, deg := range []T{90, 135, 179, 30} {
 		theta := deg * T(math.Pi) / 180
-		out = append(out, struct {
-			r1, r2 [3]T
-			tof    T
-		}{[3]T{1, 0, 0}, [3]T{cos(theta), sin(theta), 0}, 2})
+		out = append(out, lambertCase[T]{[3]T{1, 0, 0}, [3]T{cos(theta), sin(theta), 0}, 2})
 	}
-	return append(out, struct {
-		r1, r2 [3]T
-		tof    T
-	}{[3]T{1, 0, 0}, [3]T{0, 1, 1}, 3}, struct {
-		r1, r2 [3]T
-		tof    T
-	}{[3]T{1, 0, 0}, [3]T{0, 2, 0}, T(1) / 10})
+	return append(out, lambertCase[T]{[3]T{1, 0, 0}, [3]T{0, 1, 1}, 3}, lambertCase[T]{[3]T{1, 0, 0}, [3]T{0, 2, 0}, T(1) / 10})
 }
 
 // Given noncollinear transfers, when solved, then angular momentum and energy are conserved and precisions agree.

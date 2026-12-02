@@ -237,9 +237,10 @@ func (q lambertEquation[T]) solve() (T, error) {
 			}
 			return upper[0], nil
 		}
-		fraction := -lower[2] / (upper[2] - lower[2])
-		if fraction <= T(1)/10 || fraction >= T(9)/10 {
-			fraction = T(0.5)
+		candidate := -lower[2] / (upper[2] - lower[2])
+		fraction := T(0.5)
+		if candidate > T(1)/10 && candidate < T(9)/10 {
+			fraction = candidate
 		}
 		coordinate := lower[0] + T(fraction*width)
 		_, r, e := q.sample(coordinate)
@@ -353,8 +354,8 @@ func lambertTransfer[T Float](r1, r2 [3]T, tof, mu T, d Direction, revs uint32, 
 			y, _, e = q.multiSample(coordinate)
 		}
 	} else {
-		_, residual, sampleErr := q.sample(0)
 		if g.a > 0 {
+			_, residual, sampleErr := q.sample(0)
 			if sampleErr != nil {
 				return zero, sampleErr
 			}
