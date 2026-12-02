@@ -174,13 +174,11 @@ func Propagate[T Float](state State[T], dt T, mu T) (State[T], error) {
 }
 
 func secularSignedAngle[T Float](angle T) (T, error) {
-	wrapped := angle - T(T(2*math.Pi)*round(angle/T(2*math.Pi)))
+	wrapped := wrapTurns(angle, T(2*math.Pi), true)
 	if abs(angle) > 1/epsilon[T]() {
-		wrapped = atan2(sin(angle), cos(angle))
+		wrapped = wrapSigned(angle)
 	}
-	if wrapped <= -T(math.Pi) {
-		wrapped += T(2 * math.Pi)
-	} else if wrapped > T(math.Pi) {
+	if wrapped > T(math.Pi) {
 		wrapped -= T(2 * math.Pi)
 	}
 	return value(wrapped)
