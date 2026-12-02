@@ -104,7 +104,7 @@ def signatures(source: str) -> dict[int, tuple[str, str, str]]:
         result[line] = tuple(" ".join(s.split()) for s in match.groups())
     if len(result) != source.count("#[unsafe(no_mangle)]"):
         fail(1, "unreadable #[unsafe(no_mangle)] signature")
-    if sorted(a for n, a, _r in result.values() if n == "$name") != sorted(TEMPLATES):
+    if sum(n == "$name" for n, _a, _r in result.values()) != len(TEMPLATES):
         fail(1, "missing or unsupported no_mangle export template $name (detail required)")
     return result
 
@@ -116,16 +116,31 @@ def structures(source: str) -> list[str]:
         r"#\[repr\(C\)\]\s*#\[derive[^\n]+\n(pub struct (\w+) \{.*?\n\})", source, re.DOTALL
     ):
         body, name = match.groups()
-        fields = re.findall(r"^    pub (.*),$", body, re.MULTILINE)
-        result.append(f"typedef struct {{ {'; '.join(map(declaration, fields))}; }} {ctype(name)};")
+        fields = []
+        offset = source.count("\n", 0, source.index(body))
+        for index, field in enumerate(body.splitlines()[1:-1], offset + 2):
+            if field.strip().startswith("///"):
+                continue
+            try:
+                if not re.fullmatch(r"    pub \w+: .+,", field):
+                    fail(index, field)
+                fields.append(declaration(field.strip()[4:-1]))
+            except (ValueError, KeyError) as error:
+                fail(index, str(error))
+        result.append(f"typedef struct {{ {'; '.join(fields)}; }} {ctype(name)};")
     pattern = r'^c_struct!\("[^"\n]*", (\w+), \w+, T; (.*)\);$'
-    for match in re.finditer(pattern, source, re.MULTILINE):
+    matches = list(re.finditer(pattern, source, re.MULTILINE))
+    if len(matches) != source.count("\nc_struct!("):
+        fail(1, "unreadable c_struct! declaration")
+    for match in matches:
         name, fields = match.groups()
         fields = re.sub(r' => "[^"]*"', "", fields)
         for scalar in ("f64", "f32"):
             body = "; ".join(declaration(f.replace("T", scalar)) for f in split(fields))
             kind = ctype(f"{name}<{scalar}>")
             result.append(f"typedef struct {{ {body}; }} {kind};")
+    if len(result) != 15:
+        fail(1, "expected 15 repr(C) typedefs including RmOrbitErrorDetail")
     return result
 
 
