@@ -303,3 +303,91 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		t.Errorf("expected 55 functions, got %d", len(seen))
 	}
 }
+
+func secularAdvanceTest[T Float](t *testing.T, c Classical[T], dt, j2 T) Classical[T] {
+	t.Helper()
+	got, err := PropagateJ2Secular(c, dt, 1, j2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+func secularNear[T Float](t *testing.T, got, want T, scale float64) {
+	t.Helper()
+	if math.Abs(float64(got-want)) > 128*float64(epsilon[T]())*scale {
+		t.Fatalf("got %v want %v scale %g", got, want, scale)
+	}
+}
+
+// Given elliptic elements, when reversed or advanced with zero J2, then secular and Cartesian motion agree.
+func secularProperties[T Float](t *testing.T) {
+	t.Helper()
+	for _, e := range []T{0, .2, .8} {
+		c := Classical[T]{2, e, 1, -1, T(2*math.Pi) + 2, .5}
+		j := T(.001)
+		zero := secularAdvanceTest(t, c, 0, j)
+		expected := c
+		expected.Raan = T(2*math.Pi) - 1
+		expected.Argp = 2
+		for i, got := range secularParts(zero) {
+			want := secularParts(expected)[i]
+			secularNear(t, got, want, 1+math.Abs(float64(want)))
+		}
+		for _, dt := range []T{-50, -1, .1, 50} {
+			a := c.P / ((1 - e) * (1 + e))
+			condition := (1 + math.Abs(float64(dt/(a*sqrt(a))))) / math.Pow(1-float64(e), 2)
+			for _, j2 := range []T{-j, 0, j} {
+				back := secularAdvanceTest(t, secularAdvanceTest(t, c, dt, j2), -dt, j2)
+				for i, got := range secularParts(back) {
+					d := got - secularParts(zero)[i]
+					secularNear(t, atan2(sin(d), cos(d)), 0, condition)
+				}
+			}
+			got, err := ClassicalToState(secularAdvanceTest(t, c, dt, 0), T(1))
+			if err != nil {
+				t.Fatal(err)
+			}
+			initial, err := ClassicalToState(c, T(1))
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, err := Propagate(initial, dt, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			scales := [2]float64{float64(a) * (1 + float64(e)), float64((1 + e) / sqrt(c.P))}
+			for k, pair := range [][2][3]T{{got.R, want.R}, {got.V, want.V}} {
+				for i, y := range pair[0] {
+					secularNear(t, y, pair[1][i], condition*scales[k])
+				}
+			}
+		}
+	}
+	c := Classical[T]{2, 0, 1, T(2 * math.Pi), -T(2 * math.Pi), -T(math.Pi)}
+	out := secularAdvanceTest(t, c, 0, 0)
+	for _, y := range []T{out.Raan, out.Argp} {
+		if math.Float64bits(float64(y)) != math.Float64bits(0) {
+			t.Fatal("zero angle bits", out)
+		}
+	}
+	if math.Float64bits(float64(out.Nu)) != math.Float64bits(float64(T(math.Pi))) {
+		t.Fatal("pi angle bits", out)
+	}
+}
+func TestPropagateJ2SecularProperties(t *testing.T) {
+	secularProperties[float64](t)
+	secularProperties[float32](t)
+}
+
+func TestPropagateZeroPreservesSignedBits(t *testing.T) {
+	negativeZero := math.Copysign(0, -1)
+	s := State[float64]{[3]float64{1, negativeZero, 0}, [3]float64{negativeZero, 1, negativeZero}}
+	out := propagationAt(t, s, negativeZero)
+	for _, pair := range [][2][3]float64{{out.R, s.R}, {out.V, s.V}} {
+		for i, y := range pair[0] {
+			if math.Float64bits(y) != math.Float64bits(pair[1][i]) {
+				t.Fatal("signed bits changed")
+			}
+		}
+	}
+}
