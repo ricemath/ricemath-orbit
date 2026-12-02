@@ -2,3 +2,4 @@ Repair the conic-point generator post-check findings within the authorized file 
 Inspect existing oracle helpers before reducing duplication and function count.
 Preserve generated reference values and verify focused Rust tests plus the project gate.
 Reproduced pyright, vulture, and refurb findings; CodeGraph index is empty, so inspected the current files directly.
+Reduced generator functions from seven to four; removed duplicate main and reused the formulas module mpmath runtime.
