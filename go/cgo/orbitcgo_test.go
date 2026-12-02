@@ -6,6 +6,7 @@ import (
 	"errors"
 	"math"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -139,48 +140,47 @@ func TestFixtureAgreement(t *testing.T) {
 		table := tableFor(t, precision.suffix)
 		equal, total := 0, 0
 		for _, f := range agreementFunctions {
-			t.Run(f.name+precision.suffix, func(t *testing.T) {
-				rows := 0
-				for _, row := range table.Rows {
-					if row[table.Col("function")] != f.name {
-						continue
-					}
-					rows++
-					args := fixtureArgs(t, table, row, precision.bits)
-					gofn, cfn := f.go64, f.c64
-					if precision.bits == 32 {
-						gofn, cfn = f.go32, f.c32
-					}
-					variant := row[table.Col("variant")]
-					gv, ge := callFixture(gofn, args, variant)
-					cv, ce := callFixture(cfn, args, variant)
-					want := row[table.Col("error")]
-					if errorKind(ge) != want || errorKind(ce) != want {
-						t.Errorf("%v: want %s; Go %v; cgo %v", args, want, ge, ce)
-						continue
-					}
-					if ge != nil {
-						continue
-					}
-					_, field, found := strings.Cut(variant, "/")
-					if !found {
-						field = variant
-					}
-					g, c := resultField(gv, field), resultField(cv, field)
-					oracle := numberFor(t, row[table.Col("o")], 64)
-					bound := numberFor(t, row[table.Col("k")], 64) * precision.eps * numberFor(t, row[table.Col("scale")], 64)
-					if math.IsNaN(g) || math.IsNaN(c) || math.Abs(g-oracle) > bound || math.Abs(c-oracle) > bound || math.Abs(g-c) > 2*bound {
-						t.Errorf("%v %s: Go %.17g, cgo %.17g, oracle %.17g, bound %g", args, variant, g, c, oracle, bound)
-					}
-					total++
-					if math.Float64bits(g) == math.Float64bits(c) {
-						equal++
-					}
+
+			rows := 0
+			for _, row := range table.Rows {
+				if row[table.Col("function")] != f.name {
+					continue
 				}
-				if rows == 0 {
-					t.Fatal("no fixture rows")
+				rows++
+				args := fixtureArgs(t, table, row, precision.bits)
+				gofn, cfn := f.go64, f.c64
+				if precision.bits == 32 {
+					gofn, cfn = f.go32, f.c32
 				}
-			})
+				variant := row[table.Col("variant")]
+				gv, ge := callFixture(gofn, args, variant)
+				cv, ce := callFixture(cfn, args, variant)
+				want := row[table.Col("error")]
+				if errorKind(ge) != want || errorKind(ce) != want {
+					t.Errorf("%v: want %s; Go %v; cgo %v", args, want, ge, ce)
+					continue
+				}
+				if ge != nil {
+					continue
+				}
+				_, field, found := strings.Cut(variant, "/")
+				if !found {
+					field = variant
+				}
+				g, c := resultField(gv, field), resultField(cv, field)
+				oracle := numberFor(t, row[table.Col("o")], 64)
+				bound := numberFor(t, row[table.Col("k")], 64) * precision.eps * numberFor(t, row[table.Col("scale")], 64)
+				if math.IsNaN(g) || math.IsNaN(c) || math.Abs(g-oracle) > bound || math.Abs(c-oracle) > bound || math.Abs(g-c) > 2*bound {
+					t.Errorf("%v %s: Go %.17g, cgo %.17g, oracle %.17g, bound %g", args, variant, g, c, oracle, bound)
+				}
+				total++
+				if math.Float64bits(g) == math.Float64bits(c) {
+					equal++
+				}
+			}
+			if rows == 0 {
+				t.Fatal("no fixture rows")
+			}
 		}
 		t.Logf("%d-bit: equal bits %d / %d value rows", precision.bits, equal, total)
 	}
@@ -231,13 +231,11 @@ func fixtureArgs(t testing.TB, table *fixture.Table, row []string, bits int) []f
 func benchmarkArgs(b *testing.B, name string) []float64 {
 	b.Helper()
 	table := tableFor(b, "")
-	for _, row := range table.Rows {
-		if row[table.Col("function")] == name && row[table.Col("error")] == "-" {
-			return fixtureArgs(b, table, row, 64)
-		}
+	i := slices.IndexFunc(table.Rows, func(r []string) bool { return r[table.Col("function")] == name && r[table.Col("error")] == "-" })
+	if i < 0 {
+		b.Fatalf("no good row for %s", name)
 	}
-	b.Fatalf("no good row for %s", name)
-	return nil
+	return fixtureArgs(b, table, table.Rows[i], 64)
 }
 
 func benchUniversal(b *testing.B, f func(float64, float64, float64, float64, float64) (float64, error)) {

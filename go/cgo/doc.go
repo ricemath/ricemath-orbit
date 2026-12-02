@@ -7,11 +7,9 @@
 // The pure Go package orbit is the default and also supports builds without cgo.
 //
 // The following functions have no mathematical C entry point and remain pure Go:
-// Add, ApsidalPeriod, ClassicalToDelaunay, Cross,
-// DelaunayToClassical, DepartureDeltaV, Dot, EccentricLongitudeFromMean,
-// FlightPathAngle, LambertMinEnergy, LambertMulti, LambertParabolicTime,
-// MeanLongitudeFromTrue, NodalPeriod, Norm, Phasing,
-// PropagateJ2Secular, RadiusAtTrue, RendezvousPhaseAngle, Scale,
-// SpeedAtTrue, Sub, SunSynchronousSemiMajorAxis, TimeOfFlight,
-// TrueAtRadius, TrueAtTime, TrueLongitudeFromMean.
+// Add, Sub, Scale, Dot, Cross, Norm, ClassicalToDelaunay, DelaunayToClassical,
+// FlightPathAngle, RadiusAtTrue, SpeedAtTrue, TrueAtRadius, MeanLongitudeFromTrue,
+// EccentricLongitudeFromMean, TrueLongitudeFromMean, NodalPeriod, ApsidalPeriod,
+// SunSynchronousSemiMajorAxis, TimeOfFlight, TrueAtTime, LambertMulti, LambertMinEnergy,
+// LambertParabolicTime, DepartureDeltaV, Phasing, RendezvousPhaseAngle, PropagateJ2Secular.
 package orbitcgo
