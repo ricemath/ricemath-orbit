@@ -14,17 +14,11 @@ fn properties<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> 
     let expected = -mu / (T::TWO * axis);
     let actual = energy(time)?;
     let bound = T::from(256) * T::EPSILON * mu / norm(r1);
-    assert!(
-        (actual - expected).abs() <= bound,
-        "energy: {actual} vs {expected}"
-    );
+    assert!((actual - expected).abs() <= bound, "energy {actual}");
     for (percent, negative) in [(101, true), (99, false)] {
         let time = parabolic * T::from(percent) / T::from(100);
         let actual = energy(time)?;
-        assert!(
-            (if negative { -actual } else { actual }) > T::ZERO,
-            "energy={actual}"
-        );
+        assert!((if negative { -actual } else { actual }) > T::ZERO);
     }
     Ok(())
 }
@@ -93,10 +87,7 @@ where
         let scale = number(s)?;
         let bound = number(k)? * T::EPSILON.to_f64() * scale;
         let value = result.map_err(|e| format!("{line}: {e}"))?.to_f64();
-        assert!(
-            (value - oracle).abs() <= bound,
-            "{line}: {value}, bound {bound}"
-        );
+        assert!((value - oracle).abs() <= bound, "{line}: {value}");
         assert_eq!(number(k)?.to_bits(), 128.0_f64.to_bits());
         assert!((number(x)? - oracle).abs() <= 1e-40 * scale, "X: {line}");
         // Resolve the existing velocity solver away from nearly collinear endpoints.
@@ -130,18 +121,16 @@ fn domains<T: Float>() {
         ([T::NAN; 3], [T::NAN; 3], T::NAN, "r1"),
         (good, [T::NAN; 3], T::NAN, "r2"),
         (good, good, T::NAN, "mu"),
+        ([T::MAX; 3], other, T::ONE, "NoValue"),
     ] {
         for result in [
             lambert_min_energy(r1, r2, mu, Direction::Prograde).map(|v| v.0),
             lambert_parabolic_time(r1, r2, mu, Direction::Prograde),
         ] {
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected)
+                    || (expected == "NoValue" && matches!(result, Err(Error::NoValue { .. })))
+            );
         }
-    }
-    for result in [
-        lambert_min_energy([T::MAX; 3], other, T::ONE, Direction::Prograde).map(|v| v.0),
-        lambert_parabolic_time([T::MAX; 3], other, T::ONE, Direction::Prograde),
-    ] {
-        assert!(matches!(result, Err(Error::NoValue { .. })));
     }
 }
