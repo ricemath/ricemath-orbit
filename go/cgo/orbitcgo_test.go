@@ -70,16 +70,15 @@ func numberFor(t testing.TB, s string, bits int) float64 {
 
 // Reflection assembles the public structs without duplicating each replay adapter.
 func fillInput(v reflect.Value, args *[]float64) {
-	switch v.Kind() {
-	case reflect.Struct:
+	if v.Kind() == reflect.Struct {
 		for i := 0; i < v.NumField(); i++ {
 			fillInput(v.Field(i), args)
 		}
-	case reflect.Array:
+	} else if v.Kind() == reflect.Array {
 		for i := 0; i < v.Len(); i++ {
 			fillInput(v.Index(i), args)
 		}
-	default:
+	} else {
 		v.SetFloat((*args)[0])
 		*args = (*args)[1:]
 	}
@@ -131,12 +130,10 @@ func errorKind(err error) string {
 	if errors.As(err, &in) {
 		return "InvalidInput:" + in.Name
 	}
-	var nv *orbit.NoValueError
-	if errors.As(err, &nv) {
+	if errors.Is(err, orbit.ErrNoValue) {
 		return "NoValue"
 	}
-	var nc *orbit.NoConvergenceError
-	if errors.As(err, &nc) {
+	if errors.Is(err, orbit.ErrNoConvergence) {
 		return "NoConvergence"
 	}
 	return err.Error()
@@ -159,13 +156,7 @@ func TestFixtureAgreement(t *testing.T) {
 						continue
 					}
 					rows++
-					args := make([]float64, 0, 8)
-					for i := 1; i <= 8; i++ {
-						s := row[table.Col("a"+strconv.Itoa(i))]
-						if s != "-" {
-							args = append(args, numberFor(t, s, precision.bits))
-						}
-					}
+					args := fixtureArgs(t, table, row, precision.bits)
 					gofn, cfn := f.go64, f.c64
 					if precision.bits == 32 {
 						gofn, cfn = f.go32, f.c32
@@ -233,19 +224,23 @@ func TestConcurrentCalls(t *testing.T) {
 	wg.Wait()
 }
 
+func fixtureArgs(t testing.TB, table *fixture.Table, row []string, bits int) []float64 {
+	t.Helper()
+	a := make([]float64, 0, 8)
+	for i := 1; i <= 8; i++ {
+		if s := row[table.Col("a"+strconv.Itoa(i))]; s != "-" {
+			a = append(a, numberFor(t, s, bits))
+		}
+	}
+	return a
+}
+
 func benchmarkArgs(b *testing.B, name string) []float64 {
 	b.Helper()
 	table := tableFor(b, "")
 	for _, row := range table.Rows {
 		if row[table.Col("function")] == name && row[table.Col("error")] == "-" {
-			a := make([]float64, 0, 8)
-			for i := 1; i <= 8; i++ {
-				s := row[table.Col("a"+strconv.Itoa(i))]
-				if s != "-" {
-					a = append(a, numberFor(b, s, 64))
-				}
-			}
-			return a
+			return fixtureArgs(b, table, row, 64)
 		}
 	}
 	b.Fatalf("no good row for %s", name)
