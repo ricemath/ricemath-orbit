@@ -6,26 +6,23 @@ import argparse
 import math
 import pathlib
 import platform
+import runpy
+import types
+from importlib.metadata import version
 from typing import TYPE_CHECKING
-
-import mpmath as mp
-import numpy as np
-import scipy
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+# Load local reference helpers by path so isolated Python (-I) needs no sys.path edit.
+f = types.SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle/formulas.py")))
+mp, np = f.mp, f.np
 FIELDS = ("p", "e", "i", "raan", "argp", "nu")
 NAMES = (*FIELDS, "dt", "mu", "j2", "r_eq")
 
 
-def signed(angle: mp.mpf) -> mp.mpf:
-    """Reduce an angle to (-pi, pi]."""
-    return angle - 2 * mp.pi * mp.ceil((angle - mp.pi) / (2 * mp.pi))
-
-
-def evaluate(args: list[mp.mpf], *, bisect: bool = False) -> tuple:
+def evaluate(args: list, *, bisect: bool = False) -> tuple:
     """Evaluate the rates and anomaly chain using either of two Kepler solves."""
     p, e, i, node, peri, nu, dt, mu, j2, radius = args
     a = p / (1 - e**2)
@@ -35,38 +32,12 @@ def evaluate(args: list[mp.mpf], *, bisect: bool = False) -> tuple:
     node_rate = -k * c
     peri_rate = k * (5 * c**2 - 1) / 2
     mean_rate = n + k * mp.sqrt(1 - e**2) * (3 * c**2 - 1) / 2
-    # Keep turns in the initial anomaly conversion, as in its defining relation.
-    reduced = signed(nu)
-    eccentric = 2 * mp.atan2(
-        mp.sqrt(1 - e) * mp.sin(reduced / 2), mp.sqrt(1 + e) * mp.cos(reduced / 2)
-    )
-    eccentric += nu - reduced
-    mean = signed(eccentric - e * mp.sin(eccentric) + mean_rate * dt)
-    if e == 0:
-        root = mean
-    elif bisect:
-        lo, hi = -mp.pi, mp.pi
-        for _ in range(220):
-            middle = (lo + hi) / 2
-            if middle - e * mp.sin(middle) < mean:
-                lo = middle
-            else:
-                hi = middle
-        root = (lo + hi) / 2
-    else:
-        root = mp.findroot(lambda x: x - e * mp.sin(x) - mean, (mean - e, mean + e))
-    true = signed(
-        2
-        * mp.atan2(mp.sqrt(1 + e) * mp.sin(root / 2), mp.sqrt(1 - e) * mp.cos(root / 2))
-    )
-    return (
-        p,
-        e,
-        i,
-        (node + node_rate * dt) % (2 * mp.pi),
-        (peri + peri_rate * dt) % (2 * mp.pi),
-        true,
-    )
+    mean = f.wrap_sym(f.o_mean_from_eccentric(f.o_eccentric_from_true(nu, e), e) + mean_rate * dt)
+    residual = lambda x: x - e * mp.sin(x) - mean
+    root = (f.bisect_root(residual, -mp.pi, mp.pi) if bisect
+            else mp.findroot(residual, (mean - e, mean + e))) if e else mean
+    return (p, e, i, f.wrap_pos(node + node_rate * dt),
+            f.wrap_pos(peri + peri_rate * dt), f.wrap_sym(f.o_true_from_eccentric(root, e)))
 
 
 def cases() -> Iterator[tuple[list[float], str]]:
@@ -79,18 +50,8 @@ def cases() -> Iterator[tuple[list[float], str]]:
         periods = (-50.0, -8.25, -0.1, 0.0, 0.2, 1.3, 9.75, 50.0)[index % 8]
         period = 2 * math.pi * math.sqrt(axis**3 / 398600.4418)
         yield (
-            [
-                axis * (1 - e**2),
-                e,
-                i,
-                -7.3,
-                8.4,
-                -0.7,
-                periods * period,
-                398600.4418,
-                0.0 if index % 3 == 0 else 1.08262668e-3,
-                radius,
-            ],
+            [axis * (1 - e**2), e, i, -7.3, 8.4, -0.7, periods * period,
+             398600.4418, 0.0 if index % 3 == 0 else 1.08262668e-3, radius],
             "-",
         )
     base = [2.0, 0.2, 1.0, 1.0, 2.0, 0.5, 1.0, 1.0, 0.001, 1.0]
@@ -138,11 +99,11 @@ def generate(date: str, dtype: type, suffix: str) -> None:
         "# generator: tools/oracle/gen_j2_propagation.py version 1",
         (
             f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}"
+            f"numpy {np.__version__}; scipy {version('scipy')}"
         ),
         (
             f"# date: {date}; precision: 60 digits; O: mpmath findroot; "
-            "X: mpmath bisection (220 steps)"
+            "X: mpmath bisection to working precision"
         ),
         (
             "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); "
@@ -171,17 +132,8 @@ def generate(date: str, dtype: type, suffix: str) -> None:
                 )
                 if distance < mp.mpf("1e-6"):
                     continue
-            lines.append(
-                "\t".join(
-                    [
-                        "propagate_j2_secular",
-                        field,
-                        *(str(a) for a in args),
-                        error,
-                        *tail,
-                    ]
-                )
-            )
+            lines.append("\t".join(["propagate_j2_secular", field,
+                                    *(str(a) for a in args), error, *tail]))
     (ROOT / "tests" / "data" / f"j2_propagation{suffix}.tsv").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
