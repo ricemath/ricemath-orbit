@@ -4,8 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-
-	"github.com/ricemath/ricemath-orbit-rust/go"
 )
 
 func ExampleTrueFromEccentric() {
@@ -16,6 +14,7 @@ func ExampleTrueFromEccentric() {
 	}
 	fmt.Printf("true anomaly: %.10g rad\n", nu)
 	// docs:end
+
 	// Output:
 	// true anomaly: 0 rad
 }
@@ -27,6 +26,7 @@ func ExampleNewJ2Rates() {
 	}
 	fmt.Printf("J2 rates: %.10g %.10g %.10g rad/s\n", rates.RaanDot, rates.ArgpDot, rates.MeanAnomalyDot)
 	// Output:
+	// J2 rates: -9.034461225e-07 6.77279241e-07 0.001078123301 rad/s
 }
 
 func ExampleStumpffC2() {
@@ -47,6 +47,8 @@ func ExampleEquinoctialToState() {
 	fmt.Printf("r: %.10g %.10g %.10g\nv: %.10g %.10g %.10g\n",
 		state.R[0], state.R[1], state.R[2], state.V[0], state.V[1], state.V[2])
 	// Output:
+	// r: 1 0 0
+	// v: 0 1 0
 }
 
 func Example_errors() {
@@ -59,6 +61,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// field: eccentric_anomaly; reason: must be finite
