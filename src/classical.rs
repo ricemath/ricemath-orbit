@@ -392,3 +392,120 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
         nu: crate::kepler::true_from_mean(l, e)?,
     })
 }
+
+/// Returns the flight-path angle in radians at a true anomaly.
+///
+/// # Usage
+/// Supply dimensionless eccentricity `e >= 0` and finite anomaly `nu` in radians.
+/// The signed angle is `atan2(e sin(nu), 1 + e cos(nu))`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite inputs or negative `e`, in
+/// argument order. Returns [`Error::NoValue`] at or beyond an asymptote or on overflow.
+/// # Examples
+/// ```
+/// let angle = ricemath_orbit::classical::flight_path_angle(0.0_f64, 0.5)?;
+/// assert_eq!(angle, 0.0);
+/// # Ok::<(), ricemath_orbit::Error>(())
+/// ```
+/// # See also
+/// [`radius_at_true`] and [`speed_at_true`] describe the same conic point.
+pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error> {
+    check_conic_e(e)?;
+    check_finite("nu", nu)?;
+    let (d, radial) = conic_components(e, nu)?;
+    value(radial.atan2(d))
+}
+
+/// Returns the radius at a true anomaly, in the length units of `p`.
+///
+/// # Usage
+/// Supply finite `p > 0`, dimensionless `e >= 0`, and `nu` in radians.
+/// The conic equation gives `p / (1 + e cos(nu))`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs in argument order.
+/// Returns [`Error::NoValue`] at or beyond an asymptote or on overflow.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_orbit::classical::radius_at_true(2.0_f64, 0.0, 0.5)?, 2.0);
+/// # Ok::<(), ricemath_orbit::Error>(())
+/// ```
+/// # See also
+/// [`true_at_radius`] returns the nonnegative anomaly at a radius.
+pub fn radius_at_true<T: Float>(p: T, e: T, nu: T) -> Result<T, Error> {
+    check_positive("p", p)?;
+    check_conic_e(e)?;
+    check_finite("nu", nu)?;
+    let (d, _) = conic_components(e, nu)?;
+    value(p / d)
+}
+
+/// Returns the speed at a true anomaly, in length units per time unit.
+///
+/// # Usage
+/// Supply finite `p, mu > 0`, `e >= 0`, and `nu` in radians.
+/// Use consistent units: `p` in `L` and `mu` in `L^3 / t^2`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs in argument order.
+/// Returns [`Error::NoValue`] at or beyond an asymptote or on overflow.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_orbit::classical::speed_at_true(1.0_f64, 0.0, 0.5, 4.0)?, 2.0);
+/// # Ok::<(), ricemath_orbit::Error>(())
+/// ```
+/// # See also
+/// [`flight_path_angle`] returns the velocity direction relative to the transverse axis.
+pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error> {
+    check_positive("p", p)?;
+    check_conic_e(e)?;
+    check_finite("nu", nu)?;
+    check_positive("mu", mu)?;
+    let (d, radial) = conic_components(e, nu)?;
+    value((mu / p).sqrt() * d.hypot(radial))
+}
+
+/// Returns the true anomaly in `[0, pi]` at a radius.
+///
+/// # Usage
+/// Supply finite `p, r > 0` in the same length units and dimensionless `e >= 0`.
+/// The result is `acos((p / r - 1) / e)`; both orbit branches share this radius.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs in argument order.
+/// Returns [`Error::NoValue`] for a circle, an unreachable radius, or overflow.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_orbit::classical::true_at_radius(2.0_f64, 1.0, 1.0)?, 0.0);
+/// # Ok::<(), ricemath_orbit::Error>(())
+/// ```
+/// # See also
+/// [`radius_at_true`] evaluates the forward conic equation.
+pub fn true_at_radius<T: Float>(p: T, e: T, r: T) -> Result<T, Error> {
+    check_positive("p", p)?;
+    check_conic_e(e)?;
+    check_positive("r", r)?;
+    if e == T::ZERO {
+        return Err(no_value(
+            "a circle does not determine a true anomaly from radius",
+        ));
+    }
+    let cosine = value((p / r - T::ONE) / e)?;
+    if cosine.abs() > T::ONE {
+        return Err(no_value("the radius is not reachable on this conic"));
+    }
+    value(cosine.acos())
+}
+
+fn check_conic_e<T: Float>(e: T) -> Result<(), Error> {
+    if e.is_finite() && e >= T::ZERO {
+        Ok(())
+    } else {
+        Err(invalid("e", "must be finite and at least 0"))
+    }
+}
+
+fn conic_components<T: Float>(e: T, nu: T) -> Result<(T, T), Error> {
+    let d = value(T::ONE + e * nu.cos())?;
+    if d <= T::ZERO {
+        return Err(no_value("no point of the conic at this true anomaly"));
+    }
+    Ok((d, value(e * nu.sin())?))
+}
