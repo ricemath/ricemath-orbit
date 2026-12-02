@@ -249,13 +249,14 @@ mod tests {
         fn run(row: &Row<'_>, $a: &[Scalar], null: Option<usize>, $dir: i32, no_detail: bool) -> Observation {
             match row.function {
                 $(name if name == stringify!($wide).trim_start_matches("rm_orbit_") => {
+                    use $core as function;
                     $(let $param = $expr;)+
                     let names = [$(stringify!($param)),+];
                     let fields = [ $(&[$($field),*][..]),+ ].into_iter().enumerate().flat_map(|(p, fs)| fs.iter().map(move |f| (*f, p))).collect();
                     let mut pointers: Vec<_> = [$(stringify!($kind)),+].into_iter().enumerate().filter(|(_, k)| *k == "pointer").map(|(p, _)| (names[p], p)).collect();
                     pointers.push(("out", names.len()));
-                    use $core as function;
-                    let result = (|| function::<Scalar>($(core_arg!($kind, $param)),+))().map(Output::bits);
+                    let call_core = || function::<Scalar>($(core_arg!($kind, $param)),+);
+                    let result = call_core().map(Output::bits);
                     observe::<$out>(result, fields, pointers, null, no_detail, |out, d| {
                         // SAFETY: objects are live and aligned or tested nulls; detail is disjoint.
                         unsafe { select!($precision, $wide, $narrow)($(c_arg!($kind, $param, null, names.iter().position(|n| *n == stringify!($param)).unwrap())),+, out, d) }
