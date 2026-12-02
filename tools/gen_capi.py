@@ -8,9 +8,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = pathlib.Path("capi/include/ricemath_orbit.h")
 NAMES = {"State": "state", "Classical": "classical", "Equinoctial": "equinoctial",
-         "Lambert": "lambert_result", "Hohmann": "hohmann_result",
-         "BiElliptic": "bielliptic_result", "J2Rates": "j2_rates_result",
-         "ErrorDetail": "error_detail"}
+         "Lambert": "lambert_result", "Hohmann": "hohmann_result", "J2Rates": "j2_rates_result",
+         "BiElliptic": "bielliptic_result", "ErrorDetail": "error_detail"}
 GROUPS = {
     "status": {"error_kind", "error_kind_name", "version"},
     "stumpff (dimensionless)": {"stumpff_c2", "stumpff_c3"},
@@ -35,7 +34,7 @@ extern "C" {
  * Success writes *out; errors leave out untouched. out may equal an input struct of the same type.
  * Null required inputs/outputs give null_pointer; others must be valid and aligned. Arrays: 3.
  * Null detail is allowed, never null_pointer; success zeros it. detail must not overlap other args.
- * One detail per call in progress. No state; calls may run concurrently. Static strings: do not free.
+ * One detail per active call; no state. Concurrent calls allowed. Static strings: never free.
  */"""
 
 
@@ -155,8 +154,7 @@ def macro_exports(shape: str, raw: str) -> list[tuple[str, str, str, str]]:
         name, scalar = parts
         return [(name, TEMPLATES[2].replace("$t", scalar), "i32", "Lambert: L, t, L/t.")]
     if shape not in {"one", "two", "many", "structured"}:
-        message = f"unsupported export shape {shape}"
-        raise ValueError(message)
+        raise ValueError(shape)
     doc, name64, name32, _core, *rest = parts
     result = []
     for name, scalar in ((name64, "f64"), (name32, "f32")):
