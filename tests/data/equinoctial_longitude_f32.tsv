@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_equinoctial_longitude.py version 1
+# generator: tools/oracle/gen_equinoctial_longitude.py version 2
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # date: 2026-12-01; precision: 60 digits; route O: equinoctial equation, mpmath findroot
 # route X: classical anomaly chain at 60 digits; route P: Rust round trips

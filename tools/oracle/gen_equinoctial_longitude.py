@@ -117,10 +117,11 @@ if __name__ == "__main__":
                         cross = fm.wrap_pos(fm.o_mean_from_eccentric(eccentric, e) + lp)
                     else:
                         eccentric = fm.o_eccentric_from_mean(fm.wrap_sym(angle - lp), e)
-                        cross = fm.wrap_pos(
-                            (eccentric if function == FUNCTIONS[1] else fm.s_true_from_eccentric(eccentric, e))
-                            + lp
+                        longitude = (
+                            eccentric if function == FUNCTIONS[1]
+                            else fm.s_true_from_eccentric(eccentric, e)
                         )
+                        cross = fm.wrap_pos(longitude + lp)
                     assert abs(fm.wrap_sym(cross - value)) <= mp.mpf("1e-50") * (1 + scale)
                     # Use the equivalent X angle nearest O so float parsing preserves the seam.
                     cross = value + fm.wrap_sym(cross - value)
