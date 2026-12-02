@@ -363,8 +363,6 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
     if e == T::ZERO {
         return Ok(l);
     }
-    // Rotate the anomaly half-angle identity into f, g to avoid subtracting
-    // and adding a periapsis angle when eccentricity and longitude are tiny.
     let s = ((T::ONE - e) * (T::ONE + e)).sqrt();
     let (sl, cl) = (l.sin(), l.cos());
     let big_f = l + T::TWO * (g * cl - f * sl).atan2(T::ONE + s + f * cl + g * sl);
@@ -373,12 +371,10 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 
 /// Solves `lambda = F - f sin(F) + g cos(F)` for eccentric longitude.
 /// # Usage
-/// Pass dimensionless `f`, `g` with `hypot(f, g) < 1` and finite mean longitude
-/// in radians; output is in `[0, 2 pi)`. Safeguarded Newton takes at most 100
-/// steps in `[lambda - e, lambda + e]` after reducing lambda.
+/// Uses the inputs and units of [`mean_longitude_from_true`]; output is in `[0, 2 pi)`.
+/// Safeguarded Newton takes at most 100 steps in `[lambda - e, lambda + e]`.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite `f`, `g`, invalid eccentricity,
-/// or nonfinite `mean_longitude`, checked in that order.
+/// Returns [`Error::InvalidInput`] in the same order as [`mean_longitude_from_true`].
 /// Returns [`Error::NoConvergence`] if 100 iterations do not converge.
 /// # Examples
 /// ```
@@ -425,11 +421,9 @@ pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) ->
 
 /// Converts mean longitude to true longitude on an ellipse.
 /// # Usage
-/// Pass dimensionless `f`, `g` with `hypot(f, g) < 1` and finite mean longitude
-/// in radians; output is in `[0, 2 pi)`, including for circular orbits.
+/// Uses the inputs and units of [`eccentric_longitude_from_mean`]; output is in `[0, 2 pi)`.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite `f`, `g`, invalid eccentricity,
-/// or nonfinite `mean_longitude`, checked in that order.
+/// Returns [`Error::InvalidInput`] in the same order as [`mean_longitude_from_true`].
 /// Returns [`Error::NoConvergence`] if the eccentric longitude solve fails.
 /// # Examples
 /// ```
