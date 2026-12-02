@@ -61,11 +61,8 @@ func EccentricFromMean[T Float](meanAnomaly T, e T) (T, error) {
 				lo = c
 			}
 		}
-		var err error
-		root, err = keplerNewton(lo, hi, resid, func(x T) T { s := sin(x * .5); return (1 - e) + T(2*e*s*s) })
-		if err != nil {
-			return 0, err
-		}
+		rootResult, err := keplerNewton(lo, hi, resid, func(x T) T { s := sin(x * .5); return (1 - e) + T(2*e*s*s) })
+		return checkedValue(copysign(rootResult, m)+T(turns*tau), err)
 	}
 	return value(copysign(root, m) + T(turns*tau))
 }
@@ -85,19 +82,13 @@ func HyperbolicFromMean[T Float](meanAnomaly T, e T) (T, error) {
 		hi = b
 	}
 	root, err := keplerNewton(lo, hi, resid, func(x T) T { s := sinh(x * .5); return (e - 1) + T(2*e*s*s) })
-	if err != nil {
-		return 0, err
-	}
-	return value(copysign(root, meanAnomaly))
+	return checkedValue(copysign(root, meanAnomaly), err)
 }
 
 // TrueFromParabolicMean solves Barker's equation M=D+D³/3 with D=2 sinh(asinh(3 M/2)/3), returning 2 atan(D) in radians for dimensionless M. InvalidInputError reports nonfinite M; NoValueError reports a nonfinite result.
 func TrueFromParabolicMean[T Float](meanAnomaly T) (T, error) {
-	if err := checkFinite("mean_anomaly", meanAnomaly); err != nil {
-		return 0, err
-	}
-	d := 2 * sinh(asinh(3*meanAnomaly*.5)/3)
-	return value(2 * atan(d))
+	err := checkFinite("mean_anomaly", meanAnomaly)
+	return checkedValue(2*atan(2*sinh(asinh(3*meanAnomaly*.5)/3)), err)
 }
 
 // ParabolicMeanFromTrue returns dimensionless D(1+D²/3), D=tan(nu/2), for trueAnomaly in radians. InvalidInputError reports nonfinite input; NoValueError reports an anomaly beyond the parabola or a nonfinite result.
@@ -179,12 +170,7 @@ func TimeOfFlight[T Float](p T, e T, nu1 T, nu2 T, mu T) (T, error) {
 	}
 	t := (m2 - m1) / n
 	if e < 1 {
-		period := T(2*math.Pi) / n
-		r := t - T(period*round(t/period))
-		if r < 0 {
-			r += period
-		}
-		return value(r)
+		t = wrapTurns(t, T(2*math.Pi)/n, false)
 	}
 	return value(t)
 }
@@ -199,15 +185,7 @@ func TrueAtTime[T Float](p T, e T, nu0 T, dt T, mu T) (T, error) {
 		return 0, err
 	}
 	nu, err := TrueFromMean(m0+T(n*dt), e)
-	if err != nil {
-		return 0, err
-	}
-	tau := T(2 * math.Pi)
-	wrapped := nu - T(tau*round(nu/tau))
-	if wrapped <= -T(math.Pi) {
-		wrapped += tau
-	}
-	return value(wrapped)
+	return checkedValue(wrapTurns(nu, T(2*math.Pi), true), err)
 }
 
 func maxKeplerValue[T Float]() T {
@@ -215,4 +193,12 @@ func maxKeplerValue[T Float]() T {
 		return T(math.MaxFloat32)
 	}
 	return fromF64[T](math.MaxFloat64)
+}
+
+func wrapTurns[T Float](x, period T, principal bool) T {
+	r := x - T(period*round(x/period))
+	if (!principal && r < 0) || (principal && r <= -period*.5) {
+		r += period
+	}
+	return r
 }
