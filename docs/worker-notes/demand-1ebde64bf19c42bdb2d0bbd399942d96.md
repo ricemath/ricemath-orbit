@@ -7,3 +7,4 @@ Initial tests failed for the missing guide and unfinished output blocks as inten
 All five examples now execute and pass. Corrected coverage-name extraction for Go generic runtime names and corrected supplemental fixture filenames. Linter cache needs a writable temporary location; the full gate will use one.
 Focused race tests passed: all five examples and both document tests. Changing the documented true-anomaly output failed at docs/go.md:264 with actual and expected text; the original was restored. Full gate is running; initial Rust checks passed.
 The gate passed Rust, no_std, C checks, Go build/vet and formatting, then staticcheck failed on its read-only default cache. Rerunning unchanged checks with XDG_CACHE_HOME in /tmp and a writable golangci-lint cache.
+The rerun reached staticcheck and golangci-lint after passing all earlier gate steps again. No source changes were needed for the cache issue; waiting for Go lint, race tests, and cross builds.
