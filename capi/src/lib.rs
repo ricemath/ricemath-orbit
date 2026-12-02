@@ -45,9 +45,11 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
         Error::InvalidInput { name, .. } => {
             let position = inputs.iter().position(|input| input == name);
-            let offset = position.and_then(|k| i32::try_from(k).ok())
+            let offset = position
+                .and_then(|k| i32::try_from(k).ok())
                 .and_then(|k| k.checked_add(1))
-                .and_then(|k| k.checked_mul(256)).unwrap_or(0);
+                .and_then(|k| k.checked_mul(256))
+                .unwrap_or(0);
             RM_ORBIT_INVALID_INPUT + offset
         }
         Error::NoValue { .. } => RM_ORBIT_NO_VALUE,
@@ -91,7 +93,8 @@ pub extern "C" fn rm_orbit_error_kind_name(code: i32) -> *const c_char {
         5 => c"panic",
         6 => c"unknown_error",
         _ => c"unknown",
-    }.as_ptr()
+    }
+    .as_ptr()
 }
 
 /// Return the core version as a static NUL-terminated string.
