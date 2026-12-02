@@ -70,15 +70,16 @@ func numberFor(t testing.TB, s string, bits int) float64 {
 
 // Reflection assembles the public structs without duplicating each replay adapter.
 func fillInput(v reflect.Value, args *[]float64) {
-	if v.Kind() == reflect.Struct {
+	switch {
+	case v.Kind() == reflect.Struct:
 		for i := 0; i < v.NumField(); i++ {
 			fillInput(v.Field(i), args)
 		}
-	} else if v.Kind() == reflect.Array {
+	case v.Kind() == reflect.Array:
 		for i := 0; i < v.Len(); i++ {
 			fillInput(v.Index(i), args)
 		}
-	} else {
+	default:
 		v.SetFloat((*args)[0])
 		*args = (*args)[1:]
 	}
