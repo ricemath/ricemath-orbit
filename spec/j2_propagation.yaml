@@ -1,0 +1,25 @@
+name: j2_propagation
+module: propagate
+status: implemented
+row: ORBIT-PROPAGATE-J2-SECULAR-MEAN-ELEMENTS
+functions: [propagate_j2_secular]
+signatures: "pub fn propagate_j2_secular<T: Float>(elements: Classical<T>, dt: T, mu: T, j2: T, r_eq: T) -> Result<Classical<T>, Error>"
+summary: "Elliptic mean-element propagation with first-order J2 secular rates"
+fixture: ../data/j2_propagation.tsv propagate_j2_secular
+formula: "a=p/((1-e)(1+e)); M1=M(nu,e)+mean_anomaly_dot dt; nu1=Kepler(M1,e); node1=node+raan_dot dt; peri1=peri+argp_dot dt"
+range_note: "Finite p, mu, r_eq positive; 0 <= e < 1; 0 <= i <= pi; dt and j2 either sign. Node/periapsis in [0,2pi), nu in (-pi,pi]. Preserve p,e,i. Oracle: a 1.05 to 6 r_eq, e 0 to 0.8, i 0 to pi, dt -50 to 50 periods, zero and Earth J2."
+citations:
+  - source: "First-order J2 secular and two-body anomaly relations"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given rounded f64/f32 inputs, when replayed, then all six outputs meet 128 eps condition bounds and invalid arguments report their names; mpmath findroot at 60 digits"
+    test: tests/j2_propagation.rs
+  - route: X
+    what: "Given the same inputs, when Kepler is solved by independent mpmath bisection, then results agree with O; both replay tests check every X row"
+    test: tests/j2_propagation.rs
+  - route: P
+    what: "Given mean elements, when j2=0, dt=0, or dt is reversed, then Cartesian Kepler propagation, identity, or round trip holds; both precisions, wrap edges and invalid arguments"
+    test: tests/j2_propagation.rs
+types: [f32, f64]
