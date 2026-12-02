@@ -61,13 +61,8 @@ def cases() -> Iterator[tuple[list[float], str]]:
         )
     base = [2.0, 0.2, 1.0, 1.0, 2.0, 0.5, 1.0, 1.0, 0.001, 1.0]
     for index, name in enumerate(NAMES):
-        extra = {
-            "p": [0.0, -1.0],
-            "mu": [0.0, -1.0],
-            "r_eq": [0.0, -1.0],
-            "e": [-0.1, 1.0, 1.2],
-            "i": [-0.1, 3.2],
-        }
+        extra = dict.fromkeys(("p", "mu", "r_eq"), [0.0, -1.0])
+        extra.update(e=[-0.1, 1.0, 1.2], i=[-0.1, 3.2])
         bad = [float("nan"), float("inf"), -float("inf"), *extra.get(name, [])]
         for value in bad:
             args = base.copy()
