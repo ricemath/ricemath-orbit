@@ -95,8 +95,8 @@ def signatures(source: str) -> dict[int, tuple[str, str, str]]:
     pattern = (r'#\[unsafe\(no_mangle\)\]\s*pub (?:unsafe )?extern "C" '
                r"fn (\$?\w+)\((.*?)\) -> ([^{]+)\{")
     for match in re.finditer(pattern, source, re.DOTALL):
-        line = source.count("\n", 0, match.start()) + 1
-        result[line] = tuple(" ".join(s.split()) for s in match.groups())
+        result[source.count("\n", 0, match.start()) + 1] = tuple(
+            " ".join(s.split()) for s in match.groups())
     if len(result) != source.count("#[unsafe(no_mangle)]"):
         fail(1, "unreadable #[unsafe(no_mangle)] signature")
     if sum(n == "$name" for n, _a, _r in result.values()) != len(TEMPLATES):
@@ -180,27 +180,24 @@ def render(export: tuple[str, str, str, str]) -> str:
         message = f"{name}: last argument must be detail"
         raise ValueError(message)
     arguments = ", ".join(declaration(a) for a in split(args)) or "void"
-    kind = ctype(result)
-    return kind + ("" if kind.endswith("*") else " ") + f"{name}({arguments});"
+    return declaration(f"{name}: {result}") + f"({arguments});"
 
 
 def line_exports(
     number: int, line: str, sigs: dict[int, tuple[str, str, str]]
 ) -> list[tuple[str, str, str, str]]:
     """Read a direct export or a supported top-level macro invocation."""
-    exports = []
     if number in sigs:
         name, args, result = sigs[number]
-        if name == "$name":
-            if args not in TEMPLATES or result != "i32":
-                fail(number, f"unsupported export template {name}: {args}")
-        else:
-            exports = [(name, args, result, "Status kinds and static strings.")]
+        if name != "$name":
+            return [(name, args, result, "Status kinds and static strings.")]
+        if args not in TEMPLATES or result != "i32":
+            fail(number, f"unsupported export template {name}: {args}")
     if call := re.fullmatch(r"(\w+)!\((.*)\);", line):
         shape, raw = call.groups()
         if shape not in {"c_struct", "core_input"}:
-            exports = macro_exports(shape, raw)
-    return exports
+            return macro_exports(shape, raw)
+    return []
 
 
 def generate(source: str) -> str:
@@ -218,8 +215,7 @@ def generate(source: str) -> str:
                 doc = source.splitlines()[number - 2].removeprefix("/// ")
                 constants.append(f"#define {name} {value}" +
                                  ("u" if kind == "u32" else "") + f" /* {doc} */")
-            exports = line_exports(number, line, sigs)
-            for export in exports:
+            for export in line_exports(number, line, sigs):
                 inventory.append(export[0])
                 name = export[0].removesuffix("_f32").removeprefix("rm_orbit_")
                 group = next((g for g, names in GROUPS.items() if name in names), "anomaly/kepler")
@@ -230,9 +226,8 @@ def generate(source: str) -> str:
                 rendered.append(render(export))
         except (ValueError, KeyError) as error:
             fail(number, str(error))
-    names = re.findall(r"\b(rm_orbit_\w+)\(", "\n".join(rendered))
     for name in inventory:
-        if names.count(name) != 1:
+        if inventory.count(name) != 1:
             fail(1, f"{name}: expected exactly one declaration")
     try:
         structs = structures(source)
@@ -250,11 +245,10 @@ def main() -> int:
     try:
         generated = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
         path = ROOT / HEADER
-        if args.check:
-            if not path.is_file() or path.read_text(encoding="utf-8") != generated:
-                print(f"stale: {HEADER}", file=sys.stderr)
-                return 1
-        else:
+        if args.check and (not path.is_file() or path.read_text(encoding="utf-8") != generated):
+            print(f"stale: {HEADER}", file=sys.stderr)
+            return 1
+        if not args.check:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(generated, encoding="utf-8")
     except (OSError, ValueError) as error:
