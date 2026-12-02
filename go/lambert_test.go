@@ -14,9 +14,7 @@ func lambertPick[T Float](l Lambert[T], field string) T {
 	return [6]T{l.V1[0], l.V1[1], l.V1[2], l.V2[0], l.V2[1], l.V2[2]}[slices.Index([]string{"v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"}, field)]
 }
 
-func lambertDirection(s string) Direction {
-	return map[string]Direction{"prograde": DirectionPrograde, "retrograde": DirectionRetrograde}[s]
-}
+var lambertDirections = map[string]Direction{"prograde": DirectionPrograde, "retrograde": DirectionRetrograde}
 
 // Given generated tables, when both precisions run, then all values and typed errors meet O/X checks.
 func TestNewLambertMultiMinEnergyParabolicTimeReplay(t *testing.T) {
@@ -27,7 +25,7 @@ func TestNewLambertMultiMinEnergyParabolicTimeReplay(t *testing.T) {
 func lambertReplay[T Float](t *testing.T, suffix string) {
 	t.Helper()
 	rep := replay(t, "lambert", func(option, field string, a []T) (T, error) {
-		l, e := NewLambert([3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}, a[6], a[7], lambertDirection(option))
+		l, e := NewLambert([3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}, a[6], a[7], lambertDirections[option])
 		return lambertPick(l, field), e
 	})
 	if rep.rows != 164 || rep.errorRows != 32 {
@@ -46,11 +44,8 @@ func lambertReplay[T Float](t *testing.T, suffix string) {
 			}
 			rep.rows++
 			fails, err := replayCheckRow(replayColumns{errorCol: 9, o: 10, scale: 11, k: 12, x: 13}, r, y, err, &rep)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if len(fails) > 0 {
-				t.Errorf("%s%s row %d: %v", name, suffix, i+1, fails)
+			if err != nil || len(fails) > 0 {
+				t.Errorf("%s%s row %d: %v %v", name, suffix, i+1, fails, err)
 			}
 		}
 		want := map[string][2]int{"lambert_multi": {1224, 72}, "lambert_bounds": {174, 30}}[name]
@@ -70,7 +65,7 @@ func lambertDataValue[T Float](t *testing.T, r []string) (T, error) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	r1, r2, mu, d := [3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}, a[6], lambertDirection(r[6])
+	r1, r2, mu, d := [3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}, a[6], lambertDirections[r[6]]
 	switch r[0] {
 	case "lambert_multi":
 		n, err := strconv.ParseUint(r[7], 10, 32)
