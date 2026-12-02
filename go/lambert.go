@@ -12,8 +12,10 @@ func NewLambert[T Float](r1, r2 [3]T, tof, mu T, direction Direction) (Lambert[T
 }
 
 // LambertMulti solves the universal-variable time equation on the selected
-// side of its minimum in (4π²N²,4π²(N+1)²). Units and errors match NewLambert;
-// NoValueError also reports an unrepresentable interval or time below its minimum.
+// side of its minimum in (4π²N²,4π²(N+1)²). Positions use L, tof uses t,
+// mu uses L³/t² and velocities use L/t. InvalidInputError checks r1, r2, tof,
+// mu in order. NoValueError reports collinearity, overflow, an unrepresentable
+// interval or time below its minimum. NoConvergenceError reports iteration exhaustion.
 // Zero revolutions returns NewLambert on either branch.
 func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, direction Direction, revs uint32, rightBranch bool) (Lambert[T], error) {
 	return lambertTransfer(r1, r2, tof, mu, direction, revs, rightBranch)
