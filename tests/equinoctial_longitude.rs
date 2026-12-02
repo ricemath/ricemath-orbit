@@ -104,3 +104,45 @@ fn inverse_equation_and_classical_agreement() {
     properties::<f64>();
     properties::<f32>();
 }
+
+fn boundary_properties<T: Float>() {
+    let tolerance = (T::from(512) * T::EPSILON).to_f64();
+    for function in [
+        "mean_longitude_from_true",
+        "eccentric_longitude_from_mean",
+        "true_longitude_from_mean",
+    ] {
+        for angle in [-T::ZERO, T::TAU, -T::TAU, T::MAX, -T::MAX] {
+            let got = evaluate(function, [T::ZERO, -T::ZERO, angle]).unwrap();
+            assert!(got >= T::ZERO && got < T::TAU);
+            assert!(wrap((got.sin() - angle.sin()).to_f64()).abs() <= tolerance);
+            assert!((got.cos() - angle.cos()).abs().to_f64() <= tolerance);
+        }
+        assert!(matches!(
+            evaluate(function, [T::NAN, T::NAN, T::NAN]),
+            Err(Error::InvalidInput { name: "f", .. })
+        ));
+        assert!(matches!(
+            evaluate(function, [T::ONE, T::NAN, T::NAN]),
+            Err(Error::InvalidInput { name: "g", .. })
+        ));
+        assert!(matches!(
+            evaluate(function, [T::ONE, T::ZERO, T::NAN]),
+            Err(Error::InvalidInput { name: "e", .. })
+        ));
+    }
+    let e = T::ONE - T::EPSILON;
+    for mean in [T::ZERO, T::EPSILON, T::ONE / T::from(100), T::PI, -T::ONE] {
+        let eccentric = eccentric_longitude_from_mean(e, T::ZERO, mean).unwrap();
+        let residual = eccentric - e * eccentric.sin() - mean;
+        assert!(wrap(residual.to_f64()).abs() <= tolerance);
+        let longitude = true_longitude_from_mean(e, T::ZERO, mean).unwrap();
+        assert!(longitude >= T::ZERO && longitude < T::TAU);
+    }
+}
+
+#[test]
+fn circular_turns_extreme_angles_and_input_order() {
+    boundary_properties::<f64>();
+    boundary_properties::<f32>();
+}
