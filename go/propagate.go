@@ -190,7 +190,6 @@ func PropagateJ2Secular[T Float](elements Classical[T], dt T, mu T, j2 T, rEq T)
 	if err := firstError(checkPositive("p", c.P), checkEllipticE(c.E), checkInclination(c.I), checkFinite("raan", c.Raan), checkFinite("argp", c.Argp), checkFinite("nu", c.Nu), checkFinite("dt", dt), checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq)); err != nil {
 		return Classical[T]{}, err
 	}
-	// take retains the first failure while composing the scalar operations.
 	var checked lambertChecked[T]
 	a := checked.take(value(c.P / ((1 - c.E) * (1 + c.E))))
 	rates, err := NewJ2Rates(a, c.E, c.I, mu, j2, rEq)
