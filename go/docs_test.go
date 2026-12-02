@@ -97,8 +97,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 	for rustName, port := range ports {
 		name := runtime.FuncForPC(reflect.ValueOf(port).Pointer()).Name()
-		name = name[strings.LastIndex(name, ".")+1:]
 		name, _, _ = strings.Cut(name, "[")
+		name = name[strings.LastIndex(name, ".")+1:]
 		if !strings.Contains(document, "`"+name+"`") {
 			t.Errorf("docs/go.md: missing %s (Rust %s)", name, rustName)
 		}

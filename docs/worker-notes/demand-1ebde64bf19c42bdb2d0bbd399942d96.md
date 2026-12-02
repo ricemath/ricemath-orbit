@@ -4,3 +4,4 @@ Keep changes within the four task files plus this required worker record.
 Run focused Go tests, demonstrate document mismatch detection, then run the declared gate.
 The index contains no symbols; direct reads established signatures and the 55-function coverage map. Added examples and consistency tests first; initial focused run is in progress before writing the guide.
 Initial tests failed for the missing guide and unfinished output blocks as intended. Wrote the guide and README paragraph; fixed marker/output comment separation so Go executes all five examples. Checking formatting and focused tests next.
+All five examples now execute and pass. Corrected coverage-name extraction for Go generic runtime names and corrected supplemental fixture filenames. Linter cache needs a writable temporary location; the full gate will use one.

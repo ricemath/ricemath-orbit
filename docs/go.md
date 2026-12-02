@@ -189,7 +189,7 @@ FMA. The vector operations also retain Rust's operation order.
 
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`. Supplemental
 pairs under `tests/data/` are `delaunay`, `conic_point`, `equinoctial_longitude`,
-`j2_secular`, `kepler_time`, `lambert_multi`, `lambert_bounds`, `maneuver_extra`,
+`j2_periods`, `time_of_flight`, `lambert_multi`, `lambert_bounds`, `phasing`,
 and `j2_propagation`, each with `.tsv` and `_f32.tsv` variants. They check oracle
 and available independent reference values against the fixture bounds, error
 categories and field names, with additional round-trip and limit properties.
