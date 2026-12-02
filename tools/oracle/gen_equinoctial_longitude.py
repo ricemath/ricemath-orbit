@@ -72,36 +72,6 @@ def cases() -> Iterator[tuple[str, tuple, str]]:
             yield function, (f, g, 0.4), "e"
 
 
-def reference(function: str, args: list[float]) -> list[str]:
-    """Condition scale from central differences of route O, independently of Rust."""
-    numbers = [mp.mpf(a) for a in args]
-    value = mp.mpf(oracle(function, numbers))
-    scale = abs(value)
-    for index, a in enumerate(numbers):
-        if not a:
-            continue
-        step = abs(a) * mp.mpf("1e-22")
-        low, high = numbers.copy(), numbers.copy()
-        low[index], high[index] = a - step, a + step
-        delta = mp.fsub(oracle(function, high), oracle(function, low))
-        scale += abs(a * fm.wrap_sym(delta) / (2 * step))
-    # Route X reuses the classical half-angle chain, independent of route O.
-    f, g, angle = numbers
-    e, lp = mp.hypot(f, g), mp.atan2(g, f)
-    if function == FUNCTIONS[0]:
-        eccentric = fm.s_eccentric_from_true(angle - lp, e)
-        cross = fm.wrap_pos(fm.o_mean_from_eccentric(eccentric, e) + lp)
-    else:
-        eccentric = fm.o_eccentric_from_mean(fm.wrap_sym(angle - lp), e)
-        cross = fm.wrap_pos(
-            (eccentric if function == FUNCTIONS[1] else fm.s_true_from_eccentric(eccentric, e))
-            + lp
-        )
-    assert abs(fm.wrap_sym(cross - value)) <= mp.mpf("1e-50") * (1 + scale)
-    # Use the equivalent X angle nearest O so float parsing preserves the seam.
-    cross = value + fm.wrap_sym(cross - value)
-    return [mp.nstr(value, 65), mp.nstr(scale, 65), str(K), mp.nstr(cross, 65)]
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -113,7 +83,7 @@ if __name__ == "__main__":
             (np.float32, "equinoctial_longitude_f32.tsv"),
         ):
             lines = [
-                "# generator: tools/oracle/gen_equinoctial_longitude.py version 1",
+                "# generator: tools/oracle/gen_equinoctial_longitude.py version 2",
                 (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                  f"numpy {np.__version__}; scipy {version('scipy')}"),
                 (f"# date: {date}; precision: 60 digits; "
@@ -126,7 +96,35 @@ if __name__ == "__main__":
             ]
             for function, raw, error in cases():
                 args = [float(dtype(a)) for a in raw]
-                tail = reference(function, args) if error == "-" else ["0", "0", str(K), "0"]
+                tail = ["0", "0", str(K), "0"]
+                if error == "-":
+                    numbers = [mp.mpf(a) for a in args]
+                    value = mp.mpf(oracle(function, numbers))
+                    scale = abs(value)
+                    for index, a in enumerate(numbers):
+                        if not a:
+                            continue
+                        step = abs(a) * mp.mpf("1e-22")
+                        low, high = numbers.copy(), numbers.copy()
+                        low[index], high[index] = a - step, a + step
+                        delta = mp.fsub(oracle(function, high), oracle(function, low))
+                        scale += abs(a * fm.wrap_sym(delta) / (2 * step))
+                    # Route X reuses the classical half-angle chain, independent of route O.
+                    f, g, angle = numbers
+                    e, lp = mp.hypot(f, g), mp.atan2(g, f)
+                    if function == FUNCTIONS[0]:
+                        eccentric = fm.s_eccentric_from_true(angle - lp, e)
+                        cross = fm.wrap_pos(fm.o_mean_from_eccentric(eccentric, e) + lp)
+                    else:
+                        eccentric = fm.o_eccentric_from_mean(fm.wrap_sym(angle - lp), e)
+                        cross = fm.wrap_pos(
+                            (eccentric if function == FUNCTIONS[1] else fm.s_true_from_eccentric(eccentric, e))
+                            + lp
+                        )
+                    assert abs(fm.wrap_sym(cross - value)) <= mp.mpf("1e-50") * (1 + scale)
+                    # Use the equivalent X angle nearest O so float parsing preserves the seam.
+                    cross = value + fm.wrap_sym(cross - value)
+                    tail = [mp.nstr(value, 65), mp.nstr(scale, 65), str(K), mp.nstr(cross, 65)]
                 lines.append("\t".join([function, *(repr(a) for a in args), error, *tail]))
             output = ROOT / "tests" / "data" / name
             output.write_text("\n".join(lines) + "\n", encoding="utf-8")
