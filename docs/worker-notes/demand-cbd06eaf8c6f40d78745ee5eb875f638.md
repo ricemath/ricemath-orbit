@@ -11,3 +11,5 @@ Added Delaunay action invariants and round trips for every forward fixture case.
 The task-authorized Lambert test deferrals remain: lambert_bounds replay_both_precisions; lambert_multi zero_revolutions_preserve_bits, fixture_replay_f64, fixture_replay_f32, invalid_inputs_and_unrepresentable_revolutions. The conic domains/conic_domain_limits helper ports are omitted under the line allowance; generated error fixtures remain replayed.
 Rust workspace tests, C replay tests, and documentation tests passed in the gate. Added Go Delaunay fixture properties; focused race checks are compiling.
 The no_std tests and warnings-as-errors documentation build passed. No library dependency or existing Go file changed.
+Focused race tests passed, including all new replays and properties; lint reports zero issues. Compacted API comment wrapping to keep the required notes and Go changes together below 800 added lines.
+The gate reached Go lint, then staticcheck failed because its default cache is read-only. Rerun unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
