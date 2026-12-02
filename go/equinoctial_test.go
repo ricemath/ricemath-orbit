@@ -44,10 +44,8 @@ func equinoctialEval[T Float](name, field string, a []T) (T, error) {
 	}
 	if i := slices.Index(fields, field); err == nil && i >= 0 {
 		return vals[i], nil
-	} else if err == nil {
-		return 0, noValue("unknown field " + field)
 	}
-	return 0, err
+	return 0, errors.Join(err, noValue("unknown field "+field))
 }
 
 // TestEquinoctialToStateReplay replays EquinoctialToState, StateToEquinoctial,
@@ -68,13 +66,10 @@ func TestEquinoctialToStateReplay(t *testing.T) {
 		}
 	}
 }
-
 var longitudeNames = []string{"mean_longitude_from_true", "eccentric_longitude_from_mean", "true_longitude_from_mean"}
-
 func longitudeEval[T Float](name string, f, g, angle T) (T, error) {
 	return []func(T, T, T) (T, error){MeanLongitudeFromTrue[T], EccentricLongitudeFromMean[T], TrueLongitudeFromMean[T]}[slices.Index(longitudeNames, name)](f, g, angle)
 }
-
 func wrap64(x float64) float64 { return math.Atan2(math.Sin(x), math.Cos(x)) }
 
 func longitudeReplay[T Float](t *testing.T, file string, bits int) {
