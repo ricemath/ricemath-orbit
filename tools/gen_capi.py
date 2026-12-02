@@ -4,6 +4,7 @@ import argparse
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = pathlib.Path("capi/include/ricemath_orbit.h")
@@ -38,7 +39,7 @@ extern "C" {
  */"""
 
 
-def fail(line: int, text: str) -> None:
+def fail(line: int, text: str) -> NoReturn:
     """Stop with a source line and the unsupported declaration or export name."""
     message = text if text.startswith("capi/src/lib.rs:") else f"capi/src/lib.rs:{line}: {text}"
     raise ValueError(message)
