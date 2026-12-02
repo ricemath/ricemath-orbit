@@ -2,13 +2,12 @@
 from __future__ import annotations
 
 import argparse
+import importlib.metadata
 import importlib.util
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
@@ -17,6 +16,7 @@ assert SPEC is not None
 assert SPEC.loader is not None
 FORMULAS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(FORMULAS)
+mp = FORMULAS.mp
 NAMES = ("flight_path_angle", "radius_at_true", "speed_at_true", "true_at_radius")
 
 
@@ -54,17 +54,6 @@ def state_check(kind: int, a: list, expected: mp.mpf) -> None:
     assert abs(check - expected) <= mp.mpf("1e-40") * max(1, abs(expected))
 
 
-def crosscheck(kind: int, a: list) -> float:
-    """Compute route X independently with numpy float64."""
-    p, e, nu, mu = map(float, a)
-    if kind == 0:
-        return float(np.arctan2(p * np.sin(e), 1 + p * np.cos(e)))
-    if kind == 3:
-        return float(np.arccos((p / nu - 1) / e))
-    d = 1 + e * np.cos(nu)
-    return float(p / d if kind == 1 else np.sqrt(mu / p) * np.hypot(d, e * np.sin(nu)))
-
-
 def row(kind: int, a: list) -> str:
     """Compute a condition scale by central differences, and verify O against S."""
     o = oracle(kind, a)
@@ -72,37 +61,28 @@ def row(kind: int, a: list) -> str:
     scale = abs(o)
     for index, arg in enumerate(a[:2] if kind == 0 else a[:3] if kind != 2 else a):
         step = mp.mpf("1e-20") * max(1, abs(arg))
-        lo, hi = list(a), list(a)
+        lo, hi = a.copy(), a.copy()
         lo[index] -= step
         hi[index] += step
         scale += abs(arg * (oracle(kind, hi) - oracle(kind, lo)) / (2 * step))
-    x = crosscheck(kind, a)
+    p, e, nu, mu = map(float, a)
+    if kind == 0:
+        x = float(np.arctan2(p * np.sin(e), 1 + p * np.cos(e)))
+    elif kind == 3:
+        x = float(np.arccos((p / nu - 1) / e))
+    else:
+        d = 1 + e * np.cos(nu)
+        x = float(p / d if kind == 1 else np.sqrt(mu / p) * np.hypot(d, e * np.sin(nu)))
     xtext = str(x) if np.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale else "-"
     return "\t".join([NAMES[kind], "-", *map(str, a), "-", mp.nstr(o, 65),
                       mp.nstr(scale, 65), "32", xtext])
-
-
-def errors() -> list[str]:
-    """Generate domain and nonfinite error inputs; these are not oracle values."""
-    cases = [
-        [("-1 0 0 0", "e"), ("0 nan 0 0", "nu"), ("2 3 0 0", "NoValue")],
-        [("0 0 0 0", "p"), ("1 -1 0 0", "e"), ("1 0 nan 0", "nu"),
-         ("1 2 3 0", "NoValue")],
-        [("0 0 0 1", "p"), ("1 -1 0 1", "e"), ("1 0 nan 1", "nu"),
-         ("1 0 0 0", "mu"), ("1 2 3 1", "NoValue")],
-        [("0 1 1 0", "p"), ("1 -1 1 0", "e"), ("1 1 0 0", "r"),
-         ("1 0 1 0", "NoValue"), ("1 0.5 0.1 0", "NoValue")],
-    ]
-    return ["\t".join([name, "-", *args.split(), error, "-", "-", "-", "-"])
-            for name, cases_for_name in zip(NAMES, cases, strict=True)
-            for args, error in cases_for_name]
 
 
 def generate(date: str, *, single: bool) -> None:
     """Round inputs to the target type before evaluating the independent routes."""
     output = [f"# gen_conic_point.py version 1; date {date}",
               (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; scipy {scipy.__version__}"),
+              f"numpy {np.__version__}; scipy {importlib.metadata.version('scipy')}"),
               "# O/S: 60 digits; S: classical Cartesian state norms and dot/cross angles",
               "# X: numpy float64; absent if farther than 1e-6 scale from O",
               "# bound: abs(y-o) <= k eps scale; k=32; eps=2^-52 (f64), 2^-23 (f32)",
@@ -122,20 +102,26 @@ def generate(date: str, *, single: bool) -> None:
                      [p, e, p / (1 + e * mp.cos(nu)) if kind == 3 else nu, mu])
                 rounded = [mp.mpf(float(np.float32(float(v))) if single else float(v)) for v in a]
                 output.append(row(kind, rounded))
-    output.extend(errors())
+    error_cases = (
+        (("-1 0 0 0", "e"), ("0 nan 0 0", "nu"), ("2 3 0 0", "NoValue")),
+        (("0 0 0 0", "p"), ("1 -1 0 0", "e"), ("1 0 nan 0", "nu"),
+         ("1 2 3 0", "NoValue")),
+        (("0 0 0 1", "p"), ("1 -1 0 1", "e"), ("1 0 nan 1", "nu"),
+         ("1 0 0 0", "mu"), ("1 2 3 1", "NoValue")),
+        (("0 1 1 0", "p"), ("1 -1 1 0", "e"), ("1 1 0 0", "r"),
+         ("1 0 1 0", "NoValue"), ("1 0.5 0.1 0", "NoValue")),
+    )
+    for name, cases in zip(NAMES, error_cases, strict=True):
+        for args, error in cases:
+            output.append("\t".join([name, "-", *args.split(), error, "-", "-", "-", "-"]))
     path = ROOT / "tests/data" / ("conic_point_f32.tsv" if single else "conic_point.tsv")
     path.write_text("\n".join(output) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Generate both fixture files with an explicit reproducible date."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
-    generate(args.date, single=False)
-    generate(args.date, single=True)
-
-
-if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        generate(args.date, single=False)
+        generate(args.date, single=True)
