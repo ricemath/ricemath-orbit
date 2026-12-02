@@ -177,3 +177,69 @@ func TestPropagateZeroPreservesSignedBits(t *testing.T) {
 		}
 	}
 }
+
+// Given each conic, when propagated, then energy and angular momentum are conserved.
+func TestPropagateEnergyAndAngularMomentum(t *testing.T) {
+	for _, v := range [][3]float64{{0, 1, 0}, {.3, 1.1, .2}, {0, math.Sqrt2, 0}, {.5, 2, .1}} {
+		s := State[float64]{[3]float64{1, 0, 0}, v}
+		energy := func(s State[float64]) float64 { return Dot(s.V, s.V)*.5 - 1/Norm(s.R) }
+		e0, h0 := energy(s), Cross(s.R, s.V)
+		for _, dt := range []float64{.1, 7, -3} {
+			got := propagationAt(t, s, dt)
+			e1 := energy(got)
+			scale := math.Max(math.Abs(e0), math.Abs(e1))
+			if diff := math.Abs(e1 - e0); diff > 1e-12*scale && !(diff <= 1e-12 && scale <= 1e-12) {
+				t.Errorf("energy v=%v dt=%g: %g versus %g", v, dt, e1, e0)
+			}
+			h1 := Cross(got.R, got.V)
+			for i := range h1 {
+				equinoctialClose(t, h1[i], h0[i], 1e-12*math.Max(Norm(h1), Norm(h0)))
+			}
+		}
+	}
+}
+
+// Given multiple invalid arguments, when propagated, then validation follows Rust order, even at zero dt.
+func TestPropagateRejectedInputs(t *testing.T) {
+	nan := math.NaN()
+	for _, tc := range []struct {
+		s      State[float64]
+		dt, mu float64
+		name   string
+	}{
+		{State[float64]{[3]float64{nan, 0, 0}, [3]float64{nan, 0, 0}}, nan, 0, "r"},
+		{State[float64]{[3]float64{}, [3]float64{nan, 0, 0}}, nan, 0, "r"},
+		{State[float64]{[3]float64{1, 0, 0}, [3]float64{nan, 0, 0}}, nan, 0, "v"},
+		{State[float64]{[3]float64{1, 0, 0}, [3]float64{}}, nan, 0, "dt"},
+		{State[float64]{[3]float64{1, 0, 0}, [3]float64{}}, 0, 0, "mu"},
+	} {
+		_, err := Propagate(tc.s, tc.dt, tc.mu)
+		var in *InvalidInputError
+		if !errors.As(err, &in) || in.Name != tc.name {
+			t.Errorf("want %s, got %v", tc.name, err)
+		}
+	}
+}
+
+// Given wrap boundaries, when secular elements advance by zero, then angles use the Rust ranges and zero bits.
+func secularEdges[T Float](t *testing.T) {
+	t.Helper()
+	c := Classical[T]{P: 2, I: 1, Raan: T(2 * math.Pi), Argp: -T(2 * math.Pi), Nu: -T(math.Pi)}
+	got, err := PropagateJ2Secular(c, 0, 1, 0, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Float64bits(float64(got.Raan)) != 0 || math.Float64bits(float64(got.Argp)) != 0 || got.Nu != T(math.Pi) {
+		t.Errorf("wrap boundaries: %+v", got)
+	}
+	c.Raan, c.Argp = T(math.Copysign(0, -1)), -epsilon[T]()*epsilon[T]()
+	got, err = PropagateJ2Secular(c, 0, 1, 0, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Float64bits(float64(got.Raan)) != 0 || math.Float64bits(float64(got.Argp)) != 0 {
+		t.Errorf("positive wrap must return positive zero: %+v", got)
+	}
+}
+
+func TestPropagateJ2SecularEdges(t *testing.T) { secularEdges[float64](t); secularEdges[float32](t) }
