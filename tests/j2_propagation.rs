@@ -222,3 +222,21 @@ fn given_invalid_or_extreme_inputs_when_propagated_then_ordered_errors_and_wrap_
     errors::<f64>();
     errors::<f32>();
 }
+
+
+fn large_angles<T: Float>() {
+    let angle = T::MAX / T::from(7);
+    let c = Classical { raan: angle, argp: -angle, ..elements() };
+    let out = propagate_j2_secular(c, T::ZERO, T::ONE, T::ZERO, T::ONE).unwrap();
+    for (got, input) in [(out.raan, angle), (out.argp, -angle)] {
+        assert!(got >= T::ZERO && got < T::TAU);
+        assert!((got.sin() - input.sin()).to_f64().abs() <= 128.0 * T::EPSILON.to_f64());
+        assert!((got.cos() - input.cos()).to_f64().abs() <= 128.0 * T::EPSILON.to_f64());
+    }
+}
+
+#[test]
+fn given_large_finite_angles_when_reduced_then_phase_and_ranges_hold() {
+    large_angles::<f64>();
+    large_angles::<f32>();
+}
