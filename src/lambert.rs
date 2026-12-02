@@ -455,3 +455,114 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
     }
     Ok(())
 }
+
+/// Semi-major axis and flight time of the minimum-energy zero-revolution transfer.
+///
+/// # Usage
+///
+/// Positions use length unit `L`; positive `mu` uses `L^3/t^2`. Returns `(a_m, t_m)`
+/// in `L` and `t`. Direction selects angular momentum about z, as in [`lambert`].
+/// With chord `c` and semiperimeter `s`, `a_m=s/2` and
+/// `t_m=sqrt(s^3/(8 mu)) (pi-beta+sin(beta))`, with signed Lagrange angle beta.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite or zero positions, then nonpositive or
+/// nonfinite `mu`, in argument order. [`Error::NoValue`] for collinear endpoints
+/// or unrepresentable intermediate values or results.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::{Direction, lambert::lambert_min_energy};
+/// let (axis, time) = lambert_min_energy([1.0_f64, 0.0, 0.0],
+///     [0.0, 1.0, 0.0], 1.0, Direction::Prograde).unwrap();
+/// assert!(axis > 0.0 && time > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`lambert_parabolic_time`] gives the zero-energy threshold; [`lambert`] gives velocities.
+pub fn lambert_min_energy<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    mu: T,
+    direction: Direction,
+) -> Result<(T, T), Error> {
+    let (s, difference, sign) = bound_geometry(r1, r2, mu, direction)?;
+    let axis = s * T::HALF;
+    let beta = sign * T::TWO * (difference / s).sqrt().asin();
+    let time = axis * (axis / mu).sqrt() * (T::PI - beta + beta.sin());
+    Ok((value(axis)?, value(time)?))
+}
+
+/// Flight time at the parabolic (zero-energy) transfer threshold.
+///
+/// # Usage
+///
+/// Positions use length unit `L`; positive `mu` uses `L^3/t^2`. Returns time in `t`.
+/// Direction selects angular momentum about z, as in [`lambert`]. The Euler form
+/// is `sqrt(2/mu) (s^(3/2)-sign (s-c)^(3/2))/3`. The difference `s-c` is evaluated
+/// without subtracting nearly equal lengths.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite or zero positions, then nonpositive or
+/// nonfinite `mu`, in argument order. [`Error::NoValue`] for collinear endpoints
+/// or unrepresentable intermediate values or results.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::{Direction, lambert::lambert_parabolic_time};
+/// let time = lambert_parabolic_time([1.0_f64, 0.0, 0.0],
+///     [0.0, 1.0, 0.0], 1.0, Direction::Prograde).unwrap();
+/// assert!(time > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`lambert_min_energy`] gives the minimum-energy ellipse; [`lambert`] gives velocities.
+pub fn lambert_parabolic_time<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    mu: T,
+    direction: Direction,
+) -> Result<T, Error> {
+    let (s, difference, sign) = bound_geometry(r1, r2, mu, direction)?;
+    value(T::TWO.sqrt() * (s * (s / mu).sqrt()
+        - sign * difference * (difference / mu).sqrt()) / T::from(3))
+}
+
+/// Semiperimeter, stable s-c, and the sign of the selected Lagrange angle.
+fn bound_geometry<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    mu: T,
+    direction: Direction,
+) -> Result<(T, T, T), Error> {
+    check_inputs(r1, r2, T::ONE, mu)?;
+    let n1 = value(norm(r1))?;
+    let n2 = value(norm(r2))?;
+    let cr = cross(r1, r2);
+    let cr_norm = value(norm(cr))?;
+    if cr_norm == T::ZERO {
+        return Err(no_value("collinear positions do not fix a transfer plane"));
+    }
+    let [_, _, cr_z] = cr;
+    let product = value(dot(r1, r2))?;
+    let theta = cr_norm.atan2(product);
+    let sign = if (cr_z >= T::ZERO) == (direction == Direction::Prograde) {
+        T::ONE
+    } else {
+        -T::ONE
+    };
+    let half_cos = if product < T::ZERO {
+        (cr_norm.atan2(-product) * T::HALF).sin()
+    } else {
+        (theta * T::HALF).cos()
+    };
+    let perimeter = value(n1 + n2 + norm(sub(r2, r1)))?;
+    let difference = value(T::TWO * (n1 / perimeter) * half_cos * n2 * half_cos)?;
+    Ok((perimeter * T::HALF, difference, sign))
+}
