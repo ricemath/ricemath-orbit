@@ -22,6 +22,7 @@ func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, direction Direction, revs uin
 }
 
 type lambertEquation[T Float] struct {
+	lambertChecked[T]
 	radii, a, sqrtMu, tof, y0 T
 	short                     bool
 }
@@ -44,8 +45,8 @@ func (c *lambertChecked[T]) take(v T, err error) T {
 	return v
 }
 
-func (q lambertEquation[T]) sample(coordinate T) (T, T, error) {
-	var c lambertChecked[T]
+func (q *lambertEquation[T]) sample(coordinate T) (T, T) {
+	c := &q.lambertChecked
 	psi := q.psi(coordinate)
 	c2, c3 := c.take(StumpffC2(psi)), c.take(StumpffC3(psi))
 	b, y := sqrt(T(2))*q.a, coordinate
@@ -53,7 +54,7 @@ func (q lambertEquation[T]) sample(coordinate T) (T, T, error) {
 		y = c.take(value(q.y0 + T(b*psi*c.take(StumpffC2(psi/4))/4)))
 	}
 	if y < 0 {
-		return y, -q.tof, c.err
+		return y, -q.tof
 	}
 	chi := sqrt(y / c2)
 	time := T(chi*chi*chi*c3) + T(q.a*sqrt(y))
@@ -64,145 +65,110 @@ func (q lambertEquation[T]) sample(coordinate T) (T, T, error) {
 		time = sqrt(y) * numerator / (2 * sqrt(T(2)) * h * h * h)
 	}
 	residual := c.take(value(time/q.sqrtMu - q.tof))
-	return y, residual, c.err
+	return y, residual
 }
 
-func (q lambertEquation[T]) multiSample(psi T) (T, T, error) {
-	var c lambertChecked[T]
+func (q *lambertEquation[T]) multiSample(psi T) (T, T) {
+	c := &q.lambertChecked
 	c2, c3 := c.take(StumpffC2(psi)), c.take(StumpffC3(psi))
 	y := q.radii + T(q.a*(T(psi*c3)-1)/sqrt(c2))
 	chi := sqrt(y / c2)
 	c.take(value(y))
 	residual := c.take(value((T(chi*chi*chi*c3)+T(q.a*sqrt(y)))/q.sqrtMu - q.tof))
-	return y, residual, c.err
+	return y, residual
 }
 
-func (q lambertEquation[T]) slope(psi T) (T, error) {
-	var c lambertChecked[T]
+func (q *lambertEquation[T]) slope(psi T) T {
+	c := &q.lambertChecked
 	c2, c3 := c.take(StumpffC2(psi)), c.take(StumpffC3(psi))
-	y, _, err := q.multiSample(psi)
-	c.take(0, err)
+	y, _ := q.multiSample(psi)
 	d2, d3 := (1-T(psi*c3)-T(2*c2))/(2*psi), (c2-T(3*c3))/(2*psi)
 	dy, chi := q.a*sqrt(c2)/4, sqrt(y/c2)
 	v := c.take(value(T(chi*chi*chi*(d3+T(3*T(0.5)*c3*(dy/y-d2/c2)))) + T(q.a*dy/(2*sqrt(y)))))
-	return v, c.err
+	return v
 }
 
-func (q lambertEquation[T]) solveMulti(revs uint32, right bool) (T, error) {
-	n := T(T(revs>>16)*65536) + T(revs&65535)
-	limit := T(4) * T(math.Pi) * T(math.Pi)
-	low, high := limit*n*n, limit*T(n+1)*T(n+1)
-	if high-low <= 16*epsilon[T]()*high {
-		return 0, noValue("revolution interval is not representable")
-	}
-	lo, hi := low, high
+// bisect resolves a monotonic function to adjacent coordinates. Only time
+// roots stop at exact zero; locating the minimum keeps the derivative bracket.
+func (q *lambertEquation[T]) bisect(lo, hi T, increasing, root bool, f func(T) T) (T, T) {
 	for range 300 {
 		mid := lo + T((hi-lo)*T(0.5))
-		if mid <= lo || mid >= hi {
-			break
+		if mid <= lo || mid >= hi || q.err != nil {
+			return lo, hi
 		}
-		slope, e := q.slope(mid)
-		if e != nil {
-			return 0, e
+		r := f(mid)
+		if root && r == 0 {
+			return mid, mid
 		}
-		if slope < 0 {
+		if (r < 0) == increasing {
 			lo = mid
 		} else {
 			hi = mid
 		}
 	}
-	minimum := lo + T((hi-lo)*T(0.5))
-	_, residual, e := q.multiSample(minimum)
-	if e != nil {
-		return 0, e
+	if root {
+		q.take(0, &NoConvergenceError{Reason: "multi-revolution Lambert time equation"})
 	}
+	return lo, hi
+}
+
+func (q *lambertEquation[T]) solveMulti(revs uint32, right bool) T {
+	n := T(T(revs>>16)*65536) + T(revs&65535)
+	limit := T(4) * T(math.Pi) * T(math.Pi)
+	low, high := limit*n*n, limit*T(n+1)*T(n+1)
+	if high-low <= 16*epsilon[T]()*high {
+		return q.take(0, noValue("revolution interval is not representable"))
+	}
+	lo, hi := q.bisect(low, high, true, false, q.slope)
+	minimum := lo + T((hi-lo)*T(0.5))
+	_, residual := q.multiSample(minimum)
 	if residual > 0 {
-		return 0, noValue("time below multi-revolution minimum")
+		return q.take(0, noValue("time below multi-revolution minimum"))
 	}
 	if residual == 0 {
-		return minimum, nil
+		return minimum
 	}
 	lo, hi = low, minimum
 	if right {
 		lo, hi = minimum, high
 	}
-	for range 300 {
-		mid := lo + T((hi-lo)*T(0.5))
-		if mid <= lo || mid >= hi {
-			return q.multiEndpoint(lo, hi, low, high)
-		}
-		_, residual, e := q.multiSample(mid)
-		if e != nil {
-			return 0, e
-		}
-		if residual == 0 {
-			return mid, nil
-		}
-		if (residual < 0) == right {
-			lo = mid
-		} else {
-			hi = mid
-		}
-	}
-	return 0, &NoConvergenceError{Reason: "multi-revolution Lambert time equation"}
-}
-
-func (q lambertEquation[T]) multiEndpoint(lo, hi, low, high T) (T, error) {
+	lo, hi = q.bisect(lo, hi, right, true, func(x T) T { _, r := q.multiSample(x); return r })
 	if lo <= low {
-		return hi, nil
+		return hi
 	}
 	if hi >= high {
-		return lo, nil
+		return lo
 	}
-	_, a, e := q.multiSample(lo)
-	if e != nil {
-		return 0, e
-	}
-	_, b, e := q.multiSample(hi)
-	if e != nil {
-		return 0, e
-	}
-	if abs(a) < abs(b) {
-		return lo, nil
-	}
-	return hi, nil
+	_, a := q.multiSample(lo)
+	_, b := q.multiSample(hi)
+	return lambertCloser(lo, hi, a, b)
 }
 
-func (q lambertEquation[T]) bracket() (T, T, error) {
+func lambertCloser[T Float](lo, hi, a, b T) T {
+	if abs(a) < abs(b) {
+		return lo
+	}
+	return hi
+}
+
+func (q *lambertEquation[T]) solve() T {
 	limit := T(4) * T(math.Pi) * T(math.Pi)
 	hi, lo := limit*T(1-epsilon[T]()), -limit
 	if q.short {
 		hi, lo = q.y0, 0
 	}
-	for step := 0; step < 2000; step++ {
-		_, r, e := q.sample(lo)
-		if e != nil {
-			return 0, 0, e
-		}
+	for step := 0; step < 2000 && q.err == nil; step++ {
+		_, r := q.sample(lo)
 		if r <= 0 {
 			break
 		}
 		if step == 1999 {
-			return 0, 0, noValue("Lambert time bracket limit")
+			q.take(0, noValue("Lambert time bracket limit"))
 		}
 		lo *= 2
 	}
-	return lo, hi, nil
-}
-
-func (q lambertEquation[T]) solve() (T, error) {
-	lo, hi, e := q.bracket()
-	if e != nil {
-		return 0, e
-	}
-	_, lr, e := q.sample(lo)
-	if e != nil {
-		return 0, e
-	}
-	_, hr, e := q.sample(hi)
-	if e != nil {
-		return 0, e
-	}
+	_, lr := q.sample(lo)
+	_, hr := q.sample(hi)
 	lower, upper := [3]T{lo, lr, lr}, [3]T{hi, hr, hr}
 	previous, hadPrevious := false, false
 	for range 300 {
@@ -212,24 +178,17 @@ func (q lambertEquation[T]) solve() (T, error) {
 			tiny = T(math.Float32frombits(0x00800000))
 		}
 		magnitude := fmax(fmax(abs(lower[0]), abs(upper[0])), tiny)
-		if width <= 2*epsilon[T]()*magnitude {
-			if abs(lower[1]) < abs(upper[1]) {
-				return lower[0], nil
-			}
-			return upper[0], nil
+		if width <= 2*epsilon[T]()*magnitude || q.err != nil {
+			return lambertCloser(lower[0], upper[0], lower[1], upper[1])
 		}
-		candidate := -lower[2] / (upper[2] - lower[2])
-		fraction := T(0.5)
+		candidate, fraction := -lower[2]/(upper[2]-lower[2]), T(0.5)
 		if candidate > T(1)/10 && candidate < T(9)/10 {
 			fraction = candidate
 		}
 		coordinate := lower[0] + T(fraction*width)
-		_, r, e := q.sample(coordinate)
-		if e != nil {
-			return 0, e
-		}
+		_, r := q.sample(coordinate)
 		if r == 0 {
-			return coordinate, nil
+			return coordinate
 		}
 		isLower := r < 0
 		replaced, retained := &upper, &lower
@@ -244,46 +203,34 @@ func (q lambertEquation[T]) solve() (T, error) {
 		}
 		previous, hadPrevious = isLower, true
 	}
-	return 0, &NoConvergenceError{Reason: "Lambert time equation"}
+	return q.take(0, &NoConvergenceError{Reason: "Lambert time equation"})
 }
 
 func lambertCheck[T Float](r1, r2 [3]T, tof, mu T) error {
-	for i, r := range [2][3]T{r1, r2} {
-		if !isFinite(r[0]) || !isFinite(r[1]) || !isFinite(r[2]) || r == [3]T{} {
-			return invalid([2]string{"r1", "r2"}[i], "must have finite parts and be nonzero")
-		}
-	}
-	for i, x := range [2]T{tof, mu} {
-		if !isFinite(x) || x <= 0 {
-			return invalid([2]string{"tof", "mu"}[i], "must be finite and greater than 0")
-		}
-	}
-	return nil
+	return firstError(checkVector("r1", r1), checkVector("r2", r2), checkPositive("tof", tof), checkPositive("mu", mu))
 }
 
 type lambertGeometry[T Float] struct {
+	lambertChecked[T]
 	n1, n2, crNorm, product, halfCos, a, y0 T
 	cr                                      [3]T
 	short                                   bool
 }
 
-func lambertEndpoints[T Float](r1, r2 [3]T, d Direction) (lambertGeometry[T], error) {
-	var c lambertChecked[T]
-	g := lambertGeometry[T]{n1: c.take(value(Norm(r1))), n2: c.take(value(Norm(r2))), cr: Cross(r1, r2)}
+func lambertEndpoints[T Float](r1, r2 [3]T, d Direction, err error) lambertGeometry[T] {
+	g := lambertGeometry[T]{lambertChecked: lambertChecked[T]{err}}
+	c := &g.lambertChecked
+	g.n1, g.n2, g.cr = c.take(value(Norm(r1))), c.take(value(Norm(r2))), Cross(r1, r2)
 	g.crNorm = c.take(value(Norm(g.cr)))
 	if g.crNorm == 0 && c.err == nil {
 		c.err = noValue("collinear positions do not fix a transfer plane")
 	}
 	g.product = c.take(value(Dot(r1, r2)))
 	g.short = (g.cr[2] >= 0) == (d == DirectionPrograde)
-	return g, c.err
+	return g
 }
 
-func lambertGeometryOf[T Float](r1, r2 [3]T, d Direction) (lambertGeometry[T], error) {
-	g, e := lambertEndpoints(r1, r2, d)
-	if e != nil {
-		return g, e
-	}
+func (g *lambertGeometry[T]) transfer() {
 	theta := atan2(g.crNorm, g.product)
 	tm := T(-1)
 	if g.short {
@@ -294,54 +241,34 @@ func lambertGeometryOf[T Float](r1, r2 [3]T, d Direction) (lambertGeometry[T], e
 		g.halfCos = sin(atan2(g.crNorm, -g.product) / 2)
 	}
 	rootProduct := sqrt(g.n1 * g.n2)
-	g.a, e = value(tm * sqrt(T(2)) * rootProduct * g.halfCos)
-	if e != nil {
-		return g, e
-	}
+	g.a = g.take(value(tm * sqrt(T(2)) * rootProduct * g.halfCos))
 	radialDifference := sqrt(g.n1) - sqrt(g.n2)
 	quarterSin := sin(theta / 4)
 	g.y0 = g.n1 + g.n2 + T(2*rootProduct*g.halfCos)
 	if tm > 0 {
 		g.y0 = T(radialDifference*radialDifference) + T(4*rootProduct*quarterSin*quarterSin)
 	}
-	return g, nil
 }
 
 func lambertTransfer[T Float](r1, r2 [3]T, tof, mu T, d Direction, revs uint32, right bool) (Lambert[T], error) {
-	var zero Lambert[T]
-	if e := lambertCheck(r1, r2, tof, mu); e != nil {
-		return zero, e
-	}
-	g, e := lambertGeometryOf(r1, r2, d)
-	if e != nil {
-		return zero, e
-	}
-	radii, e := value(g.n1 + g.n2)
-	if e != nil {
-		return zero, e
-	}
-	q := lambertEquation[T]{radii: radii, a: g.a, sqrtMu: sqrt(mu), tof: tof, y0: g.y0}
+	g := lambertEndpoints(r1, r2, d, lambertCheck(r1, r2, tof, mu))
+	g.transfer()
+	q := lambertEquation[T]{lambertChecked: g.lambertChecked, radii: g.take(value(g.n1 + g.n2)), a: g.a, sqrtMu: sqrt(mu), tof: tof, y0: g.y0}
+	q.err = g.err
 	var coordinate, y T
 	if revs > 0 {
-		coordinate, e = q.solveMulti(revs, right)
-		if e == nil {
-			y, _, e = q.multiSample(coordinate)
-		}
+		coordinate = q.solveMulti(revs, right)
+		y, _ = q.multiSample(coordinate)
 	} else {
 		if g.a > 0 {
-			_, residual, sampleErr := q.sample(0)
-			if sampleErr != nil {
-				return zero, sampleErr
-			}
+			_, residual := q.sample(0)
 			q.short = residual > 0
 		}
-		coordinate, e = q.solve()
-		if e == nil {
-			y, _, e = q.sample(coordinate)
-		}
+		coordinate = q.solve()
+		y, _ = q.sample(coordinate)
 	}
-	if e != nil {
-		return zero, e
+	if q.err != nil {
+		return Lambert[T]{}, q.err
 	}
 	return lambertVelocities(r1, r2, mu, g, q.psi(coordinate), y, revs > 0)
 }
@@ -367,19 +294,9 @@ func lambertVelocities[T Float](r1, r2 [3]T, mu T, b lambertGeometry[T], psi, y 
 	} else {
 		v1 = Sub(r2, Scale(1-y/b.n1, r1))
 		v2 = Sub(Scale(1-y/b.n2, r2), r1)
-		for i := range v1 {
-			v1[i] /= g
-			v2[i] /= g
-		}
+		v1, v2 = divideVector(v1, g), divideVector(v2, g)
 	}
-	for _, v := range [2][3]T{v1, v2} {
-		for _, x := range v {
-			if _, e := value(x); e != nil {
-				return Lambert[T]{}, e
-			}
-		}
-	}
-	return Lambert[T]{V1: v1, V2: v2}, nil
+	return Lambert[T]{V1: v1, V2: v2}, firstError(finiteResults(v1[0], v1[1], v1[2]), finiteResults(v2[0], v2[1], v2[2]))
 }
 
 // LambertMinEnergy returns a_m=s/2 in L and t_m=a_m*sqrt(a_m/mu)*factor
@@ -424,20 +341,14 @@ func LambertParabolicTime[T Float](r1, r2 [3]T, mu T, direction Direction) (T, e
 }
 
 func lambertBoundGeometry[T Float](r1, r2 [3]T, mu T, d Direction) (T, T, T, bool, error) {
-	if e := lambertCheck(r1, r2, 1, mu); e != nil {
-		return 0, 0, 0, false, e
-	}
-	g, e := lambertEndpoints(r1, r2, d)
-	if e != nil {
-		return 0, 0, 0, false, e
-	}
+	g := lambertEndpoints(r1, r2, d, lambertCheck(r1, r2, 1, mu))
 	n1, n2, crNorm, product, short := g.n1, g.n2, g.crNorm, g.product, g.short
 	acuteHalf := atan2(crNorm, abs(product)) * T(0.5)
 	halfCos := cos(acuteHalf)
 	if product < 0 {
 		halfCos = sin(acuteHalf)
 	}
-	var c lambertChecked[T]
+	c := &g.lambertChecked
 	chord := c.take(value(Norm(Sub(r2, r1))))
 	perimeter := c.take(value(n1 + n2 + chord))
 	difference := c.take(value(2 * (n1 / perimeter) * halfCos * n2 * halfCos))
