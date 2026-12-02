@@ -3,27 +3,6 @@
 use ricemath_orbit::classical::{flight_path_angle, radius_at_true, speed_at_true, true_at_radius};
 use ricemath_orbit::{Classical, Error, Float, classical_to_state};
 
-#[test]
-fn circular_point() -> Result<(), Error> {
-    assert_eq!(
-        flight_path_angle(0.0_f64, 0.7)?.to_bits(),
-        0.0_f64.to_bits()
-    );
-    assert_eq!(
-        radius_at_true(2.0_f64, 0.0, 0.7)?.to_bits(),
-        2.0_f64.to_bits()
-    );
-    assert_eq!(
-        speed_at_true(2.0_f64, 0.0, 0.7, 8.0)?.to_bits(),
-        2.0_f64.to_bits()
-    );
-    assert!(matches!(
-        true_at_radius(2.0_f64, 0.0, 2.0),
-        Err(Error::NoValue { .. })
-    ));
-    Ok(())
-}
-
 fn evaluate<T: Float>(function: &str, a: [T; 4]) -> Result<T, Error> {
     let [a1, a2, a3, a4] = a;
     match function {
@@ -146,6 +125,23 @@ fn replay_f32() -> Result<(), String> {
 }
 
 fn properties<T: Float>() -> Result<(), Error> {
+    assert_eq!(
+        flight_path_angle(0.0_f64, 0.7)?.to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        radius_at_true(2.0_f64, 0.0, 0.7)?.to_bits(),
+        2.0_f64.to_bits()
+    );
+    assert_eq!(
+        speed_at_true(2.0_f64, 0.0, 0.7, 8.0)?.to_bits(),
+        2.0_f64.to_bits()
+    );
+    assert!(matches!(
+        true_at_radius(2.0_f64, 0.0, 2.0),
+        Err(Error::NoValue { .. })
+    ));
+
     for e in [
         T::ONE / T::from(10_000),
         T::HALF,
@@ -213,9 +209,6 @@ fn domains<T: Float>() {
                 Err(Error::InvalidInput { name: actual, .. }) if actual == *name));
         }
     }
-}
-
-fn conic_domain_limits<T: Float>() {
     for nu in [T::PI, -T::PI] {
         assert!(matches!(
             flight_path_angle(T::ONE, nu),
@@ -249,14 +242,9 @@ fn conic_domain_limits<T: Float>() {
 }
 
 #[test]
-fn properties_f64() -> Result<(), Error> {
+fn properties_both_precisions() -> Result<(), Error> {
     domains::<f64>();
-    conic_domain_limits::<f64>();
-    properties::<f64>()
-}
-#[test]
-fn properties_f32() -> Result<(), Error> {
     domains::<f32>();
-    conic_domain_limits::<f32>();
+    properties::<f64>()?;
     properties::<f32>()
 }

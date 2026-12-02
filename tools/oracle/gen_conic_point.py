@@ -1,7 +1,6 @@
 """Generate conic-point O/S/X references without calling the crate."""
 from __future__ import annotations
 
-import argparse
 import importlib.metadata
 import importlib.util
 import pathlib
@@ -10,12 +9,16 @@ import platform
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "formulas", pathlib.Path(__file__).with_name("formulas.py"))
-assert SPEC is not None
-assert SPEC.loader is not None
-FORMULAS = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(FORMULAS)
+MODULES = {}
+for name in ("formulas", "gen_delaunay"):
+    spec = importlib.util.spec_from_file_location(
+        name, pathlib.Path(__file__).with_name(f"{name}.py"))
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    MODULES[name] = module
+FORMULAS = MODULES["formulas"]
 mp = FORMULAS.mp
 NAMES = ("flight_path_angle", "radius_at_true", "speed_at_true", "true_at_radius")
 
@@ -30,52 +33,6 @@ def oracle(kind: int, a: list) -> mp.mpf:
         return mp.acos((p / nu - 1) / e)
     d = 1 + e * mp.cos(nu)
     return p / d if kind == 1 else mp.sqrt(mu / p) * mp.hypot(d, e * mp.sin(nu))
-
-
-def state_check(kind: int, a: list, expected: mp.mpf) -> None:
-    """Verify the value through a rotated classical Cartesian state, route S."""
-    p, e, nu, mu = ([mp.mpf(3), *a[:2], mp.mpf(7)] if kind == 0 else a)
-    if kind == 3:
-        nu = expected
-    el = dict(zip(("p", "e", "i", "raan", "argp", "nu"),
-                  (p, e, mp.mpf("0.4"), mp.mpf("0.7"), mp.mpf("0.2"), nu), strict=True))
-    state = FORMULAS.o_classical_to_state(el, mu)
-    r = [state[k] for k in ("r_x", "r_y", "r_z")]
-    v = [state[k] for k in ("v_x", "v_y", "v_z")]
-    if kind == 3:
-        el["nu"] = mp.mpf(0)
-        peri = FORMULAS.o_classical_to_state(el, mu)
-        axis = [peri[k] for k in ("r_x", "r_y", "r_z")]
-        check = mp.atan2(FORMULAS.norm(FORMULAS.cross(axis, r)), FORMULAS.dot(axis, r))
-        assert abs(FORMULAS.norm(r) - a[2]) <= mp.mpf("1e-40") * a[2]
-    else:
-        check = (mp.atan2(FORMULAS.dot(r, v), FORMULAS.norm(FORMULAS.cross(r, v)))
-                 if kind == 0 else FORMULAS.norm(r if kind == 1 else v))
-    assert abs(check - expected) <= mp.mpf("1e-40") * max(1, abs(expected))
-
-
-def row(kind: int, a: list) -> str:
-    """Compute a condition scale by central differences, and verify O against S."""
-    o = oracle(kind, a)
-    state_check(kind, a, o)
-    scale = abs(o)
-    for index, arg in enumerate(a[:2] if kind == 0 else a[:3] if kind != 2 else a):
-        step = mp.mpf("1e-20") * max(1, abs(arg))
-        lo, hi = a.copy(), a.copy()
-        lo[index] -= step
-        hi[index] += step
-        scale += abs(arg * (oracle(kind, hi) - oracle(kind, lo)) / (2 * step))
-    p, e, nu, mu = map(float, a)
-    if kind == 0:
-        x = float(np.arctan2(p * np.sin(e), 1 + p * np.cos(e)))
-    elif kind == 3:
-        x = float(np.arccos((p / nu - 1) / e))
-    else:
-        d = 1 + e * np.cos(nu)
-        x = float(p / d if kind == 1 else np.sqrt(mu / p) * np.hypot(d, e * np.sin(nu)))
-    xtext = str(x) if np.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale else "-"
-    return "\t".join([NAMES[kind], "-", *map(str, a), "-", mp.nstr(o, 65),
-                      mp.nstr(scale, 65), "32", xtext])
 
 
 def generate(date: str, *, single: bool) -> None:
@@ -97,11 +54,49 @@ def generate(date: str, *, single: bool) -> None:
             factors = ("0.05", "0.3", "0.6", "0.9", "0.999") if kind == 3 else (
                 "-0.99", "-0.4", "0", "0.5", "0.999")
             for index, factor in enumerate(factors):
+                e = mp.mpf(e_text)
                 p, nu, mu = mp.mpf(1 + 1700 * index), limit * mp.mpf(factor), mp.mpf("398600.4418")
                 a = ([e, nu, mp.mpf(0), mp.mpf(0)] if kind == 0 else
                      [p, e, p / (1 + e * mp.cos(nu)) if kind == 3 else nu, mu])
                 rounded = [mp.mpf(float(np.float32(float(v))) if single else float(v)) for v in a]
-                output.append(row(kind, rounded))
+                a = rounded
+                o = oracle(kind, a)
+                p, e, nu, mu = ([mp.mpf(3), *a[:2], mp.mpf(7)] if kind == 0 else a)
+                if kind == 3:
+                    nu = o
+                el = dict(zip(("p", "e", "i", "raan", "argp", "nu"),
+                              (p, e, mp.mpf("0.4"), mp.mpf("0.7"), mp.mpf("0.2"), nu), strict=True))
+                state = FORMULAS.o_classical_to_state(el, mu)
+                r = [state[k] for k in ("r_x", "r_y", "r_z")]
+                v = [state[k] for k in ("v_x", "v_y", "v_z")]
+                if kind == 3:
+                    el["nu"] = mp.mpf(0)
+                    peri = FORMULAS.o_classical_to_state(el, mu)
+                    axis = [peri[k] for k in ("r_x", "r_y", "r_z")]
+                    check = mp.atan2(FORMULAS.norm(FORMULAS.cross(axis, r)), FORMULAS.dot(axis, r))
+                    assert abs(FORMULAS.norm(r) - a[2]) <= mp.mpf("1e-40") * a[2]
+                else:
+                    check = (mp.atan2(FORMULAS.dot(r, v), FORMULAS.norm(FORMULAS.cross(r, v)))
+                             if kind == 0 else FORMULAS.norm(r if kind == 1 else v))
+                assert abs(check - o) <= mp.mpf("1e-40") * max(1, abs(o))
+                scale = abs(o)
+                for index, arg in enumerate(a[:2] if kind == 0 else a[:3] if kind != 2 else a):
+                    step = mp.mpf("1e-20") * max(1, abs(arg))
+                    lo, hi = a.copy(), a.copy()
+                    lo[index] -= step
+                    hi[index] += step
+                    scale += abs(arg * (oracle(kind, hi) - oracle(kind, lo)) / (2 * step))
+                p, e, nu, mu = map(float, a)
+                if kind == 0:
+                    x = float(np.arctan2(p * np.sin(e), 1 + p * np.cos(e)))
+                elif kind == 3:
+                    x = float(np.arccos((p / nu - 1) / e))
+                else:
+                    d = 1 + e * np.cos(nu)
+                    x = float(p / d if kind == 1 else np.sqrt(mu / p) * np.hypot(d, e * np.sin(nu)))
+                xtext = str(x) if np.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale else "-"
+                output.append("\t".join([NAMES[kind], "-", *map(str, a), "-", mp.nstr(o, 65),
+                                         mp.nstr(scale, 65), "32", xtext]))
     error_cases = (
         (("-1 0 0 0", "e"), ("0 nan 0 0", "nu"), ("2 3 0 0", "NoValue")),
         (("0 0 0 0", "p"), ("1 -1 0 0", "e"), ("1 0 nan 0", "nu"),
@@ -119,9 +114,8 @@ def generate(date: str, *, single: bool) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    args = parser.parse_args()
-    with mp.workdps(60):
-        generate(args.date, single=False)
-        generate(args.date, single=True)
+    # Reuse the established date argument and dual-precision generator driver.
+    driver = MODULES["gen_delaunay"]
+    driver.__doc__ = __doc__
+    driver.generate = generate
+    driver.main()
