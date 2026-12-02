@@ -128,6 +128,12 @@ Route S independently checks oracle values; propagation includes numerical integ
 Route X supplies numpy/scipy float64 checks for 2,055 `f64` rows and 1,763 `f32` rows; coverage is partial and absent for some functions.
 Route P tests round trips, conservation laws and limit relations; see [the Rust tests](tests/) and [validation route definitions](PLAN.md#sources-and-validation-routes).
 
+## C library
+
+The C library `capi/` exposes every function to C with the bits of the Rust result,
+a generated header and a `no_std` static library. It uses `unsafe` only at the C boundary;
+the Rust crate has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 [The specs](spec/) record these citations with `read: none`; source locators are `missing`

@@ -48,7 +48,7 @@ Adjustments to the plan row ASTRO-2 (2026-12-01, the seed's recommendation; the 
 
 Later, not in 0.1: Izzo and Gooding Lambert with multiple revolutions, Cowell propagation with
 perturbations, porkchop grids, more element sets, mean/osculating conversions, the Python package (its own
-repository), a C ABI and other languages, a comparison with poliastro or published test cases, the platform
+repository), other languages, a comparison with poliastro or published test cases, the platform
 matrix of the owner decision of 2026-11-28.
 
 ## Design points
@@ -120,6 +120,7 @@ method used. The owner then decides on a new generator run.
 | J2-SECULAR-RATES | `j2`: 2 functions | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all seven rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 28 functions in f64 and f32, error details, generated header, no_std static library, fixture replay through C, input checks, C test, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file (disjoint
 files), so the seven function rows run in parallel without conflicts. A row may call the seed modules; no
