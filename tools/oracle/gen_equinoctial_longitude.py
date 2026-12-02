@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import importlib
 import pathlib
 import platform
@@ -71,12 +70,10 @@ def cases() -> Iterator[tuple[str, tuple, str]]:
         for f, g in ((1, 0), (0, -1), (0.8, 0.8), (1e30, 1e30)):
             yield function, (f, g, 0.4), "e"
 
-
-
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
+    if len(sys.argv) != 3 or sys.argv[1] != "--date":
+        sys.exit("usage: gen_equinoctial_longitude.py --date YYYY-MM-DD")
+    date = sys.argv[2]
     with mp.workdps(60):
         for dtype, name in (
             (np.float64, "equinoctial_longitude.tsv"),

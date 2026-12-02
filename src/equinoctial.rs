@@ -345,28 +345,19 @@ fn longitude_e<T: Float>(f: T, g: T, name: &'static str, angle: T) -> Result<T, 
 }
 
 /// Converts true longitude to mean longitude through eccentric longitude.
-///
 /// # Usage
-///
 /// Pass dimensionless `f = e cos(argp + raan)`, `g = e sin(argp + raan)`
 /// and any finite true longitude in radians. The result is in `[0, 2 pi)`.
-/// The circular limit is the reduced input longitude.
-///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for nonfinite `f` or `g`, then for
 /// `e = hypot(f, g) >= 1`, then for nonfinite `true_longitude`, in that order.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_orbit::equinoctial::mean_longitude_from_true;
 /// let mean = mean_longitude_from_true(0.0_f64, 0.0, 1.0).unwrap();
 /// assert!((mean - 1.0).abs() < 1e-15);
 /// ```
-///
 /// # See also
-///
 /// [`true_longitude_from_mean`] is the inverse.
 pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Result<T, Error> {
     let e = longitude_e(f, g, "true_longitude", true_longitude)?;
@@ -383,30 +374,22 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 }
 
 /// Solves `lambda = F - f sin(F) + g cos(F)` for eccentric longitude.
-///
 /// # Usage
-///
 /// Pass finite dimensionless `f`, `g` with `hypot(f, g) < 1` and any finite
 /// mean longitude in radians. The result is in `[0, 2 pi)`.
 /// Safeguarded Newton iteration uses `[lambda - e, lambda + e]` after
 /// reducing lambda; it takes at most 100 steps and needs no periapsis angle.
-///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for nonfinite `f` or `g`, then for
 /// invalid eccentricity, then for nonfinite `mean_longitude`.
 /// Returns [`Error::NoConvergence`] if 100 iterations do not converge.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_orbit::equinoctial::eccentric_longitude_from_mean;
 /// let eccentric = eccentric_longitude_from_mean(0.0_f64, 0.0, 1.0).unwrap();
 /// assert!((eccentric - 1.0).abs() < 1e-15);
 /// ```
-///
 /// # See also
-///
 /// [`true_longitude_from_mean`] returns true longitude from the same inputs.
 pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error> {
     let e = longitude_e(f, g, "mean_longitude", mean_longitude)?;
@@ -445,30 +428,22 @@ pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) ->
 }
 
 /// Converts mean longitude to true longitude on an ellipse.
-///
 /// # Usage
-///
 /// Pass finite dimensionless `f`, `g` with `hypot(f, g) < 1` and any finite
 /// mean longitude in radians. The result is in `[0, 2 pi)`, including for
 /// circular orbits. Eccentric longitude is solved first, then converted
 /// with `lp = atan2(g, f)` and the elliptic anomaly relation.
-///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for nonfinite `f` or `g`, then for
 /// invalid eccentricity, then for nonfinite `mean_longitude`.
 /// Returns [`Error::NoConvergence`] if the eccentric longitude solve fails.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_orbit::equinoctial::true_longitude_from_mean;
 /// let longitude = true_longitude_from_mean(0.0_f64, 0.0, 1.0).unwrap();
 /// assert!((longitude - 1.0).abs() < 1e-15);
 /// ```
-///
 /// # See also
-///
 /// [`mean_longitude_from_true`] converts back to mean longitude.
 pub fn true_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error> {
     let eccentric = eccentric_longitude_from_mean(f, g, mean_longitude)?;
