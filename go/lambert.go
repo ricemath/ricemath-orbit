@@ -34,79 +34,58 @@ func (q lambertEquation[T]) psi(coordinate T) T {
 	return -16 * h * h
 }
 
+// lambertChecked retains the first error from pure scalar evaluations.
+type lambertChecked[T Float] struct{ err error }
+
+func (c *lambertChecked[T]) take(v T, err error) T {
+	if c.err == nil {
+		c.err = err
+	}
+	return v
+}
+
 func (q lambertEquation[T]) sample(coordinate T) (T, T, error) {
+	var c lambertChecked[T]
 	psi := q.psi(coordinate)
-	c2, e := StumpffC2(psi)
-	if e != nil {
-		return 0, 0, e
-	}
-	c3, e := StumpffC3(psi)
-	if e != nil {
-		return 0, 0, e
-	}
-	b := sqrt(T(2)) * q.a
-	y := coordinate
+	c2, c3 := c.take(StumpffC2(psi)), c.take(StumpffC3(psi))
+	b, y := sqrt(T(2))*q.a, coordinate
 	if !q.short {
-		quarter, e := StumpffC2(psi / 4)
-		if e != nil {
-			return 0, 0, e
-		}
-		y, e = value(q.y0 + T(b*psi*quarter/4))
-		if e != nil {
-			return 0, 0, e
-		}
+		y = c.take(value(q.y0 + T(b*psi*c.take(StumpffC2(psi/4))/4)))
 	}
 	if y < 0 {
-		return y, -q.tof, nil
+		return y, -q.tof, c.err
 	}
 	chi := sqrt(y / c2)
 	time := T(chi*chi*chi*c3) + T(q.a*sqrt(y))
 	if psi < -1 && q.a < 0 {
 		s := sqrt(-psi)
-		h, c := sinh(s/2), cosh(s/2)
-		numerator := T(q.radii*(T(2*h*c)-s)) + T(b*(T(s*c)-2*h))
+		h, hcos := sinh(s/2), cosh(s/2)
+		numerator := T(q.radii*(T(2*h*hcos)-s)) + T(b*(T(s*hcos)-2*h))
 		time = sqrt(y) * numerator / (2 * sqrt(T(2)) * h * h * h)
 	}
-	residual, e := value(time/q.sqrtMu - q.tof)
-	return y, residual, e
+	residual := c.take(value(time/q.sqrtMu - q.tof))
+	return y, residual, c.err
 }
 
 func (q lambertEquation[T]) multiSample(psi T) (T, T, error) {
-	c2, e := StumpffC2(psi)
-	if e != nil {
-		return 0, 0, e
-	}
-	c3, e := StumpffC3(psi)
-	if e != nil {
-		return 0, 0, e
-	}
+	var c lambertChecked[T]
+	c2, c3 := c.take(StumpffC2(psi)), c.take(StumpffC3(psi))
 	y := q.radii + T(q.a*(T(psi*c3)-1)/sqrt(c2))
 	chi := sqrt(y / c2)
-	if _, e = value(y); e != nil {
-		return 0, 0, e
-	}
-	residual, e := value((T(chi*chi*chi*c3)+T(q.a*sqrt(y)))/q.sqrtMu - q.tof)
-	return y, residual, e
+	c.take(value(y))
+	residual := c.take(value((T(chi*chi*chi*c3)+T(q.a*sqrt(y)))/q.sqrtMu - q.tof))
+	return y, residual, c.err
 }
 
 func (q lambertEquation[T]) slope(psi T) (T, error) {
-	c2, e := StumpffC2(psi)
-	if e != nil {
-		return 0, e
-	}
-	c3, e := StumpffC3(psi)
-	if e != nil {
-		return 0, e
-	}
-	y, _, e := q.multiSample(psi)
-	if e != nil {
-		return 0, e
-	}
-	d2 := (1 - T(psi*c3) - T(2*c2)) / (2 * psi)
-	d3 := (c2 - T(3*c3)) / (2 * psi)
-	dy := q.a * sqrt(c2) / 4
-	chi := sqrt(y / c2)
-	return value(T(chi*chi*chi*(d3+T(3*T(0.5)*c3*(dy/y-d2/c2)))) + T(q.a*dy/(2*sqrt(y))))
+	var c lambertChecked[T]
+	c2, c3 := c.take(StumpffC2(psi)), c.take(StumpffC3(psi))
+	y, _, err := q.multiSample(psi)
+	c.take(0, err)
+	d2, d3 := (1-T(psi*c3)-T(2*c2))/(2*psi), (c2-T(3*c3))/(2*psi)
+	dy, chi := q.a*sqrt(c2)/4, sqrt(y/c2)
+	v := c.take(value(T(chi*chi*chi*(d3+T(3*T(0.5)*c3*(dy/y-d2/c2)))) + T(q.a*dy/(2*sqrt(y)))))
+	return v, c.err
 }
 
 func (q lambertEquation[T]) solveMulti(revs uint32, right bool) (T, error) {
@@ -288,31 +267,24 @@ type lambertGeometry[T Float] struct {
 	short                                   bool
 }
 
+func lambertEndpoints[T Float](r1, r2 [3]T, d Direction) (lambertGeometry[T], error) {
+	var c lambertChecked[T]
+	g := lambertGeometry[T]{n1: c.take(value(Norm(r1))), n2: c.take(value(Norm(r2))), cr: Cross(r1, r2)}
+	g.crNorm = c.take(value(Norm(g.cr)))
+	if g.crNorm == 0 && c.err == nil {
+		c.err = noValue("collinear positions do not fix a transfer plane")
+	}
+	g.product = c.take(value(Dot(r1, r2)))
+	g.short = (g.cr[2] >= 0) == (d == DirectionPrograde)
+	return g, c.err
+}
+
 func lambertGeometryOf[T Float](r1, r2 [3]T, d Direction) (lambertGeometry[T], error) {
-	var g lambertGeometry[T]
-	var e error
-	g.n1, e = value(Norm(r1))
-	if e != nil {
-		return g, e
-	}
-	g.n2, e = value(Norm(r2))
-	if e != nil {
-		return g, e
-	}
-	g.cr = Cross(r1, r2)
-	g.crNorm, e = value(Norm(g.cr))
-	if e != nil {
-		return g, e
-	}
-	if g.crNorm == 0 {
-		return g, noValue("collinear positions do not fix a transfer plane")
-	}
-	g.product, e = value(Dot(r1, r2))
+	g, e := lambertEndpoints(r1, r2, d)
 	if e != nil {
 		return g, e
 	}
 	theta := atan2(g.crNorm, g.product)
-	g.short = (g.cr[2] >= 0) == (d == DirectionPrograde)
 	tm := T(-1)
 	if g.short {
 		tm = 1
@@ -455,41 +427,19 @@ func lambertBoundGeometry[T Float](r1, r2 [3]T, mu T, d Direction) (T, T, T, boo
 	if e := lambertCheck(r1, r2, 1, mu); e != nil {
 		return 0, 0, 0, false, e
 	}
-	// Bounds need no transfer coefficient or y0: validate only their own intermediates.
-	n1, e := value(Norm(r1))
+	g, e := lambertEndpoints(r1, r2, d)
 	if e != nil {
 		return 0, 0, 0, false, e
 	}
-	n2, e := value(Norm(r2))
-	if e != nil {
-		return 0, 0, 0, false, e
-	}
-	cr := Cross(r1, r2)
-	crNorm, e := value(Norm(cr))
-	if e != nil {
-		return 0, 0, 0, false, e
-	}
-	if crNorm == 0 {
-		return 0, 0, 0, false, noValue("collinear positions do not fix a transfer plane")
-	}
-	product, e := value(Dot(r1, r2))
-	if e != nil {
-		return 0, 0, 0, false, e
-	}
-	short := (cr[2] >= 0) == (d == DirectionPrograde)
+	n1, n2, crNorm, product, short := g.n1, g.n2, g.crNorm, g.product, g.short
 	acuteHalf := atan2(crNorm, abs(product)) * T(0.5)
 	halfCos := cos(acuteHalf)
 	if product < 0 {
 		halfCos = sin(acuteHalf)
 	}
-	chord, e := value(Norm(Sub(r2, r1)))
-	if e != nil {
-		return 0, 0, 0, false, e
-	}
-	perimeter, e := value(n1 + n2 + chord)
-	if e != nil {
-		return 0, 0, 0, false, e
-	}
-	difference, e := value(2 * (n1 / perimeter) * halfCos * n2 * halfCos)
-	return perimeter * T(0.5), difference, chord, short, e
+	var c lambertChecked[T]
+	chord := c.take(value(Norm(Sub(r2, r1))))
+	perimeter := c.take(value(n1 + n2 + chord))
+	difference := c.take(value(2 * (n1 / perimeter) * halfCos * n2 * halfCos))
+	return perimeter * T(0.5), difference, chord, short, c.err
 }
