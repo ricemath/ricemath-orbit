@@ -4,7 +4,6 @@ import argparse
 import pathlib
 import re
 import sys
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = pathlib.Path("capi/include/ricemath_orbit.h")
 NAMES = {"State": "state", "Classical": "classical", "Equinoctial": "equinoctial",
@@ -34,9 +33,9 @@ extern "C" {
  * Directions: 0 prograde, 1 retrograde. Units: length L, time t, mu in L^3 / t^2; angles radians.
  * Status 0 writes *out; errors leave out untouched. out may equal an input struct of the same type.
  * Required null inputs/outputs give null_pointer; other pointers must be aligned and valid.
- * Arrays have 3 elements. Null detail is allowed and never gives null_pointer; success zeros it.
- * detail must not overlap another argument; one struct per call in progress. No state; calls may
- * run at the same time. Returned strings are static; do not free.
+ * Arrays have 3 elements. Null detail is allowed: never null_pointer. Success zeros the detail struct.
+ * detail must not overlap other arguments; one per call in progress. Calls have no state and may run
+ * concurrently. Returned strings are static; do not free.
  */"""
 
 
@@ -64,8 +63,8 @@ def split(text: str) -> list[str]:
 
 def ctype(rust: str) -> str:
     """Translate only supported ABI types, rejecting unknown Rust syntax."""
-    basic = {"f64": "double", "f32": "float", "i32": "int32_t", "u32": "uint32_t",
-             "u64": "uint64_t", "c_char": "char"}
+    basic = dict(zip(("f64", "f32", "i32", "u32", "u64", "c_char"),
+                     ("double", "float", "int32_t", "uint32_t", "uint64_t", "char"), strict=True))
     if rust in basic:
         return basic[rust]
     if pointer := re.fullmatch(r"\*(const|mut) (.+)", rust):
