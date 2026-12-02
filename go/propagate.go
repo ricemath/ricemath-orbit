@@ -175,14 +175,14 @@ func propagationState[T Float](s State[T], r0, mu, dt T) (State[T], error) {
 // r (finite, nonzero), v, dt, mu, then derived anomaly inputs in that order.
 // NoValueError reports overflow or zero output radius; NoConvergenceError reports the solver limit.
 func Propagate[T Float](state State[T], dt T, mu T) (State[T], error) {
-	if !finiteVector(state.R) {
-		return State[T]{}, invalid("r", "must be finite")
+	if err := checkVector("r", state.R); err != nil {
+		return State[T]{}, err
 	}
 	r0 := Norm(state.R)
 	if r0 == 0 {
 		return State[T]{}, invalid("r", "must not be the zero vector")
 	}
-	if err := firstError(inputError(finiteVector(state.V), "v", "must be finite"), checkFinite("dt", dt), checkPositive("mu", mu)); err != nil {
+	if err := firstError(checkVector("v", state.V), checkFinite("dt", dt), checkPositive("mu", mu)); err != nil {
 		return State[T]{}, err
 	}
 	if dt == 0 {
@@ -207,36 +207,6 @@ func secularSignedAngle[T Float](angle T) (T, error) {
 	return value(wrapped)
 }
 
-func secularPositiveAngle[T Float](angle T) (T, error) {
-	signed, err := secularSignedAngle(angle)
-	if err != nil {
-		return 0, err
-	}
-	positive := signed + T(0)
-	if signed < 0 {
-		positive = signed + T(2*math.Pi)
-	}
-	if positive >= T(2*math.Pi) {
-		return 0, nil
-	}
-	return positive, nil
-}
-
-func secularAdvanceAngle[T Float](angle, rate, dt T, positive bool) (T, error) {
-	delta, err := value(rate * dt)
-	if err != nil {
-		return 0, err
-	}
-	advanced, err := value(angle + delta)
-	if err != nil {
-		return 0, err
-	}
-	if positive {
-		return secularPositiveAngle(advanced)
-	}
-	return secularSignedAngle(advanced)
-}
-
 // PropagateJ2Secular advances elliptic mean elements by angle1=angle+rate*dt,
 // with NewJ2Rates and M1=M+meanAnomalyDot*dt converted back to true anomaly.
 // P and rEq use L, dt t, mu L³/t², angles radians, j2 dimensionless. P,E,I are kept.
@@ -248,34 +218,24 @@ func PropagateJ2Secular[T Float](elements Classical[T], dt T, mu T, j2 T, rEq T)
 	if err != nil {
 		return Classical[T]{}, err
 	}
-	a, err := value(c.P / ((1 - c.E) * (1 + c.E)))
-	if err != nil {
-		return Classical[T]{}, err
-	}
+	// take retains the first failure while composing the scalar operations.
+	var checked lambertChecked[T]
+	a := checked.take(value(c.P / ((1 - c.E) * (1 + c.E))))
 	rates, err := NewJ2Rates(a, c.E, c.I, mu, j2, rEq)
-	if err != nil {
-		return Classical[T]{}, err
+	checked.err = firstError(checked.err, err)
+	mean := checked.take(composeAnomaly(c.Nu, c.E, EccentricFromTrue[T], MeanFromEccentric[T]))
+	advance := func(angle, rate T, positiveRange bool) T {
+		delta := checked.take(value(rate * dt))
+		advanced := checked.take(value(angle + delta))
+		signed := checked.take(secularSignedAngle(advanced))
+		if positiveRange {
+			return positive(signed)
+		}
+		return signed
 	}
-	mean, err := composeAnomaly(c.Nu, c.E, EccentricFromTrue[T], MeanFromEccentric[T])
-	if err != nil {
-		return Classical[T]{}, err
-	}
-	mean1, err := secularAdvanceAngle(mean, rates.MeanAnomalyDot, dt, false)
-	if err != nil {
-		return Classical[T]{}, err
-	}
-	c.Raan, err = secularAdvanceAngle(c.Raan, rates.RaanDot, dt, true)
-	if err != nil {
-		return Classical[T]{}, err
-	}
-	c.Argp, err = secularAdvanceAngle(c.Argp, rates.ArgpDot, dt, true)
-	if err != nil {
-		return Classical[T]{}, err
-	}
-	nu, err := TrueFromMean(mean1, c.E)
-	if err != nil {
-		return Classical[T]{}, err
-	}
-	c.Nu, err = secularSignedAngle(nu)
-	return c, err
+	mean1 := advance(mean, rates.MeanAnomalyDot, false)
+	c.Raan = advance(c.Raan, rates.RaanDot, true)
+	c.Argp = advance(c.Argp, rates.ArgpDot, true)
+	c.Nu = checked.take(secularSignedAngle(checked.take(TrueFromMean(mean1, c.E))))
+	return c, checked.err
 }
