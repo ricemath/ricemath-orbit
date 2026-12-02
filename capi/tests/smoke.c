@@ -132,7 +132,7 @@ SUITE(float, _f32, NARROW, sqrtf, 1e-5, 1e-3, 1e-2)
 
 static void details(void)
 {
-    rm_orbit_error_detail d;
+    rm_orbit_error_detail d = {0};
     const unsigned char zero[208] = {0};
     const unsigned char *bytes = (const void *)&d;
     double out = 123.0;
@@ -160,8 +160,11 @@ int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     int32_t i;
-    layout(); layout_f32(); scalars(); scalars_f32(); elements(); elements_f32();
-    transfers(); transfers_f32(); propagation(); propagation_f32(); errors(); errors_f32(); details();
+    layout(); layout_f32();
+    if (!failed) {
+        scalars(); scalars_f32(); elements(); elements_f32();
+        transfers(); transfers_f32(); propagation(); propagation_f32(); errors(); errors_f32(); details();
+    }
     CHECK(rm_orbit_error_kind(513) == 1);
     CHECK(strcmp(rm_orbit_error_kind_name(513), "invalid_input") == 0);
     for (i = 0; i < 7; ++i) { CHECK(strcmp(rm_orbit_error_kind_name(i), names[i]) == 0); }
