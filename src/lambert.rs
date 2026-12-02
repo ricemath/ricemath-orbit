@@ -460,13 +460,11 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
 ///
 /// # Usage
 /// Returns `(a_m, t_m)` in `L` and `t`, for positions in `L` and `mu` in `L^3/t^2`.
-/// Direction selects angular momentum about z, as in [`lambert`]. With chord `c`
-/// and semiperimeter `s`, `a_m=s/2`, `t_m=sqrt(s^3/(8 mu)) (pi-beta+sin(beta))`.
+/// Direction follows [`lambert`]; the semi-major axis is half the semiperimeter.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite or zero positions, then nonpositive or
-/// nonfinite `mu`, in argument order. [`Error::NoValue`] for collinear endpoints
-/// or unrepresentable intermediate values or results.
+/// [`Error::InvalidInput`] for invalid positions then `mu`, in argument order;
+/// [`Error::NoValue`] for collinear endpoints or unrepresentable values.
 ///
 /// # Examples
 /// ```
@@ -501,13 +499,11 @@ pub fn lambert_min_energy<T: Float>(
 ///
 /// # Usage
 /// Returns time in `t`, for positions in `L` and positive `mu` in `L^3/t^2`.
-/// Direction follows [`lambert`]. Uses `sqrt(2/mu) (s^(3/2)-sign (s-c)^(3/2))/3`,
-/// with `s-c` evaluated without subtracting nearly equal lengths.
+/// Direction follows [`lambert`]; the Euler form uses a stable `s-c`.
 ///
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite or zero positions, then nonpositive or
-/// nonfinite `mu`, in argument order. [`Error::NoValue`] for collinear endpoints
-/// or unrepresentable intermediate values or results.
+/// [`Error::InvalidInput`] for invalid positions then `mu`, in argument order;
+/// [`Error::NoValue`] for collinear endpoints or unrepresentable values.
 ///
 /// # Examples
 /// ```
@@ -554,16 +550,16 @@ fn bound_geometry<T: Float>(
     }
     let [_, _, cr_z] = cr;
     let product = value(dot(r1, r2))?;
-    let theta = cr_norm.atan2(product);
     let sign = if (cr_z >= T::ZERO) == (direction == Direction::Prograde) {
         T::ONE
     } else {
         -T::ONE
     };
+    let acute_half = cr_norm.atan2(product.abs()) * T::HALF;
     let half_cos = if product < T::ZERO {
-        (cr_norm.atan2(-product) * T::HALF).sin()
+        acute_half.sin()
     } else {
-        (theta * T::HALF).cos()
+        acute_half.cos()
     };
     let chord = value(norm(sub(r2, r1)))?;
     let perimeter = value(n1 + n2 + chord)?;

@@ -72,23 +72,15 @@ def cases(dtype: Callable) -> list[tuple[list[mp.mpf], bool, str]]:
 
     # Invalid position/mu inputs and both collinear orientations.
     base = [mp.mpf(v) for v in (1, 0, 0, 0, 1, 0, 1)]
-    for index, name in ((0, "r1"), (3, "r2"), (6, "mu")):
-        for bad in ("nan", "inf", "-inf"):
-            args = base.copy()
-            args[index] = mp.mpf(bad)
-            result.append((args, True, name))
-    for position in (0, 3):
+    edits = [(slice(i, i + 1), [bad], name) for i, name in ((0, "r1"), (3, "r2"), (6, "mu"))
+             for bad in ("nan", "inf", "-inf")]
+    edits.extend([(slice(0, 3), [0, 0, 0], "r1"), (slice(3, 6), [0, 0, 0], "r2"),
+                  (slice(6, 7), [0], "mu"), (slice(6, 7), [-1], "mu"),
+                  (slice(3, 6), [1, 0, 0], "NoValue"), (slice(3, 6), [-1, 0, 0], "NoValue")])
+    for position, values, error in edits:
         args = base.copy()
-        args[position:position + 3] = [mp.mpf(0)] * 3
-        result.append((args, True, "r1" if position == 0 else "r2"))
-    for mu in (0, -1):
-        args = base.copy()
-        args[6] = mp.mpf(mu)
-        result.append((args, True, "mu"))
-    for r2 in ((1, 0, 0), (-1, 0, 0)):
-        args = base.copy()
-        args[3:6] = map(mp.mpf, r2)
-        result.append((args, True, "NoValue"))
+        args[position] = map(mp.mpf, values)
+        result.append((args, True, error))
     return result
 
 

@@ -1,6 +1,6 @@
 //! Lambert bound oracle replay and independent velocity-energy properties.
 use ricemath_orbit::lambert::{lambert_min_energy, lambert_parabolic_time};
-use ricemath_orbit::vector::{dot, norm};
+use ricemath_orbit::vector::{cross, dot, norm};
 use ricemath_orbit::{Direction, Error, Float, lambert};
 
 fn properties<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> Result<(), Error> {
@@ -36,6 +36,7 @@ where
 {
     let mut counts = [0_u16; 3];
     let mut errors = 0_u16;
+    let mut energy_checks = 0_u16;
     for line in data
         .lines()
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
@@ -91,14 +92,24 @@ where
         );
         assert_eq!(number(k)?.to_bits(), 128.0_f64.to_bits());
         assert!((number(x)? - oracle).abs() <= 1e-40 * scale, "X: {line}");
+        // Resolve the existing velocity solver away from nearly collinear endpoints.
+        let angle = norm(cross(r1, r2)).atan2(dot(r1, r2));
+        if index == 0
+            && angle > T::PI / T::from(1800)
+            && angle < T::PI * T::from(179) / T::from(180)
+        {
+            properties(r1, r2, mu, direction).map_err(|e| format!("{line}: {e}"))?;
+            energy_checks += 1;
+        }
         counts[index] += 1;
     }
     assert_eq!(counts, [48; 3]);
     assert_eq!(errors, 30);
+    assert_eq!(energy_checks, 36);
     Ok(())
 }
 
-/// Given generated rows, when replayed, then both precisions meet O/X and error bounds.
+/// Given generated rows, when replayed, then O/X, domain errors and energy thresholds agree.
 #[test]
 fn replay_both_precisions() -> Result<(), String> {
     replay::<f64>(include_str!("data/lambert_bounds.tsv"))?;
@@ -133,29 +144,6 @@ fn domains<T: Float>() {
 fn ordered_domains_both_precisions() {
     domains::<f64>();
     domains::<f32>();
-}
-
-fn energy_geometries<T: Float>() -> Result<(), Error> {
-    for degrees in [1_u16, 30, 60, 90, 120, 170] {
-        let angle = T::PI * T::from(degrees) / T::from(180);
-        for radius in [T::from(3) / T::from(10), T::ONE, T::from(5)] {
-            for direction in [Direction::Prograde, Direction::Retrograde] {
-                let r1 = [T::ONE, T::ZERO, T::ZERO];
-                let r2 = [radius * angle.cos(), radius * angle.sin(), T::ZERO];
-                properties(r1, r2, T::from(13) / T::from(10), direction)?;
-            }
-        }
-    }
-    Ok(())
-}
-
-/// Given resolved transfer planes, when times bracket the parabola, then energy changes sign.
-#[test]
-fn minimum_energy_and_parabolic_threshold() -> Result<(), Error> {
-    // Near-antipodal f32 velocities in the existing Lambert solver lose the energy sign.
-    // O/X replay still checks the new time bounds at those extreme geometries.
-    energy_geometries::<f64>()?;
-    energy_geometries::<f32>()
 }
 
 /// Given a vertical transfer plane, when direction changes, then the `cr_z=0` convention matches Lambert.
