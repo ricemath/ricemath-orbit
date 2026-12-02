@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_j2_periods.py version 1
-# Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
+# Python 3.14.4; mpmath 1.4.1; numpy 2.5.5
 # date: 2026-12-01; route O: 60 digits; route S: a put back into the rate formula; route X: numpy float64 closed forms
 # bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai * doi/dai); k = 32
 # X is omitted (-) when the textbook form exceeds 1e-6 scale, per PLAN C13
