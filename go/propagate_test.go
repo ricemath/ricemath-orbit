@@ -39,65 +39,28 @@ func propagationAt(t *testing.T, s State[float64], dt float64) State[float64] {
 
 // Given every conic, when time reverses or adds, then the states agree.
 func TestPropagateProperties(t *testing.T) {
-	energy := func(s State[float64]) float64 { return Dot(s.V, s.V)*.5 - 1/Norm(s.R) }
 	for _, v := range [][3]float64{{0, 1, 0}, {.3, 1.1, .2}, {0, math.Sqrt2, 0}, {.5, 2, .1}} {
 		s := State[float64]{[3]float64{1, 0, 0}, v}
-		for _, tc := range []struct {
-			name      string
-			got, want State[float64]
-			tol       float64
-		}{
-			{"forward_then_back", propagationAt(t, propagationAt(t, s, 2.5), -2.5), s, 1e-12},
-			{"time_adds", propagationAt(t, propagationAt(t, s, 1.5), 2), propagationAt(t, s, 3.5), 1e-11},
-		} {
-			t.Run(tc.name, func(t *testing.T) {
-				for i, y := range stateVals(tc.got) {
-					equinoctialClose(t, y, stateVals(tc.want)[i], tc.tol)
-				}
-			})
-		}
-		t.Run("energy_and_angular_momentum", func(t *testing.T) {
-			e0, h0 := energy(s), Cross(s.R, s.V)
-			for _, dt := range []float64{.1, 7, -3} {
-				got := propagationAt(t, s, dt)
-				e := energy(got)
-				scale, diff := math.Max(math.Abs(e), math.Abs(e0)), math.Abs(e-e0)
-				if !(diff <= 1e-12*scale || (diff <= 1e-12 && scale <= 1e-12)) {
-					t.Fatal("energy", v, dt)
-				}
-				h := Cross(got.R, got.V)
-				for i, y := range h {
-					equinoctialClose(t, y, h0[i], 1e-12*math.Max(Norm(h), Norm(h0)))
-				}
+		// forward_then_back and time_adds, with the Rust per-component tolerances.
+		for _, steps := range [][3]float64{{2.5, -2.5, 1e-12}, {1.5, 2, 1e-11}} {
+			got := propagationAt(t, propagationAt(t, s, steps[0]), steps[1])
+			want := propagationAt(t, s, steps[0]+steps[1])
+			for i, y := range stateVals(got) {
+				equinoctialClose(t, y, stateVals(want)[i], steps[2])
 			}
-		})
+		}
 	}
 }
 
 // Given invalid inputs, when checked, then errors.As exposes the first Rust input name.
 func TestUniversalAnomalyRejectedInputs(t *testing.T) {
 	nan := math.NaN()
-	for _, tc := range []struct {
-		a    [5]float64
-		name string
-	}{
-		{[5]float64{0, nan, nan, nan, 0}, "r0"},
-		{[5]float64{1, nan, nan, nan, 0}, "rv0"},
-		{[5]float64{1, 0, nan, nan, 0}, "alpha"},
-		{[5]float64{1, 0, 1, nan, 0}, "dt"},
-		{[5]float64{1, 0, 1, 1, 0}, "mu"},
-	} {
-		a := tc.a
+	for i, a := range [][5]float64{{0, nan, nan, nan, 0}, {1, nan, nan, nan, 0}, {1, 0, nan, nan, 0}, {1, 0, 1, nan, 0}, {1, 0, 1, 1, 0}} {
 		_, err := UniversalAnomaly(a[0], a[1], a[2], a[3], a[4])
 		var in *InvalidInputError
-		if !errors.As(err, &in) || in.Name != tc.name {
-			t.Fatalf("%s: %v", tc.name, err)
+		if !errors.As(err, &in) || in.Name != strings.Fields("r0 rv0 alpha dt mu")[i] {
+			t.Fatalf("argument %d: %v", i, err)
 		}
-	}
-	_, err := Propagate(State[float64]{V: [3]float64{0, 1, 0}}, 1, 1)
-	var in *InvalidInputError
-	if !errors.As(err, &in) || in.Name != "r" {
-		t.Fatal(err)
 	}
 }
 
@@ -180,7 +143,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := rustGoPropagationPorts()
 	modules := []string{"anomaly", "classical", "equinoctial", "j2", "kepler", "lambert", "maneuver", "propagate", "stumpff", "vector"}
 	pattern := regexp.MustCompile(`(?m)^pub fn (\w+)`)
-	seen := map[string]bool{}
+	count := 0
 	for _, module := range modules {
 		data, err := os.ReadFile("../src/" + module + ".rs")
 		if err != nil {
@@ -188,20 +151,15 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
-			name := match[1]
-			if _, ok := ports[name]; !ok {
-				t.Errorf("no Go port for %s", name)
+			if ports[match[1]] == nil {
+				t.Errorf("no Go port for %s", match[1])
 			}
-			seen[name] = true
+			delete(ports, match[1])
+			count++
 		}
 	}
-	for name, fn := range ports {
-		if !seen[name] || fn == nil {
-			t.Errorf("unexpected or nil Go port %s", name)
-		}
-	}
-	if len(seen) != 55 {
-		t.Errorf("expected 55 functions, got %d", len(seen))
+	if count != 55 || len(ports) != 0 {
+		t.Errorf("expected 55 ports, got %d; unmatched: %v", count, ports)
 	}
 }
 

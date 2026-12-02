@@ -8,23 +8,10 @@ func universalSameSign[T Float](a, b T) bool {
 	return (a > 0 && b > 0) || (a < 0 && b < 0)
 }
 
-func universalInBracket[T Float](chi, lo, hi T) bool {
-	if !isFinite(chi) {
-		return false
-	}
-	if lo > hi {
-		lo, hi = hi, lo
-	}
-	return chi >= lo && chi <= hi
-}
-
 func propagationStumpff[T Float](psi T) (T, T, error) {
-	c2, err := StumpffC2(psi)
-	if err != nil {
-		return 0, 0, noValue("a Stumpff function has no finite value")
-	}
-	c3, err := StumpffC3(psi)
-	if err != nil {
+	c2, e2 := StumpffC2(psi)
+	c3, e3 := StumpffC3(psi)
+	if firstError(e2, e3) != nil {
 		return 0, 0, noValue("a Stumpff function has no finite value")
 	}
 	return c2, c3, nil
@@ -90,7 +77,7 @@ func universalNewton[T Float](c universalCoeff[T], lo, hi T) (T, error) {
 		proposed := chi - f/fp
 		widthBefore := abs(hi - lo)
 		next := T(lo*.5) + T(hi*.5)
-		if !bisect && universalInBracket(proposed, lo, hi) {
+		if !bisect && isFinite(proposed) && proposed >= fmin(lo, hi) && proposed <= fmax(lo, hi) {
 			next = proposed
 		}
 		step := abs(next - chi)
@@ -120,8 +107,7 @@ func universalNewton[T Float](c universalCoeff[T], lo, hi T) (T, error) {
 
 // UniversalAnomaly solves (rv0/sqrt(mu))*chi²*c2+(1-alpha*r0)*chi³*c3+r0*chi=sqrt(mu)*dt,
 // psi=alpha*chi². chi uses sqrt(L), r0 L, rv0 L²/t, alpha 1/L, dt t, mu L³/t².
-// InvalidInputError names the first bad argument in signature order; NoValueError reports
-// overflow or a failed bracket; NoConvergenceError reports the Newton step limit.
+// InvalidInputError names the first bad argument; NoValueError reports overflow/bracketing; NoConvergenceError reports the Newton limit.
 func UniversalAnomaly[T Float](r0 T, rv0 T, alpha T, dt T, mu T) (T, error) {
 	if err := firstError(checkPositive("r0", r0), checkFinite("rv0", rv0), checkFinite("alpha", alpha), checkFinite("dt", dt), checkPositive("mu", mu)); err != nil {
 		return 0, err
@@ -171,18 +157,14 @@ func propagationState[T Float](s State[T], r0, mu, dt T) (State[T], error) {
 }
 
 // Propagate advances any conic with r1=f*r+g*v, v1=fdot*r+gdot*v using the universal anomaly.
-// R uses L, V L/t, dt t and mu L³/t². Zero dt preserves bits. InvalidInputError checks
-// r (finite, nonzero), v, dt, mu, then derived anomaly inputs in that order.
+// R uses L, V L/t, dt t and mu L³/t². Zero dt preserves bits. InvalidInputError checks r (finite, nonzero), v, dt, mu in order.
 // NoValueError reports overflow or zero output radius; NoConvergenceError reports the solver limit.
 func Propagate[T Float](state State[T], dt T, mu T) (State[T], error) {
 	if err := checkVector("r", state.R); err != nil {
 		return State[T]{}, err
 	}
 	r0 := Norm(state.R)
-	if r0 == 0 {
-		return State[T]{}, invalid("r", "must not be the zero vector")
-	}
-	if err := firstError(checkVector("v", state.V), checkFinite("dt", dt), checkPositive("mu", mu)); err != nil {
+	if err := firstError(inputError(r0 != 0, "r", "must not be the zero vector"), checkVector("v", state.V), checkFinite("dt", dt), checkPositive("mu", mu)); err != nil {
 		return State[T]{}, err
 	}
 	if dt == 0 {
@@ -196,9 +178,6 @@ func secularSignedAngle[T Float](angle T) (T, error) {
 	if abs(angle) > 1/epsilon[T]() {
 		wrapped = atan2(sin(angle), cos(angle))
 	}
-	if _, err := value(wrapped); err != nil {
-		return 0, err
-	}
 	if wrapped <= -T(math.Pi) {
 		wrapped += T(2 * math.Pi)
 	} else if wrapped > T(math.Pi) {
@@ -207,15 +186,12 @@ func secularSignedAngle[T Float](angle T) (T, error) {
 	return value(wrapped)
 }
 
-// PropagateJ2Secular advances elliptic mean elements by angle1=angle+rate*dt,
-// with NewJ2Rates and M1=M+meanAnomalyDot*dt converted back to true anomaly.
+// PropagateJ2Secular advances elliptic mean elements by angle1=angle+rate*dt using NewJ2Rates; M1=M+meanAnomalyDot*dt is converted back to true anomaly.
 // P and rEq use L, dt t, mu L³/t², angles radians, j2 dimensionless. P,E,I are kept.
-// InvalidInputError checks p,e,i,raan,argp,nu,dt,mu,j2,r_eq in order; NoValueError
-// reports nonfinite derived values; NoConvergenceError reports the elliptic solver limit.
+// InvalidInputError checks p,e,i,raan,argp,nu,dt,mu,j2,r_eq in order; NoValueError reports nonfinite values; NoConvergenceError reports the elliptic solver limit.
 func PropagateJ2Secular[T Float](elements Classical[T], dt T, mu T, j2 T, rEq T) (Classical[T], error) {
 	c := elements
-	err := firstError(checkPositive("p", c.P), checkEllipticE(c.E), checkInclination(c.I), checkFinite("raan", c.Raan), checkFinite("argp", c.Argp), checkFinite("nu", c.Nu), checkFinite("dt", dt), checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq))
-	if err != nil {
+	if err := firstError(checkPositive("p", c.P), checkEllipticE(c.E), checkInclination(c.I), checkFinite("raan", c.Raan), checkFinite("argp", c.Argp), checkFinite("nu", c.Nu), checkFinite("dt", dt), checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq)); err != nil {
 		return Classical[T]{}, err
 	}
 	// take retains the first failure while composing the scalar operations.
