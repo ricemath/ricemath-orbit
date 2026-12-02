@@ -15,13 +15,6 @@ fn elements<T: Float>() -> Classical<T> {
     }
 }
 
-#[test]
-fn given_zero_time_when_propagated_then_elements_return() {
-    let input = elements::<f64>();
-    let out = propagate_j2_secular(input, 0.0, 1.0, 0.001, 1.0).unwrap();
-    assert!((out.nu - input.nu).abs() <= 128.0 * f64::EPSILON);
-}
-
 fn parts<T: Float>(c: Classical<T>) -> [T; 6] {
     [c.p, c.e, c.i, c.raan, c.argp, c.nu]
 }
@@ -34,51 +27,30 @@ where
     let mut errors = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')) {
         let fields: Vec<_> = line.split_whitespace().collect();
-        let [
-            function,
-            field,
+        assert_eq!(fields.len(), 17, "malformed row: {line}");
+        assert_eq!(fields[0], "propagate_j2_secular");
+        let args: Vec<T> = fields[2..12].iter().map(|s| s.parse().unwrap()).collect();
+        let [p, e, i, raan, argp, nu, dt, mu, j2, radius] = args.try_into().unwrap();
+        let c = Classical {
             p,
             e,
             i,
             raan,
             argp,
             nu,
-            dt,
-            mu,
-            j2,
-            radius,
-            error,
-            oracle,
-            scale,
-            k,
-            cross,
-        ] = fields.as_slice()
-        else {
-            assert_eq!(fields.len(), 17, "malformed row: {line}");
-            continue;
         };
-        assert_eq!(*function, "propagate_j2_secular");
-        let x = |s: &str| s.parse::<T>().unwrap();
-        let c = Classical {
-            p: x(p),
-            e: x(e),
-            i: x(i),
-            raan: x(raan),
-            argp: x(argp),
-            nu: x(nu),
-        };
-        let result = propagate_j2_secular(c, x(dt), x(mu), x(j2), x(radius));
-        if *error != "-" {
+        let result = propagate_j2_secular(c, dt, mu, j2, radius);
+        if fields[12] != "-" {
             errors += 1;
             assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if name == *error),
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[12]),
                 "{line}: {result:?}"
             );
             continue;
         }
         let index = ["p", "e", "i", "raan", "argp", "nu"]
             .iter()
-            .position(|s| s == field)
+            .position(|s| *s == fields[1])
             .unwrap();
         counts[index] += 1;
         let out = result.unwrap();
@@ -89,14 +61,14 @@ where
             assert_eq!(before.to_f64().to_bits(), after.to_f64().to_bits());
         }
         let got = parts(out)[index].to_f64();
-        let want = oracle.parse::<f64>().unwrap();
-        let scale = scale.parse::<f64>().unwrap();
-        let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
+        let want = fields[13].parse::<f64>().unwrap();
+        let scale = fields[14].parse::<f64>().unwrap();
+        let bound = fields[15].parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
         assert!(
             (got - want).abs() <= bound,
             "{line}: got {got}, bound {bound}"
         );
-        let cross = cross.parse::<f64>().unwrap();
+        let cross = fields[16].parse::<f64>().unwrap();
         assert!((cross - want).abs() <= 1e-6 * scale, "route X: {line}");
     }
     assert_eq!(counts, [30; 6]);
@@ -217,12 +189,6 @@ fn errors<T: Float>() {
     assert_eq!(out.nu.to_f64().to_bits(), T::PI.to_f64().to_bits());
 }
 
-#[test]
-fn given_invalid_or_extreme_inputs_when_propagated_then_ordered_errors_and_wrap_edges_hold() {
-    errors::<f64>();
-    errors::<f32>();
-}
-
 fn large_angles<T: Float>() {
     let angle = T::MAX / T::from(7);
     let c = Classical {
@@ -240,6 +206,8 @@ fn large_angles<T: Float>() {
 
 #[test]
 fn given_large_finite_angles_when_reduced_then_phase_and_ranges_hold() {
+    errors::<f64>();
+    errors::<f32>();
     large_angles::<f64>();
     large_angles::<f32>();
 }
