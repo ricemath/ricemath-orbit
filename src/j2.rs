@@ -170,3 +170,130 @@ pub fn sun_synchronous_inclination<T: Float>(
     }
     value(Float::acos(c))
 }
+
+/// The period of the node-to-node passage, `2 pi / (mean_anomaly_dot + argp_dot)`.
+///
+/// # Usage
+///
+/// Use this for the time between two passes through the ascending node under first-order `J2`.
+/// Inputs and units are those of [`j2_rates`]. The result is in the time unit of `mu`.
+/// With `j2 = 0` it is the Kepler period.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside its domain; the name is the first failing
+/// argument, in the order `a`, `e`, `i`, `mu`, `j2`, `r_eq`. [`Error::NoValue`] when the
+/// sum of the two rates is not greater than 0 or the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::j2::nodal_period;
+/// // j2 = 0, a = 1, mu = 1: n = 1, so the period is 2 pi.
+/// let t = nodal_period(1.0_f64, 0.0, 0.0, 1.0, 0.0, 1.0).unwrap();
+/// assert!((t - core::f64::consts::TAU).abs() <= 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`apsidal_period`] gives the period of the periapsis rotation.
+pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error> {
+    let rates = j2_rates(a, e, i, mu, j2, r_eq)?;
+    let rate = rates.mean_anomaly_dot + rates.argp_dot;
+    if rate > T::ZERO {
+        value(T::TAU / rate)
+    } else {
+        Err(no_value(
+            "the rate of the argument of latitude is not positive",
+        ))
+    }
+}
+
+/// The period of the periapsis rotation, `2 pi / |argp_dot|`.
+///
+/// # Usage
+///
+/// Use this for the time of one turn of the line of apsides under first-order `J2`.
+/// Inputs and units are those of [`j2_rates`]. The result is in the time unit of `mu`.
+/// It is not defined at the critical inclination, where the rotation is 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside its domain; the name is the first failing
+/// argument, in the order `a`, `e`, `i`, `mu`, `j2`, `r_eq`. [`Error::NoValue`] when
+/// `argp_dot` is 0 or the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::j2::apsidal_period;
+/// // j2 = 0: the periapsis does not turn.
+/// assert!(apsidal_period(1.0_f64, 0.0, 0.0, 1.0, 0.0, 1.0).is_err());
+/// ```
+///
+/// # See also
+///
+/// [`nodal_period`] gives the period between node passages.
+pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error> {
+    let rate = j2_rates(a, e, i, mu, j2, r_eq)?.argp_dot.abs();
+    if rate > T::ZERO {
+        value(T::TAU / rate)
+    } else {
+        Err(no_value("the periapsis does not turn"))
+    }
+}
+
+/// The semi-major axis of an orbit with a required nodal rate (sun-synchronous design).
+///
+/// # Usage
+///
+/// Use this to find `a` for a given `e`, `i` and node rate; use
+/// [`sun_synchronous_inclination`] for the inverse. From
+/// `raan_dot = -3/2 n j2 (r_eq / p)^2 cos i` the axis is
+/// `(-3/2 sqrt(mu) j2 r_eq^2 cos i / ((1 - e^2)^2 raan_dot))^(2/7)`.
+/// Units are those of [`j2_rates`]; `raan_dot` is in radians per `t`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside its domain; the name is the first failing
+/// argument, in the order `e`, `i`, `raan_dot`, `mu`, `j2`, `r_eq`. [`Error::NoValue`] when
+/// the base of the power is not greater than 0 (sign mismatch, `cos i = 0`, `j2 = 0` or
+/// `raan_dot = 0`) or the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::j2::sun_synchronous_semi_major_axis;
+/// // A rate of the wrong sign has no axis.
+/// assert!(sun_synchronous_semi_major_axis(0.0_f64, 0.5, 1e-3, 1.0, 1e-3, 1.0).is_err());
+/// ```
+///
+/// # See also
+///
+/// [`sun_synchronous_inclination`] is the inverse for the inclination.
+pub fn sun_synchronous_semi_major_axis<T: Float>(
+    e: T,
+    i: T,
+    raan_dot: T,
+    mu: T,
+    j2: T,
+    r_eq: T,
+) -> Result<T, Error> {
+    check_elliptic_e(e)?;
+    check_inclination(i)?;
+    check_finite("raan_dot", raan_dot)?;
+    check_positive("mu", mu)?;
+    check_finite("j2", j2)?;
+    check_positive("r_eq", r_eq)?;
+    if raan_dot == T::ZERO {
+        return Err(no_value("raan_dot is zero"));
+    }
+    let eta2 = (T::ONE - e) * (T::ONE + e);
+    let top = -T::from(3) * Float::sqrt(mu) * j2 * r_eq * r_eq * Float::cos(i) / T::TWO;
+    let base = value(top / (eta2 * eta2 * raan_dot))?;
+    if base > T::ZERO {
+        value(Float::exp(Float::ln(base) * T::TWO / T::from(7)))
+    } else {
+        Err(no_value("no axis has this nodal rate"))
+    }
+}
