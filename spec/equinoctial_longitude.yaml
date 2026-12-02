@@ -3,6 +3,10 @@ module: equinoctial
 status: implemented
 row: ORBIT-EQUINOCTIAL-LONGITUDE-KEPLER-EQUATION
 functions: [mean_longitude_from_true, eccentric_longitude_from_mean, true_longitude_from_mean]
+signatures: |
+  pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Result<T, Error>
+  pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error>
+  pub fn true_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error>
 summary: "Elliptic mean, eccentric and true longitude without circular or equatorial singularities"
 fixture: ../data/equinoctial_longitude.tsv true_longitude_from_mean
 formula: "lambda = F - f sin F + g cos F; safeguarded Newton in [lambda - e, lambda + e], at most 100 steps; mean from true via F = L + 2 atan2(g cos L - f sin L, 1 + sqrt(1 - e^2) + f cos L + g sin L); F = E + lp, L = nu + lp, lp = atan2(g, f)"
