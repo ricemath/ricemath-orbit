@@ -8,7 +8,7 @@ import (
 
 func stumpffReplay[T Float](t *testing.T) {
 	t.Helper()
-	counts := [][2]int{}
+	counts := make([][2]int, 0, 2)
 	for _, f := range []struct {
 		name string
 		call func(T) (T, error)
@@ -42,6 +42,9 @@ func TestStumpffProperties(t *testing.T) {
 		}
 		last2, last3 = a, b
 	}
+}
+
+func TestStumpffBranchesJoinAndF32Agrees(t *testing.T) {
 	for _, psi := range []float64{1, -1} {
 		for _, f := range []func(float64) (float64, error){StumpffC2[float64], StumpffC3[float64]} {
 			a, e := f(psi * (1 - epsilon[float64]()))
@@ -83,6 +86,9 @@ func TestStumpffZeroSeriesAndOverflow(t *testing.T) {
 	if _, err := StumpffC3(float32(-1e7)); !errors.Is(err, ErrNoValue) {
 		t.Fatal(err)
 	}
+}
+
+func TestStumpffSeriesJoinAndIdentity(t *testing.T) {
 	for _, psi := range []float64{1, -1, 9} {
 		s := math.Sqrt(math.Abs(psi))
 		c2 := (1 - math.Cos(s)) / psi

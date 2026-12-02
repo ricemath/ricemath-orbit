@@ -67,7 +67,7 @@ func conicEval[T Float](n string, a []T) (T, error) {
 
 func classicalReplay[T Float](t *testing.T) {
 	t.Helper()
-	counts := [][2]int{}
+	counts := make([][2]int, 0, 2)
 	for _, n := range []string{"classical_to_state", "state_to_classical"} {
 		r := replay(t, n, func(_, f string, a []T) (T, error) { return classicalEval(n, f, a) })
 		counts = append(counts, [2]int{r.rows, r.errorRows})
