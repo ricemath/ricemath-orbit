@@ -11,9 +11,17 @@ fixture: ../data/lambert_bounds.tsv lambert_min_energy
 formula: "a_m=s/2; beta=sign*2*asin(sqrt((s-c)/s)); t_m=sqrt(s^3/(8*mu))*(pi-beta+sin(beta)); t_p=sqrt(2/mu)*(s^1.5-sign*(s-c)^1.5)/3"
 range_note: "Finite nonzero positions then positive finite mu; collinear endpoints or unrepresentable values give NoValue; sign and direction follow lambert; s-c uses a half-angle product"
 citations:
-  - {source: "Lagrange and Euler two-body transfer relations; no source text read", locator: missing, read: none}
+  - source: "Lagrange and Euler two-body transfer relations; no source text read"
+    locator: "missing"
+    read: none
 validation:
-  - {route: O, what: "60-digit Lagrange/Euler forms; central-difference C13 scales, k=128; radius ratios 0.3..5, near-zero/opposite angles, both directions, errors", test: tests/lambert_bounds.rs}
-  - {route: X, what: "60-digit universal variables: findroot of diff(a(psi)) for minimum energy, time at psi=0 for parabola; checked within 1e-40 scale", test: tests/lambert_bounds.rs}
-  - {route: P, what: "Lambert velocity energy equals -mu/(2*a_m) at t_m and changes sign across 0.99/1.01*t_p; both precisions; ordered validation and vertical plane", test: tests/lambert_bounds.rs}
+  - route: O
+    what: "60-digit Lagrange/Euler forms; central-difference C13 scales, k=128; radius ratios 0.3..5, near-zero/opposite angles, both directions, errors"
+    test: tests/lambert_bounds.rs
+  - route: X
+    what: "60-digit universal variables: findroot of diff(a(psi)) for minimum energy, time at psi=0 for parabola; checked within 1e-40 scale"
+    test: tests/lambert_bounds.rs
+  - route: P
+    what: "Lambert velocity energy equals -mu/(2*a_m) at t_m and changes sign across 0.99/1.01*t_p; both precisions; ordered validation and vertical plane"
+    test: tests/lambert_bounds.rs
 types: [f32, f64]
