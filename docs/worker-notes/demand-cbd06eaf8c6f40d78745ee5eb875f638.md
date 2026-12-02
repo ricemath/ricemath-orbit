@@ -15,3 +15,4 @@ Focused race tests passed, including all new replays and properties; lint report
 The gate reached Go lint, then staticcheck failed because its default cache is read-only. Rerun unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
 Final code review confirms validation order, float32 inclination comparison, vector scaling, and explicit product rounding. Only six Go files plus the required worker notes differ from the dependency head.
 The gate rerun passes Rust, no_std, docs, and C checks again; waiting for Go lint, race tests, and cross builds with writable caches.
+Go lint and the complete Go race suite pass in the gate; race suite runtime is 2.094 seconds. Cross-platform builds are the final running check.
