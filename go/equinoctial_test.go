@@ -75,11 +75,7 @@ func longitudeEval[T Float](name string, f, g, angle T) (T, error) {
 
 func wrap64(x float64) float64 { return math.Atan2(math.Sin(x), math.Cos(x)) }
 
-func longitudeReplay[T Float](t *testing.T, file string, bits int) {
-	text, err := os.ReadFile("../tests/data/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
+func longitudeReplay[T Float](t *testing.T, file string, text []byte, bits int) {
 	var counts, errs [3]int
 	num := func(s string, b int) float64 {
 		v, e := strconv.ParseFloat(s, b)
@@ -121,8 +117,16 @@ func longitudeReplay[T Float](t *testing.T, file string, bits int) {
 
 // TestMeanLongitudeFromTrueReplay replays the three longitude functions.
 func TestMeanLongitudeFromTrueReplay(t *testing.T) {
-	longitudeReplay[float64](t, "equinoctial_longitude.tsv", 64)
-	longitudeReplay[float32](t, "equinoctial_longitude_f32.tsv", 32)
+	text64, err := os.ReadFile("../tests/data/equinoctial_longitude.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text32, err := os.ReadFile("../tests/data/equinoctial_longitude_f32.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	longitudeReplay[float64](t, "equinoctial_longitude.tsv", text64, 64)
+	longitudeReplay[float32](t, "equinoctial_longitude_f32.tsv", text32, 32)
 }
 
 func TestEquinoctialToStateCircularEquatorialAndDomainRules(t *testing.T) {
