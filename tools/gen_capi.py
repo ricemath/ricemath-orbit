@@ -33,16 +33,15 @@ extern "C" {
  * 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer, 5 panic, 6 unknown_error.
  * Direction: 0 prograde, 1 retrograde. Units: L, t, mu in L^3 / t^2; angles radians.
  * Success writes *out; errors leave out untouched. out may equal an input struct of the same type.
- * Null required inputs/outputs give null_pointer; others must be valid and aligned. Arrays: 3 elements.
- * Null detail is allowed, never null_pointer; success zeros it. detail must not overlap other arguments.
- * Use one detail struct per call in progress. No state; concurrent calls allowed. Returned strings
- * are static and must not be freed.
+ * Null required inputs/outputs give null_pointer; others must be valid and aligned. Arrays: 3.
+ * Null detail is allowed, never null_pointer; success zeros it. detail must not overlap other args.
+ * One detail per call in progress. No state; concurrent calls allowed. Strings are static: never free.
  */"""
 
 
 def fail(line: int, text: str) -> None:
     """Stop with a source line and the unsupported declaration or export name."""
-    message = f"capi/src/lib.rs:{line}: {text}"
+    message = text if text.startswith("capi/src/lib.rs:") else f"capi/src/lib.rs:{line}: {text}"
     raise ValueError(message)
 
 
