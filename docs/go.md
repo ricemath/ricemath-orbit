@@ -1,7 +1,6 @@
 # Go API
 
-The pure Go package `orbit` ports every public Rust function in this repository. It uses the Go standard library only, has no cgo
-requirement, and stores no shared mutable error state. The module is not published.
+The pure Go package `orbit` ports every public Rust function, uses only the standard library, and is not published.
 
 ## Status
 
@@ -28,21 +27,10 @@ require github.com/ricemath/ricemath-orbit-rust/go v0.0.0
 replace github.com/ricemath/ricemath-orbit-rust/go => ../ricemath-orbit-rust/go
 ```
 
-Import it with:
-
-```go
-import "github.com/ricemath/ricemath-orbit-rust/go"
-```
-
-Calls infer `float64` from arguments such as `0.0`; use `float32(0)` or an explicit type argument such as `orbit.StumpffC2[float32](0)` for
-`float32`. All scalar inputs to a generic call use the same type. Most orbital functions return a value and an `error`; check the error
-before using the value. Vector helpers return values directly. `LambertMinEnergy` returns a semi-major axis, a time of flight, and an error.
-
 ## API
 
-The type set `Float` is `~float32 | ~float64`, including user-defined types with those underlying types. Rust `f32` maps to Go `float32`;
-`f64` maps to `float64`. The following table names all 55 public Rust functions and their Go functions. `New` avoids a collision with a Go
-result type.
+The type set `Float` is `~float32 | ~float64`, including defined types. Rust `f32` and `f64` map to Go `float32` and `float64`.
+The table maps all 55 public Rust functions. `New` avoids collisions with Go result types.
 
 | Rust function | Go function |
 |---|---|
@@ -118,23 +106,19 @@ result type.
 | `Direction::Retrograde` | `DirectionRetrograde` |
 | Crate version | `Version` |
 
-Use one length unit `L` and one time unit `t` throughout. No units are converted. `mu` uses `L^3/t^2`; positions, radii, semi-major axes and
-semi-latus recta use `L`; velocities and burns use `L/t`; flight times and periods use `t`. Angles use radians and rates use radians per
-`t`. Eccentricity and equinoctial `F`, `G`, `H`, `K` are dimensionless. Elliptic mean and eccentric anomalies are angles; hyperbolic anomaly
-and hyperbolic and parabolic mean anomalies are dimensionless. Delaunay actions `BigL`, `BigG`, `BigH` use `L^2/t`; its `L`, `G`, `H` fields
-are angles. `UniversalAnomaly` returns `sqrt(L)`, taking `r0` in `L`, `rv0 = r dot v` in `L^2/t`, `alpha` in `1/L`, and `dt` in `t`. Stumpff
-inputs and results are dimensionless. Vector sum and norm retain the input unit; scale, dot and cross use the product of the input units.
-For km and seconds, use `mu` in km³/s² to obtain km/s velocities.
+Use consistent length `L` and time `t` units; no conversion occurs. `mu` uses `L^3/t^2`; positions, radii, semi-major axes and semi-latus recta use `L`.
+Velocities and burns use `L/t`; times and periods use `t`; angles use radians; rates use radians per `t`.
+Eccentricity, equinoctial `F`, `G`, `H`, `K`, Stumpff inputs/results, hyperbolic anomaly and hyperbolic/parabolic mean anomalies are dimensionless.
+Elliptic mean/eccentric anomalies and Delaunay `L`, `G`, `H` are angles; Delaunay `BigL`, `BigG`, `BigH` use `L^2/t`.
+`UniversalAnomaly` returns `sqrt(L)`; its `r0`, `rv0 = r dot v`, `alpha`, `dt` use `L`, `L^2/t`, `1/L`, `t` respectively.
+Vector sum and norm retain input units; scale, dot and cross use products of input units. With km and seconds, use `mu` in km³/s².
 
-Classical state conversions return inclination in `[0, pi]`, node and periapsis angles in `[0, 2 pi)`, and true anomaly in `(-pi, pi]`.
-Circular states use `Argp = 0`; equatorial states use `Raan = 0`. Modified equinoctial elements are singular at inclination pi. The Go
-source comments describe each function's input domain and errors; [the Rust guide](../README.md) describes the shared orbital conventions.
+See the Go source comments for input domains and errors, and [the Rust guide](../README.md) for orbital conventions.
 
 ## Errors
 
-A successful call returns a nil error. Invalid inputs report the first failing argument in Rust's check order. Match categories with
-`errors.Is`; use `errors.As` to read a concrete error's fields, including through wrapping. The Go types implement `Error()` and
-`Is(error)`.
+Success returns a nil error. Invalid inputs report the first failing argument in Rust check order.
+Use `errors.Is` for categories and `errors.As` for concrete fields, including wrapped errors. Types implement `Error()` and `Is(error)`.
 
 | Rust error variant | Go sentinel | Go concrete type and fields |
 |---|---|---|
@@ -142,17 +126,14 @@ A successful call returns a nil error. Invalid inputs report the first failing a
 | `Error::NoValue { reason }` | `ErrNoValue` | `*NoValueError`: `Reason` |
 | `Error::NoConvergence { reason }` | `ErrNoConvergence` | `*NoConvergenceError`: `Reason` |
 
-`InvalidInputError` reports nonfinite or out-of-domain inputs. `NoValueError` reports valid inputs without a finite answer, such as an
-asymptote or overflow. `NoConvergenceError` reports an iteration reaching its step limit. The text matches Rust `Display`, substituting the
-named fields:
+`InvalidInputError` reports nonfinite or out-of-domain inputs; `NoValueError` reports valid inputs without a finite answer.
+`NoConvergenceError` reports an iteration step limit. Text matches Rust `Display`, substituting fields:
 
 ```text
 invalid input {name}: {reason}
 no value: {reason}
 no convergence: {reason}
 ```
-
-The example below shows category matching and field extraction.
 
 ## Results and bits
 
@@ -171,11 +152,7 @@ The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`. Supplement
 `.tsv` and `_f32.tsv` variants. They check oracle and available independent reference values against the fixture bounds, error categories
 and field names, with additional round-trip and limit properties.
 
-Run the entire repository gate from its root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
+Run `nice -n 10 tools/gate.sh` from the repository root.
 
 Its Go steps build and vet the package, check for standard-library-only dependencies, require empty output from `gofumpt -l go` and
 `goimports -l go`, and run these commands (from `go/` except the two formatting checks):
@@ -189,25 +166,22 @@ CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 ```
 
-`golangci-lint` reads `go/.golangci.yml`. The race detector needs a C compiler; the pure Go library itself does not. The gate reports
-unavailable tools as skipped and falls back to tests without the race detector if `cc` is absent. It cross builds with `CGO_ENABLED=0` and
-the following `GOOS/GOARCH` pairs: `linux/arm64`, `darwin/arm64`, `windows/amd64`, `js/wasm`, and big-endian `linux/s390x`. It also runs `go
-vet ./...` for `linux/s390x`. For example, from `go/`:
+`golangci-lint` reads `go/.golangci.yml`. The race detector needs a C compiler; the library itself does not.
+The gate skips unavailable tools and falls back to tests without the race detector if `cc` is absent.
+With `CGO_ENABLED=0`, it cross builds for `linux/arm64`, `darwin/arm64`, `windows/amd64`, `js/wasm`, and big-endian `linux/s390x`.
+It also runs `go vet ./...` for `linux/s390x`. Run the examples and document checks from `go/` with:
 
 ```sh
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build ./...
 go test -race -run 'Example|Docs' -v ./...
 ```
 
-`go/example_test.go` has five executable examples. Their inputs are the first good rows for their functions in `values.tsv`; the error
-example uses the first `true_from_eccentric` error row. `TestDocsGoHoldsTheExample` checks the two marked snippets and their combined output
-below, reporting the document line on an output mismatch. `TestDocsGoNamesEveryFunction` checks the same 55-function port map as
-`TestEveryRustFunctionHasAGoFunction`.
+The five examples use their functions' first good rows in `values.tsv`; the error example uses the first `true_from_eccentric` error row.
+`TestDocsGoHoldsTheExample` checks the marked snippets and output below and reports the document line on mismatch.
+`TestDocsGoNamesEveryFunction` checks the 55-function port map from `TestEveryRustFunctionHasAGoFunction`.
 
 ## Example
 
-These snippets are bodies of examples in `go/example_test.go`. Import `fmt`, `errors`, `math`, and
-`github.com/ricemath/ricemath-orbit-rust/go` as needed. The first converts the zero eccentric anomaly of a circle to true anomaly:
+These are example bodies from `go/example_test.go`; import `fmt`, `errors`, `math`, and `github.com/ricemath/ricemath-orbit-rust/go`.
 
 ```go
 nu, err := orbit.TrueFromEccentric(0.0, 0.0)
@@ -226,8 +200,6 @@ if errors.As(err, &detail) {
 }
 fmt.Printf("error: %v\n", err)
 ```
-
-The combined output is checked by the Go document test.
 
 <!-- expected output of go/example_test.go -->
 ```text
