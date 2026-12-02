@@ -193,13 +193,19 @@ pub fn sun_synchronous_inclination<T: Float>(
 /// let t = nodal_period(1.0_f64, 0.0, 0.0, 1.0, 0.0, 1.0).unwrap();
 /// assert!((t - core::f64::consts::TAU).abs() <= 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`apsidal_period`] gives the period of the periapsis rotation.
 pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error> {
     let rates = j2_rates(a, e, i, mu, j2, r_eq)?;
     let rate = rates.mean_anomaly_dot + rates.argp_dot;
     if rate > T::ZERO {
         value(T::TAU / rate)
     } else {
-        Err(no_value("the rate of the argument of latitude is not positive"))
+        Err(no_value(
+            "the rate of the argument of latitude is not positive",
+        ))
     }
 }
 
@@ -224,6 +230,10 @@ pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result
 /// // j2 = 0: the periapsis does not turn.
 /// assert!(apsidal_period(1.0_f64, 0.0, 0.0, 1.0, 0.0, 1.0).is_err());
 /// ```
+///
+/// # See also
+///
+/// [`nodal_period`] gives the period between node passages.
 pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error> {
     let rate = j2_rates(a, e, i, mu, j2, r_eq)?.argp_dot.abs();
     if rate > T::ZERO {
@@ -257,6 +267,10 @@ pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Resu
 /// // A rate of the wrong sign has no axis.
 /// assert!(sun_synchronous_semi_major_axis(0.0_f64, 0.5, 1e-3, 1.0, 1e-3, 1.0).is_err());
 /// ```
+///
+/// # See also
+///
+/// [`sun_synchronous_inclination`] is the inverse for the inclination.
 pub fn sun_synchronous_semi_major_axis<T: Float>(
     e: T,
     i: T,
