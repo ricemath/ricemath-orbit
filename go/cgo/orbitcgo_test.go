@@ -11,6 +11,8 @@ import (
 	"sync"
 	"testing"
 
+	orbit "github.com/ricemath/ricemath-orbit-rust/go"
+
 	"github.com/ricemath/ricemath-orbit-rust/go/internal/fixture"
 )
 
@@ -267,6 +269,7 @@ func benchTrue(b *testing.B, f func(float64, float64) (float64, error)) {
 		}
 	}
 }
+
 func BenchmarkUniversalAnomalyGo(b *testing.B)   { benchUniversal(b, orbit.UniversalAnomaly[float64]) }
 func BenchmarkUniversalAnomalyCgo(b *testing.B)  { benchUniversal(b, UniversalAnomaly) }
 func BenchmarkTrueFromEccentricGo(b *testing.B)  { benchTrue(b, orbit.TrueFromEccentric[float64]) }
