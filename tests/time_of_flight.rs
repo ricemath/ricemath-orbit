@@ -80,10 +80,10 @@ where
     assert!(cross_counts.into_iter().all(|count| count >= 30));
 }
 
-/// Rows per function in each data file, set by the generator.
-const COUNTS: (usize, usize) = (0, 0);
-/// Error rows per function in each data file, set by the generator.
-const ERRORS: (usize, usize) = (0, 0);
+/// Expected rows per function in each generated data file.
+const COUNTS: (usize, usize) = (71, 63);
+/// Expected error rows per function in each generated data file.
+const ERRORS: (usize, usize) = (31, 23);
 
 #[test]
 fn replay_f64() {

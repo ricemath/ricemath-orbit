@@ -13,7 +13,9 @@ import scipy
 from scipy import optimize
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
+
+type Scalar = mp.mpf | np.float64 | float
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MU = 398600.4418
@@ -42,7 +44,7 @@ class MpBackend:
     num = staticmethod(mp.mpf)
 
     @staticmethod
-    def root(f, low, high):
+    def root(f: Callable[[Scalar], Scalar], low: Scalar, high: Scalar) -> Scalar:
         """Bracketed root at high precision."""
         return mp.findroot(f, (low, high), solver="illinois", tol=mp.mpf("1e-55"), verify=False)
 
@@ -65,12 +67,12 @@ class NpBackend:
     num = staticmethod(np.float64)
 
     @staticmethod
-    def root(f, low, high):
+    def root(f: Callable[[Scalar], Scalar], low: Scalar, high: Scalar) -> Scalar:
         """Bracketed root in float64."""
         return optimize.brentq(f, float(low), float(high), xtol=1e-15, rtol=4 * np.finfo(float).eps)
 
 
-def motion(m: type, p, e, mu):
+def motion(m: type, p: Scalar, e: Scalar, mu: Scalar) -> Scalar:
     """Mean motion of the conic."""
     if e < 1:
         return m.sqrt(mu * ((1 - e) * (1 + e)) ** 3 / p**3)
@@ -79,7 +81,7 @@ def motion(m: type, p, e, mu):
     return m.sqrt(mu * ((e - 1) * (e + 1)) ** 3 / p**3)
 
 
-def mean_of_true(m: type, e, nu):
+def mean_of_true(m: type, e: Scalar, nu: Scalar) -> Scalar:
     """Mean anomaly from the true anomaly (Barker's for the parabola)."""
     if e < 1:
         big_e = 2 * m.atan2(m.sqrt(1 - e) * m.sin(nu / 2), m.sqrt(1 + e) * m.cos(nu / 2))
@@ -91,8 +93,8 @@ def mean_of_true(m: type, e, nu):
     return e * m.sinh(h) - h
 
 
-def true_of_mean(m: type, e, mean):
-    """True anomaly in [-pi, pi) from the mean anomaly."""
+def true_of_mean(m: type, e: Scalar, mean: Scalar) -> Scalar:
+    """Return true anomaly in [-pi, pi) from the mean anomaly."""
     two_pi = 2 * m.pi()
     if e < 1:
         reduced = mean - two_pi * m.floor(mean / two_pi)
@@ -111,8 +113,8 @@ def true_of_mean(m: type, e, mean):
     return nu - 2 * m.pi() * m.floor((nu + m.pi()) / (2 * m.pi()))
 
 
-def evaluate(function: str, args: list, m: type):
-    """Closed forms of both functions in one backend."""
+def evaluate(function: str, args: list, m: type) -> Scalar:
+    """Evaluate closed forms of both functions in one backend."""
     p, e, a, b, mu = (m.num(x) for x in args)
     n = motion(m, p, e, mu)
     if function == "true_at_time":
@@ -124,8 +126,8 @@ def evaluate(function: str, args: list, m: type):
     return t
 
 
-def wrapped(function: str, delta):
-    """An angle difference goes to [-pi, pi]; a time does not change."""
+def wrapped(function: str, delta: Scalar) -> Scalar:
+    """Wrap an angle difference to [-pi, pi]; leave a time unchanged."""
     if function == "true_at_time":
         return delta - 2 * mp.pi * mp.floor((delta + mp.pi) / (2 * mp.pi))
     return delta
