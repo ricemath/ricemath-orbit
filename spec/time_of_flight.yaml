@@ -1,0 +1,27 @@
+name: time_of_flight
+module: kepler
+status: implemented
+row: ORBIT-TIME-OF-FLIGHT-ANY-CONIC
+functions: [time_of_flight, true_at_time]
+signatures: |
+  pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, Error>
+  pub fn true_at_time<T: Float>(p: T, e: T, nu0: T, dt: T, mu: T) -> Result<T, Error>
+summary: "Time of flight between two true anomalies on any conic, and the true anomaly after a time"
+fixture: ../data/time_of_flight.tsv time_of_flight
+formula: "ellipse n = sqrt(mu (1 - e^2)^3 / p^3), tof = (M2 - M1)/n moved into [0, period); parabola n = 2 sqrt(mu / p^3) with Barker's M = D + D^3/3; hyperbola n = sqrt(mu (e^2 - 1)^3 / p^3), tof may be negative; true_at_time: nu = true_from_mean(M0 + n dt), wrapped to (-pi, pi]"
+range_note: "p, mu > 0, e >= 0, all finite. NoValue for an angle at or beyond the asymptote of a parabola or a hyperbola. Fixtures: e 0 to 3 including 1e-8, 0.99, 1, 1.01; dt up to several periods."
+citations:
+  - source: "The relations of the two-body problem as the astrodynamics textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Closed forms at 60 digits; 64 eps condition scale; f32 inputs rounded before reference evaluation; error rows give InvalidInput argument names or NoValue"
+    test: tests/time_of_flight.rs
+  - route: X
+    what: "Independent numpy float64 closed forms and scipy brentq within 1e-6 condition scale; route S, mpmath.quad of r^2/h over the true anomaly, is checked inside the generator"
+    test: tests/time_of_flight.rs
+  - route: P
+    what: "true_at_time(nu1, time_of_flight(nu1, nu2)) gives nu2; the two ellipse flights nu1 to nu2 and nu2 to nu1 sum to the period"
+    test: tests/time_of_flight.rs
+types: [f32, f64]
