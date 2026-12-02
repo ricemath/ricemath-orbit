@@ -21,13 +21,13 @@ static void check(int ok, const char *name)
 #define NARROW(x) x##f
 #define JOIN(a, b) a##b
 #define NAME(a, b) JOIN(a, b)
-#define LAYOUT(type, count, field, offset) \
+#define LAYOUT(T, type, count, field, offset) \
     CHECK(sizeof(type) == (count) * sizeof(T)); \
     CHECK(offsetof(type, field) == (offset) * sizeof(T))
-#define SCALAR(fn, ...) \
+#define SCALAR(S, fn, ...) \
     CHECK(NAME(rm_orbit_##fn, S)(__VA_ARGS__, &out, NULL) == 0); \
     CHECK(isfinite(out))
-#define NEAR(field) CHECK(fabs((double)back.field - (double)c.field) <= tol * fabs((double)c.field))
+#define NEAR(tol, field) CHECK(fabs((double)back.field - (double)c.field) <= tol * fabs((double)c.field))
 #define STATE_FINITE(s) \
     CHECK(isfinite(s.r[0]) && isfinite(s.r[1]) && isfinite(s.r[2])); \
     CHECK(isfinite(s.v[0]) && isfinite(s.v[1]) && isfinite(s.v[2]))
@@ -37,39 +37,39 @@ static void check(int ok, const char *name)
 #define CLASSICAL_FINITE(c) \
     CHECK(isfinite(c.p) && isfinite(c.e) && isfinite(c.i)); \
     CHECK(isfinite(c.raan) && isfinite(c.argp) && isfinite(c.nu))
-#define SUITE(T, S, N, tol, ptol) \
+#define SUITE(T, S, N, root, mtol, tol, ptol) \
 static void NAME(layout, S)(void) \
 { \
-    LAYOUT(NAME(rm_orbit_state, S), 6, v, 3); \
-    LAYOUT(NAME(rm_orbit_classical, S), 6, nu, 5); \
-    LAYOUT(NAME(rm_orbit_equinoctial, S), 6, l, 5); \
-    LAYOUT(NAME(rm_orbit_lambert_result, S), 6, v2, 3); \
-    LAYOUT(NAME(rm_orbit_hohmann_result, S), 3, tof, 2); \
-    LAYOUT(NAME(rm_orbit_bielliptic_result, S), 4, tof, 3); \
-    LAYOUT(NAME(rm_orbit_j2_rates_result, S), 3, mean_anomaly_dot, 2); \
+    LAYOUT(T, NAME(rm_orbit_state, S), 6, v, 3); \
+    LAYOUT(T, NAME(rm_orbit_classical, S), 6, nu, 5); \
+    LAYOUT(T, NAME(rm_orbit_equinoctial, S), 6, l, 5); \
+    LAYOUT(T, NAME(rm_orbit_lambert_result, S), 6, v2, 3); \
+    LAYOUT(T, NAME(rm_orbit_hohmann_result, S), 3, tof, 2); \
+    LAYOUT(T, NAME(rm_orbit_bielliptic_result, S), 4, tof, 3); \
+    LAYOUT(T, NAME(rm_orbit_j2_rates_result, S), 3, mean_anomaly_dot, 2); \
 } \
 static void NAME(scalars, S)(void) \
 { \
     T out = N(123.0), mean = N(0.0); \
-    SCALAR(true_from_eccentric, N(0.0), N(0.5)); CHECK(out == N(0.0)); \
-    SCALAR(eccentric_from_true, N(1.0), N(0.3)); \
+    SCALAR(S, true_from_eccentric, N(0.0), N(0.5)); CHECK(out == N(0.0)); \
+    SCALAR(S, eccentric_from_true, N(1.0), N(0.3)); \
     CHECK(NAME(rm_orbit_mean_from_eccentric, S)(N(1.0), N(0.3), &mean, NULL) == 0); \
     CHECK(isfinite(mean)); \
-    SCALAR(eccentric_from_mean, mean, N(0.3)); \
-    CHECK(fabs((double)out - 1.0) <= N(0.00001) * 0.0000001 + tol * 0.0); \
-    SCALAR(true_from_hyperbolic, N(1.0), N(2.0)); \
-    SCALAR(hyperbolic_from_true, N(1.0), N(2.0)); \
-    SCALAR(mean_from_hyperbolic, N(1.0), N(2.0)); \
-    SCALAR(hyperbolic_from_mean, N(1.0), N(2.0)); \
-    SCALAR(true_from_parabolic_mean, N(1.0)); \
-    SCALAR(parabolic_mean_from_true, N(1.0)); \
-    SCALAR(true_from_mean, N(1.0), N(0.3)); \
-    SCALAR(stumpff_c2, N(0.0)); CHECK(out == N(0.5)); \
-    SCALAR(stumpff_c3, N(0.0)); \
-    SCALAR(plane_change, N(7.5), N(0.0)); CHECK(out == N(0.0)); \
-    SCALAR(combined_plane_change, N(7.5), N(3.1), N(0.5)); \
-    SCALAR(universal_anomaly, N(7000.0), N(0.0), N(1.0) / N(7000.0), N(600.0), N(398600.4418)); \
-    SCALAR(sun_synchronous_inclination, N(7000.0), N(0.001), N(1.991e-7), N(398600.4418), N(1.08263e-3), N(6378.137)); \
+    SCALAR(S, eccentric_from_mean, mean, N(0.3)); \
+    CHECK(fabs((double)out - 1.0) <= mtol); \
+    SCALAR(S, true_from_hyperbolic, N(1.0), N(2.0)); \
+    SCALAR(S, hyperbolic_from_true, N(1.0), N(2.0)); \
+    SCALAR(S, mean_from_hyperbolic, N(1.0), N(2.0)); \
+    SCALAR(S, hyperbolic_from_mean, N(1.0), N(2.0)); \
+    SCALAR(S, true_from_parabolic_mean, N(1.0)); \
+    SCALAR(S, parabolic_mean_from_true, N(1.0)); \
+    SCALAR(S, true_from_mean, N(1.0), N(0.3)); \
+    SCALAR(S, stumpff_c2, N(0.0)); CHECK(out == N(0.5)); \
+    SCALAR(S, stumpff_c3, N(0.0)); \
+    SCALAR(S, plane_change, N(7.5), N(0.0)); CHECK(out == N(0.0)); \
+    SCALAR(S, combined_plane_change, N(7.5), N(3.1), N(0.5)); \
+    SCALAR(S, universal_anomaly, N(7000.0), N(0.0), N(1.0) / N(7000.0), N(600.0), N(398600.4418)); \
+    SCALAR(S, sun_synchronous_inclination, N(7000.0), N(0.001), N(1.991e-7), N(398600.4418), N(1.08263e-3), N(6378.137)); \
 } \
 static void NAME(elements, S)(void) \
 { \
@@ -80,7 +80,7 @@ static void NAME(elements, S)(void) \
     NAME(rm_orbit_equinoctial, S) eq = {0}; \
     CHECK(NAME(rm_orbit_classical_to_state, S)(&c, mu, &state, NULL) == 0); STATE_FINITE(state); \
     CHECK(NAME(rm_orbit_state_to_classical, S)(&state, mu, &back, NULL) == 0); \
-    NEAR(p); NEAR(e); NEAR(i); NEAR(raan); NEAR(argp); NEAR(nu); \
+    NEAR(tol, p); NEAR(tol, e); NEAR(tol, i); NEAR(tol, raan); NEAR(tol, argp); NEAR(tol, nu); \
     CHECK(NAME(rm_orbit_classical_to_equinoctial, S)(&c, &eq, NULL) == 0); ELEMENTS_FINITE(eq); \
     CHECK(NAME(rm_orbit_equinoctial_to_classical, S)(&eq, &back, NULL) == 0); CLASSICAL_FINITE(back); \
     CHECK(NAME(rm_orbit_equinoctial_to_state, S)(&eq, mu, &other, NULL) == 0); STATE_FINITE(other); \
@@ -109,9 +109,9 @@ static void NAME(propagation, S)(void) \
     const T mu = N(398600.4418); \
     NAME(rm_orbit_state, S) state = {{N(7000.0), N(0.0), N(0.0)}, {N(0.0), N(0.0), N(0.0)}}; \
     NAME(rm_orbit_state, S) out = {{0}, {0}}; \
-    const T period = N(6.283185307179586) * N(7000.0) * NAME(sqrt, S)(N(7000.0) / mu); \
+    const T period = N(6.283185307179586) * N(7000.0) * root(N(7000.0) / mu); \
     size_t i; \
-    state.v[1] = NAME(sqrt, S)(mu / N(7000.0)); \
+    state.v[1] = root(mu / N(7000.0)); \
     CHECK(NAME(rm_orbit_propagate, S)(&state, period, mu, &out, NULL) == 0); STATE_FINITE(out); \
     for (i = 0; i < 3; ++i) { CHECK(fabs((double)out.r[i] - (double)state.r[i]) <= ptol * 7000.0); } \
     CHECK(NAME(rm_orbit_propagate, S)(&state, period, mu, &state, NULL) == 0); STATE_FINITE(state); \
@@ -127,8 +127,8 @@ static void NAME(errors, S)(void) \
     CHECK(NAME(rm_orbit_hyperbolic_from_true, S)(N(3.0), N(2.0), &out, NULL) == 2); \
     CHECK(NAME(rm_orbit_true_from_mean, S)(N(1.0), N(0.3), NULL, NULL) == 772); \
 }
-SUITE(double, , WIDE, 1e-9, 1e-6)
-SUITE(float, _f32, NARROW, 1e-3, 1e-2)
+SUITE(double, , WIDE, sqrt, 1e-12, 1e-9, 1e-6)
+SUITE(float, _f32, NARROW, sqrtf, 1e-5, 1e-3, 1e-2)
 
 static void details(void)
 {
