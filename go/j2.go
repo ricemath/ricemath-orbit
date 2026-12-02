@@ -2,17 +2,24 @@ package orbit
 
 import "math"
 
-func checkPositive[T Float](name string, v T) error {
-	if isFinite(v) && v > 0 {
+func inputError(ok bool, name, reason string) error {
+	if ok {
 		return nil
 	}
-	return invalid(name, "must be finite and greater than 0")
+	return invalid(name, reason)
 }
+func checkPositive[T Float](name string, v T) error {
+	return inputError(isFinite(v) && v > 0, name, "must be finite and greater than 0")
+}
+
 func checkInclination[T Float](i T) error {
-	if isFinite(i) && i >= 0 && float64(i) <= math.Pi {
-		return nil
+	return inputError(isFinite(i) && i >= 0 && float64(i) <= math.Pi, "i", "must be finite and in [0, pi]")
+}
+func checkedValue[T Float](v T, err error) (T, error) {
+	if err != nil {
+		return 0, err
 	}
-	return invalid("i", "must be finite and in [0, pi]")
+	return value(v)
 }
 func j2Factors[T Float](a, e, mu, j2, rEq T) (T, T, T) {
 	n := sqrt(mu/a) / a
@@ -31,6 +38,7 @@ func firstError(checks ...error) error {
 	}
 	return nil
 }
+
 func checkJ2[T Float](a, e, third, mu, j2, rEq T, name string) error {
 	thirdError := checkFinite(name, third)
 	if name == "i" {
@@ -38,6 +46,7 @@ func checkJ2[T Float](a, e, third, mu, j2, rEq T, name string) error {
 	}
 	return firstError(checkPositive("a", a), checkEllipticE(e), thirdError, checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq))
 }
+
 func finiteResults[T Float](vs ...T) error {
 	for _, v := range vs {
 		if _, err := value(v); err != nil {
@@ -86,28 +95,14 @@ func SunSynchronousInclination[T Float](a T, e T, raanDot T, mu T, j2 T, rEq T) 
 // argument-of-latitude rate or a nonfinite result.
 func NodalPeriod[T Float](a T, e T, i T, mu T, j2 T, rEq T) (T, error) {
 	r, err := NewJ2Rates(a, e, i, mu, j2, rEq)
-	if err != nil {
-		return 0, err
-	}
-	rate := r.MeanAnomalyDot + r.ArgpDot
-	if rate > 0 {
-		return value(T(2*math.Pi) / rate)
-	}
-	return 0, noValue("the rate of the argument of latitude is not positive")
+	return ratePeriod(r.MeanAnomalyDot+r.ArgpDot, err, "the rate of the argument of latitude is not positive")
 }
 
 // ApsidalPeriod returns 2 pi/|argpDot| in t, with NewJ2Rates units and
 // InvalidInputError checks. NoValueError reports zero rotation or a nonfinite result.
 func ApsidalPeriod[T Float](a T, e T, i T, mu T, j2 T, rEq T) (T, error) {
 	r, err := NewJ2Rates(a, e, i, mu, j2, rEq)
-	if err != nil {
-		return 0, err
-	}
-	rate := abs(r.ArgpDot)
-	if rate > 0 {
-		return value(T(2*math.Pi) / rate)
-	}
-	return 0, noValue("the periapsis does not turn")
+	return ratePeriod(abs(r.ArgpDot), err, "the periapsis does not turn")
 }
 
 // SunSynchronousSemiMajorAxis returns (-3 sqrt(mu) j2 rEq² cos(i)/
@@ -131,4 +126,14 @@ func SunSynchronousSemiMajorAxis[T Float](e T, i T, raanDot T, mu T, j2 T, rEq T
 		return value(exp(ln(base) * 2 / 7))
 	}
 	return 0, noValue("no axis has this nodal rate")
+}
+
+func ratePeriod[T Float](rate T, err error, reason string) (T, error) {
+	if err != nil {
+		return 0, err
+	}
+	if rate <= 0 {
+		return 0, noValue(reason)
+	}
+	return value(T(2*math.Pi) / rate)
 }

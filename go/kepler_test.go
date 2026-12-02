@@ -34,7 +34,9 @@ func keplerReplay[T Float](t *testing.T) {
 		return TrueAtTime(a[0], a[1], a[2], a[3], a[4])
 	})
 }
+
 func TestEccentricFromMeanReplay(t *testing.T) { keplerReplay[float64](t); keplerReplay[float32](t) }
+
 func TestEccentricFromMeanEllipticRoundTrips(t *testing.T) {
 	for _, e := range []float64{0, .3, .9, 1 - 1e-9} {
 		for _, x := range []float64{1e-8, .5, 2, 3.1, 9, -4} {
@@ -49,6 +51,7 @@ func TestEccentricFromMeanEllipticRoundTrips(t *testing.T) {
 		}
 	}
 }
+
 func TestHyperbolicFromMeanRoundTrips(t *testing.T) {
 	for _, e := range []float64{1 + 1e-9, 1.5, 20} {
 		for _, x := range []float64{1e-8, .4, 3, 50, -2} {
@@ -63,6 +66,7 @@ func TestHyperbolicFromMeanRoundTrips(t *testing.T) {
 		}
 	}
 }
+
 func TestEccentricFromMeanOddAndBounded(t *testing.T) {
 	for _, e := range []float64{.1, .5, .99} {
 		for _, m := range []float64{.2, 1, 2.5, 7} {
@@ -74,6 +78,7 @@ func TestEccentricFromMeanOddAndBounded(t *testing.T) {
 		}
 	}
 }
+
 func TestEccentricFromMeanParabolicAndDispatch(t *testing.T) {
 	for _, m := range []float64{0, 1e-9, .7, 30, -5} {
 		nu, err := TrueFromParabolicMean(m)
@@ -94,6 +99,7 @@ func TestEccentricFromMeanParabolicAndDispatch(t *testing.T) {
 		}
 	}
 }
+
 func TestEccentricFromMeanErrorCases(t *testing.T) {
 	_, err := EccentricFromMean(1., 1)
 	var in *InvalidInputError
@@ -114,6 +120,7 @@ func TestEccentricFromMeanErrorCases(t *testing.T) {
 		t.Fatal(p, n, err, err2)
 	}
 }
+
 func flightProperties[T Float](t *testing.T) {
 	t.Helper()
 	for _, row := range [][5]T{{0, -2.5, 1, .5, 2.9}, {.3, -3, 3, .3, 2}, {.7, -2, 2.5, 1, -1}, {1, -2.5, 1, .5, 2.9}, {1.5, -1, 1.5, .2, 1.8}, {3, -1.2, 1, .3, 1.5}} {
@@ -140,6 +147,7 @@ func flightProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestEccentricFromMeanTimeRoundTripAndPeriodSum(t *testing.T) {
 	flightProperties[float64](t)
 	flightProperties[float32](t)

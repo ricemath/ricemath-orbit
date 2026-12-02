@@ -17,12 +17,14 @@ func pickHohmann[T Float](h Hohmann[T], field string) (T, error) {
 	}
 	return 0, noValue("field")
 }
+
 func pickBielliptic[T Float](b BiElliptic[T], field string) (T, error) {
 	if field == "dv3" {
 		return b.Dv3, nil
 	}
 	return pickHohmann(Hohmann[T]{b.Dv1, b.Dv2, b.Tof}, field)
 }
+
 func maneuverReplay[T Float](t *testing.T) {
 	t.Helper()
 	functions := []struct {
@@ -45,7 +47,8 @@ func maneuverReplay[T Float](t *testing.T) {
 			return pickBielliptic(h, f)
 		}, 46, 18},
 		{"plane_change", func(_, _ string, a []T) (T, error) { return PlaneChange(a[0], a[1]) }, 13, 6},
-		{"combined_plane_change", func(_, _ string, a []T) (T, error) { return CombinedPlaneChange(a[0], a[1], a[2]) }, 17, 9}}
+		{"combined_plane_change", func(_, _ string, a []T) (T, error) { return CombinedPlaneChange(a[0], a[1], a[2]) }, 17, 9},
+	}
 	for i, fn := range functions {
 		r := replay(t, fn.name, fn.f)
 		n := fn.errs
@@ -78,9 +81,11 @@ func TestNewHohmannUnknownFieldIsNoValue(t *testing.T) {
 		t.Fatal(e, b)
 	}
 }
+
 func withinTransfer(a, b float64) bool {
 	return math.Abs(a-b) <= 1e-14*math.Max(math.Abs(a), math.Abs(b))
 }
+
 func TestNewHohmannEqualAndReversedOrbits(t *testing.T) {
 	for _, r := range []float64{1, 7, 7000, 42164} {
 		for _, mu := range []float64{1, 398600.4418} {
@@ -100,6 +105,7 @@ func TestNewHohmannEqualAndReversedOrbits(t *testing.T) {
 		}
 	}
 }
+
 func TestBiellipticWithRbAtR2IsHohmann(t *testing.T) {
 	for _, p := range [][2]float64{{1, 1}, {1, 6.6}, {7000, 42164}, {1.5, 2}} {
 		for _, mu := range []float64{1, 398600.4418} {
@@ -112,6 +118,7 @@ func TestBiellipticWithRbAtR2IsHohmann(t *testing.T) {
 		}
 	}
 }
+
 func TestCombinedPlaneChangeBounds(t *testing.T) {
 	speeds := []float64{0, .5, 1, 1 + math.Ldexp(1, -30), 2, 7.5, 100, 30000}
 	for _, v1 := range speeds {
@@ -129,6 +136,7 @@ func TestCombinedPlaneChangeBounds(t *testing.T) {
 		}
 	}
 }
+
 func TestBiellipticBadInputs(t *testing.T) {
 	_, err := Bielliptic(1., .5, 2, 1)
 	var in *InvalidInputError
@@ -148,6 +156,7 @@ func TestBiellipticBadInputs(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
 func phasingLimits[T Float](t *testing.T) {
 	t.Helper()
 	r, mu := T(7000), T(60000)
@@ -168,6 +177,7 @@ func phasingLimits[T Float](t *testing.T) {
 		t.Fatal(a, e)
 	}
 }
+
 func TestDepartureDeltaVPhysicalLimits(t *testing.T) {
 	phasingLimits[float64](t)
 	phasingLimits[float32](t)

@@ -25,6 +25,7 @@ func keplerNewton[T Float](lo, hi T, f, df func(T) T) (T, error) {
 	}
 	return 0, &NoConvergenceError{Reason: "Kepler's equation: the step limit was reached"}
 }
+
 func keplerResidual[T Float](m, e T, forward func(T, T) (T, error)) func(T) T {
 	return func(x T) T {
 		v, err := forward(x, e)
@@ -88,9 +89,7 @@ func HyperbolicFromMean[T Float](meanAnomaly T, e T) (T, error) {
 		return value(meanAnomaly)
 	}
 	resid := keplerResidual(am, e, MeanFromHyperbolic[T])
-	lo := asinh(am / e)
-	hi := fmin(am/(e-1), cbrt(6*am/e))
-	b := asinh(2 * am / e)
+	lo, hi, b := asinh(am/e), fmin(am/(e-1), cbrt(6*am/e)), asinh(2*am/e)
 	if b < hi && resid(b) >= 0 {
 		hi = b
 	}
@@ -135,68 +134,49 @@ func ParabolicMeanFromTrue[T Float](trueAnomaly T) (T, error) {
 // and dimensionless otherwise. InvalidInputError names invalid arguments;
 // NoConvergenceError reports iteration failure, NoValueError a nonfinite result.
 func TrueFromMean[T Float](meanAnomaly T, e T) (T, error) {
-	if err := checkFinite("mean_anomaly", meanAnomaly); err != nil {
+	if err := firstError(checkFinite("mean_anomaly", meanAnomaly), checkSpeed("e", e)); err != nil {
 		return 0, err
-	}
-	if !isFinite(e) || e < 0 {
-		return 0, invalid("e", "must be finite and at least 0")
-	}
-	if e < 1 {
-		x, err := EccentricFromMean(meanAnomaly, e)
-		if err != nil {
-			return 0, err
-		}
-		return TrueFromEccentric(x, e)
 	}
 	if e == 1 {
 		return TrueFromParabolicMean(meanAnomaly)
 	}
-	x, err := HyperbolicFromMean(meanAnomaly, e)
+	solve, convert := EccentricFromMean[T], TrueFromEccentric[T]
+	if e > 1 {
+		solve, convert = HyperbolicFromMean[T], TrueFromHyperbolic[T]
+	}
+	return composeAnomaly(meanAnomaly, e, solve, convert)
+}
+
+func composeAnomaly[T Float](x, e T, first, second func(T, T) (T, error)) (T, error) {
+	v, err := first(x, e)
 	if err != nil {
 		return 0, err
 	}
-	return TrueFromHyperbolic(x, e)
+	return second(v, e)
 }
+
 func checkConic[T Float](p, e, mu T) error {
-	if !isFinite(p) || p <= 0 {
-		return invalid("p", "must be finite and positive")
-	}
-	if !isFinite(e) || e < 0 {
-		return invalid("e", "must be finite and at least 0")
-	}
-	if !isFinite(mu) || mu <= 0 {
-		return invalid("mu", "must be finite and positive")
-	}
-	return nil
+	return firstError(inputError(isFinite(p) && p > 0, "p", "must be finite and positive"), checkSpeed("e", e), inputError(isFinite(mu) && mu > 0, "mu", "must be finite and positive"))
 }
+
 func meanAndMotion[T Float](p, e, nu, mu T) (T, T, error) {
 	p3 := p * p * p
-	var mean, n T
-	var err error
-	if e < 1 {
-		q := (1 - e) * (1 + e)
-		var x T
-		x, err = EccentricFromTrue(nu, e)
-		if err == nil {
-			mean, err = MeanFromEccentric(x, e)
-		}
-		n = sqrt(mu * q * q * q / p3)
-	} else if e == 1 {
-		n = 2 * sqrt(mu/p3)
-		mean, err = ParabolicMeanFromTrue(nu)
-	} else {
-		q := (e - 1) * (e + 1)
-		var x T
-		x, err = HyperbolicFromTrue(nu, e)
-		if err == nil {
-			mean, err = MeanFromHyperbolic(x, e)
-		}
-		n = sqrt(mu * q * q * q / p3)
+	if e == 1 {
+		n := 2 * sqrt(mu/p3)
+		mean, err := ParabolicMeanFromTrue(nu)
+		return mean, n, firstError(err, finiteResults(n))
 	}
+	q := (1 - e) * (1 + e)
+	first, second := EccentricFromTrue[T], MeanFromEccentric[T]
+	if e > 1 {
+		q = (e - 1) * (e + 1)
+		first, second = HyperbolicFromTrue[T], MeanFromHyperbolic[T]
+	}
+	mean, err := composeAnomaly(nu, e, first, second)
 	if err != nil {
 		return 0, 0, err
 	}
-	n, err = value(n)
+	n, err := value(sqrt(mu * q * q * q / p3))
 	return mean, n, err
 }
 

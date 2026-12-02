@@ -20,6 +20,7 @@ func pickRates[T Float](r J2Rates[T], field string) (T, error) {
 	}
 	return 0, noValue("field")
 }
+
 func j2Replay[T Float](t *testing.T) {
 	t.Helper()
 	r := replay(t, "j2_rates", func(_, f string, a []T) (T, error) {
@@ -148,6 +149,7 @@ func TestNewJ2RatesProperties(t *testing.T) {
 		}
 	}
 }
+
 func j2PeriodsProperties[T Float](t *testing.T) {
 	t.Helper()
 	for _, v := range [][3]T{{2, 0, 1.7}, {3, .1, 2}, {5, .3, 1}, {8, .5, 2.5}} {
@@ -174,10 +176,12 @@ func j2PeriodsProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestApsidalPeriodAndNodalPeriod(t *testing.T) {
 	j2PeriodsProperties[float64](t)
 	j2PeriodsProperties[float32](t)
 }
+
 func TestNewJ2RatesRejectedInputs(t *testing.T) {
 	for _, tc := range []struct {
 		a    [6]float64
