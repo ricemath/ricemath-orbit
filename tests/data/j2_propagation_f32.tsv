@@ -5,7 +5,6 @@
 # bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); k = 128
 # eps: 2^-52 (f64), 2^-23 (f32); scale zero requires exact output
 # arguments: p e i raan argp nu dt mu j2 r_eq; variant = output field
-# angle rows within 1e-6 of a wrap edge are omitted (PLAN C14)
 # function	variant	p	e	i	raan	argp	nu	dt	mu	j2	r_eq	error	o	scale	k	x
 propagate_j2_secular	p	6697.0439453125	0.0	0.0	-7.300000190734863	8.399999618530273	-0.699999988079071	-272712.90625	398600.4375	0.0	6378.13720703125	-	6697.0439453125	13394.087890624999999999999999999999999999979961354310528360845412	128	6697.0439453125
 propagate_j2_secular	e	6697.0439453125	0.0	0.0	-7.300000190734863	8.399999618530273	-0.699999988079071	-272712.90625	398600.4375	0.0	6378.13720703125	-	0.0	0.0	128	0.0

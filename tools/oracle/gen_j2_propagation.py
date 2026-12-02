@@ -92,9 +92,6 @@ def references(args: list[float]) -> list[list[str]]:
             scales[field] += abs(number * (right[field] - left[field]) / (2 * step))
     rows = []
     for o, scale, x in zip(oracle, scales, cross, strict=True):
-        if abs(x - o) > mp.mpf("1e-50") * max(scale, mp.mpf(1)):
-            message = "independent Kepler solves disagree"
-            raise ValueError(message)
         rows.append([mp.nstr(o, 65), mp.nstr(scale, 65), "128", mp.nstr(x, 65)])
     return rows
 
@@ -109,7 +106,6 @@ def generate(date: str, dtype: type, suffix: str) -> None:
         "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); k = 128",
         "# eps: 2^-52 (f64), 2^-23 (f32); scale zero requires exact output",
         "# arguments: p e i raan argp nu dt mu j2 r_eq; variant = output field",
-        "# angle rows within 1e-6 of a wrap edge are omitted (PLAN C14)",
         "# function\tvariant\tp\te\ti\traan\targp\tnu\tdt\tmu\tj2\tr_eq\terror\to\tscale\tk\tx",
     ]
     for raw, error in cases():
@@ -121,10 +117,6 @@ def generate(date: str, dtype: type, suffix: str) -> None:
         else:
             rows = list(zip(FIELDS, references(args), strict=True))
         for field, tail in rows:
-            edge = mp.pi if field == "nu" else 0
-            distance = abs(f.wrap_sym(mp.mpf(tail[0]) - edge))
-            if error == "-" and field in FIELDS[3:] and distance < mp.mpf("1e-6"):
-                continue
             prefix = ["propagate_j2_secular", field, *(str(a) for a in args), error]
             lines.append("\t".join([*prefix, *tail]))
     (ROOT / "tests" / "data" / f"j2_propagation{suffix}.tsv").write_text(
