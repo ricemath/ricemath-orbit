@@ -1,0 +1,127 @@
+"""Generate J2 mean-element references independently of the Rust crate."""
+
+from __future__ import annotations
+
+import argparse
+import math
+import pathlib
+import platform
+import runpy
+import types
+from importlib.metadata import version
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+# Load local reference helpers by path so isolated Python (-I) needs no sys.path edit.
+f = types.SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle/formulas.py")))
+mp, np = f.mp, f.np
+FIELDS = ("p", "e", "i", "raan", "argp", "nu")
+NAMES = (*FIELDS, "dt", "mu", "j2", "r_eq")
+
+
+def evaluate(args: list, *, bisect: bool = False) -> tuple:
+    """Evaluate the rates and anomaly chain using either of two Kepler solves."""
+    p, e, i, node, peri, nu, dt, mu, j2, radius = args
+    a = p / (1 - e**2)
+    rates = f.o_j2_rates(a, e, i, mu, j2, radius)
+    mean = f.wrap_sym(
+        f.o_mean_from_eccentric(f.o_eccentric_from_true(nu, e), e)
+        + rates["mean_anomaly_dot"] * dt
+    )
+    if bisect:
+        root = f.o_eccentric_from_mean(mean, e)
+    else:
+        root = mp.findroot(lambda x: x - e * mp.sin(x) - mean, (mean - e, mean + e))
+    return (
+        p,
+        e,
+        i,
+        f.wrap_pos(node + rates["raan_dot"] * dt),
+        f.wrap_pos(peri + rates["argp_dot"] * dt),
+        f.wrap_sym(f.o_true_from_eccentric(root, e)),
+    )
+
+
+def cases() -> Iterator[tuple[list[float], str]]:
+    """Thirty physical inputs and domain errors for every argument."""
+    for index in range(30):
+        radius = 6378.137
+        axis = (1.05, 1.3, 2.0, 4.0, 6.0)[index % 5] * radius
+        e = (0.0, 0.1, 0.4, 0.6, 0.8)[(index // 5 + index) % 5]
+        i = (0.0, 0.3, 1.0, math.pi / 2, 2.0, math.pi)[index % 6]
+        periods = (-50.0, -8.25, -0.1, 0.0, 0.2, 1.3, 9.75, 50.0)[index % 8]
+        period = 2 * math.pi * math.sqrt(axis**3 / 398600.4418)
+        args = [axis * (1 - e**2), e, i, -7.3, 8.4, -0.7, periods * period]
+        yield (
+            [*args, 398600.4418, 0.0 if index % 3 == 0 else 1.08262668e-3, radius],
+            "-",
+        )
+    base = [2.0, 0.2, 1.0, 1.0, 2.0, 0.5, 1.0, 1.0, 0.001, 1.0]
+    for index, name in enumerate(NAMES):
+        extra: dict[str, list[float]] = {key: [0.0, -1.0] for key in ("p", "mu", "r_eq")}
+        extra.update(e=[-0.1, 1.0, 1.2], i=[-0.1, 3.2])
+        bad = [float("nan"), float("inf"), -float("inf"), *extra.get(name, [])]
+        for value in bad:
+            args = base.copy()
+            args[index] = value
+            yield args, name
+
+
+def references(args: list[float]) -> list[list[str]]:
+    """Compute O, central-difference condition scales, and independent bisection X."""
+    numbers = [mp.mpf(a) for a in args]
+    oracle = evaluate(numbers)
+    cross = evaluate(numbers, bisect=True)
+    scales = [abs(o) for o in oracle]
+    for index, number in enumerate(numbers):
+        if number == 0:
+            continue
+        step = abs(number) * mp.mpf("1e-20")
+        lower, upper = numbers.copy(), numbers.copy()
+        lower[index], upper[index] = number - step, number + step
+        left, right = evaluate(lower), evaluate(upper)
+        for field in range(6):
+            scales[field] += abs(number * (right[field] - left[field]) / (2 * step))
+    return [
+        [mp.nstr(o, 65), mp.nstr(scale, 65), "128", mp.nstr(x, 65)]
+        for o, scale, x in zip(oracle, scales, cross, strict=True)
+    ]
+
+
+def generate(date: str, dtype: type, suffix: str) -> None:
+    """Round inputs before computing each reference, including f32 inclination pi."""
+    lines = [
+        "# generator: tools/oracle/gen_j2_propagation.py version 1",
+        f"# Python {platform.python_version()}; mpmath {mp.__version__}",
+        f"# numpy {np.__version__}; scipy {version('scipy')}",
+        f"# date: {date}; precision: 60 digits; O: mpmath findroot; X: mpmath bisection",
+        "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); k = 128",
+        "# eps: 2^-52 (f64), 2^-23 (f32); scale zero requires exact output",
+        "# function\tvariant\tp\te\ti\traan\targp\tnu\tdt\tmu\tj2\tr_eq\terror\to\tscale\tk\tx",
+    ]
+    for raw, error in cases():
+        args = [float(dtype(a)) for a in raw]
+        if error == "-" and args[2] > math.pi:
+            args[2] = float(np.nextafter(dtype(args[2]), dtype(0)))
+        if error != "-":
+            rows = [("nu", ["0", "0", "128", "0"])]
+        else:
+            rows = list(zip(FIELDS, references(args), strict=True))
+        for field, tail in rows:
+            prefix = ["propagate_j2_secular", field, *(str(a) for a in args), error]
+            lines.append("\t".join([*prefix, *tail]))
+    (ROOT / "tests" / "data" / f"j2_propagation{suffix}.tsv").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    with mp.workdps(60):
+        generate(date, np.float64, "")
+        generate(date, np.float32, "_f32")
