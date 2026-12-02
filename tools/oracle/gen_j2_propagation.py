@@ -6,11 +6,14 @@ import argparse
 import math
 import pathlib
 import platform
-from collections.abc import Iterator
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
 import scipy
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIELDS = ("p", "e", "i", "raan", "argp", "nu")
@@ -34,8 +37,9 @@ def evaluate(args: list[mp.mpf], *, bisect: bool = False) -> tuple:
     mean_rate = n + k * mp.sqrt(1 - e**2) * (3 * c**2 - 1) / 2
     # Keep turns in the initial anomaly conversion, as in its defining relation.
     reduced = signed(nu)
-    eccentric = 2 * mp.atan2(mp.sqrt(1 - e) * mp.sin(reduced / 2),
-                               mp.sqrt(1 + e) * mp.cos(reduced / 2))
+    eccentric = 2 * mp.atan2(
+        mp.sqrt(1 - e) * mp.sin(reduced / 2), mp.sqrt(1 + e) * mp.cos(reduced / 2)
+    )
     eccentric += nu - reduced
     mean = signed(eccentric - e * mp.sin(eccentric) + mean_rate * dt)
     if e == 0:
@@ -51,9 +55,18 @@ def evaluate(args: list[mp.mpf], *, bisect: bool = False) -> tuple:
         root = (lo + hi) / 2
     else:
         root = mp.findroot(lambda x: x - e * mp.sin(x) - mean, (mean - e, mean + e))
-    true = signed(2 * mp.atan2(mp.sqrt(1 + e) * mp.sin(root / 2),
-                               mp.sqrt(1 - e) * mp.cos(root / 2)))
-    return p, e, i, (node + node_rate * dt) % (2 * mp.pi), (peri + peri_rate * dt) % (2 * mp.pi), true
+    true = signed(
+        2
+        * mp.atan2(mp.sqrt(1 + e) * mp.sin(root / 2), mp.sqrt(1 - e) * mp.cos(root / 2))
+    )
+    return (
+        p,
+        e,
+        i,
+        (node + node_rate * dt) % (2 * mp.pi),
+        (peri + peri_rate * dt) % (2 * mp.pi),
+        true,
+    )
 
 
 def cases() -> Iterator[tuple[list[float], str]]:
@@ -65,9 +78,21 @@ def cases() -> Iterator[tuple[list[float], str]]:
         i = (0.0, 0.3, 1.0, math.pi / 2, 2.0, math.pi)[index % 6]
         periods = (-50.0, -8.25, -0.1, 0.0, 0.2, 1.3, 9.75, 50.0)[index % 8]
         period = 2 * math.pi * math.sqrt(axis**3 / 398600.4418)
-        yield [axis * (1 - e**2), e, i, -7.3, 8.4, -0.7,
-               periods * period, 398600.4418,
-               0.0 if index % 3 == 0 else 1.08262668e-3, radius], "-"
+        yield (
+            [
+                axis * (1 - e**2),
+                e,
+                i,
+                -7.3,
+                8.4,
+                -0.7,
+                periods * period,
+                398600.4418,
+                0.0 if index % 3 == 0 else 1.08262668e-3,
+                radius,
+            ],
+            "-",
+        )
     base = [2.0, 0.2, 1.0, 1.0, 2.0, 0.5, 1.0, 1.0, 0.001, 1.0]
     for index, name in enumerate(NAMES):
         bad = [float("nan"), float("inf"), -float("inf")]
@@ -111,9 +136,18 @@ def generate(date: str, dtype: type, suffix: str) -> None:
     """Round inputs before computing each reference, including f32 inclination pi."""
     lines = [
         "# generator: tools/oracle/gen_j2_propagation.py version 1",
-        f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-        f"# date: {date}; precision: 60 digits; O: mpmath findroot; X: mpmath bisection (220 steps)",
-        "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); k = 128 (PLAN C13)",
+        (
+            f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}"
+        ),
+        (
+            f"# date: {date}; precision: 60 digits; O: mpmath findroot; "
+            "X: mpmath bisection (220 steps)"
+        ),
+        (
+            "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); "
+            "k = 128 (PLAN C13)"
+        ),
         "# eps: 2^-52 (f64), 2^-23 (f32); scale zero requires exact output",
         "# arguments: p e i raan argp nu dt mu j2 r_eq; variant = output field",
         "# angle rows within 1e-6 of a wrap edge are omitted (PLAN C14)",
@@ -130,11 +164,27 @@ def generate(date: str, dtype: type, suffix: str) -> None:
         for field, tail in rows:
             if error == "-" and field in ("raan", "argp", "nu"):
                 out = mp.mpf(tail[0])
-                distance = min(abs(out), abs(out - 2 * mp.pi)) if field != "nu" else abs(abs(out) - mp.pi)
+                distance = (
+                    min(abs(out), abs(out - 2 * mp.pi))
+                    if field != "nu"
+                    else abs(abs(out) - mp.pi)
+                )
                 if distance < mp.mpf("1e-6"):
                     continue
-            lines.append("\t".join(["propagate_j2_secular", field, *(str(a) for a in args), error, *tail]))
-    (ROOT / "tests" / "data" / f"j2_propagation{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+            lines.append(
+                "\t".join(
+                    [
+                        "propagate_j2_secular",
+                        field,
+                        *(str(a) for a in args),
+                        error,
+                        *tail,
+                    ]
+                )
+            )
+    (ROOT / "tests" / "data" / f"j2_propagation{suffix}.tsv").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
