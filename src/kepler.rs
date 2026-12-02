@@ -54,7 +54,8 @@
 //! the root with respect to `M` and `e`, which is large at `e` near 1.
 
 use crate::anomaly::{
-    mean_from_eccentric, mean_from_hyperbolic, true_from_eccentric, true_from_hyperbolic,
+    eccentric_from_true, hyperbolic_from_true, mean_from_eccentric, mean_from_hyperbolic,
+    true_from_eccentric, true_from_hyperbolic,
 };
 use crate::error::{Error, check_elliptic_e, check_finite, check_hyperbolic_e, invalid, value};
 use crate::float::Float;
@@ -341,4 +342,126 @@ pub fn true_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> {
     } else {
         true_from_hyperbolic(hyperbolic_from_mean(mean_anomaly, e)?, e)
     }
+}
+
+/// Checks `p`, `e` and `mu` of a conic (names `"p"`, `"e"`, `"mu"`).
+fn check_conic<T: Float>(p: T, e: T, mu: T) -> Result<(), Error> {
+    if !(p.is_finite() && p > T::ZERO) {
+        return Err(invalid("p", "must be finite and positive"));
+    }
+    if !(e.is_finite() && e >= T::ZERO) {
+        return Err(invalid("e", "must be finite and at least 0"));
+    }
+    if !(mu.is_finite() && mu > T::ZERO) {
+        return Err(invalid("mu", "must be finite and positive"));
+    }
+    Ok(())
+}
+
+/// The mean anomaly at the true anomaly `nu` and the mean motion of the conic `(p, e)`.
+fn mean_and_motion<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<(T, T), Error> {
+    let p3 = p * p * p;
+    if e < T::ONE {
+        let q = (T::ONE - e) * (T::ONE + e);
+        let mean = mean_from_eccentric(eccentric_from_true(nu, e)?, e)?;
+        Ok((mean, value((mu * q * q * q / p3).sqrt())?))
+    } else if e == T::ONE {
+        let n = T::TWO * (mu / p3).sqrt();
+        Ok((parabolic_mean_from_true(nu)?, value(n)?))
+    } else {
+        let q = (e - T::ONE) * (e + T::ONE);
+        let mean = mean_from_hyperbolic(hyperbolic_from_true(nu, e)?, e)?;
+        Ok((mean, value((mu * q * q * q / p3).sqrt())?))
+    }
+}
+
+/// The time of flight on a conic from the true anomaly `nu1` to the true anomaly `nu2`.
+///
+/// `p` is the semi-latus rectum and `mu` the gravitational parameter, both positive; `e` is the
+/// eccentricity, finite and at least 0. Angles are in radians. The mean anomaly of each end
+/// comes from the anomaly conversions, and the time is the difference over the mean motion
+/// `n`: `sqrt(mu (1 - e^2)^3 / p^3)` (ellipse), `2 sqrt(mu / p^3)` (parabola, Barker's mean
+/// anomaly) or `sqrt(mu (e^2 - 1)^3 / p^3)` (hyperbola).
+///
+/// # Usage
+///
+/// For an ellipse the result is moved into `[0, period)`: the time to go forward from `nu1` to
+/// `nu2`. For a parabola or a hyperbola the result may be negative (`nu2` before `nu1`).
+/// Use [`true_at_time`] for the inverse.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `p` or `mu` not finite and positive, `e` not finite or
+/// negative, or a non-finite angle. [`Error::NoValue`] for an angle at or beyond the
+/// asymptote of a parabola or a hyperbola, or a non-finite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::kepler::time_of_flight;
+/// // A circle: a quarter turn takes a quarter of the period 2 pi sqrt(p^3 / mu).
+/// let t = time_of_flight(1.0_f64, 0.0, 0.0, core::f64::consts::FRAC_PI_2, 1.0).unwrap();
+/// assert!((t - core::f64::consts::FRAC_PI_2).abs() <= 64.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// [`true_at_time`] is the inverse; [`true_from_mean`] solves Kepler's equation.
+pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, Error> {
+    check_conic(p, e, mu)?;
+    check_finite("nu1", nu1)?;
+    check_finite("nu2", nu2)?;
+    let (m1, n) = mean_and_motion(p, e, nu1, mu)?;
+    let (m2, _) = mean_and_motion(p, e, nu2, mu)?;
+    let t = (m2 - m1) / n;
+    if e < T::ONE {
+        let period = T::TAU / n;
+        let r = t - period * (t / period).round();
+        value(if r < T::ZERO { r + period } else { r })
+    } else {
+        value(t)
+    }
+}
+
+/// The true anomaly after the time `dt` on a conic that starts at the true anomaly `nu0`.
+///
+/// `p`, `e`, `mu` and the angle are as for [`time_of_flight`]; `dt` is finite and may be
+/// negative. The mean anomaly `M0 + n dt` goes to [`true_from_mean`]. The result is in radians,
+/// wrapped to `(-pi, pi]`.
+///
+/// # Usage
+///
+/// Use it to propagate a position on a conic in time without a state vector. Several periods
+/// in `dt` are fine for an ellipse.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `p` or `mu` not finite and positive, `e` not finite or
+/// negative, or a non-finite `nu0` or `dt`. [`Error::NoValue`] for `nu0` at or beyond the
+/// asymptote, a parabola time that gives no point, or a non-finite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::kepler::true_at_time;
+/// // A circle: after a quarter of the period the angle is pi/2.
+/// let nu = true_at_time(1.0_f64, 0.0, 0.0, core::f64::consts::FRAC_PI_2, 1.0).unwrap();
+/// assert!((nu - core::f64::consts::FRAC_PI_2).abs() <= 64.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// [`time_of_flight`] is the inverse; [`true_from_mean`] converts the mean anomaly.
+pub fn true_at_time<T: Float>(p: T, e: T, nu0: T, dt: T, mu: T) -> Result<T, Error> {
+    check_conic(p, e, mu)?;
+    check_finite("nu0", nu0)?;
+    check_finite("dt", dt)?;
+    let (m0, n) = mean_and_motion(p, e, nu0, mu)?;
+    let nu = true_from_mean(m0 + n * dt, e)?;
+    let wrapped = nu - T::TAU * (nu / T::TAU).round();
+    value(if wrapped <= -T::PI {
+        wrapped + T::TAU
+    } else {
+        wrapped
+    })
 }
