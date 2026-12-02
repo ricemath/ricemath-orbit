@@ -102,6 +102,11 @@ def generate(dtype: Callable) -> Iterator[str]:
             args = [mp.mpf(float(dtype(v))) for v in raw]
             for prograde in (True, False):
                 yield from value_rows(args, prograde=prograde)
+    yield from error_rows()
+
+
+def error_rows() -> Iterator[str]:
+    """Emit invalid position/mu inputs and both collinear orientations."""
     base = [mp.mpf(v) for v in (1, 0, 0, 0, 1, 0, 1)]
     errors = []
     for index, name in ((0, "r1"), (3, "r2"), (6, "mu")):

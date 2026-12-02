@@ -530,8 +530,10 @@ pub fn lambert_parabolic_time<T: Float>(
     direction: Direction,
 ) -> Result<T, Error> {
     let (s, difference, sign) = bound_geometry(r1, r2, mu, direction)?;
-    value(T::TWO.sqrt() * (s * (s / mu).sqrt()
-        - sign * difference * (difference / mu).sqrt()) / T::from(3))
+    value(
+        T::TWO.sqrt() * (s * (s / mu).sqrt() - sign * difference * (difference / mu).sqrt())
+            / T::from(3),
+    )
 }
 
 /// Semiperimeter, stable s-c, and the sign of the selected Lagrange angle.
