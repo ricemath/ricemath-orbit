@@ -10,31 +10,12 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = pathlib.Path("capi/include/ricemath_orbit.h")
-NAMES = dict(
-    zip(
-        (
-            "State",
-            "Classical",
-            "Equinoctial",
-            "Lambert",
-            "Hohmann",
-            "BiElliptic",
-            "J2Rates",
-            "ErrorDetail",
-        ),
-        (
-            "state",
-            "classical",
-            "equinoctial",
-            "lambert_result",
-            "hohmann_result",
-            "bielliptic_result",
-            "j2_rates_result",
-            "error_detail",
-        ),
-        strict=True,
-    )
-)
+NAMES = dict(zip(
+    ("State", "Classical", "Equinoctial", "Lambert", "Hohmann", "BiElliptic", "J2Rates",
+     "ErrorDetail"),
+    ("state", "classical", "equinoctial", "lambert_result", "hohmann_result",
+     "bielliptic_result", "j2_rates_result", "error_detail"), strict=True,
+))
 GROUPS = {
     "status": {"error_kind", "error_kind_name", "version"},
     "stumpff (dimensionless)": {"stumpff_c2", "stumpff_c3"},
@@ -97,14 +78,8 @@ def split(text: str) -> list[str]:
 
 def ctype(rust: str) -> str:
     """Translate only supported ABI types, rejecting unknown Rust syntax."""
-    basic = {
-        "f64": "double",
-        "f32": "float",
-        "i32": "int32_t",
-        "u32": "uint32_t",
-        "u64": "uint64_t",
-        "c_char": "char",
-    }
+    basic = {"f64": "double", "f32": "float", "i32": "int32_t", "u32": "uint32_t",
+             "u64": "uint64_t", "c_char": "char"}
     if rust in basic:
         return basic[rust]
     if pointer := re.fullmatch(r"\*(const|mut) (.+)", rust):
@@ -132,10 +107,8 @@ def declaration(field: str) -> str:
 def signatures(source: str) -> dict[int, tuple[str, str, str]]:
     """Read every no_mangle signature, including the three export templates."""
     result = {}
-    pattern = (
-        r'#\[unsafe\(no_mangle\)\]\s*pub (?:unsafe )?extern "C" '
-        r"fn (\$?\w+)\((.*?)\) -> ([^{]+)\{"
-    )
+    pattern = (r'#\[unsafe\(no_mangle\)\]\s*pub (?:unsafe )?extern "C" '
+               r"fn (\$?\w+)\((.*?)\) -> ([^{]+)\{")
     for match in re.finditer(pattern, source, re.DOTALL):
         line = source.count("\n", 0, match.start()) + 1
         result[line] = tuple(" ".join(s.split()) for s in match.groups())
@@ -188,10 +161,8 @@ def macro_exports(shape: str, raw: str) -> list[tuple[str, str, str, str]]:
         args, output = [f"{a}: {scalar}" for a in rest], scalar
         if shape == "structured":
             output, pointers, scalars, _position, _table = rest
-            args = [
-                f"{p}: *const {s}<{scalar}>"
-                for p, s in (p.split(": ") for p in split(pointers[1:-1]))
-            ]
+            args = [f"{p}: *const {s}<{scalar}>" for p, s in
+                    (p.split(": ") for p in split(pointers[1:-1]))]
             args += [f"{a}: {scalar}" for a in split(scalars[1:-1])]
             output += f"<{scalar}>"
         args += [f"out: *mut {output}", "detail: *mut RmOrbitErrorDetail"]
@@ -244,15 +215,14 @@ def generate(source: str) -> str:
                     fail(number, line)
                 name, kind, value = match.groups()
                 doc = source.splitlines()[number - 2].removeprefix("/// ")
-                constants.append(
-                    f"#define {name} {value}" + ("u" if kind == "u32" else "") + f" /* {doc} */"
-                )
+                constants.append(f"#define {name} {value}" +
+                                 ("u" if kind == "u32" else "") + f" /* {doc} */")
             exports = line_exports(number, line, sigs)
             for export in exports:
                 inventory.append(export[0])
                 name = export[0].removesuffix("_f32").removeprefix("rm_orbit_")
                 group = next((g for g, names in GROUPS.items() if name in names), "anomaly/kepler")
-                doc = f"{group}: lengths L; times t; velocities L/t; angles radians; rates radians/t."
+                doc = f"{group}: L, t, velocities L/t; angles radians; rates radians/t."
                 if doc != previous:
                     rendered.append(f"/* {doc} */")
                     previous = doc
@@ -267,9 +237,8 @@ def generate(source: str) -> str:
         structs = structures(source)
     except (ValueError, KeyError) as error:
         fail(1, str(error))
-    return "\n".join(
-        [PREAMBLE, *constants, *structs, *rendered, "#ifdef __cplusplus\n}\n#endif\n#endif\n"]
-    )
+    return "\n".join([PREAMBLE, *constants, *structs, *rendered,
+                      "#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
 def main() -> int:
