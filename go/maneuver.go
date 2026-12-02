@@ -9,10 +9,6 @@ func checkSpeed[T Float](name string, v T) error {
 func checkAngle[T Float](angle T) error {
 	return inputError(isFinite(angle) && angle >= 0 && float64(angle) <= math.Pi, "angle", "must be finite and in [0, pi]")
 }
-func halfPeriod[T Float](a, mu T) T { return T(math.Pi) * a * sqrt(a/mu) }
-func checkRadii[T Float](r1, r2, mu T) error {
-	return firstError(checkPositive("r1", r1), checkPositive("r2", r2), checkPositive("mu", mu))
-}
 
 func finiteHohmann[T Float](h Hohmann[T]) (Hohmann[T], error) {
 	return h, finiteResults(h.Dv1, h.Dv2, h.Tof)
@@ -20,23 +16,22 @@ func finiteHohmann[T Float](h Hohmann[T]) (Hohmann[T], error) {
 
 // NewHohmann returns the two burns sqrt(mu/r) d/(1+q), d=(r2-r1)/(r1+r2), q=sqrt(2 rOther/(r1+r2)), and half-period pi a sqrt(a/mu), a=(r1+r2)/2. Radii use L, mu L³/t², burns L/t and time t. InvalidInputError names invalid positive inputs; NoValueError reports a nonfinite result.
 func NewHohmann[T Float](r1 T, r2 T, mu T) (Hohmann[T], error) {
-	if err := checkRadii(r1, r2, mu); err != nil {
+	if err := firstError(checkPositive("r1", r1), checkPositive("r2", r2), checkPositive("mu", mu)); err != nil {
 		return Hohmann[T]{}, err
 	}
 	s := r1 + r2
 	d := (r2 - r1) / s
 	qTo, qFrom := sqrt(2*r2/s), sqrt(2*r1/s)
-	return finiteHohmann(Hohmann[T]{sqrt(mu/r1) * d / (qTo + 1), sqrt(mu/r2) * d / (1 + qFrom), halfPeriod(s*.5, mu)})
+	return finiteHohmann(Hohmann[T]{sqrt(mu/r1) * d / (qTo + 1), sqrt(mu/r2) * d / (1 + qFrom), T(math.Pi) * T(s*.5) * sqrt(T(s*.5)/mu)})
 }
 
 // Bielliptic returns the three vis-viva burns through apoapsis rb and the sum of the two half-periods. Radii use L, mu L³/t², burns L/t and time t. InvalidInputError names nonpositive inputs or rb<max(r1,r2); NoValueError reports a nonfinite result.
 func Bielliptic[T Float](r1 T, rb T, r2 T, mu T) (BiElliptic[T], error) {
-	var b BiElliptic[T]
 	if err := firstError(checkPositive("r1", r1), checkPositive("rb", rb), checkPositive("r2", r2), checkPositive("mu", mu)); err != nil {
-		return b, err
+		return BiElliptic[T]{}, err
 	}
 	if rb < fmax(r1, r2) {
-		return b, invalid("rb", "must be at least the larger of r1 and r2")
+		return BiElliptic[T]{}, invalid("rb", "must be at least the larger of r1 and r2")
 	}
 	s := r1 + rb
 	d := (rb - r1) / s
@@ -48,7 +43,7 @@ func Bielliptic[T Float](r1 T, rb T, r2 T, mu T) (BiElliptic[T], error) {
 	qRb := sqrt(2 * rb / (r2 + rb))
 	dv3 := -(sqrt(mu/r2) * (rb - r2) / (r2 + rb) / (1 + qRb))
 	a1, a2 := (r1+rb)*.5, (r2+rb)*.5
-	b = BiElliptic[T]{dv1, dv2, dv3, T(math.Pi) * (T(a1*sqrt(a1/mu)) + T(a2*sqrt(a2/mu)))}
+	b := BiElliptic[T]{dv1, dv2, dv3, T(math.Pi) * (T(a1*sqrt(a1/mu)) + T(a2*sqrt(a2/mu)))}
 	return b, finiteResults(b.Dv1, b.Dv2, b.Dv3, b.Tof)
 }
 
@@ -94,7 +89,7 @@ func Phasing[T Float](r T, phase T, revs uint32, mu T) (Hohmann[T], error) {
 
 // RendezvousPhaseAngle returns -pi expm1(3/2 log1p((r1-r2)/(2 r2))) in radians. Radii use L and mu L³/t². InvalidInputError names nonpositive/nonfinite inputs; NoValueError reports a nonfinite result.
 func RendezvousPhaseAngle[T Float](r1 T, r2 T, mu T) (T, error) {
-	err := checkRadii(r1, r2, mu)
+	err := firstError(checkPositive("r1", r1), checkPositive("r2", r2), checkPositive("mu", mu))
 	offset := ((r1 - r2) / r2) * .5
 	return checkedValue(-T(math.Pi)*expM1((1+.5)*ln1p(offset)), err)
 }

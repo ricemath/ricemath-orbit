@@ -40,10 +40,6 @@ func firstError(checks ...error) error {
 	return nil
 }
 
-func checkJ2[T Float](a, e, mu, j2, rEq T, third error) error {
-	return firstError(checkPositive("a", a), checkEllipticE(e), third, checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq))
-}
-
 func finiteResults[T Float](vs ...T) error {
 	for _, v := range vs {
 		if _, err := value(v); err != nil {
@@ -55,20 +51,19 @@ func finiteResults[T Float](vs ...T) error {
 
 // NewJ2Rates returns (-K cos i, K(5 cos²i-1)/2, n+K eta(3 cos²i-1)/2) in radians/t, with n=sqrt(mu/a)/a, eta=sqrt(1-e²), K=3 n j2 (rEq/p)²/2. Lengths use L and mu uses L³/t². InvalidInputError names the first invalid argument; NoValueError reports a nonfinite rate.
 func NewJ2Rates[T Float](a T, e T, i T, mu T, j2 T, rEq T) (J2Rates[T], error) {
-	var r J2Rates[T]
-	if err := checkJ2(a, e, mu, j2, rEq, checkInclination(i)); err != nil {
-		return r, err
+	if err := firstError(checkPositive("a", a), checkEllipticE(e), checkInclination(i), checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq)); err != nil {
+		return J2Rates[T]{}, err
 	}
 	n, k, eta := j2Factors(a, e, mu, j2, rEq)
 	c := cos(i)
 	c2 := c * c
-	r = J2Rates[T]{-k * c, k * (T(5*c2) - 1) / 2, n + T(k*eta*(T(3*c2)-1)/2)}
+	r := J2Rates[T]{-k * c, k * (T(5*c2) - 1) / 2, n + T(k*eta*(T(3*c2)-1)/2)}
 	return r, finiteResults(r.RaanDot, r.ArgpDot, r.MeanAnomalyDot)
 }
 
 // SunSynchronousInclination returns acos(-raanDot/K) in radians, using the NewJ2Rates factor K and units. InvalidInputError names invalid arguments; NoValueError reports zero K, an unattainable rate, or a nonfinite result.
 func SunSynchronousInclination[T Float](a T, e T, raanDot T, mu T, j2 T, rEq T) (T, error) {
-	if err := checkJ2(a, e, mu, j2, rEq, checkFinite("raan_dot", raanDot)); err != nil {
+	if err := firstError(checkPositive("a", a), checkEllipticE(e), checkFinite("raan_dot", raanDot), checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq)); err != nil {
 		return 0, err
 	}
 	_, k, _ := j2Factors(a, e, mu, j2, rEq)
