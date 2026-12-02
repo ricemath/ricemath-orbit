@@ -227,4 +227,14 @@ shared libraries and compares each output with this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+true_from_mean: 1.5937661331096
+true_from_mean_f32: 1.59377
+classical_to_state r: -5818.76144880401 -1323.08041215003 2284.33956674775
+classical_to_state v: 0.533606787263951 -7.84531023708158 -2.56098622488421
+propagate r: -4042.75364585115 -5293.92412003692 295.844913975469
+propagate v: 5.03236900534016 -4.87663001958897 -3.75279597115437
+hohmann: 2.3367957823862 1.43393145091793 19178.154205709
+lambert v1: -0.509776860526508 1.2868613523315 0
+lambert v2: -1.2868613523315 0.509776860526508 0
+eccentric_from_true error: code=513 kind=1 name=invalid_input position=1 field=e
 ```
