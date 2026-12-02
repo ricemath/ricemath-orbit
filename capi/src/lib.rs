@@ -444,7 +444,7 @@ structured!("Compute `equinoctial_to_classical`; lengths in L, times in t, mu in
 #[rustfmt::skip]
 structured!("Compute `propagate`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_propagate, rm_orbit_propagate_f32, ricemath_orbit::propagate, RmOrbitState, (state: RmOrbitState), (dt, mu), 3, &[("r", 0), ("v", 0), ("dt", 1), ("mu", 2)]);
 #[rustfmt::skip]
-structured!("Compute j2_rates; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_j2_rates, rm_orbit_j2_rates_f32, ricemath_orbit::j2_rates, RmOrbitJ2Rates, (), (a, e, i, mu, j2, r_eq), 6, &[("a", 0), ("e", 1), ("i", 2), ("mu", 3), ("j2", 4), ("r_eq", 5)]);
+structured!("Compute `j2_rates`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_j2_rates, rm_orbit_j2_rates_f32, ricemath_orbit::j2_rates, RmOrbitJ2Rates, (), (a, e, i, mu, j2, r_eq), 6, &[("a", 0), ("e", 1), ("i", 2), ("mu", 3), ("j2", 4), ("r_eq", 5)]);
 #[rustfmt::skip]
 structured!("Compute `hohmann`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_hohmann, rm_orbit_hohmann_f32, ricemath_orbit::hohmann, RmOrbitHohmann, (), (r1, r2, mu), 3, &[("r1", 0), ("r2", 1), ("mu", 2)]);
 #[rustfmt::skip]
@@ -802,17 +802,23 @@ mod tests {
     }
     macro_rules! struct_tests {
         ($test:ident, $t:ty, $c2s:ident, $s2c:ident, $e2s:ident, $s2e:ident, $c2e:ident, $e2c:ident, $j2:ident, $sun:ident, $lam:ident, $hoh:ident, $bi:ident, $plane:ident, $combined:ident, $ua:ident, $prop:ident) => {
-            #[test]
-            fn $test() {
+            mod $test {
+                use super::*;
                 use core::ptr::{null, null_mut};
                 use ricemath_orbit as orbit;
-                let mu: $t = 398600.4418;
+                fn inputs() -> (RmOrbitState<$t>, RmOrbitClassical<$t>, $t) {
+                let mu = "398600.4418".parse::<$t>().expect("mu");
                 let mut fields = include_str!("../../tests/fixtures/values.tsv").lines()
                     .find(|line| line.starts_with("propagate\t")).expect("propagation fixture")
                     .split_whitespace().skip(2);
                 let mut next = || fields.next().expect("state component").parse::<$t>().expect("float");
                 let s = RmOrbitState { r: [next(), next(), next()], v: [next(), next(), next()] };
                 let c = RmOrbitClassical { p: 7000.0, e: 0.1, i: 0.5, raan: 1.0, argp: 2.0, nu: 0.3 };
+                (s, c, mu)
+                }
+                #[test]
+                fn bits_and_aliasing() {
+                let (s, c, mu) = inputs();
                 let e: RmOrbitEquinoctial<$t> = orbit::classical_to_equinoctial(c.into()).expect("elements").into();
                 check!($t, $c2s(&raw const c, mu), orbit::classical_to_state(c.into(), mu), RmOrbitState<$t>; []; [r, v]);
                 check!($t, $s2c(&raw const s, mu), orbit::state_to_classical(s.into(), mu), RmOrbitClassical<$t>; [p, e, i, raan, argp, nu]; []);
@@ -855,6 +861,13 @@ mod tests {
                 let expected = orbit::propagate(s.into(), 600.0, mu).expect("propagation");
                 assert_eq!(inplace.r.map(<$t>::to_bits), expected.r.map(<$t>::to_bits));
                 assert_eq!(inplace.v.map(<$t>::to_bits), expected.v.map(<$t>::to_bits));
+                }
+                #[test]
+                fn errors_and_layout() {
+                let (s, c, mu) = inputs();
+                let r1: [$t; 3] = [1.0, 0.0, 0.0];
+                let r2: [$t; 3] = [0.0, 1.0, 0.0];
+                let mut inplace = s;
                 let marker = RmOrbitState { r: [123.0; 3], v: [123.0; 3] };
                 let lm = RmOrbitLambert { v1: [123.0; 3], v2: [123.0; 3] };
                 let bad = RmOrbitClassical { p: -1.0, ..c };
@@ -903,6 +916,7 @@ mod tests {
                 layout!($t, RmOrbitHohmann, 3, tof, 2);
                 layout!($t, RmOrbitBiElliptic, 4, tof, 3);
                 layout!($t, RmOrbitJ2Rates, 3, mean_anomaly_dot, 2);
+                }
             }
         };
     }
