@@ -2,9 +2,8 @@ package orbit
 
 import "math"
 
-// NewLambert solves t=(chi³ c3+A sqrt(y))/sqrt(mu), v1=(r2-f*r1)/g, v2=(gdot*r2-r1)/g.
-// Positions use L, tof t, mu L³/t², velocities L/t. InvalidInputError checks r1,r2,tof,mu;
-// NoValueError reports collinearity/overflow; NoConvergenceError reports 300 iterations.
+// NewLambert solves t=(chi³ c3+A sqrt(y))/sqrt(mu), v1=(r2-f*r1)/g, v2=(gdot*r2-r1)/g; r uses L, tof t, mu L³/t², v L/t.
+// InvalidInputError checks r1,r2,tof,mu; NoValueError reports collinearity/overflow; NoConvergenceError reports 300 iterations.
 func NewLambert[T Float](r1, r2 [3]T, tof, mu T, direction Direction) (Lambert[T], error) {
 	return LambertMulti(r1, r2, tof, mu, direction, 0, false)
 }
@@ -201,12 +200,10 @@ func lambertEndpoints[T Float](r1, r2 [3]T, d Direction, tof, mu T) lambertGeome
 }
 
 // LambertMulti solves the same time equation on either side of its minimum in (4π²N²,4π²(N+1)²).
-// Units/errors match NewLambert; NoValueError also reports unrepresentable intervals or times below minimum.
-// Zero revolutions returns NewLambert on either branch.
-func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, d Direction, revs uint32, right bool) (Lambert[T], error) {
-	g := lambertEndpoints(r1, r2, d, tof, mu)
-	theta := atan2(g.crNorm, g.product)
-	tm := T(-1)
+// Units/errors match NewLambert; NoValueError also reports unrepresentable intervals or times below minimum. Zero revolutions returns NewLambert.
+func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, direction Direction, revs uint32, rightBranch bool) (Lambert[T], error) {
+	g := lambertEndpoints(r1, r2, direction, tof, mu)
+	theta, tm := atan2(g.crNorm, g.product), T(-1)
 	if g.short {
 		tm = 1
 	}
@@ -216,8 +213,7 @@ func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, d Direction, revs uint32, rig
 	}
 	rootProduct := sqrt(g.n1 * g.n2)
 	g.a = g.take(value(tm * sqrt(T(2)) * rootProduct * g.halfCos))
-	radialDifference := sqrt(g.n1) - sqrt(g.n2)
-	quarterSin := sin(theta / 4)
+	radialDifference, quarterSin := sqrt(g.n1)-sqrt(g.n2), sin(theta/4)
 	g.y0 = g.n1 + g.n2 + T(2*rootProduct*g.halfCos)
 	if tm > 0 {
 		g.y0 = T(radialDifference*radialDifference) + T(4*rootProduct*quarterSin*quarterSin)
@@ -226,7 +222,7 @@ func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, d Direction, revs uint32, rig
 	q.err = g.err
 	var coordinate, y T
 	if revs > 0 {
-		coordinate = q.solveMulti(revs, right)
+		coordinate = q.solveMulti(revs, rightBranch)
 	} else {
 		if g.a > 0 {
 			_, residual := q.sample(0)
