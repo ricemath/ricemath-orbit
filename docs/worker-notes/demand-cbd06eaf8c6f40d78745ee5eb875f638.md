@@ -4,3 +4,5 @@ Keep the Go implementation and tests within the 800-line task allowance; run the
 Read the Rust algorithms and existing Go replay helpers. CodeGraph has zero indexed files; direct repository reads are required.
 - 2026-12-02T18:59:59Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-cbd06eaf8c6f40d78745ee5eb875f638.md, go/classical_test.go, go/stumpff_test.go, go/vector_test.go.
 Wrote fixture and property tests before implementation; captured the missing-API compile failure. Ported all 16 APIs with explicit product rounding.
+Focused tests pass: 326/317 main rows plus 485 Delaunay and 137 conic rows per precision; all reports include O/X and error counts.
+The focused suite passes. Lint found two overly complex test functions and two missing slice capacities; split tests and preallocate without exemptions.
