@@ -430,25 +430,25 @@ macro_rules! many {
     };
 }
 #[rustfmt::skip]
-structured!("Compute classical_to_state; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_classical_to_state, rm_orbit_classical_to_state_f32, ricemath_orbit::classical_to_state, RmOrbitState, (elements: RmOrbitClassical), (mu), 2, CLASSICAL_INPUTS);
+structured!("Compute `classical_to_state`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_classical_to_state, rm_orbit_classical_to_state_f32, ricemath_orbit::classical_to_state, RmOrbitState, (elements: RmOrbitClassical), (mu), 2, CLASSICAL_INPUTS);
 #[rustfmt::skip]
-structured!("Compute state_to_classical; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_state_to_classical, rm_orbit_state_to_classical_f32, ricemath_orbit::state_to_classical, RmOrbitClassical, (state: RmOrbitState), (mu), 2, &[("r", 0), ("v", 0), ("mu", 1)]);
+structured!("Compute `state_to_classical`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_state_to_classical, rm_orbit_state_to_classical_f32, ricemath_orbit::state_to_classical, RmOrbitClassical, (state: RmOrbitState), (mu), 2, &[("r", 0), ("v", 0), ("mu", 1)]);
 #[rustfmt::skip]
-structured!("Compute equinoctial_to_state; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_equinoctial_to_state, rm_orbit_equinoctial_to_state_f32, ricemath_orbit::equinoctial_to_state, RmOrbitState, (elements: RmOrbitEquinoctial), (mu), 2, EQUINOCTIAL_INPUTS);
+structured!("Compute `equinoctial_to_state`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_equinoctial_to_state, rm_orbit_equinoctial_to_state_f32, ricemath_orbit::equinoctial_to_state, RmOrbitState, (elements: RmOrbitEquinoctial), (mu), 2, EQUINOCTIAL_INPUTS);
 #[rustfmt::skip]
-structured!("Compute state_to_equinoctial; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_state_to_equinoctial, rm_orbit_state_to_equinoctial_f32, ricemath_orbit::state_to_equinoctial, RmOrbitEquinoctial, (state: RmOrbitState), (mu), 2, &[("r", 0), ("v", 0), ("mu", 1)]);
+structured!("Compute `state_to_equinoctial`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_state_to_equinoctial, rm_orbit_state_to_equinoctial_f32, ricemath_orbit::state_to_equinoctial, RmOrbitEquinoctial, (state: RmOrbitState), (mu), 2, &[("r", 0), ("v", 0), ("mu", 1)]);
 #[rustfmt::skip]
-structured!("Compute classical_to_equinoctial; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_classical_to_equinoctial, rm_orbit_classical_to_equinoctial_f32, ricemath_orbit::classical_to_equinoctial, RmOrbitEquinoctial, (elements: RmOrbitClassical), (), 1, CLASSICAL_INPUTS);
+structured!("Compute `classical_to_equinoctial`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_classical_to_equinoctial, rm_orbit_classical_to_equinoctial_f32, ricemath_orbit::classical_to_equinoctial, RmOrbitEquinoctial, (elements: RmOrbitClassical), (), 1, CLASSICAL_INPUTS);
 #[rustfmt::skip]
-structured!("Compute equinoctial_to_classical; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_equinoctial_to_classical, rm_orbit_equinoctial_to_classical_f32, ricemath_orbit::equinoctial_to_classical, RmOrbitClassical, (elements: RmOrbitEquinoctial), (), 1, EQUINOCTIAL_INPUTS);
+structured!("Compute `equinoctial_to_classical`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_equinoctial_to_classical, rm_orbit_equinoctial_to_classical_f32, ricemath_orbit::equinoctial_to_classical, RmOrbitClassical, (elements: RmOrbitEquinoctial), (), 1, EQUINOCTIAL_INPUTS);
 #[rustfmt::skip]
-structured!("Compute propagate; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_propagate, rm_orbit_propagate_f32, ricemath_orbit::propagate, RmOrbitState, (state: RmOrbitState), (dt, mu), 3, &[("r", 0), ("v", 0), ("dt", 1), ("mu", 2)]);
+structured!("Compute `propagate`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_propagate, rm_orbit_propagate_f32, ricemath_orbit::propagate, RmOrbitState, (state: RmOrbitState), (dt, mu), 3, &[("r", 0), ("v", 0), ("dt", 1), ("mu", 2)]);
 #[rustfmt::skip]
 structured!("Compute j2_rates; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_j2_rates, rm_orbit_j2_rates_f32, ricemath_orbit::j2_rates, RmOrbitJ2Rates, (), (a, e, i, mu, j2, r_eq), 6, &[("a", 0), ("e", 1), ("i", 2), ("mu", 3), ("j2", 4), ("r_eq", 5)]);
 #[rustfmt::skip]
-structured!("Compute hohmann; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_hohmann, rm_orbit_hohmann_f32, ricemath_orbit::hohmann, RmOrbitHohmann, (), (r1, r2, mu), 3, &[("r1", 0), ("r2", 1), ("mu", 2)]);
+structured!("Compute `hohmann`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_hohmann, rm_orbit_hohmann_f32, ricemath_orbit::hohmann, RmOrbitHohmann, (), (r1, r2, mu), 3, &[("r1", 0), ("r2", 1), ("mu", 2)]);
 #[rustfmt::skip]
-structured!("Compute bielliptic; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_bielliptic, rm_orbit_bielliptic_f32, ricemath_orbit::bielliptic, RmOrbitBiElliptic, (), (r1, rb, r2, mu), 4, &[("r1", 0), ("rb", 1), ("r2", 2), ("mu", 3)]);
+structured!("Compute `bielliptic`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_bielliptic, rm_orbit_bielliptic_f32, ricemath_orbit::bielliptic, RmOrbitBiElliptic, (), (r1, rb, r2, mu), 4, &[("r1", 0), ("rb", 1), ("r2", 2), ("mu", 3)]);
 #[rustfmt::skip]
 many!("Speed in L/t, angle in radians; burn in L/t.", rm_orbit_plane_change, rm_orbit_plane_change_f32, ricemath_orbit::plane_change, v, angle);
 #[rustfmt::skip]
