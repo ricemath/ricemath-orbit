@@ -2,6 +2,7 @@ package orbit
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -145,7 +146,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn (\w+)`)
 	count := 0
 	for _, module := range modules {
-		data, err := os.ReadFile("../src/" + module + ".rs")
+		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}
