@@ -409,7 +409,13 @@ pub fn propagate_j2_secular<T: Float>(
 
 /// Reduce a finite angle to `(-pi, pi]` without a loop over revolutions.
 fn secular_signed_angle<T: Float>(angle: T) -> Result<T, Error> {
-    let wrapped = value(angle - T::TAU * (angle / T::TAU).round())?;
+    // Beyond this magnitude, quotient subtraction can lose the entire phase.
+    // The libm trigonometric functions perform reduction with extra precision.
+    let wrapped = if angle.abs() > T::ONE / T::EPSILON {
+        value(angle.sin().atan2(angle.cos()))?
+    } else {
+        value(angle - T::TAU * (angle / T::TAU).round())?
+    };
     value(if wrapped <= -T::PI {
         wrapped + T::TAU
     } else if wrapped > T::PI {

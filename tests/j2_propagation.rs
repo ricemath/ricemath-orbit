@@ -223,10 +223,13 @@ fn given_invalid_or_extreme_inputs_when_propagated_then_ordered_errors_and_wrap_
     errors::<f32>();
 }
 
-
 fn large_angles<T: Float>() {
     let angle = T::MAX / T::from(7);
-    let c = Classical { raan: angle, argp: -angle, ..elements() };
+    let c = Classical {
+        raan: angle,
+        argp: -angle,
+        ..elements()
+    };
     let out = propagate_j2_secular(c, T::ZERO, T::ONE, T::ZERO, T::ONE).unwrap();
     for (got, input) in [(out.raan, angle), (out.argp, -angle)] {
         assert!(got >= T::ZERO && got < T::TAU);
