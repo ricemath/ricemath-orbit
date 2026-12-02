@@ -1,3 +1,5 @@
+//! Oracle replay and secular propagation properties for both precisions.
+
 use core::str::FromStr;
 use ricemath_orbit::propagate::propagate_j2_secular as secular;
 use ricemath_orbit::{Classical, Error, Float, classical_to_state, propagate};
