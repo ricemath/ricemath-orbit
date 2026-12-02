@@ -9,3 +9,5 @@ The focused suite passes. Lint found two overly complex test functions and two m
 Split Stumpff tests to satisfy complexity limits. The implementation plus tests totals 768 Go lines; the full gate is running.
 Added Delaunay action invariants and round trips for every forward fixture case. Go lint passes without exceptions; all source/test files remain below 800 total lines.
 The task-authorized Lambert test deferrals remain: lambert_bounds replay_both_precisions; lambert_multi zero_revolutions_preserve_bits, fixture_replay_f64, fixture_replay_f32, invalid_inputs_and_unrepresentable_revolutions. The conic domains/conic_domain_limits helper ports are omitted under the line allowance; generated error fixtures remain replayed.
+Rust workspace tests, C replay tests, and documentation tests passed in the gate. Added Go Delaunay fixture properties; focused race checks are compiling.
+The no_std tests and warnings-as-errors documentation build passed. No library dependency or existing Go file changed.
