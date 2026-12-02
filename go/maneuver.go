@@ -3,24 +3,17 @@ package orbit
 import "math"
 
 func checkSpeed[T Float](name string, v T) error {
-	if isFinite(v) && v >= 0 {
-		return nil
-	}
-	return invalid(name, "must be finite and at least 0")
+	return inputError(isFinite(v) && v >= 0, name, "must be finite and at least 0")
 }
+
 func checkAngle[T Float](angle T) error {
-	if isFinite(angle) && angle >= 0 && float64(angle) <= math.Pi {
-		return nil
-	}
-	return invalid("angle", "must be finite and in [0, pi]")
+	return inputError(isFinite(angle) && angle >= 0 && float64(angle) <= math.Pi, "angle", "must be finite and in [0, pi]")
 }
 func halfPeriod[T Float](a, mu T) T { return T(math.Pi) * a * sqrt(a/mu) }
 func checkRadii[T Float](r1, r2, mu T) error {
-	if err := firstError(checkPositive("r1", r1), checkPositive("r2", r2)); err != nil {
-		return err
-	}
-	return checkPositive("mu", mu)
+	return firstError(checkPositive("r1", r1), checkPositive("r2", r2), checkPositive("mu", mu))
 }
+
 func finiteHohmann[T Float](h Hohmann[T]) (Hohmann[T], error) {
 	return h, finiteResults(h.Dv1, h.Dv2, h.Tof)
 }
@@ -69,34 +62,28 @@ func Bielliptic[T Float](r1 T, rb T, r2 T, mu T) (BiElliptic[T], error) {
 // InvalidInputError reports invalid speed or angle outside [0,pi];
 // NoValueError reports a nonfinite result.
 func PlaneChange[T Float](v T, angle T) (T, error) {
-	if err := firstError(checkSpeed("v", v), checkAngle(angle)); err != nil {
-		return 0, err
-	}
-	return value(2 * v * sin(angle*.5))
+	err := firstError(checkSpeed("v", v), checkAngle(angle))
+	return checkedValue(2*v*sin(angle*.5), err)
 }
 
 // CombinedPlaneChange returns hypot(v1-v2,2 sqrt(v1 v2) sin(angle/2)) in L/t.
 // Speeds use L/t and angle radians. InvalidInputError reports invalid speeds
 // or angle outside [0,pi]; NoValueError reports a nonfinite result.
 func CombinedPlaneChange[T Float](v1 T, v2 T, angle T) (T, error) {
-	if err := firstError(checkSpeed("v1", v1), checkSpeed("v2", v2), checkAngle(angle)); err != nil {
-		return 0, err
-	}
+	err := firstError(checkSpeed("v1", v1), checkSpeed("v2", v2), checkAngle(angle))
 	lateral := 2 * sqrt(v1*v2) * sin(angle*.5)
-	return value(hypot(v1-v2, lateral))
+	return checkedValue(hypot(v1-v2, lateral), err)
 }
 
 // DepartureDeltaV returns sqrt(vInf²+2 mu/r)-sqrt(mu/r), evaluated as a
 // quotient, in L/t. r uses L, vInf L/t and mu L³/t². InvalidInputError names
 // invalid inputs; NoValueError reports a nonfinite result.
 func DepartureDeltaV[T Float](r T, vInf T, mu T) (T, error) {
-	if err := firstError(checkPositive("r", r), checkSpeed("v_inf", vInf), checkPositive("mu", mu)); err != nil {
-		return 0, err
-	}
+	err := firstError(checkPositive("r", r), checkSpeed("v_inf", vInf), checkPositive("mu", mu))
 	circular := sqrt(mu / r)
 	hyperbolic := hypot(vInf, sqrt(T(2))*circular)
 	ratio := circular / hyperbolic
-	return value((T(vInf*(vInf/hyperbolic)) + T(circular*ratio)) / (1 + ratio))
+	return checkedValue((T(vInf*(vInf/hyperbolic))+T(circular*ratio))/(1+ratio), err)
 }
 
 // Phasing returns equal burn magnitudes for a circular phasing orbit, using
@@ -106,16 +93,7 @@ func DepartureDeltaV[T Float](r T, vInf T, mu T) (T, error) {
 // NoValueError reports a nonfinite result.
 func Phasing[T Float](r T, phase T, revs uint32, mu T) (Hohmann[T], error) {
 	var h Hohmann[T]
-	if err := checkPositive("r", r); err != nil {
-		return h, err
-	}
-	if !isFinite(phase) || float64(abs(phase)) >= 2*math.Pi {
-		return h, invalid("phase", "must be finite and have magnitude below 2 pi")
-	}
-	if revs == 0 {
-		return h, invalid("revs", "must be greater than 0")
-	}
-	if err := checkPositive("mu", mu); err != nil {
+	if err := firstError(checkPositive("r", r), inputError(isFinite(phase) && float64(abs(phase)) < 2*math.Pi, "phase", "must be finite and have magnitude below 2 pi"), inputError(revs > 0, "revs", "must be greater than 0"), checkPositive("mu", mu)); err != nil {
 		return h, err
 	}
 	turns := T(T(revs>>16)*256*256) + T(revs&65535)
@@ -134,9 +112,7 @@ func Phasing[T Float](r T, phase T, revs uint32, mu T) (Hohmann[T], error) {
 // Radii use L and mu L³/t². InvalidInputError names nonpositive/nonfinite
 // inputs; NoValueError reports a nonfinite result.
 func RendezvousPhaseAngle[T Float](r1 T, r2 T, mu T) (T, error) {
-	if err := checkRadii(r1, r2, mu); err != nil {
-		return 0, err
-	}
+	err := checkRadii(r1, r2, mu)
 	offset := ((r1 - r2) / r2) * .5
-	return value(-T(math.Pi) * expM1((1+.5)*ln1p(offset)))
+	return checkedValue(-T(math.Pi)*expM1((1+.5)*ln1p(offset)), err)
 }
