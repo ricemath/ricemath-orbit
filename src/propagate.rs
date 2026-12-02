@@ -28,7 +28,7 @@
 use crate::error::{Error, check_finite, invalid, no_value, value};
 use crate::float::Float;
 use crate::stumpff::{stumpff_c2, stumpff_c3};
-use crate::types::State;
+use crate::types::{Classical, State};
 use crate::vector::{add, dot, norm, scale};
 
 /// Doublings of the bracket before [`Error::NoValue`].
@@ -363,13 +363,13 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 /// [`crate::j2::j2_rates`] gives the secular rates; [`propagate`] advances a
 /// Cartesian state without perturbations.
 pub fn propagate_j2_secular<T: Float>(
-    elements: crate::types::Classical<T>,
+    elements: Classical<T>,
     dt: T,
     mu: T,
     j2: T,
     r_eq: T,
-) -> Result<crate::types::Classical<T>, Error> {
-    let crate::types::Classical {
+) -> Result<Classical<T>, Error> {
+    let Classical {
         p,
         e,
         i,
@@ -390,14 +390,11 @@ pub fn propagate_j2_secular<T: Float>(
     check_finite("j2", j2)?;
     check_positive("r_eq", r_eq)?;
     let a = value(p / ((T::ONE - e) * (T::ONE + e)))?;
-    if a <= T::ZERO {
-        return Err(no_value("the semi-major axis is not positive"));
-    }
     let rates = crate::j2::j2_rates(a, e, i, mu, j2, r_eq)?;
     let eccentric = crate::anomaly::eccentric_from_true(nu, e)?;
     let mean = crate::anomaly::mean_from_eccentric(eccentric, e)?;
     let mean1 = secular_signed_angle(value(mean + value(rates.mean_anomaly_dot * dt)?)?)?;
-    Ok(crate::types::Classical {
+    Ok(Classical {
         p,
         e,
         i,
@@ -428,14 +425,6 @@ fn secular_signed_angle<T: Float>(angle: T) -> Result<T, Error> {
 /// Reduce a finite angle to `[0, 2 pi)`, including rounding at the upper edge.
 fn secular_positive_angle<T: Float>(angle: T) -> Result<T, Error> {
     let signed = secular_signed_angle(angle)?;
-    let positive = if signed < T::ZERO {
-        signed + T::TAU
-    } else {
-        signed
-    };
-    Ok(if positive >= T::TAU {
-        T::ZERO
-    } else {
-        positive
-    })
+    let positive = signed + if signed < T::ZERO { T::TAU } else { T::ZERO };
+    Ok(if positive >= T::TAU { T::ZERO } else { positive })
 }
