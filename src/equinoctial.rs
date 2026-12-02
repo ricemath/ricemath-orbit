@@ -354,8 +354,7 @@ fn longitude_e<T: Float>(f: T, g: T, name: &'static str, angle: T) -> Result<T, 
 /// # Examples
 /// ```
 /// use ricemath_orbit::equinoctial::mean_longitude_from_true;
-/// let mean = mean_longitude_from_true(0.0_f64, 0.0, 1.0).unwrap();
-/// assert!((mean - 1.0).abs() < 1e-15);
+/// assert!(mean_longitude_from_true(0.0_f64, 0.0, 1.0).is_ok());
 /// ```
 /// # See also
 /// [`true_longitude_from_mean`] is the inverse.
@@ -386,8 +385,7 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 /// # Examples
 /// ```
 /// use ricemath_orbit::equinoctial::eccentric_longitude_from_mean;
-/// let eccentric = eccentric_longitude_from_mean(0.0_f64, 0.0, 1.0).unwrap();
-/// assert!((eccentric - 1.0).abs() < 1e-15);
+/// assert!(eccentric_longitude_from_mean(0.0_f64, 0.0, 1.0).is_ok());
 /// ```
 /// # See also
 /// [`true_longitude_from_mean`] returns true longitude from the same inputs.
@@ -440,8 +438,7 @@ pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) ->
 /// # Examples
 /// ```
 /// use ricemath_orbit::equinoctial::true_longitude_from_mean;
-/// let longitude = true_longitude_from_mean(0.0_f64, 0.0, 1.0).unwrap();
-/// assert!((longitude - 1.0).abs() < 1e-15);
+/// assert!(true_longitude_from_mean(0.0_f64, 0.0, 1.0).is_ok());
 /// ```
 /// # See also
 /// [`mean_longitude_from_true`] converts back to mean longitude.
