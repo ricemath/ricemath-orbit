@@ -67,7 +67,7 @@ class NpBackend:
     @staticmethod
     def root(f, low, high):
         """Bracketed root in float64."""
-        return optimize.brentq(f, float(low), float(high), xtol=1e-15, rtol=4e-16)
+        return optimize.brentq(f, float(low), float(high), xtol=1e-15, rtol=4 * np.finfo(float).eps)
 
 
 def motion(m: type, p, e, mu):
