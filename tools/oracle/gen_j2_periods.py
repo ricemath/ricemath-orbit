@@ -36,10 +36,9 @@ class NumpyBackend:
     mpf = staticmethod(np.float64)
 
 
-def rates(
-    a: object, e: object, i: object, mu: object, j2: object, r_eq: object, b: ModuleType | type
-) -> tuple:
-    """The three J2 rates of the defining closed forms (nodal, apsidal, mean anomaly)."""
+def rates(args: list, b: ModuleType | type) -> tuple:
+    """Return the J2 rates (node, periapsis, mean anomaly) of the closed forms."""
+    a, e, i, mu, j2, r_eq = args
     n = b.sqrt(mu / a**3)
     p = a * (1 - e**2)
     k = b.mpf(3) / 2 * n * j2 * (r_eq / p) ** 2
@@ -56,7 +55,7 @@ def evaluate(function: str, args: list, b: ModuleType | type) -> object:
         e, i, raan_dot, mu, j2, r_eq = args
         top = -b.mpf(3) / 2 * b.sqrt(mu) * j2 * r_eq**2 * b.cos(i)
         return (top / ((1 - e**2) ** 2 * raan_dot)) ** (b.mpf(2) / 7)
-    _, argp, mean = rates(*args, b)
+    _, argp, mean = rates(args, b)
     if function == "apsidal_period":
         return 2 * b.pi / abs(argp)
     return 2 * b.pi / (mean + argp)
@@ -95,7 +94,7 @@ def cases() -> Iterator[tuple]:
             yield "apsidal_period", name, (a, e, i, mu, j2, r_eq), "-"
             if i in (0.0, math.pi / 2, math.pi):
                 continue
-            raan = rates(*[mp.mpf(x) for x in (a, e, i, mu, j2, r_eq)], mp)[0]
+            raan = rates([mp.mpf(x) for x in (a, e, i, mu, j2, r_eq)], mp)[0]
             yield "sun_synchronous_semi_major_axis", name, (e, i, float(raan), mu, j2, r_eq), "-"
     yield from error_cases()
 
@@ -137,7 +136,7 @@ def reference(function: str, args: list[float]) -> list[str]:
     oracle = evaluate(function, numbers, mp)
     if function == "sun_synchronous_semi_major_axis":
         e, i, raan_dot, mu, j2, r_eq = numbers
-        back = rates(oracle, e, i, mu, j2, r_eq, mp)[0]
+        back = rates([oracle, e, i, mu, j2, r_eq], mp)[0]
         if abs(back - raan_dot) > mp.mpf("1e-50") * abs(raan_dot):
             message = "route S failed"
             raise ValueError(message)
@@ -169,11 +168,14 @@ def generate(date: str, dtype: type[np.float32 | np.float64], name: str) -> None
             f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
             f"numpy {np.__version__}; scipy {scipy.__version__}"
         ),
-        f"# date: {date}; route O: 60 digits; route S: a put back into the rate formula;"
-        " route X: numpy float64 closed forms",
+        (
+            f"# date: {date}; route O: 60 digits; route S: a put back into the rate formula;"
+            " route X: numpy float64 closed forms"
+        ),
         "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai * doi/dai); k = 32",
         "# X is omitted (-) when the textbook form exceeds 1e-6 scale, per PLAN C13",
-        "# arguments: a e i mu j2 r_eq (periods); e i raan_dot mu j2 r_eq (axis); error is - or a name",
+        "# arguments: a e i mu j2 r_eq (periods); e i raan_dot mu j2 r_eq (axis)",
+        "# error is - or a name",
         "# function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\terror\to\tscale\tk\tx",
     ]
     for function, variant, raw, error in cases():
