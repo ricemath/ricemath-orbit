@@ -27,7 +27,7 @@ func keplerReplay[T Float](t *testing.T) {
 		}
 		checkCounts(t, [][2]int{{r.rows, r.errorRows}}, [][2]int{{fn.rows, n}})
 	}
-	supplemental[T](t, "time_of_flight", 5, 134, func(n, _ string, a []T) (T, error) {
+	supplemental[T](t, "time_of_flight", 5, 134, func(n, _ string, a []T, _ uint32) (T, error) {
 		if n == "time_of_flight" {
 			return TimeOfFlight(a[0], a[1], a[2], a[3], a[4])
 		}

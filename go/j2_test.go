@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -36,7 +37,7 @@ func j2Replay[T Float](t *testing.T) {
 		want = [2]int{56, 23}
 	}
 	checkCounts(t, [][2]int{{r.rows, r.errorRows}, {s.rows, s.errorRows}}, [][2]int{want, {36, 25}})
-	supplemental[T](t, "j2_periods", 6, 143, func(n, f string, a []T) (T, error) {
+	supplemental[T](t, "j2_periods", 6, 143, func(n, f string, a []T, _ uint32) (T, error) {
 		switch n {
 		case "nodal_period":
 			return NodalPeriod(a[0], a[1], a[2], a[3], a[4], a[5])
@@ -50,7 +51,7 @@ func j2Replay[T Float](t *testing.T) {
 }
 
 // supplemental adapts the generated data rows to the existing replay checker.
-func supplemental[T Float](t *testing.T, name string, nargs, want int, eval func(string, string, []T) (T, error)) {
+func supplemental[T Float](t *testing.T, name string, nargs, want int, eval func(string, string, []T, uint32) (T, error)) {
 	t.Helper()
 	suffix := ""
 	if is32[T]() {
@@ -78,7 +79,15 @@ func supplemental[T Float](t *testing.T, name string, nargs, want int, eval func
 			}
 			a[i] = T(v)
 		}
-		y, e := eval(r[0], r[1], a)
+		var revs uint64
+		if r[0] == "phasing" {
+			var pe error
+			revs, pe = strconv.ParseUint(r[4], 10, 32)
+			if pe != nil {
+				t.Fatal(pe)
+			}
+		}
+		y, e := eval(r[0], r[1], a, uint32(revs))
 		rep.rows++
 		if r[c.errorCol] != "-" && r[c.errorCol] != "NoValue" {
 			r[c.errorCol] = "InvalidInput:" + r[c.errorCol]

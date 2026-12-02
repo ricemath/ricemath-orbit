@@ -16,21 +16,13 @@ func checkAngle[T Float](angle T) error {
 }
 func halfPeriod[T Float](a, mu T) T { return T(math.Pi) * a * sqrt(a/mu) }
 func checkRadii[T Float](r1, r2, mu T) error {
-	if e := checkPositive("r1", r1); e != nil {
-		return e
-	}
-	if e := checkPositive("r2", r2); e != nil {
-		return e
+	if err := firstError(checkPositive("r1", r1), checkPositive("r2", r2)); err != nil {
+		return err
 	}
 	return checkPositive("mu", mu)
 }
 func finiteHohmann[T Float](h Hohmann[T]) (Hohmann[T], error) {
-	for _, v := range [...]T{h.Dv1, h.Dv2, h.Tof} {
-		if _, e := value(v); e != nil {
-			return Hohmann[T]{}, e
-		}
-	}
-	return h, nil
+	return h, finiteResults(h.Dv1, h.Dv2, h.Tof)
 }
 
 // NewHohmann returns the two burns sqrt(mu/r) d/(1+q), d=(r2-r1)/(r1+r2),
@@ -53,16 +45,7 @@ func NewHohmann[T Float](r1 T, r2 T, mu T) (Hohmann[T], error) {
 // NoValueError reports a nonfinite result.
 func Bielliptic[T Float](r1 T, rb T, r2 T, mu T) (BiElliptic[T], error) {
 	var b BiElliptic[T]
-	if err := checkPositive("r1", r1); err != nil {
-		return b, err
-	}
-	if err := checkPositive("rb", rb); err != nil {
-		return b, err
-	}
-	if err := checkPositive("r2", r2); err != nil {
-		return b, err
-	}
-	if err := checkPositive("mu", mu); err != nil {
+	if err := firstError(checkPositive("r1", r1), checkPositive("rb", rb), checkPositive("r2", r2), checkPositive("mu", mu)); err != nil {
 		return b, err
 	}
 	if rb < fmax(r1, r2) {
@@ -79,22 +62,14 @@ func Bielliptic[T Float](r1 T, rb T, r2 T, mu T) (BiElliptic[T], error) {
 	dv3 := -(sqrt(mu/r2) * (rb - r2) / (r2 + rb) / (1 + qRb))
 	a1, a2 := (r1+rb)*.5, (r2+rb)*.5
 	b = BiElliptic[T]{dv1, dv2, dv3, T(math.Pi) * (T(a1*sqrt(a1/mu)) + T(a2*sqrt(a2/mu)))}
-	for _, v := range [...]T{b.Dv1, b.Dv2, b.Dv3, b.Tof} {
-		if _, err := value(v); err != nil {
-			return BiElliptic[T]{}, err
-		}
-	}
-	return b, nil
+	return b, finiteResults(b.Dv1, b.Dv2, b.Dv3, b.Tof)
 }
 
 // PlaneChange returns 2 v sin(angle/2) in L/t for v in L/t and angle in radians.
 // InvalidInputError reports invalid speed or angle outside [0,pi];
 // NoValueError reports a nonfinite result.
 func PlaneChange[T Float](v T, angle T) (T, error) {
-	if err := checkSpeed("v", v); err != nil {
-		return 0, err
-	}
-	if err := checkAngle(angle); err != nil {
+	if err := firstError(checkSpeed("v", v), checkAngle(angle)); err != nil {
 		return 0, err
 	}
 	return value(2 * v * sin(angle*.5))
@@ -104,13 +79,7 @@ func PlaneChange[T Float](v T, angle T) (T, error) {
 // Speeds use L/t and angle radians. InvalidInputError reports invalid speeds
 // or angle outside [0,pi]; NoValueError reports a nonfinite result.
 func CombinedPlaneChange[T Float](v1 T, v2 T, angle T) (T, error) {
-	if err := checkSpeed("v1", v1); err != nil {
-		return 0, err
-	}
-	if err := checkSpeed("v2", v2); err != nil {
-		return 0, err
-	}
-	if err := checkAngle(angle); err != nil {
+	if err := firstError(checkSpeed("v1", v1), checkSpeed("v2", v2), checkAngle(angle)); err != nil {
 		return 0, err
 	}
 	lateral := 2 * sqrt(v1*v2) * sin(angle*.5)
@@ -121,13 +90,7 @@ func CombinedPlaneChange[T Float](v1 T, v2 T, angle T) (T, error) {
 // quotient, in L/t. r uses L, vInf L/t and mu L³/t². InvalidInputError names
 // invalid inputs; NoValueError reports a nonfinite result.
 func DepartureDeltaV[T Float](r T, vInf T, mu T) (T, error) {
-	if err := checkPositive("r", r); err != nil {
-		return 0, err
-	}
-	if err := checkSpeed("v_inf", vInf); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mu", mu); err != nil {
+	if err := firstError(checkPositive("r", r), checkSpeed("v_inf", vInf), checkPositive("mu", mu)); err != nil {
 		return 0, err
 	}
 	circular := sqrt(mu / r)

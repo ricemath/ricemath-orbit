@@ -43,10 +43,7 @@ func keplerResidual[T Float](m, e T, forward func(T, T) (T, error)) func(T) T {
 // invalid arguments, NoConvergenceError reports the step limit, and
 // NoValueError reports a nonfinite result.
 func EccentricFromMean[T Float](meanAnomaly T, e T) (T, error) {
-	if err := checkFinite("mean_anomaly", meanAnomaly); err != nil {
-		return 0, err
-	}
-	if err := checkEllipticE(e); err != nil {
+	if err := firstError(checkFinite("mean_anomaly", meanAnomaly), checkEllipticE(e)); err != nil {
 		return 0, err
 	}
 	if e == 0 {
@@ -83,10 +80,7 @@ func EccentricFromMean[T Float](meanAnomaly T, e T) (T, error) {
 // M and H are dimensionless; e>1. InvalidInputError names invalid arguments,
 // NoConvergenceError reports the step limit, and NoValueError a nonfinite result.
 func HyperbolicFromMean[T Float](meanAnomaly T, e T) (T, error) {
-	if err := checkFinite("mean_anomaly", meanAnomaly); err != nil {
-		return 0, err
-	}
-	if err := checkHyperbolicE(e); err != nil {
+	if err := firstError(checkFinite("mean_anomaly", meanAnomaly), checkHyperbolicE(e)); err != nil {
 		return 0, err
 	}
 	am := abs(meanAnomaly)
@@ -211,13 +205,7 @@ func meanAndMotion[T Float](p, e, nu, mu T) (T, T, error) {
 // InvalidInputError checks p,e,mu,nu1,nu2 in that order; NoValueError reports
 // an unreachable anomaly or nonfinite arithmetic.
 func TimeOfFlight[T Float](p T, e T, nu1 T, nu2 T, mu T) (T, error) {
-	if err := checkConic(p, e, mu); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("nu1", nu1); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("nu2", nu2); err != nil {
+	if err := firstError(checkConic(p, e, mu), checkFinite("nu1", nu1), checkFinite("nu2", nu2)); err != nil {
 		return 0, err
 	}
 	m1, n, err := meanAndMotion(p, e, nu1, mu)
@@ -245,13 +233,7 @@ func TimeOfFlight[T Float](p T, e T, nu1 T, nu2 T, mu T) (T, error) {
 // NoValueError reports unreachable/nonfinite values and NoConvergenceError
 // reports the Kepler iteration limit.
 func TrueAtTime[T Float](p T, e T, nu0 T, dt T, mu T) (T, error) {
-	if err := checkConic(p, e, mu); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("nu0", nu0); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("dt", dt); err != nil {
+	if err := firstError(checkConic(p, e, mu), checkFinite("nu0", nu0), checkFinite("dt", dt)); err != nil {
 		return 0, err
 	}
 	m0, n, err := meanAndMotion(p, e, nu0, mu)
