@@ -32,14 +32,14 @@ mod tests {
         }
     }
     macro_rules! output {
-    ($ty:ident, $($field:ident),+) => {
-        impl<T: Number> Output for $ty<T> {
+    ($($ty:ident)::+, $($field:ident),+) => {
+        impl<T: Number> Output for $($ty)::+<T> {
             fn marker() -> Self { Self { $($field: T::from(123)),+ } }
             fn bits(self) -> Vec<u64> { vec![$(Number::bits(self.$field)),+] }
         }
     };
-    ($ty:ident; $x:ident, $y:ident) => {
-        impl<T: Number> Output for $ty<T> {
+    ($($ty:ident)::+; $x:ident, $y:ident) => {
+        impl<T: Number> Output for $($ty)::+<T> {
             fn marker() -> Self { Self { $x: [T::from(123); 3], $y: [T::from(123); 3] } }
             fn bits(self) -> Vec<u64> { self.$x.into_iter().chain(self.$y).map(Number::bits).collect() }
         }
@@ -52,6 +52,18 @@ mod tests {
     output!(RmOrbitHohmann, dv1, dv2, tof);
     output!(RmOrbitBiElliptic, dv1, dv2, dv3, tof);
     output!(RmOrbitJ2Rates, raan_dot, argp_dot, mean_anomaly_dot);
+    output!(ricemath_orbit::State; r, v);
+    output!(ricemath_orbit::Lambert; v1, v2);
+    output!(ricemath_orbit::Classical, p, e, i, raan, argp, nu);
+    output!(ricemath_orbit::Equinoctial, p, f, g, h, k, l);
+    output!(ricemath_orbit::Hohmann, dv1, dv2, tof);
+    output!(ricemath_orbit::BiElliptic, dv1, dv2, dv3, tof);
+    output!(
+        ricemath_orbit::J2Rates,
+        raan_dot,
+        argp_dot,
+        mean_anomaly_dot
+    );
     fn state<T: Copy>(a: &[T]) -> RmOrbitState<T> {
         RmOrbitState {
             r: [a[0], a[1], a[2]],
@@ -98,7 +110,7 @@ mod tests {
         pointers: Vec<(&'static str, usize)>,
     }
     fn observe<O: Output>(
-        result: Result<O, Error>,
+        result: Result<Vec<u64>, Error>,
         fields: Vec<(&'static str, usize)>,
         pointers: Vec<(&'static str, usize)>,
         null: Option<usize>,
@@ -130,7 +142,7 @@ mod tests {
             },
         );
         Observation {
-            core: result.map(Output::bits),
+            core: result,
             code,
             bits: out.bits(),
             marker: O::marker().bits(),
@@ -242,8 +254,9 @@ mod tests {
                     let fields = [ $(&[$($field),*][..]),+ ].into_iter().enumerate().flat_map(|(p, fs)| fs.iter().map(move |f| (*f, p))).collect();
                     let mut pointers: Vec<_> = [$(stringify!($kind)),+].into_iter().enumerate().filter(|(_, k)| *k == "pointer").map(|(p, _)| (names[p], p)).collect();
                     pointers.push(("out", names.len()));
-                    let core: Result<$out, Error> = (|| Ok($core($(core_arg!($kind, $param)),+)?.into()))();
-                    observe(core, fields, pointers, null, no_detail, |out, d| {
+                    use $core as function;
+                    let result = (|| function::<Scalar>($(core_arg!($kind, $param)),+))().map(Output::bits);
+                    observe::<$out>(result, fields, pointers, null, no_detail, |out, d| {
                         // SAFETY: objects are live and aligned or tested nulls; detail is disjoint.
                         unsafe { select!($precision, $wide, $narrow)($(c_arg!($kind, $param, null, names.iter().position(|n| *n == stringify!($param)).unwrap())),+, out, d) }
                     })
@@ -367,20 +380,10 @@ mod tests {
         }
     };
 }
-    precision!(
-        f64_checks,
-        f64,
-        wide,
-        "../../tests/fixtures/values.tsv",
-        (2791, 405, 28)
-    );
-    precision!(
-        f32_checks,
-        f32,
-        narrow,
-        "../../tests/fixtures/values_f32.tsv",
-        (2776, 706, 28)
-    );
+    #[rustfmt::skip]
+    precision!(f64_checks, f64, wide, "../../tests/fixtures/values.tsv", (2791, 405, 28));
+    #[rustfmt::skip]
+    precision!(f32_checks, f32, narrow, "../../tests/fixtures/values_f32.tsv", (2776, 706, 28));
     #[test]
     fn replay() {
         f64_checks::replay();
