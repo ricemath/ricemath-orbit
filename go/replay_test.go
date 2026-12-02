@@ -32,6 +32,8 @@ type replayReport struct {
 	worst                  float64 // largest route O error in units of eps*scale
 }
 
+var errNoNumber = errors.New("no number")
+
 type replayFunc[T Float] func(option, field string, args []T) (T, error)
 
 type replayColumns struct {
@@ -63,7 +65,7 @@ func replayColumnsOf(t *fixture.Table) (replayColumns, error) {
 func replayNum(field string) (float64, error) {
 	v, ok, err := fixture.Float(field)
 	if err != nil || !ok {
-		return 0, fmt.Errorf("bad number %q: %v", field, err)
+		return 0, fmt.Errorf("bad number %q: %w", field, errors.Join(err, errNoNumber))
 	}
 	return v, nil
 }
