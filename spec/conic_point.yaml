@@ -1,0 +1,29 @@
+name: conic_point
+module: classical
+status: implemented
+row: ORBIT-FLIGHT-PATH-ANGLE-AND-CONIC-POINT
+functions: [flight_path_angle, radius_at_true, speed_at_true, true_at_radius]
+signatures: |
+  pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error>
+  pub fn radius_at_true<T: Float>(p: T, e: T, nu: T) -> Result<T, Error>
+  pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error>
+  pub fn true_at_radius<T: Float>(p: T, e: T, r: T) -> Result<T, Error>
+summary: "flight-path angle, radius and speed at true anomaly, and nonnegative anomaly at radius"
+fixture: ../data/conic_point.tsv flight_path_angle
+formula: "d = 1 + e cos(nu); gamma = atan2(e sin(nu), d); r = p/d; v = sqrt(mu/p) hypot(d, e sin(nu)); nu = acos((p/r-1)/e)"
+range_note: "finite inputs; p, r, mu > 0; e >= 0; d <= 0 gives NoValue; inverse requires e > 0 and reachable radius; nonfinite output gives NoValue"
+citations:
+  - source: "Defining two-body conic relations; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed forms at separately rounded f64/f32 inputs; S checks Cartesian state norms and dot/cross angles; k=32 C13 scales"
+    test: tests/conic_point.rs
+  - route: X
+    what: "numpy float64 closed forms; retained x values checked within 1e-6 scale"
+    test: tests/conic_point.rs
+  - route: P
+    what: "state radius, speed and angle; inverse radius round trips, circular angle, oddness, endpoints, input validation and asymptotes"
+    test: tests/conic_point.rs
+types: [f32, f64]
