@@ -14,3 +14,4 @@ The no_std tests and warnings-as-errors documentation build passed. No library d
 Focused race tests passed, including all new replays and properties; lint reports zero issues. Compacted API comment wrapping to keep the required notes and Go changes together below 800 added lines.
 The gate reached Go lint, then staticcheck failed because its default cache is read-only. Rerun unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
 Final code review confirms validation order, float32 inclination comparison, vector scaling, and explicit product rounding. Only six Go files plus the required worker notes differ from the dependency head.
+The gate rerun passes Rust, no_std, docs, and C checks again; waiting for Go lint, race tests, and cross builds with writable caches.
