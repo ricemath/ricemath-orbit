@@ -572,4 +572,139 @@ mod tests {
         }
     }
 
+
+    macro_rules! struct_tests {
+        ($test:ident, $t:ty, $c2s:ident, $s2c:ident, $e2s:ident, $s2e:ident, $c2e:ident, $e2c:ident, $j2:ident, $sun:ident, $lam:ident, $hoh:ident, $bi:ident, $plane:ident, $combined:ident, $ua:ident, $prop:ident) => {
+            #[test]
+            fn $test() {
+                use core::ptr::{null, null_mut};
+                use ricemath_orbit as orbit;
+                let mu: $t = 398600.4418;
+                let mut fields = include_str!("../../tests/fixtures/values.tsv").lines()
+                    .find(|line| line.starts_with("propagate\t")).expect("propagation fixture")
+                    .split_whitespace().skip(2);
+                let mut next = || fields.next().expect("state component").parse::<$t>().expect("float");
+                let s = RmOrbitState { r: [next(), next(), next()], v: [next(), next(), next()] };
+                let c = RmOrbitClassical { p: 7000.0, e: 0.1, i: 0.5, raan: 1.0, argp: 2.0, nu: 0.3 };
+                let e: RmOrbitEquinoctial<$t> = orbit::classical_to_equinoctial(c.into()).expect("elements").into();
+                macro_rules! check {
+                    ($f:ident($($arg:expr),*), $core:expr, $out:ty; [$($field:ident),*]; [$($vector:ident),*]) => {
+                        let expected = $core.expect("core result");
+                        let mut out = core::mem::MaybeUninit::<$out>::uninit();
+                        // SAFETY: inputs are live; out is aligned writable storage and detail is null.
+                        assert_eq!(unsafe { $f($($arg,)* out.as_mut_ptr(), null_mut()) }, 0);
+                        // SAFETY: a successful call initialized the whole output.
+                        let out = unsafe { out.assume_init() };
+                        $(assert_eq!(out.$field.to_bits(), expected.$field.to_bits());)*
+                        $(assert_eq!(out.$vector.map(<$t>::to_bits), expected.$vector.map(<$t>::to_bits));)*
+                    };
+                }
+                check!($c2s(&raw const c, mu), orbit::classical_to_state(c.into(), mu), RmOrbitState<$t>; []; [r, v]);
+                check!($s2c(&raw const s, mu), orbit::state_to_classical(s.into(), mu), RmOrbitClassical<$t>; [p, e, i, raan, argp, nu]; []);
+                check!($e2s(&raw const e, mu), orbit::equinoctial_to_state(e.into(), mu), RmOrbitState<$t>; []; [r, v]);
+                check!($s2e(&raw const s, mu), orbit::state_to_equinoctial(s.into(), mu), RmOrbitEquinoctial<$t>; [p, f, g, h, k, l]; []);
+                check!($c2e(&raw const c), orbit::classical_to_equinoctial(c.into()), RmOrbitEquinoctial<$t>; [p, f, g, h, k, l]; []);
+                check!($e2c(&raw const e), orbit::equinoctial_to_classical(e.into()), RmOrbitClassical<$t>; [p, e, i, raan, argp, nu]; []);
+                check!($j2(7000.0, 0.001, 1.7, mu, 1.08263e-3, 6378.137), orbit::j2_rates(7000.0, 0.001, 1.7, mu, 1.08263e-3, 6378.137), RmOrbitJ2Rates<$t>; [raan_dot, argp_dot, mean_anomaly_dot]; []);
+                check!($hoh(7000.0, 42164.0, mu), orbit::hohmann(7000.0, 42164.0, mu), RmOrbitHohmann<$t>; [dv1, dv2, tof]; []);
+                check!($bi(7000.0, 100000.0, 42164.0, mu), orbit::bielliptic(7000.0, 100000.0, 42164.0, mu), RmOrbitBiElliptic<$t>; [dv1, dv2, dv3, tof]; []);
+                check!($prop(&raw const s, 600.0, mu), orbit::propagate(s.into(), 600.0, mu), RmOrbitState<$t>; []; [r, v]);
+                let r1: [$t; 3] = [1.0, 0.0, 0.0];
+                let r2: [$t; 3] = [0.0, 1.0, 0.0];
+                for code in [0, 1] {
+                    check!($lam(&raw const r1, &raw const r2, 1.0, 1.0, code), orbit::lambert(r1, r2, 1.0, 1.0, direction(code).expect("direction")), RmOrbitLambert<$t>; []; [v1, v2]);
+                }
+                let r0 = orbit::vector::norm(s.r);
+                let rv0 = orbit::vector::dot(s.r, s.v);
+                let alpha = 2.0 / r0 - orbit::vector::dot(s.v, s.v) / mu;
+                let mut out: $t = 123.0;
+                // SAFETY: out is live and aligned; detail is null.
+                assert_eq!(unsafe { $sun(7000.0, 0.001, 1.991e-7, mu, 1.08263e-3, 6378.137, &raw mut out, null_mut()) }, 0);
+                assert_eq!(out.to_bits(), orbit::sun_synchronous_inclination(7000.0, 0.001, 1.991e-7, mu, 1.08263e-3, 6378.137).expect("core scalar").to_bits());
+                // SAFETY: out is live and aligned; detail is null.
+                assert_eq!(unsafe { $plane(7.5, 0.3, &raw mut out, null_mut()) }, 0);
+                assert_eq!(out.to_bits(), orbit::plane_change(7.5, 0.3).expect("core scalar").to_bits());
+                // SAFETY: out is live and aligned; detail is null.
+                assert_eq!(unsafe { $combined(7.5, 3.1, 0.5, &raw mut out, null_mut()) }, 0);
+                assert_eq!(out.to_bits(), orbit::combined_plane_change(7.5, 3.1, 0.5).expect("core scalar").to_bits());
+                // SAFETY: out is live and aligned; detail is null.
+                assert_eq!(unsafe { $ua(r0, rv0, alpha, 600.0, mu, &raw mut out, null_mut()) }, 0);
+                assert_eq!(out.to_bits(), orbit::universal_anomaly(r0, rv0, alpha, 600.0, mu).expect("core scalar").to_bits());
+                // SAFETY: out is live and aligned; detail is null.
+                assert_eq!(unsafe { $plane(7.5, 0.0, &raw mut out, null_mut()) }, 0);
+                assert_eq!(out.to_bits(), orbit::plane_change(7.5, 0.0).expect("core scalar").to_bits());
+                assert_eq!(out.to_bits(), <$t>::from(0_u16).to_bits());
+                let mut inplace = s;
+                // SAFETY: the input is copied before writing the same aligned state.
+                assert_eq!(unsafe { $prop(&raw const inplace, 600.0, mu, &raw mut inplace, null_mut()) }, 0);
+                let expected = orbit::propagate(s.into(), 600.0, mu).expect("propagation");
+                assert_eq!(inplace.r.map(<$t>::to_bits), expected.r.map(<$t>::to_bits));
+                assert_eq!(inplace.v.map(<$t>::to_bits), expected.v.map(<$t>::to_bits));
+                let marker = RmOrbitState { r: [123.0; 3], v: [123.0; 3] };
+                let lm = RmOrbitLambert { v1: [123.0; 3], v2: [123.0; 3] };
+                macro_rules! reject {
+                    ($f:ident($($arg:expr),*), $code:expr, $marker:expr) => {
+                        let mut out = $marker;
+                        // SAFETY: all non-null pointers refer to live aligned objects; detail is null.
+                        assert_eq!(unsafe { $f($($arg,)* &raw mut out, null_mut()) }, $code);
+                        assert_eq!(out, $marker);
+                    };
+                }
+                let bad = RmOrbitClassical { p: -1.0, ..c };
+                let bad_s = RmOrbitState { v: [<$t>::NAN; 3], ..s };
+                reject!($c2s(&raw const bad, mu), 257, marker);
+                reject!($c2s(&raw const c, 0.0), 513, marker);
+                reject!($prop(&raw const bad_s, 600.0, mu), 257, marker);
+                reject!($prop(&raw const s, <$t>::NAN, mu), 513, marker);
+                reject!($prop(&raw const s, 600.0, -1.0), 769, marker);
+                reject!($lam(&raw const r1, &raw const r2, -1.0, 1.0, 0), 769, lm);
+                reject!($lam(&raw const r1, &raw const r2, 1.0, 1.0, 2), 1281, lm);
+                let collinear: [$t; 3] = [2.0, 0.0, 0.0];
+                reject!($lam(&raw const r1, &raw const collinear, 1.0, 1.0, 0), 2, lm);
+                reject!($hoh(0.0, 1.0, 1.0), 257, RmOrbitHohmann { dv1: 123.0, dv2: 123.0, tof: 123.0 });
+                reject!($c2s(null(), mu), 260, marker);
+                reject!($lam(null(), &raw const r2, 1.0, 1.0, 0), 260, lm);
+                reject!($lam(&raw const r1, null(), 1.0, 1.0, 0), 516, lm);
+                let mut detail = dirty_detail();
+                let mut out = marker;
+                // SAFETY: input, output and detail are live, aligned and disjoint.
+                assert_eq!(unsafe { $c2s(&raw const bad, mu, &raw mut out, &raw mut detail) }, 257);
+                assert_detail(detail, 257, "p", "must be finite and greater than 0");
+                let mut out = lm;
+                for (r2, dir, code, field, reason) in [
+                    (&raw const collinear, 0, 2, "", "collinear positions do not fix a transfer plane"),
+                    (&raw const r2, 2, 1281, "direction", "must be 0 (prograde) or 1 (retrograde)"),
+                    (null(), 0, 516, "r2", "the pointer is null")
+                ] {
+                    // SAFETY: non-null inputs and disjoint outputs are live and aligned.
+                    assert_eq!(unsafe { $lam(&raw const r1, r2, 1.0, 1.0, dir, &raw mut out, &raw mut detail) }, code);
+                    assert_detail(detail, code, field, reason);
+                    assert_eq!(out, lm);
+                }
+                // SAFETY: null output is accepted and checked before evaluation.
+                assert_eq!(unsafe { $c2s(&raw const c, mu, null_mut(), null_mut()) }, 772);
+                // SAFETY: null state is accepted and checked before evaluation.
+                assert_eq!(unsafe { $prop(null(), 600.0, mu, &raw mut inplace, null_mut()) }, 260);
+                // SAFETY: null output is accepted and checked before evaluation.
+                assert_eq!(unsafe { $lam(&raw const r1, &raw const r2, 1.0, 1.0, 0, null_mut(), null_mut()) }, 1540);
+                // SAFETY: null output is accepted and checked before evaluation.
+                assert_eq!(unsafe { $j2(7000.0, 0.001, 1.7, mu, 1.08263e-3, 6378.137, null_mut(), null_mut()) }, 1796);
+                macro_rules! layout {
+                    ($ty:ident, $count:expr, $field:ident, $offset:expr) => {
+                        assert_eq!(core::mem::size_of::<$ty<$t>>(), $count * core::mem::size_of::<$t>());
+                        assert_eq!(core::mem::offset_of!($ty<$t>, $field), $offset * core::mem::size_of::<$t>());
+                    };
+                }
+                layout!(RmOrbitState, 6, v, 3);
+                layout!(RmOrbitClassical, 6, nu, 5);
+                layout!(RmOrbitEquinoctial, 6, l, 5);
+                layout!(RmOrbitLambert, 6, v2, 3);
+                layout!(RmOrbitHohmann, 3, tof, 2);
+                layout!(RmOrbitBiElliptic, 4, tof, 3);
+                layout!(RmOrbitJ2Rates, 3, mean_anomaly_dot, 2);
+            }
+        };
+    }
+    struct_tests!(structs_f64, f64, rm_orbit_classical_to_state, rm_orbit_state_to_classical, rm_orbit_equinoctial_to_state, rm_orbit_state_to_equinoctial, rm_orbit_classical_to_equinoctial, rm_orbit_equinoctial_to_classical, rm_orbit_j2_rates, rm_orbit_sun_synchronous_inclination, rm_orbit_lambert, rm_orbit_hohmann, rm_orbit_bielliptic, rm_orbit_plane_change, rm_orbit_combined_plane_change, rm_orbit_universal_anomaly, rm_orbit_propagate);
+    struct_tests!(structs_f32, f32, rm_orbit_classical_to_state_f32, rm_orbit_state_to_classical_f32, rm_orbit_equinoctial_to_state_f32, rm_orbit_state_to_equinoctial_f32, rm_orbit_classical_to_equinoctial_f32, rm_orbit_equinoctial_to_classical_f32, rm_orbit_j2_rates_f32, rm_orbit_sun_synchronous_inclination_f32, rm_orbit_lambert_f32, rm_orbit_hohmann_f32, rm_orbit_bielliptic_f32, rm_orbit_plane_change_f32, rm_orbit_combined_plane_change_f32, rm_orbit_universal_anomaly_f32, rm_orbit_propagate_f32);
 }
