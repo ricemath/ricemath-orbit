@@ -13,6 +13,13 @@ func checkedEquinoctial[T Float](q Equinoctial[T]) (Equinoctial[T], error) {
 	return q, nil
 }
 
+func checkVector[T Float](name string, v [3]T) error {
+	if !finiteVector(v) {
+		return invalid(name, "must be finite")
+	}
+	return nil
+}
+
 func equinoctialFrame[T Float](h, k T) (fhat, ghat [3]T) {
 	inverse := 1 / (T(1+T(h*h)) + T(k*k))
 	fhat = [3]T{T(1-T(k*k)) + T(h*h), 2 * h * k, -2 * k}
@@ -20,16 +27,16 @@ func equinoctialFrame[T Float](h, k T) (fhat, ghat [3]T) {
 	return Scale(inverse, fhat), Scale(inverse, ghat)
 }
 
-func wrapPositive[T Float](x T) T {
-	a := atan2(sin(x), cos(x))
-	b := a
+func wrapPositive[T Float](x T) T { return positive(atan2(sin(x), cos(x))) }
+
+func positive[T Float](a T) T {
 	if a < 0 {
-		b = a + T(2*math.Pi)
+		a += T(2 * math.Pi)
 	}
-	if b >= T(2*math.Pi) {
+	if a >= T(2*math.Pi) {
 		return 0
 	}
-	return abs(b)
+	return abs(a)
 }
 
 func wrapSigned[T Float](x T) T {
@@ -72,42 +79,30 @@ func EquinoctialToState[T Float](elements Equinoctial[T], mu T) (State[T], error
 // reports radial motion, inclination pi or a result that is not finite.
 func StateToEquinoctial[T Float](state State[T], mu T) (Equinoctial[T], error) {
 	r, v := state.R, state.V
-	if !finiteVector(r) {
-		return Equinoctial[T]{}, invalid("r", "must be finite")
+	if err := checkVector("r", r); err != nil {
+		return Equinoctial[T]{}, err
 	}
 	rn := Norm(r)
 	if rn == 0 {
 		return Equinoctial[T]{}, invalid("r", "must be nonzero")
 	}
-	if !finiteVector(v) {
-		return Equinoctial[T]{}, invalid("v", "must be finite")
-	}
-	if err := checkPositive("mu", mu); err != nil {
+	if err := firstError(checkVector("v", v), checkPositive("mu", mu)); err != nil {
 		return Equinoctial[T]{}, err
 	}
 	hv := Cross(r, v)
 	hn := Norm(hv)
-	if hn == 0 {
-		return Equinoctial[T]{}, noValue("radial motion has no orbital frame")
-	}
 	c := hn + hv[2]
 	if hv[2] < 0 {
 		c = T(T(hv[0]*hv[0])+T(hv[1]*hv[1])) / (hn - hv[2])
 	}
-	if c == 0 {
-		return Equinoctial[T]{}, noValue("inclination pi has no equinoctial frame")
+	if hn == 0 || c == 0 {
+		return Equinoctial[T]{}, noValue("no orbital frame for radial motion or inclination pi")
 	}
 	h, k := -hv[1]/c, hv[0]/c
 	fhat, ghat := equinoctialFrame(h, k)
 	ev := Sub(Scale(1/mu, Cross(v, hv)), Scale(1/rn, r))
-	l := atan2(Dot(r, ghat), Dot(r, fhat))
-	if l < 0 {
-		l += T(2 * math.Pi)
-	}
-	if l >= T(2*math.Pi) {
-		l = 0
-	}
-	return checkedEquinoctial(Equinoctial[T]{P: T(hn*hn) / mu, F: Dot(ev, fhat), G: Dot(ev, ghat), H: h, K: k, L: abs(l)})
+	l := positive(atan2(Dot(r, ghat), Dot(r, fhat)))
+	return checkedEquinoctial(Equinoctial[T]{P: T(hn*hn) / mu, F: Dot(ev, fhat), G: Dot(ev, ghat), H: h, K: k, L: l})
 }
 
 // ClassicalToEquinoctial returns f = e cos(argp+raan), g = e sin(argp+raan),
@@ -196,16 +191,13 @@ func EccentricLongitudeFromMean[T Float](f T, g T, meanLongitude T) (T, error) {
 	for range 100 {
 		s, c := sin(ecc), cos(ecc)
 		residual := T(T(ecc-mean)-T(f*s)) + T(g*c)
-		if residual == 0 {
-			return wrapPositive(ecc), nil
-		}
 		if residual < 0 {
 			low = ecc
 		} else {
 			high = ecc
 		}
 		step := residual / (1 - T(f*c) - T(g*s))
-		if abs(step) <= T(T(2*epsilon[T]())*abs(ecc)) {
+		if residual == 0 || abs(step) <= T(T(2*epsilon[T]())*abs(ecc)) {
 			return wrapPositive(ecc), nil
 		}
 		if next := ecc - step; next > low && next < high {
