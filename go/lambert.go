@@ -100,15 +100,15 @@ func (q lambertEquation[T]) slope(psi T) (T, error) {
 	if e != nil {
 		return 0, e
 	}
-	d2 := (1 - T(psi*c3) - 2*c2) / (2 * psi)
-	d3 := (c2 - 3*c3) / (2 * psi)
+	d2 := (1 - T(psi*c3) - T(2*c2)) / (2 * psi)
+	d3 := (c2 - T(3*c3)) / (2 * psi)
 	dy := q.a * sqrt(c2) / 4
 	chi := sqrt(y / c2)
 	return value(T(chi*chi*chi*(d3+T(3*T(0.5)*c3*(dy/y-d2/c2)))) + T(q.a*dy/(2*sqrt(y))))
 }
 
 func (q lambertEquation[T]) solveMulti(revs uint32, right bool) (T, error) {
-	n := T(revs>>16)*65536 + T(revs&65535)
+	n := T(T(revs>>16)*65536) + T(revs&65535)
 	limit := T(4) * T(math.Pi) * T(math.Pi)
 	low, high := limit*n*n, limit*T(n+1)*T(n+1)
 	if high-low <= 16*epsilon[T]()*high {
@@ -384,7 +384,7 @@ func lambertVelocities[T Float](r1, r2 [3]T, mu T, b lambertGeometry[T], psi, y 
 			c = -c
 		}
 		radial := c * sqrt(2*mu/y)
-		vr1, vr2 := 2*b.n2*b.halfCos*b.halfCos/g-radial, radial-2*b.n1*b.halfCos*b.halfCos/g
+		vr1, vr2 := T(2*b.n2*b.halfCos*b.halfCos/g)-radial, radial-T(2*b.n1*b.halfCos*b.halfCos/g)
 		e1, e2 := Scale(1/b.n1, r1), Scale(1/b.n2, r2)
 		normal := Scale(1/b.crNorm, b.cr)
 		sinTheta := b.crNorm / (b.n1 * b.n2)
@@ -421,7 +421,7 @@ func LambertMinEnergy[T Float](r1, r2 [3]T, mu T, direction Direction) (T, T, er
 	delta := 2 * atan2(sqrt(chord), sqrt(difference))
 	factor := delta + sin(delta)
 	if !short {
-		factor = T(2)*T(math.Pi) - delta - sin(delta)
+		factor = T(T(2)*T(math.Pi)) - delta - sin(delta)
 	}
 	time := axis * sqrt(axis/mu) * factor
 	axis, e = value(axis)
