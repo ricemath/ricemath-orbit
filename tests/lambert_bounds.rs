@@ -34,6 +34,16 @@ where
     T: Float + core::str::FromStr,
     T::Err: core::fmt::Debug,
 {
+    domains::<T>();
+    for d in [Direction::Prograde, Direction::Retrograde] {
+        properties(
+            [T::ONE, T::ZERO, T::ZERO],
+            [T::ZERO, T::ZERO, T::TWO],
+            T::ONE,
+            d,
+        )
+        .map_err(|e| e.to_string())?;
+    }
     let mut counts = [0_u16; 3];
     let mut errors = 0_u16;
     let mut energy_checks = 0_u16;
@@ -62,13 +72,10 @@ where
             "retrograde" => Direction::Retrograde,
             _ => return Err(format!("bad direction: {line}")),
         };
+        let minimum = || lambert_min_energy(r1, r2, mu, direction);
         let (result, index) = match (*f, *v) {
-            ("lambert_min_energy", "a_m") => {
-                (lambert_min_energy(r1, r2, mu, direction).map(|v| v.0), 0)
-            }
-            ("lambert_min_energy", "t_m") => {
-                (lambert_min_energy(r1, r2, mu, direction).map(|v| v.1), 1)
-            }
+            ("lambert_min_energy", "a_m") => (minimum().map(|v| v.0), 0),
+            ("lambert_min_energy", "t_m") => (minimum().map(|v| v.1), 1),
             ("lambert_parabolic_time", "-") => (lambert_parabolic_time(r1, r2, mu, direction), 2),
             _ => return Err(format!("bad function/field: {f}/{v}")),
         };
@@ -137,21 +144,4 @@ fn domains<T: Float>() {
     ] {
         assert!(matches!(result, Err(Error::NoValue { .. })));
     }
-}
-
-/// Given invalid arguments, when checked, then signature order precedes geometry errors.
-#[test]
-fn ordered_domains_both_precisions() {
-    domains::<f64>();
-    domains::<f32>();
-}
-
-/// Given a vertical transfer plane, when direction changes, then the `cr_z=0` convention matches Lambert.
-#[test]
-fn vertical_plane_direction() -> Result<(), Error> {
-    for direction in [Direction::Prograde, Direction::Retrograde] {
-        properties([1.0_f64, 0.0, 0.0], [0.0, 0.0, 2.0], 1.0, direction)?;
-        properties([1.0_f32, 0.0, 0.0], [0.0, 0.0, 2.0], 1.0, direction)?;
-    }
-    Ok(())
 }
