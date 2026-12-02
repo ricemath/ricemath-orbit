@@ -17,3 +17,4 @@ Final code review confirms validation order, float32 inclination comparison, vec
 The gate rerun passes Rust, no_std, docs, and C checks again; waiting for Go lint, race tests, and cross builds with writable caches.
 Go lint and the complete Go race suite pass in the gate; race suite runtime is 2.094 seconds. Cross-platform builds are the final running check.
 Cross builds continue without errors. The gate uses fresh temporary caches after the read-only cache failure; no code changes are pending.
+Finished: tools/gate.sh exits 0 with final line GATE GREEN using writable temporary caches. All 16 APIs, Delaunay, 1,887 fixture rows, and focused/full race tests pass; authorized omissions are recorded above.
