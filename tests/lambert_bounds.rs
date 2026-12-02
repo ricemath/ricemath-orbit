@@ -25,24 +25,49 @@ fn properties<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> 
         (actual - expected).abs() <= bound,
         "energy: {actual} vs {expected}"
     );
-    let below = energy(
-            r1,
-            r2,
-            mu,
-            direction,
-            parabolic * T::from(101) / T::from(100)
-        )? < T::ZERO
-    );
+    let above = energy(
+        r1,
+        r2,
+        mu,
+        direction,
+        parabolic * T::from(101) / T::from(100),
+    )?;
     assert!(
-        energy(
-            r1,
-            r2,
-            mu,
-            direction,
-            parabolic * T::from(99) / T::from(100)
-        )?;
-    assert!(below > T::ZERO, "below: {r1:?} {r2:?} {direction:?} mu={mu} tp={parabolic} energy={below}");
+        above < T::ZERO,
+        "above: {r1:?} {r2:?} {direction:?} energy={above}"
+    );
+    let below = energy(
+        r1,
+        r2,
+        mu,
+        direction,
+        parabolic * T::from(99) / T::from(100),
+    )?;
+    assert!(
+        below > T::ZERO,
+        "below: {r1:?} {r2:?} {direction:?} mu={mu} tp={parabolic} energy={below}"
+    );
     Ok(())
+}
+
+fn evaluate<T: Float>(
+    function: &str,
+    field: &str,
+    r1: [T; 3],
+    r2: [T; 3],
+    mu: T,
+    direction: Direction,
+) -> Result<(Result<T, Error>, usize), String> {
+    match (function, field) {
+        ("lambert_min_energy", "a_m") => {
+            Ok((lambert_min_energy(r1, r2, mu, direction).map(|v| v.0), 0))
+        }
+        ("lambert_min_energy", "t_m") => {
+            Ok((lambert_min_energy(r1, r2, mu, direction).map(|v| v.1), 1))
+        }
+        ("lambert_parabolic_time", "-") => Ok((lambert_parabolic_time(r1, r2, mu, direction), 2)),
+        _ => Err(format!("bad function/field: {function}/{field}")),
+    }
 }
 
 fn replay<T>(data: &str) -> Result<(), String>
@@ -54,7 +79,7 @@ where
     let mut errors = 0_u16;
     for line in data
         .lines()
-        .filter(|s| !s.starts_with("#") && !s.starts_with("function"))
+        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
         let cells: [&str; 14] = line
             .split_whitespace()
@@ -80,7 +105,7 @@ where
         assert_eq!((tof, revs, branch), ("0", "0", "0"));
         let parse = |s: &str| s.parse::<T>().map_err(|e| format!("{s}: {e:?}"));
         let vector = |s: &str| -> Result<[T; 3], String> {
-            s.split(",")
+            s.split(',')
                 .map(parse)
                 .collect::<Result<Vec<_>, _>>()?
                 .try_into()
@@ -94,16 +119,7 @@ where
             "retrograde" => Direction::Retrograde,
             _ => return Err(format!("bad direction: {line}")),
         };
-        let (result, index) = match (function, field) {
-            ("lambert_min_energy", "a_m") => {
-                (lambert_min_energy(r1, r2, mu, direction).map(|v| v.0), 0)
-            }
-            ("lambert_min_energy", "t_m") => {
-                (lambert_min_energy(r1, r2, mu, direction).map(|v| v.1), 1)
-            }
-            ("lambert_parabolic_time", "-") => (lambert_parabolic_time(r1, r2, mu, direction), 2),
-            _ => return Err(format!("bad function/field: {line}")),
-        };
+        let (result, index) = evaluate(function, field, r1, r2, mu, direction)?;
         if error != "-" {
             assert!(
                 matches!(result, Err(Error::InvalidInput { name, .. }) if name == error)
@@ -176,7 +192,7 @@ fn ordered_domains_both_precisions() {
     domains::<f32>();
 }
 
-/// Given a vertical transfer plane, when direction changes, then the cr_z=0 convention matches Lambert.
+/// Given a vertical transfer plane, when direction changes, then the `cr_z=0` convention matches Lambert.
 #[test]
 fn vertical_plane_direction() -> Result<(), Error> {
     for direction in [Direction::Prograde, Direction::Retrograde] {
