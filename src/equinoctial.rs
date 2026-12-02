@@ -344,13 +344,12 @@ fn longitude_e<T: Float>(f: T, g: T, name: &'static str, angle: T) -> Result<T, 
     Ok(e)
 }
 
-/// Converts true longitude to mean longitude through eccentric longitude.
+/// Converts true to mean longitude through eccentric longitude, in radians.
 /// # Usage
-/// Pass dimensionless `f = e cos(lp)`, `g = e sin(lp)`, `lp = argp + raan`,
-/// and finite true longitude in radians; output is in `[0, 2 pi)`.
+/// Pass `f = e cos(lp)`, `g = e sin(lp)`, `lp = argp + raan`; output is in `[0, 2 pi)`.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite `f` or `g`, then for
-/// `e = hypot(f, g) >= 1`, then for nonfinite `true_longitude`, in that order.
+/// Returns [`Error::InvalidInput`] for nonfinite `f`, `g`, invalid `hypot(f, g) >= 1`,
+/// or nonfinite `true_longitude`, checked in that order.
 /// # Examples
 /// ```
 /// use ricemath_orbit::equinoctial::mean_longitude_from_true;
@@ -378,8 +377,8 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 /// in radians; output is in `[0, 2 pi)`. Safeguarded Newton takes at most 100
 /// steps in `[lambda - e, lambda + e]` after reducing lambda.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite `f` or `g`, then for
-/// invalid eccentricity, then for nonfinite `mean_longitude`.
+/// Returns [`Error::InvalidInput`] for nonfinite `f`, `g`, invalid eccentricity,
+/// or nonfinite `mean_longitude`, checked in that order.
 /// Returns [`Error::NoConvergence`] if 100 iterations do not converge.
 /// # Examples
 /// ```
@@ -428,10 +427,9 @@ pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) ->
 /// # Usage
 /// Pass dimensionless `f`, `g` with `hypot(f, g) < 1` and finite mean longitude
 /// in radians; output is in `[0, 2 pi)`, including for circular orbits.
-/// Converts solved eccentric longitude using `lp = atan2(g, f)`.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite `f` or `g`, then for
-/// invalid eccentricity, then for nonfinite `mean_longitude`.
+/// Returns [`Error::InvalidInput`] for nonfinite `f`, `g`, invalid eccentricity,
+/// or nonfinite `mean_longitude`, checked in that order.
 /// Returns [`Error::NoConvergence`] if the eccentric longitude solve fails.
 /// # Examples
 /// ```
