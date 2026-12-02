@@ -2,6 +2,7 @@ package orbit
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -182,38 +183,9 @@ func secularReplay[T Float](t *testing.T) {
 		if e != nil {
 			t.Fatalf("%s: %v", line, e)
 		}
-		if got.Raan < 0 || got.Raan >= T(2*math.Pi) || got.Argp < 0 || got.Argp >= T(2*math.Pi) || got.Nu <= -T(math.Pi) || got.Nu > T(math.Pi) {
-			t.Fatal("angle range", got)
-		}
-		index := -1
-		for i, name := range []string{"p", "e", "i", "raan", "argp", "nu"} {
-			if fields[1] == name {
-				index = i
-			}
-		}
-		if index < 0 {
-			t.Fatal("unknown field", line)
-		}
+		index, units := secularCheckOutput(t, got, fields)
 		counts[index]++
-		var refs [4]float64
-		for i := range refs {
-			refs[i], err = strconv.ParseFloat(fields[13+i], 64)
-			if err != nil {
-				t.Fatal(err)
-			}
-		}
-		o, scale, k, x := refs[0], refs[1], refs[2], refs[3]
-		y := float64(secularParts(got)[index])
-		unit := float64(epsilon[T]()) * scale
-		if d := math.Abs(y - o); math.IsNaN(d) || d > k*unit {
-			t.Fatalf("%s: got %.17g bound %g", line, y, k*unit)
-		}
-		if unit > 0 {
-			worst = math.Max(worst, math.Abs(y-o)/unit)
-		}
-		if math.Abs(x-o) > 1e-6*scale || math.Abs(y-x) > k*unit+math.Abs(x-o) {
-			t.Fatal("route X", line)
-		}
+		worst = math.Max(worst, units)
 		xRows++
 	}
 	if counts != [6]int{30, 30, 30, 30, 30, 30} || errorRows != 41 {
@@ -222,11 +194,50 @@ func secularReplay[T Float](t *testing.T) {
 	t.Logf("%s: rows %d, error rows %d, x rows %d, worst %.3g", file, 180+errorRows, errorRows, xRows, worst)
 }
 
+func secularCheckOutput[T Float](t *testing.T, got Classical[T], fields []string) (int, float64) {
+	t.Helper()
+
+	if got.Raan < 0 || got.Raan >= T(2*math.Pi) || got.Argp < 0 || got.Argp >= T(2*math.Pi) || got.Nu <= -T(math.Pi) || got.Nu > T(math.Pi) {
+		t.Fatal("angle range", got)
+	}
+	index := -1
+	for i, name := range []string{"p", "e", "i", "raan", "argp", "nu"} {
+		if fields[1] == name {
+			index = i
+		}
+	}
+	if index < 0 {
+		t.Fatal("unknown field", strings.Join(fields, " "))
+	}
+	var refs [4]float64
+	for i := range refs {
+		var err error
+		refs[i], err = strconv.ParseFloat(fields[13+i], 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	o, scale, k, x := refs[0], refs[1], refs[2], refs[3]
+	y := float64(secularParts(got)[index])
+	unit := float64(epsilon[T]()) * scale
+	if d := math.Abs(y - o); math.IsNaN(d) || d > k*unit {
+		t.Fatalf("%s: got %.17g bound %g", strings.Join(fields, " "), y, k*unit)
+	}
+	worst := 0.0
+	if unit > 0 {
+		worst = math.Abs(y-o) / unit
+	}
+	if math.Abs(x-o) > 1e-6*scale || math.Abs(y-x) > k*unit+math.Abs(x-o) {
+		t.Fatal("route X", strings.Join(fields, " "))
+	}
+	return index, worst
+}
+
 func TestPropagateJ2SecularReplay(t *testing.T) { secularReplay[float64](t); secularReplay[float32](t) }
 
 // Given the Rust public modules, when their function set changes, then every Go port must match.
-func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
+func rustGoPropagationPorts() map[string]any {
+	return map[string]any{
 		"true_from_eccentric":             TrueFromEccentric[float64],
 		"eccentric_from_true":             EccentricFromTrue[float64],
 		"mean_from_eccentric":             MeanFromEccentric[float64],
@@ -283,11 +294,15 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"cross":                           Cross[float64],
 		"norm":                            Norm[float64],
 	}
+}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := rustGoPropagationPorts()
 	modules := []string{"anomaly", "classical", "equinoctial", "j2", "kepler", "lambert", "maneuver", "propagate", "stumpff", "vector"}
 	pattern := regexp.MustCompile(`(?m)^pub fn (\w+)`)
 	seen := map[string]bool{}
 	for _, module := range modules {
-		data, err := os.ReadFile("../src/" + module + ".rs")
+		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}
