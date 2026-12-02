@@ -319,4 +319,142 @@ mod tests {
         // SAFETY: the export returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(rm_orbit_version()) }.to_bytes(), ricemath_orbit::VERSION.as_bytes());
     }
+    fn dirty_detail() -> RmOrbitErrorDetail {
+        RmOrbitErrorDetail { code: -1, set: u32::MAX, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+    }
+
+    fn assert_text<const N: usize>(actual: [c_char; N], expected: &str) {
+        let bytes = actual.map(|b| u8::from_ne_bytes(b.to_ne_bytes()));
+        let text = core::ffi::CStr::from_bytes_until_nul(&bytes).expect("terminated text");
+        assert_eq!(text.to_str().expect("UTF-8 text"), expected);
+        assert!(bytes.iter().skip(expected.len()).all(|b| *b == 0));
+    }
+
+    fn assert_detail(d: RmOrbitErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(d.found_value.to_bits(), 0.0_f64.to_bits());
+        assert_text(d.field, field);
+        assert_text(d.reason, reason);
+    }
+
+    #[test]
+    fn detail_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmOrbitErrorDetail>(), 208);
+        assert_eq!([offset_of!(RmOrbitErrorDetail, code), offset_of!(RmOrbitErrorDetail, set),
+            offset_of!(RmOrbitErrorDetail, expected), offset_of!(RmOrbitErrorDetail, found),
+            offset_of!(RmOrbitErrorDetail, index), offset_of!(RmOrbitErrorDetail, expected_value),
+            offset_of!(RmOrbitErrorDetail, found_value), offset_of!(RmOrbitErrorDetail, field),
+            offset_of!(RmOrbitErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_ORBIT_DETAIL_EXPECTED, RM_ORBIT_DETAIL_FOUND, RM_ORBIT_DETAIL_INDEX,
+            RM_ORBIT_DETAIL_EXPECTED_VALUE, RM_ORBIT_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+
+    macro_rules! detail_tests {
+        ($test:ident, $t:ty, $ecc:ident, $hyper:ident, $mean:ident) => {
+            #[test]
+            fn $test() {
+                let mut out: $t = 123.0;
+                let mut detail = dirty_detail();
+                for (a, e, code, field, reason) in [
+                    (1.0, 1.0, 513, "e", "must be finite, at least 0 and less than 1"),
+                    (<$t>::NAN, 0.5, 257, "true_anomaly", "must be finite")
+                ] {
+                    detail = dirty_detail();
+                    // SAFETY: both writable objects are aligned, live and disjoint.
+                    assert_eq!(unsafe { $ecc(a, e, &raw mut out, &raw mut detail) }, code);
+                    assert_detail(detail, code, field, reason);
+                    // SAFETY: out is writable and null detail is accepted.
+                    assert_eq!(unsafe { $ecc(a, e, &raw mut out, core::ptr::null_mut()) }, code);
+                    assert_eq!(out.to_bits(), <$t>::from(123_u16).to_bits());
+                }
+                detail = dirty_detail();
+                // SAFETY: both writable objects are aligned, live and disjoint.
+                assert_eq!(unsafe { $hyper(3.0, 2.0, &raw mut out, &raw mut detail) }, 2);
+                assert_detail(detail, 2, "", "the true anomaly is at or beyond an asymptote");
+                // SAFETY: out is writable and null detail is accepted.
+                assert_eq!(unsafe { $hyper(3.0, 2.0, &raw mut out, core::ptr::null_mut()) }, 2);
+                assert_eq!(out.to_bits(), <$t>::from(123_u16).to_bits());
+                detail = dirty_detail();
+                // SAFETY: null out is accepted; detail is aligned and writable.
+                assert_eq!(unsafe { $mean(<$t>::NAN, 1.0, core::ptr::null_mut(), &raw mut detail) }, 772);
+                assert_detail(detail, 772, "out", "the pointer is null");
+                // SAFETY: both null pointers are accepted.
+                assert_eq!(unsafe { $mean(<$t>::NAN, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 772);
+                // SAFETY: both writable objects are aligned, live and disjoint.
+                assert_eq!(unsafe { $ecc(0.0, 0.5, &raw mut out, &raw mut detail) }, 0);
+                assert_detail(detail, 0, "", "");
+                assert_eq!(out.to_bits(), <$t>::from(0_u16).to_bits());
+            }
+        };
+    }
+    detail_tests!(details_f64, f64, rm_orbit_eccentric_from_true, rm_orbit_hyperbolic_from_true, rm_orbit_true_from_mean);
+    detail_tests!(details_f32, f32, rm_orbit_eccentric_from_true_f32, rm_orbit_hyperbolic_from_true_f32, rm_orbit_true_from_mean_f32);
+
+    #[test]
+    fn faults_and_utf8() {
+        assert_detail(fault_of(&Error::NoConvergence { reason: "r" }, &[]).detail(), 3, "", "r");
+        assert_detail(fault_of(&Error::InvalidInput { name: "e", reason: "r" }, &["mean_anomaly", "e"]).detail(), 513, "e", "r");
+        for (text, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890")
+        ] {
+            let detail = Fault { code: 1, field: text, reason: text }.detail();
+            assert_detail(detail, 1, expected, text);
+        }
+        for (text, expected) in [
+            (concat!("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), 127),
+            (concat!("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé"), 126)
+        ] {
+            let detail = Fault { code: 1, field: "", reason: text }.detail();
+            assert_eq!(detail.reason.iter().take_while(|b| **b != 0).count(), expected);
+            let bytes = detail.reason.map(|b| u8::from_ne_bytes(b.to_ne_bytes()));
+            assert!(CStr::from_bytes_until_nul(&bytes).expect("terminated").to_str().is_ok());
+            assert!(bytes.iter().skip(expected).all(|b| *b == 0));
+        }
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut out = 123.0_f64;
+        let mut detail = dirty_detail();
+        let result = output(&raw mut out, &["x"], || panic!("test panic"));
+        assert_eq!(finish(result, &raw mut detail), 5);
+        assert_detail(detail, 5, "", "the library had an internal error");
+        assert_eq!(out.to_bits(), 123.0_f64.to_bits());
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_thread_details() {
+        let threads = [0, 1, 2, 3].map(|case| std::thread::spawn(move || {
+            let mut out = 123.0_f64;
+            let mut detail = dirty_detail();
+            // SAFETY: out and detail are thread-owned, live, aligned and disjoint; null out is accepted.
+            let code = match case {
+                0 => unsafe { rm_orbit_eccentric_from_true(1.0, 1.0, &raw mut out, &raw mut detail) },
+                // SAFETY: both objects are thread-owned, live, aligned and disjoint.
+                1 => unsafe { rm_orbit_eccentric_from_true(f64::NAN, 0.5, &raw mut out, &raw mut detail) },
+                // SAFETY: both objects are thread-owned, live, aligned and disjoint.
+                2 => unsafe { rm_orbit_hyperbolic_from_true(3.0, 2.0, &raw mut out, &raw mut detail) },
+                // SAFETY: null out is accepted and detail is aligned and writable.
+                _ => unsafe { rm_orbit_true_from_mean(0.0, 0.5, core::ptr::null_mut(), &raw mut detail) },
+            };
+            (code, detail)
+        }));
+        for (thread, (code, field)) in threads.into_iter().zip([(513, "e"), (257, "true_anomaly"), (2, ""), (772, "out")]) {
+            let (actual, detail) = thread.join().expect("thread completed");
+            assert_eq!(actual, code);
+            assert_eq!(detail.code, code);
+            assert_text(detail.field, field);
+        }
+    }
+
 }
