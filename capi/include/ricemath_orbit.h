@@ -5,23 +5,18 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 is success; otherwise kind + 256 * (position + 1) for a named
- * argument (positions start at zero), or kind alone. A field of an input
- * struct counts as its struct argument.
- * Kinds: 0 ok, 1 invalid_input, 2 no_value, 3 no_convergence,
- * 4 null_pointer, 5 panic, 6 unknown_error.
- * Directions: 0 prograde, 1 retrograde.
- * Units: one length unit L, one time unit t; mu in L^3 / t^2;
- * velocities in L/t, rates in 1/t, angles in radians.
- * Status 0 writes *out; another status writes nothing to out.
- * out may equal an input struct of the same type. Required null input or
- * output pointers return a null_pointer code; pointers must otherwise be
- * aligned and valid for their reads or writes (arrays have three elements).
- * A null detail is allowed and never gives a null_pointer code.
- * On success the detail struct is all zero. detail must not overlap another
- * argument. Use one detail struct for each call in progress.
- * No state is stored; calls may run at the same time.
- * Returned strings are static and must not be freed.
+/* Status: 0 success; else kind + 256 * (position + 1) for a named argument,
+ * or kind alone. Positions start at zero; input struct fields count as the
+ * struct argument. Kinds: 0 ok, 1 invalid_input, 2 no_value, 3 no_convergence,
+ * 4 null_pointer, 5 panic, 6 unknown_error. Directions: 0 prograde, 1 retrograde.
+ * Units: one length unit L and time unit t; mu in L^3 / t^2; angles in radians.
+ * Status 0 writes *out; another status writes nothing to out. out may equal
+ * an input struct of the same type. Required null input/output pointers give
+ * null_pointer; otherwise pointers must be aligned and valid for the access.
+ * Array inputs have three elements. A null detail is allowed and never gives
+ * a null_pointer code. Success zeros the detail struct. detail must not overlap
+ * another argument; use one struct for each call in progress. Calls store no
+ * state and may run at the same time. Returned strings are static; do not free.
  */
 #define RM_ORBIT_OK 0 /* Successful output. */
 #define RM_ORBIT_INVALID_INPUT 1 /* Invalid input. */
