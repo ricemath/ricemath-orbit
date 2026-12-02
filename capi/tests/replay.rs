@@ -58,26 +58,13 @@ mod tests {
             v: [a[3], a[4], a[5]],
         }
     }
-    fn classical<T: Copy>(a: &[T]) -> RmOrbitClassical<T> {
-        RmOrbitClassical {
-            p: a[0],
-            e: a[1],
-            i: a[2],
-            raan: a[3],
-            argp: a[4],
-            nu: a[5],
-        }
+    macro_rules! elements {
+        ($make:ident, $ty:ident; $($field:ident: $index:literal),+) => {
+            fn $make<T: Copy>(a: &[T]) -> $ty<T> { $ty { $($field: a[$index]),+ } }
+        };
     }
-    fn equinoctial<T: Copy>(a: &[T]) -> RmOrbitEquinoctial<T> {
-        RmOrbitEquinoctial {
-            p: a[0],
-            f: a[1],
-            g: a[2],
-            h: a[3],
-            k: a[4],
-            l: a[5],
-        }
-    }
+    elements!(classical, RmOrbitClassical; p: 0, e: 1, i: 2, raan: 3, argp: 4, nu: 5);
+    elements!(equinoctial, RmOrbitEquinoctial; p: 0, f: 1, g: 2, h: 3, k: 4, l: 5);
     fn text<const N: usize>(s: &str) -> [c_char; N] {
         let mut out = [0; N];
         for (dest, byte) in out.iter_mut().zip(s.bytes()) {
@@ -337,8 +324,8 @@ mod tests {
                     if !ok { failures.push(format!("{} {} {} {:?}: code {} expected {}", $file, row.function, row.variant, row.args, got.code, expected.code)); }
                 }
                 println!("{}: {} rows, {} errors, {} functions, {:.6} seconds", $file, rows.len(), errors, names.len(), start.elapsed().as_secs_f64());
-                assert_eq!((rows.len(), errors, names.len()), $counts);
                 assert!(failures.is_empty(), "{} differences:\n{}", failures.len(), failures.into_iter().take(20).collect::<Vec<_>>().join("\n"));
+                assert_eq!((rows.len(), errors, names.len()), $counts);
             }
             pub(super) fn input_checks() {
                 let start = std::time::Instant::now();
@@ -358,11 +345,14 @@ mod tests {
                             assert_eq!(expected.code, 1 + offset(position), "{} {field}", row.function);
                             assert_eq!(expected.field, text(field));
                             assert!(got.matches(&expected, false), "{} {field} {bad:?}", row.function);
+                            assert!(run(row, &a, None, dir(row), true).matches(&expected, true));
                         }
                     }
                     for &(field, position) in &valid.pointers {
                         let got = run(row, &a, Some(position), dir(row), false);
-                        assert!(got.matches(&detail(4 + offset(position), field, "the pointer is null"), false), "{} null {field}", row.function);
+                        let expected = detail(4 + offset(position), field, "the pointer is null");
+                        assert!(got.matches(&expected, false), "{} null {field}", row.function);
+                        assert!(run(row, &a, Some(position), dir(row), true).matches(&expected, true));
                     }
                     if row.function == "lambert" {
                         for bad in [-1, 2] {
