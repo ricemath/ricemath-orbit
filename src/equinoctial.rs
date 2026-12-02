@@ -346,8 +346,8 @@ fn longitude_e<T: Float>(f: T, g: T, name: &'static str, angle: T) -> Result<T, 
 
 /// Converts true longitude to mean longitude through eccentric longitude.
 /// # Usage
-/// Pass dimensionless `f = e cos(argp + raan)`, `g = e sin(argp + raan)`
-/// and any finite true longitude in radians. The result is in `[0, 2 pi)`.
+/// Pass dimensionless `f = e cos(lp)`, `g = e sin(lp)`, `lp = argp + raan`,
+/// and finite true longitude in radians; output is in `[0, 2 pi)`.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite `f` or `g`, then for
 /// `e = hypot(f, g) >= 1`, then for nonfinite `true_longitude`, in that order.
@@ -374,10 +374,9 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 
 /// Solves `lambda = F - f sin(F) + g cos(F)` for eccentric longitude.
 /// # Usage
-/// Pass finite dimensionless `f`, `g` with `hypot(f, g) < 1` and any finite
-/// mean longitude in radians. The result is in `[0, 2 pi)`.
-/// Safeguarded Newton iteration uses `[lambda - e, lambda + e]` after
-/// reducing lambda; it takes at most 100 steps and needs no periapsis angle.
+/// Pass dimensionless `f`, `g` with `hypot(f, g) < 1` and finite mean longitude
+/// in radians; output is in `[0, 2 pi)`. Safeguarded Newton takes at most 100
+/// steps in `[lambda - e, lambda + e]` after reducing lambda.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite `f` or `g`, then for
 /// invalid eccentricity, then for nonfinite `mean_longitude`.
@@ -427,10 +426,9 @@ pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) ->
 
 /// Converts mean longitude to true longitude on an ellipse.
 /// # Usage
-/// Pass finite dimensionless `f`, `g` with `hypot(f, g) < 1` and any finite
-/// mean longitude in radians. The result is in `[0, 2 pi)`, including for
-/// circular orbits. Eccentric longitude is solved first, then converted
-/// with `lp = atan2(g, f)` and the elliptic anomaly relation.
+/// Pass dimensionless `f`, `g` with `hypot(f, g) < 1` and finite mean longitude
+/// in radians; output is in `[0, 2 pi)`, including for circular orbits.
+/// Converts solved eccentric longitude using `lp = atan2(g, f)`.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite `f` or `g`, then for
 /// invalid eccentricity, then for nonfinite `mean_longitude`.

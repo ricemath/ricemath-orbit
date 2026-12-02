@@ -75,20 +75,15 @@ if __name__ == "__main__":
         sys.exit("usage: gen_equinoctial_longitude.py --date YYYY-MM-DD")
     date = sys.argv[2]
     with mp.workdps(60):
-        for dtype, name in (
-            (np.float64, "equinoctial_longitude.tsv"),
-            (np.float32, "equinoctial_longitude_f32.tsv"),
-        ):
+        for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
             lines = [
                 "# generator: tools/oracle/gen_equinoctial_longitude.py version 2",
                 (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                  f"numpy {np.__version__}; scipy {version('scipy')}"),
-                (f"# date: {date}; precision: 60 digits; "
-                 "route O: equinoctial equation, mpmath findroot"),
+                f"# date: {date}; precision: 60 digits; route O: equinoctial equation, mpmath findroot",
                 "# route X: classical anomaly chain at 60 digits; route P: Rust round trips",
                 "# bound: abs(wrapped(y-o)) <= k eps scale; eps = 2^-52 (f64), 2^-23 (f32)",
-                ("# scale = abs(o) + sum abs(ai * do/dai); k = 64; "
-                 "error = InvalidInput argument name"),
+                "# scale = abs(o) + sum abs(ai * do/dai); k = 64; error = InvalidInput argument name",
                 "# function\tf\tg\tangle\terror\to\tscale\tk\tx",
             ]
             for function, raw, error in cases():
@@ -114,15 +109,13 @@ if __name__ == "__main__":
                         cross = fm.wrap_pos(fm.o_mean_from_eccentric(eccentric, e) + lp)
                     else:
                         eccentric = fm.o_eccentric_from_mean(fm.wrap_sym(angle - lp), e)
-                        longitude = (
-                            eccentric if function == FUNCTIONS[1]
-                            else fm.s_true_from_eccentric(eccentric, e)
-                        )
-                        cross = fm.wrap_pos(longitude + lp)
+                        if function == FUNCTIONS[2]:
+                            eccentric = fm.s_true_from_eccentric(eccentric, e)
+                        cross = fm.wrap_pos(eccentric + lp)
                     assert abs(fm.wrap_sym(cross - value)) <= mp.mpf("1e-50") * (1 + scale)
                     # Use the equivalent X angle nearest O so float parsing preserves the seam.
                     cross = value + fm.wrap_sym(cross - value)
                     tail = [mp.nstr(value, 65), mp.nstr(scale, 65), str(K), mp.nstr(cross, 65)]
                 lines.append("\t".join([function, *(repr(a) for a in args), error, *tail]))
-            output = ROOT / "tests" / "data" / name
+            output = ROOT / "tests" / "data" / f"equinoctial_longitude{suffix}.tsv"
             output.write_text("\n".join(lines) + "\n", encoding="utf-8")
