@@ -21,32 +21,30 @@ func j2Factors[T Float](a, e, mu, j2, rEq T) (T, T, T) {
 	q := rEq / p
 	return n, 3 * n * j2 * q * q / 2, sqrt(gap * sum)
 }
-func checkJ2[T Float](a, e, third, mu, j2, rEq T, thirdName string) error {
-	if err := checkPositive("a", a); err != nil {
-		return err
+
+// firstError preserves the argument priority of pure input checks.
+func firstError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
 	}
-	if err := checkEllipticE(e); err != nil {
-		return err
-	}
-	return checkJ2Tail(third, mu, j2, rEq, thirdName)
+	return nil
 }
-func checkJ2Tail[T Float](third, mu, j2, rEq T, name string) error {
-	var err error
+func checkJ2[T Float](a, e, third, mu, j2, rEq T, name string) error {
+	thirdError := checkFinite(name, third)
 	if name == "i" {
-		err = checkInclination(third)
-	} else {
-		err = checkFinite(name, third)
+		thirdError = checkInclination(third)
 	}
-	if err != nil {
-		return err
+	return firstError(checkPositive("a", a), checkEllipticE(e), thirdError, checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq))
+}
+func finiteResults[T Float](vs ...T) error {
+	for _, v := range vs {
+		if _, err := value(v); err != nil {
+			return err
+		}
 	}
-	if err := checkPositive("mu", mu); err != nil {
-		return err
-	}
-	if err := checkFinite("j2", j2); err != nil {
-		return err
-	}
-	return checkPositive("r_eq", rEq)
+	return nil
 }
 
 // NewJ2Rates returns (-K cos i, K(5 cos²i-1)/2, n+K eta(3 cos²i-1)/2)
@@ -62,12 +60,7 @@ func NewJ2Rates[T Float](a T, e T, i T, mu T, j2 T, rEq T) (J2Rates[T], error) {
 	c := cos(i)
 	c2 := c * c
 	r = J2Rates[T]{-k * c, k * (T(5*c2) - 1) / 2, n + T(k*eta*(T(3*c2)-1)/2)}
-	for _, v := range [...]T{r.RaanDot, r.ArgpDot, r.MeanAnomalyDot} {
-		if _, err := value(v); err != nil {
-			return J2Rates[T]{}, err
-		}
-	}
-	return r, nil
+	return r, finiteResults(r.RaanDot, r.ArgpDot, r.MeanAnomalyDot)
 }
 
 // SunSynchronousInclination returns acos(-raanDot/K) in radians, using the
@@ -122,13 +115,7 @@ func ApsidalPeriod[T Float](a T, e T, i T, mu T, j2 T, rEq T) (T, error) {
 // InvalidInputError names the first invalid argument; NoValueError reports
 // zero raanDot, a nonpositive power base, or a nonfinite result.
 func SunSynchronousSemiMajorAxis[T Float](e T, i T, raanDot T, mu T, j2 T, rEq T) (T, error) {
-	if err := checkEllipticE(e); err != nil {
-		return 0, err
-	}
-	if err := checkInclination(i); err != nil {
-		return 0, err
-	}
-	if err := checkJ2Tail(raanDot, mu, j2, rEq, "raan_dot"); err != nil {
+	if err := firstError(checkEllipticE(e), checkInclination(i), checkFinite("raan_dot", raanDot), checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq)); err != nil {
 		return 0, err
 	}
 	if raanDot == 0 {

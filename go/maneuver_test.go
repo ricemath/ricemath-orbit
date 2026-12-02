@@ -54,14 +54,14 @@ func maneuverReplay[T Float](t *testing.T) {
 		}
 		checkCounts(t, [][2]int{{r.rows, r.errorRows}}, [][2]int{{fn.rows, n}})
 	}
-	supplemental[T](t, "phasing", 4, 198, func(n, f string, a []T) (T, error) {
+	supplemental[T](t, "phasing", 4, 198, func(n, f string, a []T, revs uint32) (T, error) {
 		switch n {
 		case "departure_delta_v":
 			return DepartureDeltaV(a[0], a[1], a[2])
 		case "rendezvous_phase_angle":
 			return RendezvousPhaseAngle(a[0], a[1], a[2])
 		case "phasing":
-			h, e := Phasing(a[0], a[1], uint32(a[2]), a[3])
+			h, e := Phasing(a[0], a[1], revs, a[3])
 			if e != nil {
 				return 0, e
 			}
