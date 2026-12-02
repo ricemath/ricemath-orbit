@@ -49,7 +49,7 @@ def rates(args: list, b: ModuleType | type) -> tuple:
     return raan, argp, mean
 
 
-def evaluate(function: str, args: list, b: ModuleType | type) -> object:
+def evaluate(function: str, args: list, b: ModuleType | type) -> mp.mpf | np.float64:
     """Evaluate the defining closed form of one function in one backend."""
     if function == "sun_synchronous_semi_major_axis":
         e, i, raan_dot, mu, j2, r_eq = args
@@ -59,14 +59,6 @@ def evaluate(function: str, args: list, b: ModuleType | type) -> object:
     if function == "apsidal_period":
         return 2 * b.pi / abs(argp)
     return 2 * b.pi / (mean + argp)
-
-
-def clamp_inclination(i: float, dtype: type) -> float:
-    """Round i to the type, and step down when the rounding passes pi."""
-    x = dtype(i)
-    if float(x) > math.pi:
-        x = np.nextafter(x, dtype(0))
-    return float(x)
 
 
 def cases() -> Iterator[tuple]:
@@ -180,10 +172,10 @@ def generate(date: str, dtype: type[np.float32 | np.float64], name: str) -> None
     ]
     for function, variant, raw, error in cases():
         axis = function == "sun_synchronous_semi_major_axis"
-        args = [
-            clamp_inclination(a, dtype) if index == (1 if axis else 2) else float(dtype(a))
-            for index, a in enumerate(raw)
-        ]
+        args = [float(dtype(a)) for a in raw]
+        position = 1 if axis else 2
+        if args[position] > math.pi:
+            args[position] = float(np.nextafter(dtype(args[position]), dtype(0)))
         tail = reference(function, args) if error == "-" else ["0", "0", "32", "0"]
         lines.append(
             "\t".join([function, variant, *(str(a) for a in args), error, *tail])
@@ -193,15 +185,9 @@ def generate(date: str, dtype: type[np.float32 | np.float64], name: str) -> None
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Write the f64 and f32 files for an explicitly supplied date."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    args = parser.parse_args()
-    mp.mp.dps = 60
-    generate(args.date, np.float64, "j2_periods.tsv")
-    generate(args.date, np.float32, "j2_periods_f32.tsv")
-
-
-if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        generate(parser.parse_args().date, np.float64, "j2_periods.tsv")
+        generate(parser.parse_args().date, np.float32, "j2_periods_f32.tsv")
