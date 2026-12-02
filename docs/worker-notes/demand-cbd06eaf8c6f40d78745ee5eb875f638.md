@@ -8,3 +8,4 @@ Shared Stumpff dispatch and adjacent finite-result checks; focused replays passe
 Six Go files reduced to under 400 lines; all Go race tests passed. Starting full project gate.
 Omitted optional Rust property ports: double_angle_identity, falling_and_positive, branches_join_and_f32_agrees, values_at_zero_and_series_join, identity_and_large_negative_psi, norm_scales, round_trips_and_energy, f32_agrees_with_f64, circular_equatorial_and_retrograde, asymptote_and_radial_orbits_have_no_value, properties_both_precisions, circular_actions, domain_checks_f64, domain_checks_f32. Lambert tests deferred until the Lambert Go row.
 Gate reached Go lint but staticcheck cache was read-only. Rerunning with writable caches under /tmp.
+Finished: six Go files total 399 lines (was 771); focused and full race tests pass, formatting and lint pass, project gate exits 0 with GATE GREEN. No git writes performed.
