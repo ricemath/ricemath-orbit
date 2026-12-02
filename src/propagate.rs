@@ -363,9 +363,20 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 /// [`crate::j2::j2_rates`] gives the secular rates; [`propagate`] advances a
 /// Cartesian state without perturbations.
 pub fn propagate_j2_secular<T: Float>(
-    elements: crate::types::Classical<T>, dt: T, mu: T, j2: T, r_eq: T,
+    elements: crate::types::Classical<T>,
+    dt: T,
+    mu: T,
+    j2: T,
+    r_eq: T,
 ) -> Result<crate::types::Classical<T>, Error> {
-    let crate::types::Classical { p, e, i, raan, argp, nu } = elements;
+    let crate::types::Classical {
+        p,
+        e,
+        i,
+        raan,
+        argp,
+        nu,
+    } = elements;
     check_positive("p", p)?;
     crate::error::check_elliptic_e(e)?;
     if !(i.is_finite() && i >= T::ZERO && i.to_f64() <= core::f64::consts::PI) {
@@ -387,7 +398,9 @@ pub fn propagate_j2_secular<T: Float>(
     let mean = crate::anomaly::mean_from_eccentric(eccentric, e)?;
     let mean1 = secular_signed_angle(value(mean + value(rates.mean_anomaly_dot * dt)?)?)?;
     Ok(crate::types::Classical {
-        p, e, i,
+        p,
+        e,
+        i,
         raan: secular_positive_angle(value(raan + value(rates.raan_dot * dt)?)?)?,
         argp: secular_positive_angle(value(argp + value(rates.argp_dot * dt)?)?)?,
         nu: secular_signed_angle(crate::kepler::true_from_mean(mean1, e)?)?,
@@ -397,14 +410,26 @@ pub fn propagate_j2_secular<T: Float>(
 /// Reduce a finite angle to `(-pi, pi]` without a loop over revolutions.
 fn secular_signed_angle<T: Float>(angle: T) -> Result<T, Error> {
     let wrapped = value(angle - T::TAU * (angle / T::TAU).round())?;
-    value(if wrapped <= -T::PI { wrapped + T::TAU }
-        else if wrapped > T::PI { wrapped - T::TAU }
-        else { wrapped })
+    value(if wrapped <= -T::PI {
+        wrapped + T::TAU
+    } else if wrapped > T::PI {
+        wrapped - T::TAU
+    } else {
+        wrapped
+    })
 }
 
 /// Reduce a finite angle to `[0, 2 pi)`, including rounding at the upper edge.
 fn secular_positive_angle<T: Float>(angle: T) -> Result<T, Error> {
     let signed = secular_signed_angle(angle)?;
-    let positive = if signed < T::ZERO { signed + T::TAU } else { signed };
-    Ok(if positive >= T::TAU { T::ZERO } else { positive })
+    let positive = if signed < T::ZERO {
+        signed + T::TAU
+    } else {
+        signed
+    };
+    Ok(if positive >= T::TAU {
+        T::ZERO
+    } else {
+        positive
+    })
 }
