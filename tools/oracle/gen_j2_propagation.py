@@ -85,10 +85,10 @@ def references(args: list[float]) -> list[list[str]]:
         left, right = evaluate(lower), evaluate(upper)
         for field in range(6):
             scales[field] += abs(number * (right[field] - left[field]) / (2 * step))
-    rows = []
-    for o, scale, x in zip(oracle, scales, cross, strict=True):
-        rows.append([mp.nstr(o, 65), mp.nstr(scale, 65), "128", mp.nstr(x, 65)])
-    return rows
+    return [
+        [mp.nstr(o, 65), mp.nstr(scale, 65), "128", mp.nstr(x, 65)]
+        for o, scale, x in zip(oracle, scales, cross, strict=True)
+    ]
 
 
 def generate(date: str, dtype: type, suffix: str) -> None:
