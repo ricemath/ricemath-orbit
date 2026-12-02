@@ -7,3 +7,4 @@ The index is empty; direct inspection found repeated scalar error handling and e
 Focused race tests passed all original cases. Reusing existing vector, input, and finite-result helpers; sharing multi-revolution bisection next.
 Sharing bisection and equation evaluations reduces implementation size. An existing vector check permits zero vectors, so the Lambert nonzero check remains explicit.
 All 3,124 replay rows pass after consolidation. The packet permits omitting property-test ports to fit the budget; those omissions will be listed in the final answer.
+All fixture replays pass; Go lint reports zero issues. The source is now below 400 lines combined; running the full declared gate next.
