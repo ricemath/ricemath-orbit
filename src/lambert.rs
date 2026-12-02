@@ -456,23 +456,19 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
     Ok(())
 }
 
-/// Semi-major axis and flight time of the minimum-energy zero-revolution transfer.
+/// Semi-major axis and time of the minimum-energy zero-revolution transfer.
 ///
 /// # Usage
-///
-/// Positions use length unit `L`; positive `mu` uses `L^3/t^2`. Returns `(a_m, t_m)`
-/// in `L` and `t`. Direction selects angular momentum about z, as in [`lambert`].
-/// With chord `c` and semiperimeter `s`, `a_m=s/2` and
-/// `t_m=sqrt(s^3/(8 mu)) (pi-beta+sin(beta))`, with signed Lagrange angle beta.
+/// Returns `(a_m, t_m)` in `L` and `t`, for positions in `L` and `mu` in `L^3/t^2`.
+/// Direction selects angular momentum about z, as in [`lambert`]. With chord `c`
+/// and semiperimeter `s`, `a_m=s/2`, `t_m=sqrt(s^3/(8 mu)) (pi-beta+sin(beta))`.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for nonfinite or zero positions, then nonpositive or
 /// nonfinite `mu`, in argument order. [`Error::NoValue`] for collinear endpoints
 /// or unrepresentable intermediate values or results.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_orbit::{Direction, lambert::lambert_min_energy};
 /// let (axis, time) = lambert_min_energy([1.0_f64, 0.0, 0.0],
@@ -481,7 +477,6 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
 /// ```
 ///
 /// # See also
-///
 /// [`lambert_parabolic_time`] gives the zero-energy threshold; [`lambert`] gives velocities.
 pub fn lambert_min_energy<T: Float>(
     r1: [T; 3],
@@ -505,20 +500,16 @@ pub fn lambert_min_energy<T: Float>(
 /// Flight time at the parabolic (zero-energy) transfer threshold.
 ///
 /// # Usage
-///
-/// Positions use length unit `L`; positive `mu` uses `L^3/t^2`. Returns time in `t`.
-/// Direction selects angular momentum about z, as in [`lambert`]. The Euler form
-/// is `sqrt(2/mu) (s^(3/2)-sign (s-c)^(3/2))/3`. The difference `s-c` is evaluated
-/// without subtracting nearly equal lengths.
+/// Returns time in `t`, for positions in `L` and positive `mu` in `L^3/t^2`.
+/// Direction follows [`lambert`]. Uses `sqrt(2/mu) (s^(3/2)-sign (s-c)^(3/2))/3`,
+/// with `s-c` evaluated without subtracting nearly equal lengths.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for nonfinite or zero positions, then nonpositive or
 /// nonfinite `mu`, in argument order. [`Error::NoValue`] for collinear endpoints
 /// or unrepresentable intermediate values or results.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_orbit::{Direction, lambert::lambert_parabolic_time};
 /// let time = lambert_parabolic_time([1.0_f64, 0.0, 0.0],
@@ -527,7 +518,6 @@ pub fn lambert_min_energy<T: Float>(
 /// ```
 ///
 /// # See also
-///
 /// [`lambert_min_energy`] gives the minimum-energy ellipse; [`lambert`] gives velocities.
 pub fn lambert_parabolic_time<T: Float>(
     r1: [T; 3],

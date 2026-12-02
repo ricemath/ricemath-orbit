@@ -3,36 +3,24 @@ use ricemath_orbit::lambert::{lambert_min_energy, lambert_parabolic_time};
 use ricemath_orbit::vector::{dot, norm};
 use ricemath_orbit::{Direction, Error, Float, lambert};
 
-fn energy<T: Float>(
-    r1: [T; 3],
-    r2: [T; 3],
-    mu: T,
-    direction: Direction,
-    time: T,
-) -> Result<T, Error> {
-    let transfer = lambert(r1, r2, time, mu, direction)?;
-    Ok(dot(transfer.v1, transfer.v1) * T::HALF - mu / norm(r1))
-}
-
 fn properties<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> Result<(), Error> {
+    let energy = |time| -> Result<T, Error> {
+        let v = lambert(r1, r2, time, mu, direction)?.v1;
+        Ok(dot(v, v) * T::HALF - mu / norm(r1))
+    };
     let (axis, time) = lambert_min_energy(r1, r2, mu, direction)?;
     let parabolic = lambert_parabolic_time(r1, r2, mu, direction)?;
     assert!(axis > T::ZERO && time > parabolic && parabolic > T::ZERO);
     let expected = -mu / (T::TWO * axis);
-    let actual = energy(r1, r2, mu, direction, time)?;
+    let actual = energy(time)?;
     let bound = T::from(256) * T::EPSILON * mu / norm(r1);
     assert!(
         (actual - expected).abs() <= bound,
         "energy: {actual} vs {expected}"
     );
     for (percent, negative) in [(101, true), (99, false)] {
-        let actual = energy(
-            r1,
-            r2,
-            mu,
-            direction,
-            parabolic * T::from(percent) / T::from(100),
-        )?;
+        let time = parabolic * T::from(percent) / T::from(100);
+        let actual = energy(time)?;
         assert!(
             (if negative { -actual } else { actual }) > T::ZERO,
             "threshold: {r1:?} {r2:?} {direction:?}, energy={actual}"
@@ -53,23 +41,7 @@ where
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
         let cells = line.split_whitespace().collect::<Vec<_>>();
-        let [
-            function,
-            field,
-            r1,
-            r2,
-            tof,
-            mu,
-            direction,
-            revs,
-            branch,
-            error,
-            o,
-            scale,
-            k,
-            x,
-        ] = cells.as_slice()
-        else {
+        let [f, v, r1, r2, tof, mu, d, revs, branch, err, o, s, k, x] = cells.as_slice() else {
             return Err(format!("bad row: {line}"));
         };
         assert_eq!((*tof, *revs, *branch), ("0", "0", "0"));
@@ -84,12 +56,12 @@ where
         let r1 = vector(r1)?;
         let r2 = vector(r2)?;
         let mu = parse(mu)?;
-        let direction = match *direction {
+        let direction = match *d {
             "prograde" => Direction::Prograde,
             "retrograde" => Direction::Retrograde,
             _ => return Err(format!("bad direction: {line}")),
         };
-        let (result, index) = match (*function, *field) {
+        let (result, index) = match (*f, *v) {
             ("lambert_min_energy", "a_m") => {
                 (lambert_min_energy(r1, r2, mu, direction).map(|v| v.0), 0)
             }
@@ -97,12 +69,12 @@ where
                 (lambert_min_energy(r1, r2, mu, direction).map(|v| v.1), 1)
             }
             ("lambert_parabolic_time", "-") => (lambert_parabolic_time(r1, r2, mu, direction), 2),
-            _ => return Err(format!("bad function/field: {function}/{field}")),
+            _ => return Err(format!("bad function/field: {f}/{v}")),
         };
-        if *error != "-" {
+        if *err != "-" {
             assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if name == *error)
-                    || (*error == "NoValue" && matches!(result, Err(Error::NoValue { .. }))),
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == *err)
+                    || (*err == "NoValue" && matches!(result, Err(Error::NoValue { .. }))),
                 "{line}: {result:?}"
             );
             errors += 1;
@@ -110,7 +82,7 @@ where
         }
         let number = |s: &str| s.parse::<f64>().map_err(|e| e.to_string());
         let oracle = number(o)?;
-        let scale = number(scale)?;
+        let scale = number(s)?;
         let bound = number(k)? * T::EPSILON.to_f64() * scale;
         let value = result.map_err(|e| format!("{line}: {e}"))?.to_f64();
         assert!(
@@ -141,23 +113,19 @@ fn domains<T: Float>() {
         (good, [T::NAN; 3], T::NAN, "r2"),
         (good, good, T::NAN, "mu"),
     ] {
-        assert!(
-            matches!(lambert_min_energy(r1, r2, mu, Direction::Prograde),
-            Err(Error::InvalidInput { name, .. }) if name == expected)
-        );
-        assert!(
-            matches!(lambert_parabolic_time(r1, r2, mu, Direction::Prograde),
-            Err(Error::InvalidInput { name, .. }) if name == expected)
-        );
+        for result in [
+            lambert_min_energy(r1, r2, mu, Direction::Prograde).map(|v| v.0),
+            lambert_parabolic_time(r1, r2, mu, Direction::Prograde),
+        ] {
+            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+        }
     }
-    assert!(matches!(
-        lambert_min_energy([T::MAX; 3], other, T::ONE, Direction::Prograde),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
+    for result in [
+        lambert_min_energy([T::MAX; 3], other, T::ONE, Direction::Prograde).map(|v| v.0),
         lambert_parabolic_time([T::MAX; 3], other, T::ONE, Direction::Prograde),
-        Err(Error::NoValue { .. })
-    ));
+    ] {
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+    }
 }
 
 /// Given invalid arguments, when checked, then signature order precedes geometry errors.
@@ -172,12 +140,9 @@ fn energy_geometries<T: Float>() -> Result<(), Error> {
         let angle = T::PI * T::from(degrees) / T::from(180);
         for radius in [T::from(3) / T::from(10), T::ONE, T::from(5)] {
             for direction in [Direction::Prograde, Direction::Retrograde] {
-                properties(
-                    [T::ONE, T::ZERO, T::ZERO],
-                    [radius * angle.cos(), radius * angle.sin(), T::ZERO],
-                    T::from(13) / T::from(10),
-                    direction,
-                )?;
+                let r1 = [T::ONE, T::ZERO, T::ZERO];
+                let r2 = [radius * angle.cos(), radius * angle.sin(), T::ZERO];
+                properties(r1, r2, T::from(13) / T::from(10), direction)?;
             }
         }
     }
