@@ -109,7 +109,7 @@ func longitudeReplay[T Float](t *testing.T, file string, bits int) {
 		counts[idx]++
 		y, want := float64(got), num(c[5], 64)
 		bound := num(c[7], 64) * float64(epsilon[T]()) * num(c[6], 64)
-		if err != nil || y < 0 || y >= 2*math.Pi+1e-6 || math.Abs(wrap64(y-want)) > bound || math.Abs(wrap64(num(c[8], 64)-want)) > bound {
+		if err != nil || math.IsNaN(y) || y < 0 || y >= float64(T(2*math.Pi)) || math.Abs(wrap64(y-want)) > bound || math.Abs(wrap64(num(c[8], 64)-want)) > bound {
 			t.Errorf("%s: got %v, %v, bound %g", line, y, err, bound)
 		}
 	}
@@ -167,4 +167,168 @@ func longitudeChecks[T Float](t *testing.T) {
 func TestMeanLongitudeFromTrueInverseEquationAndInputOrder(t *testing.T) {
 	longitudeChecks[float64](t)
 	longitudeChecks[float32](t)
+}
+
+// sampleEquinoctialState constructs Cartesian coordinates independently from
+// radial and transverse classical frame vectors, with mu = 1 and p = 2.
+func sampleEquinoctialState[T Float](n T) State[T] {
+	i, e := n*6/10, n*18/100
+	node, u, nu := T(0.7), T(1.1), T(0.3)
+	co, so, ci, si := cos(node), sin(node), cos(i), sin(i)
+	cu, su := cos(u), sin(u)
+	radial := [3]T{co*cu - so*su*ci, so*cu + co*su*ci, su * si}
+	transverse := [3]T{-co*su - so*cu*ci, -so*su + co*cu*ci, cu * si}
+	w := 1 + e*cos(nu)
+	var s State[T]
+	for j := range 3 {
+		s.R[j] = 2 / w * radial[j]
+		s.V[j] = (e*sin(nu)*radial[j] + w*transverse[j]) / sqrt(T(2))
+	}
+	return s
+}
+
+func equinoctialClose(t *testing.T, a, b, bound float64) {
+	t.Helper()
+	if math.IsNaN(a) || math.IsNaN(b) || math.Abs(a-b) > bound {
+		t.Fatalf("got %.17g, want %.17g, bound %g", b, a, bound)
+	}
+}
+
+func equinoctialStateRoundTrip[T Float](t *testing.T, n T, tolerance float64) Equinoctial[T] {
+	t.Helper()
+	s := sampleEquinoctialState(n)
+	q, err := StateToEquinoctial(s, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := EquinoctialToState(q, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for j, a := range stateVals(sampleEquinoctialState(float64(n))) {
+		b := float64(stateVals(back)[j])
+		equinoctialClose(t, a, b, tolerance*math.Max(1e-15, math.Max(math.Abs(a), math.Abs(b))))
+	}
+	return q
+}
+
+func TestStateToEquinoctialRoundTripsAndPrecision(t *testing.T) {
+	for n := range 6 {
+		q64 := eqVals(equinoctialStateRoundTrip(t, float64(n), 1e-12))
+		q32 := eqVals(equinoctialStateRoundTrip(t, float32(n), 1e-4))
+		for j, a := range q64 {
+			equinoctialClose(t, a, float64(q32[j]), 1e-4*math.Max(1, math.Abs(a)))
+		}
+	}
+}
+
+func TestClassicalToEquinoctialRoundTrips(t *testing.T) {
+	for _, c := range []Classical[float64]{
+		{2, 0.02, 0.02, 0.3, 0.8, -2},
+		{2, 0.2, 0.7, 5.9, 5.8, 2.5},
+		{2, 0.5, 1.5, 2, 3, -0.1},
+		{2, 0.9, 2.9, 4, 0.1, 0.7},
+		{2, 1.2, 2, 0.1, 6, 0.5},
+	} {
+		q, err := ClassicalToEquinoctial(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		back, err := EquinoctialToClassical(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for j, a := range []float64{c.P, c.E, c.I} {
+			b := []float64{back.P, back.E, back.I}[j]
+			equinoctialClose(t, a, b, 1e-12*math.Max(1e-15, math.Max(math.Abs(a), math.Abs(b))))
+		}
+		for _, d := range []float64{c.Raan - back.Raan, c.Argp - back.Argp, c.Nu - back.Nu} {
+			equinoctialClose(t, 0, wrap64(d), 1e-12)
+		}
+	}
+}
+
+func longitudeProperties[T Float](t *testing.T) {
+	t.Helper()
+	tolerance := float64(4096 * epsilon[T]())
+	for _, numerator := range []T{0, 1, 5000, 9500} {
+		e := numerator / 10000
+		for _, lp := range []T{0, 1, 3, -2} {
+			f, g := e*cos(lp), e*sin(lp)
+			for _, angle := range []T{0, 1, -2, 3, 15} {
+				mean, err := MeanLongitudeFromTrue(f, g, angle)
+				if err != nil {
+					t.Fatal(err)
+				}
+				back, err := TrueLongitudeFromMean(f, g, mean)
+				if err != nil {
+					t.Fatal(err)
+				}
+				equinoctialClose(t, 0, wrap64(float64(back-angle)), tolerance)
+				ecc, err := EccentricLongitudeFromMean(f, g, mean)
+				if err != nil {
+					t.Fatal(err)
+				}
+				equinoctialClose(t, 0, wrap64(float64(ecc-f*sin(ecc)+g*cos(ecc)-mean)), tolerance)
+				if lp == 0 {
+					classical, err := TrueFromMean(mean, e)
+					if err != nil {
+						t.Fatal(err)
+					}
+					equinoctialClose(t, 0, wrap64(float64(back-classical)), tolerance)
+				}
+			}
+		}
+	}
+}
+
+func TestTrueLongitudeFromMeanInverseEquationAndClassicalAgreement(t *testing.T) {
+	longitudeProperties[float64](t)
+	longitudeProperties[float32](t)
+}
+
+func longitudeBoundaries[T Float](t *testing.T, maxValue T) {
+	t.Helper()
+	tolerance := float64(512 * epsilon[T]())
+	for _, name := range longitudeNames {
+		for _, angle := range []T{T(math.Copysign(0, -1)), T(2 * math.Pi), -T(2 * math.Pi), maxValue, -maxValue} {
+			got, err := longitudeEval(name, T(0), T(math.Copysign(0, -1)), angle)
+			if err != nil || got < 0 || got >= T(2*math.Pi) {
+				t.Fatalf("%s(%v): %v, %v", name, angle, got, err)
+			}
+			equinoctialClose(t, 0, wrap64(float64(sin(got)-sin(angle))), tolerance)
+			equinoctialClose(t, float64(cos(angle)), float64(cos(got)), tolerance)
+		}
+	}
+	e := 1 - epsilon[T]()
+	for _, mean := range []T{0, epsilon[T](), T(1) / 100, T(math.Pi), -1} {
+		ecc, err := EccentricLongitudeFromMean(e, 0, mean)
+		if err != nil {
+			t.Fatal(err)
+		}
+		equinoctialClose(t, 0, wrap64(float64(ecc-e*sin(ecc)-mean)), tolerance)
+		got, err := TrueLongitudeFromMean(e, 0, mean)
+		if err != nil || got < 0 || got >= T(2*math.Pi) || math.IsNaN(float64(got)) {
+			t.Fatalf("near-parabolic longitude: %v, %v", got, err)
+		}
+	}
+}
+
+func TestEccentricLongitudeFromMeanCircularTurnsExtremeAnglesAndInputOrder(t *testing.T) {
+	longitudeBoundaries(t, math.MaxFloat64)
+	longitudeBoundaries(t, float32(math.MaxFloat32))
+	longitudeChecks[float64](t)
+	longitudeChecks[float32](t)
+}
+
+func TestClassicalToEquinoctialInclinationPi(t *testing.T) {
+	q, err := ClassicalToEquinoctial(Classical[float64]{1, 0.5, math.Pi, 1, 2, 0.5})
+	if err != nil || math.Abs(q.H) <= 1e15 || math.Abs(q.K) <= 1e15 {
+		t.Fatalf("inclination pi: %v, %v", q, err)
+	}
+	_, err = ClassicalToEquinoctial(Classical[float32]{1, 0.5, math.Pi, 1, 2, 0.5})
+	var in *InvalidInputError
+	if !errors.As(err, &in) || in.Name != "i" {
+		t.Fatalf("inclination above pi: %v", err)
+	}
 }
