@@ -226,29 +226,62 @@ fn output<T>(
     call: impl FnOnce() -> Result<T, Error>,
     detail: *mut RmOrbitErrorDetail,
 ) -> i32 {
-    let result = (|| {
-        if out.is_null() {
-            return Err(Fault {
-                code: RM_ORBIT_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1),
-                field: "out",
-                reason: "the pointer is null",
-            });
-        }
-        #[cfg(feature = "std")]
-        let result =
-            std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
-                code: RM_ORBIT_PANIC,
-                field: "",
-                reason: "the library had an internal error",
-            })?;
-        #[cfg(not(feature = "std"))]
-        let result = call();
-        let value = result.map_err(|e| fault_of(&e, inputs))?;
-        // SAFETY: the exporting caller guarantees a valid aligned output; null was checked above.
-        unsafe { out.write(value) };
+    finish(
+        boundary(out, i32::try_from(inputs.len()).unwrap_or(0), || {
+            call().map_err(|e| fault_of(&e, inputs))
+        }),
+        detail,
+    )
+}
+
+fn nonnull<T>(pointer: *const T, position: i32, field: &'static str) -> Result<(), Fault> {
+    if pointer.is_null() {
+        Err(Fault {
+            code: RM_ORBIT_NULL_POINTER + 256 * (position + 1),
+            field,
+            reason: "the pointer is null",
+        })
+    } else {
         Ok(())
-    })();
-    finish(result, detail)
+    }
+}
+
+// Called only at the C boundary with aligned writable output storage or null.
+fn boundary<T>(
+    out: *mut T,
+    position: i32,
+    call: impl FnOnce() -> Result<T, Fault>,
+) -> Result<(), Fault> {
+    nonnull(out, position, "out")?;
+    #[cfg(feature = "std")]
+    let result =
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
+            code: RM_ORBIT_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        })?;
+    #[cfg(not(feature = "std"))]
+    let result = call();
+    let value = result?;
+    // SAFETY: the exporting caller guarantees aligned writable output; null was checked.
+    unsafe { out.write(value) };
+    Ok(())
+}
+
+fn mapped_fault(e: &Error, inputs: &[(&str, i32)]) -> Fault {
+    let code = if let Error::InvalidInput { name, .. } = e {
+        RM_ORBIT_INVALID_INPUT
+            + inputs
+                .iter()
+                .find_map(|(field, position)| (field == name).then_some(256 * (position + 1)))
+                .unwrap_or(0)
+    } else {
+        error_code(e, &[])
+    };
+    Fault {
+        code,
+        ..fault_of(e, &[])
+    }
 }
 
 macro_rules! one {
@@ -306,6 +339,174 @@ two!("Compute true from mean; the result is in radians.", rm_orbit_true_from_mea
 one!("Compute stumpff c2; the result is dimensionless.", rm_orbit_stumpff_c2, rm_orbit_stumpff_c2_f32, ricemath_orbit::stumpff::stumpff_c2, psi);
 #[rustfmt::skip]
 one!("Compute stumpff c3; the result is dimensionless.", rm_orbit_stumpff_c3, rm_orbit_stumpff_c3_f32, ricemath_orbit::stumpff::stumpff_c3, psi);
+
+macro_rules! c_struct {
+    ($doc:literal, $name:ident, $core:ident, $t:ident; $($field:ident: $ty:ty => $unit:literal),+) => {
+        #[doc = $doc]
+        #[repr(C)]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub struct $name<$t> { $(#[doc = $unit] pub $field: $ty,)+ }
+        impl<T> From<ricemath_orbit::$core<T>> for $name<T> {
+            fn from(value: ricemath_orbit::$core<T>) -> Self { Self { $($field: value.$field,)+ } }
+        }
+    };
+}
+macro_rules! core_input {
+    ($name:ident, $core:ident; $($field:ident),+) => {
+        impl<T> From<$name<T>> for ricemath_orbit::$core<T> {
+            fn from(value: $name<T>) -> Self { Self { $($field: value.$field,)+ } }
+        }
+    };
+}
+#[rustfmt::skip]
+c_struct!("A Cartesian state.", RmOrbitState, State, T; r: [T; 3] => "Position in L.", v: [T; 3] => "Velocity in L/t.");
+core_input!(RmOrbitState, State; r, v);
+#[rustfmt::skip]
+c_struct!("Classical orbital elements.", RmOrbitClassical, Classical, T; p: T => "Semi-latus rectum in L.", e: T => "Dimensionless eccentricity.", i: T => "Inclination in radians.", raan: T => "Ascending node longitude in radians.", argp: T => "Periapsis argument in radians.", nu: T => "True anomaly in radians.");
+core_input!(RmOrbitClassical, Classical; p, e, i, raan, argp, nu);
+#[rustfmt::skip]
+c_struct!("Modified equinoctial elements.", RmOrbitEquinoctial, Equinoctial, T; p: T => "Semi-latus rectum in L.", f: T => "Dimensionless eccentricity x component.", g: T => "Dimensionless eccentricity y component.", h: T => "Dimensionless node x component.", k: T => "Dimensionless node y component.", l: T => "True longitude in radians.");
+core_input!(RmOrbitEquinoctial, Equinoctial; p, f, g, h, k, l);
+#[rustfmt::skip]
+c_struct!("Lambert endpoint velocities.", RmOrbitLambert, Lambert, T; v1: [T; 3] => "Departure velocity in L/t.", v2: [T; 3] => "Arrival velocity in L/t.");
+#[rustfmt::skip]
+c_struct!("Two-burn circular transfer.", RmOrbitHohmann, Hohmann, T; dv1: T => "Departure burn in L/t.", dv2: T => "Arrival burn in L/t.", tof: T => "Flight time in t.");
+#[rustfmt::skip]
+c_struct!("Three-burn circular transfer.", RmOrbitBiElliptic, BiElliptic, T; dv1: T => "Departure burn in L/t.", dv2: T => "Intermediate burn in L/t.", dv3: T => "Arrival burn in L/t.", tof: T => "Flight time in t.");
+#[rustfmt::skip]
+c_struct!("First-order secular rates.", RmOrbitJ2Rates, J2Rates, T; raan_dot: T => "Node rate in radians/t.", argp_dot: T => "Periapsis rate in radians/t.", mean_anomaly_dot: T => "Mean anomaly rate in radians/t.");
+
+const CLASSICAL_INPUTS: &[(&str, i32)] = &[
+    ("p", 0),
+    ("e", 0),
+    ("i", 0),
+    ("raan", 0),
+    ("argp", 0),
+    ("nu", 0),
+    ("mu", 1),
+];
+const EQUINOCTIAL_INPUTS: &[(&str, i32)] = &[
+    ("p", 0),
+    ("f", 0),
+    ("g", 0),
+    ("h", 0),
+    ("k", 0),
+    ("l", 0),
+    ("mu", 1),
+];
+
+macro_rules! structured {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $result:ident, ($($pointer:ident: $input:ident),*), ($($arg:ident),*), $position:expr, $table:expr) => {
+        structured_export!($doc, $f64, f64, $core, $result, ($($pointer: $input),*), ($($arg),*), $position, $table);
+        structured_export!($doc, $f32, f32, $core, $result, ($($pointer: $input),*), ($($arg),*), $position, $table);
+    };
+}
+macro_rules! structured_export {
+    ($doc:literal, $name:ident, $t:ty, $core:path, $result:ident, ($($pointer:ident: $input:ident),*), ($($arg:ident),*), $position:expr, $table:expr) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Each non-null input points to one aligned, readable struct; `out` is null
+        /// or aligned and writable for one result. Inputs are read once before the call,
+        /// so `out` may equal an input struct pointer, including in-place propagation.
+        /// `detail` is null or aligned and writable for one detail struct and must not
+        /// overlap any other argument. Each call in progress uses its own detail.
+        #[must_use]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($pointer: *const $input<$t>,)* $($arg: $t,)* out: *mut $result<$t>, detail: *mut RmOrbitErrorDetail) -> i32 {
+            finish(boundary(out, $position, || {
+                $(nonnull($pointer, 0, stringify!($pointer))?;)*
+                $(// SAFETY: caller guarantees a readable aligned input; null was checked.
+                let $pointer = unsafe { $pointer.read() };)*
+                $core($($pointer.into(),)* $($arg),*).map(Into::into).map_err(|e| mapped_fault(&e, $table))
+            }), detail)
+        }
+    };
+}
+macro_rules! many {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        scalar!($doc, $f64, f64, $core, $($arg),+);
+        scalar!($doc, $f32, f32, $core, $($arg),+);
+    };
+}
+#[rustfmt::skip]
+structured!("Compute classical_to_state; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_classical_to_state, rm_orbit_classical_to_state_f32, ricemath_orbit::classical_to_state, RmOrbitState, (elements: RmOrbitClassical), (mu), 2, CLASSICAL_INPUTS);
+#[rustfmt::skip]
+structured!("Compute state_to_classical; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_state_to_classical, rm_orbit_state_to_classical_f32, ricemath_orbit::state_to_classical, RmOrbitClassical, (state: RmOrbitState), (mu), 2, &[("r", 0), ("v", 0), ("mu", 1)]);
+#[rustfmt::skip]
+structured!("Compute equinoctial_to_state; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_equinoctial_to_state, rm_orbit_equinoctial_to_state_f32, ricemath_orbit::equinoctial_to_state, RmOrbitState, (elements: RmOrbitEquinoctial), (mu), 2, EQUINOCTIAL_INPUTS);
+#[rustfmt::skip]
+structured!("Compute state_to_equinoctial; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_state_to_equinoctial, rm_orbit_state_to_equinoctial_f32, ricemath_orbit::state_to_equinoctial, RmOrbitEquinoctial, (state: RmOrbitState), (mu), 2, &[("r", 0), ("v", 0), ("mu", 1)]);
+#[rustfmt::skip]
+structured!("Compute classical_to_equinoctial; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_classical_to_equinoctial, rm_orbit_classical_to_equinoctial_f32, ricemath_orbit::classical_to_equinoctial, RmOrbitEquinoctial, (elements: RmOrbitClassical), (), 1, CLASSICAL_INPUTS);
+#[rustfmt::skip]
+structured!("Compute equinoctial_to_classical; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_equinoctial_to_classical, rm_orbit_equinoctial_to_classical_f32, ricemath_orbit::equinoctial_to_classical, RmOrbitClassical, (elements: RmOrbitEquinoctial), (), 1, EQUINOCTIAL_INPUTS);
+#[rustfmt::skip]
+structured!("Compute propagate; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_propagate, rm_orbit_propagate_f32, ricemath_orbit::propagate, RmOrbitState, (state: RmOrbitState), (dt, mu), 3, &[("r", 0), ("v", 0), ("dt", 1), ("mu", 2)]);
+#[rustfmt::skip]
+structured!("Compute j2_rates; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_j2_rates, rm_orbit_j2_rates_f32, ricemath_orbit::j2_rates, RmOrbitJ2Rates, (), (a, e, i, mu, j2, r_eq), 6, &[("a", 0), ("e", 1), ("i", 2), ("mu", 3), ("j2", 4), ("r_eq", 5)]);
+#[rustfmt::skip]
+structured!("Compute hohmann; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_hohmann, rm_orbit_hohmann_f32, ricemath_orbit::hohmann, RmOrbitHohmann, (), (r1, r2, mu), 3, &[("r1", 0), ("r2", 1), ("mu", 2)]);
+#[rustfmt::skip]
+structured!("Compute bielliptic; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_bielliptic, rm_orbit_bielliptic_f32, ricemath_orbit::bielliptic, RmOrbitBiElliptic, (), (r1, rb, r2, mu), 4, &[("r1", 0), ("rb", 1), ("r2", 2), ("mu", 3)]);
+#[rustfmt::skip]
+many!("Speed in L/t, angle in radians; burn in L/t.", rm_orbit_plane_change, rm_orbit_plane_change_f32, ricemath_orbit::plane_change, v, angle);
+#[rustfmt::skip]
+many!("Speeds in L/t, angle in radians; burn in L/t.", rm_orbit_combined_plane_change, rm_orbit_combined_plane_change_f32, ricemath_orbit::combined_plane_change, v1, v2, angle);
+#[rustfmt::skip]
+many!("Inputs in L, L^2/t, 1/L, t, L^3/t^2; anomaly in sqrt(L).", rm_orbit_universal_anomaly, rm_orbit_universal_anomaly_f32, ricemath_orbit::universal_anomaly, r0, rv0, alpha, dt, mu);
+#[rustfmt::skip]
+many!("Lengths in L, dimensionless e and j2, rate in radians/t, mu in L^3/t^2; inclination in radians.", rm_orbit_sun_synchronous_inclination, rm_orbit_sun_synchronous_inclination_f32, ricemath_orbit::sun_synchronous_inclination, a, e, raan_dot, mu, j2, r_eq);
+
+macro_rules! lambert_export {
+    ($name:ident, $t:ty) => {
+        /// Lambert velocities in L/t; positions in L, tof in t, mu in L^3/t^2.
+        /// Direction is 0 for prograde and 1 for retrograde.
+        ///
+        /// # Safety
+        /// Non-null r1 and r2 must be aligned and readable for one three-element array.
+        /// `out` must be null or aligned and writable for one result. Each input is
+        /// read once before the call; output may overlap input storage.
+        /// `detail` is null or aligned and writable for one detail struct; it must not
+        /// overlap any other argument. Each call in progress uses its own detail.
+        #[must_use]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            r1: *const [$t; 3],
+            r2: *const [$t; 3],
+            tof: $t,
+            mu: $t,
+            direction: i32,
+            out: *mut RmOrbitLambert<$t>,
+            detail: *mut RmOrbitErrorDetail,
+        ) -> i32 {
+            let inputs = &[
+                ("r1", 0),
+                ("r2", 1),
+                ("tof", 2),
+                ("mu", 3),
+                ("direction", 4),
+            ];
+            finish(
+                boundary(out, 5, || {
+                    nonnull(r1, 0, "r1")?;
+                    nonnull(r2, 1, "r2")?;
+                    // SAFETY: caller guarantees aligned readable input; null was checked.
+                    let r1 = unsafe { r1.read() };
+                    // SAFETY: caller guarantees aligned readable input; null was checked.
+                    let r2 = unsafe { r2.read() };
+                    let dir = crate::direction(direction).map_err(|e| mapped_fault(&e, inputs))?;
+                    ricemath_orbit::lambert(r1, r2, tof, mu, dir)
+                        .map(Into::into)
+                        .map_err(|e| mapped_fault(&e, inputs))
+                }),
+                detail,
+            )
+        }
+    };
+}
+lambert_export!(rm_orbit_lambert, f64);
+lambert_export!(rm_orbit_lambert_f32, f32);
 
 #[cfg(test)]
 #[rustfmt::skip]
@@ -637,16 +838,16 @@ mod tests {
                 assert_eq!(out.to_bits(), orbit::sun_synchronous_inclination(7000.0, 0.001, 1.991e-7, mu, 1.08263e-3, 6378.137).expect("core scalar").to_bits());
                 // SAFETY: out is live and aligned; detail is null.
                 assert_eq!(unsafe { $plane(7.5, 0.3, &raw mut out, null_mut()) }, 0);
-                assert_eq!(out.to_bits(), orbit::plane_change(7.5, 0.3).expect("core scalar").to_bits());
+                assert_eq!(out.to_bits(), orbit::plane_change::<$t>(7.5, 0.3).expect("core scalar").to_bits());
                 // SAFETY: out is live and aligned; detail is null.
                 assert_eq!(unsafe { $combined(7.5, 3.1, 0.5, &raw mut out, null_mut()) }, 0);
-                assert_eq!(out.to_bits(), orbit::combined_plane_change(7.5, 3.1, 0.5).expect("core scalar").to_bits());
+                assert_eq!(out.to_bits(), orbit::combined_plane_change::<$t>(7.5, 3.1, 0.5).expect("core scalar").to_bits());
                 // SAFETY: out is live and aligned; detail is null.
                 assert_eq!(unsafe { $ua(r0, rv0, alpha, 600.0, mu, &raw mut out, null_mut()) }, 0);
                 assert_eq!(out.to_bits(), orbit::universal_anomaly(r0, rv0, alpha, 600.0, mu).expect("core scalar").to_bits());
                 // SAFETY: out is live and aligned; detail is null.
                 assert_eq!(unsafe { $plane(7.5, 0.0, &raw mut out, null_mut()) }, 0);
-                assert_eq!(out.to_bits(), orbit::plane_change(7.5, 0.0).expect("core scalar").to_bits());
+                assert_eq!(out.to_bits(), orbit::plane_change::<$t>(7.5, 0.0).expect("core scalar").to_bits());
                 assert_eq!(out.to_bits(), <$t>::from(0_u16).to_bits());
                 let mut inplace = s;
                 // SAFETY: the input is copied before writing the same aligned state.
