@@ -336,12 +336,10 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 /// signed `dt` in `t`, and angles in radians. All inputs are finite, `e` in `[0,1)`,
 /// `i` in `[0,pi]`; `j2` may have either sign. `f32::PI` exceeds the inclination limit.
 /// Keeps `p,e,i`; returns node/periapsis in `[0,2pi)` and true anomaly in `(-pi,pi]`.
-/// These are mean elements, without periodic terms.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid field or argument, in order
-/// `p`, `e`, `i`, `raan`, `argp`, `nu`, `dt`, `mu`, `j2`, `r_eq`.
+/// [`Error::InvalidInput`]: first bad input in `p,e,i,raan,argp,nu,dt,mu,j2,r_eq` order.
 /// [`Error::NoValue`] reports nonfinite derived axes, rates, or angles.
 /// [`Error::NoConvergence`] reports failure of the elliptic Kepler solver.
 ///
@@ -350,9 +348,8 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 /// ```
 /// use ricemath_orbit::{Classical, propagate::propagate_j2_secular};
 /// let elements = Classical { p: 1.0_f64, e: 0.0, i: 0.0, raan: 0.0, argp: 0.0, nu: 0.0 };
-/// let out = propagate_j2_secular(elements, 1.0, 1.0, 0.0, 1.0)?;
+/// let out = propagate_j2_secular(elements, 1.0, 1.0, 0.0, 1.0).unwrap();
 /// assert!((out.nu - 1.0).abs() <= 128.0 * f64::EPSILON);
-/// # Ok::<(), ricemath_orbit::Error>(())
 /// ```
 ///
 /// # See also
@@ -365,14 +362,8 @@ pub fn propagate_j2_secular<T: Float>(
     j2: T,
     r_eq: T,
 ) -> Result<Classical<T>, Error> {
-    let Classical {
-        p,
-        e,
-        i,
-        raan,
-        argp,
-        nu,
-    } = elements;
+    let Classical { p, e, i, .. } = elements;
+    let (raan, argp, nu) = (elements.raan, elements.argp, elements.nu);
     check_positive("p", p)?;
     crate::error::check_elliptic_e(e)?;
     if !(i.is_finite() && i >= T::ZERO && i.to_f64() <= core::f64::consts::PI) {
@@ -391,12 +382,10 @@ pub fn propagate_j2_secular<T: Float>(
     let mean = crate::anomaly::mean_from_eccentric(eccentric, e)?;
     let mean1 = secular_signed_angle(value(mean + value(rates.mean_anomaly_dot * dt)?)?)?;
     Ok(Classical {
-        p,
-        e,
-        i,
         raan: secular_positive_angle(value(raan + value(rates.raan_dot * dt)?)?)?,
         argp: secular_positive_angle(value(argp + value(rates.argp_dot * dt)?)?)?,
         nu: secular_signed_angle(crate::kepler::true_from_mean(mean1, e)?)?,
+        ..elements
     })
 }
 

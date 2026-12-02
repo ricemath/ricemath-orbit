@@ -26,14 +26,10 @@ def evaluate(args: list, *, bisect: bool = False) -> tuple:
     """Evaluate the rates and anomaly chain using either of two Kepler solves."""
     p, e, i, node, peri, nu, dt, mu, j2, radius = args
     a = p / (1 - e**2)
-    n = mp.sqrt(mu / a**3)
-    k = mp.mpf(3) / 2 * n * j2 * (radius / p) ** 2
-    c = mp.cos(i)
-    node_rate = -k * c
-    peri_rate = k * (5 * c**2 - 1) / 2
-    mean_rate = n + k * mp.sqrt(1 - e**2) * (3 * c**2 - 1) / 2
+    rates = f.o_j2_rates(a, e, i, mu, j2, radius)
     mean = f.wrap_sym(
-        f.o_mean_from_eccentric(f.o_eccentric_from_true(nu, e), e) + mean_rate * dt
+        f.o_mean_from_eccentric(f.o_eccentric_from_true(nu, e), e)
+        + rates["mean_anomaly_dot"] * dt
     )
     if bisect:
         root = f.o_eccentric_from_mean(mean, e)
@@ -43,8 +39,8 @@ def evaluate(args: list, *, bisect: bool = False) -> tuple:
         p,
         e,
         i,
-        f.wrap_pos(node + node_rate * dt),
-        f.wrap_pos(peri + peri_rate * dt),
+        f.wrap_pos(node + rates["raan_dot"] * dt),
+        f.wrap_pos(peri + rates["argp_dot"] * dt),
         f.wrap_sym(f.o_true_from_eccentric(root, e)),
     )
 
