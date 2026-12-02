@@ -187,7 +187,7 @@ func (q lambertEquation[T]) multiEndpoint(lo, hi, low, high T) (T, error) {
 	return hi, nil
 }
 
-func (q lambertEquation[T]) solve() (T, error) {
+func (q lambertEquation[T]) bracket() (T, T, error) {
 	limit := T(4) * T(math.Pi) * T(math.Pi)
 	hi, lo := limit*T(1-epsilon[T]()), -limit
 	if q.short {
@@ -196,15 +196,23 @@ func (q lambertEquation[T]) solve() (T, error) {
 	for step := 0; step < 2000; step++ {
 		_, r, e := q.sample(lo)
 		if e != nil {
-			return 0, e
+			return 0, 0, e
 		}
 		if r <= 0 {
 			break
 		}
 		if step == 1999 {
-			return 0, noValue("Lambert time bracket limit")
+			return 0, 0, noValue("Lambert time bracket limit")
 		}
 		lo *= 2
+	}
+	return lo, hi, nil
+}
+
+func (q lambertEquation[T]) solve() (T, error) {
+	lo, hi, e := q.bracket()
+	if e != nil {
+		return 0, e
 	}
 	_, lr, e := q.sample(lo)
 	if e != nil {
@@ -230,7 +238,7 @@ func (q lambertEquation[T]) solve() (T, error) {
 			return upper[0], nil
 		}
 		fraction := -lower[2] / (upper[2] - lower[2])
-		if !(fraction > T(1)/10 && fraction < T(9)/10) {
+		if fraction <= T(1)/10 || fraction >= T(9)/10 {
 			fraction = T(0.5)
 		}
 		coordinate := lower[0] + T(fraction*width)

@@ -4,3 +4,4 @@ I will run focused race tests and the declared project gate; the launcher owns c
 CodeGraph status confirms this checkout, but its index has no symbols; direct repository reads supply the Rust implementation and replay conventions.
 - 2026-12-02T20:45:23Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-9221bacae0d14bfd8aa08154c4f3c709.md, go/lambert_test.go.
 The new replay and behavior tests fail on the base because all four Go entry points are absent. The first implementation is now written; focused tests will check numeric tolerances before lint cleanup.
+All initial fixture replays pass: 164 zero-revolution rows per precision, 1224 multi-revolution rows per precision, and 174 bound rows per precision. Lint requested smaller helpers; splitting those without changing solver behavior.
