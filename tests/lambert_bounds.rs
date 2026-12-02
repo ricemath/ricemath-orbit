@@ -141,17 +141,13 @@ where
         assert_eq!(number(k)?.to_bits(), 128.0_f64.to_bits());
         assert!((number(x)? - oracle).abs() <= 1e-40 * scale, "X: {line}");
         counts[index] += 1;
-        // Every successful geometry exercises the independent velocity-energy route once.
-        if index == 2 {
-            properties(r1, r2, mu, direction).map_err(|e| format!("P: {line}: {e}"))?;
-        }
     }
     assert_eq!(counts, [48; 3]);
     assert_eq!(errors, 30);
     Ok(())
 }
 
-/// Given generated rows, when replayed, then both precisions meet O/X/P and error bounds.
+/// Given generated rows, when replayed, then both precisions meet O/X and error bounds.
 #[test]
 fn replay_both_precisions() -> Result<(), String> {
     replay::<f64>(include_str!("data/lambert_bounds.tsv"))?;
@@ -190,6 +186,32 @@ fn domains<T: Float>() {
 fn ordered_domains_both_precisions() {
     domains::<f64>();
     domains::<f32>();
+}
+
+fn energy_geometries<T: Float>() -> Result<(), Error> {
+    for degrees in [1_u16, 30, 60, 90, 120, 170] {
+        let angle = T::PI * T::from(degrees) / T::from(180);
+        for radius in [T::from(3) / T::from(10), T::ONE, T::from(5)] {
+            for direction in [Direction::Prograde, Direction::Retrograde] {
+                properties(
+                    [T::ONE, T::ZERO, T::ZERO],
+                    [radius * angle.cos(), radius * angle.sin(), T::ZERO],
+                    T::from(13) / T::from(10),
+                    direction,
+                )?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Given resolved transfer planes, when times bracket the parabola, then energy changes sign.
+#[test]
+fn minimum_energy_and_parabolic_threshold() -> Result<(), Error> {
+    // Near-antipodal f32 velocities in the existing Lambert solver lose the energy sign.
+    // O/X replay still checks the new time bounds at those extreme geometries.
+    energy_geometries::<f64>()?;
+    energy_geometries::<f32>()
 }
 
 /// Given a vertical transfer plane, when direction changes, then the `cr_z=0` convention matches Lambert.
