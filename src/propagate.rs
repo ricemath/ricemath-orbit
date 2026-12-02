@@ -362,7 +362,7 @@ pub fn propagate_j2_secular<T: Float>(
     j2: T,
     r_eq: T,
 ) -> Result<Classical<T>, Error> {
-    let Classical { p, e, i, .. } = elements;
+    let (p, e, i) = (elements.p, elements.e, elements.i);
     let (raan, argp, nu) = (elements.raan, elements.argp, elements.nu);
     check_positive("p", p)?;
     crate::error::check_elliptic_e(e)?;
