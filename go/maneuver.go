@@ -20,9 +20,8 @@ func NewHohmann[T Float](r1 T, r2 T, mu T) (Hohmann[T], error) {
 		return Hohmann[T]{}, err
 	}
 	s := r1 + r2
-	d := (r2 - r1) / s
 	qTo, qFrom := sqrt(2*r2/s), sqrt(2*r1/s)
-	return finiteHohmann(Hohmann[T]{sqrt(mu/r1) * d / (qTo + 1), sqrt(mu/r2) * d / (1 + qFrom), T(math.Pi) * T(s*.5) * sqrt(T(s*.5)/mu)})
+	return finiteHohmann(Hohmann[T]{sqrt(mu/r1) * ((r2 - r1) / s) / (qTo + 1), sqrt(mu/r2) * ((r2 - r1) / s) / (1 + qFrom), T(math.Pi) * T(s*.5) * sqrt(T(s*.5)/mu)})
 }
 
 // Bielliptic returns the three vis-viva burns through apoapsis rb and the sum of the two half-periods. Radii use L, mu L³/t², burns L/t and time t. InvalidInputError names nonpositive inputs or rb<max(r1,r2); NoValueError reports a nonfinite result.
@@ -33,10 +32,7 @@ func Bielliptic[T Float](r1 T, rb T, r2 T, mu T) (BiElliptic[T], error) {
 	if rb < fmax(r1, r2) {
 		return BiElliptic[T]{}, invalid("rb", "must be at least the larger of r1 and r2")
 	}
-	s := r1 + rb
-	d := (rb - r1) / s
-	qTo := sqrt(2 * rb / s)
-	dv1 := sqrt(mu/r1) * d / (qTo + 1)
+	dv1 := sqrt(mu/r1) * ((rb - r1) / (r1 + rb)) / (sqrt(2*rb/(r1+rb)) + 1)
 	x, y := r2/(r2+rb), r1/(r1+rb)
 	gap := rb * (r2 - r1) / ((r2 + rb) * (r1 + rb))
 	dv2 := sqrt(2*mu/rb) * gap / (sqrt(x) + sqrt(y))
@@ -71,15 +67,14 @@ func DepartureDeltaV[T Float](r T, vInf T, mu T) (T, error) {
 
 // Phasing returns equal burn magnitudes for a circular phasing orbit, using gap=expm1(-2/3 log1p(-phase/(2 pi revs))) and dv=vc |gap|/(sqrt(1-gap)+1). r uses L, phase radians, mu L³/t²; burns use L/t and time t. InvalidInputError reports invalid arguments or nonpositive period/apsis; NoValueError reports a nonfinite result.
 func Phasing[T Float](r T, phase T, revs uint32, mu T) (Hohmann[T], error) {
-	var h Hohmann[T]
 	if err := firstError(checkPositive("r", r), inputError(isFinite(phase) && float64(abs(phase)) < 2*math.Pi, "phase", "must be finite and have magnitude below 2 pi"), inputError(revs > 0, "revs", "must be greater than 0"), checkPositive("mu", mu)); err != nil {
-		return h, err
+		return Hohmann[T]{}, err
 	}
 	turns := T(T(revs>>16)*256*256) + T(revs&65535)
 	fraction := -phase / (T(2*math.Pi) * turns)
 	gap := expM1(-(T(2) / 3) * ln1p(fraction))
 	if fraction <= -1 || gap >= 1 {
-		return h, invalid("phase", "period and other apsis must be positive")
+		return Hohmann[T]{}, invalid("phase", "period and other apsis must be positive")
 	}
 	circular := sqrt(mu / r)
 	dv := circular * abs(gap) / (sqrt(1-gap) + 1)
