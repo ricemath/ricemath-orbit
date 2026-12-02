@@ -103,6 +103,9 @@ func orbitSupplement[T Float](t *testing.T, name string, nargs, want int, eval f
 			a[i] = T(v)
 		}
 		y, e := eval(row[0], row[1], a)
+		if e == nil && row[0] == "classical_to_delaunay" && row[1] == "big_l" {
+			delaunayProperties(t, a)
+		}
 		rep.rows++
 		if row[c.errorCol] != "-" && row[c.errorCol] != "NoValue" {
 			row[c.errorCol] = "InvalidInput:" + row[c.errorCol]
@@ -299,4 +302,24 @@ func conicProperties[T Float](t *testing.T) {
 func TestFlightPathAngleProperties(t *testing.T) {
 	conicProperties[float64](t)
 	conicProperties[float32](t)
+}
+
+func delaunayProperties[T Float](t *testing.T, a []T) {
+	t.Helper()
+	c := Classical[T]{a[0], a[1], a[2], a[3], a[4], a[5]}
+	mu := a[6]
+	d, err := ClassicalToDelaunay(c, mu)
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := DelaunayToClassical(d, mu)
+	if err != nil {
+		t.Fatal(err)
+	}
+	axis := c.P / ((1 - c.E) * (1 + c.E))
+	for _, v := range [][3]T{{d.BigH / d.BigG, cos(c.I), 1}, {d.BigL * d.BigL / mu, axis, abs(axis)}, {back.P, c.P, c.P}, {back.E, c.E, 1 / fmax(c.E, sqrt(epsilon[T]()))}, {back.I, c.I, 1 / fmax(abs(sin(c.I)), sqrt(epsilon[T]()))}, {back.Raan, c.Raan, 1}, {back.Argp, c.Argp, 2}, {back.Nu, c.Nu, (1 + abs(c.Nu)) / (1 - c.E)}} {
+		if abs(v[0]-v[1]) > 64*epsilon[T]()*v[2] {
+			t.Fatal(c, v)
+		}
+	}
 }
