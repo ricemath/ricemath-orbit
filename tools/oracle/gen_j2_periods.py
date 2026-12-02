@@ -87,7 +87,12 @@ def cases() -> Iterator[tuple]:
             if i in (0.0, math.pi / 2, math.pi):
                 continue
             raan = rates([mp.mpf(x) for x in (a, e, i, mu, j2, r_eq)], mp)[0]
-            yield "sun_synchronous_semi_major_axis", name, (e, i, float(raan), mu, j2, r_eq), "-"
+            yield (
+                "sun_synchronous_semi_major_axis",
+                name,
+                (e, i, float(raan), mu, j2, r_eq),
+                "-",
+            )
     yield from error_cases()
 
 
@@ -117,9 +122,24 @@ def error_cases() -> Iterator[tuple]:
                 args[index] = value
                 yield function, "earth", args, name
     yield "apsidal_period", "earth", (7000.0, 0.1, 1.0, mu, 0.0, r_eq), "NoValue"
-    yield "sun_synchronous_semi_major_axis", "earth", (0.1, 1.0, 1e-6, mu, j2, r_eq), "NoValue"
-    yield "sun_synchronous_semi_major_axis", "earth", (0.1, 1.0, 0.0, mu, j2, r_eq), "NoValue"
-    yield "sun_synchronous_semi_major_axis", "earth", (0.1, 1.0, -1e-6, mu, 0.0, r_eq), "NoValue"
+    yield (
+        "sun_synchronous_semi_major_axis",
+        "earth",
+        (0.1, 1.0, 1e-6, mu, j2, r_eq),
+        "NoValue",
+    )
+    yield (
+        "sun_synchronous_semi_major_axis",
+        "earth",
+        (0.1, 1.0, 0.0, mu, j2, r_eq),
+        "NoValue",
+    )
+    yield (
+        "sun_synchronous_semi_major_axis",
+        "earth",
+        (0.1, 1.0, -1e-6, mu, 0.0, r_eq),
+        "NoValue",
+    )
 
 
 def reference(function: str, args: list[float]) -> list[str]:
@@ -139,9 +159,9 @@ def reference(function: str, args: list[float]) -> list[str]:
         step = abs(a) * mp.mpf("1e-20")
         lower, upper = numbers.copy(), numbers.copy()
         lower[index], upper[index] = a - step, a + step
-        derivative = (
-            evaluate(function, upper, mp) - evaluate(function, lower, mp)
-        ) / (2 * step)
+        derivative = (evaluate(function, upper, mp) - evaluate(function, lower, mp)) / (
+            2 * step
+        )
         scale += abs(a * derivative)
     cross = evaluate(function, [np.float64(a) for a in args], NumpyBackend)
     cross_text = (
