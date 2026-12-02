@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: j2_periods
+module: j2
+status: implemented
+row: ORBIT-J2-NODAL-PERIOD-AND-SSO-AXIS
+functions: [nodal_period, apsidal_period, sun_synchronous_semi_major_axis]
+signatures: |
+  pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+  pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+  pub fn sun_synchronous_semi_major_axis<T: Float>(e: T, i: T, raan_dot: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+summary: "J2 nodal and apsidal periods, and the semi-major axis of a sun-synchronous orbit"
+fixture: ../data/j2_periods.tsv nodal_period
+formula: "nodal = 2 pi / (mean_anomaly_dot + argp_dot); apsidal = 2 pi / abs(argp_dot); a = (-3/2 sqrt(mu) j2 r_eq^2 cos i / ((1 - e^2)^2 raan_dot))^(2/7)"
+range_note: "Inputs as j2_rates; NoValue when argp_dot = 0 (apsidal), the rate sum is not positive (nodal), or the base of the power is not positive (axis). a 1.02 to 8 r_eq; e 0 to 0.7; i 0 to pi, near the critical inclination."
+citations:
+  - source: "First-order J2 secular relations as the astrodynamics textbooks give them; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Closed forms at 60 digits (route S: the axis put back into the rate formula); 32 eps condition scale; f32 inputs rounded before reference evaluation; error rows"
+    test: tests/j2_periods.rs
+  - route: X
+    what: "Independent numpy float64 closed forms within 1e-6 condition scale"
+    test: tests/j2_periods.rs
+  - route: P
+    what: "Inclination of the axis returns i; j2 = 0 gives the Kepler period"
+    test: tests/j2_periods.rs
+types: [f32, f64]
