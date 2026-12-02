@@ -195,20 +195,18 @@ func TestConcurrentCalls(t *testing.T) {
 			defer wg.Done()
 			for i := range 100 {
 				x := float64(worker*100+i) / 100
-				got, err := TrueFromEccentric(x, 0)
-				if err != nil || math.Float64bits(got) != math.Float64bits(x) {
-					t.Errorf("worker %d: %g %v", worker, got, err)
-				}
 				for _, c := range []struct {
-					name string
-					call func() error
+					fn   any
+					args []float64
+					want string
 				}{
-					{"r0", func() error { _, e := UniversalAnomaly(0, 0, 1, x, 1); return e }},
-					{"eccentric_anomaly", func() error { _, e := TrueFromEccentric(math.NaN(), 0); return e }},
+					{TrueFromEccentric, []float64{x, 0}, "-"},
+					{UniversalAnomaly, []float64{0, 0, 1, x, 1}, "InvalidInput:r0"},
+					{TrueFromEccentric, []float64{math.NaN(), 0}, "InvalidInput:eccentric_anomaly"},
 				} {
-					var detail *orbit.InvalidInputError
-					if err := c.call(); !errors.As(err, &detail) || detail.Name != c.name {
-						t.Errorf("worker %d: %v", worker, err)
+					v, err := callFixture(c.fn, c.args, "")
+					if errorKind(err) != c.want || (err == nil && math.Float64bits(v.Float()) != math.Float64bits(x)) {
+						t.Errorf("worker %d: %v, %v", worker, v, err)
 					}
 				}
 			}

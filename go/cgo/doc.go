@@ -1,8 +1,7 @@
 // Package orbitcgo provides optional cgo calls to the Rust C library for
 // anomalies, Stumpff functions, elements, propagation, Lambert transfers,
 // maneuvers and J2 rates, using the value types of package orbit.
-// It needs cgo, a C compiler and target/release/libricemath_orbit_capi.a;
-// build that library with cargo build --release -p ricemath-orbit-capi first.
+// It needs cgo, a C compiler and target/release/libricemath_orbit_capi.a.
 // Functions use float64; the F32 suffix selects float32. Errors use orbit types.
 // The pure Go package orbit is the default and also supports builds without cgo.
 //
