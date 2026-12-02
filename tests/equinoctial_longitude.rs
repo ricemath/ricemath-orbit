@@ -65,23 +65,15 @@ where
 }
 
 #[test]
-fn replay_f64() {
+fn replay_both_float_types() {
     replay::<f64>(include_str!("data/equinoctial_longitude.tsv"));
-}
-
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/equinoctial_longitude_f32.tsv"));
 }
 
 fn properties<T: Float>() {
     let tolerance = (T::from(4096) * T::EPSILON).to_f64();
-    for e in [
-        T::ZERO,
-        T::ONE / T::from(10000),
-        T::HALF,
-        T::from(95) / T::from(100),
-    ] {
+    for numerator in [0, 1, 5000, 9500] {
+        let e = T::from(numerator) / T::from(10000);
         for lp in [T::ZERO, T::ONE, T::from(3), -T::TWO] {
             let (f, g) = (e * lp.cos(), e * lp.sin());
             for angle in [T::ZERO, T::ONE, -T::TWO, T::from(3), T::from(15)] {
