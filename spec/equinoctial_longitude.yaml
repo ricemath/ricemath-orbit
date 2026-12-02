@@ -1,0 +1,28 @@
+name: equinoctial_longitude
+module: equinoctial
+status: implemented
+row: ORBIT-EQUINOCTIAL-LONGITUDE-KEPLER-EQUATION
+functions: [mean_longitude_from_true, eccentric_longitude_from_mean, true_longitude_from_mean]
+signatures: |
+  pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Result<T, Error>
+  pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error>
+  pub fn true_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error>
+summary: "Elliptic mean, eccentric and true longitude without circular or equatorial singularities"
+fixture: ../data/equinoctial_longitude.tsv true_longitude_from_mean
+formula: "lambda = F - f sin F + g cos F; safeguarded Newton in [lambda - e, lambda + e], at most 100 steps; mean from true via F = L + 2 atan2(g cos L - f sin L, 1 + sqrt(1 - e^2) + f cos L + g sin L); F = E + lp, L = nu + lp, lp = atan2(g, f)"
+range_note: "Finite f, g, longitude; e = hypot(f, g) < 1. InvalidInput checked f, g, e, longitude. Results in [0, 2 pi). NoConvergence after 100 steps. Circular orbits return reduced input."
+citations:
+  - source: "Two-body Kepler and anomaly relations; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Equinoctial equation at 60 digits with mpmath findroot; k = 64 eps condition scale; inputs rounded before evaluation for each type; error rows replayed"
+    test: tests/equinoctial_longitude.rs
+  - route: X
+    what: "Independent classical chain at 60 digits: nu = L - lp, E, M = E - e sin E, lambda = M + lp; both data files replay every route X value"
+    test: tests/equinoctial_longitude.rs
+  - route: P
+    what: "Mean/true longitude round trips, equinoctial equation residual, and lp = 0 agreement with kepler::true_from_mean, for both float types"
+    test: tests/equinoctial_longitude.rs
+types: [f32, f64]
