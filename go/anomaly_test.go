@@ -26,7 +26,7 @@ func anomalyFunctions[T Float]() []namedPair[T] {
 
 func replayAll[T Float](t *testing.T) [][2]int {
 	t.Helper()
-	var counts [][2]int
+	counts := make([][2]int, 0, 6)
 	for _, fn := range anomalyFunctions[T]() {
 		counts = append(counts, replayCounts(t, fn.name, fn.f))
 	}
