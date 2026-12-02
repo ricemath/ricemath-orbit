@@ -4,9 +4,7 @@ import "math"
 
 type universalCoeff[T Float] struct{ r0, rvOverSqrtMu, alpha, target, negDt T }
 
-func universalSameSign[T Float](a, b T) bool {
-	return (a > 0 && b > 0) || (a < 0 && b < 0)
-}
+func universalSameSign[T Float](a, b T) bool { return (a > 0 && b > 0) || (a < 0 && b < 0) }
 
 func propagationStumpff[T Float](psi T) (T, T, error) {
 	c2, e2 := StumpffC2(psi)
