@@ -209,7 +209,9 @@ func TestFixtureAgreement(t *testing.T) {
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
 	for worker := range 8 {
-		wg.Go(func() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			for i := range 100 {
 				x := float64(worker*100+i) / 100
 				got, err := TrueFromEccentric(x, 0)
@@ -226,7 +228,7 @@ func TestConcurrentCalls(t *testing.T) {
 					t.Errorf("worker %d: %v", worker, err)
 				}
 			}
-		})
+		}()
 	}
 	wg.Wait()
 }
