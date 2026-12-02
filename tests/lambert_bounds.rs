@@ -25,8 +25,7 @@ fn properties<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> 
         (actual - expected).abs() <= bound,
         "energy: {actual} vs {expected}"
     );
-    assert!(
-        energy(
+    let below = energy(
             r1,
             r2,
             mu,
@@ -41,8 +40,8 @@ fn properties<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> 
             mu,
             direction,
             parabolic * T::from(99) / T::from(100)
-        )? > T::ZERO
-    );
+        )?;
+    assert!(below > T::ZERO, "below: {r1:?} {r2:?} {direction:?} mu={mu} tp={parabolic} energy={below}");
     Ok(())
 }
 
