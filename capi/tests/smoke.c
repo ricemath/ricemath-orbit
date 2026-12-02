@@ -27,16 +27,16 @@ static void check(int ok, const char *name)
 #define SCALAR(S, fn, ...) \
     CHECK(NAME(rm_orbit_##fn, S)(__VA_ARGS__, &out, NULL) == 0); \
     CHECK(isfinite(out))
-#define NEAR(tol, field) CHECK(fabs((double)back.field - (double)c.field) <= tol * fabs((double)c.field))
+#define NEAR(tol, field) CHECK(fabs((double)back.field - (double)c.field) <= (tol) * fabs((double)c.field))
 #define STATE_FINITE(s) \
-    CHECK(isfinite(s.r[0]) && isfinite(s.r[1]) && isfinite(s.r[2])); \
-    CHECK(isfinite(s.v[0]) && isfinite(s.v[1]) && isfinite(s.v[2]))
+    CHECK(isfinite((s).r[0]) && isfinite((s).r[1]) && isfinite((s).r[2])); \
+    CHECK(isfinite((s).v[0]) && isfinite((s).v[1]) && isfinite((s).v[2]))
 #define ELEMENTS_FINITE(e) \
-    CHECK(isfinite(e.p) && isfinite(e.f) && isfinite(e.g)); \
-    CHECK(isfinite(e.h) && isfinite(e.k) && isfinite(e.l))
+    CHECK(isfinite((e).p) && isfinite((e).f) && isfinite((e).g)); \
+    CHECK(isfinite((e).h) && isfinite((e).k) && isfinite((e).l))
 #define CLASSICAL_FINITE(c) \
-    CHECK(isfinite(c.p) && isfinite(c.e) && isfinite(c.i)); \
-    CHECK(isfinite(c.raan) && isfinite(c.argp) && isfinite(c.nu))
+    CHECK(isfinite((c).p) && isfinite((c).e) && isfinite((c).i)); \
+    CHECK(isfinite((c).raan) && isfinite((c).argp) && isfinite((c).nu))
 #define SUITE(T, S, N, root, mtol, tol, ptol) \
 static void NAME(layout, S)(void) \
 { \
@@ -50,13 +50,13 @@ static void NAME(layout, S)(void) \
 } \
 static void NAME(scalars, S)(void) \
 { \
-    T out = N(123.0), mean = N(0.0); \
+    T out = N(123.0); T mean = N(0.0); \
     SCALAR(S, true_from_eccentric, N(0.0), N(0.5)); CHECK(out == N(0.0)); \
     SCALAR(S, eccentric_from_true, N(1.0), N(0.3)); \
     CHECK(NAME(rm_orbit_mean_from_eccentric, S)(N(1.0), N(0.3), &mean, NULL) == 0); \
     CHECK(isfinite(mean)); \
     SCALAR(S, eccentric_from_mean, mean, N(0.3)); \
-    CHECK(fabs((double)out - 1.0) <= mtol); \
+    CHECK(fabs((double)out - 1.0) <= (mtol)); \
     SCALAR(S, true_from_hyperbolic, N(1.0), N(2.0)); \
     SCALAR(S, hyperbolic_from_true, N(1.0), N(2.0)); \
     SCALAR(S, mean_from_hyperbolic, N(1.0), N(2.0)); \
@@ -76,7 +76,7 @@ static void NAME(elements, S)(void) \
     const T mu = N(398600.4418); \
     const NAME(rm_orbit_classical, S) c = {N(7000.0), N(0.1), N(0.5), N(1.0), N(2.0), N(0.3)}; \
     NAME(rm_orbit_classical, S) back = {0}; \
-    NAME(rm_orbit_state, S) state = {{0}, {0}}, other = {{0}, {0}}; \
+    NAME(rm_orbit_state, S) state = {{0}, {0}}; NAME(rm_orbit_state, S) other = {{0}, {0}}; \
     NAME(rm_orbit_equinoctial, S) eq = {0}; \
     CHECK(NAME(rm_orbit_classical_to_state, S)(&c, mu, &state, NULL) == 0); STATE_FINITE(state); \
     CHECK(NAME(rm_orbit_state_to_classical, S)(&state, mu, &back, NULL) == 0); \
@@ -88,7 +88,7 @@ static void NAME(elements, S)(void) \
 } \
 static void NAME(transfers, S)(void) \
 { \
-    const T r1[3] = {N(1.0), N(0.0), N(0.0)}, r2[3] = {N(0.0), N(1.0), N(0.0)}; \
+    const T r1[3] = {N(1.0), N(0.0), N(0.0)}; const T r2[3] = {N(0.0), N(1.0), N(0.0)}; \
     NAME(rm_orbit_lambert_result, S) lam = {{0}, {0}}; \
     NAME(rm_orbit_hohmann_result, S) hoh = {0}; \
     NAME(rm_orbit_bielliptic_result, S) bi = {0}; \
@@ -113,11 +113,11 @@ static void NAME(propagation, S)(void) \
     size_t i; \
     state.v[1] = root(mu / N(7000.0)); \
     CHECK(NAME(rm_orbit_propagate, S)(&state, period, mu, &out, NULL) == 0); STATE_FINITE(out); \
-    for (i = 0; i < 3; ++i) { CHECK(fabs((double)out.r[i] - (double)state.r[i]) <= ptol * 7000.0); } \
+    for (i = 0; i < 3; ++i) { CHECK(fabs((double)out.r[i] - (double)state.r[i]) <= (ptol) * 7000.0); } \
     CHECK(NAME(rm_orbit_propagate, S)(&state, period, mu, &state, NULL) == 0); STATE_FINITE(state); \
-    CHECK(fabs((double)state.r[0] - 7000.0) <= ptol * 7000.0); \
-    CHECK(fabs((double)state.r[1]) <= ptol * 7000.0); \
-    CHECK(fabs((double)state.r[2]) <= ptol * 7000.0); \
+    CHECK(fabs((double)state.r[0] - 7000.0) <= (ptol) * 7000.0); \
+    CHECK(fabs((double)state.r[1]) <= (ptol) * 7000.0); \
+    CHECK(fabs((double)state.r[2]) <= (ptol) * 7000.0); \
 } \
 static void NAME(errors, S)(void) \
 { \
@@ -133,7 +133,8 @@ SUITE(float, _f32, NARROW, sqrtf, 1e-5, 1e-3, 1e-2)
 static void details(void)
 {
     rm_orbit_error_detail d;
-    const rm_orbit_error_detail zero = {0};
+    const unsigned char zero[208] = {0};
+    const unsigned char *bytes = (const void *)&d;
     double out = 123.0;
     CHECK(sizeof(d) == 208);
     CHECK(offsetof(rm_orbit_error_detail, code) == 0);
@@ -152,7 +153,7 @@ static void details(void)
     CHECK(strcmp(d.reason, "must be finite, at least 0 and less than 1") == 0);
     CHECK(rm_orbit_eccentric_from_true(1.0, 1.0, &out, NULL) == 513);
     CHECK(rm_orbit_eccentric_from_true(1.0, 0.3, &out, &d) == 0);
-    CHECK(memcmp(&d, &zero, sizeof d) == 0);
+    CHECK(memcmp(bytes, zero, sizeof d) == 0);
 }
 
 int main(void)
