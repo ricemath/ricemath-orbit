@@ -25,49 +25,20 @@ fn properties<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> 
         (actual - expected).abs() <= bound,
         "energy: {actual} vs {expected}"
     );
-    let above = energy(
-        r1,
-        r2,
-        mu,
-        direction,
-        parabolic * T::from(101) / T::from(100),
-    )?;
-    assert!(
-        above < T::ZERO,
-        "above: {r1:?} {r2:?} {direction:?} energy={above}"
-    );
-    let below = energy(
-        r1,
-        r2,
-        mu,
-        direction,
-        parabolic * T::from(99) / T::from(100),
-    )?;
-    assert!(
-        below > T::ZERO,
-        "below: {r1:?} {r2:?} {direction:?} mu={mu} tp={parabolic} energy={below}"
-    );
-    Ok(())
-}
-
-fn evaluate<T: Float>(
-    function: &str,
-    field: &str,
-    r1: [T; 3],
-    r2: [T; 3],
-    mu: T,
-    direction: Direction,
-) -> Result<(Result<T, Error>, usize), String> {
-    match (function, field) {
-        ("lambert_min_energy", "a_m") => {
-            Ok((lambert_min_energy(r1, r2, mu, direction).map(|v| v.0), 0))
-        }
-        ("lambert_min_energy", "t_m") => {
-            Ok((lambert_min_energy(r1, r2, mu, direction).map(|v| v.1), 1))
-        }
-        ("lambert_parabolic_time", "-") => Ok((lambert_parabolic_time(r1, r2, mu, direction), 2)),
-        _ => Err(format!("bad function/field: {function}/{field}")),
+    for (percent, negative) in [(101, true), (99, false)] {
+        let actual = energy(
+            r1,
+            r2,
+            mu,
+            direction,
+            parabolic * T::from(percent) / T::from(100),
+        )?;
+        assert!(
+            (if negative { -actual } else { actual }) > T::ZERO,
+            "threshold: {r1:?} {r2:?} {direction:?}, energy={actual}"
+        );
     }
+    Ok(())
 }
 
 fn replay<T>(data: &str) -> Result<(), String>
@@ -81,11 +52,7 @@ where
         .lines()
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
-        let cells: [&str; 14] = line
-            .split_whitespace()
-            .collect::<Vec<_>>()
-            .try_into()
-            .map_err(|_| format!("bad row: {line}"))?;
+        let cells = line.split_whitespace().collect::<Vec<_>>();
         let [
             function,
             field,
@@ -101,8 +68,11 @@ where
             scale,
             k,
             x,
-        ] = cells;
-        assert_eq!((tof, revs, branch), ("0", "0", "0"));
+        ] = cells.as_slice()
+        else {
+            return Err(format!("bad row: {line}"));
+        };
+        assert_eq!((*tof, *revs, *branch), ("0", "0", "0"));
         let parse = |s: &str| s.parse::<T>().map_err(|e| format!("{s}: {e:?}"));
         let vector = |s: &str| -> Result<[T; 3], String> {
             s.split(',')
@@ -114,16 +84,25 @@ where
         let r1 = vector(r1)?;
         let r2 = vector(r2)?;
         let mu = parse(mu)?;
-        let direction = match direction {
+        let direction = match *direction {
             "prograde" => Direction::Prograde,
             "retrograde" => Direction::Retrograde,
             _ => return Err(format!("bad direction: {line}")),
         };
-        let (result, index) = evaluate(function, field, r1, r2, mu, direction)?;
-        if error != "-" {
+        let (result, index) = match (*function, *field) {
+            ("lambert_min_energy", "a_m") => {
+                (lambert_min_energy(r1, r2, mu, direction).map(|v| v.0), 0)
+            }
+            ("lambert_min_energy", "t_m") => {
+                (lambert_min_energy(r1, r2, mu, direction).map(|v| v.1), 1)
+            }
+            ("lambert_parabolic_time", "-") => (lambert_parabolic_time(r1, r2, mu, direction), 2),
+            _ => return Err(format!("bad function/field: {function}/{field}")),
+        };
+        if *error != "-" {
             assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if name == error)
-                    || (error == "NoValue" && matches!(result, Err(Error::NoValue { .. }))),
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == *error)
+                    || (*error == "NoValue" && matches!(result, Err(Error::NoValue { .. }))),
                 "{line}: {result:?}"
             );
             errors += 1;
