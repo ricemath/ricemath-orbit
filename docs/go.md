@@ -14,7 +14,7 @@ The pure Go package `orbit` ports every public Rust function, uses only the stan
 | 6 | Done |
 | 7 | Done |
 | 8: document and checked examples | Done |
-| 9: cgo package | Planned |
+| 9: cgo package | Done |
 
 ## Use
 
@@ -208,3 +208,33 @@ invalid input: true
 field: eccentric_anomaly; reason: must be finite
 error: invalid input eccentric_anomaly: must be finite
 ```
+
+## cgo package
+
+The optional package `orbitcgo` has import path `github.com/ricemath/ricemath-orbit-rust/go/cgo`.
+Build the Rust static library first, from the repository root:
+
+```sh
+cargo build --release -p ricemath-orbit-capi
+```
+
+With cgo enabled and a C compiler available, it returns the Rust results through the C library.
+It covers the header's 28 mathematical functions in `float64`, with an `F32` variant for each.
+It uses the `orbit` value types and typed errors, with a separate error detail record per call.
+The package comment lists functions available only in pure Go. With `CGO_ENABLED=0`, only its package documentation is built.
+
+One run of `cd go && go test -run '^$' -bench . ./cgo/`, on an Intel Xeon CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| UniversalAnomalyGo | 10891 |
+| UniversalAnomalyCgo | 7275 |
+| TrueFromEccentricGo | 36.89 |
+| TrueFromEccentricCgo | 306.9 |
+
+These benchmarks use each function's first successful row in `values.tsv`, with fixture loading outside the timed loop.
+All four also run with `-benchtime 1x` in the gate; those cold single-call timings vary more.
+The agreement tests also check each numeric input position with a nonfinite value in both precisions,
+using `errors.As` to compare the invalid-input type and field name.
+Choose pure Go by default for portability and cheap small calls. Choose cgo for Rust's exact results;
+its call overhead can be offset by longer calculations such as the universal anomaly solve.
