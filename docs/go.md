@@ -227,12 +227,14 @@ One run of `cd go && go test -run '^$' -bench . ./cgo/`, on an Intel Xeon CPU @ 
 
 | Benchmark | ns/op |
 |---|---:|
-| UniversalAnomalyGo | 9075 |
-| UniversalAnomalyCgo | 6310 |
-| TrueFromEccentricGo | 18.69 |
-| TrueFromEccentricCgo | 230.8 |
+| UniversalAnomalyGo | 10891 |
+| UniversalAnomalyCgo | 7275 |
+| TrueFromEccentricGo | 36.89 |
+| TrueFromEccentricCgo | 306.9 |
 
 These benchmarks use each function's first successful row in `values.tsv`, with fixture loading outside the timed loop.
 All four also run with `-benchtime 1x` in the gate; those cold single-call timings vary more.
+The agreement tests also check each numeric input position with a nonfinite value in both precisions,
+using `errors.As` to compare the invalid-input type and field name.
 Choose pure Go by default for portability and cheap small calls. Choose cgo for Rust's exact results;
 its call overhead can be offset by longer calculations such as the universal anomaly solve.
