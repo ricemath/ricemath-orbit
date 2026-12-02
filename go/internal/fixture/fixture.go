@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,12 +19,13 @@ type Table struct {
 
 // Read skips comment lines and rejects rows with a different field count.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // Test callers deliberately choose the fixture path.
+	file, err := os.OpenInRoot(filepath.Dir(path), filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
+	defer func() { _ = file.Close() }()
 	table := &Table{}
-	scanner := bufio.NewScanner(strings.NewReader(string(data)))
+	scanner := bufio.NewScanner(file)
 	for line := 1; scanner.Scan(); line++ {
 		text := scanner.Text()
 		if strings.HasPrefix(text, "#") {
