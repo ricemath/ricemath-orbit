@@ -145,7 +145,7 @@ func (q *lambertEquation[T]) solve() T {
 	_, lr := q.sample(lo)
 	_, hr := q.sample(hi)
 	lower, upper := [3]T{lo, lr, lr}, [3]T{hi, hr, hr}
-	previous, hadPrevious := false, false
+	var previous *[3]T
 	for range 300 {
 		width := upper[0] - lower[0]
 		tiny := T(math.Float64frombits(0x0010000000000000))
@@ -171,18 +171,14 @@ func (q *lambertEquation[T]) solve() T {
 			replaced, retained = &lower, &upper
 		}
 		*replaced = [3]T{coordinate, r, r}
-		if hadPrevious && previous == isLower {
+		if previous == replaced {
 			retained[2] *= T(0.5)
 		} else {
 			retained[2] = retained[1]
 		}
-		previous, hadPrevious = isLower, true
+		previous = replaced
 	}
 	return q.take(0, &NoConvergenceError{Reason: "Lambert time equation"})
-}
-
-func lambertCheck[T Float](r1, r2 [3]T, tof, mu T) error {
-	return firstError(inputError(finiteVector(r1) && r1 != [3]T{}, "r1", "must have finite parts and be nonzero"), inputError(finiteVector(r2) && r2 != [3]T{}, "r2", "must have finite parts and be nonzero"), checkPositive("tof", tof), checkPositive("mu", mu))
 }
 
 type lambertGeometry[T Float] struct {
@@ -192,15 +188,14 @@ type lambertGeometry[T Float] struct {
 	short                                   bool
 }
 
-func lambertEndpoints[T Float](r1, r2 [3]T, d Direction, err error) lambertGeometry[T] {
-	g := lambertGeometry[T]{lambertChecked: lambertChecked[T]{err}}
-	c := &g.lambertChecked
-	g.n1, g.n2, g.cr = c.take(value(Norm(r1))), c.take(value(Norm(r2))), Cross(r1, r2)
-	g.crNorm = c.take(value(Norm(g.cr)))
-	if g.crNorm == 0 && c.err == nil {
-		c.err = noValue("collinear positions do not fix a transfer plane")
+func lambertEndpoints[T Float](r1, r2 [3]T, d Direction, tof, mu T) lambertGeometry[T] {
+	g := lambertGeometry[T]{lambertChecked: lambertChecked[T]{firstError(inputError(finiteVector(r1) && r1 != [3]T{}, "r1", "must have finite parts and be nonzero"), inputError(finiteVector(r2) && r2 != [3]T{}, "r2", "must have finite parts and be nonzero"), checkPositive("tof", tof), checkPositive("mu", mu))}}
+	g.n1, g.n2, g.cr = g.take(value(Norm(r1))), g.take(value(Norm(r2))), Cross(r1, r2)
+	g.crNorm = g.take(value(Norm(g.cr)))
+	if g.crNorm == 0 && g.err == nil {
+		g.err = noValue("collinear positions do not fix a transfer plane")
 	}
-	g.product = c.take(value(Dot(r1, r2)))
+	g.product = g.take(value(Dot(r1, r2)))
 	g.short = (g.cr[2] >= 0) == (d == DirectionPrograde)
 	return g
 }
@@ -209,7 +204,7 @@ func lambertEndpoints[T Float](r1, r2 [3]T, d Direction, err error) lambertGeome
 // Units/errors match NewLambert; NoValueError also reports unrepresentable intervals or times below minimum.
 // Zero revolutions returns NewLambert on either branch.
 func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, d Direction, revs uint32, right bool) (Lambert[T], error) {
-	g := lambertEndpoints(r1, r2, d, lambertCheck(r1, r2, tof, mu))
+	g := lambertEndpoints(r1, r2, d, tof, mu)
 	theta := atan2(g.crNorm, g.product)
 	tm := T(-1)
 	if g.short {
@@ -232,15 +227,14 @@ func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, d Direction, revs uint32, rig
 	var coordinate, y T
 	if revs > 0 {
 		coordinate = q.solveMulti(revs, right)
-		y, _ = q.sample(coordinate)
 	} else {
 		if g.a > 0 {
 			_, residual := q.sample(0)
 			q.short = residual > 0
 		}
 		coordinate = q.solve()
-		y, _ = q.sample(coordinate)
 	}
+	y, _ = q.sample(coordinate)
 	if q.err != nil {
 		return Lambert[T]{}, q.err
 	}
@@ -277,17 +271,14 @@ func lambertVelocities[T Float](r1, r2 [3]T, mu T, b lambertGeometry[T], psi, y 
 // Positions use L, mu L³/t². InvalidInputError checks r1,r2,mu; NoValueError reports collinearity/overflow.
 func LambertMinEnergy[T Float](r1, r2 [3]T, mu T, direction Direction) (T, T, error) {
 	s, difference, chord, short, e := lambertBoundGeometry(r1, r2, mu, direction)
-	if e != nil {
-		return 0, 0, e
-	}
-	axis := s * T(0.5)
+	axis, e := checkedValue(s*T(0.5), e)
 	delta := 2 * atan2(sqrt(chord), sqrt(difference))
 	factor := delta + sin(delta)
 	if !short {
 		factor = T(T(2)*T(math.Pi)) - delta - sin(delta)
 	}
 	time := axis * sqrt(axis/mu) * factor
-	time, e = value(time)
+	time, e = checkedValue(time, e)
 	return axis, time, e
 }
 
@@ -295,28 +286,24 @@ func LambertMinEnergy[T Float](r1, r2 [3]T, mu T, direction Direction) (T, T, er
 // Positions use L, mu L³/t². InvalidInputError checks r1,r2,mu; NoValueError reports collinearity/overflow.
 func LambertParabolicTime[T Float](r1, r2 [3]T, mu T, direction Direction) (T, error) {
 	s, difference, chord, short, e := lambertBoundGeometry(r1, r2, mu, direction)
-	if e != nil {
-		return 0, e
-	}
 	rootS, rootD := sqrt(s), sqrt(difference)
 	numerator := T(s*rootS) + T(difference*rootD)
 	if short {
 		numerator = chord * ((s + T(rootS*rootD) + difference) / (rootS + rootD))
 	}
-	return value(sqrt(T(2)) * numerator / sqrt(mu) / 3)
+	return checkedValue(sqrt(T(2))*numerator/sqrt(mu)/3, e)
 }
 
 func lambertBoundGeometry[T Float](r1, r2 [3]T, mu T, d Direction) (T, T, T, bool, error) {
-	g := lambertEndpoints(r1, r2, d, lambertCheck(r1, r2, 1, mu))
+	g := lambertEndpoints(r1, r2, d, 1, mu)
 	n1, n2, crNorm, product, short := g.n1, g.n2, g.crNorm, g.product, g.short
 	acuteHalf := atan2(crNorm, abs(product)) * T(0.5)
 	halfCos := cos(acuteHalf)
 	if product < 0 {
 		halfCos = sin(acuteHalf)
 	}
-	c := &g.lambertChecked
-	chord := c.take(value(Norm(Sub(r2, r1))))
-	perimeter := c.take(value(n1 + n2 + chord))
-	difference := c.take(value(2 * (n1 / perimeter) * halfCos * n2 * halfCos))
-	return perimeter * T(0.5), difference, chord, short, c.err
+	chord := g.take(value(Norm(Sub(r2, r1))))
+	perimeter := g.take(value(n1 + n2 + chord))
+	difference := g.take(value(2 * (n1 / perimeter) * halfCos * n2 * halfCos))
+	return perimeter * T(0.5), difference, chord, short, g.err
 }

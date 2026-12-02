@@ -6,3 +6,4 @@ The index is empty; direct inspection found repeated scalar error handling and e
 - 2026-12-02T20:52:28Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-9221bacae0d14bfd8aa08154c4f3c709.md, go/lambert.go, go/lambert_test.go.
 Focused race tests passed all original cases. Reusing existing vector, input, and finite-result helpers; sharing multi-revolution bisection next.
 Sharing bisection and equation evaluations reduces implementation size. An existing vector check permits zero vectors, so the Lambert nonzero check remains explicit.
+All 3,124 replay rows pass after consolidation. The packet permits omitting property-test ports to fit the budget; those omissions will be listed in the final answer.
