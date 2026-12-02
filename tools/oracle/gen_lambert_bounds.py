@@ -5,18 +5,18 @@ from __future__ import annotations
 import argparse
 import platform
 import sys
+from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import mpmath as mp
 import numpy as np
-import scipy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import formulas as fm
+from formulas import mp
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 COLUMNS = "function\tvariant\tr1\tr2\ttof\tmu\tdirection\trevs\tbranch\terror\to\tscale\tk\tx"
@@ -53,42 +53,9 @@ def universal(args: list[mp.mpf], *, prograde: bool) -> list[mp.mpf]:
             fm.lambert_time(mp.mpf(0), n1, n2, a, args[6])]
 
 
-def scales(args: list[mp.mpf], *, prograde: bool) -> list[mp.mpf]:
-    """C13 scale: |o| plus relative-input central differences of route O."""
-    result = [abs(v) for v in defining(args, prograde=prograde)]
-    delta = mp.mpf("1e-20")
-    for index, arg in enumerate(args):
-        plus, minus = list(args), list(args)
-        plus[index], minus[index] = arg * (1 + delta), arg * (1 - delta)
-        upper = defining(plus, prograde=prograde)
-        lower = defining(minus, prograde=prograde)
-        for j, (a, b) in enumerate(zip(upper, lower, strict=True)):
-            result[j] += abs((a - b) / (2 * delta))
-    return result
-
-
-def prefix(args: list[mp.mpf], *, prograde: bool) -> list[str]:
-    """Match the multi-revolution data columns; unused choices are zero."""
-    return ["", "", ",".join(map(str, args[:3])), ",".join(map(str, args[3:6])),
-            "0", str(args[6]), "prograde" if prograde else "retrograde", "0", "0"]
-
-
-def value_rows(args: list[mp.mpf], *, prograde: bool) -> Iterator[str]:
-    """Emit each output after the independent universal-variable check."""
-    values = defining(args, prograde=prograde)
-    cross = universal(args, prograde=prograde)
-    condition = scales(args, prograde=prograde)
-    fields = [("lambert_min_energy", "a_m"), ("lambert_min_energy", "t_m"),
-              ("lambert_parabolic_time", "-")]
-    for (function, field), o, scale, x in zip(fields, values, condition, cross, strict=True):
-        assert abs(o - x) <= mp.mpf("1e-40") * scale, (args, o, x)
-        start = prefix(args, prograde=prograde)
-        start[:2] = [function, field]
-        yield "\t".join([*start, "-", mp.nstr(o, 55), mp.nstr(scale, 55), "128", mp.nstr(x, 55)])
-
-
-def generate(dtype: Callable) -> Iterator[str]:
+def generate(dtype: Callable) -> list[str]:
     """Cover radius ratios 0.3..5, near-zero/opposite angles, planes and directions."""
+    cases = []
     for index, degrees in enumerate(("0.0001", "1", "30", "60", "90", "120", "170", "179.9999")):
         angle = mp.pi * mp.mpf(degrees) / 180
         for ratio in ("0.3", "1", "5"):
@@ -101,54 +68,69 @@ def generate(dtype: Callable) -> Iterator[str]:
                 raw[4] = -raw[4]
             args = [mp.mpf(float(dtype(v))) for v in raw]
             for prograde in (True, False):
-                yield from value_rows(args, prograde=prograde)
-    yield from error_rows()
+                cases.append((args, prograde, "-"))
 
-
-def error_rows() -> Iterator[str]:
-    """Emit invalid position/mu inputs and both collinear orientations."""
+    # Invalid position/mu inputs and both collinear orientations.
     base = [mp.mpf(v) for v in (1, 0, 0, 0, 1, 0, 1)]
-    errors = []
     for index, name in ((0, "r1"), (3, "r2"), (6, "mu")):
         for bad in ("nan", "inf", "-inf"):
-            args = list(base)
+            args = base.copy()
             args[index] = mp.mpf(bad)
-            errors.append((args, name))
+            cases.append((args, True, name))
     for position in (0, 3):
-        args = list(base)
+        args = base.copy()
         args[position:position + 3] = [mp.mpf(0)] * 3
-        errors.append((args, "r1" if position == 0 else "r2"))
+        cases.append((args, True, "r1" if position == 0 else "r2"))
     for mu in (0, -1):
-        args = list(base)
+        args = base.copy()
         args[6] = mp.mpf(mu)
-        errors.append((args, "mu"))
+        cases.append((args, True, "mu"))
     for r2 in ((1, 0, 0), (-1, 0, 0)):
-        args = list(base)
+        args = base.copy()
         args[3:6] = map(mp.mpf, r2)
-        errors.append((args, "NoValue"))
-    for args, error in errors:
-        for function in ("lambert_min_energy", "lambert_parabolic_time"):
-            start = prefix(args, prograde=True)
-            start[:2] = [function, "a_m" if function == "lambert_min_energy" else "-"]
-            yield "\t".join([*start, error, "-", "-", "128", "-"])
-
-
-def main() -> None:
-    """Write reproducible references for an explicit generation date."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    options = parser.parse_args()
-    mp.mp.dps = 60
-    for dtype, suffix in ((float, ""), (np.float32, "_f32")):
-        header = ["# gen_lambert_bounds.py version 1; date " + options.date,
-                  (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-                   f"numpy {np.__version__}; scipy {scipy.__version__}"),
-                  "# O: Lagrange/Euler, 60 digits; X: universal variables, 60 digits",
-                  "# bound: |value-o| <= k eps scale; C13 relative-input central differences",
-                  "# eps=2^-52 (f64) or 2^-23 (f32); all successful rows have X", COLUMNS]
-        data = "\n".join([*header, *generate(dtype)]) + "\n"
-        (ROOT / "tests" / "data" / f"lambert_bounds{suffix}.tsv").write_text(data, encoding="utf-8")
+        cases.append((args, True, "NoValue"))
+    rows = []
+    fields = [("lambert_min_energy", "a_m"), ("lambert_min_energy", "t_m"),
+              ("lambert_parabolic_time", "-")]
+    for args, prograde, error in cases:
+        # Shared geometry columns for successful references and domain errors.
+        geometry = [",".join(map(str, args[:3])), ",".join(map(str, args[3:6])),
+                    "0", str(args[6]), "prograde" if prograde else "retrograde", "0", "0"]
+        if error != "-":
+            for function, field in (fields[0], fields[2]):
+                rows.append("\t".join([function, field, *geometry, error, "-", "-", "128", "-"]))
+            continue
+        values = defining(args, prograde=prograde)
+        cross = universal(args, prograde=prograde)
+        # C13: |o| plus relative-input central differences of route O.
+        condition = [abs(v) for v in values]
+        delta = mp.mpf("1e-20")
+        for index, arg in enumerate(args):
+            plus, minus = args.copy(), args.copy()
+            plus[index], minus[index] = arg * (1 + delta), arg * (1 - delta)
+            upper = defining(plus, prograde=prograde)
+            lower = defining(minus, prograde=prograde)
+            for j, (a, b) in enumerate(zip(upper, lower, strict=True)):
+                condition[j] += abs((a - b) / (2 * delta))
+        for (function, field), o, scale, x in zip(fields, values, condition, cross, strict=True):
+            assert abs(o - x) <= mp.mpf("1e-40") * scale, (args, o, x)
+            rows.append("\t".join([function, field, *geometry, "-", mp.nstr(o, 55),
+                                   mp.nstr(scale, 55), "128", mp.nstr(x, 55)]))
+    return rows
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    options = parser.parse_args()
+    for dtype, suffix in ((float, ""), (np.float32, "_f32")):
+        header = ["# gen_lambert_bounds.py version 1; date " + options.date,
+                  (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                   f"numpy {np.__version__}; scipy {version('scipy')}"),
+                  "# O: Lagrange/Euler, 60 digits; X: universal variables, 60 digits",
+                  "# bound: |value-o| <= k eps scale; C13 relative-input central differences",
+                  "# eps=2^-52 (f64) or 2^-23 (f32); all successful rows have X", COLUMNS]
+        with mp.workdps(60):
+            data = "\n".join([*header, *generate(dtype)]) + "\n"
+        (ROOT / "tests" / "data" / f"lambert_bounds{suffix}.tsv").write_text(data, encoding="utf-8")
+
