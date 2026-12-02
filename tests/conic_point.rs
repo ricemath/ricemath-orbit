@@ -116,11 +116,8 @@ where
 }
 
 #[test]
-fn replay_f64() -> Result<(), String> {
-    replay::<f64>(include_str!("data/conic_point.tsv"))
-}
-#[test]
-fn replay_f32() -> Result<(), String> {
+fn replay_both_precisions() -> Result<(), String> {
+    replay::<f64>(include_str!("data/conic_point.tsv"))?;
     replay::<f32>(include_str!("data/conic_point_f32.tsv"))
 }
 
@@ -209,6 +206,9 @@ fn domains<T: Float>() {
                 Err(Error::InvalidInput { name: actual, .. }) if actual == *name));
         }
     }
+}
+
+fn conic_domain_limits<T: Float>() {
     for nu in [T::PI, -T::PI] {
         assert!(matches!(
             flight_path_angle(T::ONE, nu),
@@ -245,6 +245,8 @@ fn domains<T: Float>() {
 fn properties_both_precisions() -> Result<(), Error> {
     domains::<f64>();
     domains::<f32>();
+    conic_domain_limits::<f64>();
+    conic_domain_limits::<f32>();
     properties::<f64>()?;
     properties::<f32>()
 }
