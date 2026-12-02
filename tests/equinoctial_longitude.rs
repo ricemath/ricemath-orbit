@@ -59,7 +59,7 @@ where
         let cross = cross.parse::<f64>().unwrap();
         assert!(wrap(cross - want).abs() <= bound, "route X: {line}");
     }
-    assert_eq!(counts, [30; 3]);
+    assert_eq!(counts, [32; 3]);
     assert_eq!(errors, [13; 3]);
 }
 

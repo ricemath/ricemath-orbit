@@ -86,7 +86,8 @@ def cases() -> Iterator[tuple[str, tuple, str]]:
             for lp, angle in ((0.2, 0.4), (2.1, 2.8), (3.8, 4.7), (5.5, 5.9)):
                 yield function, (e * float(mp.cos(lp)), e * float(mp.sin(lp)), angle), "-"
         for f, g, angle in ((0, 0, 0), (0.95, 0, 0), (0.95, 0, 1e-12),
-                            (0, -0.95, -9.0), (-0.7, 0, 20.0), (0, 0, -0.0)):
+                            (0, -0.95, -9.0), (-0.7, 0, 20.0), (0, 0, -0.0),
+                            (1e-12, 1e-12, 0), (1e-12, 1e-12, 1e-12)):
             yield function, (f, g, angle), "-"
         angle_name = "true_longitude" if function == FUNCTIONS[0] else "mean_longitude"
         for index, name in enumerate(("f", "g", angle_name)):
