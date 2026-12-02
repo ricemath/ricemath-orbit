@@ -2,20 +2,15 @@ package orbit
 
 import "math"
 
-// NewLambert returns v1=(r2-f*r1)/g and v2=(gdot*r2-r1)/g without a full
-// revolution, using the universal-variable time equation. Positions use L,
-// tof uses t, mu uses L³/t² and velocities use L/t. InvalidInputError checks
-// r1, r2, tof, mu in order. NoValueError reports collinearity or overflow;
-// NoConvergenceError reports an unresolved time equation after 300 steps.
+// NewLambert solves t=(chi³ c3+A sqrt(y))/sqrt(mu), v1=(r2-f*r1)/g, v2=(gdot*r2-r1)/g.
+// Positions use L, tof t, mu L³/t², velocities L/t. InvalidInputError checks r1,r2,tof,mu;
+// NoValueError reports collinearity/overflow; NoConvergenceError reports 300 iterations.
 func NewLambert[T Float](r1, r2 [3]T, tof, mu T, direction Direction) (Lambert[T], error) {
 	return lambertTransfer(r1, r2, tof, mu, direction, 0, false)
 }
 
-// LambertMulti solves the universal-variable time equation on the selected
-// side of its minimum in (4π²N²,4π²(N+1)²). Positions use L, tof uses t,
-// mu uses L³/t² and velocities use L/t. InvalidInputError checks r1, r2, tof,
-// mu in order. NoValueError reports collinearity, overflow, an unrepresentable
-// interval or time below its minimum. NoConvergenceError reports iteration exhaustion.
+// LambertMulti solves the same time equation on either side of its minimum in (4π²N²,4π²(N+1)²).
+// Units/errors match NewLambert; NoValueError also reports unrepresentable intervals or times below minimum.
 // Zero revolutions returns NewLambert on either branch.
 func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, direction Direction, revs uint32, rightBranch bool) (Lambert[T], error) {
 	return lambertTransfer(r1, r2, tof, mu, direction, revs, rightBranch)
@@ -24,7 +19,7 @@ func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, direction Direction, revs uin
 type lambertEquation[T Float] struct {
 	lambertChecked[T]
 	radii, a, sqrtMu, tof, y0 T
-	short                     bool
+	short, multi              bool
 }
 
 func (q lambertEquation[T]) psi(coordinate T) T {
@@ -50,15 +45,17 @@ func (q *lambertEquation[T]) sample(coordinate T) (T, T) {
 	psi := q.psi(coordinate)
 	c2, c3 := c.take(StumpffC2(psi)), c.take(StumpffC3(psi))
 	b, y := sqrt(T(2))*q.a, coordinate
-	if !q.short {
+	if q.multi {
+		y = c.take(value(q.radii + T(q.a*(T(psi*c3)-1)/sqrt(c2))))
+	} else if !q.short {
 		y = c.take(value(q.y0 + T(b*psi*c.take(StumpffC2(psi/4))/4)))
 	}
-	if y < 0 {
+	if y < 0 && !q.multi {
 		return y, -q.tof
 	}
 	chi := sqrt(y / c2)
 	time := T(chi*chi*chi*c3) + T(q.a*sqrt(y))
-	if psi < -1 && q.a < 0 {
+	if !q.multi && psi < -1 && q.a < 0 {
 		s := sqrt(-psi)
 		h, hcos := sinh(s/2), cosh(s/2)
 		numerator := T(q.radii*(T(2*h*hcos)-s)) + T(b*(T(s*hcos)-2*h))
@@ -68,20 +65,10 @@ func (q *lambertEquation[T]) sample(coordinate T) (T, T) {
 	return y, residual
 }
 
-func (q *lambertEquation[T]) multiSample(psi T) (T, T) {
-	c := &q.lambertChecked
-	c2, c3 := c.take(StumpffC2(psi)), c.take(StumpffC3(psi))
-	y := q.radii + T(q.a*(T(psi*c3)-1)/sqrt(c2))
-	chi := sqrt(y / c2)
-	c.take(value(y))
-	residual := c.take(value((T(chi*chi*chi*c3)+T(q.a*sqrt(y)))/q.sqrtMu - q.tof))
-	return y, residual
-}
-
 func (q *lambertEquation[T]) slope(psi T) T {
 	c := &q.lambertChecked
 	c2, c3 := c.take(StumpffC2(psi)), c.take(StumpffC3(psi))
-	y, _ := q.multiSample(psi)
+	y, _ := q.sample(psi)
 	d2, d3 := (1-T(psi*c3)-T(2*c2))/(2*psi), (c2-T(3*c3))/(2*psi)
 	dy, chi := q.a*sqrt(c2)/4, sqrt(y/c2)
 	v := c.take(value(T(chi*chi*chi*(d3+T(3*T(0.5)*c3*(dy/y-d2/c2)))) + T(q.a*dy/(2*sqrt(y)))))
@@ -121,7 +108,7 @@ func (q *lambertEquation[T]) solveMulti(revs uint32, right bool) T {
 	}
 	lo, hi := q.bisect(low, high, true, false, q.slope)
 	minimum := lo + T((hi-lo)*T(0.5))
-	_, residual := q.multiSample(minimum)
+	_, residual := q.sample(minimum)
 	if residual > 0 {
 		return q.take(0, noValue("time below multi-revolution minimum"))
 	}
@@ -132,15 +119,15 @@ func (q *lambertEquation[T]) solveMulti(revs uint32, right bool) T {
 	if right {
 		lo, hi = minimum, high
 	}
-	lo, hi = q.bisect(lo, hi, right, true, func(x T) T { _, r := q.multiSample(x); return r })
+	lo, hi = q.bisect(lo, hi, right, true, func(x T) T { _, r := q.sample(x); return r })
 	if lo <= low {
 		return hi
 	}
 	if hi >= high {
 		return lo
 	}
-	_, a := q.multiSample(lo)
-	_, b := q.multiSample(hi)
+	_, a := q.sample(lo)
+	_, b := q.sample(hi)
 	return lambertCloser(lo, hi, a, b)
 }
 
@@ -207,7 +194,7 @@ func (q *lambertEquation[T]) solve() T {
 }
 
 func lambertCheck[T Float](r1, r2 [3]T, tof, mu T) error {
-	return firstError(checkVector("r1", r1), checkVector("r2", r2), checkPositive("tof", tof), checkPositive("mu", mu))
+	return firstError(inputError(finiteVector(r1) && r1 != [3]T{}, "r1", "must have finite parts and be nonzero"), inputError(finiteVector(r2) && r2 != [3]T{}, "r2", "must have finite parts and be nonzero"), checkPositive("tof", tof), checkPositive("mu", mu))
 }
 
 type lambertGeometry[T Float] struct {
@@ -253,12 +240,12 @@ func (g *lambertGeometry[T]) transfer() {
 func lambertTransfer[T Float](r1, r2 [3]T, tof, mu T, d Direction, revs uint32, right bool) (Lambert[T], error) {
 	g := lambertEndpoints(r1, r2, d, lambertCheck(r1, r2, tof, mu))
 	g.transfer()
-	q := lambertEquation[T]{lambertChecked: g.lambertChecked, radii: g.take(value(g.n1 + g.n2)), a: g.a, sqrtMu: sqrt(mu), tof: tof, y0: g.y0}
+	q := lambertEquation[T]{lambertChecked: g.lambertChecked, radii: g.take(value(g.n1 + g.n2)), a: g.a, sqrtMu: sqrt(mu), tof: tof, y0: g.y0, multi: revs > 0}
 	q.err = g.err
 	var coordinate, y T
 	if revs > 0 {
 		coordinate = q.solveMulti(revs, right)
-		y, _ = q.multiSample(coordinate)
+		y, _ = q.sample(coordinate)
 	} else {
 		if g.a > 0 {
 			_, residual := q.sample(0)
@@ -299,10 +286,8 @@ func lambertVelocities[T Float](r1, r2 [3]T, mu T, b lambertGeometry[T], psi, y 
 	return Lambert[T]{V1: v1, V2: v2}, firstError(finiteResults(v1[0], v1[1], v1[2]), finiteResults(v2[0], v2[1], v2[2]))
 }
 
-// LambertMinEnergy returns a_m=s/2 in L and t_m=a_m*sqrt(a_m/mu)*factor
-// in t, with factor=delta+sin(delta) for the short direction. Positions use L
-// and mu uses L³/t². InvalidInputError checks r1, r2, mu in order;
-// NoValueError reports collinear endpoints or unrepresentable results.
+// LambertMinEnergy returns a_m=s/2 in L, t_m=a_m*sqrt(a_m/mu)*(delta+sin(delta)) in t (short direction).
+// Positions use L, mu L³/t². InvalidInputError checks r1,r2,mu; NoValueError reports collinearity/overflow.
 func LambertMinEnergy[T Float](r1, r2 [3]T, mu T, direction Direction) (T, T, error) {
 	s, difference, chord, short, e := lambertBoundGeometry(r1, r2, mu, direction)
 	if e != nil {
@@ -315,18 +300,12 @@ func LambertMinEnergy[T Float](r1, r2 [3]T, mu T, direction Direction) (T, T, er
 		factor = T(T(2)*T(math.Pi)) - delta - sin(delta)
 	}
 	time := axis * sqrt(axis/mu) * factor
-	axis, e = value(axis)
-	if e != nil {
-		return 0, 0, e
-	}
 	time, e = value(time)
 	return axis, time, e
 }
 
-// LambertParabolicTime returns sqrt(2)*(s^(3/2) ∓ (s-c)^(3/2))/(3*sqrt(mu))
-// in t, using a factored difference for the short direction. Positions use L
-// and mu uses L³/t². InvalidInputError checks r1, r2, mu in order;
-// NoValueError reports collinear endpoints or unrepresentable results.
+// LambertParabolicTime returns sqrt(2)*(s^(3/2) ∓ (s-c)^(3/2))/(3*sqrt(mu)) in t, factoring the short difference.
+// Positions use L, mu L³/t². InvalidInputError checks r1,r2,mu; NoValueError reports collinearity/overflow.
 func LambertParabolicTime[T Float](r1, r2 [3]T, mu T, direction Direction) (T, error) {
 	s, difference, chord, short, e := lambertBoundGeometry(r1, r2, mu, direction)
 	if e != nil {
