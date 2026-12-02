@@ -78,12 +78,8 @@ where
 }
 
 #[test]
-fn given_f64_oracle_when_replayed_then_all_bounds_and_errors_hold() {
+fn given_oracles_when_replayed_then_all_bounds_errors_and_properties_hold() {
     replay::<f64>(include_str!("data/j2_propagation.tsv"));
-}
-
-#[test]
-fn given_f32_oracle_when_replayed_then_all_bounds_and_errors_hold() {
     replay::<f32>(include_str!("data/j2_propagation_f32.tsv"));
 }
 
