@@ -85,54 +85,53 @@ fn given_f32_oracle_when_replayed_then_all_bounds_and_errors_hold() {
     replay::<f32>(include_str!("data/j2_propagation_f32.tsv"));
 }
 
+fn advance<T: Float>(c: Classical<T>, dt: T, j2: T) -> Classical<T> {
+    propagate_j2_secular(c, dt, T::ONE, j2, T::ONE).unwrap()
+}
+
+fn near<T: Float>(got: T, want: T, scale: f64) {
+    assert!(
+        (got - want).to_f64().abs() <= 128.0 * T::EPSILON.to_f64() * scale,
+        "{got} versus {want}, scale {scale}"
+    );
+}
+
 fn properties<T: Float>() {
-    let eps = T::EPSILON.to_f64();
+    let j = T::ONE / T::from(1000);
     for e in [T::ZERO, T::ONE / T::from(5), T::from(4) / T::from(5)] {
-        let c = Classical {
-            e,
-            raan: -T::ONE,
-            argp: T::TAU + T::TWO,
-            ..elements()
-        };
-        let zero =
-            propagate_j2_secular(c, T::ZERO, T::ONE, T::ONE / T::from(1000), T::ONE).unwrap();
-        for (got, want) in
-            parts(zero)
-                .into_iter()
-                .zip([c.p, c.e, c.i, T::TAU - T::ONE, T::TWO, c.nu])
-        {
-            assert!((got - want).to_f64().abs() <= 128.0 * eps * (1.0 + want.to_f64().abs()));
+        let mut c = elements();
+        c.e = e;
+        c.raan = -T::ONE;
+        c.argp = T::TAU + T::TWO;
+        let zero = advance(c, T::ZERO, j);
+        let mut expected = c;
+        expected.raan = T::TAU - T::ONE;
+        expected.argp = T::TWO;
+        for (got, want) in parts(zero).into_iter().zip(parts(expected)) {
+            near(got, want, 1.0 + want.to_f64().abs());
         }
         for dt in [-T::from(50), -T::ONE, T::ONE / T::from(10), T::from(50)] {
             let a = c.p / ((T::ONE - e) * (T::ONE + e));
-            let phase = (dt / (a * a.sqrt())).to_f64().abs();
             // Phase accumulation and the elliptic anomaly map amplify rounding.
-            let condition = (1.0 + phase) / (1.0 - e.to_f64()).powi(2);
-            for j2 in [-T::ONE / T::from(1000), T::ZERO, T::ONE / T::from(1000)] {
-                let forward = propagate_j2_secular(c, dt, T::ONE, j2, T::ONE).unwrap();
-                let back = propagate_j2_secular(forward, -dt, T::ONE, j2, T::ONE).unwrap();
+            let condition =
+                (1.0 + (dt / (a * a.sqrt())).to_f64().abs()) / (1.0 - e.to_f64()).powi(2);
+            for j2 in [-j, T::ZERO, j] {
+                let back = advance(advance(c, dt, j2), -dt, j2);
                 for (got, want) in parts(back).into_iter().zip(parts(zero)) {
-                    let delta = (got - want).to_f64();
-                    let angle_delta = delta.sin().atan2(delta.cos()).abs();
-                    assert!(
-                        angle_delta <= 128.0 * eps * condition,
-                        "round trip: {delta}"
-                    );
+                    let d = got - want;
+                    near(d.sin().atan2(d.cos()), T::ZERO, condition);
                 }
             }
-            let mean = propagate_j2_secular(c, dt, T::ONE, T::ZERO, T::ONE).unwrap();
-            let got = classical_to_state(mean, T::ONE).unwrap();
+            let got = classical_to_state(advance(c, dt, T::ZERO), T::ONE).unwrap();
             let want = propagate(classical_to_state(c, T::ONE).unwrap(), dt, T::ONE).unwrap();
-            let radius_scale = a.to_f64() * (1.0 + e.to_f64());
-            let speed_scale = ((T::ONE + e) / c.p.sqrt()).to_f64();
-            for (left, right, scale) in
-                [(got.r, want.r, radius_scale), (got.v, want.v, speed_scale)]
+            let scales = [
+                a.to_f64() * (1.0 + e.to_f64()),
+                ((T::ONE + e) / c.p.sqrt()).to_f64(),
+            ];
+            for ((left, right), scale) in [(got.r, want.r), (got.v, want.v)].into_iter().zip(scales)
             {
                 for (y, o) in left.into_iter().zip(right) {
-                    assert!(
-                        (y - o).to_f64().abs() <= 128.0 * eps * condition * scale,
-                        "Kepler limit: {y} {o}"
-                    );
+                    near(y, o, condition * scale);
                 }
             }
         }
@@ -145,69 +144,53 @@ fn given_mean_elements_when_zero_j2_zero_time_or_reversed_then_limits_hold() {
     properties::<f32>();
 }
 
-fn errors<T: Float>() {
-    let c = elements::<T>();
-    for (input, dt, mu, j2, radius, name) in [
-        (
-            Classical {
-                p: -T::ONE,
-                e: T::NAN,
-                ..c
-            },
-            T::NAN,
-            T::ZERO,
-            T::NAN,
-            T::ZERO,
-            "p",
-        ),
-        (c, T::NAN, T::ZERO, T::NAN, T::ZERO, "dt"),
-        (c, T::ZERO, T::ZERO, T::NAN, T::ZERO, "mu"),
-        (c, T::ZERO, T::ONE, T::NAN, T::ZERO, "j2"),
+fn edges<T: Float>() {
+    let mut c = elements();
+    for (dt, mu, j2, name) in [
+        (T::NAN, T::ZERO, T::NAN, "dt"),
+        (T::ZERO, T::ZERO, T::NAN, "mu"),
+        (T::ZERO, T::ONE, T::NAN, "j2"),
     ] {
-        assert!(matches!(propagate_j2_secular(input, dt, mu, j2, radius),
+        assert!(matches!(propagate_j2_secular(c, dt, mu, j2, T::ZERO),
             Err(Error::InvalidInput { name: got, .. }) if got == name));
     }
-    for (input, dt, j2) in [
-        (Classical { p: T::MAX, ..c }, T::ONE, T::ZERO),
-        (c, T::MAX, T::MAX),
-    ] {
-        assert!(matches!(
-            propagate_j2_secular(input, dt, T::ONE, j2, T::ONE),
-            Err(Error::NoValue { .. })
-        ));
-    }
-    let edges = Classical {
-        e: T::ZERO,
-        raan: T::TAU,
-        argp: -T::TAU,
-        nu: -T::PI,
-        ..c
-    };
-    let out = propagate_j2_secular(edges, T::ZERO, T::ONE, T::ZERO, T::ONE).unwrap();
+    c.p = -T::ONE;
+    c.e = T::NAN;
+    assert!(matches!(
+        propagate_j2_secular(c, T::NAN, T::ZERO, T::NAN, T::ZERO),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    c = elements();
+    assert!(matches!(
+        propagate_j2_secular(c, T::MAX, T::ONE, T::MAX, T::ONE),
+        Err(Error::NoValue { .. })
+    ));
+    c.p = T::MAX;
+    assert!(matches!(
+        propagate_j2_secular(c, T::ONE, T::ONE, T::ZERO, T::ONE),
+        Err(Error::NoValue { .. })
+    ));
+    c = elements();
+    c.e = T::ZERO;
+    c.raan = T::TAU;
+    c.argp = -T::TAU;
+    c.nu = -T::PI;
+    let out = advance(c, T::ZERO, T::ZERO);
     assert_eq!(out.raan.to_f64().to_bits(), 0.0_f64.to_bits());
     assert_eq!(out.argp.to_f64().to_bits(), 0.0_f64.to_bits());
     assert_eq!(out.nu.to_f64().to_bits(), T::PI.to_f64().to_bits());
-}
-
-fn large_angles<T: Float>() {
-    let angle = T::MAX / T::from(7);
-    let c = Classical {
-        raan: angle,
-        argp: -angle,
-        ..elements()
-    };
-    let out = propagate_j2_secular(c, T::ZERO, T::ONE, T::ZERO, T::ONE).unwrap();
-    for (got, input) in [(out.raan, angle), (out.argp, -angle)] {
+    c.raan = T::MAX / T::from(7);
+    c.argp = -c.raan;
+    let out = advance(c, T::ZERO, T::ZERO);
+    for (got, input) in [(out.raan, c.raan), (out.argp, c.argp)] {
         assert!(got >= T::ZERO && got < T::TAU);
-        assert!((got.sin() - input.sin()).to_f64().abs() <= 128.0 * T::EPSILON.to_f64());
-        assert!((got.cos() - input.cos()).to_f64().abs() <= 128.0 * T::EPSILON.to_f64());
+        near(got.sin(), input.sin(), 1.0);
+        near(got.cos(), input.cos(), 1.0);
     }
 }
 
 #[test]
-fn given_large_finite_angles_when_reduced_then_phase_and_ranges_hold() {
-    errors::<f64>();
-    errors::<f32>();
-    large_angles::<f64>();
-    large_angles::<f32>();
+fn given_extreme_inputs_when_propagated_then_errors_and_wrap_edges_hold() {
+    edges::<f64>();
+    edges::<f32>();
 }
