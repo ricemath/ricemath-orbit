@@ -549,8 +549,8 @@ mod tests {
         let threads = [0, 1, 2, 3].map(|case| std::thread::spawn(move || {
             let mut out = 123.0_f64;
             let mut detail = dirty_detail();
-            // SAFETY: out and detail are thread-owned, live, aligned and disjoint; null out is accepted.
             let code = match case {
+                // SAFETY: both objects are thread-owned, live, aligned and disjoint.
                 0 => unsafe { rm_orbit_eccentric_from_true(1.0, 1.0, &raw mut out, &raw mut detail) },
                 // SAFETY: both objects are thread-owned, live, aligned and disjoint.
                 1 => unsafe { rm_orbit_eccentric_from_true(f64::NAN, 0.5, &raw mut out, &raw mut detail) },
