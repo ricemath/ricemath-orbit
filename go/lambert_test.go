@@ -71,27 +71,7 @@ func lambertDataReplay[T Float](t *testing.T, name, suffix string, want int) {
 	c := replayColumns{errorCol: 9, o: 10, scale: 11, k: 12, x: 13}
 	var rep replayReport
 	for i, r := range table.Rows {
-		r1, r2, mu, d := vector(r[2]), vector(r[3]), num(r[5]), lambertDirection(r[6])
-		var y T
-		var e error
-		if r[0] == "lambert_multi" {
-			n, parseErr := strconv.ParseUint(r[7], 10, 32)
-			if parseErr != nil {
-				t.Fatal(parseErr)
-			}
-			var l Lambert[T]
-			l, e = LambertMulti(r1, r2, num(r[4]), mu, d, uint32(n), r[8] == "1")
-			_, field, _ := strings.Cut(r[1], "/")
-			y = lambertPick(l, field)
-		} else if r[0] == "lambert_min_energy" {
-			var time T
-			y, time, e = LambertMinEnergy(r1, r2, mu, d)
-			if r[1] == "t_m" {
-				y = time
-			}
-		} else {
-			y, e = LambertParabolicTime(r1, r2, mu, d)
-		}
+		y, e := lambertDataValue(t, r, num, vector)
 		rep.rows++
 		row := slices.Clone(r)
 		if row[9] != "-" && row[9] != "NoValue" {
@@ -113,6 +93,33 @@ func lambertDataReplay[T Float](t *testing.T, name, suffix string, want int) {
 		t.Errorf("counts %+v", rep)
 	}
 	t.Logf("%s%s: rows %d errors %d X %d worst %.3g", name, suffix, rep.rows, rep.errorRows, rep.xRows, rep.worst)
+}
+
+func lambertDataValue[T Float](t *testing.T, r []string, num func(string) T, vector func(string) [3]T) (T, error) {
+	t.Helper()
+	r1, r2, mu, d := vector(r[2]), vector(r[3]), num(r[5]), lambertDirection(r[6])
+	var y T
+	var e error
+	switch r[0] {
+	case "lambert_multi":
+		n, parseErr := strconv.ParseUint(r[7], 10, 32)
+		if parseErr != nil {
+			t.Fatal(parseErr)
+		}
+		var l Lambert[T]
+		l, e = LambertMulti(r1, r2, num(r[4]), mu, d, uint32(n), r[8] == "1")
+		_, field, _ := strings.Cut(r[1], "/")
+		y = lambertPick(l, field)
+	case "lambert_min_energy":
+		var time T
+		y, time, e = LambertMinEnergy(r1, r2, mu, d)
+		if r[1] == "t_m" {
+			y = time
+		}
+	default:
+		y, e = LambertParabolicTime(r1, r2, mu, d)
+	}
+	return y, e
 }
 
 func lambertCases[T Float]() []struct {
