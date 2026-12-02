@@ -11,9 +11,9 @@ extern "C" {
  * Directions: 0 prograde, 1 retrograde. Units: length L, time t, mu in L^3 / t^2; angles radians.
  * Status 0 writes *out; errors leave out untouched. out may equal an input struct of the same type.
  * Required null inputs/outputs give null_pointer; other pointers must be aligned and valid.
- * Arrays have 3 elements. Null detail is allowed and never gives null_pointer; success zeros it.
- * detail must not overlap another argument; one struct per call in progress. No state; calls may
- * run at the same time. Returned strings are static; do not free.
+ * Arrays have 3 elements. Null detail is allowed: never null_pointer. Success zeros the detail struct.
+ * detail must not overlap other arguments; one per call in progress. Calls have no state and may run
+ * concurrently. Returned strings are static; do not free.
  */
 #define RM_ORBIT_OK 0 /* Successful output. */
 #define RM_ORBIT_INVALID_INPUT 1 /* Invalid input. */
