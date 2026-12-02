@@ -5,8 +5,12 @@ import importlib.metadata
 import importlib.util
 import pathlib
 import platform
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODULES = {}
@@ -23,16 +27,16 @@ mp = FORMULAS.mp
 NAMES = ("flight_path_angle", "radius_at_true", "speed_at_true", "true_at_radius")
 
 
-def oracle(kind: int, a: list) -> mp.mpf:
-    """Evaluate the four scalar definitions at 60 digits."""
+def oracle(kind: int, a: list, backend: ModuleType = mp) -> mp.mpf | np.float64:
+    """Evaluate definitions with mpmath (O) or independent numpy float64 (X)."""
     if kind == 0:
         e, nu = a[:2]
-        return mp.atan2(e * mp.sin(nu), 1 + e * mp.cos(nu))
+        return backend.atan2(e * backend.sin(nu), 1 + e * backend.cos(nu))
     p, e, nu, mu = a
     if kind == 3:
-        return mp.acos((p / nu - 1) / e)
-    d = 1 + e * mp.cos(nu)
-    return p / d if kind == 1 else mp.sqrt(mu / p) * mp.hypot(d, e * mp.sin(nu))
+        return backend.acos((p / nu - 1) / e)
+    d = 1 + e * backend.cos(nu)
+    return p / d if kind == 1 else backend.sqrt(mu / p) * backend.hypot(d, e * backend.sin(nu))
 
 
 def generate(date: str, *, single: bool) -> None:
@@ -80,21 +84,15 @@ def generate(date: str, *, single: bool) -> None:
                              if kind == 0 else FORMULAS.norm(r if kind == 1 else v))
                 assert abs(check - o) <= mp.mpf("1e-40") * max(1, abs(o))
                 scale = abs(o)
-                for index, arg in enumerate(a[:2] if kind == 0 else a[:3] if kind != 2 else a):
+                for column, arg in enumerate(a[:2] if kind == 0 else a[:3] if kind != 2 else a):
                     step = mp.mpf("1e-20") * max(1, abs(arg))
                     lo, hi = a.copy(), a.copy()
-                    lo[index] -= step
-                    hi[index] += step
+                    lo[column] -= step
+                    hi[column] += step
                     scale += abs(arg * (oracle(kind, hi) - oracle(kind, lo)) / (2 * step))
-                p, e, nu, mu = map(float, a)
-                if kind == 0:
-                    x = float(np.arctan2(p * np.sin(e), 1 + p * np.cos(e)))
-                elif kind == 3:
-                    x = float(np.arccos((p / nu - 1) / e))
-                else:
-                    d = 1 + e * np.cos(nu)
-                    x = float(p / d if kind == 1 else np.sqrt(mu / p) * np.hypot(d, e * np.sin(nu)))
-                xtext = str(x) if np.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale else "-"
+                x = float(oracle(kind, list(map(float, a)), backend=np))
+                xtext = (str(x) if np.isfinite(x) and
+                         abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale else "-")
                 output.append("\t".join([NAMES[kind], "-", *map(str, a), "-", mp.nstr(o, 65),
                                          mp.nstr(scale, 65), "32", xtext]))
     error_cases = (
