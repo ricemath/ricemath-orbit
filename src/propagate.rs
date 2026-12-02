@@ -396,7 +396,13 @@ fn secular_signed_angle<T: Float>(angle: T) -> Result<T, Error> {
     } else {
         angle - T::TAU * (angle / T::TAU).round()
     })?;
-    value(if wrapped <= -T::PI { T::PI } else { wrapped })
+    value(if wrapped <= -T::PI {
+        wrapped + T::TAU
+    } else if wrapped > T::PI {
+        wrapped - T::TAU
+    } else {
+        wrapped
+    })
 }
 
 /// Reduce a finite angle to `[0, 2 pi)`, including rounding at the upper edge.

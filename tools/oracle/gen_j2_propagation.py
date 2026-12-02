@@ -105,7 +105,6 @@ def generate(date: str, dtype: type, suffix: str) -> None:
         f"# date: {date}; precision: 60 digits; O: mpmath findroot; X: mpmath bisection",
         "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); k = 128",
         "# eps: 2^-52 (f64), 2^-23 (f32); scale zero requires exact output",
-        "# arguments: p e i raan argp nu dt mu j2 r_eq; variant = output field",
         "# function\tvariant\tp\te\ti\traan\targp\tnu\tdt\tmu\tj2\tr_eq\terror\to\tscale\tk\tx",
     ]
     for raw, error in cases():
