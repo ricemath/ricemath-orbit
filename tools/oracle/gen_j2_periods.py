@@ -6,11 +6,11 @@ import argparse
 import math
 import pathlib
 import platform
+import types
 from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
-import scipy
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -27,13 +27,8 @@ NAN = float("nan")
 INF = float("inf")
 
 
-class NumpyBackend:
-    """Float64 operations for route X, independent of route O arithmetic."""
-
-    pi = np.pi
-    sqrt = staticmethod(np.sqrt)
-    cos = staticmethod(np.cos)
-    mpf = staticmethod(np.float64)
+# Float64 operations for route X, independent of route O arithmetic.
+NUMPY = types.SimpleNamespace(pi=np.pi, sqrt=np.sqrt, cos=np.cos, mpf=np.float64)
 
 
 def rates(args: list, b: ModuleType | type) -> tuple:
@@ -101,45 +96,23 @@ def error_cases() -> Iterator[tuple]:
     mu, j2, r_eq = BODIES["earth"]
     period = (7000.0, 0.1, 1.0, mu, j2, r_eq)
     axis = (0.1, 1.0, -1e-6, mu, j2, r_eq)
-    for function, base, names in (
-        ("nodal_period", period, ("a", "e", "i", "mu", "j2", "r_eq")),
-        ("apsidal_period", period, ("a", "e", "i", "mu", "j2", "r_eq")),
-        (
-            "sun_synchronous_semi_major_axis",
-            axis,
-            ("e", "i", "raan_dot", "mu", "j2", "r_eq"),
-        ),
+    names = ("a", "e", "i", "mu", "j2", "r_eq")
+    bad = {"e": (-0.5, 1.0, NAN), "i": (-0.1, 3.2, NAN), "j2": (NAN, INF)}
+    bad["raan_dot"] = bad["j2"]
+    for function, base in (
+        ("nodal_period", period),
+        ("apsidal_period", period),
+        ("sun_synchronous_semi_major_axis", axis),
     ):
-        bad = {
-            "e": (-0.5, 1.0, NAN),
-            "i": (-0.1, 3.2, NAN),
-            "j2": (NAN, INF),
-            "raan_dot": (NAN, INF),
-        }
+        if base is axis:
+            names = ("e", "i", "raan_dot", "mu", "j2", "r_eq")
         for index, name in enumerate(names):
             for value in bad.get(name, (-1.0, 0.0, NAN, INF)):
-                args = list(base)
-                args[index] = value
-                yield function, "earth", args, name
-    yield "apsidal_period", "earth", (7000.0, 0.1, 1.0, mu, 0.0, r_eq), "NoValue"
-    yield (
-        "sun_synchronous_semi_major_axis",
-        "earth",
-        (0.1, 1.0, 1e-6, mu, j2, r_eq),
-        "NoValue",
-    )
-    yield (
-        "sun_synchronous_semi_major_axis",
-        "earth",
-        (0.1, 1.0, 0.0, mu, j2, r_eq),
-        "NoValue",
-    )
-    yield (
-        "sun_synchronous_semi_major_axis",
-        "earth",
-        (0.1, 1.0, -1e-6, mu, 0.0, r_eq),
-        "NoValue",
-    )
+                yield function, "earth", (*base[:index], value, *base[index + 1 :]), name
+    novalue = "sun_synchronous_semi_major_axis"
+    yield "apsidal_period", "earth", (*period[:4], 0.0, r_eq), "NoValue"
+    for raan, j in ((1e-6, j2), (0.0, j2), (-1e-6, 0.0)):
+        yield novalue, "earth", (0.1, 1.0, raan, mu, j, r_eq), "NoValue"
 
 
 def reference(function: str, args: list[float]) -> list[str]:
@@ -163,7 +136,7 @@ def reference(function: str, args: list[float]) -> list[str]:
             2 * step
         )
         scale += abs(a * derivative)
-    cross = evaluate(function, [np.float64(a) for a in args], NumpyBackend)
+    cross = evaluate(function, [np.float64(a) for a in args], NUMPY)
     cross_text = (
         str(cross)
         if abs(mp.mpf(float(cross)) - oracle) <= mp.mpf("1e-6") * scale
@@ -178,7 +151,7 @@ def generate(date: str, dtype: type[np.float32 | np.float64], name: str) -> None
         "# generator: tools/oracle/gen_j2_periods.py version 1",
         (
             f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}"
+            f"numpy {np.__version__}"
         ),
         (
             f"# date: {date}; route O: 60 digits; route S: a put back into the rate formula;"
