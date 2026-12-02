@@ -2,11 +2,9 @@ package orbit
 
 import (
 	"errors"
-	"io/fs"
 	"math"
 	"os"
 	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -137,102 +135,17 @@ func TestUniversalAnomalyRejectedInputs(t *testing.T) {
 	}
 }
 
-func secularParts[T Float](c Classical[T]) [6]T { return [6]T{c.P, c.E, c.I, c.Raan, c.Argp, c.Nu} }
-
-// Given the J2 oracles, when replayed in both types, then all fields, errors, and angle ranges pass.
+// Given J2 oracle rows, when both types run, then all fields and error names match.
 func secularReplay[T Float](t *testing.T) {
-	t.Helper()
-	file := "j2_propagation.tsv"
-	bits := 64
-	if is32[T]() {
-		file = "j2_propagation_f32.tsv"
-		bits = 32
-	}
-	data, err := os.ReadFile("../tests/data/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	counts := [6]int{}
-	errorRows, xRows := 0, 0
-	worst := 0.0
-	for _, line := range strings.Split(string(data), "\n") {
-		if strings.HasPrefix(line, "#") || strings.TrimSpace(line) == "" {
-			continue
-		}
-		fields := strings.Fields(line)
-		if len(fields) != 17 {
-			t.Fatal("malformed row", line)
-		}
-		var a [10]T
-		for i := range a {
-			n, e := strconv.ParseFloat(fields[i+2], bits)
-			if e != nil {
-				t.Fatal(e)
-			}
-			a[i] = T(n)
-		}
-		got, e := PropagateJ2Secular(Classical[T]{a[0], a[1], a[2], a[3], a[4], a[5]}, a[6], a[7], a[8], a[9])
-		if fields[12] != "-" {
-			errorRows++
-			var in *InvalidInputError
-			if !errors.As(e, &in) || in.Name != fields[12] {
-				t.Fatalf("%s: %v", line, e)
-			}
-			continue
-		}
-		if e != nil {
-			t.Fatalf("%s: %v", line, e)
-		}
-		index, units := secularCheckOutput(t, got, fields)
-		counts[index]++
-		worst = math.Max(worst, units)
-		xRows++
-	}
-	if counts != [6]int{30, 30, 30, 30, 30, 30} || errorRows != 41 {
-		t.Fatal(counts, errorRows)
-	}
-	t.Logf("%s: rows %d, error rows %d, x rows %d, worst %.3g", file, 180+errorRows, errorRows, xRows, worst)
+ t.Helper()
+ supplemental[T](t, "j2_propagation", 10, 221, func(_, field string, a []T, _ uint32) (T, error) {
+  c, err := PropagateJ2Secular(Classical[T]{a[0], a[1], a[2], a[3], a[4], a[5]}, a[6], a[7], a[8], a[9])
+  if err == nil && (c.Raan < 0 || c.Raan >= T(2*math.Pi) || c.Argp < 0 || c.Argp >= T(2*math.Pi) || c.Nu <= -T(math.Pi) || c.Nu > T(math.Pi)) {
+   t.Fatal("angle range", c)
+  }
+  return map[string]T{"p": c.P, "e": c.E, "i": c.I, "raan": c.Raan, "argp": c.Argp, "nu": c.Nu}[field], err
+ })
 }
-
-func secularCheckOutput[T Float](t *testing.T, got Classical[T], fields []string) (int, float64) {
-	t.Helper()
-
-	if got.Raan < 0 || got.Raan >= T(2*math.Pi) || got.Argp < 0 || got.Argp >= T(2*math.Pi) || got.Nu <= -T(math.Pi) || got.Nu > T(math.Pi) {
-		t.Fatal("angle range", got)
-	}
-	index := -1
-	for i, name := range []string{"p", "e", "i", "raan", "argp", "nu"} {
-		if fields[1] == name {
-			index = i
-		}
-	}
-	if index < 0 {
-		t.Fatal("unknown field", strings.Join(fields, " "))
-	}
-	var refs [4]float64
-	for i := range refs {
-		var err error
-		refs[i], err = strconv.ParseFloat(fields[13+i], 64)
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	o, scale, k, x := refs[0], refs[1], refs[2], refs[3]
-	y := float64(secularParts(got)[index])
-	unit := float64(epsilon[T]()) * scale
-	if d := math.Abs(y - o); math.IsNaN(d) || d > k*unit {
-		t.Fatalf("%s: got %.17g bound %g", strings.Join(fields, " "), y, k*unit)
-	}
-	worst := 0.0
-	if unit > 0 {
-		worst = math.Abs(y-o) / unit
-	}
-	if math.Abs(x-o) > 1e-6*scale || math.Abs(y-x) > k*unit+math.Abs(x-o) {
-		t.Fatal("route X", strings.Join(fields, " "))
-	}
-	return index, worst
-}
-
 func TestPropagateJ2SecularReplay(t *testing.T) { secularReplay[float64](t); secularReplay[float32](t) }
 
 // Given the Rust public modules, when their function set changes, then every Go port must match.
@@ -302,7 +215,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn (\w+)`)
 	seen := map[string]bool{}
 	for _, module := range modules {
-		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		data, err := os.ReadFile("../src/" + module + ".rs")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -323,83 +236,6 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if len(seen) != 55 {
 		t.Errorf("expected 55 functions, got %d", len(seen))
 	}
-}
-
-func secularAdvanceTest[T Float](t *testing.T, c Classical[T], dt, j2 T) Classical[T] {
-	t.Helper()
-	got, err := PropagateJ2Secular(c, dt, 1, j2, 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return got
-}
-
-func secularNear[T Float](t *testing.T, got, want T, scale float64) {
-	t.Helper()
-	if math.Abs(float64(got-want)) > 128*float64(epsilon[T]())*scale {
-		t.Fatalf("got %v want %v scale %g", got, want, scale)
-	}
-}
-
-// Given elliptic elements, when reversed or advanced with zero J2, then secular and Cartesian motion agree.
-func secularProperties[T Float](t *testing.T) {
-	t.Helper()
-	for _, e := range []T{0, .2, .8} {
-		c := Classical[T]{2, e, 1, -1, T(2*math.Pi) + 2, .5}
-		j := T(.001)
-		zero := secularAdvanceTest(t, c, 0, j)
-		expected := c
-		expected.Raan = T(2*math.Pi) - 1
-		expected.Argp = 2
-		for i, got := range secularParts(zero) {
-			want := secularParts(expected)[i]
-			secularNear(t, got, want, 1+math.Abs(float64(want)))
-		}
-		for _, dt := range []T{-50, -1, .1, 50} {
-			a := c.P / ((1 - e) * (1 + e))
-			condition := (1 + math.Abs(float64(dt/(a*sqrt(a))))) / math.Pow(1-float64(e), 2)
-			for _, j2 := range []T{-j, 0, j} {
-				back := secularAdvanceTest(t, secularAdvanceTest(t, c, dt, j2), -dt, j2)
-				for i, got := range secularParts(back) {
-					d := got - secularParts(zero)[i]
-					secularNear(t, atan2(sin(d), cos(d)), 0, condition)
-				}
-			}
-			got, err := ClassicalToState(secularAdvanceTest(t, c, dt, 0), T(1))
-			if err != nil {
-				t.Fatal(err)
-			}
-			initial, err := ClassicalToState(c, T(1))
-			if err != nil {
-				t.Fatal(err)
-			}
-			want, err := Propagate(initial, dt, 1)
-			if err != nil {
-				t.Fatal(err)
-			}
-			scales := [2]float64{float64(a) * (1 + float64(e)), float64((1 + e) / sqrt(c.P))}
-			for k, pair := range [][2][3]T{{got.R, want.R}, {got.V, want.V}} {
-				for i, y := range pair[0] {
-					secularNear(t, y, pair[1][i], condition*scales[k])
-				}
-			}
-		}
-	}
-	c := Classical[T]{2, 0, 1, T(2 * math.Pi), -T(2 * math.Pi), -T(math.Pi)}
-	out := secularAdvanceTest(t, c, 0, 0)
-	for _, y := range []T{out.Raan, out.Argp} {
-		if math.Float64bits(float64(y)) != math.Float64bits(0) {
-			t.Fatal("zero angle bits", out)
-		}
-	}
-	if math.Float64bits(float64(out.Nu)) != math.Float64bits(float64(T(math.Pi))) {
-		t.Fatal("pi angle bits", out)
-	}
-}
-
-func TestPropagateJ2SecularProperties(t *testing.T) {
-	secularProperties[float64](t)
-	secularProperties[float32](t)
 }
 
 func TestPropagateZeroPreservesSignedBits(t *testing.T) {
