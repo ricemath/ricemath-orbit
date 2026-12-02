@@ -43,31 +43,31 @@ func TestErrors(t *testing.T) {
 		{&NoValueError{Reason: "overflow"}, ErrNoValue, "no value: overflow"},
 		{&NoConvergenceError{Reason: "iteration limit"}, ErrNoConvergence, "no convergence: iteration limit"},
 	}
-	for _, tc := range cases {
+	for i, tc := range cases {
 		t.Run(tc.text, func(t *testing.T) {
 			if tc.err.Error() != tc.text {
 				t.Fatal(tc.err)
 			}
 			wrapped := fmt.Errorf("wrapped: %w", tc.err)
-			for _, sentinel := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence} {
-				if errors.Is(wrapped, sentinel) != (sentinel == tc.sentinel) {
+			for j, sentinel := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence} {
+				if errors.Is(wrapped, sentinel) != (i == j) {
 					t.Fatalf("wrong match for %v", sentinel)
 				}
 			}
 			var input *InvalidInputError
 			var value *NoValueError
 			var convergence *NoConvergenceError
-			switch original := tc.err.(type) {
-			case *InvalidInputError:
-				if !errors.As(wrapped, &input) || *input != *original {
+			switch i {
+			case 0:
+				if !errors.As(wrapped, &input) || input.Name != "e" || input.Reason != "outside domain" {
 					t.Fatal("lost input fields")
 				}
-			case *NoValueError:
-				if !errors.As(wrapped, &value) || *value != *original {
+			case 1:
+				if !errors.As(wrapped, &value) || value.Reason != "overflow" {
 					t.Fatal("lost value fields")
 				}
-			case *NoConvergenceError:
-				if !errors.As(wrapped, &convergence) || *convergence != *original {
+			case 2:
+				if !errors.As(wrapped, &convergence) || convergence.Reason != "iteration limit" {
 					t.Fatal("lost convergence fields")
 				}
 			}
@@ -134,6 +134,9 @@ func TestFixtureNumbers(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	values, err := fixture.Floats("1.25,-2", ",")
 	if err != nil || !slices.Equal(values, []float64{1.25, -2}) {
 		t.Fatal(values, err)
