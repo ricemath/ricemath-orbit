@@ -40,7 +40,10 @@ where
         let result = evaluate(function, args);
         if *error != "-" {
             errors[index] += 1;
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == *error), "{line}: {result:?}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == *error),
+                "{line}: {result:?}"
+            );
             continue;
         }
         counts[index] += 1;
@@ -49,12 +52,15 @@ where
         let want = oracle.parse::<f64>().unwrap();
         let scale = scale.parse::<f64>().unwrap();
         let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
-        assert!(wrap(got - want).abs() <= bound, "{line}: got {got}, bound {bound}");
+        assert!(
+            wrap(got - want).abs() <= bound,
+            "{line}: got {got}, bound {bound}"
+        );
         let cross = cross.parse::<f64>().unwrap();
         assert!(wrap(cross - want).abs() <= bound, "route X: {line}");
     }
-    assert!(counts.into_iter().all(|n| n >= 25));
-    assert!(errors.into_iter().all(|n| n >= 12));
+    assert_eq!(counts, [30; 3]);
+    assert_eq!(errors, [13; 3]);
 }
 
 #[test]
@@ -69,7 +75,12 @@ fn replay_f32() {
 
 fn properties<T: Float>() {
     let tolerance = (T::from(4096) * T::EPSILON).to_f64();
-    for e in [T::ZERO, T::ONE / T::from(10000), T::HALF, T::from(95) / T::from(100)] {
+    for e in [
+        T::ZERO,
+        T::ONE / T::from(10000),
+        T::HALF,
+        T::from(95) / T::from(100),
+    ] {
         for lp in [T::ZERO, T::ONE, T::from(3), -T::TWO] {
             let (f, g) = (e * lp.cos(), e * lp.sin());
             for angle in [T::ZERO, T::ONE, -T::TWO, T::from(3), T::from(15)] {
