@@ -35,16 +35,10 @@ def evaluate(args: list, *, bisect: bool = False) -> tuple:
     mean = f.wrap_sym(
         f.o_mean_from_eccentric(f.o_eccentric_from_true(nu, e), e) + mean_rate * dt
     )
-    residual = lambda x: x - e * mp.sin(x) - mean
-    root = (
-        (
-            f.bisect_root(residual, -mp.pi, mp.pi)
-            if bisect
-            else mp.findroot(residual, (mean - e, mean + e))
-        )
-        if e
-        else mean
-    )
+    if bisect:
+        root = f.o_eccentric_from_mean(mean, e)
+    else:
+        root = mp.findroot(lambda x: x - e * mp.sin(x) - mean, (mean - e, mean + e))
     return (
         p,
         e,
@@ -64,30 +58,21 @@ def cases() -> Iterator[tuple[list[float], str]]:
         i = (0.0, 0.3, 1.0, math.pi / 2, 2.0, math.pi)[index % 6]
         periods = (-50.0, -8.25, -0.1, 0.0, 0.2, 1.3, 9.75, 50.0)[index % 8]
         period = 2 * math.pi * math.sqrt(axis**3 / 398600.4418)
+        args = [axis * (1 - e**2), e, i, -7.3, 8.4, -0.7, periods * period]
         yield (
-            [
-                axis * (1 - e**2),
-                e,
-                i,
-                -7.3,
-                8.4,
-                -0.7,
-                periods * period,
-                398600.4418,
-                0.0 if index % 3 == 0 else 1.08262668e-3,
-                radius,
-            ],
+            [*args, 398600.4418, 0.0 if index % 3 == 0 else 1.08262668e-3, radius],
             "-",
         )
     base = [2.0, 0.2, 1.0, 1.0, 2.0, 0.5, 1.0, 1.0, 0.001, 1.0]
     for index, name in enumerate(NAMES):
-        bad = [float("nan"), float("inf"), -float("inf")]
-        if name in ("p", "mu", "r_eq"):
-            bad += [0.0, -1.0]
-        elif name == "e":
-            bad += [-0.1, 1.0, 1.2]
-        elif name == "i":
-            bad += [-0.1, 3.2]
+        extra = {
+            "p": [0.0, -1.0],
+            "mu": [0.0, -1.0],
+            "r_eq": [0.0, -1.0],
+            "e": [-0.1, 1.0, 1.2],
+            "i": [-0.1, 3.2],
+        }
+        bad = [float("nan"), float("inf"), -float("inf"), *extra.get(name, [])]
         for value in bad:
             args = base.copy()
             args[index] = value
@@ -122,18 +107,10 @@ def generate(date: str, dtype: type, suffix: str) -> None:
     """Round inputs before computing each reference, including f32 inclination pi."""
     lines = [
         "# generator: tools/oracle/gen_j2_propagation.py version 1",
-        (
-            f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"numpy {np.__version__}; scipy {version('scipy')}"
-        ),
-        (
-            f"# date: {date}; precision: 60 digits; O: mpmath findroot; "
-            "X: mpmath bisection to working precision"
-        ),
-        (
-            "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); "
-            "k = 128 (PLAN C13)"
-        ),
+        f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; scipy {version('scipy')}",
+        f"# date: {date}; precision: 60 digits; O: mpmath findroot; X: mpmath bisection",
+        "# bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); k = 128",
         "# eps: 2^-52 (f64), 2^-23 (f32); scale zero requires exact output",
         "# arguments: p e i raan argp nu dt mu j2 r_eq; variant = output field",
         "# angle rows within 1e-6 of a wrap edge are omitted (PLAN C14)",
@@ -148,26 +125,12 @@ def generate(date: str, dtype: type, suffix: str) -> None:
         else:
             rows = list(zip(FIELDS, references(args), strict=True))
         for field, tail in rows:
-            if error == "-" and field in ("raan", "argp", "nu"):
-                out = mp.mpf(tail[0])
-                distance = (
-                    min(abs(out), abs(out - 2 * mp.pi))
-                    if field != "nu"
-                    else abs(abs(out) - mp.pi)
-                )
-                if distance < mp.mpf("1e-6"):
+            edge = mp.pi if field == "nu" else 0
+            if error == "-" and field in FIELDS[3:]:
+                if abs(f.wrap_sym(mp.mpf(tail[0]) - edge)) < mp.mpf("1e-6"):
                     continue
-            lines.append(
-                "\t".join(
-                    [
-                        "propagate_j2_secular",
-                        field,
-                        *(str(a) for a in args),
-                        error,
-                        *tail,
-                    ]
-                )
-            )
+            prefix = ["propagate_j2_secular", field, *(str(a) for a in args), error]
+            lines.append("\t".join([*prefix, *tail]))
     (ROOT / "tests" / "data" / f"j2_propagation{suffix}.tsv").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )

@@ -332,12 +332,11 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 ///
 /// # Usage
 ///
-/// `elements.p` and `r_eq` are positive lengths, `mu` is positive in `L^3/t^2`,
-/// and `dt` is a finite time, with either sign. All inputs are finite; `e` is in
-/// `[0, 1)`, `i` in `[0, pi]`, and `j2` may have either sign. Angles are radians.
-/// The result keeps `p`, `e`, and `i`; node and periapsis are in `[0, 2 pi)`,
-/// true anomaly in `(-pi, pi]`. These are mean elements, without periodic terms.
-/// As in [`crate::j2::j2_rates`], `f32::PI` is above the inclination limit.
+/// Use consistent units: positive `p`, `r_eq` in `L`, positive `mu` in `L^3/t^2`,
+/// signed `dt` in `t`, and angles in radians. All inputs are finite, `e` in `[0,1)`,
+/// `i` in `[0,pi]`; `j2` may have either sign. `f32::PI` exceeds the inclination limit.
+/// Keeps `p,e,i`; returns node/periapsis in `[0,2pi)` and true anomaly in `(-pi,pi]`.
+/// These are mean elements, without periodic terms.
 ///
 /// # Errors
 ///
@@ -350,9 +349,7 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 ///
 /// ```
 /// use ricemath_orbit::{Classical, propagate::propagate_j2_secular};
-/// let elements = Classical {
-///     p: 1.0_f64, e: 0.0, i: 0.0, raan: 0.0, argp: 0.0, nu: 0.0,
-/// };
+/// let elements = Classical { p: 1.0_f64, e: 0.0, i: 0.0, raan: 0.0, argp: 0.0, nu: 0.0 };
 /// let out = propagate_j2_secular(elements, 1.0, 1.0, 0.0, 1.0)?;
 /// assert!((out.nu - 1.0).abs() <= 128.0 * f64::EPSILON);
 /// # Ok::<(), ricemath_orbit::Error>(())
@@ -360,8 +357,7 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 ///
 /// # See also
 ///
-/// [`crate::j2::j2_rates`] gives the secular rates; [`propagate`] advances a
-/// Cartesian state without perturbations.
+/// [`crate::j2::j2_rates`] supplies rates; [`propagate`] advances a Cartesian state.
 pub fn propagate_j2_secular<T: Float>(
     elements: Classical<T>,
     dt: T,
