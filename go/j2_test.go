@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -58,7 +59,7 @@ func supplemental[T Float](t *testing.T, name string, nargs, want int, eval func
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	data, err := os.ReadFile("../tests/data/" + name + suffix + ".tsv")
+	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name + suffix + ".tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,23 +73,8 @@ func supplemental[T Float](t *testing.T, name string, nargs, want int, eval func
 		if len(r) != nargs+7 {
 			t.Fatalf("malformed row: %s", line)
 		}
-		a := make([]T, nargs)
-		for i := range a {
-			v, e := replayNum(r[i+2])
-			if e != nil {
-				t.Fatal(e)
-			}
-			a[i] = T(v)
-		}
-		var revs uint64
-		if r[0] == "phasing" {
-			var pe error
-			revs, pe = strconv.ParseUint(r[4], 10, 32)
-			if pe != nil {
-				t.Fatal(pe)
-			}
-		}
-		y, e := eval(r[0], r[1], a, uint32(revs))
+		a, revs := supplementalArgs[T](t, r, nargs)
+		y, e := eval(r[0], r[1], a, revs)
 		rep.rows++
 		if r[c.errorCol] != "-" && r[c.errorCol] != "NoValue" {
 			r[c.errorCol] = "InvalidInput:" + r[c.errorCol]
@@ -206,4 +192,25 @@ func TestNewJ2RatesRejectedInputs(t *testing.T) {
 	if _, err := SunSynchronousInclination(7000., 1, 1e-7, 398600.4418, .00108263, 6378.137); !errors.Is(err, ErrInvalidInput) {
 		t.Fatal(err)
 	}
+}
+
+func supplementalArgs[T Float](t *testing.T, r []string, nargs int) ([]T, uint32) {
+	t.Helper()
+	a := make([]T, nargs)
+	for i := range a {
+		v, e := replayNum(r[i+2])
+		if e != nil {
+			t.Fatal(e)
+		}
+		a[i] = T(v)
+	}
+	var revs uint64
+	if r[0] == "phasing" {
+		var pe error
+		revs, pe = strconv.ParseUint(r[4], 10, 32)
+		if pe != nil {
+			t.Fatal(pe)
+		}
+	}
+	return a, uint32(revs)
 }

@@ -15,7 +15,7 @@ func keplerNewton[T Float](lo, hi T, f, df func(T) T) (T, error) {
 			lo = x
 		}
 		next := x - fx/df(x)
-		if !(next >= lo && next <= hi) {
+		if next < lo || next > hi || math.IsNaN(float64(next)) {
 			next = (lo + hi) * .5
 		}
 		if abs(next-x) <= 2*epsilon[T]()*next {
@@ -30,19 +30,13 @@ func keplerResidual[T Float](m, e T, forward func(T, T) (T, error)) func(T) T {
 	return func(x T) T {
 		v, err := forward(x, e)
 		if err != nil {
-			if is32[T]() {
-				return T(math.MaxFloat32)
-			}
-			return fromF64[T](math.MaxFloat64)
+			return maxKeplerValue[T]()
 		}
 		return v - m
 	}
 }
 
-// EccentricFromMean solves M=E-e sin E by safeguarded Newton iteration,
-// retaining turns. Angles use radians; e is in [0,1). InvalidInputError names
-// invalid arguments, NoConvergenceError reports the step limit, and
-// NoValueError reports a nonfinite result.
+// EccentricFromMean solves M=E-e sin E by safeguarded Newton iteration, retaining turns. Angles use radians; e is in [0,1). InvalidInputError names invalid arguments, NoConvergenceError reports the step limit, and NoValueError reports a nonfinite result.
 func EccentricFromMean[T Float](meanAnomaly T, e T) (T, error) {
 	if err := firstError(checkFinite("mean_anomaly", meanAnomaly), checkEllipticE(e)); err != nil {
 		return 0, err
@@ -53,8 +47,7 @@ func EccentricFromMean[T Float](meanAnomaly T, e T) (T, error) {
 	tau, pi := T(2*math.Pi), T(math.Pi)
 	turns := round(meanAnomaly / tau)
 	m := meanAnomaly - T(turns*tau)
-	am := abs(m)
-	root := T(0)
+	am, root := abs(m), T(0)
 	if am >= pi {
 		root = pi
 	} else if am != 0 {
@@ -77,9 +70,7 @@ func EccentricFromMean[T Float](meanAnomaly T, e T) (T, error) {
 	return value(copysign(root, m) + T(turns*tau))
 }
 
-// HyperbolicFromMean solves M=e sinh H-H by safeguarded Newton iteration.
-// M and H are dimensionless; e>1. InvalidInputError names invalid arguments,
-// NoConvergenceError reports the step limit, and NoValueError a nonfinite result.
+// HyperbolicFromMean solves M=e sinh H-H by safeguarded Newton iteration. M and H are dimensionless; e>1. InvalidInputError names invalid arguments, NoConvergenceError reports the step limit, and NoValueError a nonfinite result.
 func HyperbolicFromMean[T Float](meanAnomaly T, e T) (T, error) {
 	if err := firstError(checkFinite("mean_anomaly", meanAnomaly), checkHyperbolicE(e)); err != nil {
 		return 0, err
@@ -100,9 +91,7 @@ func HyperbolicFromMean[T Float](meanAnomaly T, e T) (T, error) {
 	return value(copysign(root, meanAnomaly))
 }
 
-// TrueFromParabolicMean solves Barker's equation M=D+D³/3 with
-// D=2 sinh(asinh(3 M/2)/3), returning 2 atan(D) in radians for dimensionless M.
-// InvalidInputError reports nonfinite M; NoValueError reports a nonfinite result.
+// TrueFromParabolicMean solves Barker's equation M=D+D³/3 with D=2 sinh(asinh(3 M/2)/3), returning 2 atan(D) in radians for dimensionless M. InvalidInputError reports nonfinite M; NoValueError reports a nonfinite result.
 func TrueFromParabolicMean[T Float](meanAnomaly T) (T, error) {
 	if err := checkFinite("mean_anomaly", meanAnomaly); err != nil {
 		return 0, err
@@ -111,9 +100,7 @@ func TrueFromParabolicMean[T Float](meanAnomaly T) (T, error) {
 	return value(2 * atan(d))
 }
 
-// ParabolicMeanFromTrue returns dimensionless D(1+D²/3), D=tan(nu/2),
-// for trueAnomaly in radians. InvalidInputError reports nonfinite input;
-// NoValueError reports an anomaly beyond the parabola or a nonfinite result.
+// ParabolicMeanFromTrue returns dimensionless D(1+D²/3), D=tan(nu/2), for trueAnomaly in radians. InvalidInputError reports nonfinite input; NoValueError reports an anomaly beyond the parabola or a nonfinite result.
 func ParabolicMeanFromTrue[T Float](trueAnomaly T) (T, error) {
 	if err := checkFinite("true_anomaly", trueAnomaly); err != nil {
 		return 0, err
@@ -129,10 +116,7 @@ func ParabolicMeanFromTrue[T Float](trueAnomaly T) (T, error) {
 	return value(copysign(d*(1+T(d*d/3)), trueAnomaly))
 }
 
-// TrueFromMean solves the elliptic, Barker, or hyperbolic equation according
-// to e and converts to true anomaly in radians. M is radians for an ellipse
-// and dimensionless otherwise. InvalidInputError names invalid arguments;
-// NoConvergenceError reports iteration failure, NoValueError a nonfinite result.
+// TrueFromMean solves the elliptic, Barker, or hyperbolic equation according to e and converts to true anomaly in radians. M is radians for an ellipse and dimensionless otherwise. InvalidInputError names invalid arguments; NoConvergenceError reports iteration failure, NoValueError a nonfinite result.
 func TrueFromMean[T Float](meanAnomaly T, e T) (T, error) {
 	if err := firstError(checkFinite("mean_anomaly", meanAnomaly), checkSpeed("e", e)); err != nil {
 		return 0, err
@@ -180,10 +164,7 @@ func meanAndMotion[T Float](p, e, nu, mu T) (T, T, error) {
 	return mean, n, err
 }
 
-// TimeOfFlight returns (M2-M1)/n in t, reduced to [0,period) for an ellipse.
-// p uses L, e is dimensionless, nu1/nu2 radians, and mu L³/t².
-// InvalidInputError checks p,e,mu,nu1,nu2 in that order; NoValueError reports
-// an unreachable anomaly or nonfinite arithmetic.
+// TimeOfFlight returns (M2-M1)/n in t, reduced to [0,period) for an ellipse. p uses L, e is dimensionless, nu1/nu2 radians, and mu L³/t². InvalidInputError checks p,e,mu,nu1,nu2 in that order; NoValueError reports an unreachable anomaly or nonfinite arithmetic.
 func TimeOfFlight[T Float](p T, e T, nu1 T, nu2 T, mu T) (T, error) {
 	if err := firstError(checkConic(p, e, mu), checkFinite("nu1", nu1), checkFinite("nu2", nu2)); err != nil {
 		return 0, err
@@ -208,10 +189,7 @@ func TimeOfFlight[T Float](p T, e T, nu1 T, nu2 T, mu T) (T, error) {
 	return value(t)
 }
 
-// TrueAtTime solves M=M0+n dt and returns true anomaly in (-pi,pi] radians.
-// p uses L, dt t and mu L³/t². InvalidInputError checks p,e,mu,nu0,dt;
-// NoValueError reports unreachable/nonfinite values and NoConvergenceError
-// reports the Kepler iteration limit.
+// TrueAtTime solves M=M0+n dt and returns true anomaly in (-pi,pi] radians. p uses L, dt t and mu L³/t². InvalidInputError checks p,e,mu,nu0,dt; NoValueError reports unreachable/nonfinite values and NoConvergenceError reports the Kepler iteration limit.
 func TrueAtTime[T Float](p T, e T, nu0 T, dt T, mu T) (T, error) {
 	if err := firstError(checkConic(p, e, mu), checkFinite("nu0", nu0), checkFinite("dt", dt)); err != nil {
 		return 0, err
@@ -230,4 +208,11 @@ func TrueAtTime[T Float](p T, e T, nu0 T, dt T, mu T) (T, error) {
 		wrapped += tau
 	}
 	return value(wrapped)
+}
+
+func maxKeplerValue[T Float]() T {
+	if is32[T]() {
+		return T(math.MaxFloat32)
+	}
+	return fromF64[T](math.MaxFloat64)
 }
