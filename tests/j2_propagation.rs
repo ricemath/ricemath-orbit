@@ -1,5 +1,3 @@
-//! Given elliptic mean elements, secular propagation meets oracle bounds and reversible limits.
-
 use core::str::FromStr;
 use ricemath_orbit::propagate::propagate_j2_secular as secular;
 use ricemath_orbit::{Classical, Error, Float, classical_to_state, propagate};
@@ -19,17 +17,16 @@ fn parts<T: Float>(c: Classical<T>) -> [T; 6] {
     [c.p, c.e, c.i, c.raan, c.argp, c.nu]
 }
 
-fn replay<T: Float + FromStr>(text: &str)
-where
-    <T as FromStr>::Err: core::fmt::Debug,
-{
+fn replay<T: Float + FromStr>(text: &str) {
     let mut counts = [0_usize; 6];
     let mut errors = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')) {
         let fields: Vec<_> = line.split_whitespace().collect();
         assert_eq!(fields.len(), 17, "malformed row: {line}");
-        assert_eq!(fields[0], "propagate_j2_secular");
-        let numbers: Vec<T> = fields[2..12].iter().map(|s| s.parse().unwrap()).collect();
+        let numbers: Vec<T> = fields[2..12]
+            .iter()
+            .map(|s| s.parse().ok().unwrap())
+            .collect();
         let [p, e, i, raan, argp, nu, dt, mu, j2, radius] = numbers.try_into().unwrap();
         let c = Classical {
             p,

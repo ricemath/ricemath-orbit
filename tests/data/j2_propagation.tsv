@@ -4,7 +4,6 @@
 # date: 2026-12-01; precision: 60 digits; O: mpmath findroot; X: mpmath bisection
 # bound: abs(y-o) <= k eps scale; scale = abs(o) + sum abs(ai doi/dai); k = 128
 # eps: 2^-52 (f64), 2^-23 (f32); scale zero requires exact output
-# arguments: p e i raan argp nu dt mu j2 r_eq; variant = output field
 # function	variant	p	e	i	raan	argp	nu	dt	mu	j2	r_eq	error	o	scale	k	x
 propagate_j2_secular	p	6697.04385	0.0	0.0	-7.3	8.4	-0.7	-272712.9106950404	398600.4418	0.0	6378.137	-	6697.043850000000020372681319713592529296875	13394.087700000000040745362639427185058593774953787585418221416778	128	6697.043850000000020372681319713592529296875
 propagate_j2_secular	e	6697.04385	0.0	0.0	-7.3	8.4	-0.7	-272712.9106950404	398600.4418	0.0	6378.137	-	0.0	0.0	128	0.0
