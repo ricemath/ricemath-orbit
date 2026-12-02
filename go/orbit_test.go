@@ -35,13 +35,12 @@ func TestVersionAndModule(t *testing.T) {
 
 func TestErrors(t *testing.T) {
 	cases := []struct {
-		err      error
-		sentinel error
-		text     string
+		err  error
+		text string
 	}{
-		{&InvalidInputError{Name: "e", Reason: "outside domain"}, ErrInvalidInput, "invalid input e: outside domain"},
-		{&NoValueError{Reason: "overflow"}, ErrNoValue, "no value: overflow"},
-		{&NoConvergenceError{Reason: "iteration limit"}, ErrNoConvergence, "no convergence: iteration limit"},
+		{&InvalidInputError{Name: "e", Reason: "outside domain"}, "invalid input e: outside domain"},
+		{&NoValueError{Reason: "overflow"}, "no value: overflow"},
+		{&NoConvergenceError{Reason: "iteration limit"}, "no convergence: iteration limit"},
 	}
 	for i, tc := range cases {
 		t.Run(tc.text, func(t *testing.T) {
