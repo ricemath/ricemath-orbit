@@ -1,0 +1,90 @@
+package orbit
+
+import "math"
+
+func checkSpeed[T Float](name string, v T) error {
+	return inputError(isFinite(v) && v >= 0, name, "must be finite and at least 0")
+}
+
+func checkAngle[T Float](angle T) error {
+	return inputError(isFinite(angle) && angle >= 0 && float64(angle) <= math.Pi, "angle", "must be finite and in [0, pi]")
+}
+
+func finiteHohmann[T Float](h Hohmann[T]) (Hohmann[T], error) {
+	return h, finiteResults(h.Dv1, h.Dv2, h.Tof)
+}
+
+// NewHohmann returns the two burns sqrt(mu/r) d/(1+q), d=(r2-r1)/(r1+r2), q=sqrt(2 rOther/(r1+r2)), and half-period pi a sqrt(a/mu), a=(r1+r2)/2. Radii use L, mu L³/t², burns L/t and time t. InvalidInputError names invalid positive inputs; NoValueError reports a nonfinite result.
+func NewHohmann[T Float](r1 T, r2 T, mu T) (Hohmann[T], error) {
+	if err := firstError(checkPositive("r1", r1), checkPositive("r2", r2), checkPositive("mu", mu)); err != nil {
+		return Hohmann[T]{}, err
+	}
+	s := r1 + r2
+	qTo, qFrom := sqrt(2*r2/s), sqrt(2*r1/s)
+	return finiteHohmann(Hohmann[T]{sqrt(mu/r1) * ((r2 - r1) / s) / (qTo + 1), sqrt(mu/r2) * ((r2 - r1) / s) / (1 + qFrom), T(math.Pi) * T(s*.5) * sqrt(T(s*.5)/mu)})
+}
+
+// Bielliptic returns the three vis-viva burns through apoapsis rb and the sum of the two half-periods. Radii use L, mu L³/t², burns L/t and time t. InvalidInputError names nonpositive inputs or rb<max(r1,r2); NoValueError reports a nonfinite result.
+func Bielliptic[T Float](r1 T, rb T, r2 T, mu T) (BiElliptic[T], error) {
+	if err := firstError(checkPositive("r1", r1), checkPositive("rb", rb), checkPositive("r2", r2), checkPositive("mu", mu)); err != nil {
+		return BiElliptic[T]{}, err
+	}
+	if rb < fmax(r1, r2) {
+		return BiElliptic[T]{}, invalid("rb", "must be at least the larger of r1 and r2")
+	}
+	dv1 := sqrt(mu/r1) * ((rb - r1) / (r1 + rb)) / (sqrt(2*rb/(r1+rb)) + 1)
+	x, y := r2/(r2+rb), r1/(r1+rb)
+	gap := rb * (r2 - r1) / ((r2 + rb) * (r1 + rb))
+	dv2 := sqrt(2*mu/rb) * gap / (sqrt(x) + sqrt(y))
+	qRb := sqrt(2 * rb / (r2 + rb))
+	dv3 := -(sqrt(mu/r2) * (rb - r2) / (r2 + rb) / (1 + qRb))
+	a1, a2 := (r1+rb)*.5, (r2+rb)*.5
+	b := BiElliptic[T]{dv1, dv2, dv3, T(math.Pi) * (T(a1*sqrt(a1/mu)) + T(a2*sqrt(a2/mu)))}
+	return b, finiteResults(b.Dv1, b.Dv2, b.Dv3, b.Tof)
+}
+
+// PlaneChange returns 2 v sin(angle/2) in L/t for v in L/t and angle in radians. InvalidInputError reports invalid speed or angle outside [0,pi]; NoValueError reports a nonfinite result.
+func PlaneChange[T Float](v T, angle T) (T, error) {
+	err := firstError(checkSpeed("v", v), checkAngle(angle))
+	return checkedValue(2*v*sin(angle*.5), err)
+}
+
+// CombinedPlaneChange returns hypot(v1-v2,2 sqrt(v1 v2) sin(angle/2)) in L/t. Speeds use L/t and angle radians. InvalidInputError reports invalid speeds or angle outside [0,pi]; NoValueError reports a nonfinite result.
+func CombinedPlaneChange[T Float](v1 T, v2 T, angle T) (T, error) {
+	err := firstError(checkSpeed("v1", v1), checkSpeed("v2", v2), checkAngle(angle))
+	lateral := 2 * sqrt(v1*v2) * sin(angle*.5)
+	return checkedValue(hypot(v1-v2, lateral), err)
+}
+
+// DepartureDeltaV returns sqrt(vInf²+2 mu/r)-sqrt(mu/r), evaluated as a quotient, in L/t. r uses L, vInf L/t and mu L³/t². InvalidInputError names invalid inputs; NoValueError reports a nonfinite result.
+func DepartureDeltaV[T Float](r T, vInf T, mu T) (T, error) {
+	err := firstError(checkPositive("r", r), checkSpeed("v_inf", vInf), checkPositive("mu", mu))
+	circular := sqrt(mu / r)
+	hyperbolic := hypot(vInf, sqrt(T(2))*circular)
+	ratio := circular / hyperbolic
+	return checkedValue((T(vInf*(vInf/hyperbolic))+T(circular*ratio))/(1+ratio), err)
+}
+
+// Phasing returns equal burn magnitudes for a circular phasing orbit, using gap=expm1(-2/3 log1p(-phase/(2 pi revs))) and dv=vc |gap|/(sqrt(1-gap)+1). r uses L, phase radians, mu L³/t²; burns use L/t and time t. InvalidInputError reports invalid arguments or nonpositive period/apsis; NoValueError reports a nonfinite result.
+func Phasing[T Float](r T, phase T, revs uint32, mu T) (Hohmann[T], error) {
+	if err := firstError(checkPositive("r", r), inputError(isFinite(phase) && float64(abs(phase)) < 2*math.Pi, "phase", "must be finite and have magnitude below 2 pi"), inputError(revs > 0, "revs", "must be greater than 0"), checkPositive("mu", mu)); err != nil {
+		return Hohmann[T]{}, err
+	}
+	turns := T(T(revs>>16)*256*256) + T(revs&65535)
+	fraction := -phase / (T(2*math.Pi) * turns)
+	gap := expM1(-(T(2) / 3) * ln1p(fraction))
+	if fraction <= -1 || gap >= 1 {
+		return Hohmann[T]{}, invalid("phase", "period and other apsis must be positive")
+	}
+	circular := sqrt(mu / r)
+	dv := circular * abs(gap) / (sqrt(1-gap) + 1)
+	tof := (T(T(2*math.Pi)*turns) - phase) * r / circular
+	return finiteHohmann(Hohmann[T]{dv, dv, tof})
+}
+
+// RendezvousPhaseAngle returns -pi expm1(3/2 log1p((r1-r2)/(2 r2))) in radians. Radii use L and mu L³/t². InvalidInputError names nonpositive/nonfinite inputs; NoValueError reports a nonfinite result.
+func RendezvousPhaseAngle[T Float](r1 T, r2 T, mu T) (T, error) {
+	err := firstError(checkPositive("r1", r1), checkPositive("r2", r2), checkPositive("mu", mu))
+	offset := ((r1 - r2) / r2) * .5
+	return checkedValue(-T(math.Pi)*expM1((1+.5)*ln1p(offset)), err)
+}
