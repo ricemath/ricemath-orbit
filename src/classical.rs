@@ -483,7 +483,9 @@ pub fn true_at_radius<T: Float>(p: T, e: T, r: T) -> Result<T, Error> {
     check_conic_e(e)?;
     check_positive("r", r)?;
     if e == T::ZERO {
-        return Err(no_value("a circle does not determine a true anomaly from radius"));
+        return Err(no_value(
+            "a circle does not determine a true anomaly from radius",
+        ));
     }
     let cosine = value((p / r - T::ONE) / e)?;
     if cosine.abs() > T::ONE {

@@ -11,8 +11,10 @@ import numpy as np
 import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("formulas", pathlib.Path(__file__).with_name("formulas.py"))
-assert SPEC is not None and SPEC.loader is not None
+SPEC = importlib.util.spec_from_file_location(
+    "formulas", pathlib.Path(__file__).with_name("formulas.py"))
+assert SPEC is not None
+assert SPEC.loader is not None
 FORMULAS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(FORMULAS)
 NAMES = ("flight_path_angle", "radius_at_true", "speed_at_true", "true_at_radius")
@@ -99,8 +101,8 @@ def errors() -> list[str]:
 def generate(date: str, *, single: bool) -> None:
     """Round inputs to the target type before evaluating the independent routes."""
     output = [f"# gen_conic_point.py version 1; date {date}",
-              f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; scipy {scipy.__version__}",
+              (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+              f"numpy {np.__version__}; scipy {scipy.__version__}"),
               "# O/S: 60 digits; S: classical Cartesian state norms and dot/cross angles",
               "# X: numpy float64; absent if farther than 1e-6 scale from O",
               "# bound: abs(y-o) <= k eps scale; k=32; eps=2^-52 (f64), 2^-23 (f32)",
