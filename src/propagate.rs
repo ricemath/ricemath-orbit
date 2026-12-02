@@ -426,5 +426,9 @@ fn secular_signed_angle<T: Float>(angle: T) -> Result<T, Error> {
 fn secular_positive_angle<T: Float>(angle: T) -> Result<T, Error> {
     let signed = secular_signed_angle(angle)?;
     let positive = signed + if signed < T::ZERO { T::TAU } else { T::ZERO };
-    Ok(if positive >= T::TAU { T::ZERO } else { positive })
+    Ok(if positive >= T::TAU {
+        T::ZERO
+    } else {
+        positive
+    })
 }
