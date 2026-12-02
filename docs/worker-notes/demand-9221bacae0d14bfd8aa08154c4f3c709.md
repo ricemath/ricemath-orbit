@@ -3,3 +3,4 @@ I will preserve numerical behavior and required replay coverage while reducing d
 Only the two Lambert Go files will change, apart from this required work record.
 I will run focused race tests and the declared project gate.
 The index is empty; direct inspection found repeated scalar error handling and endpoint validation. Consolidating those first.
+- 2026-12-02T20:52:28Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-9221bacae0d14bfd8aa08154c4f3c709.md, go/lambert.go, go/lambert_test.go.
