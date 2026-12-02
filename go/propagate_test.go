@@ -266,7 +266,7 @@ func universalErrors[T Float](t *testing.T) {
 	}
 	largest, smallest := T(math.MaxFloat32), T(math.SmallestNonzeroFloat32)
 	if !is32[T]() {
-		largest, smallest = T(math.MaxFloat64), T(math.SmallestNonzeroFloat64)
+		largest, smallest = fromF64[T](math.MaxFloat64), fromF64[T](math.SmallestNonzeroFloat64)
 	}
 	for _, a := range [][5]T{{1, largest, 0, 1, smallest}, {1, 0, 1, largest, largest}, {smallest, 0, 0, 1, 1}} {
 		_, err := UniversalAnomaly(a[0], a[1], a[2], a[3], a[4])
