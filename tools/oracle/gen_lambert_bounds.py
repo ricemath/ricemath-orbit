@@ -64,9 +64,7 @@ def cases(dtype: Callable) -> list[tuple[list[mp.mpf], bool, str]]:
             raw = [1, 0, 0, radius * mp.cos(angle),
                    radius * mp.sin(angle) * mp.mpf("0.8"),
                    radius * mp.sin(angle) * mp.mpf("0.6"), mp.mpf("1.3")]
-            # Alternate the sign of z angular momentum, retaining tilted transfer planes.
-            if index % 2:
-                raw[4] = -raw[4]
+            raw[4] *= (-1)**(index % 2)  # Alternate angular momentum in tilted planes.
             args = [mp.mpf(float(dtype(v))) for v in raw]
             result.extend((args, prograde, "-") for prograde in (True, False))
 
@@ -95,17 +93,15 @@ def generate(dtype: Callable) -> list[str]:
             for function, field in (fields[0], fields[2]):
                 rows.append("\t".join([function, field, *geometry, error, "-", "-", "128", "-"]))
             continue
-        values = defining(args, prograde=prograde)
-        cross = universal(args, prograde=prograde)
+        values, cross = defining(args, prograde=prograde), universal(args, prograde=prograde)
         # C13: |o| plus relative-input central differences of route O.
         condition = [abs(v) for v in values]
         delta = mp.mpf("1e-20")
         for index, arg in enumerate(args):
             plus, minus = args.copy(), args.copy()
             plus[index], minus[index] = arg * (1 + delta), arg * (1 - delta)
-            upper = defining(plus, prograde=prograde)
-            lower = defining(minus, prograde=prograde)
-            for j, (a, b) in enumerate(zip(upper, lower, strict=True)):
+            pair = (defining(plus, prograde=prograde), defining(minus, prograde=prograde))
+            for j, (a, b) in enumerate(zip(*pair, strict=True)):
                 condition[j] += abs((a - b) / (2 * delta))
         for (function, field), o, scale, x in zip(fields, values, condition, cross, strict=True):
             assert abs(o - x) <= mp.mpf("1e-40") * scale, (args, o, x)
