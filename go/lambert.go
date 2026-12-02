@@ -260,7 +260,7 @@ func lambertVelocities[T Float](r1, r2 [3]T, mu T, b lambertGeometry[T], psi, y 
 		v2 = Sub(Scale(1-y/b.n2, r2), r1)
 		v1, v2 = divideVector(v1, g), divideVector(v2, g)
 	}
-	return Lambert[T]{V1: v1, V2: v2}, firstError(finiteResults(v1[0], v1[1], v1[2]), finiteResults(v2[0], v2[1], v2[2]))
+	return Lambert[T]{V1: v1, V2: v2}, finiteResults(v1[0], v1[1], v1[2], v2[0], v2[1], v2[2])
 }
 
 // LambertMinEnergy returns a_m=s/2 in L, t_m=a_m*sqrt(a_m/mu)*(delta+sin(delta)) in t (short direction).
