@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import pathlib
 import platform
-from collections.abc import Iterator
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
 import scipy
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FUNCTIONS = (
@@ -30,7 +33,7 @@ def gap(x: mp.mpf) -> mp.mpf:
     return (x + mp.pi) % (2 * mp.pi) - mp.pi
 
 
-def root(residual: object, low: mp.mpf, high: mp.mpf) -> mp.mpf:
+def root(residual: Callable[[mp.mpf], mp.mpf], low: mp.mpf, high: mp.mpf) -> mp.mpf:
     """Solve a monotone equation with mpmath at 60 digits."""
     return mp.findroot(residual, (low, high), solver="illinois", tol=mp.mpf("1e-57"))
 
