@@ -1,0 +1,398 @@
+//! Compare the exported ABI with the core on all fixture rows and invalid inputs.
+#[cfg(test)]
+mod tests {
+    use core::{ffi::c_char, ptr};
+    use ricemath_orbit::{Error, Float};
+    use ricemath_orbit_capi::*;
+    use std::collections::BTreeSet;
+
+    trait Number: Float + core::str::FromStr {
+        fn bits(self) -> u64;
+    }
+    impl Number for f64 {
+        fn bits(self) -> u64 {
+            self.to_bits()
+        }
+    }
+    impl Number for f32 {
+        fn bits(self) -> u64 {
+            u64::from(self.to_bits())
+        }
+    }
+    trait Output: Copy {
+        fn marker() -> Self;
+        fn bits(self) -> Vec<u64>;
+    }
+    impl<T: Number> Output for T {
+        fn marker() -> Self {
+            T::from(123)
+        }
+        fn bits(self) -> Vec<u64> {
+            vec![Number::bits(self)]
+        }
+    }
+    macro_rules! output {
+    ($($ty:ident)::+, $($field:ident),+) => {
+        impl<T: Number> Output for $($ty)::+<T> {
+            fn marker() -> Self { Self { $($field: T::from(123)),+ } }
+            fn bits(self) -> Vec<u64> { vec![$(Number::bits(self.$field)),+] }
+        }
+    };
+    ($($ty:ident)::+; $x:ident, $y:ident) => {
+        impl<T: Number> Output for $($ty)::+<T> {
+            fn marker() -> Self { Self { $x: [T::from(123); 3], $y: [T::from(123); 3] } }
+            fn bits(self) -> Vec<u64> { self.$x.into_iter().chain(self.$y).map(Number::bits).collect() }
+        }
+    };
+}
+    output!(RmOrbitState; r, v);
+    output!(RmOrbitLambert; v1, v2);
+    output!(RmOrbitClassical, p, e, i, raan, argp, nu);
+    output!(RmOrbitEquinoctial, p, f, g, h, k, l);
+    output!(RmOrbitHohmann, dv1, dv2, tof);
+    output!(RmOrbitBiElliptic, dv1, dv2, dv3, tof);
+    output!(RmOrbitJ2Rates, raan_dot, argp_dot, mean_anomaly_dot);
+    output!(ricemath_orbit::State; r, v);
+    output!(ricemath_orbit::Lambert; v1, v2);
+    output!(ricemath_orbit::Classical, p, e, i, raan, argp, nu);
+    output!(ricemath_orbit::Equinoctial, p, f, g, h, k, l);
+    output!(ricemath_orbit::Hohmann, dv1, dv2, tof);
+    output!(ricemath_orbit::BiElliptic, dv1, dv2, dv3, tof);
+    output!(
+        ricemath_orbit::J2Rates,
+        raan_dot,
+        argp_dot,
+        mean_anomaly_dot
+    );
+    fn state<T: Copy>(a: &[T]) -> RmOrbitState<T> {
+        RmOrbitState {
+            r: [a[0], a[1], a[2]],
+            v: [a[3], a[4], a[5]],
+        }
+    }
+    macro_rules! elements {
+        ($make:ident, $ty:ident; $($field:ident: $index:literal),+) => {
+            fn $make<T: Copy>(a: &[T]) -> $ty<T> { $ty { $($field: a[$index]),+ } }
+        };
+    }
+    elements!(classical, RmOrbitClassical; p: 0, e: 1, i: 2, raan: 3, argp: 4, nu: 5);
+    elements!(equinoctial, RmOrbitEquinoctial; p: 0, f: 1, g: 2, h: 3, k: 4, l: 5);
+    fn text<const N: usize>(s: &str) -> [c_char; N] {
+        let mut out = [0; N];
+        for (dest, byte) in out.iter_mut().zip(s.bytes()) {
+            *dest = c_char::from_ne_bytes([byte]);
+        }
+        out
+    }
+    fn detail(code: i32, field: &str, reason: &str) -> RmOrbitErrorDetail {
+        RmOrbitErrorDetail {
+            code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: text(field),
+            reason: text(reason),
+        }
+    }
+    fn offset(position: usize) -> i32 {
+        256 * (i32::try_from(position).unwrap() + 1)
+    }
+    struct Observation {
+        core: Result<Vec<u64>, Error>,
+        code: i32,
+        bits: Vec<u64>,
+        marker: Vec<u64>,
+        detail: RmOrbitErrorDetail,
+        fields: Vec<(&'static str, usize)>,
+        pointers: Vec<(&'static str, usize)>,
+    }
+    fn observe<O: Output>(
+        result: Result<Vec<u64>, Error>,
+        fields: Vec<(&'static str, usize)>,
+        pointers: Vec<(&'static str, usize)>,
+        null: Option<usize>,
+        no_detail: bool,
+        call: impl FnOnce(*mut O, *mut RmOrbitErrorDetail) -> i32,
+    ) -> Observation {
+        let mut out = O::marker();
+        let mut d = RmOrbitErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: 1,
+            found: 2,
+            index: 3,
+            expected_value: 4.0,
+            found_value: 5.0,
+            field: [1; 32],
+            reason: [1; 128],
+        };
+        let code = call(
+            if null == Some(pointers.last().unwrap().1) {
+                ptr::null_mut()
+            } else {
+                &raw mut out
+            },
+            if no_detail {
+                ptr::null_mut()
+            } else {
+                &raw mut d
+            },
+        );
+        Observation {
+            core: result,
+            code,
+            bits: out.bits(),
+            marker: O::marker().bits(),
+            detail: d,
+            fields,
+            pointers,
+        }
+    }
+    impl Observation {
+        fn expected(&self) -> RmOrbitErrorDetail {
+            match &self.core {
+                Ok(_) => detail(0, "", ""),
+                Err(e) => {
+                    let names: Vec<_> = self.fields.iter().map(|(n, _)| *n).collect();
+                    let mut d = fault_of(e, &names).detail();
+                    d.code = match e {
+                        Error::InvalidInput { name, .. } => {
+                            1 + self
+                                .fields
+                                .iter()
+                                .find(|(n, _)| n == name)
+                                .map_or(0, |(_, p)| offset(*p))
+                        }
+                        Error::NoValue { .. } => 2,
+                        Error::NoConvergence { .. } => 3,
+                        _ => 6,
+                    };
+                    d
+                }
+            }
+        }
+        fn matches(&self, expected: &RmOrbitErrorDetail, no_detail: bool) -> bool {
+            let bits = match &self.core {
+                Ok(bits) if expected.code == 0 => bits,
+                _ => &self.marker,
+            };
+            self.code == expected.code
+                && (no_detail
+                    || (self.detail == *expected
+                        && self.detail.expected_value.to_bits()
+                            == expected.expected_value.to_bits()
+                        && self.detail.found_value.to_bits() == expected.found_value.to_bits()))
+                && self.bits == *bits
+        }
+    }
+    struct Row<'a> {
+        function: &'a str,
+        variant: &'a str,
+        args: Vec<&'a str>,
+        error: &'a str,
+    }
+    fn rows(source: &str) -> Vec<Row<'_>> {
+        let mut lines = source.lines().filter(|l| !l.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+        let col = |name: &str| columns.iter().position(|c| *c == name).unwrap();
+        lines
+            .map(|line| {
+                let cells: Vec<_> = line.split('\t').collect();
+                Row {
+                    function: cells[col("function")],
+                    variant: cells[col("variant")],
+                    error: cells[col("error")],
+                    args: (1..=8)
+                        .map(|i| cells[col(&format!("a{i}"))])
+                        .filter(|s| *s != "-")
+                        .collect(),
+                }
+            })
+            .collect()
+    }
+    macro_rules! core_arg {
+        (direction, $v:ident) => {
+            ricemath_orbit_capi::direction($v)?
+        };
+        (value, $v:ident) => {
+            $v
+        };
+        ($kind:ident, $v:ident) => {
+            $v.into()
+        };
+    }
+    macro_rules! c_arg {
+        (pointer, $v:ident, $null:ident, $pos:expr) => {
+            if $null == Some($pos) {
+                ptr::null()
+            } else {
+                &$v
+            }
+        };
+        ($kind:ident, $v:ident, $null:ident, $pos:expr) => {
+            $v
+        };
+    }
+    macro_rules! select {
+        (wide, $wide:ident, $narrow:ident) => {
+            $wide
+        };
+        (narrow, $wide:ident, $narrow:ident) => {
+            $narrow
+        };
+    }
+    macro_rules! dispatch {
+    ($precision:ident, $a:ident, $dir:ident; $( $core:path, $wide:ident, $narrow:ident, $out:ty; $( $param:ident: $kind:ident($expr:expr) [$($field:literal),*] ),+ ; )*) => {
+        fn run(row: &Row<'_>, $a: &[Scalar], null: Option<usize>, $dir: i32, no_detail: bool) -> Observation {
+            match row.function {
+                $(name if name == stringify!($wide).trim_start_matches("rm_orbit_") => {
+                    use $core as function;
+                    $(let $param = $expr;)+
+                    let names = [$(stringify!($param)),+];
+                    let fields = [ $(&[$($field),*][..]),+ ].into_iter().enumerate().flat_map(|(p, fs)| fs.iter().map(move |f| (*f, p))).collect();
+                    let mut pointers: Vec<_> = [$(stringify!($kind)),+].into_iter().enumerate().filter(|(_, k)| *k == "pointer").map(|(p, _)| (names[p], p)).collect();
+                    pointers.push(("out", names.len()));
+                    let call_core = || function::<Scalar>($(core_arg!($kind, $param)),+);
+                    let result = call_core().map(Output::bits);
+                    observe::<$out>(result, fields, pointers, null, no_detail, |out, d| {
+                        // SAFETY: objects are live and aligned or tested nulls; detail is disjoint.
+                        unsafe { select!($precision, $wide, $narrow)($(c_arg!($kind, $param, null, names.iter().position(|n| *n == stringify!($param)).unwrap())),+, out, d) }
+                    })
+                },)*
+                _ => panic!("unknown fixture function {}", row.function),
+            }
+        }
+    };
+}
+
+    macro_rules! functions {
+    ($precision:ident) => { dispatch! { $precision, inputs, dir;
+        ricemath_orbit::anomaly::true_from_eccentric, rm_orbit_true_from_eccentric, rm_orbit_true_from_eccentric_f32, Scalar; eccentric_anomaly: value(inputs[0]) ["eccentric_anomaly"], e: value(inputs[1]) ["e"];
+        ricemath_orbit::anomaly::eccentric_from_true, rm_orbit_eccentric_from_true, rm_orbit_eccentric_from_true_f32, Scalar; true_anomaly: value(inputs[0]) ["true_anomaly"], e: value(inputs[1]) ["e"];
+        ricemath_orbit::anomaly::mean_from_eccentric, rm_orbit_mean_from_eccentric, rm_orbit_mean_from_eccentric_f32, Scalar; eccentric_anomaly: value(inputs[0]) ["eccentric_anomaly"], e: value(inputs[1]) ["e"];
+        ricemath_orbit::anomaly::true_from_hyperbolic, rm_orbit_true_from_hyperbolic, rm_orbit_true_from_hyperbolic_f32, Scalar; hyperbolic_anomaly: value(inputs[0]) ["hyperbolic_anomaly"], e: value(inputs[1]) ["e"];
+        ricemath_orbit::anomaly::hyperbolic_from_true, rm_orbit_hyperbolic_from_true, rm_orbit_hyperbolic_from_true_f32, Scalar; true_anomaly: value(inputs[0]) ["true_anomaly"], e: value(inputs[1]) ["e"];
+        ricemath_orbit::anomaly::mean_from_hyperbolic, rm_orbit_mean_from_hyperbolic, rm_orbit_mean_from_hyperbolic_f32, Scalar; hyperbolic_anomaly: value(inputs[0]) ["hyperbolic_anomaly"], e: value(inputs[1]) ["e"];
+        ricemath_orbit::kepler::eccentric_from_mean, rm_orbit_eccentric_from_mean, rm_orbit_eccentric_from_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"], e: value(inputs[1]) ["e"];
+        ricemath_orbit::kepler::hyperbolic_from_mean, rm_orbit_hyperbolic_from_mean, rm_orbit_hyperbolic_from_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"], e: value(inputs[1]) ["e"];
+        ricemath_orbit::kepler::true_from_parabolic_mean, rm_orbit_true_from_parabolic_mean, rm_orbit_true_from_parabolic_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"];
+        ricemath_orbit::kepler::parabolic_mean_from_true, rm_orbit_parabolic_mean_from_true, rm_orbit_parabolic_mean_from_true_f32, Scalar; true_anomaly: value(inputs[0]) ["true_anomaly"];
+        ricemath_orbit::kepler::true_from_mean, rm_orbit_true_from_mean, rm_orbit_true_from_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"], e: value(inputs[1]) ["e"];
+        ricemath_orbit::stumpff::stumpff_c2, rm_orbit_stumpff_c2, rm_orbit_stumpff_c2_f32, Scalar; psi: value(inputs[0]) ["psi"];
+        ricemath_orbit::stumpff::stumpff_c3, rm_orbit_stumpff_c3, rm_orbit_stumpff_c3_f32, Scalar; psi: value(inputs[0]) ["psi"];
+        ricemath_orbit::classical::classical_to_state, rm_orbit_classical_to_state, rm_orbit_classical_to_state_f32, RmOrbitState<Scalar>; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"], mu: value(inputs[6]) ["mu"];
+        ricemath_orbit::classical::state_to_classical, rm_orbit_state_to_classical, rm_orbit_state_to_classical_f32, RmOrbitClassical<Scalar>; state: pointer(state(inputs)) ["r", "r", "r", "v", "v", "v"], mu: value(inputs[6]) ["mu"];
+        ricemath_orbit::equinoctial::equinoctial_to_state, rm_orbit_equinoctial_to_state, rm_orbit_equinoctial_to_state_f32, RmOrbitState<Scalar>; elements: pointer(equinoctial(inputs)) ["p", "f", "g", "h", "k", "l"], mu: value(inputs[6]) ["mu"];
+        ricemath_orbit::equinoctial::state_to_equinoctial, rm_orbit_state_to_equinoctial, rm_orbit_state_to_equinoctial_f32, RmOrbitEquinoctial<Scalar>; state: pointer(state(inputs)) ["r", "r", "r", "v", "v", "v"], mu: value(inputs[6]) ["mu"];
+        ricemath_orbit::equinoctial::classical_to_equinoctial, rm_orbit_classical_to_equinoctial, rm_orbit_classical_to_equinoctial_f32, RmOrbitEquinoctial<Scalar>; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"];
+        ricemath_orbit::equinoctial::equinoctial_to_classical, rm_orbit_equinoctial_to_classical, rm_orbit_equinoctial_to_classical_f32, RmOrbitClassical<Scalar>; elements: pointer(equinoctial(inputs)) ["p", "f", "g", "h", "k", "l"];
+        ricemath_orbit::propagate::propagate, rm_orbit_propagate, rm_orbit_propagate_f32, RmOrbitState<Scalar>; state: pointer(state(inputs)) ["r", "r", "r", "v", "v", "v"], dt: value(inputs[6]) ["dt"], mu: value(inputs[7]) ["mu"];
+        ricemath_orbit::propagate::universal_anomaly, rm_orbit_universal_anomaly, rm_orbit_universal_anomaly_f32, Scalar; r0: value(inputs[0]) ["r0"], rv0: value(inputs[1]) ["rv0"], alpha: value(inputs[2]) ["alpha"], dt: value(inputs[3]) ["dt"], mu: value(inputs[4]) ["mu"];
+        ricemath_orbit::lambert::lambert, rm_orbit_lambert, rm_orbit_lambert_f32, RmOrbitLambert<Scalar>; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], tof: value(inputs[6]) ["tof"], mu: value(inputs[7]) ["mu"], direction: direction(dir) [];
+        ricemath_orbit::maneuver::hohmann, rm_orbit_hohmann, rm_orbit_hohmann_f32, RmOrbitHohmann<Scalar>; r1: value(inputs[0]) ["r1"], r2: value(inputs[1]) ["r2"], mu: value(inputs[2]) ["mu"];
+        ricemath_orbit::maneuver::bielliptic, rm_orbit_bielliptic, rm_orbit_bielliptic_f32, RmOrbitBiElliptic<Scalar>; r1: value(inputs[0]) ["r1"], rb: value(inputs[1]) ["rb"], r2: value(inputs[2]) ["r2"], mu: value(inputs[3]) ["mu"];
+        ricemath_orbit::maneuver::plane_change, rm_orbit_plane_change, rm_orbit_plane_change_f32, Scalar; v: value(inputs[0]) ["v"], angle: value(inputs[1]) ["angle"];
+        ricemath_orbit::maneuver::combined_plane_change, rm_orbit_combined_plane_change, rm_orbit_combined_plane_change_f32, Scalar; v1: value(inputs[0]) ["v1"], v2: value(inputs[1]) ["v2"], angle: value(inputs[2]) ["angle"];
+        ricemath_orbit::j2::j2_rates, rm_orbit_j2_rates, rm_orbit_j2_rates_f32, RmOrbitJ2Rates<Scalar>; a: value(inputs[0]) ["a"], e: value(inputs[1]) ["e"], i: value(inputs[2]) ["i"], mu: value(inputs[3]) ["mu"], j2: value(inputs[4]) ["j2"], r_eq: value(inputs[5]) ["r_eq"];
+        ricemath_orbit::j2::sun_synchronous_inclination, rm_orbit_sun_synchronous_inclination, rm_orbit_sun_synchronous_inclination_f32, Scalar; a: value(inputs[0]) ["a"], e: value(inputs[1]) ["e"], raan_dot: value(inputs[2]) ["raan_dot"], mu: value(inputs[3]) ["mu"], j2: value(inputs[4]) ["j2"], r_eq: value(inputs[5]) ["r_eq"];
+    } };
+}
+    macro_rules! precision {
+    ($module:ident, $t:ty, $precision:ident, $file:literal, $counts:expr) => {
+        mod $module {
+            use super::*;
+            type Scalar = $t;
+            functions!($precision);
+            fn args(row: &Row<'_>) -> Vec<Scalar> {
+                row.args.iter().map(|s| {
+                    s.parse::<f64>().unwrap();
+                    s.parse::<Scalar>().unwrap()
+                }).collect()
+            }
+            fn dir(row: &Row<'_>) -> i32 {
+                if row.variant.starts_with("retrograde/") { RM_ORBIT_DIRECTION_RETROGRADE } else { RM_ORBIT_DIRECTION_PROGRADE }
+            }
+            pub(super) fn replay() {
+                let start = std::time::Instant::now();
+                let rows = rows(include_str!($file));
+                let mut failures = Vec::new();
+                let mut errors = 0;
+                let mut names = BTreeSet::new();
+                for row in &rows {
+                    names.insert(row.function);
+                    let a = args(row);
+                    let got = run(row, &a, None, dir(row), false);
+                    let expected = got.expected();
+                    errors += usize::from(got.code != 0);
+                    let kind = if row.error.starts_with("InvalidInput:") { 1 } else if row.error == "NoValue" { 2 } else { 0 };
+                    let mut ok = got.matches(&expected, false) && rm_orbit_error_kind(got.code) == kind;
+                    if let Some(name) = row.error.strip_prefix("InvalidInput:") {
+                        ok &= matches!(&got.core, Err(Error::InvalidInput { name: actual, .. }) if *actual == name);
+                    }
+                    if expected.code != 0 {
+                        ok &= run(row, &a, None, dir(row), true).matches(&expected, true);
+                    }
+                    if !ok { failures.push(format!("{} {} {} {:?}: code {} expected {}", $file, row.function, row.variant, row.args, got.code, expected.code)); }
+                }
+                println!("{}: {} rows, {} errors, {} functions, {:.6} seconds", $file, rows.len(), errors, names.len(), start.elapsed().as_secs_f64());
+                assert!(failures.is_empty(), "{} differences:\n{}", failures.len(), failures.into_iter().take(20).collect::<Vec<_>>().join("\n"));
+                assert_eq!((rows.len(), errors, names.len()), $counts);
+            }
+            pub(super) fn input_checks() {
+                let start = std::time::Instant::now();
+                let rows = rows(include_str!($file));
+                let mut seen = BTreeSet::new();
+                for row in rows.iter().filter(|r| r.error == "-") {
+                    if !seen.insert(row.function) { continue; }
+                    let a = args(row);
+                    let valid = run(row, &a, None, dir(row), false);
+                    assert!(valid.core.is_ok(), "{} first valid row", row.function);
+                    for (i, &(field, position)) in valid.fields.iter().enumerate() {
+                        for bad in [Scalar::NAN, Scalar::INFINITY, Scalar::NEG_INFINITY] {
+                            let mut a = a.clone();
+                            a[i] = bad;
+                            let got = run(row, &a, None, dir(row), false);
+                            let expected = got.expected();
+                            assert_eq!(expected.code, 1 + offset(position), "{} {field}", row.function);
+                            assert_eq!(expected.field, text(field));
+                            assert!(got.matches(&expected, false), "{} {field} {bad:?}", row.function);
+                            assert!(run(row, &a, None, dir(row), true).matches(&expected, true));
+                        }
+                    }
+                    for &(field, position) in &valid.pointers {
+                        let got = run(row, &a, Some(position), dir(row), false);
+                        let expected = detail(4 + offset(position), field, "the pointer is null");
+                        assert!(got.matches(&expected, false), "{} null {field}", row.function);
+                        assert!(run(row, &a, Some(position), dir(row), true).matches(&expected, true));
+                    }
+                    if row.function == "lambert" {
+                        for bad in [-1, 2] {
+                            let got = run(row, &a, None, bad, false);
+                            assert!(got.matches(&detail(1281, "direction", "must be 0 (prograde) or 1 (retrograde)"), false));
+                        }
+                    }
+                }
+                assert_eq!(seen.len(), 28);
+                println!("{}: input checks {:.6} seconds", $file, start.elapsed().as_secs_f64());
+            }
+        }
+    };
+}
+    #[rustfmt::skip]
+    precision!(f64_checks, f64, wide, "../../tests/fixtures/values.tsv", (2791, 405, 28));
+    #[rustfmt::skip]
+    precision!(f32_checks, f32, narrow, "../../tests/fixtures/values_f32.tsv", (2776, 706, 28));
+    #[test]
+    fn replay() {
+        f64_checks::replay();
+        f32_checks::replay();
+    }
+    #[test]
+    fn input_checks() {
+        f64_checks::input_checks();
+        f32_checks::input_checks();
+    }
+}
