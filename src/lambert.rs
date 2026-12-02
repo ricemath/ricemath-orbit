@@ -455,3 +455,104 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
     }
     Ok(())
 }
+
+/// Semi-major axis and time of the minimum-energy zero-revolution transfer.
+///
+/// # Usage
+/// Returns `(a_m, t_m)` in `L, t` for positions in `L`, positive `mu` in `L^3/t^2`.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for invalid positions then `mu`, in argument order;
+/// [`Error::NoValue`] for collinear endpoints or unrepresentable values.
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::{Direction, lambert::{lambert_min_energy, lambert_parabolic_time}};
+/// let (axis, time) = lambert_min_energy([1.0_f64, 0.0, 0.0],
+///     [0.0, 1.0, 0.0], 1.0, Direction::Prograde).unwrap();
+/// let parabolic = lambert_parabolic_time([1.0, 0.0, 0.0],
+///     [0.0, 1.0, 0.0], 1.0, Direction::Prograde).unwrap();
+/// assert!(axis > 0.0 && time > parabolic && parabolic > 0.0);
+/// ```
+///
+/// # See also
+/// [`lambert_parabolic_time`] gives the zero-energy threshold; [`lambert`] gives velocities.
+pub fn lambert_min_energy<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    mu: T,
+    direction: Direction,
+) -> Result<(T, T), Error> {
+    let (s, difference, chord, short) = bound_geometry(r1, r2, mu, direction)?;
+    let axis = s * T::HALF;
+    // delta = pi - |beta| avoids asin near one and cancellation at tiny chords.
+    let delta = T::TWO * chord.sqrt().atan2(difference.sqrt());
+    let factor = if short {
+        delta + delta.sin()
+    } else {
+        T::TAU - delta - delta.sin()
+    };
+    let time = axis * (axis / mu).sqrt() * factor;
+    Ok((value(axis)?, value(time)?))
+}
+
+/// Flight time at the parabolic (zero-energy) transfer threshold.
+///
+/// # Usage
+/// Returns time in `t` for positions in `L`, positive `mu` in `L^3/t^2`.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for invalid positions then `mu`, in argument order;
+/// [`Error::NoValue`] for collinear endpoints or unrepresentable values.
+///
+/// # Examples
+/// See the runnable example of [`lambert_min_energy`], including the parabolic bound.
+///
+/// # See also
+/// [`lambert`] gives endpoint velocities; direction conventions match both bounds.
+pub fn lambert_parabolic_time<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    mu: T,
+    direction: Direction,
+) -> Result<T, Error> {
+    let (s, difference, chord, short) = bound_geometry(r1, r2, mu, direction)?;
+    let root_s = s.sqrt();
+    let root_d = difference.sqrt();
+    let numerator = if short {
+        // Factor the difference of cubes, using s-d=c without subtraction.
+        chord * ((s + root_s * root_d + difference) / (root_s + root_d))
+    } else {
+        s * root_s + difference * root_d
+    };
+    value(T::TWO.sqrt() * numerator / mu.sqrt() / T::from(3))
+}
+
+/// Semiperimeter, stable s-c, chord, and whether the transfer angle is below pi.
+fn bound_geometry<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    mu: T,
+    direction: Direction,
+) -> Result<(T, T, T, bool), Error> {
+    check_inputs(r1, r2, T::ONE, mu)?;
+    let (n1, n2) = (value(norm(r1))?, value(norm(r2))?);
+    let cr = cross(r1, r2);
+    let cr_norm = value(norm(cr))?;
+    if cr_norm == T::ZERO {
+        return Err(no_value("collinear positions do not fix a transfer plane"));
+    }
+    let [_, _, cr_z] = cr;
+    let product = value(dot(r1, r2))?;
+    let short = (cr_z >= T::ZERO) == (direction == Direction::Prograde);
+    let acute_half = cr_norm.atan2(product.abs()) * T::HALF;
+    let half_cos = if product < T::ZERO {
+        acute_half.sin()
+    } else {
+        acute_half.cos()
+    };
+    let chord = value(norm(sub(r2, r1)))?;
+    let perimeter = value(n1 + n2 + chord)?;
+    let difference = value(T::TWO * (n1 / perimeter) * half_cos * n2 * half_cos)?;
+    Ok((perimeter * T::HALF, difference, chord, short))
+}
