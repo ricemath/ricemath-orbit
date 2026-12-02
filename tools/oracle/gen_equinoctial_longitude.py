@@ -80,10 +80,12 @@ if __name__ == "__main__":
                 "# generator: tools/oracle/gen_equinoctial_longitude.py version 2",
                 (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                  f"numpy {np.__version__}; scipy {version('scipy')}"),
-                f"# date: {date}; precision: 60 digits; route O: equinoctial equation, mpmath findroot",
+                (f"# date: {date}; precision: 60 digits; "
+                 "route O: equinoctial equation, mpmath findroot"),
                 "# route X: classical anomaly chain at 60 digits; route P: Rust round trips",
                 "# bound: abs(wrapped(y-o)) <= k eps scale; eps = 2^-52 (f64), 2^-23 (f32)",
-                "# scale = abs(o) + sum abs(ai * do/dai); k = 64; error = InvalidInput argument name",
+                ("# scale = abs(o) + sum abs(ai * do/dai); k = 64; "
+                 "error = InvalidInput argument name"),
                 "# function\tf\tg\tangle\terror\to\tscale\tk\tx",
             ]
             for function, raw, error in cases():
