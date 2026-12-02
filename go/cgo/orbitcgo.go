@@ -71,22 +71,6 @@ func equinoctialToC64(x orbit.Equinoctial[float64]) C.rm_orbit_equinoctial {
 	return C.rm_orbit_equinoctial{p: C.double(x.P), f: C.double(x.F), g: C.double(x.G), h: C.double(x.H), k: C.double(x.K), l: C.double(x.L)}
 }
 
-func lambertResultFromC64(x C.rm_orbit_lambert_result) orbit.Lambert[float64] {
-	return orbit.Lambert[float64]{V1: [3]float64{float64(x.v1[0]), float64(x.v1[1]), float64(x.v1[2])}, V2: [3]float64{float64(x.v2[0]), float64(x.v2[1]), float64(x.v2[2])}}
-}
-
-func hohmannResultFromC64(x C.rm_orbit_hohmann_result) orbit.Hohmann[float64] {
-	return orbit.Hohmann[float64]{Dv1: float64(x.dv1), Dv2: float64(x.dv2), Tof: float64(x.tof)}
-}
-
-func biellipticResultFromC64(x C.rm_orbit_bielliptic_result) orbit.BiElliptic[float64] {
-	return orbit.BiElliptic[float64]{Dv1: float64(x.dv1), Dv2: float64(x.dv2), Dv3: float64(x.dv3), Tof: float64(x.tof)}
-}
-
-func j2RatesResultFromC64(x C.rm_orbit_j2_rates_result) orbit.J2Rates[float64] {
-	return orbit.J2Rates[float64]{RaanDot: float64(x.raan_dot), ArgpDot: float64(x.argp_dot), MeanAnomalyDot: float64(x.mean_anomaly_dot)}
-}
-
 func stateFromC32(x C.rm_orbit_state_f32) orbit.State[float32] {
 	return orbit.State[float32]{R: [3]float32{float32(x.r[0]), float32(x.r[1]), float32(x.r[2])}, V: [3]float32{float32(x.v[0]), float32(x.v[1]), float32(x.v[2])}}
 }
@@ -109,22 +93,6 @@ func equinoctialFromC32(x C.rm_orbit_equinoctial_f32) orbit.Equinoctial[float32]
 
 func equinoctialToC32(x orbit.Equinoctial[float32]) C.rm_orbit_equinoctial_f32 {
 	return C.rm_orbit_equinoctial_f32{p: C.float(x.P), f: C.float(x.F), g: C.float(x.G), h: C.float(x.H), k: C.float(x.K), l: C.float(x.L)}
-}
-
-func lambertResultFromC32(x C.rm_orbit_lambert_result_f32) orbit.Lambert[float32] {
-	return orbit.Lambert[float32]{V1: [3]float32{float32(x.v1[0]), float32(x.v1[1]), float32(x.v1[2])}, V2: [3]float32{float32(x.v2[0]), float32(x.v2[1]), float32(x.v2[2])}}
-}
-
-func hohmannResultFromC32(x C.rm_orbit_hohmann_result_f32) orbit.Hohmann[float32] {
-	return orbit.Hohmann[float32]{Dv1: float32(x.dv1), Dv2: float32(x.dv2), Tof: float32(x.tof)}
-}
-
-func biellipticResultFromC32(x C.rm_orbit_bielliptic_result_f32) orbit.BiElliptic[float32] {
-	return orbit.BiElliptic[float32]{Dv1: float32(x.dv1), Dv2: float32(x.dv2), Dv3: float32(x.dv3), Tof: float32(x.tof)}
-}
-
-func j2RatesResultFromC32(x C.rm_orbit_j2_rates_result_f32) orbit.J2Rates[float32] {
-	return orbit.J2Rates[float32]{RaanDot: float32(x.raan_dot), ArgpDot: float32(x.argp_dot), MeanAnomalyDot: float32(x.mean_anomaly_dot)}
 }
 
 // TrueFromEccentric calls the Rust true_from_eccentric function; units, domains and errors match orbit.TrueFromEccentric.
@@ -423,42 +391,54 @@ func PropagateF32(state orbit.State[float32], dt float32, mu float32) (orbit.Sta
 
 // NewJ2Rates calls the Rust j2_rates function; units, domains and errors match orbit.NewJ2Rates.
 func NewJ2Rates(a float64, e float64, i float64, mu float64, j2 float64, rEq float64) (orbit.J2Rates[float64], error) {
-	return invoke(j2RatesResultFromC64, "a,e,i,mu,j2,r_eq", func(out *C.rm_orbit_j2_rates_result, detail *C.rm_orbit_error_detail) C.int32_t {
+	return invoke(func(x C.rm_orbit_j2_rates_result) orbit.J2Rates[float64] {
+		return orbit.J2Rates[float64]{RaanDot: float64(x.raan_dot), ArgpDot: float64(x.argp_dot), MeanAnomalyDot: float64(x.mean_anomaly_dot)}
+	}, "a,e,i,mu,j2,r_eq", func(out *C.rm_orbit_j2_rates_result, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_j2_rates(C.double(a), C.double(e), C.double(i), C.double(mu), C.double(j2), C.double(rEq), out, detail)
 	})
 }
 
 // NewJ2RatesF32 calls the Rust j2_rates function; units, domains and errors match orbit.NewJ2Rates.
 func NewJ2RatesF32(a float32, e float32, i float32, mu float32, j2 float32, rEq float32) (orbit.J2Rates[float32], error) {
-	return invoke(j2RatesResultFromC32, "a,e,i,mu,j2,r_eq", func(out *C.rm_orbit_j2_rates_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
+	return invoke(func(x C.rm_orbit_j2_rates_result_f32) orbit.J2Rates[float32] {
+		return orbit.J2Rates[float32]{RaanDot: float32(x.raan_dot), ArgpDot: float32(x.argp_dot), MeanAnomalyDot: float32(x.mean_anomaly_dot)}
+	}, "a,e,i,mu,j2,r_eq", func(out *C.rm_orbit_j2_rates_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_j2_rates_f32(C.float(a), C.float(e), C.float(i), C.float(mu), C.float(j2), C.float(rEq), out, detail)
 	})
 }
 
 // NewHohmann calls the Rust hohmann function; units, domains and errors match orbit.NewHohmann.
 func NewHohmann(r1 float64, r2 float64, mu float64) (orbit.Hohmann[float64], error) {
-	return invoke(hohmannResultFromC64, "r1,r2,mu", func(out *C.rm_orbit_hohmann_result, detail *C.rm_orbit_error_detail) C.int32_t {
+	return invoke(func(x C.rm_orbit_hohmann_result) orbit.Hohmann[float64] {
+		return orbit.Hohmann[float64]{Dv1: float64(x.dv1), Dv2: float64(x.dv2), Tof: float64(x.tof)}
+	}, "r1,r2,mu", func(out *C.rm_orbit_hohmann_result, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_hohmann(C.double(r1), C.double(r2), C.double(mu), out, detail)
 	})
 }
 
 // NewHohmannF32 calls the Rust hohmann function; units, domains and errors match orbit.NewHohmann.
 func NewHohmannF32(r1 float32, r2 float32, mu float32) (orbit.Hohmann[float32], error) {
-	return invoke(hohmannResultFromC32, "r1,r2,mu", func(out *C.rm_orbit_hohmann_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
+	return invoke(func(x C.rm_orbit_hohmann_result_f32) orbit.Hohmann[float32] {
+		return orbit.Hohmann[float32]{Dv1: float32(x.dv1), Dv2: float32(x.dv2), Tof: float32(x.tof)}
+	}, "r1,r2,mu", func(out *C.rm_orbit_hohmann_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_hohmann_f32(C.float(r1), C.float(r2), C.float(mu), out, detail)
 	})
 }
 
 // Bielliptic calls the Rust bielliptic function; units, domains and errors match orbit.Bielliptic.
 func Bielliptic(r1 float64, rb float64, r2 float64, mu float64) (orbit.BiElliptic[float64], error) {
-	return invoke(biellipticResultFromC64, "r1,rb,r2,mu", func(out *C.rm_orbit_bielliptic_result, detail *C.rm_orbit_error_detail) C.int32_t {
+	return invoke(func(x C.rm_orbit_bielliptic_result) orbit.BiElliptic[float64] {
+		return orbit.BiElliptic[float64]{Dv1: float64(x.dv1), Dv2: float64(x.dv2), Dv3: float64(x.dv3), Tof: float64(x.tof)}
+	}, "r1,rb,r2,mu", func(out *C.rm_orbit_bielliptic_result, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_bielliptic(C.double(r1), C.double(rb), C.double(r2), C.double(mu), out, detail)
 	})
 }
 
 // BiellipticF32 calls the Rust bielliptic function; units, domains and errors match orbit.Bielliptic.
 func BiellipticF32(r1 float32, rb float32, r2 float32, mu float32) (orbit.BiElliptic[float32], error) {
-	return invoke(biellipticResultFromC32, "r1,rb,r2,mu", func(out *C.rm_orbit_bielliptic_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
+	return invoke(func(x C.rm_orbit_bielliptic_result_f32) orbit.BiElliptic[float32] {
+		return orbit.BiElliptic[float32]{Dv1: float32(x.dv1), Dv2: float32(x.dv2), Dv3: float32(x.dv3), Tof: float32(x.tof)}
+	}, "r1,rb,r2,mu", func(out *C.rm_orbit_bielliptic_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_bielliptic_f32(C.float(r1), C.float(rb), C.float(r2), C.float(mu), out, detail)
 	})
 }
@@ -527,7 +507,9 @@ func NewLambert(r1 [3]float64, r2 [3]float64, tof float64, mu float64, direction
 	if direction == orbit.DirectionPrograde || direction == orbit.DirectionRetrograde {
 		cDirection = C.int32_t(direction)
 	}
-	return invoke(lambertResultFromC64, "r1,r2,tof,mu,direction", func(out *C.rm_orbit_lambert_result, detail *C.rm_orbit_error_detail) C.int32_t {
+	return invoke(func(x C.rm_orbit_lambert_result) orbit.Lambert[float64] {
+		return orbit.Lambert[float64]{V1: [3]float64{float64(x.v1[0]), float64(x.v1[1]), float64(x.v1[2])}, V2: [3]float64{float64(x.v2[0]), float64(x.v2[1]), float64(x.v2[2])}}
+	}, "r1,r2,tof,mu,direction", func(out *C.rm_orbit_lambert_result, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_lambert(&cR1[0], &cR2[0], C.double(tof), C.double(mu), cDirection, out, detail)
 	})
 }
@@ -540,7 +522,9 @@ func NewLambertF32(r1 [3]float32, r2 [3]float32, tof float32, mu float32, direct
 	if direction == orbit.DirectionPrograde || direction == orbit.DirectionRetrograde {
 		cDirection = C.int32_t(direction)
 	}
-	return invoke(lambertResultFromC32, "r1,r2,tof,mu,direction", func(out *C.rm_orbit_lambert_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
+	return invoke(func(x C.rm_orbit_lambert_result_f32) orbit.Lambert[float32] {
+		return orbit.Lambert[float32]{V1: [3]float32{float32(x.v1[0]), float32(x.v1[1]), float32(x.v1[2])}, V2: [3]float32{float32(x.v2[0]), float32(x.v2[1]), float32(x.v2[2])}}
+	}, "r1,r2,tof,mu,direction", func(out *C.rm_orbit_lambert_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_lambert_f32(&cR1[0], &cR2[0], C.float(tof), C.float(mu), cDirection, out, detail)
 	})
 }
