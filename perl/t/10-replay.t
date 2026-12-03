@@ -60,7 +60,7 @@ if ($nested) {
 for my $bad ( q{}, '0', 'not_hex', '0000000000000000,' ) {
     like(
         dies( sub { Replay::decode($bad) } ),
-        qr/Invalid transport bits/xms,
+        qr/Invalid[ ]transport[ ]bits/xms,
         'malformed bits rejected'
     );
 }
