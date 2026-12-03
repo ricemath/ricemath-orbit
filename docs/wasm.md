@@ -1,0 +1,103 @@
+# WebAssembly module and JavaScript wrapper
+
+The workspace member `wasm/` (crate `ricemath-orbit-wasm`, not published) builds the core as a
+WebAssembly module with a plain C ABI. It has no import and no `wasm-bindgen`. It uses the error
+codes and the detail record of the C library `capi/` (see `c-api.md`).
+
+## Status
+
+| Part | Content | State |
+|------|---------|-------|
+| 1 | Crate, call exports, calls of `anomaly`, `j2`, `kepler`, `maneuver` (part) and `stumpff` | done |
+| 2 | The other calls | open |
+| 3 | JavaScript wrapper | open |
+| 4 | Gate step: types check and fixture replay | open |
+| 5 | This document in full, and the example | open |
+
+## Module ABI
+
+All lists hold `f64`. An address is a 32-bit offset in the linear memory of the module.
+The `_f32` form rounds each float argument to `f32` before the call; the result is widened to `f64`.
+
+### Exports
+
+| Export | Meaning |
+|--------|---------|
+| `rm_orbit_wasm_args(count) -> u32` | Set the argument list to `count` zeroed values; return its address (0 when `count` is above 16777216). |
+| `rm_orbit_wasm_call(function) -> i32` | Call function number `function` with `f64`; return the status. |
+| `rm_orbit_wasm_call_f32(function) -> i32` | The same with each float argument rounded to `f32`. |
+| `rm_orbit_wasm_result_ptr() -> u32` | Address of the result list. |
+| `rm_orbit_wasm_result_len() -> u32` | Number of result values; 0 after any error. |
+| `rm_orbit_wasm_error_ptr() -> u32` | Address of the detail record of the last call. |
+| `rm_orbit_wasm_function_count() -> u32` | Number of functions (55). |
+| `rm_orbit_wasm_function_name(function) -> u32` | Address of a NUL-terminated name; 0 for an unknown number. |
+| `rm_orbit_wasm_status_name(status) -> u32` | Address of a NUL-terminated status name. |
+| `rm_orbit_wasm_version() -> u32` | Address of the NUL-terminated version of the core. |
+
+### Call order
+
+1. Call `rm_orbit_wasm_args(n)` and write the `n` arguments at the returned address.
+   Call it again after any call that grew the memory: an address is valid until the next `args` call.
+2. Call `rm_orbit_wasm_call(function)` or `rm_orbit_wasm_call_f32(function)`.
+3. If the status is 0, read `rm_orbit_wasm_result_len()` values at `rm_orbit_wasm_result_ptr()`.
+   Otherwise read the record at `rm_orbit_wasm_error_ptr()`.
+
+The state is one per thread. A call clears the result list first.
+
+### Record layout
+
+The detail record is `RmOrbitErrorDetail` of `capi/` (`repr(C)`, wasm32): `code` i32 at 0, `set` u32
+at 4, `expected` u64 at 8, `found` u64 at 16, `index` u64 at 24, `expected_value` f64 at 32,
+`found_value` f64 at 40, `field` 32 bytes at 48, `reason` 128 bytes at 80; size 208. Text is UTF-8
+with a trailing NUL. For a bad call (status 100) `field` is empty and `reason` names the cause.
+
+### Status codes
+
+| Status | Name | Meaning |
+|--------|------|---------|
+| 0 | `ok` | Success. |
+| 1 to 6 | `invalid_input`, `no_value`, `no_convergence`, `null_pointer`, `panic`, `unknown_error` | Core error; the C code. For `invalid_input` the code is 1 + 256 * (argument position + 1) for a named argument. |
+| 100 | `bad_call` | Wrong argument count, unknown function number, a number not added yet, or a list above 16777216 values. |
+
+### Function numbers
+
+Numbers 0 to 27 follow the order of the C exports in `capi/src/lib.rs`. Numbers 28 to 54 are the
+core functions that have no C export yet, in the module order of `src/lib.rs`; a later C row adds
+the missing C exports at the end in the same order. Result fields come in field order.
+A count argument (`revs`) is a whole number of `u32`.
+
+| No. | Function | Arguments | Result |
+|-----|----------|-----------|--------|
+| 0 | `true_from_eccentric` | eccentric_anomaly, e | value |
+| 1 | `eccentric_from_true` | true_anomaly, e | value |
+| 2 | `mean_from_eccentric` | eccentric_anomaly, e | value |
+| 3 | `true_from_hyperbolic` | hyperbolic_anomaly, e | value |
+| 4 | `hyperbolic_from_true` | true_anomaly, e | value |
+| 5 | `mean_from_hyperbolic` | hyperbolic_anomaly, e | value |
+| 6 | `eccentric_from_mean` | mean_anomaly, e | value |
+| 7 | `hyperbolic_from_mean` | mean_anomaly, e | value |
+| 8 | `true_from_parabolic_mean` | mean_anomaly | value |
+| 9 | `parabolic_mean_from_true` | true_anomaly | value |
+| 10 | `true_from_mean` | mean_anomaly, e | value |
+| 11 | `stumpff_c2` | psi | value |
+| 12 | `stumpff_c3` | psi | value |
+| 13 to 19 | `classical_to_state` to `propagate` | part 2 | part 2 |
+| 20 | `j2_rates` | a, e, i, mu, j2, r_eq | raan_dot, argp_dot, mean_anomaly_dot |
+| 21 | `hohmann` | r1, r2, mu | dv1, dv2, tof |
+| 22 | `bielliptic` | r1, rb, r2, mu | dv1, dv2, dv3, tof |
+| 23 | `plane_change` | v, angle | value |
+| 24 | `combined_plane_change` | v1, v2, angle | value |
+| 25 | `universal_anomaly` | part 2 | part 2 |
+| 26 | `sun_synchronous_inclination` | a, e, raan_dot, mu, j2, r_eq | value |
+| 27 | `lambert` | part 2 | part 2 |
+| 28 to 36 | `classical_to_delaunay` to `true_longitude_from_mean` | part 2 | part 2 |
+| 37 | `nodal_period` | a, e, i, mu, j2, r_eq | value |
+| 38 | `apsidal_period` | a, e, i, mu, j2, r_eq | value |
+| 39 | `sun_synchronous_semi_major_axis` | e, i, raan_dot, mu, j2, r_eq | value |
+| 40 | `time_of_flight` | p, e, nu1, nu2, mu | value |
+| 41 | `true_at_time` | p, e, nu0, dt, mu | value |
+| 42 to 44 | `lambert_multi`, `lambert_min_energy`, `lambert_parabolic_time` | part 2 | part 2 |
+| 45 | `departure_delta_v` | r, v_inf, mu | value |
+| 46 | `phasing` | r, phase, revs, mu | dv1, dv2, tof |
+| 47 | `rendezvous_phase_angle` | r1, r2, mu | value |
+| 48 to 54 | `propagate_j2_secular`, `add`, `sub`, `scale`, `dot`, `cross`, `norm` | part 2 | part 2 |
