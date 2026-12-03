@@ -3,7 +3,7 @@
 import ast
 import ctypes as c
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from pathlib import Path
@@ -13,39 +13,16 @@ from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
 
 Direction = IntEnum("Direction", {"PROGRADE": 0, "RETROGRADE": 1})
 
-
-@dataclass(frozen=True)
-class Hohmann:
-    """Transfer burns and flight time."""
-
-    dv1: float
-    dv2: float
-    tof: float
-
-
-@dataclass(frozen=True)
-class BiElliptic(Hohmann):
-    """Bi-elliptic transfer burns and flight time."""
-
-    dv3: float
-
-
-@dataclass(frozen=True)
-class J2Rates:
-    """Secular angular rates."""
-
-    raan_dot: float
-    argp_dot: float
-    mean_anomaly_dot: float
-
-
-RESULTS = dict(
-    zip(
-        ("hohmann_result", "bielliptic_result", "j2_rates_result"),
-        (Hohmann, BiElliptic, J2Rates),
+RESULTS = {
+    output.__name__.removeprefix("rm_orbit_"): make_dataclass(
+        kind, [(name, float) for name, _ in output._fields_], frozen=True
+    )
+    for kind, output in zip(
+        ("Hohmann", "BiElliptic", "J2Rates"),
+        (DECLARATIONS[name][1] for name in ("hohmann", "bielliptic", "j2_rates")),
         strict=True,
     )
-)
+}
 
 
 def factory(name: str, params: list[str], output_type: type) -> Callable:
@@ -68,13 +45,8 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
             message = "revs must be an integer in uint32_t range"
             raise ValueError(message)
         output, detail = output_type(), ErrorDetail()
-        status = native(*bound.arguments.values(), c.byref(output), c.byref(detail))
-        check(status, detail)
-        return (
-            result(**{field: getattr(output, field) for field, _ in output._fields_})
-            if result
-            else output.value
-        )
+        check(native(*bound.arguments.values(), c.byref(output), c.byref(detail)), detail)
+        return result(*(getattr(output, f) for f, _ in output._fields_)) if result else output.value
 
     invoke.__name__ = invoke.__qualname__ = name
     invoke.__doc__ = f"Compute {name}; L, t, radians. Raises OrbitError on C failure."
