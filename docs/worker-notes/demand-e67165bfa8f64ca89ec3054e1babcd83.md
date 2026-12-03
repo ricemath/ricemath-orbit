@@ -11,3 +11,4 @@ First gate stopped at Go staticcheck: default cache is read-only. Rerunning unch
 All four Perl gate steps pass with real dependencies: syntax/POD, critic, tidy, and 11 assertions in 0.17 s. Full rerun remains in existing cross-language checks using writable caches.
 Full gate now passes Go lint (0 issues); race tests and cross builds are next. Final whitespace check is clean.
 Go lint and race tests pass; full gate is cross-building before WebAssembly, Python, and Perl validation. No further code changes needed.
+- 2026-12-03T14:33:03Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-e67165bfa8f64ca89ec3054e1babcd83.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/Orbit.pm, perl/t/00-dist.t, tools/gate.sh.
