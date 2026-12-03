@@ -556,6 +556,106 @@ mod tests {
         ]
     }
 
+    #[rustfmt::skip]
+    fn remaining_cases<T: Wide>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
+        use ricemath_orbit::{Classical, Direction, Equinoctial, State, classical, equinoctial, lambert, propagate, vector};
+        let x = T::arg;
+        let c = Classical { p: x(1.3), e: x(0.2), i: x(0.4), raan: x(0.3), argp: x(0.6), nu: x(0.7) };
+        let q = Equinoctial { p: x(1.3), f: x(0.1), g: x(0.2), h: x(0.3), k: x(0.4), l: x(0.7) };
+        let state = State { r: [x(1.1), x(0.2), x(0.3)], v: [x(-0.1), x(0.8), x(0.2)] };
+        let d = classical::Delaunay { big_l: x(1.3), big_g: x(1.1), big_h: x(0.7), l: x(0.4), g: x(0.2), h: x(0.3) };
+        let cs = |v: Classical<T>| [v.p, v.e, v.i, v.raan, v.argp, v.nu];
+        let qs = |v: Equinoctial<T>| [v.p, v.f, v.g, v.h, v.k, v.l];
+        let ss = |v: State<T>| { let [a,b,c] = v.r; let [d,e,f] = v.v; [a,b,c,d,e,f] };
+        let ds = |v: classical::Delaunay<T>| [v.big_l,v.big_g,v.big_h,v.l,v.g,v.h];
+        let ls = |v: ricemath_orbit::Lambert<T>| { let [a,b,c] = v.v1; let [d,e,f] = v.v2; [a,b,c,d,e,f] };
+        let mut all = Vec::new();
+        macro_rules! case {
+            ($n:expr, $args:expr, $want:expr) => {
+                all.push(($n, $args.to_vec(), $want.map(Float::to_f64).to_vec()));
+            };
+        }
+        let ca = cs(c).map(Float::to_f64);
+        let qa = qs(q).map(Float::to_f64);
+        let sa = ss(state).map(Float::to_f64);
+        let da = ds(d).map(Float::to_f64);
+        let tail = |a: [f64; 6], t: &[f64]| { let mut v = a.to_vec(); v.extend(t); v };
+        case!(13, tail(ca, &[1.0]), ss(classical::classical_to_state(c, x(1.0)).unwrap()));
+        case!(14, tail(sa, &[1.0]), cs(classical::state_to_classical(state, x(1.0)).unwrap()));
+        case!(15, tail(qa, &[1.0]), ss(equinoctial::equinoctial_to_state(q, x(1.0)).unwrap()));
+        case!(16, tail(sa, &[1.0]), qs(equinoctial::state_to_equinoctial(state, x(1.0)).unwrap()));
+        case!(17, ca, qs(equinoctial::classical_to_equinoctial(c).unwrap()));
+        case!(18, qa, cs(equinoctial::equinoctial_to_classical(q).unwrap()));
+        case!(19, tail(sa, &[0.3, 1.0]), ss(propagate(state, x(0.3), x(1.0)).unwrap()));
+        case!(25, [1.1, 0.2, 0.8, 0.3, 1.0], [propagate::universal_anomaly(x(1.1),x(0.2),x(0.8),x(0.3),x(1.0)).unwrap()]);
+        case!(28, tail(ca, &[1.0]), ds(classical::classical_to_delaunay(c, x(1.0)).unwrap()));
+        case!(29, tail(da, &[1.0]), cs(classical::delaunay_to_classical(d, x(1.0)).unwrap()));
+        case!(30, [0.2,0.7], [classical::flight_path_angle(x(0.2),x(0.7)).unwrap()]);
+        case!(31, [1.3,0.2,0.7], [classical::radius_at_true(x(1.3),x(0.2),x(0.7)).unwrap()]);
+        case!(32, [1.3,0.2,0.7,1.0], [classical::speed_at_true(x(1.3),x(0.2),x(0.7),x(1.0)).unwrap()]);
+        case!(33, [1.3,0.2,1.3], [classical::true_at_radius(x(1.3),x(0.2),x(1.3)).unwrap()]);
+        case!(34, [0.1,0.2,0.7], [equinoctial::mean_longitude_from_true(x(0.1),x(0.2),x(0.7)).unwrap()]);
+        case!(35, [0.1,0.2,0.7], [equinoctial::eccentric_longitude_from_mean(x(0.1),x(0.2),x(0.7)).unwrap()]);
+        case!(36, [0.1,0.2,0.7], [equinoctial::true_longitude_from_mean(x(0.1),x(0.2),x(0.7)).unwrap()]);
+        let a = [x(1.1),x(0.2),x(0.3)];
+        let b = [x(-0.2),x(1.2),x(0.4)];
+        let ab = [1.1,0.2,0.3,-0.2,1.2,0.4];
+        for (flag, direction) in [(0.0,Direction::Prograde),(1.0,Direction::Retrograde)] {
+            case!(27, tail(ab, &[2.0,1.0,flag]), ls(lambert(a,b,x(2.0),x(1.0),direction).unwrap()));
+            for right in [false,true] {
+                let branch = if right {1.0} else {0.0};
+                case!(42, tail(ab, &[10.0,1.0,flag,1.0,branch]), ls(lambert::lambert_multi(a,b,x(10.0),x(1.0),direction,1,right).unwrap()));
+            }
+            let (axis,time) = lambert::lambert_min_energy(a,b,x(1.0),direction).unwrap();
+            case!(43, tail(ab, &[1.0,flag]), [axis,time]);
+            case!(44, tail(ab, &[1.0,flag]), [lambert::lambert_parabolic_time(a,b,x(1.0),direction).unwrap()]);
+        }
+        case!(48, tail(ca, &[0.3,1.0,0.001,0.5]), cs(propagate::propagate_j2_secular(c,x(0.3),x(1.0),x(0.001),x(0.5)).unwrap()));
+        case!(49, ab, vector::add(a,b));
+        case!(50, ab, vector::sub(a,b));
+        case!(51, [0.7,1.1,0.2,0.3], vector::scale(x(0.7),a));
+        case!(52, ab, [vector::dot(a,b)]);
+        case!(53, ab, vector::cross(a,b));
+        case!(54, [1.1,0.2,0.3], [vector::norm(a)]);
+        all
+    }
+
+    #[test]
+    fn remaining_functions_give_core_bits_and_reject_wrong_counts() {
+        for (f32_form, cases) in [(false, remaining_cases::<f64>()), (true, remaining_cases::<f32>())] {
+            for (n, args, want) in cases {
+                let (status, got) = run_args(n, &args, f32_form);
+                assert_eq!(status, 0, "function {n}, f32 {f32_form}");
+                same_bits(&want, &got);
+                for bad_args in [&args[..args.len()-1], &[args.as_slice(), &[0.0]].concat()] {
+                    let (status, got) = run_args(n, bad_args, f32_form);
+                    assert_eq!(status, 100);
+                    assert!(got.is_empty());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn remaining_core_errors_preserve_c_details() {
+        // Vector operations are infallible and have no core error to replay.
+        for f32_form in [false, true] {
+            for (n,args,code,field) in [
+                (13, vec![-1.0,0.2,0.4,0.3,0.6,0.7,1.0], 1, "p"),
+                (15, vec![-1.0,0.1,0.2,0.3,0.4,0.7,1.0], 1, "p"),
+                (25, vec![-1.0,0.2,0.8,0.3,1.0], 257, "r0"),
+                (27, vec![1.1,0.2,0.3,-0.2,1.2,0.4,-1.0,1.0,0.0], 769, "tof"),
+            ] {
+                let (status,got) = run_args(n, &args, f32_form);
+                assert_eq!(status,code);
+                assert!(got.is_empty());
+                let d = with(|s| *s.error);
+                let text: Vec<u8> = d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+                assert_eq!(text,field.as_bytes());
+            }
+        }
+    }
+
     fn same_bits(want: &[f64], got: &[f64]) {
         assert_eq!(want.len(), got.len());
         assert!(
