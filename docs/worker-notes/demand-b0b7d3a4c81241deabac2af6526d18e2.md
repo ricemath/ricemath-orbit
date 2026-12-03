@@ -6,3 +6,4 @@ Build the import-free wasm module and run the declared project gate.
 Added tests for all 28 calls in both precisions, both Lambert directions and multi-revolution branches; checking the expected base failure.
 Confirmed both new tests fail on the base with status 100. Implemented dispatch and documented all numbers; resolving formatting and lint checks next.
 Focused tests pass: all six tests, including every new call in f64 and f32, complete in 0.01 seconds. Building wasm and checking clippy.
+Wasm release build succeeded. Node reports WebAssembly.Module.imports: []; module size: 329842 bytes. Fixed clippy naming and assertion findings; full gate is running.
