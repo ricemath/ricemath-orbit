@@ -210,4 +210,63 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+while IFS= read -r -d '' f; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    if out=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$out"
+      if printf '%s\n' "$out" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then exit 1; fi
+    else
+      printf '%s\n' "$out"
+      exit 1
+    fi
+  fi
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+perl -e '
+  use strict;
+  use warnings;
+  my $bad = 0;
+  while (<>) {
+    if (/\#\#\s*no\s+critic\b/ &&
+        !/\#\#\s*no\s+critic\s+\(\w+(?:::\w+)+\)\s+--\s+\S/) {
+      print STDERR "$ARGV:$.: a no critic exception needs a policy and reason\n";
+      $bad = 1;
+    }
+    close ARGV if eof;
+  }
+  exit $bad;
+' perl/.perlcriticrc perl/.perltidyrc perl/MANIFEST \
+  $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc perl
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  while IFS= read -r -d '' f; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+fi
+
+step "Perl: tests under prove"
+perl_test_deps=1
+for module in FFI::Platypus=2.00 Test2::V0; do
+  if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: $module is not installed; Perl tests under prove"
+    perl_test_deps=0
+  fi
+done
+if [ "$perl_test_deps" -eq 1 ]; then
+  cargo build --offline --locked $J --release -p ricemath-orbit-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBIT_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
