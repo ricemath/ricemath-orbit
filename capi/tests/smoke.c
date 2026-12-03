@@ -102,6 +102,15 @@ static void NAME(transfers, S)(void) \
     CHECK(isfinite(bi.dv1) && isfinite(bi.dv2) && isfinite(bi.dv3) && isfinite(bi.tof)); \
     CHECK(NAME(rm_orbit_j2_rates, S)(N(7000.0), N(0.001), N(1.7), N(398600.4418), N(1.08263e-3), N(6378.137), &rates, NULL) == 0); \
     CHECK(isfinite(rates.raan_dot) && isfinite(rates.argp_dot) && isfinite(rates.mean_anomaly_dot)); \
+    T scalar = N(0.0); \
+    CHECK(NAME(rm_orbit_nodal_period, S)(N(7000.0), N(0.01), N(1.7), N(398600.4418), N(0.001), N(6378.137), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
+    CHECK(NAME(rm_orbit_apsidal_period, S)(N(7000.0), N(0.01), N(1.7), N(398600.4418), N(0.001), N(6378.137), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
+    CHECK(NAME(rm_orbit_sun_synchronous_semi_major_axis, S)(N(0.01), N(1.7), N(0.0000002), N(398600.4418), N(0.001), N(6378.137), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
+    CHECK(NAME(rm_orbit_time_of_flight, S)(N(7000.0), N(0.1), N(0.0), N(0.5), N(398600.4418), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
+    CHECK(NAME(rm_orbit_true_at_time, S)(N(7000.0), N(0.1), N(0.0), N(100.0), N(398600.4418), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
+    CHECK(NAME(rm_orbit_departure_delta_v, S)(N(7000.0), N(3.0), N(398600.4418), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
+    CHECK(NAME(rm_orbit_rendezvous_phase_angle, S)(N(7000.0), N(8000.0), N(398600.4418), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
+    CHECK(NAME(rm_orbit_phasing, S)(N(7000.0), N(0.1), 1u, mu, &hoh, NULL) == 0); \
     CHECK(NAME(rm_orbit_lambert, S)(r1, r2, N(1.0), N(1.0), 2, &lam, NULL) == 1281); \
 } \
 static void NAME(propagation, S)(void) \
