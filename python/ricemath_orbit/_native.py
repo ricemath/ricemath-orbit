@@ -29,7 +29,7 @@ def load() -> c.CDLL:
 
 # Keep declarations in the header's C export order, including fixed functions.
 LIB = load()
-TYPES = dict(
+TYPES: dict = dict(
     zip(
         ("int32_t", "uint32_t", "uint64_t", "double", "float", "char"),
         (c.c_int32, c.c_uint32, c.c_uint64, c.c_double, c.c_float, c.c_char),
@@ -38,9 +38,10 @@ TYPES = dict(
 )
 HEADER = (Path(__file__).resolve().parents[2] / "capi/include/ricemath_orbit.h").read_text()
 for _body, _name in re.findall(r"typedef struct \{ (.*?) \} (\w+);", HEADER):
-    _fields = []
-    for _kind, _field, _size in re.findall(r"(\w+) (\w+)(?:\[(\d+)\])?;", _body):
-        _fields.append((_field, TYPES[_kind] * int(_size) if _size else TYPES[_kind]))
+    _fields = [
+        (field, TYPES[kind] * int(size) if size else TYPES[kind])
+        for kind, field, size in re.findall(r"(\w+) (\w+)(?:\[(\d+)\])?;", _body)
+    ]
     TYPES[_name] = type(_name, (c.Structure,), {"_fields_": _fields})
 ErrorDetail = TYPES["rm_orbit_error_detail"]
 PROTOTYPES = {}

@@ -80,4 +80,5 @@ EXPORTS = FUNCTIONS | RESULTS | {error.__name__: error for error in ERRORS.value
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
 )
-__all__ = [*EXPORTS]
+__all__: list[str]
+globals()["__all__"] = list(EXPORTS)
