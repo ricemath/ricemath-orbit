@@ -2,10 +2,10 @@
 
 import ast
 import ctypes as c
+from collections.abc import Callable
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
-from collections.abc import Callable
 from pathlib import Path
 
 from ._errors import ERRORS, OrbitError, check
