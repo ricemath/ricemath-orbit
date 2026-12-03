@@ -12,7 +12,50 @@ codes and the detail record of the C library `capi/` (see `c-api.md`).
 | 2 | The other calls | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | done |
-| 5 | This document in full, and the example | open |
+| 5 | This document in full, and the example | done |
+
+## Build
+
+From the repository root, the owner first installs the target if needed:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Build with the existing Cargo dependencies, without network access:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-orbit-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. Import `load` from `wasm/js/orbit.js` and pass the module bytes
+from `readFileSync`, as in [the example](../wasm/js/example.mjs). From the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm
+```
+
+Use the returned `f64` or `f32` object to call named members. Catch `OrbitError` to read
+`status`, `code`, `input` and `reason`. In a browser, supply an `ArrayBuffer` or typed array
+to `load`; the wrapper does not fetch the module.
+
+## Rules
+
+- Use one module instance per thread. Calls in an instance share mutable argument, result
+  and error storage; complete each call before the next. Returned JavaScript values are copies.
+- The WebAssembly import list is empty: no WASI, host math functions or other imports are needed.
+  The wrapper exports `load`, `OrbitError` and `STATUS`.
+- The `f32` members round floating inputs inside the module and widen results to JavaScript
+  numbers. Counts and selectors are validated before rounding.
+- The argument list limit is 16,777,216 values. An oversized list gives `bad_call` (status 100).
+  Memory allocation is also subject to the runtime's available memory.
+- A module panic traps as `WebAssembly.RuntimeError`; it is not an `OrbitError`.
+- The JavaScript package is private and is not published. Use the local wrapper and built module.
+- Use consistent length and time units and angles in radians, as for the Rust and C APIs.
 
 ## Module ABI
 
@@ -260,3 +303,23 @@ status, detail field and every result bit, including NaNs and signed zero. It re
 END count and coverage of every function number in each precision, prints at most 20
 differences, and compares three named members with flat calls: `trueFromEccentric`,
 `hohmann` and `cross`. Success prints `wasm replay: 11281 fixture rows with equal bits`.
+
+## Example
+
+The complete [Node example](../wasm/js/example.mjs) prints results from the Kepler,
+Stumpff, classical-element, maneuver and J2 modules, then an invalid-input error.
+All printed numbers come from the module. Inputs use normalized length and time units.
+Run it with the command in [Use from Node](#use-from-node).
+
+The gate compares its output exactly with this block. Like the fixture replay, the example
+step prints `SKIPPED:` if Node or the WebAssembly target is absent.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+trueFromMean: 2.030806214849156
+stumpffC2: 0.5
+classicalToState: {"r":[1,0,0],"v":[0,1,0]}
+hohmann: {"dv1":0.15470053837925152,"dv2":0.12975651199692176,"tof":5.7714742357283875}
+j2Rates: {"raan_dot":-0.0015,"argp_dot":0.003,"mean_anomaly_dot":1.0015}
+error: status=513 code=invalid_input input=e reason=must be finite and at least 0
+```
