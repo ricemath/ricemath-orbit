@@ -525,10 +525,22 @@ many!("Compute `rendezvous_phase_angle`; lengths in L, times in t, angles in rad
 /// Compute phasing burns and time; lengths in L, times in t, phase in radians.
 ///
 /// # Safety
-/// Output and detail must be aligned, writable, disjoint; each active call owns its detail.
+/// Non-null output and detail must be aligned, writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
 #[must_use]
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_phasing(r: f64, phase: f64, revs: u32, mu: f64, out: *mut RmOrbitHohmann<f64>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 4, || ricemath_orbit::maneuver::phasing(r, phase, revs, mu).map(Into::into).map_err(|e| fault_of(&e, &["r", "phase", "revs", "mu"]))), detail)
+}
+/// Compute phasing burns and time; lengths in L, times in t, phase in radians.
+///
+/// # Safety
+/// Non-null output and detail must be aligned, writable, and disjoint.
+/// Each active call uses its own detail struct.
 #[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_phasing_f32(r: f32, phase: f32, revs: u32, mu: f32, out: *mut RmOrbitHohmann<f32>, detail: *mut RmOrbitErrorDetail) -> i32 {
     finish(boundary(out, 4, || ricemath_orbit::maneuver::phasing(r, phase, revs, mu).map(Into::into).map_err(|e| fault_of(&e, &["r", "phase", "revs", "mu"]))), detail)
 }
