@@ -584,37 +584,45 @@ def equinoctial_cases() -> list[list[float]]:
     return out
 
 
+ST_ARGS = [(f"{c}", "r", "finite") for c in ("r_x", "r_y", "r_z")] + [
+    (f"{c}", "v", "finite") for c in ("v_x", "v_y", "v_z")
+]
+EL_ARGS = [
+    ("p", "p", "gt0"),
+    ("e", "e", "ge0"),
+    ("i", "i", "incl"),
+    ("raan", "raan", "finite"),
+    ("argp", "argp", "finite"),
+    ("nu", "nu", "finite"),
+]
+EQ_ARGS = [("p", "p", "gt0")] + [(c, c, "finite") for c in ("f", "g", "h", "k", "l")]
+MU_ARG = [("mu", "mu", "gt0")]
+
+
+def add_scalar(
+    fns: list[Fn],
+    name: str,
+    args: list,
+    o: Callable,
+    *spec: object,
+    **opt: object,
+) -> Fn:
+    """Add a scalar function to fns; spec is (s, k, cases); opt may hold x and s_tol."""
+    s, k, cases = spec
+    s_tol = opt.get("s_tol", 1e-30)
+    x = opt.get("x") or (lambda *a: fm.x_scalar(name, a))
+    f = Fn(name, args, ["-"], o, s, x, k, [("", c) for c in cases], s_tol)
+    fns.append(f)
+    return f
+
+
 def build() -> list[Fn]:
     """Every public function with its arguments, routes and cases."""
-    st_args = [(f"{c}", "r", "finite") for c in ("r_x", "r_y", "r_z")] + [
-        (f"{c}", "v", "finite") for c in ("v_x", "v_y", "v_z")
-    ]
-    el_args = [
-        ("p", "p", "gt0"),
-        ("e", "e", "ge0"),
-        ("i", "i", "incl"),
-        ("raan", "raan", "finite"),
-        ("argp", "argp", "finite"),
-        ("nu", "nu", "finite"),
-    ]
-    eq_args = [("p", "p", "gt0")] + [(c, c, "finite") for c in ("f", "g", "h", "k", "l")]
-    mu_arg = [("mu", "mu", "gt0")]
+    st_args, el_args, eq_args, mu_arg = ST_ARGS, EL_ARGS, EQ_ARGS, MU_ARG
     fns: list[Fn] = []
 
-    def scalar(
-        name: str,
-        args: list,
-        o: Callable,
-        s: Callable | None,
-        k: int,
-        cases: list[list[float]],
-        x: Callable | None = None,
-        s_tol: float = 1e-30,
-    ) -> Fn:
-        x = x or (lambda *a: fm.x_scalar(name, a))
-        f = Fn(name, args, ["-"], o, s, x, k, [("", c) for c in cases], s_tol)
-        fns.append(f)
-        return f
+    def scalar(*a: object, **kw: object) -> Fn:
+        return add_scalar(fns, *a, **kw)
 
     an = [("anomaly", "eccentric_anomaly", "finite"), ("e", "e", "e_ell")]
     grid = [[E, e] for e in E_ELL for E in E_ANOM]
