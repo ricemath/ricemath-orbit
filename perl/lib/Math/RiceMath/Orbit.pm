@@ -6,7 +6,7 @@ use Exporter qw(import);
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 require Math::RiceMath::Orbit::FFI;
-my %records = (
+my %layouts = (
     hohmann    => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     phasing    => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     bielliptic => [ 'Bielliptic', qw(dv1 dv2 dv3 tof) ],

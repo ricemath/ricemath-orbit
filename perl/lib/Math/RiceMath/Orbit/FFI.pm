@@ -56,6 +56,7 @@ use Math::RiceMath::Orbit::Error;
             qw(raan_dot argp_dot mean_anomaly_dot) );
 }
 my $ffi;
+END { undef $ffi; }
 
 sub instance {
     return $ffi if $ffi;
