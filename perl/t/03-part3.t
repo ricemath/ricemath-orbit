@@ -56,44 +56,52 @@ my %out = (
     cross                    => 'Vector',
 );
 
-sub record {
+sub input_record {
     my ( $shape, $values ) = @_;
     my @fields = @{ $shapes{$shape} };
     return { map { $_ => ( $shape eq 'State' ? [ splice @{$values}, 0, 3 ] : shift @{$values} ) }
             @fields };
 }
 my ( %count, %seen );
-my $path = $ENV{RICEMATH_ORBIT_RESULTS} // 'target/perl/fixture_results.tsv';
-## no critic (InputOutput::RequireBriefOpen) -- Stream Rust reference rows without retaining the table.
-open my $refs, '<', $path or croak "Cannot open $path: $!";
-while ( my $line = <$refs> ) {
-    my ( $tag, $type, $number, $case, $input, $output, $status ) = split /\t/xms, $line;
-    next if $tag ne 'R' || $status || $number >= 49;
-    my $base = $names[$number];
-    my $name = $base . ( $type eq 'f32' ? '_f32' : q{} );
-    next if !$wanted{$name} || ( $count{$name} // 0 ) >= 2 || $seen{"$name:$input"}++;
-    my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
-    unshift @args, record( $in{$base}, \@args ) if $in{$base};
-    if ( $base =~ /\Alambert/xms ) {
-        @args = ( [ splice @args, 0, 3 ], [ splice @args, 0, 3 ], @args );
-    }
-    my $got = Math::RiceMath::Orbit->can($name)->(@args);
-    my @got
-        = $out{$base} ? map { ref $_ ? @{$_} : $_ } @{$got}{ @{ $shapes{ $out{$base} } } } : ($got);
-    my @want   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
-    my $format = $type eq 'f32' ? 'f' : 'd';
-    is( [ map { unpack 'H*', pack $format, $_ } @got ],
-        [ map { unpack 'H*', pack $format, $_ } @want ],
-        "$name Rust bits $case"
-    );
-    $count{$name}++;
-}
-close $refs or croak "Cannot close $path: $!";
 
-# Compile a direct core probe: two distinct inputs for all vector helpers in both precisions.
-my $tmp = tempdir( CLEANUP => 1 );
-open my $source, '>', "$tmp/probe.rs" or croak "Cannot create probe: $!";
-print {$source} <<'RUST' or croak "Cannot write probe: $!";
+sub replay_orbits {
+    my $path = $ENV{RICEMATH_ORBIT_RESULTS} // 'target/perl/fixture_results.tsv';
+## no critic (InputOutput::RequireBriefOpen) -- Stream Rust reference rows without retaining the table.
+    open my $refs, '<', $path or croak "Cannot open $path: $!";
+    while ( my $line = <$refs> ) {
+        my ( $tag, $type, $number, $case, $input, $output, $status ) = split /\t/xms, $line;
+        next if $tag ne 'R' || $status || $number >= 49;
+        my $base = $names[$number];
+        my $name = $base . ( $type eq 'f32' ? '_f32' : q{} );
+        next if !$wanted{$name} || ( $count{$name} // 0 ) >= 2 || $seen{"$name:$input"}++;
+        my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
+        unshift @args, input_record( $in{$base}, \@args ) if $in{$base};
+        if ( $base =~ /\Alambert/xms ) {
+            @args = ( [ splice @args, 0, 3 ], [ splice @args, 0, 3 ], @args );
+        }
+        my $got = Math::RiceMath::Orbit->can($name)->(@args);
+        my @got
+            = $out{$base}
+            ? map { ref $_ ? @{$_} : $_ } @{$got}{ @{ $shapes{ $out{$base} } } }
+            : ($got);
+        my @want   = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
+        my $format = $type eq 'f32' ? 'f' : 'd';
+        is( [ map { unpack 'H*', pack $format, $_ } @got ],
+            [ map { unpack 'H*', pack $format, $_ } @want ],
+            "$name Rust bits $case"
+        );
+        $count{$name}++;
+    }
+    close $refs or croak "Cannot close $path: $!";
+
+}
+
+sub replay_vectors {
+
+    # Compile a direct core probe: two distinct inputs for all vector helpers in both precisions.
+    my $tmp = tempdir( CLEANUP => 1 );
+    open my $source, '>', "$tmp/probe.rs" or croak "Cannot create probe: $!";
+    print {$source} <<'RUST' or croak "Cannot write probe: $!";
 use ricemath_orbit::vector::*;
 macro_rules! probes { ($t:ty, $tag:expr) => {
     for (a,b,s) in [([1.25,2.5,-3.0],[-0.5,4.0,1.0],0.75), ([0.125,-4.0,2.0],[3.0,0.5,-1.0],-2.0)] {
@@ -111,81 +119,98 @@ macro_rules! probes { ($t:ty, $tag:expr) => {
 }; }
 fn main() { probes!(f64, "d>"); probes!(f32, "f>"); }
 RUST
-close $source or croak "Cannot close probe: $!";
-my @deps = grep {-d} glob 'target/release/{deps,build/*/*/out}';
-my ($rlib)
-    = ( 'target/release/libricemath_orbit.rlib', map { glob "$_/libricemath_orbit-*.rlib" } @deps );
-if ( !-f $rlib ) {
-    ($rlib) = map { glob "$_/libricemath_orbit-*.rlib" } @deps;
-}
-is( system(
-        'rustc', '--edition=2024', '--crate-name=probe', "$tmp/probe.rs", '--extern',
-        "ricemath_orbit=$rlib", ( map { ( '-L', "dependency=$_" ) } @deps ),
-        '-o', "$tmp/probe"
-    ),
-    0,
-    'Rust vector probe builds'
-);
-open my $probe, '-|', "$tmp/probe" or croak "Cannot run probe: $!";
-while ( my $line = <$probe> ) {
-    chomp $line;
-    my ( $base, $format, $input, $output ) = split /[ ]/xms, $line;
-    my @args = split /,/xms, $input;
-    my $s    = shift @args if $base eq 'scale';
-    @args = ( [ splice @args, 0, 3 ], @args ? [@args] : () );
-    unshift @args, $s if defined $s;
-    my $name = $base . ( $format eq 'f>' ? '_f32' : q{} );
-    my $got  = Math::RiceMath::Orbit->can($name)->(@args);
-    my @got  = ref $got ? @{$got} : ($got);
-    is( [ map { unpack 'H*',    pack $format,             $_ } @got ],
-        [ map { sprintf '%0*s', $format eq 'f>' ? 8 : 16, $_ } split /,/xms, $output ],
-        "$name direct Rust bits"
+    close $source or croak "Cannot close probe: $!";
+    my @deps = grep {-d} glob 'target/release/{deps,build/*/*/out}';
+    my ($rlib) = (
+        'target/release/libricemath_orbit.rlib',
+        map { glob "$_/libricemath_orbit-*.rlib" } @deps
     );
-    $count{$name}++;
-}
-close $probe or croak "Probe failed: $!";
-for my $name ( sort keys %wanted ) {
-    is( $count{$name}, 2, "$name has two distinct valid inputs" );
+    if ( !-f $rlib ) {
+        ($rlib) = map { glob "$_/libricemath_orbit-*.rlib" } @deps;
+    }
+    is( system(
+            'rustc', '--edition=2024', '--crate-name=probe', "$tmp/probe.rs", '--extern',
+            "ricemath_orbit=$rlib", ( map { ( '-L', "dependency=$_" ) } @deps ),
+            '-o', "$tmp/probe"
+        ),
+        0,
+        'Rust vector probe builds'
+    );
+    open my $probe, '-|', "$tmp/probe" or croak "Cannot run probe: $!";
+    while ( my $line = <$probe> ) {
+        chomp $line;
+        my ( $base, $format, $input, $output ) = split /[ ]/xms, $line;
+        my @args = split /,/xms, $input;
+        my $s    = $base eq 'scale' ? shift @args : undef;
+        @args = ( [ splice @args, 0, 3 ], @args ? [@args] : () );
+        unshift @args, $s if defined $s;
+        my $name = $base . ( $format eq 'f>' ? '_f32' : q{} );
+        my $got  = Math::RiceMath::Orbit->can($name)->(@args);
+        my @got  = ref $got ? @{$got} : ($got);
+        is( [ map { unpack 'H*',    pack $format,             $_ } @got ],
+            [ map { sprintf '%0*s', $format eq 'f>' ? 8 : 16, $_ } split /,/xms, $output ],
+            "$name direct Rust bits"
+        );
+        $count{$name}++;
+    }
+    close $probe or croak "Probe failed: $!";
 }
 
-# Given invalid C inputs, when called, then the exception preserves every detail field.
-for my $case (
-    [ 'norm', [undef], 260, 'a', 'the pointer is null', 'NullPointer', 'null_pointer' ],
-    [   'radius_at_true', [ -1, 0.1, 0 ],
-        257,            'p', 'must be finite and greater than 0',
-        'InvalidInput', 'invalid_input'
-    ],
-    [   'mean_longitude_from_true', [ 'NaN', 0, 0 ], 257, 'f',
-        'must be finite',           'InvalidInput',  'invalid_input'
-    ],
-    [   'lambert',      [ [ 1, 0, 0 ], [ 0, 1, 0 ], 1, 1, 2 ],
-        1281,           'direction', 'must be 0 (prograde) or 1 (retrograde)',
-        'InvalidInput', 'invalid_input'
-    ],
-    [   'universal_anomaly', [ -1, 0, 1, 1, 1 ],
-        257,            'r0', 'must be finite and greater than 0',
-        'InvalidInput', 'invalid_input'
-    ],
-    )
-{
-    my ( $base, $args, $status, $field, $reason, $class, $kind ) = @{$case};
-    for my $suffix ( q{}, '_f32' ) {
-        my $e = dies( sub { Math::RiceMath::Orbit->can( $base . $suffix )->( @{$args} ) } );
-        isa_ok( $e, [ 'Math::RiceMath::Orbit::Error::' . $class ] );
-        is( [ $e->status, $e->kind,      $e->kind_name, $e->field, $e->reason, $e->position ],
-            [ $status,    $status & 255, $kind,         $field, $reason, int( $status / 256 ) - 1 ],
-            'C error details'
-        );
-        is( [ $e->expected, $e->found, $e->index, $e->expected_value, $e->found_value ],
-            [ (undef) x 5 ],
-            'unset numeric details'
-        );
+sub check_coverage {
+    for my $name ( sort keys %wanted ) {
+        is( $count{$name}, 2, "$name has two distinct valid inputs" );
+    }
+
+}
+
+sub check_errors {
+
+    # Given invalid C inputs, when called, then the exception preserves every detail field.
+    for my $case (
+        [ 'norm', [undef], 260, 'a', 'the pointer is null', 'NullPointer', 'null_pointer' ],
+        [   'radius_at_true', [ -1, 0.1, 0 ],
+            257,            'p', 'must be finite and greater than 0',
+            'InvalidInput', 'invalid_input'
+        ],
+        [   'mean_longitude_from_true', [ 'NaN', 0, 0 ],
+            257,                        'f',
+            'must be finite',           'InvalidInput',
+            'invalid_input'
+        ],
+        [   'lambert',      [ [ 1, 0, 0 ], [ 0, 1, 0 ], 1, 1, 2 ],
+            1281,           'direction', 'must be 0 (prograde) or 1 (retrograde)',
+            'InvalidInput', 'invalid_input'
+        ],
+        [   'universal_anomaly', [ -1, 0, 1, 1, 1 ],
+            257,            'r0', 'must be finite and greater than 0',
+            'InvalidInput', 'invalid_input'
+        ],
+        )
+    {
+        my ( $base, $args, $status, $field, $reason, $class, $kind ) = @{$case};
+        for my $suffix ( q{}, '_f32' ) {
+            my $e = dies( sub { Math::RiceMath::Orbit->can( $base . $suffix )->( @{$args} ) } );
+            isa_ok( $e, [ 'Math::RiceMath::Orbit::Error::' . $class ] );
+            is( [ $e->status, $e->kind,      $e->kind_name, $e->field, $e->reason, $e->position ],
+                [ $status,    $status & 255, $kind, $field, $reason, int( $status / 256 ) - 1 ],
+                'C error details'
+            );
+            is( [ $e->expected, $e->found, $e->index, $e->expected_value, $e->found_value ],
+                [ (undef) x 5 ],
+                'unset numeric details'
+            );
+        }
     }
 }
+replay_orbits();
+replay_vectors();
+check_coverage();
+check_errors();
 my $module = $INC{'Math/RiceMath/Orbit.pm'};
 open my $pod, '<', $module or croak "Cannot open $module: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "Cannot close $module: $!";
+
 for my $name (@Math::RiceMath::Orbit::EXPORT_OK) {
     like( $text, qr/^=item[^\n]*\b\Q$name\E\(/xms, "$name has POD" );
 }

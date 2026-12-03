@@ -7,6 +7,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record;
+use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Orbit::Error;
 ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
 package Math::RiceMath::Orbit::FFI::Detail {
@@ -71,7 +72,7 @@ sub width {
 
 sub array_input {
     my ( $value, $shape ) = @_;
-    return undef if !defined $value;
+    return if !defined $value;
     if ( $shape eq 'Vector' ) {
         croak Math::RiceMath::Orbit::Error::InvalidInput->new(
             message => 'Vector requires three values' )
@@ -81,23 +82,26 @@ sub array_input {
     croak Math::RiceMath::Orbit::Error::InvalidInput->new(
         message => 'Expected element or state hash' )
         if ref $value ne 'HASH';
-    return [
-        map {
-            my ( $field, $size ) = split /:/xms, $_;
-            $size ? @{ array_input( $value->{$field}, 'Vector' ) // [] } : $value->{$field}
-        } @{ $shapes{$shape} }
-    ];
+    my @values;
+    for ( @{ $shapes{$shape} } ) {
+        my ( $field, $size ) = split /:/xms, $_;
+        push @values,
+            $size ? @{ array_input( $value->{$field}, 'Vector' ) // [] } : $value->{$field};
+    }
+    croak Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Incomplete input record' )
+        if @values != width($shape) || grep { !defined } @values;
+    return \@values;
 }
 
 sub array_result {
     my ( $values, $shape ) = @_;
     return $values if $shape eq 'Vector';
-    return {
-        map {
-            my ( $field, $size ) = split /:/xms, $_;
-            $field => ( $size ? [ splice @{$values}, 0, $size ] : shift @{$values} )
-        } @{ $shapes{$shape} }
-    };
+    my %result;
+    for ( @{ $shapes{$shape} } ) {
+        my ( $field, $size ) = split /:/xms, $_;
+        $result{$field} = $size ? [ splice @{$values}, 0, $size ] : shift @{$values};
+    }
+    return \%result;
 }
 
 sub instance {
@@ -118,25 +122,26 @@ sub instance {
 ## no critic (Subroutines::ProhibitManyArgs) -- Internal factory matches the function table metadata.
 sub wrapper {
     my ( $class, $cname, $args, $single, $layout, $fields ) = @_;
-    my $type   = $single ? 'float' : 'double';
-    my @shapes = map { my ( undef, $shape ) = split /:/xms, $_; $shape } @{$args};
-    my @types  = map {
+    my $type = $single ? 'float' : 'double';
+    my ( @input_shapes, @types );
+    for ( @{$args} ) {
         my ( $name, $shape ) = split /:/xms, $_;
-              $shape                                          ? $type . '[' . width($shape) . ']'
+        push @input_shapes, $shape;
+        push @types,
+              $shape                                          ? 'opaque'
             : $name eq 'revs'                                 ? 'uint32'
             : $name eq 'direction' || $name eq 'right_branch' ? 'sint32'
-            : $type
-    } @{$args};
+            :                                                   $type;
+    }
     my $array  = $layout && exists $shapes{$layout};
     my $result = $layout ? __PACKAGE__ . '::' . $layout . ( $single ? 'F32' : q{} ) : undef;
     my $out_type
         = $array  ? $type . '[' . width($layout) . ']'
         : $layout ? "record($result)*"
         :           "$type*";
-    my $call;
     return sub {
-        $call
-            //= instance()
+        my $call
+            = instance()
             ->function(
             $cname => [ @types, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
                 'sint32' );
@@ -144,8 +149,12 @@ sub wrapper {
             Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' ) )
             if @_ != @{$args};
         my @values = @_;
-        for my $index ( 0 .. $#shapes ) {
-            $values[$index] = array_input( $values[$index], $shapes[$index] ) if $shapes[$index];
+        my @buffers;
+        for my $index ( 0 .. $#input_shapes ) {
+            next if !$input_shapes[$index] || !defined $values[$index];
+            my $array = array_input( $values[$index], $input_shapes[$index] );
+            $buffers[$index] = pack $single ? 'f*' : 'd*', @{$array};
+            ( $values[$index] ) = scalar_to_buffer( $buffers[$index] );
         }
         my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
         my $out    = $array ? [ (0) x width($layout) ] : $layout ? $result->new : 0;
