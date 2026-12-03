@@ -49,6 +49,7 @@ package Math::RiceMath::Orbit::FFI::RatesF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float' => $_ ) }
             qw(raan_dot argp_dot mean_anomaly_dot) );
 }
+
 # Structs contain only contiguous scalars; keep packed buffers alive until the C call returns.
 my %shapes = (
     Vector      => [qw(v:3)],

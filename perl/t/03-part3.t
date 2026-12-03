@@ -23,37 +23,33 @@ my %shapes = (
     Pair        => [qw(axis time)],
     Vector      => [],
 );
-my %in = (
-    classical_to_state       => 'Classical',
-    classical_to_delaunay    => 'Classical',
-    classical_to_equinoctial => 'Classical',
-    propagate_j2_secular     => 'Classical',
-    equinoctial_to_state     => 'Equinoctial',
-    equinoctial_to_classical => 'Equinoctial',
-    state_to_classical       => 'State',
-    state_to_equinoctial     => 'State',
-    propagate                => 'State',
-    delaunay_to_classical    => 'Delaunay',
-);
-my %out = (
-    classical_to_state       => 'State',
-    equinoctial_to_state     => 'State',
-    propagate                => 'State',
-    state_to_classical       => 'Classical',
-    equinoctial_to_classical => 'Classical',
-    delaunay_to_classical    => 'Classical',
-    propagate_j2_secular     => 'Classical',
-    classical_to_equinoctial => 'Equinoctial',
-    state_to_equinoctial     => 'Equinoctial',
-    classical_to_delaunay    => 'Delaunay',
-    lambert                  => 'Lambert',
-    lambert_multi            => 'Lambert',
-    lambert_min_energy       => 'Pair',
-    add                      => 'Vector',
-    sub                      => 'Vector',
-    scale                    => 'Vector',
-    cross                    => 'Vector',
-);
+my ( %in, %out );
+for my $group (
+    [   Classical =>
+            qw(classical_to_state classical_to_delaunay classical_to_equinoctial propagate_j2_secular)
+    ],
+    [ Equinoctial => qw(equinoctial_to_state equinoctial_to_classical) ],
+    [ State       => qw(state_to_classical state_to_equinoctial propagate) ],
+    [ Delaunay    => qw(delaunay_to_classical) ],
+    )
+{
+    my ( $shape, @functions ) = @{$group};
+    @in{@functions} = ($shape) x @functions;
+}
+for my $group (
+    [ State => qw(classical_to_state equinoctial_to_state propagate) ],
+    [   Classical =>
+            qw(state_to_classical equinoctial_to_classical delaunay_to_classical propagate_j2_secular)
+    ],
+    [ Equinoctial => qw(classical_to_equinoctial state_to_equinoctial) ],
+    [ Delaunay    => qw(classical_to_delaunay) ],
+    [ Lambert     => qw(lambert lambert_multi) ],
+    [ Pair        => qw(lambert_min_energy) ],
+    )
+{
+    my ( $shape, @functions ) = @{$group};
+    @out{@functions} = ($shape) x @functions;
+}
 
 sub input_record {
     my ( $shape, $values ) = @_;
@@ -154,27 +150,25 @@ sub check_errors {
 
     # Given invalid C inputs, when called, then the exception preserves every detail field.
     for my $case (
-        [ 'norm', [undef], 260, 'a', 'the pointer is null', 'NullPointer', 'null_pointer' ],
+        [ 'norm', [undef], 260, 'a', 'the pointer is null' ],
         [   'radius_at_true', [ -1, 0.1, 0 ],
-            257,            'p', 'must be finite and greater than 0',
-            'InvalidInput', 'invalid_input'
+            257, 'p', 'must be finite and greater than 0',
+
         ],
-        [   'mean_longitude_from_true', [ 'NaN', 0, 0 ],
-            257,                        'f',
-            'must be finite',           'InvalidInput',
-            'invalid_input'
-        ],
-        [   'lambert',      [ [ 1, 0, 0 ], [ 0, 1, 0 ], 1, 1, 2 ],
-            1281,           'direction', 'must be 0 (prograde) or 1 (retrograde)',
-            'InvalidInput', 'invalid_input'
+        [ 'mean_longitude_from_true', [ 'NaN', 0, 0 ], 257, 'f', 'must be finite', ],
+        [   'lambert', [ [ 1, 0, 0 ], [ 0, 1, 0 ], 1, 1, 2 ],
+            1281, 'direction', 'must be 0 (prograde) or 1 (retrograde)',
+
         ],
         [   'universal_anomaly', [ -1, 0, 1, 1, 1 ],
-            257,            'r0', 'must be finite and greater than 0',
-            'InvalidInput', 'invalid_input'
+            257, 'r0', 'must be finite and greater than 0',
+
         ],
         )
     {
-        my ( $base, $args, $status, $field, $reason, $class, $kind ) = @{$case};
+        my ( $base, $args, $status, $field, $reason ) = @{$case};
+        my $class = ( $status & 255 ) == 4 ? 'NullPointer'  : 'InvalidInput';
+        my $kind  = ( $status & 255 ) == 4 ? 'null_pointer' : 'invalid_input';
         for my $suffix ( q{}, '_f32' ) {
             my $e = dies( sub { Math::RiceMath::Orbit->can( $base . $suffix )->( @{$args} ) } );
             isa_ok( $e, [ 'Math::RiceMath::Orbit::Error::' . $class ] );
