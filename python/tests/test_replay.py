@@ -98,10 +98,13 @@ def decode_line(line: str) -> ReplayRow:
     tag, precision, number, case, inputs, outputs, status, field = line.split("\t")
     assert tag == "R", tag
     assert precision in {"f64", "f32"}, precision
-    assert number.isdecimal() and int(number) < len(NAMES), number
+    assert number.isdecimal(), number
+    assert int(number) < len(NAMES), number
     assert status.isdecimal(), status
     decode(outputs)
-    return ReplayRow(precision, NAMES[int(number)], case, decode(inputs), outputs, int(status), field)
+    return ReplayRow(
+        precision, NAMES[int(number)], case, decode(inputs), outputs, int(status), field
+    )
 
 
 def read_replay() -> tuple[list[ReplayRow], int]:
@@ -110,7 +113,8 @@ def read_replay() -> tuple[list[ReplayRow], int]:
     if not path:
         pytest.fail("RICEMATH_ORBIT_RESULTS must name the native Rust fixture results")
     lines = Path(path).read_text().splitlines()
-    assert lines and re.fullmatch(r"END \d+", lines[-1]), "one final END <count> is required"
+    assert lines, "native Rust fixture results must not be empty"
+    assert re.fullmatch(r"END \d+", lines[-1]), "one final END <count> is required"
     rows = [decode_line(line) for line in lines[:-1]]
     assert len({row.case for row in rows}) == len(rows), "duplicate fixture case"
     return rows, int(lines[-1].split()[1])
