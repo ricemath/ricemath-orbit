@@ -110,6 +110,29 @@ fn validate(
     }
 }
 
+// Vector helpers have no oracle table; derive their probes from a valid state fixture.
+fn vector_rows(args: &[f64], f32_form: bool, out: &mut String) -> Result<usize, String> {
+    let ty = if f32_form { "f32" } else { "f64" };
+    for (number, count) in [(49, 6), (50, 6), (51, 4), (52, 6), (53, 6), (54, 3)] {
+        let input = args.get(..count).ok_or("short vector probe")?;
+        let mut result = Vec::new();
+        let outcome = if f32_form {
+            call::<f32>(number, input, &mut result)
+        } else {
+            call::<f64>(number, input, &mut result)
+        };
+        validate(outcome, "-", "vector probe")?;
+        writeln!(
+            out,
+            "R\t{ty}\t{number}\tvector_{ty}:{number}\t{}\t{}\t0\t-",
+            hex(input),
+            hex(&result)
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    Ok(6)
+}
+
 /// Replays one file; appends the `R` lines to `out`; returns the row count.
 fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<usize, String> {
     let header = text
@@ -126,6 +149,7 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
     let first = variant_at.map_or(1, |v| v + 1);
     let mut rows = 0;
     let mut result = Vec::new();
+    let mut vectors = false;
     for (n, line) in text.lines().enumerate() {
         if line.is_empty() || line.starts_with('#') || line.starts_with("function\t") {
             continue;
@@ -190,6 +214,10 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
         )
         .map_err(|e| e.to_string())?;
         rows += 1;
+        if !vectors && *function == "propagate" && status == 0 {
+            rows += vector_rows(&args, f32_form, out)?;
+            vectors = true;
+        }
     }
     Ok(rows)
 }
