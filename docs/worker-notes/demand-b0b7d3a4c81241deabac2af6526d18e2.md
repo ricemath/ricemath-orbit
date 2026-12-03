@@ -8,3 +8,4 @@ Confirmed both new tests fail on the base with status 100. Implemented dispatch 
 Focused tests pass: all six tests, including every new call in f64 and f32, complete in 0.01 seconds. Building wasm and checking clippy.
 Wasm release build succeeded. Node reports WebAssembly.Module.imports: []; module size: 329842 bytes. Fixed clippy naming and assertion findings; full gate is running.
 Gate passed formatting, workspace clippy, fixture checks, and lint checks; workspace Rust tests are running. Reviewed final dispatch and ABI table against the original base.
+Full gate passed workspace tests but doctest compilation failed with No space left on device in the task temporary directory. Checking available temporary storage for a retry.
