@@ -8,6 +8,12 @@ from ._native import LIB
 class OrbitError(Exception):
     """Base failure with C status, field, reason, and optional numeric details."""
 
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
+
     def __init__(self, status: int, detail: c.Structure) -> None:
         """Copy error details so subsequent calls cannot alter this exception."""
         self.status, self.kind = status, status & 255

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from enum import IntEnum
 
+from ._errors import OrbitError as OrbitError
 from ._functions import __all__ as __all__
 
 __version__: str
@@ -29,20 +30,6 @@ class Direction(IntEnum):
     RETROGRADE = 1
 
 class LibraryNotFoundError(OSError): ...
-
-class OrbitError(Exception):
-    status: int
-    kind: int
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
-    expected: int | None
-    found: int | None
-    index: int | None
-    expected_value: float | None
-    found_value: float | None
-
 class InvalidInputError(OrbitError, ValueError): ...
 class NoValueError(OrbitError, ArithmeticError): ...
 class NoConvergenceError(OrbitError, ArithmeticError): ...
