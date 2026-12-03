@@ -11,3 +11,4 @@ Gate rerun uses task-local Go/staticcheck/golangci caches to avoid read-only sha
 Perl::Critic passes for every Perl source and test, and podchecker passes for the changed loader. Gate rerun has cleared Rust/C checks and is rebuilding Go caches.
 Waiting for the full gate with writable caches; focused Perl tests and Perl lint remain green.
 Go staticcheck and golangci-lint now pass with 0 issues; the gate is running Go race tests and benchmarks.
+Go race-test build continues without a reported failure; waiting for gate completion.
