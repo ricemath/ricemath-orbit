@@ -190,15 +190,15 @@ pub fn call<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
             one
         ),
         10 => run!(args, out, kepler::true_from_mean, [mean_anomaly, e], one),
-        11 => run!(args, out, stumpff::stumpff_c2, [psi], one),
-        12 => run!(args, out, stumpff::stumpff_c3, [psi], one),
-        _ => call_high(function, args, out),
+        _ => call_high::<T>(function, args, out),
     }
 }
 
 fn call_high<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let one = |v: T| [v];
     match function {
+        11 => run!(args, out, stumpff::stumpff_c2, [psi], one),
+        12 => run!(args, out, stumpff::stumpff_c3, [psi], one),
         20 => run!(args, out, j2::j2_rates, [a, e, i, mu, j2, r_eq], |v| {
             [v.raan_dot, v.argp_dot, v.mean_anomaly_dot]
         }),
@@ -404,17 +404,17 @@ mod tests {
 
     // Each case: function number, arguments, the core called directly.
     fn cases<T: Wide>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
+        let mut all = cases_low::<T>();
+        all.extend(cases_high::<T>());
+        all
+    }
+
+    fn cases_low<T: Wide>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
         let x = T::arg;
         let one = |r: Result<T, Error>| vec![r.unwrap().to_f64()];
         let six = vec![7000.0, 0.01, 0.9, MU, 1.08e-3, 6378.0];
-        let sun = vec![0.01, 1.7, 1.99e-7, MU, 1.08e-3, 6378.0];
         let [a, e, i, mu, jj, req] = [0, 1, 2, 3, 4, 5].map(|k| x(six[k]));
         let r = j2::j2_rates(a, e, i, mu, jj, req).unwrap();
-        let h = maneuver::hohmann(x(7000.0), x(42000.0), x(MU)).unwrap();
-        let b = maneuver::bielliptic(x(7000.0), x(90000.0), x(42000.0), x(MU)).unwrap();
-        let ph = maneuver::phasing(x(7000.0), x(0.5), 2, x(MU)).unwrap();
-        let incl = vec![7000.0, 0.01, 1.99e-7, MU, 1.08e-3, 6378.0];
-        let [sa, si, sr] = [x(sun[0]), x(sun[1]), x(sun[2])];
         vec![
             (
                 0,
@@ -472,6 +472,21 @@ mod tests {
                     .map(Float::to_f64)
                     .to_vec(),
             ),
+        ]
+    }
+
+    fn cases_high<T: Wide>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
+        let x = T::arg;
+        let one = |r: Result<T, Error>| vec![r.unwrap().to_f64()];
+        let six = vec![7000.0, 0.01, 0.9, MU, 1.08e-3, 6378.0];
+        let sun = vec![0.01, 1.7, 1.99e-7, MU, 1.08e-3, 6378.0];
+        let [a, e, i, mu, jj, req] = [0, 1, 2, 3, 4, 5].map(|k| x(six[k]));
+        let h = maneuver::hohmann(x(7000.0), x(42000.0), x(MU)).unwrap();
+        let b = maneuver::bielliptic(x(7000.0), x(90000.0), x(42000.0), x(MU)).unwrap();
+        let ph = maneuver::phasing(x(7000.0), x(0.5), 2, x(MU)).unwrap();
+        let incl = vec![7000.0, 0.01, 1.99e-7, MU, 1.08e-3, 6378.0];
+        let [sa, si, sr] = [x(sun[0]), x(sun[1]), x(sun[2])];
+        vec![
             (
                 21,
                 vec![7000.0, 42000.0, MU],
