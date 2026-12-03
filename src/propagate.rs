@@ -415,3 +415,123 @@ fn secular_positive_angle<T: Float>(angle: T) -> Result<T, Error> {
         positive
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EPS: f64 = f64::EPSILON;
+
+    fn coeff(r0: f64, rv: f64, alpha: f64, target: f64, neg_dt: f64) -> Coeff<f64> {
+        Coeff {
+            r0,
+            rv_over_sqrt_mu: rv,
+            alpha,
+            target,
+            neg_dt,
+        }
+    }
+
+    #[test]
+    fn same_sign_needs_both_strict() {
+        assert!(same_sign(1.0, 2.0));
+        assert!(same_sign(-1.0, -2.0));
+        assert!(!same_sign(0.0, 1.0));
+        assert!(!same_sign(1.0, 0.0));
+        assert!(!same_sign(0.0, -1.0));
+        assert!(!same_sign(-1.0, 0.0));
+        assert!(!same_sign(0.0, 0.0));
+        assert!(!same_sign(1.0, -1.0));
+        assert!(!same_sign(-1.0, 1.0));
+    }
+
+    #[test]
+    fn in_bracket_edges_order_and_non_finite() {
+        assert!(in_bracket(1.0, 0.0, 2.0));
+        assert!(in_bracket(1.0, 2.0, 0.0));
+        assert!(in_bracket(0.0, 0.0, 2.0));
+        assert!(in_bracket(2.0, 0.0, 2.0));
+        assert!(in_bracket(0.0, 2.0, 0.0));
+        assert!(in_bracket(2.0, 2.0, 0.0));
+        assert!(in_bracket(3.0, 3.0, 3.0));
+        assert!(!in_bracket(-1.0, 0.0, 2.0));
+        assert!(!in_bracket(3.0, 0.0, 2.0));
+        assert!(!in_bracket(-1.0, 2.0, 0.0));
+        assert!(!in_bracket(3.0, 2.0, 0.0));
+        assert!(!in_bracket(f64::NAN, 0.0, 2.0));
+        assert!(!in_bracket(f64::INFINITY, 0.0, f64::INFINITY));
+    }
+
+    #[test]
+    fn residual_needs_both_values_finite() {
+        // F overflows (chi^3) while F' stays finite.
+        let c = coeff(1.0, 0.0, 0.0, 0.0, 0.0);
+        let reason = "the universal Kepler function is not finite";
+        assert_eq!(residual(&c, 1e110), Err(Error::NoValue { reason }));
+        let (f, fp) = residual(&c, 1.0).unwrap();
+        assert!(f.is_finite() && fp.is_finite());
+    }
+
+    #[test]
+    fn open_bracket_first_guess_is_target_over_r0() {
+        let c = coeff(2.0, 0.0, 0.0, 1.0, -1.0);
+        assert_eq!(open_bracket(&c), Ok((0.0, 0.5)));
+    }
+
+    #[test]
+    fn open_bracket_zero_guess_is_an_error() {
+        let c = coeff(2.0, 0.0, 0.0, 0.0, -1.0);
+        assert_eq!(
+            open_bracket(&c),
+            Err(Error::NoValue {
+                reason: "the bracket is not finite"
+            })
+        );
+    }
+
+    #[test]
+    fn within_ulps_step_boundary() {
+        // reach = 2, scale = 2 EPS: the limit is 4 EPS.
+        assert!(within_ulps(4.0 * EPS, 2.0, 1.0, 0.0, 1000.0, 2));
+        assert!(!within_ulps(5.0 * EPS, 2.0, 1.0, 0.0, 1000.0, 2));
+        assert!(within_ulps(0.0, 2.0, 1.0, 0.0, 1000.0, 2));
+    }
+
+    #[test]
+    fn within_ulps_bracket_boundary() {
+        // width = 1 + 2 EPS and the bracket is 2 EPS wide: reached.
+        assert!(within_ulps(1.0, 1.0, 1.0, 1.0, 1.0 + 2.0 * EPS, 2));
+        // width = 2 + 4 EPS and the bracket is 4 EPS wide: reached.
+        assert!(within_ulps(1.0, 1.0, 1.0, 2.0, 2.0 + 4.0 * EPS, 2));
+        // one more spacing is not.
+        assert!(!within_ulps(1.0, 1.0, 1.0, 2.0, 2.0 + 6.0 * EPS, 2));
+        assert!(!within_ulps(1.0, 1.0, 1.0, 0.0, 1.0, 2));
+        // the larger end is taken by size, not by sign.
+        assert!(within_ulps(1.0, 1.0, 1.0, -2.0 - 4.0 * EPS, -2.0, 2));
+    }
+
+    #[test]
+    fn newton_on_a_straight_line_finds_the_root() {
+        // alpha r0 = 1 and rv = 0: F(chi) = 2 chi - 6.
+        let c = coeff(2.0, 0.0, 0.5, 6.0, -3.0);
+        let chi = newton_chi(&c, 0.0, 10.0).unwrap();
+        assert!((chi - 3.0).abs() <= 4.0 * EPS * 3.0, "{chi}");
+        let chi = newton_chi(&c, 0.0, 3.0).unwrap();
+        assert_eq!(chi, 3.0);
+    }
+
+    #[test]
+    fn scale_that_is_not_finite_names_its_cause() {
+        let reason = "the universal anomaly scale is not finite";
+        // rv0 / sqrt(mu) overflows, the target does not.
+        assert_eq!(
+            universal_anomaly(1.0_f64, 1e308, 0.0, 1.0, 1e-4),
+            Err(Error::NoValue { reason })
+        );
+        // the target overflows, rv0 / sqrt(mu) does not.
+        assert_eq!(
+            universal_anomaly(1.0_f64, 0.0, 0.0, 1e308, 1e4),
+            Err(Error::NoValue { reason })
+        );
+    }
+}
