@@ -78,12 +78,9 @@ fn take<T: Wide, const N: usize>(args: &[f64]) -> Result<[T; N], Fault> {
 
 fn whole(x: f64) -> Result<u32, Fault> {
     if x.fract() == 0.0 && (0.0..=f64::from(u32::MAX)).contains(&x) {
-        #[expect(
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            reason = "range checked"
-        )]
-        return Ok(x as u32);
+        return format!("{x}")
+            .parse::<u32>()
+            .or_else(|_| bad("a count must be a whole number of u32"));
     }
     bad("a count must be a whole number of u32")
 }
@@ -292,12 +289,8 @@ fn with<R>(f: impl FnOnce(&mut State) -> R) -> R {
     STATE.with(|s| f(&mut s.borrow_mut()))
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "a WebAssembly address has 32 bits"
-)]
 fn address<T>(ptr: *const T) -> u32 {
-    ptr as usize as u32
+    u32::try_from(ptr.addr()).unwrap_or(0)
 }
 
 fn run_call<T: Wide>(function: u32) -> i32 {
