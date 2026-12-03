@@ -9,3 +9,4 @@ Edge checks passed: Error.pm name, zero-exit POD warnings/errors, nonzero status
 Scope review confirms six dist files, appended gate block, one AGENTS item, and required worker notes only; existing tracked text has no deletions. Full gate passed Rust/no_std/C checks and is running Go checks.
 First gate stopped at Go staticcheck: default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache.
 All four Perl gate steps pass with real dependencies: syntax/POD, critic, tidy, and 11 assertions in 0.17 s. Full rerun remains in existing cross-language checks using writable caches.
+Full gate now passes Go lint (0 issues); race tests and cross builds are next. Final whitespace check is clean.
