@@ -51,7 +51,38 @@ if ($nested) {
 }
 my %wrong_bits = ( %{ $rows->[0] }, outputs => '-' );
 ok( defined Replay::compare_row( \%wrong_bits ), 'missing result bits are rejected' );
-my %wrong_field = ( %{$nested}, field => 'wrong_field' );
-ok( defined Replay::compare_row( \%wrong_field ), 'wrong detail field is rejected' );
+if ($nested) {
+    my %wrong_field = ( %{$nested}, field => 'wrong_field' );
+    ok( defined Replay::compare_row( \%wrong_field ), 'wrong detail field is rejected' );
+}
+
+# Given malformed transport, when decoded, then parsing fails before any public call.
+for my $bad ( q{}, '0', 'not_hex', '0000000000000000,' ) {
+    like(
+        dies( sub { Replay::decode($bad) } ),
+        qr/Invalid transport bits/xms,
+        'malformed bits rejected'
+    );
+}
+for my $bad ( "END 0", "R\tf16\t0\tcase\t-\t-\t0\t-", "R\tf64\t999\tcase\t-\t-\t0\t-" ) {
+    ok( dies( sub { Replay::decode_line($bad) } ), 'malformed R row rejected' );
+}
+my %short = ( %{ $rows->[0] }, inputs => [] );
+like(
+    dies( sub { Replay::arguments( \%short ) } ),
+    qr/Wrong[ ]flat[ ]argument[ ]count/xms,
+    'short argument list rejected'
+);
+
+# Given f32 reference outputs, when narrowed, then the public result has identical bits.
+my ($single) = grep {
+           $_->{precision} eq 'f32'
+        && $_->{name} eq 'true_from_eccentric'
+        && $_->{status} == 0
+        && $_->{outputs} ne $rows->[0]{outputs}
+} @{$rows};
+my $got = Math::RiceMath::Orbit::true_from_eccentric_f32( Replay::arguments($single) );
+my ($want) = Replay::decode( $single->{outputs} );
+is( Replay::bits( $got, 'f32' ), Replay::bits( $want, 'f32' ), 'native f32 result bits match' );
 done_testing();
 1;
