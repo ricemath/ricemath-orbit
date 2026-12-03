@@ -26,11 +26,11 @@ sub slurp {
     return $text;
 }
 
-my $text   = slurp($doc);
-my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my $text       = slurp($doc);
+my $marker     = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $text =~ /\Q$marker\E\n```text\n(.*?)```/xms;
 ok( defined $expected, 'document has the expected-output block after the marker' );
-my ($shown) = $text =~ /\n```perl\n(.*?)```/xms;
+my ($shown) = $text =~ /^\#\#\ Example\n.*?\n```perl\n(.*?)```/xms;
 ok( defined $shown, 'document has a perl block' );
 
 # Given the example script, when it runs, then every output line equals the document line.

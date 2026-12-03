@@ -125,6 +125,8 @@ Python example and prints the same lines. `perl/t/20-docs.t` runs it and compare
 block after the marker, and compares the `perl` block with the script.
 
 ```perl
+package main;
+
 use 5.020;
 use strict;
 use warnings;
@@ -140,10 +142,11 @@ sub show {
     return print "$label: ", join( q{ }, map { sprintf '%.15g', $_ } @values ), "\n";
 }
 
-printf "true_from_mean: %.15g\n",     true_from_mean( 1.0, 0.3 );
+printf "true_from_mean: %.15g\n",    true_from_mean( 1.0, 0.3 );
 printf "true_from_mean_f32: %.6g\n", true_from_mean_f32( 1.0, 0.3 );
-my $state = classical_to_state(
-    { p => 7000.0, e => 0.1, i => 0.5, raan => 1.0, argp => 2.0, nu => 0.3 }, $mu );
+my $state
+    = classical_to_state( { p => 7000.0, e => 0.1, i => 0.5, raan => 1.0, argp => 2.0, nu => 0.3 },
+    $mu );
 show( 'classical_to_state r', @{ $state->{r} } );
 show( 'classical_to_state v', @{ $state->{v} } );
 my $next = propagate( $state, 600.0, $mu );
@@ -156,6 +159,7 @@ show( 'lambert v1', @{ $velocities->{v1} } );
 show( 'lambert v2', @{ $velocities->{v2} } );
 my $done  = eval { eccentric_from_true( 1.0, 1.0 ); 1 };
 my $error = $@;
+
 if ( !$done && ref $error && $error->isa('Math::RiceMath::Orbit::Error') ) {
     printf "eccentric_from_true error: code=%d kind=%d name=%s position=%d field=%s\n",
         $error->status, $error->kind, $error->kind_name, $error->position, $error->field;
@@ -163,6 +167,8 @@ if ( !$done && ref $error && $error->isa('Math::RiceMath::Orbit::Error') ) {
 else {
     print "eccentric_from_true: no error\n";
 }
+
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->
