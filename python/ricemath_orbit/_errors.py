@@ -1,12 +1,14 @@
 """Typed failures preserving caller-owned C details."""
 
-from ._native import LIB, ErrorDetail
+import ctypes as c
+
+from ._native import LIB
 
 
 class OrbitError(Exception):
     """Base failure with C status, field, reason, and optional numeric details."""
 
-    def __init__(self, status: int, detail: ErrorDetail) -> None:
+    def __init__(self, status: int, detail: c.Structure) -> None:
         """Copy error details so subsequent calls cannot alter this exception."""
         self.status, self.kind = status, status & 255
         self.kind_name = LIB.rm_orbit_error_kind_name(status).decode()
@@ -20,17 +22,10 @@ class OrbitError(Exception):
 
 
 ERRORS = {}
-for _kind, _name in enumerate(
-    (
-        "InvalidInputError",
-        "NoValueError",
-        "NoConvergenceError",
-        "NullPointerError",
-        "PanicError",
-        "UnknownError",
-    ),
-    1,
-):
+ERROR_NAMES = (
+    "InvalidInputError NoValueError NoConvergenceError NullPointerError PanicError UnknownError"
+)
+for _kind, _name in enumerate(ERROR_NAMES.split(), 1):
     _base = ValueError if _kind in (1, 4) else ArithmeticError
     ERRORS[_kind] = type(
         _name,
@@ -39,7 +34,7 @@ for _kind, _name in enumerate(
     )
 
 
-def check(code: int, detail: ErrorDetail) -> None:
+def check(code: int, detail: c.Structure) -> None:
     """Raise the matching exception for a nonzero C status."""
     if code:
         raise ERRORS.get(code & 255, ERRORS[6])(code, detail)
