@@ -18,8 +18,8 @@ sub throw {
     my $kind   = $status & 255;
     my %values;
     @values{qw(status kind kind_name field reason position)} = (
-        $status, $kind, $kinds[$kind], $detail->field, $detail->reason,
-        $status >= 256 ? int( $status / 256 ) - 1 : undef
+        $status,        $kind,           $kinds[$kind] // 'unknown_error',
+        $detail->field, $detail->reason, $status >= 256 ? int( $status / 256 ) - 1 : undef
     );
     for my $name (qw(field reason)) {
         $values{$name} =~ s/\x00.*\z//xms;
@@ -57,11 +57,5 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Orbit::Error - Structured C library failures
-
-=head1 DESCRIPTION
-
-Accessors: status, kind, kind_name, field, reason, position and numeric detail
-fields. Unset numbers and kind-only positions are undef. C<throw> takes a detail;
-C<new> takes named fields. Objects stringify to their message.
 
 =cut
