@@ -10,7 +10,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = pathlib.Path("capi/include/ricemath_orbit.h")
 NAMES = {"State": "state", "Classical": "classical", "Equinoctial": "equinoctial",
          "Lambert": "lambert_result", "Hohmann": "hohmann_result", "J2Rates": "j2_rates_result",
-         "BiElliptic": "bielliptic_result", "ErrorDetail": "error_detail"}
+         "BiElliptic": "bielliptic_result", "ErrorDetail": "error_detail",
+         "Vector": "vector", "VectorF32": "vector_f32", "Pair": "pair", "PairF32": "pair_f32",
+         "Delaunay": "delaunay", "DelaunayF32": "delaunay_f32"}
 GROUPS = {
     "status": {"error_kind", "error_kind_name", "version"},
     "stumpff (dimensionless)": {"stumpff_c2", "stumpff_c3"},
@@ -134,8 +136,8 @@ def structures(source: str) -> list[str]:
             body = "; ".join(declaration(f.replace("T", scalar)) for f in split(fields))
             kind = ctype(f"{name}<{scalar}>")
             result.append(f"typedef struct {{ {body}; }} {kind};")
-    if len(result) != 15:
-        fail(1, "expected 15 repr(C) typedefs including RmOrbitErrorDetail")
+    if len(result) != 21:
+        fail(1, "expected 21 repr(C) typedefs including RmOrbitErrorDetail")
     return result
 
 
@@ -195,7 +197,7 @@ def line_exports(
             fail(number, f"unsupported export template {name}: {args}")
     if call := re.fullmatch(r"(\w+)!\((.*)\);", line):
         shape, raw = call.groups()
-        if shape not in {"c_struct", "core_input"}:
+        if shape not in {"c_struct", "core_input", "delaunay_convert"}:
             return macro_exports(shape, raw)
     return []
 
