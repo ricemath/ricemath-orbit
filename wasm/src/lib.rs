@@ -281,7 +281,6 @@ pub extern "C" fn rm_orbit_wasm_version() -> u32 {
 }
 
 #[cfg(test)]
-#[expect(clippy::unwrap_used, clippy::indexing_slicing, reason = "test code")]
 mod tests {
     use super::*;
 
@@ -309,6 +308,7 @@ mod tests {
         let h = maneuver::hohmann(x(7000.0), x(42000.0), x(MU)).unwrap();
         let b = maneuver::bielliptic(x(7000.0), x(90000.0), x(42000.0), x(MU)).unwrap();
         let ph = maneuver::phasing(x(7000.0), x(0.5), 2, x(MU)).unwrap();
+        let incl = vec![7000.0, 0.01, 1.99e-7, MU, 1.08e-3, 6378.0];
         let [sa, si, sr] = [x(sun[0]), x(sun[1]), x(sun[2])];
         vec![
             (0, vec![0.5, 0.3], one(anomaly::true_from_eccentric(x(0.5), x(0.3)))),
@@ -329,7 +329,7 @@ mod tests {
             (22, vec![7000.0, 90000.0, 42000.0, MU], [b.dv1, b.dv2, b.dv3, b.tof].map(Float::to_f64).to_vec()),
             (23, vec![7.5, 0.1], one(maneuver::plane_change(x(7.5), x(0.1)))),
             (24, vec![7.5, 3.0, 0.1], one(maneuver::combined_plane_change(x(7.5), x(3.0), x(0.1)))),
-            (26, sun.clone(), one(j2::sun_synchronous_inclination(sa, si, sr, mu, jj, req))),
+            (26, incl, one(j2::sun_synchronous_inclination(a, e, sr, mu, jj, req))),
             (37, six.clone(), one(j2::nodal_period(a, e, i, mu, jj, req))),
             (38, six.clone(), one(j2::apsidal_period(a, e, i, mu, jj, req))),
             (39, sun, one(j2::sun_synchronous_semi_major_axis(sa, si, sr, mu, jj, req))),
@@ -370,7 +370,7 @@ mod tests {
         for (n, args, code, field) in cases {
             let (status, got) = run_args(n, &args, false);
             assert_eq!(status, code);
-            assert!(got.is_empty());
+            assert_eq!(got, Vec::<f64>::new());
             let d = with(|s| *s.error);
             let text: Vec<u8> =
                 d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
@@ -391,12 +391,12 @@ mod tests {
         for (n, args) in bad_calls {
             let (status, got) = run_args(n, &args, false);
             assert_eq!(status, RM_ORBIT_WASM_BAD_CALL);
-            assert!(got.is_empty());
+            assert_eq!(got, Vec::<f64>::new());
             assert_eq!(rm_orbit_wasm_result_len(), 0);
         }
         let mut out = vec![1.0];
         assert!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out).is_err());
-        assert!(out.is_empty());
+        assert_eq!(out, Vec::<f64>::new());
         assert_eq!(rm_orbit_wasm_args(u32::MAX), 0);
     }
 
