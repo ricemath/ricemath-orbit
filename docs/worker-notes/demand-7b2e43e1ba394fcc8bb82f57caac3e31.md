@@ -10,3 +10,4 @@ The first full gate stopped at staticcheck because its default cache is read-onl
 The cache override resolved staticcheck; golangci-lint reports zero issues. The rerun passed the Rust/C checks and is running the Go tests.
 Go race tests and benchmarks passed. The gate is now checking cross builds; no further source edits are needed.
 Go cross builds passed; WebAssembly build and replay are underway, followed by Python and Perl. All requested edits remain within the named task files plus this required note.
+Complete: full gate exited 0 and ended GATE GREEN with the temporary cache override; Perl prove passed all 782 assertions. Output mutation correctly failed on line 1, README adds only the Perl sentence, and the dist test left no generated files.
