@@ -33,6 +33,18 @@ ok( defined $expected, 'document has the expected-output block after the marker'
 my ($shown) = $text =~ /^\#\#\ Example\n.*?\n```perl\n(.*?)```/xms;
 ok( defined $shown, 'document has a perl block' );
 
+# Given unavailable bindings, when syntax is checked, then no runtime dependency loads.
+my $compile_only = <<'PERL';
+BEGIN {
+    unshift @INC, sub {
+        die "Binding loaded during syntax check\n" if $_[1] eq 'Math/RiceMath/Orbit.pm';
+        return;
+    };
+}
+PERL
+is( system( $^X, '-c', '-e', $compile_only . slurp($script) ),
+    0, 'example syntax check does not load the binding' );
+
 # Given the example script, when it runs, then every output line equals the document line.
 open my $pipe, '-|', $^X, $script or croak "Cannot run $script: $!";
 my $actual = do { local $/ = undef; <$pipe> };
