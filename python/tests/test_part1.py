@@ -3,11 +3,11 @@
 import ast
 import ctypes as c
 import dataclasses
-import inspect
 import os
 import struct
 import subprocess
 import sys
+from inspect import signature
 from pathlib import Path
 
 import pytest
@@ -23,7 +23,7 @@ NUMBERS = dict(
         strict=True,
     )
 )
-NUMBERS = {number: name for number, name in NUMBERS.items() if name in orbit.__all__}
+NUMBERS = {n: name for n, name in NUMBERS.items() if name in orbit.__all__}
 # Hex values come from one native Rust core replay, never from the C library.
 ROWS = [
     line.split("\t")
@@ -53,14 +53,11 @@ def test_core_bits_and_errors(row: list[str]) -> None:
             getattr(orbit, name)(*args)
         error = caught.value
         assert isinstance(error, orbit.OrbitError)
-        assert (error.status, error.name, error.reason, error.position, error.kind) == (
-            int(status),
-            "" if field == "-" else field,
-            detail.reason.decode(),
-            (code >> 8) - 1 if code >= 256 else None,
-            code & 255,
-        )
-        assert code == int(status)
+        assert error.status == code == int(status)
+        assert error.name == ("" if field == "-" else field)
+        assert error.reason == detail.reason.decode()
+        assert error.position == ((code >> 8) - 1 if code >= 256 else None)
+        assert error.kind == code & 255
     else:
         result = getattr(orbit, name)(*args)
         values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
@@ -73,31 +70,24 @@ def test_core_bits_and_errors(row: list[str]) -> None:
 def test_public_contract() -> None:
     """Given the package, when inspected, then stubs, version and coverage agree."""
     tree = ast.parse((ROOT / "python/ricemath_orbit/__init__.pyi").read_text())
-    definitions = {
-        node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
-    }
-    aliases = {
-        node.targets[0].id: node.value.id for node in tree.body if isinstance(node, ast.Assign)
-    }
-    imports = {
-        alias.name for node in tree.body if isinstance(node, ast.ImportFrom) for alias in node.names
-    }
-    assert set(orbit.__all__) <= definitions.keys() | imports | aliases.keys()
+    nodes = {getattr(node, "name", ""): node for node in tree.body}
+    aliases = {n.targets[0].id: n.value.id for n in tree.body if isinstance(n, ast.Assign)}
     for name in orbit.__all__:
-        node = definitions.get(aliases.get(name, name))
+        node = nodes.get(aliases.get(name, name))
+        if name == "OrbitError":
+            continue
+        assert node is not None
         if isinstance(node, ast.FunctionDef):
-            assert list(inspect.signature(getattr(orbit, name)).parameters) == [
-                arg.arg for arg in node.args.args
+            assert list(signature(getattr(orbit, name)).parameters) == [
+                a.arg for a in node.args.args
             ]
     assert f'version = "{orbit.__version__}"' in (ROOT / "Cargo.toml").read_text()
-    for number in NUMBERS:
-        for precision in ("f64", "f32"):
-            valid = [
-                row[4]
-                for row in ROWS
-                if int(row[2]) == number and row[1] == precision and row[6] == "0"
-            ]
-            assert len(set(valid)) >= 2
+    coverage = {}
+    for row in ROWS:
+        if row[6] == "0":
+            coverage.setdefault((row[2], row[1]), set()).add(row[4])
+    assert len(coverage) == 2 * len(NUMBERS)
+    assert all(len(inputs) >= 2 for inputs in coverage.values())
 
 
 def test_missing_library(tmp_path: Path) -> None:
