@@ -5,7 +5,7 @@
 //! Status 0 is success, a C status code is a core error, and 100 is a bad call.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_orbit::{Error, Float, anomaly, j2, kepler, maneuver, stumpff};
+use ricemath_orbit::{Classical, Direction, Equinoctial, Error, Float, Lambert, State as OrbitState, anomaly, classical, equinoctial, j2, kepler, lambert, maneuver, propagate, stumpff, vector};
 use ricemath_orbit_capi::{Fault as CFault, RmOrbitErrorDetail, fault_of};
 
 /// Status of a call with a wrong argument count, an unknown function number or a list too long.
@@ -246,11 +246,151 @@ fn call_high<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             [r1, r2, mu],
             one
         ),
-        _ if usize::try_from(function).is_ok_and(|n| n < FUNCTION_NAMES.len()) => {
-            bad("the function is not added yet")
+        _ => call_remaining::<T>(function, args, out),
+    }
+}
+
+// Record fields are flattened in declaration order; core errors retain argument names.
+fn state_fields<T>(v: OrbitState<T>) -> [T; 6] {
+    let OrbitState { r: [a, b, c], v: [d, e, f] } = v;
+    [a, b, c, d, e, f]
+}
+fn classical_fields<T>(v: Classical<T>) -> [T; 6] {
+    [v.p, v.e, v.i, v.raan, v.argp, v.nu]
+}
+fn equinoctial_fields<T>(v: Equinoctial<T>) -> [T; 6] {
+    [v.p, v.f, v.g, v.h, v.k, v.l]
+}
+fn delaunay_fields<T>(v: classical::Delaunay<T>) -> [T; 6] {
+    [v.big_l, v.big_g, v.big_h, v.l, v.g, v.h]
+}
+fn classical_record<T>([p, e, i, raan, argp, nu]: [T; 6]) -> Classical<T> {
+    Classical { p, e, i, raan, argp, nu }
+}
+fn equinoctial_record<T>([p, f, g, h, k, l]: [T; 6]) -> Equinoctial<T> {
+    Equinoctial { p, f, g, h, k, l }
+}
+fn state_record<T>([a, b, c, d, e, f]: [T; 6]) -> OrbitState<T> {
+    OrbitState { r: [a, b, c], v: [d, e, f] }
+}
+
+#[rustfmt::skip]
+fn call_remaining<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let one = |v: T| [v];
+    match function {
+        13..=18 | 28..=29 => call_records::<T>(function, args, out),
+        19 => {
+            let [a,b,c,d,e,f,dt,mu] = take::<T,8>(args)?;
+            emit(out, propagate(state_record([a,b,c,d,e,f]),dt,mu), &["state","dt","mu"], state_fields)
         }
+        25 => run!(args,out,propagate::universal_anomaly,[r0,rv0,alpha,dt,mu],one),
+        27 | 42..=44 => call_lambert::<T>(function,args,out),
+        30 => run!(args,out,classical::flight_path_angle,[e,nu],one),
+        31 => run!(args,out,classical::radius_at_true,[p,e,nu],one),
+        32 => run!(args,out,classical::speed_at_true,[p,e,nu,mu],one),
+        33 => run!(args,out,classical::true_at_radius,[p,e,r],one),
+        34 => run!(args,out,equinoctial::mean_longitude_from_true,[f,g,true_longitude],one),
+        35 => run!(args,out,equinoctial::eccentric_longitude_from_mean,[f,g,mean_longitude],one),
+        36 => run!(args,out,equinoctial::true_longitude_from_mean,[f,g,mean_longitude],one),
+        48 => {
+            let [p,e,i,raan,argp,nu,dt,mu,j2,r_eq] = take::<T,10>(args)?;
+            emit(out,propagate::propagate_j2_secular(classical_record([p,e,i,raan,argp,nu]),dt,mu,j2,r_eq),
+                &["elements","dt","mu","j2","r_eq"],classical_fields)
+        }
+        49..=54 => call_vector::<T>(function,args,out),
         _ => bad("unknown function number"),
     }
+}
+
+#[rustfmt::skip]
+fn call_records<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if function == 17 || function == 18 {
+        let a = take::<T,6>(args)?;
+        return if function == 17 {
+            emit(out,equinoctial::classical_to_equinoctial(classical_record(a)), &["elements"],equinoctial_fields)
+        } else {
+            emit(out,equinoctial::equinoctial_to_classical(equinoctial_record(a)), &["elements"],classical_fields)
+        };
+    }
+    let [a,b,c,d,e,f,mu] = take::<T,7>(args)?;
+    let fields = [a,b,c,d,e,f];
+    match function {
+        13 => emit(out,classical::classical_to_state(classical_record(fields),mu), &["elements","mu"],state_fields),
+        14 => emit(out,classical::state_to_classical(state_record(fields),mu), &["state","mu"],classical_fields),
+        15 => emit(out,equinoctial::equinoctial_to_state(equinoctial_record(fields),mu), &["elements","mu"],state_fields),
+        16 => emit(out,equinoctial::state_to_equinoctial(state_record(fields),mu), &["state","mu"],equinoctial_fields),
+        28 => emit(out,classical::classical_to_delaunay(classical_record(fields),mu), &["elements","mu"],delaunay_fields),
+        _ => emit(out,classical::delaunay_to_classical(classical::Delaunay { big_l:a,big_g:b,big_h:c,l:d,g:e,h:f },mu), &["d","mu"],classical_fields),
+    }
+}
+
+fn flag(x: f64) -> Result<bool, Fault> {
+    match x {
+        0.0 => Ok(false),
+        1.0 => Ok(true),
+        _ => bad("a flag must be 0 or 1"),
+    }
+}
+fn direction(x: f64, names: &[&str]) -> Result<Direction, Fault> {
+    match x {
+        0.0 => Ok(Direction::Prograde),
+        1.0 => Ok(Direction::Retrograde),
+        _ => Err(Fault::Core(fault_of(&Error::InvalidInput {
+            name: "direction", reason: "must be 0 (prograde) or 1 (retrograde)",
+        }, names))),
+    }
+}
+
+#[rustfmt::skip]
+fn call_lambert<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let velocities = |v: Lambert<T>| {
+        let [a,b,c] = v.v1;
+        let [d,e,f] = v.v2;
+        [a,b,c,d,e,f]
+    };
+    if function == 43 || function == 44 {
+        let [a,b,c,d,e,f,mu,dir] = exact::<8>(args)?;
+        let [a,b,c,d,e,f,mu] = [a,b,c,d,e,f,mu].map(T::arg);
+        let names = &["r1","r2","mu","direction"];
+        let dir = direction(dir,names)?;
+        return if function == 43 {
+            emit(out,lambert::lambert_min_energy([a,b,c],[d,e,f],mu,dir),names,|(a,t)| [a,t])
+        } else {
+            emit(out,lambert::lambert_parabolic_time([a,b,c],[d,e,f],mu,dir),names,|v| [v])
+        };
+    }
+    let (base, revs, right) = if function == 42 {
+        let [a,b,c,d,e,f,tof,mu,dir,revs,right] = exact::<11>(args)?;
+        ([a,b,c,d,e,f,tof,mu,dir],whole(revs)?,flag(right)?)
+    } else { (exact::<9>(args)?,0,false) };
+    let [a,b,c,d,e,f,tof,mu,dir] = base;
+    let [a,b,c,d,e,f,tof,mu] = [a,b,c,d,e,f,tof,mu].map(T::arg);
+    let names = &["r1","r2","tof","mu","direction","revs","right_branch"];
+    let dir = direction(dir,names)?;
+    let result = if function == 42 {
+        lambert::lambert_multi([a,b,c],[d,e,f],tof,mu,dir,revs,right)
+    } else { lambert([a,b,c],[d,e,f],tof,mu,dir) };
+    emit(out,result,names,velocities)
+}
+
+#[rustfmt::skip]
+fn call_vector<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let values = match function {
+        51 => { let [s,a,b,c] = take::<T,4>(args)?; vector::scale(s,[a,b,c]).to_vec() }
+        54 => { let a = take::<T,3>(args)?; vec![vector::norm(a)] }
+        _ => {
+            let [a,b,c,d,e,f] = take::<T,6>(args)?;
+            let (a,b) = ([a,b,c],[d,e,f]);
+            match function {
+                49 => vector::add(a,b).to_vec(),
+                50 => vector::sub(a,b).to_vec(),
+                52 => vec![vector::dot(a,b)],
+                _ => vector::cross(a,b).to_vec(),
+            }
+        }
+    };
+    out.extend(values.into_iter().map(Float::to_f64));
+    Ok(())
 }
 
 struct State {
