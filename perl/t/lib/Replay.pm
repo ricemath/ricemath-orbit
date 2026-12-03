@@ -84,7 +84,8 @@ sub names {
 
 sub decode {
     my ($text) = @_;
-    return () if $text eq '-';
+    return ()                      if $text eq '-';
+    croak 'Invalid transport bits' if $text eq q{};
     my @parts = split /,/xms, $text, -1;
     croak 'Invalid transport bits' if grep { !/\A[0-9a-f]{16}\z/xms } @parts;
     return map                             { unpack 'd<', scalar reverse pack 'H*', $_ } @parts;
