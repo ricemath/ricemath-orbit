@@ -3,3 +3,4 @@ Inspect the ABI and result layouts; keep all numerical work in the module.
 Verify calls, errors, declaration parity, then run the project gate.
 ABI inspection complete: 55 functions; runtime name lookup, flat raw calls, structured named calls.
 - 2026-12-03T11:35:45Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-fc4a22ac3b354267851c91eadf8ff69a.md.
+Wrapper and hand-written declarations added; next check JavaScript lint and build the WASM module.
