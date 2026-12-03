@@ -9,3 +9,4 @@ All three Perl test files pass: 630 tests in 2 seconds, including part-3 Rust-bi
 Confirmed original source fails perl -c without Platypus while the revised loader passes. Full gate stopped at Go staticcheck because its default cache is read-only; rerun with writable task-local caches.
 Gate rerun uses task-local Go/staticcheck/golangci caches to avoid read-only shared cache directories; no gate or project configuration was changed.
 Perl::Critic passes for every Perl source and test, and podchecker passes for the changed loader. Gate rerun has cleared Rust/C checks and is rebuilding Go caches.
+Waiting for the full gate with writable caches; focused Perl tests and Perl lint remain green.
