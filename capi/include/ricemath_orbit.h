@@ -29,6 +29,12 @@ extern "C" {
 #define RM_ORBIT_DETAIL_EXPECTED_VALUE 8u /* Validity bit for `expected_value`. */
 #define RM_ORBIT_DETAIL_FOUND_VALUE 16u /* Validity bit for `found_value`. */
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_orbit_error_detail;
+typedef struct { double v[3]; } rm_orbit_vector;
+typedef struct { float v[3]; } rm_orbit_vector_f32;
+typedef struct { double axis; double time; } rm_orbit_pair;
+typedef struct { float axis; float time; } rm_orbit_pair_f32;
+typedef struct { double big_l; double big_g; double big_h; double l; double g; double h; } rm_orbit_delaunay;
+typedef struct { float big_l; float big_g; float big_h; float l; float g; float h; } rm_orbit_delaunay_f32;
 typedef struct { double r[3]; double v[3]; } rm_orbit_state;
 typedef struct { float r[3]; float v[3]; } rm_orbit_state_f32;
 typedef struct { double p; double e; double i; double raan; double argp; double nu; } rm_orbit_classical;
@@ -129,6 +135,44 @@ int32_t rm_orbit_rendezvous_phase_angle(double r1, double r2, double mu, double 
 int32_t rm_orbit_rendezvous_phase_angle_f32(float r1, float r2, float mu, float *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_phasing(double r, double phase, uint32_t revs, double mu, rm_orbit_hohmann_result *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_phasing_f32(float r, float phase, uint32_t revs, float mu, rm_orbit_hohmann_result_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_flight_path_angle(double e, double nu, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_flight_path_angle_f32(float e, float nu, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_radius_at_true(double p, double e, double nu, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_radius_at_true_f32(float p, float e, float nu, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_speed_at_true(double p, double e, double nu, double mu, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_speed_at_true_f32(float p, float e, float nu, float mu, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_true_at_radius(double p, double e, double r, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_true_at_radius_f32(float p, float e, float r, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_mean_longitude_from_true(double f, double g, double true_longitude, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_mean_longitude_from_true_f32(float f, float g, float true_longitude, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_eccentric_longitude_from_mean(double f, double g, double mean_longitude, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_eccentric_longitude_from_mean_f32(float f, float g, float mean_longitude, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_true_longitude_from_mean(double f, double g, double mean_longitude, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_true_longitude_from_mean_f32(float f, float g, float mean_longitude, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_propagate_j2_secular(const rm_orbit_classical *elements, double dt, double mu, double j2, double r_eq, rm_orbit_classical *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_propagate_j2_secular_f32(const rm_orbit_classical_f32 *elements, float dt, float mu, float j2, float r_eq, rm_orbit_classical_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_add(const double *a, const double *b, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_add_f32(const float *a, const float *b, rm_orbit_vector_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_sub(const double *a, const double *b, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_sub_f32(const float *a, const float *b, rm_orbit_vector_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_scale(double s, const double *a, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_scale_f32(float s, const float *a, rm_orbit_vector_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_dot(const double *a, const double *b, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_dot_f32(const float *a, const float *b, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cross(const double *a, const double *b, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cross_f32(const float *a, const float *b, rm_orbit_vector_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_norm(const double *a, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_norm_f32(const float *a, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_classical_to_delaunay(const rm_orbit_classical *elements, double mu, rm_orbit_delaunay *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_classical_to_delaunay_f32(const rm_orbit_classical_f32 *elements, float mu, rm_orbit_delaunay_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_delaunay_to_classical(const rm_orbit_delaunay *d, double mu, rm_orbit_classical *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_delaunay_to_classical_f32(const rm_orbit_delaunay_f32 *d, float mu, rm_orbit_classical_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_multi(const double *r1, const double *r2, double tof, double mu, int32_t direction, uint32_t revs, int32_t right_branch, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_multi_f32(const float *r1, const float *r2, float tof, float mu, int32_t direction, uint32_t revs, int32_t right_branch, rm_orbit_lambert_result_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_min_energy(const double *r1, const double *r2, double mu, int32_t direction, rm_orbit_pair *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_min_energy_f32(const float *r1, const float *r2, float mu, int32_t direction, rm_orbit_pair_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_parabolic_time(const double *r1, const double *r2, double mu, int32_t direction, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_parabolic_time_f32(const float *r1, const float *r2, float mu, int32_t direction, float *out, rm_orbit_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

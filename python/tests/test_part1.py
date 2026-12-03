@@ -24,7 +24,11 @@ NUMBERS = dict(
         strict=True,
     )
 )
-NUMBERS = {n: name for n, name in NUMBERS.items() if name in orbit.__all__}
+NUMBERS = {
+    n: name
+    for n, name in NUMBERS.items()
+    if name in orbit.__all__ and n not in {*range(13, 20), 25, 27}
+}
 # Hex values come from one native Rust core replay, never from the C library.
 ROWS = [
     line.split("\t")

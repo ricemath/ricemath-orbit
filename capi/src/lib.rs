@@ -545,6 +545,344 @@ pub unsafe extern "C" fn rm_orbit_phasing_f32(r: f32, phase: f32, revs: u32, mu:
     finish(boundary(out, 4, || ricemath_orbit::maneuver::phasing(r, phase, revs, mu).map(Into::into).map_err(|e| fault_of(&e, &["r", "phase", "revs", "mu"]))), detail)
 }
 
+// Part 2 exports are appended after the first 35, in the order of the Python binding.
+#[rustfmt::skip]
+many!("Compute `flight_path_angle`; angle in radians.", rm_orbit_flight_path_angle, rm_orbit_flight_path_angle_f32, ricemath_orbit::classical::flight_path_angle, e, nu);
+#[rustfmt::skip]
+many!("Compute `radius_at_true`; lengths in L, angle in radians.", rm_orbit_radius_at_true, rm_orbit_radius_at_true_f32, ricemath_orbit::classical::radius_at_true, p, e, nu);
+#[rustfmt::skip]
+many!("Compute `speed_at_true`; lengths in L, times in t, angle in radians.", rm_orbit_speed_at_true, rm_orbit_speed_at_true_f32, ricemath_orbit::classical::speed_at_true, p, e, nu, mu);
+#[rustfmt::skip]
+many!("Compute `true_at_radius`; lengths in L, result in radians.", rm_orbit_true_at_radius, rm_orbit_true_at_radius_f32, ricemath_orbit::classical::true_at_radius, p, e, r);
+#[rustfmt::skip]
+many!("Compute `mean_longitude_from_true`; angles in radians.", rm_orbit_mean_longitude_from_true, rm_orbit_mean_longitude_from_true_f32, ricemath_orbit::equinoctial::mean_longitude_from_true, f, g, true_longitude);
+#[rustfmt::skip]
+many!("Compute `eccentric_longitude_from_mean`; angles in radians.", rm_orbit_eccentric_longitude_from_mean, rm_orbit_eccentric_longitude_from_mean_f32, ricemath_orbit::equinoctial::eccentric_longitude_from_mean, f, g, mean_longitude);
+#[rustfmt::skip]
+many!("Compute `true_longitude_from_mean`; angles in radians.", rm_orbit_true_longitude_from_mean, rm_orbit_true_longitude_from_mean_f32, ricemath_orbit::equinoctial::true_longitude_from_mean, f, g, mean_longitude);
+#[rustfmt::skip]
+structured!("Compute `propagate_j2_secular`; lengths in L, times in t, mu in L^3/t^2, angles in radians.", rm_orbit_propagate_j2_secular, rm_orbit_propagate_j2_secular_f32, ricemath_orbit::propagate::propagate_j2_secular, RmOrbitClassical, (elements: RmOrbitClassical), (dt, mu, j2, r_eq), 5, &[("p", 0), ("e", 0), ("i", 0), ("raan", 0), ("argp", 0), ("nu", 0), ("dt", 1), ("mu", 2), ("j2", 3), ("r_eq", 4)]);
+
+/// A three-element vector.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmOrbitVector {
+    /// Components in the unit of the inputs.
+    pub v: [f64; 3],
+}
+/// A three-element vector.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmOrbitVectorF32 {
+    /// Components in the unit of the inputs.
+    pub v: [f32; 3],
+}
+/// Minimum-energy semi-major axis and time.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmOrbitPair {
+    /// Semi-major axis in L.
+    pub axis: f64,
+    /// Flight time in t.
+    pub time: f64,
+}
+/// Minimum-energy semi-major axis and time.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmOrbitPairF32 {
+    /// Semi-major axis in L.
+    pub axis: f32,
+    /// Flight time in t.
+    pub time: f32,
+}
+/// Delaunay variables.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmOrbitDelaunay {
+    /// Action `sqrt(mu a)`.
+    pub big_l: f64,
+    /// Action `sqrt(mu p)`.
+    pub big_g: f64,
+    /// Signed action `G cos(i)`.
+    pub big_h: f64,
+    /// Mean anomaly in radians.
+    pub l: f64,
+    /// Periapsis argument in radians.
+    pub g: f64,
+    /// Node longitude in radians.
+    pub h: f64,
+}
+/// Delaunay variables.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmOrbitDelaunayF32 {
+    /// Action `sqrt(mu a)`.
+    pub big_l: f32,
+    /// Action `sqrt(mu p)`.
+    pub big_g: f32,
+    /// Signed action `G cos(i)`.
+    pub big_h: f32,
+    /// Mean anomaly in radians.
+    pub l: f32,
+    /// Periapsis argument in radians.
+    pub g: f32,
+    /// Node longitude in radians.
+    pub h: f32,
+}
+macro_rules! delaunay_convert {
+    ($plain:ident, $t:ty) => {
+        impl From<ricemath_orbit::classical::Delaunay<$t>> for $plain {
+            fn from(d: ricemath_orbit::classical::Delaunay<$t>) -> Self {
+                Self {
+                    big_l: d.big_l,
+                    big_g: d.big_g,
+                    big_h: d.big_h,
+                    l: d.l,
+                    g: d.g,
+                    h: d.h,
+                }
+            }
+        }
+        impl From<$plain> for ricemath_orbit::classical::Delaunay<$t> {
+            fn from(d: $plain) -> Self {
+                Self {
+                    big_l: d.big_l,
+                    big_g: d.big_g,
+                    big_h: d.big_h,
+                    l: d.l,
+                    g: d.g,
+                    h: d.h,
+                }
+            }
+        }
+    };
+}
+delaunay_convert!(RmOrbitDelaunay, f64);
+delaunay_convert!(RmOrbitDelaunayF32, f32);
+
+const DELAUNAY_INPUTS: &[(&str, i32)] = &[
+    ("big_l", 0),
+    ("big_g", 0),
+    ("big_h", 0),
+    ("l", 0),
+    ("g", 0),
+    ("h", 0),
+    ("mu", 1),
+];
+
+fn read3<T: Copy>(
+    pointer: *const [T; 3],
+    position: i32,
+    field: &'static str,
+) -> Result<[T; 3], Fault> {
+    nonnull(pointer, position, field)?;
+    // SAFETY: the caller guarantees an aligned readable array; null was checked.
+    Ok(unsafe { pointer.read() })
+}
+fn read_one<T: Copy>(pointer: *const T, position: i32, field: &'static str) -> Result<T, Fault> {
+    nonnull(pointer, position, field)?;
+    // SAFETY: the caller guarantees an aligned readable struct; null was checked.
+    Ok(unsafe { pointer.read() })
+}
+fn branch(code: i32) -> Result<bool, Error> {
+    match code {
+        0 => Ok(false),
+        1 => Ok(true),
+        _ => Err(Error::InvalidInput {
+            name: "right_branch",
+            reason: "must be 0 (left) or 1 (right)",
+        }),
+    }
+}
+const LAMBERT_MULTI_INPUTS: &[(&str, i32)] = &[
+    ("r1", 0),
+    ("r2", 1),
+    ("tof", 2),
+    ("mu", 3),
+    ("direction", 4),
+    ("revs", 5),
+    ("right_branch", 6),
+];
+const LAMBERT_BOUND_INPUTS: &[(&str, i32)] = &[("r1", 0), ("r2", 1), ("mu", 2), ("direction", 3)];
+
+// Each export below: inputs are aligned and readable; `out` and `detail` are null or writable and disjoint.
+/// Add two vectors of three values; units follow the inputs.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_add(a: *const [f64; 3], b: *const [f64; 3], out: *mut RmOrbitVector, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(RmOrbitVector { v: ricemath_orbit::vector::add(read3(a, 0, "a")?, read3(b, 1, "b")?) })), detail) }
+/// Add two vectors of three values; units follow the inputs.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_add_f32(a: *const [f32; 3], b: *const [f32; 3], out: *mut RmOrbitVectorF32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(RmOrbitVectorF32 { v: ricemath_orbit::vector::add(read3(a, 0, "a")?, read3(b, 1, "b")?) })), detail) }
+/// Subtract two vectors of three values; units follow the inputs.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_sub(a: *const [f64; 3], b: *const [f64; 3], out: *mut RmOrbitVector, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(RmOrbitVector { v: ricemath_orbit::vector::sub(read3(a, 0, "a")?, read3(b, 1, "b")?) })), detail) }
+/// Subtract two vectors of three values; units follow the inputs.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_sub_f32(a: *const [f32; 3], b: *const [f32; 3], out: *mut RmOrbitVectorF32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(RmOrbitVectorF32 { v: ricemath_orbit::vector::sub(read3(a, 0, "a")?, read3(b, 1, "b")?) })), detail) }
+/// Scale a vector of three values by `s`.
+///
+/// # Safety
+/// The input is null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_scale(s: f64, a: *const [f64; 3], out: *mut RmOrbitVector, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(RmOrbitVector { v: ricemath_orbit::vector::scale(s, read3(a, 1, "a")?) })), detail) }
+/// Scale a vector of three values by `s`.
+///
+/// # Safety
+/// The input is null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_scale_f32(s: f32, a: *const [f32; 3], out: *mut RmOrbitVectorF32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(RmOrbitVectorF32 { v: ricemath_orbit::vector::scale(s, read3(a, 1, "a")?) })), detail) }
+/// Dot product of two vectors of three values.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_dot(a: *const [f64; 3], b: *const [f64; 3], out: *mut f64, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(ricemath_orbit::vector::dot(read3(a, 0, "a")?, read3(b, 1, "b")?))), detail) }
+/// Dot product of two vectors of three values.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_dot_f32(a: *const [f32; 3], b: *const [f32; 3], out: *mut f32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(ricemath_orbit::vector::dot(read3(a, 0, "a")?, read3(b, 1, "b")?))), detail) }
+/// Cross product of two vectors of three values.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cross(a: *const [f64; 3], b: *const [f64; 3], out: *mut RmOrbitVector, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(RmOrbitVector { v: ricemath_orbit::vector::cross(read3(a, 0, "a")?, read3(b, 1, "b")?) })), detail) }
+/// Cross product of two vectors of three values.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cross_f32(a: *const [f32; 3], b: *const [f32; 3], out: *mut RmOrbitVectorF32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(RmOrbitVectorF32 { v: ricemath_orbit::vector::cross(read3(a, 0, "a")?, read3(b, 1, "b")?) })), detail) }
+/// Euclidean norm of a vector of three values.
+///
+/// # Safety
+/// The input is null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_norm(a: *const [f64; 3], out: *mut f64, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 1, || Ok(ricemath_orbit::vector::norm(read3(a, 0, "a")?))), detail) }
+/// Euclidean norm of a vector of three values.
+///
+/// # Safety
+/// The input is null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_norm_f32(a: *const [f32; 3], out: *mut f32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 1, || Ok(ricemath_orbit::vector::norm(read3(a, 0, "a")?))), detail) }
+/// Convert classical elements to Delaunay variables; mu in L^3/t^2.
+///
+/// # Safety
+/// The input is null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_classical_to_delaunay(elements: *const RmOrbitClassical<f64>, mu: f64, out: *mut RmOrbitDelaunay, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || { let e = read_one(elements, 0, "elements")?; ricemath_orbit::classical::classical_to_delaunay(e.into(), mu).map(Into::into).map_err(|x| mapped_fault(&x, CLASSICAL_INPUTS)) }), detail) }
+/// Convert classical elements to Delaunay variables; mu in L^3/t^2.
+///
+/// # Safety
+/// The input is null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_classical_to_delaunay_f32(elements: *const RmOrbitClassical<f32>, mu: f32, out: *mut RmOrbitDelaunayF32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || { let e = read_one(elements, 0, "elements")?; ricemath_orbit::classical::classical_to_delaunay(e.into(), mu).map(Into::into).map_err(|x| mapped_fault(&x, CLASSICAL_INPUTS)) }), detail) }
+/// Convert Delaunay variables to classical elements; mu in L^3/t^2.
+///
+/// # Safety
+/// The input is null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_delaunay_to_classical(d: *const RmOrbitDelaunay, mu: f64, out: *mut RmOrbitClassical<f64>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || { let d = read_one(d, 0, "d")?; ricemath_orbit::classical::delaunay_to_classical(d.into(), mu).map(Into::into).map_err(|x| mapped_fault(&x, DELAUNAY_INPUTS)) }), detail) }
+/// Convert Delaunay variables to classical elements; mu in L^3/t^2.
+///
+/// # Safety
+/// The input is null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_delaunay_to_classical_f32(d: *const RmOrbitDelaunayF32, mu: f32, out: *mut RmOrbitClassical<f32>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || { let d = read_one(d, 0, "d")?; ricemath_orbit::classical::delaunay_to_classical(d.into(), mu).map(Into::into).map_err(|x| mapped_fault(&x, DELAUNAY_INPUTS)) }), detail) }
+/// Lambert velocities with revolutions; direction 0 or 1, `right_branch` 0 or 1.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_multi(r1: *const [f64; 3], r2: *const [f64; 3], tof: f64, mu: f64, direction: i32, revs: u32, right_branch: i32, out: *mut RmOrbitLambert<f64>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 7, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_MULTI_INPUTS); let dir = crate::direction(direction).map_err(f)?; let right = branch(right_branch).map_err(f)?; ricemath_orbit::lambert::lambert_multi(a, b, tof, mu, dir, revs, right).map(Into::into).map_err(f) }), detail) }
+/// Lambert velocities with revolutions; direction 0 or 1, `right_branch` 0 or 1.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_multi_f32(r1: *const [f32; 3], r2: *const [f32; 3], tof: f32, mu: f32, direction: i32, revs: u32, right_branch: i32, out: *mut RmOrbitLambert<f32>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 7, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_MULTI_INPUTS); let dir = crate::direction(direction).map_err(f)?; let right = branch(right_branch).map_err(f)?; ricemath_orbit::lambert::lambert_multi(a, b, tof, mu, dir, revs, right).map(Into::into).map_err(f) }), detail) }
+/// Minimum-energy semi-major axis and time; direction 0 or 1.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_min_energy(r1: *const [f64; 3], r2: *const [f64; 3], mu: f64, direction: i32, out: *mut RmOrbitPair, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 4, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_BOUND_INPUTS); let dir = crate::direction(direction).map_err(f)?; ricemath_orbit::lambert::lambert_min_energy(a, b, mu, dir).map(|(axis, time)| RmOrbitPair { axis, time }).map_err(f) }), detail) }
+/// Minimum-energy semi-major axis and time; direction 0 or 1.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_min_energy_f32(r1: *const [f32; 3], r2: *const [f32; 3], mu: f32, direction: i32, out: *mut RmOrbitPairF32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 4, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_BOUND_INPUTS); let dir = crate::direction(direction).map_err(f)?; ricemath_orbit::lambert::lambert_min_energy(a, b, mu, dir).map(|(axis, time)| RmOrbitPairF32 { axis, time }).map_err(f) }), detail) }
+/// Parabolic flight time bound; direction 0 or 1.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_parabolic_time(r1: *const [f64; 3], r2: *const [f64; 3], mu: f64, direction: i32, out: *mut f64, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 4, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_BOUND_INPUTS); let dir = crate::direction(direction).map_err(f)?; ricemath_orbit::lambert::lambert_parabolic_time(a, b, mu, dir).map_err(f) }), detail) }
+/// Parabolic flight time bound; direction 0 or 1.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_parabolic_time_f32(r1: *const [f32; 3], r2: *const [f32; 3], mu: f32, direction: i32, out: *mut f32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 4, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_BOUND_INPUTS); let dir = crate::direction(direction).map_err(f)?; ricemath_orbit::lambert::lambert_parabolic_time(a, b, mu, dir).map_err(f) }), detail) }
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
