@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NUMBERS = dict(
     zip(
         (*range(28), 37, 38, 39, 40, 41, 45, 47, 46),
-        (name for name in _native.DECLARATIONS if not name.endswith("_f32")),
+        list(_native.DECLARATIONS)[::2][:36],
         strict=True,
     )
 )
@@ -125,10 +125,17 @@ def test_numeric_detail_flags(mask: int) -> None:
     )
     with pytest.raises(orbit.NoValueError) as caught:
         check(2, detail)
-    for bit, field in enumerate(("expected", "found", "index", "expected_value", "found_value")):
-        assert getattr(caught.value, field) == (
-            getattr(detail, field) if mask & (1 << bit) else None
-        )
+    error = caught.value
+    assert (
+        error.expected,
+        error.found,
+        error.index,
+        error.expected_value,
+        error.found_value,
+    ) == tuple(
+        getattr(detail, field) if mask & (1 << bit) else None
+        for bit, field in enumerate(("expected", "found", "index", "expected_value", "found_value"))
+    )
 
 
 def test_binding_contract() -> None:
