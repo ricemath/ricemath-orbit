@@ -2,12 +2,12 @@
 
 import ctypes as c
 from collections.abc import Callable
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 
-from ._errors import check
-from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail
+from ._errors import ERRORS, OrbitError, check
+from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
 
 
 class Direction(IntEnum):
@@ -17,19 +17,35 @@ class Direction(IntEnum):
     RETROGRADE = 1
 
 
-RESULTS = {
-    name: make_dataclass(
-        name,
-        [(field, float) for field in fields.split()],
-        frozen=True,
-        namespace={"__module__": "ricemath_orbit", "__doc__": f"Immutable {name} result."},
-    )
-    for name, fields in {
-        "Hohmann": "dv1 dv2 tof",
-        "BiElliptic": "dv1 dv2 dv3 tof",
-        "J2Rates": "raan_dot argp_dot mean_anomaly_dot",
-    }.items()
-}
+@dataclass(frozen=True)
+class Hohmann:
+    """Transfer burns and time in L/t and t."""
+
+    dv1: float
+    dv2: float
+    tof: float
+
+
+@dataclass(frozen=True)
+class BiElliptic:
+    """Three transfer burns and time in L/t and t."""
+
+    dv1: float
+    dv2: float
+    dv3: float
+    tof: float
+
+
+@dataclass(frozen=True)
+class J2Rates:
+    """Secular rates in radians/t."""
+
+    raan_dot: float
+    argp_dot: float
+    mean_anomaly_dot: float
+
+
+RESULTS = {cls.__name__: cls for cls in (Hohmann, BiElliptic, J2Rates)}
 FUNCTIONS = {}
 
 
@@ -77,3 +93,9 @@ for _name, _params, _kinds, _result in DECLARATIONS:
     if "*" not in _kinds and _name != "universal_anomaly":
         for _suffix in ("", "_f32"):
             FUNCTIONS[_name + _suffix] = factory(_name + _suffix, _params, _result)
+
+EXPORTS = FUNCTIONS | RESULTS | {error.__name__: error for error in ERRORS.values()}
+EXPORTS.update(
+    Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
+)
+__all__ = list(EXPORTS)
