@@ -47,27 +47,24 @@ def test_core_bits_and_errors(row: list[str]) -> None:
     if name.startswith("phasing"):
         args[2] = int(args[2])
     if int(status):
-        with pytest.raises(orbit.OrbitError) as caught:
-            getattr(orbit, name)(*args)
-        error = caught.value
-        assert (error.status, error.name, error.position) == (
-            int(status),
-            "" if field == "-" else field,
-            (int(status) >> 8) - 1 if int(status) >= 256 else None,
-        )
         native, result = _native.PROTOTYPES["rm_orbit_" + name]
         detail, output = _native.ErrorDetail(), result()
-        assert native(*args, c.byref(output), c.byref(detail)) == error.status
-        assert error.reason == detail.reason.decode()
-        assert error.kind == error.status & 255
-        assert isinstance(error, ValueError if error.kind == 1 else ArithmeticError)
+        code = native(*args, c.byref(output), c.byref(detail))
+        with pytest.raises(ValueError if code & 255 == 1 else ArithmeticError) as caught:
+            getattr(orbit, name)(*args)
+        error = caught.value
+        assert isinstance(error, orbit.OrbitError)
+        assert (error.status, error.name, error.reason, error.position, error.kind) == (
+            int(status),
+            "" if field == "-" else field,
+            detail.reason.decode(),
+            (code >> 8) - 1 if code >= 256 else None,
+            code & 255,
+        )
+        assert code == int(status)
     else:
         result = getattr(orbit, name)(*args)
-        values = (
-            dataclasses.astuple(result)
-            if dataclasses.is_dataclass(result) and not isinstance(result, type)
-            else (result,)
-        )
+        values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
         fmt = "<f" if precision == "f32" else "<d"
         assert [struct.pack(fmt, v) for v in values] == [
             struct.pack(fmt, v) for v in decode(outputs)
@@ -83,11 +80,11 @@ def test_public_contract() -> None:
     aliases = {
         node.targets[0].id: node.value.id for node in tree.body if isinstance(node, ast.Assign)
     }
-    imported = {
+    imports = {
         alias.name for node in tree.body if isinstance(node, ast.ImportFrom) for alias in node.names
     }
+    assert set(orbit.__all__) <= definitions.keys() | imports | aliases.keys()
     for name in orbit.__all__:
-        assert name in definitions or name in imported or name in aliases
         node = definitions.get(aliases.get(name, name))
         if isinstance(node, ast.FunctionDef):
             assert list(inspect.signature(getattr(orbit, name)).parameters) == [
@@ -128,17 +125,11 @@ def test_numeric_detail_flags(mask: int) -> None:
     )
     with pytest.raises(orbit.NoValueError) as caught:
         check(2, detail)
-    error = caught.value
-    assert (
-        error.expected,
-        error.found,
-        error.index,
-        error.expected_value,
-        error.found_value,
-    ) == tuple(
-        getattr(detail, field) if mask & (1 << bit) else None
-        for bit, field in enumerate(("expected", "found", "index", "expected_value", "found_value"))
-    )
+    fields = ("expected", "found", "index", "expected_value", "found_value")
+    for bit, field in enumerate(fields):
+        assert getattr(caught.value, field) == (
+            getattr(detail, field) if mask & (1 << bit) else None
+        )
 
 
 def test_binding_contract() -> None:

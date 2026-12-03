@@ -14,7 +14,10 @@ from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
 Direction = IntEnum("Direction", {"PROGRADE": 0, "RETROGRADE": 1})
 RESULTS = {
     output.__name__.removeprefix("rm_orbit_"): make_dataclass(
-        kind, [(name, float) for name, _ in output._fields_], frozen=True
+        kind,
+        [(name, float) for name, _ in output._fields_],
+        frozen=True,
+        namespace={"__module__": "ricemath_orbit"},
     )
     for kind, output in zip(
         ("Hohmann", "BiElliptic", "J2Rates"),
