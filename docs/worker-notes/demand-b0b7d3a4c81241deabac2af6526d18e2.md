@@ -12,3 +12,4 @@ Full gate passed workspace tests but doctest compilation failed with No space le
 The shared /tmp filesystem is 99% full; the checkout filesystem has 47 GB free. Retrying the unchanged gate with TMPDIR set to task-owned target/tmp, without deleting files or changing repository configuration.
 Retry passed every workspace test and all 56 core doctests after moving temporary compilation to target/tmp. Gate continues with no_std, documentation, C, and Go checks.
 Gate now passed no_std tests and builds, Rust documentation, and C smoke/example checks. Go checks are running; no source changes were needed after the temporary-storage retry.
+Second gate attempt passed Rust and C checks, then Go staticcheck failed because its default cache is read-only. Retrying with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under task-owned target/, preserving all repository settings.
