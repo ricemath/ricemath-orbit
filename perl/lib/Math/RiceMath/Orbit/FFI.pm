@@ -104,6 +104,18 @@ sub array_result {
     return \%result;
 }
 
+sub marshal {
+    my ( $values, $input_shapes, $single ) = @_;
+    my @buffers;
+    for my $index ( 0 .. $#{$input_shapes} ) {
+        next if !$input_shapes->[$index] || !defined $values->[$index];
+        my $parts = array_input( $values->[$index], $input_shapes->[$index] );
+        $buffers[$index] = pack $single ? 'f*' : 'd*', @{$parts};
+        ( $values->[$index] ) = scalar_to_buffer( $buffers[$index] );
+    }
+    return map { \$_ } @buffers;
+}
+
 sub instance {
     return $ffi if $ffi;
     my $root    = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
@@ -148,17 +160,11 @@ sub wrapper {
         croak(
             Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' ) )
             if @_ != @{$args};
-        my @values = @_;
-        my @buffers;
-        for my $index ( 0 .. $#input_shapes ) {
-            next if !$input_shapes[$index] || !defined $values[$index];
-            my $array = array_input( $values[$index], $input_shapes[$index] );
-            $buffers[$index] = pack $single ? 'f*' : 'd*', @{$array};
-            ( $values[$index] ) = scalar_to_buffer( $buffers[$index] );
-        }
-        my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
-        my $out    = $array ? [ (0) x width($layout) ] : $layout ? $result->new : 0;
-        my $status = $call->call( @values, $layout ? $out : \$out, $detail );
+        my @values  = @_;
+        my @buffers = marshal( \@values, \@input_shapes, $single );
+        my $detail  = Math::RiceMath::Orbit::FFI::Detail->new;
+        my $out     = $array ? [ (0) x width($layout) ] : $layout ? $result->new : 0;
+        my $status  = $call->call( @values, $layout ? $out : \$out, $detail );
         Math::RiceMath::Orbit::Error->throw($detail) if $status;
         return array_result( $out, $layout )         if $array;
         return $layout ? { map { $_ => $out->$_() } @{$fields} } : $out;
