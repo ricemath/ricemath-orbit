@@ -5,7 +5,10 @@
 //! Status 0 is success, a C status code is a core error, and 100 is a bad call.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_orbit::{Error, Float, anomaly, j2, kepler, maneuver, stumpff};
+use ricemath_orbit::{
+    Classical, Direction, Equinoctial, Error, Float, Lambert, State as OrbitState, anomaly,
+    classical, equinoctial, j2, kepler, lambert, maneuver, propagate, stumpff, vector,
+};
 use ricemath_orbit_capi::{Fault as CFault, RmOrbitErrorDetail, fault_of};
 
 /// Status of a call with a wrong argument count, an unknown function number or a list too long.
@@ -246,11 +249,168 @@ fn call_high<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             [r1, r2, mu],
             one
         ),
-        _ if usize::try_from(function).is_ok_and(|n| n < FUNCTION_NAMES.len()) => {
-            bad("the function is not added yet")
+        _ => call_remaining::<T>(function, args, out),
+    }
+}
+
+// Record fields are flattened in declaration order; core errors retain argument names.
+fn state_fields<T>(v: OrbitState<T>) -> [T; 6] {
+    let OrbitState {
+        r: [a, b, c],
+        v: [d, e, f],
+    } = v;
+    [a, b, c, d, e, f]
+}
+fn classical_fields<T>(v: Classical<T>) -> [T; 6] {
+    [v.p, v.e, v.i, v.raan, v.argp, v.nu]
+}
+fn equinoctial_fields<T>(v: Equinoctial<T>) -> [T; 6] {
+    [v.p, v.f, v.g, v.h, v.k, v.l]
+}
+fn delaunay_fields<T>(v: classical::Delaunay<T>) -> [T; 6] {
+    [v.big_l, v.big_g, v.big_h, v.l, v.g, v.h]
+}
+fn classical_record<T>([p, e, i, raan, argp, nu]: [T; 6]) -> Classical<T> {
+    Classical {
+        p,
+        e,
+        i,
+        raan,
+        argp,
+        nu,
+    }
+}
+fn equinoctial_record<T>([p, f, g, h, k, l]: [T; 6]) -> Equinoctial<T> {
+    Equinoctial { p, f, g, h, k, l }
+}
+fn state_record<T>([a, b, c, d, e, f]: [T; 6]) -> OrbitState<T> {
+    OrbitState {
+        r: [a, b, c],
+        v: [d, e, f],
+    }
+}
+
+#[rustfmt::skip]
+fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let one = |v: T| [v];
+    match function {
+        13..=18 | 28..=29 => call_records::<T>(function, inputs, out),
+        19 => {
+            let [a,b,c,d,e,f,dt,mu] = take::<T,8>(inputs)?;
+            emit(out, propagate(state_record([a,b,c,d,e,f]),dt,mu), &["state","dt","mu"], state_fields)
         }
+        25 => run!(inputs,out,propagate::universal_anomaly,[r0,rv0,alpha,dt,mu],one),
+        27 | 42..=44 => call_lambert::<T>(function,inputs,out),
+        30 => run!(inputs,out,classical::flight_path_angle,[e,nu],one),
+        31 => run!(inputs,out,classical::radius_at_true,[p,e,nu],one),
+        32 => run!(inputs,out,classical::speed_at_true,[p,e,nu,mu],one),
+        33 => run!(inputs,out,classical::true_at_radius,[p,e,r],one),
+        34 => run!(inputs,out,equinoctial::mean_longitude_from_true,[f,g,true_longitude],one),
+        35 => run!(inputs,out,equinoctial::eccentric_longitude_from_mean,[f,g,mean_longitude],one),
+        36 => run!(inputs,out,equinoctial::true_longitude_from_mean,[f,g,mean_longitude],one),
+        48 => {
+            let [p,e,i,raan,argp,nu,dt,mu,j2,r_eq] = take::<T,10>(inputs)?;
+            emit(out,propagate::propagate_j2_secular(classical_record([p,e,i,raan,argp,nu]),dt,mu,j2,r_eq),
+                &["elements","dt","mu","j2","r_eq"],classical_fields)
+        }
+        49..=54 => call_vector::<T>(function,inputs,out),
         _ => bad("unknown function number"),
     }
+}
+
+#[rustfmt::skip]
+fn call_records<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if function == 17 || function == 18 {
+        let a = take::<T,6>(args)?;
+        return if function == 17 {
+            emit(out,equinoctial::classical_to_equinoctial(classical_record(a)), &["elements"],equinoctial_fields)
+        } else {
+            emit(out,equinoctial::equinoctial_to_classical(equinoctial_record(a)), &["elements"],classical_fields)
+        };
+    }
+    let [a,b,c,d,e,f,mu] = take::<T,7>(args)?;
+    let fields = [a,b,c,d,e,f];
+    match function {
+        13 => emit(out,classical::classical_to_state(classical_record(fields),mu), &["elements","mu"],state_fields),
+        14 => emit(out,classical::state_to_classical(state_record(fields),mu), &["state","mu"],classical_fields),
+        15 => emit(out,equinoctial::equinoctial_to_state(equinoctial_record(fields),mu), &["elements","mu"],state_fields),
+        16 => emit(out,equinoctial::state_to_equinoctial(state_record(fields),mu), &["state","mu"],equinoctial_fields),
+        28 => emit(out,classical::classical_to_delaunay(classical_record(fields),mu), &["elements","mu"],delaunay_fields),
+        _ => emit(out,classical::delaunay_to_classical(classical::Delaunay { big_l:a,big_g:b,big_h:c,l:d,g:e,h:f },mu), &["d","mu"],classical_fields),
+    }
+}
+
+fn flag(x: f64) -> Result<bool, Fault> {
+    match x {
+        0.0 => Ok(false),
+        1.0 => Ok(true),
+        _ => bad("a flag must be 0 or 1"),
+    }
+}
+fn direction(x: f64, names: &[&str]) -> Result<Direction, Fault> {
+    match x {
+        0.0 => Ok(Direction::Prograde),
+        1.0 => Ok(Direction::Retrograde),
+        _ => Err(Fault::Core(fault_of(
+            &Error::InvalidInput {
+                name: "direction",
+                reason: "must be 0 (prograde) or 1 (retrograde)",
+            },
+            names,
+        ))),
+    }
+}
+
+#[rustfmt::skip]
+fn call_lambert<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let velocities = |v: Lambert<T>| {
+        let [a,b,c] = v.v1;
+        let [d,e,f] = v.v2;
+        [a,b,c,d,e,f]
+    };
+    if function == 43 || function == 44 {
+        let [a,b,c,d,e,f,mu,dir] = exact::<8>(args)?;
+        let [a,b,c,d,e,f,mu] = [a,b,c,d,e,f,mu].map(T::arg);
+        let names = &["r1","r2","mu","direction"];
+        let dir = direction(dir,names)?;
+        return if function == 43 {
+            emit(out,lambert::lambert_min_energy([a,b,c],[d,e,f],mu,dir),names,|(a,t)| [a,t])
+        } else {
+            emit(out,lambert::lambert_parabolic_time([a,b,c],[d,e,f],mu,dir),names,|v| [v])
+        };
+    }
+    let (base, revs, right) = if function == 42 {
+        let [a,b,c,d,e,f,tof,mu,dir,revs,right] = exact::<11>(args)?;
+        ([a,b,c,d,e,f,tof,mu,dir],whole(revs)?,flag(right)?)
+    } else { (exact::<9>(args)?,0,false) };
+    let [a,b,c,d,e,f,tof,mu,dir] = base;
+    let [a,b,c,d,e,f,tof,mu] = [a,b,c,d,e,f,tof,mu].map(T::arg);
+    let names = &["r1","r2","tof","mu","direction","revs","right_branch"];
+    let dir = direction(dir,names)?;
+    let result = if function == 42 {
+        lambert::lambert_multi([a,b,c],[d,e,f],tof,mu,dir,revs,right)
+    } else { lambert([a,b,c],[d,e,f],tof,mu,dir) };
+    emit(out,result,names,velocities)
+}
+
+#[rustfmt::skip]
+fn call_vector<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let values = match function {
+        51 => { let [s,a,b,c] = take::<T,4>(args)?; vector::scale(s,[a,b,c]).to_vec() }
+        54 => { let a = take::<T,3>(args)?; vec![vector::norm(a)] }
+        _ => {
+            let [a,b,c,d,e,f] = take::<T,6>(args)?;
+            let (a,b) = ([a,b,c],[d,e,f]);
+            match function {
+                49 => vector::add(a,b).to_vec(),
+                50 => vector::sub(a,b).to_vec(),
+                52 => vec![vector::dot(a,b)],
+                _ => vector::cross(a,b).to_vec(),
+            }
+        }
+    };
+    out.extend(values.into_iter().map(Float::to_f64));
+    Ok(())
 }
 
 struct State {
@@ -554,6 +714,119 @@ mod tests {
                 one(maneuver::rendezvous_phase_angle(x(7000.0), x(42000.0), mu)),
             ),
         ]
+    }
+
+    #[rustfmt::skip]
+    fn remaining_cases<T: Wide>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
+        use ricemath_orbit::{Classical, Direction, Equinoctial, State, classical, equinoctial, lambert, propagate, vector};
+        let x = T::arg;
+        let c = Classical { p: x(1.3), e: x(0.2), i: x(0.4), raan: x(0.3), argp: x(0.6), nu: x(0.7) };
+        let q = Equinoctial { p: x(1.3), f: x(0.1), g: x(0.2), h: x(0.3), k: x(0.4), l: x(0.7) };
+        let state = State { r: [x(1.1), x(0.2), x(0.3)], v: [x(-0.1), x(0.8), x(0.2)] };
+        let d = classical::Delaunay { big_l: x(1.3), big_g: x(1.1), big_h: x(0.7), l: x(0.4), g: x(0.2), h: x(0.3) };
+        let cs = |v: Classical<T>| [v.p, v.e, v.i, v.raan, v.argp, v.nu];
+        let qs = |v: Equinoctial<T>| [v.p, v.f, v.g, v.h, v.k, v.l];
+        let ss = |v: State<T>| { let [a,b,c] = v.r; let [d,e,f] = v.v; [a,b,c,d,e,f] };
+        let ds = |v: classical::Delaunay<T>| [v.big_l,v.big_g,v.big_h,v.l,v.g,v.h];
+        let ls = |v: Lambert<T>| { let [a,b,c] = v.v1; let [d,e,f] = v.v2; [a,b,c,d,e,f] };
+        let mut all = Vec::new();
+        macro_rules! case {
+            ($n:expr, $args:expr, $want:expr) => {
+                all.push(($n, $args.to_vec(), $want.map(Float::to_f64).to_vec()));
+            };
+        }
+        let ca = cs(c).map(Float::to_f64);
+        let qa = qs(q).map(Float::to_f64);
+        let sa = ss(state).map(Float::to_f64);
+        let da = ds(d).map(Float::to_f64);
+        let tail = |a: [f64; 6], t: &[f64]| { let mut v = a.to_vec(); v.extend(t); v };
+        case!(13, tail(ca, &[1.0]), ss(classical::classical_to_state(c, x(1.0)).unwrap()));
+        case!(14, tail(sa, &[1.0]), cs(classical::state_to_classical(state, x(1.0)).unwrap()));
+        case!(15, tail(qa, &[1.0]), ss(equinoctial::equinoctial_to_state(q, x(1.0)).unwrap()));
+        case!(16, tail(sa, &[1.0]), qs(equinoctial::state_to_equinoctial(state, x(1.0)).unwrap()));
+        case!(17, ca, qs(equinoctial::classical_to_equinoctial(c).unwrap()));
+        case!(18, qa, cs(equinoctial::equinoctial_to_classical(q).unwrap()));
+        case!(19, tail(sa, &[0.3, 1.0]), ss(propagate(state, x(0.3), x(1.0)).unwrap()));
+        case!(25, [1.1, 0.2, 0.8, 0.3, 1.0], [propagate::universal_anomaly(x(1.1),x(0.2),x(0.8),x(0.3),x(1.0)).unwrap()]);
+        case!(28, tail(ca, &[1.0]), ds(classical::classical_to_delaunay(c, x(1.0)).unwrap()));
+        case!(29, tail(da, &[1.0]), cs(classical::delaunay_to_classical(d, x(1.0)).unwrap()));
+        case!(30, [0.2,0.7], [classical::flight_path_angle(x(0.2),x(0.7)).unwrap()]);
+        case!(31, [1.3,0.2,0.7], [classical::radius_at_true(x(1.3),x(0.2),x(0.7)).unwrap()]);
+        case!(32, [1.3,0.2,0.7,1.0], [classical::speed_at_true(x(1.3),x(0.2),x(0.7),x(1.0)).unwrap()]);
+        case!(33, [1.3,0.2,1.3], [classical::true_at_radius(x(1.3),x(0.2),x(1.3)).unwrap()]);
+        case!(34, [0.1,0.2,0.7], [equinoctial::mean_longitude_from_true(x(0.1),x(0.2),x(0.7)).unwrap()]);
+        case!(35, [0.1,0.2,0.7], [equinoctial::eccentric_longitude_from_mean(x(0.1),x(0.2),x(0.7)).unwrap()]);
+        case!(36, [0.1,0.2,0.7], [equinoctial::true_longitude_from_mean(x(0.1),x(0.2),x(0.7)).unwrap()]);
+        let a = [x(1.1),x(0.2),x(0.3)];
+        let b = [x(-0.2),x(1.2),x(0.4)];
+        let ab = [1.1,0.2,0.3,-0.2,1.2,0.4];
+        for (flag, direction) in [(0.0,Direction::Prograde),(1.0,Direction::Retrograde)] {
+            case!(27, tail(ab, &[2.0,1.0,flag]), ls(lambert(a,b,x(2.0),x(1.0),direction).unwrap()));
+            for right in [false,true] {
+                let branch = if right {1.0} else {0.0};
+                case!(42, tail(ab, &[10.0,1.0,flag,1.0,branch]), ls(lambert::lambert_multi(a,b,x(10.0),x(1.0),direction,1,right).unwrap()));
+            }
+            let (axis,time) = lambert::lambert_min_energy(a,b,x(1.0),direction).unwrap();
+            case!(43, tail(ab, &[1.0,flag]), [axis,time]);
+            case!(44, tail(ab, &[1.0,flag]), [lambert::lambert_parabolic_time(a,b,x(1.0),direction).unwrap()]);
+        }
+        case!(48, tail(ca, &[0.3,1.0,0.001,0.5]), cs(propagate::propagate_j2_secular(c,x(0.3),x(1.0),x(0.001),x(0.5)).unwrap()));
+        case!(49, ab, vector::add(a,b));
+        case!(50, ab, vector::sub(a,b));
+        case!(51, [0.7,1.1,0.2,0.3], vector::scale(x(0.7),a));
+        case!(52, ab, [vector::dot(a,b)]);
+        case!(53, ab, vector::cross(a,b));
+        case!(54, [1.1,0.2,0.3], [vector::norm(a)]);
+        all
+    }
+
+    #[test]
+    fn remaining_functions_give_core_bits_and_reject_wrong_counts() {
+        for (f32_form, cases) in [
+            (false, remaining_cases::<f64>()),
+            (true, remaining_cases::<f32>()),
+        ] {
+            for (n, args, want) in cases {
+                let (status, got) = run_args(n, &args, f32_form);
+                assert_eq!(status, 0, "function {n}, f32 {f32_form}");
+                same_bits(&want, &got);
+                for bad_args in [&args[..args.len() - 1], &[args.as_slice(), &[0.0]].concat()] {
+                    let (status, got) = run_args(n, bad_args, f32_form);
+                    assert_eq!(status, 100);
+                    assert_eq!(got, Vec::<f64>::new());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn remaining_core_errors_preserve_c_details() {
+        // Vector operations are infallible and have no core error to replay.
+        for f32_form in [false, true] {
+            for (n, args, code, field) in [
+                (13, vec![-1.0, 0.2, 0.4, 0.3, 0.6, 0.7, 1.0], 1, "p"),
+                (15, vec![-1.0, 0.1, 0.2, 0.3, 0.4, 0.7, 1.0], 1, "p"),
+                (25, vec![-1.0, 0.2, 0.8, 0.3, 1.0], 257, "r0"),
+                (
+                    27,
+                    vec![1.1, 0.2, 0.3, -0.2, 1.2, 0.4, -1.0, 1.0, 0.0],
+                    769,
+                    "tof",
+                ),
+            ] {
+                let (status, got) = run_args(n, &args, f32_form);
+                assert_eq!(status, code);
+                assert_eq!(got, Vec::<f64>::new());
+                let d = with(|s| *s.error);
+                let text: Vec<u8> = d
+                    .field
+                    .iter()
+                    .take_while(|c| **c != 0)
+                    .map(|c| c.to_ne_bytes()[0])
+                    .collect();
+                assert_eq!(text, field.as_bytes());
+            }
+        }
     }
 
     fn same_bits(want: &[f64], got: &[f64]) {
