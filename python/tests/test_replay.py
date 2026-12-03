@@ -142,7 +142,8 @@ def compare_row(row: ReplayRow) -> str | None:
     try:
         result = getattr(orbit, name)(*arguments(row))
     except orbit.OrbitError as error:
-        status, field = error.status, error.name or "-"
+        # The C status also encodes argument position; native rows store only the kind.
+        status, field = error.kind, error.name or "-"
     else:
         values = (
             astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
