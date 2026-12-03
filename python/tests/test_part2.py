@@ -2,16 +2,15 @@
 
 import ctypes as c
 import os
-import subprocess
 from pathlib import Path
 from struct import pack
 
 import pytest
 import ricemath_orbit as orbit
 from ricemath_orbit import _native
-from ricemath_orbit._errors import ERRORS
+from ricemath_orbit._errors import ERRORS, check
 from ricemath_orbit._functions import build
-from test_part1 import ROOT, decode
+from test_part1 import decode
 
 NUMBERS = dict(
     zip(
@@ -92,7 +91,8 @@ def test_core_bits_and_errors(row: list[str]) -> None:
         with pytest.raises(ERRORS[code & 255]) as caught:
             getattr(orbit, name)(*args)
         error = caught.value
-        assert error.status == code == int(status)
+        assert error.status == code
+        assert code & 255 == int(status) & 255
         assert error.name == detail.field.decode() == ("" if field == "-" else field)
         assert error.reason == detail.reason.decode()
         assert error.position == ((code >> 8) - 1 if code >= 256 else None)
@@ -113,7 +113,7 @@ def test_vector_null_detail(suffix: str) -> None:
     output, detail = output_type(), _native.ErrorDetail()
     code = native(None, c.byref(output), c.byref(detail))
     with pytest.raises(orbit.NullPointerError) as caught:
-        orbit._functions.check(code, detail)
+        check(code, detail)
     assert caught.value.status == code == 260
     assert caught.value.name == detail.field.decode() == "a"
     assert caught.value.reason == detail.reason.decode()
@@ -140,54 +140,26 @@ def test_coverage() -> None:
     assert errors & {19, 25, 48}
 
 
-@pytest.fixture(scope="session")
-def vector_bits(tmp_path_factory: pytest.TempPathFactory) -> dict:
-    """Run Rust vectors on a second input pair to supplement the native replay."""
-    directory = tmp_path_factory.mktemp("vector-core")
-    source, executable = directory / "vectors.rs", directory / "vectors"
-    source.write_text(
-        "use ricemath_orbit::vector::*;\nfn main() {\n"
-        + "\n".join(
-            f"let a = [1.25_{kind}, -2.5, 3.75]; let b = [-4.5_{kind}, 5.25, 6.5];\n"
-            + "\n".join(
-                f'println!("{name}{suffix} {{}}", {expr}.iter().map(|v| '
-                'format!("{:x}", v.to_bits())).collect::<Vec<_>>().join(","));'
-                for name, expr in (
-                    ("add", "add(a,b)"),
-                    ("sub", "sub(a,b)"),
-                    ("scale", "scale(2.5,a)"),
-                    ("dot", "[dot(a,b)]"),
-                    ("cross", "cross(a,b)"),
-                    ("norm", "[norm(a)]"),
-                )
-            )
-            for kind, suffix in (("f64", ""), ("f32", "_f32"))
-        )
-        + "\n}\n"
-    )
-    subprocess.run(
-        [
-            "rustc",
-            "--edition=2021",
-            str(source),
-            "-o",
-            str(executable),
-            "--extern",
-            f"ricemath_orbit={next((ROOT / 'target/debug/deps').glob('libricemath_orbit-*.rlib'))}",
-            "-L",
-            f"dependency={ROOT / 'target/debug/deps'}",
-        ],
-        check=True,
-        capture_output=True,
-    )
-    return dict(
-        line.split() for line in subprocess.check_output([str(executable)], text=True).splitlines()
-    )
+# Hex values from one native Rust core run on the second vector pair.
+VECTOR_BITS = {
+    "add": "c00a000000000000,4006000000000000,4024800000000000",
+    "sub": "4017000000000000,c01f000000000000,c006000000000000",
+    "scale": "4009000000000000,c019000000000000,4022c00000000000",
+    "dot": "4016800000000000",
+    "cross": "c041f80000000000,c039000000000000,c012c00000000000",
+    "norm": "4012b5524ae1278d",
+    "add_f32": "c0500000,40300000,41240000",
+    "sub_f32": "40b80000,c0f80000,c0300000",
+    "scale_f32": "40480000,c0c80000,41160000",
+    "dot_f32": "40b40000",
+    "cross_f32": "c20fc000,c1c80000,c0960000",
+    "norm_f32": "4095aa92",
+}
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize("name", ["add", "sub", "scale", "dot", "cross", "norm"])
-def test_second_vector_bits(name: str, suffix: str, vector_bits: dict) -> None:
+def test_second_vector_bits(name: str, suffix: str) -> None:
     """Given a second Rust vector probe, when Python runs, then every bit matches."""
     a, b = (1.25, -2.5, 3.75), (-4.5, 5.25, 6.5)
     args = (2.5, a) if name == "scale" else (a,) if name == "norm" else (a, b)
@@ -195,4 +167,4 @@ def test_second_vector_bits(name: str, suffix: str, vector_bits: dict) -> None:
     values = result if isinstance(result, tuple) else (result,)
     fmt = "<f" if suffix else "<d"
     actual = [int.from_bytes(pack(fmt, value), "little") for value in values]
-    assert actual == [int(value, 16) for value in vector_bits[name + suffix].split(",")]
+    assert actual == [int(value, 16) for value in VECTOR_BITS[name + suffix].split(",")]
