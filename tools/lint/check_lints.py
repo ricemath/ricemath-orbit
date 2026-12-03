@@ -266,8 +266,7 @@ def check_ruff(root: Path, fault: list[str]) -> int:
         fault.append(f"check_lints: {rel}: holds more than extend and extend-per-file-ignores")
         return 0
     listed = {(f, c) for f, codes in lint["extend-per-file-ignores"].items() for c in codes}
-    ruff = shutil.which("ruff")
-    if ruff is None:
+    if shutil.which("ruff") is None:
         return len(listed)
     files = [
         p.relative_to(root).as_posix()
@@ -276,8 +275,19 @@ def check_ruff(root: Path, fault: list[str]) -> int:
     ]
     if not files:
         return len(listed)
+    # The command is a list of literals (ruff is on PATH, found above); ruff walks the tree
+    # itself and the result is then limited to the folders tools and tests.
     run = subprocess.run(
-        [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *files],
+        [
+            "/usr/bin/env",
+            "ruff",
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            ".",
+        ],
         cwd=root,
         capture_output=True,
         text=True,
@@ -288,6 +298,7 @@ def check_ruff(root: Path, fault: list[str]) -> int:
             (Path(item["filename"]).resolve().relative_to(root.resolve()).as_posix(), item["code"])
             for item in json.loads(run.stdout)
         }
+        found = {pair for pair in found if pair[0].split("/")[0] in {"tools", "tests"}}
     except (ValueError, KeyError, TypeError):
         fault.append(f"check_lints: {rel}: ruff gave no JSON: {run.stderr.strip()}")
         return len(listed)
