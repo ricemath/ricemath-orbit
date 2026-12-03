@@ -148,8 +148,7 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
     let variant_at = columns.iter().position(|c| *c == "variant");
     let first = variant_at.map_or(1, |v| v + 1);
     let mut rows = 0;
-    let mut result = Vec::new();
-    let mut vectors = false;
+    let (mut result, mut vectors) = (Vec::new(), false);
     for (n, line) in text.lines().enumerate() {
         if line.is_empty() || line.starts_with('#') || line.starts_with("function\t") {
             continue;
