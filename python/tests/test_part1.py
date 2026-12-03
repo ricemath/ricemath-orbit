@@ -2,17 +2,18 @@
 
 import ast
 import ctypes as c
-import dataclasses
 import os
-import struct
 import subprocess
 import sys
+from dataclasses import astuple, is_dataclass
 from inspect import signature
 from pathlib import Path
+from struct import pack, unpack
 
 import pytest
 import ricemath_orbit as orbit
 from ricemath_orbit import _native
+from ricemath_orbit._errors import ERRORS
 
 ROOT = Path(__file__).resolve().parents[2]
 # C exports follow the original core dispatch order, then the appended functions.
@@ -34,7 +35,7 @@ ROWS = [
 
 def decode(text: str) -> list[float]:
     """Decode native replay's f64 bit transport (also used for widened f32)."""
-    return [struct.unpack(">d", bytes.fromhex(value))[0] for value in text.split(",")]
+    return [unpack(">d", bytes.fromhex(value))[0] for value in text.split(",")]
 
 
 @pytest.mark.parametrize("row", ROWS)
@@ -49,38 +50,32 @@ def test_core_bits_and_errors(row: list[str]) -> None:
         native, result = _native.PROTOTYPES["rm_orbit_" + name]
         detail, output = _native.ErrorDetail(), result()
         code = native(*args, c.byref(output), c.byref(detail))
-        with pytest.raises(ValueError if code & 255 == 1 else ArithmeticError) as caught:
+        with pytest.raises(ERRORS[code & 255]) as caught:
             getattr(orbit, name)(*args)
         error = caught.value
-        assert isinstance(error, orbit.OrbitError)
         assert error.status == code == int(status)
         assert error.name == ("" if field == "-" else field)
         assert error.reason == detail.reason.decode()
         assert error.position == ((code >> 8) - 1 if code >= 256 else None)
         assert error.kind == code & 255
+        assert error.kind_name == _native.LIB.rm_orbit_error_kind_name(code).decode()
     else:
         result = getattr(orbit, name)(*args)
-        values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+        values = astuple(result) if is_dataclass(result) else (result,)
         fmt = "<f" if precision == "f32" else "<d"
-        assert [struct.pack(fmt, v) for v in values] == [
-            struct.pack(fmt, v) for v in decode(outputs)
-        ]
+        assert [pack(fmt, v) for v in values] == [pack(fmt, v) for v in decode(outputs)]
 
 
 def test_public_contract() -> None:
     """Given the package, when inspected, then stubs, version and coverage agree."""
     tree = ast.parse((ROOT / "python/ricemath_orbit/__init__.pyi").read_text())
-    nodes = {getattr(node, "name", ""): node for node in tree.body}
-    aliases = {n.targets[0].id: n.value.id for n in tree.body if isinstance(n, ast.Assign)}
-    for name in orbit.__all__:
-        node = nodes.get(aliases.get(name, name))
-        if name == "OrbitError":
-            continue
-        assert node is not None
+    names = {getattr(n, "name", getattr(n, "id", "")) for n in ast.walk(tree)}
+    assert set(orbit.__all__) <= names
+    for node in tree.body:
         if isinstance(node, ast.FunctionDef):
-            assert list(signature(getattr(orbit, name)).parameters) == [
-                a.arg for a in node.args.args
-            ]
+            for suffix in ("", "_f32"):
+                params = signature(getattr(orbit, node.name + suffix)).parameters
+                assert list(params) == [a.arg for a in node.args.args]
     assert f'version = "{orbit.__version__}"' in (ROOT / "Cargo.toml").read_text()
     coverage = {}
     for row in ROWS:
@@ -93,14 +88,13 @@ def test_public_contract() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when importing, then both search paths are named."""
     missing = tmp_path / "absent.so"
-    result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_orbit"],
-        env=os.environ | {"RICEMATH_ORBIT_LIB": str(missing)},
-        capture_output=True,
-        text=True,
-        check=False,
+    with pytest.raises(subprocess.CalledProcessError) as caught:
+        subprocess.check_output(
+            [sys.executable, "-c", "import ricemath_orbit"],
+            env=os.environ | {"RICEMATH_ORBIT_LIB": str(missing)},
+            stderr=subprocess.STDOUT,
+        )
+    assert all(
+        text.encode() in caught.value.output
+        for text in ("LibraryNotFoundError", str(missing), str(ROOT / "target/release"))
     )
-    assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert str(missing) in result.stderr
-    assert str(ROOT / "target/release") in result.stderr
