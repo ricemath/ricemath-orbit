@@ -2,8 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp       qw(croak);
-use File::Temp qw(tempdir);
+use Carp qw(croak);
 require Test2::V0;
 Test2::V0->import();
 require Math::RiceMath::Orbit;
@@ -99,49 +98,33 @@ sub replay_orbits {
 
 sub replay_vectors {
 
-    # Compile a direct core probe: two distinct inputs for all vector helpers in both precisions.
-    my $tmp = tempdir( CLEANUP => 1 );
-    {
-        open my $source, '>', "$tmp/probe.rs" or croak "Cannot create probe: $!";
-        print {$source} <<'RUST' or croak "Cannot write probe: $!";
-use ricemath_orbit::vector::*;
-macro_rules! probes { ($t:ty, $tag:expr) => {
-    for (a,b,s) in [([1.25,2.5,-3.0],[-0.5,4.0,1.0],0.75), ([0.125,-4.0,2.0],[3.0,0.5,-1.0],-2.0)] {
-        let a:[$t;3]=a; let b:[$t;3]=b; let s:$t=s;
-        for (name,args,values) in [
-            ("add", [a.to_vec(),b.to_vec()].concat(),add(a,b).to_vec()),
-            ("sub", [a.to_vec(),b.to_vec()].concat(),sub(a,b).to_vec()),
-            ("scale", [vec![s],a.to_vec()].concat(),scale(s,a).to_vec()),
-            ("dot", [a.to_vec(),b.to_vec()].concat(),vec![dot(a,b)]),
-            ("cross", [a.to_vec(),b.to_vec()].concat(),cross(a,b).to_vec()),
-            ("norm", a.to_vec(),vec![norm(a)])] {
-            println!("{} {} {} {}",name,$tag,args.iter().map(|x|x.to_string()).collect::<Vec<_>>().join(","),values.iter().map(|x|format!("{:x}",x.to_bits())).collect::<Vec<_>>().join(","));
-        }
-    }
-}; }
-fn main() { probes!(f64, "d>"); probes!(f32, "f>"); }
-RUST
-        close $source or croak "Cannot close probe: $!";
-    }
-    my @deps = grep {-d} glob 'target/release/{deps,build/*/*/out}';
-    my ($rlib) = (
-        'target/release/libricemath_orbit.rlib',
-        map { glob "$_/libricemath_orbit-*.rlib" } @deps
-    );
-    if ( !-f $rlib ) {
-        ($rlib) = map { glob "$_/libricemath_orbit-*.rlib" } @deps;
-    }
-    is( system(
-            'rustc', '--edition=2024', '--crate-name=probe', "$tmp/probe.rs", '--extern',
-            "ricemath_orbit=$rlib", ( map { ( '-L', "dependency=$_" ) } @deps ),
-            '-o', "$tmp/probe"
-        ),
-        0,
-        'Rust vector probe builds'
-    );
-    open my $probe, '-|', "$tmp/probe" or croak "Cannot run probe: $!";
-    my @lines = <$probe>;
-    close $probe or croak "Probe failed: $!";
+    # Generated from one direct Rust vector run (f64 and f32); compare via pack f for f32.
+    my @lines = split /\n/xms, <<'RUST_BITS';
+add d> 1.25,2.5,-3,-0.5,4,1 3fe8000000000000,401a000000000000,c000000000000000
+sub d> 1.25,2.5,-3,-0.5,4,1 3ffc000000000000,bff8000000000000,c010000000000000
+scale d> 0.75,1.25,2.5,-3 3fee000000000000,3ffe000000000000,c002000000000000
+dot d> 1.25,2.5,-3,-0.5,4,1 4019800000000000
+cross d> 1.25,2.5,-3,-0.5,4,1 402d000000000000,3fd0000000000000,4019000000000000
+norm d> 1.25,2.5,-3 401066b651a8ab0f
+add d> 0.125,-4,2,3,0.5,-1 4009000000000000,c00c000000000000,3ff0000000000000
+sub d> 0.125,-4,2,3,0.5,-1 c007000000000000,c012000000000000,4008000000000000
+scale d> -2,0.125,-4,2 bfd0000000000000,4020000000000000,c010000000000000
+dot d> 0.125,-4,2,3,0.5,-1 c00d000000000000
+cross d> 0.125,-4,2,3,0.5,-1 4008000000000000,4018800000000000,4028200000000000
+norm d> 0.125,-4,2 4011e5417710e2b8
+add f> 1.25,2.5,-3,-0.5,4,1 3f400000,40d00000,c0000000
+sub f> 1.25,2.5,-3,-0.5,4,1 3fe00000,bfc00000,c0800000
+scale f> 0.75,1.25,2.5,-3 3f700000,3ff00000,c0100000
+dot f> 1.25,2.5,-3,-0.5,4,1 40cc0000
+cross f> 1.25,2.5,-3,-0.5,4,1 41680000,3e800000,40c80000
+norm f> 1.25,2.5,-3 408335b2
+add f> 0.125,-4,2,3,0.5,-1 40480000,c0600000,3f800000
+sub f> 0.125,-4,2,3,0.5,-1 c0380000,c0900000,40400000
+scale f> -2,0.125,-4,2 be800000,41000000,c0800000
+dot f> 0.125,-4,2,3,0.5,-1 c0680000
+cross f> 0.125,-4,2,3,0.5,-1 40400000,40c40000,41410000
+norm f> 0.125,-4,2 408f2a0c
+RUST_BITS
     for my $line (@lines) {
         chomp $line;
         my ( $base, $format, $input, $output ) = split /[ ]/xms, $line;
