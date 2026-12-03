@@ -1,6 +1,9 @@
 .perlcriticrc
 .perltidyrc
-Makefile.PL
 MANIFEST
+Makefile.PL
 lib/Math/RiceMath/Orbit.pm
+lib/Math/RiceMath/Orbit/Error.pm
+lib/Math/RiceMath/Orbit/FFI.pm
 t/00-dist.t
+t/02-part2.t
