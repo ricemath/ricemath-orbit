@@ -11,7 +11,7 @@ use File::Find qw(find);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 # Load at runtime so perl -c also works without the optional test dependency.
 require Test2::V0;
@@ -50,10 +50,11 @@ SKIP: {
     chdir $copy or croak "Cannot enter $copy: $!";
     my @steps = ( [ $^X, 'Makefile.PL' ], [ 'make', 'distcheck' ], [ 'make', 'dist' ] );
     for my $step (@steps) {
-        open my $saved, '>&', \*STDOUT or croak "Cannot save STDOUT: $!";
-        open STDOUT, '>', File::Spec->devnull() or croak "Cannot silence STDOUT: $!";
+        open my $saved, '>&', \*STDOUT              or croak "Cannot save STDOUT: $!";
+        open STDOUT,    '>',  File::Spec->devnull() or croak "Cannot silence STDOUT: $!";
         my $status = system @{$step};
         open STDOUT, '>&', $saved or croak "Cannot restore STDOUT: $!";
+        close $saved or croak "Cannot close saved STDOUT: $!";
         is( $status, 0, join q{ }, 'dist step works:', map { $_ eq $^X ? 'perl' : $_ } @{$step} );
     }
     my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
