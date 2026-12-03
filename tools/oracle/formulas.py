@@ -715,8 +715,9 @@ def s_combined_plane_change(v1: mpf, v2: mpf, angle: mpf) -> mpf:
 # Section: J2.
 
 
-def o_j2_rates(a: mpf, e: mpf, i: mpf, mu: mpf, j2: mpf, r_eq: mpf) -> dict:
-    """First-order secular rates."""
+def o_j2_rates(a: mpf, e: mpf, i: mpf, *body: mpf) -> dict:
+    """First-order secular rates; body is (mu, j2, r_eq)."""
+    mu, j2, r_eq = body
     n = mp.sqrt(mu / a**3)
     p = a * (1 - e * e)
     K = mpf(3) / 2 * n * j2 * (r_eq / p) ** 2
@@ -727,8 +728,12 @@ def o_j2_rates(a: mpf, e: mpf, i: mpf, mu: mpf, j2: mpf, r_eq: mpf) -> dict:
     }
 
 
-def averaged_j2(a: mpf, e: mpf, i: mpf, mu: mpf, j2: mpf, r_eq: mpf) -> mpf:
-    """Orbit average of the J2 disturbing function by quadrature over the true anomaly."""
+def averaged_j2(a: mpf, e: mpf, i: mpf, *body: mpf) -> mpf:
+    """Orbit average of the J2 disturbing function by quadrature over the true anomaly.
+
+    body is (mu, j2, r_eq).
+    """
+    mu, j2, r_eq = body
     p = a * (1 - e * e)
     eta = mp.sqrt(1 - e * e)
 
@@ -740,8 +745,9 @@ def averaged_j2(a: mpf, e: mpf, i: mpf, mu: mpf, j2: mpf, r_eq: mpf) -> mpf:
     return mp.quad(integrand, [0, mp.pi / 2, mp.pi, 3 * mp.pi / 2, 2 * mp.pi]) / (2 * mp.pi)
 
 
-def s_j2_rates(a: mpf, e: mpf, i: mpf, mu: mpf, j2: mpf, r_eq: mpf) -> dict:
+def s_j2_rates(a: mpf, e: mpf, i: mpf, *body: mpf) -> dict:
     """Lagrange planetary equations with the averaged disturbing function (numerical)."""
+    mu, j2, r_eq = body
     if e == 0 or mp.sin(i) == 0 or j2 == 0:
         return None
     n = mp.sqrt(mu / a**3)
@@ -755,8 +761,9 @@ def s_j2_rates(a: mpf, e: mpf, i: mpf, mu: mpf, j2: mpf, r_eq: mpf) -> dict:
     return {"raan_dot": raan, "argp_dot": argp, "mean_anomaly_dot": mdot}
 
 
-def o_sun_synchronous_inclination(a: mpf, e: mpf, rate: mpf, mu: mpf, j2: mpf, r_eq: mpf) -> mpf:
-    """acos(-rate / K)."""
+def o_sun_synchronous_inclination(a: mpf, e: mpf, rate: mpf, *body: mpf) -> mpf:
+    """acos(-rate / K); body is (mu, j2, r_eq)."""
+    mu, j2, r_eq = body
     n = mp.sqrt(mu / a**3)
     p = a * (1 - e * e)
     K = mpf(3) / 2 * n * j2 * (r_eq / p) ** 2
@@ -765,8 +772,9 @@ def o_sun_synchronous_inclination(a: mpf, e: mpf, rate: mpf, mu: mpf, j2: mpf, r
     return mp.acos(-rate / K)
 
 
-def s_sun_synchronous_inclination(a: mpf, e: mpf, rate: mpf, mu: mpf, j2: mpf, r_eq: mpf) -> mpf:
-    """Root of raan_dot(i) = rate by bisection on [0, pi]."""
+def s_sun_synchronous_inclination(a: mpf, e: mpf, rate: mpf, *body: mpf) -> mpf:
+    """Root of raan_dot(i) = rate by bisection on [0, pi]; body is (mu, j2, r_eq)."""
+    mu, j2, r_eq = body
 
     def f(i: mpf) -> mpf:
         return o_j2_rates(a, e, i, mu, j2, r_eq)["raan_dot"] - rate
@@ -1020,8 +1028,9 @@ def np_bielliptic(r1: float, rb: float, r2: float, mu: float) -> dict:
     }
 
 
-def np_j2_rates(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> dict:
-    """Textbook relations in float64."""
+def np_j2_rates(a: float, e: float, i: float, *body: float) -> dict:
+    """Textbook relations in float64; body is (mu, j2, r_eq)."""
+    mu, j2, r_eq = body
     n = math.sqrt(mu / a**3)
     p = a * (1 - e * e)
     K = 1.5 * n * j2 * (r_eq / p) ** 2
@@ -1032,10 +1041,9 @@ def np_j2_rates(a: float, e: float, i: float, mu: float, j2: float, r_eq: float)
     }
 
 
-def np_sun_synchronous_inclination(
-    a: float, e: float, rate: float, mu: float, j2: float, r_eq: float
-) -> float | None:
-    """Textbook relation in float64."""
+def np_sun_synchronous_inclination(a: float, e: float, rate: float, *body: float) -> float | None:
+    """Textbook relation in float64; body is (mu, j2, r_eq)."""
+    mu, j2, r_eq = body
     n = math.sqrt(mu / a**3)
     p = a * (1 - e * e)
     c = -rate / (1.5 * n * j2 * (r_eq / p) ** 2)
