@@ -13,3 +13,4 @@ Waiting for the full gate with writable caches; focused Perl tests and Perl lint
 Go staticcheck and golangci-lint now pass with 0 issues; the gate is running Go race tests and benchmarks.
 Go race-test build continues without a reported failure; waiting for gate completion.
 Go race tests and benchmarks pass; cross-platform Go builds are the current gate step.
+Cross-platform Go builds continue without a reported failure; no further source changes are needed.
