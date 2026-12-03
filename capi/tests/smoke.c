@@ -110,7 +110,7 @@ static void NAME(transfers, S)(void) \
     CHECK(NAME(rm_orbit_true_at_time, S)(N(7000.0), N(0.1), N(0.0), N(100.0), N(398600.4418), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
     CHECK(NAME(rm_orbit_departure_delta_v, S)(N(7000.0), N(3.0), N(398600.4418), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
     CHECK(NAME(rm_orbit_rendezvous_phase_angle, S)(N(7000.0), N(8000.0), N(398600.4418), &scalar, NULL) == 0); CHECK(isfinite(scalar)); \
-    CHECK(NAME(rm_orbit_phasing, S)(N(7000.0), N(0.1), 1u, mu, &hoh, NULL) == 0); \
+    CHECK(NAME(rm_orbit_phasing, S)(N(7000.0), N(0.1), 1u, N(398600.4418), &hoh, NULL) == 0); \
     CHECK(NAME(rm_orbit_lambert, S)(r1, r2, N(1.0), N(1.0), 2, &lam, NULL) == 1281); \
 } \
 static void NAME(propagation, S)(void) \
