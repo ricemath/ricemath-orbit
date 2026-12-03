@@ -5,9 +5,12 @@ use warnings;
 use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
-use FFI::Platypus 2.00;
-use FFI::Platypus::Record;
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
+# Load at runtime so perl -c works without the optional FFI dependency.
+require FFI::Platypus;
+FFI::Platypus->VERSION(2.00);
+require FFI::Platypus::Record;
+require FFI::Platypus::Buffer;
+FFI::Platypus::Buffer->import(qw(scalar_to_buffer));
 use Math::RiceMath::Orbit::Error;
 ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
 package Math::RiceMath::Orbit::FFI::Detail {
