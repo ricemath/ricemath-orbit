@@ -1,3 +1,0 @@
-ORBIT-PERL-5: Perl document, checked example, dist test and README line
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
