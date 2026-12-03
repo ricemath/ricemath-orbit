@@ -91,7 +91,7 @@ def test_core_bits_and_errors(row: list[str]) -> None:
         assert isinstance(error, ValueError if error.kind == 1 else ArithmeticError)
     else:
         result = getattr(orbit, name)(*args)
-        values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+        values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) and not isinstance(result, type) else (result,)
         fmt = "<f" if precision == "f32" else "<d"
         assert [struct.pack(fmt, v) for v in values] == [
             struct.pack(fmt, v) for v in decode(outputs)
@@ -106,9 +106,10 @@ def test_public_contract() -> None:
     }
     for name in orbit.__all__:
         assert name in definitions
-        if isinstance(definitions[name], ast.FunctionDef):
+        node = definitions[name]
+        if isinstance(node, ast.FunctionDef):
             assert list(inspect.signature(getattr(orbit, name)).parameters) == [
-                arg.arg for arg in definitions[name].args.args
+                arg.arg for arg in node.args.args
             ]
     assert f'version = "{orbit.__version__}"' in (ROOT / "Cargo.toml").read_text()
     for number in NUMBERS:
@@ -126,7 +127,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "absent.so"
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_orbit"],
-        env={**os.environ, "RICEMATH_ORBIT_LIB": str(missing)},
+        env=os.environ | {"RICEMATH_ORBIT_LIB": str(missing)},
         capture_output=True,
         text=True,
         check=False,
@@ -156,11 +157,11 @@ def test_binding_contract() -> None:
     result = orbit.hohmann(mu=1.0, r2=2.0, r1=1.0)
     assert result == orbit.hohmann(1.0, 2.0, 1.0)
     with pytest.raises(dataclasses.FrozenInstanceError):
-        result.dv1 = 0.0
+        setattr(result, "dv1", 0.0)
     with pytest.raises(TypeError):
-        orbit.plane_change(1.0)
+        getattr(orbit, "plane_change")(1.0)
     with pytest.raises(TypeError):
-        orbit.plane_change(1.0, 0.5, v=1.0)
+        getattr(orbit, "plane_change")(1.0, 0.5, v=1.0)
     for revs in (-1, 2**32, 1.5):
         with pytest.raises(ValueError, match="uint32_t"):
-            orbit.phasing(1.0, 0.1, revs, 1.0)
+            getattr(orbit, "phasing")(1.0, 0.1, revs, 1.0)
