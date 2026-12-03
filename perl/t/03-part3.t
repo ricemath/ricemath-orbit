@@ -93,7 +93,6 @@ sub replay_orbits {
     }
     close $refs or croak "Cannot close $path: $!";
     return;
-
 }
 
 sub replay_vectors {
@@ -149,7 +148,6 @@ sub check_coverage {
         is( $count{$name}, 2, "$name has two distinct valid inputs" );
     }
     return;
-
 }
 
 sub check_errors {
