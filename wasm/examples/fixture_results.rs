@@ -91,8 +91,10 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
             .and_then(|p| u32::try_from(p).ok())
             .ok_or(format!("{case}: unknown function {function}"))?;
         let mut args = Vec::new();
-        for cell in cells.get(first..error_at).ok_or(format!("{case}: short row"))? {
-            if *cell != "-" {
+        let no_tof = matches!(*function, "lambert_min_energy" | "lambert_parabolic_time");
+        for (column, cell) in cells.iter().zip(&columns).skip(first).take(error_at - first).map(|(c, n)| (n, c)) {
+            // These two functions take no time of flight: the column is a placeholder.
+            if *cell != "-" && !(no_tof && *column == "tof") {
                 args.extend(cell_values(cell).map_err(|e| format!("{case}: {e}"))?);
             }
         }
@@ -101,11 +103,22 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
         if let (Some(option), "lambert") = (option, *function) {
             args.extend(cell_values(option).map_err(|e| format!("{case}: {e}"))?);
         }
-        let outcome = if f32_form {
-            call::<f32>(number, &args, &mut result)
-        } else {
-            call::<f64>(number, &args, &mut result)
+        // A row may pad its argument columns after the last real argument: use the longest
+        // prefix that has the count of the function.
+        let mut used = args.len();
+        let outcome = loop {
+            let prefix = args.get(..used).unwrap_or_default();
+            let outcome = if f32_form {
+                call::<f32>(number, prefix, &mut result)
+            } else {
+                call::<f64>(number, prefix, &mut result)
+            };
+            match outcome {
+                Err(Fault::BadCall("wrong argument count")) if used > 0 => used -= 1,
+                other => break other,
+            }
         };
+        args.truncate(used);
         let expected = cells.get(error_at).ok_or(format!("{case}: short row"))?;
         let (status, detail) = match outcome {
             Ok(()) if *expected == "-" => (0, "-".to_owned()),
@@ -115,9 +128,11 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
                 let d = fault.detail();
                 let field = text_of(&d.field);
                 let kind = d.code & 0xFF;
-                let good = match expected.strip_prefix("InvalidInput:") {
-                    Some(want) => kind == 1 && field == want,
-                    None => *expected == "NoValue" && kind == 2,
+                // Some files give the bare name of the input; `NoValue` is the other error.
+                let good = if *expected == "NoValue" {
+                    kind == 2
+                } else {
+                    kind == 1 && field == expected.strip_prefix("InvalidInput:").unwrap_or(expected)
                 };
                 if !good {
                     return Err(format!("{case}: expected {expected}, got status {} {field}", d.code));
