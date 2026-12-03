@@ -7,3 +7,4 @@ Perl lint and formatting checks pass; README now adds only the requested Perl se
 The gate passed Rust tests, no_std tests and rustdoc; it is checking the remaining language bindings. The three task Perl files total 169 lines, below the limit.
 The first full gate stopped at staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME in /tmp; no repository gate or Go changes are needed.
 - 2026-12-03T17:47:26Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-7b2e43e1ba394fcc8bb82f57caac3e31.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
+The cache override resolved staticcheck; golangci-lint reports zero issues. The rerun passed the Rust/C checks and is running the Go tests.
