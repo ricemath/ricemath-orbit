@@ -136,6 +136,11 @@ the Rust crate has no unsafe code. It is not published; see [docs/c-api.md](docs
 
 A pure Go port of every function is in `go/` (package `orbit`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The private JavaScript wrapper calls the WebAssembly module from Node or a browser, with f64 and f32 members.
+It is not published; see [docs/wasm.md](docs/wasm.md) for build steps and a runnable Node example checked by the gate.
+
 ## Citations and licence
 
 [The specs](spec/) record these citations with `read: none`; source locators are `missing`
