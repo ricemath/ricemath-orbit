@@ -7,12 +7,57 @@ our $VERSION = '0.1.0';
 our @EXPORT_OK;
 require Math::RiceMath::Orbit::FFI;
 my %layouts = (
+    propagate_j2_secular => [qw(Classical)],
+    propagate => [qw(State)],
+    lambert_min_energy => [qw(Pair)],
+    lambert_multi => [qw(Lambert)],
+    lambert => [qw(Lambert)],
+    equinoctial_to_classical => [qw(Classical)],
+    classical_to_equinoctial => [qw(Equinoctial)],
+    state_to_equinoctial => [qw(Equinoctial)],
+    equinoctial_to_state => [qw(State)],
+    delaunay_to_classical => [qw(Classical)],
+    classical_to_delaunay => [qw(Delaunay)],
+    state_to_classical => [qw(Classical)],
+    classical_to_state => [qw(State)],
+    cross => [qw(Vector)],
+    scale => [qw(Vector)],
+    sub => [qw(Vector)],
+    add => [qw(Vector)],
     hohmann    => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     phasing    => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     bielliptic => [ 'Bielliptic', qw(dv1 dv2 dv3 tof) ],
     j2_rates   => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ]
 );
 my @functions = (
+    [qw(add rm_orbit_add a:Vector b:Vector)],
+    [qw(sub rm_orbit_sub a:Vector b:Vector)],
+    [qw(scale rm_orbit_scale s a:Vector)],
+    [qw(dot rm_orbit_dot a:Vector b:Vector)],
+    [qw(cross rm_orbit_cross a:Vector b:Vector)],
+    [qw(norm rm_orbit_norm a:Vector)],
+    [qw(classical_to_state rm_orbit_classical_to_state elements:Classical mu)],
+    [qw(state_to_classical rm_orbit_state_to_classical state:State mu)],
+    [qw(classical_to_delaunay rm_orbit_classical_to_delaunay elements:Classical mu)],
+    [qw(delaunay_to_classical rm_orbit_delaunay_to_classical d:Delaunay mu)],
+    [qw(flight_path_angle rm_orbit_flight_path_angle e nu)],
+    [qw(radius_at_true rm_orbit_radius_at_true p e nu)],
+    [qw(speed_at_true rm_orbit_speed_at_true p e nu mu)],
+    [qw(true_at_radius rm_orbit_true_at_radius p e r)],
+    [qw(equinoctial_to_state rm_orbit_equinoctial_to_state elements:Equinoctial mu)],
+    [qw(state_to_equinoctial rm_orbit_state_to_equinoctial state:State mu)],
+    [qw(classical_to_equinoctial rm_orbit_classical_to_equinoctial elements:Classical)],
+    [qw(equinoctial_to_classical rm_orbit_equinoctial_to_classical elements:Equinoctial)],
+    [qw(mean_longitude_from_true rm_orbit_mean_longitude_from_true f g true_longitude)],
+    [qw(eccentric_longitude_from_mean rm_orbit_eccentric_longitude_from_mean f g mean_longitude)],
+    [qw(true_longitude_from_mean rm_orbit_true_longitude_from_mean f g mean_longitude)],
+    [qw(lambert rm_orbit_lambert r1:Vector r2:Vector tof mu direction)],
+    [qw(lambert_multi rm_orbit_lambert_multi r1:Vector r2:Vector tof mu direction revs right_branch)],
+    [qw(lambert_min_energy rm_orbit_lambert_min_energy r1:Vector r2:Vector mu direction)],
+    [qw(lambert_parabolic_time rm_orbit_lambert_parabolic_time r1:Vector r2:Vector mu direction)],
+    [qw(universal_anomaly rm_orbit_universal_anomaly r0 rv0 alpha dt mu)],
+    [qw(propagate rm_orbit_propagate state:State dt mu)],
+    [qw(propagate_j2_secular rm_orbit_propagate_j2_secular elements:Classical dt mu j2 r_eq)],
     [qw(true_from_eccentric rm_orbit_true_from_eccentric eccentric_anomaly e)],
     [qw(eccentric_from_true rm_orbit_eccentric_from_true true_anomaly e)],
     [qw(mean_from_eccentric rm_orbit_mean_from_eccentric eccentric_anomaly e)],
@@ -73,6 +118,13 @@ _f32 twins round to float32. Results are scalars except hohmann/phasing
 {dv1,dv2,tof}, bielliptic {dv1,dv2,dv3,tof}, j2_rates
 {raan_dot,argp_dot,mean_anomaly_dot}. All names are optional exports.
 
+Vectors are array references of exactly three numbers. State inputs and outputs
+are hashes {r => [x,y,z], v => [vx,vy,vz]}; Lambert results use {v1,v2}.
+Classical hashes have p,e,i,raan,argp,nu; equinoctial hashes have p,f,g,h,k,l;
+Delaunay hashes have big_l,big_g,big_h,l,g,h. Minimum-energy results have axis,time.
+Vector results are array references. Direction is 0 (prograde) or 1 (retrograde);
+right_branch is 0 or 1; revs is an unsigned revolution count. Inputs are copied.
+
 =head1 FUNCTIONS
 
 =over 4
@@ -130,6 +182,62 @@ _f32 twins round to float32. Results are scalars except hohmann/phasing
 =item stumpff_c2(psi), stumpff_c2_f32(psi)
 
 =item stumpff_c3(psi), stumpff_c3_f32(psi)
+
+=item add(a, b), add_f32(a, b)
+
+=item sub(a, b), sub_f32(a, b)
+
+=item scale(s, a), scale_f32(s, a)
+
+=item dot(a, b), dot_f32(a, b)
+
+=item cross(a, b), cross_f32(a, b)
+
+=item norm(a), norm_f32(a)
+
+=item classical_to_state(elements, mu), classical_to_state_f32(elements, mu)
+
+=item state_to_classical(state, mu), state_to_classical_f32(state, mu)
+
+=item classical_to_delaunay(elements, mu), classical_to_delaunay_f32(elements, mu)
+
+=item delaunay_to_classical(d, mu), delaunay_to_classical_f32(d, mu)
+
+=item flight_path_angle(e, nu), flight_path_angle_f32(e, nu)
+
+=item radius_at_true(p, e, nu), radius_at_true_f32(p, e, nu)
+
+=item speed_at_true(p, e, nu, mu), speed_at_true_f32(p, e, nu, mu)
+
+=item true_at_radius(p, e, r), true_at_radius_f32(p, e, r)
+
+=item equinoctial_to_state(elements, mu), equinoctial_to_state_f32(elements, mu)
+
+=item state_to_equinoctial(state, mu), state_to_equinoctial_f32(state, mu)
+
+=item classical_to_equinoctial(elements), classical_to_equinoctial_f32(elements)
+
+=item equinoctial_to_classical(elements), equinoctial_to_classical_f32(elements)
+
+=item mean_longitude_from_true(f, g, true_longitude), mean_longitude_from_true_f32(f, g, true_longitude)
+
+=item eccentric_longitude_from_mean(f, g, mean_longitude), eccentric_longitude_from_mean_f32(f, g, mean_longitude)
+
+=item true_longitude_from_mean(f, g, mean_longitude), true_longitude_from_mean_f32(f, g, mean_longitude)
+
+=item lambert(r1, r2, tof, mu, direction), lambert_f32(r1, r2, tof, mu, direction)
+
+=item lambert_multi(r1, r2, tof, mu, direction, revs, right_branch), lambert_multi_f32(r1, r2, tof, mu, direction, revs, right_branch)
+
+=item lambert_min_energy(r1, r2, mu, direction), lambert_min_energy_f32(r1, r2, mu, direction)
+
+=item lambert_parabolic_time(r1, r2, mu, direction), lambert_parabolic_time_f32(r1, r2, mu, direction)
+
+=item universal_anomaly(r0, rv0, alpha, dt, mu), universal_anomaly_f32(r0, rv0, alpha, dt, mu)
+
+=item propagate(state, dt, mu), propagate_f32(state, dt, mu)
+
+=item propagate_j2_secular(elements, dt, mu, j2, r_eq), propagate_j2_secular_f32(elements, dt, mu, j2, r_eq)
 
 =back
 
