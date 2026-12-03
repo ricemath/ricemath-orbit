@@ -112,6 +112,23 @@ int32_t rm_orbit_sun_synchronous_inclination_f32(float a, float e, float raan_do
 /* lambert: L, t, velocities L/t; angles radians; rates radians/t. */
 int32_t rm_orbit_lambert(const double *r1, const double *r2, double tof, double mu, int32_t direction, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_f32(const float *r1, const float *r2, float tof, float mu, int32_t direction, rm_orbit_lambert_result_f32 *out, rm_orbit_error_detail *detail);
+/* anomaly/kepler: L, t, velocities L/t; angles radians; rates radians/t. */
+int32_t rm_orbit_nodal_period(double a, double e, double i, double mu, double j2, double r_eq, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_nodal_period_f32(float a, float e, float i, float mu, float j2, float r_eq, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_apsidal_period(double a, double e, double i, double mu, double j2, double r_eq, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_apsidal_period_f32(float a, float e, float i, float mu, float j2, float r_eq, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_sun_synchronous_semi_major_axis(double e, double i, double raan_dot, double mu, double j2, double r_eq, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_sun_synchronous_semi_major_axis_f32(float e, float i, float raan_dot, float mu, float j2, float r_eq, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_time_of_flight(double p, double e, double nu1, double nu2, double mu, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_time_of_flight_f32(float p, float e, float nu1, float nu2, float mu, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_true_at_time(double p, double e, double nu0, double dt, double mu, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_true_at_time_f32(float p, float e, float nu0, float dt, float mu, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_departure_delta_v(double r, double v_inf, double mu, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_departure_delta_v_f32(float r, float v_inf, float mu, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_rendezvous_phase_angle(double r1, double r2, double mu, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_rendezvous_phase_angle_f32(float r1, float r2, float mu, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_phasing(double r, double phase, uint32_t revs, double mu, rm_orbit_hohmann_result *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_phasing_f32(float r, float phase, uint32_t revs, float mu, rm_orbit_hohmann_result_f32 *out, rm_orbit_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
