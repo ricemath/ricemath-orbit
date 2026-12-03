@@ -16,48 +16,41 @@ from ricemath_orbit import _native
 from ricemath_orbit._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
-NUMBERS = dict(
-    zip(
-        (
-            0,
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            20,
-            21,
-            22,
-            23,
-            24,
-            26,
-            37,
-            38,
-            39,
-            40,
-            41,
-            45,
-            46,
-            47,
-        ),
-        (
-            "true_from_eccentric eccentric_from_true mean_from_eccentric true_from_hyperbolic "
-            "hyperbolic_from_true mean_from_hyperbolic eccentric_from_mean hyperbolic_from_mean "
-            "true_from_parabolic_mean parabolic_mean_from_true true_from_mean stumpff_c2 stumpff_c3 "
-            "j2_rates hohmann bielliptic plane_change combined_plane_change sun_synchronous_inclination "
-            "nodal_period apsidal_period sun_synchronous_semi_major_axis time_of_flight true_at_time "
-            "departure_delta_v phasing rendezvous_phase_angle"
-        ).split(),
-        strict=True,
+NUMBERS = {
+    int(number): name
+    for number, name in (
+        line.split()
+        for line in """\
+0 true_from_eccentric
+1 eccentric_from_true
+2 mean_from_eccentric
+3 true_from_hyperbolic
+4 hyperbolic_from_true
+5 mean_from_hyperbolic
+6 eccentric_from_mean
+7 hyperbolic_from_mean
+8 true_from_parabolic_mean
+9 parabolic_mean_from_true
+10 true_from_mean
+11 stumpff_c2
+12 stumpff_c3
+20 j2_rates
+21 hohmann
+22 bielliptic
+23 plane_change
+24 combined_plane_change
+26 sun_synchronous_inclination
+37 nodal_period
+38 apsidal_period
+39 sun_synchronous_semi_major_axis
+40 time_of_flight
+41 true_at_time
+45 departure_delta_v
+46 phasing
+47 rendezvous_phase_angle
+""".splitlines()
     )
-)
+}
 # Hex values come from one native Rust core replay, never from the C library.
 ROWS = [
     line.split("\t")
@@ -163,14 +156,15 @@ def test_numeric_detail_flags(mask: int) -> None:
 
 def test_binding_contract() -> None:
     """Given keyword and invalid calls, then signatures and frozen results hold."""
+    assert (orbit.Direction.PROGRADE.value, orbit.Direction.RETROGRADE.value) == (0, 1)
     result = orbit.hohmann(mu=1.0, r2=2.0, r1=1.0)
     assert result == orbit.hohmann(1.0, 2.0, 1.0)
     with pytest.raises(dataclasses.FrozenInstanceError):
-        setattr(result, "dv1", 0.0)
+        setattr(result, next(iter(result.__dataclass_fields__)), 0.0)
     with pytest.raises(TypeError):
-        getattr(orbit, "plane_change")(1.0)
+        vars(orbit)["plane_change"](1.0)
     with pytest.raises(TypeError):
-        getattr(orbit, "plane_change")(1.0, 0.5, v=1.0)
+        vars(orbit)["plane_change"](1.0, 0.5, v=1.0)
     for revs in (-1, 2**32, 1.5):
         with pytest.raises(ValueError, match="uint32_t"):
-            getattr(orbit, "phasing")(1.0, 0.1, revs, 1.0)
+            vars(orbit)["phasing"](1.0, 0.1, revs, 1.0)
