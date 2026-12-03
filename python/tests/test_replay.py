@@ -144,7 +144,9 @@ def compare_row(row: ReplayRow) -> str | None:
     except orbit.OrbitError as error:
         status, field = error.status, error.name or "-"
     else:
-        values = astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
+        values = (
+            astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
+        )
         if not isinstance(values, tuple):
             values = (values,)
         bits = ",".join(pack(">d", value).hex() for value in values) or "-"
