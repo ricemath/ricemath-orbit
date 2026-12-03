@@ -68,8 +68,6 @@ Math::RiceMath::Orbit - Perl bindings for RiceMath orbital mechanics
     use Math::RiceMath::Orbit qw(hohmann);
     my $transfer = hohmann(7000, 8000, 398600);
 
-=head1 DESCRIPTION
-
 Functions take positional arguments in the order shown. Lengths and times use
 consistent units; mu has units L^3/t^2 and angles are radians. Each _f32 twin
 rounds inputs and outputs to float32. Scalar functions return a number; hohmann
@@ -147,9 +145,5 @@ InvalidInput, NoValue, NoConvergence, NullPointer, Panic or UnknownError.
 Accessors expose status, kind, kind_name, field, reason, position and the numeric
 fields marked valid by the C detail mask. Missing libraries throw LibraryNotFound;
 its message names RICEMATH_ORBIT_LIB and the repository default path.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
 
 =cut
