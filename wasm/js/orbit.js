@@ -1,0 +1,165 @@
+/** Status kinds shared with the C ABI; argument positions are encoded in status / 256. */
+export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
+  NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
+
+/** A module error, with its full numeric C status and textual kind. */
+export class OrbitError extends Error {
+  /** @param {number} status @param {string} code @param {string} input @param {string} reason */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ""}: ${reason}`);
+    this.name = "OrbitError";
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// Each entry gives the member, module name, positional argument names, and result shape.
+// A colon supplies a record/vector shape; unmarked arguments and results are numbers.
+const table = [
+  ["trueFromEccentric", "true_from_eccentric", "eccentric_anomaly e", ""],
+  ["eccentricFromTrue", "eccentric_from_true", "true_anomaly e", ""],
+  ["meanFromEccentric", "mean_from_eccentric", "eccentric_anomaly e", ""],
+  ["trueFromHyperbolic", "true_from_hyperbolic", "hyperbolic_anomaly e", ""],
+  ["hyperbolicFromTrue", "hyperbolic_from_true", "true_anomaly e", ""],
+  ["meanFromHyperbolic", "mean_from_hyperbolic", "hyperbolic_anomaly e", ""],
+  ["eccentricFromMean", "eccentric_from_mean", "mean_anomaly e", ""],
+  ["hyperbolicFromMean", "hyperbolic_from_mean", "mean_anomaly e", ""],
+  ["trueFromParabolicMean", "true_from_parabolic_mean", "mean_anomaly", ""],
+  ["parabolicMeanFromTrue", "parabolic_mean_from_true", "true_anomaly", ""],
+  ["trueFromMean", "true_from_mean", "mean_anomaly e", ""],
+  ["stumpffC2", "stumpff_c2", "psi", ""],
+  ["stumpffC3", "stumpff_c3", "psi", ""],
+  ["classicalToState", "classical_to_state", "elements:Classical mu", "State"],
+  ["stateToClassical", "state_to_classical", "state:State mu", "Classical"],
+  ["equinoctialToState", "equinoctial_to_state", "elements:Equinoctial mu", "State"],
+  ["stateToEquinoctial", "state_to_equinoctial", "state:State mu", "Equinoctial"],
+  ["classicalToEquinoctial", "classical_to_equinoctial", "elements:Classical", "Equinoctial"],
+  ["equinoctialToClassical", "equinoctial_to_classical", "elements:Equinoctial", "Classical"],
+  ["propagate", "propagate", "state:State dt mu", "State"],
+  ["j2Rates", "j2_rates", "a e i mu j2 r_eq", "J2Rates"],
+  ["hohmann", "hohmann", "r1 r2 mu", "Hohmann"],
+  ["bielliptic", "bielliptic", "r1 rb r2 mu", "BiElliptic"],
+  ["planeChange", "plane_change", "v angle", ""],
+  ["combinedPlaneChange", "combined_plane_change", "v1 v2 angle", ""],
+  ["universalAnomaly", "universal_anomaly", "r0 rv0 alpha dt mu", ""],
+  ["sunSynchronousInclination", "sun_synchronous_inclination", "a e raan_dot mu j2 r_eq", ""],
+  ["lambert", "lambert", "r1:Vector r2:Vector tof mu direction", "Lambert"],
+  ["classicalToDelaunay", "classical_to_delaunay", "elements:Classical mu", "Delaunay"],
+  ["delaunayToClassical", "delaunay_to_classical", "d:Delaunay mu", "Classical"],
+  ["flightPathAngle", "flight_path_angle", "e nu", ""],
+  ["radiusAtTrue", "radius_at_true", "p e nu", ""],
+  ["speedAtTrue", "speed_at_true", "p e nu mu", ""],
+  ["trueAtRadius", "true_at_radius", "p e r", ""],
+  ["meanLongitudeFromTrue", "mean_longitude_from_true", "f g true_longitude", ""],
+  ["eccentricLongitudeFromMean", "eccentric_longitude_from_mean", "f g mean_longitude", ""],
+  ["trueLongitudeFromMean", "true_longitude_from_mean", "f g mean_longitude", ""],
+  ["nodalPeriod", "nodal_period", "a e i mu j2 r_eq", ""],
+  ["apsidalPeriod", "apsidal_period", "a e i mu j2 r_eq", ""],
+  ["sunSynchronousSemiMajorAxis", "sun_synchronous_semi_major_axis", "e i raan_dot mu j2 r_eq", ""],
+  ["timeOfFlight", "time_of_flight", "p e nu1 nu2 mu", ""],
+  ["trueAtTime", "true_at_time", "p e nu0 dt mu", ""],
+  ["lambertMulti", "lambert_multi", "r1:Vector r2:Vector tof mu direction revs right_branch", "Lambert"],
+  ["lambertMinEnergy", "lambert_min_energy", "r1:Vector r2:Vector mu direction", "MinEnergy"],
+  ["lambertParabolicTime", "lambert_parabolic_time", "r1:Vector r2:Vector mu direction", ""],
+  ["departureDeltaV", "departure_delta_v", "r v_inf mu", ""],
+  ["phasing", "phasing", "r phase revs mu", "Hohmann"],
+  ["rendezvousPhaseAngle", "rendezvous_phase_angle", "r1 r2 mu", ""],
+  ["propagateJ2Secular", "propagate_j2_secular", "elements:Classical dt mu j2 r_eq", "Classical"],
+  ["add", "add", "a:Vector b:Vector", "Vector"],
+  ["sub", "sub", "a:Vector b:Vector", "Vector"],
+  ["scale", "scale", "s a:Vector", "Vector"],
+  ["dot", "dot", "a:Vector b:Vector", ""],
+  ["cross", "cross", "a:Vector b:Vector", "Vector"],
+  ["norm", "norm", "a:Vector", ""],
+];
+/** @type {Record<string, string>} */
+const shapes = { State: "r:Vector v:Vector", Classical: "p e i raan argp nu",
+  Equinoctial: "p f g h k l", Delaunay: "big_l big_g big_h l g h",
+  Lambert: "v1:Vector v2:Vector", Hohmann: "dv1 dv2 tof", BiElliptic: "dv1 dv2 dv3 tof",
+  J2Rates: "raan_dot argp_dot mean_anomaly_dot", MinEnergy: "semi_major_axis tof" };
+const bad = (/** @type {string} */ reason) => new OrbitError(STATUS.BAD_CALL, "bad_call", "", reason);
+
+/** Flatten a named input; the core validates numerical domains. @returns {number[]} */
+function flatten(/** @type {unknown} */ value, /** @type {string} */ shape = "") {
+  if (!shape && typeof value === "number") return [value];
+  if (shape === "Vector" && Array.isArray(value) && value.length === 3) {
+    return value.flatMap(v => flatten(v));
+  }
+  if (shapes[shape] && value !== null && typeof value === "object") {
+    const record = /** @type {Record<string, unknown>} */ (value);
+    return shapes[shape].split(" ").flatMap(field => {
+      const [key, kind] = field.split(":");
+      return flatten(record[key], kind);
+    });
+  }
+  throw bad("expected a number, vector, or record of the declared shape");
+}
+
+/** Copy a result into immutable JavaScript values. @returns {unknown} */
+function result(/** @type {number[]} */ values, /** @type {string} */ shape) {
+  if (!shape) return values.shift();
+  if (shape === "Vector") return Object.freeze(values.splice(0, 3));
+  return Object.freeze(Object.fromEntries(shapes[shape].split(" ").map(field => {
+    const [key, kind = ""] = field.split(":");
+    return [key, result(values, kind)];
+  })));
+}
+
+/**
+ * Instantiate supplied bytes or a compiled module, without imports or network access.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @returns {Promise<import('./orbit.js').Orbit>}
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
+    source instanceof ArrayBuffer ? source : new Uint8Array(
+      new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
+  const instance = await WebAssembly.instantiate(module, {});
+  const exports = /** @type {import('./orbit.js').OrbitExports} */ (instance.exports);
+  const memory = exports.memory;
+  // Never retain a view across an export: any export may grow memory.
+  const text = (/** @type {number} */ ptr, limit = Infinity) => {
+    const bytes = new Uint8Array(memory.buffer);
+    let end = ptr;
+    while (end < bytes.length && end - ptr < limit && bytes[end] !== 0) end++;
+    return new TextDecoder().decode(bytes.subarray(ptr, end));
+  };
+  const count = exports.rm_orbit_wasm_function_count();
+  const functionNames = Object.freeze(Array.from({ length: count }, (_, n) =>
+    text(exports.rm_orbit_wasm_function_name(n))));
+  const version = text(exports.rm_orbit_wasm_version());
+  const precision = (/** @type {(n: number) => number} */ invoke) => {
+    /** @param {string} name @param {readonly number[]} args */
+    const call = (name, args) => {
+      const number = functionNames.indexOf(name);
+      if (number < 0) throw bad(`unknown function: ${name}`);
+      if (args.length > 16777216 || !Array.from(args).every(v => typeof v === "number")) {
+        throw bad("expected at most 16777216 numeric arguments");
+      }
+      const ptr = exports.rm_orbit_wasm_args(args.length);
+      if (!ptr) throw bad("argument allocation failed");
+      new Float64Array(memory.buffer, ptr, args.length).set(args);
+      const status = invoke(number);
+      if (status !== STATUS.OK) {
+        const detail = exports.rm_orbit_wasm_error_ptr();
+        const input = text(detail + 48, 32), reason = text(detail + 80, 128);
+        throw new OrbitError(status, text(exports.rm_orbit_wasm_status_name(status)), input, reason);
+      }
+      const length = exports.rm_orbit_wasm_result_len();
+      const output = exports.rm_orbit_wasm_result_ptr();
+      return Object.freeze(Array.from(new Float64Array(memory.buffer, output, length)));
+    };
+    const members = Object.fromEntries(table.map(([member, name, arguments_, shape]) =>
+      [member, (/** @type {unknown[]} */ ...args) => {
+        const fields = arguments_.split(" ");
+        if (args.length !== fields.length) throw bad("wrong argument count");
+        const flat = fields.flatMap((field, n) => flatten(args[n], field.split(":")[1]));
+        return result([...call(name, flat)], shape);
+      }]));
+    return /** @type {import('./orbit.js').Functions} */ (Object.freeze({ call, ...members }));
+  };
+  return { version, exports, functionNames, f64: precision(exports.rm_orbit_wasm_call),
+    f32: precision(exports.rm_orbit_wasm_call_f32) };
+}
