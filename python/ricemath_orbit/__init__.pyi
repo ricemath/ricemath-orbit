@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -143,3 +144,31 @@ true_at_time_f32 = true_at_time
 departure_delta_v_f32 = departure_delta_v
 rendezvous_phase_angle_f32 = rendezvous_phase_angle
 phasing_f32 = phasing
+add_f32 = add
+sub_f32 = sub
+scale_f32 = scale
+dot_f32 = dot
+cross_f32 = cross
+norm_f32 = norm
+classical_to_state_f32 = classical_to_state
+state_to_classical_f32 = state_to_classical
+classical_to_delaunay_f32 = classical_to_delaunay
+delaunay_to_classical_f32 = delaunay_to_classical
+flight_path_angle_f32 = flight_path_angle
+radius_at_true_f32 = radius_at_true
+speed_at_true_f32 = speed_at_true
+true_at_radius_f32 = true_at_radius
+equinoctial_to_state_f32 = equinoctial_to_state
+state_to_equinoctial_f32 = state_to_equinoctial
+classical_to_equinoctial_f32 = classical_to_equinoctial
+equinoctial_to_classical_f32 = equinoctial_to_classical
+mean_longitude_from_true_f32 = mean_longitude_from_true
+eccentric_longitude_from_mean_f32 = eccentric_longitude_from_mean
+true_longitude_from_mean_f32 = true_longitude_from_mean
+lambert_f32 = lambert
+lambert_multi_f32 = lambert_multi
+lambert_min_energy_f32 = lambert_min_energy
+lambert_parabolic_time_f32 = lambert_parabolic_time
+universal_anomaly_f32 = universal_anomaly
+propagate_f32 = propagate
+propagate_j2_secular_f32 = propagate_j2_secular
