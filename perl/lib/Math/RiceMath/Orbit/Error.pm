@@ -63,13 +63,10 @@ Math::RiceMath::Orbit::Error - Structured C library failures
 
 =head1 DESCRIPTION
 
-Errors stringify to their message. Accessors are status, kind, kind_name, field,
-reason and position (zero based, undef for a kind-only status). Numeric accessors
-expected, found, index, expected_value and found_value return undef unless the C
-set mask marks them valid. Each call owns its detail record.
-
-Subclasses are InvalidInput, NoValue, NoConvergence, NullPointer, Panic,
-UnknownError and LibraryNotFound under this package. C<throw> accepts a C detail
-record; C<new> accepts named fields. LibraryNotFound supplies a message.
+Errors stringify to their message. Accessors: status, kind, kind_name, field,
+reason, position (undef for kind-only codes), expected, found, index,
+expected_value and found_value (undef unless set marks them valid).
+Subclasses: InvalidInput, NoValue, NoConvergence, NullPointer, Panic,
+UnknownError, LibraryNotFound. C<throw> takes a C detail; C<new> takes named fields.
 
 =cut
