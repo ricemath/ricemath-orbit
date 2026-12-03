@@ -51,11 +51,11 @@ while ( my $line = <$cargo> ) {
 close $cargo or croak "Cannot close $cargo_path: $!";
 ok( defined $version, 'Cargo.toml declares a version' );
 is( $Math::RiceMath::Orbit::VERSION, $version, 'Perl and Cargo versions match' );
+my @names
+    = qw(true_from_eccentric eccentric_from_true mean_from_eccentric true_from_hyperbolic hyperbolic_from_true mean_from_hyperbolic eccentric_from_mean hyperbolic_from_mean true_from_parabolic_mean parabolic_mean_from_true true_from_mean stumpff_c2 stumpff_c3 classical_to_state state_to_classical equinoctial_to_state state_to_equinoctial classical_to_equinoctial equinoctial_to_classical propagate j2_rates hohmann bielliptic plane_change combined_plane_change universal_anomaly sun_synchronous_inclination lambert classical_to_delaunay delaunay_to_classical flight_path_angle radius_at_true speed_at_true true_at_radius mean_longitude_from_true eccentric_longitude_from_mean true_longitude_from_mean nodal_period apsidal_period sun_synchronous_semi_major_axis time_of_flight true_at_time lambert_multi lambert_min_energy lambert_parabolic_time departure_delta_v phasing rendezvous_phase_angle propagate_j2_secular add sub scale dot cross norm);
 is( [ sort @Math::RiceMath::Orbit::EXPORT_OK ],
-    [   sort
-            qw(true_from_eccentric true_from_eccentric_f32 eccentric_from_true eccentric_from_true_f32 mean_from_eccentric mean_from_eccentric_f32 true_from_hyperbolic true_from_hyperbolic_f32 hyperbolic_from_true hyperbolic_from_true_f32 mean_from_hyperbolic mean_from_hyperbolic_f32 j2_rates j2_rates_f32 sun_synchronous_inclination sun_synchronous_inclination_f32 nodal_period nodal_period_f32 apsidal_period apsidal_period_f32 sun_synchronous_semi_major_axis sun_synchronous_semi_major_axis_f32 eccentric_from_mean eccentric_from_mean_f32 hyperbolic_from_mean hyperbolic_from_mean_f32 true_from_parabolic_mean true_from_parabolic_mean_f32 parabolic_mean_from_true parabolic_mean_from_true_f32 true_from_mean true_from_mean_f32 time_of_flight time_of_flight_f32 true_at_time true_at_time_f32 hohmann hohmann_f32 bielliptic bielliptic_f32 plane_change plane_change_f32 combined_plane_change combined_plane_change_f32 departure_delta_v departure_delta_v_f32 phasing phasing_f32 rendezvous_phase_angle rendezvous_phase_angle_f32 stumpff_c2 stumpff_c2_f32 stumpff_c3 stumpff_c3_f32)
-    ],
-    'Exactly the 54 part-2 names are exported'
+    [ sort map { ( $_, "${_}_f32" ) } @names ],
+    'Exactly the 110 public names are exported'
 );
 
 done_testing();
