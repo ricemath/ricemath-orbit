@@ -48,7 +48,39 @@ package Math::RiceMath::Orbit::FFI::RatesF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float' => $_ ) }
             qw(raan_dot argp_dot mean_anomaly_dot) );
 }
+my %shapes = (
+    Vector => [qw(v:3)], State => [qw(r:3 v:3)], Lambert => [qw(v1:3 v2:3)],
+    Classical => [qw(p e i raan argp nu)], Equinoctial => [qw(p f g h k l)],
+    Delaunay => [qw(big_l big_g big_h l g h)], Pair => [qw(axis time)],
+);
 my $ffi;
+sub width {
+    my ($shape) = @_;
+    my $n = 0;
+    for my $field (@{$shapes{$shape}}) { my (undef,$size) = split /:/xms, $field; $n += $size // 1; }
+    return $n;
+}
+sub array_input {
+    my ($value,$shape) = @_;
+    return undef if !defined $value;
+    if ($shape eq 'Vector') {
+        croak Math::RiceMath::Orbit::Error::InvalidInput->new(message => 'Vector requires three values')
+            if ref $value ne 'ARRAY' || @{$value} != 3;
+        return [@{$value}];
+    }
+    croak Math::RiceMath::Orbit::Error::InvalidInput->new(message => 'Expected element or state hash')
+        if ref $value ne 'HASH';
+    return [map { my ($field,$size) = split /:/xms, $_;
+        $size ? @{array_input($value->{$field}, 'Vector') // []} : $value->{$field}
+    } @{$shapes{$shape}}];
+}
+sub array_result {
+    my ($values,$shape) = @_;
+    return $values if $shape eq 'Vector';
+    return {map { my ($field,$size) = split /:/xms, $_;
+        $field => ($size ? [splice @{$values},0,$size] : shift @{$values})
+    } @{$shapes{$shape}}};
+}
 
 sub instance {
     return $ffi if $ffi;
@@ -69,24 +101,33 @@ sub instance {
 sub wrapper {
     my ( $class, $cname, $args, $single, $layout, $fields ) = @_;
     my $type     = $single ? 'float' : 'double';
-    my @types    = map { $_ eq 'revs' ? 'uint32' : $type } @{$args};
-    my $result   = $layout ? __PACKAGE__ . '::' . $layout . ( $single ? 'F32' : q{} ) : undef;
-    my $out_type = $layout ? "record($result)*"                                       : "$type*";
+    my @shapes = map { my (undef,$shape) = split /:/xms, $_; $shape } @{$args};
+    my @types = map {
+        my ($name,$shape) = split /:/xms, $_;
+        $shape ? $type . '[' . width($shape) . ']'
+            : $name eq 'revs' ? 'uint32'
+            : $name eq 'direction' || $name eq 'right_branch' ? 'sint32' : $type
+    } @{$args};
+    my $array = $layout && exists $shapes{$layout};
+    my $result = $layout ? __PACKAGE__ . '::' . $layout . ($single ? 'F32' : q{}) : undef;
+    my $out_type = $array ? $type . '[' . width($layout) . ']'
+        : $layout ? "record($result)*" : "$type*";
+    my $call;
     return sub {
-        my $call
-            = instance()
-            ->function(
-            $cname => [ @types, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
-                'sint32' );
-
-        croak(
-            Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' ) )
+        $call //= instance()->function(
+            $cname => [@types,$out_type,'record(Math::RiceMath::Orbit::FFI::Detail)*'] => 'sint32');
+        croak(Math::RiceMath::Orbit::Error::InvalidInput->new(message => 'Wrong argument count'))
             if @_ != @{$args};
+        my @values = @_;
+        for my $index (0..$#shapes) {
+            $values[$index] = array_input($values[$index],$shapes[$index]) if $shapes[$index];
+        }
         my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
-        my $out    = $layout ? $result->new : 0;
-        my $status = $call->call( @_, $layout ? $out : \$out, $detail );
+        my $out = $array ? [(0) x width($layout)] : $layout ? $result->new : 0;
+        my $status = $call->call(@values,$layout ? $out : \$out,$detail);
         Math::RiceMath::Orbit::Error->throw($detail) if $status;
-        return $layout ? { map { $_ => $out->$_() } @{$fields} } : $out;
+        return array_result($out,$layout) if $array;
+        return $layout ? {map { $_ => $out->$_() } @{$fields}} : $out;
     };
 }
 1;
