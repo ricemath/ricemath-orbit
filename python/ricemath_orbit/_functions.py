@@ -50,6 +50,8 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
 
     invoke.__name__ = invoke.__qualname__ = name
     invoke.__doc__ = f"Compute {name}; L, t, radians. Raises OrbitError on C failure."
+    invoke.__annotations__ = {p: v.annotation for p, v in signature.parameters.items()}
+    invoke.__annotations__["return"] = signature.return_annotation
     invoke.__dict__["__signature__"] = signature
     return invoke
 
@@ -60,9 +62,9 @@ PUBLIC = {
     if isinstance(node, ast.FunctionDef)
 }
 EXPORTS = {
-    name + suffix: factory(name + suffix, *DECLARATIONS[name + suffix])
-    for name in PUBLIC
-    for suffix in ("", "_f32")
+    name: factory(name, params, output)
+    for name, (params, output) in DECLARATIONS.items()
+    if name.removesuffix("_f32") in PUBLIC
 }
 EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values()))
 EXPORTS.update(
