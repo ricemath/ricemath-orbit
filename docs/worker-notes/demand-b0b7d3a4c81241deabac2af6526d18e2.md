@@ -9,3 +9,5 @@ Focused tests pass: all six tests, including every new call in f64 and f32, comp
 Wasm release build succeeded. Node reports WebAssembly.Module.imports: []; module size: 329842 bytes. Fixed clippy naming and assertion findings; full gate is running.
 Gate passed formatting, workspace clippy, fixture checks, and lint checks; workspace Rust tests are running. Reviewed final dispatch and ABI table against the original base.
 Full gate passed workspace tests but doctest compilation failed with No space left on device in the task temporary directory. Checking available temporary storage for a retry.
+The shared /tmp filesystem is 99% full; the checkout filesystem has 47 GB free. Retrying the unchanged gate with TMPDIR set to task-owned target/tmp, without deleting files or changing repository configuration.
+Retry passed every workspace test and all 56 core doctests after moving temporary compilation to target/tmp. Gate continues with no_std, documentation, C, and Go checks.
