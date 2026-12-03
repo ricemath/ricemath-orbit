@@ -12,7 +12,50 @@ codes and the detail record of the C library `capi/` (see `c-api.md`).
 | 2 | The other calls | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | done |
-| 5 | This document in full, and the example | open |
+| 5 | This document in full, and the example | done |
+
+## Build
+
+From the repository root, the owner first installs the target if needed:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Build with the existing Cargo dependencies, without network access:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-orbit-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. Import `load` from `wasm/js/orbit.js` and pass the module bytes
+from `readFileSync`, as in [the example](../wasm/js/example.mjs). From the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm
+```
+
+Use the returned `f64` or `f32` object to call named members. Catch `OrbitError` to read
+`status`, `code`, `input` and `reason`. In a browser, supply an `ArrayBuffer` or typed array
+to `load`; the wrapper does not fetch the module.
+
+## Rules
+
+- Use one module instance per thread. Calls in an instance share mutable argument, result
+  and error storage; complete each call before the next. Returned JavaScript values are copies.
+- The WebAssembly import list is empty: no WASI, host math functions or other imports are needed.
+  The wrapper exports `load`, `OrbitError` and `STATUS`.
+- The `f32` members round floating inputs inside the module and widen results to JavaScript
+  numbers. Counts and selectors are validated before rounding.
+- The argument list limit is 16,777,216 values. An oversized list gives `bad_call` (status 100).
+  Memory allocation is also subject to the runtime's available memory.
+- A module panic traps as `WebAssembly.RuntimeError`; it is not an `OrbitError`.
+- The JavaScript package is private and is not published. Use the local wrapper and built module.
+- Use consistent length and time units and angles in radians, as for the Rust and C APIs.
 
 ## Module ABI
 
