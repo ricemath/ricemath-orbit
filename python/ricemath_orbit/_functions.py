@@ -11,7 +11,9 @@ from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
 
 Direction = IntEnum("Direction", {"PROGRADE": 0, "RETROGRADE": 1})
 RESULTS = {
-    kind: make_dataclass(kind, [(name, float) for name, _ in output._fields_], frozen=True)
+    output.__name__.removeprefix("rm_orbit_"): make_dataclass(
+        kind, [(name, float) for name, _ in output._fields_], frozen=True
+    )
     for kind, output in zip(
         ("Hohmann", "BiElliptic", "J2Rates"),
         (DECLARATIONS[name][1] for name in ("hohmann", "bielliptic", "j2_rates")),
@@ -22,14 +24,7 @@ RESULTS = {
 
 def factory(name: str, params: list[str], output_type: type) -> Callable:
     """Bind scalar inputs in C order, with a fresh output and detail per call."""
-    result = next(
-        (
-            cls
-            for cls in RESULTS.values()
-            if cls.__name__.lower() in output_type.__name__.replace("_", "")
-        ),
-        None,
-    )
+    result = RESULTS.get(output_type.__name__.removeprefix("rm_orbit_").removesuffix("_f32"))
     signature = Signature(
         [
             Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=int if p == "revs" else float)
@@ -38,6 +33,8 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
         return_annotation=result or float,
     )
 
+    native = PROTOTYPES["rm_orbit_" + name][0]
+
     def invoke(*args: float, **kwargs: float) -> object:
         bound = signature.bind(*args, **kwargs)
         revs = bound.arguments.get("revs", 0)
@@ -45,12 +42,8 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
             message = "revs must be an integer in uint32_t range"
             raise ValueError(message)
         output, detail = output_type(), ErrorDetail()
-        check(
-            PROTOTYPES["rm_orbit_" + name][0](
-                *bound.arguments.values(), c.byref(output), c.byref(detail)
-            ),
-            detail,
-        )
+        status = native(*bound.arguments.values(), c.byref(output), c.byref(detail))
+        check(status, detail)
         return (
             result(*(getattr(output, field) for field, _ in output._fields_))
             if result
@@ -76,7 +69,11 @@ FUNCTIONS = {
         for kind in PROTOTYPES["rm_orbit_" + name][0].argtypes[:-2]
     )
 }
-EXPORTS = FUNCTIONS | RESULTS | {error.__name__: error for error in ERRORS.values()}
+EXPORTS = (
+    FUNCTIONS
+    | {cls.__name__: cls for cls in RESULTS.values()}
+    | {error.__name__: error for error in ERRORS.values()}
+)
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
 )
