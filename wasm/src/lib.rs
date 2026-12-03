@@ -192,6 +192,13 @@ pub fn call<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         10 => run!(args, out, kepler::true_from_mean, [mean_anomaly, e], one),
         11 => run!(args, out, stumpff::stumpff_c2, [psi], one),
         12 => run!(args, out, stumpff::stumpff_c3, [psi], one),
+        _ => call_high(function, args, out),
+    }
+}
+
+fn call_high<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let one = |v: T| [v];
+    match function {
         20 => run!(args, out, j2::j2_rates, [a, e, i, mu, j2, r_eq], |v| {
             [v.raan_dot, v.argp_dot, v.mean_anomaly_dot]
         }),
