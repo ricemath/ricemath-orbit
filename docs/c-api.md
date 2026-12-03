@@ -123,15 +123,14 @@ The underlying domains and angular conventions are those of [the Rust API](../RE
 | maneuver | `combined_plane_change` | `v1`, `v2` (L/t), `angle` (rad) | delta-v magnitude (L/t) |
 | j2 | `j2_rates` | `a` (L), `e` (1), `i` (rad), `mu` (L³/t²), `j2` (1), `r_eq` (L) | J2 rates (rad/t) |
 | j2 | `sun_synchronous_inclination` | `a` (L), `e` (1), `raan_dot` (rad/t), `mu` (L³/t²), `j2` (1), `r_eq` (L) | inclination (rad) |
-
-| j2 | `nodal_period` | `a, e, i, mu, j2, r_eq` (L, t, radians; mu in L³/t²; revs is uint32_t) | time (t) |
-| j2 | `apsidal_period` | `a, e, i, mu, j2, r_eq` (L, t, radians; mu in L³/t²; revs is uint32_t) | time (t) |
-| j2 | `sun_synchronous_semi_major_axis` | `e, i, raan_dot, mu, j2, r_eq` (L, t, radians; mu in L³/t²; revs is uint32_t) | length (L) |
-| kepler | `time_of_flight` | `p, e, nu1, nu2, mu` (L, t, radians; mu in L³/t²; revs is uint32_t) | time (t) |
-| kepler | `true_at_time` | `p, e, nu0, dt, mu` (L, t, radians; mu in L³/t²; revs is uint32_t) | angle (rad) |
-| maneuver | `departure_delta_v` | `r, v_inf, mu` (L, t, radians; mu in L³/t²; revs is uint32_t) | speed (L/t) |
-| maneuver | `rendezvous_phase_angle` | `r1, r2, mu` (L, t, radians; mu in L³/t²; revs is uint32_t) | angle (rad) |
-| maneuver | `phasing` | `r, phase, revs, mu` (L, t, radians; mu in L³/t²; revs is uint32_t) | Hohmann burns and time |
+| j2 | `nodal_period` | `a` (L), `e` (1), `i` (rad), `mu` (L³/t²), `j2` (1), `r_eq` (L) | period (t) |
+| j2 | `apsidal_period` | `a` (L), `e` (1), `i` (rad), `mu` (L³/t²), `j2` (1), `r_eq` (L) | period (t) |
+| j2 | `sun_synchronous_semi_major_axis` | `e` (1), `i` (rad), `raan_dot` (rad/t), `mu` (L³/t²), `j2` (1), `r_eq` (L) | semi-major axis (L) |
+| kepler | `time_of_flight` | `p` (L), `e` (1), `nu1`, `nu2` (rad), `mu` (L³/t²) | time (t) |
+| kepler | `true_at_time` | `p` (L), `e` (1), `nu0` (rad), `dt` (t), `mu` (L³/t²) | true anomaly (rad) |
+| maneuver | `departure_delta_v` | `r` (L), `v_inf` (L/t), `mu` (L³/t²) | delta-v magnitude (L/t) |
+| maneuver | `rendezvous_phase_angle` | `r1`, `r2` (L), `mu` (L³/t²) | phase angle (rad) |
+| maneuver | `phasing` | `r` (L), `phase` (rad), `revs` (uint32_t count), `mu` (L³/t²) | Hohmann burns (L/t), time (t) |
 
 For `universal_anomaly`, `r0` is the initial radius, `rv0` is the initial
 position dot velocity, and `alpha = 2/r0 - v²/mu` is the reciprocal semi-major axis.
