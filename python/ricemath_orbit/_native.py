@@ -67,52 +67,48 @@ for _suffix, _float in (("", c.c_double), ("_f32", c.c_float)):
 
 # Export order matches capi/src/lib.rs; each declaration ends in out, detail.
 DECLARATIONS = [
-    ("true_from_eccentric", "eccentric_anomaly e", "float float", "float"),
-    ("eccentric_from_true", "true_anomaly e", "float float", "float"),
-    ("mean_from_eccentric", "eccentric_anomaly e", "float float", "float"),
-    ("true_from_hyperbolic", "hyperbolic_anomaly e", "float float", "float"),
-    ("hyperbolic_from_true", "true_anomaly e", "float float", "float"),
-    ("mean_from_hyperbolic", "hyperbolic_anomaly e", "float float", "float"),
-    ("eccentric_from_mean", "mean_anomaly e", "float float", "float"),
-    ("hyperbolic_from_mean", "mean_anomaly e", "float float", "float"),
-    ("true_from_parabolic_mean", "mean_anomaly", "float", "float"),
-    ("parabolic_mean_from_true", "true_anomaly", "float", "float"),
-    ("true_from_mean", "mean_anomaly e", "float float", "float"),
-    ("stumpff_c2", "psi", "float", "float"),
-    ("stumpff_c3", "psi", "float", "float"),
-    ("classical_to_state", "elements mu", "*Classical float", "State"),
-    ("state_to_classical", "state mu", "*State float", "Classical"),
-    ("equinoctial_to_state", "elements mu", "*Equinoctial float", "State"),
-    ("state_to_equinoctial", "state mu", "*State float", "Equinoctial"),
-    ("classical_to_equinoctial", "elements", "*Classical", "Equinoctial"),
-    ("equinoctial_to_classical", "elements", "*Equinoctial", "Classical"),
-    ("propagate", "state dt mu", "*State float float", "State"),
-    ("j2_rates", "a e i mu j2 r_eq", "float float float float float float", "J2Rates"),
-    ("hohmann", "r1 r2 mu", "float float float", "Hohmann"),
-    ("bielliptic", "r1 rb r2 mu", "float float float float", "BiElliptic"),
-    ("plane_change", "v angle", "float float", "float"),
-    ("combined_plane_change", "v1 v2 angle", "float float float", "float"),
-    ("universal_anomaly", "r0 rv0 alpha dt mu", "float float float float float", "float"),
-    (
-        "sun_synchronous_inclination",
-        "a e raan_dot mu j2 r_eq",
-        "float float float float float float",
-        "float",
-    ),
-    ("lambert", "r1 r2 tof mu direction", "*float *float float float i32", "Lambert"),
-    ("nodal_period", "a e i mu j2 r_eq", "float float float float float float", "float"),
-    ("apsidal_period", "a e i mu j2 r_eq", "float float float float float float", "float"),
-    (
-        "sun_synchronous_semi_major_axis",
-        "e i raan_dot mu j2 r_eq",
-        "float float float float float float",
-        "float",
-    ),
-    ("time_of_flight", "p e nu1 nu2 mu", "float float float float float", "float"),
-    ("true_at_time", "p e nu0 dt mu", "float float float float float", "float"),
-    ("departure_delta_v", "r v_inf mu", "float float float", "float"),
-    ("rendezvous_phase_angle", "r1 r2 mu", "float float float", "float"),
-    ("phasing", "r phase revs mu", "float float u32 float", "Hohmann"),
+    (name, params, kinds, result)
+    for name, params, kinds, result in (
+        line.split("|")
+        for line in """\
+true_from_eccentric|eccentric_anomaly e||float
+eccentric_from_true|true_anomaly e||float
+mean_from_eccentric|eccentric_anomaly e||float
+true_from_hyperbolic|hyperbolic_anomaly e||float
+hyperbolic_from_true|true_anomaly e||float
+mean_from_hyperbolic|hyperbolic_anomaly e||float
+eccentric_from_mean|mean_anomaly e||float
+hyperbolic_from_mean|mean_anomaly e||float
+true_from_parabolic_mean|mean_anomaly||float
+parabolic_mean_from_true|true_anomaly||float
+true_from_mean|mean_anomaly e||float
+stumpff_c2|psi||float
+stumpff_c3|psi||float
+classical_to_state|elements mu|0:*Classical|State
+state_to_classical|state mu|0:*State|Classical
+equinoctial_to_state|elements mu|0:*Equinoctial|State
+state_to_equinoctial|state mu|0:*State|Equinoctial
+classical_to_equinoctial|elements|0:*Classical|Equinoctial
+equinoctial_to_classical|elements|0:*Equinoctial|Classical
+propagate|state dt mu|0:*State|State
+j2_rates|a e i mu j2 r_eq||J2Rates
+hohmann|r1 r2 mu||Hohmann
+bielliptic|r1 rb r2 mu||BiElliptic
+plane_change|v angle||float
+combined_plane_change|v1 v2 angle||float
+universal_anomaly|r0 rv0 alpha dt mu||float
+sun_synchronous_inclination|a e raan_dot mu j2 r_eq||float
+lambert|r1 r2 tof mu direction|0:*float,1:*float,4:i32|Lambert
+nodal_period|a e i mu j2 r_eq||float
+apsidal_period|a e i mu j2 r_eq||float
+sun_synchronous_semi_major_axis|e i raan_dot mu j2 r_eq||float
+time_of_flight|p e nu1 nu2 mu||float
+true_at_time|p e nu0 dt mu||float
+departure_delta_v|r v_inf mu||float
+rendezvous_phase_angle|r1 r2 mu||float
+phasing|r phase revs mu|2:u32|Hohmann
+""".splitlines()
+    )
 ]
 PROTOTYPES = {}
 for _name, _args, _return in (
@@ -140,7 +136,10 @@ for _name, _params, _kinds, _result in DECLARATIONS:
         _function = getattr(LIB, "rm_orbit_" + _name + _suffix)
         _function.argtypes = [
             c.POINTER(_types[kind[1:]]) if kind.startswith("*") else _types[kind]
-            for kind in _kinds.split()
+            for kind in (
+                dict(item.split(":") for item in _kinds.split(",") if item).get(str(i), "float")
+                for i, _ in enumerate(_params.split())
+            )
         ] + [c.POINTER(_output), c.POINTER(ErrorDetail)]
         _function.restype = c.c_int32
         PROTOTYPES[_function.__name__] = (_function, _output)

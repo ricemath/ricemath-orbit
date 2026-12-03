@@ -61,15 +61,15 @@ def factory(name: str, params: str, result: str) -> Callable:
             else output.value
         )
 
-    invoke.__name__, invoke.__qualname__ = name, name
-    invoke.__doc__ = (
-        f"Compute {name}; lengths in L, times in t, angles in radians. "
-        "Raises OrbitError on C failure."
-    )
-    invoke.__signature__ = signature
-    invoke.__annotations__ = {
-        param: item.annotation for param, item in signature.parameters.items()
-    } | {"return": signature.return_annotation}
+    invoke.__dict__.update(__signature__=signature)
+    for attribute, value in {
+        "__name__": name,
+        "__qualname__": name,
+        "__doc__": f"Compute {name}; L, t, radians. Raises OrbitError on C failure.",
+        "__annotations__": {p: v.annotation for p, v in signature.parameters.items()}
+        | {"return": signature.return_annotation},
+    }.items():
+        setattr(invoke, attribute, value)
     return invoke
 
 
