@@ -34,9 +34,10 @@ is( $differences, 0, 'all native statuses, result bits and detail fields match' 
 # Given the file, when counted, then END and coverage agree for both precisions.
 is( scalar @{$rows}, $end, 'R count equals END' );
 ok( $end > 0, 'reference contains rows' );
+my @names = Replay::names();
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} // {} } ],
-        [ sort Replay::names() ],
+        [ sort @names ],
         "$precision covers every function"
     );
 }
