@@ -5,6 +5,7 @@ use strict;
 use warnings;
 use FindBin qw($Bin);
 use lib "$Bin/../lib";
+
 # Load at runtime so perl -c works before optional dependencies are installed.
 require Math::RiceMath::Orbit;
 Math::RiceMath::Orbit->import(
