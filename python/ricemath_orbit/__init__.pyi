@@ -1,31 +1,12 @@
-from dataclasses import dataclass
-from enum import IntEnum
+from ._functions import (
+    BiElliptic as BiElliptic,
+    Direction as Direction,
+    Hohmann as Hohmann,
+    J2Rates as J2Rates,
+    __all__ as __all__,
+)
 
 __version__: str
-__all__: tuple[str, ...] = ...
-
-@dataclass(frozen=True)
-class Hohmann:
-    dv1: float
-    dv2: float
-    tof: float
-
-@dataclass(frozen=True)
-class BiElliptic:
-    dv1: float
-    dv2: float
-    dv3: float
-    tof: float
-
-@dataclass(frozen=True)
-class J2Rates:
-    raan_dot: float
-    argp_dot: float
-    mean_anomaly_dot: float
-
-class Direction(IntEnum):
-    PROGRADE = 0
-    RETROGRADE = 1
 
 class LibraryNotFoundError(OSError): ...
 
