@@ -68,7 +68,9 @@ def arguments(name: str, values: list[float]) -> list:
         if isinstance(pointee, type) and issubclass(pointee, c.c_float | c.c_double):
             size = 3
         value = values[offset : offset + size] if size > 1 else values[offset]
-        args.append(int(value) if param in {"direction", "revs", "right_branch"} else value)
+        args.append(
+            int(values[offset]) if param in {"direction", "revs", "right_branch"} else value
+        )
         offset += size
     assert offset == len(values)
     return args
