@@ -10,3 +10,4 @@ Confirmed original source fails perl -c without Platypus while the revised loade
 Gate rerun uses task-local Go/staticcheck/golangci caches to avoid read-only shared cache directories; no gate or project configuration was changed.
 Perl::Critic passes for every Perl source and test, and podchecker passes for the changed loader. Gate rerun has cleared Rust/C checks and is rebuilding Go caches.
 Waiting for the full gate with writable caches; focused Perl tests and Perl lint remain green.
+Go staticcheck and golangci-lint now pass with 0 issues; the gate is running Go race tests and benchmarks.
