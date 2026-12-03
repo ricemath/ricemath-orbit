@@ -412,6 +412,7 @@ mod tests {
     fn cases_low<T: Wide>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
         let x = T::arg;
         let one = |r: Result<T, Error>| vec![r.unwrap().to_f64()];
+        let h = maneuver::hohmann(x(7000.0), x(42000.0), x(MU)).unwrap();
         let six = vec![7000.0, 0.01, 0.9, MU, 1.08e-3, 6378.0];
         let [a, e, i, mu, jj, req] = [0, 1, 2, 3, 4, 5].map(|k| x(six[k]));
         let r = j2::j2_rates(a, e, i, mu, jj, req).unwrap();
@@ -472,6 +473,11 @@ mod tests {
                     .map(Float::to_f64)
                     .to_vec(),
             ),
+            (
+                21,
+                vec![7000.0, 42000.0, MU],
+                [h.dv1, h.dv2, h.tof].map(Float::to_f64).to_vec(),
+            ),
         ]
     }
 
@@ -481,17 +487,11 @@ mod tests {
         let six = vec![7000.0, 0.01, 0.9, MU, 1.08e-3, 6378.0];
         let sun = vec![0.01, 1.7, 1.99e-7, MU, 1.08e-3, 6378.0];
         let [a, e, i, mu, jj, req] = [0, 1, 2, 3, 4, 5].map(|k| x(six[k]));
-        let h = maneuver::hohmann(x(7000.0), x(42000.0), x(MU)).unwrap();
         let b = maneuver::bielliptic(x(7000.0), x(90000.0), x(42000.0), x(MU)).unwrap();
         let ph = maneuver::phasing(x(7000.0), x(0.5), 2, x(MU)).unwrap();
         let incl = vec![7000.0, 0.01, 1.99e-7, MU, 1.08e-3, 6378.0];
         let [sa, si, sr] = [x(sun[0]), x(sun[1]), x(sun[2])];
         vec![
-            (
-                21,
-                vec![7000.0, 42000.0, MU],
-                [h.dv1, h.dv2, h.tof].map(Float::to_f64).to_vec(),
-            ),
             (
                 22,
                 vec![7000.0, 90000.0, 42000.0, MU],
