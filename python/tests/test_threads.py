@@ -1,6 +1,7 @@
 """Calls from 8 threads give the same bits as serial calls."""
 
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import fields, is_dataclass
 
 import ricemath_orbit as orbit
 from test_replay import ReplayRow, arguments, read_replay
@@ -31,8 +32,8 @@ def _bits(value: object) -> object:
         return value.hex()
     if isinstance(value, tuple):
         return tuple(_bits(v) for v in value)
-    if hasattr(value, "__dataclass_fields__"):
-        return tuple(_bits(getattr(value, f)) for f in value.__dataclass_fields__)
+    if is_dataclass(value):
+        return tuple(_bits(getattr(value, f.name)) for f in fields(value))
     return value
 
 
