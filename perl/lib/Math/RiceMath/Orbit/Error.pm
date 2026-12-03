@@ -16,13 +16,10 @@ sub throw {
     my ( $class, $detail ) = @_;
     my $status = $detail->code;
     my $kind   = $status & 255;
-    my %values = (
-        status    => $status,
-        kind      => $kind,
-        kind_name => $kinds[$kind],
-        field     => $detail->field,
-        reason    => $detail->reason,
-        position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
+    my %values;
+    @values{qw(status kind kind_name field reason position)} = (
+        $status, $kind, $kinds[$kind], $detail->field, $detail->reason,
+        $status >= 256 ? int( $status / 256 ) - 1 : undef
     );
     for my $name (qw(field reason)) {
         $values{$name} =~ s/\x00.*\z//xms;
@@ -63,10 +60,8 @@ Math::RiceMath::Orbit::Error - Structured C library failures
 
 =head1 DESCRIPTION
 
-Errors stringify to their message. Accessors: status, kind, kind_name, field,
-reason, position (undef for kind-only codes), expected, found, index,
-expected_value and found_value (undef unless set marks them valid).
-Subclasses: InvalidInput, NoValue, NoConvergence, NullPointer, Panic,
-UnknownError, LibraryNotFound. C<throw> takes a C detail; C<new> takes named fields.
+Accessors: status, kind, kind_name, field, reason, position and numeric detail
+fields. Unset numbers and kind-only positions are undef. C<throw> takes a detail;
+C<new> takes named fields. Objects stringify to their message.
 
 =cut
