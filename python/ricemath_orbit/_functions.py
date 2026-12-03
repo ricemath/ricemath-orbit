@@ -2,10 +2,10 @@
 
 import ast
 import ctypes as c
-from collections.abc import Callable
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
+from collections.abc import Callable
 from pathlib import Path
 
 from ._errors import ERRORS, OrbitError, check
@@ -14,10 +14,7 @@ from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
 Direction = IntEnum("Direction", {"PROGRADE": 0, "RETROGRADE": 1})
 RESULTS = {
     output.__name__.removeprefix("rm_orbit_"): make_dataclass(
-        kind,
-        [(name, float) for name, _ in output._fields_],
-        frozen=True,
-        namespace={"__module__": "ricemath_orbit"},
+        kind, [(name, float) for name, _ in output._fields_], frozen=True
     )
     for kind, output in zip(
         ("Hohmann", "BiElliptic", "J2Rates"),
@@ -55,15 +52,11 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
             else output.value
         )
 
-    for attribute, value in {
-        "__name__": name,
-        "__qualname__": name,
-        "__doc__": f"Compute {name}; L, t, radians. Raises OrbitError on C failure.",
-        "__annotations__": {p: v.annotation for p, v in signature.parameters.items()}
-        | {"return": signature.return_annotation},
-    }.items():
-        setattr(invoke, attribute, value)
-    invoke.__dict__.update(__signature__=signature)
+    invoke.__name__ = invoke.__qualname__ = name
+    invoke.__doc__ = f"Compute {name}; L, t, radians. Raises OrbitError on C failure."
+    invoke.__annotations__ = {p: v.annotation for p, v in signature.parameters.items()}
+    invoke.__annotations__["return"] = signature.return_annotation
+    invoke.__dict__["__signature__"] = signature
     return invoke
 
 
@@ -72,16 +65,8 @@ PUBLIC = {
     for node in ast.parse(Path(__file__).with_name("__init__.pyi").read_text()).body
     if isinstance(node, ast.FunctionDef)
 }
-FUNCTIONS = {
-    name: factory(name, params, output)
-    for name, (params, output) in DECLARATIONS.items()
-    if name in PUBLIC
-}
-EXPORTS = (
-    FUNCTIONS
-    | {cls.__name__: cls for cls in RESULTS.values()}
-    | {error.__name__: error for error in ERRORS.values()}
-)
+EXPORTS = {name: factory(name, *DECLARATIONS[name]) for name in PUBLIC}
+EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values()))
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
 )
