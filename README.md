@@ -146,6 +146,8 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for build steps and a runn
 The package `ricemath_orbit` in `python/` calls the C library through `ctypes`, with the standard library only.
 It is not published; see [docs/python.md](docs/python.md) for setup and a runnable example checked by the gate.
 
+The dist `Math::RiceMath::Orbit` in `perl/` calls the C library through `FFI::Platypus`. It is not on CPAN; see [docs/perl.md](docs/perl.md).
+
 ## Citations and licence
 
 [The specs](spec/) record these citations with `read: none`; source locators are `missing`
