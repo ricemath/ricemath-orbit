@@ -234,5 +234,4 @@ for (const run of [() => m.f64.eccentricFromMean(0, -1), () => m.f64.call('unkno
 // 100 bad_call ""
 ```
 
-For declaration parity, compare the sorted `Functions` member names with `Object.keys(m.f64).sort()`: both have 56 members (55 functions plus `call`).
-The same interface describes `f32`. Part 4 adds automated wrapper checks to the gate.
+For declaration parity, compare the sorted `Functions` member names with `Object.keys(m.f64).sort()`: both have 56 members (55 functions plus `call`). The same interface describes `f32`. Part 4 adds automated wrapper checks to the gate.
