@@ -9,3 +9,4 @@ The first full gate stopped at staticcheck because its default cache is read-onl
 - 2026-12-03T17:47:26Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-7b2e43e1ba394fcc8bb82f57caac3e31.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
 The cache override resolved staticcheck; golangci-lint reports zero issues. The rerun passed the Rust/C checks and is running the Go tests.
 Go race tests and benchmarks passed. The gate is now checking cross builds; no further source edits are needed.
+Go cross builds passed; WebAssembly build and replay are underway, followed by Python and Perl. All requested edits remain within the named task files plus this required note.
