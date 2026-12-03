@@ -6,3 +6,5 @@ Changed FFI dependency loading to runtime: syntax checks now work without Platyp
 Local Platypus 2.12 and Test2 are available through PERL5LIB; runtime loader syntax passes, and focused Perl replay is running.
 Perltidy and Perl::Critic pass for the loader change; first focused test attempt lacked generated reference rows, now generating them with the gate Rust example.
 All three Perl test files pass: 630 tests in 2 seconds, including part-3 Rust-bit replay, errors, exports and POD. Full gate continues through language bindings.
+Confirmed original source fails perl -c without Platypus while the revised loader passes. Full gate stopped at Go staticcheck because its default cache is read-only; rerun with writable task-local caches.
+Gate rerun uses task-local Go/staticcheck/golangci caches to avoid read-only shared cache directories; no gate or project configuration was changed.
