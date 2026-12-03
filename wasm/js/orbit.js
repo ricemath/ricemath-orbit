@@ -152,7 +152,7 @@ export async function load(source) {
       return Object.freeze(Array.from(new Float64Array(memory.buffer, output, length)));
     };
     const members = Object.fromEntries(table.map(([member, name, arguments_, shape]) =>
-      [member, (...args /** @type {unknown[]} */) => {
+      [member, (/** @type {unknown[]} */ ...args) => {
         const fields = arguments_.split(" ");
         if (args.length !== fields.length) throw bad("wrong argument count");
         const flat = fields.flatMap((field, n) => flatten(args[n], field.split(":")[1]));
