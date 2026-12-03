@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/orbit",
+  "private": true,
+  "type": "module",
+  "main": "./orbit.js",
+  "types": "./orbit.d.ts",
+  "exports": { ".": { "types": "./orbit.d.ts", "import": "./orbit.js" } },
+  "license": "MIT OR Apache-2.0"
+}
