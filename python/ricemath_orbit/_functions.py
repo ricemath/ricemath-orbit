@@ -62,7 +62,10 @@ def factory(name: str, params: str, result: str) -> Callable:
         )
 
     invoke.__name__, invoke.__qualname__ = name, name
-    invoke.__doc__ = f"Compute {name}; lengths in L, times in t, angles in radians. Raises OrbitError on C failure."
+    invoke.__doc__ = (
+        f"Compute {name}; lengths in L, times in t, angles in radians. "
+        "Raises OrbitError on C failure."
+    )
     invoke.__signature__ = signature
     invoke.__annotations__ = {
         param: item.annotation for param, item in signature.parameters.items()
