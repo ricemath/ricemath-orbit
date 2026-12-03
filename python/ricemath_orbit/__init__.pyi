@@ -1,33 +1,11 @@
-from dataclasses import dataclass
-from enum import IntEnum
-
 from ._errors import OrbitError as OrbitError
+from ._functions import BiElliptic as BiElliptic
+from ._functions import Direction as Direction
+from ._functions import Hohmann as Hohmann
+from ._functions import J2Rates as J2Rates
 from ._functions import __all__ as __all__
 
 __version__: str
-
-@dataclass(frozen=True)
-class Hohmann:
-    dv1: float
-    dv2: float
-    tof: float
-
-@dataclass(frozen=True)
-class BiElliptic:
-    dv1: float
-    dv2: float
-    dv3: float
-    tof: float
-
-@dataclass(frozen=True)
-class J2Rates:
-    raan_dot: float
-    argp_dot: float
-    mean_anomaly_dot: float
-
-class Direction(IntEnum):
-    PROGRADE = 0
-    RETROGRADE = 1
 
 class LibraryNotFoundError(OSError): ...
 class InvalidInputError(OrbitError, ValueError): ...

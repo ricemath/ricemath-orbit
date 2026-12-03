@@ -3,7 +3,7 @@
 import ast
 import ctypes as c
 from collections.abc import Callable
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from pathlib import Path
@@ -12,19 +12,40 @@ from ._errors import ERRORS, OrbitError, check
 from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
 
 Direction = IntEnum("Direction", {"PROGRADE": 0, "RETROGRADE": 1})
-RESULTS = {
-    output.__name__.removeprefix("rm_orbit_"): make_dataclass(
-        kind,
-        [(name, float) for name, _ in output._fields_],
-        frozen=True,
-        namespace={"__module__": "ricemath_orbit"},
-    )
-    for kind, output in zip(
-        ("Hohmann", "BiElliptic", "J2Rates"),
-        (DECLARATIONS[name][1] for name in ("hohmann", "bielliptic", "j2_rates")),
+
+
+@dataclass(frozen=True)
+class Hohmann:
+    """Transfer burns and flight time."""
+
+    dv1: float
+    dv2: float
+    tof: float
+
+
+@dataclass(frozen=True)
+class BiElliptic(Hohmann):
+    """Bi-elliptic transfer burns and flight time."""
+
+    dv3: float
+
+
+@dataclass(frozen=True)
+class J2Rates:
+    """Secular angular rates."""
+
+    raan_dot: float
+    argp_dot: float
+    mean_anomaly_dot: float
+
+
+RESULTS = dict(
+    zip(
+        ("hohmann_result", "bielliptic_result", "j2_rates_result"),
+        (Hohmann, BiElliptic, J2Rates),
         strict=True,
     )
-}
+)
 
 
 def factory(name: str, params: list[str], output_type: type) -> Callable:
@@ -50,15 +71,13 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
         status = native(*bound.arguments.values(), c.byref(output), c.byref(detail))
         check(status, detail)
         return (
-            result(*(getattr(output, field) for field, _ in output._fields_))
+            result(**{field: getattr(output, field) for field, _ in output._fields_})
             if result
             else output.value
         )
 
     invoke.__name__ = invoke.__qualname__ = name
     invoke.__doc__ = f"Compute {name}; L, t, radians. Raises OrbitError on C failure."
-    invoke.__annotations__ = {p: v.annotation for p, v in signature.parameters.items()}
-    invoke.__annotations__["return"] = signature.return_annotation
     invoke.__dict__["__signature__"] = signature
     return invoke
 
@@ -68,7 +87,11 @@ PUBLIC = {
     for node in ast.parse(Path(__file__).with_name("__init__.pyi").read_text()).body
     if isinstance(node, ast.FunctionDef)
 }
-EXPORTS = {name: factory(name, *DECLARATIONS[name]) for name in PUBLIC}
+EXPORTS = {
+    name + suffix: factory(name + suffix, *DECLARATIONS[name + suffix])
+    for name in PUBLIC
+    for suffix in ("", "_f32")
+}
 EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values()))
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
