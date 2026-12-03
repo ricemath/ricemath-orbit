@@ -16,3 +16,4 @@ Second gate attempt passed Rust and C checks, then Go staticcheck failed because
 - 2026-12-03T10:47:42Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-b0b7d3a4c81241deabac2af6526d18e2.md, wasm/src/lib.rs.
 Go staticcheck and golangci-lint now pass with task-local caches (0 issues). The final gate steps are Go race tests, benchmarks, and cross builds.
 Go race tests and benchmarks pass. Waiting for the gate cross builds on six target platforms; all implementation and review checks remain clean.
+Cross builds are still running without reported failures. The wasm evidence for the launcher commit is imports=[] and size=329842 bytes.
