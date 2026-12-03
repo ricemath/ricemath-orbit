@@ -14,3 +14,4 @@ Retry passed every workspace test and all 56 core doctests after moving temporar
 Gate now passed no_std tests and builds, Rust documentation, and C smoke/example checks. Go checks are running; no source changes were needed after the temporary-storage retry.
 Second gate attempt passed Rust and C checks, then Go staticcheck failed because its default cache is read-only. Retrying with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under task-owned target/, preserving all repository settings.
 - 2026-12-03T10:47:42Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-b0b7d3a4c81241deabac2af6526d18e2.md, wasm/src/lib.rs.
+Go staticcheck and golangci-lint now pass with task-local caches (0 issues). The final gate steps are Go race tests, benchmarks, and cross builds.
