@@ -90,9 +90,9 @@ is( [ map { $fault->$_() } qw(position expected found index expected_value found
     [ undef, 2, 3, 4, 0.5, 1.5 ],
     'kind-only status and validity mask'
 );
-my $missing = q{eval { require Math::RiceMath::Orbit }; my $e = $@;
-    exit(ref($e) eq 'Math::RiceMath::Orbit::Error::LibraryNotFound'
-        && "$e" =~ /RICEMATH_ORBIT_LIB/ && "$e" =~ /target.*release/ ? 0 : 1);};
+my $missing = q{eval { require Math::RiceMath::Orbit; Math::RiceMath::Orbit::stumpff_c2(0) };}
+    . q{my $e = $@; exit(ref($e) eq 'Math::RiceMath::Orbit::Error::LibraryNotFound'}
+    . q{ && "$e" =~ /RICEMATH_ORBIT_LIB/ && "$e" =~ /target.*release/ ? 0 : 1);};
 {
     local $ENV{RICEMATH_ORBIT_LIB} = '/nonexistent/ricemath-orbit-test-library';
     is( system( $^X, '-Iperl/lib', '-e', $missing ),
