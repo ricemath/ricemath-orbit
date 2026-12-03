@@ -10,3 +10,4 @@ Scope review confirms six dist files, appended gate block, one AGENTS item, and 
 First gate stopped at Go staticcheck: default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache.
 All four Perl gate steps pass with real dependencies: syntax/POD, critic, tidy, and 11 assertions in 0.17 s. Full rerun remains in existing cross-language checks using writable caches.
 Full gate now passes Go lint (0 issues); race tests and cross builds are next. Final whitespace check is clean.
+Go lint and race tests pass; full gate is cross-building before WebAssembly, Python, and Perl validation. No further code changes needed.
