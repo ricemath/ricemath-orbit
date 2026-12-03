@@ -2,7 +2,7 @@
 
 import ast
 import ctypes as c
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
@@ -25,18 +25,51 @@ RESULTS = {
 }
 
 
+def flatten(value: c.Structure) -> tuple[float, ...]:
+    """List every field of a C structure in order, arrays expanded."""
+    items: list[float] = []
+    for field, kind in value._fields_:
+        item = getattr(value, field)
+        items.extend(item) if issubclass(kind, c.Array) else items.append(item)
+    return tuple(items)
+
+
+def build(kind: type, values: Sequence[float]) -> object:
+    """Make a C argument from a flat sequence: a 3-array, or a structure in field order."""
+    pointee, flat = kind._type_, [float(v) for v in values]
+    fields = pointee._fields_ if issubclass(pointee, c.Structure) else [("", pointee * 3)]
+    sizes = [getattr(k, "_length_", 1) for _, k in fields]
+    if len(flat) != sum(sizes):
+        message = f"expected {sum(sizes)} numbers, got {len(flat)}"
+        raise ValueError(message)
+    iterator = iter(flat)
+    parts = [
+        k(*[next(iterator) for _ in range(n)]) if hasattr(k, "_length_") else next(iterator)
+        for (_, k), n in zip(fields, sizes, strict=True)
+    ]
+    return c.byref(pointee(*parts)) if issubclass(pointee, c.Structure) else parts[0]
+
+
 def factory(name: str, params: list[str], output_type: type) -> Callable:
-    """Bind scalar inputs in C order, with a fresh output and detail per call."""
+    """Bind inputs in C order, with a fresh output and detail per call."""
     result = RESULTS.get(output_type.__name__.removeprefix("rm_orbit_").removesuffix("_f32"))
+    native = PROTOTYPES["rm_orbit_" + name][0]
+    pointers = {
+        p
+        for p, k in zip(params, native.argtypes, strict=False)
+        if isinstance(getattr(k, "_type_", None), type)
+    }
     signature = Signature(
         [
-            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=int if p == "revs" else float)
+            Parameter(
+                p,
+                Parameter.POSITIONAL_OR_KEYWORD,
+                annotation=Sequence[float] if p in pointers else int if p == "revs" else float,
+            )
             for p in params
         ],
         return_annotation=result or float,
     )
-
-    native = PROTOTYPES["rm_orbit_" + name][0]
 
     def invoke(*args: float, **kwargs: float) -> object:
         bound = signature.bind(*args, **kwargs)
@@ -44,9 +77,15 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
         if not isinstance(revs, int) or not 0 <= revs <= 0xFFFFFFFF:
             message = "revs must be an integer in uint32_t range"
             raise ValueError(message)
+        values = [
+            build(k, v) if p in pointers else v
+            for (p, v), k in zip(bound.arguments.items(), native.argtypes, strict=False)
+        ]
         output, detail = output_type(), ErrorDetail()
-        check(native(*bound.arguments.values(), c.byref(output), c.byref(detail)), detail)
-        return result(*(getattr(output, f) for f, _ in output._fields_)) if result else output.value
+        check(native(*values, c.byref(output), c.byref(detail)), detail)
+        if result:
+            return result(*(getattr(output, f) for f, _ in output._fields_))
+        return flatten(output) if hasattr(output, "_fields_") else output.value
 
     invoke.__name__ = invoke.__qualname__ = name
     invoke.__doc__ = f"Compute {name}; L, t, radians. Raises OrbitError on C failure."
