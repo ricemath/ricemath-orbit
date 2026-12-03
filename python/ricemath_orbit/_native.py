@@ -117,7 +117,8 @@ for _name, _args, _return in (
     ("version", [], c.c_char_p),
 ):
     _function = getattr(LIB, "rm_orbit_" + _name)
-    _function.argtypes, _function.restype = _args, _return
+    for _attribute, _value in (("argtypes", _args), ("restype", _return)):
+        setattr(_function, _attribute, _value)
     PROTOTYPES["rm_orbit_" + _name] = (_function, _return)
 for _name, _params, _kinds, _result in DECLARATIONS:
     for _suffix, _float in (("", c.c_double), ("_f32", c.c_float)):
@@ -134,12 +135,13 @@ for _name, _params, _kinds, _result in DECLARATIONS:
         _types.update({key.removesuffix("_f32"): value for key, value in list(_types.items())})
         _output = _types[_result]
         _function = getattr(LIB, "rm_orbit_" + _name + _suffix)
-        _function.argtypes = [
+        _args = [
             c.POINTER(_types[kind[1:]]) if kind.startswith("*") else _types[kind]
             for kind in (
                 dict(item.split(":") for item in _kinds.split(",") if item).get(str(i), "float")
                 for i, _ in enumerate(_params.split())
             )
         ] + [c.POINTER(_output), c.POINTER(ErrorDetail)]
-        _function.restype = c.c_int32
+        for _attribute, _value in (("argtypes", _args), ("restype", c.c_int32)):
+            setattr(_function, _attribute, _value)
         PROTOTYPES[_function.__name__] = (_function, _output)
