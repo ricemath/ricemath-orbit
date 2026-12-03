@@ -5,7 +5,10 @@
 //! Status 0 is success, a C status code is a core error, and 100 is a bad call.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_orbit::{Classical, Direction, Equinoctial, Error, Float, Lambert, State as OrbitState, anomaly, classical, equinoctial, j2, kepler, lambert, maneuver, propagate, stumpff, vector};
+use ricemath_orbit::{
+    Classical, Direction, Equinoctial, Error, Float, Lambert, State as OrbitState, anomaly,
+    classical, equinoctial, j2, kepler, lambert, maneuver, propagate, stumpff, vector,
+};
 use ricemath_orbit_capi::{Fault as CFault, RmOrbitErrorDetail, fault_of};
 
 /// Status of a call with a wrong argument count, an unknown function number or a list too long.
@@ -252,7 +255,10 @@ fn call_high<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
 
 // Record fields are flattened in declaration order; core errors retain argument names.
 fn state_fields<T>(v: OrbitState<T>) -> [T; 6] {
-    let OrbitState { r: [a, b, c], v: [d, e, f] } = v;
+    let OrbitState {
+        r: [a, b, c],
+        v: [d, e, f],
+    } = v;
     [a, b, c, d, e, f]
 }
 fn classical_fields<T>(v: Classical<T>) -> [T; 6] {
@@ -265,13 +271,23 @@ fn delaunay_fields<T>(v: classical::Delaunay<T>) -> [T; 6] {
     [v.big_l, v.big_g, v.big_h, v.l, v.g, v.h]
 }
 fn classical_record<T>([p, e, i, raan, argp, nu]: [T; 6]) -> Classical<T> {
-    Classical { p, e, i, raan, argp, nu }
+    Classical {
+        p,
+        e,
+        i,
+        raan,
+        argp,
+        nu,
+    }
 }
 fn equinoctial_record<T>([p, f, g, h, k, l]: [T; 6]) -> Equinoctial<T> {
     Equinoctial { p, f, g, h, k, l }
 }
 fn state_record<T>([a, b, c, d, e, f]: [T; 6]) -> OrbitState<T> {
-    OrbitState { r: [a, b, c], v: [d, e, f] }
+    OrbitState {
+        r: [a, b, c],
+        v: [d, e, f],
+    }
 }
 
 #[rustfmt::skip]
@@ -335,9 +351,13 @@ fn direction(x: f64, names: &[&str]) -> Result<Direction, Fault> {
     match x {
         0.0 => Ok(Direction::Prograde),
         1.0 => Ok(Direction::Retrograde),
-        _ => Err(Fault::Core(fault_of(&Error::InvalidInput {
-            name: "direction", reason: "must be 0 (prograde) or 1 (retrograde)",
-        }, names))),
+        _ => Err(Fault::Core(fault_of(
+            &Error::InvalidInput {
+                name: "direction",
+                reason: "must be 0 (prograde) or 1 (retrograde)",
+            },
+            names,
+        ))),
     }
 }
 
@@ -708,7 +728,7 @@ mod tests {
         let qs = |v: Equinoctial<T>| [v.p, v.f, v.g, v.h, v.k, v.l];
         let ss = |v: State<T>| { let [a,b,c] = v.r; let [d,e,f] = v.v; [a,b,c,d,e,f] };
         let ds = |v: classical::Delaunay<T>| [v.big_l,v.big_g,v.big_h,v.l,v.g,v.h];
-        let ls = |v: ricemath_orbit::Lambert<T>| { let [a,b,c] = v.v1; let [d,e,f] = v.v2; [a,b,c,d,e,f] };
+        let ls = |v: Lambert<T>| { let [a,b,c] = v.v1; let [d,e,f] = v.v2; [a,b,c,d,e,f] };
         let mut all = Vec::new();
         macro_rules! case {
             ($n:expr, $args:expr, $want:expr) => {
@@ -762,12 +782,15 @@ mod tests {
 
     #[test]
     fn remaining_functions_give_core_bits_and_reject_wrong_counts() {
-        for (f32_form, cases) in [(false, remaining_cases::<f64>()), (true, remaining_cases::<f32>())] {
+        for (f32_form, cases) in [
+            (false, remaining_cases::<f64>()),
+            (true, remaining_cases::<f32>()),
+        ] {
             for (n, args, want) in cases {
                 let (status, got) = run_args(n, &args, f32_form);
                 assert_eq!(status, 0, "function {n}, f32 {f32_form}");
                 same_bits(&want, &got);
-                for bad_args in [&args[..args.len()-1], &[args.as_slice(), &[0.0]].concat()] {
+                for bad_args in [&args[..args.len() - 1], &[args.as_slice(), &[0.0]].concat()] {
                     let (status, got) = run_args(n, bad_args, f32_form);
                     assert_eq!(status, 100);
                     assert!(got.is_empty());
@@ -780,18 +803,28 @@ mod tests {
     fn remaining_core_errors_preserve_c_details() {
         // Vector operations are infallible and have no core error to replay.
         for f32_form in [false, true] {
-            for (n,args,code,field) in [
-                (13, vec![-1.0,0.2,0.4,0.3,0.6,0.7,1.0], 1, "p"),
-                (15, vec![-1.0,0.1,0.2,0.3,0.4,0.7,1.0], 1, "p"),
-                (25, vec![-1.0,0.2,0.8,0.3,1.0], 257, "r0"),
-                (27, vec![1.1,0.2,0.3,-0.2,1.2,0.4,-1.0,1.0,0.0], 769, "tof"),
+            for (n, args, code, field) in [
+                (13, vec![-1.0, 0.2, 0.4, 0.3, 0.6, 0.7, 1.0], 1, "p"),
+                (15, vec![-1.0, 0.1, 0.2, 0.3, 0.4, 0.7, 1.0], 1, "p"),
+                (25, vec![-1.0, 0.2, 0.8, 0.3, 1.0], 257, "r0"),
+                (
+                    27,
+                    vec![1.1, 0.2, 0.3, -0.2, 1.2, 0.4, -1.0, 1.0, 0.0],
+                    769,
+                    "tof",
+                ),
             ] {
-                let (status,got) = run_args(n, &args, f32_form);
-                assert_eq!(status,code);
+                let (status, got) = run_args(n, &args, f32_form);
+                assert_eq!(status, code);
                 assert!(got.is_empty());
                 let d = with(|s| *s.error);
-                let text: Vec<u8> = d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
-                assert_eq!(text,field.as_bytes());
+                let text: Vec<u8> = d
+                    .field
+                    .iter()
+                    .take_while(|c| **c != 0)
+                    .map(|c| c.to_ne_bytes()[0])
+                    .collect();
+                assert_eq!(text, field.as_bytes());
             }
         }
     }
