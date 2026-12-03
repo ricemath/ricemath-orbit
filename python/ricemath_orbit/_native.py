@@ -46,7 +46,7 @@ ErrorDetail = TYPES["rm_orbit_error_detail"]
 PROTOTYPES = {}
 DECLARATIONS = {}
 for _return, _name, _args in re.findall(
-    r"^(int32_t|const char \*) (rm_orbit_\w+)\((.*?)\);", HEADER, re.M
+    r"^(int32_t |const char \*)(rm_orbit_\w+)\((.*?)\);", HEADER, re.MULTILINE
 ):
     _kinds, _params = [], []
     for _arg in _args.split(", "):
@@ -59,7 +59,7 @@ for _return, _name, _args in re.findall(
     _function = getattr(LIB, _name)
     for _attribute, _value in (
         ("argtypes", _kinds),
-        ("restype", c.c_int32 if _return == "int32_t" else c.c_char_p),
+        ("restype", c.c_int32 if _return.strip() == "int32_t" else c.c_char_p),
     ):
         setattr(_function, _attribute, _value)
     _output = _kinds[-2]._type_ if _params[-1:] == ["detail"] else None

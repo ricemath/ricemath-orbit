@@ -160,7 +160,7 @@ def test_binding_contract() -> None:
     result = orbit.hohmann(mu=1.0, r2=2.0, r1=1.0)
     assert result == orbit.hohmann(1.0, 2.0, 1.0)
     with pytest.raises(dataclasses.FrozenInstanceError):
-        setattr(result, next(iter(result.__dataclass_fields__)), 0.0)
+        setattr(result, next(iter(dataclasses.fields(result))).name, 0.0)
     with pytest.raises(TypeError):
         vars(orbit)["plane_change"](1.0)
     with pytest.raises(TypeError):
