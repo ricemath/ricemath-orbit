@@ -167,7 +167,9 @@ sub check_errors {
 }
 replay_orbits();
 replay_vectors();
-for my $name (sort keys %wanted) { is($count{$name},2,"$name has two distinct valid inputs"); }
+for my $name ( sort keys %wanted ) {
+    is( $count{$name}, 2, "$name has two distinct valid inputs" );
+}
 check_errors();
 my $module = $INC{'Math/RiceMath/Orbit.pm'};
 open my $pod, '<', $module or croak "Cannot open $module: $!";
