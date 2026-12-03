@@ -80,12 +80,15 @@ def test_public_contract() -> None:
     definitions = {
         node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
+    aliases = {
+        node.targets[0].id: node.value.id for node in tree.body if isinstance(node, ast.Assign)
+    }
     imported = {
         alias.name for node in tree.body if isinstance(node, ast.ImportFrom) for alias in node.names
     }
     for name in orbit.__all__:
-        assert name in definitions or name in imported
-        node = definitions.get(name)
+        assert name in definitions or name in imported or name in aliases
+        node = definitions.get(aliases.get(name, name))
         if isinstance(node, ast.FunctionDef):
             assert list(inspect.signature(getattr(orbit, name)).parameters) == [
                 arg.arg for arg in node.args.args
