@@ -56,8 +56,7 @@ use Math::RiceMath::Orbit::Error;
             qw(raan_dot argp_dot mean_anomaly_dot) );
 }
 my $ffi;
-my @calls;
-END { @calls = (); undef $ffi; }
+
 
 sub instance {
     return $ffi if $ffi;
@@ -65,9 +64,9 @@ sub instance {
     my $default = File::Spec->catfile( $root, 'target', 'release',
         'libricemath_orbit_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
     my $path = $ENV{RICEMATH_ORBIT_LIB} // $default;
-    croak Math::RiceMath::Orbit::Error::LibraryNotFound->new( message =>
+    croak( Math::RiceMath::Orbit::Error::LibraryNotFound->new( message =>
             "Cannot find RiceMath library: RICEMATH_ORBIT_LIB ($path); repository default ($default)"
-    ) if !-f $path;
+    ) ) if !-f $path;
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     return $ffi;
 }
@@ -78,20 +77,18 @@ sub wrapper {
     my @types    = map { $_ eq 'revs' ? 'uint32' : $type } @{$args};
     my $result   = $layout ? __PACKAGE__ . '::' . $layout . ( $single ? 'F32' : q{} ) : undef;
     my $out_type = $layout ? "record($result)*"                                       : "$type*";
+    return sub {
     my $call
         = instance()
         ->function(
         $cname => [ @types, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
             'sint32' );
-    push @calls, $call;
-    my $slot = $#calls;
-    undef $call;
-    return sub {
-        croak Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' )
+
+        croak( Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' ) )
             if @_ != @{$args};
         my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
         my $out    = $layout ? $result->new : 0;
-        my $status = $calls[$slot]->call( @_, $layout ? $out : \$out, $detail );
+        my $status = $call->call( @_, $layout ? $out : \$out, $detail );
         Math::RiceMath::Orbit::Error->throw($detail) if $status;
         return $layout ? { map { $_ => $out->$_() } @{$fields} } : $out;
     };
