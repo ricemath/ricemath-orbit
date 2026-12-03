@@ -1,0 +1,134 @@
+# Python package
+
+The directory `python/` holds the package `ricemath_orbit`. It calls the C library `capi/` (see
+`c-api.md`) through `ctypes`, and uses the standard library only.
+
+## Status
+
+The package is not published. There is no wheel and no upload to PyPI. You build the C library
+and load it from a checkout of this repository.
+
+## Why ctypes
+
+The C library already returns the bits of the Rust result and has a stable ABI. `ctypes` loads it with
+no compiler, no extra package and no second implementation of the maths. The Python layer only
+converts arguments, makes the output and detail structs, and raises errors.
+
+## Setup
+
+1. Build the C library: `cargo build --release -p ricemath-orbit-capi`. This makes
+   `target/release/libricemath_orbit_capi.so` (`.dylib` on macOS, `.dll` on Windows).
+2. Put the package on the path: `PYTHONPATH=python`.
+3. To use another library file, set `RICEMATH_ORBIT_LIB` to its path. Without it, the package loads
+   the release build of this repository. If no library loads, import raises `LibraryNotFoundError`.
+
+Run the example with `PYTHONPATH=python python3 python/examples/example.py`.
+
+## API
+
+Every C function `rm_orbit_<name>` is a Python function `<name>` for `f64`, and `<name>_f32` for `f32`.
+Angles are in radians; units follow `c-api.md`. A vector, an element set or a state is a sequence of
+numbers in C field order (a state is `r` then `v`). Structured results are flat tuples of floats in
+the same order. `revs` and `right_branch` are integers. `direction` is `Direction.PROGRADE` or
+`Direction.RETROGRADE`.
+
+| Python function (f64, f32) | C function (f64) | Result |
+|---|---|---|
+| `true_from_eccentric`, `true_from_eccentric_f32` | `rm_orbit_true_from_eccentric` | float |
+| `eccentric_from_true`, `eccentric_from_true_f32` | `rm_orbit_eccentric_from_true` | float |
+| `mean_from_eccentric`, `mean_from_eccentric_f32` | `rm_orbit_mean_from_eccentric` | float |
+| `true_from_hyperbolic`, `true_from_hyperbolic_f32` | `rm_orbit_true_from_hyperbolic` | float |
+| `hyperbolic_from_true`, `hyperbolic_from_true_f32` | `rm_orbit_hyperbolic_from_true` | float |
+| `mean_from_hyperbolic`, `mean_from_hyperbolic_f32` | `rm_orbit_mean_from_hyperbolic` | float |
+| `eccentric_from_mean`, `eccentric_from_mean_f32` | `rm_orbit_eccentric_from_mean` | float |
+| `hyperbolic_from_mean`, `hyperbolic_from_mean_f32` | `rm_orbit_hyperbolic_from_mean` | float |
+| `true_from_parabolic_mean`, `true_from_parabolic_mean_f32` | `rm_orbit_true_from_parabolic_mean` | float |
+| `parabolic_mean_from_true`, `parabolic_mean_from_true_f32` | `rm_orbit_parabolic_mean_from_true` | float |
+| `true_from_mean`, `true_from_mean_f32` | `rm_orbit_true_from_mean` | float |
+| `stumpff_c2`, `stumpff_c2_f32` | `rm_orbit_stumpff_c2` | float |
+| `stumpff_c3`, `stumpff_c3_f32` | `rm_orbit_stumpff_c3` | float |
+| `j2_rates`, `j2_rates_f32` | `rm_orbit_j2_rates` | `J2Rates` |
+| `hohmann`, `hohmann_f32` | `rm_orbit_hohmann` | `Hohmann` |
+| `bielliptic`, `bielliptic_f32` | `rm_orbit_bielliptic` | `BiElliptic` |
+| `phasing`, `phasing_f32` | `rm_orbit_phasing` | `Hohmann` |
+| `plane_change`, `plane_change_f32` | `rm_orbit_plane_change` | float |
+| `combined_plane_change`, `combined_plane_change_f32` | `rm_orbit_combined_plane_change` | float |
+| `sun_synchronous_inclination`, `sun_synchronous_inclination_f32` | `rm_orbit_sun_synchronous_inclination` | float |
+| `sun_synchronous_semi_major_axis`, `sun_synchronous_semi_major_axis_f32` | `rm_orbit_sun_synchronous_semi_major_axis` | float |
+| `nodal_period`, `nodal_period_f32` | `rm_orbit_nodal_period` | float |
+| `apsidal_period`, `apsidal_period_f32` | `rm_orbit_apsidal_period` | float |
+| `time_of_flight`, `time_of_flight_f32` | `rm_orbit_time_of_flight` | float |
+| `true_at_time`, `true_at_time_f32` | `rm_orbit_true_at_time` | float |
+| `departure_delta_v`, `departure_delta_v_f32` | `rm_orbit_departure_delta_v` | float |
+| `rendezvous_phase_angle`, `rendezvous_phase_angle_f32` | `rm_orbit_rendezvous_phase_angle` | float |
+| `add`, `add_f32` | `rm_orbit_add` | tuple of 3 floats |
+| `sub`, `sub_f32` | `rm_orbit_sub` | tuple of 3 floats |
+| `scale`, `scale_f32` | `rm_orbit_scale` | tuple of 3 floats |
+| `dot`, `dot_f32` | `rm_orbit_dot` | float |
+| `cross`, `cross_f32` | `rm_orbit_cross` | tuple of 3 floats |
+| `norm`, `norm_f32` | `rm_orbit_norm` | float |
+| `classical_to_state`, `classical_to_state_f32` | `rm_orbit_classical_to_state` | tuple of 6 floats |
+| `state_to_classical`, `state_to_classical_f32` | `rm_orbit_state_to_classical` | tuple of 6 floats |
+| `classical_to_delaunay`, `classical_to_delaunay_f32` | `rm_orbit_classical_to_delaunay` | tuple of 6 floats |
+| `delaunay_to_classical`, `delaunay_to_classical_f32` | `rm_orbit_delaunay_to_classical` | tuple of 6 floats |
+| `equinoctial_to_state`, `equinoctial_to_state_f32` | `rm_orbit_equinoctial_to_state` | tuple of 6 floats |
+| `state_to_equinoctial`, `state_to_equinoctial_f32` | `rm_orbit_state_to_equinoctial` | tuple of 6 floats |
+| `classical_to_equinoctial`, `classical_to_equinoctial_f32` | `rm_orbit_classical_to_equinoctial` | tuple of 6 floats |
+| `equinoctial_to_classical`, `equinoctial_to_classical_f32` | `rm_orbit_equinoctial_to_classical` | tuple of 6 floats |
+| `flight_path_angle`, `flight_path_angle_f32` | `rm_orbit_flight_path_angle` | float |
+| `radius_at_true`, `radius_at_true_f32` | `rm_orbit_radius_at_true` | float |
+| `speed_at_true`, `speed_at_true_f32` | `rm_orbit_speed_at_true` | float |
+| `true_at_radius`, `true_at_radius_f32` | `rm_orbit_true_at_radius` | float |
+| `mean_longitude_from_true`, `mean_longitude_from_true_f32` | `rm_orbit_mean_longitude_from_true` | float |
+| `eccentric_longitude_from_mean`, `eccentric_longitude_from_mean_f32` | `rm_orbit_eccentric_longitude_from_mean` | float |
+| `true_longitude_from_mean`, `true_longitude_from_mean_f32` | `rm_orbit_true_longitude_from_mean` | float |
+| `lambert`, `lambert_f32` | `rm_orbit_lambert` | tuple of 6 floats (`v1`, `v2`) |
+| `lambert_multi`, `lambert_multi_f32` | `rm_orbit_lambert_multi` | tuple of floats |
+| `lambert_min_energy`, `lambert_min_energy_f32` | `rm_orbit_lambert_min_energy` | tuple of floats |
+| `lambert_parabolic_time`, `lambert_parabolic_time_f32` | `rm_orbit_lambert_parabolic_time` | float |
+| `universal_anomaly`, `universal_anomaly_f32` | `rm_orbit_universal_anomaly` | float |
+| `propagate`, `propagate_f32` | `rm_orbit_propagate` | tuple of 6 floats |
+| `propagate_j2_secular`, `propagate_j2_secular_f32` | `rm_orbit_propagate_j2_secular` | tuple of 6 floats |
+
+Result types: the frozen dataclasses `Hohmann` (`dv1`, `dv2`, `tof`), `BiElliptic` (`dv1`, `dv2`,
+`dv3`, `tof`) and `J2Rates` (`raan_dot`, `argp_dot`, `mean_anomaly_dot`); the enum `Direction`.
+
+Errors: a nonzero C status raises a subclass of `OrbitError`: `InvalidInputError` and
+`NullPointerError` (also `ValueError`), `NoValueError`, `NoConvergenceError`, `PanicError` and
+`UnknownError` (also `ArithmeticError`). `LibraryNotFoundError` (an `OSError`) is raised at import.
+An error has the fields `status`, `kind`, `kind_name`, `position` (the zero-based argument, or `None`),
+`name` (the field), `reason`, and `expected`, `found`, `index`, `expected_value`, `found_value`
+(each `None` when the C detail does not set it). Each error copies its details, so later calls do not
+change it.
+
+## Threads
+
+Calls may run from many threads at once. The C library has no state, each call makes its own output
+and detail struct, and `ctypes` releases the interpreter lock during the call. `python/tests/test_threads.py`
+runs every fixture call 4 times on 8 threads and compares each with the serial result.
+
+## Equal bits
+
+Each function returns the bits of the Rust core result, and each error has the same status and
+field. `python/tests/test_replay.py` replays every fixture row of the native results and compares the
+bits, the status and the field.
+
+## Example
+
+The program is [python/examples/example.py](../python/examples/example.py). It makes the same calls
+as the C example and prints the same lines. `python/tests/test_example.py` runs it and compares its
+output with this block, and this block with the block in `c-api.md`.
+
+<!-- expected output of python/examples/example.py -->
+```text
+true_from_mean: 1.5937661331096
+true_from_mean_f32: 1.59377
+classical_to_state r: -5818.76144880401 -1323.08041215003 2284.33956674775
+classical_to_state v: 0.533606787263951 -7.84531023708158 -2.56098622488421
+propagate r: -4042.75364585115 -5293.92412003692 295.844913975469
+propagate v: 5.03236900534016 -4.87663001958897 -3.75279597115437
+hohmann: 2.3367957823862 1.43393145091793 19178.154205709
+lambert v1: -0.509776860526508 1.2868613523315 0
+lambert v2: -1.2868613523315 0.509776860526508 0
+eccentric_from_true error: code=513 kind=1 name=invalid_input position=1 field=e
+```

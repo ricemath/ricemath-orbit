@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Private Python package `python/` (ctypes over the C library, not published), with a thread test and a gate-checked example in [docs/python.md](docs/python.md).
 - Private WebAssembly module and JavaScript wrapper, with build instructions and a gate-checked Node example in [docs/wasm.md](docs/wasm.md).
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_orbit.h`, every function in f64 and f32, not published).
 

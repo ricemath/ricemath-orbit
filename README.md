@@ -141,6 +141,11 @@ A pure Go port of every function is in `go/` (package `orbit`, standard library 
 The private JavaScript wrapper calls the WebAssembly module from Node or a browser, with f64 and f32 members.
 It is not published; see [docs/wasm.md](docs/wasm.md) for build steps and a runnable Node example checked by the gate.
 
+## Python
+
+The package `ricemath_orbit` in `python/` calls the C library through `ctypes`, with the standard library only.
+It is not published; see [docs/python.md](docs/python.md) for setup and a runnable example checked by the gate.
+
 ## Citations and licence
 
 [The specs](spec/) record these citations with `read: none`; source locators are `missing`
