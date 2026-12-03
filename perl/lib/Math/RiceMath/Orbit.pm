@@ -68,11 +68,10 @@ Math::RiceMath::Orbit - Perl bindings for RiceMath orbital mechanics
     use Math::RiceMath::Orbit qw(hohmann);
     my $transfer = hohmann(7000, 8000, 398600);
 
-Functions take positional arguments in the order shown. Lengths and times use
-consistent units; mu has units L^3/t^2 and angles are radians. Each _f32 twin
-rounds inputs and outputs to float32. Scalar functions return a number; hohmann
-and phasing return {dv1, dv2, tof}, bielliptic {dv1, dv2, dv3, tof}, and j2_rates
-{raan_dot, argp_dot, mean_anomaly_dot}. All functions are optional exports.
+Arguments are positional, angles are radians, and units must be consistent.
+_f32 twins round to float32. Results are scalars except hohmann/phasing
+{dv1,dv2,tof}, bielliptic {dv1,dv2,dv3,tof}, j2_rates
+{raan_dot,argp_dot,mean_anomaly_dot}. All names are optional exports.
 
 =head1 FUNCTIONS
 
@@ -134,16 +133,11 @@ and phasing return {dv1, dv2, tof}, bielliptic {dv1, dv2, dv3, tof}, and j2_rate
 
 =back
 
-These functions follow the core domains: elliptic eccentricity is in [0,1),
-hyperbolic eccentricity exceeds 1, and lengths and mu must be positive. revs is
-a uint32 count. See the Rust API for each mathematical method and domain.
-
 =head1 ERRORS
 
-A nonzero C status throws a Math::RiceMath::Orbit::Error subclass:
-InvalidInput, NoValue, NoConvergence, NullPointer, Panic or UnknownError.
-Accessors expose status, kind, kind_name, field, reason, position and the numeric
-fields marked valid by the C detail mask. Missing libraries throw LibraryNotFound;
-its message names RICEMATH_ORBIT_LIB and the repository default path.
+Nonzero status throws a Math::RiceMath::Orbit::Error subclass: InvalidInput,
+NoValue, NoConvergence, NullPointer, Panic or UnknownError. Accessors expose C
+status, kind, kind_name, field, reason, position and valid numeric details.
+LibraryNotFound names RICEMATH_ORBIT_LIB and the repository default path.
 
 =cut

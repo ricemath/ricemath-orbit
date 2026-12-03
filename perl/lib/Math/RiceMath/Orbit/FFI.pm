@@ -57,16 +57,18 @@ use Math::RiceMath::Orbit::Error;
 }
 my $ffi;
 
-
 sub instance {
     return $ffi if $ffi;
     my $root    = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
     my $default = File::Spec->catfile( $root, 'target', 'release',
         'libricemath_orbit_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
     my $path = $ENV{RICEMATH_ORBIT_LIB} // $default;
-    croak( Math::RiceMath::Orbit::Error::LibraryNotFound->new( message =>
-            "Cannot find RiceMath library: RICEMATH_ORBIT_LIB ($path); repository default ($default)"
-    ) ) if !-f $path;
+    croak(
+        Math::RiceMath::Orbit::Error::LibraryNotFound->new(
+            message =>
+                "Cannot find RiceMath library: RICEMATH_ORBIT_LIB ($path); repository default ($default)"
+        )
+    ) if !-f $path;
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     return $ffi;
 }
@@ -78,13 +80,14 @@ sub wrapper {
     my $result   = $layout ? __PACKAGE__ . '::' . $layout . ( $single ? 'F32' : q{} ) : undef;
     my $out_type = $layout ? "record($result)*"                                       : "$type*";
     return sub {
-    my $call
-        = instance()
-        ->function(
-        $cname => [ @types, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
-            'sint32' );
+        my $call
+            = instance()
+            ->function(
+            $cname => [ @types, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
+                'sint32' );
 
-        croak( Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' ) )
+        croak(
+            Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' ) )
             if @_ != @{$args};
         my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
         my $out    = $layout ? $result->new : 0;
