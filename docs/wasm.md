@@ -236,7 +236,6 @@ for (const run of [() => m.f64.eccentricFromMean(0, -1), () => m.f64.call('unkno
 
 For declaration parity, compare the sorted `Functions` member names with `Object.keys(m.f64).sort()`: both have 56 members (55 functions plus `call`). The same interface describes `f32`. The gate checks both precision interfaces automatically.
 
-
 ## Tests and proof of equal bits
 
 `tools/gate.sh` builds the release module for `wasm32-unknown-unknown` and copies it to
