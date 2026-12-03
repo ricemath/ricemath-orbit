@@ -9,7 +9,7 @@ codes and the detail record of the C library `capi/` (see `c-api.md`).
 | Part | Content | State |
 |------|---------|-------|
 | 1 | Crate, call exports, calls of `anomaly`, `j2`, `kepler`, `maneuver` (part) and `stumpff` | done |
-| 2 | The other calls | open |
+| 2 | The other calls | done |
 | 3 | JavaScript wrapper | open |
 | 4 | Gate step: types check and fixture replay | open |
 | 5 | This document in full, and the example | open |
@@ -57,14 +57,18 @@ with a trailing NUL. For a bad call (status 100) `field` is empty and `reason` n
 |--------|------|---------|
 | 0 | `ok` | Success. |
 | 1 to 6 | `invalid_input`, `no_value`, `no_convergence`, `null_pointer`, `panic`, `unknown_error` | Core error; the C code. For `invalid_input` the code is 1 + 256 * (argument position + 1) for a named argument. |
-| 100 | `bad_call` | Wrong argument count, unknown function number, a number not added yet, or a list above 16777216 values. |
+| 100 | `bad_call` | Wrong argument count, unknown function number, a list above 16777216 values. |
 
 ### Function numbers
 
 Numbers 0 to 27 follow the order of the C exports in `capi/src/lib.rs`. Numbers 28 to 54 are the
 core functions that have no C export yet, in the module order of `src/lib.rs`; a later C row adds
 the missing C exports at the end in the same order. Result fields come in field order.
-A count argument (`revs`) is a whole number of `u32`.
+A count argument (`revs`) is a whole number of `u32`. Each vector occupies three values,
+and each record is flattened in the field order shown below. `direction` is 0 for prograde
+or 1 for retrograde. `right_branch` is 0 for false or 1 for true. These selectors are
+validated before float rounding; an invalid direction gives a C input error, and an
+invalid count or branch flag gives status 100.
 
 | No. | Function | Arguments | Result |
 |-----|----------|-----------|--------|
@@ -81,23 +85,45 @@ A count argument (`revs`) is a whole number of `u32`.
 | 10 | `true_from_mean` | mean_anomaly, e | value |
 | 11 | `stumpff_c2` | psi | value |
 | 12 | `stumpff_c3` | psi | value |
-| 13 to 19 | `classical_to_state` to `propagate` | part 2 | part 2 |
+| 13 | `classical_to_state` | elements (p, e, i, raan, argp, nu), mu | r (x, y, z), v (x, y, z) |
+| 14 | `state_to_classical` | state (r, v), mu | p, e, i, raan, argp, nu |
+| 15 | `equinoctial_to_state` | elements (p, f, g, h, k, l), mu | r, v |
+| 16 | `state_to_equinoctial` | state (r, v), mu | p, f, g, h, k, l |
+| 17 | `classical_to_equinoctial` | elements (p, e, i, raan, argp, nu) | p, f, g, h, k, l |
+| 18 | `equinoctial_to_classical` | elements (p, f, g, h, k, l) | p, e, i, raan, argp, nu |
+| 19 | `propagate` | state (r, v), dt, mu | r, v |
 | 20 | `j2_rates` | a, e, i, mu, j2, r_eq | raan_dot, argp_dot, mean_anomaly_dot |
 | 21 | `hohmann` | r1, r2, mu | dv1, dv2, tof |
 | 22 | `bielliptic` | r1, rb, r2, mu | dv1, dv2, dv3, tof |
 | 23 | `plane_change` | v, angle | value |
 | 24 | `combined_plane_change` | v1, v2, angle | value |
-| 25 | `universal_anomaly` | part 2 | part 2 |
+| 25 | `universal_anomaly` | r0, rv0, alpha, dt, mu | value |
 | 26 | `sun_synchronous_inclination` | a, e, raan_dot, mu, j2, r_eq | value |
-| 27 | `lambert` | part 2 | part 2 |
-| 28 to 36 | `classical_to_delaunay` to `true_longitude_from_mean` | part 2 | part 2 |
+| 27 | `lambert` | r1, r2, tof, mu, direction | v1, v2 |
+| 28 | `classical_to_delaunay` | elements (p, e, i, raan, argp, nu), mu | big_l, big_g, big_h, l, g, h |
+| 29 | `delaunay_to_classical` | d (big_l, big_g, big_h, l, g, h), mu | p, e, i, raan, argp, nu |
+| 30 | `flight_path_angle` | e, nu | value |
+| 31 | `radius_at_true` | p, e, nu | value |
+| 32 | `speed_at_true` | p, e, nu, mu | value |
+| 33 | `true_at_radius` | p, e, r | value |
+| 34 | `mean_longitude_from_true` | f, g, true_longitude | value |
+| 35 | `eccentric_longitude_from_mean` | f, g, mean_longitude | value |
+| 36 | `true_longitude_from_mean` | f, g, mean_longitude | value |
 | 37 | `nodal_period` | a, e, i, mu, j2, r_eq | value |
 | 38 | `apsidal_period` | a, e, i, mu, j2, r_eq | value |
 | 39 | `sun_synchronous_semi_major_axis` | e, i, raan_dot, mu, j2, r_eq | value |
 | 40 | `time_of_flight` | p, e, nu1, nu2, mu | value |
 | 41 | `true_at_time` | p, e, nu0, dt, mu | value |
-| 42 to 44 | `lambert_multi`, `lambert_min_energy`, `lambert_parabolic_time` | part 2 | part 2 |
+| 42 | `lambert_multi` | r1, r2, tof, mu, direction, revs, right_branch | v1, v2 |
+| 43 | `lambert_min_energy` | r1, r2, mu, direction | semi_major_axis, tof |
+| 44 | `lambert_parabolic_time` | r1, r2, mu, direction | value |
 | 45 | `departure_delta_v` | r, v_inf, mu | value |
 | 46 | `phasing` | r, phase, revs, mu | dv1, dv2, tof |
 | 47 | `rendezvous_phase_angle` | r1, r2, mu | value |
-| 48 to 54 | `propagate_j2_secular`, `add`, `sub`, `scale`, `dot`, `cross`, `norm` | part 2 | part 2 |
+| 48 | `propagate_j2_secular` | elements (p, e, i, raan, argp, nu), dt, mu, j2, r_eq | p, e, i, raan, argp, nu |
+| 49 | `add` | a, b | x, y, z |
+| 50 | `sub` | a, b | x, y, z |
+| 51 | `scale` | s, a | x, y, z |
+| 52 | `dot` | a, b | value |
+| 53 | `cross` | a, b | x, y, z |
+| 54 | `norm` | a | value |
