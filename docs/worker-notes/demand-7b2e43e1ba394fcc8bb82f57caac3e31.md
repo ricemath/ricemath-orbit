@@ -2,3 +2,4 @@ I will inspect the repository rules and the existing Perl documentation implemen
 I will reproduce the reported gate failure and fix it within the named task files.
 I will run the focused Perl checks and the full declared gate to verify the retained criteria.
 Focused checks found example package/end-marker lint failures, a saved-handle lint failure, and incorrect Perl-block selection; fixes are in the allowed files.
+Focused docs/dist tests pass (128 assertions); changing documented output fails and names output line 1. The dist check leaves no generated file in the checkout.
