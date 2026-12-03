@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 import ricemath_orbit as orbit
 from ricemath_orbit import _native
+from ricemath_orbit._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
 NUMBERS = dict(
@@ -134,3 +135,32 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in result.stderr
     assert str(missing) in result.stderr
     assert str(ROOT / "target/release") in result.stderr
+
+
+@pytest.mark.parametrize("mask", range(32))
+def test_numeric_detail_flags(mask: int) -> None:
+    """Given detail flags, when checked, then only marked numbers are exposed."""
+    detail = _native.ErrorDetail(
+        set=mask, expected=2, found=3, index=4, expected_value=1.5, found_value=2.5
+    )
+    with pytest.raises(orbit.NoValueError) as caught:
+        check(2, detail)
+    for bit, field in enumerate(("expected", "found", "index", "expected_value", "found_value")):
+        assert getattr(caught.value, field) == (
+            getattr(detail, field) if mask & (1 << bit) else None
+        )
+
+
+def test_binding_contract() -> None:
+    """Given keyword and invalid calls, then signatures and frozen results hold."""
+    result = orbit.hohmann(mu=1.0, r2=2.0, r1=1.0)
+    assert result == orbit.hohmann(1.0, 2.0, 1.0)
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        result.dv1 = 0.0
+    with pytest.raises(TypeError):
+        orbit.plane_change(1.0)
+    with pytest.raises(TypeError):
+        orbit.plane_change(1.0, 0.5, v=1.0)
+    for revs in (-1, 2**32, 1.5):
+        with pytest.raises(ValueError, match="uint32_t"):
+            orbit.phasing(1.0, 0.1, revs, 1.0)
