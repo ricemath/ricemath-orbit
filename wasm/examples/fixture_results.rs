@@ -12,33 +12,116 @@ use std::process::ExitCode;
 
 /// Fixture files by name, and the type of the file.
 const FILES: [(&str, &str, bool); 20] = [
-    ("values", include_str!("../../tests/fixtures/values.tsv"), false),
-    ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), true),
-    ("conic_point", include_str!("../../tests/data/conic_point.tsv"), false),
-    ("conic_point_f32", include_str!("../../tests/data/conic_point_f32.tsv"), true),
-    ("delaunay", include_str!("../../tests/data/delaunay.tsv"), false),
-    ("delaunay_f32", include_str!("../../tests/data/delaunay_f32.tsv"), true),
-    ("equinoctial_longitude", include_str!("../../tests/data/equinoctial_longitude.tsv"), false),
-    ("equinoctial_longitude_f32", include_str!("../../tests/data/equinoctial_longitude_f32.tsv"), true),
-    ("j2_periods", include_str!("../../tests/data/j2_periods.tsv"), false),
-    ("j2_periods_f32", include_str!("../../tests/data/j2_periods_f32.tsv"), true),
-    ("j2_propagation", include_str!("../../tests/data/j2_propagation.tsv"), false),
-    ("j2_propagation_f32", include_str!("../../tests/data/j2_propagation_f32.tsv"), true),
-    ("lambert_bounds", include_str!("../../tests/data/lambert_bounds.tsv"), false),
-    ("lambert_bounds_f32", include_str!("../../tests/data/lambert_bounds_f32.tsv"), true),
-    ("lambert_multi", include_str!("../../tests/data/lambert_multi.tsv"), false),
-    ("lambert_multi_f32", include_str!("../../tests/data/lambert_multi_f32.tsv"), true),
-    ("phasing", include_str!("../../tests/data/phasing.tsv"), false),
-    ("phasing_f32", include_str!("../../tests/data/phasing_f32.tsv"), true),
-    ("time_of_flight", include_str!("../../tests/data/time_of_flight.tsv"), false),
-    ("time_of_flight_f32", include_str!("../../tests/data/time_of_flight_f32.tsv"), true),
+    (
+        "values",
+        include_str!("../../tests/fixtures/values.tsv"),
+        false,
+    ),
+    (
+        "values_f32",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        true,
+    ),
+    (
+        "conic_point",
+        include_str!("../../tests/data/conic_point.tsv"),
+        false,
+    ),
+    (
+        "conic_point_f32",
+        include_str!("../../tests/data/conic_point_f32.tsv"),
+        true,
+    ),
+    (
+        "delaunay",
+        include_str!("../../tests/data/delaunay.tsv"),
+        false,
+    ),
+    (
+        "delaunay_f32",
+        include_str!("../../tests/data/delaunay_f32.tsv"),
+        true,
+    ),
+    (
+        "equinoctial_longitude",
+        include_str!("../../tests/data/equinoctial_longitude.tsv"),
+        false,
+    ),
+    (
+        "equinoctial_longitude_f32",
+        include_str!("../../tests/data/equinoctial_longitude_f32.tsv"),
+        true,
+    ),
+    (
+        "j2_periods",
+        include_str!("../../tests/data/j2_periods.tsv"),
+        false,
+    ),
+    (
+        "j2_periods_f32",
+        include_str!("../../tests/data/j2_periods_f32.tsv"),
+        true,
+    ),
+    (
+        "j2_propagation",
+        include_str!("../../tests/data/j2_propagation.tsv"),
+        false,
+    ),
+    (
+        "j2_propagation_f32",
+        include_str!("../../tests/data/j2_propagation_f32.tsv"),
+        true,
+    ),
+    (
+        "lambert_bounds",
+        include_str!("../../tests/data/lambert_bounds.tsv"),
+        false,
+    ),
+    (
+        "lambert_bounds_f32",
+        include_str!("../../tests/data/lambert_bounds_f32.tsv"),
+        true,
+    ),
+    (
+        "lambert_multi",
+        include_str!("../../tests/data/lambert_multi.tsv"),
+        false,
+    ),
+    (
+        "lambert_multi_f32",
+        include_str!("../../tests/data/lambert_multi_f32.tsv"),
+        true,
+    ),
+    (
+        "phasing",
+        include_str!("../../tests/data/phasing.tsv"),
+        false,
+    ),
+    (
+        "phasing_f32",
+        include_str!("../../tests/data/phasing_f32.tsv"),
+        true,
+    ),
+    (
+        "time_of_flight",
+        include_str!("../../tests/data/time_of_flight.tsv"),
+        false,
+    ),
+    (
+        "time_of_flight_f32",
+        include_str!("../../tests/data/time_of_flight_f32.tsv"),
+        true,
+    ),
 ];
 
 fn hex(values: &[f64]) -> String {
     if values.is_empty() {
         return "-".to_owned();
     }
-    let parts: Vec<String> = values.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
+    let parts: Vec<String> = values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect();
     parts.join(",")
 }
 
@@ -49,7 +132,10 @@ fn cell_values(cell: &str) -> Result<Vec<f64>, String> {
         "retrograde" => Ok(vec![1.0]),
         _ => cell
             .split(',')
-            .map(|t| t.parse::<f64>().map_err(|_| format!("bad argument {cell:?}")))
+            .map(|t| {
+                t.parse::<f64>()
+                    .map_err(|_| format!("bad argument {cell:?}"))
+            })
             .collect(),
     }
 }
@@ -73,7 +159,10 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
         .ok_or(format!("{name}: no header"))?;
     let header = header.strip_prefix("# ").unwrap_or(header);
     let columns: Vec<&str> = header.split('\t').collect();
-    let error_at = columns.iter().position(|c| *c == "error").ok_or(format!("{name}: no error column"))?;
+    let error_at = columns
+        .iter()
+        .position(|c| *c == "error")
+        .ok_or(format!("{name}: no error column"))?;
     let variant_at = columns.iter().position(|c| *c == "variant");
     let first = variant_at.map_or(1, |v| v + 1);
     let mut rows = 0;
@@ -92,14 +181,23 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
             .ok_or(format!("{case}: unknown function {function}"))?;
         let mut args = Vec::new();
         let no_tof = matches!(*function, "lambert_min_energy" | "lambert_parabolic_time");
-        for (column, cell) in cells.iter().zip(&columns).skip(first).take(error_at - first).map(|(c, n)| (n, c)) {
+        for (column, cell) in cells
+            .iter()
+            .zip(&columns)
+            .skip(first)
+            .take(error_at - first)
+            .map(|(c, n)| (n, c))
+        {
             // These two functions take no time of flight: the column is a placeholder.
             if *cell != "-" && !(no_tof && *column == "tof") {
                 args.extend(cell_values(cell).map_err(|e| format!("{case}: {e}"))?);
             }
         }
         // The plain Lambert rows give the direction as the option of the variant.
-        let option = variant_at.and_then(|v| cells.get(v)).and_then(|v| v.split_once('/')).map(|p| p.0);
+        let option = variant_at
+            .and_then(|v| cells.get(v))
+            .and_then(|v| v.split_once('/'))
+            .map(|p| p.0);
         if let (Some(option), "lambert") = (option, *function) {
             args.extend(cell_values(option).map_err(|e| format!("{case}: {e}"))?);
         }
@@ -135,14 +233,28 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
                     kind == 1 && field == expected.strip_prefix("InvalidInput:").unwrap_or(expected)
                 };
                 if !good {
-                    return Err(format!("{case}: expected {expected}, got status {} {field}", d.code));
+                    return Err(format!(
+                        "{case}: expected {expected}, got status {} {field}",
+                        d.code
+                    ));
                 }
                 result.clear();
-                (d.code, if field.is_empty() { "-".to_owned() } else { field })
+                (
+                    d.code,
+                    if field.is_empty() {
+                        "-".to_owned()
+                    } else {
+                        field
+                    },
+                )
             }
         };
         let ty = if f32_form { "f32" } else { "f64" };
-        out.push_str(&format!("R\t{ty}\t{number}\t{case}\t{}\t{}\t{status}\t{detail}\n", hex(&args), hex(&result)));
+        out.push_str(&format!(
+            "R\t{ty}\t{number}\t{case}\t{}\t{}\t{status}\t{detail}\n",
+            hex(&args),
+            hex(&result)
+        ));
         rows += 1;
     }
     Ok(rows)
