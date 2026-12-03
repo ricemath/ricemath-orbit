@@ -633,12 +633,26 @@ macro_rules! delaunay_convert {
     ($plain:ident, $t:ty) => {
         impl From<ricemath_orbit::classical::Delaunay<$t>> for $plain {
             fn from(d: ricemath_orbit::classical::Delaunay<$t>) -> Self {
-                Self { big_l: d.big_l, big_g: d.big_g, big_h: d.big_h, l: d.l, g: d.g, h: d.h }
+                Self {
+                    big_l: d.big_l,
+                    big_g: d.big_g,
+                    big_h: d.big_h,
+                    l: d.l,
+                    g: d.g,
+                    h: d.h,
+                }
             }
         }
         impl From<$plain> for ricemath_orbit::classical::Delaunay<$t> {
             fn from(d: $plain) -> Self {
-                Self { big_l: d.big_l, big_g: d.big_g, big_h: d.big_h, l: d.l, g: d.g, h: d.h }
+                Self {
+                    big_l: d.big_l,
+                    big_g: d.big_g,
+                    big_h: d.big_h,
+                    l: d.l,
+                    g: d.g,
+                    h: d.h,
+                }
             }
         }
     };
@@ -646,9 +660,21 @@ macro_rules! delaunay_convert {
 delaunay_convert!(RmOrbitDelaunay, f64);
 delaunay_convert!(RmOrbitDelaunayF32, f32);
 
-const DELAUNAY_INPUTS: &[(&str, i32)] = &[("big_l", 0), ("big_g", 0), ("big_h", 0), ("l", 0), ("g", 0), ("h", 0), ("mu", 1)];
+const DELAUNAY_INPUTS: &[(&str, i32)] = &[
+    ("big_l", 0),
+    ("big_g", 0),
+    ("big_h", 0),
+    ("l", 0),
+    ("g", 0),
+    ("h", 0),
+    ("mu", 1),
+];
 
-fn read3<T: Copy>(pointer: *const [T; 3], position: i32, field: &'static str) -> Result<[T; 3], Fault> {
+fn read3<T: Copy>(
+    pointer: *const [T; 3],
+    position: i32,
+    field: &'static str,
+) -> Result<[T; 3], Fault> {
     nonnull(pointer, position, field)?;
     // SAFETY: the caller guarantees an aligned readable array; null was checked.
     Ok(unsafe { pointer.read() })
@@ -662,10 +688,21 @@ fn branch(code: i32) -> Result<bool, Error> {
     match code {
         0 => Ok(false),
         1 => Ok(true),
-        _ => Err(Error::InvalidInput { name: "right_branch", reason: "must be 0 (left) or 1 (right)" }),
+        _ => Err(Error::InvalidInput {
+            name: "right_branch",
+            reason: "must be 0 (left) or 1 (right)",
+        }),
     }
 }
-const LAMBERT_MULTI_INPUTS: &[(&str, i32)] = &[("r1", 0), ("r2", 1), ("tof", 2), ("mu", 3), ("direction", 4), ("revs", 5), ("right_branch", 6)];
+const LAMBERT_MULTI_INPUTS: &[(&str, i32)] = &[
+    ("r1", 0),
+    ("r2", 1),
+    ("tof", 2),
+    ("mu", 3),
+    ("direction", 4),
+    ("revs", 5),
+    ("right_branch", 6),
+];
 const LAMBERT_BOUND_INPUTS: &[(&str, i32)] = &[("r1", 0), ("r2", 1), ("mu", 2), ("direction", 3)];
 
 // Each export below: inputs are aligned and readable; `out` and `detail` are null or writable and disjoint.
@@ -797,7 +834,7 @@ pub unsafe extern "C" fn rm_orbit_delaunay_to_classical(d: *const RmOrbitDelauna
 #[must_use]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_delaunay_to_classical_f32(d: *const RmOrbitDelaunayF32, mu: f32, out: *mut RmOrbitClassical<f32>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || { let d = read_one(d, 0, "d")?; ricemath_orbit::classical::delaunay_to_classical(d.into(), mu).map(Into::into).map_err(|x| mapped_fault(&x, DELAUNAY_INPUTS)) }), detail) }
-/// Lambert velocities with revolutions; direction 0 or 1, right_branch 0 or 1.
+/// Lambert velocities with revolutions; direction 0 or 1, `right_branch` 0 or 1.
 ///
 /// # Safety
 /// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
@@ -805,7 +842,7 @@ pub unsafe extern "C" fn rm_orbit_delaunay_to_classical_f32(d: *const RmOrbitDel
 #[must_use]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_lambert_multi(r1: *const [f64; 3], r2: *const [f64; 3], tof: f64, mu: f64, direction: i32, revs: u32, right_branch: i32, out: *mut RmOrbitLambert<f64>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 7, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_MULTI_INPUTS); let dir = crate::direction(direction).map_err(f)?; let right = branch(right_branch).map_err(f)?; ricemath_orbit::lambert::lambert_multi(a, b, tof, mu, dir, revs, right).map(Into::into).map_err(f) }), detail) }
-/// Lambert velocities with revolutions; direction 0 or 1, right_branch 0 or 1.
+/// Lambert velocities with revolutions; direction 0 or 1, `right_branch` 0 or 1.
 ///
 /// # Safety
 /// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
