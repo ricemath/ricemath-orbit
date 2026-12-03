@@ -16,15 +16,36 @@ from test_part1 import ROOT, decode
 NUMBERS = dict(
     zip(
         (*range(13, 20), 25, 27, *range(28, 37), 42, 43, 44, 48, *range(49, 55)),
-        (
-            "classical_to_state state_to_classical equinoctial_to_state "
-            "state_to_equinoctial classical_to_equinoctial equinoctial_to_classical "
-            "propagate universal_anomaly lambert classical_to_delaunay delaunay_to_classical "
-            "flight_path_angle radius_at_true speed_at_true true_at_radius "
-            "mean_longitude_from_true eccentric_longitude_from_mean true_longitude_from_mean "
-            "lambert_multi lambert_min_energy lambert_parabolic_time propagate_j2_secular "
-            "add sub scale dot cross norm"
-        ).split(),
+        [
+            "classical_to_state",
+            "state_to_classical",
+            "equinoctial_to_state",
+            "state_to_equinoctial",
+            "classical_to_equinoctial",
+            "equinoctial_to_classical",
+            "propagate",
+            "universal_anomaly",
+            "lambert",
+            "classical_to_delaunay",
+            "delaunay_to_classical",
+            "flight_path_angle",
+            "radius_at_true",
+            "speed_at_true",
+            "true_at_radius",
+            "mean_longitude_from_true",
+            "eccentric_longitude_from_mean",
+            "true_longitude_from_mean",
+            "lambert_multi",
+            "lambert_min_energy",
+            "lambert_parabolic_time",
+            "propagate_j2_secular",
+            "add",
+            "sub",
+            "scale",
+            "dot",
+            "cross",
+            "norm",
+        ],
         strict=True,
     )
 )
