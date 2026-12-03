@@ -68,5 +68,4 @@ EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
 )
-__all__: list[str]
-globals()["__all__"] = list(EXPORTS)
+__all__ = list(EXPORTS)

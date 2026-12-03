@@ -8,12 +8,6 @@ from ._native import LIB
 class OrbitError(Exception):
     """Base failure with C status, field, reason, and optional numeric details."""
 
-    expected: int | None
-    found: int | None
-    index: int | None
-    expected_value: float | None
-    found_value: float | None
-
     def __init__(self, status: int, detail: c.Structure) -> None:
         """Copy error details so subsequent calls cannot alter this exception."""
         self.status, self.kind = status, status & 255
@@ -33,11 +27,7 @@ ERROR_NAMES = (
 )
 for _kind, _name in enumerate(ERROR_NAMES.split(), 1):
     _base = ValueError if _kind in (1, 4) else ArithmeticError
-    ERRORS[_kind] = type(
-        _name,
-        (OrbitError, _base),
-        {"__module__": "ricemath_orbit", "__doc__": f"C {_name} failure."},
-    )
+    ERRORS[_kind] = type(_name, (OrbitError, _base), {"__module__": "ricemath_orbit"})
 
 
 def check(code: int, detail: c.Structure) -> None:

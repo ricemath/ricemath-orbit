@@ -28,7 +28,7 @@ def load() -> c.CDLL:
 LIB = load()
 TYPES: dict = dict(
     zip(
-        ("int32_t", "uint32_t", "uint64_t", "double", "float", "char"),
+        ["int32_t", "uint32_t", "uint64_t", "double", "float", "char"],
         (c.c_int32, c.c_uint32, c.c_uint64, c.c_double, c.c_float, c.c_char),
         strict=True,
     )
