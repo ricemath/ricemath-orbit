@@ -290,7 +290,7 @@ fn with<R>(f: impl FnOnce(&mut State) -> R) -> R {
 }
 
 fn address<T>(ptr: *const T) -> u32 {
-    u32::try_from(ptr.addr()).unwrap_or(0)
+    u32::try_from(ptr.addr() & 0xFFFF_FFFF).unwrap_or(0)
 }
 
 fn run_call<T: Wide>(function: u32) -> i32 {
