@@ -455,8 +455,6 @@ fn address<T>(ptr: *const T) -> u32 {
 
 fn run_call<T: Wide>(function: u32) -> i32 {
     with(|s| {
-        #[cfg(target_arch = "wasm32")]
-        if function == 0 && s.args.len() == 2 { s.args.swap(0, 1); }
         let outcome = call::<T>(function, &s.args, &mut s.result);
         *s.error = match outcome {
             Ok(()) => detail(0, ""),
