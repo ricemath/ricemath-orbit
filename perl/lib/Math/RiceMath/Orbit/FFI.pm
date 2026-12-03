@@ -56,8 +56,7 @@ use Math::RiceMath::Orbit::Error;
             qw(raan_dot argp_dot mean_anomaly_dot) );
 }
 my $ffi;
-my @cleanup;
-END { $_->() for @cleanup; undef $ffi; }
+
 
 sub instance {
     return $ffi if $ffi;
@@ -83,13 +82,13 @@ sub wrapper {
         ->function(
         $cname => [ @types, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
             'sint32' );
-    push @cleanup, sub { undef $call; };
+    $call = $call->sub_ref;
     return sub {
         croak Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' )
             if @_ != @{$args};
         my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
         my $out    = $layout ? $result->new : 0;
-        my $status = $call->call( @_, $layout ? $out : \$out, $detail );
+        my $status = $call->( @_, $layout ? $out : \$out, $detail );
         Math::RiceMath::Orbit::Error->throw($detail) if $status;
         return $layout ? { map { $_ => $out->$_() } @{$fields} } : $out;
     };
