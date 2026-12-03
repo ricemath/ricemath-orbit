@@ -75,18 +75,28 @@ close $pod or croak "Cannot close $module: $!";
 for my $name ( sort keys %wanted ) {
     like( $text, qr/^=item[^\n]*\b\Q$name\E\(/xms, "$name has POD" );
 }
-my $detail = Math::RiceMath::Orbit::FFI::Detail->new(code => 5, set => 31,
-    expected => 2, found => 3, index => 4, expected_value => 0.5, found_value => 1.5);
-my $fault = dies(sub { Math::RiceMath::Orbit::Error->throw($detail) });
-isa_ok($fault, ['Math::RiceMath::Orbit::Error::Panic']);
-is([map { $fault->$_() } qw(position expected found index expected_value found_value)],
-    [undef, 2, 3, 4, 0.5, 1.5], 'kind-only status and validity mask');
+my $detail = Math::RiceMath::Orbit::FFI::Detail->new(
+    code           => 5,
+    set            => 31,
+    expected       => 2,
+    found          => 3,
+    index          => 4,
+    expected_value => 0.5,
+    found_value    => 1.5
+);
+my $fault = dies( sub { Math::RiceMath::Orbit::Error->throw($detail) } );
+isa_ok( $fault, ['Math::RiceMath::Orbit::Error::Panic'] );
+is( [ map { $fault->$_() } qw(position expected found index expected_value found_value) ],
+    [ undef, 2, 3, 4, 0.5, 1.5 ],
+    'kind-only status and validity mask'
+);
 my $missing = q{eval { require Math::RiceMath::Orbit }; my $e = $@;
     exit(ref($e) eq 'Math::RiceMath::Orbit::Error::LibraryNotFound'
         && "$e" =~ /RICEMATH_ORBIT_LIB/ && "$e" =~ /target.*release/ ? 0 : 1);};
 {
     local $ENV{RICEMATH_ORBIT_LIB} = '/nonexistent/ricemath-orbit-test-library';
-    is(system($^X, '-Iperl/lib', '-e', $missing), 0, 'missing override names both lookup places');
+    is( system( $^X, '-Iperl/lib', '-e', $missing ),
+        0, 'missing override names both lookup places' );
 }
 done_testing();
 1;
