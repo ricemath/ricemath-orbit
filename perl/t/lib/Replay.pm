@@ -155,12 +155,16 @@ sub take_argument {
 sub arguments {
     my ($row) = @_;
     my ( undef, $input_shapes, undef, $integers ) = @{ $table{ $row->{name} } };
-    my @values = @{ $row->{inputs} };
+    my @values      = @{ $row->{inputs} };
+    my @input_types = split /[ ]/xms, $input_shapes;
+    my $width       = 0;
+    $width += $_ eq 's' ? 1 : $_ eq 'Vector' ? 3 : 6 for @input_types;
+    croak 'Wrong flat argument count' if @values != $width;
     for my $position ( @{$integers} ) {
         croak 'Noninteger option' if $values[$position] != int $values[$position];
         $values[$position] = int $values[$position];
     }
-    my @args = map { take_argument( $_, \@values ) } split /[ ]/xms, $input_shapes;
+    my @args = map { take_argument( $_, \@values ) } @input_types;
     croak 'Wrong flat argument count' if @values;
     return @args;
 }
