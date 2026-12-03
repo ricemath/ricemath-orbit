@@ -55,7 +55,10 @@ impl Wide for f64 {
     }
 }
 impl Wide for f32 {
-    #[expect(clippy::cast_possible_truncation, reason = "the f32 form rounds each argument")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the f32 form rounds each argument"
+    )]
     fn arg(x: f64) -> Self {
         x as f32
     }
@@ -75,7 +78,11 @@ fn take<T: Wide, const N: usize>(args: &[f64]) -> Result<[T; N], Fault> {
 
 fn whole(x: f64) -> Result<u32, Fault> {
     if x.fract() == 0.0 && (0.0..=f64::from(u32::MAX)).contains(&x) {
-        #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "range checked")]
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "range checked"
+        )]
         return Ok(x as u32);
     }
     bad("a count must be a whole number of u32")
@@ -112,41 +119,129 @@ pub fn call<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
     }
     let one = |v: T| [v];
     match function {
-        0 => run!(args, out, anomaly::true_from_eccentric, [eccentric_anomaly, e], one),
-        1 => run!(args, out, anomaly::eccentric_from_true, [true_anomaly, e], one),
-        2 => run!(args, out, anomaly::mean_from_eccentric, [eccentric_anomaly, e], one),
-        3 => run!(args, out, anomaly::true_from_hyperbolic, [hyperbolic_anomaly, e], one),
-        4 => run!(args, out, anomaly::hyperbolic_from_true, [true_anomaly, e], one),
-        5 => run!(args, out, anomaly::mean_from_hyperbolic, [hyperbolic_anomaly, e], one),
-        6 => run!(args, out, kepler::eccentric_from_mean, [mean_anomaly, e], one),
-        7 => run!(args, out, kepler::hyperbolic_from_mean, [mean_anomaly, e], one),
-        8 => run!(args, out, kepler::true_from_parabolic_mean, [mean_anomaly], one),
-        9 => run!(args, out, kepler::parabolic_mean_from_true, [true_anomaly], one),
+        0 => run!(
+            args,
+            out,
+            anomaly::true_from_eccentric,
+            [eccentric_anomaly, e],
+            one
+        ),
+        1 => run!(
+            args,
+            out,
+            anomaly::eccentric_from_true,
+            [true_anomaly, e],
+            one
+        ),
+        2 => run!(
+            args,
+            out,
+            anomaly::mean_from_eccentric,
+            [eccentric_anomaly, e],
+            one
+        ),
+        3 => run!(
+            args,
+            out,
+            anomaly::true_from_hyperbolic,
+            [hyperbolic_anomaly, e],
+            one
+        ),
+        4 => run!(
+            args,
+            out,
+            anomaly::hyperbolic_from_true,
+            [true_anomaly, e],
+            one
+        ),
+        5 => run!(
+            args,
+            out,
+            anomaly::mean_from_hyperbolic,
+            [hyperbolic_anomaly, e],
+            one
+        ),
+        6 => run!(
+            args,
+            out,
+            kepler::eccentric_from_mean,
+            [mean_anomaly, e],
+            one
+        ),
+        7 => run!(
+            args,
+            out,
+            kepler::hyperbolic_from_mean,
+            [mean_anomaly, e],
+            one
+        ),
+        8 => run!(
+            args,
+            out,
+            kepler::true_from_parabolic_mean,
+            [mean_anomaly],
+            one
+        ),
+        9 => run!(
+            args,
+            out,
+            kepler::parabolic_mean_from_true,
+            [true_anomaly],
+            one
+        ),
         10 => run!(args, out, kepler::true_from_mean, [mean_anomaly, e], one),
         11 => run!(args, out, stumpff::stumpff_c2, [psi], one),
         12 => run!(args, out, stumpff::stumpff_c3, [psi], one),
         20 => run!(args, out, j2::j2_rates, [a, e, i, mu, j2, r_eq], |v| {
             [v.raan_dot, v.argp_dot, v.mean_anomaly_dot]
         }),
-        21 => run!(args, out, maneuver::hohmann, [r1, r2, mu], |v| [v.dv1, v.dv2, v.tof]),
+        21 => run!(args, out, maneuver::hohmann, [r1, r2, mu], |v| [
+            v.dv1, v.dv2, v.tof
+        ]),
         22 => run!(args, out, maneuver::bielliptic, [r1, rb, r2, mu], |v| {
             [v.dv1, v.dv2, v.dv3, v.tof]
         }),
         23 => run!(args, out, maneuver::plane_change, [v, angle], one),
-        24 => run!(args, out, maneuver::combined_plane_change, [v1, v2, angle], one),
-        26 => run!(args, out, j2::sun_synchronous_inclination, [a, e, raan_dot, mu, j2, r_eq], one),
+        24 => run!(
+            args,
+            out,
+            maneuver::combined_plane_change,
+            [v1, v2, angle],
+            one
+        ),
+        26 => run!(
+            args,
+            out,
+            j2::sun_synchronous_inclination,
+            [a, e, raan_dot, mu, j2, r_eq],
+            one
+        ),
         37 => run!(args, out, j2::nodal_period, [a, e, i, mu, j2, r_eq], one),
         38 => run!(args, out, j2::apsidal_period, [a, e, i, mu, j2, r_eq], one),
-        39 => run!(args, out, j2::sun_synchronous_semi_major_axis, [e, i, raan_dot, mu, j2, r_eq], one),
+        39 => run!(
+            args,
+            out,
+            j2::sun_synchronous_semi_major_axis,
+            [e, i, raan_dot, mu, j2, r_eq],
+            one
+        ),
         40 => run!(args, out, kepler::time_of_flight, [p, e, nu1, nu2, mu], one),
         41 => run!(args, out, kepler::true_at_time, [p, e, nu0, dt, mu], one),
         45 => run!(args, out, maneuver::departure_delta_v, [r, v_inf, mu], one),
         46 => {
             let [r, phase, revs, mu] = exact::<4>(args)?;
             let result = maneuver::phasing(T::arg(r), T::arg(phase), whole(revs)?, T::arg(mu));
-            emit(out, result, &["r", "phase", "revs", "mu"], |v| [v.dv1, v.dv2, v.tof])
+            emit(out, result, &["r", "phase", "revs", "mu"], |v| {
+                [v.dv1, v.dv2, v.tof]
+            })
         }
-        47 => run!(args, out, maneuver::rendezvous_phase_angle, [r1, r2, mu], one),
+        47 => run!(
+            args,
+            out,
+            maneuver::rendezvous_phase_angle,
+            [r1, r2, mu],
+            one
+        ),
         _ if usize::try_from(function).is_ok_and(|n| n < FUNCTION_NAMES.len()) => {
             bad("the function is not added yet")
         }
@@ -190,7 +285,10 @@ fn with<R>(f: impl FnOnce(&mut State) -> R) -> R {
     STATE.with(|s| f(&mut s.borrow_mut()))
 }
 
-#[expect(clippy::cast_possible_truncation, reason = "a WebAssembly address has 32 bits")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "a WebAssembly address has 32 bits"
+)]
 fn address<T>(ptr: *const T) -> u32 {
     ptr as usize as u32
 }
@@ -311,39 +409,145 @@ mod tests {
         let incl = vec![7000.0, 0.01, 1.99e-7, MU, 1.08e-3, 6378.0];
         let [sa, si, sr] = [x(sun[0]), x(sun[1]), x(sun[2])];
         vec![
-            (0, vec![0.5, 0.3], one(anomaly::true_from_eccentric(x(0.5), x(0.3)))),
-            (1, vec![0.5, 0.3], one(anomaly::eccentric_from_true(x(0.5), x(0.3)))),
-            (2, vec![0.5, 0.3], one(anomaly::mean_from_eccentric(x(0.5), x(0.3)))),
-            (3, vec![0.5, 1.5], one(anomaly::true_from_hyperbolic(x(0.5), x(1.5)))),
-            (4, vec![0.5, 1.5], one(anomaly::hyperbolic_from_true(x(0.5), x(1.5)))),
-            (5, vec![0.5, 1.5], one(anomaly::mean_from_hyperbolic(x(0.5), x(1.5)))),
-            (6, vec![0.5, 0.3], one(kepler::eccentric_from_mean(x(0.5), x(0.3)))),
-            (7, vec![0.5, 1.5], one(kepler::hyperbolic_from_mean(x(0.5), x(1.5)))),
+            (
+                0,
+                vec![0.5, 0.3],
+                one(anomaly::true_from_eccentric(x(0.5), x(0.3))),
+            ),
+            (
+                1,
+                vec![0.5, 0.3],
+                one(anomaly::eccentric_from_true(x(0.5), x(0.3))),
+            ),
+            (
+                2,
+                vec![0.5, 0.3],
+                one(anomaly::mean_from_eccentric(x(0.5), x(0.3))),
+            ),
+            (
+                3,
+                vec![0.5, 1.5],
+                one(anomaly::true_from_hyperbolic(x(0.5), x(1.5))),
+            ),
+            (
+                4,
+                vec![0.5, 1.5],
+                one(anomaly::hyperbolic_from_true(x(0.5), x(1.5))),
+            ),
+            (
+                5,
+                vec![0.5, 1.5],
+                one(anomaly::mean_from_hyperbolic(x(0.5), x(1.5))),
+            ),
+            (
+                6,
+                vec![0.5, 0.3],
+                one(kepler::eccentric_from_mean(x(0.5), x(0.3))),
+            ),
+            (
+                7,
+                vec![0.5, 1.5],
+                one(kepler::hyperbolic_from_mean(x(0.5), x(1.5))),
+            ),
             (8, vec![0.5], one(kepler::true_from_parabolic_mean(x(0.5)))),
             (9, vec![0.5], one(kepler::parabolic_mean_from_true(x(0.5)))),
-            (10, vec![0.5, 0.3], one(kepler::true_from_mean(x(0.5), x(0.3)))),
+            (
+                10,
+                vec![0.5, 0.3],
+                one(kepler::true_from_mean(x(0.5), x(0.3))),
+            ),
             (11, vec![0.5], one(stumpff::stumpff_c2(x(0.5)))),
             (12, vec![0.5], one(stumpff::stumpff_c3(x(0.5)))),
-            (20, six.clone(), [r.raan_dot, r.argp_dot, r.mean_anomaly_dot].map(Float::to_f64).to_vec()),
-            (21, vec![7000.0, 42000.0, MU], [h.dv1, h.dv2, h.tof].map(Float::to_f64).to_vec()),
-            (22, vec![7000.0, 90000.0, 42000.0, MU], [b.dv1, b.dv2, b.dv3, b.tof].map(Float::to_f64).to_vec()),
-            (23, vec![7.5, 0.1], one(maneuver::plane_change(x(7.5), x(0.1)))),
-            (24, vec![7.5, 3.0, 0.1], one(maneuver::combined_plane_change(x(7.5), x(3.0), x(0.1)))),
-            (26, incl, one(j2::sun_synchronous_inclination(a, e, sr, mu, jj, req))),
+            (
+                20,
+                six.clone(),
+                [r.raan_dot, r.argp_dot, r.mean_anomaly_dot]
+                    .map(Float::to_f64)
+                    .to_vec(),
+            ),
+            (
+                21,
+                vec![7000.0, 42000.0, MU],
+                [h.dv1, h.dv2, h.tof].map(Float::to_f64).to_vec(),
+            ),
+            (
+                22,
+                vec![7000.0, 90000.0, 42000.0, MU],
+                [b.dv1, b.dv2, b.dv3, b.tof].map(Float::to_f64).to_vec(),
+            ),
+            (
+                23,
+                vec![7.5, 0.1],
+                one(maneuver::plane_change(x(7.5), x(0.1))),
+            ),
+            (
+                24,
+                vec![7.5, 3.0, 0.1],
+                one(maneuver::combined_plane_change(x(7.5), x(3.0), x(0.1))),
+            ),
+            (
+                26,
+                incl,
+                one(j2::sun_synchronous_inclination(a, e, sr, mu, jj, req)),
+            ),
             (37, six.clone(), one(j2::nodal_period(a, e, i, mu, jj, req))),
-            (38, six.clone(), one(j2::apsidal_period(a, e, i, mu, jj, req))),
-            (39, sun, one(j2::sun_synchronous_semi_major_axis(sa, si, sr, mu, jj, req))),
-            (40, vec![7000.0, 0.1, 0.0, 1.0, MU], one(kepler::time_of_flight(x(7000.0), x(0.1), x(0.0), x(1.0), mu))),
-            (41, vec![7000.0, 0.1, 0.1, 100.0, MU], one(kepler::true_at_time(x(7000.0), x(0.1), x(0.1), x(100.0), mu))),
-            (45, vec![7000.0, 2.0, MU], one(maneuver::departure_delta_v(x(7000.0), x(2.0), mu))),
-            (46, vec![7000.0, 0.5, 2.0, MU], [ph.dv1, ph.dv2, ph.tof].map(Float::to_f64).to_vec()),
-            (47, vec![7000.0, 42000.0, MU], one(maneuver::rendezvous_phase_angle(x(7000.0), x(42000.0), mu))),
+            (
+                38,
+                six.clone(),
+                one(j2::apsidal_period(a, e, i, mu, jj, req)),
+            ),
+            (
+                39,
+                sun,
+                one(j2::sun_synchronous_semi_major_axis(sa, si, sr, mu, jj, req)),
+            ),
+            (
+                40,
+                vec![7000.0, 0.1, 0.0, 1.0, MU],
+                one(kepler::time_of_flight(
+                    x(7000.0),
+                    x(0.1),
+                    x(0.0),
+                    x(1.0),
+                    mu,
+                )),
+            ),
+            (
+                41,
+                vec![7000.0, 0.1, 0.1, 100.0, MU],
+                one(kepler::true_at_time(
+                    x(7000.0),
+                    x(0.1),
+                    x(0.1),
+                    x(100.0),
+                    mu,
+                )),
+            ),
+            (
+                45,
+                vec![7000.0, 2.0, MU],
+                one(maneuver::departure_delta_v(x(7000.0), x(2.0), mu)),
+            ),
+            (
+                46,
+                vec![7000.0, 0.5, 2.0, MU],
+                [ph.dv1, ph.dv2, ph.tof].map(Float::to_f64).to_vec(),
+            ),
+            (
+                47,
+                vec![7000.0, 42000.0, MU],
+                one(maneuver::rendezvous_phase_angle(x(7000.0), x(42000.0), mu)),
+            ),
         ]
     }
 
     fn same_bits(want: &[f64], got: &[f64]) {
         assert_eq!(want.len(), got.len());
-        assert!(want.iter().zip(got).all(|(w, g)| w.to_bits() == g.to_bits()));
+        assert!(
+            want.iter()
+                .zip(got)
+                .all(|(w, g)| w.to_bits() == g.to_bits())
+        );
     }
 
     #[test]
@@ -372,8 +576,12 @@ mod tests {
             assert_eq!(status, code);
             assert_eq!(got, Vec::<f64>::new());
             let d = with(|s| *s.error);
-            let text: Vec<u8> =
-                d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+            let text: Vec<u8> = d
+                .field
+                .iter()
+                .take_while(|c| **c != 0)
+                .map(|c| c.to_ne_bytes()[0])
+                .collect();
             assert_eq!(text, field.as_bytes());
         }
         assert_eq!(run_args(21, &[-1.0, 2.0, 3.0], true).0, 257);
@@ -404,7 +612,10 @@ mod tests {
     fn function_names_match_the_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
         let starts = ["one!(", "two!(", "many!(", "structured!("];
-        let exports = source.lines().filter(|l| starts.iter().any(|p| l.starts_with(p))).count()
+        let exports = source
+            .lines()
+            .filter(|l| starts.iter().any(|p| l.starts_with(p)))
+            .count()
             + source
                 .lines()
                 .filter(|l| l.starts_with("lambert_export!(") && l.contains("f64"))
