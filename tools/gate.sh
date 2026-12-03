@@ -228,7 +228,7 @@ while IFS= read -r -d '' f; do
 done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-perl -e '
+find perl -type f -print0 | xargs -0 perl -e '
   use strict;
   use warnings;
   my $bad = 0;
@@ -241,8 +241,7 @@ perl -e '
     close ARGV if eof;
   }
   exit $bad;
-' perl/.perlcriticrc perl/.perltidyrc perl/MANIFEST \
-  $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+'
 if have perlcritic; then
   perlcritic --profile perl/.perlcriticrc perl
 fi
