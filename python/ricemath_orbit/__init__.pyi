@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from enum import IntEnum
 
 __version__: str
+__all__: list[str]
 
 @dataclass(frozen=True)
 class Hohmann:
