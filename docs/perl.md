@@ -132,8 +132,11 @@ use strict;
 use warnings;
 use FindBin qw($Bin);
 use lib "$Bin/../lib";
-use Math::RiceMath::Orbit
-    qw(true_from_mean true_from_mean_f32 classical_to_state propagate hohmann lambert eccentric_from_true);
+# Load at runtime so perl -c works before optional dependencies are installed.
+require Math::RiceMath::Orbit;
+Math::RiceMath::Orbit->import(
+    qw(true_from_mean true_from_mean_f32 classical_to_state propagate hohmann lambert eccentric_from_true)
+);
 
 my $mu = 398600.4418;
 
