@@ -788,43 +788,68 @@ def s_sun_synchronous_inclination(a: mpf, e: mpf, rate: mpf, *body: mpf) -> mpf:
 # Section: route X (float64).
 
 
+def _x_true_from_eccentric(a: list[float]) -> float:
+    E, e = a
+    nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E / 2), np.sqrt(1 - e) * np.cos(E / 2))
+    return float(nu + 2 * np.pi * np.round((E - nu) / (2 * np.pi)))
+
+
+def _x_eccentric_from_true(a: list[float]) -> float:
+    nu, e = a
+    E = 2 * np.arctan2(np.sqrt(1 - e) * np.sin(nu / 2), np.sqrt(1 + e) * np.cos(nu / 2))
+    return float(E + 2 * np.pi * np.round((nu - E) / (2 * np.pi)))
+
+
+def _x_true_from_hyperbolic(a: list[float]) -> float:
+    H, e = a
+    return float(2 * np.arctan(np.sqrt((e + 1) / (e - 1)) * np.tanh(H / 2)))
+
+
+def _x_hyperbolic_from_true(a: list[float]) -> float:
+    nu, e = a
+    return float(2 * np.arctanh(np.sqrt((e - 1) / (e + 1)) * np.tan(nu / 2)))
+
+
+def _x_combined_plane_change(a: list[float]) -> float:
+    v1, v2, t = a
+    return float(np.sqrt(v1 * v1 + v2 * v2 - 2 * v1 * v2 * np.cos(t)))
+
+
+def _x_parabolic_mean_from_true(a: list[float]) -> float:
+    d = np.tan(a[0] / 2)
+    return float(d + d**3 / 3)
+
+
+def _x_true_from_parabolic_mean(a: list[float]) -> float:
+    m = a[0]
+    d = optimize.brentq(lambda x: x + x**3 / 3 - m, -abs(m) - 2, abs(m) + 2)
+    return float(2 * np.arctan(d))
+
+
+_X_SCALAR = {
+    "true_from_eccentric": _x_true_from_eccentric,
+    "eccentric_from_true": _x_eccentric_from_true,
+    "mean_from_eccentric": lambda a: float(a[0] - a[1] * np.sin(a[0])),
+    "true_from_hyperbolic": _x_true_from_hyperbolic,
+    "hyperbolic_from_true": _x_hyperbolic_from_true,
+    "mean_from_hyperbolic": lambda a: float(a[1] * np.sinh(a[0]) - a[0]),
+    "stumpff_c2": lambda a: x_stumpff(a[0], 2),
+    "stumpff_c3": lambda a: x_stumpff(a[0], 3),
+    "plane_change": lambda a: float(2 * a[0] * np.sin(a[1] / 2)),
+    "combined_plane_change": _x_combined_plane_change,
+    "parabolic_mean_from_true": _x_parabolic_mean_from_true,
+    "true_from_parabolic_mean": _x_true_from_parabolic_mean,
+}
+
+
 def x_scalar(name: str, args: Sequence[float]) -> float | None:
     """Numpy float64 of the textbook forms of the scalar functions."""
     a = [float(x) for x in args]
+    fn = _X_SCALAR.get(name)
+    if fn is None:
+        return None
     with np.errstate(all="ignore"):
-        if name == "true_from_eccentric":
-            E, e = a
-            nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E / 2), np.sqrt(1 - e) * np.cos(E / 2))
-            return float(nu + 2 * np.pi * np.round((E - nu) / (2 * np.pi)))
-        if name == "eccentric_from_true":
-            nu, e = a
-            E = 2 * np.arctan2(np.sqrt(1 - e) * np.sin(nu / 2), np.sqrt(1 + e) * np.cos(nu / 2))
-            return float(E + 2 * np.pi * np.round((nu - E) / (2 * np.pi)))
-        if name == "mean_from_eccentric":
-            return float(a[0] - a[1] * np.sin(a[0]))
-        if name == "true_from_hyperbolic":
-            H, e = a
-            return float(2 * np.arctan(np.sqrt((e + 1) / (e - 1)) * np.tanh(H / 2)))
-        if name == "hyperbolic_from_true":
-            nu, e = a
-            return float(2 * np.arctanh(np.sqrt((e - 1) / (e + 1)) * np.tan(nu / 2)))
-        if name == "mean_from_hyperbolic":
-            return float(a[1] * np.sinh(a[0]) - a[0])
-        if name in ("stumpff_c2", "stumpff_c3"):
-            return x_stumpff(a[0], 2 if name == "stumpff_c2" else 3)
-        if name == "plane_change":
-            return float(2 * a[0] * np.sin(a[1] / 2))
-        if name == "combined_plane_change":
-            v1, v2, t = a
-            return float(np.sqrt(v1 * v1 + v2 * v2 - 2 * v1 * v2 * np.cos(t)))
-        if name == "parabolic_mean_from_true":
-            d = np.tan(a[0] / 2)
-            return float(d + d**3 / 3)
-        if name == "true_from_parabolic_mean":
-            m = a[0]
-            d = optimize.brentq(lambda x: x + x**3 / 3 - m, -abs(m) - 2, abs(m) + 2)
-            return float(2 * np.arctan(d))
-    return None
+        return fn(a)
 
 
 def x_stumpff(psi: float, which: int) -> float:
@@ -840,46 +865,61 @@ def x_stumpff(psi: float, which: int) -> float:
     return 0.5 if which == 2 else 1 / 6
 
 
+def _x_eccentric_from_mean(a: list[float]) -> float | None:
+    M, e = a
+    return optimize.brentq(lambda E: E - e * math.sin(E) - M, M - 1.1, M + 1.1, xtol=1e-300)
+
+
+def _x_hyperbolic_from_mean(a: list[float]) -> float | None:
+    M, e = a
+    if abs(M) > 1e300:
+        return None
+    hi = abs(M) / (e - 1) if e > 1 + 1e-3 else 1e3
+    hi = min(hi, 800.0)
+
+    def f(H: float) -> float:
+        return e * math.sinh(H) - H - abs(M)
+
+    if f(hi) < 0:
+        return None
+    return math.copysign(optimize.brentq(f, 0.0, hi, xtol=1e-300), M)
+
+
+def _x_universal_anomaly(a: list[float]) -> float | None:
+    r0, rv0, alpha, dt, mu = a
+
+    def t(chi: float) -> float:
+        psi = alpha * chi * chi
+        return (
+            rv0 / math.sqrt(mu) * chi**2 * x_stumpff(psi, 2)
+            + (1 - alpha * r0) * chi**3 * x_stumpff(psi, 3)
+            + r0 * chi
+            - math.sqrt(mu) * dt
+        )
+
+    if dt == 0:
+        return 0.0
+    hi = math.sqrt(mu) * dt / r0
+    for _ in range(200):
+        if t(hi) * math.copysign(1, dt) >= 0:
+            break
+        hi *= 2
+    return optimize.brentq(t, 0.0, hi, xtol=1e-300)
+
+
+_X_SOLVE = {
+    "eccentric_from_mean": _x_eccentric_from_mean,
+    "hyperbolic_from_mean": _x_hyperbolic_from_mean,
+    "universal_anomaly": _x_universal_anomaly,
+}
+
+
 def x_solve(name: str, args: Sequence[float]) -> float | None:
     """scipy.optimize.brentq of the Kepler equations in float64."""
-    a = [float(x) for x in args]
-    if name == "eccentric_from_mean":
-        M, e = a
-        return optimize.brentq(lambda E: E - e * math.sin(E) - M, M - 1.1, M + 1.1, xtol=1e-300)
-    if name == "hyperbolic_from_mean":
-        M, e = a
-        if abs(M) > 1e300:
-            return None
-        hi = abs(M) / (e - 1) if e > 1 + 1e-3 else 1e3
-        hi = min(hi, 800.0)
-
-        def f(H: float) -> float:
-            return e * math.sinh(H) - H - abs(M)
-
-        if f(hi) < 0:
-            return None
-        return math.copysign(optimize.brentq(f, 0.0, hi, xtol=1e-300), M)
-    if name == "universal_anomaly":
-        r0, rv0, alpha, dt, mu = a
-
-        def t(chi: float) -> float:
-            psi = alpha * chi * chi
-            return (
-                rv0 / math.sqrt(mu) * chi**2 * x_stumpff(psi, 2)
-                + (1 - alpha * r0) * chi**3 * x_stumpff(psi, 3)
-                + r0 * chi
-                - math.sqrt(mu) * dt
-            )
-
-        if dt == 0:
-            return 0.0
-        hi = math.sqrt(mu) * dt / r0
-        for _ in range(200):
-            if t(hi) * math.copysign(1, dt) >= 0:
-                break
-            hi *= 2
-        return optimize.brentq(t, 0.0, hi, xtol=1e-300)
-    return None
+    fn = _X_SOLVE.get(name)
+    if fn is None:
+        return None
+    return fn([float(x) for x in args])
 
 
 def x_propagate(r: Sequence[float], v: Sequence[float], dt: float, mu: float) -> dict | None:

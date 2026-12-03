@@ -161,12 +161,10 @@ class Gen:
         variant: str,
         a: list[float],
         error: str,
-        o: object = None,
-        scale: object = None,
-        k: object = None,
-        x: float | None = None,
+        *vals: object,
     ) -> None:
-        """Add one row."""
+        """Add one row; vals are the optional (o, scale, k, x), missing ones are None."""
+        o, scale, k, x = (*vals, None, None, None, None)[:4]
         cols = [text(v) for v in a] + ["-"] * (8 - len(a))
         self.rows.append(
             [
