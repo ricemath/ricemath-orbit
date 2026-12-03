@@ -4,3 +4,4 @@ Verify calls, errors, declaration parity, then run the project gate.
 ABI inspection complete: 55 functions; runtime name lookup, flat raw calls, structured named calls.
 - 2026-12-03T11:35:45Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-fc4a22ac3b354267851c91eadf8ff69a.md.
 Wrapper and hand-written declarations added; next check JavaScript lint and build the WASM module.
+Focused Node checks pass: core 0.1.0, 0.5, 5; error 513 invalid_input e; 56 declared/runtime members; both precisions and all source forms, frozen records, memory growth pass.
