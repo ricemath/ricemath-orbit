@@ -8,3 +8,4 @@ Edge checks passed: Error.pm name, zero-exit POD warnings/errors, nonzero status
 - 2026-12-03T14:29:01Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-e67165bfa8f64ca89ec3054e1babcd83.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/Orbit.pm, perl/t/00-dist.t, tools/gate.sh.
 Scope review confirms six dist files, appended gate block, one AGENTS item, and required worker notes only; existing tracked text has no deletions. Full gate passed Rust/no_std/C checks and is running Go checks.
 First gate stopped at Go staticcheck: default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache.
+All four Perl gate steps pass with real dependencies: syntax/POD, critic, tidy, and 11 assertions in 0.17 s. Full rerun remains in existing cross-language checks using writable caches.
