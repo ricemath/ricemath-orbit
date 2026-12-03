@@ -3,13 +3,13 @@
 from concurrent.futures import ThreadPoolExecutor
 
 import ricemath_orbit as orbit
-from test_replay import arguments, read_replay
+from test_replay import ReplayRow, arguments, read_replay
 
 # The C library has no state, each call makes its own output and detail struct,
 # and ctypes releases the interpreter lock during the call, so calls may overlap.
 
 
-def call(row) -> tuple:
+def call(row: ReplayRow) -> tuple:
     """Call one row once; return the value, or the error class, status and name."""
     name = row.name + ("_f32" if row.precision == "f32" else "")
     try:
