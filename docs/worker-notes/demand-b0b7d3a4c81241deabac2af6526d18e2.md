@@ -5,3 +5,4 @@ Build the import-free wasm module and run the declared project gate.
 - 2026-12-03T10:40:37Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-b0b7d3a4c81241deabac2af6526d18e2.md.
 Added tests for all 28 calls in both precisions, both Lambert directions and multi-revolution branches; checking the expected base failure.
 Confirmed both new tests fail on the base with status 100. Implemented dispatch and documented all numbers; resolving formatting and lint checks next.
+Focused tests pass: all six tests, including every new call in f64 and f32, complete in 0.01 seconds. Building wasm and checking clippy.

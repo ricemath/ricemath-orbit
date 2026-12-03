@@ -291,29 +291,29 @@ fn state_record<T>([a, b, c, d, e, f]: [T; 6]) -> OrbitState<T> {
 }
 
 #[rustfmt::skip]
-fn call_remaining<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let one = |v: T| [v];
     match function {
-        13..=18 | 28..=29 => call_records::<T>(function, args, out),
+        13..=18 | 28..=29 => call_records::<T>(function, inputs, out),
         19 => {
-            let [a,b,c,d,e,f,dt,mu] = take::<T,8>(args)?;
+            let [a,b,c,d,e,f,dt,mu] = take::<T,8>(inputs)?;
             emit(out, propagate(state_record([a,b,c,d,e,f]),dt,mu), &["state","dt","mu"], state_fields)
         }
-        25 => run!(args,out,propagate::universal_anomaly,[r0,rv0,alpha,dt,mu],one),
-        27 | 42..=44 => call_lambert::<T>(function,args,out),
-        30 => run!(args,out,classical::flight_path_angle,[e,nu],one),
-        31 => run!(args,out,classical::radius_at_true,[p,e,nu],one),
-        32 => run!(args,out,classical::speed_at_true,[p,e,nu,mu],one),
-        33 => run!(args,out,classical::true_at_radius,[p,e,r],one),
-        34 => run!(args,out,equinoctial::mean_longitude_from_true,[f,g,true_longitude],one),
-        35 => run!(args,out,equinoctial::eccentric_longitude_from_mean,[f,g,mean_longitude],one),
-        36 => run!(args,out,equinoctial::true_longitude_from_mean,[f,g,mean_longitude],one),
+        25 => run!(inputs,out,propagate::universal_anomaly,[r0,rv0,alpha,dt,mu],one),
+        27 | 42..=44 => call_lambert::<T>(function,inputs,out),
+        30 => run!(inputs,out,classical::flight_path_angle,[e,nu],one),
+        31 => run!(inputs,out,classical::radius_at_true,[p,e,nu],one),
+        32 => run!(inputs,out,classical::speed_at_true,[p,e,nu,mu],one),
+        33 => run!(inputs,out,classical::true_at_radius,[p,e,r],one),
+        34 => run!(inputs,out,equinoctial::mean_longitude_from_true,[f,g,true_longitude],one),
+        35 => run!(inputs,out,equinoctial::eccentric_longitude_from_mean,[f,g,mean_longitude],one),
+        36 => run!(inputs,out,equinoctial::true_longitude_from_mean,[f,g,mean_longitude],one),
         48 => {
-            let [p,e,i,raan,argp,nu,dt,mu,j2,r_eq] = take::<T,10>(args)?;
+            let [p,e,i,raan,argp,nu,dt,mu,j2,r_eq] = take::<T,10>(inputs)?;
             emit(out,propagate::propagate_j2_secular(classical_record([p,e,i,raan,argp,nu]),dt,mu,j2,r_eq),
                 &["elements","dt","mu","j2","r_eq"],classical_fields)
         }
-        49..=54 => call_vector::<T>(function,args,out),
+        49..=54 => call_vector::<T>(function,inputs,out),
         _ => bad("unknown function number"),
     }
 }
@@ -793,7 +793,7 @@ mod tests {
                 for bad_args in [&args[..args.len() - 1], &[args.as_slice(), &[0.0]].concat()] {
                     let (status, got) = run_args(n, bad_args, f32_form);
                     assert_eq!(status, 100);
-                    assert!(got.is_empty());
+                    assert_eq!(got, Vec::<f64>::new());
                 }
             }
         }
@@ -816,7 +816,7 @@ mod tests {
             ] {
                 let (status, got) = run_args(n, &args, f32_form);
                 assert_eq!(status, code);
-                assert!(got.is_empty());
+                assert_eq!(got, Vec::<f64>::new());
                 let d = with(|s| *s.error);
                 let text: Vec<u8> = d
                     .field
