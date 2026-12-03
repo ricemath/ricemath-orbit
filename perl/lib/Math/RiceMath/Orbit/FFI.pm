@@ -8,9 +8,8 @@ use File::Spec;
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record;
 use Math::RiceMath::Orbit::Error;
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
-    package Math::RiceMath::Orbit::FFI::Detail;
+## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
+package Math::RiceMath::Orbit::FFI::Detail {
     FFI::Platypus::Record::record_layout_1(
         'sint32'      => 'code',
         'uint32'      => 'set',
@@ -23,35 +22,29 @@ use Math::RiceMath::Orbit::Error;
         'string(128)' => 'reason'
     );
 }
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
-    package Math::RiceMath::Orbit::FFI::Hohmann;
+## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
+package Math::RiceMath::Orbit::FFI::Hohmann {
     FFI::Platypus::Record::record_layout_1( map { ( 'double' => $_ ) } qw(dv1 dv2 tof) );
 }
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
-    package Math::RiceMath::Orbit::FFI::HohmannF32;
+## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
+package Math::RiceMath::Orbit::FFI::HohmannF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float' => $_ ) } qw(dv1 dv2 tof) );
 }
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
-    package Math::RiceMath::Orbit::FFI::Bielliptic;
+## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
+package Math::RiceMath::Orbit::FFI::Bielliptic {
     FFI::Platypus::Record::record_layout_1( map { ( 'double' => $_ ) } qw(dv1 dv2 dv3 tof) );
 }
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
-    package Math::RiceMath::Orbit::FFI::BiellipticF32;
+## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
+package Math::RiceMath::Orbit::FFI::BiellipticF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float' => $_ ) } qw(dv1 dv2 dv3 tof) );
 }
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
-    package Math::RiceMath::Orbit::FFI::Rates;
+## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
+package Math::RiceMath::Orbit::FFI::Rates {
     FFI::Platypus::Record::record_layout_1( map { ( 'double' => $_ ) }
             qw(raan_dot argp_dot mean_anomaly_dot) );
 }
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
-    package Math::RiceMath::Orbit::FFI::RatesF32;
+## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
+package Math::RiceMath::Orbit::FFI::RatesF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float' => $_ ) }
             qw(raan_dot argp_dot mean_anomaly_dot) );
 }
@@ -102,10 +95,5 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Orbit::FFI - Internal Platypus loader and C records
-
-=head1 DESCRIPTION
-
-Loads RICEMATH_ORBIT_LIB, or the repository target/release shared library.
-Uses caller-owned output and error records for every invocation. Internal API.
 
 =cut
