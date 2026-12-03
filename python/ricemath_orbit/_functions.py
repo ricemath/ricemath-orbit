@@ -1,10 +1,12 @@
 """Table-driven bindings with immutable results and per-call storage."""
 
+import ast
 import ctypes as c
 from collections.abc import Callable
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
+from pathlib import Path
 
 from ._errors import ERRORS, OrbitError, check
 from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
@@ -60,14 +62,15 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
     return invoke
 
 
+PUBLIC = {
+    node.name
+    for node in ast.parse(Path(__file__).with_name("__init__.pyi").read_text()).body
+    if isinstance(node, ast.FunctionDef)
+}
 FUNCTIONS = {
     name: factory(name, params, output)
     for name, (params, output) in DECLARATIONS.items()
-    if name.removesuffix("_f32") not in {"universal_anomaly", "lambert"}
-    and all(
-        kind in (c.c_double, c.c_float, c.c_uint32)
-        for kind in PROTOTYPES["rm_orbit_" + name][0].argtypes[:-2]
-    )
+    if name in PUBLIC
 }
 EXPORTS = (
     FUNCTIONS
