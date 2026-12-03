@@ -135,6 +135,18 @@ def arguments(row: ReplayRow) -> list:
     return grouped
 
 
+def expected_status(row: ReplayRow) -> int:
+    """Translate a nested core field to its containing C argument position.
+
+    The native replay names whole record arguments, so a nested field has kind 1
+    without a position. The C API documents that field as belonging to argument 0.
+    Other codes already use logical C argument positions and remain unchanged.
+    """
+    if row.status == 1 and FUNCTIONS[row.name][0][0] == 6:
+        return row.status + 256
+    return row.status
+
+
 def compare_row(row: ReplayRow) -> str | None:
     """Call the public package once; return a diagnostic only when the row differs."""
     name = row.name + ("_f32" if row.precision == "f32" else "")
@@ -142,8 +154,7 @@ def compare_row(row: ReplayRow) -> str | None:
     try:
         result = getattr(orbit, name)(*arguments(row))
     except orbit.OrbitError as error:
-        # Some native exports include argument position; others return only the kind.
-        status = error.status if row.status >= 256 else error.kind
+        status = error.status
         field = error.name or "-"
     else:
         values = (
@@ -152,7 +163,7 @@ def compare_row(row: ReplayRow) -> str | None:
         if not isinstance(values, tuple):
             values = (values,)
         bits = ",".join(pack(">d", value).hex() for value in values) or "-"
-    actual, expected = (status, field, bits), (row.status, row.field, row.outputs)
+    actual, expected = (status, field, bits), (expected_status(row), row.field, row.outputs)
     if actual != expected:
         return f"{row.case} {row.precision} {name}: expected {expected}; got {actual}"
     return None
@@ -186,3 +197,21 @@ def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_ORBIT_RESULTS", raising=False)
     with pytest.raises(pytest.fail.Exception, match="RICEMATH_ORBIT_RESULTS"):
         read_replay()
+
+
+def test_replay_rejects_wrong_error_position(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given a nested error, when its C position changes, then comparison rejects it."""
+    rows, _ = read_replay()
+    row = next(row for row in rows if row.status == 1 and FUNCTIONS[row.name][0][0] == 6)
+    name = row.name + ("_f32" if row.precision == "f32" else "")
+    function = getattr(orbit, name)
+
+    def wrong_position(*args: object) -> object:
+        try:
+            return function(*args)
+        except orbit.OrbitError as error:
+            error.status += 256
+            raise
+
+    monkeypatch.setattr(orbit, name, wrong_position)
+    assert compare_row(row) is not None
