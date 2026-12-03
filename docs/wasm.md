@@ -11,7 +11,7 @@ codes and the detail record of the C library `capi/` (see `c-api.md`).
 | 1 | Crate, call exports, calls of `anomaly`, `j2`, `kepler`, `maneuver` (part) and `stumpff` | done |
 | 2 | The other calls | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate step: types check and fixture replay | open |
+| 4 | Gate step: types check and fixture replay | done |
 | 5 | This document in full, and the example | open |
 
 ## Module ABI
@@ -234,4 +234,30 @@ for (const run of [() => m.f64.eccentricFromMean(0, -1), () => m.f64.call('unkno
 // 100 bad_call ""
 ```
 
-For declaration parity, compare the sorted `Functions` member names with `Object.keys(m.f64).sort()`: both have 56 members (55 functions plus `call`). The same interface describes `f32`. Part 4 adds automated wrapper checks to the gate.
+For declaration parity, compare the sorted `Functions` member names with `Object.keys(m.f64).sort()`: both have 56 members (55 functions plus `call`). The same interface describes `f32`. The gate checks both precision interfaces automatically.
+
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` builds the release module for `wasm32-unknown-unknown` and copies it to
+`target/wasm/ricemath_orbit_wasm.wasm`. This step prints `SKIPPED:` when Node or the target
+is absent. It uses only the Node standard library and the existing Cargo dependencies.
+
+`wasm/tests/check-types.mjs` compares JavaScript value exports with the imported module
+and declaration value exports, checks every `Functions` member against both precision
+objects, and verifies that the package is private and has no dependencies.
+
+`wasm/examples/fixture_results.rs` includes all 20 fixture tables and calls the native
+wrapper on every row. It rejects unexpected successes, error kinds or input fields, and
+bad calls. It emits 11,269 fixture rows plus 12 vector probes derived from the first valid
+propagation state in each precision, covering all 55 function numbers. Each tab-separated
+`R` line gives precision, number, case, argument bits, result bits, status and detail field;
+the final line is `END 11281`. All floating values use 16 hexadecimal digits, including
+widened f32 values. No fixture or reference result is changed.
+
+The gate writes this output to `target/wasm/fixture_results.tsv`, then runs
+`wasm/tests/replay.mjs`. The replay checks that the module has no imports and compares
+status, detail field and every result bit, including NaNs and signed zero. It requires the
+END count and coverage of every function number in each precision, prints at most 20
+differences, and compares three named members with flat calls: `trueFromEccentric`,
+`hohmann` and `cross`. Success prints `wasm replay: 11281 fixture rows with equal bits`.
