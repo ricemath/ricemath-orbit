@@ -6,8 +6,12 @@ use Exporter qw(import);
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 require Math::RiceMath::Orbit::FFI;
-my %records = (hohmann => ['Hohmann', qw(dv1 dv2 tof)], phasing => ['Hohmann', qw(dv1 dv2 tof)],
-    bielliptic => ['Bielliptic', qw(dv1 dv2 dv3 tof)], j2_rates => ['Rates', qw(raan_dot argp_dot mean_anomaly_dot)]);
+my %records = (
+    hohmann    => [ 'Hohmann',    qw(dv1 dv2 tof) ],
+    phasing    => [ 'Hohmann',    qw(dv1 dv2 tof) ],
+    bielliptic => [ 'Bielliptic', qw(dv1 dv2 dv3 tof) ],
+    j2_rates   => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ]
+);
 my @functions = (
     [qw(true_from_eccentric rm_orbit_true_from_eccentric eccentric_anomaly e)],
     [qw(eccentric_from_true rm_orbit_eccentric_from_true true_anomaly e)],
@@ -19,7 +23,8 @@ my @functions = (
     [qw(sun_synchronous_inclination rm_orbit_sun_synchronous_inclination a e raan_dot mu j2 r_eq)],
     [qw(nodal_period rm_orbit_nodal_period a e i mu j2 r_eq)],
     [qw(apsidal_period rm_orbit_apsidal_period a e i mu j2 r_eq)],
-    [qw(sun_synchronous_semi_major_axis rm_orbit_sun_synchronous_semi_major_axis e i raan_dot mu j2 r_eq)],
+    [   qw(sun_synchronous_semi_major_axis rm_orbit_sun_synchronous_semi_major_axis e i raan_dot mu j2 r_eq)
+    ],
     [qw(eccentric_from_mean rm_orbit_eccentric_from_mean mean_anomaly e)],
     [qw(hyperbolic_from_mean rm_orbit_hyperbolic_from_mean mean_anomaly e)],
     [qw(true_from_parabolic_mean rm_orbit_true_from_parabolic_mean mean_anomaly)],
@@ -36,17 +41,19 @@ my @functions = (
     [qw(rendezvous_phase_angle rm_orbit_rendezvous_phase_angle r1 r2 mu)],
     [qw(stumpff_c2 rm_orbit_stumpff_c2 psi)],
     [qw(stumpff_c3 rm_orbit_stumpff_c3 psi)],
- );
+);
+
 for my $row (@functions) {
-    my ($name, $cname, @args) = @{$row};
-    my ($record, @fields) = @{$records{$name} // []};
-    for my $single (0, 1) {
+    my ( $name, $cname, @args ) = @{$row};
+    my ( $layout, @fields ) = @{ $layouts{$name} // [] };
+    for my $single ( 0, 1 ) {
         my $suffix = $single ? '_f32' : q{};
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        ## no critic (References::ProhibitNoStrict) -- Install only the fixed public function table.
+        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the fixed public function table.
         no strict 'refs';
-        *{$public} = Math::RiceMath::Orbit::FFI->wrapper($cname . $suffix, \@args, $single, $record, \@fields);
+        *{$public} = Math::RiceMath::Orbit::FFI->wrapper( $cname . $suffix,
+            \@args, $single, $layout, \@fields );
     }
 }
 1;
@@ -73,113 +80,59 @@ and phasing return {dv1, dv2, tof}, bielliptic {dv1, dv2, dv3, tof}, and j2_rate
 
 =over 4
 
-=item true_from_eccentric(eccentric_anomaly, e)
+=item true_from_eccentric(eccentric_anomaly, e), true_from_eccentric_f32(eccentric_anomaly, e)
 
-=item true_from_eccentric_f32(eccentric_anomaly, e)
+=item eccentric_from_true(true_anomaly, e), eccentric_from_true_f32(true_anomaly, e)
 
-=item eccentric_from_true(true_anomaly, e)
+=item mean_from_eccentric(eccentric_anomaly, e), mean_from_eccentric_f32(eccentric_anomaly, e)
 
-=item eccentric_from_true_f32(true_anomaly, e)
+=item true_from_hyperbolic(hyperbolic_anomaly, e), true_from_hyperbolic_f32(hyperbolic_anomaly, e)
 
-=item mean_from_eccentric(eccentric_anomaly, e)
+=item hyperbolic_from_true(true_anomaly, e), hyperbolic_from_true_f32(true_anomaly, e)
 
-=item mean_from_eccentric_f32(eccentric_anomaly, e)
+=item mean_from_hyperbolic(hyperbolic_anomaly, e), mean_from_hyperbolic_f32(hyperbolic_anomaly, e)
 
-=item true_from_hyperbolic(hyperbolic_anomaly, e)
+=item j2_rates(a, e, i, mu, j2, r_eq), j2_rates_f32(a, e, i, mu, j2, r_eq)
 
-=item true_from_hyperbolic_f32(hyperbolic_anomaly, e)
+=item sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq), sun_synchronous_inclination_f32(a, e, raan_dot, mu, j2, r_eq)
 
-=item hyperbolic_from_true(true_anomaly, e)
+=item nodal_period(a, e, i, mu, j2, r_eq), nodal_period_f32(a, e, i, mu, j2, r_eq)
 
-=item hyperbolic_from_true_f32(true_anomaly, e)
+=item apsidal_period(a, e, i, mu, j2, r_eq), apsidal_period_f32(a, e, i, mu, j2, r_eq)
 
-=item mean_from_hyperbolic(hyperbolic_anomaly, e)
+=item sun_synchronous_semi_major_axis(e, i, raan_dot, mu, j2, r_eq), sun_synchronous_semi_major_axis_f32(e, i, raan_dot, mu, j2, r_eq)
 
-=item mean_from_hyperbolic_f32(hyperbolic_anomaly, e)
+=item eccentric_from_mean(mean_anomaly, e), eccentric_from_mean_f32(mean_anomaly, e)
 
-=item j2_rates(a, e, i, mu, j2, r_eq)
+=item hyperbolic_from_mean(mean_anomaly, e), hyperbolic_from_mean_f32(mean_anomaly, e)
 
-=item j2_rates_f32(a, e, i, mu, j2, r_eq)
+=item true_from_parabolic_mean(mean_anomaly), true_from_parabolic_mean_f32(mean_anomaly)
 
-=item sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq)
+=item parabolic_mean_from_true(true_anomaly), parabolic_mean_from_true_f32(true_anomaly)
 
-=item sun_synchronous_inclination_f32(a, e, raan_dot, mu, j2, r_eq)
+=item true_from_mean(mean_anomaly, e), true_from_mean_f32(mean_anomaly, e)
 
-=item nodal_period(a, e, i, mu, j2, r_eq)
+=item time_of_flight(p, e, nu1, nu2, mu), time_of_flight_f32(p, e, nu1, nu2, mu)
 
-=item nodal_period_f32(a, e, i, mu, j2, r_eq)
+=item true_at_time(p, e, nu0, dt, mu), true_at_time_f32(p, e, nu0, dt, mu)
 
-=item apsidal_period(a, e, i, mu, j2, r_eq)
+=item hohmann(r1, r2, mu), hohmann_f32(r1, r2, mu)
 
-=item apsidal_period_f32(a, e, i, mu, j2, r_eq)
+=item bielliptic(r1, rb, r2, mu), bielliptic_f32(r1, rb, r2, mu)
 
-=item sun_synchronous_semi_major_axis(e, i, raan_dot, mu, j2, r_eq)
+=item plane_change(v, angle), plane_change_f32(v, angle)
 
-=item sun_synchronous_semi_major_axis_f32(e, i, raan_dot, mu, j2, r_eq)
+=item combined_plane_change(v1, v2, angle), combined_plane_change_f32(v1, v2, angle)
 
-=item eccentric_from_mean(mean_anomaly, e)
+=item departure_delta_v(r, v_inf, mu), departure_delta_v_f32(r, v_inf, mu)
 
-=item eccentric_from_mean_f32(mean_anomaly, e)
+=item phasing(r, phase, revs, mu), phasing_f32(r, phase, revs, mu)
 
-=item hyperbolic_from_mean(mean_anomaly, e)
+=item rendezvous_phase_angle(r1, r2, mu), rendezvous_phase_angle_f32(r1, r2, mu)
 
-=item hyperbolic_from_mean_f32(mean_anomaly, e)
+=item stumpff_c2(psi), stumpff_c2_f32(psi)
 
-=item true_from_parabolic_mean(mean_anomaly)
-
-=item true_from_parabolic_mean_f32(mean_anomaly)
-
-=item parabolic_mean_from_true(true_anomaly)
-
-=item parabolic_mean_from_true_f32(true_anomaly)
-
-=item true_from_mean(mean_anomaly, e)
-
-=item true_from_mean_f32(mean_anomaly, e)
-
-=item time_of_flight(p, e, nu1, nu2, mu)
-
-=item time_of_flight_f32(p, e, nu1, nu2, mu)
-
-=item true_at_time(p, e, nu0, dt, mu)
-
-=item true_at_time_f32(p, e, nu0, dt, mu)
-
-=item hohmann(r1, r2, mu)
-
-=item hohmann_f32(r1, r2, mu)
-
-=item bielliptic(r1, rb, r2, mu)
-
-=item bielliptic_f32(r1, rb, r2, mu)
-
-=item plane_change(v, angle)
-
-=item plane_change_f32(v, angle)
-
-=item combined_plane_change(v1, v2, angle)
-
-=item combined_plane_change_f32(v1, v2, angle)
-
-=item departure_delta_v(r, v_inf, mu)
-
-=item departure_delta_v_f32(r, v_inf, mu)
-
-=item phasing(r, phase, revs, mu)
-
-=item phasing_f32(r, phase, revs, mu)
-
-=item rendezvous_phase_angle(r1, r2, mu)
-
-=item rendezvous_phase_angle_f32(r1, r2, mu)
-
-=item stumpff_c2(psi)
-
-=item stumpff_c2_f32(psi)
-
-=item stumpff_c3(psi)
-
-=item stumpff_c3_f32(psi)
+=item stumpff_c3(psi), stumpff_c3_f32(psi)
 
 =back
 
