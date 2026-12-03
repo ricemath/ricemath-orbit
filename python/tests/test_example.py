@@ -22,18 +22,15 @@ def block(path: str, marker: str) -> str:
 def test_example_matches_documents() -> None:
     """Given the example, when run, then output equals the Python and C blocks."""
     env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
-    run = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
-        capture_output=True,
-        text=True,
-        env=env,
-        check=False,
+    output = subprocess.check_output(
+        [sys.executable, "python/examples/example.py"], cwd=ROOT, env=env, text=True
     )
-    assert run.returncode == 0, run.stderr
-    python_block = block("docs/python.md", "<!-- expected output of python/examples/example.py -->")
+    python_marker = "<!-- expected output of python/examples/example.py -->"
+    c_marker = "<!-- expected output of capi/examples/example.c -->"
+    python_block = block("docs/python.md", python_marker)
     assert python_block.strip()
-    assert run.stdout == python_block
-    assert python_block == block("docs/c-api.md", "<!-- expected output of capi/examples/example.c -->")
+    assert output == python_block
+    assert python_block == block("docs/c-api.md", c_marker)
 
 
 def test_api_table_names_every_export() -> None:
