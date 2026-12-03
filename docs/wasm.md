@@ -303,3 +303,23 @@ status, detail field and every result bit, including NaNs and signed zero. It re
 END count and coverage of every function number in each precision, prints at most 20
 differences, and compares three named members with flat calls: `trueFromEccentric`,
 `hohmann` and `cross`. Success prints `wasm replay: 11281 fixture rows with equal bits`.
+
+## Example
+
+The complete [Node example](../wasm/js/example.mjs) prints results from the Kepler,
+Stumpff, classical-element, maneuver and J2 modules, then an invalid-input error.
+All printed numbers come from the module. Inputs use normalized length and time units.
+Run it with the command in [Use from Node](#use-from-node).
+
+The gate compares its output exactly with this block. Like the fixture replay, the example
+step prints `SKIPPED:` if Node or the WebAssembly target is absent.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+trueFromMean: 2.030806214849156
+stumpffC2: 0.5
+classicalToState: {"r":[1,0,0],"v":[0,1,0]}
+hohmann: {"dv1":0.15470053837925152,"dv2":0.12975651199692176,"tof":5.7714742357283875}
+j2Rates: {"raan_dot":-0.0015,"argp_dot":0.003,"mean_anomaly_dot":1.0015}
+error: status=513 code=invalid_input input=e reason=must be finite and at least 0
+```
