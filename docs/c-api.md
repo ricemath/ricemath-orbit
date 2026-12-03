@@ -50,7 +50,7 @@ The gate checks that the committed header equals the generated header.
 ## Names, arguments and units
 
 `rm_orbit_<function>` uses `double` (`f64`); `rm_orbit_<function>_f32` uses
-`float` (`f32`), including the corresponding struct fields. There are 28
+`float` (`f32`), including the corresponding struct fields. There are 36
 mathematical functions in each precision. Arguments follow the Rust function's
 order. A `State`, `Classical` or `Equinoctial` input is a pointer to a `const`
 struct. Lambert's `r1` and `r2` point to three values each; `direction` is an
@@ -123,6 +123,14 @@ The underlying domains and angular conventions are those of [the Rust API](../RE
 | maneuver | `combined_plane_change` | `v1`, `v2` (L/t), `angle` (rad) | delta-v magnitude (L/t) |
 | j2 | `j2_rates` | `a` (L), `e` (1), `i` (rad), `mu` (L³/t²), `j2` (1), `r_eq` (L) | J2 rates (rad/t) |
 | j2 | `sun_synchronous_inclination` | `a` (L), `e` (1), `raan_dot` (rad/t), `mu` (L³/t²), `j2` (1), `r_eq` (L) | inclination (rad) |
+| j2 | `nodal_period` | `a` (L), `e` (1), `i` (rad), `mu` (L³/t²), `j2` (1), `r_eq` (L) | period (t) |
+| j2 | `apsidal_period` | `a` (L), `e` (1), `i` (rad), `mu` (L³/t²), `j2` (1), `r_eq` (L) | period (t) |
+| j2 | `sun_synchronous_semi_major_axis` | `e` (1), `i` (rad), `raan_dot` (rad/t), `mu` (L³/t²), `j2` (1), `r_eq` (L) | semi-major axis (L) |
+| kepler | `time_of_flight` | `p` (L), `e` (1), `nu1`, `nu2` (rad), `mu` (L³/t²) | time (t) |
+| kepler | `true_at_time` | `p` (L), `e` (1), `nu0` (rad), `dt` (t), `mu` (L³/t²) | true anomaly (rad) |
+| maneuver | `departure_delta_v` | `r` (L), `v_inf` (L/t), `mu` (L³/t²) | delta-v magnitude (L/t) |
+| maneuver | `rendezvous_phase_angle` | `r1`, `r2` (L), `mu` (L³/t²) | phase angle (rad) |
+| maneuver | `phasing` | `r` (L), `phase` (rad), `revs` (uint32_t count), `mu` (L³/t²) | Hohmann burns (L/t), time (t) |
 
 For `universal_anomaly`, `r0` is the initial radius, `rv0` is the initial
 position dot velocity, and `alpha = 2/r0 - v²/mu` is the reciprocal semi-major axis.

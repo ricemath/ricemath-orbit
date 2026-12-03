@@ -508,6 +508,43 @@ macro_rules! lambert_export {
 lambert_export!(rm_orbit_lambert, f64);
 lambert_export!(rm_orbit_lambert_f32, f32);
 
+#[rustfmt::skip]
+many!("Compute `nodal_period`; lengths in L, times in t, angles in radians.", rm_orbit_nodal_period, rm_orbit_nodal_period_f32, ricemath_orbit::j2::nodal_period, a, e, i, mu, j2, r_eq);
+#[rustfmt::skip]
+many!("Compute `apsidal_period`; lengths in L, times in t, angles in radians.", rm_orbit_apsidal_period, rm_orbit_apsidal_period_f32, ricemath_orbit::j2::apsidal_period, a, e, i, mu, j2, r_eq);
+#[rustfmt::skip]
+many!("Compute `sun_synchronous_semi_major_axis`; lengths in L, times in t, angles in radians.", rm_orbit_sun_synchronous_semi_major_axis, rm_orbit_sun_synchronous_semi_major_axis_f32, ricemath_orbit::j2::sun_synchronous_semi_major_axis, e, i, raan_dot, mu, j2, r_eq);
+#[rustfmt::skip]
+many!("Compute `time_of_flight`; lengths in L, times in t, angles in radians.", rm_orbit_time_of_flight, rm_orbit_time_of_flight_f32, ricemath_orbit::kepler::time_of_flight, p, e, nu1, nu2, mu);
+#[rustfmt::skip]
+many!("Compute `true_at_time`; lengths in L, times in t, angles in radians.", rm_orbit_true_at_time, rm_orbit_true_at_time_f32, ricemath_orbit::kepler::true_at_time, p, e, nu0, dt, mu);
+#[rustfmt::skip]
+many!("Compute `departure_delta_v`; lengths in L, times in t, angles in radians.", rm_orbit_departure_delta_v, rm_orbit_departure_delta_v_f32, ricemath_orbit::maneuver::departure_delta_v, r, v_inf, mu);
+#[rustfmt::skip]
+many!("Compute `rendezvous_phase_angle`; lengths in L, times in t, angles in radians.", rm_orbit_rendezvous_phase_angle, rm_orbit_rendezvous_phase_angle_f32, ricemath_orbit::maneuver::rendezvous_phase_angle, r1, r2, mu);
+/// Compute phasing burns and time; lengths in L, times in t, phase in radians.
+///
+/// # Safety
+/// Non-null output and detail must be aligned, writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_phasing(r: f64, phase: f64, revs: u32, mu: f64, out: *mut RmOrbitHohmann<f64>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 4, || ricemath_orbit::maneuver::phasing(r, phase, revs, mu).map(Into::into).map_err(|e| fault_of(&e, &["r", "phase", "revs", "mu"]))), detail)
+}
+/// Compute phasing burns and time; lengths in L, times in t, phase in radians.
+///
+/// # Safety
+/// Non-null output and detail must be aligned, writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_phasing_f32(r: f32, phase: f32, revs: u32, mu: f32, out: *mut RmOrbitHohmann<f32>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 4, || ricemath_orbit::maneuver::phasing(r, phase, revs, mu).map(Into::into).map_err(|e| fault_of(&e, &["r", "phase", "revs", "mu"]))), detail)
+}
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {

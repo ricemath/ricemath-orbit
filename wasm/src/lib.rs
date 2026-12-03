@@ -908,8 +908,8 @@ mod tests {
                 .lines()
                 .filter(|l| l.starts_with("lambert_export!(") && l.contains("f64"))
                 .count();
-        assert_eq!(exports, 28);
-        assert_eq!(exports + 27, FUNCTION_NAMES.len());
+        assert_eq!(exports, 35);
+        assert_eq!(exports + 20, FUNCTION_NAMES.len());
         assert_eq!(rm_orbit_wasm_function_count(), 55);
         assert_ne!(rm_orbit_wasm_function_name(54), 0);
         assert_eq!(rm_orbit_wasm_function_name(55), 0);
