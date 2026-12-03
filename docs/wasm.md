@@ -10,7 +10,7 @@ codes and the detail record of the C library `capi/` (see `c-api.md`).
 |------|---------|-------|
 | 1 | Crate, call exports, calls of `anomaly`, `j2`, `kepler`, `maneuver` (part) and `stumpff` | done |
 | 2 | The other calls | done |
-| 3 | JavaScript wrapper | open |
+| 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | open |
 | 5 | This document in full, and the example | open |
 
@@ -127,3 +127,114 @@ invalid count or branch flag gives status 100.
 | 52 | `dot` | a, b | value |
 | 53 | `cross` | a, b | x, y, z |
 | 54 | `norm` | a | value |
+
+## JavaScript wrapper
+
+`wasm/js/orbit.js` is an ES module for Node 22 and browsers. It exports frozen `STATUS`
+(C status kinds plus `BAD_CALL: 100`), `OrbitError`, and async `load(source)`.
+`load` accepts an `ArrayBuffer`, a typed array (including a Node Buffer slice), or a
+`WebAssembly.Module`; it makes no import or network request. Build the module with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-orbit-wasm --target wasm32-unknown-unknown
+```
+
+The returned object has exactly `version`, `exports` (the raw WASM exports), `functionNames`
+(the frozen module name list), `f64`, and `f32`. Function numbers are looked up in that list.
+Both precision objects have the members below, with positional arguments in the ABI table order.
+Vectors are three-number arrays; records use Rust field names, including nested `r` and `v` vectors.
+`direction` is numeric 0 or 1; `right_branch` is numeric 0 or 1, and `revs` is a whole u32.
+Scalar results are numbers. Vectors, records, and their nested vectors are frozen copies.
+`lambertMinEnergy` returns `{ semi_major_axis, tof }`; `phasing` returns `{ dv1, dv2, tof }`.
+The wrapper only copies and labels module values; f32 rounding occurs inside the module.
+
+| Member | Module function |
+|--------|-----------------|
+| `trueFromEccentric` | `true_from_eccentric` |
+| `eccentricFromTrue` | `eccentric_from_true` |
+| `meanFromEccentric` | `mean_from_eccentric` |
+| `trueFromHyperbolic` | `true_from_hyperbolic` |
+| `hyperbolicFromTrue` | `hyperbolic_from_true` |
+| `meanFromHyperbolic` | `mean_from_hyperbolic` |
+| `eccentricFromMean` | `eccentric_from_mean` |
+| `hyperbolicFromMean` | `hyperbolic_from_mean` |
+| `trueFromParabolicMean` | `true_from_parabolic_mean` |
+| `parabolicMeanFromTrue` | `parabolic_mean_from_true` |
+| `trueFromMean` | `true_from_mean` |
+| `stumpffC2` | `stumpff_c2` |
+| `stumpffC3` | `stumpff_c3` |
+| `classicalToState` | `classical_to_state` |
+| `stateToClassical` | `state_to_classical` |
+| `equinoctialToState` | `equinoctial_to_state` |
+| `stateToEquinoctial` | `state_to_equinoctial` |
+| `classicalToEquinoctial` | `classical_to_equinoctial` |
+| `equinoctialToClassical` | `equinoctial_to_classical` |
+| `propagate` | `propagate` |
+| `j2Rates` | `j2_rates` |
+| `hohmann` | `hohmann` |
+| `bielliptic` | `bielliptic` |
+| `planeChange` | `plane_change` |
+| `combinedPlaneChange` | `combined_plane_change` |
+| `universalAnomaly` | `universal_anomaly` |
+| `sunSynchronousInclination` | `sun_synchronous_inclination` |
+| `lambert` | `lambert` |
+| `classicalToDelaunay` | `classical_to_delaunay` |
+| `delaunayToClassical` | `delaunay_to_classical` |
+| `flightPathAngle` | `flight_path_angle` |
+| `radiusAtTrue` | `radius_at_true` |
+| `speedAtTrue` | `speed_at_true` |
+| `trueAtRadius` | `true_at_radius` |
+| `meanLongitudeFromTrue` | `mean_longitude_from_true` |
+| `eccentricLongitudeFromMean` | `eccentric_longitude_from_mean` |
+| `trueLongitudeFromMean` | `true_longitude_from_mean` |
+| `nodalPeriod` | `nodal_period` |
+| `apsidalPeriod` | `apsidal_period` |
+| `sunSynchronousSemiMajorAxis` | `sun_synchronous_semi_major_axis` |
+| `timeOfFlight` | `time_of_flight` |
+| `trueAtTime` | `true_at_time` |
+| `lambertMulti` | `lambert_multi` |
+| `lambertMinEnergy` | `lambert_min_energy` |
+| `lambertParabolicTime` | `lambert_parabolic_time` |
+| `departureDeltaV` | `departure_delta_v` |
+| `phasing` | `phasing` |
+| `rendezvousPhaseAngle` | `rendezvous_phase_angle` |
+| `propagateJ2Secular` | `propagate_j2_secular` |
+| `add` | `add` |
+| `sub` | `sub` |
+| `scale` | `scale` |
+| `dot` | `dot` |
+| `cross` | `cross` |
+| `norm` | `norm` |
+
+Each precision also has `call(name, args)`: pass a module function name and a flat numeric
+argument list; receive a frozen flat result list. Unknown names throw status 100 before any
+module call. The wrapper recreates memory views after exports, so memory growth is supported.
+Raw exports share mutable argument/result storage; returned JavaScript copies remain valid.
+
+`OrbitError extends Error` has `status` (the full numeric C code), `code` (the module status
+name), `input` (the detail record's field), and `reason`. For example, an invalid second
+argument `e` has status 513, code `invalid_input`, and input `e`. Wrapper call errors use
+status 100, code `bad_call`, and an empty input. Use `status % 256` to compare C kinds.
+`orbit.d.ts` declares all members and exports the result types without runtime type exports.
+The private package has no dependencies or scripts; it is not published.
+
+From the repository root, run this Node example (in a browser, supply bytes yourself):
+
+```js
+import { readFileSync } from 'node:fs';
+import { load, OrbitError } from './wasm/js/orbit.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm'));
+console.log(m.f64.stumpffC2(0), m.f64.norm([3, 4, 0])); // 0.5 5
+for (const run of [() => m.f64.eccentricFromMean(0, -1), () => m.f64.call('unknown', [])]) {
+  try { run(); } catch (e) {
+    if (!(e instanceof OrbitError)) throw e;
+    console.log(e.status, e.code, JSON.stringify(e.input));
+  }
+}
+// 513 invalid_input "e"
+// 100 bad_call ""
+```
+
+For declaration parity, read the `Functions` interface's member names and compare their
+sorted list with `Object.keys(m.f64).sort()`: both have 56 members (55 functions plus `call`).
+The same interface describes `f32`. Part 4 adds automated wrapper checks to the gate.
