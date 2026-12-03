@@ -26,7 +26,7 @@ import pathlib
 import platform
 import sys
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
@@ -161,7 +161,7 @@ class Gen:
         variant: str,
         a: list[float],
         error: str,
-        *vals: Any,  # noqa: ANN401
+        *vals: object,
     ) -> None:
         """Add one row; vals are the optional (o, scale, k, x), missing ones are None."""
         o, scale, k, x = (*vals, None, None, None, None)[:4]
@@ -604,8 +604,8 @@ def add_scalar(
     name: str,
     args: list,
     o: Callable,
-    *spec: Any,  # noqa: ANN401
-    **opt: Any,  # noqa: ANN401
+    *spec: object,
+    **opt: object,
 ) -> Fn:
     """Add a scalar function to fns; spec is (s, k, cases); opt may hold x and s_tol."""
     s, k, cases = spec
@@ -621,7 +621,7 @@ def build() -> list[Fn]:
     st_args, el_args, eq_args, mu_arg = ST_ARGS, EL_ARGS, EQ_ARGS, MU_ARG
     fns: list[Fn] = []
 
-    def scalar(*a: Any, **kw: Any) -> Fn:  # noqa: ANN401
+    def scalar(*a: object, **kw: object) -> Fn:
         return add_scalar(fns, *a, **kw)
 
     an = [("anomaly", "eccentric_anomaly", "finite"), ("e", "e", "e_ell")]
