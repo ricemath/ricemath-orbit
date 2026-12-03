@@ -15,3 +15,5 @@ Go race-test build continues without a reported failure; waiting for gate comple
 Go race tests and benchmarks pass; cross-platform Go builds are the current gate step.
 Cross-platform Go builds continue without a reported failure; no further source changes are needed.
 Awaiting the remaining full-gate platform checks; focused Perl replay remains PASS (630 tests).
+Final verification: focused Perl suite passed 630 checks; full gate result is recorded in the session output. Loader runtime imports preserve the required Platypus version and let syntax checks run without it.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN using writable task-local caches. All 630 Perl tests pass in 2 seconds; perlcritic, perltidy, podchecker and git diff --check pass. Perl teardown emitted nonfatal cleanup warnings.
