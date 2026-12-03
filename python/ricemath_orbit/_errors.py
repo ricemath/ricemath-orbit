@@ -20,14 +20,18 @@ class OrbitError(Exception):
 
 
 ERRORS = {}
-for _kind, _name, _base in (
-    (1, "InvalidInputError", ValueError),
-    (2, "NoValueError", ArithmeticError),
-    (3, "NoConvergenceError", ArithmeticError),
-    (4, "NullPointerError", ValueError),
-    (5, "PanicError", ArithmeticError),
-    (6, "UnknownError", ArithmeticError),
+for _kind, _name in enumerate(
+    (
+        "InvalidInputError",
+        "NoValueError",
+        "NoConvergenceError",
+        "NullPointerError",
+        "PanicError",
+        "UnknownError",
+    ),
+    1,
 ):
+    _base = ValueError if _kind in (1, 4) else ArithmeticError
     ERRORS[_kind] = type(
         _name,
         (OrbitError, _base),

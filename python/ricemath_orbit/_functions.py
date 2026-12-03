@@ -42,7 +42,8 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
         bound = signature.bind(*args, **kwargs)
         revs = bound.arguments.get("revs", 0)
         if not isinstance(revs, int) or not 0 <= revs <= 0xFFFFFFFF:
-            raise ValueError("revs must be an integer in uint32_t range")
+            message = "revs must be an integer in uint32_t range"
+            raise ValueError(message)
         output, detail = output_type(), ErrorDetail()
         check(
             PROTOTYPES["rm_orbit_" + name][0](
@@ -79,4 +80,4 @@ EXPORTS = FUNCTIONS | RESULTS | {error.__name__: error for error in ERRORS.value
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
 )
-__all__ = [name for name in EXPORTS]
+__all__ = [*EXPORTS]
