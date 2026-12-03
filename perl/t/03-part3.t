@@ -93,6 +93,7 @@ sub replay_orbits {
         $count{$name}++;
     }
     close $refs or croak "Cannot close $path: $!";
+    return;
 
 }
 
@@ -100,8 +101,9 @@ sub replay_vectors {
 
     # Compile a direct core probe: two distinct inputs for all vector helpers in both precisions.
     my $tmp = tempdir( CLEANUP => 1 );
-    open my $source, '>', "$tmp/probe.rs" or croak "Cannot create probe: $!";
-    print {$source} <<'RUST' or croak "Cannot write probe: $!";
+    {
+        open my $source, '>', "$tmp/probe.rs" or croak "Cannot create probe: $!";
+        print {$source} <<'RUST' or croak "Cannot write probe: $!";
 use ricemath_orbit::vector::*;
 macro_rules! probes { ($t:ty, $tag:expr) => {
     for (a,b,s) in [([1.25,2.5,-3.0],[-0.5,4.0,1.0],0.75), ([0.125,-4.0,2.0],[3.0,0.5,-1.0],-2.0)] {
@@ -119,7 +121,8 @@ macro_rules! probes { ($t:ty, $tag:expr) => {
 }; }
 fn main() { probes!(f64, "d>"); probes!(f32, "f>"); }
 RUST
-    close $source or croak "Cannot close probe: $!";
+        close $source or croak "Cannot close probe: $!";
+    }
     my @deps = grep {-d} glob 'target/release/{deps,build/*/*/out}';
     my ($rlib) = (
         'target/release/libricemath_orbit.rlib',
@@ -137,7 +140,9 @@ RUST
         'Rust vector probe builds'
     );
     open my $probe, '-|', "$tmp/probe" or croak "Cannot run probe: $!";
-    while ( my $line = <$probe> ) {
+    my @lines = <$probe>;
+    close $probe or croak "Probe failed: $!";
+    for my $line (@lines) {
         chomp $line;
         my ( $base, $format, $input, $output ) = split /[ ]/xms, $line;
         my @args = split /,/xms, $input;
@@ -153,13 +158,14 @@ RUST
         );
         $count{$name}++;
     }
-    close $probe or croak "Probe failed: $!";
+    return;
 }
 
 sub check_coverage {
     for my $name ( sort keys %wanted ) {
         is( $count{$name}, 2, "$name has two distinct valid inputs" );
     }
+    return;
 
 }
 
@@ -201,6 +207,7 @@ sub check_errors {
             );
         }
     }
+    return;
 }
 replay_orbits();
 replay_vectors();
