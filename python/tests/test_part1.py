@@ -1,0 +1,77 @@
+"""Given native core results, verify ctypes bits, errors, and the public contract."""
+import ast
+import ctypes as c
+import dataclasses
+import inspect
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+
+import pytest
+
+import ricemath_orbit as orbit
+from ricemath_orbit import _native
+
+ROOT = Path(__file__).resolve().parents[2]
+NUMBERS = dict(enumerate("true_from_eccentric eccentric_from_true mean_from_eccentric true_from_hyperbolic hyperbolic_from_true mean_from_hyperbolic eccentric_from_mean hyperbolic_from_mean true_from_parabolic_mean parabolic_mean_from_true true_from_mean stumpff_c2 stumpff_c3".split()))
+NUMBERS.update({20: "j2_rates", 21: "hohmann", 22: "bielliptic", 23: "plane_change", 24: "combined_plane_change", 26: "sun_synchronous_inclination", 37: "nodal_period", 38: "apsidal_period", 39: "sun_synchronous_semi_major_axis", 40: "time_of_flight", 41: "true_at_time", 45: "departure_delta_v", 46: "phasing", 47: "rendezvous_phase_angle"})
+# Hex values come from one native Rust core replay, never from the C library.
+ROWS = [line.split("\t") for line in Path(os.environ["RICEMATH_ORBIT_RESULTS"]).read_text().splitlines() if line.startswith("R\t") and int(line.split("\t")[2]) in NUMBERS]
+
+
+def decode(text: str) -> list[float]:
+    """Decode native replay's f64 bit transport (also used for widened f32)."""
+    return [struct.unpack(">d", bytes.fromhex(value))[0] for value in text.split(",")]
+
+
+@pytest.mark.parametrize("row", ROWS)
+def test_core_bits_and_errors(row: list[str]) -> None:
+    """Given a Rust row, when called through Python, then bits or C details match."""
+    _, precision, number, _, inputs, outputs, status, field = row
+    name = NUMBERS[int(number)] + ("_f32" if precision == "f32" else "")
+    args = decode(inputs)
+    if name.startswith("phasing"):
+        args[2] = int(args[2])
+    if int(status):
+        with pytest.raises(orbit.OrbitError) as caught:
+            getattr(orbit, name)(*args)
+        error = caught.value
+        assert (error.status, error.name, error.position) == (int(status), "" if field == "-" else field, (int(status) >> 8) - 1 if int(status) >= 256 else None)
+        native, result = _native.PROTOTYPES["rm_orbit_" + name]
+        detail, output = _native.ErrorDetail(), result()
+        assert native(*args, c.byref(output), c.byref(detail)) == error.status
+        assert error.reason == detail.reason.decode()
+        assert error.kind == error.status & 255
+        assert isinstance(error, ValueError if error.kind == 1 else ArithmeticError)
+    else:
+        result = getattr(orbit, name)(*args)
+        values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+        fmt = "<f" if precision == "f32" else "<d"
+        assert [struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in decode(outputs)]
+
+
+def test_public_contract() -> None:
+    """Given the package, when inspected, then stubs, version and coverage agree."""
+    tree = ast.parse((ROOT / "python/ricemath_orbit/__init__.pyi").read_text())
+    definitions = {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))}
+    for name in orbit.__all__:
+        assert name in definitions
+        if isinstance(definitions[name], ast.FunctionDef):
+            assert list(inspect.signature(getattr(orbit, name)).parameters) == [arg.arg for arg in definitions[name].args.args]
+    assert f'version = "{orbit.__version__}"' in (ROOT / "Cargo.toml").read_text()
+    for number in NUMBERS:
+        for precision in ("f64", "f32"):
+            valid = [row[4] for row in ROWS if int(row[2]) == number and row[1] == precision and row[6] == "0"]
+            assert len(set(valid)) >= 2
+
+
+def test_missing_library(tmp_path: Path) -> None:
+    """Given a missing override, when importing, then both search paths are named."""
+    missing = tmp_path / "absent.so"
+    result = subprocess.run([sys.executable, "-c", "import ricemath_orbit"], env={**os.environ, "RICEMATH_ORBIT_LIB": str(missing)}, capture_output=True, text=True, check=False)
+    assert result.returncode != 0
+    assert "LibraryNotFoundError" in result.stderr
+    assert str(missing) in result.stderr
+    assert str(ROOT / "target/release") in result.stderr
