@@ -5,6 +5,7 @@ use warnings;
 use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
+
 # Load at runtime so perl -c works without the optional FFI dependency.
 require FFI::Platypus;
 FFI::Platypus->VERSION(2.00);
