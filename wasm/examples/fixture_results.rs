@@ -7,8 +7,8 @@
 //! The last line is `END <count>`. A row that gives the wrong kind of outcome, or a `BadCall`,
 //! is a failure: a message on stderr and exit code 1.
 use core::ffi::c_char;
+use core::fmt::Write as _;
 use ricemath_orbit_wasm::{FUNCTION_NAMES, Fault, call};
-use std::fmt::Write as _;
 use std::io::{self, Write as _};
 use std::process::ExitCode;
 
@@ -80,8 +80,8 @@ fn validate(
 ) -> Result<(i32, String), String> {
     match outcome {
         Ok(()) if expected == "-" => Ok((0, "-".to_owned())),
-        Ok(()) => return Err(format!("{case}: expected {expected}, got Ok")),
-        Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall: {reason}")),
+        Ok(()) => Err(format!("{case}: expected {expected}, got Ok")),
+        Err(Fault::BadCall(reason)) => Err(format!("{case}: BadCall: {reason}")),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
             let field = text_of(&d.field);
