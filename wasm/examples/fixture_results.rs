@@ -8,110 +8,33 @@
 //! is a failure: a message on stderr and exit code 1.
 use core::ffi::c_char;
 use ricemath_orbit_wasm::{FUNCTION_NAMES, Fault, call};
+use std::fmt::Write as _;
+use std::io::{self, Write as _};
 use std::process::ExitCode;
 
 /// Fixture files by name, and the type of the file.
+#[rustfmt::skip]
 const FILES: [(&str, &str, bool); 20] = [
-    (
-        "values",
-        include_str!("../../tests/fixtures/values.tsv"),
-        false,
-    ),
-    (
-        "values_f32",
-        include_str!("../../tests/fixtures/values_f32.tsv"),
-        true,
-    ),
-    (
-        "conic_point",
-        include_str!("../../tests/data/conic_point.tsv"),
-        false,
-    ),
-    (
-        "conic_point_f32",
-        include_str!("../../tests/data/conic_point_f32.tsv"),
-        true,
-    ),
-    (
-        "delaunay",
-        include_str!("../../tests/data/delaunay.tsv"),
-        false,
-    ),
-    (
-        "delaunay_f32",
-        include_str!("../../tests/data/delaunay_f32.tsv"),
-        true,
-    ),
-    (
-        "equinoctial_longitude",
-        include_str!("../../tests/data/equinoctial_longitude.tsv"),
-        false,
-    ),
-    (
-        "equinoctial_longitude_f32",
-        include_str!("../../tests/data/equinoctial_longitude_f32.tsv"),
-        true,
-    ),
-    (
-        "j2_periods",
-        include_str!("../../tests/data/j2_periods.tsv"),
-        false,
-    ),
-    (
-        "j2_periods_f32",
-        include_str!("../../tests/data/j2_periods_f32.tsv"),
-        true,
-    ),
-    (
-        "j2_propagation",
-        include_str!("../../tests/data/j2_propagation.tsv"),
-        false,
-    ),
-    (
-        "j2_propagation_f32",
-        include_str!("../../tests/data/j2_propagation_f32.tsv"),
-        true,
-    ),
-    (
-        "lambert_bounds",
-        include_str!("../../tests/data/lambert_bounds.tsv"),
-        false,
-    ),
-    (
-        "lambert_bounds_f32",
-        include_str!("../../tests/data/lambert_bounds_f32.tsv"),
-        true,
-    ),
-    (
-        "lambert_multi",
-        include_str!("../../tests/data/lambert_multi.tsv"),
-        false,
-    ),
-    (
-        "lambert_multi_f32",
-        include_str!("../../tests/data/lambert_multi_f32.tsv"),
-        true,
-    ),
-    (
-        "phasing",
-        include_str!("../../tests/data/phasing.tsv"),
-        false,
-    ),
-    (
-        "phasing_f32",
-        include_str!("../../tests/data/phasing_f32.tsv"),
-        true,
-    ),
-    (
-        "time_of_flight",
-        include_str!("../../tests/data/time_of_flight.tsv"),
-        false,
-    ),
-    (
-        "time_of_flight_f32",
-        include_str!("../../tests/data/time_of_flight_f32.tsv"),
-        true,
-    ),
+    ("values", include_str!("../../tests/fixtures/values.tsv"), false),
+    ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), true),
+    ("conic_point", include_str!("../../tests/data/conic_point.tsv"), false),
+    ("conic_point_f32", include_str!("../../tests/data/conic_point_f32.tsv"), true),
+    ("delaunay", include_str!("../../tests/data/delaunay.tsv"), false),
+    ("delaunay_f32", include_str!("../../tests/data/delaunay_f32.tsv"), true),
+    ("equinoctial_longitude", include_str!("../../tests/data/equinoctial_longitude.tsv"), false),
+    ("equinoctial_longitude_f32", include_str!("../../tests/data/equinoctial_longitude_f32.tsv"), true),
+    ("j2_periods", include_str!("../../tests/data/j2_periods.tsv"), false),
+    ("j2_periods_f32", include_str!("../../tests/data/j2_periods_f32.tsv"), true),
+    ("j2_propagation", include_str!("../../tests/data/j2_propagation.tsv"), false),
+    ("j2_propagation_f32", include_str!("../../tests/data/j2_propagation_f32.tsv"), true),
+    ("lambert_bounds", include_str!("../../tests/data/lambert_bounds.tsv"), false),
+    ("lambert_bounds_f32", include_str!("../../tests/data/lambert_bounds_f32.tsv"), true),
+    ("lambert_multi", include_str!("../../tests/data/lambert_multi.tsv"), false),
+    ("lambert_multi_f32", include_str!("../../tests/data/lambert_multi_f32.tsv"), true),
+    ("phasing", include_str!("../../tests/data/phasing.tsv"), false),
+    ("phasing_f32", include_str!("../../tests/data/phasing_f32.tsv"), true),
+    ("time_of_flight", include_str!("../../tests/data/time_of_flight.tsv"), false),
+    ("time_of_flight_f32", include_str!("../../tests/data/time_of_flight_f32.tsv"), true),
 ];
 
 fn hex(values: &[f64]) -> String {
@@ -150,12 +73,48 @@ fn text_of(field: &[c_char]) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
+fn validate(
+    outcome: Result<(), Fault>,
+    expected: &str,
+    case: &str,
+) -> Result<(i32, String), String> {
+    match outcome {
+        Ok(()) if expected == "-" => Ok((0, "-".to_owned())),
+        Ok(()) => return Err(format!("{case}: expected {expected}, got Ok")),
+        Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall: {reason}")),
+        Err(Fault::Core(fault)) => {
+            let d = fault.detail();
+            let field = text_of(&d.field);
+            let kind = d.code & 0xFF;
+            // Some files give the bare name of the input; `NoValue` is the other error.
+            let good = if expected == "NoValue" {
+                kind == 2
+            } else {
+                kind == 1 && field == expected.strip_prefix("InvalidInput:").unwrap_or(expected)
+            };
+            if !good {
+                return Err(format!(
+                    "{case}: expected {expected}, got status {} {field}",
+                    d.code
+                ));
+            }
+            Ok((
+                d.code,
+                if field.is_empty() {
+                    "-".to_owned()
+                } else {
+                    field
+                },
+            ))
+        }
+    }
+}
+
 /// Replays one file; appends the `R` lines to `out`; returns the row count.
 fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<usize, String> {
     let header = text
         .lines()
-        .filter(|l| l.strip_prefix("# ").unwrap_or(l).starts_with("function\t"))
-        .last()
+        .rfind(|l| l.strip_prefix("# ").unwrap_or(l).starts_with("function\t"))
         .ok_or(format!("{name}: no header"))?;
     let header = header.strip_prefix("# ").unwrap_or(header);
     let columns: Vec<&str> = header.split('\t').collect();
@@ -218,43 +177,18 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
         };
         args.truncate(used);
         let expected = cells.get(error_at).ok_or(format!("{case}: short row"))?;
-        let (status, detail) = match outcome {
-            Ok(()) if *expected == "-" => (0, "-".to_owned()),
-            Ok(()) => return Err(format!("{case}: expected {expected}, got Ok")),
-            Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall: {reason}")),
-            Err(Fault::Core(fault)) => {
-                let d = fault.detail();
-                let field = text_of(&d.field);
-                let kind = d.code & 0xFF;
-                // Some files give the bare name of the input; `NoValue` is the other error.
-                let good = if *expected == "NoValue" {
-                    kind == 2
-                } else {
-                    kind == 1 && field == expected.strip_prefix("InvalidInput:").unwrap_or(expected)
-                };
-                if !good {
-                    return Err(format!(
-                        "{case}: expected {expected}, got status {} {field}",
-                        d.code
-                    ));
-                }
-                result.clear();
-                (
-                    d.code,
-                    if field.is_empty() {
-                        "-".to_owned()
-                    } else {
-                        field
-                    },
-                )
-            }
-        };
+        let (status, detail) = validate(outcome, expected, &case)?;
+        if status != 0 {
+            result.clear();
+        }
         let ty = if f32_form { "f32" } else { "f64" };
-        out.push_str(&format!(
-            "R\t{ty}\t{number}\t{case}\t{}\t{}\t{status}\t{detail}\n",
+        writeln!(
+            out,
+            "R\t{ty}\t{number}\t{case}\t{}\t{}\t{status}\t{detail}",
             hex(&args),
             hex(&result)
-        ));
+        )
+        .map_err(|e| e.to_string())?;
         rows += 1;
     }
     Ok(rows)
@@ -267,11 +201,13 @@ fn main() -> ExitCode {
         match replay(name, text, f32_form, &mut out) {
             Ok(rows) => total += rows,
             Err(message) => {
-                eprintln!("fixture_results: {message}");
+                let _ = writeln!(io::stderr().lock(), "fixture_results: {message}");
                 return ExitCode::FAILURE;
             }
         }
     }
-    print!("{out}END {total}\n");
+    if writeln!(io::stdout().lock(), "{out}END {total}").is_err() {
+        return ExitCode::FAILURE;
+    }
     ExitCode::SUCCESS
 }
