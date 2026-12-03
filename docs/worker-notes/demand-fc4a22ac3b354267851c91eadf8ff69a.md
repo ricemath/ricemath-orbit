@@ -9,3 +9,4 @@ Documentation complete; gate running. Additional checks instrument every export 
 All 55 named members checked against flat calls in both precisions: 108 successes and 2 matching core errors; zero-export unknown-name check passes, including memory detachment after every export. Documentation example prints 0.5 5, 513 invalid_input e, and 100 bad_call.
 Direct strict checking found one misplaced JSDoc rest-parameter annotation; corrected it. Nonzero-offset typed array and DataView loading pass; gate has reached Go checks.
 Gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target, without changing project configuration.
+Rerun passes Rust, no_std, C, and JavaScript checks; Go linters now use writable caches. Strict JSDoc checking is clean.

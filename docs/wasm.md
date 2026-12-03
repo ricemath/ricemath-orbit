@@ -215,8 +215,7 @@ Raw exports share mutable argument/result storage; returned JavaScript copies re
 name), `input` (the detail record's field), and `reason`. For example, an invalid second
 argument `e` has status 513, code `invalid_input`, and input `e`. Wrapper call errors use
 status 100, code `bad_call`, and an empty input. Use `status % 256` to compare C kinds.
-`orbit.d.ts` declares all members and exports the result types without runtime type exports.
-The private package has no dependencies or scripts; it is not published.
+`orbit.d.ts` declares all members and exports result types without runtime type exports. The private package has no dependencies or scripts; it is not published.
 
 From the repository root, run this Node example (in a browser, supply bytes yourself):
 
@@ -235,6 +234,5 @@ for (const run of [() => m.f64.eccentricFromMean(0, -1), () => m.f64.call('unkno
 // 100 bad_call ""
 ```
 
-For declaration parity, read the `Functions` interface's member names and compare their
-sorted list with `Object.keys(m.f64).sort()`: both have 56 members (55 functions plus `call`).
+For declaration parity, compare the sorted `Functions` member names with `Object.keys(m.f64).sort()`: both have 56 members (55 functions plus `call`).
 The same interface describes `f32`. Part 4 adds automated wrapper checks to the gate.
