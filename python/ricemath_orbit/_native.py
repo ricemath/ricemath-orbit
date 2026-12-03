@@ -13,11 +13,8 @@ class LibraryNotFoundError(OSError):
 
 def load() -> c.CDLL:
     """Load the explicit override, or the repository release build."""
-    filename = (
-        "ricemath_orbit_capi.dll"
-        if sys.platform == "win32"
-        else "libricemath_orbit_capi" + (".dylib" if sys.platform == "darwin" else ".so")
-    )
+    suffix = {"win32": ".dll", "darwin": ".dylib"}.get(sys.platform, ".so")
+    filename = ("" if sys.platform == "win32" else "lib") + "ricemath_orbit_capi" + suffix
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
     override = os.environ.get("RICEMATH_ORBIT_LIB")
     try:
@@ -58,11 +55,8 @@ for _return, _name, _args in re.findall(
         _kinds.append(c.POINTER(TYPES[_kind]) if _pointer else TYPES[_kind])
         _params.append(_param.lstrip("*"))
     _function = getattr(LIB, _name)
-    for _attribute, _value in (
-        ("argtypes", _kinds),
-        ("restype", c.c_int32 if _return.strip() == "int32_t" else c.c_char_p),
-    ):
-        setattr(_function, _attribute, _value)
+    _function.argtypes = _kinds
+    _function.restype = c.c_int32 if _return.strip() == "int32_t" else c.c_char_p
     _output = _kinds[-2]._type_ if _params[-1:] == ["detail"] else None
     PROTOTYPES[_name] = (_function, _output)
     if _output is not None:
