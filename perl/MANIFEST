@@ -7,3 +7,4 @@ lib/Math/RiceMath/Orbit/Error.pm
 lib/Math/RiceMath/Orbit/FFI.pm
 t/00-dist.t
 t/02-part2.t
+t/03-part3.t

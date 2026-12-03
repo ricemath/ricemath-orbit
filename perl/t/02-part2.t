@@ -10,7 +10,8 @@ require Math::RiceMath::Orbit;
 # References come from one native Rust fixture_results run made by the gate.
 my @names
     = qw(true_from_eccentric eccentric_from_true mean_from_eccentric true_from_hyperbolic hyperbolic_from_true mean_from_hyperbolic eccentric_from_mean hyperbolic_from_mean true_from_parabolic_mean parabolic_mean_from_true true_from_mean stumpff_c2 stumpff_c3 classical_to_state state_to_classical equinoctial_to_state state_to_equinoctial classical_to_equinoctial equinoctial_to_classical propagate j2_rates hohmann bielliptic plane_change combined_plane_change universal_anomaly sun_synchronous_inclination lambert classical_to_delaunay delaunay_to_classical flight_path_angle radius_at_true speed_at_true true_at_radius mean_longitude_from_true eccentric_longitude_from_mean true_longitude_from_mean nodal_period apsidal_period sun_synchronous_semi_major_axis time_of_flight true_at_time lambert_multi lambert_min_energy lambert_parabolic_time departure_delta_v phasing rendezvous_phase_angle propagate_j2_secular add sub scale dot cross norm);
-my %wanted = map { $_ => 1 } @Math::RiceMath::Orbit::EXPORT_OK;
+my %wanted = map { ( $_ => 1, "${_}_f32" => 1 ) }
+    qw(true_from_eccentric eccentric_from_true mean_from_eccentric true_from_hyperbolic hyperbolic_from_true mean_from_hyperbolic eccentric_from_mean hyperbolic_from_mean true_from_parabolic_mean parabolic_mean_from_true true_from_mean stumpff_c2 stumpff_c3 j2_rates hohmann bielliptic plane_change combined_plane_change sun_synchronous_inclination nodal_period apsidal_period sun_synchronous_semi_major_axis time_of_flight true_at_time departure_delta_v phasing rendezvous_phase_angle);
 my %seen;
 my %count;
 my %fields = (
