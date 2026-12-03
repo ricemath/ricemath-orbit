@@ -45,7 +45,7 @@ for my $case (
     ['stumpff_c2', ['NaN'], 257, 'psi']) {
     my ($base, $args, $status, $field) = @{$case};
     for my $suffix (q{}, '_f32') {
-        my $error = dies { Math::RiceMath::Orbit->can($base . $suffix)->(@{$args}) };
+        my $error = dies(sub { Math::RiceMath::Orbit->can($base . $suffix)->(@{$args}) });
         isa_ok($error, ['Math::RiceMath::Orbit::Error::InvalidInput']);
         is($error->status, $status, 'C status');
         is($error->kind, 1, 'C kind');
