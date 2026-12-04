@@ -88,9 +88,9 @@ static mxArray *error_detail(int32_t status, const rm_orbit_error_detail *detail
     const uint64_t numbers[] = {detail->expected, detail->found, detail->index};
     for (size_t index = 0; index < COUNT(names); ++index) {
         if ((detail->set & (1u << index)) != 0) {
-            mxArray *number = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
-            *(uint64_t *)mxGetData(number) = numbers[index];
-            mxSetFieldByNumber(value, 0, mxAddField(value, names[index]), number);
+            mxArray *numeric_field = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+            *(uint64_t *)mxGetData(numeric_field) = numbers[index];
+            mxSetFieldByNumber(value, 0, mxAddField(value, names[index]), numeric_field);
         }
     }
     if ((detail->set & RM_ORBIT_DETAIL_EXPECTED_VALUE) != 0) {
@@ -100,6 +100,14 @@ static mxArray *error_detail(int32_t status, const rm_orbit_error_detail *detail
         set_number(value, "found_value", detail->found_value);
     }
     return value;
+}
+static void discard_output(mxArray *record, mxArray *scalar) {
+    mxDestroyArray(record != NULL ? record : scalar);
+}
+static void finish_error(mxArray *error, int outputs, mxArray *results[]) {
+    if (error == NULL) { return; }
+    if (outputs == 2) { mxDestroyArray(results[1]); results[1] = error; }
+    else { mxDestroyArray(error); }
 }
 static mxArray *run(const Binding *binding, const mxArray *const *args, mxArray **error) {
     const mxArray *inputs[32];
@@ -136,8 +144,7 @@ static mxArray *run(const Binding *binding, const mxArray *const *args, mxArray 
         int32_t status = (narrow ? binding->narrow : binding->wide)(in, out, &detail);
         if (status != 0) {
             *error = error_detail(status, &detail);
-            if (result != NULL) { mxDestroyArray(result); }
-            else { mxDestroyArray(outputs[0]); }
+            discard_output(result, outputs[0]);
             return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
         offset = 0;
@@ -167,10 +174,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         if (strcmp(name, bindings[index].name) == 0) {
             if (nrhs - 1 != bindings[index].arguments) { invalid("wrong argument count"); return; }
             plhs[0] = run(&bindings[index], &prhs[1], &error);
-            if (error != NULL) {
-                if (nlhs == 2) { mxDestroyArray(plhs[1]); plhs[1] = error; }
-                else { mxDestroyArray(error); }
-            }
+            finish_error(error, nlhs, plhs);
             return;
         }
     }

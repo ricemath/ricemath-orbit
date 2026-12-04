@@ -47,6 +47,9 @@ function test_replay(mode)
                 fprintf('line %d %s (%s): %s\n', ...
                         index, names{number}, cells{index, 4}, err.message);
             end
+            if ~strncmp(err.message, 'Status expected', 15)
+                fprintf('Other difference at line %d %s: %s\n', index, names{number}, err.message);
+            end
         end
     end
     fprintf('Octave %s: %d rows, %d checked, %d differences\n', ...
