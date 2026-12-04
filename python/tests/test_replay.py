@@ -202,7 +202,7 @@ def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_replay_rejects_wrong_error_position(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given a nested error, when its C position changes, then comparison rejects it."""
     rows, _ = read_replay()
-    row = next(row for row in rows if row.status == 1 and FUNCTIONS[row.name][0][0] == 6)
+    row = next(row for row in rows if row.status == 257 and FUNCTIONS[row.name][0][0] == 6)
     name = row.name + ("_f32" if row.precision == "f32" else "")
     function = getattr(orbit, name)
 
