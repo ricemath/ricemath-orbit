@@ -13,22 +13,46 @@ const wasm = process.env.RICEMATH_ORBIT_WASM;
 assert.ok(wasm, "RICEMATH_ORBIT_WASM must name the wasm module");
 const orbit = await load(readFileSync(wasm));
 setEngine(orbit);
-await test("part 2 exports every required custom function", (): void => {
-  for (const name of `hyperbolic_from_true mean_from_hyperbolic j2_rates
-    sun_synchronous_inclination nodal_period apsidal_period sun_synchronous_semi_major_axis
-    eccentric_from_mean hyperbolic_from_mean true_from_parabolic_mean parabolic_mean_from_true
-    true_from_mean time_of_flight true_at_time hohmann bielliptic plane_change
-    combined_plane_change departure_delta_v phasing rendezvous_phase_angle stumpff_c2 stumpff_c3
-    add sub scale`.split(/\s+/)) {
-    assert.equal(typeof bindings[name], "function", name);
+function requireBindings(candidate: Record<string, Binding | undefined>): void {
+  const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const tags = [...source.matchAll(/@customfunction ([A-Z_0-9]+)/g)].map((match) => match[1]);
+  for (const member of Object.keys(orbit.f64).filter((name) => name !== "call")) {
+    const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    assert.equal(typeof candidate[name], "function", `missing custom function for ${member}`);
+    assert.equal(tags.filter((id) => id === name.toUpperCase()).length, 1, member);
   }
+}
+await test("every f64 member has one custom function; a missing binding names its member", (): void => {
+  requireBindings(bindings);
+  const missing = { ...bindings, norm: undefined };
+  assert.throws(() => {
+    requireBindings(missing);
+  }, /missing custom function for norm/);
 });
-await test("every bound f64 R line matches native bits or its Excel error", (context): void => {
+function argumentsFor(name: string, values: number[]): Argument[] {
+  if (["add", "sub", "dot", "cross"].includes(name) || name.startsWith("lambert")) {
+    return [[values.slice(0, 3)], [values.slice(3, 6)], ...values.slice(6)];
+  }
+  if (name === "norm") return [[values]];
+  if (name === "scale") {
+    const [scalar, ...parts] = values;
+    assert.ok(scalar !== undefined);
+    return [scalar, [parts]];
+  }
+  if (
+    /^(classical_to_|equinoctial_to_|state_to_|delaunay_to_)/.test(name) ||
+    name === "propagate" ||
+    name === "propagate_j2_secular"
+  ) {
+    return [[values.slice(0, 6)], ...values.slice(6)];
+  }
+  return values;
+}
+await test("every f64 R line matches native bits or its Excel error", (context): void => {
   assert.deepEqual(numbers("-"), []);
   const fixtures = new Map<string, Map<string, string[]>>();
   const seen = new Set<string>();
   let replayed = 0;
-  let unbound = 0;
   for (const row of rows) {
     const [, precision, id, label, input, output, status] = row;
     assert.ok(id && label && input && output && status && row.length === 8);
@@ -44,18 +68,8 @@ await test("every bound f64 R line matches native bits or its Excel error", (con
     const name = orbit.functionNames[Number(id)];
     assert.ok(name);
     const fn = bindings[name];
-    if (!fn) {
-      unbound++;
-      continue;
-    }
-    const values = numbers(input);
-    let args: Argument[] = values;
-    if (name === "add" || name === "sub") {
-      args = [[values.slice(0, 3)], [values.slice(3)]];
-    } else if (name === "scale") {
-      assert.ok(values[0] !== undefined);
-      args = [values[0], [values.slice(1)]];
-    }
+    assert.ok(fn, `missing custom function for ${name}`);
+    const args = argumentsFor(name, numbers(input));
     if (Number(status) === 0) {
       const result = fn(...args);
       const flat = typeof result === "number" ? [result] : result.flat();
@@ -74,9 +88,7 @@ await test("every bound f64 R line matches native bits or its Excel error", (con
   }
   assert.ok(replayed > 0);
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), name);
-  context.diagnostic(
-    `Replayed ${String(replayed)} bound f64 R lines; ${String(unbound)} unbound f64 R lines`,
-  );
+  context.diagnostic(`Replayed ${String(replayed)} f64 R lines; no unbound members`);
 });
 await test("phasing validates the u32 count before calling wasm", (): void => {
   for (const count of [NaN, Infinity, -1, 0.5, 4294967296]) {
