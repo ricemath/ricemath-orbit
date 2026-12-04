@@ -18,13 +18,21 @@ function requireBindings(candidate: Record<string, Binding | undefined>): void {
   for (const member of Object.keys(orbit.f64).filter((name) => name !== "call")) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.equal(typeof candidate[name], "function", `missing custom function for ${member}`);
-    assert.equal(source.split(`@customfunction ${name.toUpperCase()}`).length - 1, 1, member);
+    assert.equal(
+      [...source.matchAll(/@customfunction ([A-Z_]+)/g)].filter(
+        (match) => match[1] === name.toUpperCase(),
+      ).length,
+      1,
+      member,
+    );
   }
 }
 await test("every f64 member has one custom function; a missing binding names its member", (): void => {
   requireBindings(bindings);
   const missing = { ...bindings, norm: undefined };
-  assert.throws(() => requireBindings(missing), /missing custom function for norm/);
+  assert.throws(() => {
+    requireBindings(missing);
+  }, /missing custom function for norm/);
 });
 function argumentsFor(name: string, values: number[]): Argument[] {
   if (["add", "sub", "dot", "cross"].includes(name) || name.startsWith("lambert")) {
