@@ -23,15 +23,24 @@ for (const n of [0, 1]) {
   const q = { p: 2, f: n * 0.2, g: -n * 0.1, h: n * 0.3, k: 0.1, l: 0.4 };
   const d = { big_l: 2, big_g: 2 - n * 0.5, big_h: n * 0.5, l: -0.4, g: 0.3, h: 0.2 };
   const s = { r: [1, 0, 0], v: [0, 1, n * 0.2] };
-  const a = [1, -0, 3 + n], b = [0, 1, n];
+  const a = [1, -0, 3 + n],
+    b = [0, 1, n];
   const cases: [string, unknown[]][] = [
-    ["dot", [a, b]], ["cross", [a, b]], ["norm", [a]],
-    ["classicalToState", [c, 1]], ["stateToClassical", [s, 1]],
-    ["classicalToDelaunay", [c, 1]], ["delaunayToClassical", [d, 1]],
-    ["flightPathAngle", [n * 1.2, -0.3]], ["radiusAtTrue", [2, n * 1.2, -0.3]],
-    ["speedAtTrue", [2, n * 1.2, -0.3, 1]], ["trueAtRadius", [2, 0.5, 2 + n]],
-    ["equinoctialToState", [q, 1]], ["stateToEquinoctial", [s, 1]],
-    ["classicalToEquinoctial", [c]], ["equinoctialToClassical", [q]],
+    ["dot", [a, b]],
+    ["cross", [a, b]],
+    ["norm", [a]],
+    ["classicalToState", [c, 1]],
+    ["stateToClassical", [s, 1]],
+    ["classicalToDelaunay", [c, 1]],
+    ["delaunayToClassical", [d, 1]],
+    ["flightPathAngle", [n * 1.2, -0.3]],
+    ["radiusAtTrue", [2, n * 1.2, -0.3]],
+    ["speedAtTrue", [2, n * 1.2, -0.3, 1]],
+    ["trueAtRadius", [2, 0.5, 2 + n]],
+    ["equinoctialToState", [q, 1]],
+    ["stateToEquinoctial", [s, 1]],
+    ["classicalToEquinoctial", [c]],
+    ["equinoctialToClassical", [q]],
     ["meanLongitudeFromTrue", [n * 0.2, -n * 0.3, -0.4]],
     ["eccentricLongitudeFromMean", [n * 0.2, -n * 0.3, -0.4]],
     ["trueLongitudeFromMean", [n * 0.2, -n * 0.3, -0.4]],
@@ -46,15 +55,19 @@ for (const n of [0, 1]) {
   for (const [member, args] of cases) {
     await test(`${member}: valid input ${String(n + 1)} matches wrapper bits`, (): void => {
       const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-      const fn = bindings[name], reference = members[member];
+      const fn = bindings[name],
+        reference = members[member];
       assert.ok(fn, name);
       assert.ok(reference, member);
-      const input = args.map((arg) => typeof arg === "number" ? arg : [flat(arg)]);
-      const actual = fn(...input), expected = reference(...args);
+      const input = args.map((arg) => (typeof arg === "number" ? arg : [flat(arg)]));
+      const actual = fn(...input),
+        expected = reference(...args);
       assert.deepEqual(flat(actual).map(bits), flat(expected).map(bits));
       if (typeof expected !== "number") {
-        assert.deepEqual((actual as number[][]).map((row) => row.length),
-          Array.isArray(expected) ? [1, 1, 1] : [flat(expected).length]);
+        assert.deepEqual(
+          (actual as number[][]).map((row) => row.length),
+          Array.isArray(expected) ? [1, 1, 1] : [flat(expected).length],
+        );
       }
     });
   }
@@ -72,10 +85,19 @@ await test("record ranges and Lambert selectors reject malformed inputs", (): vo
     assert.throws(() => bindings.propagate?.(range, 0, 1), /#VALUE!/);
   }
   for (const bad of [NaN, Infinity, -1, 0.5, 4294967296]) {
-    assert.throws(() => bindings.lambert_multi?.([[1, 0, 0]], [[0, 1, 0]], 10, 1, 0, bad, 0), /#VALUE!.*revs/);
+    assert.throws(
+      () => bindings.lambert_multi?.([[1, 0, 0]], [[0, 1, 0]], 10, 1, 0, bad, 0),
+      /#VALUE!.*revs/,
+    );
   }
   for (const bad of [NaN, Infinity, -1, 0.5, 2]) {
-    assert.throws(() => bindings.lambert?.([[1, 0, 0]], [[0, 1, 0]], 2, 1, bad), /#VALUE!.*direction/);
-    assert.throws(() => bindings.lambert_multi?.([[1, 0, 0]], [[0, 1, 0]], 10, 1, 0, 1, bad), /#VALUE!.*right_branch/);
+    assert.throws(
+      () => bindings.lambert?.([[1, 0, 0]], [[0, 1, 0]], 2, 1, bad),
+      /#VALUE!.*direction/,
+    );
+    assert.throws(
+      () => bindings.lambert_multi?.([[1, 0, 0]], [[0, 1, 0]], 10, 1, 0, 1, bad),
+      /#VALUE!.*right_branch/,
+    );
   }
 });
