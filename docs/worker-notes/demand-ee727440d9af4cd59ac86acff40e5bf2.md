@@ -6,3 +6,6 @@ Added failing documentation and package tests, then implemented the example and 
 Building the MEX gateway; next check lint, documented output and isolated installation.
 Documentation and API table are written; miss_hit style, lint and metrics pass.
 Focused Octave tests are running, including changed-output detection and package installation.
+Focused docs tests pass (2/2 in 0.189 s); isolated package install/load/uninstall passes.
+Fixed the mutation test to change only the output block, and corrected Delaunay field documentation.
+The full project gate is running with CPU limits.
