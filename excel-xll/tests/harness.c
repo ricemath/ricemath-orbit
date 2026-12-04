@@ -6,7 +6,7 @@
 /* Given the XLL, loading and opening it proves registration and scalar ABI calls. */
 #include "xll_abi.h"
 #include "ricemath_orbit.h"
-#include <stddef.h> // IWYU pragma: keep
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
@@ -27,13 +27,13 @@ static const char *const ids[] = {
 #include "udf_list.h"
 #undef UDF
 };
-#include "docs.c" // NOLINT(bugprone-suspicious-include): docs.c shares the harness registration ids and Windows ABI
+#include "docs.c"
 static void check(int condition) {
     if (condition == 0) { ++failures; }
 }
 static int equals(const XLOPER12 *value, const char *text) {
     if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL) { return 0; }
-    const size_t length = strlen(text);
+    const uint64_t length = strlen(text);
     if (value->val.str[0] != length) { return 0; }
     for (size_t i = 0; i < length; ++i) {
         if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; }
