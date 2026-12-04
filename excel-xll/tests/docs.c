@@ -1,8 +1,5 @@
 /* Given the document, exported UDF results and registered ids must match it. */
 /* Included by harness.c so the unchanged gate builds and lints this check. */
-#include <stddef.h>
-#include <stdio.h>
-#include <string.h>
 typedef XLOPER12 *(__stdcall *DocsUnary)(double);
 typedef XLOPER12 *(__stdcall *DocsTernary)(double, double, double);
 enum { docs_line_size = 2048, docs_example_count = 4 };
