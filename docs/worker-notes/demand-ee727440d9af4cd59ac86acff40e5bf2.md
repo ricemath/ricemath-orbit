@@ -12,3 +12,5 @@ The full project gate is running with CPU limits.
 Enhanced package checks pass (1/1 in 1.067 s): archive licenses, INDEX coverage, source-tree rejection and uninstall.
 Corrected documented error fields against the gateway and fixed one miss_hit line-length issue; style is clean.
 The gate passed Rust tests, no_std checks, generated-header checks and C smoke/example tests; Go checks are running.
+The gate stopped at staticcheck because its default home cache is read-only.
+Rerunning the unchanged gate with XDG_CACHE_HOME and the golangci-lint cache in a temporary writable directory.
