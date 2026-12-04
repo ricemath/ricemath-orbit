@@ -119,9 +119,9 @@ function checkManifest() {
   const namespace = nodes.find((n) => n.name === "Namespace")?.attrs.resid;
   if (!strings.some((n) => n.attrs.id === namespace && n.attrs.DefaultValue === "ORBIT"))
     fail("Manifest namespace must be ORBIT");
-  const urls = [...source.matchAll(/(?:DefaultValue|SourceLocation)="(https:[^"]+)"/g)].map(
-    (m) => m[1],
-  );
+  const urls = nodes
+    .filter((n) => ["bt:Url", "SourceLocation"].includes(n.name) && n.attrs.DefaultValue)
+    .map((n) => n.attrs.DefaultValue);
   for (const value of urls) {
     const url = new URL(value),
       path = url.pathname.slice(1);
