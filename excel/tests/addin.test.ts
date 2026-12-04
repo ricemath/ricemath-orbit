@@ -92,8 +92,7 @@ await test("registration map matches all 55 metadata ids and function names", as
       },
     });
     const original = globalThis.fetch;
-    globalThis.fetch = (): Promise<Response> =>
-      Promise.resolve(new Response(readFileSync(wasm)));
+    globalThis.fetch = (): Promise<Response> => Promise.resolve(new Response(readFileSync(wasm)));
     try {
       await ready();
     } finally {
