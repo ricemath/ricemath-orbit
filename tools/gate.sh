@@ -74,6 +74,50 @@ step "workflow actions are pinned by full commit hash"
   done
 )
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYCODE'
+import json
+import pathlib
+import re
+
+
+def check(condition, message):
+    if not condition:
+        raise SystemExit(f"release files: {message}")
+
+
+def scalar(value):
+    # The release template uses plain or double-quoted single-line scalars.
+    value = value.strip()
+    return json.loads(value) if value.startswith('"') else value
+
+
+try:
+    citation = pathlib.Path("CITATION.cff").read_text()
+    zenodo = json.loads(pathlib.Path(".zenodo.json").read_text())
+    fields = {}
+    for key in ("cff-version", "title", "license"):
+        values = re.findall(rf"^{key}:\s*([^\n]+)$", citation, re.MULTILINE)
+        check(len(values) == 1, f"CITATION.cff needs one {key}")
+        fields[key] = scalar(values[0])
+    check(fields["cff-version"] == "1.2.0", "cff-version must be 1.2.0")
+    check(bool(fields["title"]), "CITATION.cff title must not be empty")
+    check(fields["license"] == "MIT OR Apache-2.0", "CITATION.cff license")
+    for match in re.finditer(
+        r'^\s*(?:-\s*)?(orcid|doi|date-released):([^\n]*)$', citation, re.MULTILINE
+    ):
+        check(match[2].strip() == '""', f"CITATION.cff {match[1]} must be absent or empty")
+    check(zenodo["title"] == fields["title"], "titles must match")
+    check(zenodo["license"] == "MIT OR Apache-2.0", ".zenodo.json license")
+    for key in ("doi", "publication_date"):
+        check(zenodo[key] == "", f".zenodo.json {key} must be empty")
+    check(isinstance(zenodo["creators"], list) and bool(zenodo["creators"]), "creators required")
+    for creator in zenodo["creators"]:
+        check(creator["orcid"] == "", "creator orcid must be empty")
+except (OSError, ValueError, KeyError, TypeError) as error:
+    raise SystemExit(f"release files: {error}") from error
+PYCODE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -344,13 +388,13 @@ XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
 XLL_START=$SECONDS
-cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-orbit-capi
+cargo $XLL_CARGO_PLUS build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-orbit-capi
 echo "XLL static library: $((SECONDS - XLL_START)) s"
 
 step "XLL: cross build with -Werror"
 XLL_START=$SECONDS
 mkdir -p target/xll
-NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-orbit-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+NATIVE=$(cargo $XLL_CARGO_PLUS rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-orbit-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
 NATIVE=$(printf '%s\n' "$NATIVE" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_orbit_capi.a"
