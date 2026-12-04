@@ -98,6 +98,42 @@ test("all prerequisites reach the first build check", (t) => {
   assert.match(result.stderr, /unexpected cargo invocation/);
 });
 
+for (const fallback of [false, true]) {
+  test(`XLL cargo commands use ${fallback ? "fallback" : "active"} Windows toolchain`, () => {
+    const start = gate.indexOf('XLL_CARGO_PLUS=""');
+    const end = gate.indexOf("\nfor tool in", start);
+    assert.ok(start >= 0 && end > start);
+    const commands = gate.split("\n").filter((line) =>
+      line.includes("cargo ") && line.includes('--target "$XLL_TARGET"'));
+    assert.equal(commands.length, 2);
+    const result = spawnSync("/bin/bash", ["-c", `
+set -euo pipefail
+fail() { printf '%s\\n' "$*" >&2; exit 1; }
+rustup() {
+  case "$*" in
+    "target list --installed") printf '%s\\n' ${fallback ? "x86_64-unknown-linux-gnu" : "x86_64-pc-windows-gnu"} ;;
+    "toolchain list") printf '%s\\n' 'candidate (default)' ;;
+    "+candidate target list --installed") printf '%s\\n' x86_64-pc-windows-gnu ;;
+    *) return 9 ;;
+  esac
+}
+${gate.slice(start, end)}
+require_target x86_64-pc-windows-gnu
+cargo() {
+  [[ "$1" == "${fallback ? "+candidate" : "build"}" || "$1" == "${fallback ? "+candidate" : "rustc"}" ]] || return 71
+  printf 'cargo-command-checked\\n'
+}
+XLL_TARGET=x86_64-pc-windows-gnu
+J='-j 2'
+${commands.join("\n")}
+printf '%s\\n' "$NATIVE"
+`], { encoding: "utf8", timeout: 3000 });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout.match(/cargo-command-checked/g)?.length, 2);
+  });
+}
+
 for (const [name, line, status] of [
   ["no workflows", null, 0],
   ["unpinned action", "      - uses: actions/checkout@v4", 1],
@@ -170,5 +206,90 @@ ${commands.join("\n")}
     const binary = readFileSync(join(dir, path)).toString("latin1");
     assert.equal(/lib(?:gcc_s[^\0]*|winpthread[^\0]*)\.dll/i.test(binary), false,
       `${path} must load without external compiler runtime DLLs`);
+  }
+});
+
+function releaseCheck(t, citation, zenodo) {
+  const dir = mkdtempSync(join(tmpdir(), "orbit-release-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, "CITATION.cff"), citation);
+  writeFileSync(join(dir, ".zenodo.json"), zenodo);
+  const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0, "release metadata gate step exists");
+  const end = gate.indexOf('\nstep "', start + 1);
+  assert.ok(end > start);
+  return spawnSync("/bin/bash", ["-c", `
+set -euo pipefail
+step() { :; }
+${gate.slice(start, end)}
+`], { cwd: dir, encoding: "utf8", timeout: 3000 });
+}
+
+test("release files: real metadata passes with blank owner fields", (t) => {
+  const result = releaseCheck(t, readFileSync(join(root, "CITATION.cff"), "utf8"),
+    readFileSync(join(root, ".zenodo.json"), "utf8"));
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const [name, changeCitation, changeZenodo] of [
+  ["citation doi", (s) => `${s}\ndoi: "10.1234/example"\n`, (z) => z],
+  ["citation orcid", (s) => s.replace('given-names: "Kevin J."',
+    'given-names: "Kevin J."\n    orcid: "filled"'), (z) => z],
+  ["citation date-released", (s) => `${s}\ndate-released: "2026-12-04"\n`, (z) => z],
+  ["citation version", (s) => s.replace("cff-version: 1.2.0", "cff-version: 1.1.0"), (z) => z],
+  ["citation license", (s) => s.replace("MIT OR Apache-2.0", "MIT"), (z) => z],
+  ["zenodo doi", (s) => s, (z) => ({ ...z, doi: "10.1234/example" })],
+  ["zenodo publication_date", (s) => s, (z) => ({ ...z, publication_date: "2026-12-04" })],
+  ["zenodo creator orcid", (s) => s, (z) => ({ ...z, creators: [...z.creators, { name: "Rice, Kevin J.", orcid: "filled" }] })],
+  ["zenodo license", (s) => s, (z) => ({ ...z, license: "MIT" })],
+  ["title mismatch", (s) => s, (z) => ({ ...z, title: "other" })],
+]) {
+  test(`release files reject ${name}`, (t) => {
+    const citation = readFileSync(join(root, "CITATION.cff"), "utf8");
+    const zenodo = JSON.parse(readFileSync(join(root, ".zenodo.json"), "utf8"));
+    const result = releaseCheck(t, changeCitation(citation), JSON.stringify(changeZenodo(zenodo)));
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
+test("release files accept explicit empty citation owner fields", (t) => {
+  const citation = readFileSync(join(root, "CITATION.cff"), "utf8");
+  const result = releaseCheck(t, `${citation}\norcid: ""\ndoi: ""\ndate-released: ""\n`,
+    readFileSync(join(root, ".zenodo.json"), "utf8"));
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("release files reject malformed Zenodo JSON", (t) => {
+  const result = releaseCheck(t, readFileSync(join(root, "CITATION.cff"), "utf8"), "{");
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /release files:/);
+});
+
+test("release workflow runs provisioning, prerequisite tests and the gate in order", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  const commands = ["bash .github/workflows/gate-setup.sh",
+    "node --test .github/workflows/gate-prerequisites.mjs", "nice -n 10 tools/gate.sh"];
+  let previous = -1;
+  for (const command of commands) {
+    const at = workflow.indexOf(`- run: ${command}`);
+    assert.ok(at > previous, `${command} must run in order`);
+    previous = at;
+  }
+  const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
+  assert.match(setup, /cargo fetch --locked\n/);
+  for (const match of gate.matchAll(/--manifest-path ([\w/.-]+)/g)) {
+    assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${match[1]}`));
   }
 });
