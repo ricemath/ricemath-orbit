@@ -1,4 +1,9 @@
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Win32 headers require umbrella prerequisites.
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <winnls.h>
+#include <stringapiset.h>
+#include <winnt.h>
 /* Given the XLL, loading and opening it proves registration and scalar ABI calls. */
 #include "xll_abi.h"
 #include "ricemath_orbit.h"
