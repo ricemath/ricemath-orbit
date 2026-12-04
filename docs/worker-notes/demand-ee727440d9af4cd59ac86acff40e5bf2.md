@@ -18,3 +18,5 @@ The cache override resolved staticcheck; Go lint reports zero issues and race te
 The gate is continuing through cross-platform builds; no source changes are needed.
 WebAssembly replay passed all 11,281 rows with equal bits; Python binding tests passed all 11,305 cases.
 The gate is checking Perl before the MATLAB and Excel steps.
+The gate passed all MATLAB tests: docs 2/2, errors 5/5, part1 4/4, package 1/1 and replay 2/2.
+Octave replay checked 11,281 rows with zero bit or status differences; Excel tests also passed.
