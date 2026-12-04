@@ -262,7 +262,8 @@ export function scale(s: number, a: number[][]): number[][] {
   return call(() => column(engine().f64.scale(s, vector(a))));
 }
 
-function six(range: number[][]): [number, number, number, number, number, number] {
+type Range = number[][];
+function six(range: Range): [number, number, number, number, number, number] {
   const values = range.flat();
   const [a, b, c, d, e, f] = values;
   if (
@@ -278,19 +279,19 @@ function six(range: number[][]): [number, number, number, number, number, number
   }
   return [a, b, c, d, e, f];
 }
-function classical(range: number[][]): Classical {
+function classical(range: Range): Classical {
   const [p, e, i, raan, argp, nu] = six(range);
   return { p, e, i, raan, argp, nu };
 }
-function equinoctial(range: number[][]): Equinoctial {
+function equinoctial(range: Range): Equinoctial {
   const [p, f, g, h, k, l] = six(range);
   return { p, f, g, h, k, l };
 }
-function delaunay(range: number[][]): Delaunay {
+function delaunay(range: Range): Delaunay {
   const [big_l, big_g, big_h, l, g, h] = six(range);
   return { big_l, big_g, big_h, l, g, h };
 }
-function readState(range: number[][]): State {
+function readState(range: Range): State {
   const [x, y, z, vx, vy, vz] = six(range);
   return { r: [x, y, z], v: [vx, vy, vz] };
 }
@@ -308,43 +309,43 @@ function integer(value: number, name: string, max: number): number {
 /** Dot product of two vectors. @customfunction DOT
  * @param a Three numbers, row by row; shared frame; no numerical range check. @param b Three numbers, row by row; shared frame; no numerical range check.
  * @returns Product of the input units. */
-export function dot(a: number[][], b: number[][]): number {
+export function dot(a: Range, b: Range): number {
   return call(() => engine().f64.dot(vector(a), vector(b)));
 }
 /** Cross product of two vectors. @customfunction CROSS
  * @param a Three numbers, row by row; shared frame; no numerical range check. @param b Three numbers, row by row; shared frame; no numerical range check.
  * @returns Column x, y, z in the product of input units. */
-export function cross(a: number[][], b: number[][]): number[][] {
+export function cross(a: Range, b: Range): Range {
   return call(() => column(engine().f64.cross(vector(a), vector(b))));
 }
 /** Euclidean vector length. @customfunction NORM
  * @param a Three numbers, row by row; shared frame; no numerical range check.
  * @returns Length in the input units. */
-export function norm(a: number[][]): number {
+export function norm(a: Range): number {
   return call(() => engine().f64.norm(vector(a)));
 }
 /** Convert classical elements to a Cartesian state. @customfunction CLASSICAL_TO_STATE
  * @param elements Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite. @param mu Finite positive gravitational parameter in L^3/t^2.
  * @returns One row: rx, ry, rz in L, vx, vy, vz in L/t. */
-export function classical_to_state(elements: number[][], mu: number): number[][] {
+export function classical_to_state(elements: Range, mu: number): Range {
   return call(() => row(engine().f64.classicalToState(classical(elements), mu)));
 }
 /** Recover classical elements from a state. @customfunction STATE_TO_CLASSICAL
  * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param mu Finite positive gravitational parameter in L^3/t^2.
  * @returns One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians. */
-export function state_to_classical(state: number[][], mu: number): number[][] {
+export function state_to_classical(state: Range, mu: number): Range {
   return call(() => row(engine().f64.stateToClassical(readState(state), mu)));
 }
 /** Convert elliptic elements to Delaunay coordinates. @customfunction CLASSICAL_TO_DELAUNAY
  * @param elements Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite. @param mu Finite positive gravitational parameter in L^3/t^2.
  * @returns One row: big_l, big_g, big_h in L^2/t, l, g, h in radians. */
-export function classical_to_delaunay(elements: number[][], mu: number): number[][] {
+export function classical_to_delaunay(elements: Range, mu: number): Range {
   return call(() => row(engine().f64.classicalToDelaunay(classical(elements), mu)));
 }
 /** Recover classical elliptic elements from Delaunay coordinates. @customfunction DELAUNAY_TO_CLASSICAL
  * @param d Six finite numbers, row by row: big_l > 0, 0 < big_g <= big_l, abs(big_h) <= big_g in L^2/t; l, g, h in radians. @param mu Finite positive gravitational parameter in L^3/t^2.
  * @returns One row: p in L, e dimensionless, i, raan, argp, nu in radians. */
-export function delaunay_to_classical(d: number[][], mu: number): number[][] {
+export function delaunay_to_classical(d: Range, mu: number): Range {
   return call(() => row(engine().f64.delaunayToClassical(delaunay(d), mu)));
 }
 /** Find the signed flight-path angle. @customfunction FLIGHT_PATH_ANGLE
@@ -374,25 +375,25 @@ export function true_at_radius(p: number, e: number, r: number): number {
 /** Convert modified equinoctial elements to a state. @customfunction EQUINOCTIAL_TO_STATE
  * @param elements Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians. @param mu Finite positive gravitational parameter in L^3/t^2.
  * @returns One row: rx, ry, rz in L, vx, vy, vz in L/t. */
-export function equinoctial_to_state(elements: number[][], mu: number): number[][] {
+export function equinoctial_to_state(elements: Range, mu: number): Range {
   return call(() => row(engine().f64.equinoctialToState(equinoctial(elements), mu)));
 }
 /** Recover modified equinoctial elements from a state. @customfunction STATE_TO_EQUINOCTIAL
  * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param mu Finite positive gravitational parameter in L^3/t^2.
  * @returns One row: p in L, f, g, h, k dimensionless, l in [0, 2 pi) radians. */
-export function state_to_equinoctial(state: number[][], mu: number): number[][] {
+export function state_to_equinoctial(state: Range, mu: number): Range {
   return call(() => row(engine().f64.stateToEquinoctial(readState(state), mu)));
 }
 /** Convert classical to modified equinoctial elements. @customfunction CLASSICAL_TO_EQUINOCTIAL
  * @param elements Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.
  * @returns One row: p in L, f, g, h, k dimensionless, l in radians without reduction. */
-export function classical_to_equinoctial(elements: number[][]): number[][] {
+export function classical_to_equinoctial(elements: Range): Range {
   return call(() => row(engine().f64.classicalToEquinoctial(classical(elements))));
 }
 /** Convert modified equinoctial to classical elements. @customfunction EQUINOCTIAL_TO_CLASSICAL
  * @param elements Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians.
  * @returns One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians. */
-export function equinoctial_to_classical(elements: number[][]): number[][] {
+export function equinoctial_to_classical(elements: Range): Range {
   return call(() => row(engine().f64.equinoctialToClassical(equinoctial(elements))));
 }
 /** Convert true to mean longitude. @customfunction MEAN_LONGITUDE_FROM_TRUE
@@ -420,13 +421,7 @@ export function true_longitude_from_mean(f: number, g: number, mean_longitude: n
 /** Solve a zero-revolution Lambert transfer. @customfunction LAMBERT
  * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param tof Finite positive flight time in t. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde.
  * @returns One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. */
-export function lambert(
-  r1: number[][],
-  r2: number[][],
-  tof: number,
-  mu: number,
-  direction: number,
-): number[][] {
+export function lambert(r1: Range, r2: Range, tof: number, mu: number, direction: number): Range {
   return call(() =>
     row(engine().f64.lambert(vector(r1), vector(r2), tof, mu, integer(direction, "direction", 1))),
   );
@@ -435,14 +430,14 @@ export function lambert(
  * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param tof Finite positive flight time in t. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde. @param revs Dimensionless whole revolution count in [0, 4294967295]. @param right_branch Dimensionless selector: 0 smaller root, 1 larger root; either for zero revolutions.
  * @returns One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. */
 export function lambert_multi(
-  r1: number[][],
-  r2: number[][],
+  r1: Range,
+  r2: Range,
   tof: number,
   mu: number,
   direction: number,
   revs: number,
   right_branch: number,
-): number[][] {
+): Range {
   return call(() =>
     row(
       engine().f64.lambertMulti(
@@ -460,12 +455,7 @@ export function lambert_multi(
 /** Find the minimum-energy Lambert transfer. @customfunction LAMBERT_MIN_ENERGY
  * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde.
  * @returns One row: semi_major_axis in L, tof in t. */
-export function lambert_min_energy(
-  r1: number[][],
-  r2: number[][],
-  mu: number,
-  direction: number,
-): number[][] {
+export function lambert_min_energy(r1: Range, r2: Range, mu: number, direction: number): Range {
   return call(() =>
     row(
       engine().f64.lambertMinEnergy(vector(r1), vector(r2), mu, integer(direction, "direction", 1)),
@@ -476,8 +466,8 @@ export function lambert_min_energy(
  * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde.
  * @returns Flight time in t. */
 export function lambert_parabolic_time(
-  r1: number[][],
-  r2: number[][],
+  r1: Range,
+  r2: Range,
   mu: number,
   direction: number,
 ): number {
@@ -505,18 +495,18 @@ export function universal_anomaly(
 /** Advance a Cartesian state by a signed time step. @customfunction PROPAGATE
  * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2.
  * @returns One row: rx, ry, rz in L, vx, vy, vz in L/t. */
-export function propagate(state: number[][], dt: number, mu: number): number[][] {
+export function propagate(state: Range, dt: number, mu: number): Range {
   return call(() => row(engine().f64.propagate(readState(state), dt, mu)));
 }
 /** Advance elliptic mean elements with secular J2 rates. @customfunction PROPAGATE_J2_SECULAR
  * @param elements Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2. @param j2 Finite dimensionless J2 of either sign. @param r_eq Finite positive length in L.
  * @returns One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. */
 export function propagate_j2_secular(
-  elements: number[][],
+  elements: Range,
   dt: number,
   mu: number,
   j2: number,
   r_eq: number,
-): number[][] {
+): Range {
   return call(() => row(engine().f64.propagateJ2Secular(classical(elements), dt, mu, j2, r_eq)));
 }

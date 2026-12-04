@@ -19,7 +19,7 @@ function requireBindings(candidate: Record<string, Binding | undefined>): void {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.equal(typeof candidate[name], "function", `missing custom function for ${member}`);
     assert.equal(
-      [...source.matchAll(/@customfunction ([A-Z_]+)/g)].filter(
+      [...source.matchAll(/@customfunction ([A-Z_0-9]+)/g)].filter(
         (match) => match[1] === name.toUpperCase(),
       ).length,
       1,
