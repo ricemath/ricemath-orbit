@@ -98,6 +98,42 @@ test("all prerequisites reach the first build check", (t) => {
   assert.match(result.stderr, /unexpected cargo invocation/);
 });
 
+for (const fallback of [false, true]) {
+  test(`XLL cargo commands use ${fallback ? "fallback" : "active"} Windows toolchain`, () => {
+    const start = gate.indexOf('XLL_CARGO_PLUS=""');
+    const end = gate.indexOf("\nfor tool in", start);
+    assert.ok(start >= 0 && end > start);
+    const commands = gate.split("\n").filter((line) =>
+      line.includes("cargo ") && line.includes('--target "$XLL_TARGET"'));
+    assert.equal(commands.length, 2);
+    const result = spawnSync("/bin/bash", ["-c", `
+set -euo pipefail
+fail() { printf '%s\\n' "$*" >&2; exit 1; }
+rustup() {
+  case "$*" in
+    "target list --installed") printf '%s\\n' ${fallback ? "x86_64-unknown-linux-gnu" : "x86_64-pc-windows-gnu"} ;;
+    "toolchain list") printf '%s\\n' 'candidate (default)' ;;
+    "+candidate target list --installed") printf '%s\\n' x86_64-pc-windows-gnu ;;
+    *) return 9 ;;
+  esac
+}
+${gate.slice(start, end)}
+require_target x86_64-pc-windows-gnu
+cargo() {
+  [[ "$1" == "${fallback ? "+candidate" : "build"}" || "$1" == "${fallback ? "+candidate" : "rustc"}" ]] || return 71
+  printf 'cargo-command-checked\\n'
+}
+XLL_TARGET=x86_64-pc-windows-gnu
+J='-j 2'
+${commands.join("\n")}
+printf '%s\\n' "$NATIVE"
+`], { encoding: "utf8", timeout: 3000 });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout.match(/cargo-command-checked/g)?.length, 2);
+  });
+}
+
 for (const [name, line, status] of [
   ["no workflows", null, 0],
   ["unpinned action", "      - uses: actions/checkout@v4", 1],
