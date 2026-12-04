@@ -14,6 +14,7 @@ struct XLOPER12 {
         XCHAR *str;
         int32_t err;
         int32_t xbool;
+        int32_t w;
         struct { XLOPER12 *lparray; int32_t rows; int32_t columns; } array;
         unsigned char padding[24];
     } val;
@@ -25,7 +26,7 @@ _Static_assert(sizeof(XCHAR) == 2, "UTF-16 code unit");
 _Static_assert(sizeof(XLOPER12) == 32, "Win64 XLOPER12 size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "Win64 XLOPER12 type offset");
 enum { xltypeNum = 0x0001, xltypeStr = 0x0002, xltypeBool = 0x0004,
-       xltypeErr = 0x0010, xltypeMulti = 0x0040, xltypeMissing = 0x0080,
+       xltypeInt = 0x0800, xltypeErr = 0x0010, xltypeMulti = 0x0040, xltypeMissing = 0x0080,
        xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };

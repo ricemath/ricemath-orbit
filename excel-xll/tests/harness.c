@@ -94,6 +94,17 @@ int main(int argc, char **argv) {
         actual = udf(0.25, -1.0);
         check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum);
     }
+    typedef XLOPER12 *(__stdcall *Manager)(const XLOPER12 *);
+    address = GetProcAddress(library, "xlAddInManagerInfo12");
+    Manager manager = NULL; memcpy((void *)&manager, (const void *)&address, sizeof manager);
+    check(manager != NULL);
+    if (manager != NULL) {
+        XLOPER12 action = {.val.w = 1, .xltype = xltypeInt};
+        check(equals(manager(&action), "ricemath orbit"));
+        action = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
+        check(equals(manager(&action), "ricemath orbit"));
+        check(manager(NULL)->xltype == xltypeErr);
+    }
     address = GetProcAddress(library, "xlAutoClose");
     Lifecycle close = NULL; memcpy((void *)&close, (const void *)&address, sizeof close);
     check(close != NULL);

@@ -77,7 +77,8 @@ XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XLOPER12 result;
     static _Thread_local XCHAR buffer[256];
     result = (XLOPER12){.val.err = xlerrValue, .xltype = xltypeErr};
-    if (action != NULL && action->xltype == xltypeNum && action->val.num == 1.0) {
+    if (action != NULL && ((action->xltype == xltypeNum && action->val.num == 1.0) ||
+        (action->xltype == xltypeInt && action->val.w == 1))) {
         result = string_operand("ricemath orbit", buffer);
     }
     return &result;
