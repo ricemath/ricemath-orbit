@@ -54,7 +54,9 @@ await test("a changed output line fails with its document line number", (): void
   lines[index] = "changed output cell";
   const changed = document.replace(output, lines.join("\n"));
   assert.throws(
-    (): void => compareOutput(changed, output),
+    (): void => {
+      compareOutput(changed, output);
+    },
     new RegExp(`docs/excel\\.md line ${String(line + index)} differs`, "u"),
   );
 });
