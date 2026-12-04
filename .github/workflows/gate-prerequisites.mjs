@@ -167,8 +167,8 @@ ${commands.join("\n")}
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   for (const path of ["target/xll/ricemath_orbit.xll", "target/xll/harness.exe"]) {
-    assert.doesNotMatch(readFileSync(join(dir, path)).toString("latin1"),
-      /lib(?:gcc_s[^\0]*|winpthread[^\0]*)\.dll/i,
-      "Wine must load each binary without external compiler runtime DLLs");
+    const binary = readFileSync(join(dir, path)).toString("latin1");
+    assert.equal(/lib(?:gcc_s[^\0]*|winpthread[^\0]*)\.dll/i.test(binary), false,
+      `${path} must load without external compiler runtime DLLs`);
   }
 });
