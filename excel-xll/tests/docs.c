@@ -46,18 +46,18 @@ static int docs_example(HMODULE library, char lines[docs_example_count][docs_lin
 }
 
 /* A missing, changed, truncated or extra output line reports its document line. */
-static int docs_difference(size_t number, const char *expected, const char *actual) {
-    (void)printf("docs/excel-xll.md:%zu: expected [%s], found [%s]\n",
+static int docs_difference(unsigned number, const char *expected, const char *actual) {
+    (void)printf("docs/excel-xll.md:%u: expected [%s], found [%s]\n",
                  number, expected, actual);
     return 1;
 }
 
-static int docs_read_line(FILE *document, char *line, size_t *number) {
+static int docs_read_line(FILE *document, char *line, unsigned *number) {
     if (fgets(line, docs_line_size, document) == NULL) { return 0; }
     ++*number;
     const size_t end = strcspn(line, "\r\n");
     if (end == docs_line_size - 1) {
-        (void)printf("docs/excel-xll.md:%zu: line too long\n", *number);
+        (void)printf("docs/excel-xll.md:%u: line too long\n", *number);
         return -1;
     }
     line[end] = '\0';
@@ -65,7 +65,7 @@ static int docs_read_line(FILE *document, char *line, size_t *number) {
 }
 
 static int docs_output(FILE *document, char lines[docs_example_count][docs_line_size],
-                       size_t *number) {
+                       unsigned *number) {
     char actual[docs_line_size] = {0};
     if (docs_read_line(document, actual, number) != 1 || strcmp(actual, "```text") != 0) {
         return docs_difference(*number, "```text", actual);
@@ -110,7 +110,7 @@ static int docs_scan(FILE *document, char lines[docs_example_count][docs_line_si
     unsigned policy[sizeof required / sizeof required[0]] = {0};
     unsigned documented[sizeof ids / sizeof ids[0]] = {0};
     char line[docs_line_size];
-    size_t number = 0;
+    unsigned number = 0;
     unsigned examples = 0;
     int read = 0;
     while ((read = docs_read_line(document, line, &number)) == 1) {
