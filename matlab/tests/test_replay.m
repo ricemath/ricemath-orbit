@@ -8,49 +8,47 @@ function test_replay(mode)
     assert(~isempty(path), 'RICEMATH_ORBIT_RESULTS must name the native fixture results');
     lines = strsplit(strtrim(fileread(path)), '\n');
     [names, inputs, outputs] = catalog();
-    seen = false(2, numel(names));
-    kinds = false(2, 256);
-    cases = cell(1, numel(lines) - 1);
-    differences = 0;
-    for index = 1:numel(lines) - 1
-        row = strsplit(lines{index}, '\t');
-        assert(numel(row), 8, 'R columns');
-        assert(strcmp(row{1}, 'R'), 'Expected R line before END');
-        precision = find(strcmp(row{2}, {'f64', 'f32'}));
-        assert(numel(precision), 1, 'Unknown precision');
-        number = str2double(row{3}) + 1;
-        assert(isfinite(number) && number == fix(number) && ...
-               number >= 1 && number <= numel(names), 'Unknown function number');
-        name = names{number};
-        cases{index} = row{4};
-        seen(precision, number) = true;
-        status = str2double(row{7});
-        if strcmp(mode, 'errors')
-            kind = mod(status, 256) + 1;
-            if status == 0 || kinds(precision, kind)
-                continue
-            end
-            kinds(precision, kind) = true;
-        end
-        try
-            replay_row(row, name, inputs{number}, outputs{number}, strcmp(mode, 'errors'));
-        catch err
-            differences = differences + 1;
-            if differences <= 10
-                fprintf('line %d %s (%s): %s\n', index, name, row{4}, err.message);
-            end
-        end
+    rows = regexp(lines(1:end - 1), '\t', 'split');
+    assert(all(cellfun(@numel, rows) == 8), 'R columns');
+    cells = vertcat(rows{:});
+    assert(all(strcmp(cells(:, 1), 'R')), 'Expected R lines');
+    numbers = str2double(cells(:, 3)) + 1;
+    assert(all(isfinite(numbers) & numbers == fix(numbers) & ...
+               numbers >= 1 & numbers <= numel(names)), 'Unknown function number');
+    assert(all(ismember(cells(:, 2), {'f64', 'f32'})), 'Unknown precision');
+    for precision = {'f64', 'f32'}
+        assert(isequal(unique(numbers(strcmp(cells(:, 2), precision{1}))), ...
+                       (1:numel(names)).'), 'Every function needs both precisions');
     end
     ending = regexp(lines{end}, '^END (\d+)$', 'tokens', 'once');
     assert(~isempty(ending), 'Missing or malformed END');
-    assert(numel(lines) - 1, str2double(ending{1}), 'Row count differs from END');
-    assert(numel(unique(cases)), numel(cases), 'Duplicate case');
-    assert(all(seen(:)), 'Every bound function needs a row in each precision');
+    assert(size(cells, 1) == str2double(ending{1}), 'Row count differs from END');
+    assert(numel(unique(cells(:, 4))) == size(cells, 1), 'Duplicate case');
     bound = ricemath_orbit_mex('functions');
-    assert(sort([names, {'version'}]), sort(bound), 'Bound function coverage');
-    fprintf('Octave %s: %d rows, %d error kinds, %d differences\n', ...
-            mode, numel(cases), nnz(kinds), differences);
-    assert(differences, 0, 'Differing fixture rows');
+    assert(isequal(sort([names, {'version'}]), sort(bound)), 'Bound function coverage');
+    selected = 1:size(cells, 1);
+    if strcmp(mode, 'errors')
+        keys = strcat(cells(:, 2), ':', cellstr(num2str(mod(str2double(cells(:, 7)), 256))));
+        [unused, selected] = unique(keys);
+        selected = selected(~strcmp(cells(selected, 7), '0'));
+        assert(~isempty(selected), 'Fixture error kinds required');
+    end
+    differences = 0;
+    for index = selected(:).'
+        number = numbers(index);
+        try
+            replay_row(cells(index, :), names{number}, inputs{number}, ...
+                       outputs{number}, strcmp(mode, 'errors'));
+        catch err
+            differences = differences + 1;
+            if differences <= 10
+                fprintf('line %d %s (%s): %s\n', index, names{number}, cells{index, 4}, err.message);
+            end
+        end
+    end
+    fprintf('Octave %s: %d rows, %d checked, %d differences\n', ...
+            mode, size(cells, 1), numel(selected), differences);
+    assert(differences == 0, 'Differing fixture rows');
 end
 
 function [names, inputs, outputs] = catalog()
@@ -76,9 +74,8 @@ end
 function values = decode(text)
     values = [];
     if ~strcmp(text, '-')
-        parts = strsplit(text, ',');
-        assert(all(cellfun(@(part) ~isempty(regexp(part, '^[0-9a-f]{16}$', 'once')), parts)));
-        values = hex2num(char(parts)).';
+        assert(~isempty(regexp(text, '^[0-9a-f]{16}(,[0-9a-f]{16})*$', 'once')));
+        values = hex2num(reshape(strrep(text, ',', ''), 16, []).').';
     end
 end
 
@@ -125,12 +122,14 @@ function replay_row(row, name, inputs, outputs, throwing)
                    (strcmp(row{2}, 'f32') && isa(value, 'single')), 'Result precision');
             actual = [actual; double(value(:))];
         end
-        assert(typecast(actual, 'uint64'), typecast(decode(row{6})(:), 'uint64'), 'Result bits');
+        expected = decode(row{6});
+        assert(isequal(typecast(actual(:), 'uint64'), ...
+                       typecast(expected(:), 'uint64')), 'Result bits');
         assert(row{8}, '-');
         return
     end
     assert(isempty(result), 'Error result must be empty');
-    assert(err.status, status, 'Status');
+    assert(err.status == status, 'Status expected %g, found %g', status, err.status);
     assert(err.code, status, 'Detail code');
     assert(err.set, 0, 'Fixture details have no numeric fields');
     field = err.field;
