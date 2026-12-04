@@ -1,0 +1,1587 @@
+{
+  "functions": [
+    {
+      "id": "TRUE_FROM_ECCENTRIC",
+      "name": "TRUE_FROM_ECCENTRIC",
+      "description": "The true anomaly of an ellipse from the eccentric anomaly, preserving turns.",
+      "parameters": [
+        {
+          "name": "eccentric_anomaly",
+          "description": "Eccentric anomaly in radians; any finite angle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Dimensionless eccentricity, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ECCENTRIC_FROM_TRUE",
+      "name": "ECCENTRIC_FROM_TRUE",
+      "description": "The eccentric anomaly of an ellipse from the true anomaly, preserving turns.",
+      "parameters": [
+        {
+          "name": "true_anomaly",
+          "description": "True anomaly in radians; any finite angle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Dimensionless eccentricity, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEAN_FROM_ECCENTRIC",
+      "name": "MEAN_FROM_ECCENTRIC",
+      "description": "The mean anomaly of an ellipse from the eccentric anomaly.",
+      "parameters": [
+        {
+          "name": "eccentric_anomaly",
+          "description": "Eccentric anomaly in radians; any finite angle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Dimensionless eccentricity, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRUE_FROM_HYPERBOLIC",
+      "name": "TRUE_FROM_HYPERBOLIC",
+      "description": "The true anomaly of a hyperbola from the hyperbolic anomaly.",
+      "parameters": [
+        {
+          "name": "hyperbolic_anomaly",
+          "description": "Dimensionless hyperbolic anomaly; any finite value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Dimensionless eccentricity, finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYPERBOLIC_FROM_TRUE",
+      "name": "HYPERBOLIC_FROM_TRUE",
+      "description": "Recover hyperbolic anomaly from true anomaly.",
+      "parameters": [
+        {
+          "name": "true_anomaly",
+          "description": "Finite radians strictly between -acos(-1/e) and acos(-1/e).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite dimensionless eccentricity greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEAN_FROM_HYPERBOLIC",
+      "name": "MEAN_FROM_HYPERBOLIC",
+      "description": "Evaluate hyperbolic Kepler mean anomaly.",
+      "parameters": [
+        {
+          "name": "hyperbolic_anomaly",
+          "description": "Any finite dimensionless hyperbolic anomaly.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite dimensionless eccentricity greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "J2_RATES",
+      "name": "J2_RATES",
+      "description": "Compute first-order J2 secular rates, including mean motion.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite dimensionless eccentricity in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Finite inclination in [0, pi] radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Finite dimensionless J2; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_eq",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUN_SYNCHRONOUS_INCLINATION",
+      "name": "SUN_SYNCHRONOUS_INCLINATION",
+      "description": "Find inclination for a required nodal rate.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite dimensionless eccentricity in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "raan_dot",
+          "description": "Finite nodal rate in radians/t; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Finite dimensionless J2; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_eq",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NODAL_PERIOD",
+      "name": "NODAL_PERIOD",
+      "description": "Find the first-order J2 node-to-node period.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite dimensionless eccentricity in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Finite inclination in [0, pi] radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Finite dimensionless J2; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_eq",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "APSIDAL_PERIOD",
+      "name": "APSIDAL_PERIOD",
+      "description": "Find the first-order J2 periapsis rotation period.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite dimensionless eccentricity in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Finite inclination in [0, pi] radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Finite dimensionless J2; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_eq",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUN_SYNCHRONOUS_SEMI_MAJOR_AXIS",
+      "name": "SUN_SYNCHRONOUS_SEMI_MAJOR_AXIS",
+      "description": "Find semi-major axis for a required nodal rate.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Finite dimensionless eccentricity in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Finite inclination in [0, pi] radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "raan_dot",
+          "description": "Finite nodal rate in radians/t; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Finite dimensionless J2; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_eq",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ECCENTRIC_FROM_MEAN",
+      "name": "ECCENTRIC_FROM_MEAN",
+      "description": "Solve elliptic Kepler motion, preserving turns.",
+      "parameters": [
+        {
+          "name": "mean_anomaly",
+          "description": "Any finite mean anomaly in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite dimensionless eccentricity in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYPERBOLIC_FROM_MEAN",
+      "name": "HYPERBOLIC_FROM_MEAN",
+      "description": "Solve hyperbolic Kepler motion.",
+      "parameters": [
+        {
+          "name": "mean_anomaly",
+          "description": "Any finite dimensionless hyperbolic mean anomaly.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite dimensionless eccentricity greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRUE_FROM_PARABOLIC_MEAN",
+      "name": "TRUE_FROM_PARABOLIC_MEAN",
+      "description": "Solve Barker's equation for a parabola.",
+      "parameters": [
+        {
+          "name": "mean_anomaly",
+          "description": "Any finite dimensionless Barker mean anomaly.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARABOLIC_MEAN_FROM_TRUE",
+      "name": "PARABOLIC_MEAN_FROM_TRUE",
+      "description": "Convert parabolic true anomaly to Barker mean anomaly.",
+      "parameters": [
+        {
+          "name": "true_anomaly",
+          "description": "Finite radians with absolute value below mathematical pi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRUE_FROM_MEAN",
+      "name": "TRUE_FROM_MEAN",
+      "description": "Find true anomaly for any conic.",
+      "parameters": [
+        {
+          "name": "mean_anomaly",
+          "description": "Finite; radians for an ellipse, dimensionless for hyperbola or Barker parabola.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite nonnegative dimensionless eccentricity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TIME_OF_FLIGHT",
+      "name": "TIME_OF_FLIGHT",
+      "description": "Find forward elliptic or signed open-conic flight time.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite positive semi-latus rectum in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite nonnegative dimensionless eccentricity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu1",
+          "description": "Finite radians; strictly between asymptotes for an open conic.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu2",
+          "description": "Finite radians; strictly between asymptotes for an open conic.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRUE_AT_TIME",
+      "name": "TRUE_AT_TIME",
+      "description": "Advance true anomaly by a signed time on any conic.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite positive semi-latus rectum in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite nonnegative dimensionless eccentricity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu0",
+          "description": "Finite radians; strictly between asymptotes for an open conic.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Any finite time step in t, including negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HOHMANN",
+      "name": "HOHMANN",
+      "description": "Plan a Hohmann transfer between circular orbits.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BIELLIPTIC",
+      "name": "BIELLIPTIC",
+      "description": "Plan a bi-elliptic transfer through an intermediate apoapsis.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rb",
+          "description": "Finite positive radius in L, at least max(r1, r2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PLANE_CHANGE",
+      "name": "PLANE_CHANGE",
+      "description": "Find impulse magnitude for a plane change.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Finite nonnegative speed in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite angle in [0, f64 pi] radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMBINED_PLANE_CHANGE",
+      "name": "COMBINED_PLANE_CHANGE",
+      "description": "Find impulse magnitude for a speed and plane change.",
+      "parameters": [
+        {
+          "name": "v1",
+          "description": "Finite nonnegative speed in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v2",
+          "description": "Finite nonnegative speed in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite angle in [0, f64 pi] radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEPARTURE_DELTA_V",
+      "name": "DEPARTURE_DELTA_V",
+      "description": "Find a circular-orbit departure burn for hyperbolic excess speed.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_inf",
+          "description": "Finite nonnegative speed in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PHASING",
+      "name": "PHASING",
+      "description": "Plan two equal burn magnitudes for a circular-orbit phasing maneuver.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Finite target lead in radians, absolute value below 2 pi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "revs",
+          "description": "Dimensionless whole revolution count in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RENDEZVOUS_PHASE_ANGLE",
+      "name": "RENDEZVOUS_PHASE_ANGLE",
+      "description": "Find initial target lead for a Hohmann rendezvous.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "Finite and positive, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite and positive, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STUMPFF_C2",
+      "name": "STUMPFF_C2",
+      "description": "Evaluate the dimensionless Stumpff c2 coefficient.",
+      "parameters": [
+        {
+          "name": "psi",
+          "description": "Any finite dimensionless value, including zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STUMPFF_C3",
+      "name": "STUMPFF_C3",
+      "description": "Evaluate the dimensionless Stumpff c3 coefficient.",
+      "parameters": [
+        {
+          "name": "psi",
+          "description": "Any finite dimensionless value, including zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ADD",
+      "name": "ADD",
+      "description": "Add vectors component by component.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Range of three numbers, row by row; same units and frame as b; no range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Range of three numbers, row by row; same units and frame as a; no range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUB",
+      "name": "SUB",
+      "description": "Subtract the second vector from the first.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Range of three numbers, row by row; same units and frame as b; no range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Range of three numbers, row by row; same units and frame as a; no range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SCALE",
+      "name": "SCALE",
+      "description": "Multiply a vector by a scalar.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Scalar in any units; no range check.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Range of three numbers, row by row; any units; no range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DOT",
+      "name": "DOT",
+      "description": "Dot product of two vectors.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Three numbers, row by row; shared frame; no numerical range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Three numbers, row by row; shared frame; no numerical range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSS",
+      "name": "CROSS",
+      "description": "Cross product of two vectors.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Three numbers, row by row; shared frame; no numerical range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Three numbers, row by row; shared frame; no numerical range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORM",
+      "name": "NORM",
+      "description": "Euclidean vector length.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Three numbers, row by row; shared frame; no numerical range check.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLASSICAL_TO_STATE",
+      "name": "CLASSICAL_TO_STATE",
+      "description": "Convert classical elements to a Cartesian state.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_TO_CLASSICAL",
+      "name": "STATE_TO_CLASSICAL",
+      "description": "Recover classical elements from a state.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLASSICAL_TO_DELAUNAY",
+      "name": "CLASSICAL_TO_DELAUNAY",
+      "description": "Convert elliptic elements to Delaunay coordinates.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DELAUNAY_TO_CLASSICAL",
+      "name": "DELAUNAY_TO_CLASSICAL",
+      "description": "Recover classical elliptic elements from Delaunay coordinates.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Six finite numbers, row by row: big_l > 0, 0 < big_g <= big_l, abs(big_h) <= big_g in L^2/t; l, g, h in radians.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLIGHT_PATH_ANGLE",
+      "name": "FLIGHT_PATH_ANGLE",
+      "description": "Find the signed flight-path angle.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Finite nonnegative dimensionless eccentricity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Finite true anomaly in radians; inside asymptotes.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RADIUS_AT_TRUE",
+      "name": "RADIUS_AT_TRUE",
+      "description": "Find radius at a true anomaly.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite positive length in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite nonnegative dimensionless eccentricity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Finite true anomaly in radians; inside asymptotes.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPEED_AT_TRUE",
+      "name": "SPEED_AT_TRUE",
+      "description": "Find speed at a true anomaly.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite positive length in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite nonnegative dimensionless eccentricity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Finite true anomaly in radians; inside asymptotes.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRUE_AT_RADIUS",
+      "name": "TRUE_AT_RADIUS",
+      "description": "Find the nonnegative true anomaly at a radius.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite positive length in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Finite nonnegative dimensionless eccentricity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Finite positive length in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUINOCTIAL_TO_STATE",
+      "name": "EQUINOCTIAL_TO_STATE",
+      "description": "Convert modified equinoctial elements to a state.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_TO_EQUINOCTIAL",
+      "name": "STATE_TO_EQUINOCTIAL",
+      "description": "Recover modified equinoctial elements from a state.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLASSICAL_TO_EQUINOCTIAL",
+      "name": "CLASSICAL_TO_EQUINOCTIAL",
+      "description": "Convert classical to modified equinoctial elements.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUINOCTIAL_TO_CLASSICAL",
+      "name": "EQUINOCTIAL_TO_CLASSICAL",
+      "description": "Convert modified equinoctial to classical elements.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEAN_LONGITUDE_FROM_TRUE",
+      "name": "MEAN_LONGITUDE_FROM_TRUE",
+      "description": "Convert true to mean longitude.",
+      "parameters": [
+        {
+          "name": "f",
+          "description": "Finite dimensionless e cos(argp + raan); hypot(f, g) < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Finite dimensionless e sin(argp + raan); hypot(f, g) < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "true_longitude",
+          "description": "Finite true longitude in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ECCENTRIC_LONGITUDE_FROM_MEAN",
+      "name": "ECCENTRIC_LONGITUDE_FROM_MEAN",
+      "description": "Solve for eccentric longitude.",
+      "parameters": [
+        {
+          "name": "f",
+          "description": "Finite dimensionless component; hypot(f, g) < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Finite dimensionless component; hypot(f, g) < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean_longitude",
+          "description": "Finite mean longitude in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRUE_LONGITUDE_FROM_MEAN",
+      "name": "TRUE_LONGITUDE_FROM_MEAN",
+      "description": "Solve for true longitude.",
+      "parameters": [
+        {
+          "name": "f",
+          "description": "Finite dimensionless component; hypot(f, g) < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Finite dimensionless component; hypot(f, g) < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean_longitude",
+          "description": "Finite mean longitude in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMBERT",
+      "name": "LAMBERT",
+      "description": "Solve a zero-revolution Lambert transfer.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tof",
+          "description": "Finite positive flight time in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "direction",
+          "description": "Dimensionless selector: 0 prograde, 1 retrograde.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAMBERT_MULTI",
+      "name": "LAMBERT_MULTI",
+      "description": "Solve a Lambert transfer with complete revolutions.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tof",
+          "description": "Finite positive flight time in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "direction",
+          "description": "Dimensionless selector: 0 prograde, 1 retrograde.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "revs",
+          "description": "Dimensionless whole revolution count in [0, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_branch",
+          "description": "Dimensionless selector: 0 smaller root, 1 larger root; either for zero revolutions.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAMBERT_MIN_ENERGY",
+      "name": "LAMBERT_MIN_ENERGY",
+      "description": "Find the minimum-energy Lambert transfer.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "direction",
+          "description": "Dimensionless selector: 0 prograde, 1 retrograde.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAMBERT_PARABOLIC_TIME",
+      "name": "LAMBERT_PARABOLIC_TIME",
+      "description": "Find the parabolic Lambert time threshold.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "direction",
+          "description": "Dimensionless selector: 0 prograde, 1 retrograde.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNIVERSAL_ANOMALY",
+      "name": "UNIVERSAL_ANOMALY",
+      "description": "Solve the universal Kepler equation.",
+      "parameters": [
+        {
+          "name": "r0",
+          "description": "Finite positive length in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rv0",
+          "description": "Finite position dot velocity in L^2/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Finite reciprocal semi-major axis in 1/L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Finite signed time step in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PROPAGATE",
+      "name": "PROPAGATE",
+      "description": "Advance a Cartesian state by a signed time step.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Finite signed time step in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROPAGATE_J2_SECULAR",
+      "name": "PROPAGATE_J2_SECULAR",
+      "description": "Advance elliptic mean elements with secular J2 rates.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Finite signed time step in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Finite dimensionless J2 of either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_eq",
+          "description": "Finite positive length in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
