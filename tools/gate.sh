@@ -16,13 +16,27 @@ fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+# Empty when the active toolchain has the Windows target; otherwise +TOOLCHAIN.
+XLL_CARGO_PLUS=""
 require_target() {
-  local installed
+  local installed line name
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
   case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+    *$'\n'"$1"$'\n'*) return 0 ;;
   esac
+  # A toolchain file can select a compiler whose target list omits a target that
+  # is installed on another toolchain. The Windows library build uses that one.
+  if [ "$1" = "x86_64-pc-windows-gnu" ]; then
+    while IFS= read -r line; do
+      name=${line%% *}
+      [ -n "$name" ] || continue
+      installed=$(rustup "+$name" target list --installed 2>/dev/null) || continue
+      case $'\n'"$installed"$'\n' in
+        *$'\n'"$1"$'\n'*) XLL_CARGO_PLUS="+$name"; return 0 ;;
+      esac
+    done < <(rustup toolchain list 2>/dev/null)
+  fi
+  fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
