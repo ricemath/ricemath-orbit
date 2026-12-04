@@ -139,6 +139,7 @@ A pure Go port of every function is in `go/` (package `orbit`, standard library 
 ## JavaScript and WebAssembly
 
 - [Excel add-in](docs/excel.md)
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 
 The private JavaScript wrapper calls the WebAssembly module from Node or a browser, with f64 and f32 members.
 It is not published; see [docs/wasm.md](docs/wasm.md) for build steps and a runnable Node example checked by the gate.
