@@ -82,7 +82,7 @@ No conversion of units occurs.
 
 Input field layouts: state `r`, `v` (three components each); classical elements
 `p`, `e`, `i`, `raan`, `argp`, `nu`; equinoctial elements `p`, `f`, `g`, `h`, `k`, `l`;
-Delaunay elements `l_action`, `g_action`, `h_action`, `mean_anomaly`, `argp`, `raan`.
+Delaunay elements `big_l`, `big_g`, `big_h`, `l`, `g`, `h`.
 Result vector fields hold three components. Other fields hold scalar channels.
 
 | C export (double) | MATLAB call and arguments | Result fields |
@@ -159,7 +159,7 @@ The error fields are `code`, `status`, `kind`, `kind_name`, `position`, `field`,
 `position` is the zero-based C argument position. Identifiers are
 `ricemath:orbit:invalid_input`, `ricemath:orbit:no_value`,
 `ricemath:orbit:no_convergence`, `ricemath:orbit:null_pointer`,
-`ricemath:orbit:panic` and `ricemath:orbit:unknown`, according to `kind_name`.
+`ricemath:orbit:panic` and `ricemath:orbit:unknown_error`, according to `kind_name`.
 Core error messages use the Rust Display wording. Each call owns its detail record;
 later calls cannot change an earlier error.
 
