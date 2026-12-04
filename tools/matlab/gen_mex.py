@@ -9,17 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 # The 55-function boundary is the public header at b32964dacb69.
-NAMES = """true_from_eccentric eccentric_from_true mean_from_eccentric true_from_hyperbolic
-hyperbolic_from_true mean_from_hyperbolic eccentric_from_mean hyperbolic_from_mean
-true_from_parabolic_mean parabolic_mean_from_true true_from_mean stumpff_c2 stumpff_c3
-classical_to_state state_to_classical equinoctial_to_state state_to_equinoctial
-classical_to_equinoctial equinoctial_to_classical propagate j2_rates hohmann bielliptic
-plane_change combined_plane_change universal_anomaly sun_synchronous_inclination nodal_period
-apsidal_period sun_synchronous_semi_major_axis time_of_flight true_at_time departure_delta_v
-rendezvous_phase_angle phasing flight_path_angle radius_at_true speed_at_true true_at_radius
-mean_longitude_from_true eccentric_longitude_from_mean true_longitude_from_mean
-propagate_j2_secular add sub scale dot cross norm classical_to_delaunay delaunay_to_classical
-lambert_multi lambert_min_energy lambert_parabolic_time lambert""".split()
+NAMES = ["true_from_eccentric", "eccentric_from_true", "mean_from_eccentric", "true_from_hyperbolic", "hyperbolic_from_true", "mean_from_hyperbolic", "eccentric_from_mean", "hyperbolic_from_mean", "true_from_parabolic_mean", "parabolic_mean_from_true", "true_from_mean", "stumpff_c2", "stumpff_c3", "classical_to_state", "state_to_classical", "equinoctial_to_state", "state_to_equinoctial", "classical_to_equinoctial", "equinoctial_to_classical", "propagate", "j2_rates", "hohmann", "bielliptic", "plane_change", "combined_plane_change", "universal_anomaly", "sun_synchronous_inclination", "nodal_period", "apsidal_period", "sun_synchronous_semi_major_axis", "time_of_flight", "true_at_time", "departure_delta_v", "rendezvous_phase_angle", "phasing", "flight_path_angle", "radius_at_true", "speed_at_true", "true_at_radius", "mean_longitude_from_true", "eccentric_longitude_from_mean", "true_longitude_from_mean", "propagate_j2_secular", "add", "sub", "scale", "dot", "cross", "norm", "classical_to_delaunay", "delaunay_to_classical", "lambert_multi", "lambert_min_energy", "lambert_parabolic_time", "lambert"]
 
 
 def fields(kind: str, structs: dict) -> list:
@@ -27,7 +17,7 @@ def fields(kind: str, structs: dict) -> list:
     return structs.get(kind, [("", 3 if kind.startswith("const ") else 1)])
 
 
-def invocation(name: str, args: list, structs: dict, single: bool) -> str:
+def invocation(args: list, structs: dict, *, single: bool) -> tuple[str, list]:
     """Emit one typed call without relying on C struct layout."""
     suffix, real = ("_f32", "float") if single else ("", "double")
     lines, actual, offset = [], [], 0
@@ -46,7 +36,6 @@ def invocation(name: str, args: list, structs: dict, single: bool) -> str:
                 lines.append(f"{target} = ({ctype if base not in structs else real}){value};")
                 offset += 1
         actual.append(f"&a{index}" if base in structs else f"a{index}")
-    outkind, _ = args[-1] if False else ("", "")
     return "\n".join(lines), actual
 
 
@@ -56,20 +45,21 @@ def binding(name: str, declarations: list, structs: dict) -> str:
     chunks = []
     for single in (False, True):
         suffix = "_f32" if single else ""
-        code, actual = invocation(name, inputs, structs, single)
+        code, actual = invocation(inputs, structs, single=single)
         ctype = output + suffix if output in structs else "float" if single else "double"
         chunks.append(f"static int32_t call_{name}{suffix}(const double *in, double *out, "
                       f"rm_orbit_error_detail *detail) {{\n{code}\n{ctype} result;\n"
                       f"int32_t status = rm_orbit_{name}{suffix}"
                       f"({', '.join([*actual, '&result', 'detail'])});")
+        chunks.append("if (status == 0) {")
         offset = 0
         for field, width in fields(output, structs):
             for component in range(width):
                 value = "result" + (f".{field}" if field else "")
                 value += f"[{component}]" if width == 3 else ""
-                chunks.append(f"if (status == 0) {{ out[{offset}] = (double){value}; }}")
+                chunks.append(f"out[{offset}] = (double){value};")
                 offset += 1
-        chunks.append("return status;\n}")
+        chunks.append("}\nreturn status;\n}")
     channels = []
     for index, (kind, _) in enumerate(inputs):
         for field, width in fields(kind.replace("const ", "").replace("*", "").strip()
@@ -128,7 +118,8 @@ def main() -> int:
         print("\n".join([*NAMES, "version"]))
         return 0
     files = generate()
-    stale = {str(path.relative_to(DEST)) for path in DEST.rglob("*") if path.is_file()} - files.keys()
+    present = {str(path.relative_to(DEST)) for path in DEST.rglob("*") if path.is_file()}
+    stale = present - files.keys()
     different = False
     for name in sorted(files.keys() | stale):
         path = DEST / name
@@ -136,7 +127,8 @@ def main() -> int:
         if old != new:
             different = True
             if options.check:
-                print("".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True),
+                print("".join(difflib.unified_diff(old.splitlines(keepends=True),
+                                                 new.splitlines(keepends=True),
                                                  fromfile=name, tofile=f"generated/{name}")))
             elif name in files:
                 path.parent.mkdir(parents=True, exist_ok=True)

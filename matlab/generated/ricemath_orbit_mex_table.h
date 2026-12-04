@@ -6,7 +6,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_true_from_eccentric(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_true_from_eccentric_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -16,7 +18,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_true_from_eccentric_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_true_from_eccentric[] = {{0, "", 1}, {1, "", 1}};
@@ -28,7 +32,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_eccentric_from_true(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_eccentric_from_true_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -38,7 +44,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_eccentric_from_true_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_eccentric_from_true[] = {{0, "", 1}, {1, "", 1}};
@@ -50,7 +58,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_mean_from_eccentric(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_mean_from_eccentric_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -60,7 +70,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_mean_from_eccentric_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_mean_from_eccentric[] = {{0, "", 1}, {1, "", 1}};
@@ -72,7 +84,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_true_from_hyperbolic(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_true_from_hyperbolic_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -82,7 +96,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_true_from_hyperbolic_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_true_from_hyperbolic[] = {{0, "", 1}, {1, "", 1}};
@@ -94,7 +110,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_hyperbolic_from_true(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_hyperbolic_from_true_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -104,7 +122,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_hyperbolic_from_true_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_hyperbolic_from_true[] = {{0, "", 1}, {1, "", 1}};
@@ -116,7 +136,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_mean_from_hyperbolic(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_mean_from_hyperbolic_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -126,7 +148,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_mean_from_hyperbolic_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_mean_from_hyperbolic[] = {{0, "", 1}, {1, "", 1}};
@@ -138,7 +162,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_eccentric_from_mean(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_eccentric_from_mean_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -148,7 +174,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_eccentric_from_mean_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_eccentric_from_mean[] = {{0, "", 1}, {1, "", 1}};
@@ -160,7 +188,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_hyperbolic_from_mean(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_hyperbolic_from_mean_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -170,7 +200,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_hyperbolic_from_mean_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_hyperbolic_from_mean[] = {{0, "", 1}, {1, "", 1}};
@@ -180,7 +212,9 @@ double a0;
 a0 = (double)in[0];
 double result;
 int32_t status = rm_orbit_true_from_parabolic_mean(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_true_from_parabolic_mean_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -188,7 +222,9 @@ float a0;
 a0 = (float)in[0];
 float result;
 int32_t status = rm_orbit_true_from_parabolic_mean_f32(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_true_from_parabolic_mean[] = {{0, "", 1}};
@@ -198,7 +234,9 @@ double a0;
 a0 = (double)in[0];
 double result;
 int32_t status = rm_orbit_parabolic_mean_from_true(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_parabolic_mean_from_true_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -206,7 +244,9 @@ float a0;
 a0 = (float)in[0];
 float result;
 int32_t status = rm_orbit_parabolic_mean_from_true_f32(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_parabolic_mean_from_true[] = {{0, "", 1}};
@@ -218,7 +258,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_true_from_mean(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_true_from_mean_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -228,7 +270,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_true_from_mean_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_true_from_mean[] = {{0, "", 1}, {1, "", 1}};
@@ -238,7 +282,9 @@ double a0;
 a0 = (double)in[0];
 double result;
 int32_t status = rm_orbit_stumpff_c2(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_stumpff_c2_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -246,7 +292,9 @@ float a0;
 a0 = (float)in[0];
 float result;
 int32_t status = rm_orbit_stumpff_c2_f32(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_stumpff_c2[] = {{0, "", 1}};
@@ -256,7 +304,9 @@ double a0;
 a0 = (double)in[0];
 double result;
 int32_t status = rm_orbit_stumpff_c3(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_stumpff_c3_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -264,7 +314,9 @@ float a0;
 a0 = (float)in[0];
 float result;
 int32_t status = rm_orbit_stumpff_c3_f32(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_stumpff_c3[] = {{0, "", 1}};
@@ -281,12 +333,14 @@ double a1;
 a1 = (double)in[6];
 rm_orbit_state result;
 int32_t status = rm_orbit_classical_to_state(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.r[0]; }
-if (status == 0) { out[1] = (double)result.r[1]; }
-if (status == 0) { out[2] = (double)result.r[2]; }
-if (status == 0) { out[3] = (double)result.v[0]; }
-if (status == 0) { out[4] = (double)result.v[1]; }
-if (status == 0) { out[5] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.r[0];
+out[1] = (double)result.r[1];
+out[2] = (double)result.r[2];
+out[3] = (double)result.v[0];
+out[4] = (double)result.v[1];
+out[5] = (double)result.v[2];
+}
 return status;
 }
 static int32_t call_classical_to_state_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -301,12 +355,14 @@ float a1;
 a1 = (float)in[6];
 rm_orbit_state_f32 result;
 int32_t status = rm_orbit_classical_to_state_f32(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.r[0]; }
-if (status == 0) { out[1] = (double)result.r[1]; }
-if (status == 0) { out[2] = (double)result.r[2]; }
-if (status == 0) { out[3] = (double)result.v[0]; }
-if (status == 0) { out[4] = (double)result.v[1]; }
-if (status == 0) { out[5] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.r[0];
+out[1] = (double)result.r[1];
+out[2] = (double)result.r[2];
+out[3] = (double)result.v[0];
+out[4] = (double)result.v[1];
+out[5] = (double)result.v[2];
+}
 return status;
 }
 static const ChannelSpec in_classical_to_state[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}, {1, "", 1}};
@@ -323,12 +379,14 @@ double a1;
 a1 = (double)in[6];
 rm_orbit_classical result;
 int32_t status = rm_orbit_state_to_classical(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.e; }
-if (status == 0) { out[2] = (double)result.i; }
-if (status == 0) { out[3] = (double)result.raan; }
-if (status == 0) { out[4] = (double)result.argp; }
-if (status == 0) { out[5] = (double)result.nu; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.e;
+out[2] = (double)result.i;
+out[3] = (double)result.raan;
+out[4] = (double)result.argp;
+out[5] = (double)result.nu;
+}
 return status;
 }
 static int32_t call_state_to_classical_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -343,12 +401,14 @@ float a1;
 a1 = (float)in[6];
 rm_orbit_classical_f32 result;
 int32_t status = rm_orbit_state_to_classical_f32(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.e; }
-if (status == 0) { out[2] = (double)result.i; }
-if (status == 0) { out[3] = (double)result.raan; }
-if (status == 0) { out[4] = (double)result.argp; }
-if (status == 0) { out[5] = (double)result.nu; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.e;
+out[2] = (double)result.i;
+out[3] = (double)result.raan;
+out[4] = (double)result.argp;
+out[5] = (double)result.nu;
+}
 return status;
 }
 static const ChannelSpec in_state_to_classical[] = {{0, "r", 3}, {0, "v", 3}, {1, "", 1}};
@@ -365,12 +425,14 @@ double a1;
 a1 = (double)in[6];
 rm_orbit_state result;
 int32_t status = rm_orbit_equinoctial_to_state(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.r[0]; }
-if (status == 0) { out[1] = (double)result.r[1]; }
-if (status == 0) { out[2] = (double)result.r[2]; }
-if (status == 0) { out[3] = (double)result.v[0]; }
-if (status == 0) { out[4] = (double)result.v[1]; }
-if (status == 0) { out[5] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.r[0];
+out[1] = (double)result.r[1];
+out[2] = (double)result.r[2];
+out[3] = (double)result.v[0];
+out[4] = (double)result.v[1];
+out[5] = (double)result.v[2];
+}
 return status;
 }
 static int32_t call_equinoctial_to_state_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -385,12 +447,14 @@ float a1;
 a1 = (float)in[6];
 rm_orbit_state_f32 result;
 int32_t status = rm_orbit_equinoctial_to_state_f32(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.r[0]; }
-if (status == 0) { out[1] = (double)result.r[1]; }
-if (status == 0) { out[2] = (double)result.r[2]; }
-if (status == 0) { out[3] = (double)result.v[0]; }
-if (status == 0) { out[4] = (double)result.v[1]; }
-if (status == 0) { out[5] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.r[0];
+out[1] = (double)result.r[1];
+out[2] = (double)result.r[2];
+out[3] = (double)result.v[0];
+out[4] = (double)result.v[1];
+out[5] = (double)result.v[2];
+}
 return status;
 }
 static const ChannelSpec in_equinoctial_to_state[] = {{0, "p", 1}, {0, "f", 1}, {0, "g", 1}, {0, "h", 1}, {0, "k", 1}, {0, "l", 1}, {1, "", 1}};
@@ -407,12 +471,14 @@ double a1;
 a1 = (double)in[6];
 rm_orbit_equinoctial result;
 int32_t status = rm_orbit_state_to_equinoctial(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.f; }
-if (status == 0) { out[2] = (double)result.g; }
-if (status == 0) { out[3] = (double)result.h; }
-if (status == 0) { out[4] = (double)result.k; }
-if (status == 0) { out[5] = (double)result.l; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.f;
+out[2] = (double)result.g;
+out[3] = (double)result.h;
+out[4] = (double)result.k;
+out[5] = (double)result.l;
+}
 return status;
 }
 static int32_t call_state_to_equinoctial_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -427,12 +493,14 @@ float a1;
 a1 = (float)in[6];
 rm_orbit_equinoctial_f32 result;
 int32_t status = rm_orbit_state_to_equinoctial_f32(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.f; }
-if (status == 0) { out[2] = (double)result.g; }
-if (status == 0) { out[3] = (double)result.h; }
-if (status == 0) { out[4] = (double)result.k; }
-if (status == 0) { out[5] = (double)result.l; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.f;
+out[2] = (double)result.g;
+out[3] = (double)result.h;
+out[4] = (double)result.k;
+out[5] = (double)result.l;
+}
 return status;
 }
 static const ChannelSpec in_state_to_equinoctial[] = {{0, "r", 3}, {0, "v", 3}, {1, "", 1}};
@@ -447,12 +515,14 @@ a0.argp = (double)in[4];
 a0.nu = (double)in[5];
 rm_orbit_equinoctial result;
 int32_t status = rm_orbit_classical_to_equinoctial(&a0, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.f; }
-if (status == 0) { out[2] = (double)result.g; }
-if (status == 0) { out[3] = (double)result.h; }
-if (status == 0) { out[4] = (double)result.k; }
-if (status == 0) { out[5] = (double)result.l; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.f;
+out[2] = (double)result.g;
+out[3] = (double)result.h;
+out[4] = (double)result.k;
+out[5] = (double)result.l;
+}
 return status;
 }
 static int32_t call_classical_to_equinoctial_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -465,12 +535,14 @@ a0.argp = (float)in[4];
 a0.nu = (float)in[5];
 rm_orbit_equinoctial_f32 result;
 int32_t status = rm_orbit_classical_to_equinoctial_f32(&a0, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.f; }
-if (status == 0) { out[2] = (double)result.g; }
-if (status == 0) { out[3] = (double)result.h; }
-if (status == 0) { out[4] = (double)result.k; }
-if (status == 0) { out[5] = (double)result.l; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.f;
+out[2] = (double)result.g;
+out[3] = (double)result.h;
+out[4] = (double)result.k;
+out[5] = (double)result.l;
+}
 return status;
 }
 static const ChannelSpec in_classical_to_equinoctial[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}};
@@ -485,12 +557,14 @@ a0.k = (double)in[4];
 a0.l = (double)in[5];
 rm_orbit_classical result;
 int32_t status = rm_orbit_equinoctial_to_classical(&a0, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.e; }
-if (status == 0) { out[2] = (double)result.i; }
-if (status == 0) { out[3] = (double)result.raan; }
-if (status == 0) { out[4] = (double)result.argp; }
-if (status == 0) { out[5] = (double)result.nu; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.e;
+out[2] = (double)result.i;
+out[3] = (double)result.raan;
+out[4] = (double)result.argp;
+out[5] = (double)result.nu;
+}
 return status;
 }
 static int32_t call_equinoctial_to_classical_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -503,12 +577,14 @@ a0.k = (float)in[4];
 a0.l = (float)in[5];
 rm_orbit_classical_f32 result;
 int32_t status = rm_orbit_equinoctial_to_classical_f32(&a0, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.e; }
-if (status == 0) { out[2] = (double)result.i; }
-if (status == 0) { out[3] = (double)result.raan; }
-if (status == 0) { out[4] = (double)result.argp; }
-if (status == 0) { out[5] = (double)result.nu; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.e;
+out[2] = (double)result.i;
+out[3] = (double)result.raan;
+out[4] = (double)result.argp;
+out[5] = (double)result.nu;
+}
 return status;
 }
 static const ChannelSpec in_equinoctial_to_classical[] = {{0, "p", 1}, {0, "f", 1}, {0, "g", 1}, {0, "h", 1}, {0, "k", 1}, {0, "l", 1}};
@@ -527,12 +603,14 @@ double a2;
 a2 = (double)in[7];
 rm_orbit_state result;
 int32_t status = rm_orbit_propagate(&a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result.r[0]; }
-if (status == 0) { out[1] = (double)result.r[1]; }
-if (status == 0) { out[2] = (double)result.r[2]; }
-if (status == 0) { out[3] = (double)result.v[0]; }
-if (status == 0) { out[4] = (double)result.v[1]; }
-if (status == 0) { out[5] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.r[0];
+out[1] = (double)result.r[1];
+out[2] = (double)result.r[2];
+out[3] = (double)result.v[0];
+out[4] = (double)result.v[1];
+out[5] = (double)result.v[2];
+}
 return status;
 }
 static int32_t call_propagate_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -549,12 +627,14 @@ float a2;
 a2 = (float)in[7];
 rm_orbit_state_f32 result;
 int32_t status = rm_orbit_propagate_f32(&a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result.r[0]; }
-if (status == 0) { out[1] = (double)result.r[1]; }
-if (status == 0) { out[2] = (double)result.r[2]; }
-if (status == 0) { out[3] = (double)result.v[0]; }
-if (status == 0) { out[4] = (double)result.v[1]; }
-if (status == 0) { out[5] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.r[0];
+out[1] = (double)result.r[1];
+out[2] = (double)result.r[2];
+out[3] = (double)result.v[0];
+out[4] = (double)result.v[1];
+out[5] = (double)result.v[2];
+}
 return status;
 }
 static const ChannelSpec in_propagate[] = {{0, "r", 3}, {0, "v", 3}, {1, "", 1}, {2, "", 1}};
@@ -574,9 +654,11 @@ double a5;
 a5 = (double)in[5];
 rm_orbit_j2_rates_result result;
 int32_t status = rm_orbit_j2_rates(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result.raan_dot; }
-if (status == 0) { out[1] = (double)result.argp_dot; }
-if (status == 0) { out[2] = (double)result.mean_anomaly_dot; }
+if (status == 0) {
+out[0] = (double)result.raan_dot;
+out[1] = (double)result.argp_dot;
+out[2] = (double)result.mean_anomaly_dot;
+}
 return status;
 }
 static int32_t call_j2_rates_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -594,9 +676,11 @@ float a5;
 a5 = (float)in[5];
 rm_orbit_j2_rates_result_f32 result;
 int32_t status = rm_orbit_j2_rates_f32(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result.raan_dot; }
-if (status == 0) { out[1] = (double)result.argp_dot; }
-if (status == 0) { out[2] = (double)result.mean_anomaly_dot; }
+if (status == 0) {
+out[0] = (double)result.raan_dot;
+out[1] = (double)result.argp_dot;
+out[2] = (double)result.mean_anomaly_dot;
+}
 return status;
 }
 static const ChannelSpec in_j2_rates[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
@@ -610,9 +694,11 @@ double a2;
 a2 = (double)in[2];
 rm_orbit_hohmann_result result;
 int32_t status = rm_orbit_hohmann(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result.dv1; }
-if (status == 0) { out[1] = (double)result.dv2; }
-if (status == 0) { out[2] = (double)result.tof; }
+if (status == 0) {
+out[0] = (double)result.dv1;
+out[1] = (double)result.dv2;
+out[2] = (double)result.tof;
+}
 return status;
 }
 static int32_t call_hohmann_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -624,9 +710,11 @@ float a2;
 a2 = (float)in[2];
 rm_orbit_hohmann_result_f32 result;
 int32_t status = rm_orbit_hohmann_f32(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result.dv1; }
-if (status == 0) { out[1] = (double)result.dv2; }
-if (status == 0) { out[2] = (double)result.tof; }
+if (status == 0) {
+out[0] = (double)result.dv1;
+out[1] = (double)result.dv2;
+out[2] = (double)result.tof;
+}
 return status;
 }
 static const ChannelSpec in_hohmann[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
@@ -642,10 +730,12 @@ double a3;
 a3 = (double)in[3];
 rm_orbit_bielliptic_result result;
 int32_t status = rm_orbit_bielliptic(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result.dv1; }
-if (status == 0) { out[1] = (double)result.dv2; }
-if (status == 0) { out[2] = (double)result.dv3; }
-if (status == 0) { out[3] = (double)result.tof; }
+if (status == 0) {
+out[0] = (double)result.dv1;
+out[1] = (double)result.dv2;
+out[2] = (double)result.dv3;
+out[3] = (double)result.tof;
+}
 return status;
 }
 static int32_t call_bielliptic_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -659,10 +749,12 @@ float a3;
 a3 = (float)in[3];
 rm_orbit_bielliptic_result_f32 result;
 int32_t status = rm_orbit_bielliptic_f32(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result.dv1; }
-if (status == 0) { out[1] = (double)result.dv2; }
-if (status == 0) { out[2] = (double)result.dv3; }
-if (status == 0) { out[3] = (double)result.tof; }
+if (status == 0) {
+out[0] = (double)result.dv1;
+out[1] = (double)result.dv2;
+out[2] = (double)result.dv3;
+out[3] = (double)result.tof;
+}
 return status;
 }
 static const ChannelSpec in_bielliptic[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}};
@@ -674,7 +766,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_plane_change(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_plane_change_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -684,7 +778,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_plane_change_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_plane_change[] = {{0, "", 1}, {1, "", 1}};
@@ -698,7 +794,9 @@ double a2;
 a2 = (double)in[2];
 double result;
 int32_t status = rm_orbit_combined_plane_change(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_combined_plane_change_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -710,7 +808,9 @@ float a2;
 a2 = (float)in[2];
 float result;
 int32_t status = rm_orbit_combined_plane_change_f32(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_combined_plane_change[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
@@ -728,7 +828,9 @@ double a4;
 a4 = (double)in[4];
 double result;
 int32_t status = rm_orbit_universal_anomaly(a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_universal_anomaly_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -744,7 +846,9 @@ float a4;
 a4 = (float)in[4];
 float result;
 int32_t status = rm_orbit_universal_anomaly_f32(a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_universal_anomaly[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
@@ -764,7 +868,9 @@ double a5;
 a5 = (double)in[5];
 double result;
 int32_t status = rm_orbit_sun_synchronous_inclination(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_sun_synchronous_inclination_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -782,7 +888,9 @@ float a5;
 a5 = (float)in[5];
 float result;
 int32_t status = rm_orbit_sun_synchronous_inclination_f32(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_sun_synchronous_inclination[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
@@ -802,7 +910,9 @@ double a5;
 a5 = (double)in[5];
 double result;
 int32_t status = rm_orbit_nodal_period(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_nodal_period_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -820,7 +930,9 @@ float a5;
 a5 = (float)in[5];
 float result;
 int32_t status = rm_orbit_nodal_period_f32(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_nodal_period[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
@@ -840,7 +952,9 @@ double a5;
 a5 = (double)in[5];
 double result;
 int32_t status = rm_orbit_apsidal_period(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_apsidal_period_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -858,7 +972,9 @@ float a5;
 a5 = (float)in[5];
 float result;
 int32_t status = rm_orbit_apsidal_period_f32(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_apsidal_period[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
@@ -878,7 +994,9 @@ double a5;
 a5 = (double)in[5];
 double result;
 int32_t status = rm_orbit_sun_synchronous_semi_major_axis(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_sun_synchronous_semi_major_axis_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -896,7 +1014,9 @@ float a5;
 a5 = (float)in[5];
 float result;
 int32_t status = rm_orbit_sun_synchronous_semi_major_axis_f32(a0, a1, a2, a3, a4, a5, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_sun_synchronous_semi_major_axis[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
@@ -914,7 +1034,9 @@ double a4;
 a4 = (double)in[4];
 double result;
 int32_t status = rm_orbit_time_of_flight(a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_time_of_flight_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -930,7 +1052,9 @@ float a4;
 a4 = (float)in[4];
 float result;
 int32_t status = rm_orbit_time_of_flight_f32(a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_time_of_flight[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
@@ -948,7 +1072,9 @@ double a4;
 a4 = (double)in[4];
 double result;
 int32_t status = rm_orbit_true_at_time(a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_true_at_time_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -964,7 +1090,9 @@ float a4;
 a4 = (float)in[4];
 float result;
 int32_t status = rm_orbit_true_at_time_f32(a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_true_at_time[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
@@ -978,7 +1106,9 @@ double a2;
 a2 = (double)in[2];
 double result;
 int32_t status = rm_orbit_departure_delta_v(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_departure_delta_v_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -990,7 +1120,9 @@ float a2;
 a2 = (float)in[2];
 float result;
 int32_t status = rm_orbit_departure_delta_v_f32(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_departure_delta_v[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
@@ -1004,7 +1136,9 @@ double a2;
 a2 = (double)in[2];
 double result;
 int32_t status = rm_orbit_rendezvous_phase_angle(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_rendezvous_phase_angle_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1016,7 +1150,9 @@ float a2;
 a2 = (float)in[2];
 float result;
 int32_t status = rm_orbit_rendezvous_phase_angle_f32(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_rendezvous_phase_angle[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
@@ -1032,9 +1168,11 @@ double a3;
 a3 = (double)in[3];
 rm_orbit_hohmann_result result;
 int32_t status = rm_orbit_phasing(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result.dv1; }
-if (status == 0) { out[1] = (double)result.dv2; }
-if (status == 0) { out[2] = (double)result.tof; }
+if (status == 0) {
+out[0] = (double)result.dv1;
+out[1] = (double)result.dv2;
+out[2] = (double)result.tof;
+}
 return status;
 }
 static int32_t call_phasing_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1048,9 +1186,11 @@ float a3;
 a3 = (float)in[3];
 rm_orbit_hohmann_result_f32 result;
 int32_t status = rm_orbit_phasing_f32(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result.dv1; }
-if (status == 0) { out[1] = (double)result.dv2; }
-if (status == 0) { out[2] = (double)result.tof; }
+if (status == 0) {
+out[0] = (double)result.dv1;
+out[1] = (double)result.dv2;
+out[2] = (double)result.tof;
+}
 return status;
 }
 static const ChannelSpec in_phasing[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}};
@@ -1062,7 +1202,9 @@ double a1;
 a1 = (double)in[1];
 double result;
 int32_t status = rm_orbit_flight_path_angle(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_flight_path_angle_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1072,7 +1214,9 @@ float a1;
 a1 = (float)in[1];
 float result;
 int32_t status = rm_orbit_flight_path_angle_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_flight_path_angle[] = {{0, "", 1}, {1, "", 1}};
@@ -1086,7 +1230,9 @@ double a2;
 a2 = (double)in[2];
 double result;
 int32_t status = rm_orbit_radius_at_true(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_radius_at_true_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1098,7 +1244,9 @@ float a2;
 a2 = (float)in[2];
 float result;
 int32_t status = rm_orbit_radius_at_true_f32(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_radius_at_true[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
@@ -1114,7 +1262,9 @@ double a3;
 a3 = (double)in[3];
 double result;
 int32_t status = rm_orbit_speed_at_true(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_speed_at_true_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1128,7 +1278,9 @@ float a3;
 a3 = (float)in[3];
 float result;
 int32_t status = rm_orbit_speed_at_true_f32(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_speed_at_true[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}};
@@ -1142,7 +1294,9 @@ double a2;
 a2 = (double)in[2];
 double result;
 int32_t status = rm_orbit_true_at_radius(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_true_at_radius_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1154,7 +1308,9 @@ float a2;
 a2 = (float)in[2];
 float result;
 int32_t status = rm_orbit_true_at_radius_f32(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_true_at_radius[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
@@ -1168,7 +1324,9 @@ double a2;
 a2 = (double)in[2];
 double result;
 int32_t status = rm_orbit_mean_longitude_from_true(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_mean_longitude_from_true_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1180,7 +1338,9 @@ float a2;
 a2 = (float)in[2];
 float result;
 int32_t status = rm_orbit_mean_longitude_from_true_f32(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_mean_longitude_from_true[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
@@ -1194,7 +1354,9 @@ double a2;
 a2 = (double)in[2];
 double result;
 int32_t status = rm_orbit_eccentric_longitude_from_mean(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_eccentric_longitude_from_mean_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1206,7 +1368,9 @@ float a2;
 a2 = (float)in[2];
 float result;
 int32_t status = rm_orbit_eccentric_longitude_from_mean_f32(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_eccentric_longitude_from_mean[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
@@ -1220,7 +1384,9 @@ double a2;
 a2 = (double)in[2];
 double result;
 int32_t status = rm_orbit_true_longitude_from_mean(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_true_longitude_from_mean_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1232,7 +1398,9 @@ float a2;
 a2 = (float)in[2];
 float result;
 int32_t status = rm_orbit_true_longitude_from_mean_f32(a0, a1, a2, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_true_longitude_from_mean[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
@@ -1255,12 +1423,14 @@ double a4;
 a4 = (double)in[9];
 rm_orbit_classical result;
 int32_t status = rm_orbit_propagate_j2_secular(&a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.e; }
-if (status == 0) { out[2] = (double)result.i; }
-if (status == 0) { out[3] = (double)result.raan; }
-if (status == 0) { out[4] = (double)result.argp; }
-if (status == 0) { out[5] = (double)result.nu; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.e;
+out[2] = (double)result.i;
+out[3] = (double)result.raan;
+out[4] = (double)result.argp;
+out[5] = (double)result.nu;
+}
 return status;
 }
 static int32_t call_propagate_j2_secular_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1281,12 +1451,14 @@ float a4;
 a4 = (float)in[9];
 rm_orbit_classical_f32 result;
 int32_t status = rm_orbit_propagate_j2_secular_f32(&a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.e; }
-if (status == 0) { out[2] = (double)result.i; }
-if (status == 0) { out[3] = (double)result.raan; }
-if (status == 0) { out[4] = (double)result.argp; }
-if (status == 0) { out[5] = (double)result.nu; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.e;
+out[2] = (double)result.i;
+out[3] = (double)result.raan;
+out[4] = (double)result.argp;
+out[5] = (double)result.nu;
+}
 return status;
 }
 static const ChannelSpec in_propagate_j2_secular[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
@@ -1302,9 +1474,11 @@ a1[1] = (double)in[4];
 a1[2] = (double)in[5];
 rm_orbit_vector result;
 int32_t status = rm_orbit_add(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.v[0]; }
-if (status == 0) { out[1] = (double)result.v[1]; }
-if (status == 0) { out[2] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.v[0];
+out[1] = (double)result.v[1];
+out[2] = (double)result.v[2];
+}
 return status;
 }
 static int32_t call_add_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1318,9 +1492,11 @@ a1[1] = (float)in[4];
 a1[2] = (float)in[5];
 rm_orbit_vector_f32 result;
 int32_t status = rm_orbit_add_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.v[0]; }
-if (status == 0) { out[1] = (double)result.v[1]; }
-if (status == 0) { out[2] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.v[0];
+out[1] = (double)result.v[1];
+out[2] = (double)result.v[2];
+}
 return status;
 }
 static const ChannelSpec in_add[] = {{0, "", 3}, {1, "", 3}};
@@ -1336,9 +1512,11 @@ a1[1] = (double)in[4];
 a1[2] = (double)in[5];
 rm_orbit_vector result;
 int32_t status = rm_orbit_sub(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.v[0]; }
-if (status == 0) { out[1] = (double)result.v[1]; }
-if (status == 0) { out[2] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.v[0];
+out[1] = (double)result.v[1];
+out[2] = (double)result.v[2];
+}
 return status;
 }
 static int32_t call_sub_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1352,9 +1530,11 @@ a1[1] = (float)in[4];
 a1[2] = (float)in[5];
 rm_orbit_vector_f32 result;
 int32_t status = rm_orbit_sub_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.v[0]; }
-if (status == 0) { out[1] = (double)result.v[1]; }
-if (status == 0) { out[2] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.v[0];
+out[1] = (double)result.v[1];
+out[2] = (double)result.v[2];
+}
 return status;
 }
 static const ChannelSpec in_sub[] = {{0, "", 3}, {1, "", 3}};
@@ -1368,9 +1548,11 @@ a1[1] = (double)in[2];
 a1[2] = (double)in[3];
 rm_orbit_vector result;
 int32_t status = rm_orbit_scale(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.v[0]; }
-if (status == 0) { out[1] = (double)result.v[1]; }
-if (status == 0) { out[2] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.v[0];
+out[1] = (double)result.v[1];
+out[2] = (double)result.v[2];
+}
 return status;
 }
 static int32_t call_scale_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1382,9 +1564,11 @@ a1[1] = (float)in[2];
 a1[2] = (float)in[3];
 rm_orbit_vector_f32 result;
 int32_t status = rm_orbit_scale_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.v[0]; }
-if (status == 0) { out[1] = (double)result.v[1]; }
-if (status == 0) { out[2] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.v[0];
+out[1] = (double)result.v[1];
+out[2] = (double)result.v[2];
+}
 return status;
 }
 static const ChannelSpec in_scale[] = {{0, "", 1}, {1, "", 3}};
@@ -1400,7 +1584,9 @@ a1[1] = (double)in[4];
 a1[2] = (double)in[5];
 double result;
 int32_t status = rm_orbit_dot(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_dot_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1414,7 +1600,9 @@ a1[1] = (float)in[4];
 a1[2] = (float)in[5];
 float result;
 int32_t status = rm_orbit_dot_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_dot[] = {{0, "", 3}, {1, "", 3}};
@@ -1430,9 +1618,11 @@ a1[1] = (double)in[4];
 a1[2] = (double)in[5];
 rm_orbit_vector result;
 int32_t status = rm_orbit_cross(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.v[0]; }
-if (status == 0) { out[1] = (double)result.v[1]; }
-if (status == 0) { out[2] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.v[0];
+out[1] = (double)result.v[1];
+out[2] = (double)result.v[2];
+}
 return status;
 }
 static int32_t call_cross_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1446,9 +1636,11 @@ a1[1] = (float)in[4];
 a1[2] = (float)in[5];
 rm_orbit_vector_f32 result;
 int32_t status = rm_orbit_cross_f32(a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.v[0]; }
-if (status == 0) { out[1] = (double)result.v[1]; }
-if (status == 0) { out[2] = (double)result.v[2]; }
+if (status == 0) {
+out[0] = (double)result.v[0];
+out[1] = (double)result.v[1];
+out[2] = (double)result.v[2];
+}
 return status;
 }
 static const ChannelSpec in_cross[] = {{0, "", 3}, {1, "", 3}};
@@ -1460,7 +1652,9 @@ a0[1] = (double)in[1];
 a0[2] = (double)in[2];
 double result;
 int32_t status = rm_orbit_norm(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_norm_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1470,7 +1664,9 @@ a0[1] = (float)in[1];
 a0[2] = (float)in[2];
 float result;
 int32_t status = rm_orbit_norm_f32(a0, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_norm[] = {{0, "", 3}};
@@ -1487,12 +1683,14 @@ double a1;
 a1 = (double)in[6];
 rm_orbit_delaunay result;
 int32_t status = rm_orbit_classical_to_delaunay(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.big_l; }
-if (status == 0) { out[1] = (double)result.big_g; }
-if (status == 0) { out[2] = (double)result.big_h; }
-if (status == 0) { out[3] = (double)result.l; }
-if (status == 0) { out[4] = (double)result.g; }
-if (status == 0) { out[5] = (double)result.h; }
+if (status == 0) {
+out[0] = (double)result.big_l;
+out[1] = (double)result.big_g;
+out[2] = (double)result.big_h;
+out[3] = (double)result.l;
+out[4] = (double)result.g;
+out[5] = (double)result.h;
+}
 return status;
 }
 static int32_t call_classical_to_delaunay_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1507,12 +1705,14 @@ float a1;
 a1 = (float)in[6];
 rm_orbit_delaunay_f32 result;
 int32_t status = rm_orbit_classical_to_delaunay_f32(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.big_l; }
-if (status == 0) { out[1] = (double)result.big_g; }
-if (status == 0) { out[2] = (double)result.big_h; }
-if (status == 0) { out[3] = (double)result.l; }
-if (status == 0) { out[4] = (double)result.g; }
-if (status == 0) { out[5] = (double)result.h; }
+if (status == 0) {
+out[0] = (double)result.big_l;
+out[1] = (double)result.big_g;
+out[2] = (double)result.big_h;
+out[3] = (double)result.l;
+out[4] = (double)result.g;
+out[5] = (double)result.h;
+}
 return status;
 }
 static const ChannelSpec in_classical_to_delaunay[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}, {1, "", 1}};
@@ -1529,12 +1729,14 @@ double a1;
 a1 = (double)in[6];
 rm_orbit_classical result;
 int32_t status = rm_orbit_delaunay_to_classical(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.e; }
-if (status == 0) { out[2] = (double)result.i; }
-if (status == 0) { out[3] = (double)result.raan; }
-if (status == 0) { out[4] = (double)result.argp; }
-if (status == 0) { out[5] = (double)result.nu; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.e;
+out[2] = (double)result.i;
+out[3] = (double)result.raan;
+out[4] = (double)result.argp;
+out[5] = (double)result.nu;
+}
 return status;
 }
 static int32_t call_delaunay_to_classical_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1549,12 +1751,14 @@ float a1;
 a1 = (float)in[6];
 rm_orbit_classical_f32 result;
 int32_t status = rm_orbit_delaunay_to_classical_f32(&a0, a1, &result, detail);
-if (status == 0) { out[0] = (double)result.p; }
-if (status == 0) { out[1] = (double)result.e; }
-if (status == 0) { out[2] = (double)result.i; }
-if (status == 0) { out[3] = (double)result.raan; }
-if (status == 0) { out[4] = (double)result.argp; }
-if (status == 0) { out[5] = (double)result.nu; }
+if (status == 0) {
+out[0] = (double)result.p;
+out[1] = (double)result.e;
+out[2] = (double)result.i;
+out[3] = (double)result.raan;
+out[4] = (double)result.argp;
+out[5] = (double)result.nu;
+}
 return status;
 }
 static const ChannelSpec in_delaunay_to_classical[] = {{0, "big_l", 1}, {0, "big_g", 1}, {0, "big_h", 1}, {0, "l", 1}, {0, "g", 1}, {0, "h", 1}, {1, "", 1}};
@@ -1580,12 +1784,14 @@ int32_t a6;
 a6 = (int32_t)integer_value(in[10], 0);
 rm_orbit_lambert_result result;
 int32_t status = rm_orbit_lambert_multi(a0, a1, a2, a3, a4, a5, a6, &result, detail);
-if (status == 0) { out[0] = (double)result.v1[0]; }
-if (status == 0) { out[1] = (double)result.v1[1]; }
-if (status == 0) { out[2] = (double)result.v1[2]; }
-if (status == 0) { out[3] = (double)result.v2[0]; }
-if (status == 0) { out[4] = (double)result.v2[1]; }
-if (status == 0) { out[5] = (double)result.v2[2]; }
+if (status == 0) {
+out[0] = (double)result.v1[0];
+out[1] = (double)result.v1[1];
+out[2] = (double)result.v1[2];
+out[3] = (double)result.v2[0];
+out[4] = (double)result.v2[1];
+out[5] = (double)result.v2[2];
+}
 return status;
 }
 static int32_t call_lambert_multi_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1609,12 +1815,14 @@ int32_t a6;
 a6 = (int32_t)integer_value(in[10], 0);
 rm_orbit_lambert_result_f32 result;
 int32_t status = rm_orbit_lambert_multi_f32(a0, a1, a2, a3, a4, a5, a6, &result, detail);
-if (status == 0) { out[0] = (double)result.v1[0]; }
-if (status == 0) { out[1] = (double)result.v1[1]; }
-if (status == 0) { out[2] = (double)result.v1[2]; }
-if (status == 0) { out[3] = (double)result.v2[0]; }
-if (status == 0) { out[4] = (double)result.v2[1]; }
-if (status == 0) { out[5] = (double)result.v2[2]; }
+if (status == 0) {
+out[0] = (double)result.v1[0];
+out[1] = (double)result.v1[1];
+out[2] = (double)result.v1[2];
+out[3] = (double)result.v2[0];
+out[4] = (double)result.v2[1];
+out[5] = (double)result.v2[2];
+}
 return status;
 }
 static const ChannelSpec in_lambert_multi[] = {{0, "", 3}, {1, "", 3}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}, {6, "", 1}};
@@ -1634,8 +1842,10 @@ int32_t a3;
 a3 = (int32_t)integer_value(in[7], 0);
 rm_orbit_pair result;
 int32_t status = rm_orbit_lambert_min_energy(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result.axis; }
-if (status == 0) { out[1] = (double)result.time; }
+if (status == 0) {
+out[0] = (double)result.axis;
+out[1] = (double)result.time;
+}
 return status;
 }
 static int32_t call_lambert_min_energy_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1653,8 +1863,10 @@ int32_t a3;
 a3 = (int32_t)integer_value(in[7], 0);
 rm_orbit_pair_f32 result;
 int32_t status = rm_orbit_lambert_min_energy_f32(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result.axis; }
-if (status == 0) { out[1] = (double)result.time; }
+if (status == 0) {
+out[0] = (double)result.axis;
+out[1] = (double)result.time;
+}
 return status;
 }
 static const ChannelSpec in_lambert_min_energy[] = {{0, "", 3}, {1, "", 3}, {2, "", 1}, {3, "", 1}};
@@ -1674,7 +1886,9 @@ int32_t a3;
 a3 = (int32_t)integer_value(in[7], 0);
 double result;
 int32_t status = rm_orbit_lambert_parabolic_time(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static int32_t call_lambert_parabolic_time_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1692,7 +1906,9 @@ int32_t a3;
 a3 = (int32_t)integer_value(in[7], 0);
 float result;
 int32_t status = rm_orbit_lambert_parabolic_time_f32(a0, a1, a2, a3, &result, detail);
-if (status == 0) { out[0] = (double)result; }
+if (status == 0) {
+out[0] = (double)result;
+}
 return status;
 }
 static const ChannelSpec in_lambert_parabolic_time[] = {{0, "", 3}, {1, "", 3}, {2, "", 1}, {3, "", 1}};
@@ -1714,12 +1930,14 @@ int32_t a4;
 a4 = (int32_t)integer_value(in[8], 0);
 rm_orbit_lambert_result result;
 int32_t status = rm_orbit_lambert(a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result.v1[0]; }
-if (status == 0) { out[1] = (double)result.v1[1]; }
-if (status == 0) { out[2] = (double)result.v1[2]; }
-if (status == 0) { out[3] = (double)result.v2[0]; }
-if (status == 0) { out[4] = (double)result.v2[1]; }
-if (status == 0) { out[5] = (double)result.v2[2]; }
+if (status == 0) {
+out[0] = (double)result.v1[0];
+out[1] = (double)result.v1[1];
+out[2] = (double)result.v1[2];
+out[3] = (double)result.v2[0];
+out[4] = (double)result.v2[1];
+out[5] = (double)result.v2[2];
+}
 return status;
 }
 static int32_t call_lambert_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
@@ -1739,12 +1957,14 @@ int32_t a4;
 a4 = (int32_t)integer_value(in[8], 0);
 rm_orbit_lambert_result_f32 result;
 int32_t status = rm_orbit_lambert_f32(a0, a1, a2, a3, a4, &result, detail);
-if (status == 0) { out[0] = (double)result.v1[0]; }
-if (status == 0) { out[1] = (double)result.v1[1]; }
-if (status == 0) { out[2] = (double)result.v1[2]; }
-if (status == 0) { out[3] = (double)result.v2[0]; }
-if (status == 0) { out[4] = (double)result.v2[1]; }
-if (status == 0) { out[5] = (double)result.v2[2]; }
+if (status == 0) {
+out[0] = (double)result.v1[0];
+out[1] = (double)result.v1[1];
+out[2] = (double)result.v1[2];
+out[3] = (double)result.v2[0];
+out[4] = (double)result.v2[1];
+out[5] = (double)result.v2[2];
+}
 return status;
 }
 static const ChannelSpec in_lambert[] = {{0, "", 3}, {1, "", 3}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
