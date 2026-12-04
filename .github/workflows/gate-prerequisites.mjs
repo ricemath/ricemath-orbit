@@ -218,3 +218,42 @@ for (const [name, changeCitation, changeZenodo] of [
     assert.match(result.stderr, /release files:/);
   });
 }
+
+test("release files accept explicit empty citation owner fields", (t) => {
+  const citation = readFileSync(join(root, "CITATION.cff"), "utf8");
+  const result = releaseCheck(t, `${citation}\norcid: ""\ndoi: ""\ndate-released: ""\n`,
+    readFileSync(join(root, ".zenodo.json"), "utf8"));
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("release files reject malformed Zenodo JSON", (t) => {
+  const result = releaseCheck(t, readFileSync(join(root, "CITATION.cff"), "utf8"), "{");
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /release files:/);
+});
+
+test("release workflow runs provisioning, prerequisite tests and the gate in order", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  const commands = ["bash .github/workflows/gate-setup.sh",
+    "node --test .github/workflows/gate-prerequisites.mjs", "nice -n 10 tools/gate.sh"];
+  let previous = -1;
+  for (const command of commands) {
+    const at = workflow.indexOf(`- run: ${command}`);
+    assert.ok(at > previous, `${command} must run in order`);
+    previous = at;
+  }
+  const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
+  assert.match(setup, /cargo fetch --locked\n/);
+  for (const match of gate.matchAll(/--manifest-path ([\w/.-]+)/g)) {
+    assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${match[1]}`));
+  }
+});
