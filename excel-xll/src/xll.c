@@ -148,7 +148,7 @@ int __stdcall xlAutoOpen(void) {
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int success = 1;
 #define UDF(name, id, shape, help, args, ...) \
-    success = register_udf(&module, "xll_" #name, "ORBIT." #id, TYPE_##shape, help, args, (const char *const[]){__VA_ARGS__}, sizeof((const char *const[]){__VA_ARGS__}) / sizeof(const char *)) && success;
+    success &= register_udf(&module, "xll_" #name, "ORBIT." #id, TYPE_##shape, help, args, (const char *const[]){__VA_ARGS__}, sizeof((const char *const[]){__VA_ARGS__}) / sizeof(const char *));
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *release[] = {&module};
