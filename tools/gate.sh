@@ -204,7 +204,6 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBIT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
   perl -Iperl/lib -c "$f"
@@ -277,7 +276,6 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_ORBIT_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
-
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
@@ -287,10 +285,9 @@ fi
 
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
-  tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
-    --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-    --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'PYCODE'
@@ -305,7 +302,7 @@ for path in pathlib.Path("excel").rglob("*"):
         ):
             raise SystemExit(f"{path}:{number}: eslint-disable needs a rule and -- <reason>")
 PYCODE
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 
 prettier --config excel/package.json --check excel
 
