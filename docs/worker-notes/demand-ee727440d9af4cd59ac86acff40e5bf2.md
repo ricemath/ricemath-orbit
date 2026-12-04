@@ -1,0 +1,3 @@
+Implement the named MATLAB documentation, example, package builder and tests.
+Read repository rules and existing bindings before editing.
+Verify example text and isolated Octave package installation, then run the project gate.
