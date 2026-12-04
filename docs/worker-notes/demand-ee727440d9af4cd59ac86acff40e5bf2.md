@@ -20,3 +20,7 @@ WebAssembly replay passed all 11,281 rows with equal bits; Python binding tests 
 The gate is checking Perl before the MATLAB and Excel steps.
 The gate passed all MATLAB tests: docs 2/2, errors 5/5, part1 4/4, package 1/1 and replay 2/2.
 Octave replay checked 11,281 rows with zero bit or status differences; Excel tests also passed.
+Final gate result: exit 1 in the unrelated XLL clang-tidy step, after every MATLAB and Excel check passed.
+misc-include-cleaner reports size_t in excel-xll/src/xll.c:10 and excel-xll/tests/harness.c:35 despite the existing stddef.h include.
+Those files are outside the authorized paths. No lint configuration or protected source was changed.
+All requested files are implemented; full GATE GREEN remains blocked by the XLL lint failure.
