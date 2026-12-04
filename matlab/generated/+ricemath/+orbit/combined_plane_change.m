@@ -1,4 +1,4 @@
-function result = combined_plane_change(v1, v2, angle)
+function [result, err] = combined_plane_change(v1, v2, angle)
     % COMBINED_PLANE_CHANGE C library combined_plane_change.
     % Usage: result = ricemath.orbit.combined_plane_change(v1, v2, angle)
     % Inputs: v1, v2, angle. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = combined_plane_change(v1, v2, angle)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('combined_plane_change', v1, v2, angle);
+    [result, err] = ricemath_orbit_call(nargout, 'combined_plane_change', v1, v2, angle);
 end

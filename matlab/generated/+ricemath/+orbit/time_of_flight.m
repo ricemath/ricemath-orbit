@@ -1,4 +1,4 @@
-function result = time_of_flight(p, e, nu1, nu2, mu)
+function [result, err] = time_of_flight(p, e, nu1, nu2, mu)
     % TIME_OF_FLIGHT C library time_of_flight.
     % Usage: result = ricemath.orbit.time_of_flight(p, e, nu1, nu2, mu)
     % Inputs: p, e, nu1, nu2, mu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = time_of_flight(p, e, nu1, nu2, mu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('time_of_flight', p, e, nu1, nu2, mu);
+    [result, err] = ricemath_orbit_call(nargout, 'time_of_flight', p, e, nu1, nu2, mu);
 end

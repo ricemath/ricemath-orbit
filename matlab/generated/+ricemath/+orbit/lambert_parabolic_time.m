@@ -1,4 +1,4 @@
-function result = lambert_parabolic_time(r1, r2, mu, direction)
+function [result, err] = lambert_parabolic_time(r1, r2, mu, direction)
     % LAMBERT_PARABOLIC_TIME C library lambert_parabolic_time.
     % Usage: result = ricemath.orbit.lambert_parabolic_time(r1, r2, mu, direction)
     % Inputs: r1, r2, mu, direction. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = lambert_parabolic_time(r1, r2, mu, direction)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('lambert_parabolic_time', r1, r2, mu, direction);
+    [result, err] = ricemath_orbit_call(nargout, 'lambert_parabolic_time', r1, r2, mu, direction);
 end
