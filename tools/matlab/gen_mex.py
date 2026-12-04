@@ -48,7 +48,9 @@ def invocation(args: list, structs: dict, *, single: bool) -> tuple[str, list]:
                 value = f"in[{offset}]"
                 if base in {"uint32_t", "int32_t"}:
                     value = f"integer_value({value}, {'1' if base == 'uint32_t' else '0'})"
-                lines.append(f"{target} = ({ctype if base not in structs else real}){value};")
+                cast = ctype if base not in structs else real
+                value = f"({cast}){value}" if cast != "double" else value
+                lines.append(f"{target} = {value};")
                 offset += 1
         actual.append(f"&a{index}" if base in structs else f"a{index}")
     return "\n".join(lines), actual
@@ -72,7 +74,8 @@ def binding(name: str, declarations: list, structs: dict) -> str:
             for component in range(width):
                 value = "result" + (f".{field}" if field else "")
                 value += f"[{component}]" if width == 3 else ""
-                chunks.append(f"out[{offset}] = (double){value};")
+                cast = "(double)" if single else ""
+                chunks.append(f"out[{offset}] = {cast}{value};")
                 offset += 1
         chunks.append("}\nreturn status;\n}")
     channels = []
