@@ -1,4 +1,3 @@
-#include <windows.h> // NOLINT(misc-include-cleaner): Win32 headers require umbrella prerequisites.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
