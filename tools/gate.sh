@@ -388,13 +388,13 @@ XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
 XLL_START=$SECONDS
-cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-orbit-capi
+cargo $XLL_CARGO_PLUS build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-orbit-capi
 echo "XLL static library: $((SECONDS - XLL_START)) s"
 
 step "XLL: cross build with -Werror"
 XLL_START=$SECONDS
 mkdir -p target/xll
-NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-orbit-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+NATIVE=$(cargo $XLL_CARGO_PLUS rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-orbit-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
 NATIVE=$(printf '%s\n' "$NATIVE" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_orbit_capi.a"
