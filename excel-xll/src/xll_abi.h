@@ -1,7 +1,6 @@
 /* Own interface declarations, for 64-bit Windows only. No SDK header is used. */
 #ifndef ORBIT_XLL_ABI_H
 #define ORBIT_XLL_ABI_H
-#include <windows.h>
 #include <stddef.h>
 #include <stdint.h>
 #ifndef _WIN64

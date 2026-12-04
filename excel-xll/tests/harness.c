@@ -1,3 +1,4 @@
+#include <windows.h>
 /* Given the XLL, loading and opening it proves registration and scalar ABI calls. */
 #include "xll_abi.h"
 #include "ricemath_orbit.h"
@@ -5,7 +6,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 
 typedef XLOPER12 *(__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
@@ -56,7 +56,7 @@ int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *r
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
-    wchar_t path[1024];
+    WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE library = LoadLibraryW(path);
     if (library == NULL) { (void)puts("XLL load failed"); return 1; }
