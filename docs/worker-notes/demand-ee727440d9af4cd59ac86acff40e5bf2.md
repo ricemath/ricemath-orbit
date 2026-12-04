@@ -16,3 +16,5 @@ The gate stopped at staticcheck because its default home cache is read-only.
 Rerunning the unchanged gate with XDG_CACHE_HOME and the golangci-lint cache in a temporary writable directory.
 The cache override resolved staticcheck; Go lint reports zero issues and race tests pass.
 The gate is continuing through cross-platform builds; no source changes are needed.
+WebAssembly replay passed all 11,281 rows with equal bits; Python binding tests passed all 11,305 cases.
+The gate is checking Perl before the MATLAB and Excel steps.
