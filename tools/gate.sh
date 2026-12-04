@@ -74,6 +74,50 @@ step "workflow actions are pinned by full commit hash"
   done
 )
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYCODE'
+import json
+import pathlib
+import re
+
+
+def check(condition, message):
+    if not condition:
+        raise SystemExit(f"release files: {message}")
+
+
+def scalar(value):
+    # The release template uses plain or double-quoted single-line scalars.
+    value = value.strip()
+    return json.loads(value) if value.startswith('"') else value
+
+
+try:
+    citation = pathlib.Path("CITATION.cff").read_text()
+    zenodo = json.loads(pathlib.Path(".zenodo.json").read_text())
+    fields = {}
+    for key in ("cff-version", "title", "license"):
+        values = re.findall(rf"^{key}:\s*([^\n]+)$", citation, re.MULTILINE)
+        check(len(values) == 1, f"CITATION.cff needs one {key}")
+        fields[key] = scalar(values[0])
+    check(fields["cff-version"] == "1.2.0", "cff-version must be 1.2.0")
+    check(bool(fields["title"]), "CITATION.cff title must not be empty")
+    check(fields["license"] == "MIT OR Apache-2.0", "CITATION.cff license")
+    for match in re.finditer(
+        r'^\s*(?:-\s*)?(orcid|doi|date-released):([^\n]*)$', citation, re.MULTILINE
+    ):
+        check(match[2].strip() == '""', f"CITATION.cff {match[1]} must be absent or empty")
+    check(zenodo["title"] == fields["title"], "titles must match")
+    check(zenodo["license"] == "MIT OR Apache-2.0", ".zenodo.json license")
+    for key in ("doi", "publication_date"):
+        check(zenodo[key] == "", f".zenodo.json {key} must be empty")
+    check(isinstance(zenodo["creators"], list) and bool(zenodo["creators"]), "creators required")
+    for creator in zenodo["creators"]:
+        check(creator["orcid"] == "", "creator orcid must be empty")
+except (OSError, ValueError, KeyError, TypeError) as error:
+    raise SystemExit(f"release files: {error}") from error
+PYCODE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
