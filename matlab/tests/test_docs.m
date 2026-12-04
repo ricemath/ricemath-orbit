@@ -37,5 +37,6 @@ end
 %!test
 %! % Given changed output, when checked, then the failure names the changed line.
 %! document = fileread('docs/matlab.md');
-%! document = strrep(document, sprintf('\ntrue_from_mean: '), sprintf('\ntrue_from_mean: changed '));
+%! document = strrep(document, sprintf('\ntrue_from_mean: '), ...
+%!                   sprintf('\ntrue_from_mean: changed '));
 %! fail('test_docs(document)', 'Example output line 1:');
