@@ -11,13 +11,13 @@
 #include <string.h>
 #include <stdint.h>
 #include <corecrt.h>
-#include <corecrt.h>
 
 typedef XLOPER12 *(__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
 static unsigned registrations;
 static unsigned failures;
 static unsigned seen[55];
+#include "replay.c" // NOLINT(bugprone-suspicious-include): replay.c is one translation unit with the harness to share its tables
 static const char *const names[] = {
 #define UDF(name, id, shape, help, args, ...) #name,
 #include "udf_list.h"
@@ -28,7 +28,6 @@ static const char *const ids[] = {
 #include "udf_list.h"
 #undef UDF
 };
-#include "docs.c" // NOLINT(bugprone-suspicious-include): docs.c and replay.c share the harness tables in one translation unit
 #include "docs.c" // NOLINT(bugprone-suspicious-include): docs.c shares the harness registration ids and Windows ABI
 static void check(int condition) {
     if (condition == 0) { ++failures; }
@@ -110,7 +109,6 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1); }
     check(registrations == 55);
     check_coverage();
-    check(docs_check(library) == 0);
     check(docs_check(library) == 0);
     edge_checks(library);
     check(argc >= 3 && replay(library, argv[2]) == 0);
