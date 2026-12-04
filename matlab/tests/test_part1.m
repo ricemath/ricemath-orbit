@@ -5,30 +5,22 @@ end
 
 %!test
 %! % Expected bits and inputs come from one Rust fixture_results run by the gate.
-%! rows = strsplit(fileread(getenv('RICEMATH_ORBIT_RESULTS')), '\n');
+%! data = fileread(getenv('RICEMATH_ORBIT_RESULTS'));
 %! names = {'true_from_eccentric', 'stumpff_c2', 'plane_change'};
 %! ids = [0, 11, 23];
 %! for index = 1:numel(names)
 %!     for precision = {'f64', 'f32'}
-%!         matched = false;
-%!         for row = rows
-%!             cells = strsplit(row{1}, '\t');
-%!             if numel(cells) ~= 8 || ~strcmp(cells{2}, precision{1}) ...
-%!                     || str2double(cells{3}) ~= ids(index) || ~strcmp(cells{7}, '0') ...
-%!                     || strcmp(cells{6}, '0000000000000000')
-%!                 continue;
-%!             end
-%!             words = strsplit(cells{5}, ',');
-%!             args = cellfun(@hex2num, words, 'UniformOutput', false);
-%!             if strcmp(precision{1}, 'f32')
-%!                 args = cellfun(@single, args, 'UniformOutput', false);
-%!             end
-%!             actual = feval(['ricemath.orbit.', names{index}], args{:});
-%!             assert(typecast(double(actual), 'uint64'), typecast(hex2num(cells{6}), 'uint64'));
-%!             matched = true;
-%!             break;
+%!         pattern = sprintf('(?m)^R\t%s\t%d\t[^\t]+\t([^\t]+)\t([^\t]+)\t0\t', ...
+%!                           precision{1}, ids(index));
+%!         matches = regexp(data, pattern, 'tokens');
+%!         assert(~isempty(matches));
+%!         cells = matches{min(2, numel(matches))};
+%!         args = cellfun(@hex2num, strsplit(cells{1}, ','), 'UniformOutput', false);
+%!         if strcmp(precision{1}, 'f32')
+%!             args = cellfun(@single, args, 'UniformOutput', false);
 %!         end
-%!         assert(matched);
+%!         actual = feval(['ricemath.orbit.', names{index}], args{:});
+%!         assert(typecast(double(actual), 'uint64'), typecast(hex2num(cells{2}), 'uint64'));
 %!     end
 %! end
 

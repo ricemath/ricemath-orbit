@@ -9,22 +9,19 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 # The 55-function boundary is the public header at b32964dacb69.
-NAMES = [
-    "true_from_eccentric", "eccentric_from_true", "mean_from_eccentric", "true_from_hyperbolic",
-    "hyperbolic_from_true", "mean_from_hyperbolic", "eccentric_from_mean",
-    "hyperbolic_from_mean", "true_from_parabolic_mean", "parabolic_mean_from_true",
-    "true_from_mean", "stumpff_c2", "stumpff_c3", "classical_to_state", "state_to_classical",
-    "equinoctial_to_state", "state_to_equinoctial", "classical_to_equinoctial",
-    "equinoctial_to_classical", "propagate", "j2_rates", "hohmann", "bielliptic",
-    "plane_change", "combined_plane_change", "universal_anomaly", "sun_synchronous_inclination",
-    "nodal_period", "apsidal_period", "sun_synchronous_semi_major_axis", "time_of_flight",
-    "true_at_time", "departure_delta_v", "rendezvous_phase_angle", "phasing",
-    "flight_path_angle", "radius_at_true", "speed_at_true", "true_at_radius",
-    "mean_longitude_from_true", "eccentric_longitude_from_mean", "true_longitude_from_mean",
-    "propagate_j2_secular", "add", "sub", "scale", "dot", "cross", "norm",
-    "classical_to_delaunay", "delaunay_to_classical", "lambert_multi", "lambert_min_energy",
-    "lambert_parabolic_time", "lambert",
-]
+NAMES = """
+true_from_eccentric eccentric_from_true mean_from_eccentric true_from_hyperbolic
+hyperbolic_from_true mean_from_hyperbolic eccentric_from_mean hyperbolic_from_mean
+true_from_parabolic_mean parabolic_mean_from_true true_from_mean stumpff_c2 stumpff_c3
+classical_to_state state_to_classical equinoctial_to_state state_to_equinoctial
+classical_to_equinoctial equinoctial_to_classical propagate j2_rates hohmann bielliptic
+plane_change combined_plane_change universal_anomaly sun_synchronous_inclination nodal_period
+apsidal_period sun_synchronous_semi_major_axis time_of_flight true_at_time departure_delta_v
+rendezvous_phase_angle phasing flight_path_angle radius_at_true speed_at_true true_at_radius
+mean_longitude_from_true eccentric_longitude_from_mean true_longitude_from_mean
+propagate_j2_secular add sub scale dot cross norm classical_to_delaunay delaunay_to_classical
+lambert_multi lambert_min_energy lambert_parabolic_time lambert
+""".split()
 
 
 def fields(kind: str, structs: dict) -> list:
@@ -137,24 +134,23 @@ def main() -> int:
         return 0
     files = generate()
     present = {str(path.relative_to(DEST)) for path in DEST.rglob("*") if path.is_file()}
-    stale = present - files.keys()
     different = False
-    for name in sorted(files.keys() | stale):
+    for name in sorted(files.keys() | present):
         path = DEST / name
         old, new = path.read_text() if path.exists() else "", files.get(name, "")
-        if old != new or name in stale:
-            different = True
-            if options.check:
-                if name in stale:
-                    print(f"stale generated file: {name}")
-                print("".join(difflib.unified_diff(old.splitlines(keepends=True),
-                                                 new.splitlines(keepends=True),
-                                                 fromfile=name, tofile=f"generated/{name}")))
-            elif name in files:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(new)
-            else:
-                parser.error(f"stale generated file: {name}")
+        if old == new and name in files:
+            continue
+        different = True
+        if options.check:
+            print(f"generated file differs: {name}")
+            print("".join(difflib.unified_diff(old.splitlines(keepends=True),
+                                             new.splitlines(keepends=True),
+                                             fromfile=name, tofile=f"generated/{name}")))
+        elif name not in files:
+            parser.error(f"stale generated file: {name}")
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(new)
     return int(options.check and different)
 
 
