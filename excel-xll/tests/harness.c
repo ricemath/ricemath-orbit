@@ -75,7 +75,8 @@ static void edge_checks(HMODULE library) {
         check(equal_bits(norm(&range)->val.num, 5)); range.val.array.rows = 1; range.val.array.columns = 3;
         check(equal_bits(norm(&range)->val.num, 5)); range.val.array.columns = 2;
         check(norm(&range)->xltype == xltypeErr && norm(&range)->val.err == xlerrValue);
-        range.val.array.columns = 3; cells[0].xltype = xltypeMissing;
+        XLOPER12 missing[3] = {{.xltype = xltypeMissing}, cells[1], cells[2]};
+        range.val.array.columns = 3; range.val.array.lparray = missing;
         check(norm(&range)->xltype == xltypeErr && norm(&range)->val.err == xlerrValue);
         range.val.array.lparray = NULL; check(norm(&range)->val.err == xlerrValue);
         check(norm(NULL)->xltype == xltypeErr && norm(NULL)->val.err == xlerrValue);
