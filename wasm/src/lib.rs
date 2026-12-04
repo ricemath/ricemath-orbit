@@ -102,6 +102,7 @@ fn emit<T: Wide, R, const M: usize>(
 // Record fields share the C argument position of their record; later arguments follow it.
 const REC_STATE: [&str; 2] = ["r", "v"];
 const REC_CLASSICAL: [&str; 6] = ["p", "e", "i", "raan", "argp", "nu"];
+const REC_DELAUNAY: [&str; 6] = ["big_l", "big_g", "big_h", "l", "g", "h"];
 const REC_EQUINOCTIAL: [&str; 6] = ["p", "f", "g", "h", "k", "l"];
 fn emit_record<T: Wide, R, const M: usize>(
     out: &mut Vec<f64>,
@@ -359,8 +360,8 @@ fn call_records<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
         14 => emit_record(out,classical::state_to_classical(state_record(fields),mu), &REC_STATE, &["mu"],classical_fields),
         15 => emit_record(out,equinoctial::equinoctial_to_state(equinoctial_record(fields),mu), &REC_EQUINOCTIAL, &["mu"],state_fields),
         16 => emit_record(out,equinoctial::state_to_equinoctial(state_record(fields),mu), &REC_STATE, &["mu"],equinoctial_fields),
-        28 => emit(out,classical::classical_to_delaunay(classical_record(fields),mu), &["elements","mu"],delaunay_fields),
-        _ => emit(out,classical::delaunay_to_classical(classical::Delaunay { big_l:a,big_g:b,big_h:c,l:d,g:e,h:f },mu), &["d","mu"],classical_fields),
+        28 => emit_record(out,classical::classical_to_delaunay(classical_record(fields),mu), &REC_CLASSICAL, &["mu"],delaunay_fields),
+        _ => emit_record(out,classical::delaunay_to_classical(classical::Delaunay { big_l:a,big_g:b,big_h:c,l:d,g:e,h:f },mu), &REC_DELAUNAY, &["mu"],classical_fields),
     }
 }
 
