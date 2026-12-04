@@ -132,10 +132,11 @@ static int end_line(const char *line, unsigned *count) {
 static int replay(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)puts("XLL replay: missing results file"); return 1; }
-    char line[4096]; unsigned rows = 0; unsigned skipped = 0; unsigned differences = 0;
+    char line[4096]; unsigned rows = 0; unsigned f64_rows = 0; unsigned skipped = 0; unsigned differences = 0;
     unsigned seen_valid[55] = {0}; unsigned end_count = 0; int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { if (ended || !end_line(line, &end_count)) { ++differences; } ended = 1; continue; }
+        if (strncmp(line, "R\tf64\t", 6) == 0) { ++f64_rows; }
         char original[4096]; (void)snprintf(original, sizeof original, "%s", line);
         if (ended || !replay_line(library, line, seen_valid, &skipped)) {
             if (differences < 10) { (void)printf("XLL replay difference: %s", original); } ++differences;
@@ -147,6 +148,6 @@ static int replay(HMODULE library, const char *path) {
     for (size_t i = 0; i < 55; ++i) {
         if (seen_valid[i] == 0) { (void)printf("XLL missing valid replay: rm_orbit_%s\n", replay_functions[i].name); ++differences; }
     }
-    (void)printf("XLL replay: %u rows, %u unregistered, %u differences\n", rows, skipped, differences);
+    (void)printf("XLL replay: %u rows, %u f64 calls, %u unregistered, %u differences\n", rows, f64_rows - skipped, skipped, differences);
     return differences == 0 ? 0 : 1;
 }

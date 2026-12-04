@@ -63,6 +63,30 @@ int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *r
     check(matched == 1); result->xltype = xltypeNum; result->val.num = 1.0;
     return xlretSuccess;
 }
+/* Given malformed ranges or nonintegral counts, calls return the documented Excel error. */
+static void edge_checks(HMODULE library) {
+    typedef XLOPER12 *(__stdcall *RangeCall)(XLOPER12 *);
+    typedef XLOPER12 *(__stdcall *PhasingCall)(double, double, double, double);
+    FARPROC address = GetProcAddress(library, "xll_norm"); RangeCall norm = NULL;
+    memcpy((void *)&norm, (const void *)&address, sizeof norm); check(norm != NULL);
+    if (norm != NULL) {
+        XLOPER12 cells[3] = {{.val.w = 3, .xltype = xltypeInt}, {.val.num = 4, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
+        XLOPER12 range = {.val.array = {cells, 3, 1}, .xltype = xltypeMulti};
+        check(equal_bits(norm(&range)->val.num, 5)); range.val.array.rows = 1; range.val.array.columns = 3;
+        check(equal_bits(norm(&range)->val.num, 5)); range.val.array.columns = 2;
+        check(norm(&range)->xltype == xltypeErr && norm(&range)->val.err == xlerrValue);
+        range.val.array.columns = 3; cells[0].xltype = xltypeMissing;
+        check(norm(&range)->xltype == xltypeErr && norm(&range)->val.err == xlerrValue);
+        range.val.array.lparray = NULL; check(norm(&range)->val.err == xlerrValue);
+        check(norm(NULL)->xltype == xltypeErr && norm(NULL)->val.err == xlerrValue);
+    }
+    address = GetProcAddress(library, "xll_phasing"); PhasingCall phasing = NULL;
+    memcpy((void *)&phasing, (const void *)&address, sizeof phasing); check(phasing != NULL);
+    if (phasing != NULL) {
+        const double bad[] = {-1, 0.5, 4294967296.0};
+        for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) { check(phasing(1, 0.1, bad[i], 1)->xltype == xltypeErr && phasing(1, 0.1, bad[i], 1)->val.err == xlerrNum); }
+    }
+}
 static void check_coverage(void) {
     for (size_t i = 0; i < 55; ++i) {
         if (i >= sizeof names / sizeof names[0] || seen[i] != 1) {
@@ -82,6 +106,7 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1); }
     check(registrations == 55);
     check_coverage();
+    edge_checks(library);
     check(argc >= 3 && replay(library, argv[2]) == 0);
     typedef int32_t (*Core)(double, double, double *, rm_orbit_error_detail *);
     const Core cores[] = {rm_orbit_true_from_eccentric, rm_orbit_eccentric_from_true,
