@@ -27,6 +27,7 @@ await test("part 2 exports every required custom function", (): void => {
 });
 
 await test("every bound f64 R line matches native bits or its Excel error", (context): void => {
+  assert.deepEqual(numbers("-"), []);
   const fixtures = new Map<string, Map<string, string[]>>();
   const seen = new Set<string>();
   let replayed = 0;
@@ -38,7 +39,9 @@ await test("every bound f64 R line matches native bits or its Excel error", (con
     assert.ok(file);
     if (!file.startsWith("vector_")) {
       if (!fixtures.has(file)) fixtures.set(file, fixture(file));
-      assert.ok(fixtures.get(file)?.has(label), label);
+      const source = fixtures.get(file)?.get(label);
+      assert.ok(source, label);
+      assert.equal(source[0], orbit.functionNames[Number(id)], label);
     }
     if (precision !== "f64") continue;
     const name = orbit.functionNames[Number(id)];
