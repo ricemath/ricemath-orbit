@@ -17,7 +17,6 @@ typedef int (__stdcall *Lifecycle)(void);
 static unsigned registrations;
 static unsigned failures;
 static unsigned seen[55];
-#include "replay.c" // NOLINT(bugprone-suspicious-include): replay.c is one translation unit with the harness to share its tables
 static const char *const names[] = {
 #define UDF(name, id, shape, help, args, ...) #name,
 #include "udf_list.h"
@@ -28,7 +27,7 @@ static const char *const ids[] = {
 #include "udf_list.h"
 #undef UDF
 };
-#include "docs.c"
+#include "docs.c" // NOLINT(bugprone-suspicious-include): docs.c and replay.c share the harness tables in one translation unit
 static void check(int condition) {
     if (condition == 0) { ++failures; }
 }
