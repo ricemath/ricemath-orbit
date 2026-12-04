@@ -3,20 +3,16 @@
 #include <errno.h>
 #include <limits.h>
 typedef union {
-    int32_t (*S0)(double, double, double *, rm_orbit_error_detail *); int32_t (*S1)(double, double *, rm_orbit_error_detail *);
-    int32_t (*S2)(const rm_orbit_classical *, double, rm_orbit_state *, rm_orbit_error_detail *); int32_t (*S3)(const rm_orbit_state *, double, rm_orbit_classical *, rm_orbit_error_detail *);
-    int32_t (*S4)(const rm_orbit_equinoctial *, double, rm_orbit_state *, rm_orbit_error_detail *); int32_t (*S5)(const rm_orbit_state *, double, rm_orbit_equinoctial *, rm_orbit_error_detail *);
-    int32_t (*S6)(const rm_orbit_classical *, rm_orbit_equinoctial *, rm_orbit_error_detail *); int32_t (*S7)(const rm_orbit_equinoctial *, rm_orbit_classical *, rm_orbit_error_detail *);
-    int32_t (*S8)(const rm_orbit_state *, double, double, rm_orbit_state *, rm_orbit_error_detail *); int32_t (*S9)(double, double, double, double, double, double, rm_orbit_j2_rates_result *, rm_orbit_error_detail *);
-    int32_t (*S10)(double, double, double, rm_orbit_hohmann_result *, rm_orbit_error_detail *); int32_t (*S11)(double, double, double, double, rm_orbit_bielliptic_result *, rm_orbit_error_detail *);
-    int32_t (*S12)(double, double, double, double *, rm_orbit_error_detail *); int32_t (*S13)(double, double, double, double, double, double *, rm_orbit_error_detail *);
-    int32_t (*S14)(double, double, double, double, double, double, double *, rm_orbit_error_detail *); int32_t (*S15)(const double *, const double *, double, double, int32_t, rm_orbit_lambert_result *, rm_orbit_error_detail *);
-    int32_t (*S16)(const rm_orbit_classical *, double, rm_orbit_delaunay *, rm_orbit_error_detail *); int32_t (*S17)(const rm_orbit_delaunay *, double, rm_orbit_classical *, rm_orbit_error_detail *);
-    int32_t (*S18)(double, double, double, double, double *, rm_orbit_error_detail *); int32_t (*S19)(const double *, const double *, double, double, int32_t, uint32_t, int32_t, rm_orbit_lambert_result *, rm_orbit_error_detail *);
-    int32_t (*S20)(const double *, const double *, double, int32_t, rm_orbit_pair *, rm_orbit_error_detail *); int32_t (*S21)(const double *, const double *, double, int32_t, double *, rm_orbit_error_detail *);
-    int32_t (*S22)(double, double, uint32_t, double, rm_orbit_hohmann_result *, rm_orbit_error_detail *); int32_t (*S23)(const rm_orbit_classical *, double, double, double, double, rm_orbit_classical *, rm_orbit_error_detail *);
-    int32_t (*S24)(const double *, const double *, rm_orbit_vector *, rm_orbit_error_detail *); int32_t (*S25)(double, const double *, rm_orbit_vector *, rm_orbit_error_detail *);
-    int32_t (*S26)(const double *, const double *, double *, rm_orbit_error_detail *); int32_t (*S27)(const double *, double *, rm_orbit_error_detail *);
+    int32_t (*S0)(double, double, double *, rm_orbit_error_detail *); int32_t (*S1)(double, double *, rm_orbit_error_detail *); int32_t (*S2)(const rm_orbit_classical *, double, rm_orbit_state *, rm_orbit_error_detail *);
+    int32_t (*S3)(const rm_orbit_state *, double, rm_orbit_classical *, rm_orbit_error_detail *); int32_t (*S4)(const rm_orbit_equinoctial *, double, rm_orbit_state *, rm_orbit_error_detail *); int32_t (*S5)(const rm_orbit_state *, double, rm_orbit_equinoctial *, rm_orbit_error_detail *);
+    int32_t (*S6)(const rm_orbit_classical *, rm_orbit_equinoctial *, rm_orbit_error_detail *); int32_t (*S7)(const rm_orbit_equinoctial *, rm_orbit_classical *, rm_orbit_error_detail *); int32_t (*S8)(const rm_orbit_state *, double, double, rm_orbit_state *, rm_orbit_error_detail *);
+    int32_t (*S9)(double, double, double, double, double, double, rm_orbit_j2_rates_result *, rm_orbit_error_detail *); int32_t (*S10)(double, double, double, rm_orbit_hohmann_result *, rm_orbit_error_detail *); int32_t (*S11)(double, double, double, double, rm_orbit_bielliptic_result *, rm_orbit_error_detail *);
+    int32_t (*S12)(double, double, double, double *, rm_orbit_error_detail *); int32_t (*S13)(double, double, double, double, double, double *, rm_orbit_error_detail *); int32_t (*S14)(double, double, double, double, double, double, double *, rm_orbit_error_detail *);
+    int32_t (*S15)(const double *, const double *, double, double, int32_t, rm_orbit_lambert_result *, rm_orbit_error_detail *); int32_t (*S16)(const rm_orbit_classical *, double, rm_orbit_delaunay *, rm_orbit_error_detail *); int32_t (*S17)(const rm_orbit_delaunay *, double, rm_orbit_classical *, rm_orbit_error_detail *);
+    int32_t (*S18)(double, double, double, double, double *, rm_orbit_error_detail *); int32_t (*S19)(const double *, const double *, double, double, int32_t, uint32_t, int32_t, rm_orbit_lambert_result *, rm_orbit_error_detail *); int32_t (*S20)(const double *, const double *, double, int32_t, rm_orbit_pair *, rm_orbit_error_detail *);
+    int32_t (*S21)(const double *, const double *, double, int32_t, double *, rm_orbit_error_detail *); int32_t (*S22)(double, double, uint32_t, double, rm_orbit_hohmann_result *, rm_orbit_error_detail *); int32_t (*S23)(const rm_orbit_classical *, double, double, double, double, rm_orbit_classical *, rm_orbit_error_detail *);
+    int32_t (*S24)(const double *, const double *, rm_orbit_vector *, rm_orbit_error_detail *); int32_t (*S25)(double, const double *, rm_orbit_vector *, rm_orbit_error_detail *); int32_t (*S26)(const double *, const double *, double *, rm_orbit_error_detail *);
+    int32_t (*S27)(const double *, double *, rm_orbit_error_detail *);
 } CorePointers;
 static int equal_bits(double first, double second);
 static int core_bits(const void *output, size_t bytes, const double *expected, size_t count) {
@@ -131,15 +127,12 @@ static int replay_line(HMODULE library, char *line, unsigned seen_valid[55], uns
 static int end_line(const char *line, unsigned *count) {
     char *end = NULL; errno = 0; const unsigned long long n = strtoull(line + 4, &end, 10);
     if (errno != 0 || n > UINT_MAX || end == line + 4 || (*end != '\n' && *end != '\r' && *end != '\0')) { return 0; }
-    *count = (unsigned)n; return 1;
-}
+    *count = (unsigned)n; return 1; }
 static unsigned missing_valid(const unsigned seen_valid[55]) {
-    unsigned missing = 0;
-    for (size_t i = 0; i < 55; ++i) {
+    unsigned missing = 0; for (size_t i = 0; i < 55; ++i) {
         if (seen_valid[i] == 0) { (void)printf("XLL missing valid replay: rm_orbit_%s\n", replay_functions[i].name); ++missing; }
     }
-    return missing;
-}
+    return missing; }
 static int replay(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)puts("XLL replay: missing results file"); return 1; }

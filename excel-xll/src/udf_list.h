@@ -1,4 +1,4 @@
-/* Function, Excel id, typed shape, help, argument names, argument help. Units: L and t. */
+/* function, Excel id, shape, help, argument names, argument help */
 UDF(true_from_eccentric, TRUE_FROM_ECCENTRIC, S0, "true from eccentric: scalar in consistent L,t units; angles rad, anomalies dimensionless where hyperbolic/parabolic.", "eccentric_anomaly,e", "eccentric_anomaly: rad.", "e: dimensionless.")
 UDF(eccentric_from_true, ECCENTRIC_FROM_TRUE, S0, "eccentric from true: scalar in consistent L,t units; angles rad, anomalies dimensionless where hyperbolic/parabolic.", "true_anomaly,e", "true_anomaly: rad.", "e: dimensionless.")
 UDF(mean_from_eccentric, MEAN_FROM_ECCENTRIC, S0, "mean from eccentric: scalar in consistent L,t units; angles rad, anomalies dimensionless where hyperbolic/parabolic.", "eccentric_anomaly,e", "eccentric_anomaly: rad.", "e: dimensionless.")

@@ -16,7 +16,9 @@ typedef int (__stdcall *Lifecycle)(void);
 static unsigned registrations;
 static unsigned failures;
 static unsigned seen[55];
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+#define ORBIT_REPLAY_IMPLEMENTATION "replay.c"
+#include ORBIT_REPLAY_IMPLEMENTATION
+#undef ORBIT_REPLAY_IMPLEMENTATION
 static const char *const names[] = {
 #define UDF(name, id, shape, help, args, ...) #name,
 #include "udf_list.h"
