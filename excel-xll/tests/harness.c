@@ -3,6 +3,9 @@
 #include "ricemath_orbit.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 typedef XLOPER12 *(__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
@@ -58,7 +61,7 @@ int main(int argc, char **argv) {
     HMODULE library = LoadLibraryW(path);
     if (library == NULL) { (void)puts("XLL load failed"); return 1; }
     FARPROC address = GetProcAddress(library, "xlAutoOpen");
-    Lifecycle open = NULL; memcpy(&open, &address, sizeof open);
+    Lifecycle open = NULL; memcpy((void *)&open, (const void *)&address, sizeof open);
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
     check(registrations == 4);
@@ -69,7 +72,7 @@ int main(int argc, char **argv) {
         char procedure[80];
         (void)snprintf(procedure, sizeof procedure, "xll_%s", names[i]);
         address = GetProcAddress(library, procedure);
-        Udf udf = NULL; memcpy(&udf, &address, sizeof udf);
+        Udf udf = NULL; memcpy((void *)&udf, (const void *)&address, sizeof udf);
         check(seen[i] == 1 && udf != NULL);
         if (udf == NULL) { continue; }
         const double eccentricity = i == 3 ? 1.5 : 0.5;
@@ -77,12 +80,17 @@ int main(int argc, char **argv) {
         check(cores[i](0.25, eccentricity, &expected, NULL) == RM_ORBIT_OK);
         const XLOPER12 *actual = udf(0.25, eccentricity);
         check(actual != NULL && actual->xltype == xltypeNum);
-        if (actual != NULL) { check(memcmp(&actual->val.num, &expected, sizeof expected) == 0); }
+        if (actual != NULL) {
+            uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+            memcpy(&actual_bits, &actual->val.num, sizeof actual_bits);
+            memcpy(&expected_bits, &expected, sizeof expected_bits);
+            check(actual_bits == expected_bits);
+        }
         actual = udf(0.25, -1.0);
         check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum);
     }
     address = GetProcAddress(library, "xlAutoClose");
-    Lifecycle close = NULL; memcpy(&close, &address, sizeof close);
+    Lifecycle close = NULL; memcpy((void *)&close, (const void *)&address, sizeof close);
     check(close != NULL);
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(library) != 0);
