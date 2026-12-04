@@ -113,7 +113,8 @@ def generate() -> dict:
             "    % Vectors: 3-by-... arrays. Struct inputs: scalar structs of arrays.\n"
             "    % Output: numeric array or struct retaining the C field names and input shape.\n"
             "    % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.\n"
-            f"    % {COPYRIGHT}\n    [result, err] = ricemath_orbit_call(nargout, '{name}', {params});\nend\n")
+            f"    % {COPYRIGHT}\n"
+            f"    [result, err] = ricemath_orbit_call(nargout, '{name}', {params});\nend\n")
     table.append("static const Binding bindings[] = {")
     for name, args in functions.items():
         table.append(f'{{"{name}", {len(args)-2}, in_{name}, COUNT(in_{name}), '
