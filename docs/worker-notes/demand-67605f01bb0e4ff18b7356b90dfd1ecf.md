@@ -8,3 +8,4 @@ Focused Octave tests pass (4/4), including both precisions of three native Rust 
 The generator drift probe rejects an edited wrapper and prints a diff; restored generated output. Full gate is running. cppcheck needs a compiler builtin definition to preprocess Octave system headers.
 Full gate passed repository lint and is compiling the Rust tests. MATLAB checks remain green except cppcheck preprocessing of Octave headers; isolating that tool invocation now.
 cppcheck does not accept GCC -isystem: it treated the include directory as input. Changed it to its supported -I and --config-exclude system-header options; no lint rules suppressed.
+Missing-tool branch simulation passes. Added miss_hit --single to honor CPU limits and avoid multiprocessing socket paths exceeding the host limit. All local C checkers now pass.
