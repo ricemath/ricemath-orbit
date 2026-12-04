@@ -136,11 +136,39 @@ test("remaining skips guard repository files only", () => {
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
 });
 
-test("XLL build links compiler runtimes into both Windows binaries", () => {
+test("XLL link commands produce binaries without external compiler runtime DLLs", (t) => {
+  const { dir } = sandbox(t);
   const commands = gate.split("\n").filter((line) => line.startsWith("$XLL_CC "));
   assert.equal(commands.length, 2);
-  for (const command of commands) {
-    assert.match(command, /(?:^|\s)-static(?:\s|$)/,
+  for (const path of ["excel-xll/src", "excel-xll/tests", "target/xll"]) {
+    mkdirSync(join(dir, path), { recursive: true });
+  }
+  // Wide division forces a compiler-runtime call in both link modes.
+  const source = `
+__extension__ typedef __int128 Wide;
+Wide divide(Wide a, Wide b);
+Wide divide(Wide a, Wide b) { return a / b; }
+int main(int argc, char **argv) { (void)argv; return divide(argc, 3) != 0; }
+`;
+  for (const path of ["excel-xll/src/xll.c", "excel-xll/tests/harness.c"]) {
+    writeFileSync(join(dir, path), source);
+  }
+  writeFileSync(join(dir, "library.c"), "int placeholder(void); int placeholder(void) { return 0; }\n");
+  const flags = gate.split("\n").find((line) => line.startsWith("XLL_FLAGS="));
+  const result = spawnSync("/bin/bash", ["-c", `
+set -euo pipefail
+XLL_CC=x86_64-w64-mingw32-gcc
+${flags}
+$XLL_CC -c library.c -o library.o
+XLL_LIB=library.o
+NATIVE=
+${commands.join("\n")}
+`], { cwd: dir, encoding: "utf8", timeout: 3000 });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for (const path of ["target/xll/ricemath_orbit.xll", "target/xll/harness.exe"]) {
+    assert.doesNotMatch(readFileSync(join(dir, path)).toString("latin1"),
+      /lib(?:gcc_s[^\0]*|winpthread[^\0]*)\.dll/i,
       "Wine must load each binary without external compiler runtime DLLs");
   }
 });
