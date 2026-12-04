@@ -15,3 +15,4 @@ All focused checks pass, including missing-tool behavior. Full gate is still run
 MATLAB steps all pass: generated check 0.15 s; miss_hit 1.48 s; C lint 7.05 s; MEX build and tests 3.11 s (4/4 Octave blocks). Full gate is on cross-platform Go builds.
 Waiting for the full gate cross-platform builds; focused MATLAB checks remain green and generated output matches the header.
 No source changes pending; full gate is compiling existing cross-platform Go targets with writable caches. MATLAB timings and passing checks are recorded above.
+- 2026-12-04T04:31:53Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: docs/worker-notes/demand-67605f01bb0e4ff18b7356b90dfd1ecf.md, matlab/src/mex_core.c, matlab/tests/run_tests.m, matlab/tests/test_part1.m, tools/matlab/gen_mex.py.
