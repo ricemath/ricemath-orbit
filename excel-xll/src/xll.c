@@ -5,29 +5,120 @@
 #include "ricemath_orbit.h"
 #include <string.h>
 #include <stdint.h>
-
+#include <limits.h>
 static Excel12Callback excel;
-typedef int32_t (*ScalarBB)(double, double, double *, rm_orbit_error_detail *);
-static XLOPER12 *scalar_bb(ScalarBB function, double first, double second) {
-    static _Thread_local XLOPER12 result;
-    double value = 0.0;
-    const int32_t kind = rm_orbit_error_kind(function(first, second, &value, NULL));
-    result = (XLOPER12){0};
-    if (kind == RM_ORBIT_OK) { result.xltype = xltypeNum; result.val.num = value; }
-    else {
-        result.xltype = xltypeErr;
-        result.val.err = kind == RM_ORBIT_INVALID_INPUT || kind == RM_ORBIT_NO_VALUE ? xlerrNum : xlerrValue;
-    }
+static XLOPER12 *finish_result(int32_t status, const void *output, size_t bytes) {
+    static _Thread_local XLOPER12 result; static _Thread_local XLOPER12 cells[6];
+    const int32_t kind = rm_orbit_error_kind(status); result = (XLOPER12){0};
+    if (kind != RM_ORBIT_OK) { result.xltype = xltypeErr; result.val.err = kind == RM_ORBIT_INVALID_INPUT || kind == RM_ORBIT_NO_VALUE ? xlerrNum : xlerrValue; return &result; }
+    const size_t count = bytes / sizeof(double);
+    for (size_t i = 0; i < count; ++i) { cells[i] = (XLOPER12){.xltype = xltypeNum}; memcpy(&cells[i].val.num, (const unsigned char *)output + i * sizeof(double), sizeof(double)); }
+    if (count == 1) { result = cells[0]; } else { result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)count; }
     return &result;
 }
-#define UDF(name, id, shape, help, args, first, second) \
-    __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a, double b); \
-    XLOPER12 *__stdcall xll_##name(double a, double b) { return scalar_##shape(rm_orbit_##name, a, b); }
-#define scalar_BB scalar_bb
+static int read_range(XLOPER12 *input, double *values, size_t count) {
+    if (excel == NULL || input == NULL) { return 0; }
+    XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
+    if (excel(xlCoerce, 2, args, &coerced) != xlretSuccess) { return 0; }
+    int valid = coerced.xltype == xltypeMulti && coerced.val.array.rows > 0 && coerced.val.array.columns > 0 && coerced.val.array.lparray != NULL && (uint64_t)coerced.val.array.rows * (uint64_t)coerced.val.array.columns == count;
+    if (valid) {
+        for (size_t i = 0; i < count; ++i) {
+            const XLOPER12 *cell = &coerced.val.array.lparray[i];
+            if (cell->xltype == xltypeNum) { values[i] = cell->val.num; }
+            else if (cell->xltype == xltypeInt) { values[i] = (double)cell->val.w; } else { valid = 0; }
+        }
+    }
+    XLOPER12 *release[] = {&coerced};
+    if (excel(xlFree, 1, release, NULL) != xlretSuccess) { valid = 0; }
+    return valid;
+}
+static XLOPER12 *adapt_S0(int32_t (*function)(double, double, double *, rm_orbit_error_detail *), double a0, double a1) {  double output = {0}; const int32_t status = function(a0, a1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S0(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1); XLOPER12 *__stdcall xll_##name(double a0, double a1) { return adapt_S0(rm_orbit_##name, a0, a1); }
+#define TYPE_S0 "QBB$"
+static XLOPER12 *adapt_S1(int32_t (*function)(double, double *, rm_orbit_error_detail *), double a0) {  double output = {0}; const int32_t status = function(a0, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S1(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0); XLOPER12 *__stdcall xll_##name(double a0) { return adapt_S1(rm_orbit_##name, a0); }
+#define TYPE_S1 "QB$"
+static XLOPER12 *adapt_S2(int32_t (*function)(const rm_orbit_classical *, double, rm_orbit_state *, rm_orbit_error_detail *), XLOPER12 *a0, double a1) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_classical in0; memcpy(&in0, v0, sizeof in0); rm_orbit_state output = {0}; const int32_t status = function(&in0, a1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S2(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1) { return adapt_S2(rm_orbit_##name, a0, a1); }
+#define TYPE_S2 "QQB$"
+static XLOPER12 *adapt_S3(int32_t (*function)(const rm_orbit_state *, double, rm_orbit_classical *, rm_orbit_error_detail *), XLOPER12 *a0, double a1) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_state in0; memcpy(&in0, v0, sizeof in0); rm_orbit_classical output = {0}; const int32_t status = function(&in0, a1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S3(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1) { return adapt_S3(rm_orbit_##name, a0, a1); }
+#define TYPE_S3 "QQB$"
+static XLOPER12 *adapt_S4(int32_t (*function)(const rm_orbit_equinoctial *, double, rm_orbit_state *, rm_orbit_error_detail *), XLOPER12 *a0, double a1) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_equinoctial in0; memcpy(&in0, v0, sizeof in0); rm_orbit_state output = {0}; const int32_t status = function(&in0, a1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S4(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1) { return adapt_S4(rm_orbit_##name, a0, a1); }
+#define TYPE_S4 "QQB$"
+static XLOPER12 *adapt_S5(int32_t (*function)(const rm_orbit_state *, double, rm_orbit_equinoctial *, rm_orbit_error_detail *), XLOPER12 *a0, double a1) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_state in0; memcpy(&in0, v0, sizeof in0); rm_orbit_equinoctial output = {0}; const int32_t status = function(&in0, a1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S5(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1) { return adapt_S5(rm_orbit_##name, a0, a1); }
+#define TYPE_S5 "QQB$"
+static XLOPER12 *adapt_S6(int32_t (*function)(const rm_orbit_classical *, rm_orbit_equinoctial *, rm_orbit_error_detail *), XLOPER12 *a0) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_classical in0; memcpy(&in0, v0, sizeof in0); rm_orbit_equinoctial output = {0}; const int32_t status = function(&in0, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S6(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0) { return adapt_S6(rm_orbit_##name, a0); }
+#define TYPE_S6 "QQ$"
+static XLOPER12 *adapt_S7(int32_t (*function)(const rm_orbit_equinoctial *, rm_orbit_classical *, rm_orbit_error_detail *), XLOPER12 *a0) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_equinoctial in0; memcpy(&in0, v0, sizeof in0); rm_orbit_classical output = {0}; const int32_t status = function(&in0, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S7(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0) { return adapt_S7(rm_orbit_##name, a0); }
+#define TYPE_S7 "QQ$"
+static XLOPER12 *adapt_S8(int32_t (*function)(const rm_orbit_state *, double, double, rm_orbit_state *, rm_orbit_error_detail *), XLOPER12 *a0, double a1, double a2) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_state in0; memcpy(&in0, v0, sizeof in0); rm_orbit_state output = {0}; const int32_t status = function(&in0, a1, a2, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S8(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1, double a2); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1, double a2) { return adapt_S8(rm_orbit_##name, a0, a1, a2); }
+#define TYPE_S8 "QQBB$"
+static XLOPER12 *adapt_S9(int32_t (*function)(double, double, double, double, double, double, rm_orbit_j2_rates_result *, rm_orbit_error_detail *), double a0, double a1, double a2, double a3, double a4, double a5) {  rm_orbit_j2_rates_result output = {0}; const int32_t status = function(a0, a1, a2, a3, a4, a5, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S9(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3, double a4, double a5); XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3, double a4, double a5) { return adapt_S9(rm_orbit_##name, a0, a1, a2, a3, a4, a5); }
+#define TYPE_S9 "QBBBBBB$"
+static XLOPER12 *adapt_S10(int32_t (*function)(double, double, double, rm_orbit_hohmann_result *, rm_orbit_error_detail *), double a0, double a1, double a2) {  rm_orbit_hohmann_result output = {0}; const int32_t status = function(a0, a1, a2, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S10(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2); XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2) { return adapt_S10(rm_orbit_##name, a0, a1, a2); }
+#define TYPE_S10 "QBBB$"
+static XLOPER12 *adapt_S11(int32_t (*function)(double, double, double, double, rm_orbit_bielliptic_result *, rm_orbit_error_detail *), double a0, double a1, double a2, double a3) {  rm_orbit_bielliptic_result output = {0}; const int32_t status = function(a0, a1, a2, a3, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S11(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3); XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3) { return adapt_S11(rm_orbit_##name, a0, a1, a2, a3); }
+#define TYPE_S11 "QBBBB$"
+static XLOPER12 *adapt_S12(int32_t (*function)(double, double, double, double *, rm_orbit_error_detail *), double a0, double a1, double a2) {  double output = {0}; const int32_t status = function(a0, a1, a2, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S12(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2); XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2) { return adapt_S12(rm_orbit_##name, a0, a1, a2); }
+#define TYPE_S12 "QBBB$"
+static XLOPER12 *adapt_S13(int32_t (*function)(double, double, double, double, double, double *, rm_orbit_error_detail *), double a0, double a1, double a2, double a3, double a4) {  double output = {0}; const int32_t status = function(a0, a1, a2, a3, a4, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S13(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3, double a4); XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3, double a4) { return adapt_S13(rm_orbit_##name, a0, a1, a2, a3, a4); }
+#define TYPE_S13 "QBBBBB$"
+static XLOPER12 *adapt_S14(int32_t (*function)(double, double, double, double, double, double, double *, rm_orbit_error_detail *), double a0, double a1, double a2, double a3, double a4, double a5) {  double output = {0}; const int32_t status = function(a0, a1, a2, a3, a4, a5, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S14(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3, double a4, double a5); XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3, double a4, double a5) { return adapt_S14(rm_orbit_##name, a0, a1, a2, a3, a4, a5); }
+#define TYPE_S14 "QBBBBBB$"
+static XLOPER12 *adapt_S15(int32_t (*function)(const double *, const double *, double, double, int32_t, rm_orbit_lambert_result *, rm_orbit_error_detail *), XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4) { double v0[3]; if (!read_range(a0, v0, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } double v1[3]; if (!read_range(a1, v1, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } if (!(a4 >= INT32_MIN && a4 <= INT32_MAX) || (double)(int32_t)a4 != a4) { return finish_result(RM_ORBIT_INVALID_INPUT, NULL, 0); } rm_orbit_lambert_result output = {0}; const int32_t status = function(v0, v1, a2, a3, (int32_t)a4, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S15(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4) { return adapt_S15(rm_orbit_##name, a0, a1, a2, a3, a4); }
+#define TYPE_S15 "QQQBBB$"
+static XLOPER12 *adapt_S16(int32_t (*function)(const rm_orbit_classical *, double, rm_orbit_delaunay *, rm_orbit_error_detail *), XLOPER12 *a0, double a1) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_classical in0; memcpy(&in0, v0, sizeof in0); rm_orbit_delaunay output = {0}; const int32_t status = function(&in0, a1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S16(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1) { return adapt_S16(rm_orbit_##name, a0, a1); }
+#define TYPE_S16 "QQB$"
+static XLOPER12 *adapt_S17(int32_t (*function)(const rm_orbit_delaunay *, double, rm_orbit_classical *, rm_orbit_error_detail *), XLOPER12 *a0, double a1) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_delaunay in0; memcpy(&in0, v0, sizeof in0); rm_orbit_classical output = {0}; const int32_t status = function(&in0, a1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S17(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1) { return adapt_S17(rm_orbit_##name, a0, a1); }
+#define TYPE_S17 "QQB$"
+static XLOPER12 *adapt_S18(int32_t (*function)(double, double, double, double, double *, rm_orbit_error_detail *), double a0, double a1, double a2, double a3) {  double output = {0}; const int32_t status = function(a0, a1, a2, a3, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S18(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3); XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3) { return adapt_S18(rm_orbit_##name, a0, a1, a2, a3); }
+#define TYPE_S18 "QBBBB$"
+static XLOPER12 *adapt_S19(int32_t (*function)(const double *, const double *, double, double, int32_t, uint32_t, int32_t, rm_orbit_lambert_result *, rm_orbit_error_detail *), XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, double a5, double a6) { double v0[3]; if (!read_range(a0, v0, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } double v1[3]; if (!read_range(a1, v1, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } if (!(a4 >= INT32_MIN && a4 <= INT32_MAX) || (double)(int32_t)a4 != a4) { return finish_result(RM_ORBIT_INVALID_INPUT, NULL, 0); } if (!(a5 >= 0 && a5 <= UINT32_MAX) || (double)(uint32_t)a5 != a5) { return finish_result(RM_ORBIT_INVALID_INPUT, NULL, 0); } if (!(a6 >= INT32_MIN && a6 <= INT32_MAX) || (double)(int32_t)a6 != a6) { return finish_result(RM_ORBIT_INVALID_INPUT, NULL, 0); } rm_orbit_lambert_result output = {0}; const int32_t status = function(v0, v1, a2, a3, (int32_t)a4, (uint32_t)a5, (int32_t)a6, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S19(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, double a5, double a6); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1, double a2, double a3, double a4, double a5, double a6) { return adapt_S19(rm_orbit_##name, a0, a1, a2, a3, a4, a5, a6); }
+#define TYPE_S19 "QQQBBBBB$"
+static XLOPER12 *adapt_S20(int32_t (*function)(const double *, const double *, double, int32_t, rm_orbit_pair *, rm_orbit_error_detail *), XLOPER12 *a0, XLOPER12 *a1, double a2, double a3) { double v0[3]; if (!read_range(a0, v0, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } double v1[3]; if (!read_range(a1, v1, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } if (!(a3 >= INT32_MIN && a3 <= INT32_MAX) || (double)(int32_t)a3 != a3) { return finish_result(RM_ORBIT_INVALID_INPUT, NULL, 0); } rm_orbit_pair output = {0}; const int32_t status = function(v0, v1, a2, (int32_t)a3, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S20(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1, double a2, double a3); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1, double a2, double a3) { return adapt_S20(rm_orbit_##name, a0, a1, a2, a3); }
+#define TYPE_S20 "QQQBB$"
+static XLOPER12 *adapt_S21(int32_t (*function)(const double *, const double *, double, int32_t, double *, rm_orbit_error_detail *), XLOPER12 *a0, XLOPER12 *a1, double a2, double a3) { double v0[3]; if (!read_range(a0, v0, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } double v1[3]; if (!read_range(a1, v1, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } if (!(a3 >= INT32_MIN && a3 <= INT32_MAX) || (double)(int32_t)a3 != a3) { return finish_result(RM_ORBIT_INVALID_INPUT, NULL, 0); } double output = {0}; const int32_t status = function(v0, v1, a2, (int32_t)a3, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S21(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1, double a2, double a3); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1, double a2, double a3) { return adapt_S21(rm_orbit_##name, a0, a1, a2, a3); }
+#define TYPE_S21 "QQQBB$"
+static XLOPER12 *adapt_S22(int32_t (*function)(double, double, uint32_t, double, rm_orbit_hohmann_result *, rm_orbit_error_detail *), double a0, double a1, double a2, double a3) { if (!(a2 >= 0 && a2 <= UINT32_MAX) || (double)(uint32_t)a2 != a2) { return finish_result(RM_ORBIT_INVALID_INPUT, NULL, 0); } rm_orbit_hohmann_result output = {0}; const int32_t status = function(a0, a1, (uint32_t)a2, a3, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S22(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3); XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3) { return adapt_S22(rm_orbit_##name, a0, a1, a2, a3); }
+#define TYPE_S22 "QBBBB$"
+static XLOPER12 *adapt_S23(int32_t (*function)(const rm_orbit_classical *, double, double, double, double, rm_orbit_classical *, rm_orbit_error_detail *), XLOPER12 *a0, double a1, double a2, double a3, double a4) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_classical in0; memcpy(&in0, v0, sizeof in0); rm_orbit_classical output = {0}; const int32_t status = function(&in0, a1, a2, a3, a4, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S23(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1, double a2, double a3, double a4); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1, double a2, double a3, double a4) { return adapt_S23(rm_orbit_##name, a0, a1, a2, a3, a4); }
+#define TYPE_S23 "QQBBBB$"
+static XLOPER12 *adapt_S24(int32_t (*function)(const double *, const double *, rm_orbit_vector *, rm_orbit_error_detail *), XLOPER12 *a0, XLOPER12 *a1) { double v0[3]; if (!read_range(a0, v0, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } double v1[3]; if (!read_range(a1, v1, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_vector output = {0}; const int32_t status = function(v0, v1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S24(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1) { return adapt_S24(rm_orbit_##name, a0, a1); }
+#define TYPE_S24 "QQQ$"
+static XLOPER12 *adapt_S25(int32_t (*function)(double, const double *, rm_orbit_vector *, rm_orbit_error_detail *), double a0, XLOPER12 *a1) { double v1[3]; if (!read_range(a1, v1, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_vector output = {0}; const int32_t status = function(a0, v1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S25(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, XLOPER12 *a1); XLOPER12 *__stdcall xll_##name(double a0, XLOPER12 *a1) { return adapt_S25(rm_orbit_##name, a0, a1); }
+#define TYPE_S25 "QBQ$"
+static XLOPER12 *adapt_S26(int32_t (*function)(const double *, const double *, double *, rm_orbit_error_detail *), XLOPER12 *a0, XLOPER12 *a1) { double v0[3]; if (!read_range(a0, v0, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } double v1[3]; if (!read_range(a1, v1, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } double output = {0}; const int32_t status = function(v0, v1, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S26(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1) { return adapt_S26(rm_orbit_##name, a0, a1); }
+#define TYPE_S26 "QQQ$"
+static XLOPER12 *adapt_S27(int32_t (*function)(const double *, double *, rm_orbit_error_detail *), XLOPER12 *a0) { double v0[3]; if (!read_range(a0, v0, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } double output = {0}; const int32_t status = function(v0, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S27(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0) { return adapt_S27(rm_orbit_##name, a0); }
+#define TYPE_S27 "QQ$"
+#define UDF(name, id, shape, help, args, ...) DEFINE_##shape(name)
 #include "udf_list.h"
 #undef UDF
-#undef scalar_BB
-
 static XLOPER12 string_operand(const char *text, XCHAR buffer[256]) {
     const size_t length = strlen(text);
     if (length > 255) { return (XLOPER12){.val.err = xlerrValue, .xltype = xltypeErr}; }
@@ -35,23 +126,16 @@ static XLOPER12 string_operand(const char *text, XCHAR buffer[256]) {
     buffer[0] = (XCHAR)length;
     return (XLOPER12){.val.str = buffer, .xltype = xltypeStr};
 }
-static int register_bb(XLOPER12 *module, const char *procedure, const char *name,
-                       const char *help, const char *arguments, const char *first, const char *second) {
-    XCHAR buffers[9][256];
-    XLOPER12 proc = string_operand(procedure, buffers[0]);
-    XLOPER12 type = string_operand("QBB$", buffers[1]);
-    XLOPER12 id = string_operand(name, buffers[2]);
-    XLOPER12 args = string_operand(arguments, buffers[3]);
-    XLOPER12 category = string_operand("ricemath orbit", buffers[4]);
-    XLOPER12 description = string_operand(help, buffers[5]);
-    XLOPER12 first_help = string_operand(first, buffers[6]);
-    XLOPER12 second_help = string_operand(second, buffers[7]);
-    XLOPER12 empty = string_operand("", buffers[8]);
-    XLOPER12 macro = {.val.num = 1.0, .xltype = xltypeNum};
+static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *signature,
+                        const char *help, const char *arguments, const char *const *argument_help, size_t count) {
+    XCHAR buffers[18][256]; XLOPER12 values[18]; XLOPER12 *operands[18];
+    const char *texts[] = {procedure, signature, name, arguments, "", "ricemath orbit", "", "", help};
+    operands[0] = module;
+    for (size_t i = 0; i < 9; ++i) { values[i + 1] = string_operand(texts[i], buffers[i + 1]); operands[i + 1] = &values[i + 1]; }
+    values[5] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
+    for (size_t i = 0; i < count; ++i) { values[i + 10] = string_operand(argument_help[i], buffers[i + 10]); operands[i + 10] = &values[i + 10]; }
     XLOPER12 result = {0};
-    XLOPER12 *operands[] = {module, &proc, &type, &id, &args, &macro,
-        &category, &empty, &empty, &description, &first_help, &second_help};
-    return excel(xlfRegister, 12, operands, &result) == xlretSuccess && result.xltype == xltypeNum;
+    return excel(xlfRegister, (int)(10 + count), operands, &result) == xlretSuccess && result.xltype == xltypeNum;
 }
 __declspec(dllexport) int __stdcall xlAutoOpen(void);
 __declspec(dllexport) int __stdcall xlAutoClose(void);
@@ -63,8 +147,8 @@ int __stdcall xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int success = 1;
-#define UDF(name, id, shape, help, args, first, second) \
-    success = register_bb(&module, "xll_" #name, "ORBIT." #id, help, args, first, second) && success;
+#define UDF(name, id, shape, help, args, ...) \
+    success &= register_udf(&module, "xll_" #name, "ORBIT." #id, TYPE_##shape, help, args, (const char *const[]){__VA_ARGS__}, sizeof((const char *const[]){__VA_ARGS__}) / sizeof(const char *));
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *release[] = {&module};

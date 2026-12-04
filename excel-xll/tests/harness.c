@@ -15,13 +15,18 @@ typedef XLOPER12 *(__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
 static unsigned registrations;
 static unsigned failures;
-static unsigned seen[4];
+static unsigned seen[55];
+#include "replay.c" // NOLINT(bugprone-suspicious-include): replay.c is one translation unit with the harness to share its tables
 static const char *const names[] = {
-    "true_from_eccentric", "eccentric_from_true",
-    "mean_from_eccentric", "true_from_hyperbolic"};
+#define UDF(name, id, shape, help, args, ...) #name,
+#include "udf_list.h"
+#undef UDF
+};
 static const char *const ids[] = {
-    "ORBIT.TRUE_FROM_ECCENTRIC", "ORBIT.ECCENTRIC_FROM_TRUE",
-    "ORBIT.MEAN_FROM_ECCENTRIC", "ORBIT.TRUE_FROM_HYPERBOLIC"};
+#define UDF(name, id, shape, help, args, ...) "ORBIT." #id,
+#include "udf_list.h"
+#undef UDF
+};
 static void check(int condition) {
     if (condition == 0) { ++failures; }
 }
@@ -44,19 +49,51 @@ int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *r
     if (function == xlCoerce && count >= 1 && args != NULL && result != NULL) {
         *result = *args[0]; return xlretSuccess;
     }
-    if (function != xlfRegister || count != 12 || args == NULL || result == NULL) { return 1; }
+    if (function != xlfRegister || count < 11 || args == NULL || result == NULL) { return 1; }
     ++registrations;
-    check(equals(args[2], "QBB$") && equals(args[6], "ricemath orbit"));
+    check(equals(args[6], "ricemath orbit"));
     unsigned matched = 0;
-    for (size_t i = 0; i < 4; ++i) {
+    for (size_t i = 0; i < sizeof ids / sizeof ids[0]; ++i) {
         if (equals(args[3], ids[i])) {
             char procedure[80];
             (void)snprintf(procedure, sizeof procedure, "xll_%s", names[i]);
-            check(equals(args[1], procedure)); ++seen[i]; ++matched;
+            check(equals(args[1], procedure) && equals(args[2], replay_functions[i].signature)); ++seen[i]; ++matched;
         }
     }
     check(matched == 1); result->xltype = xltypeNum; result->val.num = 1.0;
     return xlretSuccess;
+}
+/* Given malformed ranges or nonintegral counts, calls return the documented Excel error. */
+static void edge_checks(HMODULE library) {
+    typedef XLOPER12 *(__stdcall *RangeCall)(XLOPER12 *);
+    typedef XLOPER12 *(__stdcall *PhasingCall)(double, double, double, double);
+    FARPROC address = GetProcAddress(library, "xll_norm"); RangeCall norm = NULL;
+    memcpy((void *)&norm, (const void *)&address, sizeof norm); check(norm != NULL);
+    if (norm != NULL) {
+        XLOPER12 cells[3] = {{.val.w = 3, .xltype = xltypeInt}, {.val.num = 4, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
+        XLOPER12 range = {.val.array = {cells, 3, 1}, .xltype = xltypeMulti};
+        check(equal_bits(norm(&range)->val.num, 5)); range.val.array.rows = 1; range.val.array.columns = 3;
+        check(equal_bits(norm(&range)->val.num, 5)); range.val.array.columns = 2;
+        check(norm(&range)->xltype == xltypeErr && norm(&range)->val.err == xlerrValue);
+        XLOPER12 missing[3] = {{.xltype = xltypeMissing}, cells[1], cells[2]};
+        range.val.array.columns = 3; range.val.array.lparray = missing;
+        check(norm(&range)->xltype == xltypeErr && norm(&range)->val.err == xlerrValue);
+        range.val.array.lparray = NULL; check(norm(&range)->val.err == xlerrValue);
+        check(norm(NULL)->xltype == xltypeErr && norm(NULL)->val.err == xlerrValue);
+    }
+    address = GetProcAddress(library, "xll_phasing"); PhasingCall phasing = NULL;
+    memcpy((void *)&phasing, (const void *)&address, sizeof phasing); check(phasing != NULL);
+    if (phasing != NULL) {
+        const double bad[] = {-1, 0.5, 4294967296.0};
+        for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) { check(phasing(1, 0.1, bad[i], 1)->xltype == xltypeErr && phasing(1, 0.1, bad[i], 1)->val.err == xlerrNum); }
+    }
+}
+static void check_coverage(void) {
+    for (size_t i = 0; i < 55; ++i) {
+        if (i >= sizeof names / sizeof names[0] || seen[i] != 1) {
+            (void)printf("Missing UDF row: rm_orbit_%s\n", replay_functions[i].name); check(0);
+        }
+    }
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
@@ -68,7 +105,10 @@ int main(int argc, char **argv) {
     Lifecycle open = NULL; memcpy((void *)&open, (const void *)&address, sizeof open);
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == 4);
+    check(registrations == 55);
+    check_coverage();
+    edge_checks(library);
+    check(argc >= 3 && replay(library, argv[2]) == 0);
     typedef int32_t (*Core)(double, double, double *, rm_orbit_error_detail *);
     const Core cores[] = {rm_orbit_true_from_eccentric, rm_orbit_eccentric_from_true,
         rm_orbit_mean_from_eccentric, rm_orbit_true_from_hyperbolic};
