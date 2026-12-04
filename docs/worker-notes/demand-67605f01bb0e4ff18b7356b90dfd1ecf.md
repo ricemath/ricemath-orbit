@@ -1,3 +1,4 @@
 I will inspect the plan and existing MATLAB changes before editing the named files.
 I will finish the generated C gateway and wrappers against the public C header.
 I will run focused validation and the declared gate, keeping all changes in the assigned checkout.
+Initial tests fail without a built MEX; C lint found a signed Octave cell-index conversion. Installed style/lint tools lack --ci. I will fix these and add all four gate steps.
