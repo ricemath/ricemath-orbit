@@ -75,7 +75,9 @@ await test("document lists every metadata id with its parameters and Rust functi
   const functions = metadata.functions as { id: string; parameters: { name: string }[] }[];
   assert.equal(functions.length, 55);
   for (const { id, parameters } of functions) {
-    const rows = document.split("\n").filter((row: string): boolean => row.startsWith(`| \`ORBIT.${id}\``));
+    const rows = document
+      .split("\n")
+      .filter((row: string): boolean => row.startsWith(`| \`ORBIT.${id}\``));
     assert.equal(rows.length, 1, `missing or duplicate function row: ${id}`);
     const row = rows[0];
     assert.ok(row);
@@ -89,7 +91,13 @@ await test("document lists every metadata id with its parameters and Rust functi
 await test("document covers status, errors, runtime, owner setup and checks", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   for (const heading of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
   ]) {
     assert.ok(document.includes(`## ${heading}\n`), `missing section: ${heading}`);
   }
