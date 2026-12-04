@@ -6,7 +6,7 @@
 /* Given the XLL, loading and opening it proves registration and scalar ABI calls. */
 #include "xll_abi.h"
 #include "ricemath_orbit.h"
-#include <stddef.h>
+#include <stddef.h> // IWYU pragma: keep
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
