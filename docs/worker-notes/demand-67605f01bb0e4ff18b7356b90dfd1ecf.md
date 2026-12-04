@@ -3,3 +3,4 @@ I will finish the generated C gateway and wrappers against the public C header.
 I will run focused validation and the declared gate, keeping all changes in the assigned checkout.
 Initial tests fail without a built MEX; C lint found a signed Octave cell-index conversion. Installed style/lint tools lack --ci. I will fix these and add all four gate steps.
 Tests now require actual matches against the native replay (corrected function IDs); added single vector, empty-array and N-D shape checks before gateway fixes.
+Added the four MATLAB gate steps and the exact quality rule. Generator lint fixes remove dead code and repeated output conditions; gateway helper extraction addresses C lint.
