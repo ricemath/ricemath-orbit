@@ -1,4 +1,4 @@
-function result = lambert(r1, r2, tof, mu, direction)
+function [result, err] = lambert(r1, r2, tof, mu, direction)
     % LAMBERT C library lambert.
     % Usage: result = ricemath.orbit.lambert(r1, r2, tof, mu, direction)
     % Inputs: r1, r2, tof, mu, direction. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = lambert(r1, r2, tof, mu, direction)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('lambert', r1, r2, tof, mu, direction);
+    [result, err] = ricemath_orbit_call(nargout, 'lambert', r1, r2, tof, mu, direction);
 end

@@ -1,4 +1,4 @@
-function result = departure_delta_v(r, v_inf, mu)
+function [result, err] = departure_delta_v(r, v_inf, mu)
     % DEPARTURE_DELTA_V C library departure_delta_v.
     % Usage: result = ricemath.orbit.departure_delta_v(r, v_inf, mu)
     % Inputs: r, v_inf, mu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = departure_delta_v(r, v_inf, mu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('departure_delta_v', r, v_inf, mu);
+    [result, err] = ricemath_orbit_call(nargout, 'departure_delta_v', r, v_inf, mu);
 end

@@ -1,4 +1,4 @@
-function result = universal_anomaly(r0, rv0, alpha, dt, mu)
+function [result, err] = universal_anomaly(r0, rv0, alpha, dt, mu)
     % UNIVERSAL_ANOMALY C library universal_anomaly.
     % Usage: result = ricemath.orbit.universal_anomaly(r0, rv0, alpha, dt, mu)
     % Inputs: r0, rv0, alpha, dt, mu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = universal_anomaly(r0, rv0, alpha, dt, mu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('universal_anomaly', r0, rv0, alpha, dt, mu);
+    [result, err] = ricemath_orbit_call(nargout, 'universal_anomaly', r0, rv0, alpha, dt, mu);
 end

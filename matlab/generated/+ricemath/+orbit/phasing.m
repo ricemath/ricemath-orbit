@@ -1,4 +1,4 @@
-function result = phasing(r, phase, revs, mu)
+function [result, err] = phasing(r, phase, revs, mu)
     % PHASING C library phasing.
     % Usage: result = ricemath.orbit.phasing(r, phase, revs, mu)
     % Inputs: r, phase, revs, mu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = phasing(r, phase, revs, mu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('phasing', r, phase, revs, mu);
+    [result, err] = ricemath_orbit_call(nargout, 'phasing', r, phase, revs, mu);
 end
