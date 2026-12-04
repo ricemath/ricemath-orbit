@@ -11,8 +11,12 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const config = ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile);
 const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
 const program = ts.createProgram(
-  [...parsed.fileNames, resolve(root, "tests/dispatch.test.ts")],
-  { ...parsed.options, types: ["node"], typeRoots: [resolve(prefix, "node_modules/@types")] },
+  [...parsed.fileNames, ...ts.sys.readDirectory(root, [".ts"], undefined, ["tests/**/*.ts"])],
+  {
+    ...parsed.options,
+    types: ["node"],
+    typeRoots: [resolve(prefix, "node_modules/@types")],
+  },
 );
 
 export default tseslint.config({
