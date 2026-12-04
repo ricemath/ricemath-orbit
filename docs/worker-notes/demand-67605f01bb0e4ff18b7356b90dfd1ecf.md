@@ -10,3 +10,5 @@ Tamper check and missing-tool branches pass; full gate has passed Go staticcheck
 step "MATLAB: generated files match the C header": 0.15 seconds; exit 0.
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)": 1.48 seconds; exit 0.
 step "MATLAB: MEX gateway C lint": 7.05 seconds; exit 0.
+step "MATLAB: mkoctfile --mex build and Octave tests": 3.11 seconds; exit 0.
+All focused checks pass, including missing-tool behavior. Full gate is still running existing Go race tests; no further functional changes needed.
