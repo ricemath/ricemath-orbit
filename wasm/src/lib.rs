@@ -99,6 +99,31 @@ fn emit<T: Wide, R, const M: usize>(
     Ok(())
 }
 
+// Record fields share the C argument position of their record; later arguments follow it.
+const REC_STATE: [&str; 2] = ["r", "v"];
+const REC_CLASSICAL: [&str; 6] = ["p", "e", "i", "raan", "argp", "nu"];
+const REC_DELAUNAY: [&str; 6] = ["big_l", "big_g", "big_h", "l", "g", "h"];
+const REC_EQUINOCTIAL: [&str; 6] = ["p", "f", "g", "h", "k", "l"];
+fn emit_record<T: Wide, R, const M: usize>(
+    out: &mut Vec<f64>,
+    result: Result<R, Error>,
+    record: &[&str],
+    rest: &[&str],
+    fields: impl FnOnce(R) -> [T; M],
+) -> Result<(), Fault> {
+    let value = result.map_err(|e| {
+        let first = match &e {
+            Error::InvalidInput { name, .. } if record.contains(name) => *name,
+            _ => "",
+        };
+        let mut table = vec![first];
+        table.extend_from_slice(rest);
+        Fault::Core(fault_of(&e, &table))
+    })?;
+    out.extend(fields(value).map(Float::to_f64));
+    Ok(())
+}
+
 // Take the arguments by name, call the core and push the result fields.
 macro_rules! run {
     ($args:expr, $out:expr, $core:path, [$($n:ident),+], $fields:expr) => {{
@@ -297,7 +322,7 @@ fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) ->
         13..=18 | 28..=29 => call_records::<T>(function, inputs, out),
         19 => {
             let [a,b,c,d,e,f,dt,mu] = take::<T,8>(inputs)?;
-            emit(out, propagate(state_record([a,b,c,d,e,f]),dt,mu), &["state","dt","mu"], state_fields)
+            emit_record(out, propagate(state_record([a,b,c,d,e,f]),dt,mu), &REC_STATE, &["dt","mu"], state_fields)
         }
         25 => run!(inputs,out,propagate::universal_anomaly,[r0,rv0,alpha,dt,mu],one),
         27 | 42..=44 => call_lambert::<T>(function,inputs,out),
@@ -310,8 +335,8 @@ fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) ->
         36 => run!(inputs,out,equinoctial::true_longitude_from_mean,[f,g,mean_longitude],one),
         48 => {
             let [p,e,i,raan,argp,nu,dt,mu,j2,r_eq] = take::<T,10>(inputs)?;
-            emit(out,propagate::propagate_j2_secular(classical_record([p,e,i,raan,argp,nu]),dt,mu,j2,r_eq),
-                &["elements","dt","mu","j2","r_eq"],classical_fields)
+            emit_record(out,propagate::propagate_j2_secular(classical_record([p,e,i,raan,argp,nu]),dt,mu,j2,r_eq),
+                &REC_CLASSICAL,&["dt","mu","j2","r_eq"],classical_fields)
         }
         49..=54 => call_vector::<T>(function,inputs,out),
         _ => bad("unknown function number"),
@@ -323,20 +348,20 @@ fn call_records<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
     if function == 17 || function == 18 {
         let a = take::<T,6>(args)?;
         return if function == 17 {
-            emit(out,equinoctial::classical_to_equinoctial(classical_record(a)), &["elements"],equinoctial_fields)
+            emit_record(out,equinoctial::classical_to_equinoctial(classical_record(a)), &REC_CLASSICAL, &[],equinoctial_fields)
         } else {
-            emit(out,equinoctial::equinoctial_to_classical(equinoctial_record(a)), &["elements"],classical_fields)
+            emit_record(out,equinoctial::equinoctial_to_classical(equinoctial_record(a)), &REC_EQUINOCTIAL, &[],classical_fields)
         };
     }
     let [a,b,c,d,e,f,mu] = take::<T,7>(args)?;
     let fields = [a,b,c,d,e,f];
     match function {
-        13 => emit(out,classical::classical_to_state(classical_record(fields),mu), &["elements","mu"],state_fields),
-        14 => emit(out,classical::state_to_classical(state_record(fields),mu), &["state","mu"],classical_fields),
-        15 => emit(out,equinoctial::equinoctial_to_state(equinoctial_record(fields),mu), &["elements","mu"],state_fields),
-        16 => emit(out,equinoctial::state_to_equinoctial(state_record(fields),mu), &["state","mu"],equinoctial_fields),
-        28 => emit(out,classical::classical_to_delaunay(classical_record(fields),mu), &["elements","mu"],delaunay_fields),
-        _ => emit(out,classical::delaunay_to_classical(classical::Delaunay { big_l:a,big_g:b,big_h:c,l:d,g:e,h:f },mu), &["d","mu"],classical_fields),
+        13 => emit_record(out,classical::classical_to_state(classical_record(fields),mu), &REC_CLASSICAL, &["mu"],state_fields),
+        14 => emit_record(out,classical::state_to_classical(state_record(fields),mu), &REC_STATE, &["mu"],classical_fields),
+        15 => emit_record(out,equinoctial::equinoctial_to_state(equinoctial_record(fields),mu), &REC_EQUINOCTIAL, &["mu"],state_fields),
+        16 => emit_record(out,equinoctial::state_to_equinoctial(state_record(fields),mu), &REC_STATE, &["mu"],equinoctial_fields),
+        28 => emit_record(out,classical::classical_to_delaunay(classical_record(fields),mu), &REC_CLASSICAL, &["mu"],delaunay_fields),
+        _ => emit_record(out,classical::delaunay_to_classical(classical::Delaunay { big_l:a,big_g:b,big_h:c,l:d,g:e,h:f },mu), &REC_DELAUNAY, &["mu"],classical_fields),
     }
 }
 
@@ -804,8 +829,8 @@ mod tests {
         // Vector operations are infallible and have no core error to replay.
         for f32_form in [false, true] {
             for (n, args, code, field) in [
-                (13, vec![-1.0, 0.2, 0.4, 0.3, 0.6, 0.7, 1.0], 1, "p"),
-                (15, vec![-1.0, 0.1, 0.2, 0.3, 0.4, 0.7, 1.0], 1, "p"),
+                (13, vec![-1.0, 0.2, 0.4, 0.3, 0.6, 0.7, 1.0], 257, "p"),
+                (15, vec![-1.0, 0.1, 0.2, 0.3, 0.4, 0.7, 1.0], 257, "p"),
                 (25, vec![-1.0, 0.2, 0.8, 0.3, 1.0], 257, "r0"),
                 (
                     27,

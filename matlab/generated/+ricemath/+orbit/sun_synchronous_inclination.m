@@ -1,4 +1,4 @@
-function result = sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq)
+function [result, err] = sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq)
     % SUN_SYNCHRONOUS_INCLINATION C library sun_synchronous_inclination.
     % Usage: result = ricemath.orbit.sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq)
     % Inputs: a, e, raan_dot, mu, j2, r_eq. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('sun_synchronous_inclination', a, e, raan_dot, mu, j2, r_eq);
+    [result, err] = ricemath_orbit_call(nargout, 'sun_synchronous_inclination', a, e, raan_dot, mu, j2, r_eq);
 end

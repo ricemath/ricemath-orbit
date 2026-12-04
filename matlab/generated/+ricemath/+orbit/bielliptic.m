@@ -1,4 +1,4 @@
-function result = bielliptic(r1, rb, r2, mu)
+function [result, err] = bielliptic(r1, rb, r2, mu)
     % BIELLIPTIC C library bielliptic.
     % Usage: result = ricemath.orbit.bielliptic(r1, rb, r2, mu)
     % Inputs: r1, rb, r2, mu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = bielliptic(r1, rb, r2, mu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('bielliptic', r1, rb, r2, mu);
+    [result, err] = ricemath_orbit_call(nargout, 'bielliptic', r1, rb, r2, mu);
 end

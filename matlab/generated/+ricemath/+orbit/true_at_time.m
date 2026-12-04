@@ -1,4 +1,4 @@
-function result = true_at_time(p, e, nu0, dt, mu)
+function [result, err] = true_at_time(p, e, nu0, dt, mu)
     % TRUE_AT_TIME C library true_at_time.
     % Usage: result = ricemath.orbit.true_at_time(p, e, nu0, dt, mu)
     % Inputs: p, e, nu0, dt, mu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = true_at_time(p, e, nu0, dt, mu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('true_at_time', p, e, nu0, dt, mu);
+    [result, err] = ricemath_orbit_call(nargout, 'true_at_time', p, e, nu0, dt, mu);
 end

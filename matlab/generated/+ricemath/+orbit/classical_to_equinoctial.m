@@ -1,4 +1,4 @@
-function result = classical_to_equinoctial(elements)
+function [result, err] = classical_to_equinoctial(elements)
     % CLASSICAL_TO_EQUINOCTIAL C library classical_to_equinoctial.
     % Usage: result = ricemath.orbit.classical_to_equinoctial(elements)
     % Inputs: elements. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = classical_to_equinoctial(elements)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('classical_to_equinoctial', elements);
+    [result, err] = ricemath_orbit_call(nargout, 'classical_to_equinoctial', elements);
 end

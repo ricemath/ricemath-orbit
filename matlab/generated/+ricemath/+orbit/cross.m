@@ -1,4 +1,4 @@
-function result = cross(a, b)
+function [result, err] = cross(a, b)
     % CROSS C library cross.
     % Usage: result = ricemath.orbit.cross(a, b)
     % Inputs: a, b. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = cross(a, b)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('cross', a, b);
+    [result, err] = ricemath_orbit_call(nargout, 'cross', a, b);
 end
