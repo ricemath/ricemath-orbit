@@ -2,15 +2,13 @@
 
 ## Status
 
-The functions are not published. There is no File Exchange upload. The namespace
-`ricemath.orbit` calls the Rust core through the C library and one stateless MEX gateway.
-The Octave package contains a prebuilt gateway for the platform on which it was built;
-rebuild it for a different operating system, architecture or incompatible Octave ABI.
+Not published, including on File Exchange. `ricemath.orbit` calls the Rust core through
+the C library and one stateless MEX gateway. Rebuild the Octave package's prebuilt gateway
+for a different operating system, architecture or incompatible Octave ABI.
 
 ## Build with Octave
 
-Use Octave 8 or later, its development tools (`mkoctfile`), Cargo and Python 3.
-Run these commands from the repository root. These are the gate's Linux build commands:
+With Octave 8 or later, `mkoctfile`, Cargo and Python 3, run the gate's Linux commands from the repository root:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-orbit-capi
@@ -37,19 +35,16 @@ pkg('load', 'ricemath-orbit');
 ricemath.orbit.stumpff_c2(0)
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-orbit-<version>.tar.gz` under
-`out_dir`. Staging stays there and is removed on completion or failure. It includes
-`matlab/src`, the generated namespace, the MEX binary, DESCRIPTION, an INDEX made
-from `tools/matlab/gen_mex.py --list`, and both license files. Version must match
-Cargo.toml. It needs no network and writes nothing into the checkout. Installation
-uses Octave's normal package prefix; `test_pkg.m` uses a temporary prefix and list
-file in a separate Octave process, loads only installed functions, uninstalls them,
-and removes its temporary directories with `onCleanup`.
+`build_pkg(out_dir, mex_file)` returns `ricemath-orbit-<version>.tar.gz` in `out_dir`,
+removing staging on completion or failure. It includes `matlab/src`, the generated
+namespace, MEX binary, DESCRIPTION, INDEX from `tools/matlab/gen_mex.py --list`, and both
+licenses. Version must match Cargo.toml; no network or checkout writes are needed.
+Installation uses Octave's normal prefix. `test_pkg.m` uses a temporary prefix and list
+in a separate Octave process, loads installed functions, uninstalls, and cleans up with `onCleanup`.
 
 ## Build with MATLAB
 
-Build the C static library as above. With MATLAB's C compiler configured, a Linux
-MATLAB session can build the gateway with:
+After building the static library, configure MATLAB's C compiler and run on Linux:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -60,9 +55,8 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-Adjust system link libraries for other platforms. MATLAB is not run by the gate:
-no MATLAB license is available. Running MATLAB `checkcode` is an owner step (D54).
-The package builder and `pkg` installation are Octave tools; MATLAB uses `addpath`.
+Adjust system link libraries for other platforms. The gate has no MATLAB license;
+MATLAB `checkcode` is an owner step (D54). MATLAB uses `addpath`; `build_pkg` and `pkg` need Octave.
 
 ## API
 
@@ -77,8 +71,7 @@ Scalar channels broadcast over singleton dimensions. Vectors have leading size 3
 (`3-by-...`), with trailing dimensions broadcast. Struct inputs are scalar structs
 whose fields hold these arrays; result structs contain arrays in the same layout.
 Scalar results are numeric arrays, including empty arrays for empty broadcasts.
-Use consistent length and time units and radians, as in [the C API](c-api.md).
-No conversion of units occurs.
+Use consistent length and time units and radians, as in [the C API](c-api.md); units are not converted.
 
 Input field layouts: state `r`, `v` (three components each); classical elements
 `p`, `e`, `i`, `raan`, `argp`, `nu`; equinoctial elements `p`, `f`, `g`, `h`, `k`, `l`;
@@ -166,12 +159,10 @@ later calls cannot change an earlier error.
 
 ## Bits
 
-The gateway returns the same result bits, status and detail fields as the C library
-and Rust core for the selected precision. It adds no mathematical implementation.
-Single precision is selected for the whole call, including mixed-precision inputs.
-`test_replay.m` replays every native fixture result in both precisions, including
-errors, and compares bits rather than a numerical tolerance. This is a contract
-for the numerical channels, not the printed decimal representation.
+The gateway preserves C library and Rust core result bits, status and detail fields,
+with no mathematical implementation. Single inputs select single precision for the whole call.
+`test_replay.m` compares every native fixture result in both precisions, including errors,
+by bits. This contract covers numerical channels, not printed decimal representations.
 
 ## Lint and tests
 
@@ -190,15 +181,13 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-orbit-wasm --ex
 RICEMATH_ORBIT_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-`test_docs.m` compares the example source and captured output with this document,
-names the first differing output line, tests that a changed line fails, and checks
-coverage of every `--list` function. `test_pkg.m` builds, installs, loads and removes
-the binary package in temporary directories. These Octave tests run in under one minute.
+`test_docs.m` checks example source, output and every `--list` function, and proves a
+changed output line fails with its line number. `test_pkg.m` builds, installs, loads and
+removes the binary package in temporary directories. Octave tests run in under one minute.
 
 ## Example
 
-Run `eval(fileread('matlab/examples/example.m'))` with the checkout paths above.
-The script uses normalized units and prints each number with `%.12g`.
+With the checkout paths above, run `eval(fileread('matlab/examples/example.m'))` (normalized units, `%.12g`).
 
 ```matlab
 % Example calls with normalized length and time units; angles are radians.
