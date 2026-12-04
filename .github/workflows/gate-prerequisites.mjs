@@ -135,3 +135,12 @@ test("remaining skips guard repository files only", () => {
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
 });
+
+test("XLL build links compiler runtimes into both Windows binaries", () => {
+  const commands = gate.split("\n").filter((line) => line.startsWith("$XLL_CC "));
+  assert.equal(commands.length, 2);
+  for (const command of commands) {
+    assert.match(command, /(?:^|\s)-static(?:\s|$)/,
+      "Wine must load each binary without external compiler runtime DLLs");
+  }
+});
