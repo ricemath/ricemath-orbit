@@ -7,29 +7,21 @@ AppSource or npm release. The XLL chain follows as a separate native Excel bindi
 
 ## Functions
 
-The namespace is `ORBIT`: enter `=ORBIT.<ID>(...)` in a worksheet. All 55 functions
-use double precision only (Rust `f64`); there is no Excel `f32` variant.
-Choose one length unit `L` and time unit `t` throughout a calculation. For example,
-km and s give `mu` in km³/s², speeds in km/s and rates in rad/s. No unit conversion
-is performed. All angles are radians; dimensionless quantities have no units.
+Enter `=ORBIT.<ID>(...)`: all 55 functions use double precision only (Rust `f64`).
+Use consistent length `L` and time `t` units: `mu` is L³/t², speed L/t, rates rad/t.
+Angles are radians; no unit conversion is performed. Orbital scalar inputs must
+be finite; raw vector arithmetic performs no numerical range checks.
 
-Arguments below are positional. A range is flattened row by row. Vectors contain
-exactly three numbers; records contain exactly six. A vector result spills down
-three cells; a record result spills across one row in the listed field order.
-Keep those destination cells free. Scalars return one cell. All orbital scalar
-inputs must be finite; raw vector arithmetic performs no numerical range checks.
+Ranges flatten row by row. Three-number vectors spill down three cells; records
+spill across a row in the listed field order. Keep destination cells free.
+Classical records use `p, e, i, raan, argp, nu`; equinoctial records `p, f, g, h, k, l`;
+states `rx, ry, rz, vx, vy, vz`; Delaunay records `big_l, big_g, big_h, l, g, h`.
+Open-conic true anomalies must be inside their asymptotes; element-to-state calls
+require positive radius. State-to-element calls reject radial motion; equinoctial
+coordinates are singular at inclination pi. Circular classical states use
+`argp = 0`; equatorial states use `raan = 0`.
 
-For classical elements, use `p, e, i, raan, argp, nu`. Modified equinoctial elements
-use `p, f, g, h, k, l`; states use `rx, ry, rz, vx, vy, vz`. Delaunay coordinates
-use `big_l, big_g, big_h, l, g, h`. Lengths `p` and radii, and `mu`, must be positive.
-Open-conic true anomalies must be inside their asymptotes: absolute value below
-pi for a parabola, below `acos(-1/e)` for a hyperbola. Element-to-state calls
-require a positive conic radius. State-to-element calls reject radial motion;
-modified equinoctial elements are singular at inclination pi. Classical circular
-states use `argp = 0`; equatorial states use `raan = 0`.
-
-The table gives the Excel name (also its metadata id), argument units and ranges,
-result layout, and corresponding Rust function. Detailed domain and numerical
+The table lists arguments, ranges, results and Rust functions. Further numerical
 rules are in the [Rust modules](../src/) and [specifications](../spec/).
 
 | Excel name | Arguments, in order (units and ranges) | Result | Rust function |
@@ -127,11 +119,9 @@ dependencies are Office.js and the local wrapper/module assets.
 Owner steps (not run by the gate): use a compatible Excel host, a trusted local HTTPS
 certificate and the tools below to load the local add-in.
 
-1. If needed, install the Rust target with `rustup target add wasm32-unknown-unknown`.
-   Build the module and copy it to the path expected by the add-in builder:
+1. Follow [the wasm build steps](wasm.md#build), then copy the module:
 
    ```sh
-   nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-orbit-wasm --target wasm32-unknown-unknown
    mkdir -p target/wasm
    cp target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm target/wasm/ricemath_orbit_wasm.wasm
    ```
@@ -147,10 +137,8 @@ certificate and the tools below to load the local add-in.
 
 3. Serve `target/excel/dist` as the HTTPS web root on `localhost:3000`, using an
    owner-provided HTTPS server and a certificate trusted by the Excel host.
-   The URLs in `excel/manifest.xml` are sideload placeholders. They refer to
-   `/excel/src/functions.html`, `/excel/src/register.js` and
-   `/excel/generated/functions.json` under that root. The wasm file must be
-   available at `/excel/src/ricemath_orbit_wasm.wasm`; keep the directory layout.
+   URLs in `excel/manifest.xml` are sideload placeholders; preserve the built
+   directory layout, including `/excel/src/ricemath_orbit_wasm.wasm`.
 
 4. In Excel, choose **Insert > Add-ins > Upload My Add-in** and select
    `target/excel/dist/excel/manifest.xml`. Allow the runtime page to load, then
@@ -193,13 +181,8 @@ The gate's Excel steps are:
   block below, checks the embedded source, and requires every metadata id.
 - `node excel/tools/addin.mjs build target/excel/dist`: verifies the add-in build.
 
-Missing optional host tools are reported as `SKIPPED:`; the Node tests require
-Node and the wasm target. A successful complete gate ends with `GATE GREEN`.
-After building the module, run just the documentation checks with:
-
-```sh
-RICEMATH_ORBIT_WASM="$PWD/target/wasm/ricemath_orbit_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
-```
+Missing optional tools produce `SKIPPED:`; Node tests require Node and the wasm
+target. A successful complete gate ends with `GATE GREEN`.
 
 ## Example
 
