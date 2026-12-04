@@ -5,3 +5,4 @@ Confirmed 415 includes documentation; condensed redundant prose while preserving
 Documentation-only trim preserves example/API coverage; all focused Octave tests passed. Running the full project gate next.
 Focused Octave suite passed in 31.863 seconds. Gate stopped at a read-only staticcheck cache; rerunning with XDG_CACHE_HOME under /tmp.
 Writable cache resolved staticcheck; Rust, C, Go and WebAssembly gate checks passed. Remaining language checks are running.
+Finished: task files reduced from 415 to 392 lines; all Octave and MATLAB gate checks passed. Full gate blocked by existing XLL misc-include-cleaner size_t errors in protected files; no out-of-scope edits.
