@@ -131,8 +131,16 @@ function replay_row(row, name, inputs, outputs, throwing)
     end
     assert(isempty(result), 'Error result must be empty');
     assert(err.status == status, 'Status expected %g, found %g', status, err.status);
-    assert(err.code, status, 'Detail code');
-    assert(err.set, 0, 'Fixture details have no numeric fields');
+    assert(err.code == status, 'Detail code');
+    assert(err.set == 0, 'Fixture details have no numeric fields');
+    kinds = {'invalid_input', 'no_value', 'no_convergence'};
+    kind = mod(status, 256);
+    assert(strcmp(err.kind_name, kinds{kind}), 'Error kind name');
+    prefix = [strrep(kinds{kind}, '_', ' ') ': '];
+    if kind == 1
+        prefix = ['invalid input ' err.field ': '];
+    end
+    assert(strcmp(err.message, [prefix err.reason]), 'Rust Display text');
     field = err.field;
     if isempty(field)
         field = '-';
