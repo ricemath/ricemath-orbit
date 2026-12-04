@@ -60,6 +60,10 @@ await test("Orbit errors map by kind and other exceptions pass through", (): voi
 
 await test("Office error factory receives the mapped code and message", (): void => {
   setErrorFactory((code: string, message: string): Error => new TypeError(`${code}: ${message}`));
-  assert.throws((): number => functions.eccentric_from_true(0, -1), TypeError);
+  assert.throws(
+    (): number => functions.eccentric_from_true(0, -1),
+    (error: unknown): boolean =>
+      error instanceof TypeError && error.message.startsWith("#NUM!:") && error.message.includes("(e)"),
+  );
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
 });
