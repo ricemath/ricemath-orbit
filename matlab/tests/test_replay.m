@@ -42,7 +42,8 @@ function test_replay(mode)
         catch err
             differences = differences + 1;
             if differences <= 10
-                fprintf('line %d %s (%s): %s\n', index, names{number}, cells{index, 4}, err.message);
+                fprintf('line %d %s (%s): %s\n', ...
+                        index, names{number}, cells{index, 4}, err.message);
             end
         end
     end
@@ -118,7 +119,7 @@ function replay_row(row, name, inputs, outputs, throwing)
             if ~isempty(field)
                 value = result.(field);
             end
-            assert(strcmp(class(value), strrep(row{2}, 'f64', 'double')) || ...
+            assert((strcmp(row{2}, 'f64') && isa(value, 'double')) || ...
                    (strcmp(row{2}, 'f32') && isa(value, 'single')), 'Result precision');
             actual = [actual; double(value(:))];
         end
