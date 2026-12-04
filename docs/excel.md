@@ -2,9 +2,8 @@
 
 ## Status
 
-Nothing is published: the Office.js add-in and its JavaScript package are private;
-there is no AppSource or npm release. The XLL chain follows as a separate native Excel
-binding. This document describes the Office.js add-in over the WebAssembly wrapper.
+Nothing is published. The Office.js add-in over WebAssembly is private, with no
+AppSource or npm release. The XLL chain follows as a separate native Excel binding.
 
 ## Functions
 
@@ -101,41 +100,32 @@ rules are in the [Rust modules](../src/) and [specifications](../spec/).
 | Wrapper `bad_call`, malformed range or invalid integer selector | `#VALUE!` | Describes the expected shape or integer range. |
 | Other `OrbitError` status | `#VALUE!` | Preserves the wrapper error message. |
 
-The shared runtime creates `CustomFunctions.Error` with the mapped code and the
-original `OrbitError.message`. Hover over an error cell to read that message,
-including the input field when present. Input checks report the first failure.
-`#N/A` is supported by the registration error factory but is not emitted by the
-current dispatch mapping. Unexpected JavaScript exceptions and WebAssembly traps
-pass through; they are not converted to orbital errors by the add-in.
+Hover over an error cell to read the original `OrbitError.message`, including the
+input field when present. The runtime creates `CustomFunctions.Error` with the mapped
+code; input checks report the first failure. Dispatch never emits `#N/A`.
+Unexpected JavaScript exceptions and WebAssembly traps pass through.
 
 ## How it works
 
-The manifest uses the shared runtime page `excel/src/functions.html`, which loads
-Office.js and the compiled `register.js` ES module. On `Office.onReady`, registration
-fetches the adjacent `ricemath_orbit_wasm.wasm`, calls `load` and `setEngine`, sets
-the Office error factory, and associates every uppercase id with its function.
-The page uses a long-lived shared runtime; a workbook host must support both
-`CustomFunctionsRuntime` and `SharedRuntime` 1.1 as declared by the manifest.
+The shared runtime page `excel/src/functions.html` loads Office.js and `register.js`.
+On `Office.onReady`, registration loads the adjacent `ricemath_orbit_wasm.wasm`, calls
+`setEngine`, sets the Office error factory and associates every uppercase id.
+The host must support `CustomFunctionsRuntime` and `SharedRuntime` 1.1.
 
 `excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json`
-from the `@customfunction`, `@param` and return types in `excel/src/functions.ts`.
-Do not edit generated metadata by hand. The `functions-json --check` command
-compares it with those comments. The manifest uses the metadata for Excel names,
-argument descriptions and scalar/matrix shapes.
+from the JSDoc in `excel/src/functions.ts`; `functions-json --check` detects drift.
+Do not edit it by hand. It supplies names, argument descriptions and result shapes.
 
-Every calculation calls the f64 member of [the private wasm wrapper](wasm.md).
-Ranges are reshaped at the Excel boundary; the wrapper copies Rust results without
-changing their bits. The core uses `libm` for transcendental math and performs no
-allocation. The JavaScript and WebAssembly boundaries use their own storage.
-The Node replay verifies equal bits against native fixture replay for all 55 f64
-functions, including error mapping and spill shapes. The add-in adds no runtime
-dependency beyond Office.js and the local wrapper/module assets.
+Calculations call f64 members of [the private wasm wrapper](wasm.md). The Excel
+boundary reshapes ranges; the wrapper preserves Rust result bits. The core uses
+`libm` and allocates nothing; the boundaries use their own storage. Node replay checks
+all 55 functions against native results, plus errors and spill shapes. Runtime
+dependencies are Office.js and the local wrapper/module assets.
 
 ## Build and sideload
 
-Owner steps (not run by the gate): use an Excel host that supports the manifest's
-requirements, a trusted local HTTPS certificate, and the host tools listed below.
-These steps load a local development add-in; they do not publish it.
+Owner steps (not run by the gate): use a compatible Excel host, a trusted local HTTPS
+certificate and the tools below to load the local add-in.
 
 1. If needed, install the Rust target with `rustup target add wasm32-unknown-unknown`.
    Build the module and copy it to the path expected by the add-in builder:
@@ -152,8 +142,7 @@ These steps load a local development add-in; they do not publish it.
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-   The build checks the manifest and metadata, compiles TypeScript, preserves
-   wrapper import paths, and copies the runtime page, metadata, manifest and wasm.
+   The build checks metadata and manifest, compiles TypeScript and copies assets.
    If it prints `SKIPPED: wasm module is not built`, complete step 1 and rebuild.
 
 3. Serve `target/excel/dist` as the HTTPS web root on `localhost:3000`, using an
@@ -169,9 +158,8 @@ These steps load a local development add-in; they do not publish it.
    The gate does not launch Excel or check HTTPS trust or host availability.
 
 5. `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an
-   optional online owner check with that tool installed separately. The gate's
-   offline manifest check verifies XML structure, namespace, resource ids and
-   local placeholder resources; it does not replace the online validation.
+   optional online owner check with that tool installed separately. The gate checks
+   XML structure, namespace, resource ids and local resources offline.
 
 ## Lint and tests
 
@@ -215,15 +203,12 @@ RICEMATH_ORBIT_WASM="$PWD/target/wasm/ricemath_orbit_wasm.wasm" node --experimen
 
 ## Example
 
-The [checked Node example](../excel/examples/example.ts) loads the module from its
-first argument and calls the Excel bindings after `setEngine`. Five valid formulas
-cover Kepler, Stumpff, classical, maneuver and J2 modules. Inputs use normalized
-length and time units. The last formula assumes A1 contains 3 and A2 contains 4;
-its two-cell range deliberately fails the three-number vector requirement.
-Numbers are printed with 12 significant digits. Each spilled row is shown on one
-line with spaces between cells; Excel displays those cells separately and uses the
-worksheet's number format. Error text after the cell code represents its hover
-message. Run from the repository root:
+The [example](../excel/examples/example.ts) loads its first argument and calls
+`setEngine`. Five valid formulas cover Kepler, Stumpff, classical, maneuver and J2,
+using normalized units. The last formula assumes A1 = 3 and A2 = 4; two cells fail
+the three-number vector requirement. Results have 12 significant digits; spaces
+separate spilled cells. Excel uses the worksheet's number format. Text after an
+error code is its hover message. Run from the repository root:
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_orbit_wasm.wasm
