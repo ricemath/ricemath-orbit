@@ -1,5 +1,8 @@
 /* Given the document, exported UDF results and registered ids must match it. */
 /* Included by harness.c so the unchanged gate builds and lints this check. */
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
 typedef XLOPER12 *(__stdcall *DocsUnary)(double);
 typedef XLOPER12 *(__stdcall *DocsTernary)(double, double, double);
 enum { docs_line_size = 2048, docs_example_count = 4 };
@@ -91,6 +94,13 @@ static void docs_table_line(const char *line, unsigned *documented) {
     }
 }
 
+static void docs_policy_line(const char *line, const char *const *required,
+                             unsigned *policy, size_t count) {
+    for (size_t i = 0; i < count; ++i) {
+        if (strstr(line, required[i]) != NULL) { policy[i] = 1; }
+    }
+}
+
 /* Given the installation guide, it states the owner policy and declaration origin. */
 static int docs_scan(FILE *document, char lines[docs_example_count][docs_line_size]) {
     static const char *const required[] = {
@@ -108,9 +118,7 @@ static int docs_scan(FILE *document, char lines[docs_example_count][docs_line_si
     int read = 0;
     while ((read = docs_read_line(document, line, &number)) == 1) {
         docs_table_line(line, documented);
-        for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
-            if (strstr(line, required[i]) != NULL) { policy[i] = 1; }
-        }
+        docs_policy_line(line, required, policy, sizeof required / sizeof required[0]);
         if (strstr(line, "TODO") != NULL) {
             return docs_difference(number, "finished documentation", line);
         }
