@@ -1,4 +1,3 @@
-#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
@@ -7,6 +6,7 @@
 /* Given the XLL, loading and opening it proves registration and scalar ABI calls. */
 #include "xll_abi.h"
 #include "ricemath_orbit.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
