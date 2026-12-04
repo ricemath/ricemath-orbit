@@ -1,4 +1,4 @@
-function result = true_from_eccentric(eccentric_anomaly, e)
+function [result, err] = true_from_eccentric(eccentric_anomaly, e)
     % TRUE_FROM_ECCENTRIC C library true_from_eccentric.
     % Usage: result = ricemath.orbit.true_from_eccentric(eccentric_anomaly, e)
     % Inputs: eccentric_anomaly, e. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = true_from_eccentric(eccentric_anomaly, e)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('true_from_eccentric', eccentric_anomaly, e);
+    [result, err] = ricemath_orbit_call(nargout, 'true_from_eccentric', eccentric_anomaly, e);
 end

@@ -1,4 +1,4 @@
-function result = mean_longitude_from_true(f, g, true_longitude)
+function [result, err] = mean_longitude_from_true(f, g, true_longitude)
     % MEAN_LONGITUDE_FROM_TRUE C library mean_longitude_from_true.
     % Usage: result = ricemath.orbit.mean_longitude_from_true(f, g, true_longitude)
     % Inputs: f, g, true_longitude. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = mean_longitude_from_true(f, g, true_longitude)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('mean_longitude_from_true', f, g, true_longitude);
+    [result, err] = ricemath_orbit_call(nargout, 'mean_longitude_from_true', f, g, true_longitude);
 end

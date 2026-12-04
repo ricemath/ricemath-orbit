@@ -1,4 +1,4 @@
-function result = stumpff_c2(psi)
+function [result, err] = stumpff_c2(psi)
     % STUMPFF_C2 C library stumpff_c2.
     % Usage: result = ricemath.orbit.stumpff_c2(psi)
     % Inputs: psi. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = stumpff_c2(psi)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('stumpff_c2', psi);
+    [result, err] = ricemath_orbit_call(nargout, 'stumpff_c2', psi);
 end

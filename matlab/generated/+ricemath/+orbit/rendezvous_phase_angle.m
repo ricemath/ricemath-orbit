@@ -1,4 +1,4 @@
-function result = rendezvous_phase_angle(r1, r2, mu)
+function [result, err] = rendezvous_phase_angle(r1, r2, mu)
     % RENDEZVOUS_PHASE_ANGLE C library rendezvous_phase_angle.
     % Usage: result = ricemath.orbit.rendezvous_phase_angle(r1, r2, mu)
     % Inputs: r1, r2, mu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = rendezvous_phase_angle(r1, r2, mu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('rendezvous_phase_angle', r1, r2, mu);
+    [result, err] = ricemath_orbit_call(nargout, 'rendezvous_phase_angle', r1, r2, mu);
 end
