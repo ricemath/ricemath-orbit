@@ -340,8 +340,9 @@ NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p r
 NATIVE=$(printf '%s\n' "$NATIVE" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_orbit_capi.a"
-$XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_orbit.xll
-$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+# Keep the compiler runtime in each binary so Wine needs no MinGW runtime DLLs.
+$XLL_CC $XLL_FLAGS -static -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_orbit.xll
+$XLL_CC $XLL_FLAGS -static excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 echo "XLL cross build: $((SECONDS - XLL_START)) s"
 
 step "XLL: clang-tidy and cppcheck"
