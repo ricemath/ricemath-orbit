@@ -18,10 +18,10 @@ export function numbers(field: string): number[] {
 export function results(): string[][] {
   const path = process.env.RICEMATH_ORBIT_RESULTS;
   assert.ok(path, "RICEMATH_ORBIT_RESULTS must name the native results file");
-  const rows = readFileSync(path, "utf8")
-    .split(/\r?\n/)
-    .filter((line) => line.startsWith("R\t"));
+  const text = readFileSync(path, "utf8");
+  const rows = text.split(/\r?\n/).filter((line) => line.startsWith("R\t"));
   assert.ok(rows.length > 0, "native results must contain R lines");
+  assert.equal(text.trimEnd().split(/\r?\n/).at(-1), `END ${String(rows.length)}`);
   return rows.map((line) => line.split("\t"));
 }
 export function fixture(name: string): Map<string, string[]> {
