@@ -1,9 +1,9 @@
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_orbit.h"
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 
 static Excel12Callback excel;
 typedef int32_t (*ScalarBB)(double, double, double *, rm_orbit_error_detail *);
