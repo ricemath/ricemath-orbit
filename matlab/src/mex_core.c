@@ -70,7 +70,46 @@ static void put_output(const mxArray *output, mwSize width, mwSize index, const 
         else { ((double *)mxGetData(output))[target] = out[part]; }
     }
 }
-static mxArray *run(const Binding *binding, const mxArray *const *args) {
+static void set_number(mxArray *value, const char *name, double number) {
+    mxSetFieldByNumber(value, 0, mxAddField(value, name), mxCreateDoubleScalar(number));
+}
+static void set_text(mxArray *value, const char *name, const char *text) {
+    mxSetFieldByNumber(value, 0, mxAddField(value, name), mxCreateString(text));
+}
+static mxArray *error_detail(int32_t status, const rm_orbit_error_detail *detail) {
+    mxArray *record = mxCreateStructMatrix(1, 1, 0, NULL);
+    set_number(record, "status", (double)status);
+    set_number(record, "code", (double)detail->code);
+    set_number(record, "set", (double)detail->set);
+    set_text(record, "kind_name", rm_orbit_error_kind_name(status));
+    set_text(record, "field", detail->field);
+    set_text(record, "reason", detail->reason);
+    const char *names[] = {"expected", "found", "index"};
+    const uint64_t numbers[] = {detail->expected, detail->found, detail->index};
+    for (size_t index = 0; index < COUNT(names); ++index) {
+        if ((detail->set & (1u << index)) != 0) {
+            mxArray *numeric_field = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+            *(uint64_t *)mxGetData(numeric_field) = numbers[index];
+            mxSetFieldByNumber(record, 0, mxAddField(record, names[index]), numeric_field);
+        }
+    }
+    if ((detail->set & RM_ORBIT_DETAIL_EXPECTED_VALUE) != 0) {
+        set_number(record, "expected_value", detail->expected_value);
+    }
+    if ((detail->set & RM_ORBIT_DETAIL_FOUND_VALUE) != 0) {
+        set_number(record, "found_value", detail->found_value);
+    }
+    return record;
+}
+static void discard_output(mxArray *record, mxArray *scalar) {
+    mxDestroyArray(record != NULL ? record : scalar);
+}
+static void finish_error(mxArray *error, int outputs, mxArray *results[]) {
+    if (error == NULL) { return; }
+    if (outputs == 2) { mxDestroyArray(results[1]); results[1] = error; }
+    else { mxDestroyArray(error); }
+}
+static mxArray *run(const Binding *binding, const mxArray *const *args, mxArray **error) {
     const mxArray *inputs[32];
     mxArray *outputs[8] = {NULL};
     mwSize shape[32];
@@ -104,9 +143,9 @@ static mxArray *run(const Binding *binding, const mxArray *const *args) {
         rm_orbit_error_detail detail = {0};
         int32_t status = (narrow ? binding->narrow : binding->wide)(in, out, &detail);
         if (status != 0) {
-            char identifier[96];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:orbit:%s", rm_orbit_error_kind_name(status));
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+            *error = error_detail(status, &detail);
+            discard_output(result, outputs[0]);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
         offset = 0;
         for (size_t ch = 0; ch < binding->nout; ++ch) {
@@ -118,9 +157,11 @@ static mxArray *run(const Binding *binding, const mxArray *const *args) {
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
-        invalid("expected command name and at most one output"); return;
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
+        invalid("expected command name and at most two outputs"); return;
     }
+    mxArray *error = NULL;
+    if (nlhs == 2) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     if (strcmp(name, "version") == 0 && nrhs == 1) { plhs[0] = mxCreateString(rm_orbit_version()); return; }
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
         plhs[0] = mxCreateCellMatrix(1, COUNT(bindings) + 1);
@@ -132,7 +173,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     for (size_t index = 0; index < COUNT(bindings); ++index) {
         if (strcmp(name, bindings[index].name) == 0) {
             if (nrhs - 1 != bindings[index].arguments) { invalid("wrong argument count"); return; }
-            plhs[0] = run(&bindings[index], &prhs[1]); return;
+            plhs[0] = run(&bindings[index], &prhs[1], &error);
+            finish_error(error, nlhs, plhs);
+            return;
         }
     }
     invalid("unknown function");

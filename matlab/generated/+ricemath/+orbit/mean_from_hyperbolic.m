@@ -1,4 +1,4 @@
-function result = mean_from_hyperbolic(hyperbolic_anomaly, e)
+function [result, err] = mean_from_hyperbolic(hyperbolic_anomaly, e)
     % MEAN_FROM_HYPERBOLIC C library mean_from_hyperbolic.
     % Usage: result = ricemath.orbit.mean_from_hyperbolic(hyperbolic_anomaly, e)
     % Inputs: hyperbolic_anomaly, e. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = mean_from_hyperbolic(hyperbolic_anomaly, e)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('mean_from_hyperbolic', hyperbolic_anomaly, e);
+    [result, err] = ricemath_orbit_call(nargout, 'mean_from_hyperbolic', hyperbolic_anomaly, e);
 end

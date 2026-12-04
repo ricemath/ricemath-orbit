@@ -1,4 +1,4 @@
-function result = lambert_multi(r1, r2, tof, mu, direction, revs, right_branch)
+function [result, err] = lambert_multi(r1, r2, tof, mu, direction, revs, right_branch)
     % LAMBERT_MULTI C library lambert_multi.
     % Usage: result = ricemath.orbit.lambert_multi(r1, r2, tof, mu, direction, revs, right_branch)
     % Inputs: r1, r2, tof, mu, direction, revs, right_branch. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = lambert_multi(r1, r2, tof, mu, direction, revs, right_branch)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('lambert_multi', r1, r2, tof, mu, direction, revs, right_branch);
+    [result, err] = ricemath_orbit_call(nargout, 'lambert_multi', r1, r2, tof, mu, direction, revs, right_branch);
 end

@@ -1,4 +1,4 @@
-function result = norm(a)
+function [result, err] = norm(a)
     % NORM C library norm.
     % Usage: result = ricemath.orbit.norm(a)
     % Inputs: a. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = norm(a)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('norm', a);
+    [result, err] = ricemath_orbit_call(nargout, 'norm', a);
 end
