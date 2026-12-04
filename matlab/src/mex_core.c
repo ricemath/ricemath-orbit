@@ -116,7 +116,6 @@ static mxArray *run(const Binding *binding, const mxArray *const *args) {
     }
     return result == NULL ? outputs[0] : result;
 }
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
