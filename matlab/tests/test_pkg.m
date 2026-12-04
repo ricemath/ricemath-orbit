@@ -3,9 +3,10 @@ function test_pkg(mode)
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     if nargin == 0
-        code = ['addpath(''' fullfile(root, 'matlab', 'tests') '''); test_pkg(''isolated'');'];
+        tests = strrep(fullfile(root, 'matlab', 'tests'), '''', '''''');
+        code = ['addpath(''' tests '''); test_pkg(''isolated'');'];
         command = ['octave --no-gui --no-window-system --norc --quiet --eval ' ...
-                   '''' strrep(code, '''', '''"''"''') ''''];
+                   '''' strrep(code, '''', '''"''"''') ''' 2>&1'];
         [status, output] = system(command);
         assert(status == 0, output);
         return
@@ -21,6 +22,22 @@ function test_pkg(mode)
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     after = dir(fullfile(root, 'matlab', '**', '*'));
     assert(isequal(before, after), 'Package build changed the source tree');
+    unpacked = fullfile(folder, 'unpacked');
+    untar(archive, unpacked);
+    metadata = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
+    version = regexp(metadata, '(?m)^Version: ([^\n]+)', 'tokens', 'once');
+    package = fullfile(unpacked, ['ricemath-orbit-' version{1}]);
+    assert(fileread(fullfile(package, 'DESCRIPTION')), metadata);
+    for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, license{1})), fileread(fullfile(root, license{1})));
+    end
+    index = fileread(fullfile(package, 'INDEX'));
+    for name = ricemath_orbit_mex('functions')
+        assert(~isempty(strfind(index, ['  ricemath.orbit.' name{1} sprintf('\n')])));
+    end
+    fail('build_pkg(fullfile(root, ''matlab'', ''forbidden-stage''), mex_file)', ...
+         'outside the checkout');
+    assert(~exist(fullfile(root, 'matlab', 'forbidden-stage'), 'dir'));
     pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
@@ -34,6 +51,7 @@ function test_pkg(mode)
     assert(isa(ricemath.orbit.stumpff_c2(single(0)), 'single'));
     pkg('unload', 'ricemath-orbit');
     pkg('uninstall', '-local', 'ricemath-orbit');
+    assert(isempty(pkg('list', 'ricemath-orbit')));
 end
 
 %!test

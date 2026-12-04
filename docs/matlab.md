@@ -153,10 +153,11 @@ One output, `value = ricemath.orbit.<name>(...)`, throws on a core error. Two ou
 error `value = []` and `err` is a copied detail struct. A failed broadcast returns
 no partial result. Gateway argument/shape/type errors always throw, even with two outputs.
 
-The error fields are `code`, `status`, `kind`, `kind_name`, `position`, `field`,
+The error fields are `code`, `status`, `kind_name`, `field`,
 `reason`, `set`, and `message`. Optional fields `expected`, `found`, `index`,
 `expected_value`, `found_value` exist only when their C detail flags are set.
-`position` is the zero-based C argument position. Identifiers are
+The kind number is `mod(err.status, 256)`; when an argument is named, its zero-based
+C position is `floor(err.status / 256) - 1`. Identifiers are
 `ricemath:orbit:invalid_input`, `ricemath:orbit:no_value`,
 `ricemath:orbit:no_convergence`, `ricemath:orbit:null_pointer`,
 `ricemath:orbit:panic` and `ricemath:orbit:unknown_error`, according to `kind_name`.

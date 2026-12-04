@@ -9,3 +9,5 @@ Focused Octave tests are running, including changed-output detection and package
 Focused docs tests pass (2/2 in 0.189 s); isolated package install/load/uninstall passes.
 Fixed the mutation test to change only the output block, and corrected Delaunay field documentation.
 The full project gate is running with CPU limits.
+Enhanced package checks pass (1/1 in 1.067 s): archive licenses, INDEX coverage, source-tree rejection and uninstall.
+Corrected documented error fields against the gateway and fixed one miss_hit line-length issue; style is clean.
