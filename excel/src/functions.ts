@@ -1,3 +1,5 @@
+import { OrbitError, STATUS } from "../../wasm/js/orbit.js";
+import type { Vector, Classical, Equinoctial, Delaunay, State } from "../../wasm/js/orbit.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -42,4 +44,460 @@ export function mean_from_eccentric(eccentric_anomaly: number, e: number): numbe
  */
 export function true_from_hyperbolic(hyperbolic_anomaly: number, e: number): number {
   return call(() => engine().f64.trueFromHyperbolic(hyperbolic_anomaly, e));
+}
+
+function vector(range: number[][]): Vector {
+  const values = range.flat();
+  const [x, y, z] = values;
+  if (
+    values.length !== 3 ||
+    typeof x !== "number" ||
+    typeof y !== "number" ||
+    typeof z !== "number"
+  ) {
+    throw new OrbitError(STATUS.BAD_CALL, "bad_call", "", "expected a range of three numbers");
+  }
+  return [x, y, z];
+}
+function column(value: Vector): number[][] {
+  return value.map((part) => [part]);
+}
+function row(value: Record<string, number | Vector>): number[][] {
+  return [Object.values(value).flatMap((part) => (typeof part === "number" ? [part] : [...part]))];
+}
+/** Recover hyperbolic anomaly from true anomaly. @customfunction HYPERBOLIC_FROM_TRUE
+ * @param true_anomaly Finite radians strictly between -acos(-1/e) and acos(-1/e). @param e Finite dimensionless eccentricity greater than 1.
+ * @returns Dimensionless hyperbolic anomaly. */
+export function hyperbolic_from_true(true_anomaly: number, e: number): number {
+  return call(() => engine().f64.hyperbolicFromTrue(true_anomaly, e));
+}
+/** Evaluate hyperbolic Kepler mean anomaly. @customfunction MEAN_FROM_HYPERBOLIC
+ * @param hyperbolic_anomaly Any finite dimensionless hyperbolic anomaly. @param e Finite dimensionless eccentricity greater than 1.
+ * @returns Dimensionless mean anomaly. */
+export function mean_from_hyperbolic(hyperbolic_anomaly: number, e: number): number {
+  return call(() => engine().f64.meanFromHyperbolic(hyperbolic_anomaly, e));
+}
+/** Compute first-order J2 secular rates, including mean motion. @customfunction J2_RATES
+ * @param a Finite and positive, in L. @param e Finite dimensionless eccentricity in [0, 1). @param i Finite inclination in [0, pi] radians. @param mu Finite and positive, in L^3/t^2. @param j2 Finite dimensionless J2; either sign. @param r_eq Finite and positive, in L.
+ * @returns One row: raan_dot, argp_dot, mean_anomaly_dot, all radians/t. */
+export function j2_rates(
+  a: number,
+  e: number,
+  i: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+): number[][] {
+  return call(() => row(engine().f64.j2Rates(a, e, i, mu, j2, r_eq)));
+}
+/** Find inclination for a required nodal rate. @customfunction SUN_SYNCHRONOUS_INCLINATION
+ * @param a Finite and positive, in L. @param e Finite dimensionless eccentricity in [0, 1). @param raan_dot Finite nodal rate in radians/t; either sign. @param mu Finite and positive, in L^3/t^2. @param j2 Finite dimensionless J2; either sign. @param r_eq Finite and positive, in L.
+ * @returns Inclination in [0, pi] radians. */
+export function sun_synchronous_inclination(
+  a: number,
+  e: number,
+  raan_dot: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+): number {
+  return call(() => engine().f64.sunSynchronousInclination(a, e, raan_dot, mu, j2, r_eq));
+}
+/** Find the first-order J2 node-to-node period. @customfunction NODAL_PERIOD
+ * @param a Finite and positive, in L. @param e Finite dimensionless eccentricity in [0, 1). @param i Finite inclination in [0, pi] radians. @param mu Finite and positive, in L^3/t^2. @param j2 Finite dimensionless J2; either sign. @param r_eq Finite and positive, in L.
+ * @returns Period in t. */
+export function nodal_period(
+  a: number,
+  e: number,
+  i: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+): number {
+  return call(() => engine().f64.nodalPeriod(a, e, i, mu, j2, r_eq));
+}
+/** Find the first-order J2 periapsis rotation period. @customfunction APSIDAL_PERIOD
+ * @param a Finite and positive, in L. @param e Finite dimensionless eccentricity in [0, 1). @param i Finite inclination in [0, pi] radians. @param mu Finite and positive, in L^3/t^2. @param j2 Finite dimensionless J2; either sign. @param r_eq Finite and positive, in L.
+ * @returns Period in t. */
+export function apsidal_period(
+  a: number,
+  e: number,
+  i: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+): number {
+  return call(() => engine().f64.apsidalPeriod(a, e, i, mu, j2, r_eq));
+}
+/** Find semi-major axis for a required nodal rate. @customfunction SUN_SYNCHRONOUS_SEMI_MAJOR_AXIS
+ * @param e Finite dimensionless eccentricity in [0, 1). @param i Finite inclination in [0, pi] radians. @param raan_dot Finite nodal rate in radians/t; either sign. @param mu Finite and positive, in L^3/t^2. @param j2 Finite dimensionless J2; either sign. @param r_eq Finite and positive, in L.
+ * @returns Semi-major axis in L. */
+export function sun_synchronous_semi_major_axis(
+  e: number,
+  i: number,
+  raan_dot: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+): number {
+  return call(() => engine().f64.sunSynchronousSemiMajorAxis(e, i, raan_dot, mu, j2, r_eq));
+}
+/** Solve elliptic Kepler motion, preserving turns. @customfunction ECCENTRIC_FROM_MEAN
+ * @param mean_anomaly Any finite mean anomaly in radians. @param e Finite dimensionless eccentricity in [0, 1).
+ * @returns Eccentric anomaly in radians, preserving turns. */
+export function eccentric_from_mean(mean_anomaly: number, e: number): number {
+  return call(() => engine().f64.eccentricFromMean(mean_anomaly, e));
+}
+/** Solve hyperbolic Kepler motion. @customfunction HYPERBOLIC_FROM_MEAN
+ * @param mean_anomaly Any finite dimensionless hyperbolic mean anomaly. @param e Finite dimensionless eccentricity greater than 1.
+ * @returns Dimensionless hyperbolic anomaly. */
+export function hyperbolic_from_mean(mean_anomaly: number, e: number): number {
+  return call(() => engine().f64.hyperbolicFromMean(mean_anomaly, e));
+}
+/** Solve Barker's equation for a parabola. @customfunction TRUE_FROM_PARABOLIC_MEAN
+ * @param mean_anomaly Any finite dimensionless Barker mean anomaly.
+ * @returns True anomaly in radians. */
+export function true_from_parabolic_mean(mean_anomaly: number): number {
+  return call(() => engine().f64.trueFromParabolicMean(mean_anomaly));
+}
+/** Convert parabolic true anomaly to Barker mean anomaly. @customfunction PARABOLIC_MEAN_FROM_TRUE
+ * @param true_anomaly Finite radians with absolute value below mathematical pi.
+ * @returns Dimensionless Barker mean anomaly. */
+export function parabolic_mean_from_true(true_anomaly: number): number {
+  return call(() => engine().f64.parabolicMeanFromTrue(true_anomaly));
+}
+/** Find true anomaly for any conic. @customfunction TRUE_FROM_MEAN
+ * @param mean_anomaly Finite; radians for an ellipse, dimensionless for hyperbola or Barker parabola. @param e Finite nonnegative dimensionless eccentricity.
+ * @returns True anomaly in radians; ellipse preserves turns. */
+export function true_from_mean(mean_anomaly: number, e: number): number {
+  return call(() => engine().f64.trueFromMean(mean_anomaly, e));
+}
+/** Find forward elliptic or signed open-conic flight time. @customfunction TIME_OF_FLIGHT
+ * @param p Finite positive semi-latus rectum in L. @param e Finite nonnegative dimensionless eccentricity. @param nu1 Finite radians; strictly between asymptotes for an open conic. @param nu2 Finite radians; strictly between asymptotes for an open conic. @param mu Finite and positive, in L^3/t^2.
+ * @returns Flight time in t; ellipse in [0, period). */
+export function time_of_flight(p: number, e: number, nu1: number, nu2: number, mu: number): number {
+  return call(() => engine().f64.timeOfFlight(p, e, nu1, nu2, mu));
+}
+/** Advance true anomaly by a signed time on any conic. @customfunction TRUE_AT_TIME
+ * @param p Finite positive semi-latus rectum in L. @param e Finite nonnegative dimensionless eccentricity. @param nu0 Finite radians; strictly between asymptotes for an open conic. @param dt Any finite time step in t, including negative. @param mu Finite and positive, in L^3/t^2.
+ * @returns True anomaly in (-pi, pi] radians. */
+export function true_at_time(p: number, e: number, nu0: number, dt: number, mu: number): number {
+  return call(() => engine().f64.trueAtTime(p, e, nu0, dt, mu));
+}
+/** Plan a Hohmann transfer between circular orbits. @customfunction HOHMANN
+ * @param r1 Finite and positive, in L. @param r2 Finite and positive, in L. @param mu Finite and positive, in L^3/t^2.
+ * @returns One row: dv1, dv2 in L/t (signed), tof in t. */
+export function hohmann(r1: number, r2: number, mu: number): number[][] {
+  return call(() => row(engine().f64.hohmann(r1, r2, mu)));
+}
+/** Plan a bi-elliptic transfer through an intermediate apoapsis. @customfunction BIELLIPTIC
+ * @param r1 Finite and positive, in L. @param rb Finite positive radius in L, at least max(r1, r2). @param r2 Finite and positive, in L. @param mu Finite and positive, in L^3/t^2.
+ * @returns One row: dv1, dv2, dv3 in L/t (signed), tof in t. */
+export function bielliptic(r1: number, rb: number, r2: number, mu: number): number[][] {
+  return call(() => row(engine().f64.bielliptic(r1, rb, r2, mu)));
+}
+/** Find impulse magnitude for a plane change. @customfunction PLANE_CHANGE
+ * @param v Finite nonnegative speed in L/t. @param angle Finite angle in [0, f64 pi] radians.
+ * @returns Burn magnitude in L/t. */
+export function plane_change(v: number, angle: number): number {
+  return call(() => engine().f64.planeChange(v, angle));
+}
+/** Find impulse magnitude for a speed and plane change. @customfunction COMBINED_PLANE_CHANGE
+ * @param v1 Finite nonnegative speed in L/t. @param v2 Finite nonnegative speed in L/t. @param angle Finite angle in [0, f64 pi] radians.
+ * @returns Burn magnitude in L/t. */
+export function combined_plane_change(v1: number, v2: number, angle: number): number {
+  return call(() => engine().f64.combinedPlaneChange(v1, v2, angle));
+}
+/** Find a circular-orbit departure burn for hyperbolic excess speed. @customfunction DEPARTURE_DELTA_V
+ * @param r Finite and positive, in L. @param v_inf Finite nonnegative speed in L/t. @param mu Finite and positive, in L^3/t^2.
+ * @returns Burn magnitude in L/t. */
+export function departure_delta_v(r: number, v_inf: number, mu: number): number {
+  return call(() => engine().f64.departureDeltaV(r, v_inf, mu));
+}
+/** Plan two equal burn magnitudes for a circular-orbit phasing maneuver. @customfunction PHASING
+ * @param r Finite and positive, in L. @param phase Finite target lead in radians, absolute value below 2 pi. @param revs Dimensionless whole revolution count in [1, 4294967295]. @param mu Finite and positive, in L^3/t^2.
+ * @returns One row: dv1, dv2 burn magnitudes in L/t, tof in t. */
+export function phasing(r: number, phase: number, revs: number, mu: number): number[][] {
+  return call(() => {
+    if (!Number.isInteger(revs) || revs < 0 || revs > 4294967295) {
+      throw new OrbitError(STATUS.BAD_CALL, "bad_call", "revs", "expected a u32 integer");
+    }
+    return row(engine().f64.phasing(r, phase, revs, mu));
+  });
+}
+/** Find initial target lead for a Hohmann rendezvous. @customfunction RENDEZVOUS_PHASE_ANGLE
+ * @param r1 Finite and positive, in L. @param r2 Finite and positive, in L. @param mu Finite and positive, in L^3/t^2.
+ * @returns Target lead in radians, without wrapping. */
+export function rendezvous_phase_angle(r1: number, r2: number, mu: number): number {
+  return call(() => engine().f64.rendezvousPhaseAngle(r1, r2, mu));
+}
+/** Evaluate the dimensionless Stumpff c2 coefficient. @customfunction STUMPFF_C2
+ * @param psi Any finite dimensionless value, including zero.
+ * @returns Dimensionless coefficient. */
+export function stumpff_c2(psi: number): number {
+  return call(() => engine().f64.stumpffC2(psi));
+}
+/** Evaluate the dimensionless Stumpff c3 coefficient. @customfunction STUMPFF_C3
+ * @param psi Any finite dimensionless value, including zero.
+ * @returns Dimensionless coefficient. */
+export function stumpff_c3(psi: number): number {
+  return call(() => engine().f64.stumpffC3(psi));
+}
+/** Add vectors component by component. @customfunction ADD
+ * @param a Range of three numbers, row by row; same units and frame as b; no range check. @param b Range of three numbers, row by row; same units and frame as a; no range check.
+ * @returns Column of x, y, z, in the input units. */
+export function add(a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.add(vector(a), vector(b))));
+}
+/** Subtract the second vector from the first. @customfunction SUB
+ * @param a Range of three numbers, row by row; same units and frame as b; no range check. @param b Range of three numbers, row by row; same units and frame as a; no range check.
+ * @returns Column of x, y, z, in the input units. */
+export function sub(a: number[][], b: number[][]): number[][] {
+  return call(() => column(engine().f64.sub(vector(a), vector(b))));
+}
+/** Multiply a vector by a scalar. @customfunction SCALE
+ * @param s Scalar in any units; no range check. @param a Range of three numbers, row by row; any units; no range check.
+ * @returns Column of x, y, z, in the product of the scalar and vector units. */
+export function scale(s: number, a: number[][]): number[][] {
+  return call(() => column(engine().f64.scale(s, vector(a))));
+}
+
+type Range = number[][];
+function six(range: Range): [number, number, number, number, number, number] {
+  const values = range.flat();
+  if (values.length !== 6) {
+    throw new OrbitError(STATUS.BAD_CALL, "bad_call", "", "expected a range of six numbers");
+  }
+  return [...vector([values.slice(0, 3)]), ...vector([values.slice(3)])];
+}
+function classical(range: Range): Classical {
+  const [p, e, i, raan, argp, nu] = six(range);
+  return { p, e, i, raan, argp, nu };
+}
+function equinoctial(range: Range): Equinoctial {
+  const [p, f, g, h, k, l] = six(range);
+  return { p, f, g, h, k, l };
+}
+function delaunay(range: Range): Delaunay {
+  const [big_l, big_g, big_h, l, g, h] = six(range);
+  return { big_l, big_g, big_h, l, g, h };
+}
+function readState(range: Range): State {
+  const [x, y, z, vx, vy, vz] = six(range);
+  return { r: [x, y, z], v: [vx, vy, vz] };
+}
+function integer(value: number, name: string, max: number): number {
+  if (!Number.isInteger(value) || value < 0 || value > max) {
+    throw new OrbitError(
+      STATUS.BAD_CALL,
+      "bad_call",
+      name,
+      "expected an integer in [0, " + String(max) + "]",
+    );
+  }
+  return value;
+}
+/** Dot product of two vectors. @customfunction DOT
+ * @param a Three numbers, row by row; shared frame; no numerical range check. @param b Three numbers, row by row; shared frame; no numerical range check.
+ * @returns Product of the input units. */
+export function dot(a: Range, b: Range): number {
+  return call(() => engine().f64.dot(vector(a), vector(b)));
+}
+/** Cross product of two vectors. @customfunction CROSS
+ * @param a Three numbers, row by row; shared frame; no numerical range check. @param b Three numbers, row by row; shared frame; no numerical range check.
+ * @returns Column x, y, z in the product of input units. */
+export function cross(a: Range, b: Range): Range {
+  return call(() => column(engine().f64.cross(vector(a), vector(b))));
+}
+/** Euclidean vector length. @customfunction NORM
+ * @param a Three numbers, row by row; shared frame; no numerical range check.
+ * @returns Length in the input units. */
+export function norm(a: Range): number {
+  return call(() => engine().f64.norm(vector(a)));
+}
+/** Convert classical elements to a Cartesian state. @customfunction CLASSICAL_TO_STATE
+ * @param elements Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns One row: rx, ry, rz in L, vx, vy, vz in L/t. */
+export function classical_to_state(elements: Range, mu: number): Range {
+  return call(() => row(engine().f64.classicalToState(classical(elements), mu)));
+}
+/** Recover classical elements from a state. @customfunction STATE_TO_CLASSICAL
+ * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians. */
+export function state_to_classical(state: Range, mu: number): Range {
+  return call(() => row(engine().f64.stateToClassical(readState(state), mu)));
+}
+/** Convert elliptic elements to Delaunay coordinates. @customfunction CLASSICAL_TO_DELAUNAY
+ * @param elements Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns One row: big_l, big_g, big_h in L^2/t, l, g, h in radians. */
+export function classical_to_delaunay(elements: Range, mu: number): Range {
+  return call(() => row(engine().f64.classicalToDelaunay(classical(elements), mu)));
+}
+/** Recover classical elliptic elements from Delaunay coordinates. @customfunction DELAUNAY_TO_CLASSICAL
+ * @param d Six finite numbers, row by row: big_l > 0, 0 < big_g <= big_l, abs(big_h) <= big_g in L^2/t; l, g, h in radians. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns One row: p in L, e dimensionless, i, raan, argp, nu in radians. */
+export function delaunay_to_classical(d: Range, mu: number): Range {
+  return call(() => row(engine().f64.delaunayToClassical(delaunay(d), mu)));
+}
+/** Find the signed flight-path angle. @customfunction FLIGHT_PATH_ANGLE
+ * @param e Finite nonnegative dimensionless eccentricity. @param nu Finite true anomaly in radians; inside asymptotes.
+ * @returns Flight-path angle in radians. */
+export function flight_path_angle(e: number, nu: number): number {
+  return call(() => engine().f64.flightPathAngle(e, nu));
+}
+/** Find radius at a true anomaly. @customfunction RADIUS_AT_TRUE
+ * @param p Finite positive length in L. @param e Finite nonnegative dimensionless eccentricity. @param nu Finite true anomaly in radians; inside asymptotes.
+ * @returns Radius in L. */
+export function radius_at_true(p: number, e: number, nu: number): number {
+  return call(() => engine().f64.radiusAtTrue(p, e, nu));
+}
+/** Find speed at a true anomaly. @customfunction SPEED_AT_TRUE
+ * @param p Finite positive length in L. @param e Finite nonnegative dimensionless eccentricity. @param nu Finite true anomaly in radians; inside asymptotes. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns Speed in L/t. */
+export function speed_at_true(p: number, e: number, nu: number, mu: number): number {
+  return call(() => engine().f64.speedAtTrue(p, e, nu, mu));
+}
+/** Find the nonnegative true anomaly at a radius. @customfunction TRUE_AT_RADIUS
+ * @param p Finite positive length in L. @param e Finite nonnegative dimensionless eccentricity. @param r Finite positive length in L.
+ * @returns True anomaly in [0, pi] radians; circle or unreachable radius gives an error. */
+export function true_at_radius(p: number, e: number, r: number): number {
+  return call(() => engine().f64.trueAtRadius(p, e, r));
+}
+/** Convert modified equinoctial elements to a state. @customfunction EQUINOCTIAL_TO_STATE
+ * @param elements Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns One row: rx, ry, rz in L, vx, vy, vz in L/t. */
+export function equinoctial_to_state(elements: Range, mu: number): Range {
+  return call(() => row(engine().f64.equinoctialToState(equinoctial(elements), mu)));
+}
+/** Recover modified equinoctial elements from a state. @customfunction STATE_TO_EQUINOCTIAL
+ * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns One row: p in L, f, g, h, k dimensionless, l in [0, 2 pi) radians. */
+export function state_to_equinoctial(state: Range, mu: number): Range {
+  return call(() => row(engine().f64.stateToEquinoctial(readState(state), mu)));
+}
+/** Convert classical to modified equinoctial elements. @customfunction CLASSICAL_TO_EQUINOCTIAL
+ * @param elements Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.
+ * @returns One row: p in L, f, g, h, k dimensionless, l in radians without reduction. */
+export function classical_to_equinoctial(elements: Range): Range {
+  return call(() => row(engine().f64.classicalToEquinoctial(classical(elements))));
+}
+/** Convert modified equinoctial to classical elements. @customfunction EQUINOCTIAL_TO_CLASSICAL
+ * @param elements Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians.
+ * @returns One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians. */
+export function equinoctial_to_classical(elements: Range): Range {
+  return call(() => row(engine().f64.equinoctialToClassical(equinoctial(elements))));
+}
+/** Convert true to mean longitude. @customfunction MEAN_LONGITUDE_FROM_TRUE
+ * @param f Finite dimensionless e cos(argp + raan); hypot(f, g) < 1. @param g Finite dimensionless e sin(argp + raan); hypot(f, g) < 1. @param true_longitude Finite true longitude in radians.
+ * @returns Mean longitude in [0, 2 pi) radians. */
+export function mean_longitude_from_true(f: number, g: number, true_longitude: number): number {
+  return call(() => engine().f64.meanLongitudeFromTrue(f, g, true_longitude));
+}
+/** Solve for eccentric longitude. @customfunction ECCENTRIC_LONGITUDE_FROM_MEAN
+ * @param f Finite dimensionless component; hypot(f, g) < 1. @param g Finite dimensionless component; hypot(f, g) < 1. @param mean_longitude Finite mean longitude in radians.
+ * @returns Eccentric longitude in [0, 2 pi) radians. */
+export function eccentric_longitude_from_mean(
+  f: number,
+  g: number,
+  mean_longitude: number,
+): number {
+  return call(() => engine().f64.eccentricLongitudeFromMean(f, g, mean_longitude));
+}
+/** Solve for true longitude. @customfunction TRUE_LONGITUDE_FROM_MEAN
+ * @param f Finite dimensionless component; hypot(f, g) < 1. @param g Finite dimensionless component; hypot(f, g) < 1. @param mean_longitude Finite mean longitude in radians.
+ * @returns True longitude in [0, 2 pi) radians. */
+export function true_longitude_from_mean(f: number, g: number, mean_longitude: number): number {
+  return call(() => engine().f64.trueLongitudeFromMean(f, g, mean_longitude));
+}
+/** Solve a zero-revolution Lambert transfer. @customfunction LAMBERT
+ * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param tof Finite positive flight time in t. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde.
+ * @returns One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. */
+export function lambert(r1: Range, r2: Range, tof: number, mu: number, direction: number): Range {
+  return call(() =>
+    row(engine().f64.lambert(vector(r1), vector(r2), tof, mu, integer(direction, "direction", 1))),
+  );
+}
+/** Solve a Lambert transfer with complete revolutions. @customfunction LAMBERT_MULTI
+ * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param tof Finite positive flight time in t. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde. @param revs Dimensionless whole revolution count in [0, 4294967295]. @param right_branch Dimensionless selector: 0 smaller root, 1 larger root; either for zero revolutions.
+ * @returns One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. */
+export function lambert_multi(
+  r1: Range,
+  r2: Range,
+  tof: number,
+  mu: number,
+  direction: number,
+  revs: number,
+  right_branch: number,
+): Range {
+  return call(() =>
+    row(
+      engine().f64.lambertMulti(
+        vector(r1),
+        vector(r2),
+        tof,
+        mu,
+        integer(direction, "direction", 1),
+        integer(revs, "revs", 4294967295),
+        integer(right_branch, "right_branch", 1),
+      ),
+    ),
+  );
+}
+/** Find the minimum-energy Lambert transfer. @customfunction LAMBERT_MIN_ENERGY
+ * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde.
+ * @returns One row: semi_major_axis in L, tof in t. */
+export function lambert_min_energy(r1: Range, r2: Range, mu: number, direction: number): Range {
+  return call(() =>
+    row(
+      engine().f64.lambertMinEnergy(vector(r1), vector(r2), mu, integer(direction, "direction", 1)),
+    ),
+  );
+}
+/** Find the parabolic Lambert time threshold. @customfunction LAMBERT_PARABOLIC_TIME
+ * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde.
+ * @returns Flight time in t. */
+export function lambert_parabolic_time(
+  r1: Range,
+  r2: Range,
+  mu: number,
+  direction: number,
+): number {
+  return call(() =>
+    engine().f64.lambertParabolicTime(
+      vector(r1),
+      vector(r2),
+      mu,
+      integer(direction, "direction", 1),
+    ),
+  );
+}
+/** Solve the universal Kepler equation. @customfunction UNIVERSAL_ANOMALY
+ * @param r0 Finite positive length in L. @param rv0 Finite position dot velocity in L^2/t. @param alpha Finite reciprocal semi-major axis in 1/L. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns Universal anomaly in sqrt(L). */
+export function universal_anomaly(
+  r0: number,
+  rv0: number,
+  alpha: number,
+  dt: number,
+  mu: number,
+): number {
+  return call(() => engine().f64.universalAnomaly(r0, rv0, alpha, dt, mu));
+}
+/** Advance a Cartesian state by a signed time step. @customfunction PROPAGATE
+ * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns One row: rx, ry, rz in L, vx, vy, vz in L/t. */
+export function propagate(state: Range, dt: number, mu: number): Range {
+  return call(() => row(engine().f64.propagate(readState(state), dt, mu)));
+}
+/** Advance elliptic mean elements with secular J2 rates. @customfunction PROPAGATE_J2_SECULAR
+ * @param elements Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2. @param j2 Finite dimensionless J2 of either sign. @param r_eq Finite positive length in L.
+ * @returns One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. */
+export function propagate_j2_secular(
+  elements: Range,
+  dt: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+): Range {
+  return call(() => row(engine().f64.propagateJ2Secular(classical(elements), dt, mu, j2, r_eq)));
 }
