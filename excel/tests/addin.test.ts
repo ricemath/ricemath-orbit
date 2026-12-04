@@ -74,3 +74,33 @@ await test("registration map matches all 55 metadata ids and function names", as
   assert.deepEqual(Object.keys(registrations).sort(), rows.map((row) => row.id).sort());
   for (const { id, name } of rows) assert.equal(registrations[id]?.name.toUpperCase(), name);
 });
+await test("build preserves imports and copies every manifest resource", (): void => {
+  const root = sandbox();
+  cpSync(new URL("../../wasm/js/", import.meta.url), join(root, "wasm/js"), { recursive: true });
+  const result = run(root, "build", join(root, "dist"));
+  assert.equal(result.status, 0, String(result.stderr));
+  assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
+  for (const path of [
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "wasm/js/orbit.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ]) {
+    assert.ok(readFileSync(join(root, "dist", path)).length, path);
+  }
+  assert.match(
+    readFileSync(join(root, "dist/excel/src/register.js"), "utf8"),
+    /\.\.\/\.\.\/wasm\/js\/orbit.js/,
+  );
+  writeFileSync(
+    join(root, "excel/manifest.xml"),
+    readFileSync(join(root, "excel/manifest.xml"), "utf8").replace(
+      "functions.html",
+      "missing.html",
+    ),
+  );
+  assert.notEqual(run(root, "build", join(root, "bad-dist")).status, 0);
+});
