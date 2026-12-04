@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-
 function sandbox(): string {
   const root = mkdtempSync(join(tmpdir(), "orbit-addin-"));
   cpSync(new URL("../", import.meta.url), join(root, "excel"), { recursive: true });
