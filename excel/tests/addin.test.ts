@@ -63,7 +63,12 @@ await test("registration map matches all 55 metadata ids and function names", as
   const globals = globalThis as unknown as {
     Office: { onReady: (fn: () => Promise<void>) => void };
   };
-  globals.Office = { onReady: (): void => {} };
+  let ready: (() => Promise<void>) | undefined;
+  globals.Office = {
+    onReady: (fn): void => {
+      ready = fn;
+    },
+  };
   const { registrations } = await import("../src/register.ts");
   const metadata: unknown = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
@@ -73,6 +78,32 @@ await test("registration map matches all 55 metadata ids and function names", as
   assert.equal(rows.length, 55);
   assert.deepEqual(Object.keys(registrations).sort(), rows.map((row) => row.id).sort());
   for (const { id, name } of rows) assert.equal(registrations[id]?.name.toUpperCase(), name);
+  assert.ok(ready);
+  if (process.env.RICEMATH_ORBIT_WASM) {
+    const associated: string[] = [];
+    Object.assign(globalThis, {
+      CustomFunctions: {
+        associate: (id: string): void => {
+          associated.push(id);
+        },
+        Error,
+        ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
+      },
+    });
+    const original = globalThis.fetch;
+    globalThis.fetch = (): Promise<Response> =>
+      Promise.resolve(new Response(readFileSync(process.env.RICEMATH_ORBIT_WASM)));
+    try {
+      await ready();
+    } finally {
+      globalThis.fetch = original;
+    }
+    assert.deepEqual(associated.sort(), rows.map((row) => row.id).sort());
+    assert.throws(
+      () => (registrations.TRUE_FROM_ECCENTRIC as (a: number, e: number) => number)(0, -1),
+      /eccentricity|invalid_input/,
+    );
+  }
 });
 await test("build preserves imports and copies every manifest resource", (): void => {
   const root = sandbox();
