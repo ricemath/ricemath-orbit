@@ -100,7 +100,7 @@ await test("registration map matches all 55 metadata ids and function names", as
     assert.deepEqual(associated.sort(), rows.map((row) => row.id).sort());
     assert.throws(
       () => (registrations.TRUE_FROM_ECCENTRIC as (a: number, e: number) => number)(0, -1),
-      /eccentricity|invalid_input/,
+      /#NUM!/,
     );
   }
 });
