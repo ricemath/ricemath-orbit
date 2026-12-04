@@ -1,0 +1,91 @@
+/* Given the XLL, loading and opening it proves registration and scalar ABI calls. */
+#include "xll_abi.h"
+#include "ricemath_orbit.h"
+#include <stdio.h>
+#include <string.h>
+
+typedef XLOPER12 *(__stdcall *Udf)(double, double);
+typedef int (__stdcall *Lifecycle)(void);
+static unsigned registrations;
+static unsigned failures;
+static unsigned seen[4];
+static const char *const names[] = {
+    "true_from_eccentric", "eccentric_from_true",
+    "mean_from_eccentric", "true_from_hyperbolic"};
+static const char *const ids[] = {
+    "ORBIT.TRUE_FROM_ECCENTRIC", "ORBIT.ECCENTRIC_FROM_TRUE",
+    "ORBIT.MEAN_FROM_ECCENTRIC", "ORBIT.TRUE_FROM_HYPERBOLIC"};
+static void check(int condition) {
+    if (condition == 0) { ++failures; }
+}
+static int equals(const XLOPER12 *value, const char *text) {
+    if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL) { return 0; }
+    const size_t length = strlen(text);
+    if (value->val.str[0] != length) { return 0; }
+    for (size_t i = 0; i < length; ++i) {
+        if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; }
+    }
+    return 1;
+}
+__declspec(dllexport) int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR module[] = {4, 't', 'e', 's', 't'};
+    if (function == xlGetName && result != NULL) {
+        result->xltype = xltypeStr; result->val.str = module; return xlretSuccess;
+    }
+    if (function == xlFree) { return xlretSuccess; }
+    if (function == xlCoerce && count >= 1 && args != NULL && result != NULL) {
+        *result = *args[0]; return xlretSuccess;
+    }
+    if (function != xlfRegister || count != 12 || args == NULL || result == NULL) { return 1; }
+    ++registrations;
+    check(equals(args[2], "QBB$") && equals(args[6], "ricemath orbit"));
+    unsigned matched = 0;
+    for (size_t i = 0; i < 4; ++i) {
+        if (equals(args[3], ids[i])) {
+            char procedure[80];
+            (void)snprintf(procedure, sizeof procedure, "xll_%s", names[i]);
+            check(equals(args[1], procedure)); ++seen[i]; ++matched;
+        }
+    }
+    check(matched == 1); result->xltype = xltypeNum; result->val.num = 1.0;
+    return xlretSuccess;
+}
+int main(int argc, char **argv) {
+    if (argc < 2) { return 1; }
+    wchar_t path[1024];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    HMODULE library = LoadLibraryW(path);
+    if (library == NULL) { (void)puts("XLL load failed"); return 1; }
+    FARPROC address = GetProcAddress(library, "xlAutoOpen");
+    Lifecycle open = NULL; memcpy(&open, &address, sizeof open);
+    check(open != NULL);
+    if (open != NULL) { check(open() == 1); }
+    check(registrations == 4);
+    typedef int32_t (*Core)(double, double, double *, rm_orbit_error_detail *);
+    const Core cores[] = {rm_orbit_true_from_eccentric, rm_orbit_eccentric_from_true,
+        rm_orbit_mean_from_eccentric, rm_orbit_true_from_hyperbolic};
+    for (size_t i = 0; i < 4; ++i) {
+        char procedure[80];
+        (void)snprintf(procedure, sizeof procedure, "xll_%s", names[i]);
+        address = GetProcAddress(library, procedure);
+        Udf udf = NULL; memcpy(&udf, &address, sizeof udf);
+        check(seen[i] == 1 && udf != NULL);
+        if (udf == NULL) { continue; }
+        const double eccentricity = i == 3 ? 1.5 : 0.5;
+        double expected = 0.0;
+        check(cores[i](0.25, eccentricity, &expected, NULL) == RM_ORBIT_OK);
+        const XLOPER12 *actual = udf(0.25, eccentricity);
+        check(actual != NULL && actual->xltype == xltypeNum);
+        if (actual != NULL) { check(memcmp(&actual->val.num, &expected, sizeof expected) == 0); }
+        actual = udf(0.25, -1.0);
+        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum);
+    }
+    address = GetProcAddress(library, "xlAutoClose");
+    Lifecycle close = NULL; memcpy(&close, &address, sizeof close);
+    check(close != NULL);
+    if (close != NULL) { check(close() == 1); }
+    check(FreeLibrary(library) != 0);
+    (void)printf("XLL: %u registrations, %u failures\n", registrations, failures);
+    return failures == 0 ? 0 : 1;
+}
