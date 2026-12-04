@@ -1,9 +1,9 @@
+#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_orbit.h"
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
 
 static Excel12Callback excel;
