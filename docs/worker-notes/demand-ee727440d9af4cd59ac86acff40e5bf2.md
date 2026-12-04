@@ -14,3 +14,5 @@ Corrected documented error fields against the gateway and fixed one miss_hit lin
 The gate passed Rust tests, no_std checks, generated-header checks and C smoke/example tests; Go checks are running.
 The gate stopped at staticcheck because its default home cache is read-only.
 Rerunning the unchanged gate with XDG_CACHE_HOME and the golangci-lint cache in a temporary writable directory.
+The cache override resolved staticcheck; Go lint reports zero issues and race tests pass.
+The gate is continuing through cross-platform builds; no source changes are needed.
