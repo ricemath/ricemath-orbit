@@ -147,6 +147,8 @@ There is no signing step or certificate placeholder in the build.
 Owner steps (manual, outside the gate):
 
 1. Copy `target/xll/ricemath_orbit.xll` to a trusted folder on the Windows host.
+   If mingw links its runtime dynamically, place the matching runtime DLLs
+   (such as `libgcc_s_seh-1.dll` and `libwinpthread-1.dll`) beside the XLL.
    Keep the file there after loading it. Check that Excel is the 64-bit edition.
 2. The add-in is never signed (D55). For a downloaded file, right-click the XLL,
    choose **Properties**, tick **Unblock**, then choose **Apply** and **OK**
@@ -222,3 +224,8 @@ the harness also prints fixture replay and registration summaries.
 
 <!-- expected output of the XLL harness example -->
 ```text
+ORBIT.TRUE_FROM_ECCENTRIC(0.25,0.5) = 0.428598352253
+ORBIT.STUMPFF_C2(1) = 0.459697694132
+ORBIT.COMBINED_PLANE_CHANGE(1,2,0.5) = 1.2205202794
+ORBIT.TRUE_FROM_ECCENTRIC(0.25,-1) = #NUM!
+```
