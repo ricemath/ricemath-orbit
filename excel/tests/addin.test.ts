@@ -79,7 +79,8 @@ await test("registration map matches all 55 metadata ids and function names", as
   assert.deepEqual(Object.keys(registrations).sort(), rows.map((row) => row.id).sort());
   for (const { id, name } of rows) assert.equal(registrations[id]?.name.toUpperCase(), name);
   assert.ok(ready);
-  if (process.env.RICEMATH_ORBIT_WASM) {
+  const wasm = process.env.RICEMATH_ORBIT_WASM;
+  if (wasm) {
     const associated: string[] = [];
     Object.assign(globalThis, {
       CustomFunctions: {
@@ -92,7 +93,7 @@ await test("registration map matches all 55 metadata ids and function names", as
     });
     const original = globalThis.fetch;
     globalThis.fetch = (): Promise<Response> =>
-      Promise.resolve(new Response(readFileSync(process.env.RICEMATH_ORBIT_WASM)));
+      Promise.resolve(new Response(readFileSync(wasm)));
     try {
       await ready();
     } finally {
