@@ -6,3 +6,7 @@ Focused C lint found cppcheck uninitialized-output warning; initialize output po
 Octave tests pass in 1.20 seconds after replacing repeated TSV scans with targeted record matching; C output initialization removes cppcheck warning. Full gate continues.
 Full gate stopped at Go staticcheck because the default cache is read-only; rerun with cache paths under target/. No unrelated source changes.
 Generated-file tamper probe correctly fails with a unified diff and restores the generated wrapper. Test runner now prints counts and rejects files with zero runnable tests.
+Tamper check and missing-tool branches pass; full gate has passed Go staticcheck with local caches. Measuring MATLAB steps.
+step "MATLAB: generated files match the C header": 0.15 seconds; exit 0.
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)": 1.48 seconds; exit 0.
+step "MATLAB: MEX gateway C lint": 7.05 seconds; exit 0.
