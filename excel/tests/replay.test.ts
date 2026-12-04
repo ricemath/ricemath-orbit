@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/orbit.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixture, numbers, results } from "./lib/fixtures.ts";
-
 type Argument = number | number[][];
 type Binding = (...args: Argument[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding | undefined>;
@@ -14,7 +13,6 @@ const wasm = process.env.RICEMATH_ORBIT_WASM;
 assert.ok(wasm, "RICEMATH_ORBIT_WASM must name the wasm module");
 const orbit = await load(readFileSync(wasm));
 setEngine(orbit);
-
 await test("part 2 exports every required custom function", (): void => {
   for (const name of `hyperbolic_from_true mean_from_hyperbolic j2_rates
     sun_synchronous_inclination nodal_period apsidal_period sun_synchronous_semi_major_axis
@@ -25,7 +23,6 @@ await test("part 2 exports every required custom function", (): void => {
     assert.equal(typeof bindings[name], "function", name);
   }
 });
-
 await test("every bound f64 R line matches native bits or its Excel error", (context): void => {
   assert.deepEqual(numbers("-"), []);
   const fixtures = new Map<string, Map<string, string[]>>();
@@ -81,7 +78,6 @@ await test("every bound f64 R line matches native bits or its Excel error", (con
     `Replayed ${String(replayed)} bound f64 R lines; ${String(unbound)} unbound f64 R lines`,
   );
 });
-
 await test("phasing validates the u32 count before calling wasm", (): void => {
   for (const count of [NaN, Infinity, -1, 0.5, 4294967296]) {
     assert.throws(() => functions.phasing(1, 0, count, 1), /#VALUE!.*revs/);
@@ -92,7 +88,6 @@ await test("phasing validates the u32 count before calling wasm", (): void => {
     [3],
   );
 });
-
 await test("ranges flatten row by row, vectors spill as columns and records as rows", (): void => {
   const a = [[1, -0, 3]];
   const b = [[4], [5], [6]];
