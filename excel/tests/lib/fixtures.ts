@@ -18,14 +18,19 @@ export function numbers(field: string): number[] {
 export function results(): string[][] {
   const path = process.env.RICEMATH_ORBIT_RESULTS;
   assert.ok(path, "RICEMATH_ORBIT_RESULTS must name the native results file");
-  const rows = readFileSync(path, "utf8").split(/\r?\n/).filter((line) => line.startsWith("R\t"));
+  const rows = readFileSync(path, "utf8")
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith("R\t"));
   assert.ok(rows.length > 0, "native results must contain R lines");
   return rows.map((line) => line.split("\t"));
 }
 export function fixture(name: string): Map<string, string[]> {
   assert.match(name, /^[a-z0-9_]+$/);
   const folder = name.startsWith("values") ? "fixtures" : "data";
-  const text = readFileSync(new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url), "utf8");
+  const text = readFileSync(
+    new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
+    "utf8",
+  );
   const rows = new Map<string, string[]>();
   for (const [index, line] of text.split(/\r?\n/).entries()) {
     if (line && !line.startsWith("#") && !line.startsWith("function\t")) {
