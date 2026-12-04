@@ -6,7 +6,9 @@ import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 
 await test("engine requires initialization", (): void => {
-  assert.throws((): void => { engine(); }, /engine/i);
+  assert.throws((): void => {
+    engine();
+  }, /engine/i);
 });
 
 const wasm = process.env.RICEMATH_ORBIT_WASM;
@@ -34,13 +36,26 @@ await test("invalid input maps to NUM and names the input", (): void => {
 });
 
 await test("Orbit errors map by kind and other exceptions pass through", (): void => {
-  for (const [status, expected] of [[STATUS.NO_VALUE, "#NUM!"], [STATUS.NO_CONVERGENCE, "#VALUE!"]] as const) {
-    assert.throws((): never => call((): never => {
-      throw new OrbitError(status, "failure", "input", "reason");
-    }), (error: unknown): boolean => error instanceof Error && error.message.includes(expected));
+  for (const [status, expected] of [
+    [STATUS.NO_VALUE, "#NUM!"],
+    [STATUS.NO_CONVERGENCE, "#VALUE!"],
+  ] as const) {
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw new OrbitError(status, "failure", "input", "reason");
+        }),
+      (error: unknown): boolean => error instanceof Error && error.message.includes(expected),
+    );
   }
   const original = new Error("original");
-  assert.throws((): never => call((): never => { throw original; }), (error: unknown): boolean => error === original);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
 });
 
 await test("Office error factory receives the mapped code and message", (): void => {
