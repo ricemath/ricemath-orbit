@@ -9,3 +9,4 @@ The generator drift probe rejects an edited wrapper and prints a diff; restored 
 Full gate passed repository lint and is compiling the Rust tests. MATLAB checks remain green except cppcheck preprocessing of Octave headers; isolating that tool invocation now.
 cppcheck does not accept GCC -isystem: it treated the include directory as input. Changed it to its supported -I and --config-exclude system-header options; no lint rules suppressed.
 Missing-tool branch simulation passes. Added miss_hit --single to honor CPU limits and avoid multiprocessing socket paths exceeding the host limit. All local C checkers now pass.
+MATLAB step run exposed one additional GCC signed-size accumulation warning; corrected offset to Octave mwSize. Re-running the MATLAB block with single-process miss_hit.
