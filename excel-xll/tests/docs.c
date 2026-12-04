@@ -56,7 +56,7 @@ static int docs_read_line(FILE *document, char *line, unsigned *number) {
     if (fgets(line, docs_line_size, document) == NULL) { return 0; }
     ++*number;
     const size_t end = strcspn(line, "\r\n");
-    if (end == docs_line_size - 1) {
+    if (end >= docs_line_size - 1) {
         (void)printf("docs/excel-xll.md:%u: line too long\n", *number);
         return -1;
     }
