@@ -12,3 +12,4 @@ step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)": 1.48 second
 step "MATLAB: MEX gateway C lint": 7.05 seconds; exit 0.
 step "MATLAB: mkoctfile --mex build and Octave tests": 3.11 seconds; exit 0.
 All focused checks pass, including missing-tool behavior. Full gate is still running existing Go race tests; no further functional changes needed.
+MATLAB steps all pass: generated check 0.15 s; miss_hit 1.48 s; C lint 7.05 s; MEX build and tests 3.11 s (4/4 Octave blocks). Full gate is on cross-platform Go builds.
