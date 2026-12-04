@@ -34,6 +34,7 @@ function test_replay(mode)
         assert(~isempty(selected), 'Fixture error kinds required');
     end
     differences = 0;
+    status_differences = 0;
     for index = selected(:).'
         number = numbers(index);
         try
@@ -41,6 +42,7 @@ function test_replay(mode)
                        outputs{number}, strcmp(mode, 'errors'));
         catch err
             differences = differences + 1;
+            status_differences = status_differences + strncmp(err.message, 'Status expected', 15);
             if differences <= 10
                 fprintf('line %d %s (%s): %s\n', ...
                         index, names{number}, cells{index, 4}, err.message);
@@ -49,6 +51,7 @@ function test_replay(mode)
     end
     fprintf('Octave %s: %d rows, %d checked, %d differences\n', ...
             mode, size(cells, 1), numel(selected), differences);
+    fprintf('Status differences: %d\n', status_differences);
     assert(differences == 0, 'Differing fixture rows');
 end
 
