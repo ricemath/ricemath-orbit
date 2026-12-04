@@ -16,7 +16,7 @@ typedef int (__stdcall *Lifecycle)(void);
 static unsigned registrations;
 static unsigned failures;
 static unsigned seen[55];
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): replay.c is one translation unit with the harness to share its tables
 static const char *const names[] = {
 #define UDF(name, id, shape, help, args, ...) #name,
 #include "udf_list.h"
