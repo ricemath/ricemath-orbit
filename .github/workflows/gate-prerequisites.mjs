@@ -172,3 +172,49 @@ ${commands.join("\n")}
       `${path} must load without external compiler runtime DLLs`);
   }
 });
+
+function releaseCheck(t, citation, zenodo) {
+  const dir = mkdtempSync(join(tmpdir(), "orbit-release-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, "CITATION.cff"), citation);
+  writeFileSync(join(dir, ".zenodo.json"), zenodo);
+  const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0, "release metadata gate step exists");
+  const end = gate.indexOf('\nstep "', start + 1);
+  assert.ok(end > start);
+  return spawnSync("/bin/bash", ["-c", `
+set -euo pipefail
+step() { :; }
+${gate.slice(start, end)}
+`], { cwd: dir, encoding: "utf8", timeout: 3000 });
+}
+
+test("release files: real metadata passes with blank owner fields", (t) => {
+  const result = releaseCheck(t, readFileSync(join(root, "CITATION.cff"), "utf8"),
+    readFileSync(join(root, ".zenodo.json"), "utf8"));
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const [name, changeCitation, changeZenodo] of [
+  ["citation doi", (s) => `${s}\ndoi: "10.1234/example"\n`, (z) => z],
+  ["citation orcid", (s) => s.replace('given-names: "Kevin J."',
+    'given-names: "Kevin J."\n    orcid: "filled"'), (z) => z],
+  ["citation date-released", (s) => `${s}\ndate-released: "2026-12-04"\n`, (z) => z],
+  ["citation version", (s) => s.replace("cff-version: 1.2.0", "cff-version: 1.1.0"), (z) => z],
+  ["citation license", (s) => s.replace("MIT OR Apache-2.0", "MIT"), (z) => z],
+  ["zenodo doi", (s) => s, (z) => ({ ...z, doi: "10.1234/example" })],
+  ["zenodo publication_date", (s) => s, (z) => ({ ...z, publication_date: "2026-12-04" })],
+  ["zenodo creator orcid", (s) => s, (z) => ({ ...z, creators: [...z.creators, { name: "Rice, Kevin J.", orcid: "filled" }] })],
+  ["zenodo license", (s) => s, (z) => ({ ...z, license: "MIT" })],
+  ["title mismatch", (s) => s, (z) => ({ ...z, title: "other" })],
+]) {
+  test(`release files reject ${name}`, (t) => {
+    const citation = readFileSync(join(root, "CITATION.cff"), "utf8");
+    const zenodo = JSON.parse(readFileSync(join(root, ".zenodo.json"), "utf8"));
+    const result = releaseCheck(t, changeCitation(citation), JSON.stringify(changeZenodo(zenodo)));
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
