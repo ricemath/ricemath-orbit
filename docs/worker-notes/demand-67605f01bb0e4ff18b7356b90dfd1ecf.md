@@ -6,3 +6,5 @@ Tests now require actual matches against the native replay (corrected function I
 Added the four MATLAB gate steps and the exact quality rule. Generator lint fixes remove dead code and repeated output conditions; gateway helper extraction addresses C lint.
 Focused Octave tests pass (4/4), including both precisions of three native Rust functions. C lint fixes are in place; next run is the complete gate.
 The generator drift probe rejects an edited wrapper and prints a diff; restored generated output. Full gate is running. cppcheck needs a compiler builtin definition to preprocess Octave system headers.
+Full gate passed repository lint and is compiling the Rust tests. MATLAB checks remain green except cppcheck preprocessing of Octave headers; isolating that tool invocation now.
+cppcheck does not accept GCC -isystem: it treated the include directory as input. Changed it to its supported -I and --config-exclude system-header options; no lint rules suppressed.
