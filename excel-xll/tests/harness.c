@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
@@ -8,7 +9,6 @@
 #include "ricemath_orbit.h"
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
 
 typedef XLOPER12 *(__stdcall *Udf)(double, double);
