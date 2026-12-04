@@ -14,7 +14,8 @@ end
 %!         for row = rows
 %!             cells = strsplit(row{1}, '\t');
 %!             if numel(cells) ~= 8 || ~strcmp(cells{2}, precision{1}) ...
-%!                     || str2double(cells{3}) ~= ids(index) || ~strcmp(cells{7}, '0')
+%!                     || str2double(cells{3}) ~= ids(index) || ~strcmp(cells{7}, '0') ...
+%!                     || strcmp(cells{6}, '0000000000000000')
 %!                 continue;
 %!             end
 %!             words = strsplit(cells{5}, ',');
