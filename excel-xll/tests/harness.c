@@ -57,7 +57,7 @@ int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *r
         if (equals(args[3], ids[i])) {
             char procedure[80];
             (void)snprintf(procedure, sizeof procedure, "xll_%s", names[i]);
-            check(equals(args[1], procedure)); ++seen[i]; ++matched;
+            check(equals(args[1], procedure) && equals(args[2], replay_functions[i].signature)); ++seen[i]; ++matched;
         }
     }
     check(matched == 1); result->xltype = xltypeNum; result->val.num = 1.0;
