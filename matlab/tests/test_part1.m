@@ -1,0 +1,52 @@
+function test_part1()
+    % TEST_PART1 Check the gateway contract against one native Rust replay.
+    % Copyright (c) 2026 Kevin J. Rice
+end
+
+%!test
+%! % Expected bits and inputs come from one Rust fixture_results run by the gate.
+%! rows = strsplit(fileread(getenv('RICEMATH_ORBIT_RESULTS')), '\n');
+%! names = {'true_from_eccentric', 'stumpff_c2', 'plane_change'};
+%! ids = [0, 6, 24];
+%! for index = 1:numel(names)
+%!     for precision = {'f64', 'f32'}
+%!         for row = rows
+%!             cells = strsplit(row{1}, '\t');
+%!             if numel(cells) ~= 8 || ~strcmp(cells{2}, precision{1}) ...
+%!                     || str2double(cells{3}) ~= ids(index) || ~strcmp(cells{7}, '0')
+%!                 continue;
+%!             end
+%!             words = strsplit(cells{5}, ',');
+%!             args = cellfun(@hex2num, words, 'UniformOutput', false);
+%!             if strcmp(precision{1}, 'f32')
+%!                 args = cellfun(@single, args, 'UniformOutput', false);
+%!             end
+%!             actual = feval(['ricemath.orbit.', names{index}], args{:});
+%!             assert(typecast(double(actual), 'uint64'), typecast(hex2num(cells{6}), 'uint64'));
+%!             break;
+%!         end
+%!     end
+%! end
+
+%!test
+%! result = ricemath.orbit.mean_from_eccentric([0; 1], [0, 0.5, 0.9]);
+%! assert(size(result), [2, 3]);
+%! assert(result(:, 1), [0; 1]);
+%! assert(isa(ricemath.orbit.stumpff_c2(single(0)), 'single'));
+%! fail('ricemath.orbit.stumpff_c2(1i)', 'real');
+%! try
+%!     ricemath.orbit.true_from_eccentric(0, -1);
+%!     error('test:missing_error', 'Expected an error');
+%! catch err
+%!     assert(err.identifier, 'ricemath:orbit:invalid_input');
+%! end
+
+%!test
+%! manifest = fileread('Cargo.toml');
+%! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
+%! assert(ricemath.orbit.version(), version{1});
+%! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
+%! assert(status, 0);
+%! for name = strsplit(strtrim(listing), '\n')
+%!     assert(exist(fullfile('matlab/generated/+ricemath/+orbit', [name{1}, '.m']), 'file'), 2);
+%! end
