@@ -77,29 +77,29 @@ static void set_text(mxArray *value, const char *name, const char *text) {
     mxSetFieldByNumber(value, 0, mxAddField(value, name), mxCreateString(text));
 }
 static mxArray *error_detail(int32_t status, const rm_orbit_error_detail *detail) {
-    mxArray *value = mxCreateStructMatrix(1, 1, 0, NULL);
-    set_number(value, "status", (double)status);
-    set_number(value, "code", (double)detail->code);
-    set_number(value, "set", (double)detail->set);
-    set_text(value, "kind_name", rm_orbit_error_kind_name(status));
-    set_text(value, "field", detail->field);
-    set_text(value, "reason", detail->reason);
+    mxArray *record = mxCreateStructMatrix(1, 1, 0, NULL);
+    set_number(record, "status", (double)status);
+    set_number(record, "code", (double)detail->code);
+    set_number(record, "set", (double)detail->set);
+    set_text(record, "kind_name", rm_orbit_error_kind_name(status));
+    set_text(record, "field", detail->field);
+    set_text(record, "reason", detail->reason);
     const char *names[] = {"expected", "found", "index"};
     const uint64_t numbers[] = {detail->expected, detail->found, detail->index};
     for (size_t index = 0; index < COUNT(names); ++index) {
         if ((detail->set & (1u << index)) != 0) {
             mxArray *numeric_field = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
             *(uint64_t *)mxGetData(numeric_field) = numbers[index];
-            mxSetFieldByNumber(value, 0, mxAddField(value, names[index]), numeric_field);
+            mxSetFieldByNumber(record, 0, mxAddField(record, names[index]), numeric_field);
         }
     }
     if ((detail->set & RM_ORBIT_DETAIL_EXPECTED_VALUE) != 0) {
-        set_number(value, "expected_value", detail->expected_value);
+        set_number(record, "expected_value", detail->expected_value);
     }
     if ((detail->set & RM_ORBIT_DETAIL_FOUND_VALUE) != 0) {
-        set_number(value, "found_value", detail->found_value);
+        set_number(record, "found_value", detail->found_value);
     }
-    return value;
+    return record;
 }
 static void discard_output(mxArray *record, mxArray *scalar) {
     mxDestroyArray(record != NULL ? record : scalar);
