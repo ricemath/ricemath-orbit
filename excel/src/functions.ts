@@ -265,19 +265,10 @@ export function scale(s: number, a: number[][]): number[][] {
 type Range = number[][];
 function six(range: Range): [number, number, number, number, number, number] {
   const values = range.flat();
-  const [a, b, c, d, e, f] = values;
-  if (
-    values.length !== 6 ||
-    typeof a !== "number" ||
-    typeof b !== "number" ||
-    typeof c !== "number" ||
-    typeof d !== "number" ||
-    typeof e !== "number" ||
-    typeof f !== "number"
-  ) {
+  if (values.length !== 6) {
     throw new OrbitError(STATUS.BAD_CALL, "bad_call", "", "expected a range of six numbers");
   }
-  return [a, b, c, d, e, f];
+  return [...vector([values.slice(0, 3)]), ...vector([values.slice(3)])];
 }
 function classical(range: Range): Classical {
   const [p, e, i, raan, argp, nu] = six(range);
