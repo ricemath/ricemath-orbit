@@ -9,4 +9,3 @@ function result = stumpff_c2(psi)
     % Copyright (c) 2026 Kevin J. Rice
     result = ricemath_orbit_call('stumpff_c2', psi);
 end
-% deliberate drift probe
