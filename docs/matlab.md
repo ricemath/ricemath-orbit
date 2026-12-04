@@ -60,23 +60,21 @@ MATLAB `checkcode` is an owner step (D54). MATLAB uses `addpath`; `build_pkg` an
 
 ## API
 
-Each table row gives the double C export, MATLAB call with arguments in C order,
-and result fields. The same MATLAB name selects the `_f32` C export if **any**
-numeric input or input field is `single`; otherwise it selects double. Inputs must
-be real, full `double` or `single` arrays. Integer selectors are supplied as numeric
-values with exact integer values: `direction` is 0 (prograde) or 1 (retrograde),
-`revs` is a nonnegative uint32-range count, and `right_branch` is an int32 selector.
+The table gives double C exports, MATLAB calls in C argument order, and results.
+Any `single` input or input field selects `_f32` for the whole call; otherwise double
+is used. Inputs are real, full `double` or `single` arrays. Integer selectors require
+exact values: `direction` is 0 (prograde) or 1 (retrograde), `revs` is in uint32 range,
+and `right_branch` is an int32 selector.
 
-Scalar channels broadcast over singleton dimensions. Vectors have leading size 3
-(`3-by-...`), with trailing dimensions broadcast. Struct inputs are scalar structs
-whose fields hold these arrays; result structs contain arrays in the same layout.
-Scalar results are numeric arrays, including empty arrays for empty broadcasts.
-Use consistent length and time units and radians, as in [the C API](c-api.md); units are not converted.
+Scalar channels broadcast over singleton dimensions; vectors have leading size 3
+(`3-by-...`) and broadcast trailing dimensions. Input structs are scalar, with array
+fields; result structs hold arrays in the same layout. Numeric results include empty
+arrays for empty broadcasts. Use consistent length/time units and radians as in
+[the C API](c-api.md); units are not converted.
 
-Input field layouts: state `r`, `v` (three components each); classical elements
-`p`, `e`, `i`, `raan`, `argp`, `nu`; equinoctial elements `p`, `f`, `g`, `h`, `k`, `l`;
-Delaunay elements `big_l`, `big_g`, `big_h`, `l`, `g`, `h`.
-Result vector fields hold three components. Other fields hold scalar channels.
+Input fields: state `r`, `v` (three components each); classical `p`, `e`, `i`, `raan`,
+`argp`, `nu`; equinoctial `p`, `f`, `g`, `h`, `k`, `l`; Delaunay `big_l`, `big_g`,
+`big_h`, `l`, `g`, `h`. Result vector fields have three components; others are scalars.
 
 | C export (double) | MATLAB call and arguments | Result fields |
 |---|---|---|
@@ -137,25 +135,21 @@ Result vector fields hold three components. Other fields hold scalar channels.
 | `rm_orbit_lambert` | `ricemath.orbit.lambert(r1, r2, tof, mu, direction)` | `v1` (3), `v2` (3) |
 | `rm_orbit_version` | `ricemath.orbit.version()` | version character string |
 
-C's `rm_orbit_error_kind` and `rm_orbit_error_kind_name` are represented by the error
-record below, rather than separate MATLAB wrappers. The gateway's internal
-`ricemath_orbit_mex('functions')` lists the bound function names.
+C's `rm_orbit_error_kind` and `rm_orbit_error_kind_name` use the error record below
+instead of wrappers. `ricemath_orbit_mex('functions')` lists bound function names.
 
-One output, `value = ricemath.orbit.<name>(...)`, throws on a core error. Two outputs,
-`[value, err] = ricemath.orbit.<name>(...)`, return `err = []` on success; on a core
-error `value = []` and `err` is a copied detail struct. A failed broadcast returns
-no partial result. Gateway argument/shape/type errors always throw, even with two outputs.
+`value = ricemath.orbit.<name>(...)` throws on a core error. With two outputs,
+`[value, err] = ricemath.orbit.<name>(...)`, success returns `err = []`; a core error
+returns `value = []` and a copied detail struct. Failed broadcasts return no partial
+result. Gateway argument/shape/type errors always throw, including with two outputs.
 
-The error fields are `code`, `status`, `kind_name`, `field`,
-`reason`, `set`, and `message`. Optional fields `expected`, `found`, `index`,
-`expected_value`, `found_value` exist only when their C detail flags are set.
-The kind number is `mod(err.status, 256)`; when an argument is named, its zero-based
-C position is `floor(err.status / 256) - 1`. Identifiers are
-`ricemath:orbit:invalid_input`, `ricemath:orbit:no_value`,
-`ricemath:orbit:no_convergence`, `ricemath:orbit:null_pointer`,
-`ricemath:orbit:panic` and `ricemath:orbit:unknown_error`, according to `kind_name`.
-Core error messages use the Rust Display wording. Each call owns its detail record;
-later calls cannot change an earlier error.
+Error fields are `code`, `status`, `kind_name`, `field`, `reason`, `set`, `message`.
+`expected`, `found`, `index`, `expected_value`, `found_value` appear only when their
+C detail flags are set. Kind is `mod(err.status, 256)`; a named argument's zero-based
+C position is `floor(err.status / 256) - 1`. Identifiers follow `kind_name`:
+`ricemath:orbit:invalid_input`, `ricemath:orbit:no_value`, `ricemath:orbit:no_convergence`,
+`ricemath:orbit:null_pointer`, `ricemath:orbit:panic`, `ricemath:orbit:unknown_error`.
+Messages use Rust Display wording; later calls cannot change an earlier error record.
 
 ## Bits
 
