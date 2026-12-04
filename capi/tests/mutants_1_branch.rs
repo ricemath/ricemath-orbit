@@ -9,13 +9,14 @@ const MU: f64 = 398_600.4418;
 const TOF: f64 = 20_000.0;
 
 fn call(branch: i32) -> (i32, RmOrbitLambert<f64>, RmOrbitErrorDetail) {
+    let (r1, r2) = (R1, R2);
     let mut out = RmOrbitLambert { v1: [123.0; 3], v2: [123.0; 3] };
     // SAFETY: all-zero bits are a valid detail struct (integers, floats, c_char arrays).
     let mut detail: RmOrbitErrorDetail = unsafe { core::mem::zeroed() };
     // SAFETY: inputs, output and detail point to live, aligned, disjoint locals.
     let code = unsafe {
         ricemath_orbit_capi::rm_orbit_lambert_multi(
-            &raw const R1, &raw const R2, TOF, MU, 0, 1, branch, &raw mut out, &raw mut detail,
+            &raw const r1, &raw const r2, TOF, MU, 0, 1, branch, &raw mut out, &raw mut detail,
         )
     };
     (code, out, detail)
@@ -44,8 +45,9 @@ fn branch_zero_and_one_match_core() {
 fn branch_out_of_range_is_invalid_input() {
     for bad in [2, -1, i32::MAX, i32::MIN] {
         let (status, _, detail) = call(bad);
-        assert_eq!(status, RM_ORBIT_INVALID_INPUT);
-        assert_eq!(detail.code, RM_ORBIT_INVALID_INPUT);
+        assert_eq!(status & 255, RM_ORBIT_INVALID_INPUT);
+        assert_eq!(status >> 8, 7, "position 6 packed as 7");
+        assert_eq!(detail.code, status);
         assert_eq!(text(&detail.field), "right_branch");
     }
     let _ = ptr::null::<u8>();
