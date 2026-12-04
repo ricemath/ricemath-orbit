@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
-  <Id>437b4dac-64e9-4e2e-83bd-5cde278dc528</Id>
-  <Version>0.1.0.0</Version>
-  <ProviderName>ricemath</ProviderName>
-  <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="ricemath Orbit"/>
-  <Description DefaultValue="Two-body orbital calculations."/>
+  <Id>437b4dac-64e9-4e2e-83bd-5cde278dc528</Id><Version>0.1.0.0</Version><ProviderName>ricemath</ProviderName><DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="ricemath Orbit"/><Description DefaultValue="Two-body orbital calculations."/>
   <Hosts><Host Name="Workbook"/></Hosts>
   <Requirements><Sets DefaultMinVersion="1.1"><Set Name="CustomFunctionsRuntime" MinVersion="1.1"/><Set Name="SharedRuntime" MinVersion="1.1"/></Sets></Requirements>
   <!-- localhost is a sideload placeholder; serve the build directory with HTTPS. -->
@@ -20,15 +16,10 @@
         <Page><SourceLocation resid="Page.Url"/></Page>
         <Metadata><SourceLocation resid="Metadata.Url"/></Metadata>
         <Namespace resid="Functions.Namespace"/>
-      </ExtensionPoint></AllFormFactors>
-    </Host></Hosts>
-    <Resources>
-      <bt:Urls>
+      </ExtensionPoint></AllFormFactors></Host></Hosts>
+    <Resources><bt:Urls>
         <bt:Url id="Page.Url" DefaultValue="https://localhost:3000/excel/src/functions.html"/>
         <bt:Url id="Script.Url" DefaultValue="https://localhost:3000/excel/src/register.js"/>
         <bt:Url id="Metadata.Url" DefaultValue="https://localhost:3000/excel/generated/functions.json"/>
-      </bt:Urls>
-      <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="ORBIT"/></bt:ShortStrings>
-    </Resources>
-  </VersionOverrides>
-</OfficeApp>
+      </bt:Urls><bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="ORBIT"/></bt:ShortStrings>
+    </Resources></VersionOverrides></OfficeApp>
