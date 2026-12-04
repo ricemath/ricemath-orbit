@@ -47,9 +47,6 @@ function test_replay(mode)
                 fprintf('line %d %s (%s): %s\n', ...
                         index, names{number}, cells{index, 4}, err.message);
             end
-            if ~strncmp(err.message, 'Status expected', 15)
-                fprintf('Other difference at line %d %s: %s\n', index, names{number}, err.message);
-            end
         end
     end
     fprintf('Octave %s: %d rows, %d checked, %d differences\n', ...
@@ -65,11 +62,19 @@ function [names, inputs, outputs] = catalog()
     tokens = regexp(block{1}, 'c"([a-z0-9_]+)"', 'tokens');
     names = cellfun(@(part) part{1}, tokens, 'UniformOutput', false);
     table = fileread('matlab/generated/ricemath_orbit_mex_table.h');
+    header = fileread('capi/include/ricemath_orbit.h');
     inputs = cell(size(names));
     outputs = cell(size(names));
     for index = 1:numel(names)
         inputs{index} = channels(table, ['in_' names{index}]);
         outputs{index} = channels(table, ['out_' names{index}]);
+        signature = regexp(header, ['int32_t rm_orbit_' names{index} '\(([^;]+)\);'], ...
+                           'tokens', 'once');
+        parameters = strsplit(signature{1}, ',');
+        for ch = 1:numel(inputs{index})
+            argument = str2double(inputs{index}{ch}{1}) + 1;
+            inputs{index}{ch}{4} = ~isempty(strfind(parameters{argument}, 'int32_t'));
+        end
     end
 end
 
@@ -88,9 +93,6 @@ end
 
 function args = arguments_for(row, inputs)
     values = decode(row{5});
-    if strcmp(row{2}, 'f32')
-        values = single(values);
-    end
     args = {};
     offset = 0;
     for index = 1:numel(inputs)
@@ -98,6 +100,9 @@ function args = arguments_for(row, inputs)
         argument = str2double(channel{1}) + 1;
         width = str2double(channel{3});
         value = values(offset + (1:width)).';
+        if strcmp(row{2}, 'f32') && ~channel{4}
+            value = single(value);
+        end
         if isempty(channel{2})
             args{argument} = value;
         else
