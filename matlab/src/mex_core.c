@@ -44,7 +44,9 @@ static void merge_shape(const mxArray *value, mwSize width, mwSize *shape, mwSiz
 }
 static double read_value(const mxArray *value, mwSize width, mwSize component,
                          mwSize index, const mwSize *shape, mwSize rank) {
-    mwSize offset = component, stride = width, skip = width == 3 ? 1 : 0;
+    mwSize offset = component;
+    mwSize stride = width;
+    mwSize skip = width == 3 ? 1 : 0;
     mwSize count = mxGetNumberOfDimensions(value) - skip;
     for (mwSize dim = 0; dim < rank; ++dim) {
         mwSize size = dim < count ? mxGetDimensions(value)[dim + skip] : 1;
@@ -54,8 +56,26 @@ static double read_value(const mxArray *value, mwSize width, mwSize component,
     if (mxIsSingle(value)) { return (double)((const float *)mxGetData(value))[offset]; }
     return ((const double *)mxGetData(value))[offset];
 }
+static mxArray *make_output(const ChannelSpec *spec, const mwSize *shape, mwSize rank, int narrow) {
+    mwSize dims[33];
+    mwSize extra = spec->width == 3 ? 1 : 0;
+    dims[0] = 3;
+    for (mwSize dim = 0; dim < rank; ++dim) { dims[dim + extra] = shape[dim]; }
+    return mxCreateNumericArray(rank + extra, dims, narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+}
+static void put_output(mxArray *output, mwSize width, mwSize index, const double *out) {
+    for (mwSize part = 0; part < width; ++part) {
+        mwSize target = index * width + part;
+        if (mxIsSingle(output)) { ((float *)mxGetData(output))[target] = (float)out[part]; }
+        else { ((double *)mxGetData(output))[target] = out[part]; }
+    }
+}
 static mxArray *run(const Binding *binding, const mxArray *const *args) {
-    const mxArray *inputs[32]; mxArray *outputs[8]; mwSize shape[32], rank = 2, total = 1;
+    const mxArray *inputs[32];
+    mxArray *outputs[8];
+    mwSize shape[32];
+    mwSize rank = 2;
+    mwSize total = 1;
     int narrow = 0;
     for (size_t dim = 0; dim < COUNT(shape); ++dim) { shape[dim] = 1; }
     for (size_t ch = 0; ch < binding->nin; ++ch) {
@@ -66,17 +86,16 @@ static mxArray *run(const Binding *binding, const mxArray *const *args) {
     for (mwSize dim = 0; dim < rank; ++dim) { total *= shape[dim]; }
     mxArray *result = binding->outputs[0].field[0] == '\0' ? NULL : mxCreateStructMatrix(1, 1, 0, NULL);
     for (size_t ch = 0; ch < binding->nout; ++ch) {
-        mwSize dims[33], extra = binding->outputs[ch].width == 3 ? 1 : 0;
-        dims[0] = 3;
-        for (mwSize dim = 0; dim < rank; ++dim) { dims[dim + extra] = shape[dim]; }
-        outputs[ch] = mxCreateNumericArray(rank + extra, dims, narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+        outputs[ch] = make_output(&binding->outputs[ch], shape, rank, narrow);
         if (result != NULL) {
             int field = mxAddField(result, binding->outputs[ch].field);
             mxSetFieldByNumber(result, 0, field, outputs[ch]);
         }
     }
     for (mwSize index = 0; index < total; ++index) {
-        double in[64], out[32]; size_t offset = 0;
+        double in[64] = {0};
+        double out[32] = {0};
+        size_t offset = 0;
         for (size_t ch = 0; ch < binding->nin; ++ch) {
             for (mwSize part = 0; part < binding->inputs[ch].width; ++part) {
                 in[offset++] = read_value(inputs[ch], binding->inputs[ch].width, part, index, shape, rank);
@@ -91,11 +110,8 @@ static mxArray *run(const Binding *binding, const mxArray *const *args) {
         }
         offset = 0;
         for (size_t ch = 0; ch < binding->nout; ++ch) {
-            for (mwSize part = 0; part < binding->outputs[ch].width; ++part) {
-                mwSize target = index * binding->outputs[ch].width + part;
-                if (narrow) { ((float *)mxGetData(outputs[ch]))[target] = (float)out[offset++]; }
-                else { ((double *)mxGetData(outputs[ch]))[target] = out[offset++]; }
-            }
+            put_output(outputs[ch], binding->outputs[ch].width, index, &out[offset]);
+            offset += binding->outputs[ch].width;
         }
     }
     return result == NULL ? outputs[0] : result;
@@ -110,7 +126,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
         plhs[0] = mxCreateCellMatrix(1, COUNT(bindings) + 1);
         for (size_t index = 0; index < COUNT(bindings); ++index) {
-            mxSetCell(plhs[0], index, mxCreateString(bindings[index].name));
+            mxSetCell(plhs[0], (mwIndex)index, mxCreateString(bindings[index].name));
         }
         mxSetCell(plhs[0], COUNT(bindings), mxCreateString("version")); return;
     }
