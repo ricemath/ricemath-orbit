@@ -1,4 +1,4 @@
-function result = propagate_j2_secular(elements, dt, mu, j2, r_eq)
+function [result, err] = propagate_j2_secular(elements, dt, mu, j2, r_eq)
     % PROPAGATE_J2_SECULAR C library propagate_j2_secular.
     % Usage: result = ricemath.orbit.propagate_j2_secular(elements, dt, mu, j2, r_eq)
     % Inputs: elements, dt, mu, j2, r_eq. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = propagate_j2_secular(elements, dt, mu, j2, r_eq)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('propagate_j2_secular', elements, dt, mu, j2, r_eq);
+    [result, err] = ricemath_orbit_call(nargout, 'propagate_j2_secular', elements, dt, mu, j2, r_eq);
 end

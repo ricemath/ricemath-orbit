@@ -1,4 +1,4 @@
-function result = state_to_classical(state, mu)
+function [result, err] = state_to_classical(state, mu)
     % STATE_TO_CLASSICAL C library state_to_classical.
     % Usage: result = ricemath.orbit.state_to_classical(state, mu)
     % Inputs: state, mu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = state_to_classical(state, mu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('state_to_classical', state, mu);
+    [result, err] = ricemath_orbit_call(nargout, 'state_to_classical', state, mu);
 end

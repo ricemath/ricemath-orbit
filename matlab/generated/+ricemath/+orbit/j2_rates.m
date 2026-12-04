@@ -1,4 +1,4 @@
-function result = j2_rates(a, e, i, mu, j2, r_eq)
+function [result, err] = j2_rates(a, e, i, mu, j2, r_eq)
     % J2_RATES C library j2_rates.
     % Usage: result = ricemath.orbit.j2_rates(a, e, i, mu, j2, r_eq)
     % Inputs: a, e, i, mu, j2, r_eq. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = j2_rates(a, e, i, mu, j2, r_eq)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('j2_rates', a, e, i, mu, j2, r_eq);
+    [result, err] = ricemath_orbit_call(nargout, 'j2_rates', a, e, i, mu, j2, r_eq);
 end

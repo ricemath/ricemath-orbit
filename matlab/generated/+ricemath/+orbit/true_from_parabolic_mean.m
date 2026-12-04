@@ -1,4 +1,4 @@
-function result = true_from_parabolic_mean(mean_anomaly)
+function [result, err] = true_from_parabolic_mean(mean_anomaly)
     % TRUE_FROM_PARABOLIC_MEAN C library true_from_parabolic_mean.
     % Usage: result = ricemath.orbit.true_from_parabolic_mean(mean_anomaly)
     % Inputs: mean_anomaly. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = true_from_parabolic_mean(mean_anomaly)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('true_from_parabolic_mean', mean_anomaly);
+    [result, err] = ricemath_orbit_call(nargout, 'true_from_parabolic_mean', mean_anomaly);
 end

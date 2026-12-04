@@ -1,4 +1,4 @@
-function result = radius_at_true(p, e, nu)
+function [result, err] = radius_at_true(p, e, nu)
     % RADIUS_AT_TRUE C library radius_at_true.
     % Usage: result = ricemath.orbit.radius_at_true(p, e, nu)
     % Inputs: p, e, nu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = radius_at_true(p, e, nu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('radius_at_true', p, e, nu);
+    [result, err] = ricemath_orbit_call(nargout, 'radius_at_true', p, e, nu);
 end

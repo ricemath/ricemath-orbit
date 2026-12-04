@@ -29,3 +29,20 @@
 %!            'invalid input e: must be finite, at least 0 and less than 1');
 %! end
 %! assert(caught);
+
+%!test
+%! % Given each fixture error kind, both output forms preserve the C details.
+%! test_replay('errors');
+
+%!test
+%! % Given a later broadcast error, no partial result escapes either output form.
+%! [result, err] = ricemath.orbit.true_from_eccentric([0, 0], [0, 1]);
+%! assert(isempty(result));
+%! assert(err.status, 513);
+%! assert(err.code, err.status);
+%! assert(err.set, 0);
+%! assert(~isfield(err, 'expected'));
+%! assert(~isfield(err, 'found_value'));
+%! [result, err] = ricemath.orbit.version();
+%! assert(ischar(result));
+%! assert(isempty(err));

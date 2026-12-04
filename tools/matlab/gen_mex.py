@@ -106,14 +106,14 @@ def generate() -> dict:
         table.append(binding(name, args, structs))
         params = ", ".join(arg for _, arg in args[:-2])
         files[f"+ricemath/+orbit/{name}.m"] = (
-            f"function result = {name}({params})\n    % {name.upper()} C library {name}.\n"
+            f"function [result, err] = {name}({params})\n    % {name.upper()} C library {name}.\n"
             f"    % Usage: result = ricemath.orbit.{name}({params})\n"
             f"    % Inputs: {params}. Real single/double arrays; singleton broadcasting.\n"
             "    % Units: lengths L, times t, mu L^3/t^2, angles radians, rates radians/t.\n"
             "    % Vectors: 3-by-... arrays. Struct inputs: scalar structs of arrays.\n"
             "    % Output: numeric array or struct retaining the C field names and input shape.\n"
             "    % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.\n"
-            f"    % {COPYRIGHT}\n    result = ricemath_orbit_call('{name}', {params});\nend\n")
+            f"    % {COPYRIGHT}\n    [result, err] = ricemath_orbit_call(nargout, '{name}', {params});\nend\n")
     table.append("static const Binding bindings[] = {")
     for name, args in functions.items():
         table.append(f'{{"{name}", {len(args)-2}, in_{name}, COUNT(in_{name}), '
@@ -121,8 +121,8 @@ def generate() -> dict:
     table.append("};\n")
     files["ricemath_orbit_mex_table.h"] = "\n".join(table)
     files["+ricemath/+orbit/version.m"] = (
-        "function result = version()\n    % VERSION Return the C library version.\n"
-        f"    % {COPYRIGHT}\n    result = ricemath_orbit_call('version');\nend\n")
+        "function [result, err] = version()\n    % VERSION Return the C library version.\n"
+        f"    % {COPYRIGHT}\n    [result, err] = ricemath_orbit_call(nargout, 'version');\nend\n")
     return files
 
 

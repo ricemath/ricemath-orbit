@@ -1,4 +1,4 @@
-function result = flight_path_angle(e, nu)
+function [result, err] = flight_path_angle(e, nu)
     % FLIGHT_PATH_ANGLE C library flight_path_angle.
     % Usage: result = ricemath.orbit.flight_path_angle(e, nu)
     % Inputs: e, nu. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = flight_path_angle(e, nu)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('flight_path_angle', e, nu);
+    [result, err] = ricemath_orbit_call(nargout, 'flight_path_angle', e, nu);
 end

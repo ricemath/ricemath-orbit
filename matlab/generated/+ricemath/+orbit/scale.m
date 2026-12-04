@@ -1,4 +1,4 @@
-function result = scale(s, a)
+function [result, err] = scale(s, a)
     % SCALE C library scale.
     % Usage: result = ricemath.orbit.scale(s, a)
     % Inputs: s, a. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = scale(s, a)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('scale', s, a);
+    [result, err] = ricemath_orbit_call(nargout, 'scale', s, a);
 end

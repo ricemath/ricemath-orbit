@@ -1,4 +1,4 @@
-function result = plane_change(v, angle)
+function [result, err] = plane_change(v, angle)
     % PLANE_CHANGE C library plane_change.
     % Usage: result = ricemath.orbit.plane_change(v, angle)
     % Inputs: v, angle. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = plane_change(v, angle)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('plane_change', v, angle);
+    [result, err] = ricemath_orbit_call(nargout, 'plane_change', v, angle);
 end

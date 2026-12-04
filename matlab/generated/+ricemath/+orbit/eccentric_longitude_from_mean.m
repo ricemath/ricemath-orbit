@@ -1,4 +1,4 @@
-function result = eccentric_longitude_from_mean(f, g, mean_longitude)
+function [result, err] = eccentric_longitude_from_mean(f, g, mean_longitude)
     % ECCENTRIC_LONGITUDE_FROM_MEAN C library eccentric_longitude_from_mean.
     % Usage: result = ricemath.orbit.eccentric_longitude_from_mean(f, g, mean_longitude)
     % Inputs: f, g, mean_longitude. Real single/double arrays; singleton broadcasting.
@@ -7,5 +7,5 @@ function result = eccentric_longitude_from_mean(f, g, mean_longitude)
     % Output: numeric array or struct retaining the C field names and input shape.
     % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orbit_call('eccentric_longitude_from_mean', f, g, mean_longitude);
+    [result, err] = ricemath_orbit_call(nargout, 'eccentric_longitude_from_mean', f, g, mean_longitude);
 end
