@@ -20,8 +20,16 @@ await test("four Excel functions preserve f64 bits at ordinary and boundary inpu
   const pairs = [
     [functions.true_from_eccentric, orbit.f64.trueFromEccentric.bind(orbit.f64), 0.5],
     [functions.eccentric_from_true, orbit.f64.eccentricFromTrue.bind(orbit.f64), 0.5],
-    [functions.mean_from_eccentric, orbit.f64.meanFromEccentric.bind(orbit.f64), 1 - Number.EPSILON],
-    [functions.true_from_hyperbolic, orbit.f64.trueFromHyperbolic.bind(orbit.f64), 1 + Number.EPSILON],
+    [
+      functions.mean_from_eccentric,
+      orbit.f64.meanFromEccentric.bind(orbit.f64),
+      1 - Number.EPSILON,
+    ],
+    [
+      functions.true_from_hyperbolic,
+      orbit.f64.trueFromHyperbolic.bind(orbit.f64),
+      1 + Number.EPSILON,
+    ],
   ] as const;
   for (const [excel, wrapper, e] of pairs) {
     for (const anomaly of [-20, -0, 0, 1e-12, 0.7, 20]) {
@@ -63,7 +71,9 @@ await test("Office error factory receives the mapped code and message", (): void
   assert.throws(
     (): number => functions.eccentric_from_true(0, -1),
     (error: unknown): boolean =>
-      error instanceof TypeError && error.message.startsWith("#NUM!:") && error.message.includes("(e)"),
+      error instanceof TypeError &&
+      error.message.startsWith("#NUM!:") &&
+      error.message.includes("(e)"),
   );
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
 });
