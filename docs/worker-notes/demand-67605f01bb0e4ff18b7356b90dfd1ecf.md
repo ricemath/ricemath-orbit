@@ -5,3 +5,4 @@ Inherited generator and gateway exist; initial Octave tests fail without a built
 Focused C lint found cppcheck uninitialized-output warning; initialize output pointers and add argument/shape rejection coverage.
 Octave tests pass in 1.20 seconds after replacing repeated TSV scans with targeted record matching; C output initialization removes cppcheck warning. Full gate continues.
 Full gate stopped at Go staticcheck because the default cache is read-only; rerun with cache paths under target/. No unrelated source changes.
+Generated-file tamper probe correctly fails with a unified diff and restores the generated wrapper. Test runner now prints counts and rejects files with zero runnable tests.
