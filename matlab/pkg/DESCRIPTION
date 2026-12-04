@@ -5,6 +5,7 @@ Title: Two-body orbital mechanics
 Author: Kevin J. Rice
 Maintainer: Kevin J. Rice
 Description: MATLAB and Octave functions over the RiceMath Orbit C library.
- Supports double and single precision through a prebuilt MEX gateway.+Categories: Astronomy
+ Supports double and single precision through a prebuilt MEX gateway.
+Categories: Astronomy
 Depends: octave (>= 8.0.0)
 License: MIT OR Apache-2.0

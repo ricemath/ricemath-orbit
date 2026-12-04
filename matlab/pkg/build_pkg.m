@@ -2,6 +2,14 @@ function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage a binary Octave package outside the source checkout.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    ancestor = make_absolute_filename(out_dir);
+    while ~exist(ancestor, 'dir')
+        ancestor = fileparts(ancestor);
+    end
+    ancestor = canonicalize_file_name(ancestor);
+    assert(~strcmp(ancestor, root) && ...
+           ~strncmp(ancestor, [root filesep], numel(root) + 1), ...
+           'build_pkg: output directory must be outside the checkout');
     if ~exist(out_dir, 'dir')
         mkdir(out_dir);
     end
