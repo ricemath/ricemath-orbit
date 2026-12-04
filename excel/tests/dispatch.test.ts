@@ -18,10 +18,10 @@ setEngine(orbit);
 
 await test("four Excel functions preserve f64 bits at ordinary and boundary inputs", (): void => {
   const pairs = [
-    [functions.true_from_eccentric, orbit.f64.trueFromEccentric, 0.5],
-    [functions.eccentric_from_true, orbit.f64.eccentricFromTrue, 0.5],
-    [functions.mean_from_eccentric, orbit.f64.meanFromEccentric, 1 - Number.EPSILON],
-    [functions.true_from_hyperbolic, orbit.f64.trueFromHyperbolic, 1 + Number.EPSILON],
+    [functions.true_from_eccentric, orbit.f64.trueFromEccentric.bind(orbit.f64), 0.5],
+    [functions.eccentric_from_true, orbit.f64.eccentricFromTrue.bind(orbit.f64), 0.5],
+    [functions.mean_from_eccentric, orbit.f64.meanFromEccentric.bind(orbit.f64), 1 - Number.EPSILON],
+    [functions.true_from_hyperbolic, orbit.f64.trueFromHyperbolic.bind(orbit.f64), 1 + Number.EPSILON],
   ] as const;
   for (const [excel, wrapper, e] of pairs) {
     for (const anomaly of [-20, -0, 0, 1e-12, 0.7, 20]) {
