@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_orbit.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 static Excel12Callback excel;
 typedef int32_t (*ScalarBB)(double, double, double *, rm_orbit_error_detail *);
@@ -25,10 +28,9 @@ static XLOPER12 *scalar_bb(ScalarBB function, double first, double second) {
 #undef scalar_BB
 
 static XLOPER12 string_operand(const char *text, XCHAR buffer[256]) {
-    size_t length = 0;
-    while (length < 255 && text[length] != '\0') {
-        buffer[length + 1] = (unsigned char)text[length]; ++length;
-    }
+    const size_t length = strlen(text);
+    if (length > 255) { return (XLOPER12){.val.err = xlerrValue, .xltype = xltypeErr}; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)length;
     return (XLOPER12){.val.str = buffer, .xltype = xltypeStr};
 }
@@ -52,10 +54,10 @@ static int register_bb(XLOPER12 *module, const char *procedure, const char *name
 }
 __declspec(dllexport) int __stdcall xlAutoOpen(void);
 __declspec(dllexport) int __stdcall xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action);
+__declspec(dllexport) XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action);
 int __stdcall xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    memcpy(&excel, &address, sizeof excel);
+    memcpy((void *)&excel, (const void *)&address, sizeof excel);
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
@@ -69,7 +71,7 @@ int __stdcall xlAutoOpen(void) {
     return success;
 }
 int __stdcall xlAutoClose(void) { return 1; }
-XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action) {
+XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XLOPER12 result;
     static _Thread_local XCHAR buffer[256];
     result = (XLOPER12){.val.err = xlerrValue, .xltype = xltypeErr};
