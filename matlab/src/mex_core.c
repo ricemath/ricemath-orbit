@@ -72,7 +72,7 @@ static void put_output(const mxArray *output, mwSize width, mwSize index, const 
 }
 static mxArray *run(const Binding *binding, const mxArray *const *args) {
     const mxArray *inputs[32];
-    mxArray *outputs[8];
+    mxArray *outputs[8] = {NULL};
     mwSize shape[32];
     mwSize rank = 2;
     mwSize total = 1;

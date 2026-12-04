@@ -64,3 +64,7 @@ end
 %! assert(isa(result.v, 'single'));
 %! assert(size(ricemath.orbit.stumpff_c2(zeros(0, 2))), [0, 2]);
 %! assert(ricemath.orbit.stumpff_c2(zeros(2, 1, 3)), ones(2, 1, 3) / 2);
+%! fail('ricemath.orbit.stumpff_c2(ones(2), 0)', 'too many inputs');
+%! fail('ricemath_orbit_mex(''unknown'')', 'unknown function');
+%! fail('ricemath_orbit_mex(''stumpff_c2'')', 'wrong argument count');
+%! fail('ricemath.orbit.mean_from_eccentric(ones(2), ones(3))', 'incompatible shapes');
