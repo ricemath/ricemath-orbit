@@ -51,7 +51,9 @@ end
 %! assert(ricemath.orbit.version(), version{1});
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
-%! for name = strsplit(strtrim(listing), '\n')
+%! names = strsplit(strtrim(listing), '\n');
+%! assert(sort(ricemath_orbit_mex('functions')), sort(names));
+%! for name = names
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+orbit', [name{1}, '.m']), 'file'), 2);
 %! end
 

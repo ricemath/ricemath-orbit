@@ -142,9 +142,11 @@ def main() -> int:
     for name in sorted(files.keys() | stale):
         path = DEST / name
         old, new = path.read_text() if path.exists() else "", files.get(name, "")
-        if old != new:
+        if old != new or name in stale:
             different = True
             if options.check:
+                if name in stale:
+                    print(f"stale generated file: {name}")
                 print("".join(difflib.unified_diff(old.splitlines(keepends=True),
                                                  new.splitlines(keepends=True),
                                                  fromfile=name, tofile=f"generated/{name}")))

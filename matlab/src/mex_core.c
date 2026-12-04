@@ -63,7 +63,7 @@ static mxArray *make_output(const ChannelSpec *spec, const mwSize *shape, mwSize
     for (mwSize dim = 0; dim < rank; ++dim) { dims[dim + extra] = shape[dim]; }
     return mxCreateNumericArray(rank + extra, dims, narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
 }
-static void put_output(mxArray *output, mwSize width, mwSize index, const double *out) {
+static void put_output(const mxArray *output, mwSize width, mwSize index, const double *out) {
     for (mwSize part = 0; part < width; ++part) {
         mwSize target = index * width + part;
         if (mxIsSingle(output)) { ((float *)mxGetData(output))[target] = (float)out[part]; }
