@@ -44,7 +44,10 @@ await test("every bound f64 R line matches native bits or its Excel error", (con
     const name = orbit.functionNames[Number(id)];
     assert.ok(name);
     const fn = bindings[name];
-    if (!fn) { unbound++; continue; }
+    if (!fn) {
+      unbound++;
+      continue;
+    }
     const values = numbers(input);
     let args: Argument[] = values;
     if (name === "add" || name === "sub") {
@@ -60,13 +63,18 @@ await test("every bound f64 R line matches native bits or its Excel error", (con
     } else {
       const kind = Number(status) % 256;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-      assert.throws(() => fn(...args), (error: unknown): boolean =>
-        error instanceof Error && error.message.startsWith(`${code}:`), `${name} ${label}`);
+      assert.throws(
+        () => fn(...args),
+        (error: unknown): boolean => error instanceof Error && error.message.startsWith(`${code}:`),
+        `${name} ${label}`,
+      );
     }
     seen.add(name);
     replayed++;
   }
   assert.ok(replayed > 0);
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), name);
-  context.diagnostic(`Replayed ${String(replayed)} bound f64 R lines; ${String(unbound)} unbound f64 R lines`);
+  context.diagnostic(
+    `Replayed ${String(replayed)} bound f64 R lines; ${String(unbound)} unbound f64 R lines`,
+  );
 });
