@@ -2,3 +2,4 @@ Review bloat finding: MATLAB/package files exceed the 400-line budget by 15 line
 Trim duplication within the authorized files while preserving behavior and tests.
 Run focused Octave tests, then tools/gate.sh; leave git writes to the launcher.
 Confirmed 415 includes documentation; condensed redundant prose while preserving API, commands, example and tests. Next: focused Octave checks and full gate.
+Documentation-only trim preserves example/API coverage; all focused Octave tests passed. Running the full project gate next.

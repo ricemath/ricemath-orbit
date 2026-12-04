@@ -35,12 +35,10 @@ pkg('load', 'ricemath-orbit');
 ricemath.orbit.stumpff_c2(0)
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-orbit-<version>.tar.gz` in `out_dir`,
-removing staging on completion or failure. It includes `matlab/src`, the generated
-namespace, MEX binary, DESCRIPTION, INDEX from `tools/matlab/gen_mex.py --list`, and both
-licenses. Version must match Cargo.toml; no network or checkout writes are needed.
-Installation uses Octave's normal prefix. `test_pkg.m` uses a temporary prefix and list
-in a separate Octave process, loads installed functions, uninstalls, and cleans up with `onCleanup`.
+`build_pkg(out_dir, mex_file)` returns `ricemath-orbit-<version>.tar.gz` in `out_dir` and removes staging on exit.
+It includes `matlab/src`, generated namespace, MEX binary, DESCRIPTION, INDEX from `tools/matlab/gen_mex.py --list`,
+and both licenses. Version must match Cargo.toml; no network or checkout writes are needed. Installation uses
+Octave's normal prefix; `test_pkg.m` uses a temporary prefix/list in a separate process and cleans up with `onCleanup`.
 
 ## Build with MATLAB
 
@@ -138,10 +136,9 @@ Input fields: state `r`, `v` (three components each); classical `p`, `e`, `i`, `
 C's `rm_orbit_error_kind` and `rm_orbit_error_kind_name` use the error record below
 instead of wrappers. `ricemath_orbit_mex('functions')` lists bound function names.
 
-`value = ricemath.orbit.<name>(...)` throws on a core error. With two outputs,
-`[value, err] = ricemath.orbit.<name>(...)`, success returns `err = []`; a core error
-returns `value = []` and a copied detail struct. Failed broadcasts return no partial
-result. Gateway argument/shape/type errors always throw, including with two outputs.
+`value = ricemath.orbit.<name>(...)` throws on a core error. With `[value, err] = ricemath.orbit.<name>(...)`,
+success returns `err = []`; a core error returns `value = []` and a copied detail struct. Failed broadcasts
+return no partial result. Gateway argument/shape/type errors always throw, including with two outputs.
 
 Error fields are `code`, `status`, `kind_name`, `field`, `reason`, `set`, `message`.
 `expected`, `found`, `index`, `expected_value`, `found_value` appear only when their
@@ -153,19 +150,16 @@ Messages use Rust Display wording; later calls cannot change an earlier error re
 
 ## Bits
 
-The gateway preserves C library and Rust core result bits, status and detail fields,
-with no mathematical implementation. Single inputs select single precision for the whole call.
-`test_replay.m` compares every native fixture result in both precisions, including errors,
-by bits. This contract covers numerical channels, not printed decimal representations.
+The gateway preserves C library and Rust core result bits, status and detail fields, with no mathematical implementation.
+Single inputs select single precision for the whole call. `test_replay.m` compares every native fixture result in both
+precisions, including errors, by bits. This contract covers numerical channels, not printed decimal representations.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh`. Its final success line is `GATE GREEN`.
-The gate checks generated files with `python3 -I tools/matlab/gen_mex.py --check`,
-runs miss_hit `mh_style`, `mh_lint` and `mh_metric --ci` over `matlab/`, and lints
-the C gateway with the configured GCC, clang-tidy and cppcheck steps when available.
-Use only `% mh:ignore_style -- <reason>` for a style exception or
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` for a metric exception.
+Run `nice -n 10 tools/gate.sh`; success ends with `GATE GREEN`. It checks generated files with
+`python3 -I tools/matlab/gen_mex.py --check`, runs miss_hit `mh_style`, `mh_lint`, `mh_metric --ci` on `matlab/`,
+and lints the C gateway with GCC, clang-tidy and cppcheck when available. Exceptions use only
+`% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>", "<reason>");`.
 
 The gate builds the gateway and native replay data, then runs every
 `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`. To repeat that step:
