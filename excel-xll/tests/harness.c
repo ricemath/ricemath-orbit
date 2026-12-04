@@ -16,7 +16,7 @@ typedef int (__stdcall *Lifecycle)(void);
 static unsigned registrations;
 static unsigned failures;
 static unsigned seen[55];
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
 static const char *const names[] = {
 #define UDF(name, id, shape, help, args, ...) #name,
 #include "udf_list.h"
@@ -63,6 +63,13 @@ int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *r
     check(matched == 1); result->xltype = xltypeNum; result->val.num = 1.0;
     return xlretSuccess;
 }
+static void check_coverage(void) {
+    for (size_t i = 0; i < 55; ++i) {
+        if (i >= sizeof names / sizeof names[0] || seen[i] != 1) {
+            (void)printf("Missing UDF row: rm_orbit_%s\n", replay_functions[i].name); check(0);
+        }
+    }
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -74,11 +81,7 @@ int main(int argc, char **argv) {
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
     check(registrations == 55);
-    for (size_t i = 0; i < 55; ++i) {
-        if (i >= sizeof names / sizeof names[0] || seen[i] != 1) {
-            (void)printf("Missing UDF row: rm_orbit_%s\n", replay_functions[i].name); check(0);
-        }
-    }
+    check_coverage();
     check(argc >= 3 && replay(library, argv[2]) == 0);
     typedef int32_t (*Core)(double, double, double *, rm_orbit_error_detail *);
     const Core cores[] = {rm_orbit_true_from_eccentric, rm_orbit_eccentric_from_true,
