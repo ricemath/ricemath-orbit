@@ -607,11 +607,8 @@ mod tests {
                     (midpoint, if lower & 1 == 0 { lower } else { upper }),
                     (f64::from_bits(midpoint.to_bits() + 1), upper),
                 ] {
-                    assert_eq!(<f32 as super::Wide>::arg(input).to_bits(), expected);
-                    assert_eq!(
-                        <f32 as super::Wide>::arg(-input).to_bits(),
-                        expected | 0x8000_0000
-                    );
+                    assert_eq!(<f32 as Wide>::arg(input).to_bits(), expected);
+                    assert_eq!(<f32 as Wide>::arg(-input).to_bits(), expected | 0x8000_0000);
                 }
             }
         }
@@ -636,11 +633,8 @@ mod tests {
             (f64::from_bits(0x7ff0_0000_0000_0001), 0x7fc0_0000),
             (f64::from_bits(0x7ff8_2468_a000_0000), 0x7fc1_2345),
         ] {
-            assert_eq!(<f32 as super::Wide>::arg(input).to_bits(), expected);
-            assert_eq!(
-                <f32 as super::Wide>::arg(-input).to_bits(),
-                expected | 0x8000_0000
-            );
+            assert_eq!(<f32 as Wide>::arg(input).to_bits(), expected);
+            assert_eq!(<f32 as Wide>::arg(-input).to_bits(), expected | 0x8000_0000);
         }
     }
     use super::*;
