@@ -591,6 +591,58 @@ pub extern "C" fn rm_orbit_wasm_version() -> u32 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn f32_arguments_round_midpoints_to_even() {
+        // Given adjacent finite binary32 values, when an argument is at or next
+        // to their midpoint, then conversion rounds to nearest, ties to even.
+        for exponent in 0_u32..=254 {
+            for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe] {
+                let lower = (exponent << 23) | fraction;
+                let upper = lower + 1;
+                let midpoint =
+                    (f64::from(f32::from_bits(lower)) + f64::from(f32::from_bits(upper))) * 0.5;
+                for (input, expected) in [
+                    (f64::from(f32::from_bits(lower)), lower),
+                    (f64::from_bits(midpoint.to_bits() - 1), lower),
+                    (midpoint, if lower & 1 == 0 { lower } else { upper }),
+                    (f64::from_bits(midpoint.to_bits() + 1), upper),
+                ] {
+                    assert_eq!(<f32 as super::Wide>::arg(input).to_bits(), expected);
+                    assert_eq!(
+                        <f32 as super::Wide>::arg(-input).to_bits(),
+                        expected | 0x8000_0000
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn f32_arguments_preserve_special_values_and_overflow_rounding() {
+        // Given signed zeros, tiny values, overflow boundaries and NaNs, when
+        // converted, then their binary32 encodings keep the cast behavior.
+        let overflow_midpoint = f64::from(f32::MAX) + f64::from_bits(1126_u64 << 52);
+        for (input, expected) in [
+            (0.0, 0),
+            (f64::from_bits(1), 0),
+            (f64::MIN_POSITIVE, 0),
+            (
+                f64::from_bits(overflow_midpoint.to_bits() - 1),
+                f32::MAX.to_bits(),
+            ),
+            (overflow_midpoint, f32::INFINITY.to_bits()),
+            (f64::MAX, f32::INFINITY.to_bits()),
+            (f64::INFINITY, f32::INFINITY.to_bits()),
+            (f64::from_bits(0x7ff0_0000_0000_0001), 0x7fc0_0000),
+            (f64::from_bits(0x7ff8_2468_a000_0000), 0x7fc1_2345),
+        ] {
+            assert_eq!(<f32 as super::Wide>::arg(input).to_bits(), expected);
+            assert_eq!(
+                <f32 as super::Wide>::arg(-input).to_bits(),
+                expected | 0x8000_0000
+            );
+        }
+    }
     use super::*;
 
     const MU: f64 = 398_600.0;
