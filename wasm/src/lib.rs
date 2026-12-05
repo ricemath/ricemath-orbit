@@ -58,12 +58,38 @@ impl Wide for f64 {
     }
 }
 impl Wide for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the f32 form rounds each argument"
-    )]
     fn arg(x: f64) -> Self {
-        x as f32
+        let bits = x.to_bits();
+        let sign = (bits >> 32) & 0x8000_0000;
+        let exponent = (bits >> 52) & 0x7ff;
+        let fraction = bits & 0x000f_ffff_ffff_ffff;
+        let magnitude = if exponent == 0x7ff {
+            // Preserve the representable NaN payload and quiet signaling NaNs.
+            0x7f80_0000
+                | if fraction == 0 {
+                    0
+                } else {
+                    (fraction >> 29) | 0x0040_0000
+                }
+        } else if exponent > 1150 {
+            0x7f80_0000
+        } else if exponent < 873 {
+            0
+        } else {
+            // Normal f32 values discard 29 significand bits. Subnormals discard
+            // more, down to 53 bits at the halfway point above signed zero.
+            let significand = fraction | (1_u64 << 52);
+            let shift = if exponent >= 897 { 29 } else { 926 - exponent };
+            let retained = significand >> shift;
+            let remainder = significand & ((1_u64 << shift) - 1);
+            let halfway = 1_u64 << (shift - 1);
+            let round_up = remainder > halfway || (remainder == halfway && retained & 1 != 0);
+            // A carry naturally enters the next exponent, including infinity.
+            (exponent.saturating_sub(897) << 23) + retained + u64::from(round_up)
+        };
+        // The assembled IEEE binary32 encoding occupies only the low four bytes.
+        let [a, b, c, d, _, _, _, _] = (sign | magnitude).to_le_bytes();
+        Self::from_bits(u32::from_le_bytes([a, b, c, d]))
     }
 }
 
@@ -565,6 +591,57 @@ pub extern "C" fn rm_orbit_wasm_version() -> u32 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn f32_arguments_round_midpoints_to_even() {
+        // Given adjacent finite binary32 values, when an argument is at or next
+        // to their midpoint, then conversion rounds to nearest, ties to even.
+        for exponent in 0_u32..=254 {
+            for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe, 0x007f_ffff] {
+                let lower = (exponent << 23) | fraction;
+                if lower == f32::MAX.to_bits() {
+                    continue;
+                }
+                let upper = lower + 1;
+                let midpoint = f64::midpoint(
+                    f64::from(f32::from_bits(lower)),
+                    f64::from(f32::from_bits(upper)),
+                );
+                for (input, expected) in [
+                    (f64::from(f32::from_bits(lower)), lower),
+                    (f64::from_bits(midpoint.to_bits() - 1), lower),
+                    (midpoint, if lower & 1 == 0 { lower } else { upper }),
+                    (f64::from_bits(midpoint.to_bits() + 1), upper),
+                ] {
+                    assert_eq!(<f32 as Wide>::arg(input).to_bits(), expected);
+                    assert_eq!(<f32 as Wide>::arg(-input).to_bits(), expected | 0x8000_0000);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn f32_arguments_preserve_special_values_and_overflow_rounding() {
+        // Given signed zeros, tiny values, overflow boundaries and NaNs, when
+        // converted, then their binary32 encodings keep the cast behavior.
+        let overflow_midpoint = f64::from(f32::MAX) + f64::from_bits(1126_u64 << 52);
+        for (input, expected) in [
+            (0.0, 0),
+            (f64::from_bits(1), 0),
+            (f64::MIN_POSITIVE, 0),
+            (
+                f64::from_bits(overflow_midpoint.to_bits() - 1),
+                f32::MAX.to_bits(),
+            ),
+            (overflow_midpoint, f32::INFINITY.to_bits()),
+            (f64::MAX, f32::INFINITY.to_bits()),
+            (f64::INFINITY, f32::INFINITY.to_bits()),
+            (f64::from_bits(0x7ff0_0000_0000_0001), 0x7fc0_0000),
+            (f64::from_bits(0x7ff8_2468_a000_0000), 0x7fc1_2345),
+        ] {
+            assert_eq!(<f32 as Wide>::arg(input).to_bits(), expected);
+            assert_eq!(<f32 as Wide>::arg(-input).to_bits(), expected | 0x8000_0000);
+        }
+    }
     use super::*;
 
     const MU: f64 = 398_600.0;
