@@ -58,12 +58,38 @@ impl Wide for f64 {
     }
 }
 impl Wide for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the f32 form rounds each argument"
-    )]
     fn arg(x: f64) -> Self {
-        x as f32
+        let bits = x.to_bits();
+        let sign = (bits >> 32) & 0x8000_0000;
+        let exponent = (bits >> 52) & 0x7ff;
+        let fraction = bits & 0x000f_ffff_ffff_ffff;
+        let magnitude = if exponent == 0x7ff {
+            // Preserve the representable NaN payload and quiet signaling NaNs.
+            0x7f80_0000
+                | if fraction == 0 {
+                    0
+                } else {
+                    (fraction >> 29) | 0x0040_0000
+                }
+        } else if exponent > 1150 {
+            0x7f80_0000
+        } else if exponent < 873 {
+            0
+        } else {
+            // Normal f32 values discard 29 significand bits. Subnormals discard
+            // more, down to 53 bits at the halfway point above signed zero.
+            let significand = fraction | (1_u64 << 52);
+            let shift = if exponent >= 897 { 29 } else { 926 - exponent };
+            let retained = significand >> shift;
+            let remainder = significand & ((1_u64 << shift) - 1);
+            let halfway = 1_u64 << (shift - 1);
+            let round_up = remainder > halfway || (remainder == halfway && retained & 1 != 0);
+            // A carry naturally enters the next exponent, including infinity.
+            (exponent.saturating_sub(897) << 23) + retained + u64::from(round_up)
+        };
+        // The assembled IEEE binary32 encoding occupies only the low four bytes.
+        let [a, b, c, d, _, _, _, _] = (sign | magnitude).to_le_bytes();
+        Self::from_bits(u32::from_le_bytes([a, b, c, d]))
     }
 }
 
