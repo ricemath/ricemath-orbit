@@ -596,11 +596,16 @@ mod tests {
         // Given adjacent finite binary32 values, when an argument is at or next
         // to their midpoint, then conversion rounds to nearest, ties to even.
         for exponent in 0_u32..=254 {
-            for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe] {
+            for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe, 0x007f_ffff] {
                 let lower = (exponent << 23) | fraction;
+                if lower == f32::MAX.to_bits() {
+                    continue;
+                }
                 let upper = lower + 1;
-                let midpoint =
-                    (f64::from(f32::from_bits(lower)) + f64::from(f32::from_bits(upper))) * 0.5;
+                let midpoint = f64::midpoint(
+                    f64::from(f32::from_bits(lower)),
+                    f64::from(f32::from_bits(upper)),
+                );
                 for (input, expected) in [
                     (f64::from(f32::from_bits(lower)), lower),
                     (f64::from_bits(midpoint.to_bits() - 1), lower),
