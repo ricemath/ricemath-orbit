@@ -10,3 +10,4 @@ First full gate exited 1: Octave package test failed with TMPDIR spelled inside 
 Second gate run uses the resolved temporary directory; all application sources and gate configuration remain unchanged. Awaiting Octave and Wine results.
 Recorded clean review checks in the report. Resolved-TMPDIR gate again passed Rust/C/Go/wasm/Python/Perl and is entering MATLAB; no protected path has changed.
 Resolved TMPDIR fixed Octave package staging: test_pkg.m now passes 1/1. Remaining gate stages are Excel/XLL after the complete Octave replay.
+Octave replay passed all 11,281 rows; Excel passed 71 Node tests. XLL cross build passed; XLL lint and Wine runtime remain.
