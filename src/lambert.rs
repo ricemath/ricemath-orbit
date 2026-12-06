@@ -646,4 +646,29 @@ mod mutation_tests {
             );
         }
     }
+
+    #[test]
+    fn singular_endpoints_are_never_returned() {
+        let problem = equation(1.0, f64::MAX / 16.0);
+        for revs in [1_u16, 2, 3] {
+            let n = f64::from(revs);
+            let limit = 4.0 * f64::PI * f64::PI;
+            let low = limit * n * n;
+            let high = limit * (n + 1.0) * (n + 1.0);
+            assert_eq!(
+                problem
+                    .solve_multi(u32::from(revs), false)
+                    .unwrap()
+                    .to_bits(),
+                low.to_bits() + 1
+            );
+            assert_eq!(
+                problem
+                    .solve_multi(u32::from(revs), true)
+                    .unwrap()
+                    .to_bits(),
+                high.to_bits() - 1
+            );
+        }
+    }
 }
