@@ -8,14 +8,14 @@ fn circular<T: Float>() {
         let angle = T::from(degrees) * T::PI / T::from(180);
         let (sin, cos) = (angle.sin(), angle.cos());
         for direction in [Direction::Prograde, Direction::Retrograde] {
-            let (arc, sign) = if direction == Direction::Prograde {
+            let (arc, sense) = if direction == Direction::Prograde {
                 (angle, T::ONE)
             } else {
                 (T::TAU - angle, -T::ONE)
             };
             for revs in [0_u16, 1, 2, 3, 10] {
                 let time = arc + T::from(revs) * T::TAU;
-                let expected = [T::ZERO, sign, T::ZERO, -sign * sin, sign * cos, T::ZERO];
+                let expected = [T::ZERO, sense, T::ZERO, -sense * sin, sense * cos, T::ZERO];
                 let mut best = f64::INFINITY;
                 for right in [false, true] {
                     let got = lambert_multi(
