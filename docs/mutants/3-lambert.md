@@ -49,3 +49,10 @@ These measured survivors still need a distinguishing test or a proof of equivale
 
 The remaining work is to resolve those 23 entries and finish an unrestricted scan.
 No production defect requiring a solver change was established.
+
+Focused integration tests, no_std unit tests, and workspace clippy pass; each new
+check completes in less than one second. The full gate passes through XLL build
+and lint, then Wine cannot create its server socket under read-only
+`/run/user/1000/wine`. Writable cache overrides fixed an earlier staticcheck cache
+failure, but runtime-directory overrides did not fix Wine. `GATE GREEN` was not
+reached; neither the gate nor system configuration was modified.
