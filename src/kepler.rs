@@ -465,3 +465,62 @@ pub fn true_at_time<T: Float>(p: T, e: T, nu0: T, dt: T, mu: T) -> Result<T, Err
         wrapped
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::newton;
+    use crate::error::Error;
+    use core::cell::Cell;
+
+    /// Runs `newton` on `f(x) = x - root` (derivative 1) and returns the result, the number of
+    /// evaluations and the bits of the first three points where `f` was evaluated.
+    fn run(lo: f64, hi: f64, root: f64) -> (Result<f64, Error>, usize, [u64; 3]) {
+        let count = Cell::new(0_usize);
+        let seen = Cell::new([0_u64; 3]);
+        let result = newton(
+            lo,
+            hi,
+            |x| {
+                let mut points = seen.get();
+                if let Some(slot) = points.get_mut(count.get()) {
+                    *slot = x.to_bits();
+                }
+                seen.set(points);
+                count.set(count.get() + 1);
+                x - root
+            },
+            |_| 1.0,
+        );
+        (result, count.get(), seen.get())
+    }
+
+    #[test]
+    fn newton_step_inside_the_bracket_is_taken_and_ends_on_a_zero() {
+        let (result, count, seen) = run(0.0, 3.0, 1.0);
+        assert_eq!(result.map(f64::to_bits), Ok(1.0_f64.to_bits()));
+        assert_eq!(count, 2);
+        assert_eq!(seen, [3.0_f64.to_bits(), 1.0_f64.to_bits(), 0]);
+    }
+
+    #[test]
+    fn newton_step_above_the_bracket_becomes_the_midpoint() {
+        // `f < 0` at `hi`: the bracket is `[hi, hi]`, the step goes to 5 and is replaced by 3.
+        let (result, count, _) = run(0.0, 3.0, 5.0);
+        assert_eq!(result.map(f64::to_bits), Ok(3.0_f64.to_bits()));
+        assert_eq!(count, 1);
+    }
+
+    #[test]
+    fn newton_step_below_the_bracket_becomes_the_midpoint() {
+        // The step goes to 1, below `lo = 1.5`: midpoints 2.75 and 2.125 follow.
+        let (result, _, seen) = run(1.5, 4.0, 1.0);
+        assert_eq!(
+            seen,
+            [4.0_f64, 2.75, 2.125].map(f64::to_bits)
+        );
+        let Ok(value) = result else {
+            panic!("no result");
+        };
+        assert!((value - 1.5).abs() <= 1e-12, "value {value}");
+    }
+}
