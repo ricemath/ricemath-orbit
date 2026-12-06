@@ -92,6 +92,14 @@ literal task criterion. No code, fixtures or existing plan is modified.
 Given the completed documents, when the configured tools/gate.sh runs with local TMPDIR
 and XDG_CACHE_HOME, then it must exit zero and end with GATE GREEN.
 
+Validation outcome: document structure, YAML parsing and diff whitespace checks passed.
+The exact requested gate invocation exits 1: checkout-local TMPDIR conflicts with
+matlab/tests/test_pkg.m, whose build_pkg requires temporary output outside the checkout.
+An unchanged-gate retry with dedicated external temporary storage passes that test and
+all checks through Excel and XLL build/lint, then exits 1 at Wine: its server directory
+is read-only. A writable XDG_RUNTIME_DIR did not resolve that environment restriction.
+GATE GREEN was not reached; no protected code or gate file was changed to bypass it.
+
 Ranked list, best use relative to size first; each line states the pre-start decision:
 
 1. C1 orbital_period — approve orbital_period.yaml and the positive-underflow error policy.
