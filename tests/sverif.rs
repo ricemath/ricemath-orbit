@@ -41,7 +41,7 @@ fn rows() -> Vec<Row> {
                 args: f[1..4]
                     .iter()
                     .filter(|s| **s != "-")
-                    .map(|s| s.to_string())
+                    .map(std::string::ToString::to_string)
                     .collect(),
                 o64: f[4].parse().unwrap(),
                 scale64: f[5].parse().unwrap(),
@@ -154,7 +154,7 @@ fn zero_angle_plane_change_is_zero_and_pi_is_twice_v() {
 
 #[test]
 fn hohmann_between_equal_radii_costs_nothing() {
-    let h = hohmann(7000.0_f64, 7000.0, 398_600.4418).unwrap();
+    let h = hohmann(7000.0_f64, 7000.0, 398_600.441_8).unwrap();
     assert_eq!(h.dv1, 0.0);
     assert_eq!(h.dv2, 0.0);
 }
