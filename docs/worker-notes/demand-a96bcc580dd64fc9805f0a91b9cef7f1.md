@@ -16,3 +16,4 @@ The packaging test requires tempname outside the checkout; the previous TMPDIR o
 Octave packaging also hit the shared scratch quota. Cleared only this task's obsolete Go build cache through go clean -cache (the gate uses its new target/ cache); reran the isolated packaging check.
 Isolated Octave packaging now passes after reclaiming the obsolete task cache. Final full gate is running with separate Go build storage and external test scratch; all source changes remain complete.
 Final gate passed MATLAB packaging/replay, Excel (71 tests), and XLL build/lint; Wine could not create its server under read-only /run/user/1000. Rerunning with a writable XDG_RUNTIME_DIR under ignored target/.
+The gate rerun with writable Wine runtime storage has again passed native, Go, wasm, Python, Perl and MATLAB validation; Excel/XLL are in progress. No additional source edits were needed.
