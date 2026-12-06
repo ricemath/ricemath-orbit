@@ -556,3 +556,94 @@ fn bound_geometry<T: Float>(
     let difference = value(T::TWO * (n1 / perimeter) * half_cos * n2 * half_cos)?;
     Ok((perimeter * T::HALF, difference, chord, short))
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::TimeEquation;
+    use crate::{Error, Float};
+
+    fn equation(a: f64, tof: f64) -> TimeEquation<f64> {
+        TimeEquation {
+            radii: 2.0,
+            a,
+            sqrt_mu: 1.0,
+            tof,
+            y0: 2.0 - libm::sqrt(2.0) * a,
+            short: false,
+        }
+    }
+
+    #[test]
+    fn slope_matches_independent_difference() {
+        for a in [-1.0, 0.0, 1.0] {
+            let problem = equation(a, 1.0);
+            for factor in [5.0, 8.0, 12.0, 15.0] {
+                let psi = factor * core::f64::consts::PI * core::f64::consts::PI;
+                let delta = 1e-4;
+                let difference = (problem.multi_sample(psi + delta).unwrap().1
+                    - problem.multi_sample(psi - delta).unwrap().1)
+                    / (2.0 * delta);
+                let slope = problem.slope(psi).unwrap();
+                assert!((slope - difference).abs() <= 1e-6 * slope.abs().max(1.0));
+            }
+        }
+    }
+
+    #[test]
+    fn exact_parabolic_time_does_not_select_short_coordinate() {
+        let mut problem = equation(1.0, 1.0);
+        problem.tof += problem.sample(0.0).unwrap().1;
+        assert_eq!(problem.sample(0.0).unwrap().1.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(
+            problem.coordinate(None).unwrap().to_bits(),
+            0.0_f64.to_bits()
+        );
+        assert!(!problem.short);
+    }
+
+    #[test]
+    fn minimum_time_is_included_on_both_branches() {
+        let mut problem = equation(1.0, 1.0);
+        // The same minimum applies at every target time; locate it by solving
+        // at the threshold from below, using the independently checked slope.
+        let mut lo = 4.0 * f64::PI * f64::PI;
+        let mut hi = 16.0 * f64::PI * f64::PI;
+        for _ in 0..100 {
+            let mid = lo + (hi - lo) * 0.5;
+            if mid <= lo || mid >= hi {
+                break;
+            }
+            if problem.slope(mid).unwrap() < 0.0 {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let minimum = lo + (hi - lo) * 0.5;
+        problem.tof += problem.multi_sample(minimum).unwrap().1;
+        for right in [false, true] {
+            assert_eq!(
+                problem.solve_multi(1, right).unwrap().to_bits(),
+                minimum.to_bits()
+            );
+        }
+        problem.tof = f64::from_bits(problem.tof.to_bits() - 1);
+        assert!(matches!(
+            problem.solve_multi(1, false),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    #[test]
+    fn high_revolution_limb_has_a_positive_minimum() {
+        let problem = equation(1.0, 1.0);
+        for revs in [65_536, 65_537, 131_072] {
+            assert_eq!(
+                problem.solve_multi(revs, false),
+                Err(Error::NoValue {
+                    reason: "time below multi-revolution minimum"
+                })
+            );
+        }
+    }
+}
