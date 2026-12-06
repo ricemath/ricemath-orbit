@@ -12,3 +12,4 @@ The gate stopped at Octave test_pkg.m (0/1), after all 11281 numerical replay ro
 Octave requires package staging outside the checkout. Preserved the original temporary directory and linked target/sverif-tmp to a run-specific temporary directory; retrying the isolated package test.
 The isolated package test passes with the resolved temporary path. Restarted the gate with TMPDIR resolved through target/sverif-tmp, keeping its cache local and changing no MATLAB files.
 The resolved-temp gate rerun has passed Rust, C, Go and wasm again and reached Python. Ruff remains clean after compacting the generator within the row's line budget.
+- 2026-12-06T23:41:27Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-b28f91febc6c471c95d3be4014efdf30.md, tests/sverif.rs, tools/sverif/fresh_points.py.
