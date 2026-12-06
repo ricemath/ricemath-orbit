@@ -3,3 +3,4 @@ Read repository rules and the retained report and tests before changing files.
 Resolve the reported rustfmt and clippy failures within the authorized file set.
 Run focused SVERIF tests and the gate with local temporary and cache folders.
 Corrected the redundant closure and numeric grouping; rustfmt is clean. An overqualified method path failed initially and is now corrected. All eight focused tests pass; the ignored-test run has zero tests. Restarted the full gate after that correction.
+The gate now passes Rust formatting and clippy, but exposed Python generator lint failures. Added type annotations and UTC date handling, and replaced the flagged random generator with NumPy's seeded generator. Ruff is clean; looking for local oracle packages to regenerate and check its output.
