@@ -1,0 +1,4 @@
+SVERIF-1 will derive an independent definitions-of-done checklist from permitted scope, specs, and public signatures.
+Implementation bodies, existing tests, and oracle sources will remain unread while the checklist is drafted.
+Only the checklist and these launcher-required notes will be written; the mandatory notes are an exception to the requested one-file diff.
+After drafting, document structure checks and the prescribed project gate will verify delivery.
