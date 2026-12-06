@@ -603,35 +603,37 @@ mod mutation_tests {
 
     #[test]
     fn minimum_time_is_included_on_both_branches() {
-        let mut problem = equation(1.0, 1.0);
-        // The same minimum applies at every target time; locate it by solving
-        // at the threshold from below, using the independently checked slope.
-        let mut lo = 4.0 * f64::PI * f64::PI;
-        let mut hi = 16.0 * f64::PI * f64::PI;
-        for _ in 0..100 {
-            let mid = lo + (hi - lo) * 0.5;
-            if mid <= lo || mid >= hi {
-                break;
+        for a in [-1.0, 0.0, 0.5, 1.0] {
+            let mut problem = equation(a, 1.0);
+            // The same minimum applies at every target time; locate it by solving
+            // at the threshold from below, using the independently checked slope.
+            let mut lo = 4.0 * f64::PI * f64::PI;
+            let mut hi = 16.0 * f64::PI * f64::PI;
+            for _ in 0..100 {
+                let mid = lo + (hi - lo) * 0.5;
+                if mid <= lo || mid >= hi {
+                    break;
+                }
+                if problem.slope(mid).unwrap() < 0.0 {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
             }
-            if problem.slope(mid).unwrap() < 0.0 {
-                lo = mid;
-            } else {
-                hi = mid;
+            let minimum = lo + (hi - lo) * 0.5;
+            problem.tof += problem.multi_sample(minimum).unwrap().1;
+            for right in [false, true] {
+                assert_eq!(
+                    problem.solve_multi(1, right).unwrap().to_bits(),
+                    minimum.to_bits()
+                );
             }
+            problem.tof = f64::from_bits(problem.tof.to_bits() - 1);
+            assert!(matches!(
+                problem.solve_multi(1, false),
+                Err(Error::NoValue { .. })
+            ));
         }
-        let minimum = lo + (hi - lo) * 0.5;
-        problem.tof += problem.multi_sample(minimum).unwrap().1;
-        for right in [false, true] {
-            assert_eq!(
-                problem.solve_multi(1, right).unwrap().to_bits(),
-                minimum.to_bits()
-            );
-        }
-        problem.tof = f64::from_bits(problem.tof.to_bits() - 1);
-        assert!(matches!(
-            problem.solve_multi(1, false),
-            Err(Error::NoValue { .. })
-        ));
     }
 
     #[test]
@@ -703,6 +705,12 @@ mod mutation_tests {
             y0: 2.0,
             short: false,
         };
+        assert_eq!(
+            problem.solve_multi(128, false),
+            Err(Error::NoValue {
+                reason: "time below multi-revolution minimum"
+            })
+        );
         for revs in [1 << 21, 1 << 22, u32::MAX] {
             assert_eq!(
                 problem.solve_multi(revs, false),
