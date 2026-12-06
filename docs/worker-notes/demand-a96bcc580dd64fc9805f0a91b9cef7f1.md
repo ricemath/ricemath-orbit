@@ -5,3 +5,4 @@ Strict lint reproduced; the initial run had read-only cache warnings, so the rep
 Applied parameter grouping, descriptive result names, pointer passing for replay columns, and explicit test error checks; no numerical expressions were changed. Next: focused Go tests and strict lint verification.
 Focused tests found the replay negative test intentionally suppresses invalid-input errors; it now verifies their type before suppressing them. CGO needs the C static library built by the gate; the full gate is running.
 Strict lint now reports zero findings in all ten assigned files (43 sites cleared); remaining strict findings are outside this task. Gate has passed clippy, lint baseline checks, fixture integrity and C/JS/Python/shell lint.
+Go tests pass with CGO disabled and with CGO/race enabled. The gate stopped only on staticcheck's read-only default cache; rerunning with XDG_CACHE_HOME in scratch, without changing repository configuration.
