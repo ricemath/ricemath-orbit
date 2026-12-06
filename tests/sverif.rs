@@ -11,7 +11,7 @@ use ricemath_orbit::anomaly::{
 };
 use ricemath_orbit::kepler::eccentric_from_mean;
 use ricemath_orbit::maneuver::{combined_plane_change, hohmann, plane_change};
-use ricemath_orbit::{stumpff_c2, stumpff_c3, Error, Float};
+use ricemath_orbit::{Error, Float, stumpff_c2, stumpff_c3};
 
 /// One row of the fresh file: function, inputs, and the oracle of each type.
 struct Row {
@@ -66,7 +66,9 @@ fn call<T: Float + core::str::FromStr>(name: &str, a: &[T]) -> Result<T, Error> 
         "stumpff_c3" => stumpff_c3(a[0]),
         "plane_change" => plane_change(a[0], a[1]),
         "combined_plane_change" => combined_plane_change(a[0], a[1], a[2]),
-        _ => Err(Error::NoValue { reason: "unknown function of the fresh file" }),
+        _ => Err(Error::NoValue {
+            reason: "unknown function of the fresh file",
+        }),
     }
 }
 
