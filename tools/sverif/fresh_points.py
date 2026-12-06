@@ -17,6 +17,21 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
+import types  # noqa: E402
+
+try:
+    import scipy  # noqa: F401, E402
+except ImportError:
+    # formulas.py imports scipy for its route S and route P helpers only; route O (used here)
+    # does not call it. Stub the names so the import works, and say so in the header.
+    SCIPY = "missing (route O only)"
+    _sp = types.ModuleType("scipy")
+    _sp.integrate = types.ModuleType("scipy.integrate")
+    _sp.optimize = types.ModuleType("scipy.optimize")
+    sys.modules.update({"scipy": _sp, "scipy.integrate": _sp.integrate, "scipy.optimize": _sp.optimize})
+else:
+    SCIPY = scipy.__version__
+
 import mpmath as mp  # noqa: E402
 import formulas as F  # noqa: E402
 
@@ -25,7 +40,10 @@ mp.mp.dps = 60
 
 def f32(x):
     """Round a float to float32 and back."""
-    return struct.unpack("f", struct.pack("f", x))[0]
+    try:
+        return struct.unpack("f", struct.pack("f", x))[0]
+    except OverflowError:
+        return math.copysign(math.inf, x)
 
 
 def stump(which):
@@ -145,6 +163,7 @@ def main():
     rng = random.Random(20261206)
     today = datetime.date.today().isoformat()
     print(f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} upstream {upstream}")
+    print(f"# scipy {SCIPY}")
     print("# inputs not in tests/fixtures/ after rounding to f64 and to f32; o64/o32: oracle of the inputs rounded to the type")
     print("function\ta1\ta2\ta3\to64\tscale64\to32\tscale32\tk\tupstream")
     for name, (fn, cats) in FUNCS.items():
