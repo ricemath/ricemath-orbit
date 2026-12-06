@@ -8,3 +8,4 @@ Gate passed 11,305 Python binding tests and reached Perl. Confirmed protected so
 Gate passed Perl (783 tests) and MATLAB lint; Octave package test reported 0/1 with the task-prescribed lexical TMPDIR. Awaiting gate exit before choosing a run-local environment correction.
 First full gate exited 1: Octave package test failed with TMPDIR spelled inside the checkout. Rerunning the unchanged gate with TMPDIR resolved to its existing run-local temporary directory.
 Second gate run uses the resolved temporary directory; all application sources and gate configuration remain unchanged. Awaiting Octave and Wine results.
+Recorded clean review checks in the report. Resolved-TMPDIR gate again passed Rust/C/Go/wasm/Python/Perl and is entering MATLAB; no protected path has changed.
