@@ -7,3 +7,4 @@ Read scope and all spec definitions without implementation/test bodies; found ex
 - 2026-12-06T20:32:54Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: docs/worker-notes/demand-f734a05bbd134afcaac069fcb571882d.md.
 - 2026-12-06T20:33:57Z launcher: no commit for 60 s; 246 s elapsed. Files changed so far: docs/worker-notes/demand-f734a05bbd134afcaac069fcb571882d.md.
 Drafted the D1–D7 checklist with per-spec completeness/formula checks, edge matrices, properties and base binding inventories. Disclosed that a broad signature filter exposed cgo test names/signatures only; no test bodies were read. Next: validate counts and references, then run the prescribed gate.
+Document checks passed: 114 unique numbered statements, 126 lines, populated source/check columns, all 49 spec functions named in D1. The gate is running with run-local temporary/cache folders; definitions are complete before test execution.
