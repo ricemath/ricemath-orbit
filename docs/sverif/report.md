@@ -32,6 +32,10 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 
 - Gate rerun: Rust/C/Go/wasm/Python/Perl/Octave/Excel tests and XLL build/lint pass. XLL runtime is SKIPPED: `bash tools/gate.sh` exits 1 at `XLL: UDF harness under wine`;
   Wine reports `Read-only file system` creating its server directory, even with local runtime/temp overrides.
+- This continuation repeated the gate with the resolved run-local TMPDIR: Octave package test 1/1,
+  Octave replay 11281 rows, Python 11305 tests, Perl 783 tests and Excel 71 tests pass. A separate
+  Wine harness retry with a private `target/sverif-runtime` as `XDG_RUNTIME_DIR` also exits 1 with
+  `Read-only file system`. `GATE GREEN` was not reached; the runtime check needs a writable Wine environment.
 
 ## Findings
 
