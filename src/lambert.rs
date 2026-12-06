@@ -650,23 +650,17 @@ mod mutation_tests {
     #[test]
     fn singular_endpoints_are_never_returned() {
         let problem = equation(0.0, f64::MAX / 16.0);
-        for revs in [1_u16, 2, 3] {
+        for revs in [1_u32, 2, 3, 65_536, 65_537] {
             let n = f64::from(revs);
             let limit = 4.0 * f64::PI * f64::PI;
             let low = limit * n * n;
             let high = limit * (n + 1.0) * (n + 1.0);
             assert_eq!(
-                problem
-                    .solve_multi(u32::from(revs), false)
-                    .unwrap()
-                    .to_bits(),
+                problem.solve_multi(revs, false).unwrap().to_bits(),
                 low.to_bits() + 1
             );
             assert_eq!(
-                problem
-                    .solve_multi(u32::from(revs), true)
-                    .unwrap()
-                    .to_bits(),
+                problem.solve_multi(revs, true).unwrap().to_bits(),
                 high.to_bits() - 1
             );
         }
@@ -696,6 +690,26 @@ mod mutation_tests {
                     "a {a}, coordinate {coordinate}, residual {residual}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn unrepresentable_intervals_report_the_guard() {
+        let problem = TimeEquation {
+            radii: 2.0_f32,
+            a: 0.0,
+            sqrt_mu: 1.0,
+            tof: 1.0,
+            y0: 2.0,
+            short: false,
+        };
+        for revs in [1 << 20, 1 << 21, u32::MAX] {
+            assert_eq!(
+                problem.solve_multi(revs, false),
+                Err(Error::NoValue {
+                    reason: "revolution interval is not representable"
+                })
+            );
         }
     }
 }
