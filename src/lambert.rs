@@ -703,7 +703,7 @@ mod mutation_tests {
             y0: 2.0,
             short: false,
         };
-        for revs in [1 << 20, 1 << 21, u32::MAX] {
+        for revs in [1 << 21, 1 << 22, u32::MAX] {
             assert_eq!(
                 problem.solve_multi(revs, false),
                 Err(Error::NoValue {
