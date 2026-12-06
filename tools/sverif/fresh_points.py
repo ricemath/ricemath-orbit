@@ -28,8 +28,8 @@ if importlib.util.find_spec("scipy") is None:
     SCIPY = "missing (route O only)"
     for _n in ("scipy", "scipy.integrate", "scipy.optimize"):
         sys.modules[_n] = types.ModuleType(_n)
-    setattr(sys.modules["scipy"], "integrate", sys.modules["scipy.integrate"])
-    setattr(sys.modules["scipy"], "optimize", sys.modules["scipy.optimize"])
+    vars(sys.modules["scipy"]).update(integrate=sys.modules["scipy.integrate"],
+                                      optimize=sys.modules["scipy.optimize"])
 else:
     SCIPY = importlib.import_module("scipy").__version__
 
