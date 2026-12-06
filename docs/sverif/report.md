@@ -29,10 +29,14 @@ only part of dod.md; this continuation resolves gate failures. Unchecked stateme
 - `cargo public-api`: not installed. SKIPPED. `cargo llvm-cov`: installed but not run (coverage is not
   correctness evidence). SKIPPED.
 
+- Gate rerun: Rust/C/Go/wasm/Python/Perl/Octave/Excel tests and XLL build/lint pass.
+  XLL runtime is SKIPPED: `bash tools/gate.sh` exits 1 at `XLL: UDF harness under wine`;
+  Wine reports `Read-only file system` creating its server directory, even with local runtime/temp overrides.
+
 ## Findings
 
 - F1, grade B: SKIPPED statements. Every statement marked SKIPPED in the table was not checked in this
-  session (time budget), or lacks a tool or source (upstream inventory, public-api, scipy). The binding
+  session (time budget), or lacks a tool or source (upstream inventory, public-api, scipy, Wine runtime write access). The binding
   replay tests (D5) were not read. Proof: the table below.
 
 ## Statements
@@ -44,6 +48,7 @@ only part of dod.md; this continuation resolves gate failures. Unchecked stateme
 | D2.18, D2.19, D2.20, D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18, D3.19, D3.20, D3.21, D3.22, D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D4.20, D4.21, D4.22 | SKIPPED | not checked |
 | D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13 | SKIPPED | binding replay tests not read |
 | D6.1 | SKIPPED | `check_fn_docs.py` prints ok (section check only); the read of each doc was not done |
-| D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.3, D7.4, D7.5, D7.6, D7.7, D7.8 | SKIPPED | not checked |
+| D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.3, D7.4, D7.5, D7.6, D7.7 | SKIPPED | not checked |
+| D7.8 | SKIPPED | gate reaches XLL runtime; Wine cannot create its server directory in the read-only default runtime location. TMPDIR uses the resolved run-local temporary directory because Octave package staging requires a location outside the checkout |
 
 SVERIF: B 2026-12-06 dcedaabb88be79ab9d5c328b13c6d8511dcb112e
