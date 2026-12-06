@@ -1,9 +1,6 @@
 //! SVERIF-2 checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, made by
 //! `tools/sverif/fresh_points.py`) and edge tests of statements of `docs/sverif/dod.md`.
-//!
-//! The route O rule is the one of `tests/common/mod.rs`: `|y - o| <= k * eps * scale`, and
-//! `y == o` when the scale is 0. `common::replay` reads only `tests/fixtures/`, so the rule is
-//! applied here to the fresh file.
+//! The route O bound from `tests/common/mod.rs` is applied to the fresh file here.
 
 use ricemath_orbit::anomaly::{
     eccentric_from_true, hyperbolic_from_true, mean_from_eccentric, mean_from_hyperbolic,
