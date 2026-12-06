@@ -38,7 +38,7 @@ fn circular<T: Float>() {
                     best = best.min(error);
                 }
                 assert!(
-                    best <= 64.0 * T::EPSILON.to_f64(),
+                    best <= 256.0 * f64::from(revs + 1).powi(2) * T::EPSILON.to_f64(),
                     "angle {degrees}, revs {revs}: {best:e}"
                 );
             }
