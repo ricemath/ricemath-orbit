@@ -10,3 +10,4 @@ The eight focused tests still pass after embedding the retained TSV at compile t
 Verified all 74 retained fresh rows avoid fixture input collisions for both precisions; corrected the report's row count. Go race tests pass; awaiting the remaining binding and packaging gate steps.
 Final Rust formatting and all-targets clippy checks pass. The full gate is still running Go cross builds; no protected path changed.
 Go cross builds, wasm replay (11281 rows), Python (11305 tests) and Perl (783 tests) passed. The gate is checking MATLAB/Octave and Excel next.
+The gate stopped at Octave test_pkg.m (0/1), after all 11281 numerical replay rows matched. Investigating whether its package-install test needs a writable run-local home; no MATLAB source will be changed.
