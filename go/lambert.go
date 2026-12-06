@@ -30,7 +30,7 @@ func (c *lambertChecked[T]) take(v T, err error) T {
 	return v
 }
 
-func (q *lambertEquation[T]) sample(coordinate T) (T, T) {
+func (q *lambertEquation[T]) sample(coordinate T) (radiusTerm, timeResidual T) {
 	psi := q.psi(coordinate)
 	c2, c3 := q.take(StumpffC2(psi)), q.take(StumpffC3(psi))
 	b, y := sqrt(T(2))*q.a, coordinate
@@ -64,7 +64,7 @@ func (q *lambertEquation[T]) slope(psi T) T {
 
 // bisect resolves a monotonic function to adjacent coordinates. Only time
 // roots stop at exact zero; locating the minimum keeps the derivative bracket.
-func (q *lambertEquation[T]) bisect(lo, hi T, increasing, root bool, f func(T) T) (T, T) {
+func (q *lambertEquation[T]) bisect(lo, hi T, increasing, root bool, f func(T) T) (lower, upper T) {
 	for range 300 {
 		mid := lo + T((hi-lo)*T(0.5))
 		if mid <= lo || mid >= hi || q.err != nil {
@@ -265,7 +265,7 @@ func lambertVelocities[T Float](r1, r2 [3]T, mu T, b lambertGeometry[T], psi, y 
 
 // LambertMinEnergy returns a_m=s/2 in L, t_m=a_m*sqrt(a_m/mu)*(delta+sin(delta)) in t (short direction).
 // Positions use L, mu L³/t². InvalidInputError checks r1,r2,mu; NoValueError reports collinearity/overflow.
-func LambertMinEnergy[T Float](r1, r2 [3]T, mu T, direction Direction) (T, T, error) {
+func LambertMinEnergy[T Float](r1, r2 [3]T, mu T, direction Direction) (semiMajorAxis, timeOfFlight T, err error) {
 	s, difference, chord, short, e := lambertBoundGeometry(r1, r2, mu, direction)
 	axis, e := checkedValue(s*T(0.5), e)
 	delta := 2 * atan2(sqrt(chord), sqrt(difference))
@@ -290,7 +290,7 @@ func LambertParabolicTime[T Float](r1, r2 [3]T, mu T, direction Direction) (T, e
 	return checkedValue(sqrt(T(2))*numerator/sqrt(mu)/3, e)
 }
 
-func lambertBoundGeometry[T Float](r1, r2 [3]T, mu T, d Direction) (T, T, T, bool, error) {
+func lambertBoundGeometry[T Float](r1, r2 [3]T, mu T, d Direction) (semiperimeter, semiperimeterMinusChord, chordLength T, shortDirection bool, err error) {
 	g := lambertEndpoints(r1, r2, d, 1, mu)
 	n1, n2, crNorm, product, short := g.n1, g.n2, g.crNorm, g.product, g.short
 	acuteHalf := atan2(crNorm, abs(product)) * T(0.5)

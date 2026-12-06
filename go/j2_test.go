@@ -87,7 +87,7 @@ func supplemental[T Float](t *testing.T, name string, nargs, want int, eval func
 			}
 			y = T(o + math.Remainder(float64(y)-o, 2*math.Pi))
 		}
-		failures, pe := replayCheckRow(c, r, y, e, &rep)
+		failures, pe := replayCheckRow(&c, r, y, e, &rep)
 		if pe != nil {
 			t.Fatal(pe)
 		}
