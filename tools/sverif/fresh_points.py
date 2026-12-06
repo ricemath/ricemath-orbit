@@ -1,23 +1,25 @@
 """Fresh oracle points for SVERIF-2: inputs that are not in tests/fixtures/.
 
-Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH] > tests/sverif/generated/fresh_points.tsv
+Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
+Redirect stdout to tests/sverif/generated/fresh_points.tsv.
 
 The oracle is tools/oracle/formulas.py (route O, mpmath at 60 digits). The scale of a row is
 |o| + sum |a_i do/da_i| (central differences, as in the fixtures). Inputs are drawn with a fixed
 seed; a draw that equals a fixture input after rounding to f64 or to f32 is drawn again.
 """
 
-import datetime
+import datetime as dt
 import importlib
 import importlib.util
 import math
 import pathlib
-import random
 import struct
 import sys
 import types
+from collections.abc import Callable
 
 import mpmath as mp
+import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -64,7 +66,7 @@ FUNCS = {
 }
 
 
-def f32(x):
+def f32(x: float) -> float:
     """Round a float to float32 and back."""
     try:
         return struct.unpack("f", struct.pack("f", x))[0]
@@ -72,8 +74,8 @@ def f32(x):
         return math.copysign(math.inf, x)
 
 
-def fixture_inputs():
-    """The input rows of tests/fixtures/ per function (f64 and f32 rounding), and each k."""
+def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]:
+    """Read fixture inputs rounded to both types, and each function's k."""
     seen = {}
     k = {}
     for name in ("values.tsv", "values_f32.tsv"):
@@ -86,7 +88,8 @@ def fixture_inputs():
                 cols = f
                 continue
             row = dict(zip(cols, f, strict=False))
-            args = tuple(float(row[c]) for c in cols if c[0] == "a" and c[1:].isdigit() and row[c] != "-")
+            args = tuple(float(row[c]) for c in cols
+                         if c[0] == "a" and c[1:].isdigit() and row[c] != "-")
             d = seen.setdefault(row["function"], set())
             d.add(args)
             d.add(tuple(f32(a) for a in args))
@@ -94,7 +97,7 @@ def fixture_inputs():
     return seen, k
 
 
-def scale_of(fn, args):
+def scale_of(fn: Callable[..., mp.mpf], args: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
     """|o| + sum |a_i do/da_i|, central differences of route O with relative step 1e-25."""
     o = fn(*args)
     s = abs(o)
@@ -108,17 +111,20 @@ def scale_of(fn, args):
     return o, s
 
 
-def main():
+def main() -> None:
+    """Write deterministic fresh route O rows to stdout."""
     upstream = "none"
     if "--upstream-src" in sys.argv:
         path = sys.argv[sys.argv.index("--upstream-src") + 1]
-        print(f"SKIPPED: route X from upstream code at {path}: not wired in this script", file=sys.stderr)
+        print(f"SKIPPED: route X from {path}: not wired in this script", file=sys.stderr)
     seen, kk = fixture_inputs()
-    rng = random.Random(20261206)
-    today = datetime.date.today().isoformat()
-    print(f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} upstream {upstream}")
+    rng = np.random.default_rng(20261206)
+    today = dt.datetime.now(dt.UTC).date().isoformat()
+    print(f"# generator: tools/sverif/fresh_points.py {today} "
+          f"mpmath {mp.__version__} upstream {upstream}")
     print(f"# scipy {SCIPY}; oracle digits {DIGITS}")
-    print("# inputs not in tests/fixtures/ after rounding to f64 and to f32; o64/o32: oracle of the inputs rounded to the type")
+    print("# inputs not in tests/fixtures/ after rounding to f64 and to f32; "
+          "o64/o32: oracle of the inputs rounded to the type")
     print("function\ta1\ta2\ta3\to64\tscale64\to32\tscale32\tk\tupstream")
     for name, (fn, cats) in FUNCS.items():
         for cat in cats:
