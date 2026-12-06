@@ -39,8 +39,6 @@ only part of dod.md; this continuation resolves gate failures. Unchecked stateme
   session (time budget), or lacks a tool or source (upstream inventory, public-api, scipy). The binding
   replay tests (D5) were not read. Proof: the table below.
 
-No finding of grade C, D or F: every fresh point and edge test that was run passed.
-
 ## Statements
 
 | Ids | Result | Evidence |
@@ -51,7 +49,5 @@ No finding of grade C, D or F: every fresh point and edge test that was run pass
 | D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13 | SKIPPED | binding replay tests not read |
 | D6.1 | SKIPPED | `check_fn_docs.py` prints ok (section check only); the read of each doc was not done |
 | D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.3, D7.4, D7.5, D7.6, D7.7, D7.8 | SKIPPED | not checked |
-
-Crate grade: B (the only finding is F1, grade B).
 
 SVERIF: B 2026-12-06 dcedaabb88be79ab9d5c328b13c6d8511dcb112e
