@@ -712,4 +712,12 @@ mod mutation_tests {
             );
         }
     }
+
+    #[test]
+    fn equal_endpoint_residuals_choose_the_upper_coordinate() {
+        let mut problem = equation(0.0, 1.0);
+        problem.sqrt_mu = f64::MAX;
+        let upper = 4.0 * f64::PI * f64::PI * (1.0 - f64::EPSILON);
+        assert_eq!(problem.solve().unwrap().to_bits(), upper.to_bits());
+    }
 }
