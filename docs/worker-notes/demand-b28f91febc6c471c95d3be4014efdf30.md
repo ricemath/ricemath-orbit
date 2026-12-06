@@ -11,3 +11,5 @@ Second gate run uses the resolved temporary directory; all application sources a
 Recorded clean review checks in the report. Resolved-TMPDIR gate again passed Rust/C/Go/wasm/Python/Perl and is entering MATLAB; no protected path has changed.
 Resolved TMPDIR fixed Octave package staging: test_pkg.m now passes 1/1. Remaining gate stages are Excel/XLL after the complete Octave replay.
 Octave replay passed all 11,281 rows; Excel passed 71 Node tests. XLL cross build passed; XLL lint and Wine runtime remain.
+Second gate exited 1 only at Wine: wineserver cannot create its server directory under the read-only runtime filesystem. Trying XDG_RUNTIME_DIR in target/ with private permissions; all code/lint stages passed.
+Final: resolved all four Python post-check findings; focused SVERIF tests (8), rustfmt, Clippy, Vulture, Refurb and Ruff pass. Full gate passes all stages before Wine, whose runtime directory is read-only even with run-local overrides. Report records this environmental limitation; no protected source changes.
