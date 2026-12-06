@@ -1,7 +1,7 @@
 # SVERIF-2 report: release 0.1 against docs/sverif/dod.md
 
-Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. This run had a 40-minute
-session: only part of dod.md was checked; this continuation resolves gate failures. Every statement that was not checked is SKIPPED, never yes.
+Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earlier run checked
+only part of dod.md; this continuation resolves gate failures. Unchecked statements are SKIPPED.
 
 ## What was done
 

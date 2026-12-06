@@ -22,11 +22,7 @@ struct Row {
 }
 
 fn rows() -> Vec<Row> {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/sverif/generated/fresh_points.tsv"
-    );
-    let text = std::fs::read_to_string(path).unwrap();
+    let text = include_str!("sverif/generated/fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let _columns = lines.next().unwrap();
