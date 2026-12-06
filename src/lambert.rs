@@ -671,4 +671,11 @@ mod mutation_tests {
             );
         }
     }
+
+    #[test]
+    fn zero_a_uses_the_regular_coordinate() {
+        let mut problem = equation(0.0, 0.5);
+        assert!(problem.coordinate(None).unwrap() < 0.0);
+        assert!(!problem.short);
+    }
 }
