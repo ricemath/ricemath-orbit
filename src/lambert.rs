@@ -678,4 +678,24 @@ mod mutation_tests {
         assert!(problem.coordinate(None).unwrap() < 0.0);
         assert!(!problem.short);
     }
+
+    #[test]
+    fn zero_revolution_resolves_known_time_samples() {
+        for a in [-1.0, 0.0, 1.0] {
+            for coordinate in [-30.0, -1.0, 0.0, 1.0, 10.0, 30.0] {
+                let mut problem = equation(a, 0.0);
+                let (y, time) = problem.sample(coordinate).unwrap();
+                if y <= 0.0 || time <= 0.0 {
+                    continue;
+                }
+                problem.tof = time;
+                let root = problem.coordinate(None).unwrap();
+                let (_, residual) = problem.sample(root).unwrap();
+                assert!(
+                    residual.abs() <= 4.0 * f64::EPSILON * time,
+                    "a {a}, coordinate {coordinate}, residual {residual}"
+                );
+            }
+        }
+    }
 }
