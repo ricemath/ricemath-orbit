@@ -32,7 +32,7 @@ func oddTail[T Float](x, sign T) T {
 // e is finite in [0, 1). The result is in radians and keeps the input's turns.
 // It returns an InvalidInputError for a non-finite eccentricAnomaly or an
 // invalid e, and a NoValueError for a non-finite result.
-func TrueFromEccentric[T Float](eccentricAnomaly T, e T) (T, error) {
+func TrueFromEccentric[T Float](eccentricAnomaly, e T) (T, error) {
 	if err := checkFinite("eccentric_anomaly", eccentricAnomaly); err != nil {
 		return 0, err
 	}
@@ -51,7 +51,7 @@ func TrueFromEccentric[T Float](eccentricAnomaly T, e T) (T, error) {
 // and keeps the input's turns. It returns an InvalidInputError for a
 // non-finite trueAnomaly or an invalid e, and a NoValueError for a non-finite
 // result.
-func EccentricFromTrue[T Float](trueAnomaly T, e T) (T, error) {
+func EccentricFromTrue[T Float](trueAnomaly, e T) (T, error) {
 	if err := checkFinite("true_anomaly", trueAnomaly); err != nil {
 		return 0, err
 	}
@@ -71,7 +71,7 @@ func EccentricFromTrue[T Float](trueAnomaly T, e T) (T, error) {
 // reduction. It returns an InvalidInputError for a non-finite
 // eccentricAnomaly or an invalid e, and a NoValueError for a non-finite
 // result.
-func MeanFromEccentric[T Float](eccentricAnomaly T, e T) (T, error) {
+func MeanFromEccentric[T Float](eccentricAnomaly, e T) (T, error) {
 	if err := checkFinite("eccentric_anomaly", eccentricAnomaly); err != nil {
 		return 0, err
 	}
@@ -91,7 +91,7 @@ func MeanFromEccentric[T Float](eccentricAnomaly T, e T) (T, error) {
 // radians between the asymptotes. It returns an InvalidInputError for a
 // non-finite hyperbolicAnomaly or an invalid e, and a NoValueError for a
 // non-finite result.
-func TrueFromHyperbolic[T Float](hyperbolicAnomaly T, e T) (T, error) {
+func TrueFromHyperbolic[T Float](hyperbolicAnomaly, e T) (T, error) {
 	if err := checkFinite("hyperbolic_anomaly", hyperbolicAnomaly); err != nil {
 		return 0, err
 	}
@@ -108,7 +108,7 @@ func TrueFromHyperbolic[T Float](hyperbolicAnomaly T, e T) (T, error) {
 // is dimensionless. It returns an InvalidInputError for a non-finite
 // trueAnomaly or an invalid e, and a NoValueError when |trueAnomaly| >= pi,
 // when |x| >= 1 (at or beyond an asymptote) or when the result is non-finite.
-func HyperbolicFromTrue[T Float](trueAnomaly T, e T) (T, error) {
+func HyperbolicFromTrue[T Float](trueAnomaly, e T) (T, error) {
 	if err := checkFinite("true_anomaly", trueAnomaly); err != nil {
 		return 0, err
 	}
@@ -131,7 +131,7 @@ func HyperbolicFromTrue[T Float](trueAnomaly T, e T) (T, error) {
 // dimensionless. It returns an InvalidInputError for a non-finite
 // hyperbolicAnomaly or an invalid e, and a NoValueError for a non-finite
 // result, including overflow of sinh H.
-func MeanFromHyperbolic[T Float](hyperbolicAnomaly T, e T) (T, error) {
+func MeanFromHyperbolic[T Float](hyperbolicAnomaly, e T) (T, error) {
 	if err := checkFinite("hyperbolic_anomaly", hyperbolicAnomaly); err != nil {
 		return 0, err
 	}

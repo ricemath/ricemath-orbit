@@ -15,7 +15,7 @@ func finiteHohmann[T Float](h Hohmann[T]) (Hohmann[T], error) {
 }
 
 // NewHohmann returns the two burns sqrt(mu/r) d/(1+q), d=(r2-r1)/(r1+r2), q=sqrt(2 rOther/(r1+r2)), and half-period pi a sqrt(a/mu), a=(r1+r2)/2. Radii use L, mu L³/t², burns L/t and time t. InvalidInputError names invalid positive inputs; NoValueError reports a nonfinite result.
-func NewHohmann[T Float](r1 T, r2 T, mu T) (Hohmann[T], error) {
+func NewHohmann[T Float](r1, r2, mu T) (Hohmann[T], error) {
 	if err := firstError(checkPositive("r1", r1), checkPositive("r2", r2), checkPositive("mu", mu)); err != nil {
 		return Hohmann[T]{}, err
 	}
@@ -25,7 +25,7 @@ func NewHohmann[T Float](r1 T, r2 T, mu T) (Hohmann[T], error) {
 }
 
 // Bielliptic returns the three vis-viva burns through apoapsis rb and the sum of the two half-periods. Radii use L, mu L³/t², burns L/t and time t. InvalidInputError names nonpositive inputs or rb<max(r1,r2); NoValueError reports a nonfinite result.
-func Bielliptic[T Float](r1 T, rb T, r2 T, mu T) (BiElliptic[T], error) {
+func Bielliptic[T Float](r1, rb, r2, mu T) (BiElliptic[T], error) {
 	if err := firstError(checkPositive("r1", r1), checkPositive("rb", rb), checkPositive("r2", r2), checkPositive("mu", mu)); err != nil {
 		return BiElliptic[T]{}, err
 	}
@@ -44,20 +44,20 @@ func Bielliptic[T Float](r1 T, rb T, r2 T, mu T) (BiElliptic[T], error) {
 }
 
 // PlaneChange returns 2 v sin(angle/2) in L/t for v in L/t and angle in radians. InvalidInputError reports invalid speed or angle outside [0,pi]; NoValueError reports a nonfinite result.
-func PlaneChange[T Float](v T, angle T) (T, error) {
+func PlaneChange[T Float](v, angle T) (T, error) {
 	err := firstError(checkSpeed("v", v), checkAngle(angle))
 	return checkedValue(2*v*sin(angle*.5), err)
 }
 
 // CombinedPlaneChange returns hypot(v1-v2,2 sqrt(v1 v2) sin(angle/2)) in L/t. Speeds use L/t and angle radians. InvalidInputError reports invalid speeds or angle outside [0,pi]; NoValueError reports a nonfinite result.
-func CombinedPlaneChange[T Float](v1 T, v2 T, angle T) (T, error) {
+func CombinedPlaneChange[T Float](v1, v2, angle T) (T, error) {
 	err := firstError(checkSpeed("v1", v1), checkSpeed("v2", v2), checkAngle(angle))
 	lateral := 2 * sqrt(v1*v2) * sin(angle*.5)
 	return checkedValue(hypot(v1-v2, lateral), err)
 }
 
 // DepartureDeltaV returns sqrt(vInf²+2 mu/r)-sqrt(mu/r), evaluated as a quotient, in L/t. r uses L, vInf L/t and mu L³/t². InvalidInputError names invalid inputs; NoValueError reports a nonfinite result.
-func DepartureDeltaV[T Float](r T, vInf T, mu T) (T, error) {
+func DepartureDeltaV[T Float](r, vInf, mu T) (T, error) {
 	err := firstError(checkPositive("r", r), checkSpeed("v_inf", vInf), checkPositive("mu", mu))
 	circular := sqrt(mu / r)
 	hyperbolic := hypot(vInf, sqrt(T(2))*circular)
@@ -66,7 +66,7 @@ func DepartureDeltaV[T Float](r T, vInf T, mu T) (T, error) {
 }
 
 // Phasing returns equal burn magnitudes for a circular phasing orbit, using gap=expm1(-2/3 log1p(-phase/(2 pi revs))) and dv=vc |gap|/(sqrt(1-gap)+1). r uses L, phase radians, mu L³/t²; burns use L/t and time t. InvalidInputError reports invalid arguments or nonpositive period/apsis; NoValueError reports a nonfinite result.
-func Phasing[T Float](r T, phase T, revs uint32, mu T) (Hohmann[T], error) {
+func Phasing[T Float](r, phase T, revs uint32, mu T) (Hohmann[T], error) {
 	if err := firstError(checkPositive("r", r), inputError(isFinite(phase) && float64(abs(phase)) < 2*math.Pi, "phase", "must be finite and have magnitude below 2 pi"), inputError(revs > 0, "revs", "must be greater than 0"), checkPositive("mu", mu)); err != nil {
 		return Hohmann[T]{}, err
 	}
@@ -83,7 +83,7 @@ func Phasing[T Float](r T, phase T, revs uint32, mu T) (Hohmann[T], error) {
 }
 
 // RendezvousPhaseAngle returns -pi expm1(3/2 log1p((r1-r2)/(2 r2))) in radians. Radii use L and mu L³/t². InvalidInputError names nonpositive/nonfinite inputs; NoValueError reports a nonfinite result.
-func RendezvousPhaseAngle[T Float](r1 T, r2 T, mu T) (T, error) {
+func RendezvousPhaseAngle[T Float](r1, r2, mu T) (T, error) {
 	err := firstError(checkPositive("r1", r1), checkPositive("r2", r2), checkPositive("mu", mu))
 	offset := ((r1 - r2) / r2) * .5
 	return checkedValue(-T(math.Pi)*expM1((1+.5)*ln1p(offset)), err)

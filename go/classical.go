@@ -148,7 +148,7 @@ func DelaunayToClassical[T Float](d Delaunay[T], mu T) (Classical[T], error) {
 	return Classical[T]{p, e, atan2(sine, cosine), d.H, d.G, nu}, err
 }
 
-func conicComponents[T Float](e, nu T) (T, T, error) {
+func conicComponents[T Float](e, nu T) (denominator, radialComponent T, err error) {
 	d := 1 + T(e*cos(nu))
 	if d <= 0 {
 		return 0, 0, noValue("no point of the conic at this true anomaly")

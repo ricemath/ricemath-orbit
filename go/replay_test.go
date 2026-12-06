@@ -86,7 +86,7 @@ func replayCheckError(want string, err error) string {
 
 // replayCheckRow checks one row whose result is y, err; it adds to the report
 // and returns the failure texts.
-func replayCheckRow[T Float](c replayColumns, r []string, y T, err error, rep *replayReport) ([]string, error) {
+func replayCheckRow[T Float](c *replayColumns, r []string, y T, err error, rep *replayReport) ([]string, error) {
 	if want := r[c.errorCol]; want != "-" {
 		rep.errorRows++
 		if msg := replayCheckError(want, err); msg != "" {
@@ -128,7 +128,7 @@ func replayCheckRow[T Float](c replayColumns, r []string, y T, err error, rep *r
 	return fails, nil
 }
 
-func replayArgs[T Float](c replayColumns, r []string) ([]T, error) {
+func replayArgs[T Float](c *replayColumns, r []string) ([]T, error) {
 	bits := 64
 	if is32[T]() {
 		bits = 32
@@ -169,7 +169,7 @@ func replayRows[T Float](function string, f replayFunc[T]) (replayReport, error)
 			continue
 		}
 		rep.rows++
-		args, err := replayArgs[T](c, r)
+		args, err := replayArgs[T](&c, r)
 		if err != nil {
 			return rep, err
 		}
@@ -179,7 +179,7 @@ func replayRows[T Float](function string, f replayFunc[T]) (replayReport, error)
 			option, field = "", variant
 		}
 		y, ferr := f(option, field, args)
-		fails, err := replayCheckRow(c, r, y, ferr, &rep)
+		fails, err := replayCheckRow(&c, r, y, ferr, &rep)
 		if err != nil {
 			return rep, err
 		}
@@ -236,7 +236,10 @@ func TestReplayGuardRejectsWrongResults(t *testing.T) {
 	}
 	// An error row that gets a value fails too.
 	_, err = replayRows("true_from_eccentric", func(_, _ string, a []float64) (float64, error) {
-		y, _ := TrueFromEccentric(a[0], math.Mod(a[1], 1))
+		y, conversionErr := TrueFromEccentric(a[0], math.Mod(a[1], 1))
+		if conversionErr != nil {
+			t.Fatalf("valid anomaly conversion failed: %v", conversionErr)
+		}
 		return y, nil
 	})
 	if err == nil || !strings.HasPrefix(err.Error(), "failed rows") {
