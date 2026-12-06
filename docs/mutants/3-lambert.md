@@ -9,8 +9,15 @@ representable intervals, singular endpoints, time residuals, and endpoint ties.
 cargo-mutants 27.1.0 measured all 52 supplied survivors, then rechecked the missed
 mutations after strengthening the tests: 12 caught on the first pass, 11 more on
 the second, and 2 more on the last, with no timeouts or unviable mutants.
-Both unrestricted 524-mutant scans were interrupted; no full-scan completion is
-claimed. Every scan used two workers to respect the repository CPU limit.
+Two whole-suite mutation scans were interrupted. A subsequent scan of all 524
+mutations completed using library tests and the five Lambert integration targets:
+431 caught, 27 missed, 66 unviable, and no timeouts. Its 27 misses exactly match
+the tables below. Every scan used two workers for the repository CPU limit.
+
+Reproduce that scan with:
+```sh
+CARGO_NET_OFFLINE=true nice -n 10 cargo mutants -p ricemath-orbit -f src/lambert.rs --no-shuffle -j 2 -o target/mutants-lambert-complete -- --lib --test lambert --test lambert_multi --test lambert_bounds --test mutants_1_lambert --test mutants_3_lambert
+```
 
 | Location | Mutation | Reason for equivalence |
 | --- | --- | --- |
@@ -47,7 +54,8 @@ These measured survivors still need a distinguishing test or a proof of equivale
 | `src/lambert.rs:407:68` | replace < with <= | This changes the sign guard when the multi-revolution half-angle sine is zero; reachability of that rounded equality remains unproved. |
 | `src/lambert.rs:549:31` | replace < with <= | This selects a different half-angle evaluation when the endpoint dot product is zero; the existing accuracy checks do not distinguish the rounded bits. |
 
-The remaining work is to resolve those 23 entries and finish an unrestricted scan.
+The remaining work is to resolve those 23 entries and complete mutation testing
+with the whole package test suite rather than the Lambert targets alone.
 No production defect requiring a solver change was established.
 
 Focused integration tests, no_std unit tests, and workspace clippy pass; each new
