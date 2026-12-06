@@ -25,7 +25,7 @@ These measured survivors still need a distinguishing test or a proof of equivale
 | --- | --- | --- |
 | `src/lambert.rs:54:27` | replace < with <= | This changes the hyperbolic evaluation formula at an equality boundary; agreement within tolerance does not prove identical rounded bits. |
 | `src/lambert.rs:54:47` | replace < with <= | This changes the hyperbolic evaluation formula at an equality boundary; agreement within tolerance does not prove identical rounded bits. |
-| `src/lambert.rs:121:26` | replace || with && | This changes slope bisection at stagnation or zero slope; the current minimum tests do not establish equivalence for every geometry. |
+| `src/lambert.rs:121:26` | replace `\|\|` with `&&` | This changes slope bisection at stagnation or zero slope; the current minimum tests do not establish equivalence for every geometry. |
 | `src/lambert.rs:124:33` | replace < with <= | This changes slope bisection at stagnation or zero slope; the current minimum tests do not establish equivalence for every geometry. |
 | `src/lambert.rs:150:55` | replace < with == | This changes selection between the two final branch coordinates; the current tests do not distinguish every residual tie or ordering. |
 | `src/lambert.rs:150:55` | replace < with > | This changes selection between the two final branch coordinates; the current tests do not distinguish every residual tie or ordering. |
