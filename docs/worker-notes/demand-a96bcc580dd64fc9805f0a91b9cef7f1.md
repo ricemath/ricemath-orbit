@@ -8,3 +8,5 @@ Strict lint now reports zero findings in all ten assigned files (43 sites cleare
 Go tests pass with CGO disabled and with CGO/race enabled. The gate stopped only on staticcheck's read-only default cache; rerunning with XDG_CACHE_HOME in scratch, without changing repository configuration.
 Diff review confirms production edits only change function declarations; numerical bodies are unchanged. Gate rerun passed Go lint, race tests and benchmarks with writable scratch caches.
 The second gate run stopped in Go cross-compilation with disk quota exceeded after Go lint/race/benchmarks passed. Checking available writable space before attempting the remaining validation.
+The checkout filesystem has ample space, so the gate is rerunning with temporary Go build files and the Go cache under ignored target/ to avoid the /tmp quota. No source or lint configuration changed.
+Final source review is complete and git diff --check passes. All 43 scoped strict findings are cleared; the existing baseline has no scoped entries to lower. Waiting for the gate with workspace-backed build storage.
