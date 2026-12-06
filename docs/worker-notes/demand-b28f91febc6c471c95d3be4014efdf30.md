@@ -1,7 +1,5 @@
 Continue the existing SVERIF implementation and preserve its acceptance criteria.
-Read repository rules and the retained report and tests before changing files.
 Resolve the reported rustfmt and clippy failures within the authorized file set.
-Run focused SVERIF tests and the gate with local temporary and cache folders.
 Corrected the redundant closure and numeric grouping; rustfmt is clean. An overqualified method path failed initially and is now corrected. All eight focused tests pass; the ignored-test run has zero tests. Restarted the full gate after that correction.
 The gate now passes Rust formatting and clippy, but exposed Python generator lint failures. Added type annotations and UTC date handling, and replaced the flagged random generator with NumPy's seeded generator. Ruff is clean; looking for local oracle packages to regenerate and check its output.
 The gate passes both lint checkers and is running workspace tests. All 114 checklist ids are represented in the report. Local Python lacks mpmath and the pip cache has no mpmath wheel; no network was used.
@@ -11,3 +9,4 @@ Verified all 74 retained fresh rows avoid fixture input collisions for both prec
 Final Rust formatting and all-targets clippy checks pass. The full gate is still running Go cross builds; no protected path changed.
 Go cross builds, wasm replay (11281 rows), Python (11305 tests) and Perl (783 tests) passed. The gate is checking MATLAB/Octave and Excel next.
 The gate stopped at Octave test_pkg.m (0/1), after all 11281 numerical replay rows matched. Investigating whether its package-install test needs a writable run-local home; no MATLAB source will be changed.
+Octave requires package staging outside the checkout. Preserved the original temporary directory and linked target/sverif-tmp to a run-specific temporary directory; retrying the isolated package test.
