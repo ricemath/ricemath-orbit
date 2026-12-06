@@ -26,3 +26,4 @@ Go formatting and static analysis passed; race tests and the configured benchmar
 Go pure/cgo race tests and configured benchmarks passed. Gate cross-build verification is running; no fixes or changes to the checklist were needed.
 Cross-platform gate builds remain active with no reported failure. Waiting on the required full gate rather than adding checks or reading protected source inputs.
 Cross-platform/wasm checks, 11,305 Python tests and Perl checks passed. Gate monitoring continues through MATLAB and remaining bindings; no source or checklist changes were needed.
+The gate exited 1 in MATLAB: test_pkg.m reported 0/1 passed while docs, errors, part1 and replay tests passed. This docs-only row cannot change binding tests or implementation. Rerunning the prescribed gate to distinguish a transient packaging/environment failure and capture its diagnostic; checklist stays fixed.
