@@ -8,34 +8,59 @@ seed; a draw that equals a fixture input after rounding to f64 or to f32 is draw
 """
 
 import datetime
+import importlib
+import importlib.util
 import math
 import pathlib
 import random
 import struct
 import sys
+import types
+
+import mpmath as mp
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import types  # noqa: E402
-
-try:
-    import scipy  # noqa: F401, E402
-except ImportError:
+if importlib.util.find_spec("scipy") is None:
     # formulas.py imports scipy for its route S and route P helpers only; route O (used here)
     # does not call it. Stub the names so the import works, and say so in the header.
     SCIPY = "missing (route O only)"
-    _sp = types.ModuleType("scipy")
-    _sp.integrate = types.ModuleType("scipy.integrate")
-    _sp.optimize = types.ModuleType("scipy.optimize")
-    sys.modules.update({"scipy": _sp, "scipy.integrate": _sp.integrate, "scipy.optimize": _sp.optimize})
+    for _n in ("scipy", "scipy.integrate", "scipy.optimize"):
+        sys.modules[_n] = types.ModuleType(_n)
+    setattr(sys.modules["scipy"], "integrate", sys.modules["scipy.integrate"])
+    setattr(sys.modules["scipy"], "optimize", sys.modules["scipy.optimize"])
 else:
-    SCIPY = scipy.__version__
+    SCIPY = importlib.import_module("scipy").__version__
 
-import mpmath as mp  # noqa: E402
-import formulas as F  # noqa: E402
-
+F = importlib.import_module("formulas")
 mp.mp.dps = 60
+PI = math.pi
+
+# Ranges: inside the main range, near each range end, each side of a regime change.
+ELL = [((-3.0, 3.0), (0.1, 0.9)), ((-3.1, 3.1), (0.9, 0.9999)), ((-3.1, 3.1), (1e-8, 1e-5)),
+       ((1e-6, 1e-3), (0.2, 0.8))]
+HYP = [((-3.0, 3.0), (1.1, 3.0)), ((-8.0, 8.0), (1.0001, 1.01)), ((1e-6, 1e-3), (1.5, 4.0))]
+STU = [((-30.0, 30.0),), ((-1e-3, 1e-3),), ((38.0, 39.4),), ((-200.0, -50.0),)]
+PLN = [((0.5, 12.0), (0.05, 3.0)), ((0.5, 12.0), (1e-6, 1e-3)), ((0.5, 12.0), (3.1, PI))]
+CMB = [((1.0, 9.0), (1.0, 9.0), (0.05, 3.0)), ((1.0, 9.0), (1.0, 9.0), (1e-6, 1e-3)),
+       ((1.0, 9.0), (1.0, 9.0), (3.1, PI))]
+
+FUNCS = {
+    "true_from_eccentric": (F.o_true_from_eccentric, ELL),
+    "eccentric_from_true": (F.o_eccentric_from_true, ELL),
+    "mean_from_eccentric": (F.o_mean_from_eccentric, ELL[:3]),
+    "true_from_hyperbolic": (F.o_true_from_hyperbolic, HYP),
+    "hyperbolic_from_true": (F.o_hyperbolic_from_true,
+                             [((-1.9, 1.9), (2.0, 4.0)), ((-1.0, 1.0), (1.01, 1.5)), HYP[2]]),
+    "mean_from_hyperbolic": (F.o_mean_from_hyperbolic, HYP),
+    "eccentric_from_mean": (F.o_eccentric_from_mean,
+                            [ELL[0], ((-3.1, 3.1), (0.9, 0.999)), ((1e-6, 1e-3), (0.5, 0.99))]),
+    "stumpff_c2": (lambda p: F.o_stumpff(p, 2), STU),
+    "stumpff_c3": (lambda p: F.o_stumpff(p, 3), STU),
+    "plane_change": (F.o_plane_change, PLN),
+    "combined_plane_change": (F.o_combined_plane_change, CMB),
+}
 
 
 def f32(x):
@@ -46,80 +71,8 @@ def f32(x):
         return math.copysign(math.inf, x)
 
 
-def stump(which):
-    return lambda psi: F.o_stumpff(psi, which)
-
-
-# name -> (oracle callable, categories of drawn inputs); each category is a function rng -> args.
-def ecc(rng, lo, hi):
-    return rng.uniform(lo, hi)
-
-
-FUNCS = {
-    "true_from_eccentric": (F.o_true_from_eccentric, [
-        lambda r: (r.uniform(-3.0, 3.0), r.uniform(0.1, 0.9)),
-        lambda r: (r.uniform(-3.1, 3.1), r.uniform(0.9, 0.9999)),
-        lambda r: (r.uniform(-3.1, 3.1), r.uniform(1e-8, 1e-5)),
-        lambda r: (r.uniform(1e-6, 1e-3), r.uniform(0.2, 0.8)),
-    ]),
-    "eccentric_from_true": (F.o_eccentric_from_true, [
-        lambda r: (r.uniform(-3.0, 3.0), r.uniform(0.1, 0.9)),
-        lambda r: (r.uniform(-3.1, 3.1), r.uniform(0.9, 0.9999)),
-        lambda r: (r.uniform(-3.1, 3.1), r.uniform(1e-8, 1e-5)),
-        lambda r: (r.uniform(1e-6, 1e-3), r.uniform(0.2, 0.8)),
-    ]),
-    "mean_from_eccentric": (F.o_mean_from_eccentric, [
-        lambda r: (r.uniform(-3.0, 3.0), r.uniform(0.1, 0.9)),
-        lambda r: (r.uniform(-3.1, 3.1), r.uniform(0.9, 0.9999)),
-        lambda r: (r.uniform(-3.1, 3.1), r.uniform(1e-8, 1e-5)),
-    ]),
-    "true_from_hyperbolic": (F.o_true_from_hyperbolic, [
-        lambda r: (r.uniform(-3.0, 3.0), r.uniform(1.1, 3.0)),
-        lambda r: (r.uniform(-8.0, 8.0), r.uniform(1.0001, 1.01)),
-        lambda r: (r.uniform(1e-6, 1e-3), r.uniform(1.5, 4.0)),
-    ]),
-    "hyperbolic_from_true": (F.o_hyperbolic_from_true, [
-        lambda r: (r.uniform(-1.9, 1.9), r.uniform(2.0, 4.0)),
-        lambda r: (r.uniform(-1.0, 1.0), r.uniform(1.01, 1.5)),
-        lambda r: (r.uniform(1e-6, 1e-3), r.uniform(1.5, 4.0)),
-    ]),
-    "mean_from_hyperbolic": (F.o_mean_from_hyperbolic, [
-        lambda r: (r.uniform(-3.0, 3.0), r.uniform(1.1, 3.0)),
-        lambda r: (r.uniform(-8.0, 8.0), r.uniform(1.0001, 1.01)),
-        lambda r: (r.uniform(1e-6, 1e-3), r.uniform(1.5, 4.0)),
-    ]),
-    "eccentric_from_mean": (F.o_eccentric_from_mean, [
-        lambda r: (r.uniform(-3.0, 3.0), r.uniform(0.1, 0.9)),
-        lambda r: (r.uniform(-3.1, 3.1), r.uniform(0.9, 0.999)),
-        lambda r: (r.uniform(1e-6, 1e-3), r.uniform(0.5, 0.99)),
-    ]),
-    "stumpff_c2": (stump(2), [
-        lambda r: (r.uniform(-30.0, 30.0),),
-        lambda r: (r.uniform(-1e-3, 1e-3),),
-        lambda r: (r.uniform(38.0, 39.4),),
-        lambda r: (r.uniform(-200.0, -50.0),),
-    ]),
-    "stumpff_c3": (stump(3), [
-        lambda r: (r.uniform(-30.0, 30.0),),
-        lambda r: (r.uniform(-1e-3, 1e-3),),
-        lambda r: (r.uniform(38.0, 39.4),),
-        lambda r: (r.uniform(-200.0, -50.0),),
-    ]),
-    "plane_change": (F.o_plane_change, [
-        lambda r: (r.uniform(0.5, 12.0), r.uniform(0.05, 3.0)),
-        lambda r: (r.uniform(0.5, 12.0), r.uniform(1e-6, 1e-3)),
-        lambda r: (r.uniform(0.5, 12.0), r.uniform(3.1, 3.14159)),
-    ]),
-    "combined_plane_change": (F.o_combined_plane_change, [
-        lambda r: (r.uniform(1.0, 9.0), r.uniform(1.0, 9.0), r.uniform(0.05, 3.0)),
-        lambda r: (r.uniform(1.0, 9.0), r.uniform(1.0, 9.0), r.uniform(1e-6, 1e-3)),
-        lambda r: (r.uniform(1.0, 9.0), r.uniform(1.0, 9.0), r.uniform(3.1, 3.14159)),
-    ]),
-}
-
-
 def fixture_inputs():
-    """The input rows of tests/fixtures/, as sets of float tuples (f64 and f32 rounding)."""
+    """The input rows of tests/fixtures/ per function (f64 and f32 rounding), and each k."""
     seen = {}
     k = {}
     for name in ("values.tsv", "values_f32.tsv"):
@@ -131,7 +84,7 @@ def fixture_inputs():
             if cols is None:
                 cols = f
                 continue
-            row = dict(zip(cols, f))
+            row = dict(zip(cols, f, strict=False))
             args = tuple(float(row[c]) for c in cols if c[0] == "a" and c[1:].isdigit() and row[c] != "-")
             d = seen.setdefault(row["function"], set())
             d.add(args)
@@ -170,8 +123,8 @@ def main():
         for cat in cats:
             for _ in range(2):
                 while True:
-                    args = tuple(float(repr(x)) for x in cat(rng))
-                    if tuple(args) not in seen[name] and tuple(f32(a) for a in args) not in seen[name]:
+                    args = tuple(float(repr(rng.uniform(*r))) for r in cat)
+                    if args not in seen[name] and tuple(f32(a) for a in args) not in seen[name]:
                         break
                 try:
                     o64, s64 = scale_of(fn, [mp.mpf(a) for a in args])
@@ -179,8 +132,8 @@ def main():
                 except (F.NoValueError, ValueError, ZeroDivisionError):
                     continue
                 pad = [repr(a) for a in args] + ["-"] * (3 - len(args))
-                fmt = lambda v: mp.nstr(v, 17)
-                print("\t".join([name, *pad, fmt(o64), fmt(s64), fmt(o32), fmt(s32), kk[name], "-"]))
+                vals = [mp.nstr(v, 17) for v in (o64, s64, o32, s32)]
+                print("\t".join([name, *pad, *vals, kk[name], "-"]))
 
 
 if __name__ == "__main__":

@@ -41,122 +41,29 @@ No finding of grade C, D or F: every fresh point and edge test that was run pass
 
 ## Statements
 
-| Id | Result | Evidence |
+| Ids | Result | Evidence |
 |---|---|---|
 | D1.1 | SKIPPED | spec signatures not compared; the six calls compile for f64 and f32 in tests/sverif.rs |
-| D1.2 | SKIPPED | not checked |
-| D1.3 | SKIPPED | not checked |
-| D1.4 | SKIPPED | not checked |
-| D1.5 | SKIPPED | not checked |
-| D1.6 | SKIPPED | not checked |
-| D1.7 | SKIPPED | not checked |
-| D1.8 | SKIPPED | not checked |
-| D1.9 | SKIPPED | not checked |
+| D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9 | SKIPPED | not checked |
 | D1.10 | SKIPPED | not checked; `eccentric_from_mean` compiles for f64 and f32 in tests/sverif.rs |
-| D1.11 | SKIPPED | not checked |
-| D1.12 | SKIPPED | not checked |
-| D1.13 | SKIPPED | not checked |
+| D1.11, D1.12, D1.13 | SKIPPED | not checked |
 | D1.14 | SKIPPED | not checked; `plane_change`, `combined_plane_change`, `hohmann` compile in tests/sverif.rs |
-| D1.15 | SKIPPED | not checked |
-| D1.16 | SKIPPED | not checked |
+| D1.15, D1.16 | SKIPPED | not checked |
 | D1.17 | SKIPPED | not checked; `stumpff_c2`, `stumpff_c3` compile for f64 and f32 in tests/sverif.rs |
-| D1.18 | SKIPPED | not checked |
-| D1.19 | SKIPPED | not checked |
-| D1.20 | SKIPPED | not checked |
-| D1.21 | SKIPPED | not checked |
-| D1.22 | SKIPPED | not checked |
+| D1.18, D1.19, D1.20, D1.21, D1.22 | SKIPPED | not checked |
 | D1.23 | SKIPPED | stub grep found only src/kepler.rs:519 (not inspected); tools/check_specs.py not run |
 | D1.24 | SKIPPED | no permitted upstream inventory |
 | D2.1 | yes | route O: 36 fresh rows of the six anomaly functions pass for f64 and f32; Fresh X SKIPPED (no upstream) |
-| D2.2 | SKIPPED | not checked |
-| D2.3 | SKIPPED | not checked |
-| D2.4 | SKIPPED | not checked |
-| D2.5 | SKIPPED | not checked |
-| D2.6 | SKIPPED | not checked |
-| D2.7 | SKIPPED | not checked |
-| D2.8 | SKIPPED | not checked |
-| D2.9 | SKIPPED | not checked |
+| D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9 | SKIPPED | not checked |
 | D2.10 | SKIPPED | not checked; `eccentric_from_mean` fresh rows pass (route O), the other functions of the row were not run |
-| D2.11 | SKIPPED | not checked |
-| D2.12 | SKIPPED | not checked |
-| D2.13 | SKIPPED | not checked |
+| D2.11, D2.12, D2.13 | SKIPPED | not checked |
 | D2.14 | SKIPPED | not checked; `plane_change` and `combined_plane_change` fresh rows pass, the rest of the row not run |
-| D2.15 | SKIPPED | not checked |
-| D2.16 | SKIPPED | not checked |
+| D2.15, D2.16 | SKIPPED | not checked |
 | D2.17 | SKIPPED | not checked; `stumpff_c2` and `stumpff_c3` fresh rows pass (route O) |
-| D2.18 | SKIPPED | not checked |
-| D2.19 | SKIPPED | not checked |
-| D2.20 | SKIPPED | not checked |
-| D3.1 | SKIPPED | not checked |
-| D3.2 | SKIPPED | not checked |
-| D3.3 | SKIPPED | not checked |
-| D3.4 | SKIPPED | not checked |
-| D3.5 | SKIPPED | not checked |
-| D3.6 | SKIPPED | not checked |
-| D3.7 | SKIPPED | not checked |
-| D3.8 | SKIPPED | not checked |
-| D3.9 | SKIPPED | not checked |
-| D3.10 | SKIPPED | not checked |
-| D3.11 | SKIPPED | not checked |
-| D3.12 | SKIPPED | not checked |
-| D3.13 | SKIPPED | not checked |
-| D3.14 | SKIPPED | not checked |
-| D3.15 | SKIPPED | not checked |
-| D3.16 | SKIPPED | not checked |
-| D3.17 | SKIPPED | not checked |
-| D3.18 | SKIPPED | not checked |
-| D3.19 | SKIPPED | not checked |
-| D3.20 | SKIPPED | not checked |
-| D3.21 | SKIPPED | not checked |
-| D3.22 | SKIPPED | not checked |
-| D4.1 | SKIPPED | not checked |
-| D4.2 | SKIPPED | not checked |
-| D4.3 | SKIPPED | not checked |
-| D4.4 | SKIPPED | not checked |
-| D4.5 | SKIPPED | not checked |
-| D4.6 | SKIPPED | not checked |
-| D4.7 | SKIPPED | not checked |
-| D4.8 | SKIPPED | not checked |
-| D4.9 | SKIPPED | not checked |
-| D4.10 | SKIPPED | not checked |
-| D4.11 | SKIPPED | not checked |
-| D4.12 | SKIPPED | not checked |
-| D4.13 | SKIPPED | not checked |
-| D4.14 | SKIPPED | not checked |
-| D4.15 | SKIPPED | not checked |
-| D4.16 | SKIPPED | not checked |
-| D4.17 | SKIPPED | not checked |
-| D4.18 | SKIPPED | not checked |
-| D4.19 | SKIPPED | not checked |
-| D4.20 | SKIPPED | not checked |
-| D4.21 | SKIPPED | not checked |
-| D4.22 | SKIPPED | not checked |
-| D5.1 | SKIPPED | binding replay tests not read |
-| D5.2 | SKIPPED | binding replay tests not read |
-| D5.3 | SKIPPED | binding replay tests not read |
-| D5.4 | SKIPPED | binding replay tests not read |
-| D5.5 | SKIPPED | binding replay tests not read |
-| D5.6 | SKIPPED | binding replay tests not read |
-| D5.7 | SKIPPED | binding replay tests not read |
-| D5.8 | SKIPPED | binding replay tests not read |
-| D5.9 | SKIPPED | binding replay tests not read |
-| D5.10 | SKIPPED | binding replay tests not read |
-| D5.11 | SKIPPED | binding replay tests not read |
-| D5.12 | SKIPPED | binding replay tests not read |
-| D5.13 | SKIPPED | binding replay tests not read |
+| D2.18, D2.19, D2.20, D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18, D3.19, D3.20, D3.21, D3.22, D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D4.20, D4.21, D4.22 | SKIPPED | not checked |
+| D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13 | SKIPPED | binding replay tests not read |
 | D6.1 | SKIPPED | `check_fn_docs.py` prints ok (section check only); the read of each doc was not done |
-| D6.2 | SKIPPED | not checked |
-| D6.3 | SKIPPED | not checked |
-| D6.4 | SKIPPED | not checked |
-| D6.5 | SKIPPED | not checked |
-| D7.1 | SKIPPED | not checked |
-| D7.2 | SKIPPED | not checked |
-| D7.3 | SKIPPED | not checked |
-| D7.4 | SKIPPED | not checked |
-| D7.5 | SKIPPED | not checked |
-| D7.6 | SKIPPED | not checked |
-| D7.7 | SKIPPED | not checked |
-| D7.8 | SKIPPED | not checked |
+| D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.3, D7.4, D7.5, D7.6, D7.7, D7.8 | SKIPPED | not checked |
 
 Crate grade: B (the only finding is F1, grade B).
 
