@@ -36,7 +36,7 @@ else:
     SCIPY = importlib.import_module("scipy").__version__
 
 F = importlib.import_module("formulas")
-mp.mp.dps = DIGITS = 60
+DIGITS = 60
 
 # Ranges: inside the main range, near each range end, each side of a regime change.
 ELL = [((-3.0, 3.0), (0.1, 0.9)), ((-3.1, 3.1), (0.9, 0.9999)), ((-3.1, 3.1), (1e-8, 1e-5)),
@@ -101,8 +101,8 @@ def scale_of(fn: Callable[..., mp.mpf], args: list[mp.mpf]) -> tuple[mp.mpf, mp.
     s = abs(o)
     for i, a in enumerate(args):
         h = max(abs(a), mp.mpf(1)) * mp.mpf(10) ** -25
-        up = list(args)
-        dn = list(args)
+        up = args.copy()
+        dn = args.copy()
         up[i] = a + h
         dn[i] = a - h
         s += abs(a * (fn(*up) - fn(*dn)) / (2 * h))
@@ -138,8 +138,9 @@ def main() -> None:
                     continue
                 pad = [repr(a) for a in args] + ["-"] * (3 - len(args))
                 vals = [mp.nstr(v, 17) for v in (o64, s64, o32, s32)]
-                print("\t".join([name, *pad, *vals, str(kk[name]), "-"]))
+                print("\t".join([name, *pad, *vals, kk[name], "-"]))
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(DIGITS):
+        main()
