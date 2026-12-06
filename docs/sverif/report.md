@@ -5,7 +5,7 @@ only part of dod.md; this continuation resolves gate failures. Unchecked stateme
 
 ## What was done
 
-- `tools/sverif/fresh_points.py` made `tests/sverif/generated/fresh_points.tsv`: 75 rows for 11
+- `tools/sverif/fresh_points.py` made `tests/sverif/generated/fresh_points.tsv`: 74 rows for 11
   scalar functions (6 anomaly conversions, `eccentric_from_mean`, `stumpff_c2`, `stumpff_c3`,
   `plane_change`, `combined_plane_change`). Inputs are in the main range, near the ends of the ranges
   (e near 1e-8 and near 1, E near pi, psi near 4 pi^2 and below -50, angle near 0 and pi) and on both sides of
