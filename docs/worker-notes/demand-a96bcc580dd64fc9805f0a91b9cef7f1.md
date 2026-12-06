@@ -14,3 +14,4 @@ Workspace-backed build storage resolved the quota failure. Gate passed Go cross-
 Gate stopped at the existing Octave test_pkg.m packaging test (0/1), while all 11281 Octave replay rows and status checks had zero differences. Inspecting that test to identify an environment-only validation route; no MATLAB source changes are authorized.
 The packaging test requires tempname outside the checkout; the previous TMPDIR override violated that requirement. Keeping only Go build/cache overrides inside target/ and restoring general TMPDIR=/tmp for the final gate.
 Octave packaging also hit the shared scratch quota. Cleared only this task's obsolete Go build cache through go clean -cache (the gate uses its new target/ cache); reran the isolated packaging check.
+Isolated Octave packaging now passes after reclaiming the obsolete task cache. Final full gate is running with separate Go build storage and external test scratch; all source changes remain complete.
