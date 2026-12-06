@@ -24,7 +24,7 @@ func checkedValue[T Float](v T, err error) (T, error) {
 	return value(v)
 }
 
-func j2Factors[T Float](a, e, mu, j2, rEq T) (T, T, T) {
+func j2Factors[T Float](a, e, mu, j2, rEq T) (meanMotion, factor, eta T) {
 	n := sqrt(mu/a) / a
 	q := rEq / (a * (1 - e) * (1 + e))
 	return n, 3 * n * j2 * q * q / 2, sqrt((1 - e) * (1 + e))
@@ -50,7 +50,7 @@ func finiteResults[T Float](vs ...T) error {
 }
 
 // NewJ2Rates returns (-K cos i, K(5 cos²i-1)/2, n+K eta(3 cos²i-1)/2) in radians/t, with n=sqrt(mu/a)/a, eta=sqrt(1-e²), K=3 n j2 (rEq/p)²/2. Lengths use L and mu uses L³/t². InvalidInputError names the first invalid argument; NoValueError reports a nonfinite rate.
-func NewJ2Rates[T Float](a T, e T, i T, mu T, j2 T, rEq T) (J2Rates[T], error) {
+func NewJ2Rates[T Float](a, e, i, mu, j2, rEq T) (J2Rates[T], error) {
 	if err := firstError(checkPositive("a", a), checkEllipticE(e), checkInclination(i), checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq)); err != nil {
 		return J2Rates[T]{}, err
 	}
@@ -61,7 +61,7 @@ func NewJ2Rates[T Float](a T, e T, i T, mu T, j2 T, rEq T) (J2Rates[T], error) {
 }
 
 // SunSynchronousInclination returns acos(-raanDot/K) in radians, using the NewJ2Rates factor K and units. InvalidInputError names invalid arguments; NoValueError reports zero K, an unattainable rate, or a nonfinite result.
-func SunSynchronousInclination[T Float](a T, e T, raanDot T, mu T, j2 T, rEq T) (T, error) {
+func SunSynchronousInclination[T Float](a, e, raanDot, mu, j2, rEq T) (T, error) {
 	if err := firstError(checkPositive("a", a), checkEllipticE(e), checkFinite("raan_dot", raanDot), checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq)); err != nil {
 		return 0, err
 	}
@@ -77,19 +77,19 @@ func SunSynchronousInclination[T Float](a T, e T, raanDot T, mu T, j2 T, rEq T) 
 }
 
 // NodalPeriod returns 2 pi/(meanAnomalyDot+argpDot) in t, with NewJ2Rates units and InvalidInputError checks. NoValueError reports a nonpositive argument-of-latitude rate or a nonfinite result.
-func NodalPeriod[T Float](a T, e T, i T, mu T, j2 T, rEq T) (T, error) {
+func NodalPeriod[T Float](a, e, i, mu, j2, rEq T) (T, error) {
 	r, err := NewJ2Rates(a, e, i, mu, j2, rEq)
 	return ratePeriod(r.MeanAnomalyDot+r.ArgpDot, err, "the rate of the argument of latitude is not positive")
 }
 
 // ApsidalPeriod returns 2 pi/|argpDot| in t, with NewJ2Rates units and InvalidInputError checks. NoValueError reports zero rotation or a nonfinite result.
-func ApsidalPeriod[T Float](a T, e T, i T, mu T, j2 T, rEq T) (T, error) {
+func ApsidalPeriod[T Float](a, e, i, mu, j2, rEq T) (T, error) {
 	r, err := NewJ2Rates(a, e, i, mu, j2, rEq)
 	return ratePeriod(abs(r.ArgpDot), err, "the periapsis does not turn")
 }
 
 // SunSynchronousSemiMajorAxis returns (-3 sqrt(mu) j2 rEq² cos(i)/ (2 (1-e²)² raanDot))^(2/7) in L; rates use radians/t and mu uses L³/t². InvalidInputError names the first invalid argument; NoValueError reports zero raanDot, a nonpositive power base, or a nonfinite result.
-func SunSynchronousSemiMajorAxis[T Float](e T, i T, raanDot T, mu T, j2 T, rEq T) (T, error) {
+func SunSynchronousSemiMajorAxis[T Float](e, i, raanDot, mu, j2, rEq T) (T, error) {
 	if err := firstError(checkEllipticE(e), checkInclination(i), checkFinite("raan_dot", raanDot), checkPositive("mu", mu), checkFinite("j2", j2), checkPositive("r_eq", rEq)); err != nil {
 		return 0, err
 	}

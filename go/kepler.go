@@ -41,7 +41,7 @@ func keplerResidual[T Float](m, e T, forward func(T, T) (T, error)) func(T) T {
 }
 
 // EccentricFromMean solves M=E-e sin E by safeguarded Newton iteration, retaining turns. Angles use radians; e is in [0,1). InvalidInputError names invalid arguments, NoConvergenceError reports the step limit, and NoValueError reports a nonfinite result.
-func EccentricFromMean[T Float](meanAnomaly T, e T) (T, error) {
+func EccentricFromMean[T Float](meanAnomaly, e T) (T, error) {
 	if err := firstError(checkFinite("mean_anomaly", meanAnomaly), checkEllipticE(e)); err != nil {
 		return 0, err
 	}
@@ -72,7 +72,7 @@ func EccentricFromMean[T Float](meanAnomaly T, e T) (T, error) {
 }
 
 // HyperbolicFromMean solves M=e sinh H-H by safeguarded Newton iteration. M and H are dimensionless; e>1. InvalidInputError names invalid arguments, NoConvergenceError reports the step limit, and NoValueError a nonfinite result.
-func HyperbolicFromMean[T Float](meanAnomaly T, e T) (T, error) {
+func HyperbolicFromMean[T Float](meanAnomaly, e T) (T, error) {
 	if err := firstError(checkFinite("mean_anomaly", meanAnomaly), checkHyperbolicE(e)); err != nil {
 		return 0, err
 	}
@@ -112,7 +112,7 @@ func ParabolicMeanFromTrue[T Float](trueAnomaly T) (T, error) {
 }
 
 // TrueFromMean solves the elliptic, Barker, or hyperbolic equation according to e and converts to true anomaly in radians. M is radians for an ellipse and dimensionless otherwise. InvalidInputError names invalid arguments; NoConvergenceError reports iteration failure, NoValueError a nonfinite result.
-func TrueFromMean[T Float](meanAnomaly T, e T) (T, error) {
+func TrueFromMean[T Float](meanAnomaly, e T) (T, error) {
 	if err := firstError(checkFinite("mean_anomaly", meanAnomaly), checkSpeed("e", e)); err != nil {
 		return 0, err
 	}
@@ -134,7 +134,7 @@ func composeAnomaly[T Float](x, e T, first, second func(T, T) (T, error)) (T, er
 	return second(v, e)
 }
 
-func meanAndMotion[T Float](p, e, nu, mu T) (T, T, error) {
+func meanAndMotion[T Float](p, e, nu, mu T) (meanAnomaly, meanMotion T, err error) {
 	p3 := p * p * p
 	if e == 1 {
 		n := 2 * sqrt(mu/p3)
@@ -153,7 +153,7 @@ func meanAndMotion[T Float](p, e, nu, mu T) (T, T, error) {
 }
 
 // TimeOfFlight returns (M2-M1)/n in t, reduced to [0,period) for an ellipse. p uses L, e is dimensionless, nu1/nu2 radians, and mu L³/t². InvalidInputError checks p,e,mu,nu1,nu2 in that order; NoValueError reports an unreachable anomaly or nonfinite arithmetic.
-func TimeOfFlight[T Float](p T, e T, nu1 T, nu2 T, mu T) (T, error) {
+func TimeOfFlight[T Float](p, e, nu1, nu2, mu T) (T, error) {
 	if err := firstError(firstError(inputError(isFinite(p) && p > 0, "p", "must be finite and positive"), checkSpeed("e", e), inputError(isFinite(mu) && mu > 0, "mu", "must be finite and positive")), checkFinite("nu1", nu1), checkFinite("nu2", nu2)); err != nil {
 		return 0, err
 	}
@@ -173,7 +173,7 @@ func TimeOfFlight[T Float](p T, e T, nu1 T, nu2 T, mu T) (T, error) {
 }
 
 // TrueAtTime solves M=M0+n dt and returns true anomaly in (-pi,pi] radians. p uses L, dt t and mu L³/t². InvalidInputError checks p,e,mu,nu0,dt; NoValueError reports unreachable/nonfinite values and NoConvergenceError reports the Kepler iteration limit.
-func TrueAtTime[T Float](p T, e T, nu0 T, dt T, mu T) (T, error) {
+func TrueAtTime[T Float](p, e, nu0, dt, mu T) (T, error) {
 	if err := firstError(firstError(inputError(isFinite(p) && p > 0, "p", "must be finite and positive"), checkSpeed("e", e), inputError(isFinite(mu) && mu > 0, "mu", "must be finite and positive")), checkFinite("nu0", nu0), checkFinite("dt", dt)); err != nil {
 		return 0, err
 	}
