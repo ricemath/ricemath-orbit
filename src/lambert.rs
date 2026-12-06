@@ -649,7 +649,7 @@ mod mutation_tests {
 
     #[test]
     fn singular_endpoints_are_never_returned() {
-        let problem = equation(1.0, f64::MAX / 16.0);
+        let problem = equation(0.0, f64::MAX / 16.0);
         for revs in [1_u16, 2, 3] {
             let n = f64::from(revs);
             let limit = 4.0 * f64::PI * f64::PI;
