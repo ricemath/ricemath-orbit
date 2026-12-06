@@ -1,0 +1,26 @@
+name: orbital_period
+module: kepler
+status: proposed
+row: proposed-orbital-period
+functions: [orbital_period]
+signatures: |
+  pub fn orbital_period<T: Float>(a: T, mu: T) -> Result<T, Error>
+summary: "Elliptic Kepler period from semi-major axis; output in input time units"
+fixture: "PENDING generator-owned tests/data/orbital_period.tsv and orbital_period_f32.tsv"
+formula: "period = 2 pi sqrt(a^3/mu); implement scaled products/ratios so intermediate a^3 need not be representable"
+range_note: "Finite a > 0 then finite mu > 0, validated in argument order. InvalidInput names a or mu. NoValue if the positive result overflows or rounds to zero; representable positive subnormals remain valid. General algorithm computes in caller type through Float/libm. No eccentricity input: this period applies only to elliptic motion."
+citations:
+  - source: "Repository two-body relations: PLAN.md scope/C2 and spec/maneuver.yaml formula; no external source text read"
+    locator: "spec/maneuver.yaml: formula"
+    read: direct
+validation:
+  - route: O
+    what: "Given separately rounded f32/f64 inputs, when generator-owned 60-digit mpmath Kepler-law fixtures replay, then period meets 32 eps C13 condition bounds; include broad exponents, subnormals, overflow and invalid arguments."
+    test: tests/orbital_period.rs
+  - route: X
+    what: "Given retained finite points, when independent numpy float64 powers evaluate Kepler's law, then X is within 1e-6 condition scale of O; omit unrepresentable X intermediates with a recorded reason."
+    test: tests/orbital_period.rs
+  - route: P
+    what: "Given circular states and scaled units, when advanced by the period or rescaled consistently, then propagation closes and period transforms as time within accumulated C13 bounds; equal length/mu scaling identities and argument-order errors also hold. Each test under one minute."
+    test: tests/orbital_period.rs
+types: [f32, f64]

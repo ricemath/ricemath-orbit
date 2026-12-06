@@ -1,0 +1,26 @@
+name: specific_energy
+module: classical
+status: proposed
+row: proposed-specific-energy
+functions: [specific_energy]
+signatures: |
+  pub fn specific_energy<T: Float>(state: State<T>, mu: T) -> Result<T, Error>
+summary: "Specific two-body mechanical energy of a Cartesian state, in L^2/t^2"
+fixture: "PENDING generator-owned tests/data/specific_energy.tsv and specific_energy_f32.tsv"
+formula: "energy = dot(v,v)/2 - mu/norm(r); use scaled norm and exponent-balanced kinetic/potential evaluation, without fused multiply-add"
+range_note: "Check state.r components and nonzero position, state.v components, then finite mu > 0. InvalidInput names r, v or mu. Radial states and zero speed are valid; zero angular momentum is not an exclusion. Return NoValue for unrepresentable output. Cancellation near escape uses absolute condition bounds, not a relative-to-energy bound. Caller-type Float operations and fixed summation order; no promotion policy from an empirical coefficient formula applies."
+citations:
+  - source: "Repository two-body energy conservation requirement and classical conic relation; no external source text read"
+    locator: "PLAN.md: Sources and validation routes, P; docs/sverif/dod.md: D4.7"
+    read: direct
+validation:
+  - route: O
+    what: "Given separately rounded state components and mu, when independent mpmath Cartesian-energy fixtures replay at 60 digits, then energy meets 32 eps C13 scales; include bound/unbound/near-zero energy, radial states, broad exponents and invalid fields."
+    test: tests/specific_energy.rs
+  - route: X
+    what: "Given retained points, when numpy float64 independently computes kinetic energy and potential, then X agrees with O within 1e-6 condition scale; record X intermediate range exclusions."
+    test: tests/specific_energy.rs
+  - route: P
+    what: "Given valid states, when propagated, velocity-reversed, rotated or consistently rescaled, then energy is conserved, reversal/rotation invariant and scales as L^2/t^2 within accumulated bounds; classical energy agrees with -mu*(1-e^2)/(2p). Test first-invalid-field errors. Each test under one minute."
+    test: tests/specific_energy.rs
+types: [f32, f64]

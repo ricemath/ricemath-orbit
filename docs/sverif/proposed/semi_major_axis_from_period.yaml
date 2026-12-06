@@ -1,0 +1,26 @@
+name: semi_major_axis_from_period
+module: kepler
+status: proposed
+row: proposed-semi-major-axis-from-period
+functions: [semi_major_axis_from_period]
+signatures: |
+  pub fn semi_major_axis_from_period<T: Float>(period: T, mu: T) -> Result<T, Error>
+summary: "Elliptic semi-major axis from a chosen orbital period; output in input length units"
+fixture: "PENDING generator-owned tests/data/semi_major_axis_from_period.tsv and semi_major_axis_from_period_f32.tsv"
+formula: "a = cbrt(mu (period/(2 pi))^2); scale products and cube root to avoid intermediate overflow/underflow"
+range_note: "Validate finite period > 0 then finite mu > 0. InvalidInput names period or mu. NoValue for an unrepresentable positive result, including rounded zero; representable positive subnormals accepted. Float/libm operations use caller type. Only elliptic two-body periods are represented."
+citations:
+  - source: "Repository Kepler period relation: spec/maneuver.yaml formula, algebraically inverted here; no external source text read"
+    locator: "spec/maneuver.yaml: formula"
+    read: direct
+validation:
+  - route: O
+    what: "Given inputs rounded independently for each type, when 60-digit mpmath inverse-law fixtures replay, then a meets 32 eps C13 scales; include extreme exponent balances and positive output underflow/overflow."
+    test: tests/semi_major_axis_from_period.rs
+  - route: X
+    what: "Given retained finite points, when independent numpy float64 powers evaluate the inverse relation, then X agrees with O within 1e-6 condition scale; record excluded X range failures."
+    test: tests/semi_major_axis_from_period.rs
+  - route: P
+    what: "Given representable ellipses, when a is put back into the Kepler period relation, then the selected period returns within accumulated bounds; unit scaling, monotonicity in period and mu, nonfinite inputs and first-invalid-argument checks hold. Each test under one minute."
+    test: tests/semi_major_axis_from_period.rs
+types: [f32, f64]
