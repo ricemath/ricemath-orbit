@@ -15,3 +15,4 @@ The resolved-temp gate rerun has passed Rust, C, Go and wasm again and reached P
 - 2026-12-06T23:41:27Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-b28f91febc6c471c95d3be4014efdf30.md, tests/sverif.rs, tools/sverif/fresh_points.py.
 The full rerun now passes Octave test_pkg.m (1/1) with the resolved run-local temporary path. Waiting for the remaining Excel checks and final gate result.
 Octave package and replay checks and all 71 Excel Node tests passed. The gate reached Windows XLL build and lint; the ignored SVERIF run again found zero tests.
+The gate reached XLL runtime replay but Wine could not create its server directory in the read-only default runtime directory. Retrying with a run-local XDG_RUNTIME_DIR; this requires no source change.
