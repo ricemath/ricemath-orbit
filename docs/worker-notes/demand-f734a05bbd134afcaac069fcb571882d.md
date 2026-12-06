@@ -28,3 +28,4 @@ Cross-platform gate builds remain active with no reported failure. Waiting on th
 Cross-platform/wasm checks, 11,305 Python tests and Perl checks passed. Gate monitoring continues through MATLAB and remaining bindings; no source or checklist changes were needed.
 The gate exited 1 in MATLAB: test_pkg.m reported 0/1 passed while docs, errors, part1 and replay tests passed. This docs-only row cannot change binding tests or implementation. Rerunning the prescribed gate to distinguish a transient packaging/environment failure and capture its diagnostic; checklist stays fixed.
 The diagnostic gate rerun is in progress using the same local temporary/cache folders. The previous failure is isolated to MATLAB packaging; document criteria and protected files remain unchanged.
+The diagnostic gate rerun is in progress using the same local temporary/cache folders. The previous failure is isolated to MATLAB packaging; document criteria and protected files remain unchanged.
