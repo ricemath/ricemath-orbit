@@ -41,7 +41,7 @@ fn rows() -> Vec<Row> {
                 args: f[1..4]
                     .iter()
                     .filter(|s| **s != "-")
-                    .map(std::string::ToString::to_string)
+                    .map(ToString::to_string)
                     .collect(),
                 o64: f[4].parse().unwrap(),
                 scale64: f[5].parse().unwrap(),
