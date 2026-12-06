@@ -3,3 +3,4 @@ I will preserve public signatures and arithmetic order while fixing the reported
 I will run focused Go tests and the declared project gate, and record any limitations.
 Strict lint reproduced; the initial run had read-only cache warnings, so the repeat uses a scratch cache. The baseline already contains no Go entries; fixes will preserve it.
 Applied parameter grouping, descriptive result names, pointer passing for replay columns, and explicit test error checks; no numerical expressions were changed. Next: focused Go tests and strict lint verification.
+Focused tests found the replay negative test intentionally suppresses invalid-input errors; it now verifies their type before suppressing them. CGO needs the C static library built by the gate; the full gate is running.

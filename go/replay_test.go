@@ -237,8 +237,10 @@ func TestReplayGuardRejectsWrongResults(t *testing.T) {
 	// An error row that gets a value fails too.
 	_, err = replayRows("true_from_eccentric", func(_, _ string, a []float64) (float64, error) {
 		y, conversionErr := TrueFromEccentric(a[0], math.Mod(a[1], 1))
-		if conversionErr != nil {
-			t.Fatalf("valid anomaly conversion failed: %v", conversionErr)
+		// Deliberately suppress invalid-input errors to test the replay guard.
+		var invalidInput *InvalidInputError
+		if conversionErr != nil && !errors.As(conversionErr, &invalidInput) {
+			t.Fatalf("unexpected anomaly conversion error: %v", conversionErr)
 		}
 		return y, nil
 	})

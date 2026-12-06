@@ -74,7 +74,7 @@ func orbitSupplement[T Float](t *testing.T, name string, nargs, want int, eval f
 		if row[c.errorCol] != "-" && row[c.errorCol] != "NoValue" {
 			row[c.errorCol] = "InvalidInput:" + row[c.errorCol]
 		}
-		failures, pe := replayCheckRow(c, row, y, e, &rep)
+		failures, pe := replayCheckRow(&c, row, y, e, &rep)
 		if pe != nil || len(failures) > 0 {
 			t.Fatalf("%s %v: %v %v", name, row, failures, pe)
 		}
