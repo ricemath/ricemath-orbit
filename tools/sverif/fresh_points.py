@@ -35,6 +35,7 @@ else:
 
 F = importlib.import_module("formulas")
 mp.mp.dps = 60
+DIGITS = mp.mp.dps
 PI = math.pi
 
 # Ranges: inside the main range, near each range end, each side of a regime change.
@@ -116,7 +117,7 @@ def main():
     rng = random.Random(20261206)
     today = datetime.date.today().isoformat()
     print(f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} upstream {upstream}")
-    print(f"# scipy {SCIPY}")
+    print(f"# scipy {SCIPY}; oracle digits {DIGITS}")
     print("# inputs not in tests/fixtures/ after rounding to f64 and to f32; o64/o32: oracle of the inputs rounded to the type")
     print("function\ta1\ta2\ta3\to64\tscale64\to32\tscale32\tk\tupstream")
     for name, (fn, cats) in FUNCS.items():
@@ -133,7 +134,7 @@ def main():
                     continue
                 pad = [repr(a) for a in args] + ["-"] * (3 - len(args))
                 vals = [mp.nstr(v, 17) for v in (o64, s64, o32, s32)]
-                print("\t".join([name, *pad, *vals, kk[name], "-"]))
+                print("\t".join([name, *pad, *vals, str(kk[name]), "-"]))
 
 
 if __name__ == "__main__":
