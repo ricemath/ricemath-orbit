@@ -4,3 +4,4 @@ Resolve the reported formatting, Rust lint, and Python post-check findings withi
 Run focused SVERIF tests and the configured gate; record results and any remaining limits.
 Focused SVERIF replay passes (8 tests); replaced the flagged Python copies/conversion and set oracle precision with workdps. Full gate is running with run-local temp/cache folders.
 Vulture, Refurb, Ruff, rustfmt and focused Clippy pass; ignored-test run contains zero ignored tests. Report includes all 114 checklist ids. Gate has passed Rust/C/Go/wasm and is exercising Python bindings.
+Gate passed 11,305 Python binding tests and reached Perl. Confirmed protected source paths are unchanged from the declared base; generator syntax passes, but mpmath remains unavailable for regeneration.
