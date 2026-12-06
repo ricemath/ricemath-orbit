@@ -514,10 +514,7 @@ mod tests {
     fn newton_step_below_the_bracket_becomes_the_midpoint() {
         // The step goes to 1, below `lo = 1.5`: midpoints 2.75 and 2.125 follow.
         let (result, _, seen) = run(1.5, 4.0, 1.0);
-        assert_eq!(
-            seen,
-            [4.0_f64, 2.75, 2.125].map(f64::to_bits)
-        );
+        assert_eq!(seen, [4.0_f64, 2.75, 2.125].map(f64::to_bits));
         let Ok(value) = result else {
             panic!("no result");
         };
