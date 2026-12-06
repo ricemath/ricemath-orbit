@@ -10,3 +10,4 @@ Final Rust formatting and all-targets clippy checks pass. The full gate is still
 Go cross builds, wasm replay (11281 rows), Python (11305 tests) and Perl (783 tests) passed. The gate is checking MATLAB/Octave and Excel next.
 The gate stopped at Octave test_pkg.m (0/1), after all 11281 numerical replay rows matched. Investigating whether its package-install test needs a writable run-local home; no MATLAB source will be changed.
 Octave requires package staging outside the checkout. Preserved the original temporary directory and linked target/sverif-tmp to a run-specific temporary directory; retrying the isolated package test.
+The isolated package test passes with the resolved temporary path. Restarted the gate with TMPDIR resolved through target/sverif-tmp, keeping its cache local and changing no MATLAB files.
