@@ -3,3 +3,4 @@ Read repository guidance and the existing verification artifacts before editing.
 Resolve the reported formatting, Rust lint, and Python post-check findings within the authorized paths.
 Run focused SVERIF tests and the configured gate; record results and any remaining limits.
 Focused SVERIF replay passes (8 tests); replaced the flagged Python copies/conversion and set oracle precision with workdps. Full gate is running with run-local temp/cache folders.
+Vulture, Refurb, Ruff, rustfmt and focused Clippy pass; ignored-test run contains zero ignored tests. Report includes all 114 checklist ids. Gate has passed Rust/C/Go/wasm and is exercising Python bindings.
