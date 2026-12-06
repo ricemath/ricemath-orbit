@@ -1,0 +1,26 @@
+name: propagate_many
+module: propagate
+status: proposed
+row: proposed-propagate-many
+functions: [propagate_many]
+signatures: |
+  pub fn propagate_many<T: Float>(state: State<T>, times: &[T], mu: T, out: &mut [State<T>]) -> Result<(), Error>
+summary: "Kepler states at time offsets from one initial state, written into a caller buffer without allocation"
+fixture: "PENDING generator-owned tests/data/propagate_many.tsv and propagate_many_f32.tsv with per-epoch component variants"
+formula: "out[j] = f(state,times[j],mu)*r0 + g(state,times[j],mu)*v0 for position, and fdot*r0 + gdot*v0 for velocity; each epoch solves the independent initial-value problem, not an incremental step"
+range_note: "First require out.len()==times.len() (InvalidInput out); prevalidate initial r, v and mu exactly as scalar propagate, even for empty slices. Then process times in order, validating each dt as scalar propagate does. On the first error, earlier outputs remain written and the failing slot and suffix retain their original bits. dt=0 copies state bits. Times may repeat, be unsorted or negative; all conics supported. No allocation, unsafe or cross-function-row call is introduced: scalar propagate is in the same module. Errors retain scalar r/v/dt/mu names; no new error type or hidden last-error state."
+citations:
+  - source: "Repository universal propagation definition and caller-buffer deferral; no external source text read"
+    locator: "spec/propagate.yaml: formula/range_note; PLAN.md: adjustment 3"
+    read: direct
+validation:
+  - route: O
+    what: "Given rounded inputs and epoch lists, when generator-owned independent 60-digit mpmath states replay, then every output component meets the scalar propagation C13 budget (128 eps scale); include all conics and short, long, repeated and negative epochs."
+    test: tests/propagate_many.rs
+  - route: X
+    what: "Given retained short arcs, when independent scipy solve_ivp DOP853 integrates from the original initial state to each epoch, then each component agrees with O within 1e-6 condition scale; record excluded long/ill-conditioned arcs."
+    test: tests/propagate_many.rs
+  - route: P
+    what: "Given epoch buffers, when batch calls run, then results match scalar calls bitwise, zero time preserves state bits, empty/mismatched slices follow validation order, and first/middle/last failures preserve the unwritten suffix; O/X provide independent correctness evidence. Each test under one minute."
+    test: tests/propagate_many.rs
+types: [f32, f64]

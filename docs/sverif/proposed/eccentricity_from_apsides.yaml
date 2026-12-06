@@ -1,0 +1,26 @@
+name: eccentricity_from_apsides
+module: classical
+status: proposed
+row: proposed-eccentricity-from-apsides
+functions: [eccentricity_from_apsides]
+signatures: |
+  pub fn eccentricity_from_apsides<T: Float>(periapsis: T, apoapsis: T) -> Result<T, Error>
+summary: "Elliptic eccentricity from periapsis and apoapsis radii, in the same length unit"
+fixture: "PENDING generator-owned tests/data/eccentricity_from_apsides.tsv and eccentricity_from_apsides_f32.tsv"
+formula: "e = (ra-rp)/(ra+rp); use ((ra-rp)/ra)/(1+rp/ra) to avoid sum overflow while retaining nearby-radius subtraction"
+range_note: "Finite periapsis > 0, then finite apoapsis >= periapsis; InvalidInput names the first invalid argument. Equal radii return exact zero. NoValue if a valid finite pair rounds to e >= 1; never silently emit a parabolic eccentricity. Caller-type Float arithmetic; no hyperbolic or parabolic apoapsis is defined."
+citations:
+  - source: "Repository conic equation at nu=0 and pi; no external source text read"
+    locator: "spec/conic_point.yaml: formula"
+    read: direct
+validation:
+  - route: O
+    what: "Given rounded radii, when independent 60-digit mpmath apsis-equation fixtures replay, then eccentricity meets 32 eps C13 scales; include equal/adjacent radii, huge sums, subnormal radii and ratios whose eccentricity rounds to one."
+    test: tests/eccentricity_from_apsides.rs
+  - route: X
+    what: "Given finite retained points, when independent numpy float64 apsis expressions evaluate, then X agrees with O within 1e-6 condition scale; record excluded overflowing sums."
+    test: tests/eccentricity_from_apsides.rs
+  - route: P
+    what: "Given valid radii, when e is reconstructed with p=rp*(1+e), then conic radii at both apsides match within propagated conditioning bounds; common-unit scaling leaves e unchanged, equal radii give zero, and invalid/reversed inputs report argument order. Each test under one minute."
+    test: tests/eccentricity_from_apsides.rs
+types: [f32, f64]
