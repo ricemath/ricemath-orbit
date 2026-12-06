@@ -17,9 +17,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 - Stubs: `grep -rnE 'todo!|unimplemented!|panic!' src/` found one line, `src/kepler.rs:519`
   (`panic!("no result")`); it was not inspected to see whether it is inside test code.
 - Docs: `python3 -I tools/lint/check_fn_docs.py` prints `public function rustdoc sections: ok`.
-- Review fixes verified: `cargo fmt --all --check`, focused Clippy with `-D warnings`, Vulture,
-  Refurb and Ruff pass. The generator uses a 60-digit `workdps` context, list copies and the existing
-  string tolerance directly. Protected source paths match the base; all 114 checklist ids appear below.
+- Review fixes verified: rustfmt, focused Clippy with `-D warnings`, Vulture, Refurb and Ruff pass. The generator uses 60-digit `workdps`, list copies and the existing string tolerance directly. Protected source paths match the base; all 114 checklist ids appear below.
 
 - Regeneration is SKIPPED: mpmath is unavailable and no cached wheel was found. No network was used; the retained TSV comes from the earlier run.
 - scipy was not installed in the earlier run; no download was tried (no network is granted to this row). The fresh points
@@ -32,10 +30,8 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 
 - Gate rerun: Rust/C/Go/wasm/Python/Perl/Octave/Excel tests and XLL build/lint pass. XLL runtime is SKIPPED: `bash tools/gate.sh` exits 1 at `XLL: UDF harness under wine`;
   Wine reports `Read-only file system` creating its server directory, even with local runtime/temp overrides.
-- This continuation repeated the gate with the resolved run-local TMPDIR: Octave package test 1/1,
-  Octave replay 11281 rows, Python 11305 tests, Perl 783 tests and Excel 71 tests pass. A separate
-  Wine harness retry with a private `target/sverif-runtime` as `XDG_RUNTIME_DIR` also exits 1 with
-  `Read-only file system`. `GATE GREEN` was not reached; the runtime check needs a writable Wine environment.
+- With resolved run-local TMPDIR: Octave package test 1/1, Octave replay 11281 rows, Python 11305 tests, Perl 783 tests and Excel 71 tests pass.
+  A Wine harness retry with private `target/sverif-runtime` as `XDG_RUNTIME_DIR` also exits 1: `Read-only file system`. `GATE GREEN` was not reached; the runtime check needs a writable Wine environment.
 
 ## Findings
 
