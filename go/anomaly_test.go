@@ -176,7 +176,10 @@ func TestEccentricFromTrueEllipticRoundTrips(t *testing.T) {
 			if err != nil || math.Abs(back-x) > 64*epsilon[float64]()*cond*math.Max(math.Abs(x), 1) {
 				t.Errorf("e=%v x=%v back=%v", e, x, back)
 			}
-			minus, _ := TrueFromEccentric(-x, e)
+			minus, err := TrueFromEccentric(-x, e)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if math.Float64bits(minus) != math.Float64bits(-nu) {
 				t.Errorf("odd: e=%v x=%v", e, x)
 			}
@@ -228,12 +231,30 @@ func TestHyperbolicFromTrueRelations(t *testing.T) {
 func TestReplayFloat32AgreesWithFloat64(t *testing.T) {
 	for _, e := range []float32{0, 0.25, 0.75} {
 		for _, x := range []float32{0, 0.01, 0.5, 2, 6} {
-			a1, _ := TrueFromEccentric(x, e)
-			b1, _ := TrueFromEccentric(float64(x), float64(e))
-			a2, _ := MeanFromEccentric(x, e)
-			b2, _ := MeanFromEccentric(float64(x), float64(e))
-			a3, _ := TrueFromHyperbolic(x, e+1.5)
-			b3, _ := TrueFromHyperbolic(float64(x), float64(e+1.5))
+			a1, err := TrueFromEccentric(x, e)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b1, err := TrueFromEccentric(float64(x), float64(e))
+			if err != nil {
+				t.Fatal(err)
+			}
+			a2, err := MeanFromEccentric(x, e)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b2, err := MeanFromEccentric(float64(x), float64(e))
+			if err != nil {
+				t.Fatal(err)
+			}
+			a3, err := TrueFromHyperbolic(x, e+1.5)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b3, err := TrueFromHyperbolic(float64(x), float64(e+1.5))
+			if err != nil {
+				t.Fatal(err)
+			}
 			for i, p := range [][2]float64{{float64(a1), b1}, {float64(a2), b2}, {float64(a3), b3}} {
 				if math.Abs(p[0]-p[1]) > 16*float64(epsilon[float32]())*math.Max(math.Abs(p[1]), 1) {
 					t.Errorf("case %d: %v %v", i, x, e)
