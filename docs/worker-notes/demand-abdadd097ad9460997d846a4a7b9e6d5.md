@@ -4,3 +4,4 @@ Will validate document structure and run the configured gate with local temporar
 The required worker note is the sole task-path exception required by the session instructions.
 - 2026-12-06T21:26:20Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-abdadd097ad9460997d846a4a7b9e6d5.md.
 Read scope, provenance, done bar and spec declarations; existing extension specs prevent duplicate proposals. No network attempted under the session prohibition. Wrote 14 candidates with explicit research and licence gaps; drafting the five smallest useful additions next.
+Wrote five proposed specs with existing schema fields, independent O/X routes, observable P criteria and explicit domain/error contracts. Next check counts, schema and diff before running the required gate.
