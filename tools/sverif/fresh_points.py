@@ -36,18 +36,16 @@ else:
     SCIPY = importlib.import_module("scipy").__version__
 
 F = importlib.import_module("formulas")
-mp.mp.dps = 60
-DIGITS = mp.mp.dps
-PI = math.pi
+mp.mp.dps = DIGITS = 60
 
 # Ranges: inside the main range, near each range end, each side of a regime change.
 ELL = [((-3.0, 3.0), (0.1, 0.9)), ((-3.1, 3.1), (0.9, 0.9999)), ((-3.1, 3.1), (1e-8, 1e-5)),
        ((1e-6, 1e-3), (0.2, 0.8))]
 HYP = [((-3.0, 3.0), (1.1, 3.0)), ((-8.0, 8.0), (1.0001, 1.01)), ((1e-6, 1e-3), (1.5, 4.0))]
 STU = [((-30.0, 30.0),), ((-1e-3, 1e-3),), ((38.0, 39.4),), ((-200.0, -50.0),)]
-PLN = [((0.5, 12.0), (0.05, 3.0)), ((0.5, 12.0), (1e-6, 1e-3)), ((0.5, 12.0), (3.1, PI))]
+PLN = [((0.5, 12.0), (0.05, 3.0)), ((0.5, 12.0), (1e-6, 1e-3)), ((0.5, 12.0), (3.1, math.pi))]
 CMB = [((1.0, 9.0), (1.0, 9.0), (0.05, 3.0)), ((1.0, 9.0), (1.0, 9.0), (1e-6, 1e-3)),
-       ((1.0, 9.0), (1.0, 9.0), (3.1, PI))]
+       ((1.0, 9.0), (1.0, 9.0), (3.1, math.pi))]
 
 FUNCS = {
     "true_from_eccentric": (F.o_true_from_eccentric, ELL),
