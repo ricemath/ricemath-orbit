@@ -9,3 +9,4 @@ The gate has passed workspace tests, no_std tests, doctests and rustdoc so far. 
 The eight focused tests still pass after embedding the retained TSV at compile time. The gate has passed Go lint and is running race tests; protected paths have no diff from the declared base.
 Verified all 74 retained fresh rows avoid fixture input collisions for both precisions; corrected the report's row count. Go race tests pass; awaiting the remaining binding and packaging gate steps.
 Final Rust formatting and all-targets clippy checks pass. The full gate is still running Go cross builds; no protected path changed.
+Go cross builds, wasm replay (11281 rows), Python (11305 tests) and Perl (783 tests) passed. The gate is checking MATLAB/Octave and Excel next.
