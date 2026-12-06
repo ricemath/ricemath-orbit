@@ -157,7 +157,7 @@ func longitudeE[T Float](f, g T, name string, angle T) (T, error) {
 // longitude with the equinoctial equation F - f sin F + g cos F. Angles in
 // radians. InvalidInputError names f, g, e (hypot(f, g) not in [0, 1)) or
 // true_longitude.
-func MeanLongitudeFromTrue[T Float](f T, g T, trueLongitude T) (T, error) {
+func MeanLongitudeFromTrue[T Float](f, g, trueLongitude T) (T, error) {
 	e, err := longitudeE(f, g, "true_longitude", trueLongitude)
 	if err != nil {
 		return 0, err
@@ -177,7 +177,7 @@ func MeanLongitudeFromTrue[T Float](f T, g T, trueLongitude T) (T, error) {
 // Angles in radians. InvalidInputError names f, g, e (hypot(f, g) not in
 // [0, 1)) or mean_longitude; NoConvergenceError reports 100 steps without
 // convergence.
-func EccentricLongitudeFromMean[T Float](f T, g T, meanLongitude T) (T, error) {
+func EccentricLongitudeFromMean[T Float](f, g, meanLongitude T) (T, error) {
 	e, err := longitudeE(f, g, "mean_longitude", meanLongitude)
 	if err != nil {
 		return 0, err
@@ -212,7 +212,7 @@ func EccentricLongitudeFromMean[T Float](f T, g T, meanLongitude T) (T, error) {
 // longitude: the eccentric longitude, then TrueFromEccentric of F - lp plus lp
 // with lp = atan2(g, f). Angles in radians. Errors are those of
 // EccentricLongitudeFromMean.
-func TrueLongitudeFromMean[T Float](f T, g T, meanLongitude T) (T, error) {
+func TrueLongitudeFromMean[T Float](f, g, meanLongitude T) (T, error) {
 	ecc, err := EccentricLongitudeFromMean(f, g, meanLongitude)
 	if err != nil {
 		return 0, err

@@ -4,6 +4,7 @@ package orbitcgo
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"reflect"
 	"slices"
@@ -99,7 +100,13 @@ func callFixture(fn any, args []float64, variant string) (reflect.Value, error) 
 		}
 	}
 	out := f.Call(in)
-	err, _ := out[1].Interface().(error)
+	if out[1].IsNil() {
+		return out[0], nil
+	}
+	err, ok := out[1].Interface().(error)
+	if !ok {
+		return out[0], fmt.Errorf("fixture function returned a non-error: %v", out[1].Interface())
+	}
 	return out[0], err
 }
 
