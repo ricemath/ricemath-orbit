@@ -44,7 +44,7 @@ jobs:
           CIBW_ENVIRONMENT_MACOS: >-
             RICEMATH_ORBIT_RESULTS="${{ github.workspace }}/fixture_results.tsv"
           CIBW_ENVIRONMENT_WINDOWS: >-
-            RICEMATH_ORBIT_RESULTS="${{ github.workspace }}\\fixture_results.tsv"
+            RICEMATH_ORBIT_RESULTS="${{ github.workspace }}/fixture_results.tsv"
           # The replay test compares Python bits with the native Rust fixture results.
           CIBW_BEFORE_TEST: >-
             cargo run --locked --manifest-path {project}/Cargo.toml -p ricemath-orbit-wasm
