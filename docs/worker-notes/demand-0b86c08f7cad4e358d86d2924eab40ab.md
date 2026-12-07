@@ -5,3 +5,4 @@ Why: report.md lists these subsets as SKIPPED/unchecked (F1).
 - added unit_change_matrix_all_api_families (D4.21); compiling
 - D4.21 unit_change_matrix_all_api_families passes; next D4.8/D4.10/D4.13 fresh identities, D3.10-12, D4.22
 - appended D4.8, D4.10, D4.13, D3.10-12, D4.22 tests; compiling
+- 33 pass; fixing delaunay round-trip (2348) and delaunay_action_limits (2453)
