@@ -14,62 +14,33 @@ from ricemath_orbit._native import ErrorDetail
 
 # In wasm FUNCTION_NAMES order: Python argument widths, then flat integer positions.
 # Widths group vectors and records without consulting the ctypes implementation.
+_SPEC = (
+    "true_from_eccentric 1.1; eccentric_from_true 1.1; mean_from_eccentric 1.1;"
+    "true_from_hyperbolic 1.1; hyperbolic_from_true 1.1; mean_from_hyperbolic 1.1;"
+    "eccentric_from_mean 1.1; hyperbolic_from_mean 1.1; true_from_parabolic_mean 1;"
+    "parabolic_mean_from_true 1; true_from_mean 1.1; stumpff_c2 1; stumpff_c3 1;"
+    "classical_to_state 6.1; state_to_classical 6.1; equinoctial_to_state 6.1;"
+    "state_to_equinoctial 6.1; classical_to_equinoctial 6; equinoctial_to_classical 6;"
+    "propagate 6.1.1; j2_rates 1.1.1.1.1.1; hohmann 1.1.1; bielliptic 1.1.1.1;"
+    "plane_change 1.1; combined_plane_change 1.1.1; universal_anomaly 1.1.1.1.1;"
+    "sun_synchronous_inclination 1.1.1.1.1.1; lambert 3.3.1.1.1 8; classical_to_delaunay 6.1;"
+    "delaunay_to_classical 6.1; flight_path_angle 1.1; radius_at_true 1.1.1;"
+    "speed_at_true 1.1.1.1; true_at_radius 1.1.1; mean_longitude_from_true 1.1.1;"
+    "eccentric_longitude_from_mean 1.1.1; true_longitude_from_mean 1.1.1;"
+    "nodal_period 1.1.1.1.1.1; apsidal_period 1.1.1.1.1.1;"
+    "sun_synchronous_semi_major_axis 1.1.1.1.1.1; time_of_flight 1.1.1.1.1;"
+    "true_at_time 1.1.1.1.1; lambert_multi 3.3.1.1.1.1.1 8.9.10; lambert_min_energy 3.3.1.1 7;"
+    "lambert_parabolic_time 3.3.1.1 7; departure_delta_v 1.1.1; phasing 1.1.1.1 2;"
+    "rendezvous_phase_angle 1.1.1; propagate_j2_secular 6.1.1.1.1; add 3.3; sub 3.3;"
+    "scale 1.3; dot 3.3; cross 3.3; norm 3"
+)
 FUNCTIONS = {
-    "true_from_eccentric": ((1, 1), ()),
-    "eccentric_from_true": ((1, 1), ()),
-    "mean_from_eccentric": ((1, 1), ()),
-    "true_from_hyperbolic": ((1, 1), ()),
-    "hyperbolic_from_true": ((1, 1), ()),
-    "mean_from_hyperbolic": ((1, 1), ()),
-    "eccentric_from_mean": ((1, 1), ()),
-    "hyperbolic_from_mean": ((1, 1), ()),
-    "true_from_parabolic_mean": ((1,), ()),
-    "parabolic_mean_from_true": ((1,), ()),
-    "true_from_mean": ((1, 1), ()),
-    "stumpff_c2": ((1,), ()),
-    "stumpff_c3": ((1,), ()),
-    "classical_to_state": ((6, 1), ()),
-    "state_to_classical": ((6, 1), ()),
-    "equinoctial_to_state": ((6, 1), ()),
-    "state_to_equinoctial": ((6, 1), ()),
-    "classical_to_equinoctial": ((6,), ()),
-    "equinoctial_to_classical": ((6,), ()),
-    "propagate": ((6, 1, 1), ()),
-    "j2_rates": ((1, 1, 1, 1, 1, 1), ()),
-    "hohmann": ((1, 1, 1), ()),
-    "bielliptic": ((1, 1, 1, 1), ()),
-    "plane_change": ((1, 1), ()),
-    "combined_plane_change": ((1, 1, 1), ()),
-    "universal_anomaly": ((1, 1, 1, 1, 1), ()),
-    "sun_synchronous_inclination": ((1, 1, 1, 1, 1, 1), ()),
-    "lambert": ((3, 3, 1, 1, 1), (8,)),
-    "classical_to_delaunay": ((6, 1), ()),
-    "delaunay_to_classical": ((6, 1), ()),
-    "flight_path_angle": ((1, 1), ()),
-    "radius_at_true": ((1, 1, 1), ()),
-    "speed_at_true": ((1, 1, 1, 1), ()),
-    "true_at_radius": ((1, 1, 1), ()),
-    "mean_longitude_from_true": ((1, 1, 1), ()),
-    "eccentric_longitude_from_mean": ((1, 1, 1), ()),
-    "true_longitude_from_mean": ((1, 1, 1), ()),
-    "nodal_period": ((1, 1, 1, 1, 1, 1), ()),
-    "apsidal_period": ((1, 1, 1, 1, 1, 1), ()),
-    "sun_synchronous_semi_major_axis": ((1, 1, 1, 1, 1, 1), ()),
-    "time_of_flight": ((1, 1, 1, 1, 1), ()),
-    "true_at_time": ((1, 1, 1, 1, 1), ()),
-    "lambert_multi": ((3, 3, 1, 1, 1, 1, 1), (8, 9, 10)),
-    "lambert_min_energy": ((3, 3, 1, 1), (7,)),
-    "lambert_parabolic_time": ((3, 3, 1, 1), (7,)),
-    "departure_delta_v": ((1, 1, 1), ()),
-    "phasing": ((1, 1, 1, 1), (2,)),
-    "rendezvous_phase_angle": ((1, 1, 1), ()),
-    "propagate_j2_secular": ((6, 1, 1, 1, 1), ()),
-    "add": ((3, 3), ()),
-    "sub": ((3, 3), ()),
-    "scale": ((1, 3), ()),
-    "dot": ((3, 3), ()),
-    "cross": ((3, 3), ()),
-    "norm": ((3,), ()),
+    (f := entry.split())[0]: (
+        tuple(map(int, f[1].split("."))),
+        tuple(map(int, f[2].split("."))) if len(f) > 2 else (),
+    )
+    for entry in _SPEC.replace("\n", "").split(";")
+    if entry.strip()
 }
 NAMES = tuple(FUNCTIONS)
 _STATE = ("r_x", "r_y", "r_z", "v_x", "v_y", "v_z")
