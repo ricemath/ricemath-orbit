@@ -87,42 +87,9 @@ is( Replay::bits( $got, 'f32' ), Replay::bits( $want, 'f32' ), 'native f32 resul
 
 # Given independently generated O points, when both public precisions run, then each component meets the core bound.
 {
-    my $path = "$Bin/../../tests/sverif/generated/fresh_points.tsv";
-    open my $input, '<', $path or die "Cannot open fresh O: $!";
-    my @lines = grep { !/\A[#]/xms } <$input>;
-    close $input or die "Cannot close fresh O: $!";
-    chomp @lines;
-    my @columns = split /\t/xms, shift @lines;
-    my ( $count, $failed ) = ( 0, 0 );
-    for my $line (@lines) {
-        my %row;
-        @row{@columns} = split /\t/xms, $line;
-        my @values = map { 0 + $row{$_} } grep { $row{$_} ne '-' } map {"a$_"} 1 .. 8;
-        push @values, $row{variant} =~ /\Aretrograde\//xms ? 1 : 0 if $row{function} eq 'lambert';
-        for my $precision (qw(64 32)) {
-            my @rounded  = map { $precision eq '32' ? unpack( 'f', pack 'f', $_ ) : $_ } @values;
-            my %replay   = ( name => $row{function}, inputs => \@rounded );
-            my $name     = $row{function} . ( $precision eq '32' ? '_f32' : q{} );
-            my $function = Math::RiceMath::Orbit->can($name);
-            my $result   = $function->( Replay::arguments( \%replay ) );
-            my @parts    = split m{/}xms, $row{variant};
-            my $field    = $parts[-1];
-            if ( $field ne '-' ) {
-                if ( $field =~ /\A(.+)_([xyz])\z/xms ) {
-                    $result = $result->{$1}[ index 'xyz', $2 ];
-                }
-                else { $result = $result->{$field}; }
-            }
-            my $bound = $row{k} * 2**( $precision eq '32' ? -23 : -52 ) * $row{"scale$precision"};
-            if ( !( abs( $result - $row{"o$precision"} ) <= $bound ) ) {
-                note("fresh O: $name $row{variant}");
-                $failed++;
-            }
-            $count++;
-        }
-    }
-    is( $count,  2 * scalar @lines, 'both precisions replay every fresh component' );
-    is( $failed, 0,                 'all fresh O bounds hold' );
+    my ( $count, $failed, $total ) = Replay::fresh_points("$Bin/../../tests/sverif/generated/fresh_points.tsv");
+    is( $count,  $total, 'both precisions replay every fresh component' );
+    is( $failed, 0,      'all fresh O bounds hold' );
 }
 
 # Given synthetic transport details, when fallback classes are constructed, then metadata survives later calls.

@@ -206,6 +206,44 @@ sub compare_row {
     return if $actual eq $expected;
     return "$row->{case} $row->{precision} $name: expected $expected; got $actual";
 }
+sub fresh_component {
+    my ( $result, $field ) = @_;
+    return $result if $field eq '-';
+    return $result->{$field} if $field !~ /\A(.+)_([xyz])\z/xms;
+    return $result->{$1}[ index 'xyz', $2 ];
+}
+
+sub fresh_row {
+    my ( $row, $precision ) = @_;
+    my @values = map { 0 + $row->{$_} } grep { $row->{$_} ne '-' } map {"a$_"} 1 .. 8;
+    push @values, $row->{variant} =~ /\Aretrograde\//xms ? 1 : 0 if $row->{function} eq 'lambert';
+    my @rounded = map { $precision eq '32' ? unpack( 'f', pack 'f', $_ ) : $_ } @values;
+    my $name    = $row->{function} . ( $precision eq '32' ? '_f32' : q{} );
+    my $result  = Math::RiceMath::Orbit->can($name)->( arguments( { name => $row->{function}, inputs => \@rounded } ) );
+    my $field   = ( split m{/}xms, $row->{variant} )[-1];
+    my $bound   = $row->{k} * 2**( $precision eq '32' ? -23 : -52 ) * $row->{"scale$precision"};
+    return abs( fresh_component( $result, $field ) - $row->{"o$precision"} ) <= $bound;
+}
+
+sub fresh_points {
+    my ($path) = @_;
+    open my $input, '<', $path or croak "Cannot open fresh O: $!";
+    my @lines = grep { !/\A[#]/xms } <$input>;
+    close $input or croak "Cannot close fresh O: $!";
+    chomp @lines;
+    my @columns = split /\t/xms, shift @lines;
+    my ( $count, $failed ) = ( 0, 0 );
+    for my $line (@lines) {
+        my %row;
+        @row{@columns} = split /\t/xms, $line;
+        for my $precision (qw(64 32)) {
+            $failed++ if !fresh_row( \%row, $precision );
+            $count++;
+        }
+    }
+    return ( $count, $failed, 2 * scalar @lines );
+}
+
 1;
 __END__
 
