@@ -4,8 +4,8 @@
 //! `bound_geometry`); 120 degrees from `libm` gives a half-angle cosine of exactly 1/2 (the
 //! radial/transverse switch). Expected values are the exact circular-orbit velocities.
 
-use ricemath_orbit::lambert::{lambert, lambert_min_energy, lambert_multi};
 use ricemath_orbit::Direction;
+use ricemath_orbit::lambert::{lambert, lambert_min_energy, lambert_multi};
 
 fn close(got: [f64; 3], want: [f64; 3]) {
     for (g, w) in got.into_iter().zip(want) {
@@ -23,9 +23,16 @@ fn circular_transfers_at_branch_boundaries() {
             let tof = angle + f64::from(revs) * core::f64::consts::TAU;
             // One of the two branches holds the circular root.
             let error = |right| {
-                let got =
-                    lambert_multi([1.0, 0.0, 0.0], r2, tof, 1.0, Direction::Prograde, revs, right)
-                        .unwrap();
+                let got = lambert_multi(
+                    [1.0, 0.0, 0.0],
+                    r2,
+                    tof,
+                    1.0,
+                    Direction::Prograde,
+                    revs,
+                    right,
+                )
+                .unwrap();
                 got.v1
                     .into_iter()
                     .chain(got.v2)
@@ -34,10 +41,19 @@ fn circular_transfers_at_branch_boundaries() {
                     .fold(0.0_f64, f64::max)
             };
             let best = error(false).min(error(true));
-            assert!(best <= 512.0 * f64::EPSILON, "{degrees} deg, {revs} revs: {best:e}");
+            assert!(
+                best <= 512.0 * f64::EPSILON,
+                "{degrees} deg, {revs} revs: {best:e}"
+            );
         }
-        let back = lambert([1.0, 0.0, 0.0], r2, core::f64::consts::TAU - angle, 1.0, Direction::Retrograde)
-            .unwrap();
+        let back = lambert(
+            [1.0, 0.0, 0.0],
+            r2,
+            core::f64::consts::TAU - angle,
+            1.0,
+            Direction::Retrograde,
+        )
+        .unwrap();
         close(back.v1, [0.0, -1.0, 0.0]);
         close(back.v2, [sin, -cos, 0.0]);
     }

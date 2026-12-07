@@ -768,7 +768,8 @@ mod mutation_tests {
                         let below = f64::from_bits(root.to_bits() - 1);
                         let above = f64::from_bits(root.to_bits() + 1);
                         // The bracket partner is the one neighbour whose residual has the other sign.
-                        let flips = |x: f64| own != 0.0 && at(x) != 0.0 && (at(x) < 0.0) != (own < 0.0);
+                        let flips =
+                            |x: f64| own != 0.0 && at(x) != 0.0 && (at(x) < 0.0) != (own < 0.0);
                         let partner = match (flips(below), flips(above)) {
                             (true, false) => below,
                             (false, true) => above,
