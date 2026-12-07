@@ -4,3 +4,6 @@ Finding: bloat budget, 608 added lines over 400 (functions.rs 335, .pyi 126, par
 Plan: shrink python/pyo3/src/functions.rs with a declarative macro table, shrink the
 parity test by reusing helpers from test_pyo3_errors.py / test_replay.py, and keep the
 .pyi stub (owner waived its budget). Then run pytest on python/tests and tools/gate.sh.
+- functions.rs 335 -> 282 lines (fields() helper replaces 3 const tables, one-match run(), compact
+  Packed/Out); cargo fmt + clippy -D warnings clean.
+- parity test 143 -> ~126 lines (shared input constants, CASES dict). Gate running now.
