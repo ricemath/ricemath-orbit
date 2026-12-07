@@ -748,3 +748,44 @@ mod mutation_tests {
         let upper = 4.0 * f64::PI * f64::PI * (1.0 - f64::EPSILON);
         assert_eq!(problem.solve().unwrap().to_bits(), upper.to_bits());
     }
+
+    /// A resolved multi-revolution bracket returns the end with the smaller residual,
+    /// and the upper end on a tie. Targets are times sampled on both sides of the minimum.
+    #[test]
+    fn resolved_multi_bracket_returns_the_smaller_residual_end() {
+        let (mut ties, mut checked) = (0, 0);
+        for a in [-1.0, -0.5, 0.0, 0.5, 1.0, 1.3] {
+            for revs in [1_u32, 2] {
+                for k in 0..20 {
+                    let root_n = f64::from(revs) + 0.05 + 0.045 * f64::from(k);
+                    let psi = 4.0 * f64::PI * f64::PI * root_n * root_n;
+                    let tof = equation(a, 0.0).multi_sample(psi).unwrap().1;
+                    let problem = equation(a, tof);
+                    let at = |x: f64| problem.multi_sample(x).unwrap().1;
+                    for right in [false, true] {
+                        let root = problem.solve_multi(revs, right).unwrap();
+                        let own = at(root);
+                        let below = f64::from_bits(root.to_bits() - 1);
+                        let above = f64::from_bits(root.to_bits() + 1);
+                        // The bracket partner is the one neighbour whose residual has the other sign.
+                        let flips = |x: f64| own != 0.0 && at(x) != 0.0 && (at(x) < 0.0) != (own < 0.0);
+                        let partner = match (flips(below), flips(above)) {
+                            (true, false) => below,
+                            (false, true) => above,
+                            _ => continue,
+                        };
+                        checked += 1;
+                        let (mine, theirs) = (own.abs(), at(partner).abs());
+                        assert!(mine <= theirs, "a {a} revs {revs} k {k} right {right}");
+                        if mine == theirs {
+                            ties += 1;
+                            assert!(root > partner, "tie: a {a} revs {revs} k {k} right {right}");
+                        }
+                    }
+                }
+            }
+        }
+        assert!(checked >= 100, "checked {checked}");
+        assert!(ties >= 1, "no tie seen");
+    }
+}
