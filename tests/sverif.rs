@@ -2037,8 +2037,8 @@ fn unit_change_lambert_time<T: Float>(c: Classical<T>, mu: T) {
     let (r1s, r2s) = (r1.map(|x| fl * x), r2.map(|x| fl * x));
     let long = T::from(20u16);
     for direction in [Direction::Prograde, Direction::Retrograde] {
-        let a = lambert::lambert(r1, r2, T::TWO, mu, direction).unwrap();
-        let b = lambert::lambert(r1s, r2s, ft * T::TWO, fmu * mu, direction).unwrap();
+        let a = lambert(r1, r2, T::TWO, mu, direction).unwrap();
+        let b = lambert(r1s, r2s, ft * T::TWO, fmu * mu, direction).unwrap();
         let a1 = lambert::lambert_multi(r1, r2, long, mu, direction, 1, true).unwrap();
         let b1 = lambert::lambert_multi(r1s, r2s, ft * long, fmu * mu, direction, 1, true).unwrap();
         for k in 0..3 {
@@ -2049,8 +2049,8 @@ fn unit_change_lambert_time<T: Float>(c: Classical<T>, mu: T) {
         }
         let (ta, va) = lambert::lambert_min_energy(r1, r2, mu, direction).unwrap();
         let (tb, vb) = lambert::lambert_min_energy(r1s, r2s, fmu * mu, direction).unwrap();
-        unit_close(ta, tb, ft, o);
-        unit_close(va, vb, fl, o);
+        unit_close(ta, tb, fl, o);
+        unit_close(va, vb, ft, o);
         unit_close(
             lambert::lambert_parabolic_time(r1, r2, mu, direction).unwrap(),
             lambert::lambert_parabolic_time(r1s, r2s, fmu * mu, direction).unwrap(),
