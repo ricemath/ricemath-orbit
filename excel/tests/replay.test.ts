@@ -151,7 +151,12 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
   };
   let count = 0;
   for (const line of lines) {
-    const row = Object.fromEntries(line.split("\t").map((cell, i) => [columns[i], cell]));
+    const row: Record<string, string | undefined> = {};
+    line.split("\t").forEach((cell, i) => {
+      const key = columns[i];
+      assert.ok(key !== undefined);
+      row[key] = cell;
+    });
     const name = row.function;
     const variant = row.variant;
     assert.ok(name && variant);
@@ -170,8 +175,7 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
     const got = flat[index];
     assert.ok(got !== undefined);
     const bound = Number(row.k) * Number.EPSILON * Number(row.scale64);
-    assert.ok(Math.abs(got - Number(row.o64)) <= bound, `${name} ${variant}`);
-    count++;
+    assert.ok(Math.abs(got - Number(row.o64)) <= bound, `${name} ${variant}`);    count++;
   }
   assert.equal(count, lines.length);
 });
