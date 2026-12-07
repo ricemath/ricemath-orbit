@@ -30,7 +30,7 @@ fn rows() -> Vec<Row> {
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let columns = lines.next().unwrap();
-    assert_eq!(columns.split('\t').count(), 16);
+    assert_eq!(columns.split('\t').count(), 18);
     lines
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
@@ -38,16 +38,16 @@ fn rows() -> Vec<Row> {
             Row {
                 function: f[0].to_string(),
                 variant: f[1].to_string(),
-                args: f[2..10]
+                args: f[2..12]
                     .iter()
                     .filter(|s| **s != "-")
                     .map(ToString::to_string)
                     .collect(),
-                o64: f[10].parse().unwrap(),
-                scale64: f[11].parse().unwrap(),
-                o32: f[12].parse().unwrap(),
-                scale32: f[13].parse().unwrap(),
-                k: f[14].parse().unwrap(),
+                o64: f[12].parse().unwrap(),
+                scale64: f[13].parse().unwrap(),
+                o32: f[14].parse().unwrap(),
+                scale32: f[15].parse().unwrap(),
+                k: f[16].parse().unwrap(),
             }
         })
         .collect()
@@ -134,6 +134,37 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
         }
         "sun_synchronous_inclination" => {
             j2::sun_synchronous_inclination(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
+        "nodal_period" => j2::nodal_period(a[0], a[1], a[2], a[3], a[4], a[5]),
+        "apsidal_period" => j2::apsidal_period(a[0], a[1], a[2], a[3], a[4], a[5]),
+        "sun_synchronous_semi_major_axis" =>
+            j2::sun_synchronous_semi_major_axis(a[0], a[1], a[2], a[3], a[4], a[5]),
+        "propagate_j2_secular" =>
+            propagate::propagate_j2_secular(elements(a), a[6], a[7], a[8], a[9])
+                .map(|c| pick_classical(c, field)),
+        "lambert_min_energy" | "lambert_parabolic_time" | "lambert_multi" => {
+            let mut choices = option.split(':');
+            let direction = match choices.next().unwrap() {
+                "prograde" => Direction::Prograde,
+                "retrograde" => Direction::Retrograde,
+                _ => panic!("unknown direction {option}"),
+            };
+            let endpoints = state(a);
+            if name == "lambert_multi" {
+                let revs = choices.next().unwrap().parse().unwrap();
+                let right = choices.next().unwrap() == "right";
+                lambert::lambert_multi(endpoints.r, endpoints.v, a[6], a[7], direction, revs, right)
+                    .map(|l| pick_lambert(l, field))
+            } else if name == "lambert_min_energy" {
+                lambert::lambert_min_energy(endpoints.r, endpoints.v, a[6], direction)
+                    .map(|(axis, tof)| match field {
+                        "semi_major_axis" => axis,
+                        "tof" => tof,
+                        _ => panic!("unknown minimum-energy field {field}"),
+                    })
+            } else {
+                lambert::lambert_parabolic_time(endpoints.r, endpoints.v, a[6], direction)
+            }
         }
         "phasing" => {
             // revs is an exact integer in the TSV, not a floating input to the API.
@@ -415,7 +446,7 @@ fn fresh_component_coverage() {
 
 /// Given all specified APIs, fresh O must cover each name in both precisions.
 #[test]
-#[ignore = "SVERIF F1: 16 spec functions lack fresh O rows"]
+#[ignore = "SVERIF F1: 9 spec functions lack fresh O rows: classical_to_delaunay, delaunay_to_classical, flight_path_angle, radius_at_true, speed_at_true, true_at_radius, mean_longitude_from_true, eccentric_longitude_from_mean, true_longitude_from_mean"]
 fn recheck_f1_all_spec_functions_have_fresh_points() {
     let fresh = rows();
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
