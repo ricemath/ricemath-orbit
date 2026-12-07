@@ -95,7 +95,7 @@ fn numbers<T: Element + Copy + Into<f64>>(
 /// A 3-vector of f64 from a slice input.
 fn vector_f64(value: &Bound<'_, PyAny>) -> PyResult<[f64; 3]> {
     let v = numbers::<f64>(value, 3)?;
-    Ok([v[0], v[1], v[2]])
+    <[f64; 3]>::try_from(v.as_slice()).map_err(|_| PyValueError::new_err("expected 3 numbers"))
 }
 
 /// A 3-vector of f32 from a slice input, rounded as ctypes rounds a Python float to `c_float`.
@@ -105,7 +105,9 @@ fn vector_f64(value: &Bound<'_, PyAny>) -> PyResult<[f64; 3]> {
 )]
 fn vector_f32(value: &Bound<'_, PyAny>) -> PyResult<[f32; 3]> {
     let v = numbers::<f32>(value, 3)?;
-    Ok([v[0] as f32, v[1] as f32, v[2] as f32])
+    let v = <[f64; 3]>::try_from(v.as_slice())
+        .map_err(|_| PyValueError::new_err("expected 3 numbers"))?;
+    Ok(v.map(|x| x as f32))
 }
 
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
@@ -147,7 +149,7 @@ macro_rules! scalar {
         }
     };
     (@one $name:ident, $t:ty, $core:path, $($arg:ident),+) => {
-        #[doc = concat!("Compute `", stringify!($name), "`; L, t, radians. Raises OrbitError on C failure.")]
+        #[doc = concat!("Compute `", stringify!($name), "`; L, t, radians. Raises `OrbitError` on C failure.")]
         #[pyfunction]
         fn $name(py: Python<'_>, $($arg: $t),+) -> PyResult<$t> {
             run(py, &positions(&[$(stringify!($arg)),+]), move || $core($($arg),+))
@@ -207,9 +209,9 @@ macro_rules! structured {
         }
     };
     (@one $name:ident, $t:ty, $class:literal, $core:path, ($($field:ident),+), $($arg:ident),+) => {
-        #[doc = concat!("Compute `", stringify!($name), "`; L, t, radians. Raises OrbitError on C failure.")]
+        #[doc = concat!("Compute `", stringify!($name), "`; L, t, radians. Raises `OrbitError` on C failure.")]
         #[pyfunction]
-        fn $name<'py>(py: Python<'py>, $($arg: $t),+) -> PyResult<Bound<'py, PyAny>> {
+        fn $name(py: Python<'_>, $($arg: $t),+) -> PyResult<Bound<'_, PyAny>> {
             let value = run(py, &positions(&[$(stringify!($arg)),+]), move || $core($($arg),+))?;
             result(py, $class, &[$(f64::from(value.$field)),+])
         }
@@ -222,7 +224,7 @@ structured! {
     bielliptic, bielliptic_f32, "BiElliptic", ricemath_orbit::bielliptic, (dv1, dv2, dv3, tof), (r1, rb, r2, mu);
 }
 
-/// Compute `phasing`; L, t, radians. Raises OrbitError on C failure.
+/// Compute `phasing`; L, t, radians. Raises `OrbitError` on C failure.
 #[pyfunction]
 fn phasing<'py>(
     py: Python<'py>,
@@ -239,7 +241,7 @@ fn phasing<'py>(
     result(py, "Hohmann", &[v.dv1, v.dv2, v.tof])
 }
 
-/// Compute `phasing_f32`; L, t, radians. Raises OrbitError on C failure.
+/// Compute `phasing_f32`; L, t, radians. Raises `OrbitError` on C failure.
 #[pyfunction]
 fn phasing_f32<'py>(
     py: Python<'py>,
