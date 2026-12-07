@@ -72,6 +72,20 @@ FUNCTIONS = {
     "norm": ((3,), ()),
 }
 NAMES = tuple(FUNCTIONS)
+_STATE = ("r_x", "r_y", "r_z", "v_x", "v_y", "v_z")
+_CLASSICAL = ("p", "e", "i", "raan", "argp", "nu")
+_EQUINOCTIAL = ("p", "f", "g", "h", "k", "l")
+_LAMBERT = ("v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z")
+TUPLE_FIELDS = {
+    "classical_to_state": _STATE,
+    "equinoctial_to_state": _STATE,
+    "propagate": _STATE,
+    "state_to_classical": _CLASSICAL,
+    "equinoctial_to_classical": _CLASSICAL,
+    "state_to_equinoctial": _EQUINOCTIAL,
+    "classical_to_equinoctial": _EQUINOCTIAL,
+    "lambert": _LAMBERT,
+}
 
 
 class ReplayRow(NamedTuple):
@@ -238,7 +252,11 @@ def test_fresh_independent_o() -> None:
             result = getattr(orbit, name)(*arguments(replay))
             component = row["variant"].split("/")[-1]
             if component != "-":
-                result = getattr(result, component)
+                result = (
+                    result[TUPLE_FIELDS[row["function"]].index(component)]
+                    if isinstance(result, tuple)
+                    else getattr(result, component)
+                )
             bound = (
                 float(row["k"])
                 * 2 ** (-23 if precision == "32" else -52)
