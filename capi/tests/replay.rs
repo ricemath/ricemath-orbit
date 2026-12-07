@@ -531,6 +531,20 @@ mod tests {
     precision!(f64_checks, f64, wide, "../../tests/fixtures/values.tsv", (2791, 405, 28), "", RmOrbitDelaunay, RmOrbitVector, RmOrbitPair);
     #[rustfmt::skip]
     precision!(f32_checks, f32, narrow, "../../tests/fixtures/values_f32.tsv", (2776, 706, 28), "_f32", RmOrbitDelaunayF32, RmOrbitVectorF32, RmOrbitPairF32);
+    /// Given status words, when queried, then C names and version match the header and core.
+    #[test]
+    fn metadata() {
+        for (kind, name) in [(0, c"ok"), (1, c"invalid_input"), (2, c"no_value"), (3, c"no_convergence"), (4, c"null_pointer"), (5, c"panic"), (6, c"unknown_error"), (99, c"unknown")] {
+            for position in [0, 1, 7, 255] {
+                let code = kind + 256 * position;
+                assert_eq!(rm_orbit_error_kind(code), kind);
+                // SAFETY: metadata exports return static NUL-terminated strings.
+                assert_eq!(unsafe { CStr::from_ptr(rm_orbit_error_kind_name(code)) }, name);
+            }
+        }
+        // SAFETY: version is a static NUL-terminated string.
+        assert_eq!(unsafe { CStr::from_ptr(rm_orbit_version()) }.to_bytes(), ricemath_orbit::VERSION.as_bytes());
+    }
     /// Given generated inputs, when both ABI dispatchers run, then all 55 operations match every core result bit.
     #[test]
     fn all_operations_replay() {
