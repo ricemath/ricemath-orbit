@@ -85,8 +85,7 @@ ERROR_CASES = [
 @pytest.mark.parametrize(("name", "args"), ERROR_CASES)
 @SUFFIX
 def test_outcomes(name: str, args: tuple, suffix: str) -> None:
-    """Given failing and valid inputs, then both layers raise the same class with equal fields
-    or return equal values."""
+    """Given an input, then both layers raise equal errors or return equal values."""
     same(name + suffix, *args)
 
 
