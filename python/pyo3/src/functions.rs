@@ -44,7 +44,12 @@ fn run<T: Send>(
             };
             Err(status_error(py, status_of(&error, names), name, reason))
         }
-        Err(_) => Err(status_error(py, PANIC, "", "the library had an internal error")),
+        Err(_) => Err(status_error(
+            py,
+            PANIC,
+            "",
+            "the library had an internal error",
+        )),
     }
 }
 
@@ -61,7 +66,10 @@ impl Real for f64 {
 }
 
 impl Real for f32 {
-    #[expect(clippy::cast_possible_truncation, reason = "the c_float conversion of ctypes")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the c_float conversion of ctypes"
+    )]
     fn narrow(value: f64) -> Self {
         value as Self
     }
@@ -79,18 +87,23 @@ fn vector<T: Real>(value: &Bound<'_, PyAny>) -> PyResult<[T; 3]> {
         _ => {
             let float = py.import("builtins")?.getattr("float")?;
             let items = value.try_iter()?;
-            items.map(|item| float.call1((item?,))?.extract::<f64>()).collect::<PyResult<_>>()?
+            items
+                .map(|item| float.call1((item?,))?.extract::<f64>())
+                .collect::<PyResult<_>>()?
         }
     };
-    <[f64; 3]>::try_from(items.as_slice()).map(|v| v.map(T::narrow)).map_err(|_| {
-        PyValueError::new_err(format!("expected 3 numbers, got {}", items.len()))
-    })
+    <[f64; 3]>::try_from(items.as_slice())
+        .map(|v| v.map(T::narrow))
+        .map_err(|_| PyValueError::new_err(format!("expected 3 numbers, got {}", items.len())))
 }
 
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
 fn revs_of(revs: &Bound<'_, PyAny>) -> PyResult<u32> {
     let message = "revs must be an integer in uint32_t range";
-    let value = revs.is_instance_of::<PyInt>().then(|| revs.extract::<u32>().ok()).flatten();
+    let value = revs
+        .is_instance_of::<PyInt>()
+        .then(|| revs.extract::<u32>().ok())
+        .flatten();
     value.ok_or_else(|| PyValueError::new_err(message))
 }
 
@@ -114,32 +127,50 @@ impl<T: Real> Out for T {
 
 impl<T: Real> Out for [T; 3] {
     fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        Ok(PyTuple::new(py, self.map(Into::<f64>::into))?.into_any().unbind())
+        Ok(PyTuple::new(py, self.map(Into::<f64>::into))?
+            .into_any()
+            .unbind())
     }
 }
 
 impl<T: Real> Out for Hohmann<T> {
     fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        dataclass(py, "Hohmann", &[self.dv1.into(), self.dv2.into(), self.tof.into()])
+        dataclass(
+            py,
+            "Hohmann",
+            &[self.dv1.into(), self.dv2.into(), self.tof.into()],
+        )
     }
 }
 
 impl<T: Real> Out for BiElliptic<T> {
     fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        let fields = [self.dv1.into(), self.dv2.into(), self.dv3.into(), self.tof.into()];
+        let fields = [
+            self.dv1.into(),
+            self.dv2.into(),
+            self.dv3.into(),
+            self.tof.into(),
+        ];
         dataclass(py, "BiElliptic", &fields)
     }
 }
 
 impl<T: Real> Out for J2Rates<T> {
     fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        let fields = [self.raan_dot.into(), self.argp_dot.into(), self.mean_anomaly_dot.into()];
+        let fields = [
+            self.raan_dot.into(),
+            self.argp_dot.into(),
+            self.mean_anomaly_dot.into(),
+        ];
         dataclass(py, "J2Rates", &fields)
     }
 }
 
 /// A core call that cannot fail.
-#[expect(clippy::unnecessary_wraps, reason = "the same form as a core call that can fail")]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the same form as a core call that can fail"
+)]
 const fn sure<T>(value: T) -> Result<T, Error> {
     Ok(value)
 }
@@ -157,17 +188,23 @@ macro_rules! param {
 
 /// The core value of an argument of a kind.
 macro_rules! convert {
-    (num, $t:ident, $arg:ident) => { $arg };
-    (vec, $t:ident, $arg:ident) => { vector::<$t>($arg)? };
-    (revs, $t:ident, $arg:ident) => { revs_of($arg)? };
+    (num, $t:ident, $arg:ident) => {
+        $arg
+    };
+    (vec, $t:ident, $arg:ident) => {
+        vector::<$t>($arg)?
+    };
+    (revs, $t:ident, $arg:ident) => {
+        revs_of($arg)?
+    };
 }
 
 /// Each row: `sure` or `tried`, f64 name, f32 name, core path, then the arguments in C order.
 macro_rules! functions {
     ($($wrap:ident $f64:ident $f32:ident $core:path => ($($arg:ident $kind:ident),+);)+) => {
         $(
-            functions!(@one $wrap $f64 f64 $core ($($arg $kind),+));
-            functions!(@one $wrap $f32 f32 $core ($($arg $kind),+));
+            functions!(@one $wrap $f64 f64 $core => ($($arg $kind),+));
+            functions!(@one $wrap $f32 f32 $core => ($($arg $kind),+));
         )+
         /// Add the public functions to the module.
         fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -178,7 +215,7 @@ macro_rules! functions {
             Ok(())
         }
     };
-    (@one $wrap:ident $name:ident $t:ident $core:path ($($arg:ident $kind:ident),+)) => {
+    (@one $wrap:ident $name:ident $t:ident $core:path => ($($arg:ident $kind:ident),+)) => {
         #[doc = concat!("Compute `", stringify!($name), "`; raises `OrbitError` on C failure.")]
         #[pyfunction]
         fn $name(py: Python<'_>, $($arg: param!($kind, $t)),+) -> PyResult<Py<PyAny>> {
