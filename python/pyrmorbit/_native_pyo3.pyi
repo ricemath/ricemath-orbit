@@ -1,46 +1,12 @@
 # Stubs of the pyo3 module pyrmorbit._native_pyo3: the names and signatures of pyrmorbit.
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 
-@dataclass(frozen=True)
-class Hohmann:
-    dv1: float
-    dv2: float
-    tof: float
-
-@dataclass(frozen=True)
-class BiElliptic:
-    dv1: float
-    dv2: float
-    dv3: float
-    tof: float
-
-@dataclass(frozen=True)
-class J2Rates:
-    raan_dot: float
-    argp_dot: float
-    mean_anomaly_dot: float
-
-class OrbitError(Exception):
-    status: int
-    kind: int
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
-    expected: int | None
-    found: int | None
-    index: int | None
-    expected_value: float | None
-    found_value: float | None
-
-class InvalidInputError(OrbitError, ValueError): ...
-class NoValueError(OrbitError, ArithmeticError): ...
-class NoConvergenceError(OrbitError, ArithmeticError): ...
-class NullPointerError(OrbitError, ValueError): ...
-class PanicError(OrbitError, ArithmeticError): ...
-class UnknownError(OrbitError, ArithmeticError): ...
+from pyrmorbit import BiElliptic as BiElliptic, Hohmann as Hohmann, J2Rates as J2Rates
+from pyrmorbit import InvalidInputError as InvalidInputError, NoValueError as NoValueError
+from pyrmorbit import NoConvergenceError as NoConvergenceError, OrbitError as OrbitError
+from pyrmorbit import NullPointerError as NullPointerError, PanicError as PanicError
+from pyrmorbit import UnknownError as UnknownError
 
 ERRORS: dict[int, type[OrbitError]]
 ERROR_NAMES: str
