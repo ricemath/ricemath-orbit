@@ -96,13 +96,8 @@ fn wrap_signed<T: Float>(x: T) -> T {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/equinoctial.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -161,13 +156,8 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/equinoctial.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -250,13 +240,8 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/equinoctial.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -327,13 +312,8 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/equinoctial.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -389,13 +369,8 @@ fn longitude_e<T: Float>(f: T, g: T, name: &'static str, angle: T) -> Result<T, 
 /// Pass `f = e cos(lp)`, `g = e sin(lp)`, `lp = argp + raan`; output is in `[0, 2 pi)`.
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/equinoctial_longitude.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial_longitude.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite `f`, `g`, invalid `hypot(f, g) >= 1`,
@@ -425,13 +400,8 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 /// Safeguarded Newton takes at most 100 steps in `[lambda - e, lambda + e]`.
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/equinoctial_longitude.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial_longitude.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] in the same order as [`mean_longitude_from_true`].
@@ -484,13 +454,8 @@ pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) ->
 /// Uses the inputs and units of [`eccentric_longitude_from_mean`]; output is in `[0, 2 pi)`.
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/equinoctial_longitude.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial_longitude.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] in the same order as [`mean_longitude_from_true`].

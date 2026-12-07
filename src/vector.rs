@@ -19,13 +19,8 @@ use crate::float::Float;
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the vector identity is elementary and no text source
-/// was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (elementary vector identity); locator: missing.
 ///
 /// # Examples
 ///
@@ -60,13 +55,8 @@ pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the vector identity is elementary and no text source
-/// was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (elementary vector identity); locator: missing.
 ///
 /// # Examples
 ///
@@ -101,13 +91,8 @@ pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the vector identity is elementary and no text source
-/// was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (elementary vector identity); locator: missing.
 ///
 /// # Examples
 ///
@@ -141,13 +126,8 @@ pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3] {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the vector identity is elementary and no text source
-/// was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (elementary vector identity); locator: missing.
 ///
 /// # Examples
 ///
@@ -182,13 +162,8 @@ pub fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the vector identity is elementary and no text source
-/// was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (elementary vector identity); locator: missing.
 ///
 /// # Examples
 ///
@@ -226,13 +201,8 @@ pub fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the vector identity is elementary and no text source
-/// was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (elementary vector identity); locator: missing.
 ///
 /// # Examples
 ///

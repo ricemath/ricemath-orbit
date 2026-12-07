@@ -87,13 +87,8 @@ fn half_period<T: Float>(a: T, mu: T) -> T {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/maneuver.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/maneuver.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -156,13 +151,8 @@ pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/maneuver.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/maneuver.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -228,13 +218,8 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/maneuver.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/maneuver.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -278,13 +263,8 @@ pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/maneuver.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/maneuver.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -325,13 +305,8 @@ pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Erro
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/phasing.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/phasing.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -377,13 +352,8 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/phasing.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/phasing.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -449,13 +419,8 @@ pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>,
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/phasing.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/phasing.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
