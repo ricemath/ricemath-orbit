@@ -1,22 +1,24 @@
 function archive = build_pkg(out_dir, mex_file)
-    % BUILD_PKG Stage a binary Octave package outside the source checkout.
+    % BUILD_PKG Stage a binary Octave package outside source paths.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    ancestor = make_absolute_filename(out_dir);
+    absolute = make_absolute_filename(out_dir);
+    parts = strsplit(absolute, filesep);
+    assert(~any(strcmp(parts, '..')), 'build_pkg: output must be outside source paths');
+    ancestor = absolute;
+    suffix = '';
     while ~exist(ancestor, 'dir')
-        ancestor = fileparts(ancestor);
+        [parent, leaf] = fileparts(ancestor);
+        suffix = fullfile(leaf, suffix);
+        ancestor = parent;
     end
-    ancestor = canonicalize_file_name(ancestor);
-    assert(~strcmp(ancestor, root) && ...
-           ~strncmp(ancestor, [root filesep], numel(root) + 1), ...
-           'build_pkg: output directory must be outside the checkout');
+    resolved = fullfile(canonicalize_file_name(ancestor), suffix);
+    assert_staging(resolved, root);
     if ~exist(out_dir, 'dir')
         mkdir(out_dir);
     end
     out_dir = canonicalize_file_name(out_dir);
-    assert(~strcmp(out_dir, root) && ...
-           ~strncmp(out_dir, [root filesep], numel(root) + 1), ...
-           'build_pkg: output directory must be outside the checkout');
+    assert_staging(out_dir, root);
     assert(exist(mex_file, 'file') ~= 0, 'build_pkg: missing MEX file');
     description = fullfile(root, 'matlab', 'pkg', 'DESCRIPTION');
     metadata = fileread(description);
@@ -57,4 +59,12 @@ end
 
 function quoted = shell_quote(value)
     quoted = ['''' strrep(value, '''', '''"''"''') ''''];
+end
+
+function assert_staging(path, root)
+    % Only target descendants are writable staging locations inside the checkout.
+    inside = strcmp(path, root) || strncmp(path, [root filesep], numel(root) + 1);
+    target = fullfile(root, 'target');
+    isolated = strncmp(path, [target filesep], numel(target) + 1);
+    assert(~inside || isolated, 'build_pkg: output must be outside source paths');
 end

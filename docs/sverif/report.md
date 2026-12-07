@@ -343,12 +343,12 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D4.20 | yes | `tests/j2_propagation.rs::given_oracles_when_replayed_then_all_bounds_errors_and_properties_hold` invokes properties/edges for both types, including j2=0 Cartesian comparison and time reversal. |
 | D4.21 | SKIPPED | No full API rate/angle/element unit-rescaling matrix is established by the fresh replay. |
 | D4.22 | SKIPPED | src/vector.rs uses explicit operation order and scaled norm; full representable-subnormal range and identity matrix not audited. |
-| D5.1–D5.13 | CHECKED WITH GAPS | Binding inventory below distinguishes replay, spot tests, unavailable errors, named wrappers and transport parity. Fresh independent binding points remain absent. |
+| D5.1–D5.13 | CHECKED WITH GAPS | Binding inventory below distinguishes replay, spot tests, unavailable errors, named wrappers and transport parity. Fresh independent O points from `tests/sverif/generated/fresh_points.tsv` are replayed by wasm (raw transport and named wrappers, f64/f32) and Excel custom functions (f64) against the unchanged core bounds; remaining per-surface gaps are listed below. |
 | D6.1 | CHECKED WITH GAPS | All 55 core public free-function docs read; per-function table below. Shared item and binding doc limitations are explicit. |
 | D6.2–D6.5 | CHECKED WITH GAPS | Examples and doc-contract inspection below; section headings alone do not establish completeness. Citation and precision statements are missing per function. |
 | D7.1–D7.5 | CHECKED WITH GAPS | Oracle provenance, parity dependence, tolerance rules, missing error cases and skips reviewed below; no new independent oracle generation is claimed. |
 | D7.6, D7.7 | CHECKED | Three new audit tests run below one minute; only report/tests and the required worker note changed. No board access or Petri change. Checklist structure retained. |
-| D7.8 | BLOCKED (staging constraint) | Recheck R1: requested run-local TMPDIR/cache gate exits 1 at Octave test_pkg.m (0/1); direct verbose retry reports build_pkg: output directory must be outside the checkout. GATE GREEN is not reached. See R1 validation. |
+| D7.8 | CHECKED | `build_pkg.m` accepts staging only under the checkout's `target/` tree and still rejects source paths, `..` and `target-sibling`; `matlab/tests/test_pkg.m` stages in `target/matlab-pkg-test` and checks the source tree is unchanged. Recheck 2026-12-07: `tools/gate.sh` exits 0 with last line `GATE GREEN`, including XLL (55 registrations, 0 failures). |
 
 
 ## Binding replay audit (D5)
@@ -591,5 +591,14 @@ differences. Earlier stages pass, including Pyright's separately run check,
 Rust default/no_std, C, Go, wasm, 11305 Python tests and 783 Perl tests.
 This run does not reach the later Excel/XLL stages or `GATE GREEN`; the existing
 staging limitation remains. No gate or protected implementation is changed.
+
+Recheck R2-5 (2026-12-07): the Excel fresh-point test now reads all ten input
+columns and passes the Lambert direction, revolution count and branch selectors
+from the variant, as the wasm replay does; it covers `lambert_multi`,
+`lambert_min_energy` and `propagate_j2_secular` components. Excel replays f64
+only, because the add-in exposes no f32 entry point. `tools/gate.sh` exits 0
+with `GATE GREEN`; the XLL runtime stage ran (55 registrations, 0 failures).
+XLL runtime availability still depends on a writable Wine environment; where
+that is absent the stage is SKIPPED, not passed.
 
 SVERIF: C 2026-12-06 90d7348585da44977daeb88e231c949a289c863d

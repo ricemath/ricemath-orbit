@@ -11,16 +11,20 @@ function test_pkg(mode)
         assert(status == 0, output);
         return
     end
-    folder = tempname();
+    staging = fullfile(root, 'target', 'matlab-pkg-test');
+    if ~exist(staging, 'dir')
+        mkdir(staging);
+    end
+    folder = tempname(staging);
     mkdir(folder);
     cleanup = onCleanup(@() rmdir(folder, 's'));
     addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
             fullfile(root, 'target', 'matlab'));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = which('ricemath_orbit_mex');
-    before = dir(fullfile(root, 'matlab', '**', '*'));
+    before = source_snapshot(fullfile(root, 'matlab'));
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
-    after = dir(fullfile(root, 'matlab', '**', '*'));
+    after = source_snapshot(fullfile(root, 'matlab'));
     assert(isequal(before, after), 'Package build changed the source tree');
     unpacked = fullfile(folder, 'unpacked');
     untar(archive, unpacked);
@@ -36,8 +40,12 @@ function test_pkg(mode)
         assert(~isempty(strfind(index, ['  ricemath.orbit.' name{1} sprintf('\n')])));
     end
     fail('build_pkg(fullfile(root, ''matlab'', ''forbidden-stage''), mex_file)', ...
-         'outside the checkout');
+         'outside source paths');
     assert(~exist(fullfile(root, 'matlab', 'forbidden-stage'), 'dir'));
+    for path = {root, fullfile(root, 'target-sibling'), ...
+                fullfile(root, 'target', '..', 'matlab', 'forbidden-stage')}
+        fail('build_pkg(path{1}, mex_file)', 'outside source paths');
+    end
     pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
@@ -52,6 +60,25 @@ function test_pkg(mode)
     pkg('unload', 'ricemath-orbit');
     pkg('uninstall', '-local', 'ricemath-orbit');
     assert(isempty(pkg('list', 'ricemath-orbit')));
+    assert(isequal(before, source_snapshot(fullfile(root, 'matlab'))), ...
+           'Package installation changed the source tree');
+end
+
+function entries = source_snapshot(folder)
+    % Include file contents recursively, so same-size edits cannot escape detection.
+    entries = {};
+    children = dir(folder);
+    for child = children(:).'
+        if strcmp(child.name, '.') || strcmp(child.name, '..')
+            continue
+        end
+        path = fullfile(folder, child.name);
+        if child.isdir
+            entries = [entries, source_snapshot(path)];
+        else
+            entries{end + 1} = {path, hash('sha256', fileread(path))};
+        end
+    end
 end
 
 %!test

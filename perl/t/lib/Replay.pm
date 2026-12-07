@@ -206,6 +206,55 @@ sub compare_row {
     return if $actual eq $expected;
     return "$row->{case} $row->{precision} $name: expected $expected; got $actual";
 }
+
+sub fresh_component {
+    my ( $result, $field ) = @_;
+    return $result if $field eq '-';
+    if ( $field =~ /\A(.+)_([xyz])\z/xms ) {
+        my ( $name, $axis ) = ( $1, $2 );
+        return $result->{$name}[ index 'xyz', $axis ];
+    }
+    return $result->{$field};
+}
+
+sub fresh_row {
+    my ( $row, $precision ) = @_;
+    my @values = map { 0 + $row->{$_} } grep { $row->{$_} ne '-' } map {"a$_"} 1 .. 10;
+    if ( $row->{function} =~ /\Alambert/xms ) {
+        my ( $direction, $revs, $branch ) = split /:/xms, ( split m{/}xms, $row->{variant} )[0];
+        push @values, $direction eq 'retrograde' ? 1 : 0;
+        push @values, $revs, $branch eq 'right' ? 1 : 0 if $row->{function} eq 'lambert_multi';
+    }
+    my @rounded = map { $precision eq '32' ? unpack( 'f', pack 'f', $_ ) : $_ } @values;
+    my $name    = $row->{function} . ( $precision eq '32' ? '_f32' : q{} );
+    my $result  = Math::RiceMath::Orbit->can($name)
+        ->( arguments( { name => $row->{function}, inputs => \@rounded } ) );
+    my $field = ( split m{/}xms, $row->{variant} )[-1];
+    my %pair  = ( semi_major_axis => 'axis', tof => 'time' );
+    $field = $pair{$field} if $row->{function} eq 'lambert_min_energy';
+    my $bound = $row->{k} * 2**( $precision eq '32' ? -23 : -52 ) * $row->{"scale$precision"};
+    return abs( fresh_component( $result, $field ) - $row->{"o$precision"} ) <= $bound;
+}
+
+sub fresh_points {
+    my ($path) = @_;
+    open my $input, '<', $path or croak "Cannot open fresh O: $!";
+    my @lines = grep { !/\A[#]/xms } <$input>;
+    close $input or croak "Cannot close fresh O: $!";
+    chomp @lines;
+    my @columns = split /\t/xms, shift @lines;
+    my ( $count, $failed ) = ( 0, 0 );
+    for my $line (@lines) {
+        my %row;
+        @row{@columns} = split /\t/xms, $line;
+        for my $precision (qw(64 32)) {
+            $failed++ if !fresh_row( \%row, $precision );
+            $count++;
+        }
+    }
+    return ( $count, $failed, 2 * scalar @lines );
+}
+
 1;
 __END__
 
