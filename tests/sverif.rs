@@ -144,6 +144,21 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
             propagate::propagate_j2_secular(elements(a), a[6], a[7], a[8], a[9])
                 .map(|c| pick_classical(c, field))
         }
+        "phasing" => {
+            // revs is an exact integer in the TSV, not a floating input to the API.
+            assert_eq!(a[2].to_f64().to_bits(), 3.0_f64.to_bits());
+            maneuver::phasing(a[0], a[1], 3, a[3]).map(|h| pick_hohmann(h, field))
+        }
+        "departure_delta_v" => maneuver::departure_delta_v(a[0], a[1], a[2]),
+        "rendezvous_phase_angle" => maneuver::rendezvous_phase_angle(a[0], a[1], a[2]),
+        "time_of_flight" => kepler::time_of_flight(a[0], a[1], a[2], a[3], a[4]),
+        "true_at_time" => kepler::true_at_time(a[0], a[1], a[2], a[3], a[4]),
+        _ => call_extensions(name, option, field, a),
+    }
+}
+
+fn call_extensions<T: Float>(name: &str, option: &str, field: &str, a: &[T]) -> Result<T, Error> {
+    match name {
         "lambert_min_energy" | "lambert_parabolic_time" | "lambert_multi" => {
             let mut choices = option.split(':');
             let direction = match choices.next().unwrap() {
@@ -169,15 +184,6 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
                 lambert::lambert_parabolic_time(endpoints.r, endpoints.v, a[6], direction)
             }
         }
-        "phasing" => {
-            // revs is an exact integer in the TSV, not a floating input to the API.
-            assert_eq!(a[2].to_f64().to_bits(), 3.0_f64.to_bits());
-            maneuver::phasing(a[0], a[1], 3, a[3]).map(|h| pick_hohmann(h, field))
-        }
-        "departure_delta_v" => maneuver::departure_delta_v(a[0], a[1], a[2]),
-        "rendezvous_phase_angle" => maneuver::rendezvous_phase_angle(a[0], a[1], a[2]),
-        "time_of_flight" => kepler::time_of_flight(a[0], a[1], a[2], a[3], a[4]),
-        "true_at_time" => kepler::true_at_time(a[0], a[1], a[2], a[3], a[4]),
         _ => call_scalar(name, a),
     }
 }
@@ -617,11 +623,25 @@ fn multi_phase<T: Float + core::str::FromStr>() {
         let out = lambert::lambert_multi(r1, r2, a[6], a[7], direction, revs, right).unwrap();
         let start = State { r: r1, v: out.v1 };
         let end = propagate(start, a[6], a[7]).unwrap();
+        // Same endpoint condition bound as tests/lambert_multi.rs: elapsed time
+        // magnifies the condition of the Lambert velocity components.
+        let norm = |v: [T; 3]| {
+            v.into_iter()
+                .map(|x| x.to_f64().powi(2))
+                .sum::<f64>()
+                .sqrt()
+        };
+        let velocity_scale = if T::MANTISSA_DIGITS == 53 {
+            row.scale64
+        } else {
+            row.scale32
+        };
+        let reach = norm(r2) + a[6].to_f64() * (norm(out.v1) + velocity_scale);
         for (got, want) in end.r.into_iter().zip(r2) {
-            close(got, want.to_f64(), 100.0);
+            close(got, want.to_f64(), reach);
         }
         for (got, want) in end.v.into_iter().zip(out.v2) {
-            close(got, want.to_f64(), 100.0);
+            close(got, want.to_f64(), reach * (1.0 + norm(out.v2) / norm(r2)));
         }
         let r1 = r1.map(Float::to_f64);
         let r2 = r2.map(Float::to_f64);
@@ -678,7 +698,7 @@ fn minimum_time(revs: u32, sign: f64) -> f64 {
             lo = left;
         }
     }
-    perpendicular_time((lo + hi) / 2.0, sign)
+    perpendicular_time(lo.midpoint(hi), sign)
 }
 
 fn lambert_minima<T: Float>() {
@@ -743,7 +763,7 @@ fn lambert_minima<T: Float>() {
 }
 
 /// Given independent time minima, when tof crosses them, then both branches
-/// reject below and solve above; N=0 preserves bits and u32::MAX has no value.
+/// reject below and solve above; N=0 preserves bits and `u32::MAX` has no value.
 #[test]
 fn lambert_multi_crosses_time_minima() {
     lambert_minima::<f64>();
@@ -755,7 +775,12 @@ fn j2_crossings<T: Float>() {
     let one = T::ONE;
     let small = one / T::from(1000);
     let half_pi = T::PI / T::TWO;
-    for i in [zero, half_pi, T::PI] {
+    let upper_i = if T::MANTISSA_DIGITS == 24 {
+        T::PI - T::EPSILON * T::PI
+    } else {
+        T::PI
+    };
+    for i in [zero, half_pi, upper_i] {
         for j in [-small, zero, small] {
             let rates = j2::j2_rates(one, zero, i, one, j, one).unwrap();
             close(rates.raan_dot, -1.5 * j.to_f64() * i.to_f64().cos(), 1.0);
@@ -800,6 +825,11 @@ fn j2_crossings<T: Float>() {
             assert!(matches!(nodal, Err(Error::NoValue { .. })));
         }
     }
+}
+
+fn j2_inverse_crossings<T: Float>() {
+    let (zero, one) = (T::ZERO, T::ONE);
+    let small = one / T::from(1000);
     let k = T::from(3) * small / T::TWO;
     for sign in [-one, one] {
         let edge = j2::sun_synchronous_inclination(one, zero, sign * k, one, small, one).unwrap();
@@ -837,11 +867,13 @@ fn j2_crossings<T: Float>() {
 }
 
 /// Given J2 rate and inverse boundaries, when signs/attainability cross them,
-/// then periods and inverse APIs obey their zero, positive and NoValue domains.
+/// then periods and inverse APIs obey their zero, positive and `NoValue` domains.
 #[test]
 fn j2_zero_rate_and_base_crossings() {
     j2_crossings::<f64>();
     j2_crossings::<f32>();
+    j2_inverse_crossings::<f64>();
+    j2_inverse_crossings::<f32>();
 }
 
 fn secular_edges<T: Float>() {
@@ -896,7 +928,7 @@ fn secular_edges<T: Float>() {
                 "mu" => mu = bad,
                 "j2" => j = bad,
                 "r_eq" => radius = bad,
-                _ => unreachable!(),
+                _ => panic!("unknown field {field}"),
             }
             assert!(
                 matches!(propagate::propagate_j2_secular(c, dt, mu, j, radius), Err(Error::InvalidInput { name, .. }) if name == field)
@@ -916,7 +948,7 @@ fn secular_edges<T: Float>() {
             "p" => c.p = bad,
             "e" => c.e = bad,
             "i" => c.i = bad,
-            _ => unreachable!(),
+            _ => panic!("unknown field {field}"),
         }
         assert!(
             matches!(propagate::propagate_j2_secular(c, o, o, delta, o), Err(Error::InvalidInput { name, .. }) if name == field)
