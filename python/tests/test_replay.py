@@ -182,7 +182,7 @@ def test_fresh_independent_o() -> None:
         row = dict(zip(columns, line.split("\t"), strict=True))
         values = [float(row[f"a{i}"]) for i in range(1, 11) if row[f"a{i}"] != "-"]
         if row["function"].startswith("lambert"):
-            direction, revs, branch = (row["variant"].split("/")[0].split(":") + ["", ""])[:3]
+            direction, revs, branch = [*row["variant"].split("/")[0].split(":"), "", ""][:3]
             values.append(int(direction == "retrograde"))
             if row["function"] == "lambert_multi":
                 values += [int(revs), int(branch == "right")]
