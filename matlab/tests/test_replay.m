@@ -231,6 +231,9 @@ function fresh_o()
             assert(isempty(err));
             component = strsplit(row.variant, '/');
             component = component{end};
+            if strcmp(row.function, 'lambert_min_energy')
+                component = strrep(strrep(component, 'semi_major_axis', 'axis'), 'tof', 'time');
+            end
             if ~strcmp(component, '-')
                 axis = regexp(component, '^(.+)_([xyz])$', 'tokens', 'once');
                 if isempty(axis)
