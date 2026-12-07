@@ -3,7 +3,6 @@
 import array
 import ast
 import inspect
-from collections.abc import Callable
 from math import nan
 from pathlib import Path
 
@@ -13,43 +12,10 @@ from test_pyo3_errors import FIELDS, native
 
 ROOT = Path(__file__).resolve().parents[1]
 # Functions of the ctypes layer that a continuation row adds to the pyo3 module.
-PENDING_BASE = {"lambert", "lambert_multi", "lambert_min_energy", "lambert_parabolic_time"}
-PENDING_BASE |= {"propagate_j2_secular", "classical_to_delaunay", "delaunay_to_classical"}
-PENDING = PENDING_BASE | {name + "_f32" for name in PENDING_BASE}
+BASE = "lambert lambert_multi lambert_min_energy lambert_parabolic_time propagate_j2_secular "
+BASE += "classical_to_delaunay delaunay_to_classical"
+PENDING = {name + suffix for name in BASE.split() for suffix in ("", "_f32")}
 FUNCTIONS = [n for n in pyrmorbit.__all__ if n not in PENDING and n.islower()]
-SUFFIX = pytest.mark.parametrize("suffix", ["", "_f32"])
-
-
-def outcome(function: Callable[..., object], *args: object) -> tuple:
-    """Return ("ok", result) or ("error", class name, message, error fields)."""
-    try:
-        value = function(*args)
-    except (ArithmeticError, TypeError, ValueError) as error:
-        return ("error", type(error).__name__, str(error), [getattr(error, f, 0) for f in FIELDS])
-    if hasattr(value, "__dataclass_fields__"):
-        return ("ok", type(value).__name__, tuple(vars(value).values()))
-    return ("ok", value)
-
-
-def same(name: str, *args: object) -> None:
-    """Assert that the ctypes layer and the pyo3 module give the same outcome."""
-    assert outcome(getattr(native, name), *args) == outcome(getattr(pyrmorbit, name), *args)
-
-
-def test_public_names() -> None:
-    """Given both layers, then each public name of the ctypes layer exists in pyo3."""
-    missing = {name for name in pyrmorbit.__all__ if not hasattr(native, name)}
-    assert missing - {"Direction", "LibraryNotFoundError"} == PENDING
-
-
-@pytest.mark.parametrize("name", FUNCTIONS)
-def test_signature(name: str) -> None:
-    """Given a public function, then parameter names, kinds and defaults are equal."""
-    shapes = [inspect.signature(getattr(m, name)).parameters for m in (native, pyrmorbit)]
-    pyo3_shape, ctypes_shape = ([(p.name, p.kind, p.default) for p in s.values()] for s in shapes)
-    assert pyo3_shape == ctypes_shape
-
-
 MU, S, Z = 398600.0, (7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), (0.0, 0.0, 0.0, 0.1, 7.5, 0.2)
 CL, EQ = (7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), (7000.0, 0.05, 0.02, 0.1, 0.2, 0.7)
 CASES = {
@@ -74,10 +40,38 @@ CASES = {
     "equinoctial_to_classical": [(EQ,), (EQ[:5],)],
     "propagate": [(array.array("d", S), 600.0, MU), (S, nan, MU), (S, 600.0, -1.0), (Z, 600.0, MU)],
 }
-ERROR_CASES = [(name, args) for name, cases in CASES.items() for args in cases]
+SUFFIX = pytest.mark.parametrize("suffix", ["", "_f32"])
 
 
-@pytest.mark.parametrize(("name", "args"), ERROR_CASES)
+def outcome(module: object, name: str, *args: object) -> tuple:
+    """Return ("ok", result) or ("error", class name, message, error fields)."""
+    try:
+        value = getattr(module, name)(*args)
+    except (ArithmeticError, TypeError, ValueError) as error:
+        return ("error", type(error).__name__, str(error), [getattr(error, f, 0) for f in FIELDS])
+    return ("ok", type(value).__name__, getattr(value, "__dict__", value))
+
+
+def same(name: str, *args: object) -> None:
+    """Assert that the ctypes layer and the pyo3 module give the same outcome."""
+    assert outcome(native, name, *args) == outcome(pyrmorbit, name, *args)
+
+
+def test_public_names() -> None:
+    """Given both layers, then each public name of the ctypes layer exists in pyo3."""
+    missing = {name for name in pyrmorbit.__all__ if not hasattr(native, name)}
+    assert missing - {"Direction", "LibraryNotFoundError"} == PENDING
+
+
+@pytest.mark.parametrize("name", FUNCTIONS)
+def test_signature(name: str) -> None:
+    """Given a public function, then parameter names, kinds and defaults are equal."""
+    shapes = [inspect.signature(getattr(m, name)).parameters.values() for m in (native, pyrmorbit)]
+    pyo3_shape, ctypes_shape = ([(p.name, p.kind, p.default) for p in s] for s in shapes)
+    assert pyo3_shape == ctypes_shape
+
+
+@pytest.mark.parametrize(("name", "args"), [(n, a) for n, cases in CASES.items() for a in cases])
 @SUFFIX
 def test_outcomes(name: str, args: tuple, suffix: str) -> None:
     """Given an input, then both layers raise equal errors or return equal values."""
@@ -93,13 +87,9 @@ def test_slice_inputs(name: str, values: list[float], suffix: str) -> None:
     strided = memoryview(array.array("d", [x for v in values for x in (v, 99.0)]))[::2]
     views = [memoryview(doubles), memoryview(singles), strided, memoryview(bytes(doubles))]
     for item in (values, doubles, singles, bytes(doubles), bytearray(singles), *views):
-        if name == "norm":
-            same(name + suffix, item)
-        elif name == "scale":
-            same(name + suffix, 2.0, item)
-        else:
-            same(name + suffix, [0.5, 0.25, -1.0], item)
-            same(name + suffix, item, [0.5, 0.25, -1.0])
+        pair = [([0.5, 0.25, -1.0], item), (item, [0.5, 0.25, -1.0])]
+        for args in {"norm": [(item,)], "scale": [(2.0, item)]}.get(name, pair):
+            same(name + suffix, *args)
 
 
 def test_stubs() -> None:
@@ -119,6 +109,5 @@ def test_stubs() -> None:
 
 def test_no_unsafe_and_no_numpy() -> None:
     """Given python/pyo3 source, then it has no `unsafe` and no numpy crate."""
-    for path in (ROOT / "pyo3/src").rglob("*.rs"):
-        assert "unsafe" not in path.read_text(), path
+    assert not [p for p in (ROOT / "pyo3/src").rglob("*.rs") if "unsafe" in p.read_text()]
     assert "numpy" not in (ROOT / "pyo3/Cargo.toml").read_text()
