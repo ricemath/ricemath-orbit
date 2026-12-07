@@ -412,3 +412,60 @@ fn fresh_component_coverage() {
         assert_coverage(&rows, name, "-");
     }
 }
+
+/// Given all specified APIs, fresh O must cover each name in both precisions.
+#[test]
+fn recheck_f1_all_spec_functions_have_fresh_points() {
+    let fresh = rows();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut missing = Vec::new();
+    for entry in std::fs::read_dir(root.join("spec")).unwrap() {
+        let source = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        for line in source.lines() {
+            if let Some(names) = line.strip_prefix("functions: [") {
+                for name in names.trim_end_matches(']').split(", ") {
+                    if !fresh.iter().any(|row| row.function == name) {
+                        missing.push(name.to_string());
+                    }
+                }
+            }
+        }
+    }
+    missing.sort();
+    assert!(missing.is_empty(), "F1: missing fresh O: {missing:?}");
+}
+
+/// Given public core APIs, the C replay must dispatch every operation.
+#[test]
+fn recheck_f2_c_replay_covers_all_core_functions() {
+    let dispatch = include_str!("../capi/tests/replay.rs");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut missing = Vec::new();
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let source = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        for line in source.lines() {
+            if let Some(signature) = line.strip_prefix("pub fn ") {
+                let name = signature.split(['<', '(']).next().unwrap();
+                if !dispatch.contains(&format!("rm_orbit_{name},")) {
+                    missing.push(name.to_string());
+                }
+            }
+        }
+    }
+    missing.sort();
+    assert!(missing.is_empty(), "F2: C replay omissions: {missing:?}");
+}
+
+/// Given local function docs, citation provenance and f32 evaluation must be explicit.
+#[test]
+fn recheck_f3_function_docs_state_precision_and_provenance() {
+    let source = include_str!("../src/anomaly.rs");
+    let (_, before_next_function) = source.split_once("pub fn true_from_eccentric").unwrap();
+    let (before_function, _) = source.split_once("pub fn true_from_eccentric").unwrap();
+    let (_, docs) = before_function.rsplit_once("/// #").unwrap();
+    assert!(before_next_function.contains("pub fn eccentric_from_true"));
+    assert!(
+        docs.contains("f32") && docs.contains("read:") && docs.contains("locator:"),
+        "F3: true_from_eccentric local documentation lacks precision and citation provenance"
+    );
+}
