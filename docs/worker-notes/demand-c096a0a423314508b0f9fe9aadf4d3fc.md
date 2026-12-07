@@ -17,3 +17,4 @@ Full gate rerun continues with external task-local staging; checking the tool ou
 Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
 Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
 Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
+Final gate: all stages through Excel 71 tests and XLL build/lint pass; Wine runtime cannot create /run/user/1000/wine/server-802-16805ac on the read-only filesystem. External /tmp staging fixed Octave package testing. Report records the blocker; audit and tests are complete, with no bypass or protected-path changes.
