@@ -99,13 +99,15 @@ FUNCS.update({
                             (CLASSICAL_RANGES[0], (1.1, 2.0), *CLASSICAL_RANGES[2:], *MU)]),
     "state_to_classical": (lambda *a: F.o_state_to_classical(a[:3], a[3:6], a[6]),
                            [STATE_RANGES + MU]),
-    "equinoctial_to_state": (lambda *a: F.o_equinoctial_to_state(elements(F.EQUINOCTIAL, a[:6]), a[6]),
+    "equinoctial_to_state": (lambda *a: F.o_equinoctial_to_state(
+        elements(F.EQUINOCTIAL, a[:6]), a[6]),
                              [EQUINOCTIAL_RANGES + MU]),
     "state_to_equinoctial": (lambda *a: F.o_state_to_equinoctial(a[:3], a[3:6], a[6]),
                              [STATE_RANGES + MU]),
     "classical_to_equinoctial": (lambda *a: F.o_classical_to_equinoctial(elements(F.CLASSICAL, a)),
                                  [CLASSICAL_RANGES]),
-    "equinoctial_to_classical": (lambda *a: F.o_equinoctial_to_classical(elements(F.EQUINOCTIAL, a)),
+    "equinoctial_to_classical": (lambda *a: F.o_equinoctial_to_classical(
+        elements(F.EQUINOCTIAL, a)),
                                  [EQUINOCTIAL_RANGES]),
     "universal_anomaly": (F.o_universal_anomaly,
                           [((0.8, 1.3), (-0.3, 0.3), alpha, time, *MU)
