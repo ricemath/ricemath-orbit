@@ -1759,7 +1759,6 @@ fn core_vectors_subnormal_to_large_and_signed_zero() {
 }
 
 #[test]
-#[ignore = "SVERIF F4: finite f32 c3 is rejected by intermediate exp overflow"]
 fn core_c3_f32_finite_range_witness() {
     let psi = -10570.0_f32;
     let s = (-f64::from(psi)).sqrt();
@@ -1968,4 +1967,741 @@ fn core_tiny_inputs<T: Float>(tiny: T) {
 fn core_signed_zero_and_subnormal_scalar_inputs() {
     core_tiny_inputs(f64::from_bits(1));
     core_tiny_inputs(f32::from_bits(1));
+}
+
+// ---- R3-3: remaining core subsets (D4.21, D4.8, D4.10, D4.13, D3.10-D3.12, D4.22) ----
+
+/// Relative unit-change check: `scaled` must equal `factor * original` within
+/// 128 eps of the scaled magnitude plus `floor` (the unit magnitude of the field).
+fn unit_close<T: Float>(original: T, scaled: T, factor: T, floor: T) {
+    core_bound(
+        scaled,
+        factor * original,
+        factor * (original.abs() + floor),
+        128,
+    );
+}
+
+fn unit_change_elements<T: Float>(c: Classical<T>, mu: T) {
+    let o = T::ONE;
+    // L' = 8 L and t' = 4 t: speed x2, mu x32, Delaunay action (L^2/t) x16.
+    let (fl, fv, fmu) = (T::from(8u16), T::TWO, T::from(32u16));
+    let eight = T::from(8u16);
+    let cs = Classical { p: fl * c.p, ..c };
+    let s = classical::classical_to_state(c, mu).unwrap();
+    let ss = classical::classical_to_state(cs, fmu * mu).unwrap();
+    for k in 0..3 {
+        unit_close(s.r[k], ss.r[k], fl, c.p);
+        unit_close(s.v[k], ss.v[k], fv, o);
+    }
+    let back = classical::state_to_classical(ss, fmu * mu).unwrap();
+    let orig = classical::state_to_classical(s, mu).unwrap();
+    unit_close(orig.p, back.p, fl, c.p);
+    for (a, b) in [
+        (orig.e, back.e),
+        (orig.i, back.i),
+        (orig.raan, back.raan),
+        (orig.argp, back.argp),
+        (orig.nu, back.nu),
+    ] {
+        unit_close(a, b, o, eight);
+    }
+    let q = equinoctial::classical_to_equinoctial(c).unwrap();
+    let qs = equinoctial::classical_to_equinoctial(cs).unwrap();
+    unit_close(q.p, qs.p, fl, c.p);
+    for (a, b) in [
+        (q.f, qs.f),
+        (q.g, qs.g),
+        (q.h, qs.h),
+        (q.k, qs.k),
+        (q.l, qs.l),
+    ] {
+        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+    }
+    let es = equinoctial::equinoctial_to_state(qs, fmu * mu).unwrap();
+    let e0 = equinoctial::equinoctial_to_state(q, mu).unwrap();
+    for k in 0..3 {
+        unit_close(e0.r[k], es.r[k], fl, c.p);
+        unit_close(e0.v[k], es.v[k], fv, o);
+    }
+    let qb = equinoctial::state_to_equinoctial(ss, fmu * mu).unwrap();
+    let q0 = equinoctial::state_to_equinoctial(s, mu).unwrap();
+    unit_close(q0.p, qb.p, fl, c.p);
+    for (a, b) in [
+        (q0.f, qb.f),
+        (q0.g, qb.g),
+        (q0.h, qb.h),
+        (q0.k, qb.k),
+        (q0.l, qb.l),
+    ] {
+        unit_close(a, b, o, eight);
+    }
+    let cb = equinoctial::equinoctial_to_classical(qs).unwrap();
+    unit_close(c.p, cb.p, fl, c.p);
+    unit_change_extensions(c, mu);
+}
+
+fn unit_change_extensions<T: Float>(c: Classical<T>, mu: T) {
+    let o = T::ONE;
+    let (fl, fv, fmu, fa) = (T::from(8u16), T::TWO, T::from(32u16), T::from(16u16));
+    let eight = T::from(8u16);
+    let cs = Classical { p: fl * c.p, ..c };
+    let d = classical_to_delaunay(c, mu).unwrap();
+    let ds = classical_to_delaunay(cs, fmu * mu).unwrap();
+    for (a, b) in [
+        (d.big_l, ds.big_l),
+        (d.big_g, ds.big_g),
+        (d.big_h, ds.big_h),
+    ] {
+        unit_close(a, b, fa, d.big_l);
+    }
+    for (a, b) in [(d.l, ds.l), (d.g, ds.g), (d.h, ds.h)] {
+        unit_close(a, b, o, eight);
+    }
+    let dc = delaunay_to_classical(ds, fmu * mu).unwrap();
+    unit_close(c.p, dc.p, fl, c.p);
+    unit_close(c.e, dc.e, o, o);
+    let r = radius_at_true(c.p, c.e, c.nu).unwrap();
+    unit_close(r, radius_at_true(cs.p, c.e, c.nu).unwrap(), fl, c.p);
+    unit_close(
+        speed_at_true(c.p, c.e, c.nu, mu).unwrap(),
+        speed_at_true(cs.p, c.e, c.nu, fmu * mu).unwrap(),
+        fv,
+        o,
+    );
+    unit_close(
+        true_at_radius(c.p, c.e, r).unwrap(),
+        true_at_radius(cs.p, c.e, fl * r).unwrap(),
+        o,
+        eight,
+    );
+}
+
+fn unit_change_lambert_time<T: Float>(c: Classical<T>, mu: T) {
+    let o = T::ONE;
+    let z = T::ZERO;
+    let (fl, ft, fv, fmu) = (T::from(8u16), T::from(4u16), T::TWO, T::from(32u16));
+    let (four, eight) = (T::from(4u16), T::from(8u16));
+    let cs = Classical { p: fl * c.p, ..c };
+    unit_close(
+        kepler::time_of_flight(c.p, c.e, z, c.nu, mu).unwrap(),
+        kepler::time_of_flight(cs.p, c.e, z, c.nu, fmu * mu).unwrap(),
+        ft,
+        o,
+    );
+    unit_close(
+        kepler::true_at_time(c.p, c.e, z, o, mu).unwrap(),
+        kepler::true_at_time(cs.p, c.e, z, ft, fmu * mu).unwrap(),
+        o,
+        eight,
+    );
+    let r1 = [o, z, z];
+    let r2 = [z, T::from(3u16) / T::TWO, T::HALF];
+    let (r1s, r2s) = (r1.map(|x| fl * x), r2.map(|x| fl * x));
+    let long = T::from(20u16);
+    for direction in [Direction::Prograde, Direction::Retrograde] {
+        let a = lambert(r1, r2, T::TWO, mu, direction).unwrap();
+        let b = lambert(r1s, r2s, ft * T::TWO, fmu * mu, direction).unwrap();
+        let a1 = lambert::lambert_multi(r1, r2, long, mu, direction, 1, true).unwrap();
+        let b1 = lambert::lambert_multi(r1s, r2s, ft * long, fmu * mu, direction, 1, true).unwrap();
+        for k in 0..3 {
+            unit_close(a.v1[k], b.v1[k], fv, four);
+            unit_close(a.v2[k], b.v2[k], fv, four);
+            unit_close(a1.v1[k], b1.v1[k], fv, four);
+            unit_close(a1.v2[k], b1.v2[k], fv, four);
+        }
+        let (ta, va) = lambert::lambert_min_energy(r1, r2, mu, direction).unwrap();
+        let (tb, vb) = lambert::lambert_min_energy(r1s, r2s, fmu * mu, direction).unwrap();
+        unit_close(ta, tb, fl, o);
+        unit_close(va, vb, ft, o);
+        unit_close(
+            lambert::lambert_parabolic_time(r1, r2, mu, direction).unwrap(),
+            lambert::lambert_parabolic_time(r1s, r2s, fmu * mu, direction).unwrap(),
+            ft,
+            o,
+        );
+    }
+}
+
+fn unit_change_rates_maneuvers<T: Float>(c: Classical<T>, mu: T) {
+    let o = T::ONE;
+    let (fl, ft, fmu) = (T::from(8u16), T::from(4u16), T::from(32u16));
+    let fr = o / ft;
+    let eight = T::from(8u16);
+    let cs = Classical { p: fl * c.p, ..c };
+    // J2 is dimensionless and r_eq is a length.
+    let (a, e, i, j) = (T::TWO, c.e, c.i, o / T::from(1000u16));
+    let rates = j2::j2_rates(a, e, i, mu, j, o).unwrap();
+    let rs = j2::j2_rates(fl * a, e, i, fmu * mu, j, fl).unwrap();
+    for (x, y) in [
+        (rates.raan_dot, rs.raan_dot),
+        (rates.argp_dot, rs.argp_dot),
+        (rates.mean_anomaly_dot, rs.mean_anomaly_dot),
+    ] {
+        unit_close(x, y, fr, x.abs());
+    }
+    unit_close(
+        j2::nodal_period(a, e, i, mu, j, o).unwrap(),
+        j2::nodal_period(fl * a, e, i, fmu * mu, j, fl).unwrap(),
+        ft,
+        o,
+    );
+    unit_close(
+        j2::apsidal_period(a, e, i, mu, j, o).unwrap(),
+        j2::apsidal_period(fl * a, e, i, fmu * mu, j, fl).unwrap(),
+        ft,
+        o,
+    );
+    // A retrograde orbit: sun-synchronous rates are positive.
+    let rd = rates.raan_dot.abs();
+    unit_close(
+        j2::sun_synchronous_inclination(a, e, rd, mu, j, o).unwrap(),
+        j2::sun_synchronous_inclination(fl * a, e, fr * rd, fmu * mu, j, fl).unwrap(),
+        o,
+        eight,
+    );
+    let ss_i = T::PI - i;
+    unit_close(
+        j2::sun_synchronous_semi_major_axis(e, ss_i, rd, mu, j, o).unwrap(),
+        j2::sun_synchronous_semi_major_axis(e, ss_i, fr * rd, fmu * mu, j, fl).unwrap(),
+        fl,
+        a,
+    );
+    let pj = propagate::propagate_j2_secular(c, T::from(3u16), mu, j, o).unwrap();
+    let pjs = propagate::propagate_j2_secular(cs, ft * T::from(3u16), fmu * mu, j, fl).unwrap();
+    unit_close(pj.p, pjs.p, fl, c.p);
+    for (x, y) in [
+        (pj.e, pjs.e),
+        (pj.i, pjs.i),
+        (pj.raan, pjs.raan),
+        (pj.argp, pjs.argp),
+        (pj.nu, pjs.nu),
+    ] {
+        unit_close(x, y, o, eight);
+    }
+    unit_change_maneuvers(mu);
+}
+
+fn unit_change_maneuvers<T: Float>(mu: T) {
+    let o = T::ONE;
+    let (fl, ft, fv, fmu) = (T::from(8u16), T::from(4u16), T::TWO, T::from(32u16));
+    let eight = T::from(8u16);
+    let (three, five) = (T::from(3u16), T::from(5u16));
+    let b0 = maneuver::bielliptic(o, five, three, mu).unwrap();
+    let b1 = maneuver::bielliptic(fl, fl * five, fl * three, fmu * mu).unwrap();
+    for (x, y) in [(b0.dv1, b1.dv1), (b0.dv2, b1.dv2), (b0.dv3, b1.dv3)] {
+        unit_close(x, y, fv, o);
+    }
+    unit_close(b0.tof, b1.tof, ft, b0.tof);
+    unit_close(
+        maneuver::departure_delta_v(o, T::HALF, mu).unwrap(),
+        maneuver::departure_delta_v(fl, fv * T::HALF, fmu * mu).unwrap(),
+        fv,
+        o,
+    );
+    let p0 = maneuver::phasing(T::TWO, T::HALF, 2, mu).unwrap();
+    let p1 = maneuver::phasing(fl * T::TWO, T::HALF, 2, fmu * mu).unwrap();
+    unit_close(p0.dv1, p1.dv1, fv, o);
+    unit_close(p0.dv2, p1.dv2, fv, o);
+    unit_close(p0.tof, p1.tof, ft, p0.tof);
+    unit_close(
+        maneuver::rendezvous_phase_angle(o, three, mu).unwrap(),
+        maneuver::rendezvous_phase_angle(fl, fl * three, fmu * mu).unwrap(),
+        o,
+        eight,
+    );
+    unit_close(
+        combined_plane_change(o, T::HALF, T::HALF).unwrap(),
+        combined_plane_change(fv, fv * T::HALF, T::HALF).unwrap(),
+        fv,
+        o,
+    );
+}
+
+fn unit_change_matrix<T: Float>() {
+    let ten = T::from(10u16);
+    let c = Classical {
+        p: T::from(5u16) / T::from(4u16),
+        e: T::from(3u16) / ten,
+        i: T::from(7u16) / ten,
+        raan: T::HALF,
+        argp: T::from(12u16) / ten,
+        nu: T::from(9u16) / ten,
+    };
+    let mu = T::from(3u16);
+    unit_change_elements(c, mu);
+    unit_change_lambert_time(c, mu);
+    unit_change_rates_maneuvers(c, mu);
+}
+
+/// Given the element, Lambert, rate, angle and extension APIs, when length and
+/// time units change (L x8, t x4), then every output field scales as D4.21
+/// states. Pure-angle APIs (anomaly, longitude, flight-path angle) take only
+/// dimensionless inputs, so for them the unit change is the identity map.
+#[test]
+fn unit_change_matrix_all_api_families() {
+    unit_change_matrix::<f64>();
+    unit_change_matrix::<f32>();
+}
+
+/// Fresh element points: classical inputs and the oracle condition scale of
+/// each state component (`r_x`..`v_z`) for the caller precision.
+fn fresh_element_points<T: Float + core::str::FromStr>() -> Vec<(Classical<T>, T, [f64; 6])> {
+    let all = rows();
+    let fields = ["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"];
+    all.iter()
+        .filter(|r| r.function == "classical_to_state" && r.variant == "r_x")
+        .map(|row| {
+            let a: Vec<T> = row.args.iter().map(|s| s.parse().ok().unwrap()).collect();
+            let scales = fields.map(|field| {
+                let c = all
+                    .iter()
+                    .find(|r| {
+                        r.function == row.function && r.args == row.args && r.variant == field
+                    })
+                    .unwrap();
+                if T::MANTISSA_DIGITS == 53 {
+                    c.scale64
+                } else {
+                    c.scale32
+                }
+            });
+            let c = Classical {
+                p: a[0],
+                e: a[1],
+                i: a[2],
+                raan: a[3],
+                argp: a[4],
+                nu: a[5],
+            };
+            (c, a[6], scales)
+        })
+        .collect()
+}
+
+fn state_agrees<T: Float>(a: State<T>, b: State<T>, scales: [f64; 6], k: f64) {
+    let eps = T::EPSILON.to_f64();
+    for (index, (x, y)) in
+        a.r.into_iter()
+            .chain(a.v)
+            .zip(b.r.into_iter().chain(b.v))
+            .enumerate()
+    {
+        let (x, y) = (x.to_f64(), y.to_f64());
+        let bound = k * eps * (scales[index] + x.abs());
+        assert!(
+            (x - y).abs() <= bound,
+            "f{} component {index}: {x} vs {y}, bound {bound}",
+            T::MANTISSA_DIGITS
+        );
+    }
+}
+
+fn wrapped(x: f64) -> f64 {
+    let tau = core::f64::consts::TAU;
+    let r = x.rem_euclid(tau);
+    if r > tau / 2.0 { r - tau } else { r }
+}
+
+/// D4.8 on fresh points plus a continuity sweep towards e=0 and i=0.
+fn equinoctial_identities<T: Float + core::str::FromStr>() {
+    for (c, mu, scales) in fresh_element_points::<T>() {
+        let Ok(s) = classical::classical_to_state(c, mu) else {
+            continue;
+        };
+        let q = equinoctial::classical_to_equinoctial(c).unwrap();
+        state_agrees(
+            s,
+            equinoctial::equinoctial_to_state(q, mu).unwrap(),
+            scales,
+            128.0,
+        );
+        let back = equinoctial::equinoctial_to_classical(q).unwrap();
+        state_agrees(
+            s,
+            classical::classical_to_state(back, mu).unwrap(),
+            scales,
+            128.0,
+        );
+        let qs = equinoctial::state_to_equinoctial(s, mu).unwrap();
+        state_agrees(
+            s,
+            equinoctial::equinoctial_to_state(qs, mu).unwrap(),
+            scales,
+            256.0,
+        );
+    }
+    let o = T::ONE;
+    let z = T::ZERO;
+    let eps = T::EPSILON.to_f64();
+    let small = [
+        o / T::from(16u16),
+        o / T::from(4096u16),
+        T::EPSILON.sqrt(),
+        T::EPSILON,
+        z,
+    ];
+    for raan in [z, T::HALF, T::TWO, T::from(5u16)] {
+        for argp in [z, o, T::from(4u16)] {
+            let nu = T::HALF;
+            let limit = Classical {
+                p: o,
+                e: z,
+                i: z,
+                raan,
+                argp,
+                nu,
+            };
+            let ls = equinoctial::equinoctial_to_state(
+                equinoctial::classical_to_equinoctial(limit).unwrap(),
+                o,
+            )
+            .unwrap();
+            for e in small {
+                for i in small {
+                    let c = Classical { e, i, ..limit };
+                    let q = equinoctial::classical_to_equinoctial(c).unwrap();
+                    let s = equinoctial::equinoctial_to_state(q, o).unwrap();
+                    let gap = 4.0 * (e.to_f64() + i.to_f64()) + 128.0 * eps * 8.0;
+                    for (x, y) in s.r.into_iter().chain(s.v).zip(ls.r.into_iter().chain(ls.v)) {
+                        assert!((x.to_f64() - y.to_f64()).abs() <= gap, "e={e} i={i}");
+                    }
+                    let direct = classical::classical_to_state(c, o).unwrap();
+                    state_agrees(direct, s, [4.0; 6], 128.0);
+                    let longitude = (raan + argp + nu).to_f64();
+                    assert!(wrapped(q.l.to_f64() - longitude).abs() <= 128.0 * eps * 16.0);
+                    let qs = equinoctial::state_to_equinoctial(direct, o).unwrap();
+                    assert!(wrapped(qs.l.to_f64() - longitude).abs() <= 128.0 * eps * 16.0);
+                    assert!((0.0..core::f64::consts::TAU).contains(&qs.l.to_f64()));
+                }
+            }
+        }
+    }
+}
+
+/// D4.8: equinoctial round trips close on fresh points and approach e=0, i=0
+/// continuously from several node/periapsis orientations.
+#[test]
+fn equinoctial_fresh_round_trips_and_singular_continuity() {
+    equinoctial_identities::<f64>();
+    equinoctial_identities::<f32>();
+}
+
+fn delaunay_identities<T: Float + core::str::FromStr>() {
+    let eps = T::EPSILON.to_f64();
+    let mut checked = 0;
+    for (c, mu, scales) in fresh_element_points::<T>() {
+        if c.e >= T::ONE {
+            assert!(classical_to_delaunay(c, mu).is_err());
+            continue;
+        }
+        let d = classical_to_delaunay(c, mu).unwrap();
+        let (big_l, big_g, big_h) = (d.big_l.to_f64(), d.big_g.to_f64(), d.big_h.to_f64());
+        let (p, e, i, m) = (c.p.to_f64(), c.e.to_f64(), c.i.to_f64(), mu.to_f64());
+        let a = p / (1.0 - e * e);
+        let amplification = 1.0 + 2.0 * e * e / (1.0 - e * e);
+        assert!((big_l * big_l / m - a).abs() <= 128.0 * eps * a * amplification);
+        assert!((big_h - big_g * i.cos()).abs() <= 128.0 * eps * big_g * (1.0 + i.abs()));
+        assert!((big_g * big_g / m - p).abs() <= 128.0 * eps * p);
+        let back = delaunay_to_classical(d, mu).unwrap();
+        let s = classical::classical_to_state(c, mu).unwrap();
+        let k = 256.0 * amplification;
+        state_agrees(
+            s,
+            classical::classical_to_state(back, mu).unwrap(),
+            scales,
+            k,
+        );
+        checked += 1;
+    }
+    assert!(checked > 0);
+    // Circular and retrograde limits: G=L and H=+-G exactly.
+    let o = T::ONE;
+    let z = T::ZERO;
+    // Caller-rounded f32 pi exceeds real pi and is rejected, so take the
+    // largest representable inclination not above real pi.
+    let top = if T::PI.to_f64() > core::f64::consts::PI {
+        T::PI - T::PI * T::EPSILON / T::TWO
+    } else {
+        T::PI
+    };
+    for i in [z, top] {
+        let c = Classical {
+            p: T::TWO,
+            e: z,
+            i,
+            raan: T::HALF,
+            argp: o,
+            nu: o,
+        };
+        let d = classical_to_delaunay(c, T::TWO).unwrap();
+        core_bound(d.big_g, d.big_l, d.big_l, 4);
+        core_bound(d.big_h.abs(), d.big_g, d.big_g, 4);
+        assert_eq!(d.big_h < z, i > z);
+        let s0 = classical::classical_to_state(c, T::TWO).unwrap();
+        let mut back = delaunay_to_classical(d, T::TWO).unwrap();
+        // F6: f32 returns i = rounded pi (above real pi) here; clamp to compare states.
+        back.i = back.i.min(top);
+        let s1 = classical::classical_to_state(back, T::TWO).unwrap();
+        state_agrees(s0, s1, [4.0; 6], 128.0);
+    }
+}
+
+/// D4.10: Delaunay action identities (L^2/mu=a, G^2/mu=p, H=G cos i) and state
+/// round trips on fresh points, plus exact circular and retrograde limits.
+#[test]
+fn delaunay_fresh_action_identities_and_limits() {
+    delaunay_identities::<f64>();
+    delaunay_identities::<f32>();
+}
+
+fn lambert_zero_revolutions<T: Float + core::str::FromStr>() {
+    let mut checked = 0;
+    for row in rows()
+        .into_iter()
+        .filter(|r| r.function == "lambert" && r.variant.ends_with("/v1_x"))
+    {
+        let a: Vec<T> = row.args.iter().map(|s| s.parse().ok().unwrap()).collect();
+        let r1 = [a[0], a[1], a[2]];
+        let r2 = [a[3], a[4], a[5]];
+        for direction in [Direction::Prograde, Direction::Retrograde] {
+            let base = lambert(r1, r2, a[6], a[7], direction).unwrap();
+            for branch in [false, true] {
+                let multi =
+                    lambert::lambert_multi(r1, r2, a[6], a[7], direction, 0, branch).unwrap();
+                for (x, y) in base
+                    .v1
+                    .into_iter()
+                    .chain(base.v2)
+                    .zip(multi.v1.into_iter().chain(multi.v2))
+                {
+                    assert_eq!(x.to_f64().to_bits(), y.to_f64().to_bits());
+                }
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked > 0);
+}
+
+/// D4.13: on fresh Lambert points N=0 is bit-identical to `lambert` on both
+/// branches; N>=1 endpoints and revolution count are in
+/// `lambert_multi_endpoints_and_independent_revolution_count`.
+#[test]
+fn lambert_multi_zero_revolutions_bit_identical_on_fresh_points() {
+    lambert_zero_revolutions::<f64>();
+    lambert_zero_revolutions::<f32>();
+}
+
+fn conic_point_crossings<T: Float>() {
+    let o = T::ONE;
+    let z = T::ZERO;
+    let step = T::EPSILON.sqrt();
+    let half = T::HALF;
+    // e=0: radius p, speed sqrt(mu/p), any angle.
+    for nu in [z, o, T::PI, -T::PI] {
+        core_bound(radius_at_true(T::TWO, z, nu).unwrap(), T::TWO, T::TWO, 4);
+        core_bound(speed_at_true(T::TWO, z, nu, T::TWO).unwrap(), o, o, 4);
+        core_bound(flight_path_angle(z, nu).unwrap(), z, o, 4);
+    }
+    assert!(true_at_radius(o, z, o).is_err());
+    // Ellipse apsides and reachable radius interval.
+    let rp = o / (o + half);
+    let ra = o / (o - half);
+    core_bound(radius_at_true(o, half, z).unwrap(), rp, rp, 4);
+    core_bound(radius_at_true(o, half, T::PI).unwrap(), ra, ra, 4);
+    assert!(true_at_radius(o, half, rp * (o - step)).is_err());
+    assert!(true_at_radius(o, half, ra * (o + step)).is_err());
+    // Just inside each end: the inverse is ill-conditioned there, so check that
+    // the angle is on the correct side and that the forward map returns r.
+    for r in [rp * (o + step), ra * (o - step)] {
+        let nu = true_at_radius(o, half, r).unwrap();
+        assert!(nu >= z && nu <= T::PI);
+        core_bound(radius_at_true(o, half, nu).unwrap(), r, T::from(4u16), 128);
+    }
+    let mid = true_at_radius(o, half, o).unwrap();
+    core_bound(radius_at_true(o, half, mid).unwrap(), o, T::from(4u16), 128);
+    // Parabola: radius has no upper limit; below p/2 is unreachable.
+    assert!(true_at_radius(o, o, half * (o - step)).is_err());
+    assert!(true_at_radius(o, o, T::from(1000u16)).is_ok());
+    // Hyperbola: inside/outside the asymptote.
+    let limit = (-half).acos();
+    for sign in [-o, o] {
+        assert!(radius_at_true(o, T::TWO, sign * limit * (o - step)).is_ok());
+        assert!(radius_at_true(o, T::TWO, sign * limit * (o + step)).is_err());
+        assert!(speed_at_true(o, T::TWO, sign * limit * (o - step), o).is_ok());
+    }
+    assert!(true_at_radius(o, T::TWO, T::from(1000u16)).is_ok());
+    assert!(true_at_radius(o, T::TWO, (o / T::from(3u16)) * (o - step)).is_err());
+}
+
+fn delaunay_action_limits<T: Float>() {
+    let o = T::ONE;
+    let z = T::ZERO;
+    let tiny = T::EPSILON * T::from(4u16);
+    let d = Delaunay {
+        big_l: o,
+        big_g: o,
+        big_h: o,
+        l: T::HALF,
+        g: o,
+        h: T::TWO,
+    };
+    let c = delaunay_to_classical(d, o).unwrap();
+    core_bound(c.e, z, o, 4);
+    core_bound(c.i, z, o, 1 << 14);
+    let c = delaunay_to_classical(Delaunay { big_h: -o, ..d }, o).unwrap();
+    core_bound(c.i, T::PI, T::PI, 1 << 14);
+    let c = delaunay_to_classical(
+        Delaunay {
+            big_g: T::EPSILON.sqrt().sqrt(),
+            big_h: z,
+            ..d
+        },
+        o,
+    )
+    .unwrap();
+    assert!(c.e < o && c.e > o - step_of::<T>());
+    for bad in [
+        Delaunay {
+            big_g: o + tiny,
+            big_h: z,
+            ..d
+        },
+        Delaunay {
+            big_h: o + tiny,
+            ..d
+        },
+        Delaunay {
+            big_h: -o - tiny,
+            ..d
+        },
+        Delaunay {
+            big_g: z,
+            big_h: z,
+            ..d
+        },
+        Delaunay { big_l: z, ..d },
+    ] {
+        assert!(delaunay_to_classical(bad, o).is_err());
+    }
+}
+
+fn step_of<T: Float>() -> T {
+    T::EPSILON.sqrt()
+}
+
+fn longitude_crossings<T: Float>() {
+    type Map<T> = fn(T, T, T) -> Result<T, Error>;
+    let o = T::ONE;
+    let z = T::ZERO;
+    let tau = T::TAU.to_f64();
+    let eps = T::EPSILON.to_f64();
+    let maps: [Map<T>; 3] = [
+        mean_longitude_from_true,
+        eccentric_longitude_from_mean,
+        true_longitude_from_mean,
+    ];
+    for map in maps {
+        for x in [
+            z,
+            T::HALF,
+            -T::HALF,
+            T::TAU + T::HALF,
+            -T::TAU - T::HALF,
+            T::from(100u16),
+        ] {
+            let y = map(z, z, x).unwrap().to_f64();
+            assert!((0.0..tau).contains(&y), "{y}");
+            let d = wrapped(y - x.to_f64());
+            assert!(
+                d.abs() <= 128.0 * eps * (1.0 + x.to_f64().abs()),
+                "{x} -> {y}"
+            );
+        }
+        let near = o - step_of::<T>();
+        let y = map(near * T::HALF, near * T::HALF, T::TWO)
+            .unwrap()
+            .to_f64();
+        assert!((0.0..tau).contains(&y));
+        assert!(map(near, z, T::TWO).is_ok());
+        assert!(map(o, z, T::TWO).is_err());
+        assert!(map(z, -o, T::TWO).is_err());
+        assert!(map(T::HALF, o, T::TWO).is_err());
+        invalid_field(map(T::NAN, T::NAN, T::NAN), "f");
+        invalid_field(map(z, T::NAN, T::NAN), "g");
+    }
+}
+
+/// D3.10-D3.12: conic-point interval/asymptote crossings, Delaunay action
+/// limits and equinoctial-longitude eccentricity threshold and wraps.
+#[test]
+fn extension_conic_delaunay_longitude_crossings() {
+    conic_point_crossings::<f64>();
+    conic_point_crossings::<f32>();
+    delaunay_action_limits::<f64>();
+    delaunay_action_limits::<f32>();
+    longitude_crossings::<f64>();
+    longitude_crossings::<f32>();
+}
+
+/// D4.22: every f32 subnormal (and every f64 subnormal binade) keeps exact
+/// axis norms, the 3:4:5 norm, cross antisymmetry/orthogonality and dot symmetry.
+#[test]
+fn vectors_every_f32_subnormal_and_f64_subnormal_binades() {
+    use ricemath_orbit::vector::{cross, dot, norm};
+    for bits in 1..0x0080_0000_u32 {
+        let x = f32::from_bits(bits);
+        assert_eq!(norm([x, 0.0, 0.0]), x);
+        assert_eq!(norm([0.0, -x, 0.0]), x);
+        assert_eq!(norm([0.0, 0.0, x]), x);
+        if bits < 1 << 21 {
+            let k = f32::from_bits(1);
+            let (a, b) = (x * 3.0, x * 4.0);
+            assert_eq!(a / 3.0, x);
+            assert_eq!(norm([a, b, 0.0]), x * 5.0, "{bits}");
+            let _ = k;
+        }
+        let u = [x, 1.0, 0.0];
+        let v = [0.0, x, 1.0];
+        let w = cross(u, v);
+        assert_eq!(w, cross(v, u).map(|c| -c));
+        assert_eq!(dot(u, v), dot(v, u));
+        assert!(dot(w, u).abs() <= 4.0 * f32::EPSILON);
+    }
+    for exponent in 0..52 {
+        for mantissa in [1_u64, 3, 5, 0x000F_FFFF_FFFF_FFFF] {
+            let bits = (mantissa << exponent) & 0x000F_FFFF_FFFF_FFFF;
+            if bits == 0 {
+                continue;
+            }
+            let x = f64::from_bits(bits);
+            assert_eq!(norm([x, 0.0, 0.0]), x);
+            assert_eq!(norm([0.0, x, -0.0]), x);
+            let s = f64::from_bits(1 << exponent);
+            if exponent < 48 {
+                assert_eq!(norm([3.0 * s, 4.0 * s, 0.0]), 5.0 * s);
+            }
+        }
+    }
+}
+
+/// SVERIF F6 witness. Proof: with L=G=1 and H=-G, `delaunay_to_classical` must
+/// return i in [0, pi] (spec/delaunay.yaml domain of i). In f32 it returns
+/// `f32::consts::PI`, which is 8.74e-8 above real pi (f64 PI is below it), and
+/// `classical_to_state` then rejects that output as InvalidInput("i").
+#[test]
+#[ignore = "SVERIF F6: f32 retrograde delaunay_to_classical returns i above real pi"]
+fn delaunay_f32_retrograde_inclination_witness() {
+    let d = Delaunay {
+        big_l: 1.0_f32,
+        big_g: 1.0,
+        big_h: -1.0,
+        l: 0.5,
+        g: 1.0,
+        h: 2.0,
+    };
+    let c = delaunay_to_classical(d, 1.0).unwrap();
+    assert!(f64::from(c.i) <= core::f64::consts::PI, "i = {}", c.i);
+    assert!(classical::classical_to_state(c, 1.0).is_ok());
 }
