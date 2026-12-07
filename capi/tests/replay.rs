@@ -1,7 +1,7 @@
 //! Compare the exported ABI with the core on all fixture rows and invalid inputs.
 #[cfg(test)]
 mod tests {
-    use core::{ffi::c_char, ptr};
+    use core::{ffi::{c_char, CStr}, ptr};
     use ricemath_orbit::{Error, Float};
     use ricemath_orbit_capi::*;
     use std::collections::BTreeSet;
@@ -64,6 +64,37 @@ mod tests {
         argp_dot,
         mean_anomaly_dot
     );
+    impl<T: Number> Output for [T; 3] {
+        fn marker() -> Self { [T::from(123); 3] }
+        fn bits(self) -> Vec<u64> { self.into_iter().map(Number::bits).collect() }
+    }
+    impl<T: Number> Output for (T, T) {
+        fn marker() -> Self { (T::from(123), T::from(123)) }
+        fn bits(self) -> Vec<u64> { vec![Number::bits(self.0), Number::bits(self.1)] }
+    }
+    output!(ricemath_orbit::classical::Delaunay, big_l, big_g, big_h, l, g, h);
+    macro_rules! abi_output {
+        ($ty:ty; $($field:ident),+) => {
+            impl Output for $ty {
+                fn marker() -> Self { Self { $($field: 123.0),+ } }
+                fn bits(self) -> Vec<u64> { vec![$(Number::bits(self.$field)),+] }
+            }
+        };
+    }
+    abi_output!(RmOrbitDelaunay; big_l, big_g, big_h, l, g, h);
+    abi_output!(RmOrbitDelaunayF32; big_l, big_g, big_h, l, g, h);
+    abi_output!(RmOrbitPair; axis, time);
+    abi_output!(RmOrbitPairF32; axis, time);
+    macro_rules! vector_output {
+        ($ty:ty) => {
+            impl Output for $ty {
+                fn marker() -> Self { Self { v: [123.0; 3] } }
+                fn bits(self) -> Vec<u64> { self.v.bits() }
+            }
+        };
+    }
+    vector_output!(RmOrbitVector);
+    vector_output!(RmOrbitVectorF32);
     fn state<T: Copy>(a: &[T]) -> RmOrbitState<T> {
         RmOrbitState {
             r: [a[0], a[1], a[2]],
@@ -193,30 +224,46 @@ mod tests {
         variant: &'a str,
         args: Vec<&'a str>,
         error: &'a str,
+        direction: Option<&'a str>,
+        revs: &'a str,
+        branch: &'a str,
     }
     fn rows(source: &str) -> Vec<Row<'_>> {
-        let mut lines = source.lines().filter(|l| !l.starts_with('#'));
-        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-        let col = |name: &str| columns.iter().position(|c| *c == name).unwrap();
-        lines
+        let header = source.lines().find_map(|line| {
+            let line = line.strip_prefix("# ").unwrap_or(line);
+            line.starts_with("function\t").then_some(line)
+        }).unwrap();
+        let columns: Vec<_> = header.split('\t').collect();
+        let error = columns.iter().position(|c| *c == "error").unwrap();
+        let variant = columns.iter().position(|c| *c == "variant");
+        source.lines().filter(|l| !l.is_empty() && !l.starts_with('#') && !l.starts_with("function\t"))
             .map(|line| {
                 let cells: Vec<_> = line.split('\t').collect();
                 Row {
-                    function: cells[col("function")],
-                    variant: cells[col("variant")],
-                    error: cells[col("error")],
-                    args: (1..=8)
-                        .map(|i| cells[col(&format!("a{i}"))])
-                        .filter(|s| *s != "-")
-                        .collect(),
+                    function: cells[0],
+                    variant: variant.map_or("-", |v| cells[v]),
+                    error: cells[error],
+                    args: cells[variant.map_or(1, |v| v + 1)..error].iter()
+                        .zip(&columns[variant.map_or(1, |v| v + 1)..error])
+                        .filter(|(cell, col)| **cell != "-" && !matches!(**col, "direction" | "revs" | "branch")
+                            && !(**col == "tof" && matches!(cells[0], "lambert_min_energy" | "lambert_parabolic_time")))
+                        .flat_map(|(cell, _)| cell.split(',')).collect(),
+                    direction: columns.iter().position(|c| *c == "direction").map(|i| cells[i]),
+                    revs: columns.iter().position(|c| *c == "revs").map_or("0", |i| cells[i]),
+                    branch: columns.iter().position(|c| *c == "branch").map_or("0", |i| cells[i]),
                 }
-            })
-            .collect()
+            }).collect()
+    }
+    macro_rules! outcome {
+        (checked, $value:expr) => { $value };
+        (plain, $value:expr) => { Ok($value) };
     }
     macro_rules! core_arg {
         (direction, $v:ident) => {
             ricemath_orbit_capi::direction($v)?
         };
+        (branch, $v:ident) => { $v == 1 };
+        (integer, $v:ident) => { $v };
         (value, $v:ident) => {
             $v
         };
@@ -245,9 +292,9 @@ mod tests {
         };
     }
     macro_rules! dispatch {
-    ($precision:ident, $a:ident, $dir:ident; $( $core:path, $wide:ident, $narrow:ident, $out:ty; $( $param:ident: $kind:ident($expr:expr) [$($field:literal),*] ),+ ; )*) => {
-        fn run(row: &Row<'_>, $a: &[Scalar], null: Option<usize>, $dir: i32, no_detail: bool) -> Observation {
-            match row.function {
+    ($precision:ident, $a:ident, $dir:ident, $row:ident; $( $mode:ident $core:path, $wide:ident, $narrow:ident, $out:ty; $( $param:ident: $kind:ident($expr:expr) [$($field:literal),*] ),+ ; )*) => {
+        fn run($row: &Row<'_>, $a: &[Scalar], null: Option<usize>, $dir: i32, no_detail: bool) -> Observation {
+            match $row.function {
                 $(name if name == stringify!($wide).trim_start_matches("rm_orbit_") => {
                     use $core as function;
                     $(let $param = $expr;)+
@@ -255,56 +302,89 @@ mod tests {
                     let fields = [ $(&[$($field),*][..]),+ ].into_iter().enumerate().flat_map(|(p, fs)| fs.iter().map(move |f| (*f, p))).collect();
                     let mut pointers: Vec<_> = [$(stringify!($kind)),+].into_iter().enumerate().filter(|(_, k)| *k == "pointer").map(|(p, _)| (names[p], p)).collect();
                     pointers.push(("out", names.len()));
-                    let call_core = || function::<Scalar>($(core_arg!($kind, $param)),+);
+                    let call_core = || outcome!($mode, function::<Scalar>($(core_arg!($kind, $param)),+));
                     let result = call_core().map(Output::bits);
                     observe::<$out>(result, fields, pointers, null, no_detail, |out, d| {
                         // SAFETY: objects are live and aligned or tested nulls; detail is disjoint.
                         unsafe { select!($precision, $wide, $narrow)($(c_arg!($kind, $param, null, names.iter().position(|n| *n == stringify!($param)).unwrap())),+, out, d) }
                     })
                 },)*
-                _ => panic!("unknown fixture function {}", row.function),
+                _ => panic!("unknown fixture function {}",  $row.function),
             }
         }
     };
 }
 
     macro_rules! functions {
-    ($precision:ident) => { dispatch! { $precision, inputs, dir;
-        ricemath_orbit::anomaly::true_from_eccentric, rm_orbit_true_from_eccentric, rm_orbit_true_from_eccentric_f32, Scalar; eccentric_anomaly: value(inputs[0]) ["eccentric_anomaly"], e: value(inputs[1]) ["e"];
-        ricemath_orbit::anomaly::eccentric_from_true, rm_orbit_eccentric_from_true, rm_orbit_eccentric_from_true_f32, Scalar; true_anomaly: value(inputs[0]) ["true_anomaly"], e: value(inputs[1]) ["e"];
-        ricemath_orbit::anomaly::mean_from_eccentric, rm_orbit_mean_from_eccentric, rm_orbit_mean_from_eccentric_f32, Scalar; eccentric_anomaly: value(inputs[0]) ["eccentric_anomaly"], e: value(inputs[1]) ["e"];
-        ricemath_orbit::anomaly::true_from_hyperbolic, rm_orbit_true_from_hyperbolic, rm_orbit_true_from_hyperbolic_f32, Scalar; hyperbolic_anomaly: value(inputs[0]) ["hyperbolic_anomaly"], e: value(inputs[1]) ["e"];
-        ricemath_orbit::anomaly::hyperbolic_from_true, rm_orbit_hyperbolic_from_true, rm_orbit_hyperbolic_from_true_f32, Scalar; true_anomaly: value(inputs[0]) ["true_anomaly"], e: value(inputs[1]) ["e"];
-        ricemath_orbit::anomaly::mean_from_hyperbolic, rm_orbit_mean_from_hyperbolic, rm_orbit_mean_from_hyperbolic_f32, Scalar; hyperbolic_anomaly: value(inputs[0]) ["hyperbolic_anomaly"], e: value(inputs[1]) ["e"];
-        ricemath_orbit::kepler::eccentric_from_mean, rm_orbit_eccentric_from_mean, rm_orbit_eccentric_from_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"], e: value(inputs[1]) ["e"];
-        ricemath_orbit::kepler::hyperbolic_from_mean, rm_orbit_hyperbolic_from_mean, rm_orbit_hyperbolic_from_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"], e: value(inputs[1]) ["e"];
-        ricemath_orbit::kepler::true_from_parabolic_mean, rm_orbit_true_from_parabolic_mean, rm_orbit_true_from_parabolic_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"];
-        ricemath_orbit::kepler::parabolic_mean_from_true, rm_orbit_parabolic_mean_from_true, rm_orbit_parabolic_mean_from_true_f32, Scalar; true_anomaly: value(inputs[0]) ["true_anomaly"];
-        ricemath_orbit::kepler::true_from_mean, rm_orbit_true_from_mean, rm_orbit_true_from_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"], e: value(inputs[1]) ["e"];
-        ricemath_orbit::stumpff::stumpff_c2, rm_orbit_stumpff_c2, rm_orbit_stumpff_c2_f32, Scalar; psi: value(inputs[0]) ["psi"];
-        ricemath_orbit::stumpff::stumpff_c3, rm_orbit_stumpff_c3, rm_orbit_stumpff_c3_f32, Scalar; psi: value(inputs[0]) ["psi"];
-        ricemath_orbit::classical::classical_to_state, rm_orbit_classical_to_state, rm_orbit_classical_to_state_f32, RmOrbitState<Scalar>; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"], mu: value(inputs[6]) ["mu"];
-        ricemath_orbit::classical::state_to_classical, rm_orbit_state_to_classical, rm_orbit_state_to_classical_f32, RmOrbitClassical<Scalar>; state: pointer(state(inputs)) ["r", "r", "r", "v", "v", "v"], mu: value(inputs[6]) ["mu"];
-        ricemath_orbit::equinoctial::equinoctial_to_state, rm_orbit_equinoctial_to_state, rm_orbit_equinoctial_to_state_f32, RmOrbitState<Scalar>; elements: pointer(equinoctial(inputs)) ["p", "f", "g", "h", "k", "l"], mu: value(inputs[6]) ["mu"];
-        ricemath_orbit::equinoctial::state_to_equinoctial, rm_orbit_state_to_equinoctial, rm_orbit_state_to_equinoctial_f32, RmOrbitEquinoctial<Scalar>; state: pointer(state(inputs)) ["r", "r", "r", "v", "v", "v"], mu: value(inputs[6]) ["mu"];
-        ricemath_orbit::equinoctial::classical_to_equinoctial, rm_orbit_classical_to_equinoctial, rm_orbit_classical_to_equinoctial_f32, RmOrbitEquinoctial<Scalar>; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"];
-        ricemath_orbit::equinoctial::equinoctial_to_classical, rm_orbit_equinoctial_to_classical, rm_orbit_equinoctial_to_classical_f32, RmOrbitClassical<Scalar>; elements: pointer(equinoctial(inputs)) ["p", "f", "g", "h", "k", "l"];
-        ricemath_orbit::propagate::propagate, rm_orbit_propagate, rm_orbit_propagate_f32, RmOrbitState<Scalar>; state: pointer(state(inputs)) ["r", "r", "r", "v", "v", "v"], dt: value(inputs[6]) ["dt"], mu: value(inputs[7]) ["mu"];
-        ricemath_orbit::propagate::universal_anomaly, rm_orbit_universal_anomaly, rm_orbit_universal_anomaly_f32, Scalar; r0: value(inputs[0]) ["r0"], rv0: value(inputs[1]) ["rv0"], alpha: value(inputs[2]) ["alpha"], dt: value(inputs[3]) ["dt"], mu: value(inputs[4]) ["mu"];
-        ricemath_orbit::lambert::lambert, rm_orbit_lambert, rm_orbit_lambert_f32, RmOrbitLambert<Scalar>; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], tof: value(inputs[6]) ["tof"], mu: value(inputs[7]) ["mu"], direction: direction(dir) [];
-        ricemath_orbit::maneuver::hohmann, rm_orbit_hohmann, rm_orbit_hohmann_f32, RmOrbitHohmann<Scalar>; r1: value(inputs[0]) ["r1"], r2: value(inputs[1]) ["r2"], mu: value(inputs[2]) ["mu"];
-        ricemath_orbit::maneuver::bielliptic, rm_orbit_bielliptic, rm_orbit_bielliptic_f32, RmOrbitBiElliptic<Scalar>; r1: value(inputs[0]) ["r1"], rb: value(inputs[1]) ["rb"], r2: value(inputs[2]) ["r2"], mu: value(inputs[3]) ["mu"];
-        ricemath_orbit::maneuver::plane_change, rm_orbit_plane_change, rm_orbit_plane_change_f32, Scalar; v: value(inputs[0]) ["v"], angle: value(inputs[1]) ["angle"];
-        ricemath_orbit::maneuver::combined_plane_change, rm_orbit_combined_plane_change, rm_orbit_combined_plane_change_f32, Scalar; v1: value(inputs[0]) ["v1"], v2: value(inputs[1]) ["v2"], angle: value(inputs[2]) ["angle"];
-        ricemath_orbit::j2::j2_rates, rm_orbit_j2_rates, rm_orbit_j2_rates_f32, RmOrbitJ2Rates<Scalar>; a: value(inputs[0]) ["a"], e: value(inputs[1]) ["e"], i: value(inputs[2]) ["i"], mu: value(inputs[3]) ["mu"], j2: value(inputs[4]) ["j2"], r_eq: value(inputs[5]) ["r_eq"];
-        ricemath_orbit::j2::sun_synchronous_inclination, rm_orbit_sun_synchronous_inclination, rm_orbit_sun_synchronous_inclination_f32, Scalar; a: value(inputs[0]) ["a"], e: value(inputs[1]) ["e"], raan_dot: value(inputs[2]) ["raan_dot"], mu: value(inputs[3]) ["mu"], j2: value(inputs[4]) ["j2"], r_eq: value(inputs[5]) ["r_eq"];
+    ($precision:ident) => { dispatch! { $precision, inputs, dir, case;
+        checked ricemath_orbit::anomaly::true_from_eccentric, rm_orbit_true_from_eccentric, rm_orbit_true_from_eccentric_f32, Scalar; eccentric_anomaly: value(inputs[0]) ["eccentric_anomaly"], e: value(inputs[1]) ["e"];
+        checked ricemath_orbit::anomaly::eccentric_from_true, rm_orbit_eccentric_from_true, rm_orbit_eccentric_from_true_f32, Scalar; true_anomaly: value(inputs[0]) ["true_anomaly"], e: value(inputs[1]) ["e"];
+        checked ricemath_orbit::anomaly::mean_from_eccentric, rm_orbit_mean_from_eccentric, rm_orbit_mean_from_eccentric_f32, Scalar; eccentric_anomaly: value(inputs[0]) ["eccentric_anomaly"], e: value(inputs[1]) ["e"];
+        checked ricemath_orbit::anomaly::true_from_hyperbolic, rm_orbit_true_from_hyperbolic, rm_orbit_true_from_hyperbolic_f32, Scalar; hyperbolic_anomaly: value(inputs[0]) ["hyperbolic_anomaly"], e: value(inputs[1]) ["e"];
+        checked ricemath_orbit::anomaly::hyperbolic_from_true, rm_orbit_hyperbolic_from_true, rm_orbit_hyperbolic_from_true_f32, Scalar; true_anomaly: value(inputs[0]) ["true_anomaly"], e: value(inputs[1]) ["e"];
+        checked ricemath_orbit::anomaly::mean_from_hyperbolic, rm_orbit_mean_from_hyperbolic, rm_orbit_mean_from_hyperbolic_f32, Scalar; hyperbolic_anomaly: value(inputs[0]) ["hyperbolic_anomaly"], e: value(inputs[1]) ["e"];
+        checked ricemath_orbit::kepler::eccentric_from_mean, rm_orbit_eccentric_from_mean, rm_orbit_eccentric_from_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"], e: value(inputs[1]) ["e"];
+        checked ricemath_orbit::kepler::hyperbolic_from_mean, rm_orbit_hyperbolic_from_mean, rm_orbit_hyperbolic_from_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"], e: value(inputs[1]) ["e"];
+        checked ricemath_orbit::kepler::true_from_parabolic_mean, rm_orbit_true_from_parabolic_mean, rm_orbit_true_from_parabolic_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"];
+        checked ricemath_orbit::kepler::parabolic_mean_from_true, rm_orbit_parabolic_mean_from_true, rm_orbit_parabolic_mean_from_true_f32, Scalar; true_anomaly: value(inputs[0]) ["true_anomaly"];
+        checked ricemath_orbit::kepler::true_from_mean, rm_orbit_true_from_mean, rm_orbit_true_from_mean_f32, Scalar; mean_anomaly: value(inputs[0]) ["mean_anomaly"], e: value(inputs[1]) ["e"];
+        checked ricemath_orbit::stumpff::stumpff_c2, rm_orbit_stumpff_c2, rm_orbit_stumpff_c2_f32, Scalar; psi: value(inputs[0]) ["psi"];
+        checked ricemath_orbit::stumpff::stumpff_c3, rm_orbit_stumpff_c3, rm_orbit_stumpff_c3_f32, Scalar; psi: value(inputs[0]) ["psi"];
+        checked ricemath_orbit::classical::classical_to_state, rm_orbit_classical_to_state, rm_orbit_classical_to_state_f32, RmOrbitState<Scalar>; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"], mu: value(inputs[6]) ["mu"];
+        checked ricemath_orbit::classical::state_to_classical, rm_orbit_state_to_classical, rm_orbit_state_to_classical_f32, RmOrbitClassical<Scalar>; state: pointer(state(inputs)) ["r", "r", "r", "v", "v", "v"], mu: value(inputs[6]) ["mu"];
+        checked ricemath_orbit::equinoctial::equinoctial_to_state, rm_orbit_equinoctial_to_state, rm_orbit_equinoctial_to_state_f32, RmOrbitState<Scalar>; elements: pointer(equinoctial(inputs)) ["p", "f", "g", "h", "k", "l"], mu: value(inputs[6]) ["mu"];
+        checked ricemath_orbit::equinoctial::state_to_equinoctial, rm_orbit_state_to_equinoctial, rm_orbit_state_to_equinoctial_f32, RmOrbitEquinoctial<Scalar>; state: pointer(state(inputs)) ["r", "r", "r", "v", "v", "v"], mu: value(inputs[6]) ["mu"];
+        checked ricemath_orbit::equinoctial::classical_to_equinoctial, rm_orbit_classical_to_equinoctial, rm_orbit_classical_to_equinoctial_f32, RmOrbitEquinoctial<Scalar>; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"];
+        checked ricemath_orbit::equinoctial::equinoctial_to_classical, rm_orbit_equinoctial_to_classical, rm_orbit_equinoctial_to_classical_f32, RmOrbitClassical<Scalar>; elements: pointer(equinoctial(inputs)) ["p", "f", "g", "h", "k", "l"];
+        checked ricemath_orbit::propagate::propagate, rm_orbit_propagate, rm_orbit_propagate_f32, RmOrbitState<Scalar>; state: pointer(state(inputs)) ["r", "r", "r", "v", "v", "v"], dt: value(inputs[6]) ["dt"], mu: value(inputs[7]) ["mu"];
+        checked ricemath_orbit::propagate::universal_anomaly, rm_orbit_universal_anomaly, rm_orbit_universal_anomaly_f32, Scalar; r0: value(inputs[0]) ["r0"], rv0: value(inputs[1]) ["rv0"], alpha: value(inputs[2]) ["alpha"], dt: value(inputs[3]) ["dt"], mu: value(inputs[4]) ["mu"];
+        checked ricemath_orbit::lambert::lambert, rm_orbit_lambert, rm_orbit_lambert_f32, RmOrbitLambert<Scalar>; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], tof: value(inputs[6]) ["tof"], mu: value(inputs[7]) ["mu"], direction: direction(dir) [];
+        checked ricemath_orbit::maneuver::hohmann, rm_orbit_hohmann, rm_orbit_hohmann_f32, RmOrbitHohmann<Scalar>; r1: value(inputs[0]) ["r1"], r2: value(inputs[1]) ["r2"], mu: value(inputs[2]) ["mu"];
+        checked ricemath_orbit::maneuver::bielliptic, rm_orbit_bielliptic, rm_orbit_bielliptic_f32, RmOrbitBiElliptic<Scalar>; r1: value(inputs[0]) ["r1"], rb: value(inputs[1]) ["rb"], r2: value(inputs[2]) ["r2"], mu: value(inputs[3]) ["mu"];
+        checked ricemath_orbit::maneuver::plane_change, rm_orbit_plane_change, rm_orbit_plane_change_f32, Scalar; v: value(inputs[0]) ["v"], angle: value(inputs[1]) ["angle"];
+        checked ricemath_orbit::maneuver::combined_plane_change, rm_orbit_combined_plane_change, rm_orbit_combined_plane_change_f32, Scalar; v1: value(inputs[0]) ["v1"], v2: value(inputs[1]) ["v2"], angle: value(inputs[2]) ["angle"];
+        checked ricemath_orbit::j2::j2_rates, rm_orbit_j2_rates, rm_orbit_j2_rates_f32, RmOrbitJ2Rates<Scalar>; a: value(inputs[0]) ["a"], e: value(inputs[1]) ["e"], i: value(inputs[2]) ["i"], mu: value(inputs[3]) ["mu"], j2: value(inputs[4]) ["j2"], r_eq: value(inputs[5]) ["r_eq"];
+        checked ricemath_orbit::j2::sun_synchronous_inclination, rm_orbit_sun_synchronous_inclination, rm_orbit_sun_synchronous_inclination_f32, Scalar; a: value(inputs[0]) ["a"], e: value(inputs[1]) ["e"], raan_dot: value(inputs[2]) ["raan_dot"], mu: value(inputs[3]) ["mu"], j2: value(inputs[4]) ["j2"], r_eq: value(inputs[5]) ["r_eq"];
+        checked ricemath_orbit::classical::flight_path_angle, rm_orbit_flight_path_angle, rm_orbit_flight_path_angle_f32, Scalar; e: value(inputs[0]) ["e"], nu: value(inputs[1]) ["nu"];
+        checked ricemath_orbit::classical::radius_at_true, rm_orbit_radius_at_true, rm_orbit_radius_at_true_f32, Scalar; p: value(inputs[0]) ["p"], e: value(inputs[1]) ["e"], nu: value(inputs[2]) ["nu"];
+        checked ricemath_orbit::classical::speed_at_true, rm_orbit_speed_at_true, rm_orbit_speed_at_true_f32, Scalar; p: value(inputs[0]) ["p"], e: value(inputs[1]) ["e"], nu: value(inputs[2]) ["nu"], mu: value(inputs[3]) ["mu"];
+        checked ricemath_orbit::classical::true_at_radius, rm_orbit_true_at_radius, rm_orbit_true_at_radius_f32, Scalar; p: value(inputs[0]) ["p"], e: value(inputs[1]) ["e"], r: value(inputs[2]) ["r"];
+        checked ricemath_orbit::equinoctial::mean_longitude_from_true, rm_orbit_mean_longitude_from_true, rm_orbit_mean_longitude_from_true_f32, Scalar; f: value(inputs[0]) ["f"], g: value(inputs[1]) ["g"], true_longitude: value(inputs[2]) ["true_longitude"];
+        checked ricemath_orbit::equinoctial::eccentric_longitude_from_mean, rm_orbit_eccentric_longitude_from_mean, rm_orbit_eccentric_longitude_from_mean_f32, Scalar; f: value(inputs[0]) ["f"], g: value(inputs[1]) ["g"], mean_longitude: value(inputs[2]) ["mean_longitude"];
+        checked ricemath_orbit::equinoctial::true_longitude_from_mean, rm_orbit_true_longitude_from_mean, rm_orbit_true_longitude_from_mean_f32, Scalar; f: value(inputs[0]) ["f"], g: value(inputs[1]) ["g"], mean_longitude: value(inputs[2]) ["mean_longitude"];
+        checked ricemath_orbit::j2::nodal_period, rm_orbit_nodal_period, rm_orbit_nodal_period_f32, Scalar; a: value(inputs[0]) ["a"], e: value(inputs[1]) ["e"], i: value(inputs[2]) ["i"], mu: value(inputs[3]) ["mu"], j2: value(inputs[4]) ["j2"], r_eq: value(inputs[5]) ["r_eq"];
+        checked ricemath_orbit::j2::apsidal_period, rm_orbit_apsidal_period, rm_orbit_apsidal_period_f32, Scalar; a: value(inputs[0]) ["a"], e: value(inputs[1]) ["e"], i: value(inputs[2]) ["i"], mu: value(inputs[3]) ["mu"], j2: value(inputs[4]) ["j2"], r_eq: value(inputs[5]) ["r_eq"];
+        checked ricemath_orbit::j2::sun_synchronous_semi_major_axis, rm_orbit_sun_synchronous_semi_major_axis, rm_orbit_sun_synchronous_semi_major_axis_f32, Scalar; e: value(inputs[0]) ["e"], i: value(inputs[1]) ["i"], raan_dot: value(inputs[2]) ["raan_dot"], mu: value(inputs[3]) ["mu"], j2: value(inputs[4]) ["j2"], r_eq: value(inputs[5]) ["r_eq"];
+        checked ricemath_orbit::kepler::time_of_flight, rm_orbit_time_of_flight, rm_orbit_time_of_flight_f32, Scalar; p: value(inputs[0]) ["p"], e: value(inputs[1]) ["e"], nu1: value(inputs[2]) ["nu1"], nu2: value(inputs[3]) ["nu2"], mu: value(inputs[4]) ["mu"];
+        checked ricemath_orbit::kepler::true_at_time, rm_orbit_true_at_time, rm_orbit_true_at_time_f32, Scalar; p: value(inputs[0]) ["p"], e: value(inputs[1]) ["e"], nu0: value(inputs[2]) ["nu0"], dt: value(inputs[3]) ["dt"], mu: value(inputs[4]) ["mu"];
+        checked ricemath_orbit::maneuver::departure_delta_v, rm_orbit_departure_delta_v, rm_orbit_departure_delta_v_f32, Scalar; r: value(inputs[0]) ["r"], v_inf: value(inputs[1]) ["v_inf"], mu: value(inputs[2]) ["mu"];
+        checked ricemath_orbit::maneuver::rendezvous_phase_angle, rm_orbit_rendezvous_phase_angle, rm_orbit_rendezvous_phase_angle_f32, Scalar; r1: value(inputs[0]) ["r1"], r2: value(inputs[1]) ["r2"], mu: value(inputs[2]) ["mu"];
+        checked ricemath_orbit::maneuver::phasing, rm_orbit_phasing, rm_orbit_phasing_f32, RmOrbitHohmann<Scalar>; r: value(inputs[0]) ["r"], phase: value(inputs[1]) ["phase"], revs: integer(case.args[2].parse::<u32>().unwrap()) [], mu: value(inputs[3]) ["mu"];
+        checked ricemath_orbit::classical::classical_to_delaunay, rm_orbit_classical_to_delaunay, rm_orbit_classical_to_delaunay_f32, Delaunay; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"], mu: value(inputs[6]) ["mu"];
+        checked ricemath_orbit::classical::delaunay_to_classical, rm_orbit_delaunay_to_classical, rm_orbit_delaunay_to_classical_f32, RmOrbitClassical<Scalar>; d: pointer(delaunay(inputs)) ["big_l", "big_g", "big_h", "l", "g", "h"], mu: value(inputs[6]) ["mu"];
+        checked ricemath_orbit::propagate::propagate_j2_secular, rm_orbit_propagate_j2_secular, rm_orbit_propagate_j2_secular_f32, RmOrbitClassical<Scalar>; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"], dt: value(inputs[6]) ["dt"], mu: value(inputs[7]) ["mu"], j2: value(inputs[8]) ["j2"], r_eq: value(inputs[9]) ["r_eq"];
+        checked ricemath_orbit::lambert::lambert_multi, rm_orbit_lambert_multi, rm_orbit_lambert_multi_f32, RmOrbitLambert<Scalar>; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], tof: value(inputs[6]) ["tof"], mu: value(inputs[7]) ["mu"], direction: direction(dir) ["direction"], revs: integer(case.revs.parse::<u32>().unwrap()) [], right_branch: branch(case.branch.parse::<i32>().unwrap()) ["right_branch"];
+        checked ricemath_orbit::lambert::lambert_min_energy, rm_orbit_lambert_min_energy, rm_orbit_lambert_min_energy_f32, Pair; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], mu: value(inputs[6]) ["mu"], direction: direction(dir) ["direction"];
+        checked ricemath_orbit::lambert::lambert_parabolic_time, rm_orbit_lambert_parabolic_time, rm_orbit_lambert_parabolic_time_f32, Scalar; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], mu: value(inputs[6]) ["mu"], direction: direction(dir) ["direction"];
+        plain ricemath_orbit::vector::add, rm_orbit_add, rm_orbit_add_f32, Vector; a: pointer([inputs[0], inputs[1], inputs[2]]) [], b: pointer([inputs[3], inputs[4], inputs[5]]) [];
+        plain ricemath_orbit::vector::sub, rm_orbit_sub, rm_orbit_sub_f32, Vector; a: pointer([inputs[0], inputs[1], inputs[2]]) [], b: pointer([inputs[3], inputs[4], inputs[5]]) [];
+        plain ricemath_orbit::vector::cross, rm_orbit_cross, rm_orbit_cross_f32, Vector; a: pointer([inputs[0], inputs[1], inputs[2]]) [], b: pointer([inputs[3], inputs[4], inputs[5]]) [];
+        plain ricemath_orbit::vector::dot, rm_orbit_dot, rm_orbit_dot_f32, Scalar; a: pointer([inputs[0], inputs[1], inputs[2]]) [], b: pointer([inputs[3], inputs[4], inputs[5]]) [];
+        plain ricemath_orbit::vector::scale, rm_orbit_scale, rm_orbit_scale_f32, Vector; s: value(inputs[0]) [], a: pointer([inputs[1], inputs[2], inputs[3]]) [];
+        plain ricemath_orbit::vector::norm, rm_orbit_norm, rm_orbit_norm_f32, Scalar; a: pointer([inputs[0], inputs[1], inputs[2]]) [];
     } };
 }
     macro_rules! precision {
-    ($module:ident, $t:ty, $precision:ident, $file:literal, $counts:expr) => {
+    ($module:ident, $t:ty, $precision:ident, $file:literal, $counts:expr, $d:ty, $v:ty, $p:ty) => {
         mod $module {
             use super::*;
             type Scalar = $t;
+            type Delaunay = $d;
+            type Vector = $v;
+            type Pair = $p;
+            fn delaunay(a: &[Scalar]) -> Delaunay {
+                Delaunay { big_l: a[0], big_g: a[1], big_h: a[2], l: a[3], g: a[4], h: a[5] }
+            }
             functions!($precision);
             fn args(row: &Row<'_>) -> Vec<Scalar> {
                 row.args.iter().map(|s| {
@@ -313,7 +393,7 @@ mod tests {
                 }).collect()
             }
             fn dir(row: &Row<'_>) -> i32 {
-                if row.variant.starts_with("retrograde/") { RM_ORBIT_DIRECTION_RETROGRADE } else { RM_ORBIT_DIRECTION_PROGRADE }
+                if row.direction == Some("retrograde") || row.variant.starts_with("retrograde/") { RM_ORBIT_DIRECTION_RETROGRADE } else { RM_ORBIT_DIRECTION_PROGRADE }
             }
             pub(super) fn replay() {
                 let start = std::time::Instant::now();
@@ -382,9 +462,9 @@ mod tests {
     };
 }
     #[rustfmt::skip]
-    precision!(f64_checks, f64, wide, "../../tests/fixtures/values.tsv", (2791, 405, 28));
+    precision!(f64_checks, f64, wide, "../../tests/fixtures/values.tsv", (2791, 405, 28), RmOrbitDelaunay, RmOrbitVector, RmOrbitPair);
     #[rustfmt::skip]
-    precision!(f32_checks, f32, narrow, "../../tests/fixtures/values_f32.tsv", (2776, 706, 28));
+    precision!(f32_checks, f32, narrow, "../../tests/fixtures/values_f32.tsv", (2776, 706, 28), RmOrbitDelaunayF32, RmOrbitVectorF32, RmOrbitPairF32);
     #[test]
     fn replay() {
         f64_checks::replay();
