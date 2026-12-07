@@ -18,7 +18,7 @@ use super::{MODULE, PANIC, status_error};
 
 /// The field table of a C call (field name, C argument position): the space-separated `names` at
 /// position `at`, then `rest`.
-fn fields(names: &'static str, at: i32, rest: &[(&'static str, i32)]) -> Vec<(&str, i32)> {
+fn fields(names: &'static str, at: i32, rest: &[(&'static str, i32)]) -> Vec<(&'static str, i32)> {
     let names = names.split_whitespace().map(|name| (name, at));
     names.chain(rest.iter().copied()).collect()
 }

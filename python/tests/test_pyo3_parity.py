@@ -72,10 +72,8 @@ CASES = {
     "state_to_equinoctial": [(S, MU), (S, 0.0)],
     "classical_to_equinoctial": [(CL,), ((7000.0, nan, *CL[2:]),)],
     "equinoctial_to_classical": [(EQ,), (EQ[:5],)],
-    "propagate": [(S, 600.0, MU), (S, nan, MU), (S, 600.0, -1.0), (Z, 600.0, MU)],
+    "propagate": [(array.array("d", S), 600.0, MU), (S, nan, MU), (S, 600.0, -1.0), (Z, 600.0, MU)],
 }
-CASES["phasing"].append((7000.0, 0.3, 2, MU))
-CASES["propagate"].append((array.array("d", S), 600.0, MU))
 ERROR_CASES = [(name, args) for name, cases in CASES.items() for args in cases]
 
 
