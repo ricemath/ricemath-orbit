@@ -516,9 +516,11 @@ fn recheck_report_and_followups_agree() {
 fn core_bound<T: Float>(actual: T, expected: T, scale: T, k: u16) {
     let error = (actual - expected).abs();
     let bound = T::from(k) * T::EPSILON * scale;
-    assert!(actual.is_finite() && error <= bound,
+    assert!(
+        actual.is_finite() && error <= bound,
         "f{}: actual={actual:?}, expected={expected:?}, error={error:?}, bound={bound:?}",
-        T::MANTISSA_DIGITS);
+        T::MANTISSA_DIGITS
+    );
 }
 
 fn invalid_field<T>(result: Result<T, Error>, expected: &str) {
@@ -570,15 +572,65 @@ fn core_invalid_order<T: Float>() {
         invalid_field(propagate::universal_anomaly(o, z, bad, n, n), "alpha");
         invalid_field(propagate::universal_anomaly(o, z, z, bad, n), "dt");
         invalid_field(propagate::universal_anomaly(o, z, z, z, bad), "mu");
-        invalid_field(propagate(State { r: [bad, z, z], v: [n; 3] }, n, n), "r");
-        invalid_field(propagate(State { r: [o, z, z], v: [bad, z, z] }, n, n), "v");
-        invalid_field(propagate(State { r: [o, z, z], v: [z; 3] }, bad, n), "dt");
-        invalid_field(propagate(State { r: [o, z, z], v: [z; 3] }, z, bad), "mu");
+        invalid_field(
+            propagate(
+                State {
+                    r: [bad, z, z],
+                    v: [n; 3],
+                },
+                n,
+                n,
+            ),
+            "r",
+        );
+        invalid_field(
+            propagate(
+                State {
+                    r: [o, z, z],
+                    v: [bad, z, z],
+                },
+                n,
+                n,
+            ),
+            "v",
+        );
+        invalid_field(
+            propagate(
+                State {
+                    r: [o, z, z],
+                    v: [z; 3],
+                },
+                bad,
+                n,
+            ),
+            "dt",
+        );
+        invalid_field(
+            propagate(
+                State {
+                    r: [o, z, z],
+                    v: [z; 3],
+                },
+                z,
+                bad,
+            ),
+            "mu",
+        );
     }
     for zero in [z, -z] {
         invalid_field(hohmann(zero, n, n), "r1");
         invalid_field(propagate::universal_anomaly(zero, n, n, n, n), "r0");
-        invalid_field(propagate(State { r: [zero; 3], v: [n; 3] }, n, n), "r");
+        invalid_field(
+            propagate(
+                State {
+                    r: [zero; 3],
+                    v: [n; 3],
+                },
+                n,
+                n,
+            ),
+            "r",
+        );
         invalid_field(plane_change(-o, n), "v");
         invalid_field(combined_plane_change(o, -o, n), "v2");
     }
@@ -589,7 +641,12 @@ fn core_anomaly_properties<T: Float>() {
     let z = T::ZERO;
     for e in [z, T::EPSILON, T::HALF, o - T::EPSILON] {
         for x in [T::EPSILON, o / T::from(8), o, T::PI, T::TAU + o] {
-            for name in ["true_from_eccentric", "eccentric_from_true", "mean_from_eccentric", "eccentric_from_mean"] {
+            for name in [
+                "true_from_eccentric",
+                "eccentric_from_true",
+                "mean_from_eccentric",
+                "eccentric_from_mean",
+            ] {
                 let y = call_scalar(name, &[x, e]).unwrap();
                 let neg = call_scalar(name, &[-x, e]).unwrap();
                 core_bound(neg, -y, y.abs(), 64);
@@ -602,31 +659,60 @@ fn core_anomaly_properties<T: Float>() {
             let condition = ((o + e) / (o - e)).sqrt();
             core_bound(inverse, x, (x.abs() + nu.abs()) * condition, 64);
             let mean = mean_from_eccentric(x, e).unwrap();
-            core_bound(eccentric_from_mean(mean, e).unwrap(), x,
-                (x.abs() + mean.abs() / (o - e)), 64);
+            core_bound(
+                eccentric_from_mean(mean, e).unwrap(),
+                x,
+                x.abs() + mean.abs() / (o - e),
+                64,
+            );
         }
     }
     for e in [o + T::EPSILON, T::TWO, T::from(10)] {
         for h in [T::EPSILON, o / T::from(8), o, T::TWO] {
-            for name in ["true_from_hyperbolic", "mean_from_hyperbolic", "hyperbolic_from_mean"] {
+            for name in [
+                "true_from_hyperbolic",
+                "mean_from_hyperbolic",
+                "hyperbolic_from_mean",
+            ] {
                 let y = call_scalar(name, &[h, e]).unwrap();
                 core_bound(call_scalar(name, &[-h, e]).unwrap(), -y, y.abs(), 64);
             }
             let nu = true_from_hyperbolic(h, e).unwrap();
-            core_bound(hyperbolic_from_true(-nu, e).unwrap(), -h,
-                (o + h.abs()) * h.cosh(), 64);
+            core_bound(
+                hyperbolic_from_true(-nu, e).unwrap(),
+                -h,
+                h.abs() + nu.abs() * (e * h.cosh() - o) / ((e - o) * (e + o)).sqrt(),
+                64,
+            );
             let m = mean_from_hyperbolic(h, e).unwrap();
-            core_bound(kepler::hyperbolic_from_mean(m, e).unwrap(), h,
-                h.abs() + m.abs() / (e - o), 64);
+            core_bound(
+                kepler::hyperbolic_from_mean(m, e).unwrap(),
+                h,
+                h.abs() + m.abs() / (e - o),
+                64,
+            );
         }
         let limit = (-o / e).acos();
         assert!(hyperbolic_from_true(limit * (o - T::EPSILON * T::from(16)), e).is_ok());
-        assert!(matches!(hyperbolic_from_true(limit * (o + T::EPSILON * T::from(16)), e), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            hyperbolic_from_true(limit * (o + T::EPSILON * T::from(16)), e),
+            Err(Error::NoValue { .. })
+        ));
     }
     for m in [T::EPSILON, o / T::from(8), o, T::from(10)] {
         let nu = kepler::true_from_parabolic_mean(m).unwrap();
-        core_bound(kepler::true_from_parabolic_mean(-m).unwrap(), -nu, nu.abs(), 64);
-        core_bound(kepler::parabolic_mean_from_true(nu).unwrap(), m, m.abs() + nu.abs(), 64);
+        core_bound(
+            kepler::true_from_parabolic_mean(-m).unwrap(),
+            -nu,
+            nu.abs(),
+            64,
+        );
+        core_bound(
+            kepler::parabolic_mean_from_true(nu).unwrap(),
+            m,
+            m.abs() + nu.abs(),
+            64,
+        );
     }
     // Fixed p and nu give a continuous physical time coordinate at e=1.
     // Mean anomaly itself has different normalizations on different conics.
@@ -635,14 +721,23 @@ fn core_anomaly_properties<T: Float>() {
     for e in [o - step, o + step] {
         let t = kepler::time_of_flight(o, e, z, T::HALF, o).unwrap();
         assert!((t - center).abs() <= T::from(4) * step * center.abs());
-        core_bound(kepler::true_at_time(o, e, z, t, o).unwrap(), T::HALF, o, 128);
+        core_bound(
+            kepler::true_at_time(o, e, z, t, o).unwrap(),
+            T::HALF,
+            o,
+            128,
+        );
     }
 }
 
 fn core_stumpff_edges<T: Float>() {
     let o = T::ONE;
     for join in [-o, T::ZERO, o] {
-        for psi in [join - T::EPSILON * T::from(4), join, join + T::EPSILON * T::from(4)] {
+        for psi in [
+            join - T::EPSILON * T::from(4),
+            join,
+            join + T::EPSILON * T::from(4),
+        ] {
             // Integral definitions, integrated by their convergent Taylor series.
             // More terms than the production series; independent recurrence in f64.
             let x = psi.to_f64();
@@ -670,11 +765,19 @@ fn core_stumpff_edges<T: Float>() {
             } else {
                 s - T::from(3) * s.ln() - T::TWO.ln()
             };
-            if log_value < T::MAX.ln() { lo = s; } else { hi = s; }
+            if log_value < T::MAX.ln() {
+                lo = s;
+            } else {
+                hi = s;
+            }
         }
         // A 1% separation avoids ambiguity from rounding the threshold itself.
-        assert!(call_scalar(name, &[-(lo * lo) * (o - o / T::from(100))]).is_ok());
-        assert!(matches!(call_scalar(name, &[-(hi * hi) * (o + o / T::from(100))]), Err(Error::NoValue { .. })));
+        let psi = -(lo * lo) * (o - o / T::from(100));
+        assert!(call_scalar(name, &[psi]).is_ok(), "{name} f{} psi={psi:?}", T::MANTISSA_DIGITS);
+        assert!(matches!(
+            call_scalar(name, &[-(hi * hi) * (o + o / T::from(100))]),
+            Err(Error::NoValue { .. })
+        ));
     }
 }
 
@@ -688,5 +791,224 @@ macro_rules! core_pair {
     };
 }
 core_pair!(core_edge_invalid_order_both_precisions, core_invalid_order);
-core_pair!(core_anomaly_inverse_oddness_turns_and_parabolic_crossing, core_anomaly_properties);
-core_pair!(core_stumpff_joins_and_precision_overflow, core_stumpff_edges);
+core_pair!(
+    core_anomaly_inverse_oddness_turns_and_parabolic_crossing,
+    core_anomaly_properties
+);
+core_pair!(
+    core_stumpff_joins_and_precision_overflow,
+    core_stumpff_edges
+);
+
+fn core_propagation_properties<T: Float>() {
+    use ricemath_orbit::vector::{cross, dot, norm, scale};
+    let o = T::ONE;
+    let z = T::ZERO;
+    for radial in [-o / T::from(4), z, o / T::from(4)] {
+        for alpha in [-T::EPSILON.sqrt(), z, T::EPSILON.sqrt(), o] {
+            let initial = State {
+                r: [o, z, z],
+                v: [radial, (T::TWO - alpha - radial * radial).sqrt(), z],
+            };
+            for dt in [-T::HALF, -o / T::from(1024), o / T::from(1024), T::HALF] {
+                let end = propagate(initial, dt, o).unwrap();
+                // Recover coefficients from two independent basis vectors, rather
+                // than recomputing the implementation's universal-variable formulas.
+                let [vx, vy, _] = initial.v;
+                let g = end.r[1] / vy;
+                let f = end.r[0] - g * vx;
+                let gdot = end.v[1] / vy;
+                let fdot = end.v[0] - gdot * vx;
+                let scale_det = (f * gdot).abs() + (fdot * g).abs() + o;
+                core_bound(f * gdot - fdot * g, o, scale_det, 128);
+                let energy = dot(end.v, end.v) * T::HALF - o / norm(end.r);
+                core_bound(
+                    energy,
+                    -alpha * T::HALF,
+                    dot(end.v, end.v) + o / norm(end.r),
+                    128,
+                );
+                for (a, b) in cross(initial.r, initial.v)
+                    .into_iter()
+                    .zip(cross(end.r, end.v))
+                {
+                    core_bound(a, b, norm(initial.v), 128);
+                }
+                let back = propagate(end, -dt, o).unwrap();
+                for (a, b) in initial
+                    .r
+                    .into_iter()
+                    .chain(initial.v)
+                    .zip(back.r.into_iter().chain(back.v))
+                {
+                    core_bound(a, b, o + norm(initial.v), 128);
+                }
+                // L'=8 L, t'=4 t => v'=2 v and mu'=32 mu.
+                let converted = propagate(
+                    State {
+                        r: scale(T::from(8), initial.r),
+                        v: scale(T::TWO, initial.v),
+                    },
+                    T::from(4) * dt,
+                    T::from(32),
+                )
+                .unwrap();
+                for (a, b) in scale(T::from(8), end.r).into_iter().zip(converted.r) {
+                    core_bound(a, b, T::from(8) * norm(end.r), 128);
+                }
+                for (a, b) in scale(T::TWO, end.v).into_iter().zip(converted.v) {
+                    core_bound(a, b, T::TWO * norm(end.v), 128);
+                }
+            }
+        }
+    }
+    // Pure radial motion, separately: the coefficient basis above is singular here.
+    for speed in [-T::HALF, z, T::HALF] {
+        let initial = State {
+            r: [o, z, z],
+            v: [speed, z, z],
+        };
+        for dt in [-o / T::from(16), o / T::from(16)] {
+            let end = propagate(initial, dt, o).unwrap();
+            core_bound(end.r[1], z, o, 128);
+            core_bound(end.v[2], z, o, 128);
+            let back = propagate(end, -dt, o).unwrap();
+            core_bound(back.r[0], o, o, 128);
+            core_bound(back.v[0], speed, o, 128);
+        }
+    }
+}
+
+fn core_maneuver_properties<T: Float>() {
+    let o = T::ONE;
+    let z = T::ZERO;
+    for angle in [z, -z, T::EPSILON, T::PI - T::EPSILON * T::from(4), T::PI] {
+        if angle.to_f64() > core::f64::consts::PI {
+            invalid_field(plane_change(o, angle), "angle");
+            invalid_field(combined_plane_change(o, o, angle), "angle");
+            continue;
+        }
+        let simple = plane_change(o, angle).unwrap();
+        core_bound(combined_plane_change(o, o, angle).unwrap(), simple, o, 64);
+        core_bound(plane_change(z, angle).unwrap(), z, o, 64);
+        core_bound(
+            plane_change(T::TWO, angle).unwrap(),
+            T::TWO * simple,
+            T::TWO,
+            64,
+        );
+    }
+    invalid_field(plane_change(o, -T::EPSILON), "angle");
+    invalid_field(plane_change(o, T::PI + T::EPSILON * T::from(4)), "angle");
+    for r2 in [o - T::EPSILON, o, o + T::EPSILON, T::TWO, T::from(4)] {
+        let h = hohmann(o, r2, o).unwrap();
+        let swap = hohmann(r2, o, o).unwrap();
+        core_bound(h.dv1, -swap.dv2, h.dv1.abs() + swap.dv2.abs(), 64);
+        core_bound(h.dv2, -swap.dv1, h.dv2.abs() + swap.dv1.abs(), 64);
+        core_bound(h.tof, swap.tof, h.tof, 64);
+        let b = maneuver::bielliptic(o, o.max(r2), r2, o).unwrap();
+        core_bound(
+            b.dv1 + b.dv2 + b.dv3,
+            h.dv1 + h.dv2,
+            h.dv1.abs() + h.dv2.abs(),
+            64,
+        );
+        let scaled = hohmann(T::from(8), T::from(8) * r2, T::from(32)).unwrap();
+        core_bound(scaled.dv1, T::TWO * h.dv1, T::TWO * h.dv1.abs(), 64);
+        core_bound(scaled.dv2, T::TWO * h.dv2, T::TWO * h.dv2.abs(), 64);
+        core_bound(scaled.tof, T::from(4) * h.tof, T::from(4) * h.tof, 64);
+    }
+    for sign in [-o, o] {
+        // Caller-rounded 2pi differs: f32 TAU is outside, f64 TAU is inside real 2pi.
+        let inside = sign * T::TAU * (o - T::EPSILON * T::from(4));
+        let outside = sign * T::TAU * (o + T::EPSILON * T::from(4));
+        assert!(maneuver::phasing(o, inside, 2, o).is_ok());
+        invalid_field(maneuver::phasing(o, outside, 2, o), "phase");
+    }
+    invalid_field(maneuver::phasing(o, T::NAN, 0, T::NAN), "phase");
+    invalid_field(maneuver::phasing(o, z, 0, T::NAN), "revs");
+    // Apsis positivity changes at phase = 2pi*(1 - 2^(-3/2)), revs=1.
+    let limit = T::TAU * (o - o / (T::TWO * T::TWO.sqrt()));
+    assert!(maneuver::phasing(o, limit * (o - T::EPSILON.sqrt()), 1, o).is_ok());
+    invalid_field(
+        maneuver::phasing(o, limit * (o + T::EPSILON.sqrt()), 1, o),
+        "phase",
+    );
+}
+
+fn core_vector_range<T: Float>(tiny: T) {
+    use ricemath_orbit::vector::{add, cross, dot, norm, scale, sub};
+    let o = T::ONE;
+    let z = T::ZERO;
+    let a = [o, T::TWO, T::from(3)];
+    let b = [T::from(4), -o, T::TWO];
+    let c = cross(a, b);
+    core_bound(dot(a, c), z, norm(a) * norm(c), 16);
+    core_bound(dot(b, c), z, norm(b) * norm(c), 16);
+    core_bound(
+        dot(c, c),
+        dot(a, a) * dot(b, b) - dot(a, b) * dot(a, b),
+        dot(a, a) * dot(b, b),
+        16,
+    );
+    for (x, y) in sub(add(a, b), b).into_iter().zip(a) {
+        core_bound(x, y, o, 16);
+    }
+    for s in [
+        tiny,
+        tiny * T::from(16),
+        T::MIN_POSITIVE * T::HALF,
+        T::MIN_POSITIVE,
+        o,
+        T::MAX / T::from(8),
+    ] {
+        // The 3:4:5 triangle has an exact representable norm even at min subnormal.
+        let v = [T::from(3) * s, T::from(4) * s, z];
+        let expected = T::from(5) * s;
+        let error = (norm(v) - expected).abs();
+        assert!(error <= (T::from(16) * T::EPSILON * expected).max(tiny));
+        for (x, y) in scale(T::TWO, [s, -s, z])
+            .into_iter()
+            .zip([T::TWO * s, -T::TWO * s, z])
+        {
+            assert_eq!(x.to_f64().to_bits(), y.to_f64().to_bits());
+        }
+    }
+    let inf = T::MAX * T::TWO;
+    assert!(dot([inf, z, z], [z; 3]).to_f64().is_nan());
+    assert!(norm([T::NAN, o, z]).to_f64().is_nan());
+    assert!(!add([inf, z, z], [o; 3])[0].is_finite());
+    assert!(!sub([T::MAX, z, z], [-T::MAX, z, z])[0].is_finite());
+    assert!(!scale(T::TWO, [T::MAX, z, z])[0].is_finite());
+    assert!(cross([inf, z, z], [o, z, z])[1].to_f64().is_nan());
+    for zero in [z, -z] {
+        assert_eq!(norm([zero; 3]).to_f64().to_bits(), 0.0_f64.to_bits());
+        let initial = State {
+            r: [o, -z, z],
+            v: [-z, o, -z],
+        };
+        let same = propagate(initial, zero, o).unwrap();
+        for (a, b) in initial
+            .r
+            .into_iter()
+            .chain(initial.v)
+            .zip(same.r.into_iter().chain(same.v))
+        {
+            assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+        }
+    }
+}
+core_pair!(
+    core_propagation_determinant_conservation_and_units,
+    core_propagation_properties
+);
+core_pair!(
+    core_maneuver_endpoints_limits_and_units,
+    core_maneuver_properties
+);
+
+#[test]
+fn core_vectors_subnormal_to_large_and_signed_zero() {
+    core_vector_range(f64::from_bits(1));
+    core_vector_range(f32::from_bits(1));
+}

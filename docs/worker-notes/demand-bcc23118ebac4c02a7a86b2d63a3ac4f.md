@@ -3,3 +3,4 @@ Add test-only edge and property evidence in tests/sverif.rs without changing imp
 Keep unavailable witnesses distinct from exercised paths and update the report with exact coverage.
 Run focused SVERIF tests and tools/gate.sh, recording any remaining subsets.
 Read the original-core gaps and contracts; adding paired-precision tests with algebraic/property bounds, preserving broad SKIPPED claims and unavailable convergence evidence.
+First focused run exposed an underconditioned hyperbolic inverse assertion and a Stumpff range failure; investigating the mathematical conditioning and overflow proof before classifying defects.
