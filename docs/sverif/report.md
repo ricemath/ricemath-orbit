@@ -1,5 +1,6 @@
-# SVERIF-2 report: release 0.1 against docs/sverif/dod.md
+# SVERIF report: release 0.1 against docs/sverif/dod.md
 
+<<<<<<< HEAD
 Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earlier run checked only part of dod.md. This continuation audits binding replay tests and public documentation (D5–D7). Historical results below are retained with their limitations; the audit does not turn parity evidence into independent accuracy evidence.
 
 - `tools/sverif/fresh_points.py` made `tests/sverif/generated/fresh_points.tsv`: 74 rows for 11
@@ -18,16 +19,19 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
   (`panic!("no result")`); inspection now confirms the panic is inside test code: `#[cfg(test)] mod tests` starts at line 469, and `newton_step_below_the_bracket_becomes_the_midpoint` starts at line 514. It is a failed-test diagnostic, not a production stub.
 - Docs: `python3 -I tools/lint/check_fn_docs.py` prints `public function rustdoc sections: ok`.
 - Review fixes verified: rustfmt, focused Clippy with `-D warnings`, Vulture, Refurb and Ruff pass. The generator uses 60-digit `workdps`, list copies and the existing string tolerance directly. Protected source paths match the base; all 114 checklist ids appear below.
+=======
+Date 2026-12-06. Tests-only continuation of F1; production code, specs, release fixtures and plan are unchanged.
 
-- Regeneration is SKIPPED: mpmath is unavailable and no cached wheel was found. No network was used; the retained TSV comes from the earlier run.
-- scipy was not installed in the earlier run; no download was tried (no network is granted to this row). The fresh points
-  need route O only, so the script stubs the scipy import of `formulas.py`; route S and route X were not run.
-- The earlier oracle run used mpmath 1.3.0 and numpy 2.3.5; PROVENANCE.md pins 1.4.1 and 2.5.5. The oracle formulas used are
-  plain mpmath at 60 digits.
-- Upstream code (route X, `--upstream-src`): no copy found. SKIPPED. `upstream` is `-` in every row.
-- `cargo public-api`: not installed. SKIPPED. `cargo llvm-cov`: installed but not run (coverage is not
-  correctness evidence). SKIPPED.
+Generator version 2 stores 330 component rows: all 28 original APIs plus phasing, departure_delta_v, rendezvous_phase_angle, time_of_flight and true_at_time. Fresh replay covers every field of all seven result structs, including both Lambert directions, in f64/f32.
+Cases include elliptic/parabolic/hyperbolic conics, signed universal alpha/dt, short propagation, ascending/descending transfers and signed/tiny phasing. Inputs are rounded independently before 60-digit O evaluation. Scales use central differences at step 1e-25 (110-digit derivative evaluation near e=1); exact revs=3 is excluded. Existing reference k values and the route O bound in `tests/common/mod.rs` apply, including equality for zero scale.
+The header records versions/precision. The stored rows used cached mpmath 1.4.1 and numpy 2.3.5 for input draws (pinned numpy 2.5.5). No source was read or network used. Scipy is absent; an import-only stub supports O; Fresh X/upstream comparison remain SKIPPED.
+`fresh_points_f64`/`fresh_points_f32` replay every row; `fresh_component_coverage` requires every scalar/component and both Lambert directions, with at least two cases each. The generator rejects reference-input matches after both roundings, retains all fields and aborts on failure. Duplicate Rust freshness bookkeeping and additional propagation property checks were removed to keep this continuation within the size budget; existing property suites remain the evidence below. No ignored test is enabled.
+>>>>>>> origin/dev-001
 
+Validation: all 9 focused tests pass (0.02 seconds); focused Clippy, Ruff and Refurb pass. The complete gate passed through Excel (71 tests) and XLL compilation/lint, then exited 1 at the Wine harness: `/run/user/1000/wine` is read-only. `GATE GREEN` was not reached; the XLL harness and final gate completion require a writable Wine runtime. No gate step was changed or skipped. The original coverage test failed on the old schema; the prior generator rerun matched the TSV. This correction shares element-field unpacking, inlines the single-use phasing adapter and changes five list iterations to tuples in the generator; mpmath is absent from the current Python environment, so regeneration was not repeated.
+F1, grade B, narrowed: original APIs and five extensions have fresh O evidence. No numerical defect was witnessed; any new numerical witness requires a proof and ignored `SVERIF F<n>` test. SKIPPED rows name incomplete evidence; D5–D7 remain outside scope. “Yes” describes the named checks, not all real inputs.
+
+<<<<<<< HEAD
 - Gate rerun: Rust/C/Go/wasm/Python/Perl/Octave/Excel tests and XLL build/lint pass. XLL runtime is SKIPPED: `bash tools/gate.sh` exits 1 at `XLL: UDF harness under wine`;
   Wine reports `Read-only file system` creating its server directory, even with local runtime/temp overrides.
 - With resolved run-local TMPDIR: Octave package test 1/1, Octave replay 11281 rows, Python 11305 tests, Perl 783 tests and Excel 71 tests pass.
@@ -280,3 +284,99 @@ The private XDG_RUNTIME_DIR did not move Wine's server directory. No protected
 runtime path, gate, source implementation, fixture or plan was changed to bypass
 this check. XLL runtime requires a writable environment; no full-gate success is
 claimed. The report and all three requested audit criteria are complete.
+=======
+| Id | Result | Evidence |
+|---|---|---|
+| D1.1 | yes | `spec/anomaly.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/anomaly.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.2 | yes | `spec/classical.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/classical.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.3 | yes | `spec/conic_point.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/conic_point.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.4 | yes | `spec/delaunay.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/delaunay.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.5 | yes | `spec/equinoctial.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/equinoctial.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.6 | yes | `spec/equinoctial_longitude.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/equinoctial_longitude.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.7 | yes | `spec/j2.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/j2.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.8 | yes | `spec/j2_periods.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/j2_periods.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.9 | yes | `spec/j2_propagation.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/j2_propagation.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.10 | yes | `spec/kepler.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/kepler.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.11 | yes | `spec/lambert.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/lambert.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.12 | yes | `spec/lambert_bounds.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/lambert_bounds.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.13 | yes | `spec/lambert_multi.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/lambert_multi.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.14 | yes | `spec/maneuver.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/maneuver.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.15 | yes | `spec/phasing.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/phasing.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.16 | yes | `spec/propagate.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/propagate.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.17 | yes | `spec/stumpff.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/stumpff.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.18 | yes | `spec/time_of_flight.yaml` signatures compared with its declared source module (whitespace normalized; secular J2 directly); existing `tests/time_of_flight.rs` compile both precisions. `check_specs.py`: 49 implemented functions, 18 consistent specs. |
+| D1.19 | yes | `src/types.rs` Copy derives and public C5 fields; `types::tests::types_are_plain_data`; fresh replay accesses all seven result structs and both Direction variants. |
+| D1.20 | yes | `src/float.rs` private sealed implementations for f32/f64 and C1 members; `src/error.rs` exposes the three variants, Display and core::error::Error; workspace compilation. |
+| D1.21 | yes | `src/lib.rs` re-exports the 28 distinct numerical names; vector functions compile through existing property tests; VERSION is `env!("CARGO_PKG_VERSION")`. |
+| D1.22 | SKIPPED | Core declares no_std and forbids unsafe; gate builds without default features. A complete allocation/dependency/transcendental audit was not performed in this continuation. |
+| D1.23 | SKIPPED | `check_specs.py` reports all 49 implemented; the apparent kepler panic at src/kepler.rs:519 is inside cfg(test). No complete semantic audit for placeholder returns was performed. |
+| D1.24 | SKIPPED | No permitted upstream inventory is available; no network/source download was attempted. |
+| D2.1 | yes | Fresh O covers every function/component of `anomaly` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.2 | yes | Fresh O covers every function/component of `classical` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.3 | SKIPPED | Existing `tests/conic_point.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.4 | SKIPPED | Existing `tests/delaunay.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.5 | yes | Fresh O covers every function/component of `equinoctial` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.6 | SKIPPED | Existing `tests/equinoctial_longitude.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.7 | yes | Fresh O covers every function/component of `j2` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.8 | SKIPPED | Existing `tests/j2_periods.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.9 | SKIPPED | Existing `tests/j2_propagation.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.10 | yes | Fresh O covers every function/component of `kepler` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.11 | yes | Fresh O covers every function/component of `lambert` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.12 | SKIPPED | Existing `tests/lambert_bounds.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.13 | SKIPPED | Existing `tests/lambert_multi.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.14 | yes | Fresh O covers every function/component of `maneuver` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.15 | yes | Fresh O covers every function/component of `phasing` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.16 | yes | Fresh O covers every function/component of `propagate` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.17 | yes | Fresh O covers every function/component of `stumpff` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.18 | yes | Fresh O covers every function/component of `time_of_flight` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.19 | yes | Read stable anomaly residuals in src/anomaly.rs and src/kepler.rs, Stumpff series/half-angle branches, universal bracket and stable g in src/propagate.rs, safeguarded Illinois weights in src/lambert.rs, quotient burns/hypot in src/maneuver.rs; these implement C8–C12. |
+| D2.20 | SKIPPED | The reviewed numerical algorithms use T arithmetic. No published f64-coefficient formula was identified; a complete coefficient inventory was not performed. |
+| D3.1 | SKIPPED | The complete extreme matrix over 49 APIs and six vector operations was not generated. Fresh O cases are finite valid inputs; edge tests cover only subsets. |
+| D3.2 | SKIPPED | Existing error replays cover named individual errors; not every multiple-invalid-field combination was checked. |
+| D3.3 | SKIPPED | Fresh O evaluates rounded inputs independently for f32, but does not exhaust f32 overflow/resolution transitions. |
+| D3.4 | SKIPPED | Anomaly fixtures and `tests/anomaly.rs` round trips cover near-one eccentricities; full endpoint/turn matrix not newly checked. |
+| D3.5 | SKIPPED | `tests/kepler.rs::true_from_mean_dispatch` and fresh conic cases cover dispatch; full endpoint overflow matrix not checked. |
+| D3.6 | SKIPPED | `tests/stumpff.rs::branches_join_and_f32_agrees` and fresh near-zero/large-negative cases cover branches; precision-specific overflow boundary sweep not done. |
+| D3.7 | SKIPPED | Fresh universal_anomaly crosses alpha=0 and both dt signs; `tests/propagate.rs` preserves zero dt. The full radial and rv0 crossing matrix is not checked. |
+| D3.8 | SKIPPED | Fresh classical_to_state includes e=1 and e>1; `tests/classical.rs::circular_equatorial_and_retrograde` and `asymptote_and_radial_orbits_have_no_value` cover singularities; full crossing matrix not done. |
+| D3.9 | SKIPPED | `tests/equinoctial.rs::circular_equatorial_and_domain_rules` covers retrograde and circular rules; not every w=0 and inclination-limit crossing checked. |
+| D3.10 | SKIPPED | `tests/conic_point.rs::properties_both_precisions` covers domain limits; full just-inside/on/outside asymptote matrix not audited. |
+| D3.11 | SKIPPED | `tests/delaunay.rs::domain_checks_f64` and `domain_checks_f32` exist; full action-limit matrix not audited. |
+| D3.12 | SKIPPED | `tests/equinoctial_longitude.rs::circular_turns_extreme_angles_and_input_order` exists; complete eccentricity-boundary matrix not audited. |
+| D3.13 | SKIPPED | `tests/lambert.rs::invalid_and_collinear_inputs` and fresh inclined transfers in both directions; vertical-plane and all near-collinear limits not checked. |
+| D3.14 | SKIPPED | Fresh moderate-tof Lambert solves meet O bounds; arbitrarily short/long time and unrepresentable limits not swept. |
+| D3.15 | SKIPPED | `tests/lambert_multi.rs::invalid_inputs_and_unrepresentable_revolutions` exists; all requested minima/branch crossings not audited. |
+| D3.16 | SKIPPED | `tests/maneuver.rs` equal-orbit, swap, rb=r2 and bad-input tests exist; complete endpoint matrix not audited. |
+| D3.17 | SKIPPED | Fresh signed and small phasing covers revs=3; existing phasing replay includes u32 maximum and invalid revs; full +/-2pi and apsis crossing sweep not done. |
+| D3.18 | SKIPPED | Fresh time-of-flight/true_at_time includes e below/equal/above one; existing round-trip tests cross periods. Full asymptote crossing sweep not done. |
+| D3.19 | SKIPPED | `tests/j2.rs` sign, critical inclination, inverse and rejection tests exist; full K/rate boundary sweep not audited. |
+| D3.20 | SKIPPED | Existing `tests/j2_periods.rs` replay checks errors; full zero-rate/base crossing sweep not audited. |
+| D3.21 | SKIPPED | `tests/j2_propagation.rs` checks dt=0, negative dt, j2=0 and wraps; complete invalid-element matrix not audited. |
+| D3.22 | yes | InvalidInput witness: true_from_eccentric(0.5,1). NoValue witness: collinear Lambert endpoints. No reproducible public-call NoConvergence witness established; reachability evidence missing. |
+| D4.1 | SKIPPED | `tests/anomaly.rs::elliptic_round_trips`, `mean_anomaly_rises`; full oddness and signed-turn evidence not audited. |
+| D4.2 | SKIPPED | `tests/anomaly.rs::hyperbolic_relations` covers inversion, growth and asymptotes; oddness evidence not established. |
+| D4.3 | SKIPPED | `tests/kepler.rs::elliptic_odd_and_bounded` covers ellipse bounds; all-solver oddness and near-parabolic continuity not established. |
+| D4.4 | yes | `tests/stumpff.rs::double_angle_identity`, `falling_and_positive`, `branches_join_and_f32_agrees`; new fresh O and exact-zero tests. |
+| D4.5 | yes | `tests/propagate.rs::dt_zero_is_the_same_bits`, `forward_then_back`, `energy_and_angular_momentum`; fresh O both types. |
+| D4.6 | SKIPPED | Existing propagation conservation/round-trip tests provide partial evidence; no independent reconstruction of all four Lagrange coefficients is retained in this continuation. |
+| D4.7 | yes | `tests/classical.rs::round_trips_and_energy`, `circular_equatorial_and_retrograde`; fresh six-field output replay both types. |
+| D4.8 | SKIPPED | `tests/equinoctial.rs::state_round_trips_and_precision`, `classical_round_trips`, `circular_equatorial_and_domain_rules`; no continuity sweep approaching both singular limits. |
+| D4.9 | SKIPPED | Existing conic-point state properties and inverse tests; complete vector-derived flight-path identity was not audited. |
+| D4.10 | SKIPPED | Existing Delaunay replay/properties; complete circular/retrograde action identities not audited. |
+| D4.11 | SKIPPED | Existing longitude inverse/equation tests; all stated lp=0 and turn identities not audited. |
+| D4.12 | yes | `tests/lambert.rs::angular_momentum_and_energy`, `quarter_circle_and_long_way`; fresh both-direction six-velocity replay. |
+| D4.13 | SKIPPED | `tests/lambert_multi.rs::zero_revolutions_preserve_bits` and endpoint replays exist; independent revolution-count proof not established. |
+| D4.14 | yes | `tests/lambert_bounds.rs::replay_both_precisions` runs properties: energy at minimum-energy time and sign at 0.99/1.01 parabolic time. |
+| D4.15 | yes | `tests/maneuver.rs::equal_orbit_burns_are_zero`, `reversed_transfer_negates_burns`, `bielliptic_with_rb_at_r2_is_hohmann`, `combined_plane_change_bounds`. |
+| D4.16 | yes | `tests/phasing.rs::physical_limits` checks both types: zero-phase periods/burns, escape limit and equal-radius rendezvous angle. |
+| D4.17 | yes | `tests/time_of_flight.rs::round_trip_and_period_sum` checks all conics and ellipse forward/reverse period sum in both precisions. |
+| D4.18 | yes | `tests/j2.rs::nodal_rate_sign`, `critical_inclination`, `sun_synchronous_round_trip`. |
+| D4.19 | yes | `tests/j2_periods.rs::sun_synchronous_round_trip`, `zero_j2_gives_the_kepler_period`, both precisions. |
+| D4.20 | yes | `tests/j2_propagation.rs::given_oracles_when_replayed_then_all_bounds_errors_and_properties_hold` invokes properties/edges for both types, including j2=0 Cartesian comparison and time reversal. |
+| D4.21 | SKIPPED | No full API rate/angle/element unit-rescaling matrix is established by the fresh replay. |
+| D4.22 | SKIPPED | src/vector.rs uses explicit operation order and scaled norm; full representable-subnormal range and identity matrix not audited. |
+
+D5.1–D5.13, D6.1–D6.5 and D7.1–D7.8: SKIPPED in this continuation; binding and release audits remain outside its scope. The gate result alone does not prove their full statements.
+
+SVERIF: B 2026-12-06
+>>>>>>> origin/dev-001
