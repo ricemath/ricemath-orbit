@@ -114,11 +114,11 @@ FUNCS.update({
                                  [EQUINOCTIAL_RANGES]),
     "universal_anomaly": (F.o_universal_anomaly,
                           [((0.8, 1.3), (-0.3, 0.3), alpha, time, *MU)
-                           for alpha in [(-0.4, -0.1), (0.0, 0.0), (0.1, 0.8)]
-                           for time in [(-2.0, -0.1), (0.1, 2.0)]]),
+                           for alpha in ((-0.4, -0.1), (0.0, 0.0), (0.1, 0.8))
+                           for time in ((-2.0, -0.1), (0.1, 2.0))]),
     "propagate": (lambda *a: F.o_propagate(a[:3], a[3:6], a[6], a[7]),
                    [(*STATE_RANGES, time, *MU)
-                    for time in [(-2.0, -0.1), (1e-8, 1e-6), (0.1, 3.0)]]),
+                    for time in ((-2.0, -0.1), (1e-8, 1e-6), (0.1, 3.0))]),
     "hohmann": (F.o_hohmann, [((0.7, 1.0), (1.1, 3.0), *MU),
                               ((1.1, 3.0), (0.7, 1.0), *MU)]),
     "bielliptic": (F.o_bielliptic, [((0.7, 1.0), (3.1, 5.0), (1.1, 3.0), *MU)]),
@@ -126,7 +126,7 @@ FUNCS.update({
     "sun_synchronous_inclination": (F.o_sun_synchronous_inclination,
                                     [((1.0, 1.5), (0.01, 0.3), (1e-6, 1e-5), *BODY)]),
     "phasing": (phasing, [((0.8, 2.0), phase, (3.0, 3.0), *MU)
-                          for phase in [(-3.0, -0.1), (0.1, 3.0), (1e-8, 1e-6)]]),
+                          for phase in ((-3.0, -0.1), (0.1, 3.0), (1e-8, 1e-6))]),
     "departure_delta_v": (lambda *a: PHASING.evaluate("departure_delta_v", "-", [*a, 0], mp),
                            [((0.8, 2.0), (0.0, 3.0), *MU)]),
     "rendezvous_phase_angle": (lambda *a: PHASING.evaluate("rendezvous_phase_angle", "-",
@@ -136,7 +136,7 @@ FUNCS.update({
 for _name in ("time_of_flight", "true_at_time"):
     FUNCS[_name] = (lambda *a, name=_name: FLIGHT.evaluate(name, list(a), FLIGHT.MpBackend),
                     [((0.8, 2.0), e, (-1.0, 1.0), (-0.8, 1.5), *MU)
-                     for e in [(0.1, 0.8), (1.0, 1.0), (1.1, 2.0)]])
+                     for e in ((0.1, 0.8), (1.0, 1.0), (1.1, 2.0))])
 for _prograde in (True, False):
     FUNCS[f"lambert:{'prograde' if _prograde else 'retrograde'}"] = (
         lambda *a, prograde=_prograde: F.o_lambert(a[:3], a[3:6], a[6], a[7],
