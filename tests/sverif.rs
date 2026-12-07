@@ -562,21 +562,64 @@ fn recheck_f2_c_replay_covers_all_core_functions() {
     assert!(missing.is_empty(), "F2: C replay omissions: {missing:?}");
 }
 
-/// Given local function docs, citation provenance and f32 evaluation must be explicit.
+/// Given every `pub fn` in src/, when its rustdoc is read, then it has a
+/// `# Precision and provenance` section with an `f32` rule, `read:` and `locator:`.
 #[test]
 fn recheck_f3_function_docs_state_precision_and_provenance() {
-    let source = include_str!("../src/anomaly.rs");
-    let (before_function, _) = source.split_once("pub fn true_from_eccentric").unwrap();
-    let docs = before_function
-        .lines()
-        .rev()
-        .take_while(|line| line.starts_with("///"))
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert!(
-        docs.contains("f32") && docs.contains("read:") && docs.contains("locator:"),
-        "F3: true_from_eccentric local documentation lacks precision and citation provenance"
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut count = 0;
+    let mut missing = Vec::new();
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).unwrap();
+        let lines: Vec<&str> = source.lines().collect();
+        for (at, line) in lines.iter().enumerate() {
+            let Some(signature) = line.strip_prefix("pub fn ") else {
+                continue;
+            };
+            let name = signature.split(['<', '(']).next().unwrap();
+            let docs: Vec<&str> = lines
+                .get(..at)
+                .unwrap()
+                .iter()
+                .rev()
+                .take_while(|l| l.starts_with("///") || l.starts_with("#["))
+                .copied()
+                .collect();
+            let section: Vec<&str> = docs
+                .iter()
+                .rev()
+                .skip_while(|l| **l != "/// # Precision and provenance")
+                .skip(1)
+                .take_while(|l| !l.starts_with("/// # "))
+                .copied()
+                .collect();
+            let text = section.join("\n");
+            if !(text.contains("`f32`") && text.contains("read: ") && text.contains("locator: ")) {
+                missing.push(name.to_owned());
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(
+        count, 55,
+        "49 specified numerical functions and six vector helpers"
     );
+    assert!(
+        missing.is_empty(),
+        "F3: docs lack precision/provenance: {missing:?}"
+    );
+}
+
+/// F1 and F2 stay open; F3 is closed by the all-functions rustdoc audit.
+fn assert_finding_status(report: &str) {
+    for finding in ["F1", "F2"] {
+        assert!(report.contains(&format!("{finding}, grade B, OPEN")));
+    }
+    assert!(report.contains("F3, grade B, CLOSED"));
 }
 
 /// Given this recheck, the report and follow-ups must preserve every open finding.
@@ -591,9 +634,7 @@ fn recheck_report_and_followups_agree() {
     assert_eq!(words[2].len(), 10);
     assert_eq!(words[3].len(), 40);
     assert!(words[3].chars().all(|c| c.is_ascii_hexdigit()));
-    for finding in ["F1", "F2", "F3"] {
-        assert!(report.contains(&format!("{finding}, grade B, OPEN")));
-    }
+    assert_finding_status(report);
     let followups = include_str!("../docs/sverif/followups.md");
     let blocks: Vec<_> = followups.split("KEY_TAIL: ").skip(1).collect();
     assert!((1..=6).contains(&blocks.len()));
