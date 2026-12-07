@@ -16,11 +16,9 @@ use ricemath_orbit::{maneuver as mv, stumpff as st, vector as vc};
 
 use super::{MODULE, PANIC, status_error};
 
-/// A field table of a C call: each field name with its C argument position.
-type Table = Vec<(&'static str, i32)>;
-
-/// The table of the space-separated `names` at C argument position `at`, then `rest`.
-fn fields(names: &'static str, at: i32, rest: &[(&'static str, i32)]) -> Table {
+/// The field table of a C call (field name, C argument position): the space-separated `names` at
+/// position `at`, then `rest`.
+fn fields(names: &'static str, at: i32, rest: &[(&'static str, i32)]) -> Vec<(&str, i32)> {
     let names = names.split_whitespace().map(|name| (name, at));
     names.chain(rest.iter().copied()).collect()
 }
@@ -144,18 +142,14 @@ macro_rules! packed_out {
 }
 packed_out!(State Classical Equinoctial);
 
-/// A frozen result dataclass of the module (`Hohmann`, `BiElliptic`, `J2Rates`).
-fn dataclass(py: Python<'_>, class: &str, fields: &[f64]) -> PyResult<Py<PyAny>> {
-    let class = py.import(MODULE)?.getattr(class)?;
-    Ok(class.call1(PyTuple::new(py, fields)?)?.unbind())
-}
-
-/// The result dataclasses: `Out` for each, and the class and field names for `register`.
+/// The frozen result dataclasses of the module: `Out` for each, and the class and field names for
+/// `register`.
 macro_rules! results {
     ($($class:ident: $($field:ident)+;)+) => {
         $(impl<T: Real> Out for $class<T> {
             fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-                dataclass(py, stringify!($class), &[$(self.$field.into()),+])
+                let class = py.import(MODULE)?.getattr(stringify!($class))?;
+                Ok(class.call1(PyTuple::new(py, [$(Into::<f64>::into(self.$field)),+])?)?.unbind())
             }
         })+
         /// The class name and the field names of each result dataclass.
@@ -171,19 +165,12 @@ macro_rules! param {
 }
 
 /// The core value of an argument of a kind.
+#[rustfmt::skip]
 macro_rules! convert {
-    (num, $t:ident, $arg:ident) => {
-        $arg
-    };
-    (vec, $t:ident, $arg:ident) => {
-        vector::<$t, 3>($arg)?
-    };
-    (pack, $t:ident, $arg:ident) => {
-        Packed::unpack(vector::<$t, 6>($arg)?)
-    };
-    (revs, $t:ident, $arg:ident) => {
-        revs_of($arg)?
-    };
+    (num, $t:ident, $arg:ident) => { $arg };
+    (vec, $t:ident, $arg:ident) => { vector::<$t, 3>($arg)? };
+    (pack, $t:ident, $arg:ident) => { Packed::unpack(vector::<$t, 6>($arg)?) };
+    (revs, $t:ident, $arg:ident) => { revs_of($arg)? };
 }
 
 /// Each row: `Ok` (cannot fail) or `tried`, f64 name, f32 name, core path, the arguments in C
@@ -208,7 +195,7 @@ macro_rules! functions {
         #[pyfunction]
         fn $name(py: Python<'_>, $($arg: param!($kind, $t)),+) -> PyResult<Py<PyAny>> {
             $(let $arg = convert!($kind, $t, $arg);)+
-            let table: Table = $table;
+            let table: Vec<(&str, i32)> = $table;
             run(py, &table, move || $wrap($core($($arg),+)))?.out(py)
         }
     };
