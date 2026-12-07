@@ -13,3 +13,4 @@ Fixture MANIFEST and whitespace checks pass again. Gate remains in Rust workspac
 - 2026-12-07T03:00:25Z launcher: no commit for 61 s; 558 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-bcc23118ebac4c02a7a86b2d63a3ac4f.md, tests/sverif.rs.
 Workspace Rust tests and all 56 doctests pass, and generated validation report matches. Gate is now building no_std host tests; no additional code changes are needed.
 no_std unit tests pass; no_std integration suites continue passing. Full gate remains active; no new numerical failure outside the two documented ignored witnesses.
+Full default and no_std tests, doctests and validation-report comparison pass. Gate now checks rustdoc and cross-target builds; protected implementations and gate remain unchanged.
