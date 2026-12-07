@@ -1,72 +1,36 @@
 # SVERIF report: release 0.1 against docs/sverif/dod.md
 
-Date 2026-12-06. This tests-only continuation addresses F1 for the remaining original
-numerical APIs and the requested phasing and time-of-flight extensions. Library code,
-specifications, the release fixtures, and the task plan are unchanged.
+Date 2026-12-06. Tests-only continuation of F1; production code, specs, release fixtures and plan are unchanged.
 
-`tools/sverif/fresh_points.py` version 2 generates 330 component rows for 33 functions:
-all original 28 functions, plus departure, phasing, rendezvous, time_of_flight and true_at_time.
-Every component of State, Classical, Equinoctial, Lambert (both directions), Hohmann,
-BiElliptic and J2Rates is replayed, including phasing's Hohmann result. The header records
-Python, mpmath, numpy, scipy availability, date and precision. This run calls cached mpmath
-1.4.1 and system numpy 2.3.5; numpy is used only to draw inputs. No package source was read
-and no network was used. Scipy is unavailable, so the import-only stub is used for route O;
-Fresh X and upstream comparison remain SKIPPED. The pinned numpy version is 2.5.5; this
-version difference affects the draw environment, not mpmath evaluation of the stored inputs.
+`tools/sverif/fresh_points.py` version 2 generates 330 component rows covering all 28 original APIs plus
+phasing, departure_delta_v, rendezvous_phase_angle, time_of_flight and true_at_time. Every field of State,
+Classical, Equinoctial, Lambert (both directions), Hohmann, BiElliptic and J2Rates is replayed in both types.
+The header records Python, mpmath, numpy, scipy availability, date and precision. Cached mpmath 1.4.1
+provides route O; system numpy 2.3.5 draws inputs (pinned version 2.5.5). No package source was read or network used.
+Scipy is unavailable; the import-only stub supports O. Fresh X and upstream comparison remain SKIPPED.
 
-Inputs cover ordinary elliptic states, parabolic and hyperbolic classical elements, both
-signs of universal alpha and dt, short positive propagation steps, both Lambert directions,
-ascending/descending transfers, signed phasing, and all three flight-time conics. They extend
-the earlier anomaly, Stumpff and plane-change range draws. Each type's inputs are rounded
-before the independent mpmath evaluation at 60 digits. Component scales are
-`abs(o) + sum abs(ai * doi/dai)` with central relative-input differences at step 1e-25;
-derivative evaluations use 110 digits to resolve cancellation near e=1. Exact integer
-phasing revs=3 is not differentiated. The tolerance k comes from the existing generated
-reference for each function, without changes. The Rust comparison is the route O rule in
-`tests/common/mod.rs`: `abs(y-o) <= k * eps * scale`, with zero scale requiring equality.
+Cases include elliptic/parabolic/hyperbolic conics, signed universal alpha and dt, short propagation,
+both Lambert directions, ascending/descending transfers and signed/tiny phasing. Inputs are independently
+rounded before each type's 60-digit oracle evaluation. Scales are `abs(o) + sum abs(ai * doi/dai)`;
+central differences use step 1e-25 and 110-digit derivative evaluation near e=1. Exact phasing revs=3
+is not differentiated. Existing reference k values and the route O bound in `tests/common/mod.rs` apply:
+`abs(y-o) <= k * eps * scale`, including equality when scale is zero. No failed draw is silently dropped.
 
-`tests/sverif.rs::fresh_component_coverage` requires every named component and scalar API,
-with at least two cases per component, and checks both Lambert directions.
-`fresh_inputs_do_not_reuse_reference_cases` checks the release fixtures and extension data
-in both precisions. The generator also rejects matches before evaluating them. Structured
-oracles retain all fields and abort on oracle failure; no failed draw is silently dropped.
-`lagrange_determinant_and_propagation_units` independently reconstructs f, g, fdot, gdot
-from projected propagated vectors and checks their determinant in both types; it also checks
-consistent length/time rescaling. Existing ignored tests remain unchanged; none is enabled.
+`tests/sverif.rs` checks fresh O in `fresh_points_f64`/`fresh_points_f32`, every component/scalar and both
+Lambert directions in `fresh_component_coverage` (at least two cases each), and absence from release/extension
+references after both input roundings in `fresh_inputs_do_not_reuse_reference_cases`. The generator rejects
+matches too. `lagrange_determinant_and_propagation_units` reconstructs coefficients by projection and checks
+the determinant and length/time rescaling in both types. Existing ignored tests remain unchanged.
 
-Validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes
-11 tests (0 failed, 0 ignored) in 0.60 seconds, replaying 330 rows in each precision.
-Focused Clippy, Ruff and lint-standard checks pass. `cargo test --offline --locked -j 2
---test sverif -- --ignored` runs zero tests. A second generator run matches the TSV
-byte-for-byte. All 88 requested D1–D4 statement IDs have one outcome and evidence row.
+Validation pending for this post-check correction: focused replay and lint pass; a full gate is running.
+The original coverage test failed against the old scalar schema before the extension. The prior generator
+rerun matched the TSV byte-for-byte. Field selection and coverage now share helpers; all cases are retained.
 
-The unchanged `nice -n 10 bash tools/gate.sh` initially stopped at staticcheck's read-only
-cache. With temporary writable XDG cache/runtime, golangci cache and TMPDIR environment
-overrides, it passed Rust default/no_std tests, Clippy, docs, microcontroller builds, C,
-Go lint/race/cross builds, wasm replay (11281 equal-bit rows), Python (11305 tests), Perl
-(783 tests), Octave (11281 rows, zero differences), Excel (71 tests), and XLL build/lint.
-It then exited 1 at `XLL: UDF harness under wine`:
-`wineserver: mkdir /run/user/1000/wine/server-fc02-14082028: Read-only file system`.
-The runtime override did not redirect Wine's server directory. `GATE GREEN` was not reached.
-The outstanding validation is the XLL Wine harness on an environment with a writable Wine
-server directory, followed by a complete gate run. No gate step was skipped or weakened.
-The initial coverage test failed against the old scalar schema before the generator extension.
+F1, grade B, narrowed: original APIs and five extensions have fresh O evidence. SKIPPED rows below name
+remaining gaps; D5–D7 are outside scope. No numerical failure was witnessed, so no new ignored defect test
+is needed. Any numerical witness must have a proof and an ignored `SVERIF F<n>` test.
 
-## Findings
-
-- F1, grade B, narrowed: all original numerical functions and five requested extension APIs
-  now have fresh O evidence in both precisions. Statements marked SKIPPED below still lack
-  complete evidence; partial tests are named without treating them as full verification.
-  Fresh X needs scipy; the upstream inventory remains unavailable. D5–D7 are outside this task.
-- No failing numerical statement was found in the fresh replay. No new ignored defect test
-  is needed for F1 (a verification gap, not a witnessed incorrect numerical result).
-  If a numerical witness is found, it must be recorded with an ignored `SVERIF F<n>` test.
-
-## Statements
-
-“Yes” describes the named checks, not a proof over all real inputs. SKIPPED means the whole
-statement has not been established, even when partial evidence exists. Fresh O rows are
-proved by `tests/sverif.rs::fresh_points_f64` and `fresh_points_f32`; Fresh X is unavailable.
+“Yes” describes the named checks, not all real inputs. SKIPPED means the full statement is unestablished.
 
 | Id | Result | Evidence |
 |---|---|---|
