@@ -105,9 +105,9 @@ trait Packed<T: Real> {
 
 /// `Packed` and `Out` (the `flatten` tuple) for each structure, by its six field expressions.
 macro_rules! packed {
-    ($($class:ident { $($field:ident: $get:expr),+ } [$($x:ident)+];)+) => {$(
+    ($($class:ident { $($field:ident $(: $get:expr)?),+ } [$($x:ident)+];)+) => {$(
         impl<T: Real> Packed<T> for $class<T> {
-            fn unpack([$($x),+]: [T; 6]) -> Self { Self { $($field: $get),+ } }
+            fn unpack([$($x),+]: [T; 6]) -> Self { Self { $($field $(: $get)?),+ } }
         }
         impl<T: Real> Out for $class<T> {
             fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
@@ -121,8 +121,8 @@ macro_rules! packed {
 }
 packed! {
     State { r: [a, b, c], v: [d, e, f] } [a b c d e f];
-    Classical { p: p, e: e, i: i, raan: raan, argp: argp, nu: nu } [p e i raan argp nu];
-    Equinoctial { p: p, f: f, g: g, h: h, k: k, l: l } [p f g h k l];
+    Classical { p, e, i, raan, argp, nu } [p e i raan argp nu];
+    Equinoctial { p, f, g, h, k, l } [p f g h k l];
 }
 
 /// The frozen result dataclasses: `Out` for each, and the class and field names for `register`.
