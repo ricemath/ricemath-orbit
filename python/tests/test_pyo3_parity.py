@@ -1,7 +1,4 @@
-"""Given the ctypes layer and the pyo3 module, their public functions agree.
-
-The module import and the skip rule (RICEMATH_ORBIT_PYO3) come from test_pyo3_errors.py.
-"""
+"""Given the ctypes layer and the pyo3 module (import from test_pyo3_errors.py), they agree."""
 
 import array
 import ast

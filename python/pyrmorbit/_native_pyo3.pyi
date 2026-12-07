@@ -3,7 +3,6 @@
 # functions that test_pyo3_parity.py lists in PENDING come in a continuation row.
 
 from pyrmorbit import *
-from pyrmorbit import OrbitError
 
 ERRORS: dict[int, type[OrbitError]]
 ERROR_NAMES: str
