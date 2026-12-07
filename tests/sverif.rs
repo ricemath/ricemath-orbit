@@ -1730,7 +1730,6 @@ fn core_c3_f32_finite_range_witness() {
 }
 
 #[test]
-#[ignore = "SVERIF F5: near-parabolic time exceeds independent integral bound"]
 fn core_near_parabolic_time_integral_witness() {
     let e = 1.0 - f64::EPSILON.sqrt();
     // Independent time integral from angular momentum: dt/dnu = 1/(1+e cos nu)^2.
