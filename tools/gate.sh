@@ -361,7 +361,8 @@ cp -f capi/include/ricemath_orbit.h target/pyo3-site/pyrmorbit/_lib/
 cp -f python/pyo3/target/release/lib_native_pyo3.so target/pyo3-site/pyrmorbit/_native_pyo3.abi3.so
 PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_PYO3=1 \
   RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" \
-  python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py
+  python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py \
+  python/tests/test_pyo3_parity.py
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
