@@ -214,8 +214,9 @@ def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]
             if "r1" in row:
                 args = tuple(float(v) for key in ("r1", "r2")
                              for v in row[key].split(","))
-                args += tuple(float(row[key]) for key in ("tof", "mu")
-                              if row.get(key, "-") != "-")
+                keys = ("mu",) if row["function"] in {
+                    "lambert_min_energy", "lambert_parabolic_time"} else ("tof", "mu")
+                args += tuple(float(row[key]) for key in keys)
             elif "p" in row:
                 args = tuple(float(row[key]) for key in SECULAR.NAMES)
             d = seen.setdefault(row["function"], set())
@@ -259,7 +260,8 @@ class XAdapter(Protocol):
     x: Callable[..., float | dict[str, float]] | None
 
 
-def available_x(name: str, field: str, args: list[float], fn: XAdapter | None) -> float | None:
+def available_x(name: str, field: str, args: list[float], fn: XAdapter | None,
+                option: str = "") -> float | None:
     """Call independent float64 adapters; arithmetic failures mean X is unavailable."""
     try:
         if name in {"phasing", "departure_delta_v", "rendezvous_phase_angle"}:
@@ -267,6 +269,22 @@ def available_x(name: str, field: str, args: list[float], fn: XAdapter | None) -
             value = PHASING.evaluate(name, field, packed, PHASING.NumpyBackend)
         elif name in {"time_of_flight", "true_at_time"}:
             value = FLIGHT.evaluate(name, args, FLIGHT.NpBackend)
+        elif name in {"nodal_period", "apsidal_period", "sun_synchronous_semi_major_axis"}:
+            value = PERIODS.evaluate(name, [np.float64(a) for a in args], PERIODS.NUMPY)
+        elif name == "propagate_j2_secular":
+            value = dict(zip(SECULAR.FIELDS, SECULAR.evaluate(
+                [mp.mpf(a) for a in args], bisect=True), strict=True))
+        elif name in {"lambert_min_energy", "lambert_parabolic_time"}:
+            values = BOUNDS.universal([mp.mpf(a) for a in args],
+                                      prograde=option == "prograde")
+            value = dict(zip(("semi_major_axis", "tof"), values[:2], strict=True)) \
+                if name == "lambert_min_energy" else values[2]
+        elif name == "lambert_multi":
+            direction, revs, branch = option.split(":")
+            problem = MULTI.Problem(direction == "prograde", int(revs), branch == "right")
+            numbers = [mp.mpf(a) for a in args]
+            value = dict(zip(MULTI.FIELDS, problem.cross_check(
+                numbers, problem.interval(numbers)), strict=True))
         else:
             value = fn.x(*args) if fn is not None and fn.x is not None else None
         return value[field] if isinstance(value, dict) else value
@@ -297,7 +315,7 @@ def check_available_x() -> None:
             tally = counts.setdefault(name, {"retained": 0, "dropped": 0, "unavailable": 0})
             for precision in ("64", "32"):
                 rounded = args if precision == "64" else [f32(a) for a in args]
-                value = available_x(name, field, rounded, fn)
+                value = available_x(name, field, rounded, fn, option)
                 if value is None:
                     tally["unavailable"] += 1
                 elif not math.isfinite(value) or abs(value - float(row[f"o{precision}"])) > (
