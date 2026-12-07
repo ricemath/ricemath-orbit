@@ -14,7 +14,7 @@
 //! the half-angle forms do not, and the series is exact near 0 (design point C8 of `PLAN.md`).
 //! For `psi < -1`, when `sinh s` is not finite (`s` above about 710 in `f64`, 89 in `f32`),
 //! `c3 = exp(s) / (2 s^3)` (the omitted part `s + exp(-s) / 2` is far below the rounding). This is
-//! evaluated as `e * (e / (-psi s)) / 2` with `e = exp(s / 2)`, so no intermediate overflows while
+//! evaluated as `e * (e / (-psi s) / 2)` with `e = exp(s / 2)`, so no intermediate overflows while
 //! the result is finite. The rounding error `d` of `s = sqrt(-psi)` is found exactly with a Dekker
 //! product (`-psi - s^2` has no rounding) and the result is multiplied by `1 + d - d / s`.
 //! A result above the largest value of the type is [`Error::NoValue`].
@@ -151,7 +151,7 @@ fn c3_large<T: Float>(x: T, s: T) -> T {
     // x - p is exact (Sterbenz), so d = sqrt(x) - s to first order.
     let d = ((x - p) - q) / (T::TWO * s);
     let e = (s * T::HALF).exp();
-    let r = e * (e / (x * s)) * T::HALF;
+    let r = e * (e / (x * s) * T::HALF);
     r + r * (d - d / s)
 }
 
