@@ -400,6 +400,47 @@ fn mean_and_motion<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<(T, T), Error> 
     }
 }
 
+/// The time from periapsis to the true anomaly `nu` on a conic with `e` near 1 but not 1.
+///
+/// The angular momentum gives `dt/dnu = sqrt(p^3 / mu) / (1 + e cos nu)^2`. With
+/// `D = tan(nu / 2)`, `a = 1 + e` and `b = 1 - e` this is
+/// `dt/dD = sqrt(p^3 / mu) 2 (1 + D^2) / (a + b D^2)^2`. With `beta = b / a` and the
+/// binomial series of `(1 + beta D^2)^-2` the integral from 0 to `D` is
+/// `sqrt(p^3 / mu) (2 / a^2) sum_k (k + 1) (-beta)^k (D^(2k+1) / (2k+1) + D^(2k+3) / (2k+3))`.
+/// The `k = 0` term is Barker's equation. The series has no cancellation of the kind in
+/// `(E - e sin E) / n` with a small `n`; it is used when `0 < |b| <= 1/64` and
+/// `|beta| D^2 <= 1/16`, else `None`. For an ellipse the result is the time modulo the period.
+fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
+    let b = T::ONE - e;
+    if b == T::ZERO || b.abs() > T::ONE / small::<T>(64) {
+        return None;
+    }
+    let a = T::ONE + e;
+    let beta = b / a;
+    let d = (nu * T::HALF).tan();
+    let x = d * d;
+    let g = -beta * x;
+    if !g.is_finite() || g.abs() > T::ONE / small::<T>(16) {
+        return None;
+    }
+    let mut sum = T::ZERO;
+    let mut power = d;
+    for k in 0..MAX_STEPS {
+        let kk = T::from(u16::try_from(k).ok()?);
+        let one = small::<T>(1);
+        let term =
+            (kk + one) * power * (one / (T::TWO * kk + one) + x / (T::TWO * kk + small::<T>(3)));
+        let next = sum + term;
+        if next == sum {
+            break;
+        }
+        sum = next;
+        power = power * g;
+    }
+    let t = (p * p * p / mu).sqrt() * (T::TWO / (a * a)) * sum;
+    t.is_finite().then_some(t)
+}
+
 /// The time of flight on a conic from the true anomaly `nu1` to the true anomaly `nu2`.
 ///
 /// `p` is the semi-latus rectum and `mu` the gravitational parameter, both positive; `e` is the
@@ -443,7 +484,13 @@ pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, 
     check_finite("nu2", nu2)?;
     let (m1, n) = mean_and_motion(p, e, nu1, mu)?;
     let (m2, _) = mean_and_motion(p, e, nu2, mu)?;
-    let t = (m2 - m1) / n;
+    let t = match (
+        near_parabolic_time(p, e, nu1, mu),
+        near_parabolic_time(p, e, nu2, mu),
+    ) {
+        (Some(t1), Some(t2)) => t2 - t1,
+        _ => (m2 - m1) / n,
+    };
     if e < T::ONE {
         let period = T::TAU / n;
         let r = t - period * (t / period).round();
