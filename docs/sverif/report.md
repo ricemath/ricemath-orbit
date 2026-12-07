@@ -258,3 +258,5 @@ The delivery criteria are proved in `tests/sverif.rs`:
 results after the audit and the full gate are recorded below.
 
 Focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes all 11 tests, 0 ignored, in 0.02 s. `python3 -I tools/check_specs.py` passes: 18 specs, 49 functions, 49 implemented, all consistent. The gate also passes rustdoc section checks, rustfmt and Clippy with warnings as errors.
+
+Ignored-test check: `cargo test --offline --locked -j 2 --test sverif -- --ignored` runs zero tests (11 filtered out), confirming no ignored SVERIF tests. Gate Go static analysis reports 0 issues.
