@@ -98,16 +98,22 @@ fn pick_state<T: Float>(s: State<T>, field: &str) -> T {
     )
 }
 
-// Select named scalar fields without repeating their order in a second array.
-macro_rules! component {
-    ($value:expr, $field:expr; $($member:ident),+) => {{
-        let value = $value;
-        match $field {
-            $(stringify!($member) => value.$member,)+
-            _ => panic!("unknown result field {}", $field),
+// A single field declaration per result type serves every conversion.
+macro_rules! components {
+    ($function:ident, $ty:ident; $($member:ident),+) => {
+        fn $function<T: Float>(value: ricemath_orbit::$ty<T>, field: &str) -> T {
+            match field {
+                $(stringify!($member) => value.$member,)+
+                _ => panic!("unknown result field {field}"),
+            }
         }
-    }};
+    };
 }
+components!(pick_classical, Classical; p, e, i, raan, argp, nu);
+components!(pick_equinoctial, Equinoctial; p, f, g, h, k, l);
+components!(pick_hohmann, Hohmann; dv1, dv2, tof);
+components!(pick_bielliptic, BiElliptic; dv1, dv2, dv3, tof);
+components!(pick_rates, J2Rates; raan_dot, argp_dot, mean_anomaly_dot);
 
 fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> {
     let (option, field) = variant.rsplit_once('/').unwrap_or(("", variant));
@@ -115,17 +121,21 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
         "classical_to_state" => {
             classical::classical_to_state(elements(a), a[6]).map(|s| pick_state(s, field))
         }
-        "state_to_classical" => classical::state_to_classical(state(a), a[6])
-            .map(|c| component!(c, field; p, e, i, raan, argp, nu)),
+        "state_to_classical" => {
+            classical::state_to_classical(state(a), a[6]).map(|c| pick_classical(c, field))
+        }
         "equinoctial_to_state" => {
             equinoctial::equinoctial_to_state(eq_elements(a), a[6]).map(|s| pick_state(s, field))
         }
-        "state_to_equinoctial" => equinoctial::state_to_equinoctial(state(a), a[6])
-            .map(|q| component!(q, field; p, f, g, h, k, l)),
-        "classical_to_equinoctial" => equinoctial::classical_to_equinoctial(elements(a))
-            .map(|q| component!(q, field; p, f, g, h, k, l)),
-        "equinoctial_to_classical" => equinoctial::equinoctial_to_classical(eq_elements(a))
-            .map(|c| component!(c, field; p, e, i, raan, argp, nu)),
+        "state_to_equinoctial" => {
+            equinoctial::state_to_equinoctial(state(a), a[6]).map(|q| pick_equinoctial(q, field))
+        }
+        "classical_to_equinoctial" => {
+            equinoctial::classical_to_equinoctial(elements(a)).map(|q| pick_equinoctial(q, field))
+        }
+        "equinoctial_to_classical" => {
+            equinoctial::equinoctial_to_classical(eq_elements(a)).map(|c| pick_classical(c, field))
+        }
         "universal_anomaly" => propagate::universal_anomaly(a[0], a[1], a[2], a[3], a[4]),
         "propagate" => propagate(state(a), a[6], a[7]).map(|s| pick_state(s, field)),
         "lambert" => {
@@ -134,14 +144,8 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
                 "retrograde" => Direction::Retrograde,
                 _ => panic!("unknown direction {option}"),
             };
-            lambert(
-                [a[0], a[1], a[2]],
-                [a[3], a[4], a[5]],
-                a[6],
-                a[7],
-                direction,
-            )
-            .map(|l| {
+            let endpoints = state(a);
+            lambert(endpoints.r, endpoints.v, a[6], a[7], direction).map(|l| {
                 pick(
                     field,
                     &["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"],
@@ -149,18 +153,20 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
                 )
             })
         }
-        "hohmann" => hohmann(a[0], a[1], a[2]).map(|h| component!(h, field; dv1, dv2, tof)),
-        "bielliptic" => maneuver::bielliptic(a[0], a[1], a[2], a[3])
-            .map(|b| component!(b, field; dv1, dv2, dv3, tof)),
-        "j2_rates" => j2::j2_rates(a[0], a[1], a[2], a[3], a[4], a[5])
-            .map(|r| component!(r, field; raan_dot, argp_dot, mean_anomaly_dot)),
+        "hohmann" => hohmann(a[0], a[1], a[2]).map(|h| pick_hohmann(h, field)),
+        "bielliptic" => {
+            maneuver::bielliptic(a[0], a[1], a[2], a[3]).map(|b| pick_bielliptic(b, field))
+        }
+        "j2_rates" => {
+            j2::j2_rates(a[0], a[1], a[2], a[3], a[4], a[5]).map(|r| pick_rates(r, field))
+        }
         "sun_synchronous_inclination" => {
             j2::sun_synchronous_inclination(a[0], a[1], a[2], a[3], a[4], a[5])
         }
         "phasing" => {
             // revs is an exact integer in the TSV, not a floating input to the API.
             assert_eq!(a[2].to_f64().to_bits(), 3.0_f64.to_bits());
-            maneuver::phasing(a[0], a[1], 3, a[3]).map(|h| component!(h, field; dv1, dv2, tof))
+            maneuver::phasing(a[0], a[1], 3, a[3]).map(|h| pick_hohmann(h, field))
         }
         "departure_delta_v" => maneuver::departure_delta_v(a[0], a[1], a[2]),
         "rendezvous_phase_angle" => maneuver::rendezvous_phase_angle(a[0], a[1], a[2]),
