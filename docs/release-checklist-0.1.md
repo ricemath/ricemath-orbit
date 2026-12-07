@@ -101,3 +101,36 @@ Both `tests/fixtures/` and `tools/` **are included** in this package list. The f
 - `tools/oracle/README.md`
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
+
+## crates.io package
+
+The `include` key of `Cargo.toml` sets the files of the crates.io package. The gate step
+`crates.io package: file list and size` fails on a path outside the list, on a missing required file
+and on an archive larger than 5000000 bytes. Its output line on this repository:
+
+    crates.io package: 105 files, archive 674155 bytes
+
+Extra paths (outside `src/`, `tests/` and `examples/`; tuple `EXTRA` of the gate step) and the test that
+reads each:
+
+- `docs/guide/**`: `tests/doc_examples.rs` (`include_str!` of the pages, `read_dir` of the folder).
+- `docs/sverif/report.md`, `docs/sverif/followups.md`: `tests/sverif.rs` (`include_str!`).
+- `spec/**`: `tests/sverif.rs` (`read_dir` of `spec`).
+- `python/tests/test_replay.py`, `capi/tests/replay.rs`: `tests/sverif.rs` (`include_str!`).
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` (runs the script).
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-orbit`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-orbit-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. Later versions: set `version` in `Cargo.toml`, then push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` publishes nothing for a version that is on crates.io.
+
+Proof of the packed files (run once, not a gate step): `cargo package --allow-dirty --offline`, then
+`cargo test --offline` in a copy of `target/package/ricemath-orbit-0.1.0/` in a temporary folder outside
+the repository. Last line of each command:
+
+- `cargo package --allow-dirty --offline`: NOT RUN YET (the authoring session could not start `cargo`
+  outside the gate).
+- `cargo test --offline` in the copy: NOT RUN YET.
