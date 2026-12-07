@@ -87,27 +87,23 @@ fn universal_anomaly_of_a_circle_is_the_time() {
 
 #[test]
 fn propagate_reports_an_overflowing_radius() {
-    // Each part of r1 is finite, but |r1| is above f64::MAX.
-    let big = 1.5e308_f64;
+    // A nearly straight path far from the centre, at right angles to r: each part of r1
+    // stays finite (about 1.3e308), but |r1| is above f64::MAX.
     let state = State {
-        r: [big, big, big],
-        v: [0.0, 0.0, 0.0],
+        r: [1.3e308_f64, 0.0, 0.0],
+        v: [0.0, 1.0, 0.0],
     };
-    let r0 = (3.0_f64).sqrt() * big;
-    assert!(r0.is_infinite());
-    // The norm of r already overflows; propagate rejects it as a vector with a part, not here.
-    let state2 = State {
-        r: [1.0e154_f64, 0.0, 0.0],
-        v: [1.0e154, 1.0e154, 1.0e154],
+    let radius = Error::NoValue {
+        reason: "the propagated radius is not finite and greater than 0",
     };
-    let out = propagate(state2, 1.0e154, 1.0);
-    assert!(out.is_err(), "{out:?}");
-    let _ = state;
+    assert_eq!(propagate(state, 1.3e308, 1.0), Err(radius));
+    assert!(propagate(state, 1.0e307, 1.0).is_ok());
 }
 
 #[test]
 fn free_fall_from_rest_reaches_the_centre_as_an_error() {
-    // From rest at r = 1 with mu = 1 the body falls along x; x(dt) goes from 1 to 0 and back.
+    // From rest at r = 1 with mu = 1 the body falls along x to 0 and comes back; the speed
+    // is negative before the centre and positive after it.
     let radius = Error::NoValue {
         reason: "the propagated radius is not finite and greater than 0",
     };
@@ -128,7 +124,7 @@ fn free_fall_from_rest_reaches_the_centre_as_an_error() {
                 hit = true;
                 break;
             }
-            Ok(s) if s.r[0] > 0.0 => lo = mid,
+            Ok(s) if s.v[0] < 0.0 => lo = mid,
             Ok(_) => hi = mid,
         }
     }
