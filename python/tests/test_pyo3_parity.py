@@ -3,8 +3,8 @@
 import array
 import ast
 import inspect
-import math
 from collections.abc import Callable
+from math import nan
 from pathlib import Path
 
 import pyrmorbit
@@ -50,50 +50,33 @@ def test_signature(name: str) -> None:
     assert pyo3_shape == ctypes_shape
 
 
-ERROR_CASES = [
-    ("eccentric_from_true", (1.0, 1.0)),
-    ("eccentric_from_true", (math.nan, 0.5)),
-    ("hyperbolic_from_true", (3.0, 2.0)),
-    ("true_from_mean", (math.nan, 1.0)),
-    ("stumpff_c2", (math.nan,)),
-    ("hohmann", (-1.0, 2.0, 1.0)),
-    ("hohmann", (1.0, 2.0, math.nan)),
-    ("bielliptic", (1.0, 3.0, 2.0, -1.0)),
-    ("j2_rates", (7000.0, 0.1, 0.5, 398600.0, 1e-3, math.nan)),
-    ("phasing", (7000.0, 0.1, -1, 398600.0)),
-    ("phasing", (7000.0, 0.1, 1.5, 398600.0)),
-    ("phasing", (7000.0, 0.1, 2**32, 398600.0)),
-    ("phasing", (math.nan, 0.1, 1, 398600.0)),
-    ("universal_anomaly", (1.0, 0.0, 1.0, 1.0, -1.0)),
-    ("true_at_radius", (1.0, 0.5, 100.0)),
-    ("hohmann", (7000.0, 42000.0, 398600.0)),
-    ("bielliptic", (7000.0, 80000.0, 42000.0, 398600.0)),
-    ("j2_rates", (7000.0, 0.01, 0.9, 398600.0, 1.08e-3, 6378.0)),
-    ("phasing", (7000.0, 0.3, 2, 398600.0)),
-    ("speed_at_true", (7000.0, 0.1, 0.4, 398600.0)),
-    ("norm", (3.0,)),
-    ("add", ([1.0, 2.0, 3.0], None)),
-    ("classical_to_state", ((7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), 398600.0)),
-    ("classical_to_state", ((7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), -1.0)),
-    ("classical_to_state", ((-7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), 398600.0)),
-    ("classical_to_state", ((7000.0, 0.1), 398600.0)),
-    ("state_to_classical", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 398600.0)),
-    ("state_to_classical", ((0.0, 0.0, 0.0, 0.1, 7.5, 0.2), 398600.0)),
-    ("state_to_classical", ((7000.0, 10.0, 5.0, 0.1, math.nan, 0.2), 398600.0)),
-    ("equinoctial_to_state", ((7000.0, 0.05, 0.02, 0.1, 0.2, 0.7), 398600.0)),
-    ("equinoctial_to_state", ((7000.0, 0.05, 0.02, 0.1, 0.2, 0.7), math.nan)),
-    ("state_to_equinoctial", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 398600.0)),
-    ("state_to_equinoctial", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 0.0)),
-    ("classical_to_equinoctial", ((7000.0, 0.1, 0.5, 1.0, 2.0, 0.3),)),
-    ("classical_to_equinoctial", ((7000.0, math.nan, 0.5, 1.0, 2.0, 0.3),)),
-    ("equinoctial_to_classical", ((7000.0, 0.05, 0.02, 0.1, 0.2, 0.7),)),
-    ("equinoctial_to_classical", ((7000.0, 0.05, 0.02, 0.1, 0.2),)),
-    ("propagate", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 600.0, 398600.0)),
-    ("propagate", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), math.nan, 398600.0)),
-    ("propagate", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 600.0, -1.0)),
-    ("propagate", ((0.0, 0.0, 0.0, 0.1, 7.5, 0.2), 600.0, 398600.0)),
-    ("propagate", (array.array("d", [7000.0, 10.0, 5.0, 0.1, 7.5, 0.2]), 600.0, 398600.0)),
-]
+MU, S, Z = 398600.0, (7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), (0.0, 0.0, 0.0, 0.1, 7.5, 0.2)
+CL, EQ = (7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), (7000.0, 0.05, 0.02, 0.1, 0.2, 0.7)
+CASES = {
+    "eccentric_from_true": [(1.0, 1.0), (nan, 0.5)],
+    "hyperbolic_from_true": [(3.0, 2.0)],
+    "true_from_mean": [(nan, 1.0)],
+    "stumpff_c2": [(nan,)],
+    "hohmann": [(-1.0, 2.0, 1.0), (1.0, 2.0, nan), (7000.0, 42000.0, MU)],
+    "bielliptic": [(1.0, 3.0, 2.0, -1.0), (7000.0, 80000.0, 42000.0, MU)],
+    "j2_rates": [(7000.0, 0.1, 0.5, MU, 1e-3, nan), (7000.0, 0.01, 0.9, MU, 1.08e-3, 6378.0)],
+    "phasing": [(7000.0, 0.1, revs, MU) for revs in (-1, 1.5, 2**32)] + [(nan, 0.1, 1, MU)],
+    "universal_anomaly": [(1.0, 0.0, 1.0, 1.0, -1.0)],
+    "true_at_radius": [(1.0, 0.5, 100.0)],
+    "speed_at_true": [(7000.0, 0.1, 0.4, MU)],
+    "norm": [(3.0,)],
+    "add": [([1.0, 2.0, 3.0], None)],
+    "classical_to_state": [(CL, MU), (CL, -1.0), ((-7000.0, *CL[1:]), MU), (CL[:2], MU)],
+    "state_to_classical": [(S, MU), (Z, MU), ((*S[:4], nan, S[5]), MU)],
+    "equinoctial_to_state": [(EQ, MU), (EQ, nan)],
+    "state_to_equinoctial": [(S, MU), (S, 0.0)],
+    "classical_to_equinoctial": [(CL,), ((7000.0, nan, *CL[2:]),)],
+    "equinoctial_to_classical": [(EQ,), (EQ[:5],)],
+    "propagate": [(S, 600.0, MU), (S, nan, MU), (S, 600.0, -1.0), (Z, 600.0, MU)],
+}
+CASES["phasing"].append((7000.0, 0.3, 2, MU))
+CASES["propagate"].append((array.array("d", S), 600.0, MU))
+ERROR_CASES = [(name, args) for name, cases in CASES.items() for args in cases]
 
 
 @pytest.mark.parametrize(("name", "args"), ERROR_CASES)
