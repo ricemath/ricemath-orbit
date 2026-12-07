@@ -113,8 +113,12 @@ const columns = freshLines.shift().split('\t');
 let freshCount = 0;
 for (const line of freshLines) {
   const row = Object.fromEntries(line.split('\t').map((cell, i) => [columns[i], cell]));
-  const args = Array.from({ length: 8 }, (_, i) => row[`a${i + 1}`]).filter(x => x !== '-').map(Number);
-  if (row.function === 'lambert') args.push(row.variant.startsWith('retrograde/') ? 1 : 0);
+  const args = Array.from({ length: 10 }, (_, i) => row[`a${i + 1}`]).filter(x => x !== '-').map(Number);
+  if (row.function.startsWith('lambert')) {
+    const [direction, revs, branch] = row.variant.split('/')[0].split(':');
+    args.push(direction === 'retrograde' ? 1 : 0);
+    if (row.function === 'lambert_multi') args.push(Number(revs), branch === 'right' ? 1 : 0);
+  }
   for (const type of ['f64', 'f32']) {
     const outputs = m[type].call(row.function, args);
     const named = namedCall(type, row.function, args);
@@ -127,6 +131,8 @@ for (const line of freshLines) {
       state_to_classical: fields.classical, equinoctial_to_classical: fields.classical,
       state_to_equinoctial: fields.equinoctial, classical_to_equinoctial: fields.equinoctial,
       lambert: ['v1_x', 'v1_y', 'v1_z', 'v2_x', 'v2_y', 'v2_z'],
+      lambert_multi: ['v1_x', 'v1_y', 'v1_z', 'v2_x', 'v2_y', 'v2_z'],
+      lambert_min_energy: ['semi_major_axis', 'tof'], propagate_j2_secular: fields.classical,
       hohmann: ['dv1', 'dv2', 'tof'], phasing: ['dv1', 'dv2', 'tof'],
       bielliptic: ['dv1', 'dv2', 'dv3', 'tof'],
       j2_rates: ['raan_dot', 'argp_dot', 'mean_anomaly_dot'],
