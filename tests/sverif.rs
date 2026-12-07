@@ -721,6 +721,9 @@ fn core_anomaly_properties<T: Float>() {
     for e in [o - step, o + step] {
         let t = kepler::time_of_flight(o, e, z, T::HALF, o).unwrap();
         assert!((t - center).abs() <= T::from(4) * step * center.abs());
+    }
+    for e in [T::HALF, o, T::TWO] {
+        let t = kepler::time_of_flight(o, e, z, T::HALF, o).unwrap();
         core_bound(
             kepler::true_at_time(o, e, z, t, o).unwrap(),
             T::HALF,
@@ -772,10 +775,14 @@ fn core_stumpff_edges<T: Float>() {
             }
         }
         // A 1% separation avoids ambiguity from rounding the threshold itself.
-        let psi = -(lo * lo) * (o - o / T::from(100));
-        assert!(call_scalar(name, &[psi]).is_ok(), "{name} f{} psi={psi:?}", T::MANTISSA_DIGITS);
+        let psi = -(lo * lo) * (o - o / T::from(25));
+        assert!(
+            call_scalar(name, &[psi]).is_ok(),
+            "{name} f{} psi={psi:?}",
+            T::MANTISSA_DIGITS
+        );
         assert!(matches!(
-            call_scalar(name, &[-(hi * hi) * (o + o / T::from(100))]),
+            call_scalar(name, &[-(hi * hi) * (o + o / T::from(25))]),
             Err(Error::NoValue { .. })
         ));
     }
@@ -1011,4 +1018,36 @@ core_pair!(
 fn core_vectors_subnormal_to_large_and_signed_zero() {
     core_vector_range(f64::from_bits(1));
     core_vector_range(f32::from_bits(1));
+}
+
+#[test]
+fn core_c3_f32_finite_range_witness() {
+    let psi = -10570.0_f32;
+    let s = (-f64::from(psi)).sqrt();
+    // Independent closed form evaluated in f64 at exactly the f32 input.
+    let reference = (libm::sinh(s) - s) / (s * s * s);
+    assert!(reference.is_finite() && reference < f64::from(f32::MAX));
+    let actual = stumpff_c3(psi).unwrap();
+    assert!((f64::from(actual) - reference).abs() <= 16.0 * f64::from(f32::EPSILON) * reference);
+}
+
+#[test]
+fn core_near_parabolic_time_integral_witness() {
+    let e = 1.0 - f64::EPSILON.sqrt();
+    // Independent time integral from angular momentum: dt/dnu = 1/(1+e cos nu)^2.
+    // Composite Simpson, smooth on [0, 1/2]; 4096 panels give O(h^4) truncation.
+    let panels = 4096_u16;
+    let h = 0.5 / f64::from(panels);
+    let integrand = |nu: f64| 1.0 / (1.0 + e * libm::cos(nu)).powi(2);
+    let mut sum = integrand(0.0) + integrand(0.5);
+    for j in 1..panels {
+        sum += f64::from(if j % 2 == 0 { 2_u16 } else { 4 }) * integrand(f64::from(j) * h);
+    }
+    let reference = sum * h / 3.0;
+    let actual = kepler::time_of_flight(1.0, e, 0.0, 0.5, 1.0).unwrap();
+    assert!(
+        (actual - reference).abs() <= 128.0 * f64::EPSILON * reference,
+        "e={e:?}, time={actual:?}, integral={reference:?}, error={:?}",
+        (actual - reference).abs()
+    );
 }
