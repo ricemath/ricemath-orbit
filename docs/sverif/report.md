@@ -53,7 +53,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D6.2–D6.5 | CHECKED WITH GAPS | Examples and doc-contract inspection below; section headings alone do not establish completeness. Citation and precision statements are missing per function. |
 | D7.1–D7.5 | CHECKED WITH GAPS | Oracle provenance, parity dependence, tolerance rules, missing error cases and skips reviewed below; no new independent oracle generation is claimed. |
 | D7.6, D7.7 | CHECKED | Three new audit tests run below one minute; only report/tests and the required worker note changed. No board access or Petri change. Checklist structure retained. |
-| D7.8 | PENDING | Full gate will be rerun after the report and regression tests are complete. |
+| D7.8 | BLOCKED (environment) | Final full gate exits 1 at the XLL Wine harness: wineserver cannot create `/run/user/1000/wine/server-802-16805ac` (read-only file system). All preceding stages pass; `GATE GREEN` is not reached. |
 
 SVERIF: B 2026-12-06 dcedaabb88be79ab9d5c328b13c6d8511dcb112e
 
@@ -260,3 +260,23 @@ results after the audit and the full gate are recorded below.
 Focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes all 11 tests, 0 ignored, in 0.02 s. `python3 -I tools/check_specs.py` passes: 18 specs, 49 functions, 49 implemented, all consistent. The gate also passes rustdoc section checks, rustfmt and Clippy with warnings as errors.
 
 Ignored-test check: `cargo test --offline --locked -j 2 --test sverif -- --ignored` runs zero tests (11 filtered out), confirming no ignored SVERIF tests. Gate Go static analysis reports 0 issues.
+
+Final gate rerun (2026-12-06): `nice -n 10 bash tools/gate.sh`, with
+`TMPDIR=/tmp/skybuild-worker-demand-c096a0a423314508b0f9fe9aadf4d3fc/sverif-tmp`,
+`XDG_RUNTIME_DIR=/tmp/skybuild-worker-demand-c096a0a423314508b0f9fe9aadf4d3fc/sverif-runtime`
+and checkout-local `XDG_CACHE_HOME=target/sverif-cache`, exits 1 at the last runtime
+stage. Rust default/no_std, 56 doctests, specs, fixtures, formatting/lints, C,
+Go race tests and cross builds, wasm (11281 rows with equal bits), Python, Perl
+(783 tests), Octave package (1/1) and replay (11281 rows, zero differences),
+Excel (71 tests), and XLL cross build/lint all pass. An earlier run with TMPDIR
+inside the checkout failed Octave package staging; external task-local staging
+resolved that failure. Wine still reports:
+
+```text
+wineserver: mkdir /run/user/1000/wine/server-802-16805ac: Read-only file system
+```
+
+The private XDG_RUNTIME_DIR did not move Wine's server directory. No protected
+runtime path, gate, source implementation, fixture or plan was changed to bypass
+this check. XLL runtime requires a writable environment; no full-gate success is
+claimed. The report and all three requested audit criteria are complete.
