@@ -604,8 +604,14 @@ fn recheck_f3_function_docs_state_precision_and_provenance() {
             count += 1;
         }
     }
-    assert_eq!(count, 55, "49 specified numerical functions and six vector helpers");
-    assert!(missing.is_empty(), "F3: docs lack precision/provenance: {missing:?}");
+    assert_eq!(
+        count, 55,
+        "49 specified numerical functions and six vector helpers"
+    );
+    assert!(
+        missing.is_empty(),
+        "F3: docs lack precision/provenance: {missing:?}"
+    );
 }
 
 /// Given this recheck, the report and follow-ups must preserve every open finding.
