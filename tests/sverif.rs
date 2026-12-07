@@ -226,7 +226,10 @@ fn replay<T: Float + core::str::FromStr>() -> (usize, Vec<String>) {
         let y = match call(&r.function, &r.variant, &args) {
             Ok(y) => y.to_f64(),
             Err(e) => {
-                bad.push(format!("{} {} {:?}: error {e:?}", r.function, r.variant, r.args));
+                bad.push(format!(
+                    "{} {} {:?}: error {e:?}",
+                    r.function, r.variant, r.args
+                ));
                 continue;
             }
         };
@@ -319,32 +322,178 @@ fn fresh_component_coverage() {
     let classical = &["p", "e", "i", "raan", "argp", "nu"][..];
     let eq = &["p", "f", "g", "h", "k", "l"][..];
     for (name, fields) in [
-        ("classical_to_state", state), ("state_to_classical", classical),
-        ("equinoctial_to_state", state), ("state_to_equinoctial", eq),
-        ("classical_to_equinoctial", eq), ("equinoctial_to_classical", classical),
+        ("classical_to_state", state),
+        ("state_to_classical", classical),
+        ("equinoctial_to_state", state),
+        ("state_to_equinoctial", eq),
+        ("classical_to_equinoctial", eq),
+        ("equinoctial_to_classical", classical),
         ("propagate", state),
-        ("j2_rates", &["raan_dot", "argp_dot", "mean_anomaly_dot"][..]),
+        (
+            "j2_rates",
+            &["raan_dot", "argp_dot", "mean_anomaly_dot"][..],
+        ),
         ("hohmann", &["dv1", "dv2", "tof"][..]),
         ("bielliptic", &["dv1", "dv2", "dv3", "tof"][..]),
         ("phasing", &["dv1", "dv2", "tof"][..]),
-        ("lambert", &["prograde/v1_x", "prograde/v1_y", "prograde/v1_z",
-                       "prograde/v2_x", "prograde/v2_y", "prograde/v2_z",
-                       "retrograde/v1_x", "retrograde/v1_y", "retrograde/v1_z",
-                       "retrograde/v2_x", "retrograde/v2_y", "retrograde/v2_z"][..]),
+        (
+            "lambert",
+            &[
+                "prograde/v1_x",
+                "prograde/v1_y",
+                "prograde/v1_z",
+                "prograde/v2_x",
+                "prograde/v2_y",
+                "prograde/v2_z",
+                "retrograde/v1_x",
+                "retrograde/v1_y",
+                "retrograde/v1_z",
+                "retrograde/v2_x",
+                "retrograde/v2_y",
+                "retrograde/v2_z",
+            ][..],
+        ),
     ] {
         for field in fields {
-            assert!(rows.iter().filter(|r| r.function == name && r.variant == *field).count() >= 2,
-                "missing fresh cases for {name}/{field}");
+            assert!(
+                rows.iter()
+                    .filter(|r| r.function == name && r.variant == *field)
+                    .count()
+                    >= 2,
+                "missing fresh cases for {name}/{field}"
+            );
         }
     }
-    for name in ["true_from_eccentric", "eccentric_from_true", "mean_from_eccentric",
-        "true_from_hyperbolic", "hyperbolic_from_true", "mean_from_hyperbolic",
-        "eccentric_from_mean", "hyperbolic_from_mean", "true_from_parabolic_mean",
-        "parabolic_mean_from_true", "true_from_mean", "universal_anomaly",
-        "stumpff_c2", "stumpff_c3", "plane_change", "combined_plane_change",
-        "sun_synchronous_inclination", "departure_delta_v", "rendezvous_phase_angle",
-        "time_of_flight", "true_at_time"] {
-        assert!(rows.iter().filter(|r| r.function == name && r.variant == "-").count() >= 2,
-            "missing fresh scalar {name}");
+    for name in [
+        "true_from_eccentric",
+        "eccentric_from_true",
+        "mean_from_eccentric",
+        "true_from_hyperbolic",
+        "hyperbolic_from_true",
+        "mean_from_hyperbolic",
+        "eccentric_from_mean",
+        "hyperbolic_from_mean",
+        "true_from_parabolic_mean",
+        "parabolic_mean_from_true",
+        "true_from_mean",
+        "universal_anomaly",
+        "stumpff_c2",
+        "stumpff_c3",
+        "plane_change",
+        "combined_plane_change",
+        "sun_synchronous_inclination",
+        "departure_delta_v",
+        "rendezvous_phase_angle",
+        "time_of_flight",
+        "true_at_time",
+    ] {
+        assert!(
+            rows.iter()
+                .filter(|r| r.function == name && r.variant == "-")
+                .count()
+                >= 2,
+            "missing fresh scalar {name}"
+        );
     }
+}
+
+#[test]
+fn fresh_inputs_do_not_reuse_reference_cases() {
+    let mut tables = vec![
+        include_str!("fixtures/values.tsv").to_string(),
+        include_str!("fixtures/values_f32.tsv").to_string(),
+    ];
+    for path in std::fs::read_dir("tests/data").unwrap() {
+        let path = path.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "tsv") {
+            tables.push(std::fs::read_to_string(path).unwrap());
+        }
+    }
+    let mut existing = Vec::new();
+    for table in &tables {
+        let mut columns = Vec::new();
+        for line in table.lines() {
+            if line.starts_with("# function\t") {
+                columns = line.trim_start_matches("# ").split('\t').collect();
+            } else if !line.starts_with('#') {
+                let cells: Vec<_> = line.split('\t').collect();
+                if columns.is_empty() {
+                    columns = cells;
+                    continue;
+                }
+                let mut args: Vec<f64> = columns
+                    .iter()
+                    .zip(&cells)
+                    .filter(|(key, value)| {
+                        key.starts_with('a') && key[1..].parse::<u8>().is_ok() && **value != "-"
+                    })
+                    .map(|(_, value)| value.parse().unwrap())
+                    .collect();
+                if ["departure_delta_v", "rendezvous_phase_angle"].contains(&cells[0]) {
+                    args.truncate(3);
+                }
+                existing.push((cells[0], args));
+            }
+        }
+    }
+    for row in rows() {
+        let a64: Vec<f64> = row.args.iter().map(|s| s.parse().unwrap()).collect();
+        let a32: Vec<f64> = row
+            .args
+            .iter()
+            .map(|s| f64::from(s.parse::<f32>().unwrap()))
+            .collect();
+        for (name, args) in &existing {
+            if *name == row.function {
+                assert_ne!(args, &a64, "reused f64 input: {name}");
+                let rounded: Vec<f64> = args
+                    .iter()
+                    .map(|a| {
+                        // Parse as f32 to round, without a narrowing cast.
+                        f64::from(a.to_string().parse::<f32>().unwrap())
+                    })
+                    .collect();
+                assert_ne!(rounded, a32, "reused f32 input: {name}");
+            }
+        }
+    }
+}
+
+fn lagrange_and_units<T: Float>() {
+    use ricemath_orbit::vector::{dot, norm, scale};
+    let s = State {
+        r: [T::ONE, T::ZERO, T::ZERO],
+        v: [T::ZERO, T::ONE, T::HALF],
+    };
+    let eps = T::EPSILON.to_f64();
+    for dt in [-T::ONE, T::HALF, T::from(3)] {
+        let out = propagate(s, dt, T::ONE).unwrap();
+        // Orthogonal initial vectors let projections recover all four coefficients.
+        let f = dot(out.r, s.r) / dot(s.r, s.r);
+        let g = dot(out.r, s.v) / dot(s.v, s.v);
+        let fd = dot(out.v, s.r) / dot(s.r, s.r);
+        let gd = dot(out.v, s.v) / dot(s.v, s.v);
+        assert!(((f * gd - fd * g) - T::ONE).to_f64().abs() <= 256.0 * eps);
+        // L'=4L, t'=2t gives mu'=16mu, r'=4r and v'=2v.
+        let scaled = State {
+            r: scale(T::from(4), s.r),
+            v: scale(T::TWO, s.v),
+        };
+        let other = propagate(scaled, dt * T::TWO, T::from(16)).unwrap();
+        for (got, want) in [
+            (other.r, scale(T::from(4), out.r)),
+            (other.v, scale(T::TWO, out.v)),
+        ] {
+            let bound = 256.0 * eps * norm(want).to_f64();
+            for (a, b) in got.into_iter().zip(want) {
+                assert!((a - b).to_f64().abs() <= bound);
+            }
+        }
+    }
+}
+
+#[test]
+fn lagrange_determinant_and_propagation_units() {
+    lagrange_and_units::<f64>();
+    lagrange_and_units::<f32>();
 }
