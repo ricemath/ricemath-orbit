@@ -180,28 +180,28 @@ func MeanFromHyperbolicF32(hyperbolicAnomaly, e float32) (float32, error) {
 }
 
 // EccentricFromMean calls the Rust eccentric_from_mean function; units, domains and errors match orbit.EccentricFromMean.
-func EccentricFromMean(meanAnomaly float64, e float64) (float64, error) {
+func EccentricFromMean(meanAnomaly, e float64) (float64, error) {
 	return invoke(number[float64, C.double], "mean_anomaly,e", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_eccentric_from_mean(C.double(meanAnomaly), C.double(e), out, detail)
 	})
 }
 
 // EccentricFromMeanF32 calls the Rust eccentric_from_mean function; units, domains and errors match orbit.EccentricFromMean.
-func EccentricFromMeanF32(meanAnomaly float32, e float32) (float32, error) {
+func EccentricFromMeanF32(meanAnomaly, e float32) (float32, error) {
 	return invoke(number[float32, C.float], "mean_anomaly,e", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_eccentric_from_mean_f32(C.float(meanAnomaly), C.float(e), out, detail)
 	})
 }
 
 // HyperbolicFromMean calls the Rust hyperbolic_from_mean function; units, domains and errors match orbit.HyperbolicFromMean.
-func HyperbolicFromMean(meanAnomaly float64, e float64) (float64, error) {
+func HyperbolicFromMean(meanAnomaly, e float64) (float64, error) {
 	return invoke(number[float64, C.double], "mean_anomaly,e", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_hyperbolic_from_mean(C.double(meanAnomaly), C.double(e), out, detail)
 	})
 }
 
 // HyperbolicFromMeanF32 calls the Rust hyperbolic_from_mean function; units, domains and errors match orbit.HyperbolicFromMean.
-func HyperbolicFromMeanF32(meanAnomaly float32, e float32) (float32, error) {
+func HyperbolicFromMeanF32(meanAnomaly, e float32) (float32, error) {
 	return invoke(number[float32, C.float], "mean_anomaly,e", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_hyperbolic_from_mean_f32(C.float(meanAnomaly), C.float(e), out, detail)
 	})
@@ -236,14 +236,14 @@ func ParabolicMeanFromTrueF32(trueAnomaly float32) (float32, error) {
 }
 
 // TrueFromMean calls the Rust true_from_mean function; units, domains and errors match orbit.TrueFromMean.
-func TrueFromMean(meanAnomaly float64, e float64) (float64, error) {
+func TrueFromMean(meanAnomaly, e float64) (float64, error) {
 	return invoke(number[float64, C.double], "mean_anomaly,e", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_true_from_mean(C.double(meanAnomaly), C.double(e), out, detail)
 	})
 }
 
 // TrueFromMeanF32 calls the Rust true_from_mean function; units, domains and errors match orbit.TrueFromMean.
-func TrueFromMeanF32(meanAnomaly float32, e float32) (float32, error) {
+func TrueFromMeanF32(meanAnomaly, e float32) (float32, error) {
 	return invoke(number[float32, C.float], "mean_anomaly,e", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_true_from_mean_f32(C.float(meanAnomaly), C.float(e), out, detail)
 	})
@@ -374,7 +374,7 @@ func EquinoctialToClassicalF32(elements orbit.Equinoctial[float32]) (orbit.Class
 }
 
 // Propagate calls the Rust propagate function; units, domains and errors match orbit.Propagate.
-func Propagate(state orbit.State[float64], dt float64, mu float64) (orbit.State[float64], error) {
+func Propagate(state orbit.State[float64], dt, mu float64) (orbit.State[float64], error) {
 	cState := stateToC64(state)
 	return invoke(stateFromC64, "state,dt,mu", func(out *C.rm_orbit_state, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_propagate(&cState, C.double(dt), C.double(mu), out, detail)
@@ -382,7 +382,7 @@ func Propagate(state orbit.State[float64], dt float64, mu float64) (orbit.State[
 }
 
 // PropagateF32 calls the Rust propagate function; units, domains and errors match orbit.Propagate.
-func PropagateF32(state orbit.State[float32], dt float32, mu float32) (orbit.State[float32], error) {
+func PropagateF32(state orbit.State[float32], dt, mu float32) (orbit.State[float32], error) {
 	cState := stateToC32(state)
 	return invoke(stateFromC32, "state,dt,mu", func(out *C.rm_orbit_state_f32, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_propagate_f32(&cState, C.float(dt), C.float(mu), out, detail)
@@ -390,7 +390,7 @@ func PropagateF32(state orbit.State[float32], dt float32, mu float32) (orbit.Sta
 }
 
 // NewJ2Rates calls the Rust j2_rates function; units, domains and errors match orbit.NewJ2Rates.
-func NewJ2Rates(a float64, e float64, i float64, mu float64, j2 float64, rEq float64) (orbit.J2Rates[float64], error) {
+func NewJ2Rates(a, e, i, mu, j2, rEq float64) (orbit.J2Rates[float64], error) {
 	return invoke(func(x C.rm_orbit_j2_rates_result) orbit.J2Rates[float64] {
 		return orbit.J2Rates[float64]{RaanDot: float64(x.raan_dot), ArgpDot: float64(x.argp_dot), MeanAnomalyDot: float64(x.mean_anomaly_dot)}
 	}, "a,e,i,mu,j2,r_eq", func(out *C.rm_orbit_j2_rates_result, detail *C.rm_orbit_error_detail) C.int32_t {
@@ -399,7 +399,7 @@ func NewJ2Rates(a float64, e float64, i float64, mu float64, j2 float64, rEq flo
 }
 
 // NewJ2RatesF32 calls the Rust j2_rates function; units, domains and errors match orbit.NewJ2Rates.
-func NewJ2RatesF32(a float32, e float32, i float32, mu float32, j2 float32, rEq float32) (orbit.J2Rates[float32], error) {
+func NewJ2RatesF32(a, e, i, mu, j2, rEq float32) (orbit.J2Rates[float32], error) {
 	return invoke(func(x C.rm_orbit_j2_rates_result_f32) orbit.J2Rates[float32] {
 		return orbit.J2Rates[float32]{RaanDot: float32(x.raan_dot), ArgpDot: float32(x.argp_dot), MeanAnomalyDot: float32(x.mean_anomaly_dot)}
 	}, "a,e,i,mu,j2,r_eq", func(out *C.rm_orbit_j2_rates_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
@@ -408,7 +408,7 @@ func NewJ2RatesF32(a float32, e float32, i float32, mu float32, j2 float32, rEq 
 }
 
 // NewHohmann calls the Rust hohmann function; units, domains and errors match orbit.NewHohmann.
-func NewHohmann(r1 float64, r2 float64, mu float64) (orbit.Hohmann[float64], error) {
+func NewHohmann(r1, r2, mu float64) (orbit.Hohmann[float64], error) {
 	return invoke(func(x C.rm_orbit_hohmann_result) orbit.Hohmann[float64] {
 		return orbit.Hohmann[float64]{Dv1: float64(x.dv1), Dv2: float64(x.dv2), Tof: float64(x.tof)}
 	}, "r1,r2,mu", func(out *C.rm_orbit_hohmann_result, detail *C.rm_orbit_error_detail) C.int32_t {
@@ -417,7 +417,7 @@ func NewHohmann(r1 float64, r2 float64, mu float64) (orbit.Hohmann[float64], err
 }
 
 // NewHohmannF32 calls the Rust hohmann function; units, domains and errors match orbit.NewHohmann.
-func NewHohmannF32(r1 float32, r2 float32, mu float32) (orbit.Hohmann[float32], error) {
+func NewHohmannF32(r1, r2, mu float32) (orbit.Hohmann[float32], error) {
 	return invoke(func(x C.rm_orbit_hohmann_result_f32) orbit.Hohmann[float32] {
 		return orbit.Hohmann[float32]{Dv1: float32(x.dv1), Dv2: float32(x.dv2), Tof: float32(x.tof)}
 	}, "r1,r2,mu", func(out *C.rm_orbit_hohmann_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
@@ -426,7 +426,7 @@ func NewHohmannF32(r1 float32, r2 float32, mu float32) (orbit.Hohmann[float32], 
 }
 
 // Bielliptic calls the Rust bielliptic function; units, domains and errors match orbit.Bielliptic.
-func Bielliptic(r1 float64, rb float64, r2 float64, mu float64) (orbit.BiElliptic[float64], error) {
+func Bielliptic(r1, rb, r2, mu float64) (orbit.BiElliptic[float64], error) {
 	return invoke(func(x C.rm_orbit_bielliptic_result) orbit.BiElliptic[float64] {
 		return orbit.BiElliptic[float64]{Dv1: float64(x.dv1), Dv2: float64(x.dv2), Dv3: float64(x.dv3), Tof: float64(x.tof)}
 	}, "r1,rb,r2,mu", func(out *C.rm_orbit_bielliptic_result, detail *C.rm_orbit_error_detail) C.int32_t {
@@ -435,7 +435,7 @@ func Bielliptic(r1 float64, rb float64, r2 float64, mu float64) (orbit.BiEllipti
 }
 
 // BiellipticF32 calls the Rust bielliptic function; units, domains and errors match orbit.Bielliptic.
-func BiellipticF32(r1 float32, rb float32, r2 float32, mu float32) (orbit.BiElliptic[float32], error) {
+func BiellipticF32(r1, rb, r2, mu float32) (orbit.BiElliptic[float32], error) {
 	return invoke(func(x C.rm_orbit_bielliptic_result_f32) orbit.BiElliptic[float32] {
 		return orbit.BiElliptic[float32]{Dv1: float32(x.dv1), Dv2: float32(x.dv2), Dv3: float32(x.dv3), Tof: float32(x.tof)}
 	}, "r1,rb,r2,mu", func(out *C.rm_orbit_bielliptic_result_f32, detail *C.rm_orbit_error_detail) C.int32_t {
@@ -444,63 +444,63 @@ func BiellipticF32(r1 float32, rb float32, r2 float32, mu float32) (orbit.BiElli
 }
 
 // PlaneChange calls the Rust plane_change function; units, domains and errors match orbit.PlaneChange.
-func PlaneChange(v float64, angle float64) (float64, error) {
+func PlaneChange(v, angle float64) (float64, error) {
 	return invoke(number[float64, C.double], "v,angle", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_plane_change(C.double(v), C.double(angle), out, detail)
 	})
 }
 
 // PlaneChangeF32 calls the Rust plane_change function; units, domains and errors match orbit.PlaneChange.
-func PlaneChangeF32(v float32, angle float32) (float32, error) {
+func PlaneChangeF32(v, angle float32) (float32, error) {
 	return invoke(number[float32, C.float], "v,angle", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_plane_change_f32(C.float(v), C.float(angle), out, detail)
 	})
 }
 
 // CombinedPlaneChange calls the Rust combined_plane_change function; units, domains and errors match orbit.CombinedPlaneChange.
-func CombinedPlaneChange(v1 float64, v2 float64, angle float64) (float64, error) {
+func CombinedPlaneChange(v1, v2, angle float64) (float64, error) {
 	return invoke(number[float64, C.double], "v1,v2,angle", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_combined_plane_change(C.double(v1), C.double(v2), C.double(angle), out, detail)
 	})
 }
 
 // CombinedPlaneChangeF32 calls the Rust combined_plane_change function; units, domains and errors match orbit.CombinedPlaneChange.
-func CombinedPlaneChangeF32(v1 float32, v2 float32, angle float32) (float32, error) {
+func CombinedPlaneChangeF32(v1, v2, angle float32) (float32, error) {
 	return invoke(number[float32, C.float], "v1,v2,angle", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_combined_plane_change_f32(C.float(v1), C.float(v2), C.float(angle), out, detail)
 	})
 }
 
 // UniversalAnomaly calls the Rust universal_anomaly function; units, domains and errors match orbit.UniversalAnomaly.
-func UniversalAnomaly(r0 float64, rv0 float64, alpha float64, dt float64, mu float64) (float64, error) {
+func UniversalAnomaly(r0, rv0, alpha, dt, mu float64) (float64, error) {
 	return invoke(number[float64, C.double], "r0,rv0,alpha,dt,mu", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_universal_anomaly(C.double(r0), C.double(rv0), C.double(alpha), C.double(dt), C.double(mu), out, detail)
 	})
 }
 
 // UniversalAnomalyF32 calls the Rust universal_anomaly function; units, domains and errors match orbit.UniversalAnomaly.
-func UniversalAnomalyF32(r0 float32, rv0 float32, alpha float32, dt float32, mu float32) (float32, error) {
+func UniversalAnomalyF32(r0, rv0, alpha, dt, mu float32) (float32, error) {
 	return invoke(number[float32, C.float], "r0,rv0,alpha,dt,mu", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_universal_anomaly_f32(C.float(r0), C.float(rv0), C.float(alpha), C.float(dt), C.float(mu), out, detail)
 	})
 }
 
 // SunSynchronousInclination calls the Rust sun_synchronous_inclination function; units, domains and errors match orbit.SunSynchronousInclination.
-func SunSynchronousInclination(a float64, e float64, raanDot float64, mu float64, j2 float64, rEq float64) (float64, error) {
+func SunSynchronousInclination(a, e, raanDot, mu, j2, rEq float64) (float64, error) {
 	return invoke(number[float64, C.double], "a,e,raan_dot,mu,j2,r_eq", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_sun_synchronous_inclination(C.double(a), C.double(e), C.double(raanDot), C.double(mu), C.double(j2), C.double(rEq), out, detail)
 	})
 }
 
 // SunSynchronousInclinationF32 calls the Rust sun_synchronous_inclination function; units, domains and errors match orbit.SunSynchronousInclination.
-func SunSynchronousInclinationF32(a float32, e float32, raanDot float32, mu float32, j2 float32, rEq float32) (float32, error) {
+func SunSynchronousInclinationF32(a, e, raanDot, mu, j2, rEq float32) (float32, error) {
 	return invoke(number[float32, C.float], "a,e,raan_dot,mu,j2,r_eq", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_sun_synchronous_inclination_f32(C.float(a), C.float(e), C.float(raanDot), C.float(mu), C.float(j2), C.float(rEq), out, detail)
 	})
 }
 
 // NewLambert calls the Rust lambert function; units, domains and errors match orbit.NewLambert.
-func NewLambert(r1 [3]float64, r2 [3]float64, tof float64, mu float64, direction orbit.Direction) (orbit.Lambert[float64], error) {
+func NewLambert(r1, r2 [3]float64, tof, mu float64, direction orbit.Direction) (orbit.Lambert[float64], error) {
 	cR1 := [3]C.double{C.double(r1[0]), C.double(r1[1]), C.double(r1[2])}
 	cR2 := [3]C.double{C.double(r2[0]), C.double(r2[1]), C.double(r2[2])}
 	cDirection := C.int32_t(-1)
@@ -515,7 +515,7 @@ func NewLambert(r1 [3]float64, r2 [3]float64, tof float64, mu float64, direction
 }
 
 // NewLambertF32 calls the Rust lambert function; units, domains and errors match orbit.NewLambert.
-func NewLambertF32(r1 [3]float32, r2 [3]float32, tof float32, mu float32, direction orbit.Direction) (orbit.Lambert[float32], error) {
+func NewLambertF32(r1, r2 [3]float32, tof, mu float32, direction orbit.Direction) (orbit.Lambert[float32], error) {
 	cR1 := [3]C.float{C.float(r1[0]), C.float(r1[1]), C.float(r1[2])}
 	cR2 := [3]C.float{C.float(r2[0]), C.float(r2[1]), C.float(r2[2])}
 	cDirection := C.int32_t(-1)
