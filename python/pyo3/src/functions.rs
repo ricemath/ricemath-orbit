@@ -16,7 +16,8 @@ use super::{MODULE, PANIC, status_error};
 
 /// The field table of a C call: each of the space-separated `names` at position 0, then `rest`.
 fn fields(names: &'static str, rest: &[(&'static str, i32)]) -> Vec<(&'static str, i32)> {
-    names.split_whitespace().map(|name| (name, 0)).chain(rest.iter().copied()).collect()
+    let names = names.split_whitespace().map(|name| (name, 0));
+    names.chain(rest.iter().copied()).collect()
 }
 
 /// Run `call` without the GIL; map a core error or a panic to the status of `mapped_fault`.
@@ -25,7 +26,8 @@ fn run<T: Send>(
     table: &[(&str, i32)],
     call: impl FnOnce() -> Result<T, Error> + Send,
 ) -> PyResult<T> {
-    let (status, name, reason) = match py.detach(|| std::panic::catch_unwind(AssertUnwindSafe(call))) {
+    let outcome = py.detach(|| std::panic::catch_unwind(AssertUnwindSafe(call)));
+    let (status, name, reason) = match outcome {
         Ok(Ok(value)) => return Ok(value),
         Ok(Err(Error::InvalidInput { name, reason })) => {
             let position = table.iter().find_map(|(f, k)| (*f == name).then_some(*k));
@@ -45,13 +47,13 @@ trait Real: Element + Copy + Into<f64> + Send {
     fn read(value: &Bound<'_, PyAny>) -> PyResult<Self>;
 }
 
-impl Real for f64 {
-    fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> { value.extract() }
+/// `Real` for each float type, with `extract`.
+macro_rules! real {
+    ($($t:ty)+) => {$(impl Real for $t {
+        fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> { value.extract() }
+    })+};
 }
-
-impl Real for f32 {
-    fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> { value.extract() }
-}
+real!(f64 f32);
 
 /// `N` numbers: a C-contiguous buffer of `T` through the buffer protocol, else each item through
 /// `float` as the ctypes layer reads it; another count raises the ctypes `ValueError`.
@@ -61,7 +63,8 @@ fn vector<T: Real, const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<[T; N]>
         Ok(buffer) if buffer.is_c_contiguous() => buffer.to_vec(py)?,
         _ => {
             let float = py.import("builtins")?.getattr("float")?;
-            value.try_iter()?.map(|item| T::read(&float.call1((item?,))?)).collect::<PyResult<_>>()?
+            let read = |item: PyResult<_>| T::read(&float.call1((item?,))?);
+            value.try_iter()?.map(read).collect::<PyResult<_>>()?
         }
     };
     let message = || format!("expected {N} numbers, got {}", items.len());
@@ -70,7 +73,8 @@ fn vector<T: Real, const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<[T; N]>
 
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
 fn revs_of(revs: &Bound<'_, PyAny>) -> PyResult<u32> {
-    let value = revs.is_instance_of::<PyInt>().then(|| revs.extract().ok()).flatten();
+    let int = revs.is_instance_of::<PyInt>();
+    let value = int.then(|| revs.extract().ok()).flatten();
     value.ok_or_else(|| PyValueError::new_err("revs must be an integer in uint32_t range"))
 }
 
@@ -88,7 +92,8 @@ impl<T: Real> Out for T {
 
 impl<T: Real, const N: usize> Out for [T; N] {
     fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        Ok(PyTuple::new(py, self.map(Into::<f64>::into))?.into_any().unbind())
+        let items = PyTuple::new(py, self.map(Into::<f64>::into))?;
+        Ok(items.into_any().unbind())
     }
 }
 
