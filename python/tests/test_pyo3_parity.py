@@ -97,7 +97,7 @@ def test_slice_inputs(name: str, values: list[float], suffix: str) -> None:
     doubles, singles = array.array("d", values), array.array("f", values)
     strided = memoryview(array.array("d", [x for v in values for x in (v, 99.0)]))[::2]
     views = [memoryview(doubles), memoryview(singles), strided, memoryview(bytes(doubles))]
-    for item in [values, doubles, singles, bytes(doubles), bytearray(singles), *views]:
+    for item in (values, doubles, singles, bytes(doubles), bytearray(singles), *views):
         if name == "norm":
             same(name + suffix, item)
         elif name == "scale":
@@ -107,13 +107,24 @@ def test_slice_inputs(name: str, values: list[float], suffix: str) -> None:
             same(name + suffix, item, [0.5, 0.25, -1.0])
 
 
+def stub_entries(name: str) -> dict[str, ast.AST]:
+    """Return the entries of a stub file; a star import adds those of pyrmorbit/__init__.pyi."""
+    stubs: dict[str, ast.AST] = {}
+    for node in ast.parse((ROOT / "pyrmorbit" / name).read_text()).body:
+        if isinstance(node, ast.FunctionDef | ast.ClassDef):
+            stubs[node.name] = node
+        elif isinstance(node, ast.ImportFrom):
+            stubs |= {a.asname or a.name: a for a in node.names}
+            stubs |= stub_entries("__init__.pyi") if node.names[0].name == "*" else {}
+        elif isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
+            stubs[ast.unparse(node.targets[0])] = stubs[node.value.id]
+    return stubs
+
+
 def test_stubs() -> None:
     """Given the .pyi stubs, then each public function and class has an equal entry."""
-    tree = ast.parse((ROOT / "pyrmorbit/_native_pyo3.pyi").read_text())
-    stubs = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef | ast.ClassDef)}
-    imports = [n for n in tree.body if isinstance(n, ast.ImportFrom)]
-    stubs |= {a.asname or a.name: a for n in imports for a in n.names}
-    for name in [n for n in dir(native) if not n.startswith("_")]:
+    stubs = stub_entries("_native_pyo3.pyi")
+    for name in (n for n in dir(native) if not n.startswith("_")):
         assert name in stubs or not callable(getattr(native, name)), name
         if isinstance(node := stubs.get(name), ast.FunctionDef):
             parameters = inspect.signature(getattr(native, name)).parameters.values()
