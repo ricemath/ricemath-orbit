@@ -118,7 +118,7 @@ fn free_fall_from_rest_reaches_the_centre_as_an_error() {
     let mut hit = false;
     for _ in 0..200 {
         let mid = lo * 0.5 + hi * 0.5;
-        if mid == lo || mid == hi {
+        if mid.to_bits() == lo.to_bits() || mid.to_bits() == hi.to_bits() {
             break;
         }
         match propagate(state, mid, 1.0) {
