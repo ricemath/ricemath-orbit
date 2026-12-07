@@ -206,15 +206,20 @@ function fresh_o()
         row = cell2struct(cells, columns, 2);
         number = find(strcmp(names, row.function));
         values = {};
-        for index = 1:8
+        for index = 1:10
             text = row.(['a' num2str(index)]);
             if ~strcmp(text, '-')
                 values{end + 1} = text;
             end
         end
         args = cellfun(@str2double, values);
-        if strcmp(row.function, 'lambert')
-            args(end + 1) = strncmp(row.variant, 'retrograde/', 11);
+        if strncmp(row.function, 'lambert', 7)
+            lead = strsplit(strtok(row.variant, '/'), ':');
+            args(end + 1) = strcmp(lead{1}, 'retrograde');
+            if strcmp(row.function, 'lambert_multi')
+                args(end + 1) = str2double(lead{2});
+                args(end + 1) = strcmp(lead{3}, 'right');
+            end
         end
         for precision = {'64', '32'}
             hex = num2hex(args(:)).';
