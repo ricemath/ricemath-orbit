@@ -145,6 +145,46 @@ for _prograde in (True, False):
           (0.3, 0.7), (0.8, 3.0), *MU)])
 
 
+PERIODS = importlib.import_module("gen_j2_periods")
+SECULAR = importlib.import_module("gen_j2_propagation")
+BOUNDS = importlib.import_module("gen_lambert_bounds")
+MULTI = importlib.import_module("gen_lambert_multi")
+for _name in ("nodal_period", "apsidal_period", "sun_synchronous_semi_major_axis"):
+    _ranges = ((1.1, 3.2), (0.02, 0.7), (0.2, 1.0), *BODY)
+    if _name == "sun_synchronous_semi_major_axis":
+        _ranges = ((0.02, 0.7), (1.8, 2.7), (1e-6, 1e-5), *BODY)
+    FUNCS[_name] = (lambda *a, name=_name: PERIODS.evaluate(name, list(a), mp), [_ranges])
+FUNCS["propagate_j2_secular"] = (
+    lambda *a: dict(zip(SECULAR.FIELDS, SECULAR.evaluate(list(a)), strict=True)),
+    [(*CLASSICAL_RANGES, time, *BODY) for time in ((-30.0, -0.2), (0.2, 30.0))])
+LAMBERT_GEOMETRY = ((0.8, 1.4), (0.1, 0.3), (0.1, 0.3), (-0.4, 0.1),
+                    (0.8, 1.4), (0.3, 0.7))
+for _prograde in (True, False):
+    _direction = "prograde" if _prograde else "retrograde"
+    FUNCS[f"lambert_min_energy:{_direction}"] = (
+        lambda *a, prograde=_prograde: dict(zip(
+            ("semi_major_axis", "tof"), BOUNDS.defining(list(a), prograde=prograde)[:2],
+            strict=True)), [(*LAMBERT_GEOMETRY, *MU)])
+    FUNCS[f"lambert_parabolic_time:{_direction}"] = (
+        lambda *a, prograde=_prograde: BOUNDS.defining(list(a), prograde=prograde)[2],
+        [(*LAMBERT_GEOMETRY, *MU)])
+    for _revs in (1, 2, 3):
+        for _right in (False, True):
+            _branch = "right" if _right else "left"
+            # Time is well above each minimum for these unit-scale geometries.
+            FUNCS[f"lambert_multi:{_direction}:{_revs}:{_branch}"] = (
+                MULTI.Problem(_prograde, _revs, _right),
+                [(*LAMBERT_GEOMETRY, (40.0, 50.0), *MU)])
+
+
+def reference(fn: Callable, args: list[mp.mpf]) -> tuple[dict, dict]:
+    """Reuse the independent implicit derivative scale for multi-revolution roots."""
+    if isinstance(fn, MULTI.Problem):
+        root = fn.solve(args, fn.interval(args))
+        return (dict(zip(MULTI.FIELDS, fn.velocities(root, args), strict=True)),
+                dict(zip(MULTI.FIELDS, fn.scales(root, args), strict=True)))
+    return scale_of(fn, args, discrete=fn is FUNCS["phasing"][0])
+
 def named(fields: tuple, values: tuple) -> dict:
     """Name a tuple of oracle components."""
     return dict(zip(fields, values, strict=True))
@@ -182,6 +222,20 @@ def f32(x: float) -> float:
         return math.copysign(math.inf, x)
 
 
+def row_args(row: dict, cols: list[str]) -> tuple[float, ...]:
+    """Read the numeric inputs of one fixture row."""
+    if "r1" in row:
+        keys = ("mu",) if row["function"] in {
+            "lambert_min_energy", "lambert_parabolic_time"} else ("tof", "mu")
+        return (tuple(float(v) for key in ("r1", "r2") for v in row[key].split(","))
+                + tuple(float(row[key]) for key in keys))
+    if "p" in row:
+        return tuple(float(row[key]) for key in SECULAR.NAMES)
+    first, last = cols.index("function") + 1, cols.index("error")
+    return tuple(float(row[c]) for c in cols[first:last]
+                 if c != "variant" and row[c] != "-")
+
+
 def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]:
     """Read fixture inputs rounded to both types, and each function's k."""
     seen = {}
@@ -201,8 +255,7 @@ def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]
                 cols = f
                 continue
             row = dict(zip(cols, f, strict=True))
-            args = tuple(float(row[c]) for c in cols[cols.index("function") + 1:cols.index("error")]
-                         if c != "variant" and row[c] != "-")
+            args = row_args(row, cols)
             d = seen.setdefault(row["function"], set())
             d.add(args)
             d.add(tuple(f32(a) for a in args))
@@ -244,7 +297,8 @@ class XAdapter(Protocol):
     x: Callable[..., float | dict[str, float]] | None
 
 
-def available_x(name: str, field: str, args: list[float], fn: XAdapter | None) -> float | None:
+def available_x(name: str, field: str, args: list[float], fn: XAdapter | None,
+                option: str = "") -> float | None:
     """Call independent float64 adapters; arithmetic failures mean X is unavailable."""
     try:
         if name in {"phasing", "departure_delta_v", "rendezvous_phase_angle"}:
@@ -252,6 +306,22 @@ def available_x(name: str, field: str, args: list[float], fn: XAdapter | None) -
             value = PHASING.evaluate(name, field, packed, PHASING.NumpyBackend)
         elif name in {"time_of_flight", "true_at_time"}:
             value = FLIGHT.evaluate(name, args, FLIGHT.NpBackend)
+        elif name in {"nodal_period", "apsidal_period", "sun_synchronous_semi_major_axis"}:
+            value = PERIODS.evaluate(name, [np.float64(a) for a in args], PERIODS.NUMPY)
+        elif name == "propagate_j2_secular":
+            value = dict(zip(SECULAR.FIELDS, SECULAR.evaluate(
+                [mp.mpf(a) for a in args], bisect=True), strict=True))
+        elif name in {"lambert_min_energy", "lambert_parabolic_time"}:
+            values = BOUNDS.universal([mp.mpf(a) for a in args],
+                                      prograde=option == "prograde")
+            value = dict(zip(("semi_major_axis", "tof"), values[:2], strict=True)) \
+                if name == "lambert_min_energy" else values[2]
+        elif name == "lambert_multi":
+            direction, revs, branch = option.split(":")
+            problem = MULTI.Problem(direction == "prograde", int(revs), branch == "right")
+            numbers = [mp.mpf(a) for a in args]
+            value = dict(zip(MULTI.FIELDS, problem.cross_check(
+                numbers, problem.interval(numbers)), strict=True))
         else:
             value = fn.x(*args) if fn is not None and fn.x is not None else None
         return value[field] if isinstance(value, dict) else value
@@ -273,7 +343,7 @@ def check_available_x() -> None:
                               delimiter="\t")
         for row in rows:
             name, variant = row["function"], row["variant"]
-            args = [float(row[f"a{i}"]) for i in range(1, 9) if row[f"a{i}"] != "-"]
+            args = [float(row[f"a{i}"]) for i in range(1, 11) if row[f"a{i}"] != "-"]
             fn = functions.get(name)
             option, _, field = variant.partition("/")
             field = field or variant
@@ -282,7 +352,7 @@ def check_available_x() -> None:
             tally = counts.setdefault(name, {"retained": 0, "dropped": 0, "unavailable": 0})
             for precision in ("64", "32"):
                 rounded = args if precision == "64" else [f32(a) for a in args]
-                value = available_x(name, field, rounded, fn)
+                value = available_x(name, field, rounded, fn, option)
                 if value is None:
                     tally["unavailable"] += 1
                 elif not math.isfinite(value) or abs(value - float(row[f"o{precision}"])) > (
@@ -306,12 +376,12 @@ def main() -> None:
     rng = np.random.default_rng(20261206)
     today = dt.datetime.now(dt.UTC).date().isoformat()
     print(f"# generator: tools/sverif/fresh_points.py {today} "
-          f"version 2 Python {platform.python_version()} mpmath {mp.__version__} "
+          f"version 3 Python {platform.python_version()} mpmath {mp.__version__} "
           f"numpy {np.__version__} upstream {upstream}")
     print(f"# scipy {SCIPY}; oracle digits {DIGITS}")
     print("# inputs not in tests/fixtures/ after rounding to f64 and to f32; "
           "o64/o32: oracle of the inputs rounded to the type")
-    print("function\tvariant\t" + "\t".join(f"a{i}" for i in range(1, 9))
+    print("function\tvariant\t" + "\t".join(f"a{i}" for i in range(1, 11))
           + "\to64\tscale64\to32\tscale32\tk\tupstream")
     for entry, (fn, cats) in FUNCS.items():
         name, _, option = entry.partition(":")
@@ -322,10 +392,9 @@ def main() -> None:
                     existing = seen.get(name, set())
                     if args not in existing and tuple(f32(a) for a in args) not in existing:
                         break
-                o64, s64 = scale_of(fn, [mp.mpf(a) for a in args], discrete=name == "phasing")
-                o32, s32 = scale_of(fn, [mp.mpf(f32(a)) for a in args],
-                                   discrete=name == "phasing")
-                pad = [repr(a) for a in args] + ["-"] * (8 - len(args))
+                o64, s64 = reference(fn, [mp.mpf(a) for a in args])
+                o32, s32 = reference(fn, [mp.mpf(f32(a)) for a in args])
+                pad = [repr(a) for a in args] + ["-"] * (10 - len(args))
                 for field in o64:
                     vals = [mp.nstr(v[field], 17) for v in (o64, s64, o32, s32)]
                     variant = f"{option}/{field}" if option else field

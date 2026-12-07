@@ -131,9 +131,25 @@ static void NAME(propagation, S)(void) \
 static void NAME(errors, S)(void) \
 { \
     T out = N(123.0); \
+    rm_orbit_error_detail d = {0}; \
+    const unsigned char zero[208] = {0}; \
     CHECK(NAME(rm_orbit_eccentric_from_true, S)(N(1.0), N(1.0), &out, NULL) == 513); \
     CHECK(out == N(123.0)); \
     CHECK(NAME(rm_orbit_hyperbolic_from_true, S)(N(3.0), N(2.0), &out, NULL) == 2); \
+    CHECK(out == N(123.0)); \
+    (void)memset(&d, 0x5a, sizeof d); \
+    CHECK(NAME(rm_orbit_eccentric_from_true, S)(N(1.0), N(1.0), &out, &d) == 513); \
+    CHECK(d.code == 513 && d.set == 0 && strcmp(d.field, "e") == 0); \
+    CHECK(out == N(123.0)); \
+    CHECK(NAME(rm_orbit_true_from_mean, S)(N(0.0), N(0.0), &out, &d) == 0); \
+    CHECK(out == N(0.0)); \
+    CHECK(memcmp((const void *)&d, zero, sizeof d) == 0); \
+    CHECK(NAME(rm_orbit_hyperbolic_from_true, S)(N(3.0), N(2.0), &out, &d) == 2); \
+    CHECK(d.code == 2 && d.field[0] == '\0' && d.reason[0] != '\0'); \
+    CHECK(out == N(0.0)); \
+    CHECK(NAME(rm_orbit_true_from_mean, S)(N(1.0), N(-1.0), NULL, &d) == 772); \
+    CHECK(d.code == 772 && strcmp(d.field, "out") == 0); \
+    CHECK(strcmp(d.reason, "the pointer is null") == 0); \
     CHECK(NAME(rm_orbit_true_from_mean, S)(N(1.0), N(0.3), NULL, NULL) == 772); \
 }
 SUITE(double, , WIDE, sqrt, 1e-12, 1e-9, 1e-6)
@@ -178,7 +194,7 @@ int main(void)
     CHECK(strcmp(rm_orbit_error_kind_name(513), "invalid_input") == 0);
     for (i = 0; i < 7; ++i) { CHECK(strcmp(rm_orbit_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_orbit_error_kind_name(99), "unknown") == 0);
-    CHECK(rm_orbit_version()[0] != '\0');
+    CHECK(strcmp(rm_orbit_version(), "0.1.0") == 0);
     (void)printf("%u checks\n", checks);
     return failed;
 }
