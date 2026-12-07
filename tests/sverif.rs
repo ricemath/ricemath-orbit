@@ -603,6 +603,69 @@ fn mean_phase(r: [f64; 3], v: [f64; 3], mu: f64, axis: f64) -> f64 {
     e_sin.atan2(e_cos) - e_sin
 }
 
+fn revolution_turns(
+    r1: [f64; 3],
+    r2: [f64; 3],
+    v1: [f64; 3],
+    v2: [f64; 3],
+    tof: f64,
+    mu: f64,
+) -> f64 {
+    let radius = r1.into_iter().map(|x| x * x).sum::<f64>().sqrt();
+    let alpha = 2.0 / radius - v1.into_iter().map(|x| x * x).sum::<f64>() / mu;
+    assert!(alpha > 0.0);
+    let axis = 1.0 / alpha;
+    let period = core::f64::consts::TAU * (axis * axis * axis / mu).sqrt();
+    let phase = (mean_phase(r2, v2, mu, axis) - mean_phase(r1, v1, mu, axis))
+        .rem_euclid(core::f64::consts::TAU);
+    tof / period - phase / core::f64::consts::TAU
+}
+
+fn revolution_condition<T: Float>(
+    row: &Row,
+    r1: [f64; 3],
+    r2: [f64; 3],
+    v1: [f64; 3],
+    v2: [f64; 3],
+    tof: f64,
+    mu: f64,
+) -> f64 {
+    let (option, _) = row.variant.split_once('/').unwrap();
+    let mut condition = 1.0;
+    for (index, field) in ["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"]
+        .into_iter()
+        .enumerate()
+    {
+        let component = rows()
+            .into_iter()
+            .find(|r| {
+                r.function == row.function
+                    && r.args == row.args
+                    && r.variant == format!("{option}/{field}")
+            })
+            .unwrap();
+        let scale = if T::MANTISSA_DIGITS == 53 {
+            component.scale64
+        } else {
+            component.scale32
+        };
+        let (mut plus1, mut minus1, mut plus2, mut minus2) = (v1, v1, v2, v2);
+        let step = 1e-5;
+        if index < 3 {
+            plus1[index] += step;
+            minus1[index] -= step;
+        } else {
+            plus2[index - 3] += step;
+            minus2[index - 3] -= step;
+        }
+        let derivative = (revolution_turns(r1, r2, plus1, plus2, tof, mu)
+            - revolution_turns(r1, r2, minus1, minus2, tof, mu))
+            / (2.0 * step);
+        condition += derivative.abs() * scale;
+    }
+    condition
+}
+
 fn multi_phase<T: Float + core::str::FromStr>() {
     for row in rows()
         .into_iter()
@@ -647,19 +710,14 @@ fn multi_phase<T: Float + core::str::FromStr>() {
         let r2 = r2.map(Float::to_f64);
         let v1 = out.v1.map(Float::to_f64);
         let v2 = out.v2.map(Float::to_f64);
-        let radius = r1.into_iter().map(|x| x * x).sum::<f64>().sqrt();
         let mu = a[7].to_f64();
-        let alpha = 2.0 / radius - v1.into_iter().map(|x| x * x).sum::<f64>() / mu;
-        assert!(alpha > 0.0);
-        let axis = 1.0 / alpha;
-        let period = core::f64::consts::TAU * (axis * axis * axis / mu).sqrt();
-        let phase = (mean_phase(r2, v2, mu, axis) - mean_phase(r1, v1, mu, axis))
-            .rem_euclid(core::f64::consts::TAU);
-        let turns = a[6].to_f64() / period - phase / core::f64::consts::TAU;
+        let tof = a[6].to_f64();
+        let turns = revolution_turns(r1, r2, v1, v2, tof, mu);
+        let condition = revolution_condition::<T>(&row, r1, r2, v1, v2, tof, mu);
+        let bound = 128.0 * T::EPSILON.to_f64() * (condition + f64::from(revs));
         assert!(
-            (turns - f64::from(revs)).abs()
-                <= 128.0 * T::EPSILON.to_f64() * (1.0 + f64::from(revs)),
-            "{}: turns {turns}",
+            (turns - f64::from(revs)).abs() <= bound && bound < 0.25,
+            "{}: turns {turns}, bound {bound}",
             row.variant
         );
         let hz = r1[0] * v1[1] - r1[1] * v1[0];
