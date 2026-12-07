@@ -523,7 +523,7 @@ fn core_bound<T: Float>(actual: T, expected: T, scale: T, k: u16) {
     );
 }
 
-fn invalid_field<T>(result: Result<T, Error>, expected: &str) {
+fn invalid_field<T: Copy>(result: Result<T, Error>, expected: &str) {
     match result {
         Err(Error::InvalidInput { name, .. }) => assert_eq!(name, expected),
         _ => panic!("expected InvalidInput for {expected}"),
@@ -555,6 +555,16 @@ fn core_invalid_order<T: Float>() {
         }
         invalid_field(kepler::true_from_parabolic_mean(bad), "mean_anomaly");
         invalid_field(kepler::parabolic_mean_from_true(bad), "true_anomaly");
+    }
+    core_invalid_dynamics::<T>();
+}
+
+fn core_invalid_dynamics<T: Float>() {
+    let z = T::ZERO;
+    let o = T::ONE;
+    let n = T::NAN;
+    let inf = T::MAX * T::TWO;
+    for bad in [n, inf, -inf] {
         invalid_field(hohmann(bad, n, n), "r1");
         invalid_field(hohmann(o, bad, n), "r2");
         invalid_field(hohmann(o, o, bad), "mu");
@@ -667,6 +677,12 @@ fn core_anomaly_properties<T: Float>() {
             );
         }
     }
+    core_hyperbolic_and_parabolic_properties::<T>();
+}
+
+fn core_hyperbolic_and_parabolic_properties<T: Float>() {
+    let o = T::ONE;
+    let z = T::ZERO;
     for e in [o + T::EPSILON, T::TWO, T::from(10)] {
         for h in [T::EPSILON, o / T::from(8), o, T::TWO] {
             for name in [
@@ -1148,6 +1164,12 @@ fn core_element_crossings<T: Float>() {
         equinoctial::state_to_equinoctial(radial, o),
         Err(Error::NoValue { .. })
     ));
+    core_element_invalid_order::<T>();
+}
+
+fn core_element_invalid_order<T: Float>() {
+    let o = T::ONE;
+    let z = T::ZERO;
     let n = T::NAN;
     for (j, field) in ["p", "e", "i", "raan", "argp", "nu"]
         .into_iter()
