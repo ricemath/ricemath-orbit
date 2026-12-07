@@ -1945,7 +1945,7 @@ fn unit_close<T: Float>(original: T, scaled: T, factor: T, floor: T) {
 fn unit_change_elements<T: Float>(c: Classical<T>, mu: T) {
     let o = T::ONE;
     // L' = 8 L and t' = 4 t: speed x2, mu x32, Delaunay action (L^2/t) x16.
-    let (fl, fv, fmu, fa) = (T::from(8u16), T::TWO, T::from(32u16), T::from(16u16));
+    let (fl, fv, fmu) = (T::from(8u16), T::TWO, T::from(32u16));
     let eight = T::from(8u16);
     let cs = Classical { p: fl * c.p, ..c };
     let s = classical::classical_to_state(c, mu).unwrap();
@@ -1998,6 +1998,14 @@ fn unit_change_elements<T: Float>(c: Classical<T>, mu: T) {
     }
     let cb = equinoctial::equinoctial_to_classical(qs).unwrap();
     unit_close(c.p, cb.p, fl, c.p);
+    unit_change_extensions(c, mu);
+}
+
+fn unit_change_extensions<T: Float>(c: Classical<T>, mu: T) {
+    let o = T::ONE;
+    let (fl, fv, fmu, fa) = (T::from(8u16), T::TWO, T::from(32u16), T::from(16u16));
+    let eight = T::from(8u16);
+    let cs = Classical { p: fl * c.p, ..c };
     let d = classical_to_delaunay(c, mu).unwrap();
     let ds = classical_to_delaunay(cs, fmu * mu).unwrap();
     for (a, b) in [
@@ -2077,7 +2085,7 @@ fn unit_change_lambert_time<T: Float>(c: Classical<T>, mu: T) {
 
 fn unit_change_rates_maneuvers<T: Float>(c: Classical<T>, mu: T) {
     let o = T::ONE;
-    let (fl, ft, fv, fmu) = (T::from(8u16), T::from(4u16), T::TWO, T::from(32u16));
+    let (fl, ft, fmu) = (T::from(8u16), T::from(4u16), T::from(32u16));
     let fr = o / ft;
     let eight = T::from(8u16);
     let cs = Classical { p: fl * c.p, ..c };
@@ -2131,6 +2139,13 @@ fn unit_change_rates_maneuvers<T: Float>(c: Classical<T>, mu: T) {
     ] {
         unit_close(x, y, o, eight);
     }
+    unit_change_maneuvers(mu);
+}
+
+fn unit_change_maneuvers<T: Float>(mu: T) {
+    let o = T::ONE;
+    let (fl, ft, fv, fmu) = (T::from(8u16), T::from(4u16), T::TWO, T::from(32u16));
+    let eight = T::from(8u16);
     let (three, five) = (T::from(3u16), T::from(5u16));
     let b0 = maneuver::bielliptic(o, five, three, mu).unwrap();
     let b1 = maneuver::bielliptic(fl, fl * five, fl * three, fmu * mu).unwrap();
@@ -2537,11 +2552,11 @@ fn step_of<T: Float>() -> T {
 }
 
 fn longitude_crossings<T: Float>() {
+    type Map<T> = fn(T, T, T) -> Result<T, Error>;
     let o = T::ONE;
     let z = T::ZERO;
     let tau = T::TAU.to_f64();
     let eps = T::EPSILON.to_f64();
-    type Map<T> = fn(T, T, T) -> Result<T, Error>;
     let maps: [Map<T>; 3] = [
         mean_longitude_from_true,
         eccentric_longitude_from_mean,
@@ -2631,10 +2646,10 @@ fn vectors_every_f32_subnormal_and_f64_subnormal_binades() {
     }
 }
 
-/// SVERIF F6 witness. Proof: with L=G=1 and H=-G, delaunay_to_classical must
+/// SVERIF F6 witness. Proof: with L=G=1 and H=-G, `delaunay_to_classical` must
 /// return i in [0, pi] (spec/delaunay.yaml domain of i). In f32 it returns
 /// `f32::consts::PI`, which is 8.74e-8 above real pi (f64 PI is below it), and
-/// classical_to_state then rejects that output as InvalidInput("i").
+/// `classical_to_state` then rejects that output as InvalidInput("i").
 #[test]
 #[ignore = "SVERIF F6: f32 retrograde delaunay_to_classical returns i above real pi"]
 fn delaunay_f32_retrograde_inclination_witness() {
