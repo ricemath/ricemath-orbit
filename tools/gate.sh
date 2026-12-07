@@ -326,6 +326,31 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBIT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  find target/wheels -maxdepth 1 -name 'pyrmorbit-*.whl' -delete 2>/dev/null || true
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmorbit-0.1.0-py3-none-*.whl' ! -name '*-any.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmorbit-0.1.0-py3-none-<platform>.whl, found ${#WHEELS[@]}"
+  [[ $(find target/wheels -maxdepth 1 -name 'pyrmorbit-*.whl' | wc -l) -eq 1 ]] || fail "more than one pyrmorbit wheel"
+  python3 -I - "${WHEELS[0]}" <<'PYCODE'
+import sys
+import zipfile
+
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+if "pyrmorbit/_lib/libricemath_orbit_capi.so" not in names:
+    raise SystemExit(f"wheel has no pyrmorbit/_lib/ C library: {sorted(names)}")
+print(f"wheel {sys.argv[1]}: {len(names)} files, C library in pyrmorbit/_lib/")
+PYCODE
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "${WHEELS[0]}"
+  (cd target/wheel-venv && env -u RICEMATH_ORBIT_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_ORBIT_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
+    bin/python -m pytest -q -p no:cacheprovider "$ROOT_DIR/python/tests/test_replay.py")
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
   perl -Iperl/lib -c "$f"
