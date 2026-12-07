@@ -7,3 +7,5 @@ parity test by reusing helpers from test_pyo3_errors.py / test_replay.py, and ke
 - functions.rs 335 -> 282 lines (fields() helper replaces 3 const tables, one-match run(), compact
   Packed/Out); cargo fmt + clippy -D warnings clean.
 - parity test 143 -> ~126 lines (shared input constants, CASES dict). Gate running now.
+- First gate run GATE GREEN (mid-edit). Further cuts: functions.rs 268, parity test 124;
+  without the waived .pyi stub the row adds about 397 lines. Final gate run follows.
