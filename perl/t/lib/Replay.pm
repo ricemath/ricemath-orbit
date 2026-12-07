@@ -231,6 +231,7 @@ sub fresh_row {
         ->( arguments( { name => $row->{function}, inputs => \@rounded } ) );
     my $field = ( split m{/}xms, $row->{variant} )[-1];
     my $bound = $row->{k} * 2**( $precision eq '32' ? -23 : -52 ) * $row->{"scale$precision"};
+    my $c = fresh_component( $result, $field ); warn "DBG $row->{function} $row->{variant} $precision\n" unless defined $c;
     return abs( fresh_component( $result, $field ) - $row->{"o$precision"} ) <= $bound;
 }
 
