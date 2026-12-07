@@ -351,6 +351,18 @@ GATE_ROOT="$PWD"
   RICEMATH_ORBIT_RESULTS="$GATE_ROOT/target/python/fixture_results.tsv" \
   bin/python -m pytest -q -p no:cacheprovider "$GATE_ROOT/python/tests/test_replay.py")
 
+step "Python: pyo3 module pyrmorbit._native_pyo3 (python/pyo3): fmt, clippy, build, tests"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+rm -rf target/pyo3-site
+mkdir -p target/pyo3-site/pyrmorbit
+cp python/pyrmorbit/*.py target/pyo3-site/pyrmorbit/
+cp python/pyo3/target/release/lib_native_pyo3.so target/pyo3-site/pyrmorbit/_native_pyo3.abi3.so
+PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_PYO3=1 \
+  RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" \
+  python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py
+
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
   perl -Iperl/lib -c "$f"

@@ -104,7 +104,11 @@ fn status_error(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyErr 
         error.setattr("kind_name", kind)?;
         error.setattr("name", name)?;
         error.setattr("reason", reason)?;
-        let position = if status >= 256 { Some((status >> 8) - 1) } else { None };
+        let position = if status >= 256 {
+            Some((status >> 8) - 1)
+        } else {
+            None
+        };
         error.setattr("position", position)?;
         for (field, _) in NUMERIC_FIELDS {
             error.setattr(field, py.None())?;
@@ -146,8 +150,12 @@ fn raise_rust_error(py: Python<'_>, kind: i32, position: Option<usize>) -> PyRes
                 name: position.and_then(|k| INPUTS.get(k)).copied().unwrap_or("x"),
                 reason: "test reason",
             }),
-            2 => Err(Error::NoValue { reason: "test reason" }),
-            3 => Err(Error::NoConvergence { reason: "test reason" }),
+            2 => Err(Error::NoValue {
+                reason: "test reason",
+            }),
+            3 => Err(Error::NoConvergence {
+                reason: "test reason",
+            }),
             _ => std::panic::resume_unwind(Box::new("test panic")),
         }
     };
