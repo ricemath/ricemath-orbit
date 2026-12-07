@@ -7,3 +7,4 @@ Located existing independent period, secular and multirevolution oracles; adding
 Coverage witness failed as expected on nodal_period; extended fresh schema to ten arguments and wired seven existing O helpers without changing their formulas or bounds.
 Added independent mean-phase/period revolution checks, endpoint checks and value-only time-minimum crossings for N=1..3, both directions/branches and precisions.
 Added J2 critical-inclination, nodal-sum, inverse-base, attainable-rate and secular-wrap/error matrices for f32 and f64; fresh oracle generation is still running.
+Fresh generation completed: 516 component rows. Both O replays pass unchanged k; initial edge run found f32 pi input rounding and an endpoint property lacking elapsed-time conditioning; correcting those test assumptions.
