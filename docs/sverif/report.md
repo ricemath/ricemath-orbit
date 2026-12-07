@@ -38,6 +38,9 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 - F1, grade B: SKIPPED statements. Every statement marked SKIPPED in the table was not checked in this
   session (time budget), or lacks a tool or source (upstream inventory, public-api, scipy, Wine runtime write access). D5 replay tests have now been read; the concrete gaps are inventoried below. Proof: the table below.
 
+- F2, grade B: replay coverage is incomplete for the C ABI (27 exported operations), Go pure vector helpers and convergence/error fallback paths. Full inventories and non-replay evidence are below.
+- F3, grade B: all 55 core free-function docs lack local citation provenance and an explicit f32 computation rule; shared binding guides also contain stale or incomplete statements. Units/domains and inherited conventions are assessed below.
+
 ## Statements
 
 | Ids | Result | Evidence |
@@ -253,3 +256,5 @@ The delivery criteria are proved in `tests/sverif.rs`:
 `public_function_documentation_audit_is_complete`, and
 `reported_kepler_panic_is_test_only`. Each failed against the pre-audit report;
 results after the audit and the full gate are recorded below.
+
+Focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes all 11 tests, 0 ignored, in 0.02 s. `python3 -I tools/check_specs.py` passes: 18 specs, 49 functions, 49 implemented, all consistent. The gate also passes rustdoc section checks, rustfmt and Clippy with warnings as errors.

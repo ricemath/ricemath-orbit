@@ -6,3 +6,5 @@ The new audit tests fail as intended against the old report. C replay covers 28 
 - 2026-12-07T01:10:27Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-c096a0a423314508b0f9fe9aadf4d3fc.md, tests/sverif.rs.
 Wrote explicit replay gaps for all present binding surfaces and a 55-function documentation assessment. Historical skipped claims now point to qualified evidence; three audit tests cover inventories and the test-only panic.
 Focused verification passes: 11 tests, 0 failures, 0 ignored, 0.02 seconds. Full gate rerun is active; reviewing report precision and metadata claims while it runs.
+Gate passes fixtures/specs/docs sections, formatting and Clippy; core tests are passing in default and no_std modes. Corrected two report details: Lambert minimum energy returns a tuple, and Python generated docs state common units rather than a result type.
+Gate has passed default/no_std Rust tests, 56 doctests, documentation build, microcontroller build, C header checks, C smoke (258 checks), and checked C examples; Go stages are next.
