@@ -210,8 +210,14 @@ mod tests {
             match &self.core {
                 Ok(_) => detail(0, "", ""),
                 Err(e) => {
-                    let names: Vec<_> = self.fields.iter().map(|(n, _)| *n).collect();
-                    let mut d = fault_of(e, &names).detail();
+                    let (field, reason) = match e {
+                        Error::InvalidInput { name, reason } => (*name, *reason),
+                        Error::NoValue { reason } | Error::NoConvergence { reason } => {
+                            ("", *reason)
+                        }
+                        _ => ("", ""),
+                    };
+                    let mut d = detail(0, field, reason);
                     d.code = match e {
                         Error::InvalidInput { name, .. } => {
                             1 + self
@@ -242,6 +248,7 @@ mod tests {
                 && self.bits == *bits
         }
     }
+    #[derive(Clone)]
     struct Row<'a> {
         function: &'a str,
         variant: &'a str,
@@ -579,6 +586,16 @@ mod tests {
                         assert!(got.matches(&expected, false), "{} null {field}", row.function);
                         assert!(run(row, &a, Some(position), dir(row), true).matches(&expected, true));
                     }
+                    if row.function == "lambert_multi" {
+                        for bad in ["-1", "2", "2147483647", "-2147483648"] {
+                            let mut row = row.clone();
+                            row.branch = bad;
+                            let expected = detail(1793, "right_branch", "must be 0 (left) or 1 (right)");
+                            let got = run(&row, &a, None, dir(&row), false);
+                            assert!(got.matches(&expected, false), "branch {bad}: {:?}", got.detail);
+                            assert!(run(&row, &a, None, dir(&row), true).matches(&expected, true));
+                        }
+                    }
                     if row.function.starts_with("lambert") && valid.fields.iter().any(|(f, _)| *f == "direction") {
                         for bad in [-1, 2] {
                             let got = run(row, &a, None, bad, false);
@@ -620,17 +637,13 @@ mod tests {
                 let code = kind + 256 * position;
                 assert_eq!(rm_orbit_error_kind(code), kind);
                 // SAFETY: metadata exports return static NUL-terminated strings.
-                assert_eq!(
-                    unsafe { CStr::from_ptr(rm_orbit_error_kind_name(code)) },
-                    name
-                );
+                let actual = unsafe { CStr::from_ptr(rm_orbit_error_kind_name(code)) };
+                assert_eq!(actual, name);
             }
         }
         // SAFETY: version is a static NUL-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_orbit_version()) }.to_bytes(),
-            ricemath_orbit::VERSION.as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_orbit_version()) };
+        assert_eq!(version.to_bytes(), ricemath_orbit::VERSION.as_bytes());
     }
     /// Given generated inputs, when both ABI dispatchers run, then all 55 operations match every core result bit.
     #[test]
