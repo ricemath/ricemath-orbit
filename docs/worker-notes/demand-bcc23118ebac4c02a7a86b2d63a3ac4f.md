@@ -4,3 +4,4 @@ Keep unavailable witnesses distinct from exercised paths and update the report w
 Run focused SVERIF tests and tools/gate.sh, recording any remaining subsets.
 Read the original-core gaps and contracts; adding paired-precision tests with algebraic/property bounds, preserving broad SKIPPED claims and unavailable convergence evidence.
 First focused run exposed an underconditioned hyperbolic inverse assertion and a Stumpff range failure; investigating the mathematical conditioning and overflow proof before classifying defects.
+Propagation determinant/conservation/unit changes and vector subnormal checks pass. Confirmed caller-rounded f32 PI rejection is documented; corrected inverse conditioning. Investigating f32 c3 overflow and near-parabolic time inversion with independent proofs.
