@@ -2323,7 +2323,14 @@ fn delaunay_identities<T: Float + core::str::FromStr>() {
     // Circular and retrograde limits: G=L and H=+-G exactly.
     let o = T::ONE;
     let z = T::ZERO;
-    for i in [z, T::PI] {
+    // Caller-rounded f32 pi exceeds real pi and is rejected, so take the
+    // largest representable inclination not above real pi.
+    let top = if T::PI.to_f64() > core::f64::consts::PI {
+        T::PI - T::PI * T::EPSILON / T::TWO
+    } else {
+        T::PI
+    };
+    for i in [z, top] {
         let c = Classical {
             p: T::TWO,
             e: z,
@@ -2403,9 +2410,13 @@ fn conic_point_crossings<T: Float>() {
     core_bound(radius_at_true(o, half, T::PI).unwrap(), ra, ra, 4);
     assert!(true_at_radius(o, half, rp * (o - step)).is_err());
     assert!(true_at_radius(o, half, ra * (o + step)).is_err());
-    core_bound(true_at_radius(o, half, rp * (o + step)).unwrap(), z, o, 1 << 14);
-    let back = true_at_radius(o, half, ra * (o - step)).unwrap();
-    core_bound(back, T::PI, T::PI, 1 << 14);
+    // Just inside each end: the inverse is ill-conditioned there, so check that
+    // the angle is on the correct side and that the forward map returns r.
+    for r in [rp * (o + step), ra * (o - step)] {
+        let nu = true_at_radius(o, half, r).unwrap();
+        assert!(nu >= z && nu <= T::PI);
+        core_bound(radius_at_true(o, half, nu).unwrap(), r, T::from(4u16), 128);
+    }
     let mid = true_at_radius(o, half, o).unwrap();
     core_bound(radius_at_true(o, half, mid).unwrap(), o, T::from(4u16), 128);
     // Parabola: radius has no upper limit; below p/2 is unreachable.
