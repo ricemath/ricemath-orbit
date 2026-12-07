@@ -532,7 +532,6 @@ fn invalid_field<T: Copy>(result: Result<T, Error>, expected: &str) {
 
 fn core_invalid_order<T: Float>() {
     let z = T::ZERO;
-    let o = T::ONE;
     let n = T::NAN;
     let inf = T::MAX * T::TWO;
     for bad in [n, inf, -inf] {
@@ -627,6 +626,13 @@ fn core_invalid_dynamics<T: Float>() {
             "mu",
         );
     }
+    core_invalid_zeros::<T>();
+}
+
+fn core_invalid_zeros<T: Float>() {
+    let z = T::ZERO;
+    let o = T::ONE;
+    let n = T::NAN;
     for zero in [z, -z] {
         invalid_field(hohmann(zero, n, n), "r1");
         invalid_field(propagate::universal_anomaly(zero, n, n, n, n), "r0");
@@ -1124,6 +1130,12 @@ fn core_element_crossings<T: Float>() {
             Err(Error::NoValue { .. })
         ));
     }
+    core_singular_elements::<T>();
+}
+
+fn core_singular_elements<T: Float>() {
+    let o = T::ONE;
+    let z = T::ZERO;
     // Exact w crossing at l=0, f=-1: w=1+f, independent of g.
     for f in [-o - T::EPSILON, -o, -o + T::EPSILON] {
         let q = Equinoctial {
