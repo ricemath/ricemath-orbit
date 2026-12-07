@@ -9,6 +9,8 @@ from typing import NamedTuple
 
 import pytest
 import ricemath_orbit as orbit
+from ricemath_orbit._errors import ERRORS, check
+from ricemath_orbit._native import ErrorDetail
 
 # In wasm FUNCTION_NAMES order: Python argument widths, then flat integer positions.
 # Widths group vectors and records without consulting the ctypes implementation.
@@ -250,8 +252,6 @@ def test_fresh_independent_o() -> None:
 @pytest.mark.parametrize("kind", [1, 2, 3, 4, 5, 6, 99])
 def test_error_translation_fallback_and_snapshot(kind: int) -> None:
     """Given synthetic C details, when translated, then categories and copied metadata persist."""
-    from ricemath_orbit._errors import ERRORS, check
-    from ricemath_orbit._native import ErrorDetail
 
     detail = ErrorDetail()
     detail.field, detail.reason = b"e", b"synthetic transport failure"
@@ -261,14 +261,17 @@ def test_error_translation_fallback_and_snapshot(kind: int) -> None:
     with pytest.raises(ERRORS.get(kind, ERRORS[6])) as caught:
         check(512 + kind, detail)
     error = caught.value
-    assert error.status == 512 + kind and error.kind == kind
-    assert error.position == 1 and error.name == "e"
+    assert error.status == 512 + kind
+    assert error.kind == kind
+    assert error.position == 1
+    assert error.name == "e"
     assert (error.expected, error.found, error.index) == (4, 3, 2)
     assert (error.expected_value, error.found_value) == (1.5, 2.5)
     detail.field, detail.reason, detail.set = b"changed", b"changed", 0
     check(0, detail)
     assert orbit.stumpff_c2(0) == 0.5
-    assert error.name == "e" and error.reason == "synthetic transport failure"
+    assert error.name == "e"
+    assert error.reason == "synthetic transport failure"
     with pytest.raises(ERRORS[1]) as unset:
         check(257, detail)
     assert all(
