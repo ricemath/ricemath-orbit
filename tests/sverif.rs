@@ -511,3 +511,182 @@ fn recheck_report_and_followups_agree() {
         }
     }
 }
+
+// R2 core evidence: property inputs are constructed here, never fixture values.
+fn core_bound<T: Float>(actual: T, expected: T, scale: T, k: u16) {
+    let error = (actual - expected).abs();
+    let bound = T::from(k) * T::EPSILON * scale;
+    assert!(actual.is_finite() && error <= bound,
+        "f{}: actual={actual:?}, expected={expected:?}, error={error:?}, bound={bound:?}",
+        T::MANTISSA_DIGITS);
+}
+
+fn invalid_field<T>(result: Result<T, Error>, expected: &str) {
+    match result {
+        Err(Error::InvalidInput { name, .. }) => assert_eq!(name, expected),
+        _ => panic!("expected InvalidInput for {expected}"),
+    }
+}
+
+fn core_invalid_order<T: Float>() {
+    let z = T::ZERO;
+    let o = T::ONE;
+    let n = T::NAN;
+    let inf = T::MAX * T::TWO;
+    for bad in [n, inf, -inf] {
+        for (name, field) in [
+            ("true_from_eccentric", "eccentric_anomaly"),
+            ("eccentric_from_true", "true_anomaly"),
+            ("mean_from_eccentric", "eccentric_anomaly"),
+            ("true_from_hyperbolic", "hyperbolic_anomaly"),
+            ("hyperbolic_from_true", "true_anomaly"),
+            ("mean_from_hyperbolic", "hyperbolic_anomaly"),
+            ("eccentric_from_mean", "mean_anomaly"),
+            ("hyperbolic_from_mean", "mean_anomaly"),
+            ("true_from_mean", "mean_anomaly"),
+        ] {
+            invalid_field(call_scalar(name, &[bad, n]), field);
+            invalid_field(call_scalar(name, &[z, bad]), "e");
+        }
+        for name in ["stumpff_c2", "stumpff_c3"] {
+            invalid_field(call_scalar(name, &[bad]), "psi");
+        }
+        invalid_field(kepler::true_from_parabolic_mean(bad), "mean_anomaly");
+        invalid_field(kepler::parabolic_mean_from_true(bad), "true_anomaly");
+        invalid_field(hohmann(bad, n, n), "r1");
+        invalid_field(hohmann(o, bad, n), "r2");
+        invalid_field(hohmann(o, o, bad), "mu");
+        invalid_field(maneuver::bielliptic(bad, n, n, n), "r1");
+        invalid_field(maneuver::bielliptic(o, bad, n, n), "rb");
+        invalid_field(maneuver::bielliptic(o, o, bad, n), "r2");
+        invalid_field(maneuver::bielliptic(o, o, o, bad), "mu");
+        invalid_field(plane_change(bad, n), "v");
+        invalid_field(plane_change(o, bad), "angle");
+        invalid_field(combined_plane_change(bad, n, n), "v1");
+        invalid_field(combined_plane_change(o, bad, n), "v2");
+        invalid_field(combined_plane_change(o, o, bad), "angle");
+        invalid_field(propagate::universal_anomaly(bad, n, n, n, n), "r0");
+        invalid_field(propagate::universal_anomaly(o, bad, n, n, n), "rv0");
+        invalid_field(propagate::universal_anomaly(o, z, bad, n, n), "alpha");
+        invalid_field(propagate::universal_anomaly(o, z, z, bad, n), "dt");
+        invalid_field(propagate::universal_anomaly(o, z, z, z, bad), "mu");
+        invalid_field(propagate(State { r: [bad, z, z], v: [n; 3] }, n, n), "r");
+        invalid_field(propagate(State { r: [o, z, z], v: [bad, z, z] }, n, n), "v");
+        invalid_field(propagate(State { r: [o, z, z], v: [z; 3] }, bad, n), "dt");
+        invalid_field(propagate(State { r: [o, z, z], v: [z; 3] }, z, bad), "mu");
+    }
+    for zero in [z, -z] {
+        invalid_field(hohmann(zero, n, n), "r1");
+        invalid_field(propagate::universal_anomaly(zero, n, n, n, n), "r0");
+        invalid_field(propagate(State { r: [zero; 3], v: [n; 3] }, n, n), "r");
+        invalid_field(plane_change(-o, n), "v");
+        invalid_field(combined_plane_change(o, -o, n), "v2");
+    }
+}
+
+fn core_anomaly_properties<T: Float>() {
+    let o = T::ONE;
+    let z = T::ZERO;
+    for e in [z, T::EPSILON, T::HALF, o - T::EPSILON] {
+        for x in [T::EPSILON, o / T::from(8), o, T::PI, T::TAU + o] {
+            for name in ["true_from_eccentric", "eccentric_from_true", "mean_from_eccentric", "eccentric_from_mean"] {
+                let y = call_scalar(name, &[x, e]).unwrap();
+                let neg = call_scalar(name, &[-x, e]).unwrap();
+                core_bound(neg, -y, y.abs(), 64);
+                let shifted = call_scalar(name, &[x + T::TAU, e]).unwrap();
+                core_bound(shifted, y + T::TAU, (y + T::TAU).abs() / (o - e), 64);
+            }
+            let nu = true_from_eccentric(x, e).unwrap();
+            let inverse = eccentric_from_true(nu, e).unwrap();
+            // The inverse derivative is at most sqrt((1+e)/(1-e)).
+            let condition = ((o + e) / (o - e)).sqrt();
+            core_bound(inverse, x, (x.abs() + nu.abs()) * condition, 64);
+            let mean = mean_from_eccentric(x, e).unwrap();
+            core_bound(eccentric_from_mean(mean, e).unwrap(), x,
+                (x.abs() + mean.abs() / (o - e)), 64);
+        }
+    }
+    for e in [o + T::EPSILON, T::TWO, T::from(10)] {
+        for h in [T::EPSILON, o / T::from(8), o, T::TWO] {
+            for name in ["true_from_hyperbolic", "mean_from_hyperbolic", "hyperbolic_from_mean"] {
+                let y = call_scalar(name, &[h, e]).unwrap();
+                core_bound(call_scalar(name, &[-h, e]).unwrap(), -y, y.abs(), 64);
+            }
+            let nu = true_from_hyperbolic(h, e).unwrap();
+            core_bound(hyperbolic_from_true(-nu, e).unwrap(), -h,
+                (o + h.abs()) * h.cosh(), 64);
+            let m = mean_from_hyperbolic(h, e).unwrap();
+            core_bound(kepler::hyperbolic_from_mean(m, e).unwrap(), h,
+                h.abs() + m.abs() / (e - o), 64);
+        }
+        let limit = (-o / e).acos();
+        assert!(hyperbolic_from_true(limit * (o - T::EPSILON * T::from(16)), e).is_ok());
+        assert!(matches!(hyperbolic_from_true(limit * (o + T::EPSILON * T::from(16)), e), Err(Error::NoValue { .. })));
+    }
+    for m in [T::EPSILON, o / T::from(8), o, T::from(10)] {
+        let nu = kepler::true_from_parabolic_mean(m).unwrap();
+        core_bound(kepler::true_from_parabolic_mean(-m).unwrap(), -nu, nu.abs(), 64);
+        core_bound(kepler::parabolic_mean_from_true(nu).unwrap(), m, m.abs() + nu.abs(), 64);
+    }
+    // Fixed p and nu give a continuous physical time coordinate at e=1.
+    // Mean anomaly itself has different normalizations on different conics.
+    let step = T::EPSILON.sqrt();
+    let center = kepler::time_of_flight(o, o, z, T::HALF, o).unwrap();
+    for e in [o - step, o + step] {
+        let t = kepler::time_of_flight(o, e, z, T::HALF, o).unwrap();
+        assert!((t - center).abs() <= T::from(4) * step * center.abs());
+        core_bound(kepler::true_at_time(o, e, z, t, o).unwrap(), T::HALF, o, 128);
+    }
+}
+
+fn core_stumpff_edges<T: Float>() {
+    let o = T::ONE;
+    for join in [-o, T::ZERO, o] {
+        for psi in [join - T::EPSILON * T::from(4), join, join + T::EPSILON * T::from(4)] {
+            // Integral definitions, integrated by their convergent Taylor series.
+            // More terms than the production series; independent recurrence in f64.
+            let x = psi.to_f64();
+            for (name, first) in [("stumpff_c2", 2_u16), ("stumpff_c3", 3)] {
+                let mut term = if first == 2 { 0.5 } else { 1.0 / 6.0 };
+                let mut sum = term;
+                for k in 1_u16..=24 {
+                    let n = 2 * k + first;
+                    term *= -x / (f64::from(n) * f64::from(n - 1));
+                    sum += term;
+                }
+                let actual = call_scalar(name, &[psi]).unwrap().to_f64();
+                assert!((actual - sum).abs() <= 16.0 * T::EPSILON.to_f64() * sum.abs());
+            }
+        }
+    }
+    // Bracket each precision's overflow boundary by its mathematical log value.
+    for name in ["stumpff_c2", "stumpff_c3"] {
+        let mut lo = T::from(80);
+        let mut hi = T::from(800);
+        for _ in 0..32 {
+            let s = (lo + hi) * T::HALF;
+            let log_value = if name == "stumpff_c2" {
+                s - T::TWO * s.ln() - T::TWO.ln()
+            } else {
+                s - T::from(3) * s.ln() - T::TWO.ln()
+            };
+            if log_value < T::MAX.ln() { lo = s; } else { hi = s; }
+        }
+        // A 1% separation avoids ambiguity from rounding the threshold itself.
+        assert!(call_scalar(name, &[-(lo * lo) * (o - o / T::from(100))]).is_ok());
+        assert!(matches!(call_scalar(name, &[-(hi * hi) * (o + o / T::from(100))]), Err(Error::NoValue { .. })));
+    }
+}
+
+macro_rules! core_pair {
+    ($name:ident, $body:ident) => {
+        #[test]
+        fn $name() {
+            $body::<f64>();
+            $body::<f32>();
+        }
+    };
+}
+core_pair!(core_edge_invalid_order_both_precisions, core_invalid_order);
+core_pair!(core_anomaly_inverse_oddness_turns_and_parabolic_crossing, core_anomaly_properties);
+core_pair!(core_stumpff_joins_and_precision_overflow, core_stumpff_edges);
