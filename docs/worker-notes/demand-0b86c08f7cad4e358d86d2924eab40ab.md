@@ -9,3 +9,4 @@ Why: report.md lists these subsets as SKIPPED/unchecked (F1).
 - report.md updated (D3.10-12, D4.8/10/13/21/22 yes; F6); running gate
 - lint fixes (split long fns); rerunning gate
 - 2026-12-07T08:12:41Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-0b86c08f7cad4e358d86d2924eab40ab.md, tests/sverif.rs.
+- 2026-12-07T08:13:42Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-0b86c08f7cad4e358d86d2924eab40ab.md, tests/sverif.rs.
