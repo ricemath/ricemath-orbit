@@ -356,7 +356,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
 mkdir -p target/pyo3-site/pyrmorbit/_lib
-cp -f python/pyrmorbit/*.py target/pyo3-site/pyrmorbit/
+cp -f python/pyrmorbit/*.py python/pyrmorbit/*.pyi target/pyo3-site/pyrmorbit/
 cp -f capi/include/ricemath_orbit.h target/pyo3-site/pyrmorbit/_lib/
 cp -f python/pyo3/target/release/lib_native_pyo3.so target/pyo3-site/pyrmorbit/_native_pyo3.abi3.so
 PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_PYO3=1 \
