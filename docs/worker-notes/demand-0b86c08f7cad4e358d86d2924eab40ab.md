@@ -7,3 +7,4 @@ Why: report.md lists these subsets as SKIPPED/unchecked (F1).
 - appended D4.8, D4.10, D4.13, D3.10-12, D4.22 tests; compiling
 - 33 pass; fixing delaunay round-trip (2348) and delaunay_action_limits (2453)
 - report.md updated (D3.10-12, D4.8/10/13/21/22 yes; F6); running gate
+- lint fixes (split long fns); rerunning gate
