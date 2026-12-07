@@ -51,6 +51,7 @@ TUPLE_FIELDS = {
         ("state_to_classical equinoctial_to_classical propagate_j2_secular", _C),
         ("state_to_equinoctial classical_to_equinoctial", _E),
         ("lambert lambert_multi", "v1_x v1_y v1_z v2_x v2_y v2_z"),
+        ("lambert_min_energy", "semi_major_axis tof"),
     )
     for name in names.split()
 }
