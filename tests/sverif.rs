@@ -618,6 +618,7 @@ fn assert_finding_status(report: &str) {
         assert!(report.contains(&format!("{finding}, grade B, OPEN")));
     }
     assert!(report.contains("F3, grade B, CLOSED"));
+    assert!(report.contains("F6, grade C, OPEN"));
 }
 
 /// Given this recheck, the report and follow-ups must preserve every open finding.
@@ -637,7 +638,11 @@ fn recheck_report_and_followups_agree() {
     let blocks: Vec<_> = followups.split("KEY_TAIL: ").skip(1).collect();
     assert!((1..=6).contains(&blocks.len()));
     for block in blocks {
-        assert!(block.starts_with("SVERIF-FIX-R3-"));
+        assert!(block.starts_with("SVERIF-FIX-R4-"));
+        let key = block.lines().next().unwrap();
+        let words = key.splitn(4, '-').nth(3).unwrap();
+        let words = words.split_once('-').map_or("", |(_, w)| w);
+        assert!(!words.is_empty() && words.len() <= 40, "{key}");
         assert!(block.contains("SIZE: m\nDEPENDS_ON: none\n"));
         assert!(block.contains("Files it may change: "));
         assert!(
