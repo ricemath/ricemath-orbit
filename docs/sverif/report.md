@@ -2,9 +2,94 @@
 
 The merged report retains the F1 numerical verification and the subsequent D5–D7 binding/documentation audit. Current fresh-point coverage is described first; earlier counts and gate results are historical. No independent binding accuracy evidence is inferred from parity tests.
 
-## Merge validation (2026-12-06)
+## Recheck R1 (2026-12-06)
 
-The resolved `tests/sverif.rs` retains the three documentation/binding audit tests and `fresh_component_coverage`. `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes all 12 tests, with no ignored tests, in 0.02 s. `cargo fmt --all -- --check`, `git diff --check` and conflict-marker checks pass. The full gate first stopped at Go static analysis because its home cache was read-only. Retrying with checkout-local `XDG_CACHE_HOME` and task-local `TMPDIR` passed Rust default/no_std, documentation, C, Go static analysis/race/cross builds, wasm (11281 equal-bit rows), Python (11305 tests), Perl (783 tests), Octave (11281 replay rows, zero differences), Excel (71 tests), and XLL compilation/lint. It exited 1 at `XLL: UDF harness under wine`: `wineserver: mkdir /run/user/1000/wine/server-2d-6a20016: Read-only file system`. The XLL runtime check needs a writable Wine environment; `GATE GREEN` was not reached. No gate or production code was changed.
+Base: `90d7348585da44977daeb88e231c949a289c863d`. Current grade: **B**.
+F1, F2 and F3 remain open; none is a witnessed numerical implementation defect.
+The earlier passing audit tests prove that gaps were documented, not that they were repaired.
+There were no ignored tests on entry. Three new executable gap witnesses were first run
+without ignores: all three failed in 0.01 s. They now retain the open finding IDs:
+
+| Finding | Current evidence and ignored test in tests/sverif.rs |
+|---|---|
+| F1 | `recheck_f1_all_spec_functions_have_fresh_points`: compares the 49 spec names with stored fresh rows; 16 names missing. Original 28 APIs and five extensions retain passing fresh O evidence. |
+| F2 | `recheck_f2_c_replay_covers_all_core_functions`: 27 missing C replay dispatch entries, exactly matching the binding inventory below. |
+| F3 | `recheck_f3_function_docs_state_precision_and_provenance`: the complete local rustdoc of true_from_eccentric lacks citation read/locator and an f32 rule. The existing all-55-functions documentation table remains applicable. |
+
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif` now passes 13 tests, with three ignored finding witnesses, in 0.02 s. `-- --ignored` reproduces all three failures in 0.01 s (expected exit 101). The new report/follow-up consistency test first failed against the old report, then passed after the R1 edits.
+New gap witnesses are coverage/documentation checks, not evidence of wrong numerical results.
+No production correction is made by this recheck. The six R2 follow-ups partition the
+remaining numerical, binding and documentation work; their parent findings stay open.
+
+The system isolated Python lacks mpmath. The prescribed isolated verification environment
+successfully imports mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1. Running
+`python -I tools/sverif/fresh_points.py` there into a temporary output and comparing all
+non-comment TSV dictionaries with the stored file gives **330 identical rows, every column**.
+The stored numpy 2.3.5 header remains historical; pinned numpy 2.5.5 reproduces its data.
+No generated or release fixture was edited. This closes the package-availability portion
+of F1; it does not close its missing-function or edge/property evidence.
+
+`python -I tools/sverif/fresh_points.py --check-available-x` now calls the existing
+independent numpy/scipy adapters at separately rounded inputs, without calling the crate.
+It reports **554 retained, 0 dropped, 106 unavailable** component/precision evaluations.
+Retained values satisfy `abs(X-O) <= 1e-6*scale`; the core's O comparisons separately pass.
+Unavailable: equinoctial_to_state (24, no X adapter), true_from_mean (32, no X adapter),
+Lambert (48, ZeroDivisionError at the existing X search endpoint), hyperbolic_from_mean
+(2, the existing float64 adapter raises OverflowError). These are oracle limitations,
+not witnessed core defects. All other stored functions have retained X values for every row.
+No upstream inventory or source text is present in the permitted inputs; network is prohibited.
+D1.24 remains SKIPPED. No external citation locator is invented.
+
+R1 evidence ledger for every retained SKIPPED statement:
+
+| Statements | Recheck and remaining reason |
+|---|---|
+| D1.23, D2.20 | check_specs.py reports 18 consistent specs, 49 implemented functions; check_fn_docs.py passes. The panic witness remains test-only. Full placeholder semantics and coefficient classification are not established by these commands, so retain SKIPPED. |
+| D2.3, D2.4, D2.6, D2.8, D2.9, D2.12, D2.13 | The new F1 witness lists exactly the 16 missing extension APIs. Their ordinary reference replay passes in the gate, which still does not provide fresh O inputs. |
+| D3.1–D3.21 | Existing module edge tests pass in default/no_std gate runs. Re-read anomaly, Kepler, conic-point and longitude edge tests: individual endpoint/error cases do not establish the all-argument matrix or every crossing claimed by these rows. Their precise missing subsets remain in the statement table; no exhaustive sweep was added. |
+| D4.1–D4.3 | Re-read anomaly elliptic/hyperbolic and Kepler oddness tests. They cover selected maps/precisions, not every solver's oddness, signed turns or continuity across the parabola. |
+| D4.6, D4.8, D4.10, D4.13, D4.21, D4.22 | Existing properties pass; the reviewed propagation, element, multirevolution and vector tests still do not establish the missing coefficient, continuity, action-limit, revolution-count, unit-rescaling or subnormal sweeps named in these rows. |
+| D5.1–D5.13, D6.1–D6.5, D7.1–D7.5 | `git diff --quiet cbef8a2c2690e2531c169fb5e42a8d671bff3984 HEAD -- src capi wasm go python docs/c-api.md docs/wasm.md docs/go.md docs/python.md` exits 0. The audited source/guide gaps below are unchanged; passing inventory tests reproduce the C omissions and all 55 doc assessments. Transport parity is still not independent binding accuracy. |
+
+D1.22, D4.9 and D4.11 now have sufficient build/source/property evidence and are marked yes.
+No finding is closed as a whole. Missing evidence is retained explicitly rather than inferred
+from a green compilation. Historical gate results below describe previous runs only.
+
+R1 validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`
+passes 13 tests, 3 ignored, in 0.02 s. Focused Clippy with `-D warnings`, rustfmt,
+Ruff baseline/FURB, lint-standard and fixture-MANIFEST checks pass. Compared with
+the base, only the four allowed verification paths and required worker note differ;
+stored fresh points and every protected source/spec/fixture path are unchanged.
+`recheck_report_and_followups_agree` checks the current finding grades, trailing
+marker and R2 block format; all ignored tests explicitly name an open finding.
+
+The required full-gate command was run with `TMPDIR="$PWD/target/sverif-tmp"`
+and `XDG_CACHE_HOME="$PWD/target/sverif-cache"`. It exits **1** in Octave:
+`test_pkg.m: 0/1 passed`. Default/no_std Rust tests, 56 doctests, microcontroller
+builds, specs/fixtures/lints, C smoke (258 checks), Go race/cross builds, wasm
+(11281 equal-bit rows), Python (11305 tests) and Perl (783 tests) pass beforehand.
+Octave docs/errors/part1 tests pass, and its replay checks 11281 rows with zero
+differences. Excel and XLL are not reached in this R1 gate run; their historical
+results below are not new validation.
+
+Direct retry, with the same TMPDIR and
+`octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/tests'); test('matlab/tests/test_pkg.m', 'verbose');"`, prints:
+
+```text
+!!!!! test failed
+error: build_pkg: output directory must be outside the checkout
+```
+
+The verbose driver itself exits 0 despite that failure; the gate correctly exits 1.
+This is the conflict between the required checkout-local staging environment and
+the package builder's outside-checkout constraint, not an O/replay discrepancy.
+The follow-up binding row includes this delivery blocker. No gate, package builder,
+temporary-directory rule or protected path was altered to bypass it. GATE GREEN
+cannot be claimed for this run.
+
+## Historical merge validation (2026-12-06)
+
+The resolved `tests/sverif.rs` retains the three documentation/binding audit tests and `fresh_component_coverage`. `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes all 12 tests, with no ignored tests, in 0.02 s. `cargo fmt --all -- --check`, `git diff --check` and conflict-marker checks pass. The full gate first stopped at Go static analysis because its home cache was read-only. Retrying with checkout-local `XDG_CACHE_HOME` and task-local `TMPDIR` passed Rust default/no_std, documentation, C, Go static analysis/race/cross builds, wasm (11281 equal-bit rows), Python (11305 tests), Perl (783 tests), Octave (11281 replay rows, zero differences), Excel (71 tests), and XLL compilation/lint. It exited 1 at `XLL: UDF harness under wine`: `wineserver: mkdir <Wine server directory>: Read-only file system`. The XLL runtime check needs a writable Wine environment; `GATE GREEN` was not reached. No gate or production code was changed.
 
 ## Fresh-point continuation (F1)
 
@@ -15,7 +100,7 @@ Cases include elliptic/parabolic/hyperbolic conics, signed universal alpha/dt, s
 The header records versions/precision. The stored rows used cached mpmath 1.4.1 and numpy 2.3.5 for input draws (pinned numpy 2.5.5). No source was read or network used. Scipy is absent; an import-only stub supports O; Fresh X/upstream comparison remain SKIPPED.
 `fresh_points_f64`/`fresh_points_f32` replay every row; `fresh_component_coverage` requires every scalar/component and both Lambert directions, with at least two cases each. The generator rejects reference-input matches after both roundings, retains all fields and aborts on failure. Duplicate Rust freshness bookkeeping and additional propagation property checks were removed to keep this continuation within the size budget; existing property suites remain the evidence below. No ignored test is enabled.
 
-Historical F1 validation: all 9 focused tests pass (0.02 seconds); focused Clippy, Ruff and Refurb pass. The complete gate passed through Excel (71 tests) and XLL compilation/lint, then exited 1 at the Wine harness: `/run/user/1000/wine` is read-only. `GATE GREEN` was not reached; the XLL harness and final gate completion require a writable Wine runtime. No gate step was changed or skipped. The original coverage test failed on the old schema; the prior generator rerun matched the TSV. This correction shares element-field unpacking, inlines the single-use phasing adapter and changes five list iterations to tuples in the generator; mpmath is absent from the current Python environment, so regeneration was not repeated.
+Historical F1 validation: all 9 focused tests pass (0.02 seconds); focused Clippy, Ruff and Refurb pass. The complete gate passed through Excel (71 tests) and XLL compilation/lint, then exited 1 at the Wine harness: `the Wine server directory` is read-only. `GATE GREEN` was not reached; the XLL harness and final gate completion require a writable Wine runtime. No gate step was changed or skipped. The original coverage test failed on the old schema; the prior generator rerun matched the TSV. This correction shares element-field unpacking, inlines the single-use phasing adapter and changes five list iterations to tuples in the generator; mpmath is absent from the current Python environment, so regeneration was not repeated.
 F1, grade B, narrowed: original APIs and five extensions have fresh O evidence. No numerical defect was witnessed; any new numerical witness requires a proof and ignored `SVERIF F<n>` test. SKIPPED rows name incomplete evidence; D5–D7 were outside that continuation; their subsequent audit is included below. “Yes” describes the named checks, not all real inputs.
 
 ## Earlier scalar verification and audit context
@@ -45,11 +130,11 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 
 ## Findings
 
-- F1, grade B: SKIPPED statements. Every statement marked SKIPPED in the table was not checked in this
-  session (time budget), or lacks a tool or source (upstream inventory, public-api, scipy, Wine runtime write access). D5 replay tests have now been read; the concrete gaps are inventoried below. Proof: the table below.
+- F1, grade B, OPEN: incomplete numerical/structural verification. Every statement marked SKIPPED in the table was not checked in this
+  earlier sessions, or lacks complete matrix/source evidence. R1 successfully retried scipy; adapter limitations and the current gate outcome are recorded above. D5 replay tests have been read; concrete gaps remain inventoried below. Proof: the table below.
 
-- F2, grade B: replay coverage is incomplete for the C ABI (27 exported operations), Go pure vector helpers and convergence/error fallback paths. Full inventories and non-replay evidence are below.
-- F3, grade B: all 55 core free-function docs lack local citation provenance and an explicit f32 computation rule; shared binding guides also contain stale or incomplete statements. Units/domains and inherited conventions are assessed below.
+- F2, grade B, OPEN: replay coverage is incomplete for the C ABI (27 exported operations), Go pure vector helpers and convergence/error fallback paths. Full inventories and non-replay evidence are below.
+- F3, grade B, OPEN: all 55 core free-function docs lack local citation provenance and an explicit f32 computation rule; shared binding guides also contain stale or incomplete statements. Units/domains and inherited conventions are assessed below.
 
 ## Statements
 
@@ -76,27 +161,27 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D1.19 | yes | `src/types.rs` Copy derives and public C5 fields; `types::tests::types_are_plain_data`; fresh replay accesses all seven result structs and both Direction variants. |
 | D1.20 | yes | `src/float.rs` private sealed implementations for f32/f64 and C1 members; `src/error.rs` exposes the three variants, Display and core::error::Error; workspace compilation. |
 | D1.21 | yes | `src/lib.rs` re-exports the 28 distinct numerical names; vector functions compile through existing property tests; VERSION is `env!("CARGO_PKG_VERSION")`. |
-| D1.22 | SKIPPED | Core declares no_std and forbids unsafe; gate builds without default features. A complete allocation/dependency/transcendental audit was not performed in this continuation. |
+| D1.22 | yes | Recheck R1: core default/no_std host builds and thumbv7em-none-eabihf build pass in the gate; Cargo.toml has only libm. Read Float implementations: both macro invocations use libm. Production-token scan of every src module finds no allocation or unsafe; lib.rs std token is its conditional feature attribute. |
 | D1.23 | SKIPPED | `check_specs.py` reports all 49 implemented; the apparent kepler panic at src/kepler.rs:519 is inside cfg(test). No complete semantic audit for placeholder returns was performed. |
 | D1.24 | SKIPPED | No permitted upstream inventory is available; no network/source download was attempted. |
-| D2.1 | yes | Fresh O covers every function/component of `anomaly` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
-| D2.2 | yes | Fresh O covers every function/component of `classical` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.1 | yes | Fresh O covers every function/component of `anomaly` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
+| D2.2 | yes | Fresh O covers every function/component of `classical` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.3 | SKIPPED | Existing `tests/conic_point.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
 | D2.4 | SKIPPED | Existing `tests/delaunay.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
-| D2.5 | yes | Fresh O covers every function/component of `equinoctial` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.5 | yes | Fresh O covers every function/component of `equinoctial` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.6 | SKIPPED | Existing `tests/equinoctial_longitude.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
-| D2.7 | yes | Fresh O covers every function/component of `j2` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.7 | yes | Fresh O covers every function/component of `j2` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.8 | SKIPPED | Existing `tests/j2_periods.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
 | D2.9 | SKIPPED | Existing `tests/j2_propagation.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
-| D2.10 | yes | Fresh O covers every function/component of `kepler` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
-| D2.11 | yes | Fresh O covers every function/component of `lambert` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.10 | yes | Fresh O covers every function/component of `kepler` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
+| D2.11 | yes | Fresh O covers every function/component of `lambert` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.12 | SKIPPED | Existing `tests/lambert_bounds.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
 | D2.13 | SKIPPED | Existing `tests/lambert_multi.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
-| D2.14 | yes | Fresh O covers every function/component of `maneuver` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
-| D2.15 | yes | Fresh O covers every function/component of `phasing` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
-| D2.16 | yes | Fresh O covers every function/component of `propagate` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
-| D2.17 | yes | Fresh O covers every function/component of `stumpff` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
-| D2.18 | yes | Fresh O covers every function/component of `time_of_flight` in both precisions; exact coverage assertions in `tests/sverif.rs`. Fresh X unavailable (scipy absent). |
+| D2.14 | yes | Fresh O covers every function/component of `maneuver` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
+| D2.15 | yes | Fresh O covers every function/component of `phasing` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
+| D2.16 | yes | Fresh O covers every function/component of `propagate` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
+| D2.17 | yes | Fresh O covers every function/component of `stumpff` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
+| D2.18 | yes | Fresh O covers every function/component of `time_of_flight` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.19 | yes | Read stable anomaly residuals in src/anomaly.rs and src/kepler.rs, Stumpff series/half-angle branches, universal bracket and stable g in src/propagate.rs, safeguarded Illinois weights in src/lambert.rs, quotient burns/hypot in src/maneuver.rs; these implement C8–C12. |
 | D2.20 | SKIPPED | The reviewed numerical algorithms use T arithmetic. No published f64-coefficient formula was identified; a complete coefficient inventory was not performed. |
 | D3.1 | SKIPPED | The complete extreme matrix over 49 APIs and six vector operations was not generated. Fresh O cases are finite valid inputs; edge tests cover only subsets. |
@@ -129,9 +214,9 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D4.6 | SKIPPED | Existing propagation conservation/round-trip tests provide partial evidence; no independent reconstruction of all four Lagrange coefficients is retained in this continuation. |
 | D4.7 | yes | `tests/classical.rs::round_trips_and_energy`, `circular_equatorial_and_retrograde`; fresh six-field output replay both types. |
 | D4.8 | SKIPPED | `tests/equinoctial.rs::state_round_trips_and_precision`, `classical_round_trips`, `circular_equatorial_and_domain_rules`; no continuity sweep approaching both singular limits. |
-| D4.9 | SKIPPED | Existing conic-point state properties and inverse tests; complete vector-derived flight-path identity was not audited. |
+| D4.9 | yes | Recheck R1: read tests/conic_point.rs::state_property (dot(r,v).atan2(norm(cross(r,v))), state norms), replay_both_precisions and properties_both_precisions (nonnegative inverse). These tests pass for both types in gate default/no_std runs. |
 | D4.10 | SKIPPED | Existing Delaunay replay/properties; complete circular/retrograde action identities not audited. |
-| D4.11 | SKIPPED | Existing longitude inverse/equation tests; all stated lp=0 and turn identities not audited. |
+| D4.11 | yes | Recheck R1: read tests/equinoctial_longitude.rs::properties: mean/true inverse, eccentric equation and lp=0 comparison for both precisions; boundary_properties checks turns and circular reduction. Both corresponding test entry points pass in default/no_std gate runs. |
 | D4.12 | yes | `tests/lambert.rs::angular_momentum_and_energy`, `quarter_circle_and_long_way`; fresh both-direction six-velocity replay. |
 | D4.13 | SKIPPED | `tests/lambert_multi.rs::zero_revolutions_preserve_bits` and endpoint replays exist; independent revolution-count proof not established. |
 | D4.14 | yes | `tests/lambert_bounds.rs::replay_both_precisions` runs properties: energy at minimum-energy time and sign at 0.99/1.01 parabolic time. |
@@ -148,9 +233,8 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D6.2–D6.5 | CHECKED WITH GAPS | Examples and doc-contract inspection below; section headings alone do not establish completeness. Citation and precision statements are missing per function. |
 | D7.1–D7.5 | CHECKED WITH GAPS | Oracle provenance, parity dependence, tolerance rules, missing error cases and skips reviewed below; no new independent oracle generation is claimed. |
 | D7.6, D7.7 | CHECKED | Three new audit tests run below one minute; only report/tests and the required worker note changed. No board access or Petri change. Checklist structure retained. |
-| D7.8 | BLOCKED (environment) | Final full gate exits 1 at the XLL Wine harness: wineserver cannot create `/run/user/1000/wine/server-802-16805ac` (read-only file system). All preceding stages pass; `GATE GREEN` is not reached. |
+| D7.8 | BLOCKED (staging constraint) | Recheck R1: requested run-local TMPDIR/cache gate exits 1 at Octave test_pkg.m (0/1); direct verbose retry reports build_pkg: output directory must be outside the checkout. GATE GREEN is not reached. See R1 validation. |
 
-SVERIF: B 2026-12-06 dcedaabb88be79ab9d5c328b13c6d8511dcb112e
 
 ## Binding replay audit (D5)
 
@@ -357,8 +441,8 @@ Focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif
 Ignored-test check: `cargo test --offline --locked -j 2 --test sverif -- --ignored` runs zero tests (11 filtered out), confirming no ignored SVERIF tests. Gate Go static analysis reports 0 issues.
 
 Final gate rerun (2026-12-06): `nice -n 10 bash tools/gate.sh`, with
-`TMPDIR=/tmp/skybuild-worker-demand-c096a0a423314508b0f9fe9aadf4d3fc/sverif-tmp`,
-`XDG_RUNTIME_DIR=/tmp/skybuild-worker-demand-c096a0a423314508b0f9fe9aadf4d3fc/sverif-runtime`
+`TMPDIR=<run-local temporary directory>`,
+`XDG_RUNTIME_DIR=<run-local runtime directory>`
 and checkout-local `XDG_CACHE_HOME=target/sverif-cache`, exits 1 at the last runtime
 stage. Rust default/no_std, 56 doctests, specs, fixtures, formatting/lints, C,
 Go race tests and cross builds, wasm (11281 rows with equal bits), Python, Perl
@@ -368,10 +452,28 @@ inside the checkout failed Octave package staging; external task-local staging
 resolved that failure. Wine still reports:
 
 ```text
-wineserver: mkdir /run/user/1000/wine/server-802-16805ac: Read-only file system
+wineserver: mkdir <Wine server directory>: Read-only file system
 ```
 
 The private XDG_RUNTIME_DIR did not move Wine's server directory. No protected
 runtime path, gate, source implementation, fixture or plan was changed to bypass
 this check. XLL runtime requires a writable environment; no full-gate success is
 claimed. The report and all three requested audit criteria are complete.
+
+Post-check correction (2026-12-06): the fresh-point audit now annotates its
+optional X descriptor with an explicit protocol instead of `object`. Pyright
+with the isolated oracle interpreter reports zero errors and zero warnings;
+Ruff also passes. The available-X audit again reports 554 retained, zero dropped
+and 106 unavailable evaluations. The focused Rust suite passes 13 tests with
+three ignored witnesses; explicitly running those witnesses reproduces F1–F3
+in 0.01 s. Their grades and the six R2 follow-ups remain applicable.
+Regenerating the fresh oracle output in memory reproduces all 330 stored data
+rows, every column. The prescribed gate command with checkout-local temporary
+and cache directories exits 1 at Octave: `test_pkg.m: 0/1 passed`.
+The other Octave tests pass, including all 11281 replay rows with zero
+differences. Earlier stages pass, including Pyright's separately run check,
+Rust default/no_std, C, Go, wasm, 11305 Python tests and 783 Perl tests.
+This run does not reach the later Excel/XLL stages or `GATE GREEN`; the existing
+staging limitation remains. No gate or protected implementation is changed.
+
+SVERIF: B 2026-12-06 90d7348585da44977daeb88e231c949a289c863d
