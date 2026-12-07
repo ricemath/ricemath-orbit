@@ -8,9 +8,9 @@ from struct import pack, unpack
 from typing import NamedTuple
 
 import pytest
-import ricemath_orbit as orbit
-from ricemath_orbit._errors import ERRORS, check
-from ricemath_orbit._native import ErrorDetail
+import pyrmorbit as orbit
+from pyrmorbit._errors import ERRORS, check
+from pyrmorbit._native import ErrorDetail
 
 # In wasm FUNCTION_NAMES order: Python argument widths, then flat integer positions.
 # Widths group vectors and records without consulting the ctypes implementation.

@@ -6,10 +6,10 @@ from pathlib import Path
 from struct import pack
 
 import pytest
-import ricemath_orbit as orbit
-from ricemath_orbit import _native
-from ricemath_orbit._errors import ERRORS, check
-from ricemath_orbit._functions import build
+import pyrmorbit as orbit
+from pyrmorbit import _native
+from pyrmorbit._errors import ERRORS, check
+from pyrmorbit._functions import build
 from test_part1 import decode
 
 NUMBERS = dict(

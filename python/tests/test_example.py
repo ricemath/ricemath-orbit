@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_orbit as orbit
+import pyrmorbit as orbit
 
 ROOT = Path(__file__).resolve().parents[2]
 

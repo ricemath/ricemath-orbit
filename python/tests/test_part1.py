@@ -11,9 +11,9 @@ from pathlib import Path
 from struct import pack, unpack
 
 import pytest
-import ricemath_orbit as orbit
-from ricemath_orbit import _native
-from ricemath_orbit._errors import ERRORS
+import pyrmorbit as orbit
+from pyrmorbit import _native
+from pyrmorbit._errors import ERRORS
 
 ROOT = Path(__file__).resolve().parents[2]
 # C exports follow the original core dispatch order, then the appended functions.
@@ -72,7 +72,7 @@ def test_core_bits_and_errors(row: list[str]) -> None:
 
 def test_public_contract() -> None:
     """Given the package, when inspected, then stubs, version and coverage agree."""
-    tree = ast.parse((ROOT / "python/ricemath_orbit/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmorbit/__init__.pyi").read_text())
     names = {getattr(n, "name", getattr(n, "id", "")) for n in ast.walk(tree)}
     assert set(orbit.__all__) <= names
     for node in tree.body:
@@ -94,7 +94,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "absent.so"
     with pytest.raises(subprocess.CalledProcessError) as caught:
         subprocess.check_output(
-            [sys.executable, "-c", "import ricemath_orbit"],
+            [sys.executable, "-c", "import pyrmorbit"],
             env=os.environ | {"RICEMATH_ORBIT_LIB": str(missing)},
             stderr=subprocess.STDOUT,
         )
