@@ -2361,7 +2361,7 @@ fn lambert_zero_revolutions<T: Float + core::str::FromStr>() {
         let r1 = [a[0], a[1], a[2]];
         let r2 = [a[3], a[4], a[5]];
         for direction in [Direction::Prograde, Direction::Retrograde] {
-            let base = lambert::lambert(r1, r2, a[6], a[7], direction).unwrap();
+            let base = lambert(r1, r2, a[6], a[7], direction).unwrap();
             for branch in [false, true] {
                 let multi = lambert::lambert_multi(r1, r2, a[6], a[7], direction, 0, branch)
                     .unwrap();
