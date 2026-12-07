@@ -345,6 +345,20 @@ fn fresh_component_coverage() {
     }
 }
 
+fn input_bits(args: &[&str], single: bool) -> Vec<u64> {
+    args.iter()
+        .map(|s| {
+            let value = if single {
+                f64::from(s.parse::<f32>().unwrap())
+            } else {
+                s.parse::<f64>().unwrap()
+            };
+            // Signed zeros denote the same reference input.
+            if value.abs().to_bits() == 0 { 0 } else { value.to_bits() }
+        })
+        .collect()
+}
+
 #[test]
 fn fresh_inputs_do_not_reuse_reference_cases() {
     let mut tables = vec![
@@ -357,52 +371,46 @@ fn fresh_inputs_do_not_reuse_reference_cases() {
             tables.push(std::fs::read_to_string(path).unwrap());
         }
     }
-    let mut existing = Vec::new();
+    let mut existing = std::collections::HashSet::new();
     for table in &tables {
-        let mut columns = Vec::new();
-        for line in table.lines() {
-            if line.starts_with("# function\t") {
-                columns = line.trim_start_matches("# ").split('\t').collect();
-            } else if !line.starts_with('#') {
-                let cells: Vec<_> = line.split('\t').collect();
-                if columns.is_empty() {
-                    columns = cells;
-                    continue;
-                }
-                let mut args: Vec<f64> = columns
-                    .iter()
-                    .zip(&cells)
-                    .filter(|(key, value)| {
-                        key.starts_with('a') && key[1..].parse::<u8>().is_ok() && **value != "-"
-                    })
-                    .map(|(_, value)| value.parse().unwrap())
-                    .collect();
-                if ["departure_delta_v", "rendezvous_phase_angle"].contains(&cells[0]) {
-                    args.truncate(3);
-                }
-                existing.push((cells[0], args));
+        let header = table
+            .lines()
+            .find(|line| line.trim_start_matches("# ").starts_with("function\t"))
+            .unwrap();
+        let end = header
+            .trim_start_matches("# ")
+            .split('\t')
+            .position(|c| c == "error")
+            .unwrap();
+        for line in table
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+        {
+            let cells: Vec<_> = line.split('\t').collect();
+            let count = if ["departure_delta_v", "rendezvous_phase_angle"].contains(&cells[0]) {
+                3
+            } else {
+                end - 2
+            };
+            let args: Vec<_> = cells[2..2 + count]
+                .iter()
+                .copied()
+                .filter(|a| *a != "-")
+                .collect();
+            for single in [false, true] {
+                existing.insert((cells[0], input_bits(&args, single)));
             }
         }
     }
     for row in rows() {
-        let a64: Vec<f64> = row.args.iter().map(|s| s.parse().unwrap()).collect();
-        let a32: Vec<f64> = row
-            .args
-            .iter()
-            .map(|s| f64::from(s.parse::<f32>().unwrap()))
-            .collect();
-        for (name, args) in &existing {
-            if *name == row.function {
-                assert_ne!(args, &a64, "reused f64 input: {name}");
-                let rounded: Vec<f64> = args
-                    .iter()
-                    .map(|a| {
-                        // Parse as f32 to round, without a narrowing cast.
-                        f64::from(a.to_string().parse::<f32>().unwrap())
-                    })
-                    .collect();
-                assert_ne!(rounded, a32, "reused f32 input: {name}");
-            }
+        let args: Vec<_> = row.args.iter().map(String::as_str).collect();
+        for single in [false, true] {
+            assert!(
+                !existing.contains(&(row.function.as_str(), input_bits(&args, single))),
+                "reused input: {} {single} {:?}",
+                row.function,
+                row.args
+            );
         }
     }
 }
