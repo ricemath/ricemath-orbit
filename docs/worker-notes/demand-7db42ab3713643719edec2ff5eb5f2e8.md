@@ -1,0 +1,6 @@
+# Worker notes: ORBIT-PYTHON-PYO3-PYRMORBIT-2 (bloat fix attempt)
+
+Finding: bloat budget, 608 added lines over 400 (functions.rs 335, .pyi 126, parity test 143).
+Plan: shrink python/pyo3/src/functions.rs with a declarative macro table, shrink the
+parity test by reusing helpers from test_pyo3_errors.py / test_replay.py, and keep the
+.pyi stub (owner waived its budget). Then run pytest on python/tests and tools/gate.sh.
