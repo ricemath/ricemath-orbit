@@ -5,3 +5,4 @@ Spec check passes (18 specs, 49 functions); inspected the test-only Kepler panic
 The new audit tests fail as intended against the old report. C replay covers 28 functions; Python/wasm cover 55 through core-generated transport rows. Reading remaining bindings and documentation gaps before updating evidence.
 - 2026-12-07T01:10:27Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-c096a0a423314508b0f9fe9aadf4d3fc.md, tests/sverif.rs.
 Wrote explicit replay gaps for all present binding surfaces and a 55-function documentation assessment. Historical skipped claims now point to qualified evidence; three audit tests cover inventories and the test-only panic.
+Focused verification passes: 11 tests, 0 failures, 0 ignored, 0.02 seconds. Full gate rerun is active; reviewing report precision and metadata claims while it runs.
