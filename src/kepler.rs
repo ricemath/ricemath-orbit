@@ -110,6 +110,11 @@ fn newton<T: Float>(lo: T, hi: T, f: impl Fn(T) -> T, df: impl Fn(T) -> T) -> Re
 /// with `0 <= e < 1`. The output is in radians and preserves complete turns.
 /// Do not pass degrees or use this elliptic solver for `e = 1`.
 ///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/kepler.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` or `"e"` for an input outside its domain;
@@ -175,6 +180,11 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
 /// `e` is finite and greater than 1. The output `H` is dimensionless.
 /// Do not wrap the mean anomaly into one revolution or pass `e = 1`.
 ///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/kepler.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` or `"e"` for an input outside its domain;
@@ -228,6 +238,11 @@ pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
 /// where `q` is periapsis radius, `tp` is periapsis time, and `mu` has units `L^3/t^2`.
 /// The result is in radians. Do not substitute an elliptic mean angle for Barker's `M`.
 ///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/kepler.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` for a value that is not finite.
@@ -261,6 +276,11 @@ pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error> {
 /// `true_anomaly` is finite, in radians, with `|nu| < pi` for the real pi.
 /// `f64::consts::PI` is inside that bound; `f32::consts::PI` is outside it.
 /// Do not pass degrees or the parabolic asymptote; near it the result can overflow.
+///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/kepler.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -309,6 +329,11 @@ pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error> {
 /// For `e < 1`, `M` is in radians and complete turns are preserved; for `e > 1`,
 /// `M` is the dimensionless hyperbolic mean anomaly. The output is in radians.
 /// At `e = 1`, supply Barker's `M = D + D^3 / 3`, not an elliptic mean angle.
+///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/kepler.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -430,6 +455,11 @@ fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
 /// `nu2`. For a parabola or a hyperbola the result may be negative (`nu2` before `nu1`).
 /// Use [`true_at_time`] for the inverse.
 ///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/time_of_flight.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `p` or `mu` not finite and positive, `e` not finite or
@@ -480,6 +510,11 @@ pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, 
 ///
 /// Use it to propagate a position on a conic in time without a state vector. Several periods
 /// in `dt` are fine for an ellipse.
+///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/time_of_flight.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///

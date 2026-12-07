@@ -94,6 +94,11 @@ fn wrap_signed<T: Float>(x: T) -> T {
 /// Do not pass degrees or a longitude with `1 + f cos(l) + g sin(l) <= 0`.
 /// This element set is singular at inclination pi.
 ///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite field, `p <= 0`, or nonfinite
@@ -148,6 +153,11 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
 /// are dimensionless, and longitude `l` is in `[0, 2 pi)` radians.
 /// Do not mix length units. Radial motion and inclination pi have no frame in
 /// this element set; the classical set can represent a nonradial orbit at pi.
+///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -228,6 +238,11 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
 /// Do not pass degrees. The set is singular at true inclination pi: `f64::PI`
 /// lies below pi and is accepted, while `f32::PI` lies above pi and is rejected.
 ///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite field, `p <= 0`, `e < 0`,
@@ -295,6 +310,11 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
 /// Do not pass degrees. Zero `h`, `k` sets the node to zero; zero `f`, `g` sets
 /// periapsis longitude to zero. Classical angles are ill-conditioned near these limits.
 ///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite field or `p <= 0`, checked
@@ -347,6 +367,11 @@ fn longitude_e<T: Float>(f: T, g: T, name: &'static str, angle: T) -> Result<T, 
 /// Converts true to mean longitude through eccentric longitude, in radians.
 /// # Usage
 /// Pass `f = e cos(lp)`, `g = e sin(lp)`, `lp = argp + raan`; output is in `[0, 2 pi)`.
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial_longitude.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite `f`, `g`, invalid `hypot(f, g) >= 1`,
 /// or nonfinite `true_longitude`, checked in that order.
@@ -373,6 +398,11 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 /// # Usage
 /// Uses the inputs and units of [`mean_longitude_from_true`]; output is in `[0, 2 pi)`.
 /// Safeguarded Newton takes at most 100 steps in `[lambda - e, lambda + e]`.
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial_longitude.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] in the same order as [`mean_longitude_from_true`].
 /// Returns [`Error::NoConvergence`] if 100 iterations do not converge.
@@ -422,6 +452,11 @@ pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) ->
 /// Converts mean longitude to true longitude on an ellipse.
 /// # Usage
 /// Uses the inputs and units of [`eccentric_longitude_from_mean`]; output is in `[0, 2 pi)`.
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/equinoctial_longitude.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] in the same order as [`mean_longitude_from_true`].
 /// Returns [`Error::NoConvergence`] if the eccentric longitude solve fails.
