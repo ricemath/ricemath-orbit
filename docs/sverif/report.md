@@ -15,7 +15,7 @@ No source, fixture, oracle module or tolerance changed. Each open finding was re
 | F4 (C) | `cargo test --offline --test sverif -- --ignored` : `core_c3_f32_finite_range_witness` panics at the unwrap with `NoValue { reason: "the result is not a finite value of the type" }`. | OPEN, grade C, test stays ignored |
 | F5 (C) | Same run: `core_near_parabolic_time_integral_witness` fails with time=0.13044565663746335, integral=0.13044565663774801, error=2.8466118351389014e-13. | OPEN, grade C, test stays ignored |
 
-`cargo test --offline --test sverif` passes 31 tests with 4 ignored (F1: `fresh_element_component_coverage`, `recheck_f1_all_spec_functions_have_fresh_points`; F4; F5). Each ignored test names an open finding. Follow-ups: docs/sverif/followups.md (R3 rows).
+`cargo test --offline --test sverif` passes 29 tests with 4 ignored (F1: `fresh_element_component_coverage`, `recheck_f1_all_spec_functions_have_fresh_points`; F4; F5). Each ignored test names an open finding. Follow-ups: docs/sverif/followups.md (R3 rows).
 
 ## C replay repair R2 (2026-12-06)
 
