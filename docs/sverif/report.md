@@ -34,8 +34,9 @@ oracles retain all fields and abort on oracle failure; no failed draw is silentl
 from projected propagated vectors and checks their determinant in both types; it also checks
 consistent length/time rescaling. Existing ignored tests remain unchanged; none is enabled.
 
-Validation: the focused replay initially passed 9 tests (0 failed, 0 ignored, 0.02 seconds).
-Final expanded focused and gate results are recorded below after completion.
+Validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes
+11 tests (0 failed, 0 ignored) in 0.60 seconds, replaying 330 rows in each precision.
+Focused Clippy and Ruff pass. Final gate outcome is recorded below after completion.
 The initial coverage test failed against the old scalar schema before the generator extension.
 
 ## Findings
