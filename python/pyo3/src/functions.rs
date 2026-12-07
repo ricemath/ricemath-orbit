@@ -44,12 +44,10 @@ fn run<T: Send>(
             };
             Err(status_error(py, status_of(&error, names), name, reason))
         }
-        Err(_) => Err(status_error(
-            py,
-            PANIC,
-            "",
-            "the library had an internal error",
-        )),
+        Err(_) => {
+            let reason = "the library had an internal error";
+            Err(status_error(py, PANIC, "", reason))
+        }
     }
 }
 
@@ -59,17 +57,13 @@ trait Real: Element + Copy + Into<f64> + Send {
     fn read(value: &Bound<'_, PyAny>) -> PyResult<Self>;
 }
 
-impl Real for f64 {
-    fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> {
-        value.extract()
-    }
+/// Read a float with `extract`, for each float type.
+macro_rules! real {
+    ($($t:ty)+) => {$(impl Real for $t {
+        fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> { value.extract() }
+    })+};
 }
-
-impl Real for f32 {
-    fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> {
-        value.extract()
-    }
-}
+real!(f64 f32);
 
 /// A 3-vector of a slice input: a C-contiguous buffer of `T` is read through the buffer protocol;
 /// any other object is read as the ctypes layer reads it (each item through `float`). A count
@@ -126,38 +120,19 @@ impl<T: Real> Out for [T; 3] {
     }
 }
 
-impl<T: Real> Out for Hohmann<T> {
-    fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        dataclass(
-            py,
-            "Hohmann",
-            &[self.dv1.into(), self.dv2.into(), self.tof.into()],
-        )
-    }
+/// The result dataclasses: `Out` for each, and the class and field names for `register`.
+macro_rules! results {
+    ($($class:ident: $($field:ident)+;)+) => {
+        $(impl<T: Real> Out for $class<T> {
+            fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+                dataclass(py, stringify!($class), &[$(self.$field.into()),+])
+            }
+        })+
+        /// The class name and the field names of each result dataclass.
+        const RESULTS: &[(&str, &[&str])] = &[$((stringify!($class), &[$(stringify!($field)),+])),+];
+    };
 }
-
-impl<T: Real> Out for BiElliptic<T> {
-    fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        let fields = [
-            self.dv1.into(),
-            self.dv2.into(),
-            self.dv3.into(),
-            self.tof.into(),
-        ];
-        dataclass(py, "BiElliptic", &fields)
-    }
-}
-
-impl<T: Real> Out for J2Rates<T> {
-    fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        let fields = [
-            self.raan_dot.into(),
-            self.argp_dot.into(),
-            self.mean_anomaly_dot.into(),
-        ];
-        dataclass(py, "J2Rates", &fields)
-    }
-}
+results! { Hohmann: dv1 dv2 tof; BiElliptic: dv1 dv2 dv3 tof; J2Rates: raan_dot argp_dot mean_anomaly_dot; }
 
 /// A core call that can fail (a call that cannot fail is wrapped in `Ok`).
 const fn tried<T>(value: Result<T, Error>) -> Result<T, Error> {
@@ -265,11 +240,7 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     kwargs.set_item("frozen", true)?;
     kwargs.set_item("module", "pyrmorbit")?;
     let float = py.import("builtins")?.getattr("float")?;
-    for (class, fields) in [
-        ("Hohmann", &["dv1", "dv2", "tof"][..]),
-        ("BiElliptic", &["dv1", "dv2", "dv3", "tof"][..]),
-        ("J2Rates", &["raan_dot", "argp_dot", "mean_anomaly_dot"][..]),
-    ] {
+    for &(class, fields) in RESULTS {
         let spec: Vec<_> = fields.iter().map(|f| (*f, float.clone())).collect();
         m.add(class, make.call((class, spec), Some(&kwargs))?)?;
     }
