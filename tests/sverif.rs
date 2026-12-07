@@ -360,7 +360,7 @@ fn reported_kepler_panic_is_test_only() {
 }
 
 /// Given the C dispatch and Python table, when compared to core functions,
-/// then the report explicitly names C replay gaps and Python omits none.
+/// then both inventories omit no operation and the report retains unwitnessed errors.
 #[test]
 fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
     let report = include_str!("../docs/sverif/report.md");
@@ -394,8 +394,9 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
             }
         }
     }
-    assert_eq!(gaps, 27);
-    for variant in ["NoConvergence", "Panic", "UnknownError"] {
+    assert_eq!(gaps, 0);
+    assert!(gap_row.contains("None (55, both precisions)"));
+    for variant in ["Panic", "UnknownError"] {
         assert!(
             gap_row.contains(variant),
             "unreported C error gap: {variant}"
@@ -500,7 +501,6 @@ fn recheck_f1_all_spec_functions_have_fresh_points() {
 
 /// Given public core APIs, the C replay must dispatch every operation.
 #[test]
-#[ignore = "SVERIF F2: 27 C operations lack replay dispatch"]
 fn recheck_f2_c_replay_covers_all_core_functions() {
     let dispatch = include_str!("../capi/tests/replay.rs");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
