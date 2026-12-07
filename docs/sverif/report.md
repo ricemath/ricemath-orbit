@@ -12,6 +12,7 @@ No source, fixture, oracle module or tolerance changed. Each open finding was re
 | F1 (B) | `python3 -I tools/sverif/fresh_points.py` (oracle 60 digits) emits fresh O rows for the nine element APIs (classical_to_delaunay, delaunay_to_classical, flight_path_angle, radius_at_true, speed_at_true, true_at_radius and the three longitude APIs). With that output committed, `fresh_element_component_coverage` and `recheck_f1_all_spec_functions_have_fresh_points` pass, but `tools/gate.sh` fails in `wasm/tests/replay.mjs` (TypeError at line 140: the fresh-row shape table has no entry for the new functions). wasm/ is outside this row, so the committed TSV stays at the base and both tests stay ignored. | OPEN, grade B. The SKIPPED statements of the table and the "remaining subsets" of R2 below stay unchecked: D2.3, D2.4, D2.6 (nine element APIs, see above), D1.24 (no permitted upstream inventory), D4.21 (full unit-change matrix), D3.1–D3.21 full crossing matrices, D4.8/D4.10/D4.13 identities, D4.22 full subnormal range. |
 | F2 (B) | C replay stays enabled and passing. D5 table below still lists binding gaps, for example the Excel XLL replay has no error-path witness (`NoConvergence`, `NullPointer`, `Panic`, `UnknownError`) and C `lambert_multi` branch spot tests are f64 only. | OPEN, grade B |
 | F3 (B) | `recheck_f3_function_docs_state_precision_and_provenance` passes (not ignored). But `grep -n -E '^/// # (Citation\|Precision\|Provenance\|Source)' src/*.rs` finds 6 `# Precision and provenance` sections for 55 `pub fn` items in src/. | OPEN, grade B |
+<<<<<<< HEAD
 | F4 (C) | `cargo test --offline --test sverif -- --ignored` : `core_c3_f32_finite_range_witness` panics at the unwrap with `NoValue { reason: "the result is not a finite value of the type" }`. | OPEN, grade C, test stays ignored |
 | F5 (C) | Same run: `core_near_parabolic_time_integral_witness` fails with time=0.13044565663746335, integral=0.13044565663774801, error=2.8466118351389014e-13. Fix row ORBIT-SVERIF-FIX-R3-2 (below): `src/kepler.rs` `time_of_flight` now uses a series in D=tan(nu/2) when 0<\|1−e\|≤1/64. Evidence: `core_near_parabolic_time_integral_witness` runs without `#[ignore]` and passes with its bound unchanged. | CLOSED, test `core_near_parabolic_time_integral_witness` |
 
@@ -27,6 +28,12 @@ dt/dnu=sqrt(p³/mu)/(1+e cos nu)² in D, summed as the binomial series
 sqrt(p³/mu)(2/(1+e)²) Σ (k+1)(−beta D²)^k (D/(2k+1) + D³/(2k+3)); its k=0 term is Barker's equation.
 Other inputs, and e=1 exactly, use the unchanged path. `cargo test --offline` passes with no fixture or
 tolerance change. Follow-ups: docs/sverif/followups.md (R3 rows).
+=======
+| F4 (C) | `cargo test --offline --test sverif core_c3_f32_finite_range_witness` passes, not ignored, bound unchanged (16 f32 epsilon relative to the f64 reference). Fix in `src/stumpff.rs`: the overflow branch evaluates `exp(s) / (2 s^3)` as `e * (e / (-psi s) / 2)` with `e = exp(s / 2)`, and corrects the rounding of `s = sqrt(-psi)` with an exact Dekker product. | CLOSED (2026-12-07), evidence `core_c3_f32_finite_range_witness` |
+| F5 (C) | Same run: `core_near_parabolic_time_integral_witness` fails with time=0.13044565663746335, integral=0.13044565663774801, error=2.8466118351389014e-13. | OPEN, grade C, test stays ignored |
+
+`cargo test --offline --test sverif` passes 30 tests with 3 ignored (F1: `fresh_element_component_coverage`, `recheck_f1_all_spec_functions_have_fresh_points`; F5). F4 is closed. Each ignored test names an open finding. Follow-ups: docs/sverif/followups.md (R3 rows).
+>>>>>>> origin/dev-001
 
 ## C replay repair R2 (2026-12-06)
 
@@ -104,7 +111,7 @@ not the differently normalized mean anomalies of the three conics.
 | D4.21 | Propagation and Hohmann independently change L by 8 and t by 4, hence v by 2 and mu by 32, checking all output fields; plane-change speed scaling also checked. | Full element, Lambert, rate, angle and extension unit-change matrix remains SKIPPED. |
 | D4.22 | `core_vectors_subnormal_to_large_and_signed_zero`: 3:4:5 norms from smallest subnormal through MIN_POSITIVE to MAX/8, add/sub/scale, cross orthogonality and Gram identity; IEEE NaN/infinity/overflow probes, signed-zero norms and bit-preserving zero-dt states. | Every representable subnormal and fixed-operation-order/FMA discriminator matrix remains unswept; no exhaustive-range claim. |
 
-F4, grade C, OPEN: `stumpff_c3(-10570.0_f32)` returns NoValue even though
+F4, grade C, CLOSED 2026-12-07 (evidence: `core_c3_f32_finite_range_witness` passes, not ignored; see the R3 table above). Original finding: `stumpff_c3(-10570.0_f32)` returns NoValue even though
 its result is representable. Independent proof in
 `core_c3_f32_finite_range_witness`: widen that exactly representable input to f64,
 compute s=sqrt(10570), and evaluate (sinh(s)−s)/s³ in f64. The reference is
