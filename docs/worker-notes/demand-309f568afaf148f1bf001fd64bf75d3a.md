@@ -10,3 +10,5 @@ Added J2 critical-inclination, nodal-sum, inverse-base, attainable-rate and secu
 Fresh generation completed: 516 component rows. Both O replays pass unchanged k; initial edge run found f32 pi input rounding and an endpoint property lacking elapsed-time conditioning; correcting those test assumptions.
 Independent phase check needs velocity sensitivity at f32 accuracy; now propagating each stored component condition scale through the period/phase expression and requiring a bound below one quarter turn.
 Added both-direction geometry/energy crossings (near parallel/opposite, vertical), short/long transfers, and existing independent X adapters for all seven additions; protected Lambert X remains untouched.
+Focused tests now use unchanged stored O bounds plus condition-aware independent phase checks; full gate is progressing through builds and language binding stages with external task-local staging.
+- 2026-12-07T03:02:37Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-309f568afaf148f1bf001fd64bf75d3a.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
