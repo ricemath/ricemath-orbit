@@ -20,6 +20,7 @@ import struct
 import sys
 import types
 from collections.abc import Callable
+from typing import Protocol
 
 import mpmath as mp
 import numpy as np
@@ -204,7 +205,13 @@ def scale_of(fn: Callable, args: list[mp.mpf], *, discrete: bool = False) -> tup
     return oracle, scales
 
 
-def available_x(name: str, field: str, args: list[float], fn: object) -> float | None:
+class XAdapter(Protocol):
+    """The optional independent float64 route exposed by an oracle descriptor."""
+
+    x: Callable[..., float | dict[str, float]] | None
+
+
+def available_x(name: str, field: str, args: list[float], fn: XAdapter | None) -> float | None:
     """Call independent float64 adapters; arithmetic failures mean X is unavailable."""
     try:
         if name in {"phasing", "departure_delta_v", "rendezvous_phase_angle"}:
