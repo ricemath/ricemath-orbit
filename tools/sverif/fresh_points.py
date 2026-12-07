@@ -179,6 +179,9 @@ def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]
             d.add(tuple(f32(a) for a in args))
             if row.get("k", "-") != "-":
                 k.setdefault(row["function"], row["k"])
+            if row["function"] in ("departure_delta_v", "rendezvous_phase_angle"):
+                d.add(args[:3])
+                d.add(tuple(f32(a) for a in args[:3]))
     return seen, k
 
 
@@ -189,16 +192,18 @@ def outputs(fn: Callable, args: list[mp.mpf]) -> dict:
 
 
 def scale_of(fn: Callable, args: list[mp.mpf], *, discrete: bool = False) -> tuple[dict, dict]:
-    """Component condition scales, excluding exact revs and fixed parabolic e."""
+    """Component condition scales, excluding only the exact integer revs."""
     oracle = outputs(fn, args)
     scales = {key: abs(value) for key, value in oracle.items()}
     for i, a in enumerate(args):
-        if (discrete and i == 2) or (i == 1 and a == 1):
+        if discrete and i == 2:
             continue
         h = max(abs(a), mp.mpf(1)) * mp.mpf(10) ** -25
         up, dn = args.copy(), args.copy()
         up[i], dn[i] = a + h, a - h
-        upper, lower = outputs(fn, up), outputs(fn, dn)
+        # Conic formulas near e=1 lose digits internally before the derivative division.
+        with mp.workdps(110):
+            upper, lower = outputs(fn, up), outputs(fn, dn)
         for key in oracle:
             scales[key] += abs(a * (upper[key] - lower[key]) / (2 * h))
     return oracle, scales
