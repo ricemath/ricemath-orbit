@@ -1,0 +1,7 @@
+ORBIT-PYTHON-PYO3-PYRMORBIT-2: pyo3 conversions and propagate with C field tables
+
+Add classical_to_state, state_to_classical, equinoctial_to_state,
+state_to_equinoctial, classical_to_equinoctial, equinoctial_to_classical
+and propagate (f64 and f32) to the pyo3 module, with stubs and parity cases.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
