@@ -58,6 +58,12 @@ f64 evaluation remain well below the stated 128-epsilon bound. Near-parabolic
 round-trip discrepancy prompted this independent check; the witness tests time
 itself, rather than attributing all error to one leg of a round trip.
 
+R2 focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`
+passes 21 tests, 5 ignored, in 0.05 seconds; each new test is below five seconds.
+Strict focused Clippy passes with `-D warnings`; rustfmt and diff whitespace checks
+pass. Running each new witness by its exact name with `--ignored --exact` exits
+101 in 0.00 seconds, as expected. All three original ignored witnesses remain.
+
 Both new witnesses failed when first run without ignores. They remain executable
 by filtering each full test name with `--ignored --exact`; no previously ignored
 F1–F3 test was changed.
