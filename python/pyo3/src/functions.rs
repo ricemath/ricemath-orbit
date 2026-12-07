@@ -1,7 +1,5 @@
-//! The public functions of the ctypes package `pyrmorbit`, with the same names, parameter names
-//! and f64 and f32 forms. Each call releases the GIL around the core math (`Python::detach`),
-//! catches a panic, and raises the class and fields that the ctypes layer raises for the same C
-//! status (`capi/src/lib.rs`: `fault_of`, `mapped_fault`, `boundary`).
+//! The public functions of the ctypes package with the same names, parameters and f64/f32 forms;
+//! each releases the GIL (`Python::detach`) and raises the ctypes class for the C status.
 
 use core::convert::identity as tried;
 use core::panic::AssertUnwindSafe;
@@ -16,22 +14,18 @@ use ricemath_orbit::{maneuver as mv, stumpff as st, vector as vc};
 
 use super::{MODULE, PANIC, status_error};
 
-/// The field table of a C call (field name, C argument position): the space-separated `names` at
-/// position `at`, then `rest`.
-fn fields(names: &'static str, at: i32, rest: &[(&'static str, i32)]) -> Vec<(&'static str, i32)> {
-    let names = names.split_whitespace().map(|name| (name, at));
-    names.chain(rest.iter().copied()).collect()
+/// The field table of a C call: each of the space-separated `names` at position 0, then `rest`.
+fn fields(names: &'static str, rest: &[(&'static str, i32)]) -> Vec<(&'static str, i32)> {
+    names.split_whitespace().map(|name| (name, 0)).chain(rest.iter().copied()).collect()
 }
 
-/// Run `call` without the GIL, and map a core error or a panic to the ctypes exception with the
-/// status of `mapped_fault` (an invalid input adds 256 times its C position plus 1 from `table`).
+/// Run `call` without the GIL; map a core error or a panic to the status of `mapped_fault`.
 fn run<T: Send>(
     py: Python<'_>,
     table: &[(&str, i32)],
     call: impl FnOnce() -> Result<T, Error> + Send,
 ) -> PyResult<T> {
-    let outcome = py.detach(|| std::panic::catch_unwind(AssertUnwindSafe(call)));
-    let (status, name, reason) = match outcome {
+    let (status, name, reason) = match py.detach(|| std::panic::catch_unwind(AssertUnwindSafe(call))) {
         Ok(Ok(value)) => return Ok(value),
         Ok(Err(Error::InvalidInput { name, reason })) => {
             let position = table.iter().find_map(|(f, k)| (*f == name).then_some(*k));
@@ -45,34 +39,29 @@ fn run<T: Send>(
     Err(status_error(py, status, name, reason))
 }
 
-/// A float type of the f64 and f32 forms.
+/// A float type of the f64 and f32 forms; `read` rounds a Python float as ctypes does.
 trait Real: Element + Copy + Into<f64> + Send {
-    /// Read a Python float, rounded as ctypes rounds it to this C type.
+    /// Read a Python float as this C type.
     fn read(value: &Bound<'_, PyAny>) -> PyResult<Self>;
 }
 
-/// Read a float with `extract`, for each float type.
-macro_rules! real {
-    ($($t:ty)+) => {$(impl Real for $t {
-        fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> { value.extract() }
-    })+};
+impl Real for f64 {
+    fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> { value.extract() }
 }
-real!(f64 f32);
 
-/// `N` numbers of a slice input: a C-contiguous buffer of `T` is read through the buffer protocol;
-/// any other object is read as the ctypes layer reads it (each item through `float`). A count
-/// other than `N` raises the `ValueError` of the ctypes layer.
+impl Real for f32 {
+    fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> { value.extract() }
+}
+
+/// `N` numbers: a C-contiguous buffer of `T` through the buffer protocol, else each item through
+/// `float` as the ctypes layer reads it; another count raises the ctypes `ValueError`.
 fn vector<T: Real, const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<[T; N]> {
     let py = value.py();
     let items: Vec<T> = match PyBuffer::<T>::get(value) {
         Ok(buffer) if buffer.is_c_contiguous() => buffer.to_vec(py)?,
         _ => {
             let float = py.import("builtins")?.getattr("float")?;
-            let mut items = value.try_iter()?;
-            items.try_fold(Vec::new(), |mut all, item| {
-                all.push(T::read(&float.call1((item?,))?)?);
-                Ok::<_, PyErr>(all)
-            })?
+            value.try_iter()?.map(|item| T::read(&float.call1((item?,))?)).collect::<PyResult<_>>()?
         }
     };
     let message = || format!("expected {N} numbers, got {}", items.len());
@@ -81,15 +70,13 @@ fn vector<T: Real, const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<[T; N]>
 
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
 fn revs_of(revs: &Bound<'_, PyAny>) -> PyResult<u32> {
-    let int = revs.is_instance_of::<PyInt>();
-    let value = int.then(|| revs.extract().ok()).flatten();
-    let error = || PyValueError::new_err("revs must be an integer in uint32_t range");
-    value.ok_or_else(error)
+    let value = revs.is_instance_of::<PyInt>().then(|| revs.extract().ok()).flatten();
+    value.ok_or_else(|| PyValueError::new_err("revs must be an integer in uint32_t range"))
 }
 
-/// A core result as the Python value of the ctypes layer.
+/// A core result as the Python value of the ctypes layer: a float, a tuple or a dataclass.
 trait Out {
-    /// Convert to a float, a tuple of floats (`flatten`) or a result dataclass.
+    /// Convert to the Python value.
     fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>>;
 }
 
@@ -101,49 +88,39 @@ impl<T: Real> Out for T {
 
 impl<T: Real, const N: usize> Out for [T; N] {
     fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        let items = PyTuple::new(py, self.map(Into::<f64>::into))?;
-        Ok(items.into_any().unbind())
+        Ok(PyTuple::new(py, self.map(Into::<f64>::into))?.into_any().unbind())
     }
 }
 
-/// A C structure input or output as its six numbers in field order (`build`, `flatten`).
-trait Packed<T: Real>: Sized {
+/// A C structure as its six numbers in field order (`build`, `flatten` of the ctypes layer).
+trait Packed<T: Real> {
     /// Make the value from the numbers in field order.
     fn unpack(x: [T; 6]) -> Self;
-    /// List the numbers in field order.
-    fn pack(self) -> [T; 6];
 }
 
-impl<T: Real> Packed<T> for State<T> {
-    fn unpack([a, b, c, d, e, f]: [T; 6]) -> Self {
-        let (r, v) = ([a, b, c], [d, e, f]);
-        Self { r, v }
-    }
-    fn pack(self) -> [T; 6] {
-        let ([a, b, c], [d, e, f]) = (self.r, self.v);
-        [a, b, c, d, e, f]
-    }
-}
-
-/// `Packed` for an element set of six scalar fields.
+/// `Packed` and `Out` (the `flatten` tuple) for each structure, by its six field expressions.
 macro_rules! packed {
-    ($($class:ident: $($field:ident)+;)+) => {$(impl<T: Real> Packed<T> for $class<T> {
-        fn unpack([$($field),+]: [T; 6]) -> Self { Self { $($field),+ } }
-        fn pack(self) -> [T; 6] { [$(self.$field),+] }
-    })+};
+    ($($class:ident { $($field:ident: $get:expr),+ } [$($x:ident)+];)+) => {$(
+        impl<T: Real> Packed<T> for $class<T> {
+            fn unpack([$($x),+]: [T; 6]) -> Self { Self { $($field: $get),+ } }
+        }
+        impl<T: Real> Out for $class<T> {
+            fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+                let $class { $($field),+ } = self;
+                packed!(@flat $class $($field)+).out(py)
+            }
+        }
+    )+};
+    (@flat State $r:ident $v:ident) => { [$r[0], $r[1], $r[2], $v[0], $v[1], $v[2]] };
+    (@flat $class:ident $($field:ident)+) => { [$($field),+] };
 }
-packed! { Classical: p e i raan argp nu; Equinoctial: p f g h k l; }
-
-/// `Out` for each `Packed` structure: the tuple of `flatten`.
-macro_rules! packed_out {
-    ($($class:ident)+) => {$(impl<T: Real> Out for $class<T> {
-        fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> { self.pack().out(py) }
-    })+};
+packed! {
+    State { r: [a, b, c], v: [d, e, f] } [a b c d e f];
+    Classical { p: p, e: e, i: i, raan: raan, argp: argp, nu: nu } [p e i raan argp nu];
+    Equinoctial { p: p, f: f, g: g, h: h, k: k, l: l } [p f g h k l];
 }
-packed_out!(State Classical Equinoctial);
 
-/// The frozen result dataclasses of the module: `Out` for each, and the class and field names for
-/// `register`.
+/// The frozen result dataclasses: `Out` for each, and the class and field names for `register`.
 macro_rules! results {
     ($($class:ident: $($field:ident)+;)+) => {
         $(impl<T: Real> Out for $class<T> {
@@ -158,19 +135,15 @@ macro_rules! results {
 }
 results! { Hohmann: dv1 dv2 tof; BiElliptic: dv1 dv2 dv3 tof; J2Rates: raan_dot argp_dot mean_anomaly_dot; }
 
-/// The Python parameter type of an argument kind: `num`, `vec`, `pack` (slice inputs) or `revs`.
-macro_rules! param {
-    (num, $t:ident) => { $t };
-    ($kind:ident, $t:ident) => { &Bound<'_, PyAny> };
-}
-
-/// The core value of an argument of a kind.
+/// The Python parameter type and the core value of an argument kind (`num`, `vec`, `pack`, `revs`).
 #[rustfmt::skip]
-macro_rules! convert {
-    (num, $t:ident, $arg:ident) => { $arg };
-    (vec, $t:ident, $arg:ident) => { vector::<$t, 3>($arg)? };
-    (pack, $t:ident, $arg:ident) => { Packed::unpack(vector::<$t, 6>($arg)?) };
-    (revs, $t:ident, $arg:ident) => { revs_of($arg)? };
+macro_rules! arg {
+    (type num, $t:ident) => { $t };
+    (type $kind:ident, $t:ident) => { &Bound<'_, PyAny> };
+    (num, $t:ident, $a:ident) => { $a };
+    (vec, $t:ident, $a:ident) => { vector::<$t, 3>($a)? };
+    (pack, $t:ident, $a:ident) => { Packed::unpack(vector::<$t, 6>($a)?) };
+    (revs, $t:ident, $a:ident) => { revs_of($a)? };
 }
 
 /// Each row: `Ok` (cannot fail) or `tried`, f64 name, f32 name, core path, the arguments in C
@@ -193,8 +166,8 @@ macro_rules! functions {
     (@one $wrap:ident $name:ident $t:ident $core:path => ($($arg:ident $kind:ident),+) $table:expr) => {
         #[doc = concat!("Compute `", stringify!($name), "`; raises `OrbitError` on C failure.")]
         #[pyfunction]
-        fn $name(py: Python<'_>, $($arg: param!($kind, $t)),+) -> PyResult<Py<PyAny>> {
-            $(let $arg = convert!($kind, $t, $arg);)+
+        fn $name(py: Python<'_>, $($arg: arg!(type $kind, $t)),+) -> PyResult<Py<PyAny>> {
+            $(let $arg = arg!($kind, $t, $arg);)+
             let table: Vec<(&str, i32)> = $table;
             run(py, &table, move || $wrap($core($($arg),+)))?.out(py)
         }
@@ -243,16 +216,16 @@ functions! {
     Ok dot dot_f32 vc::dot => (a vec, b vec);
     Ok cross cross_f32 vc::cross => (a vec, b vec);
     Ok norm norm_f32 vc::norm => (a vec);
-    tried classical_to_state classical_to_state_f32 ricemath_orbit::classical_to_state => (elements pack, mu num) @ fields("p e i raan argp nu", 0, &[("mu", 1)]);
-    tried state_to_classical state_to_classical_f32 ricemath_orbit::state_to_classical => (state pack, mu num) @ fields("r v", 0, &[("mu", 1)]);
-    tried equinoctial_to_state equinoctial_to_state_f32 eq::equinoctial_to_state => (elements pack, mu num) @ fields("p f g h k l", 0, &[("mu", 1)]);
-    tried state_to_equinoctial state_to_equinoctial_f32 eq::state_to_equinoctial => (state pack, mu num) @ fields("r v", 0, &[("mu", 1)]);
-    tried classical_to_equinoctial classical_to_equinoctial_f32 eq::classical_to_equinoctial => (elements pack) @ fields("p e i raan argp nu", 0, &[("mu", 1)]);
-    tried equinoctial_to_classical equinoctial_to_classical_f32 eq::equinoctial_to_classical => (elements pack) @ fields("p f g h k l", 0, &[("mu", 1)]);
-    tried propagate propagate_f32 ricemath_orbit::propagate => (state pack, dt num, mu num) @ fields("r v", 0, &[("dt", 1), ("mu", 2)]);
+    tried classical_to_state classical_to_state_f32 ricemath_orbit::classical_to_state => (elements pack, mu num) @ fields("p e i raan argp nu", &[("mu", 1)]);
+    tried state_to_classical state_to_classical_f32 ricemath_orbit::state_to_classical => (state pack, mu num) @ fields("r v", &[("mu", 1)]);
+    tried equinoctial_to_state equinoctial_to_state_f32 eq::equinoctial_to_state => (elements pack, mu num) @ fields("p f g h k l", &[("mu", 1)]);
+    tried state_to_equinoctial state_to_equinoctial_f32 eq::state_to_equinoctial => (state pack, mu num) @ fields("r v", &[("mu", 1)]);
+    tried classical_to_equinoctial classical_to_equinoctial_f32 eq::classical_to_equinoctial => (elements pack) @ fields("p e i raan argp nu", &[("mu", 1)]);
+    tried equinoctial_to_classical equinoctial_to_classical_f32 eq::equinoctial_to_classical => (elements pack) @ fields("p f g h k l", &[("mu", 1)]);
+    tried propagate propagate_f32 ricemath_orbit::propagate => (state pack, dt num, mu num) @ fields("r v", &[("dt", 1), ("mu", 2)]);
 }
 
-/// Add the public functions and the result dataclasses to the module.
+/// Add the public functions and the frozen result dataclasses to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let make = py.import("dataclasses")?.getattr("make_dataclass")?;
