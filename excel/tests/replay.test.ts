@@ -144,6 +144,9 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
     state_to_equinoctial: ["p", "f", "g", "h", "k", "l"],
     classical_to_equinoctial: ["p", "f", "g", "h", "k", "l"],
     lambert: ["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"],
+    lambert_multi: ["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"],
+    lambert_min_energy: ["semi_major_axis", "tof"],
+    propagate_j2_secular: ["p", "e", "i", "raan", "argp", "nu"],
     hohmann: ["dv1", "dv2", "tof"],
     phasing: ["dv1", "dv2", "tof"],
     bielliptic: ["dv1", "dv2", "dv3", "tof"],
@@ -160,10 +163,14 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
     const name = row.function;
     const variant = row.variant;
     assert.ok(name && variant);
-    const values = Array.from({ length: 8 }, (_, i) => row[`a${String(i + 1)}`])
-      .filter((cell) => cell !== "-")
+    const values = Array.from({ length: 10 }, (_, i) => row[`a${String(i + 1)}`])
+      .filter((cell): cell is string => cell !== undefined && cell !== "-")
       .map(Number);
-    if (name === "lambert") values.push(variant.startsWith("retrograde/") ? 1 : 0);
+    if (name.startsWith("lambert")) {
+      const [direction, revs, branch] = (variant.split("/")[0] ?? "").split(":");
+      values.push(direction === "retrograde" ? 1 : 0);
+      if (name === "lambert_multi") values.push(Number(revs), branch === "right" ? 1 : 0);
+    }
     const fn = bindings[name];
     assert.ok(fn);
     const result = fn(...argumentsFor(name, values));
