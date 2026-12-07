@@ -110,6 +110,16 @@ fn newton<T: Float>(lo: T, hi: T, f: impl Fn(T) -> T, df: impl Fn(T) -> T) -> Re
 /// with `0 <= e < 1`. The output is in radians and preserves complete turns.
 /// Do not pass degrees or use this elliptic solver for `e = 1`.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/kepler.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` or `"e"` for an input outside its domain;
@@ -175,6 +185,16 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
 /// `e` is finite and greater than 1. The output `H` is dimensionless.
 /// Do not wrap the mean anomaly into one revolution or pass `e = 1`.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/kepler.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` or `"e"` for an input outside its domain;
@@ -228,6 +248,16 @@ pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
 /// where `q` is periapsis radius, `tp` is periapsis time, and `mu` has units `L^3/t^2`.
 /// The result is in radians. Do not substitute an elliptic mean angle for Barker's `M`.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/kepler.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean_anomaly"` for a value that is not finite.
@@ -261,6 +291,16 @@ pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error> {
 /// `true_anomaly` is finite, in radians, with `|nu| < pi` for the real pi.
 /// `f64::consts::PI` is inside that bound; `f32::consts::PI` is outside it.
 /// Do not pass degrees or the parabolic asymptote; near it the result can overflow.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/kepler.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///
@@ -309,6 +349,16 @@ pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error> {
 /// For `e < 1`, `M` is in radians and complete turns are preserved; for `e > 1`,
 /// `M` is the dimensionless hyperbolic mean anomaly. The output is in radians.
 /// At `e = 1`, supply Barker's `M = D + D^3 / 3`, not an elliptic mean angle.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/kepler.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///
@@ -389,6 +439,16 @@ fn mean_and_motion<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<(T, T), Error> 
 /// `nu2`. For a parabola or a hyperbola the result may be negative (`nu2` before `nu1`).
 /// Use [`true_at_time`] for the inverse.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/time_of_flight.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `p` or `mu` not finite and positive, `e` not finite or
@@ -433,6 +493,16 @@ pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, 
 ///
 /// Use it to propagate a position on a conic in time without a state vector. Several periods
 /// in `dt` are fine for an ellipse.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/time_of_flight.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///

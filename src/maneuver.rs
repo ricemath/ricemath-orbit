@@ -85,6 +85,16 @@ fn half_period<T: Float>(a: T, mu: T) -> T {
 /// Use radii from the central body, not altitudes. Burns are signed velocity changes:
 /// a downward transfer has negative burns; sum their magnitudes for a fuel budget.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/maneuver.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"r1"`, `"r2"` or `"mu"` when that argument is not finite and
@@ -143,6 +153,16 @@ pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
 /// `rb >= max(r1, r2)`; `mu` is finite and positive in `L^3/t^2`.
 /// Burns are signed changes in `L/t`, and total flight time is in `t`.
 /// Use radii, not altitudes, and sum burn magnitudes rather than signed burns.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/maneuver.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///
@@ -206,6 +226,16 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
 /// Do not pass degrees. `f32::consts::PI` exceeds the bound and is rejected;
 /// use a smaller representable angle or `f64` at that endpoint.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/maneuver.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"v"` when `v` is not finite and at least 0, or `"angle"` when
@@ -246,6 +276,16 @@ pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
 /// bounded by the `f64` value of pi. Do not pass degrees or signed burns as speeds.
 /// `f32::consts::PI` exceeds the bound; use a smaller angle or `f64` there.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/maneuver.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"v1"` or `"v2"` when that speed is not finite and at least 0, or
@@ -282,6 +322,16 @@ pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Erro
 /// Supply positive circular-orbit radius `r`, nonnegative excess speed `v_inf`,
 /// and positive gravitational parameter `mu`. Use consistent length and time
 /// units; the returned burn magnitude has the same speed unit as `v_inf`.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/phasing.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///
@@ -324,6 +374,16 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
 /// positive revolution count `revs`, and positive gravitational parameter `mu`.
 /// Use consistent length and time units. The result holds the two burn magnitudes
 /// and total flight time.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/phasing.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///
@@ -386,6 +446,16 @@ pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>,
 /// Supply positive departure and target radii `r1` and `r2` in one length unit,
 /// with positive `mu` in matching length and time units. The returned angle is
 /// the target's initial lead in radians for the transfer computed by [`hohmann`].
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/phasing.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///

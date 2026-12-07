@@ -261,6 +261,16 @@ impl<T: Float> TimeEquation<T> {
 /// Returned velocities are in `L/t`; `direction` selects angular momentum about z.
 /// Do not mix length units or supply collinear endpoints, even opposite ones.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/lambert.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `r1`, `r2`, `tof`, or `mu`, checked in order;
@@ -306,6 +316,16 @@ pub fn lambert<T: Float>(
 /// positive `mu` in the corresponding length and time units. Select the direction,
 /// number of complete revolutions, and root branch. Returned velocities use the
 /// same length unit per time unit.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/lambert_multi.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///
@@ -461,6 +481,16 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
 /// # Usage
 /// Returns `(a_m, t_m)` in `L, t` for positions in `L`, positive `mu` in `L^3/t^2`.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/lambert_bounds.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 /// [`Error::InvalidInput`] for invalid positions then `mu`, in argument order;
 /// [`Error::NoValue`] for collinear endpoints or unrepresentable values.
@@ -500,6 +530,16 @@ pub fn lambert_min_energy<T: Float>(
 ///
 /// # Usage
 /// Returns time in `t` for positions in `L`, positive `mu` in `L^3/t^2`.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/lambert_bounds.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] for invalid positions then `mu`, in argument order;

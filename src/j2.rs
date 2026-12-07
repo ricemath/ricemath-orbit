@@ -72,6 +72,16 @@ fn factors<T: Float>(a: T, e: T, mu: T, j2: T, r_eq: T) -> (T, T, T) {
 /// Use semi-major axis `a`, not semi-latus rectum; keep lengths consistent.
 /// `f32::PI` rounds above mathematical pi and is rejected as an inclination.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/j2.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an input outside its domain. The name is the first failing
@@ -126,6 +136,16 @@ pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2R
 /// Zero `J2` cannot fix an inclination, and rates with `|raan_dot / K| > 1`
 /// are unattainable, where `K` is the factor in [`j2_rates`].
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/j2.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an input outside its domain. The name is the first failing
@@ -179,6 +199,16 @@ pub fn sun_synchronous_inclination<T: Float>(
 /// Inputs and units are those of [`j2_rates`]. The result is in the time unit of `mu`.
 /// With `j2 = 0` it is the Kepler period.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/j2_periods.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an input outside its domain; the name is the first failing
@@ -217,6 +247,16 @@ pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result
 /// Inputs and units are those of [`j2_rates`]. The result is in the time unit of `mu`.
 /// It is not defined at the critical inclination, where the rotation is 0.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/j2_periods.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an input outside its domain; the name is the first failing
@@ -252,6 +292,16 @@ pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Resu
 /// `raan_dot = -3/2 n j2 (r_eq / p)^2 cos i` the axis is
 /// `(-3/2 sqrt(mu) j2 r_eq^2 cos i / ((1 - e^2)^2 raan_dot))^(2/7)`.
 /// Units are those of [`j2_rates`]; `raan_dot` is in radians per `t`.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/j2_periods.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///

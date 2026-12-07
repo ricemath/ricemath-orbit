@@ -199,6 +199,16 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
 /// Use consistent length units and the position/velocity dot product for `rv0`,
 /// not the radial speed alone.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/propagate.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first bad argument (order `r0`, `rv0`, `alpha`, `dt`,
@@ -290,6 +300,16 @@ fn new_state<T: Float>(state: State<T>, r0: T, mu: T, dt: T) -> Result<State<T>,
 /// `mu` is finite and positive in `L^3/t^2`. The output uses the same units.
 /// Do not mix position and velocity length units or start at the zero radius.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/propagate.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite position or velocity components, a zero
@@ -336,6 +356,16 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 /// signed `dt` in `t`, and angles in radians. All inputs are finite, `e` in `[0,1)`,
 /// `i` in `[0,pi]`; `j2` may have either sign. `f32::PI` exceeds the inclination limit.
 /// Keeps `p,e,i`; returns node/periapsis in `[0,2pi)` and true anomaly in `(-pi,pi]`.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/j2_propagation.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///

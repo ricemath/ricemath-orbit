@@ -17,6 +17,16 @@ use crate::float::Float;
 /// Common mistake: adding a velocity (`L / t`) to a position without first using [`scale`]
 /// to multiply it by a time.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the vector identity is elementary and no text source
+/// was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Examples
 ///
 /// ```
@@ -47,6 +57,16 @@ pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 /// There is no range check: `NaN` and infinite parts follow the float arithmetic.
 /// Nearly equal inputs lose relative precision; prefer `f64` over `f32` then.
 /// Common mistake: swapping the arguments, which reverses the sign (use `sub(new, old)`).
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the vector identity is elementary and no text source
+/// was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Examples
 ///
@@ -79,6 +99,16 @@ pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 /// There is no range check; a product too large for the type becomes infinite, sooner in `f32`.
 /// Common mistake: a time `s` in a unit other than the time unit of the velocity.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the vector identity is elementary and no text source
+/// was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Examples
 ///
 /// ```
@@ -108,6 +138,16 @@ pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3] {
 /// There is no scaling: large or small parts can overflow or underflow, sooner in `f32`.
 /// Common mistakes: reading the result as a cosine without dividing by both norms; testing a
 /// rounded result for exact zero.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the vector identity is elementary and no text source
+/// was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Examples
 ///
@@ -139,6 +179,16 @@ pub fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
 /// Parallel inputs give a zero vector in exact arithmetic, so no direction is defined.
 /// Nearly parallel inputs lose relative precision; prefer `f64` over `f32` then.
 /// Common mistake: swapping the arguments, which reverses the sign (`v x r` is not `r x v`).
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the vector identity is elementary and no text source
+/// was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Examples
 ///
@@ -173,6 +223,16 @@ pub fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 /// Any parts are accepted; a `NaN` part gives `NaN`, even beside an infinite part.
 /// `f32` and `f64` both work, but a length above the largest value of the type is infinite.
 /// Common mistake: using a zero length as a divisor to make a unit vector.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the vector identity is elementary and no text source
+/// was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Examples
 ///

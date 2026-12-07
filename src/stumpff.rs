@@ -49,6 +49,16 @@ fn series<T: Float>(psi: T, first: u16) -> T {
 /// Large negative inputs overflow: below about `-5.24e5` for `f64` or `-9.7e3`
 /// for `f32`. Prefer `f64` when that larger negative range is needed.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/stumpff.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"psi"` when `psi` is not finite; [`Error::NoValue`] when the result
@@ -94,6 +104,16 @@ pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error> {
 /// Do not evaluate the closed form by division at zero; the function uses its limit.
 /// Large negative inputs overflow sooner with `f32` than with `f64`;
 /// prefer `f64` for a wider negative range, and handle overflow in either type.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
+/// value is widened; an input range check may compare an exact `f64` copy of an
+/// input (for example an angle against pi).
+/// read: none; the relation is derived from the mathematics in
+/// `spec/stumpff.yaml` and no text source was read.
+/// locator: missing; no citation locator was read.
 ///
 /// # Errors
 ///
