@@ -18,8 +18,7 @@ PENDING_BASE |= {"propagate", "propagate_j2_secular", "classical_to_state", "sta
 PENDING_BASE |= {"classical_to_delaunay", "delaunay_to_classical", "equinoctial_to_state"}
 PENDING_BASE |= {"state_to_equinoctial", "classical_to_equinoctial", "equinoctial_to_classical"}
 PENDING = PENDING_BASE | {name + "_f32" for name in PENDING_BASE}
-FUNCTIONS = [n for n in pyrmorbit.__all__ if inspect.isfunction(getattr(pyrmorbit, n))]
-FUNCTIONS = [n for n in FUNCTIONS if n not in PENDING]
+FUNCTIONS = [n for n in pyrmorbit.__all__ if n not in PENDING and n.islower()]
 SUFFIX = pytest.mark.parametrize("suffix", ["", "_f32"])
 
 

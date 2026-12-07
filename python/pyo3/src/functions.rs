@@ -134,10 +134,8 @@ macro_rules! results {
 }
 results! { Hohmann: dv1 dv2 tof; BiElliptic: dv1 dv2 dv3 tof; J2Rates: raan_dot argp_dot mean_anomaly_dot; }
 
-/// A core call that can fail (a call that cannot fail is wrapped in `Ok`).
-const fn tried<T>(value: Result<T, Error>) -> Result<T, Error> {
-    value
-}
+/// A core call that can fail is passed as is (`tried`); a call that cannot fail is wrapped in `Ok`.
+use core::convert::identity as tried;
 
 /// The Python parameter type of an argument kind: `num`, `vec` (slice input) or `revs`.
 macro_rules! param {
