@@ -209,8 +209,11 @@ sub compare_row {
 sub fresh_component {
     my ( $result, $field ) = @_;
     return $result if $field eq '-';
-    return $result->{$field} if $field !~ /\A(.+)_([xyz])\z/xms;
-    return $result->{$1}[ index 'xyz', $2 ];
+    if ( $field =~ /\A(.+)_([xyz])\z/xms ) {
+        my ( $name, $axis ) = ( $1, $2 );
+        return $result->{$name}[ index 'xyz', $axis ];
+    }
+    return $result->{$field};
 }
 
 sub fresh_row {
