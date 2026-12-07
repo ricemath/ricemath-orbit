@@ -3,3 +3,4 @@ Read repository rules and existing verification evidence before changing the rep
 Limit substantive changes to the report and verification tests; run focused checks and the declared gate.
 Spec check passes (18 specs, 49 functions); inspected the test-only Kepler panic and started the full gate. Added audit regression tests before report changes.
 The new audit tests fail as intended against the old report. C replay covers 28 functions; Python/wasm cover 55 through core-generated transport rows. Reading remaining bindings and documentation gaps before updating evidence.
+- 2026-12-07T01:10:27Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-c096a0a423314508b0f9fe9aadf4d3fc.md, tests/sverif.rs.
