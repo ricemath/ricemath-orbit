@@ -36,6 +36,7 @@ if importlib.util.find_spec("scipy") is None:
         sys.modules[_n] = types.ModuleType(_n)
     vars(sys.modules["scipy"]).update(integrate=sys.modules["scipy.integrate"],
                                       optimize=sys.modules["scipy.optimize"])
+    vars(sys.modules["scipy.optimize"]).update(brentq=None)
 else:
     SCIPY = importlib.import_module("scipy").__version__
 
@@ -78,6 +79,9 @@ MU = ((0.8, 1.3),)
 BODY = ((0.8, 1.3), (0.0005, 0.002), (0.3, 0.6))
 PHASING = importlib.import_module("gen_phasing")
 FLIGHT = importlib.import_module("gen_time_of_flight")
+CONIC = importlib.import_module("gen_conic_point")
+DELAUNAY = importlib.import_module("gen_delaunay")
+LONGITUDE = importlib.import_module("gen_equinoctial_longitude")
 
 
 def elements(names: tuple, args: tuple) -> dict:
@@ -141,6 +145,31 @@ for _prograde in (True, False):
           (0.3, 0.7), (0.8, 3.0), *MU)])
 
 
+def named(fields: tuple, values: tuple) -> dict:
+    """Name a tuple of oracle components."""
+    return dict(zip(fields, values, strict=True))
+
+
+# Conic points, Delaunay variables and equinoctial longitudes: fresh O for the nine APIs.
+# Ranges stay inside the open domain (0 < e < 1, r between the apsides, |H| < G <= L).
+_P, _E, _NU = (0.9, 1.1), (0.3, 0.6), (0.1, 3.0)
+FUNCS.update({
+    "flight_path_angle": (lambda *a: CONIC.oracle(0, list(a)), [(_E, _NU), ((0.05, 0.3), (-3.0, -0.1))]),
+    "radius_at_true": (lambda *a: CONIC.oracle(1, [*a, 1]), [(_P, _E, _NU), (_P, _E, (-3.0, -0.1))]),
+    "speed_at_true": (lambda *a: CONIC.oracle(2, list(a)), [(_P, _E, _NU, *MU), (_P, _E, (-3.0, -0.1), *MU)]),
+    "true_at_radius": (lambda *a: CONIC.oracle(3, [*a, 1]), [(_P, _E, (0.9, 1.2))]),
+    "classical_to_delaunay": (
+        lambda *a: named(DELAUNAY.FIELDS[0], DELAUNAY.forward(list(a))),
+        [((0.8, 3.0), (0.1, 0.85), (0.2, 2.8), (0.2, 5.8), (0.2, 5.8), _NU, *MU)]),
+    "delaunay_to_classical": (
+        lambda *a: named(DELAUNAY.FIELDS[1], DELAUNAY.inverse(list(a))),
+        [((1.0, 1.5), (0.5, 0.9), (-0.4, 0.4), _NU, (0.2, 5.8), (0.2, 5.8), *MU)]),
+})
+for _name in LONGITUDE.FUNCTIONS:
+    FUNCS[_name] = (lambda *a, name=_name: LONGITUDE.oracle(name, list(a)),
+                    [((-0.5, 0.5), (-0.5, 0.5), (0.1, 6.2)), ((-1e-6, 1e-6), (-1e-6, 1e-6), (0.1, 6.2))])
+
+
 def f32(x: float) -> float:
     """Round a float to float32 and back."""
     try:
@@ -168,8 +197,8 @@ def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]
                 cols = f
                 continue
             row = dict(zip(cols, f, strict=True))
-            args = tuple(float(row[c]) for c in cols
-                         if c[0] == "a" and c[1:].isdigit() and row[c] != "-")
+            args = tuple(float(row[c]) for c in cols[cols.index("function") + 1:cols.index("error")]
+                         if c != "variant" and row[c] != "-")
             d = seen.setdefault(row["function"], set())
             d.add(args)
             d.add(tuple(f32(a) for a in args))
