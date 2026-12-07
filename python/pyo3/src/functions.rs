@@ -83,11 +83,10 @@ fn vector<T: Real, const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<[T; N]>
 
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
 fn revs_of(revs: &Bound<'_, PyAny>) -> PyResult<u32> {
-    let value = revs.is_instance_of::<PyInt>().then(|| revs.extract().ok());
-    let message = "revs must be an integer in uint32_t range";
-    value
-        .flatten()
-        .ok_or_else(|| PyValueError::new_err(message))
+    let int = revs.is_instance_of::<PyInt>();
+    let value = int.then(|| revs.extract().ok()).flatten();
+    let error = || PyValueError::new_err("revs must be an integer in uint32_t range");
+    value.ok_or_else(error)
 }
 
 /// A core result as the Python value of the ctypes layer.
