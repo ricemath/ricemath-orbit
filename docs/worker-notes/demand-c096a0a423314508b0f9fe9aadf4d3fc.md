@@ -16,3 +16,4 @@ Full gate stopped at Octave test_pkg with staging inside the checkout; Octave re
 Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
 Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
 Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
+Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
