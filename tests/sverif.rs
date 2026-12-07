@@ -354,7 +354,11 @@ fn input_bits(args: &[&str], single: bool) -> Vec<u64> {
                 s.parse::<f64>().unwrap()
             };
             // Signed zeros denote the same reference input.
-            if value.abs().to_bits() == 0 { 0 } else { value.to_bits() }
+            if value.abs().to_bits() == 0 {
+                0
+            } else {
+                value.to_bits()
+            }
         })
         .collect()
 }
@@ -377,26 +381,26 @@ fn fresh_inputs_do_not_reuse_reference_cases() {
             .lines()
             .find(|line| line.trim_start_matches("# ").starts_with("function\t"))
             .unwrap();
-        let end = header
+        let indices: Vec<_> = header
             .trim_start_matches("# ")
             .split('\t')
-            .position(|c| c == "error")
-            .unwrap();
+            .enumerate()
+            .filter(|(_, c)| c.starts_with('a') && c[1..].parse::<u8>().is_ok())
+            .map(|(i, _)| i)
+            .collect();
         for line in table
             .lines()
             .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
         {
             let cells: Vec<_> = line.split('\t').collect();
-            let count = if ["departure_delta_v", "rendezvous_phase_angle"].contains(&cells[0]) {
-                3
-            } else {
-                end - 2
-            };
-            let args: Vec<_> = cells[2..2 + count]
+            let mut args: Vec<_> = indices
                 .iter()
-                .copied()
+                .map(|i| cells[*i])
                 .filter(|a| *a != "-")
                 .collect();
+            if ["departure_delta_v", "rendezvous_phase_angle"].contains(&cells[0]) {
+                args.truncate(3);
+            }
             for single in [false, true] {
                 existing.insert((cells[0], input_bits(&args, single)));
             }
