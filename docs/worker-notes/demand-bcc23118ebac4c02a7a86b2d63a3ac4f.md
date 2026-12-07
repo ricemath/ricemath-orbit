@@ -6,3 +6,4 @@ Read the original-core gaps and contracts; adding paired-precision tests with al
 First focused run exposed an underconditioned hyperbolic inverse assertion and a Stumpff range failure; investigating the mathematical conditioning and overflow proof before classifying defects.
 Propagation determinant/conservation/unit changes and vector subnormal checks pass. Confirmed caller-rounded f32 PI rejection is documented; corrected inverse conditioning. Investigating f32 c3 overflow and near-parabolic time inversion with independent proofs.
 New both-precision element/asymptote/w crossings and scalar tiny-input tests pass. Two independently proved numerical failures retained as ignored F4/F5 witnesses; full gate started without modifying its checks.
+Report now records F4/F5 at grade C, independent proofs and every remaining sampled/global gap. First gate stopped on new test lint; split helpers and made Copy ownership explicit without exceptions, then reran focused checks.
