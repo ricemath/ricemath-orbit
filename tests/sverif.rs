@@ -183,12 +183,19 @@ fn public_function_documentation_audit_is_complete() {
                 let prefix = format!("| `{name}` | ");
                 let row = report.lines().find(|row| row.starts_with(&prefix));
                 let row = row.unwrap_or_else(|| panic!("missing documentation audit: {name}"));
-                assert_eq!(row.split('|').count(), 8, "four assessments and source: {row}");
+                assert_eq!(
+                    row.split('|').count(),
+                    8,
+                    "four assessments and source: {row}"
+                );
                 count += 1;
             }
         }
     }
-    assert_eq!(count, 55, "49 specified numerical functions and six vector helpers");
+    assert_eq!(
+        count, 55,
+        "49 specified numerical functions and six vector helpers"
+    );
 }
 
 /// Given the reported stub, when its source context is inspected, then the
@@ -224,9 +231,15 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
         for line in std::fs::read_to_string(path).unwrap().lines() {
             if let Some(signature) = line.strip_prefix("pub fn ") {
                 let name = signature.split(['<', '(']).next().unwrap();
-                assert!(python.contains(&format!("\"{name}\": ((")), "Python: {name}");
+                assert!(
+                    python.contains(&format!("\"{name}\": ((")),
+                    "Python: {name}"
+                );
                 if !dispatch.contains(&format!("rm_orbit_{name},")) {
-                    assert!(gap_row.contains(&format!("`{name}`")), "unreported C gap: {name}");
+                    assert!(
+                        gap_row.contains(&format!("`{name}`")),
+                        "unreported C gap: {name}"
+                    );
                     gaps += 1;
                 }
             }
@@ -234,6 +247,9 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
     }
     assert_eq!(gaps, 27);
     for variant in ["NoConvergence", "Panic", "UnknownError"] {
-        assert!(gap_row.contains(variant), "unreported C error gap: {variant}");
+        assert!(
+            gap_row.contains(variant),
+            "unreported C error gap: {variant}"
+        );
     }
 }
