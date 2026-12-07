@@ -38,14 +38,16 @@ its result is representable. Independent proof in
 compute s=sqrt(10570), and evaluate (sinh(s)−s)/s³ in f64. The reference is
 finite and below f32::MAX. The implementation instead evaluates exp(s−3 ln s)
 before halving it: the intermediate overflows. The ignored witness requires a
-finite result and the unchanged 16-epsilon relative bound. This is a range loss,
+finite result and the 16-epsilon relative bound. This is a range loss,
 not an unavailable mathematical value. No production correction is authorized.
 
 F5, grade C, OPEN: `time_of_flight(1, 1−sqrt(f64::EPSILON), 0, 0.5, 1)`
 returns approximately 0.13044565663746335; independent time integration gives
 approximately 0.130445656637748. The error is about 2.85e−13, exceeding
-128*eps*reference (about 3.71e−15). The input is well conditioned physically:
-dt/dnu=1/(1+e cos nu)^2 on [0,0.5].
+128*eps*condition_scale (less than 2.3e−14). The input is well conditioned physically:
+dt/dnu=1/(1+e cos nu)^2 on [0,0.5]. The condition scale is bounded by
+5*t + 0.5*dt/dnu at the endpoint: t, p and mu contribute 3*t, and
+the eccentricity contribution is at most 2*t on this interval.
 `core_near_parabolic_time_integral_witness` uses compensated composite Simpson
 with 4096 panels, calling no crate formula for its reference. On this interval
 1+e cos(nu)>1 and its first four derivatives have magnitude ≤1;
