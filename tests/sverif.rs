@@ -163,3 +163,42 @@ fn anomaly_round_trip_elliptic() {
         assert!((e2 - big_e).abs() < 1e-12, "{nu} {e} {e2}");
     }
 }
+
+/// Given public core functions, when the audit is read, then every function has
+/// an explicit units/range/citation/precision assessment in the report.
+#[test]
+fn public_function_documentation_audit_is_complete() {
+    let report = include_str!("../docs/sverif/report.md");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut count = 0;
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let source = std::fs::read_to_string(path).unwrap();
+        for line in source.lines() {
+            if let Some(signature) = line.strip_prefix("pub fn ") {
+                let name = signature.split(['<', '(']).next().unwrap();
+                let prefix = format!("| `{name}` | ");
+                let row = report.lines().find(|row| row.starts_with(&prefix));
+                let row = row.unwrap_or_else(|| panic!("missing documentation audit: {name}"));
+                assert_eq!(row.split('|').count(), 8, "four assessments and source: {row}");
+                count += 1;
+            }
+        }
+    }
+    assert_eq!(count, 55, "49 specified numerical functions and six vector helpers");
+}
+
+/// Given the reported stub, when its source context is inspected, then the
+/// panic belongs to a test module and the report records that distinction.
+#[test]
+fn reported_kepler_panic_is_test_only() {
+    let source = include_str!("../src/kepler.rs");
+    let (_, tests) = source.split_once("#[cfg(test)]\nmod tests {").unwrap();
+    assert_eq!(source.matches("panic!(\"no result\")").count(), 1);
+    assert!(tests.contains("fn newton_step_below_the_bracket_becomes_the_midpoint()"));
+    assert!(tests.contains("panic!(\"no result\")"));
+    assert!(include_str!("../docs/sverif/report.md").contains("panic is inside test code"));
+}
