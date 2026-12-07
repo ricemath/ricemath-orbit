@@ -1,7 +1,10 @@
 //! Compare the exported ABI with the core on all fixture rows and invalid inputs.
 #[cfg(test)]
 mod tests {
-    use core::{ffi::{c_char, CStr}, ptr};
+    use core::{
+        ffi::{CStr, c_char},
+        ptr,
+    };
     use ricemath_orbit::{Error, Float};
     use ricemath_orbit_capi::*;
     use std::collections::BTreeSet;
@@ -65,14 +68,30 @@ mod tests {
         mean_anomaly_dot
     );
     impl<T: Number> Output for [T; 3] {
-        fn marker() -> Self { [T::from(123); 3] }
-        fn bits(self) -> Vec<u64> { self.into_iter().map(Number::bits).collect() }
+        fn marker() -> Self {
+            [T::from(123); 3]
+        }
+        fn bits(self) -> Vec<u64> {
+            self.into_iter().map(Number::bits).collect()
+        }
     }
     impl<T: Number> Output for (T, T) {
-        fn marker() -> Self { (T::from(123), T::from(123)) }
-        fn bits(self) -> Vec<u64> { vec![Number::bits(self.0), Number::bits(self.1)] }
+        fn marker() -> Self {
+            (T::from(123), T::from(123))
+        }
+        fn bits(self) -> Vec<u64> {
+            vec![Number::bits(self.0), Number::bits(self.1)]
+        }
     }
-    output!(ricemath_orbit::classical::Delaunay, big_l, big_g, big_h, l, g, h);
+    output!(
+        ricemath_orbit::classical::Delaunay,
+        big_l,
+        big_g,
+        big_h,
+        l,
+        g,
+        h
+    );
     macro_rules! abi_output {
         ($ty:ty; $($field:ident),+) => {
             impl Output for $ty {
@@ -88,8 +107,12 @@ mod tests {
     macro_rules! vector_output {
         ($ty:ty) => {
             impl Output for $ty {
-                fn marker() -> Self { Self { v: [123.0; 3] } }
-                fn bits(self) -> Vec<u64> { self.v.bits() }
+                fn marker() -> Self {
+                    Self { v: [123.0; 3] }
+                }
+                fn bits(self) -> Vec<u64> {
+                    self.v.bits()
+                }
             }
         };
     }
@@ -229,41 +252,73 @@ mod tests {
         branch: &'a str,
     }
     fn rows(source: &str) -> Vec<Row<'_>> {
-        let header = source.lines().find_map(|line| {
-            let line = line.strip_prefix("# ").unwrap_or(line);
-            line.starts_with("function\t").then_some(line)
-        }).unwrap();
+        let header = source
+            .lines()
+            .find_map(|line| {
+                let line = line.strip_prefix("# ").unwrap_or(line);
+                line.starts_with("function\t").then_some(line)
+            })
+            .unwrap();
         let columns: Vec<_> = header.split('\t').collect();
         let error = columns.iter().position(|c| *c == "error").unwrap();
         let variant = columns.iter().position(|c| *c == "variant");
-        source.lines().filter(|l| !l.is_empty() && !l.starts_with('#') && !l.starts_with("function\t"))
+        source
+            .lines()
+            .filter(|l| !l.is_empty() && !l.starts_with('#') && !l.starts_with("function\t"))
             .map(|line| {
                 let cells: Vec<_> = line.split('\t').collect();
                 Row {
                     function: cells[0],
                     variant: variant.map_or("-", |v| cells[v]),
                     error: cells[error],
-                    args: cells[variant.map_or(1, |v| v + 1)..error].iter()
+                    args: cells[variant.map_or(1, |v| v + 1)..error]
+                        .iter()
                         .zip(&columns[variant.map_or(1, |v| v + 1)..error])
-                        .filter(|(cell, col)| **cell != "-" && !matches!(**col, "direction" | "revs" | "branch")
-                            && !(**col == "tof" && matches!(cells[0], "lambert_min_energy" | "lambert_parabolic_time")))
-                        .flat_map(|(cell, _)| cell.split(',')).collect(),
-                    direction: columns.iter().position(|c| *c == "direction").map(|i| cells[i]),
-                    revs: columns.iter().position(|c| *c == "revs").map_or("0", |i| cells[i]),
-                    branch: columns.iter().position(|c| *c == "branch").map_or("0", |i| cells[i]),
+                        .filter(|(cell, col)| {
+                            **cell != "-"
+                                && !matches!(**col, "direction" | "revs" | "branch")
+                                && !(**col == "tof"
+                                    && matches!(
+                                        cells[0],
+                                        "lambert_min_energy" | "lambert_parabolic_time"
+                                    ))
+                        })
+                        .flat_map(|(cell, _)| cell.split(','))
+                        .collect(),
+                    direction: columns
+                        .iter()
+                        .position(|c| *c == "direction")
+                        .map(|i| cells[i]),
+                    revs: columns
+                        .iter()
+                        .position(|c| *c == "revs")
+                        .map_or("0", |i| cells[i]),
+                    branch: columns
+                        .iter()
+                        .position(|c| *c == "branch")
+                        .map_or("0", |i| cells[i]),
                 }
-            }).collect()
+            })
+            .collect()
     }
     macro_rules! outcome {
-        (checked, $value:expr) => { $value };
-        (plain, $value:expr) => { Ok($value) };
+        (checked, $value:expr) => {
+            $value
+        };
+        (plain, $value:expr) => {
+            Ok($value)
+        };
     }
     macro_rules! core_arg {
         (direction, $v:ident) => {
             ricemath_orbit_capi::direction($v)?
         };
-        (branch, $v:ident) => { $v == 1 };
-        (integer, $v:ident) => { $v };
+        (branch, $v:ident) => {
+            $v == 1
+        };
+        (integer, $v:ident) => {
+            $v
+        };
         (value, $v:ident) => {
             $v
         };
@@ -430,6 +485,17 @@ mod tests {
                 assert_eq!(kinds, BTreeSet::from([0, 1, 2]), "witnessed fixture error categories");
                 println!("{}: {} complete replay rows; {} successful operations", stringify!($module), rows.len(), successes.len());
             }
+            pub(super) fn convergence_witness() {
+                let mean = Scalar::MAX.to_string();
+                let e = (Scalar::ONE + Scalar::EPSILON).to_string();
+                let row = Row { function: "hyperbolic_from_mean", variant: "-", args: vec![&mean, &e], error: "NoConvergence", direction: None, revs: "0", branch: "0" };
+                let a = args(&row);
+                let got = run(&row, &a, None, 0, false);
+                assert!(matches!(got.core, Err(Error::NoConvergence { .. })), "{:?}", got.core);
+                assert_eq!(got.code, RM_ORBIT_NO_CONVERGENCE);
+                assert!(got.matches(&detail(3, "", "Kepler's equation: the step limit was reached"), false));
+                assert!(run(&row, &a, None, 0, true).matches(&got.expected(), true));
+            }
             pub(super) fn concurrent_replay() {
                 let rows = all_rows();
                 let mut seen = BTreeSet::new();
@@ -531,19 +597,40 @@ mod tests {
     precision!(f64_checks, f64, wide, "../../tests/fixtures/values.tsv", (2791, 405, 28), "", RmOrbitDelaunay, RmOrbitVector, RmOrbitPair);
     #[rustfmt::skip]
     precision!(f32_checks, f32, narrow, "../../tests/fixtures/values_f32.tsv", (2776, 706, 28), "_f32", RmOrbitDelaunayF32, RmOrbitVectorF32, RmOrbitPairF32);
+    /// Given finite extreme hyperbolic inputs, when the iteration budget is exhausted, then convergence details and untouched output cross the ABI.
+    #[test]
+    fn no_convergence_witness() {
+        f64_checks::convergence_witness();
+        f32_checks::convergence_witness();
+    }
     /// Given status words, when queried, then C names and version match the header and core.
     #[test]
     fn metadata() {
-        for (kind, name) in [(0, c"ok"), (1, c"invalid_input"), (2, c"no_value"), (3, c"no_convergence"), (4, c"null_pointer"), (5, c"panic"), (6, c"unknown_error"), (99, c"unknown")] {
+        for (kind, name) in [
+            (0, c"ok"),
+            (1, c"invalid_input"),
+            (2, c"no_value"),
+            (3, c"no_convergence"),
+            (4, c"null_pointer"),
+            (5, c"panic"),
+            (6, c"unknown_error"),
+            (99, c"unknown"),
+        ] {
             for position in [0, 1, 7, 255] {
                 let code = kind + 256 * position;
                 assert_eq!(rm_orbit_error_kind(code), kind);
                 // SAFETY: metadata exports return static NUL-terminated strings.
-                assert_eq!(unsafe { CStr::from_ptr(rm_orbit_error_kind_name(code)) }, name);
+                assert_eq!(
+                    unsafe { CStr::from_ptr(rm_orbit_error_kind_name(code)) },
+                    name
+                );
             }
         }
         // SAFETY: version is a static NUL-terminated string.
-        assert_eq!(unsafe { CStr::from_ptr(rm_orbit_version()) }.to_bytes(), ricemath_orbit::VERSION.as_bytes());
+        assert_eq!(
+            unsafe { CStr::from_ptr(rm_orbit_version()) }.to_bytes(),
+            ricemath_orbit::VERSION.as_bytes()
+        );
     }
     /// Given generated inputs, when both ABI dispatchers run, then all 55 operations match every core result bit.
     #[test]
