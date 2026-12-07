@@ -29,7 +29,11 @@ fn j2_secular_rejects_a_negative_inclination() {
         reason: "must be finite and in [0, pi]",
     });
     for i in [-1.0_f64, -1e-300, 4.0, f64::INFINITY] {
-        assert_eq!(propagate_j2_secular(elements(i, 0.0), 1.0, 1.0, 1e-3, 1.0), want, "i {i}");
+        assert_eq!(
+            propagate_j2_secular(elements(i, 0.0), 1.0, 1.0, 1e-3, 1.0),
+            want,
+            "i {i}"
+        );
     }
 }
 
@@ -37,7 +41,11 @@ fn j2_secular_rejects_a_negative_inclination() {
 fn j2_secular_wraps_a_huge_node_into_one_turn() {
     for raan in [1e20_f64, 1e100, 1e300, -1e300] {
         let out = propagate_j2_secular(elements(0.5, raan), 0.0, 1.0, 1e-3, 1.0).unwrap();
-        assert!((0.0..TAU).contains(&out.raan), "raan {raan} -> {}", out.raan);
+        assert!(
+            (0.0..TAU).contains(&out.raan),
+            "raan {raan} -> {}",
+            out.raan
+        );
     }
 }
 
@@ -48,7 +56,11 @@ fn j2_secular_wraps_two_to_the_52_by_whole_turns_of_the_type() {
     // into [0, 2 pi)).
     let raan = 1.0 / f64::EPSILON;
     let out = propagate_j2_secular(elements(0.5, raan), 0.0, 1.0, 1e-3, 1.0).unwrap();
-    let signed = if out.raan > PI { out.raan - TAU } else { out.raan };
+    let signed = if out.raan > PI {
+        out.raan - TAU
+    } else {
+        out.raan
+    };
     let twice = 2.0 * signed;
     assert!((twice - twice.round()).abs() <= 1e-12, "raan {}", out.raan);
 }
@@ -61,7 +73,11 @@ fn j2_secular_wraps_odd_multiples_of_pi_to_pi() {
             let mut angle = sign * base;
             for _ in 0..3 {
                 let out = propagate_j2_secular(elements(0.5, angle), 0.0, 1.0, 1e-3, 1.0).unwrap();
-                assert!((out.raan - PI).abs() <= 1e-9, "angle {angle} -> {}", out.raan);
+                assert!(
+                    (out.raan - PI).abs() <= 1e-9,
+                    "angle {angle} -> {}",
+                    out.raan
+                );
                 angle = f64::from_bits(angle.to_bits() + 1);
             }
         }
@@ -79,7 +95,9 @@ fn time_of_flight_on_a_circle_is_the_angle() {
 
 #[test]
 fn universal_anomaly_of_a_circle_is_the_time() {
-    for dt in [0.25_f64, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 100.0, -0.75, -7.0] {
+    for dt in [
+        0.25_f64, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 100.0, -0.75, -7.0,
+    ] {
         let chi = universal_anomaly(1.0_f64, 0.0, 1.0, dt, 1.0).unwrap();
         assert_eq!(chi.to_bits(), dt.to_bits(), "dt {dt}");
     }
@@ -131,7 +149,10 @@ fn kepler_roots_satisfy_their_equations() {
         for m in [1e-8_f64, 1e-3, 0.1, 1.0, 10.0, 1e3, 1e6] {
             let h = hyperbolic_from_mean(m, e).unwrap();
             let r = e * h.sinh() - h - m;
-            assert!(r.abs() <= 16.0 * f64::EPSILON * m.max(e * h.sinh()), "e {e} m {m}");
+            assert!(
+                r.abs() <= 16.0 * f64::EPSILON * m.max(e * h.sinh()),
+                "e {e} m {m}"
+            );
         }
     }
 }
