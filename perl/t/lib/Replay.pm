@@ -224,8 +224,8 @@ sub fresh_row {
     my @rounded = map { $precision eq '32' ? unpack( 'f', pack 'f', $_ ) : $_ } @values;
     my $name = $row->{function} . ( $precision eq '32' ? '_f32' : q{} );
     my $result =
-      Math::RiceMath::Orbit->can($name)
-      ->( arguments( { name => $row->{function}, inputs => \@rounded } ) );
+        Math::RiceMath::Orbit->can($name)
+        ->( arguments( { name => $row->{function}, inputs => \@rounded } ) );
     my $field = ( split m{/}xms, $row->{variant} )[-1];
     my $bound = $row->{k} * 2**( $precision eq '32' ? -23 : -52 ) * $row->{"scale$precision"};
     return abs( fresh_component( $result, $field ) - $row->{"o$precision"} ) <= $bound;
