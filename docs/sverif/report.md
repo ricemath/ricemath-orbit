@@ -2,6 +2,10 @@
 
 The merged report retains the F1 numerical verification and the subsequent D5–D7 binding/documentation audit. Current fresh-point coverage is described first; earlier counts and gate results are historical. No independent binding accuracy evidence is inferred from parity tests.
 
+## Merge validation (2026-12-06)
+
+The resolved `tests/sverif.rs` retains the three documentation/binding audit tests and `fresh_component_coverage`. `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes all 12 tests, with no ignored tests, in 0.02 s. `cargo fmt --all -- --check`, `git diff --check` and conflict-marker checks pass. Full-gate results for this merge are recorded below when available.
+
 ## Fresh-point continuation (F1)
 
 Date 2026-12-06. Tests-only continuation of F1; production code, specs, release fixtures and plan are unchanged.
