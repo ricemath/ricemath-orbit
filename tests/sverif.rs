@@ -6,6 +6,13 @@ use ricemath_orbit::anomaly::{
     eccentric_from_true, hyperbolic_from_true, mean_from_eccentric, mean_from_hyperbolic,
     true_from_eccentric, true_from_hyperbolic,
 };
+use ricemath_orbit::classical::{
+    Delaunay, classical_to_delaunay, delaunay_to_classical, flight_path_angle, radius_at_true,
+    speed_at_true, true_at_radius,
+};
+use ricemath_orbit::equinoctial::{
+    eccentric_longitude_from_mean, mean_longitude_from_true, true_longitude_from_mean,
+};
 use ricemath_orbit::kepler::eccentric_from_mean;
 use ricemath_orbit::maneuver::{combined_plane_change, hohmann, plane_change};
 use ricemath_orbit::{
@@ -88,6 +95,17 @@ components!(pick_state, State; r_x => r[0], r_y => r[1], r_z => r[2],
 components!(pick_lambert, Lambert; v1_x => v1[0], v1_y => v1[1], v1_z => v1[2],
             v2_x => v2[0], v2_y => v2[1], v2_z => v2[2]);
 components!(pick_classical, Classical; p, e, i, raan, argp, nu);
+fn pick_delaunay<T: Float>(value: Delaunay<T>, field: &str) -> T {
+    match field {
+        "big_l" => value.big_l,
+        "big_g" => value.big_g,
+        "big_h" => value.big_h,
+        "l" => value.l,
+        "g" => value.g,
+        "h" => value.h,
+        _ => panic!("unknown result field {field}"),
+    }
+}
 components!(pick_equinoctial, Equinoctial; p, f, g, h, k, l);
 components!(pick_hohmann, Hohmann; dv1, dv2, tof);
 components!(pick_bielliptic, BiElliptic; dv1, dv2, dv3, tof);
@@ -113,6 +131,22 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
         }
         "equinoctial_to_classical" => {
             equinoctial::equinoctial_to_classical(eq_elements(a)).map(|c| pick_classical(c, field))
+        }
+        "classical_to_delaunay" => {
+            classical_to_delaunay(elements(a), a[6]).map(|d| pick_delaunay(d, field))
+        }
+        "delaunay_to_classical" => {
+            let mut v = a[..6].iter().copied();
+            let mut next = || v.next().expect("delaunay field");
+            let d = Delaunay {
+                big_l: next(),
+                big_g: next(),
+                big_h: next(),
+                l: next(),
+                g: next(),
+                h: next(),
+            };
+            delaunay_to_classical(d, a[6]).map(|c| pick_classical(c, field))
         }
         "universal_anomaly" => propagate::universal_anomaly(a[0], a[1], a[2], a[3], a[4]),
         "propagate" => propagate(state(a), a[6], a[7]).map(|s| pick_state(s, field)),
@@ -161,6 +195,13 @@ fn call_scalar<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         "stumpff_c3" => stumpff_c3(a[0]),
         "plane_change" => plane_change(a[0], a[1]),
         "combined_plane_change" => combined_plane_change(a[0], a[1], a[2]),
+        "flight_path_angle" => flight_path_angle(a[0], a[1]),
+        "radius_at_true" => radius_at_true(a[0], a[1], a[2]),
+        "speed_at_true" => speed_at_true(a[0], a[1], a[2], a[3]),
+        "true_at_radius" => true_at_radius(a[0], a[1], a[2]),
+        "mean_longitude_from_true" => mean_longitude_from_true(a[0], a[1], a[2]),
+        "eccentric_longitude_from_mean" => eccentric_longitude_from_mean(a[0], a[1], a[2]),
+        "true_longitude_from_mean" => true_longitude_from_mean(a[0], a[1], a[2]),
         "hyperbolic_from_mean" => kepler::hyperbolic_from_mean(a[0], a[1]),
         "true_from_parabolic_mean" => kepler::true_from_parabolic_mean(a[0]),
         "parabolic_mean_from_true" => kepler::parabolic_mean_from_true(a[0]),
@@ -407,6 +448,27 @@ fn fresh_component_coverage() {
                  parabolic_mean_from_true true_from_mean universal_anomaly stumpff_c2
                  stumpff_c3 plane_change combined_plane_change sun_synchronous_inclination
                  departure_delta_v rendezvous_phase_angle time_of_flight true_at_time"
+        .split_whitespace()
+    {
+        assert_coverage(&rows, name, "-");
+    }
+}
+
+/// Given the nine conic-point, Delaunay and longitude APIs, fresh O must cover each component.
+/// Ignored until `tools/sverif/fresh_points.py` is run with mpmath and its output is committed.
+#[test]
+#[ignore = "SVERIF F1: fresh_points.tsv not yet regenerated with the nine element APIs"]
+fn fresh_element_component_coverage() {
+    let rows = rows();
+    for field in "big_l big_g big_h l g h".split_whitespace() {
+        assert_coverage(&rows, "classical_to_delaunay", field);
+    }
+    for field in "p e i raan argp nu".split_whitespace() {
+        assert_coverage(&rows, "delaunay_to_classical", field);
+    }
+    for name in "flight_path_angle radius_at_true speed_at_true true_at_radius
+                 mean_longitude_from_true eccentric_longitude_from_mean
+                 true_longitude_from_mean"
         .split_whitespace()
     {
         assert_coverage(&rows, name, "-");
