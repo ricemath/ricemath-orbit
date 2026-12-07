@@ -83,7 +83,7 @@ fn status_of(error: &Error, inputs: &[&str]) -> i32 {
 
 /// The class that the ctypes layer raises for `status`: the class of the low byte, or
 /// `UnknownError` for a kind without a class.
-fn error_class<'py>(py: Python<'py>, status: i32) -> PyResult<Bound<'py, PyAny>> {
+fn error_class(py: Python<'_>, status: i32) -> PyResult<Bound<'_, PyAny>> {
     let errors = py.import(MODULE)?.getattr("ERRORS")?;
     match errors.get_item(status & 255) {
         Ok(class) => Ok(class),
@@ -148,7 +148,7 @@ fn raise_rust_error(py: Python<'_>, kind: i32, position: Option<usize>) -> PyRes
             }),
             2 => Err(Error::NoValue { reason: "test reason" }),
             3 => Err(Error::NoConvergence { reason: "test reason" }),
-            _ => std::panic::panic_any("test panic"),
+            _ => std::panic::resume_unwind(Box::new("test panic")),
         }
     };
     match std::panic::catch_unwind(AssertUnwindSafe(run)) {
@@ -170,7 +170,8 @@ fn new_class<'py>(
 
 /// The module `pyrmorbit._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let annotations = PyDict::new(py);
     for (field, base) in NUMERIC_FIELDS {
