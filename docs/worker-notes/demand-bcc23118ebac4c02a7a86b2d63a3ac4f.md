@@ -2,3 +2,4 @@ Read the plan and verification report to identify the original-core evidence gap
 Add test-only edge and property evidence in tests/sverif.rs without changing implementations or fixtures.
 Keep unavailable witnesses distinct from exercised paths and update the report with exact coverage.
 Run focused SVERIF tests and tools/gate.sh, recording any remaining subsets.
+Read the original-core gaps and contracts; adding paired-precision tests with algebraic/property bounds, preserving broad SKIPPED claims and unavailable convergence evidence.
