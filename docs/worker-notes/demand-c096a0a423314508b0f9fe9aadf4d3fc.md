@@ -15,3 +15,4 @@ Wasm replay passed 11281 rows with equal native bits; full gate continues throug
 Full gate stopped at Octave test_pkg with staging inside the checkout; Octave replay itself passed all 11281 rows. Rerun uses an external task-local /tmp staging directory and private runtime directory, with no gate changes.
 Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
 Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
+Full gate rerun continues with external task-local staging; checking the tool output directly and preserving the full gate unchanged.
