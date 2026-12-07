@@ -67,6 +67,13 @@ fn odd_tail<T: Float>(x: T, sign: T) -> T {
 /// finite in `[0, 1)`. The result is in radians and keeps the input's turns.
 /// Do not pass degrees or use this for a parabola (`e = 1`).
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No value is
+/// widened inside. read: none; the relation is derived from the mathematics in the
+/// spec and no text source was read. locator: none; no citation locator was read.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite `eccentric_anomaly`, or for `e`
@@ -104,6 +111,13 @@ pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 /// in `[0, 1)`. The result is in radians and keeps the input's turns.
 /// Do not pass degrees; for a hyperbola use [`hyperbolic_from_true`].
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No value is
+/// widened inside. read: none; the relation is derived from the mathematics in the
+/// spec and no text source was read. locator: none; no citation locator was read.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite `true_anomaly`, or for `e`
@@ -140,6 +154,13 @@ pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> 
 /// finite in `[0, 1)`. The result is in radians, without turn reduction.
 /// Do not pass true anomaly as `E`; convert it with [`eccentric_from_true`] first.
 /// The series form avoids cancellation near `e = 1` and small `E`.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No value is
+/// widened inside. read: none; the relation is derived from the mathematics in the
+/// spec and no text source was read. locator: none; no citation locator was read.
 ///
 /// # Errors
 ///
@@ -180,6 +201,13 @@ pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 /// `-acos(-1 / e)` and `acos(-1 / e)`, subject to rounding near the endpoints.
 /// Do not wrap `H` as a periodic angle or use elliptic eccentric anomaly here.
 ///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No value is
+/// widened inside. read: none; the relation is derived from the mathematics in the
+/// spec and no text source was read. locator: none; no citation locator was read.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite `hyperbolic_anomaly`, or for `e`
@@ -215,6 +243,13 @@ pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, 
 /// `-acos(-1 / e)` and `acos(-1 / e)`; dimensionless `e` must be finite and greater
 /// than 1. The returned hyperbolic anomaly is dimensionless.
 /// Do not pass degrees or add full turns to the true anomaly.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No value is
+/// widened inside. read: none; the relation is derived from the mathematics in the
+/// spec and no text source was read. locator: none; no citation locator was read.
 ///
 /// # Errors
 ///
@@ -260,6 +295,13 @@ pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
 /// finite and greater than 1. The returned mean anomaly is dimensionless.
 /// Do not wrap `H` as a periodic angle; large `H` can overflow the result.
 /// The series form avoids cancellation near `e = 1` and small `H`.
+///
+/// # Precision and provenance
+///
+/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
+/// intermediates and an `f32` result; an `f64` call keeps `f64`. No value is
+/// widened inside. read: none; the relation is derived from the mathematics in the
+/// spec and no text source was read. locator: none; no citation locator was read.
 ///
 /// # Errors
 ///
