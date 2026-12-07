@@ -4,6 +4,10 @@ function test_replay(mode)
     if nargin == 0
         mode = 'all';
     end
+    if strcmp(mode, 'fresh')
+        fresh_o();
+        return
+    end
     path = getenv('RICEMATH_ORBIT_RESULTS');
     assert(~isempty(path), 'RICEMATH_ORBIT_RESULTS must name the native fixture results');
     lines = strsplit(strtrim(fileread(path)), '\n');
@@ -195,7 +199,7 @@ function fresh_o()
     lines = strsplit(strtrim(fileread('tests/sverif/generated/fresh_points.tsv')), '\n');
     lines = lines(~cellfun(@(line) strncmp(line, '#', 1), lines));
     columns = strsplit(lines{1}, '\t');
-    [names, inputs, outputs] = catalog();
+    [names, inputs, unused] = catalog();
     checked = 0;
     for line = lines(2:end)
         cells = strsplit(line{1}, '\t');
@@ -245,4 +249,4 @@ end
 
 %!test
 %! % Given fresh independent O inputs, when wrappers run, then every component meets its bound.
-%! fresh_o();
+%! test_replay('fresh');

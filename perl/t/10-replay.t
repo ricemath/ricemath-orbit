@@ -84,5 +84,71 @@ my ($single) = grep {
 my $got = Math::RiceMath::Orbit::true_from_eccentric_f32( Replay::arguments($single) );
 my ($want) = Replay::decode( $single->{outputs} );
 is( Replay::bits( $got, 'f32' ), Replay::bits( $want, 'f32' ), 'native f32 result bits match' );
+
+# Given independently generated O points, when both public precisions run, then each component meets the core bound.
+{
+    my $path = "$Bin/../../tests/sverif/generated/fresh_points.tsv";
+    open my $input, '<', $path or die "Cannot open fresh O: $!";
+    my @lines = grep { !/\A[#]/xms } <$input>;
+    close $input or die "Cannot close fresh O: $!";
+    chomp @lines;
+    my @columns = split /\t/xms, shift @lines;
+    my ( $count, $failed ) = ( 0, 0 );
+    for my $line (@lines) {
+        my %row;
+        @row{@columns} = split /\t/xms, $line;
+        my @values = map { 0 + $row{$_} } grep { $row{$_} ne '-' } map {"a$_"} 1 .. 8;
+        push @values, $row{variant} =~ /\Aretrograde\//xms ? 1 : 0 if $row{function} eq 'lambert';
+        for my $precision (qw(64 32)) {
+            my @rounded  = map { $precision eq '32' ? unpack( 'f', pack 'f', $_ ) : $_ } @values;
+            my %replay   = ( name => $row{function}, inputs => \@rounded );
+            my $name     = $row{function} . ( $precision eq '32' ? '_f32' : q{} );
+            my $function = Math::RiceMath::Orbit->can($name);
+            my $result   = $function->( Replay::arguments( \%replay ) );
+            my @parts    = split m{/}xms, $row{variant};
+            my $field    = $parts[-1];
+            if ( $field ne '-' ) {
+                if ( $field =~ /\A(.+)_([xyz])\z/xms ) {
+                    $result = $result->{$1}[ index 'xyz', $2 ];
+                }
+                else { $result = $result->{$field}; }
+            }
+            my $bound = $row{k} * 2**( $precision eq '32' ? -23 : -52 ) * $row{"scale$precision"};
+            if ( !( abs( $result - $row{"o$precision"} ) <= $bound ) ) {
+                note("fresh O: $name $row{variant}");
+                $failed++;
+            }
+            $count++;
+        }
+    }
+    is( $count,  2 * scalar @lines, 'both precisions replay every fresh component' );
+    is( $failed, 0,                 'all fresh O bounds hold' );
+}
+
+# Given synthetic transport details, when fallback classes are constructed, then metadata survives later calls.
+for my $kind ( 3, 4, 5, 6, 99 ) {
+    my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
+    $detail->code( 512 + $kind );
+    $detail->set(31);
+    $detail->field('e');
+    $detail->reason('synthetic transport failure');
+    $detail->expected(4);
+    $detail->found(3);
+    $detail->index(2);
+    $detail->expected_value(1.5);
+    $detail->found_value(2.5);
+    my $error = dies( sub { Math::RiceMath::Orbit::Error->throw($detail) } );
+    my %class = ( 3 => 'NoConvergence', 4 => 'NullPointer', 5 => 'Panic', 6 => 'UnknownError' );
+    isa_ok( $error, [ 'Math::RiceMath::Orbit::Error::' . ( $class{$kind} // 'UnknownError' ) ] );
+    is( $error->status,   512 + $kind, 'full status' );
+    is( $error->position, 1,           'logical argument position' );
+    is( [ $error->expected, $error->found, $error->index ], [ 4, 3, 2 ],  'numeric metadata' );
+    is( [ $error->expected_value, $error->found_value ],    [ 1.5, 2.5 ], 'value metadata' );
+    $detail->field('changed');
+    $detail->reason('changed');
+    Math::RiceMath::Orbit::stumpff_c2(0);
+    is( $error->field,  'e',                           'copied field' );
+    is( $error->reason, 'synthetic transport failure', 'copied reason' );
+}
 done_testing();
 1;
