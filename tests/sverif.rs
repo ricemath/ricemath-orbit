@@ -272,7 +272,6 @@ fn anomaly_round_trip_elliptic() {
     }
 }
 
-<<<<<<< HEAD
 /// Given public core functions, when the audit is read, then every function has
 /// an explicit units/range/citation/precision assessment in the report.
 #[test]
@@ -360,7 +359,9 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
             gap_row.contains(variant),
             "unreported C error gap: {variant}"
         );
-=======
+    }
+}
+
 fn assert_coverage(rows: &[Row], name: &str, field: &str) {
     assert!(
         rows.iter()
@@ -409,6 +410,5 @@ fn fresh_component_coverage() {
         .split_whitespace()
     {
         assert_coverage(&rows, name, "-");
->>>>>>> origin/dev-001
     }
 }
