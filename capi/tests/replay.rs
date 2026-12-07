@@ -667,114 +667,90 @@ mod tests {
         f64_checks::input_checks();
         f32_checks::input_checks();
     }
+    /// Calls `lambert_multi` through the C ABI for branch 0 and 1, checks core bits and returns the `v1` bits.
+    macro_rules! multi_branches {
+        ($name:ident, $t:ty, $call:ident) => {
+            fn $name(r1: [$t; 3], r2: [$t; 3], tof: $t, mu: $t) -> Vec<[u64; 3]> {
+                let mut seen = Vec::new();
+                for (code, right) in [(0, false), (1, true)] {
+                    let core = ricemath_orbit::lambert::lambert_multi(
+                        r1,
+                        r2,
+                        tof,
+                        mu,
+                        ricemath_orbit::Direction::Prograde,
+                        1,
+                        right,
+                    );
+                    let core = core.expect("core lambert_multi");
+                    let mut out = RmOrbitLambert {
+                        v1: [<$t>::MAX; 3],
+                        v2: [<$t>::MAX; 3],
+                    };
+                    // SAFETY: inputs and output point to live, aligned, disjoint locals; detail is null.
+                    let status = unsafe {
+                        $call(
+                            &raw const r1,
+                            &raw const r2,
+                            tof,
+                            mu,
+                            0,
+                            1,
+                            code,
+                            &raw mut out,
+                            ptr::null_mut(),
+                        )
+                    };
+                    assert_eq!(status, RM_ORBIT_OK);
+                    assert_eq!(out.v1.map(Number::bits), core.v1.map(Number::bits));
+                    assert_eq!(out.v2.map(Number::bits), core.v2.map(Number::bits));
+                    seen.push(out.v1.map(Number::bits));
+                }
+                for bad in [2, -1] {
+                    let mut out = RmOrbitLambert {
+                        v1: [<$t>::MAX; 3],
+                        v2: [<$t>::MAX; 3],
+                    };
+                    // SAFETY: as above.
+                    let status = unsafe {
+                        $call(
+                            &raw const r1,
+                            &raw const r2,
+                            tof,
+                            mu,
+                            0,
+                            1,
+                            bad,
+                            &raw mut out,
+                            ptr::null_mut(),
+                        )
+                    };
+                    assert_eq!(status & 255, RM_ORBIT_INVALID_INPUT);
+                }
+                seen
+            }
+        };
+    }
+    multi_branches!(multi_branches_f64, f64, rm_orbit_lambert_multi);
+    multi_branches!(multi_branches_f32, f32, rm_orbit_lambert_multi_f32);
     /// Given one multi-revolution geometry, when `lambert_multi` runs with branch 0 and 1 in
     /// f64 and f32, then each C result has the core bits and the two branches differ.
     #[test]
     fn lambert_multi_branches_both_precisions() {
         let (r1, r2) = ([7000.0, 0.0, 0.0], [0.0, 8000.0, 0.0]);
         let (tof, mu) = (20_000.0, 398_600.441_8);
-        let mut wide = Vec::new();
-        for (code, right) in [(0, false), (1, true)] {
-            let core = ricemath_orbit::lambert::lambert_multi(
-                r1,
-                r2,
-                tof,
-                mu,
-                ricemath_orbit::Direction::Prograde,
-                1,
-                right,
-            )
-            .expect("core f64");
-            let mut out = RmOrbitLambert {
-                v1: [123.0; 3],
-                v2: [123.0; 3],
-            };
-            // SAFETY: inputs and output point to live, aligned, disjoint locals; detail is null.
-            let status = unsafe {
-                rm_orbit_lambert_multi(
-                    &raw const r1,
-                    &raw const r2,
-                    tof,
-                    mu,
-                    0,
-                    1,
-                    code,
-                    &raw mut out,
-                    ptr::null_mut(),
-                )
-            };
-            assert_eq!(status, RM_ORBIT_OK);
-            assert_eq!(out.v1.map(f64::to_bits), core.v1.map(f64::to_bits));
-            assert_eq!(out.v2.map(f64::to_bits), core.v2.map(f64::to_bits));
-            wide.push(out.v1.map(f64::to_bits));
-        }
+        let wide = multi_branches_f64(r1, r2, tof, mu);
         assert_ne!(wide[0], wide[1], "f64 branches must differ");
         #[expect(
             clippy::cast_possible_truncation,
             reason = "the f32 case narrows the same f64 inputs"
         )]
-        let (n1, n2, ntof, nmu) = (
+        let narrow = multi_branches_f32(
             r1.map(|x: f64| x as f32),
             r2.map(|x: f64| x as f32),
             tof as f32,
             mu as f32,
         );
-        let mut narrow = Vec::new();
-        for (code, right) in [(0, false), (1, true)] {
-            let core = ricemath_orbit::lambert::lambert_multi(
-                n1,
-                n2,
-                ntof,
-                nmu,
-                ricemath_orbit::Direction::Prograde,
-                1,
-                right,
-            )
-            .expect("core f32");
-            let mut out = RmOrbitLambert {
-                v1: [123.0_f32; 3],
-                v2: [123.0_f32; 3],
-            };
-            // SAFETY: inputs and output point to live, aligned, disjoint locals; detail is null.
-            let status = unsafe {
-                rm_orbit_lambert_multi_f32(
-                    &raw const n1,
-                    &raw const n2,
-                    ntof,
-                    nmu,
-                    0,
-                    1,
-                    code,
-                    &raw mut out,
-                    ptr::null_mut(),
-                )
-            };
-            assert_eq!(status, RM_ORBIT_OK);
-            assert_eq!(out.v1.map(f32::to_bits), core.v1.map(f32::to_bits));
-            assert_eq!(out.v2.map(f32::to_bits), core.v2.map(f32::to_bits));
-            narrow.push(out.v1.map(f32::to_bits));
-        }
         assert_ne!(narrow[0], narrow[1], "f32 branches must differ");
-        for bad in [2, -1] {
-            let mut out = RmOrbitLambert {
-                v1: [0.0_f32; 3],
-                v2: [0.0_f32; 3],
-            };
-            // SAFETY: as above.
-            let status = unsafe {
-                rm_orbit_lambert_multi_f32(
-                    &raw const n1,
-                    &raw const n2,
-                    ntof,
-                    nmu,
-                    0,
-                    1,
-                    bad,
-                    &raw mut out,
-                    ptr::null_mut(),
-                )
-            };
-            assert_eq!(status & 255, RM_ORBIT_INVALID_INPUT);
-        }
     }
 }
