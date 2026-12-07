@@ -3,3 +3,4 @@ Plan: add tests in tests/sverif.rs for D4.21 unit-change matrix, D3 crossing mat
 Why: report.md lists these subsets as SKIPPED/unchecked (F1).
 - 2026-12-07T08:07:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-0b86c08f7cad4e358d86d2924eab40ab.md.
 - added unit_change_matrix_all_api_families (D4.21); compiling
+- D4.21 unit_change_matrix_all_api_families passes; next D4.8/D4.10/D4.13 fresh identities, D3.10-12, D4.22
