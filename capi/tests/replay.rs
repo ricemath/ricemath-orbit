@@ -737,19 +737,18 @@ mod tests {
     /// f64 and f32, then each C result has the core bits and the two branches differ.
     #[test]
     fn lambert_multi_branches_both_precisions() {
-        let (r1, r2) = ([7000.0, 0.0, 0.0], [0.0, 8000.0, 0.0]);
-        let (tof, mu) = (20_000.0, 398_600.441_8);
-        let wide = multi_branches_f64(r1, r2, tof, mu);
+        let wide = multi_branches_f64(
+            [7000.0, 0.0, 0.0],
+            [0.0, 8000.0, 0.0],
+            20_000.0,
+            398_600.441_8,
+        );
         assert_ne!(wide[0], wide[1], "f64 branches must differ");
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "the f32 case narrows the same f64 inputs"
-        )]
         let narrow = multi_branches_f32(
-            r1.map(|x: f64| x as f32),
-            r2.map(|x: f64| x as f32),
-            tof as f32,
-            mu as f32,
+            [7000.0, 0.0, 0.0],
+            [0.0, 8000.0, 0.0],
+            20_000.0,
+            398_600.44,
         );
         assert_ne!(narrow[0], narrow[1], "f32 branches must differ");
     }
