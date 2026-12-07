@@ -344,9 +344,12 @@ print(f"wheel {sys.argv[1]}: {len(names)} files, C library in pyrmorbit/_lib/")
 PYCODE
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "${WHEELS[0]}"
+  GATE_ROOT="$PWD"
+  (cd target/wheel-venv && env -u RICEMATH_ORBIT_LIB -u PYTHONPATH bin/python -I -c \
+    'import pathlib, pyrmorbit; p = pathlib.Path(pyrmorbit.__file__).resolve(); assert "site-packages" in p.parts, p; print("pyrmorbit from", p)')
   (cd target/wheel-venv && env -u RICEMATH_ORBIT_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_ORBIT_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
-    bin/python -m pytest -q -p no:cacheprovider "$ROOT_DIR/python/tests/test_replay.py")
+    RICEMATH_ORBIT_RESULTS="$GATE_ROOT/target/python/fixture_results.tsv" \
+    bin/python -m pytest -q -p no:cacheprovider "$GATE_ROOT/python/tests/test_replay.py")
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
