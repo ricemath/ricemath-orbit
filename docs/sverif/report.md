@@ -2,6 +2,75 @@
 
 The merged report retains the F1 numerical verification and the subsequent D5–D7 binding/documentation audit. Current fresh-point coverage is described first; earlier counts and gate results are historical. No independent binding accuracy evidence is inferred from parity tests.
 
+## R2 original-core edge and property evidence
+
+Current grade: **C**. F1–F3 remain open at grade B. New F4 and F5 are
+numerical witnesses, each grade C, OPEN; implementations remain unchanged.
+The R1 and earlier results below are historical. No existing ignored witness
+was enabled, and no fixture, oracle generator, tolerance or implementation changed.
+
+New tests in `tests/sverif.rs` run each generic suite for f64 and f32. Inputs
+are constructed edge/property probes, not manually entered oracle fixtures.
+The existing fresh O replay still uses its unchanged condition-scale bounds.
+Property multipliers are 16 (vector/series), 64 (anomalies/maneuvers), or 128
+(propagation/elements/time), matching the existing module/spec factors.
+Inverse scales include the inverse derivative; they do not imply relative accuracy
+for ill-conditioned angles. Time continuity compares fixed p and true anomaly,
+not the differently normalized mean anomalies of the three conics.
+
+| Statements | New evidence (test name in tests/sverif.rs) | Explicit remaining subsets |
+|---|---|---|
+| D1.23, D2.20 | Existing fresh-component replay exercises every original scalar and result component; new properties exercise nonconstant successful paths. Reviewed original anomaly/Stumpff/universal formulas use caller-type arithmetic, integer/rational coefficients and Float constants; real-pi input comparisons intentionally widen only to test domain membership. | A semantic placeholder/coefficient inventory of all extension implementations remains unavailable; these global claims remain SKIPPED. |
+| D3.1–D3.3 | `core_edge_invalid_order_both_precisions`: NaN and both infinities in every scalar argument of the original anomaly/Kepler, Stumpff, universal-anomaly, four maneuver APIs; progressively repaired prefixes prove first-invalid ordering. Propagate r/v/dt/mu and zero radius order are exercised. `core_signed_zero_and_subnormal_scalar_inputs` covers ±0, ±smallest subnormal and ±MIN_POSITIVE in scalar maps. | Not all combinations of invalid fields, finite maximum magnitudes, normal/subnormal transitions or all 49 extension APIs. Tiny scalar outputs are checked for finiteness/circular identity, not independent relative accuracy. |
+| D3.4, D3.5, D4.1–D4.3 | `core_anomaly_inverse_oddness_turns_and_parabolic_crossing`: all six anomaly maps, elliptic/hyperbolic/Barker solver oddness, forward/inverse samples; e=0, epsilon, 1−epsilon and 1+epsilon; signed turn relation for elliptic maps and solver. Hyperbolic asymptotes crossed on both sides; time continuity at e=1±sqrt(eps) and moderate-e time inversion. | Extreme finite anomaly/mean magnitudes, every principal-turn endpoint and precision overflow crossing remain unswept. Near-parabolic time accuracy has F5; arbitrary mean-anomaly conic continuity is not claimed. |
+| D3.6 | `core_stumpff_joins_and_precision_overflow`: ±1 and zero joins evaluated against a separate f64 24-term series at caller-rounded inputs. Logarithmic estimates bracket c2/c3 overflow in each precision with ±4% psi probes. | ULP-adjacent overflow transitions remain unswept; a closer f32 c3 finite-range probe fails (F4). The series check is an independent calculation, not a new route O or X oracle. |
+| D3.7, D4.6 | `core_propagation_determinant_conservation_and_units`: alpha negative/zero/positive, rv negative/zero/positive, both dt signs and short arcs; pure radial inward/rest/outward reversal separately. Four Lagrange coefficients are recovered by solving the initial r/v basis from output components; f*gdot−fdot*g=1, energy and angular momentum use 128 eps with product/state scales. | Long-period, collision-adjacent radial and extreme scaling cases remain unswept. Coefficient reconstruction is independent of the universal-variable formulas but still a P test, not an independent trajectory oracle. |
+| D3.8, D3.9 | `core_classical_equinoctial_and_time_domain_crossings`: circular/equatorial/near-retrograde states, e below/equal/above one, state agreement; signed hyperbolic inside/outside asymptotes; exact w positive/zero/negative, exactly retrograde/radial rejection; progressively repaired element fields prove ordering. | Every w=0 longitude, exact rounded inclination endpoint and all conversion range/singularity combinations remain unswept. |
+| D3.16, D3.17 | `core_maneuver_endpoints_limits_and_units`: zero/tiny/near-pi and caller-rounded pi plane changes, negative/outside angle rejection, equal/adjacent/reversed radii, rb=max(r1,r2) limit, phasing ±2pi inside/outside, apsis positivity crossing and phase/revs order. | All phasing revolution-count boundaries, exact real-2pi representation cases, departure/rendezvous extreme ranges and every bielliptic rb crossing remain unswept. |
+| D3.18 | Time asymptote crossings for e=2 in `core_classical_equinoctial_and_time_domain_crossings`; e=1±sqrt(eps) continuity and time inversion for e=0.5/1/2 in the anomaly suite. | Parabolic ±pi caller-precision endpoint matrix, multi-period wrap endpoints and full conic/asymptote combinations remain unswept. |
+| D3.22, D7.4 | Existing InvalidInput plus new explicit NoValue asymptote/radial/retrograde/overflow paths execute. Two new numerical failures were observed before ignoring their witnesses. | No reproducible public-call NoConvergence input was established. Source branches or recognized error codes are not evidence of execution; binding error coverage remains separate and incomplete. |
+| D4.21 | Propagation and Hohmann independently change L by 8 and t by 4, hence v by 2 and mu by 32, checking all output fields; plane-change speed scaling also checked. | Full element, Lambert, rate, angle and extension unit-change matrix remains SKIPPED. |
+| D4.22 | `core_vectors_subnormal_to_large_and_signed_zero`: 3:4:5 norms from smallest subnormal through MIN_POSITIVE to MAX/8, add/sub/scale, cross orthogonality and Gram identity; IEEE NaN/infinity/overflow probes, signed-zero norms and bit-preserving zero-dt states. | Every representable subnormal and fixed-operation-order/FMA discriminator matrix remains unswept; no exhaustive-range claim. |
+
+F4, grade C, OPEN: `stumpff_c3(-10570.0_f32)` returns NoValue even though
+its result is representable. Independent proof in
+`core_c3_f32_finite_range_witness`: widen that exactly representable input to f64,
+compute s=sqrt(10570), and evaluate (sinh(s)−s)/s³ in f64. The reference is
+finite and below f32::MAX. The implementation instead evaluates exp(s−3 ln s)
+before halving it: the intermediate overflows. The ignored witness requires a
+finite result and the 16-epsilon relative bound. This is a range loss,
+not an unavailable mathematical value. No production correction is authorized.
+
+F5, grade C, OPEN: `time_of_flight(1, 1−sqrt(f64::EPSILON), 0, 0.5, 1)`
+returns approximately 0.13044565663746335; independent time integration gives
+approximately 0.130445656637748. The error is about 2.85e−13, exceeding
+128*eps*condition_scale (less than 2.3e−14). The input is well conditioned physically:
+dt/dnu=1/(1+e cos nu)^2 on [0,0.5]. The condition scale is bounded by
+5*t + 0.5*dt/dnu at the endpoint: t, p and mu contribute 3*t, and
+the eccentricity contribution is at most 2*t on this interval.
+`core_near_parabolic_time_integral_witness` uses compensated composite Simpson
+with 4096 panels, calling no crate formula for its reference. On this interval
+1+e cos(nu)>1 and its first four derivatives have magnitude ≤1;
+differentiating its inverse square bounds the fourth derivative by
+120+144+18+24+2=308. Simpson truncation is at most
+(0.5/180)*(0.5/4096)^4*308 < 2e−16; compensated rounding and elementary
+f64 evaluation remain well below the stated 128-epsilon bound. Near-parabolic
+round-trip discrepancy prompted this independent check; the witness tests time
+itself, rather than attributing all error to one leg of a round trip.
+
+R2 focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`
+passes 21 tests, 5 ignored, in 0.05 seconds; each new test is below five seconds.
+Strict focused Clippy passes with `-D warnings`; rustfmt and diff whitespace checks
+pass. Running each new witness by its exact name with `--ignored --exact` exits
+101 in 0.00 seconds, as expected. All three original ignored witnesses remain.
+
+Both new witnesses failed when first run without ignores. They remain executable
+by filtering each full test name with `--ignored --exact`; no previously ignored
+F1–F3 test was changed.
+These are test-only findings; sampled passing properties do not close F1's
+extension witness, which belongs to the other R2 rows. Outstanding subsets above
+remain explicit for continuation; no task plan, board, Petri net or service changed.
+
 ## Recheck R1 (2026-12-06)
 
 Base: `90d7348585da44977daeb88e231c949a289c863d`. Current grade: **B**.
@@ -476,4 +545,4 @@ Rust default/no_std, C, Go, wasm, 11305 Python tests and 783 Perl tests.
 This run does not reach the later Excel/XLL stages or `GATE GREEN`; the existing
 staging limitation remains. No gate or protected implementation is changed.
 
-SVERIF: B 2026-12-06 90d7348585da44977daeb88e231c949a289c863d
+SVERIF: C 2026-12-06 90d7348585da44977daeb88e231c949a289c863d
