@@ -1718,7 +1718,6 @@ fn core_vectors_subnormal_to_large_and_signed_zero() {
 }
 
 #[test]
-#[ignore = "SVERIF F4: finite f32 c3 is rejected by intermediate exp overflow"]
 fn core_c3_f32_finite_range_witness() {
     let psi = -10570.0_f32;
     let s = (-f64::from(psi)).sqrt();
