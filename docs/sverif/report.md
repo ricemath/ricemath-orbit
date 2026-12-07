@@ -4,7 +4,7 @@ The merged report retains the F1 numerical verification and the subsequent D5–
 
 ## Merge validation (2026-12-06)
 
-The resolved `tests/sverif.rs` retains the three documentation/binding audit tests and `fresh_component_coverage`. `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes all 12 tests, with no ignored tests, in 0.02 s. `cargo fmt --all -- --check`, `git diff --check` and conflict-marker checks pass. Full-gate results for this merge are recorded below when available.
+The resolved `tests/sverif.rs` retains the three documentation/binding audit tests and `fresh_component_coverage`. `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes all 12 tests, with no ignored tests, in 0.02 s. `cargo fmt --all -- --check`, `git diff --check` and conflict-marker checks pass. The full gate first stopped at Go static analysis because its home cache was read-only. Retrying with checkout-local `XDG_CACHE_HOME` and task-local `TMPDIR` passed Rust default/no_std, documentation, C, Go static analysis/race/cross builds, wasm (11281 equal-bit rows), Python (11305 tests), Perl (783 tests), Octave (11281 replay rows, zero differences), Excel (71 tests), and XLL compilation/lint. It exited 1 at `XLL: UDF harness under wine`: `wineserver: mkdir /run/user/1000/wine/server-2d-6a20016: Read-only file system`. The XLL runtime check needs a writable Wine environment; `GATE GREEN` was not reached. No gate or production code was changed.
 
 ## Fresh-point continuation (F1)
 
