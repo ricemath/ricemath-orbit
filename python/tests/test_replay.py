@@ -49,6 +49,8 @@ TUPLE_FIELDS = {
     for names, fields in (
         ("classical_to_state equinoctial_to_state propagate", _S),
         ("state_to_classical equinoctial_to_classical propagate_j2_secular", _C),
+        ("delaunay_to_classical", _C),
+        ("classical_to_delaunay", "big_l big_g big_h l g h"),
         ("state_to_equinoctial classical_to_equinoctial", _E),
         ("lambert lambert_multi", "v1_x v1_y v1_z v2_x v2_y v2_z"),
         ("lambert_min_energy", "semi_major_axis tof"),
