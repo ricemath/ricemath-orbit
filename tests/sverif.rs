@@ -34,7 +34,7 @@ fn rows() -> Vec<Row> {
     lines
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            assert_eq!(f.len(), 16, "malformed fresh row: {l}");
+            assert_eq!(f.len(), 18, "malformed fresh row: {l}");
             Row {
                 function: f[0].to_string(),
                 variant: f[1].to_string(),
@@ -567,4 +567,132 @@ fn fresh_j2_lambert_component_coverage() {
             }
         }
     }
+}
+
+fn close<T: Float>(got: T, want: f64, scale: f64) {
+    assert!(
+        (got.to_f64() - want).abs() <= 128.0 * T::EPSILON.to_f64() * scale,
+        "got {got}, want {want}, scale {scale}"
+    );
+}
+
+/// Independent elliptic mean phase from energy, radius and radial velocity;
+/// neither element conversion nor a Kepler solver from the crate is used.
+fn mean_phase(r: [f64; 3], v: [f64; 3], mu: f64, axis: f64) -> f64 {
+    let radius = r.into_iter().map(|x| x * x).sum::<f64>().sqrt();
+    let radial = r.into_iter().zip(v).map(|(x, y)| x * y).sum::<f64>();
+    let e_cos = 1.0 - radius / axis;
+    let e_sin = radial / (mu * axis).sqrt();
+    e_sin.atan2(e_cos) - e_sin
+}
+
+fn multi_phase<T: Float + core::str::FromStr>() {
+    for row in rows().into_iter().filter(|r| r.function == "lambert_multi" && r.variant.ends_with("/v1_x")) {
+        let a: Vec<T> = row.args.iter().map(|s| s.parse().ok().unwrap()).collect();
+        let (option, _) = row.variant.split_once('/').unwrap();
+        let mut choices = option.split(':');
+        let direction = if choices.next().unwrap() == "prograde" { Direction::Prograde } else { Direction::Retrograde };
+        let revs: u32 = choices.next().unwrap().parse().unwrap();
+        let right = choices.next().unwrap() == "right";
+        let r1 = [a[0], a[1], a[2]];
+        let r2 = [a[3], a[4], a[5]];
+        let out = lambert::lambert_multi(r1, r2, a[6], a[7], direction, revs, right).unwrap();
+        let start = State { r: r1, v: out.v1 };
+        let end = propagate(start, a[6], a[7]).unwrap();
+        for (got, want) in end.r.into_iter().zip(r2) {
+            close(got, want.to_f64(), 100.0);
+        }
+        for (got, want) in end.v.into_iter().zip(out.v2) {
+            close(got, want.to_f64(), 100.0);
+        }
+        let r1 = r1.map(Float::to_f64);
+        let r2 = r2.map(Float::to_f64);
+        let v1 = out.v1.map(Float::to_f64);
+        let v2 = out.v2.map(Float::to_f64);
+        let radius = r1.into_iter().map(|x| x * x).sum::<f64>().sqrt();
+        let mu = a[7].to_f64();
+        let alpha = 2.0 / radius - v1.into_iter().map(|x| x * x).sum::<f64>() / mu;
+        assert!(alpha > 0.0);
+        let axis = 1.0 / alpha;
+        let period = core::f64::consts::TAU * (axis * axis * axis / mu).sqrt();
+        let phase = (mean_phase(r2, v2, mu, axis) - mean_phase(r1, v1, mu, axis))
+            .rem_euclid(core::f64::consts::TAU);
+        let turns = a[6].to_f64() / period - phase / core::f64::consts::TAU;
+        assert!((turns - f64::from(revs)).abs() <= 128.0 * T::EPSILON.to_f64() * (1.0 + f64::from(revs)), "{}: turns {turns}", row.variant);
+        let hz = r1[0] * v1[1] - r1[1] * v1[0];
+        assert_eq!(hz > 0.0, direction == Direction::Prograde);
+    }
+}
+
+/// Given fresh N=1..3 transfers, when endpoints and independent period/phase
+/// are checked, then both directions and both branches complete exactly N turns.
+#[test]
+fn lambert_multi_endpoints_and_independent_revolution_count() {
+    multi_phase::<f64>();
+    multi_phase::<f32>();
+}
+
+/// Independent textbook time equation for unit perpendicular endpoints.
+fn perpendicular_time(psi: f64, sign: f64) -> f64 {
+    let root = psi.sqrt();
+    let c2 = (1.0 - root.cos()) / psi;
+    let c3 = (root - root.sin()) / (root * root * root);
+    let y = 2.0 + sign * (psi * c3 - 1.0) / c2.sqrt();
+    (y / c2).powf(1.5) * c3 + sign * y.sqrt()
+}
+
+fn minimum_time(revs: u32, sign: f64) -> f64 {
+    let tau = core::f64::consts::TAU;
+    let mut lo = (tau * f64::from(revs)).powi(2) + 0.001;
+    let mut hi = (tau * (f64::from(revs) + 1.0)).powi(2) - 0.001;
+    // Ternary minimization uses values only, independent of the core slope search.
+    for _ in 0..100 {
+        let left = lo + (hi - lo) / 3.0;
+        let right = hi - (hi - lo) / 3.0;
+        if perpendicular_time(left, sign) < perpendicular_time(right, sign) {
+            hi = right;
+        } else {
+            lo = left;
+        }
+    }
+    perpendicular_time((lo + hi) / 2.0, sign)
+}
+
+fn lambert_minima<T: Float>() {
+    let r1 = [T::ONE, T::ZERO, T::ZERO];
+    let r2 = [T::ZERO, T::ONE, T::ZERO];
+    for (direction, sign) in [(Direction::Prograde, 1.0), (Direction::Retrograde, -1.0)] {
+        for revs in [1, 2, 3] {
+            let minimum = minimum_time(revs, sign);
+            let center = T::from(1000) * T::ONE;
+            // Convert the independently computed time through decimal parsing elsewhere
+            // is unnecessary: a ratio of small integers brackets it to 0.1 percent.
+            let lower = (minimum * 999.0).floor();
+            let upper = (minimum * 1001.0).ceil();
+            let low: u16 = lower.to_string().parse().unwrap();
+            let high: u16 = upper.to_string().parse().unwrap();
+            let mut velocities = Vec::new();
+            for right in [false, true] {
+                assert!(matches!(lambert::lambert_multi(r1, r2, T::from(low) / center, T::ONE, direction, revs, right), Err(Error::NoValue { .. })));
+                let out = lambert::lambert_multi(r1, r2, T::from(high) / center, T::ONE, direction, revs, right).unwrap();
+                velocities.push(out.v1[0].to_f64());
+            }
+            assert!((velocities[0] - velocities[1]).abs() > 0.001);
+        }
+        for right in [false, true] {
+            assert!(matches!(lambert::lambert_multi(r1, r2, T::from(10), T::ONE, direction, u32::MAX, right), Err(Error::NoValue { .. })));
+            let plain = lambert(r1, r2, T::from(3), T::ONE, direction).unwrap();
+            let zero = lambert::lambert_multi(r1, r2, T::from(3), T::ONE, direction, 0, right).unwrap();
+            assert_eq!(zero.v1.map(|x| x.to_f64().to_bits()), plain.v1.map(|x| x.to_f64().to_bits()));
+            assert_eq!(zero.v2.map(|x| x.to_f64().to_bits()), plain.v2.map(|x| x.to_f64().to_bits()));
+        }
+    }
+}
+
+/// Given independent time minima, when tof crosses them, then both branches
+/// reject below and solve above; N=0 preserves bits and u32::MAX has no value.
+#[test]
+fn lambert_multi_crosses_time_minima() {
+    lambert_minima::<f64>();
+    lambert_minima::<f32>();
 }
