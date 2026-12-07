@@ -4,3 +4,4 @@ I will begin with coverage/edge tests, regenerate evidence, and run focused test
 Any unavailable evidence or remaining coverage gap will be recorded explicitly.
 Located existing independent period, secular and multirevolution oracles; adding a failing seven-API coverage witness before generation.
 - 2026-12-07T02:57:03Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-309f568afaf148f1bf001fd64bf75d3a.md, tests/sverif.rs.
+Coverage witness failed as expected on nodal_period; extended fresh schema to ten arguments and wired seven existing O helpers without changing their formulas or bounds.
