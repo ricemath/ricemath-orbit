@@ -1,7 +1,7 @@
 package orbit
 
 // State is a position R in L and a velocity V in L/t in an inertial frame
-// centred on the attracting body. It has no errors.
+// centered on the attracting body. It has no errors.
 type State[T Float] struct{ R, V [3]T }
 
 // Classical holds the classical elements with the semi-latus rectum P in L
