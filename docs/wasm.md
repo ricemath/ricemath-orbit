@@ -41,7 +41,16 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_orbit_wa
 
 Use the returned `f64` or `f32` object to call named members. Catch `OrbitError` to read
 `status`, `code`, `input` and `reason`. In a browser, supply an `ArrayBuffer` or typed array
-to `load`; the wrapper does not fetch the module.
+to `load`, or call `load()` with no argument to fetch `orbit.wasm` next to `orbit.js`.
+
+## npm package
+
+`wasm/js` is the npm package `@ricemath/orbit` (`npm install @ricemath/orbit`). `load()` with no
+argument loads the `orbit.wasm` file packaged next to `orbit.js` (Node: `node:fs`; browser: `fetch`).
+`bash wasm/build-npm.sh` builds the module and copies it, `LICENSE-MIT`, `LICENSE-APACHE` and
+`NOTICE` into `wasm/js/`; these copies are git-ignored. `node --test wasm/tests/package.mjs` packs,
+installs and loads the package. The workflow `.github/workflows/npm.yml` publishes on a tag
+`npm-v*` with npm trusted publishing (OIDC, no token secret).
 
 ## Rules
 
