@@ -30,7 +30,7 @@ def outcome(function: Callable[..., object], *args: object) -> tuple:
     """Return ("ok", result) or ("error", class name, message, error fields)."""
     try:
         value = function(*args)
-    except Exception as error:  # noqa: BLE001 - the test compares any raised class
+    except (ArithmeticError, TypeError, ValueError) as error:
         return ("error", type(error).__name__, str(error), [getattr(error, f, 0) for f in FIELDS])
     if hasattr(value, "__dataclass_fields__"):
         return ("ok", type(value).__name__, tuple(vars(value).values()))
@@ -97,8 +97,8 @@ def test_slice_inputs(name: str, values: list[float], suffix: str) -> None:
     """Given slice inputs as buffers (also empty, single, strided), then outcomes are equal."""
     doubles, singles = array.array("d", values), array.array("f", values)
     strided = memoryview(array.array("d", [x for v in values for x in (v, 99.0)]))[::2]
-    for item in (values, doubles, singles, memoryview(doubles), memoryview(singles), strided,
-                 bytes(doubles), bytearray(singles), memoryview(bytes(doubles))):  # fmt: skip
+    views = [memoryview(doubles), memoryview(singles), strided, memoryview(bytes(doubles))]
+    for item in [values, doubles, singles, bytes(doubles), bytearray(singles), *views]:
         if name == "norm":
             same(name + suffix, item)
         elif name == "scale":
@@ -112,8 +112,8 @@ def test_stubs() -> None:
     """Given the .pyi stubs, then each public function and class has an equal entry."""
     tree = ast.parse((ROOT / "pyrmorbit/_native_pyo3.pyi").read_text())
     stubs = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef | ast.ClassDef)}
-    stubs |= {a.asname or a.name: a for n in tree.body if isinstance(n, ast.ImportFrom)
-              for a in n.names}  # fmt: skip
+    imports = [n for n in tree.body if isinstance(n, ast.ImportFrom)]
+    stubs |= {a.asname or a.name: a for n in imports for a in n.names}
     for name in [n for n in dir(native) if not n.startswith("_")]:
         assert name in stubs or not callable(getattr(native, name)), name
         if isinstance(node := stubs.get(name), ast.FunctionDef):

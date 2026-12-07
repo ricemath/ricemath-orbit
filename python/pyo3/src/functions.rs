@@ -55,23 +55,19 @@ fn run<T: Send>(
 
 /// A float type of the f64 and f32 forms.
 trait Real: Element + Copy + Into<f64> + Send {
-    /// Round an f64 as ctypes rounds a Python float to this C type.
-    fn narrow(value: f64) -> Self;
+    /// Read a Python float, rounded as ctypes rounds it to this C type.
+    fn read(value: &Bound<'_, PyAny>) -> PyResult<Self>;
 }
 
 impl Real for f64 {
-    fn narrow(value: f64) -> Self {
-        value
+    fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        value.extract()
     }
 }
 
 impl Real for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the c_float conversion of ctypes"
-    )]
-    fn narrow(value: f64) -> Self {
-        value as Self
+    fn read(value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        value.extract()
     }
 }
 
@@ -80,20 +76,17 @@ impl Real for f32 {
 /// other than 3 raises the `ValueError` of the ctypes layer.
 fn vector<T: Real>(value: &Bound<'_, PyAny>) -> PyResult<[T; 3]> {
     let py = value.py();
-    let items: Vec<f64> = match PyBuffer::<T>::get(value) {
-        Ok(buffer) if buffer.is_c_contiguous() => {
-            buffer.to_vec(py)?.into_iter().map(Into::into).collect()
-        }
+    let items: Vec<T> = match PyBuffer::<T>::get(value) {
+        Ok(buffer) if buffer.is_c_contiguous() => buffer.to_vec(py)?,
         _ => {
             let float = py.import("builtins")?.getattr("float")?;
             let items = value.try_iter()?;
             items
-                .map(|item| float.call1((item?,))?.extract::<f64>())
+                .map(|item| T::read(&float.call1((item?,))?))
                 .collect::<PyResult<_>>()?
         }
     };
-    <[f64; 3]>::try_from(items.as_slice())
-        .map(|v| v.map(T::narrow))
+    <[T; 3]>::try_from(items.as_slice())
         .map_err(|_| PyValueError::new_err(format!("expected 3 numbers, got {}", items.len())))
 }
 
@@ -166,16 +159,7 @@ impl<T: Real> Out for J2Rates<T> {
     }
 }
 
-/// A core call that cannot fail.
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "the same form as a core call that can fail"
-)]
-const fn sure<T>(value: T) -> Result<T, Error> {
-    Ok(value)
-}
-
-/// A core call that can fail.
+/// A core call that can fail (a call that cannot fail is wrapped in `Ok`).
 const fn tried<T>(value: Result<T, Error>) -> Result<T, Error> {
     value
 }
@@ -199,7 +183,7 @@ macro_rules! convert {
     };
 }
 
-/// Each row: `sure` or `tried`, f64 name, f32 name, core path, then the arguments in C order.
+/// Each row: `Ok` or `tried`, f64 name, f32 name, core path, then the arguments in C order.
 macro_rules! functions {
     ($($wrap:ident $f64:ident $f32:ident $core:path => ($($arg:ident $kind:ident),+);)+) => {
         $(
@@ -265,12 +249,12 @@ functions! {
     tried hohmann hohmann_f32 ricemath_orbit::hohmann => (r1 num, r2 num, mu num);
     tried bielliptic bielliptic_f32 ricemath_orbit::bielliptic => (r1 num, rb num, r2 num, mu num);
     tried phasing phasing_f32 mv::phasing => (r num, phase num, revs revs, mu num);
-    sure add add_f32 vc::add => (a vec, b vec);
-    sure sub sub_f32 vc::sub => (a vec, b vec);
-    sure scale scale_f32 vc::scale => (s num, a vec);
-    sure dot dot_f32 vc::dot => (a vec, b vec);
-    sure cross cross_f32 vc::cross => (a vec, b vec);
-    sure norm norm_f32 vc::norm => (a vec);
+    Ok add add_f32 vc::add => (a vec, b vec);
+    Ok sub sub_f32 vc::sub => (a vec, b vec);
+    Ok scale scale_f32 vc::scale => (s num, a vec);
+    Ok dot dot_f32 vc::dot => (a vec, b vec);
+    Ok cross cross_f32 vc::cross => (a vec, b vec);
+    Ok norm norm_f32 vc::norm => (a vec);
 }
 
 /// Add the public functions and the result dataclasses to the module.
