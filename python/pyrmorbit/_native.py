@@ -12,16 +12,32 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> c.CDLL:
-    """Load the explicit override, or the repository release build."""
+    """Load the explicit override, else the wheel's _lib/ copy, else the repository build."""
     suffix = {"win32": ".dll", "darwin": ".dylib"}.get(sys.platform, ".so")
     filename = ("" if sys.platform == "win32" else "lib") + "ricemath_orbit_capi" + suffix
+    bundled = Path(__file__).resolve().parent / "_lib" / filename
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
     override = os.environ.get("RICEMATH_ORBIT_LIB")
-    try:
-        return c.CDLL(override if override is not None else str(default))
-    except OSError as error:
-        message = f"Library not found: RICEMATH_ORBIT_LIB={override!r}; repository build={default}"
-        raise LibraryNotFoundError(message) from error
+    # An explicit override is the only candidate, so a wrong path never loads another file.
+    candidates = [override] if override is not None else [str(bundled), str(default)]
+    for candidate in candidates:
+        try:
+            return c.CDLL(candidate)
+        except OSError as error:
+            last = error
+    message = (
+        f"Library not found: RICEMATH_ORBIT_LIB={override!r}; installed wheel={bundled}; "
+        f"repository build={default}"
+    )
+    raise LibraryNotFoundError(message) from last
+
+
+def header() -> str:
+    """Read the C header from the wheel's _lib/ copy, else from the repository."""
+    bundled = Path(__file__).resolve().parent / "_lib/ricemath_orbit.h"
+    if bundled.is_file():
+        return bundled.read_text()
+    return (Path(__file__).resolve().parents[2] / "capi/include/ricemath_orbit.h").read_text()
 
 
 # Keep declarations in the header's C export order, including fixed functions.
@@ -33,7 +49,7 @@ TYPES: dict = dict(
         strict=True,
     )
 )
-HEADER = (Path(__file__).resolve().parents[2] / "capi/include/ricemath_orbit.h").read_text()
+HEADER = header()
 for _body, _name in re.findall(r"typedef struct \{ (.*?) \} (\w+);", HEADER):
     _fields = [
         (field, TYPES[kind] * int(size) if size else TYPES[kind])

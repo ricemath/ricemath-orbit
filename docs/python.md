@@ -1,12 +1,27 @@
 # Python package
 
-The directory `python/` holds the package `ricemath_orbit`. It calls the C library `capi/` (see
+The directory `python/` holds the package `pyrmorbit`. It calls the C library `capi/` (see
 `c-api.md`) through `ctypes`, and uses the standard library only.
 
 ## Status
 
-The package is not published. There is no wheel and no upload to PyPI. You build the C library
-and load it from a checkout of this repository.
+The package `pyrmorbit` goes to PyPI as platform wheels (`py3-none-<platform>`). Each wheel holds the C
+library of `capi/` in `pyrmorbit/_lib/`. The workflow `.github/workflows/wheels.yml` builds the wheels
+for Linux (x86_64, aarch64; manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64), and
+keeps them as artifacts. It does not upload them.
+
+## Install
+
+```
+pip install pyrmorbit
+```
+
+```python
+import pyrmorbit
+```
+
+The installed package has no runtime dependency. To build a wheel from a checkout, with Rust and
+`setuptools` installed: `python3 -m pip wheel --no-deps -w target/wheels ./python`.
 
 ## Why ctypes
 
@@ -20,7 +35,8 @@ converts arguments, makes the output and detail structs, and raises errors.
    `target/release/libricemath_orbit_capi.so` (`.dylib` on macOS, `.dll` on Windows).
 2. Put the package on the path: `PYTHONPATH=python`.
 3. To use another library file, set `RICEMATH_ORBIT_LIB` to its path. Without it, the package loads
-   the release build of this repository. If no library loads, import raises `LibraryNotFoundError`.
+   `_lib/` next to `_native.py` (an installed wheel), then the release build of this repository.
+   If no library loads, import raises `LibraryNotFoundError`, which names all three paths.
 
 Run the example with `PYTHONPATH=python python3 python/examples/example.py`.
 
