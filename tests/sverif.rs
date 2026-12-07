@@ -60,27 +60,16 @@ fn state<T: Float>(a: &[T]) -> State<T> {
     }
 }
 
-fn elements<T: Float>(a: &[T]) -> Classical<T> {
-    Classical {
-        p: a[0],
-        e: a[1],
-        i: a[2],
-        raan: a[3],
-        argp: a[4],
-        nu: a[5],
-    }
+macro_rules! input_elements {
+    ($function:ident, $ty:ident; $($member:ident),+) => {
+        fn $function<T: Float>(a: &[T]) -> $ty<T> {
+            let mut args = a.iter().copied();
+            $ty { $($member: args.next().expect("element field"),)+ }
+        }
+    };
 }
-
-fn eq_elements<T: Float>(a: &[T]) -> Equinoctial<T> {
-    Equinoctial {
-        p: a[0],
-        f: a[1],
-        g: a[2],
-        h: a[3],
-        k: a[4],
-        l: a[5],
-    }
-}
+input_elements!(elements, Classical; p, e, i, raan, argp, nu);
+input_elements!(eq_elements, Equinoctial; p, f, g, h, k, l);
 
 // A single field declaration per result type serves every conversion.
 macro_rules! components {
