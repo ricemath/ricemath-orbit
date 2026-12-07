@@ -204,8 +204,26 @@ def scale_of(fn: Callable, args: list[mp.mpf], *, discrete: bool = False) -> tup
     return oracle, scales
 
 
+def available_x(name: str, field: str, args: list[float], fn: object) -> float | None:
+    """Call independent float64 adapters; arithmetic failures mean X is unavailable."""
+    try:
+        if name in {"phasing", "departure_delta_v", "rendezvous_phase_angle"}:
+            packed = args if name == "phasing" else [*args, 0]
+            value = PHASING.evaluate(name, field, packed, PHASING.NumpyBackend)
+        elif name in {"time_of_flight", "true_at_time"}:
+            value = FLIGHT.evaluate(name, args, FLIGHT.NpBackend)
+        else:
+            value = fn.x(*args) if fn is not None and fn.x is not None else None
+        return value[field] if isinstance(value, dict) else value
+    except (ArithmeticError, ValueError):
+        return None
+
+
 def check_available_x() -> None:
     """Audit available X against stored O without calling the crate or changing references."""
+    if SCIPY.startswith("missing"):
+        message = "SKIPPED: available-X audit requires scipy"
+        raise SystemExit(message)
     generator = importlib.import_module("gen_fixtures")
     functions = {fn.name: fn for fn in generator.build()}
     counts = {}
@@ -224,18 +242,7 @@ def check_available_x() -> None:
             tally = counts.setdefault(name, {"retained": 0, "dropped": 0, "unavailable": 0})
             for precision in ("64", "32"):
                 rounded = args if precision == "64" else [f32(a) for a in args]
-                try:
-                    if name in {"phasing", "departure_delta_v", "rendezvous_phase_angle"}:
-                        packed = rounded if name == "phasing" else [*rounded, 0]
-                        value = PHASING.evaluate(name, field, packed, PHASING.NumpyBackend)
-                    elif name in {"time_of_flight", "true_at_time"}:
-                        value = FLIGHT.evaluate(name, rounded, FLIGHT.NpBackend)
-                    else:
-                        value = fn.x(*rounded) if fn is not None and fn.x is not None else None
-                    if isinstance(value, dict):
-                        value = value[field]
-                except (OverflowError, ValueError):
-                    value = None
+                value = available_x(name, field, rounded, fn)
                 if value is None:
                     tally["unavailable"] += 1
                 elif not math.isfinite(value) or abs(value - float(row[f"o{precision}"])) > (
