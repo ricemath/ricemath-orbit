@@ -375,28 +375,21 @@ fn fresh_inputs_do_not_reuse_reference_cases() {
             tables.push(std::fs::read_to_string(path).unwrap());
         }
     }
+    let fresh = rows();
+    let names: std::collections::HashSet<_> = fresh.iter().map(|r| r.function.as_str()).collect();
     let mut existing = std::collections::HashSet::new();
     for table in &tables {
-        let header = table
-            .lines()
-            .find(|line| line.trim_start_matches("# ").starts_with("function\t"))
-            .unwrap();
-        let indices: Vec<_> = header
-            .trim_start_matches("# ")
-            .split('\t')
-            .enumerate()
-            .filter(|(_, c)| c.starts_with('a') && c[1..].parse::<u8>().is_ok())
-            .map(|(i, _)| i)
-            .collect();
-        for line in table
-            .lines()
-            .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
-        {
+        for line in table.lines().filter(|l| !l.starts_with('#')) {
             let cells: Vec<_> = line.split('\t').collect();
-            let mut args: Vec<_> = indices
+            if !names.contains(cells[0]) {
+                continue;
+            }
+            // These APIs store contiguous numeric a1..aN before padding/error cells.
+            let mut args: Vec<_> = cells
                 .iter()
-                .map(|i| cells[*i])
-                .filter(|a| *a != "-")
+                .skip(2)
+                .copied()
+                .take_while(|s| s.parse::<f64>().is_ok())
                 .collect();
             if ["departure_delta_v", "rendezvous_phase_angle"].contains(&cells[0]) {
                 args.truncate(3);
@@ -406,7 +399,7 @@ fn fresh_inputs_do_not_reuse_reference_cases() {
             }
         }
     }
-    for row in rows() {
+    for row in &fresh {
         let args: Vec<_> = row.args.iter().map(String::as_str).collect();
         for single in [false, true] {
             assert!(
