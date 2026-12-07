@@ -9,7 +9,7 @@ use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyInt, PyTuple};
-use ricemath_orbit::{BiElliptic, Error, Hohmann, J2Rates};
+use ricemath_orbit::{BiElliptic, Classical, Equinoctial, Error, Hohmann, J2Rates, State};
 
 use super::{MODULE, PANIC, status_error};
 
@@ -206,19 +206,23 @@ macro_rules! convert {
         $arg
     };
     (vec, $t:ident, $arg:ident) => {
-        vector::<$t>($arg)?
+        vector::<$t, 3>($arg)?
+    };
+    (pack, $t:ident, $arg:ident) => {
+        Packed::unpack(vector::<$t, 6>($arg)?)
     };
     (revs, $t:ident, $arg:ident) => {
         revs_of($arg)?
     };
 }
 
-/// Each row: `Ok` or `tried`, f64 name, f32 name, core path, then the arguments in C order.
+/// Each row: `Ok` or `tried`, f64 name, f32 name, core path, the arguments in C order, then an
+/// optional `@` field table (default: each argument at its index).
 macro_rules! functions {
-    ($($wrap:ident $f64:ident $f32:ident $core:path => ($($arg:ident $kind:ident),+);)+) => {
+    ($($wrap:ident $f64:ident $f32:ident $core:path => ($($arg:ident $kind:ident),+) $(@ $table:expr)?;)+) => {
         $(
-            functions!(@one $wrap $f64 f64 $core => ($($arg $kind),+));
-            functions!(@one $wrap $f32 f32 $core => ($($arg $kind),+));
+            functions!(@one $wrap $f64 f64 $core => ($($arg $kind),+) table!(($($arg),+) $($table)?));
+            functions!(@one $wrap $f32 f32 $core => ($($arg $kind),+) table!(($($arg),+) $($table)?));
         )+
         /// Add the public functions to the module.
         fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -229,13 +233,13 @@ macro_rules! functions {
             Ok(())
         }
     };
-    (@one $wrap:ident $name:ident $t:ident $core:path => ($($arg:ident $kind:ident),+)) => {
+    (@one $wrap:ident $name:ident $t:ident $core:path => ($($arg:ident $kind:ident),+) $table:expr) => {
         #[doc = concat!("Compute `", stringify!($name), "`; raises `OrbitError` on C failure.")]
         #[pyfunction]
         fn $name(py: Python<'_>, $($arg: param!($kind, $t)),+) -> PyResult<Py<PyAny>> {
             $(let $arg = convert!($kind, $t, $arg);)+
-            let names = [$(stringify!($arg)),+];
-            run(py, &names, move || $wrap($core($($arg),+)))?.out(py)
+            let table: &[(&str, i32)] = $table;
+            run(py, table, move || $wrap($core($($arg),+)))?.out(py)
         }
     };
 }
@@ -285,6 +289,13 @@ functions! {
     Ok dot dot_f32 vc::dot => (a vec, b vec);
     Ok cross cross_f32 vc::cross => (a vec, b vec);
     Ok norm norm_f32 vc::norm => (a vec);
+    tried classical_to_state classical_to_state_f32 ricemath_orbit::classical_to_state => (elements pack, mu num) @ CLASSICAL;
+    tried state_to_classical state_to_classical_f32 ricemath_orbit::state_to_classical => (state pack, mu num) @ STATE;
+    tried equinoctial_to_state equinoctial_to_state_f32 eq::equinoctial_to_state => (elements pack, mu num) @ EQUINOCTIAL;
+    tried state_to_equinoctial state_to_equinoctial_f32 eq::state_to_equinoctial => (state pack, mu num) @ STATE;
+    tried classical_to_equinoctial classical_to_equinoctial_f32 eq::classical_to_equinoctial => (elements pack) @ CLASSICAL;
+    tried equinoctial_to_classical equinoctial_to_classical_f32 eq::equinoctial_to_classical => (elements pack) @ EQUINOCTIAL;
+    tried propagate propagate_f32 ricemath_orbit::propagate => (state pack, dt num, mu num) @ &[("r", 0), ("v", 0), ("dt", 1), ("mu", 2)];
 }
 
 /// Add the public functions and the result dataclasses to the module.

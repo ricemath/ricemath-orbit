@@ -14,9 +14,7 @@ from test_pyo3_errors import FIELDS, native
 ROOT = Path(__file__).resolve().parents[1]
 # Functions of the ctypes layer that a continuation row adds to the pyo3 module.
 PENDING_BASE = {"lambert", "lambert_multi", "lambert_min_energy", "lambert_parabolic_time"}
-PENDING_BASE |= {"propagate", "propagate_j2_secular", "classical_to_state", "state_to_classical"}
-PENDING_BASE |= {"classical_to_delaunay", "delaunay_to_classical", "equinoctial_to_state"}
-PENDING_BASE |= {"state_to_equinoctial", "classical_to_equinoctial", "equinoctial_to_classical"}
+PENDING_BASE |= {"propagate_j2_secular", "classical_to_delaunay", "delaunay_to_classical"}
 PENDING = PENDING_BASE | {name + "_f32" for name in PENDING_BASE}
 FUNCTIONS = [n for n in pyrmorbit.__all__ if n not in PENDING and n.islower()]
 SUFFIX = pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -75,6 +73,26 @@ ERROR_CASES = [
     ("speed_at_true", (7000.0, 0.1, 0.4, 398600.0)),
     ("norm", (3.0,)),
     ("add", ([1.0, 2.0, 3.0], None)),
+    ("classical_to_state", ((7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), 398600.0)),
+    ("classical_to_state", ((7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), -1.0)),
+    ("classical_to_state", ((-7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), 398600.0)),
+    ("classical_to_state", ((7000.0, 0.1), 398600.0)),
+    ("state_to_classical", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 398600.0)),
+    ("state_to_classical", ((0.0, 0.0, 0.0, 0.1, 7.5, 0.2), 398600.0)),
+    ("state_to_classical", ((7000.0, 10.0, 5.0, 0.1, math.nan, 0.2), 398600.0)),
+    ("equinoctial_to_state", ((7000.0, 0.05, 0.02, 0.1, 0.2, 0.7), 398600.0)),
+    ("equinoctial_to_state", ((7000.0, 0.05, 0.02, 0.1, 0.2, 0.7), math.nan)),
+    ("state_to_equinoctial", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 398600.0)),
+    ("state_to_equinoctial", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 0.0)),
+    ("classical_to_equinoctial", ((7000.0, 0.1, 0.5, 1.0, 2.0, 0.3),)),
+    ("classical_to_equinoctial", ((7000.0, math.nan, 0.5, 1.0, 2.0, 0.3),)),
+    ("equinoctial_to_classical", ((7000.0, 0.05, 0.02, 0.1, 0.2, 0.7),)),
+    ("equinoctial_to_classical", ((7000.0, 0.05, 0.02, 0.1, 0.2),)),
+    ("propagate", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 600.0, 398600.0)),
+    ("propagate", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), math.nan, 398600.0)),
+    ("propagate", ((7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), 600.0, -1.0)),
+    ("propagate", ((0.0, 0.0, 0.0, 0.1, 7.5, 0.2), 600.0, 398600.0)),
+    ("propagate", (array.array("d", [7000.0, 10.0, 5.0, 0.1, 7.5, 0.2]), 600.0, 398600.0)),
 ]
 
 
