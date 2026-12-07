@@ -172,7 +172,7 @@ exception is identified by these docs; its absence is not evidence that one appl
 Shared public items were also read: `State`, `Classical`, `Equinoctial`,
 `Direction`, `Lambert`, `Hohmann`, `BiElliptic`, `J2Rates` and their fields in
 `src/types.rs`; `classical::Delaunay` and its six fields;
-`lambert::MinEnergy` and its two fields; `Error` and its three variants;
+`Error` and its three variants;
 `Float`, its constants and methods; and `VERSION`. Units are given for dimensional
 result fields, with radians inherited from module docs for angles. These plain
 records do not enforce input ranges; function docs define validation. Classical
@@ -196,7 +196,7 @@ float64 followed by rounding, and lists all pure-Go operations and cgo exclusion
 that shared statement is not repeated per function. `docs/python.md` lists all
 55 functions and both precisions, units by C doc reference, error categories and
 per-call details, but lacks local domains, citations and intermediate precision.
-Generated Python function docstrings only describe the C target and result type.
+Generated Python function docstrings state the operation name, L/t/radians convention and OrbitError on C failure; they do not state domains, citations or intermediate precision.
 These are documentation gaps, not authorization to change implementation/docs
 outside this report.
 
@@ -235,8 +235,7 @@ fixture k, precision epsilon (2^-52 / 2^-23), and scale; a zero scale yields a z
 bound. Its X check uses k*eps*scale + abs(x-o), only where X is present.
 The cgo agreement checks O for both implementations and allows 2*bound between
 them; it does not run X. Some supplemental Go adapters intentionally compare
-angles modulo a turn (longitude replay and true_at_time). These are explicit
-comparison conventions, not proof of the principal output range.
+angles modulo a turn (longitude replay and true_at_time). Longitude replay additionally checks its principal range; the modulo comparison alone for true_at_time is not proof of that range.
 
 D7.4/D7.5: the original fixture pair contains InvalidInput and NoValue but no
 NoConvergence rows; the native transport producer accepts those same categories
