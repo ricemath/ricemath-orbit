@@ -143,7 +143,7 @@ static void NAME(errors, S)(void) \
     CHECK(out == N(123.0)); \
     CHECK(NAME(rm_orbit_true_from_mean, S)(N(0.0), N(0.0), &out, &d) == 0); \
     CHECK(out == N(0.0)); \
-    CHECK(memcmp(&d, zero, sizeof d) == 0); \
+    CHECK(memcmp((const void *)&d, zero, sizeof d) == 0); \
     CHECK(NAME(rm_orbit_hyperbolic_from_true, S)(N(3.0), N(2.0), &out, &d) == 2); \
     CHECK(d.code == 2 && d.field[0] == '\0' && d.reason[0] != '\0'); \
     CHECK(out == N(0.0)); \
