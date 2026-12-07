@@ -13,9 +13,20 @@ No source, fixture, oracle module or tolerance changed. Each open finding was re
 | F2 (B) | C replay stays enabled and passing. D5 table below still lists binding gaps, for example the Excel XLL replay has no error-path witness (`NoConvergence`, `NullPointer`, `Panic`, `UnknownError`) and C `lambert_multi` branch spot tests are f64 only. | OPEN, grade B |
 | F3 (B) | `recheck_f3_function_docs_state_precision_and_provenance` passes (not ignored). But `grep -n -E '^/// # (Citation\|Precision\|Provenance\|Source)' src/*.rs` finds 6 `# Precision and provenance` sections for 55 `pub fn` items in src/. | OPEN, grade B |
 | F4 (C) | `cargo test --offline --test sverif -- --ignored` : `core_c3_f32_finite_range_witness` panics at the unwrap with `NoValue { reason: "the result is not a finite value of the type" }`. | OPEN, grade C, test stays ignored |
-| F5 (C) | Same run: `core_near_parabolic_time_integral_witness` fails with time=0.13044565663746335, integral=0.13044565663774801, error=2.8466118351389014e-13. | OPEN, grade C, test stays ignored |
+| F5 (C) | Same run: `core_near_parabolic_time_integral_witness` fails with time=0.13044565663746335, integral=0.13044565663774801, error=2.8466118351389014e-13. Fix row ORBIT-SVERIF-FIX-R3-2 (below): `src/kepler.rs` `time_of_flight` now uses a series in D=tan(nu/2) when 0<\|1−e\|≤1/64. Evidence: `core_near_parabolic_time_integral_witness` runs without `#[ignore]` and passes with its bound unchanged. | CLOSED, test `core_near_parabolic_time_integral_witness` |
 
-`cargo test --offline --test sverif` passes 29 tests with 4 ignored (F1: `fresh_element_component_coverage`, `recheck_f1_all_spec_functions_have_fresh_points`; F4; F5). Each ignored test names an open finding. Follow-ups: docs/sverif/followups.md (R3 rows).
+`cargo test --offline --test sverif` passes 30 tests with 3 ignored (F1: `fresh_element_component_coverage`, `recheck_f1_all_spec_functions_have_fresh_points`; F4). Each ignored test names an open finding.
+
+### F5 fix (ORBIT-SVERIF-FIX-R3-2, 2026-12-07)
+
+F5 is CLOSED. Evidence: `core_near_parabolic_time_integral_witness` in tests/sverif.rs, enabled, bound
+128*eps*condition_scale unchanged. Cause: near e=1 the mean anomaly difference is divided by a small
+mean motion n, which magnifies its rounding error. Change: in `time_of_flight`, when 0<|1−e|≤1/64 and
+|beta|D²≤1/16 at both ends (beta=(1−e)/(1+e), D=tan(nu/2)), the time from periapsis is the integral of
+dt/dnu=sqrt(p³/mu)/(1+e cos nu)² in D, summed as the binomial series
+sqrt(p³/mu)(2/(1+e)²) Σ (k+1)(−beta D²)^k (D/(2k+1) + D³/(2k+3)); its k=0 term is Barker's equation.
+Other inputs, and e=1 exactly, use the unchanged path. `cargo test --offline` passes with no fixture or
+tolerance change. Follow-ups: docs/sverif/followups.md (R3 rows).
 
 ## C replay repair R2 (2026-12-06)
 
@@ -102,7 +113,7 @@ before halving it: the intermediate overflows. The ignored witness requires a
 finite result and the 16-epsilon relative bound. This is a range loss,
 not an unavailable mathematical value. No production correction is authorized.
 
-F5, grade C, OPEN: `time_of_flight(1, 1−sqrt(f64::EPSILON), 0, 0.5, 1)`
+F5, grade C, OPEN at R2 (CLOSED by ORBIT-SVERIF-FIX-R3-2, see the F5 fix section above): `time_of_flight(1, 1−sqrt(f64::EPSILON), 0, 0.5, 1)`
 returns approximately 0.13044565663746335; independent time integration gives
 approximately 0.130445656637748. The error is about 2.85e−13, exceeding
 128*eps*condition_scale (less than 2.3e−14). The input is well conditioned physically:

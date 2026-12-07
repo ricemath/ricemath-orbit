@@ -395,7 +395,7 @@ fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
     let d = (nu * T::HALF).tan();
     let x = d * d;
     let g = -beta * x;
-    if !(g.abs() <= T::ONE / small::<T>(16)) {
+    if !g.is_finite() || g.abs() > T::ONE / small::<T>(16) {
         return None;
     }
     let mut sum = T::ZERO;
@@ -403,9 +403,8 @@ fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
     for k in 0..MAX_STEPS {
         let kk = T::from(u16::try_from(k).ok()?);
         let one = small::<T>(1);
-        let term = (kk + one)
-            * power
-            * (one / (T::TWO * kk + one) + x / (T::TWO * kk + small::<T>(3)));
+        let term =
+            (kk + one) * power * (one / (T::TWO * kk + one) + x / (T::TWO * kk + small::<T>(3)));
         let next = sum + term;
         if next == sum {
             break;
