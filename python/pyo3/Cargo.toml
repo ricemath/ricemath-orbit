@@ -1,0 +1,16 @@
+[package]
+name = "pyrmorbit-pyo3"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "pyo3 module pyrmorbit._native_pyo3 over ricemath-orbit."
+
+[lib]
+name = "_native_pyo3"
+crate-type = ["cdylib"]
+
+[dependencies]
+ricemath-orbit = { path = "../.." }
+pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
