@@ -1928,3 +1928,248 @@ fn core_signed_zero_and_subnormal_scalar_inputs() {
     core_tiny_inputs(f64::from_bits(1));
     core_tiny_inputs(f32::from_bits(1));
 }
+
+// ---- R3-3: remaining core subsets (D4.21, D4.8, D4.10, D4.13, D3.10-D3.12, D4.22) ----
+
+/// Relative unit-change check: `scaled` must equal `factor * original` within
+/// 128 eps of the scaled magnitude plus `floor` (the unit magnitude of the field).
+fn unit_close<T: Float>(original: T, scaled: T, factor: T, floor: T) {
+    core_bound(scaled, factor * original, factor * (original.abs() + floor), 128);
+}
+
+fn unit_change_elements<T: Float>(c: Classical<T>, mu: T) {
+    let o = T::ONE;
+    // L' = 8 L and t' = 4 t: speed x2, mu x32, Delaunay action (L^2/t) x16.
+    let (fl, fv, fmu, fa) = (T::from(8u16), T::TWO, T::from(32u16), T::from(16u16));
+    let eight = T::from(8u16);
+    let cs = Classical { p: fl * c.p, ..c };
+    let s = classical::classical_to_state(c, mu).unwrap();
+    let ss = classical::classical_to_state(cs, fmu * mu).unwrap();
+    for k in 0..3 {
+        unit_close(s.r[k], ss.r[k], fl, c.p);
+        unit_close(s.v[k], ss.v[k], fv, o);
+    }
+    let back = classical::state_to_classical(ss, fmu * mu).unwrap();
+    let orig = classical::state_to_classical(s, mu).unwrap();
+    unit_close(orig.p, back.p, fl, c.p);
+    for (a, b) in [
+        (orig.e, back.e),
+        (orig.i, back.i),
+        (orig.raan, back.raan),
+        (orig.argp, back.argp),
+        (orig.nu, back.nu),
+    ] {
+        unit_close(a, b, o, eight);
+    }
+    let q = equinoctial::classical_to_equinoctial(c).unwrap();
+    let qs = equinoctial::classical_to_equinoctial(cs).unwrap();
+    unit_close(q.p, qs.p, fl, c.p);
+    for (a, b) in [(q.f, qs.f), (q.g, qs.g), (q.h, qs.h), (q.k, qs.k), (q.l, qs.l)] {
+        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+    }
+    let es = equinoctial::equinoctial_to_state(qs, fmu * mu).unwrap();
+    let e0 = equinoctial::equinoctial_to_state(q, mu).unwrap();
+    for k in 0..3 {
+        unit_close(e0.r[k], es.r[k], fl, c.p);
+        unit_close(e0.v[k], es.v[k], fv, o);
+    }
+    let qb = equinoctial::state_to_equinoctial(ss, fmu * mu).unwrap();
+    let q0 = equinoctial::state_to_equinoctial(s, mu).unwrap();
+    unit_close(q0.p, qb.p, fl, c.p);
+    for (a, b) in [
+        (q0.f, qb.f),
+        (q0.g, qb.g),
+        (q0.h, qb.h),
+        (q0.k, qb.k),
+        (q0.l, qb.l),
+    ] {
+        unit_close(a, b, o, eight);
+    }
+    let cb = equinoctial::equinoctial_to_classical(qs).unwrap();
+    unit_close(c.p, cb.p, fl, c.p);
+    let d = classical_to_delaunay(c, mu).unwrap();
+    let ds = classical_to_delaunay(cs, fmu * mu).unwrap();
+    for (a, b) in [(d.big_l, ds.big_l), (d.big_g, ds.big_g), (d.big_h, ds.big_h)] {
+        unit_close(a, b, fa, d.big_l);
+    }
+    for (a, b) in [(d.l, ds.l), (d.g, ds.g), (d.h, ds.h)] {
+        unit_close(a, b, o, eight);
+    }
+    let dc = delaunay_to_classical(ds, fmu * mu).unwrap();
+    unit_close(c.p, dc.p, fl, c.p);
+    unit_close(c.e, dc.e, o, o);
+    let r = radius_at_true(c.p, c.e, c.nu).unwrap();
+    unit_close(r, radius_at_true(cs.p, c.e, c.nu).unwrap(), fl, c.p);
+    unit_close(
+        speed_at_true(c.p, c.e, c.nu, mu).unwrap(),
+        speed_at_true(cs.p, c.e, c.nu, fmu * mu).unwrap(),
+        fv,
+        o,
+    );
+    unit_close(
+        true_at_radius(c.p, c.e, r).unwrap(),
+        true_at_radius(cs.p, c.e, fl * r).unwrap(),
+        o,
+        eight,
+    );
+}
+
+fn unit_change_lambert_time<T: Float>(c: Classical<T>, mu: T) {
+    let o = T::ONE;
+    let z = T::ZERO;
+    let (fl, ft, fv, fmu) = (T::from(8u16), T::from(4u16), T::TWO, T::from(32u16));
+    let (four, eight) = (T::from(4u16), T::from(8u16));
+    let cs = Classical { p: fl * c.p, ..c };
+    unit_close(
+        kepler::time_of_flight(c.p, c.e, z, c.nu, mu).unwrap(),
+        kepler::time_of_flight(cs.p, c.e, z, c.nu, fmu * mu).unwrap(),
+        ft,
+        o,
+    );
+    unit_close(
+        kepler::true_at_time(c.p, c.e, z, o, mu).unwrap(),
+        kepler::true_at_time(cs.p, c.e, z, ft, fmu * mu).unwrap(),
+        o,
+        eight,
+    );
+    let r1 = [o, z, z];
+    let r2 = [z, T::from(3u16) / T::TWO, T::HALF];
+    let (r1s, r2s) = (r1.map(|x| fl * x), r2.map(|x| fl * x));
+    let long = T::from(20u16);
+    for direction in [Direction::Prograde, Direction::Retrograde] {
+        let a = lambert::lambert(r1, r2, T::TWO, mu, direction).unwrap();
+        let b = lambert::lambert(r1s, r2s, ft * T::TWO, fmu * mu, direction).unwrap();
+        let a1 = lambert::lambert_multi(r1, r2, long, mu, direction, 1, true).unwrap();
+        let b1 = lambert::lambert_multi(r1s, r2s, ft * long, fmu * mu, direction, 1, true).unwrap();
+        for k in 0..3 {
+            unit_close(a.v1[k], b.v1[k], fv, four);
+            unit_close(a.v2[k], b.v2[k], fv, four);
+            unit_close(a1.v1[k], b1.v1[k], fv, four);
+            unit_close(a1.v2[k], b1.v2[k], fv, four);
+        }
+        let (ta, va) = lambert::lambert_min_energy(r1, r2, mu, direction).unwrap();
+        let (tb, vb) = lambert::lambert_min_energy(r1s, r2s, fmu * mu, direction).unwrap();
+        unit_close(ta, tb, ft, o);
+        unit_close(va, vb, fl, o);
+        unit_close(
+            lambert::lambert_parabolic_time(r1, r2, mu, direction).unwrap(),
+            lambert::lambert_parabolic_time(r1s, r2s, fmu * mu, direction).unwrap(),
+            ft,
+            o,
+        );
+    }
+}
+
+fn unit_change_rates_maneuvers<T: Float>(c: Classical<T>, mu: T) {
+    let o = T::ONE;
+    let (fl, ft, fv, fmu) = (T::from(8u16), T::from(4u16), T::TWO, T::from(32u16));
+    let fr = o / ft;
+    let eight = T::from(8u16);
+    let cs = Classical { p: fl * c.p, ..c };
+    // J2 is dimensionless and r_eq is a length.
+    let (a, e, i, j) = (T::TWO, c.e, c.i, o / T::from(1000u16));
+    let rates = j2::j2_rates(a, e, i, mu, j, o).unwrap();
+    let rs = j2::j2_rates(fl * a, e, i, fmu * mu, j, fl).unwrap();
+    for (x, y) in [
+        (rates.raan_dot, rs.raan_dot),
+        (rates.argp_dot, rs.argp_dot),
+        (rates.mean_anomaly_dot, rs.mean_anomaly_dot),
+    ] {
+        unit_close(x, y, fr, x.abs());
+    }
+    unit_close(
+        j2::nodal_period(a, e, i, mu, j, o).unwrap(),
+        j2::nodal_period(fl * a, e, i, fmu * mu, j, fl).unwrap(),
+        ft,
+        o,
+    );
+    unit_close(
+        j2::apsidal_period(a, e, i, mu, j, o).unwrap(),
+        j2::apsidal_period(fl * a, e, i, fmu * mu, j, fl).unwrap(),
+        ft,
+        o,
+    );
+    // A retrograde orbit: sun-synchronous rates are positive.
+    let rd = rates.raan_dot.abs();
+    unit_close(
+        j2::sun_synchronous_inclination(a, e, rd, mu, j, o).unwrap(),
+        j2::sun_synchronous_inclination(fl * a, e, fr * rd, fmu * mu, j, fl).unwrap(),
+        o,
+        eight,
+    );
+    let ss_i = T::PI - i;
+    unit_close(
+        j2::sun_synchronous_semi_major_axis(e, ss_i, rd, mu, j, o).unwrap(),
+        j2::sun_synchronous_semi_major_axis(e, ss_i, fr * rd, fmu * mu, j, fl).unwrap(),
+        fl,
+        a,
+    );
+    let pj = propagate::propagate_j2_secular(c, T::from(3u16), mu, j, o).unwrap();
+    let pjs = propagate::propagate_j2_secular(cs, ft * T::from(3u16), fmu * mu, j, fl).unwrap();
+    unit_close(pj.p, pjs.p, fl, c.p);
+    for (x, y) in [
+        (pj.e, pjs.e),
+        (pj.i, pjs.i),
+        (pj.raan, pjs.raan),
+        (pj.argp, pjs.argp),
+        (pj.nu, pjs.nu),
+    ] {
+        unit_close(x, y, o, eight);
+    }
+    let (three, five) = (T::from(3u16), T::from(5u16));
+    let b0 = maneuver::bielliptic(o, five, three, mu).unwrap();
+    let b1 = maneuver::bielliptic(fl, fl * five, fl * three, fmu * mu).unwrap();
+    for (x, y) in [(b0.dv1, b1.dv1), (b0.dv2, b1.dv2), (b0.dv3, b1.dv3)] {
+        unit_close(x, y, fv, o);
+    }
+    unit_close(b0.tof, b1.tof, ft, b0.tof);
+    unit_close(
+        maneuver::departure_delta_v(o, T::HALF, mu).unwrap(),
+        maneuver::departure_delta_v(fl, fv * T::HALF, fmu * mu).unwrap(),
+        fv,
+        o,
+    );
+    let p0 = maneuver::phasing(T::TWO, T::HALF, 2, mu).unwrap();
+    let p1 = maneuver::phasing(fl * T::TWO, T::HALF, 2, fmu * mu).unwrap();
+    unit_close(p0.dv1, p1.dv1, fv, o);
+    unit_close(p0.dv2, p1.dv2, fv, o);
+    unit_close(p0.tof, p1.tof, ft, p0.tof);
+    unit_close(
+        maneuver::rendezvous_phase_angle(o, three, mu).unwrap(),
+        maneuver::rendezvous_phase_angle(fl, fl * three, fmu * mu).unwrap(),
+        o,
+        eight,
+    );
+    unit_close(
+        combined_plane_change(o, T::HALF, T::HALF).unwrap(),
+        combined_plane_change(fv, fv * T::HALF, T::HALF).unwrap(),
+        fv,
+        o,
+    );
+}
+
+fn unit_change_matrix<T: Float>() {
+    let ten = T::from(10u16);
+    let c = Classical {
+        p: T::from(5u16) / T::from(4u16),
+        e: T::from(3u16) / ten,
+        i: T::from(7u16) / ten,
+        raan: T::HALF,
+        argp: T::from(12u16) / ten,
+        nu: T::from(9u16) / ten,
+    };
+    let mu = T::from(3u16);
+    unit_change_elements(c, mu);
+    unit_change_lambert_time(c, mu);
+    unit_change_rates_maneuvers(c, mu);
+}
+
+/// Given the element, Lambert, rate, angle and extension APIs, when length and
+/// time units change (L x8, t x4), then every output field scales as D4.21
+/// states. Pure-angle APIs (anomaly, longitude, flight-path angle) take only
+/// dimensionless inputs, so for them the unit change is the identity map.
+#[test]
+fn unit_change_matrix_all_api_families() {
+    unit_change_matrix::<f64>();
+    unit_change_matrix::<f32>();
+}
