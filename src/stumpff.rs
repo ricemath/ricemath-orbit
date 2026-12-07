@@ -13,7 +13,10 @@
 //! The textbook forms `(1 - cos s) / psi` and `(cosh s - 1) / (-psi)` cancel at a small `psi`;
 //! the half-angle forms do not, and the series is exact near 0 (design point C8 of `PLAN.md`).
 //! For `psi < -1`, when `sinh s` is not finite (`s` above about 710 in `f64`, 89 in `f32`),
-//! `c3 = exp(s - 3 ln s) / 2` (the omitted part `s + exp(-s) / 2` is far below the rounding).
+//! `c3 = exp(s) / (2 s^3)` (the omitted part `s + exp(-s) / 2` is far below the rounding). This is
+//! evaluated as `e * (e / (-psi s) / 2)` with `e = exp(s / 2)`, so no intermediate overflows while
+//! the result is finite. The rounding error `d` of `s = sqrt(-psi)` is found exactly with a Dekker
+//! product (`-psi - s^2` has no rounding) and the result is multiplied by `1 + d - d / s`.
 //! A result above the largest value of the type is [`Error::NoValue`].
 
 use crate::error::{Error, check_finite, value};
@@ -136,8 +139,30 @@ pub fn stumpff_c3<T: Float>(psi: T) -> Result<T, Error> {
     if sh.is_finite() {
         value((sh - s) / (-psi * s))
     } else {
-        value((s - T::from(3) * s.ln()).exp() * T::HALF)
+        value(c3_large(-psi, s))
     }
+}
+
+/// `c3 = exp(s) / (2 s^3)` for `x = -psi` with `exp(s)` above the largest value of the type and
+/// `s = sqrt(x)` rounded. Method in the module doc.
+fn c3_large<T: Float>(x: T, s: T) -> T {
+    // Veltkamp split constant 2^ceil(p / 2) + 1 for p mantissa digits.
+    let mut split = T::ONE;
+    for _ in 0..T::MANTISSA_DIGITS.div_ceil(2) {
+        split = split * T::TWO;
+    }
+    split = split + T::ONE;
+    let c = split * s;
+    let hi = c - (c - s);
+    let lo = s - hi;
+    // Dekker: s * s = p + q exactly.
+    let p = s * s;
+    let q = ((hi * hi - p) + T::TWO * hi * lo) + lo * lo;
+    // x - p is exact (Sterbenz), so d = sqrt(x) - s to first order.
+    let d = ((x - p) - q) / (T::TWO * s);
+    let e = (s * T::HALF).exp();
+    let r = e * (e / (x * s) * T::HALF);
+    r + r * (d - d / s)
 }
 
 #[cfg(test)]
