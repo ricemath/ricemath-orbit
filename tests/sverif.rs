@@ -1021,3 +1021,82 @@ fn j2_secular_wraps_and_invalid_elements() {
     secular_edges::<f64>();
     secular_edges::<f32>();
 }
+
+fn geometry_limits<T: Float>() {
+    let (z, o) = (T::ZERO, T::ONE);
+    let small = o / T::from(1000);
+    let r1 = [o, z, z];
+    for direction in [Direction::Prograde, Direction::Retrograde] {
+        for r2 in [
+            [o, small, z],
+            [-o, small, z],
+            [z, z, o],
+            [-o / T::TWO, o, small],
+        ] {
+            let (axis, time) = lambert::lambert_min_energy(r1, r2, o, direction).unwrap();
+            let parabolic = lambert::lambert_parabolic_time(r1, r2, o, direction).unwrap();
+            assert!(time > parabolic && parabolic > z);
+            let min = lambert(r1, r2, time, o, direction).unwrap();
+            let speed2 = min.v1.into_iter().map(|v| v.to_f64().powi(2)).sum::<f64>();
+            assert!(
+                (speed2 / 2.0 - 1.0 + 0.5 / axis.to_f64()).abs()
+                    <= 128.0 * T::EPSILON.to_f64() * (1.0 + speed2)
+            );
+            for factor in [T::from(95) / T::from(100), T::from(105) / T::from(100)] {
+                let solution = lambert(r1, r2, parabolic * factor, o, direction).unwrap();
+                let energy = solution
+                    .v1
+                    .into_iter()
+                    .map(|v| v.to_f64().powi(2))
+                    .sum::<f64>()
+                    / 2.0
+                    - 1.0;
+                assert_eq!(energy > 0.0, factor < o);
+            }
+        }
+        for r2 in [r1, [-o, z, z]] {
+            assert!(matches!(
+                lambert(r1, r2, o, o, direction),
+                Err(Error::NoValue { .. })
+            ));
+            assert!(matches!(
+                lambert::lambert_min_energy(r1, r2, o, direction),
+                Err(Error::NoValue { .. })
+            ));
+            assert!(matches!(
+                lambert::lambert_parabolic_time(r1, r2, o, direction),
+                Err(Error::NoValue { .. })
+            ));
+        }
+        let r2 = [z, o, z];
+        for time in [o / T::from(100), T::from(100)] {
+            let out = lambert(r1, r2, time, o, direction).unwrap();
+            let end = propagate(State { r: r1, v: out.v1 }, time, o).unwrap();
+            let speed = out
+                .v1
+                .into_iter()
+                .map(|v| v.to_f64().powi(2))
+                .sum::<f64>()
+                .sqrt();
+            for (got, want) in end.r.into_iter().zip(r2) {
+                close(got, want.to_f64(), 1.0 + time.to_f64() * speed);
+            }
+        }
+        assert!(matches!(
+            lambert([z; 3], r2, o, o, direction),
+            Err(Error::InvalidInput { name: "r1", .. })
+        ));
+        assert!(matches!(
+            lambert(r1, [z; 3], o, o, direction),
+            Err(Error::InvalidInput { name: "r2", .. })
+        ));
+    }
+}
+
+/// Given near-parallel/opposite and vertical transfers, when directions and
+/// energy thresholds are crossed, then bound APIs and Lambert obey their domains.
+#[test]
+fn lambert_geometry_energy_and_time_limits() {
+    geometry_limits::<f64>();
+    geometry_limits::<f32>();
+}

@@ -8,3 +8,5 @@ Coverage witness failed as expected on nodal_period; extended fresh schema to te
 Added independent mean-phase/period revolution checks, endpoint checks and value-only time-minimum crossings for N=1..3, both directions/branches and precisions.
 Added J2 critical-inclination, nodal-sum, inverse-base, attainable-rate and secular-wrap/error matrices for f32 and f64; fresh oracle generation is still running.
 Fresh generation completed: 516 component rows. Both O replays pass unchanged k; initial edge run found f32 pi input rounding and an endpoint property lacking elapsed-time conditioning; correcting those test assumptions.
+Independent phase check needs velocity sensitivity at f32 accuracy; now propagating each stored component condition scale through the period/phase expression and requiring a bound below one quarter turn.
+Added both-direction geometry/energy crossings (near parallel/opposite, vertical), short/long transfers, and existing independent X adapters for all seven additions; protected Lambert X remains untouched.
