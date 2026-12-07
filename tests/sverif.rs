@@ -475,3 +475,39 @@ fn recheck_f3_function_docs_state_precision_and_provenance() {
         "F3: true_from_eccentric local documentation lacks precision and citation provenance"
     );
 }
+
+/// Given this recheck, the report and follow-ups must preserve every open finding.
+#[test]
+fn recheck_report_and_followups_agree() {
+    let report = include_str!("../docs/sverif/report.md");
+    let last = report.lines().last().unwrap();
+    let words: Vec<_> = last.split_whitespace().collect();
+    assert_eq!(words.len(), 4);
+    assert_eq!(words[0], "SVERIF:");
+    assert_eq!(words[1], "B");
+    assert_eq!(words[2].len(), 10);
+    assert_eq!(words[3].len(), 40);
+    assert!(words[3].chars().all(|c| c.is_ascii_hexdigit()));
+    for finding in ["F1", "F2", "F3"] {
+        assert!(report.contains(&format!("{finding}, grade B, OPEN")));
+    }
+    let followups = include_str!("../docs/sverif/followups.md");
+    let blocks: Vec<_> = followups.split("KEY_TAIL: ").skip(1).collect();
+    assert!((1..=6).contains(&blocks.len()));
+    for block in blocks {
+        assert!(block.starts_with("SVERIF-FIX-R2-"));
+        assert!(block.contains("SIZE: m\nDEPENDS_ON: none\n"));
+        assert!(block.contains("Files it may change: "));
+        assert!(
+            block.contains("Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.")
+        );
+        let (_, criteria) = block.split_once("CRITERIA:\n").unwrap();
+        let criteria: Vec<_> = criteria.lines().filter(|line| !line.is_empty()).collect();
+        assert!((2..=6).contains(&criteria.len()));
+        for criterion in criteria {
+            assert!(criterion.contains("Given "));
+            assert!(criterion.contains("when "));
+            assert!(criterion.contains("then "));
+        }
+    }
+}
