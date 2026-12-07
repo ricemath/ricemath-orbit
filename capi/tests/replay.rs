@@ -359,11 +359,11 @@ mod tests {
         checked ricemath_orbit::kepler::true_at_time, rm_orbit_true_at_time, rm_orbit_true_at_time_f32, Scalar; p: value(inputs[0]) ["p"], e: value(inputs[1]) ["e"], nu0: value(inputs[2]) ["nu0"], dt: value(inputs[3]) ["dt"], mu: value(inputs[4]) ["mu"];
         checked ricemath_orbit::maneuver::departure_delta_v, rm_orbit_departure_delta_v, rm_orbit_departure_delta_v_f32, Scalar; r: value(inputs[0]) ["r"], v_inf: value(inputs[1]) ["v_inf"], mu: value(inputs[2]) ["mu"];
         checked ricemath_orbit::maneuver::rendezvous_phase_angle, rm_orbit_rendezvous_phase_angle, rm_orbit_rendezvous_phase_angle_f32, Scalar; r1: value(inputs[0]) ["r1"], r2: value(inputs[1]) ["r2"], mu: value(inputs[2]) ["mu"];
-        checked ricemath_orbit::maneuver::phasing, rm_orbit_phasing, rm_orbit_phasing_f32, RmOrbitHohmann<Scalar>; r: value(inputs[0]) ["r"], phase: value(inputs[1]) ["phase"], revs: integer(case.args[2].parse::<u32>().unwrap()) [], mu: value(inputs[3]) ["mu"];
+        checked ricemath_orbit::maneuver::phasing, rm_orbit_phasing, rm_orbit_phasing_f32, RmOrbitHohmann<Scalar>; r: value(inputs[0]) ["r"], phase: value(inputs[1]) ["phase"], revs: integer(case.args[2].parse::<u32>().unwrap()) ["revs"], mu: value(inputs[3]) ["mu"];
         checked ricemath_orbit::classical::classical_to_delaunay, rm_orbit_classical_to_delaunay, rm_orbit_classical_to_delaunay_f32, Delaunay; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"], mu: value(inputs[6]) ["mu"];
         checked ricemath_orbit::classical::delaunay_to_classical, rm_orbit_delaunay_to_classical, rm_orbit_delaunay_to_classical_f32, RmOrbitClassical<Scalar>; d: pointer(delaunay(inputs)) ["big_l", "big_g", "big_h", "l", "g", "h"], mu: value(inputs[6]) ["mu"];
         checked ricemath_orbit::propagate::propagate_j2_secular, rm_orbit_propagate_j2_secular, rm_orbit_propagate_j2_secular_f32, RmOrbitClassical<Scalar>; elements: pointer(classical(inputs)) ["p", "e", "i", "raan", "argp", "nu"], dt: value(inputs[6]) ["dt"], mu: value(inputs[7]) ["mu"], j2: value(inputs[8]) ["j2"], r_eq: value(inputs[9]) ["r_eq"];
-        checked ricemath_orbit::lambert::lambert_multi, rm_orbit_lambert_multi, rm_orbit_lambert_multi_f32, RmOrbitLambert<Scalar>; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], tof: value(inputs[6]) ["tof"], mu: value(inputs[7]) ["mu"], direction: direction(dir) ["direction"], revs: integer(case.revs.parse::<u32>().unwrap()) [], right_branch: branch(case.branch.parse::<i32>().unwrap()) ["right_branch"];
+        checked ricemath_orbit::lambert::lambert_multi, rm_orbit_lambert_multi, rm_orbit_lambert_multi_f32, RmOrbitLambert<Scalar>; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], tof: value(inputs[6]) ["tof"], mu: value(inputs[7]) ["mu"], direction: direction(dir) ["direction"], revs: integer(case.revs.parse::<u32>().unwrap()) ["revs"], right_branch: branch(case.branch.parse::<i32>().unwrap()) ["right_branch"];
         checked ricemath_orbit::lambert::lambert_min_energy, rm_orbit_lambert_min_energy, rm_orbit_lambert_min_energy_f32, Pair; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], mu: value(inputs[6]) ["mu"], direction: direction(dir) ["direction"];
         checked ricemath_orbit::lambert::lambert_parabolic_time, rm_orbit_lambert_parabolic_time, rm_orbit_lambert_parabolic_time_f32, Scalar; r1: pointer([inputs[0], inputs[1], inputs[2]]) ["r1", "r1", "r1"], r2: pointer([inputs[3], inputs[4], inputs[5]]) ["r2", "r2", "r2"], mu: value(inputs[6]) ["mu"], direction: direction(dir) ["direction"];
         plain ricemath_orbit::vector::add, rm_orbit_add, rm_orbit_add_f32, Vector; a: pointer([inputs[0], inputs[1], inputs[2]]) [], b: pointer([inputs[3], inputs[4], inputs[5]]) [];
@@ -375,7 +375,7 @@ mod tests {
     } };
 }
     macro_rules! precision {
-    ($module:ident, $t:ty, $precision:ident, $file:literal, $counts:expr, $d:ty, $v:ty, $p:ty) => {
+    ($module:ident, $t:ty, $precision:ident, $file:literal, $counts:expr, $suffix:literal, $d:ty, $v:ty, $p:ty) => {
         mod $module {
             use super::*;
             type Scalar = $t;
@@ -386,6 +386,70 @@ mod tests {
                 Delaunay { big_l: a[0], big_g: a[1], big_h: a[2], l: a[3], g: a[4], h: a[5] }
             }
             functions!($precision);
+            fn all_rows() -> Vec<Row<'static>> {
+                let mut all = rows(include_str!($file));
+                all.extend(rows(include_str!(concat!("../../tests/data/conic_point", $suffix, ".tsv"))));
+                all.extend(rows(include_str!(concat!("../../tests/data/delaunay", $suffix, ".tsv"))));
+                all.extend(rows(include_str!(concat!("../../tests/data/equinoctial_longitude", $suffix, ".tsv"))));
+                all.extend(rows(include_str!(concat!("../../tests/data/j2_periods", $suffix, ".tsv"))));
+                all.extend(rows(include_str!(concat!("../../tests/data/j2_propagation", $suffix, ".tsv"))));
+                all.extend(rows(include_str!(concat!("../../tests/data/lambert_bounds", $suffix, ".tsv"))));
+                all.extend(rows(include_str!(concat!("../../tests/data/lambert_multi", $suffix, ".tsv"))));
+                all.extend(rows(include_str!(concat!("../../tests/data/phasing", $suffix, ".tsv"))));
+                all.extend(rows(include_str!(concat!("../../tests/data/time_of_flight", $suffix, ".tsv"))));
+                let vector_args = all.iter().find(|r| r.function == "lambert" && r.error == "-").unwrap().args.clone();
+                for function in ["add", "sub", "scale", "dot", "cross", "norm"] {
+                    all.push(Row { function, variant: "-", args: vector_args.clone(), error: "-", direction: None, revs: "0", branch: "0" });
+                }
+                all
+            }
+            pub(super) fn supplemental_replay() {
+                let rows = all_rows();
+                let mut names = BTreeSet::new();
+                let mut successes = BTreeSet::new();
+                let mut kinds = BTreeSet::new();
+                for row in &rows {
+                    let a = args(row);
+                    let got = run(row, &a, None, dir(row), false);
+                    let expected = got.expected();
+                    let kind = match row.error {
+                        "-" => 0, "NoValue" => 2, "NoConvergence" => 3, _ => 1,
+                    };
+                    assert_eq!(rm_orbit_error_kind(got.code), kind, "{} {}", row.function, row.error);
+                    if kind == 1 {
+                        assert_eq!(expected.field, text(row.error.strip_prefix("InvalidInput:").unwrap_or(row.error)), "{}", row.function);
+                    }
+                    assert!(got.matches(&expected, false), "{} {} {:?}", row.function, row.variant, row.args);
+                    assert!(run(row, &a, None, dir(row), true).matches(&expected, true), "{} null detail", row.function);
+                    names.insert(row.function);
+                    if got.code == 0 { successes.insert(row.function); }
+                    kinds.insert(rm_orbit_error_kind(got.code));
+                }
+                assert_eq!(names.len(), 55);
+                assert_eq!(successes, names, "each operation needs a successful witnessed call");
+                assert_eq!(kinds, BTreeSet::from([0, 1, 2]), "witnessed fixture error categories");
+                println!("{}: {} complete replay rows; {} successful operations", stringify!($module), rows.len(), successes.len());
+            }
+            pub(super) fn concurrent_replay() {
+                let rows = all_rows();
+                let mut seen = BTreeSet::new();
+                let probes: Vec<_> = rows.iter().filter(|r| seen.insert((r.function, r.error))).collect();
+                std::thread::scope(|scope| {
+                    for _ in 0..4 {
+                        let probes = &probes;
+                        scope.spawn(move || {
+                            for _ in 0..2 {
+                                for row in probes {
+                                    let a = args(row);
+                                    let serial = run(row, &a, None, dir(row), false);
+                                    assert!(serial.matches(&serial.expected(), false), "{} {}", row.function, row.error);
+                                    assert!(run(row, &a, None, dir(row), true).matches(&serial.expected(), true));
+                                }
+                            }
+                        });
+                    }
+                });
+            }
             fn args(row: &Row<'_>) -> Vec<Scalar> {
                 row.args.iter().map(|s| {
                     s.parse::<f64>().unwrap();
@@ -423,7 +487,7 @@ mod tests {
             }
             pub(super) fn input_checks() {
                 let start = std::time::Instant::now();
-                let rows = rows(include_str!($file));
+                let rows = all_rows();
                 let mut seen = BTreeSet::new();
                 for row in rows.iter().filter(|r| r.error == "-") {
                     if !seen.insert(row.function) { continue; }
@@ -431,6 +495,7 @@ mod tests {
                     let valid = run(row, &a, None, dir(row), false);
                     assert!(valid.core.is_ok(), "{} first valid row", row.function);
                     for (i, &(field, position)) in valid.fields.iter().enumerate() {
+                        if matches!(field, "direction" | "right_branch" | "revs") { continue; }
                         for bad in [Scalar::NAN, Scalar::INFINITY, Scalar::NEG_INFINITY] {
                             let mut a = a.clone();
                             a[i] = bad;
@@ -448,23 +513,36 @@ mod tests {
                         assert!(got.matches(&expected, false), "{} null {field}", row.function);
                         assert!(run(row, &a, Some(position), dir(row), true).matches(&expected, true));
                     }
-                    if row.function == "lambert" {
+                    if row.function.starts_with("lambert") && valid.fields.iter().any(|(f, _)| *f == "direction") {
                         for bad in [-1, 2] {
                             let got = run(row, &a, None, bad, false);
-                            assert!(got.matches(&detail(1281, "direction", "must be 0 (prograde) or 1 (retrograde)"), false));
+                            let position = valid.fields.iter().find(|(f, _)| *f == "direction").unwrap().1;
+                            assert!(got.matches(&detail(1 + offset(position), "direction", "must be 0 (prograde) or 1 (retrograde)"), false));
                         }
                     }
                 }
-                assert_eq!(seen.len(), 28);
+                assert_eq!(seen.len(), 55);
                 println!("{}: input checks {:.6} seconds", $file, start.elapsed().as_secs_f64());
             }
         }
     };
 }
     #[rustfmt::skip]
-    precision!(f64_checks, f64, wide, "../../tests/fixtures/values.tsv", (2791, 405, 28), RmOrbitDelaunay, RmOrbitVector, RmOrbitPair);
+    precision!(f64_checks, f64, wide, "../../tests/fixtures/values.tsv", (2791, 405, 28), "", RmOrbitDelaunay, RmOrbitVector, RmOrbitPair);
     #[rustfmt::skip]
-    precision!(f32_checks, f32, narrow, "../../tests/fixtures/values_f32.tsv", (2776, 706, 28), RmOrbitDelaunayF32, RmOrbitVectorF32, RmOrbitPairF32);
+    precision!(f32_checks, f32, narrow, "../../tests/fixtures/values_f32.tsv", (2776, 706, 28), "_f32", RmOrbitDelaunayF32, RmOrbitVectorF32, RmOrbitPairF32);
+    /// Given generated inputs, when both ABI dispatchers run, then all 55 operations match every core result bit.
+    #[test]
+    fn all_operations_replay() {
+        f64_checks::supplemental_replay();
+        f32_checks::supplemental_replay();
+    }
+    /// Given concurrent calls, when each caller owns its outputs and details, then calls match core with optional details.
+    #[test]
+    fn concurrent_replay() {
+        f64_checks::concurrent_replay();
+        f32_checks::concurrent_replay();
+    }
     #[test]
     fn replay() {
         f64_checks::replay();
