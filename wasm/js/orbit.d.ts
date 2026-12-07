@@ -99,4 +99,5 @@ export interface Orbit {
   f64: Functions;
   f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Orbit>;
+/** With no argument, load the orbit.wasm file packaged next to orbit.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Orbit>;

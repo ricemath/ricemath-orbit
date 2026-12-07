@@ -107,12 +107,37 @@ function result(/** @type {number[]} */ values, /** @type {string} */ shape) {
   })));
 }
 
+/** File name of the module packaged next to this file. */
+const packaged = "orbit.wasm";
+
 /**
- * Instantiate supplied bytes or a compiled module, without imports or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: node:fs in Node (file: URL), fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(packaged, import.meta.url);
+  if (url.protocol === "file:") {
+    // Specifiers in variables: the wrapper stays loadable where node: modules do not exist.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    /** @type {{ readFile: (path: string) => Promise<Uint8Array> }} */
+    const fs = await import(fsName);
+    /** @type {{ fileURLToPath: (url: URL) => string }} */
+    const urls = await import(urlName);
+    return fs.readFile(urls.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw bad(`cannot fetch ${packaged}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate supplied bytes or a compiled module, without imports. With no argument,
+ * load the module packaged next to this file (orbit.wasm).
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [given]
  * @returns {Promise<import('./orbit.js').Orbit>}
  */
-export async function load(source) {
+export async function load(given) {
+  const source = given ?? await packagedBytes();
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
     source instanceof ArrayBuffer ? source : new Uint8Array(
       new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
