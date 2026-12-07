@@ -55,7 +55,37 @@ D1.22, D4.9 and D4.11 now have sufficient build/source/property evidence and are
 No finding is closed as a whole. Missing evidence is retained explicitly rather than inferred
 from a green compilation. Historical gate results below describe previous runs only.
 
-R1 validation: focused final test and full-gate outcomes pending.
+R1 validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`
+passes 13 tests, 3 ignored, in 0.02 s. Focused Clippy with `-D warnings`, rustfmt,
+Ruff baseline/FURB, lint-standard and fixture-MANIFEST checks pass. Compared with
+the base, only the four allowed verification paths and required worker note differ;
+stored fresh points and every protected source/spec/fixture path are unchanged.
+`recheck_report_and_followups_agree` checks the current finding grades, trailing
+marker and R2 block format; all ignored tests explicitly name an open finding.
+
+The required full-gate command was run with `TMPDIR="$PWD/target/sverif-tmp"`
+and `XDG_CACHE_HOME="$PWD/target/sverif-cache"`. It exits **1** in Octave:
+`test_pkg.m: 0/1 passed`. Default/no_std Rust tests, 56 doctests, microcontroller
+builds, specs/fixtures/lints, C smoke (258 checks), Go race/cross builds, wasm
+(11281 equal-bit rows), Python (11305 tests) and Perl (783 tests) pass beforehand.
+Octave docs/errors/part1 tests pass, and its replay checks 11281 rows with zero
+differences. Excel and XLL are not reached in this R1 gate run; their historical
+results below are not new validation.
+
+Direct retry, with the same TMPDIR and
+`octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/tests'); test('matlab/tests/test_pkg.m', 'verbose');"`, prints:
+
+```text
+!!!!! test failed
+error: build_pkg: output directory must be outside the checkout
+```
+
+The verbose driver itself exits 0 despite that failure; the gate correctly exits 1.
+This is the conflict between the required checkout-local staging environment and
+the package builder's outside-checkout constraint, not an O/replay discrepancy.
+The follow-up binding row includes this delivery blocker. No gate, package builder,
+temporary-directory rule or protected path was altered to bypass it. GATE GREEN
+cannot be claimed for this run.
 
 ## Historical merge validation (2026-12-06)
 
@@ -203,7 +233,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D6.2–D6.5 | CHECKED WITH GAPS | Examples and doc-contract inspection below; section headings alone do not establish completeness. Citation and precision statements are missing per function. |
 | D7.1–D7.5 | CHECKED WITH GAPS | Oracle provenance, parity dependence, tolerance rules, missing error cases and skips reviewed below; no new independent oracle generation is claimed. |
 | D7.6, D7.7 | CHECKED | Three new audit tests run below one minute; only report/tests and the required worker note changed. No board access or Petri change. Checklist structure retained. |
-| D7.8 | PENDING | Recheck R1 full gate is running with the requested local temporary/cache directories; final outcome is recorded in the R1 validation paragraph. |
+| D7.8 | BLOCKED (staging constraint) | Recheck R1: requested run-local TMPDIR/cache gate exits 1 at Octave test_pkg.m (0/1); direct verbose retry reports build_pkg: output directory must be outside the checkout. GATE GREEN is not reached. See R1 validation. |
 
 
 ## Binding replay audit (D5)
