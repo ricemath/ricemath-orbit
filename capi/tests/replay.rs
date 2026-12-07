@@ -744,12 +744,8 @@ mod tests {
             398_600.441_8,
         );
         assert_ne!(wide[0], wide[1], "f64 branches must differ");
-        let narrow = multi_branches_f32(
-            [7000.0, 0.0, 0.0],
-            [0.0, 8000.0, 0.0],
-            20_000.0,
-            398_600.44,
-        );
+        let narrow =
+            multi_branches_f32([7000.0, 0.0, 0.0], [0.0, 8000.0, 0.0], 20_000.0, 398_600.44);
         assert_ne!(narrow[0], narrow[1], "f32 branches must differ");
     }
 }
