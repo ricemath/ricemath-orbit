@@ -562,7 +562,6 @@ fn recheck_f2_c_replay_covers_all_core_functions() {
 
 /// Given local function docs, citation provenance and f32 evaluation must be explicit.
 #[test]
-#[ignore = "SVERIF F3: local function citation and f32 rules are missing"]
 fn recheck_f3_function_docs_state_precision_and_provenance() {
     let source = include_str!("../src/anomaly.rs");
     let (before_function, _) = source.split_once("pub fn true_from_eccentric").unwrap();
