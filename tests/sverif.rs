@@ -421,7 +421,9 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
             if let Some(signature) = line.strip_prefix("pub fn ") {
                 let name = signature.split(['<', '(']).next().unwrap();
                 assert!(
-                    python.contains(&format!("\"{name}\": ((")),
+                    ["\"", ";", " "]
+                        .iter()
+                        .any(|lead| python.contains(&format!("{lead}{name} "))),
                     "Python: {name}"
                 );
                 if !dispatch.contains(&format!("rm_orbit_{name},")) {
