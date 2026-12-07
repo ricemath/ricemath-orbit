@@ -614,6 +614,14 @@ fn recheck_f3_function_docs_state_precision_and_provenance() {
     );
 }
 
+/// F1 and F2 stay open; F3 is closed by the all-functions rustdoc audit.
+fn assert_finding_status(report: &str) {
+    for finding in ["F1", "F2"] {
+        assert!(report.contains(&format!("{finding}, grade B, OPEN")));
+    }
+    assert!(report.contains("F3, grade B, CLOSED"));
+}
+
 /// Given this recheck, the report and follow-ups must preserve every open finding.
 #[test]
 fn recheck_report_and_followups_agree() {
@@ -626,10 +634,7 @@ fn recheck_report_and_followups_agree() {
     assert_eq!(words[2].len(), 10);
     assert_eq!(words[3].len(), 40);
     assert!(words[3].chars().all(|c| c.is_ascii_hexdigit()));
-    for finding in ["F1", "F2"] {
-        assert!(report.contains(&format!("{finding}, grade B, OPEN")));
-    }
-    assert!(report.contains("F3, grade B, CLOSED"));
+    assert_finding_status(report);
     let followups = include_str!("../docs/sverif/followups.md");
     let blocks: Vec<_> = followups.split("KEY_TAIL: ").skip(1).collect();
     assert!((1..=6).contains(&blocks.len()));
