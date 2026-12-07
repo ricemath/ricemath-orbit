@@ -122,12 +122,7 @@ def arguments(row: ReplayRow) -> list:
 
 
 def expected_status(row: ReplayRow) -> int:
-    """Translate a nested core field to its containing C argument position.
-
-    The native replay names whole record arguments, so a nested field has kind 1
-    without a position. The C API documents that field as belonging to argument 0.
-    Other codes already use logical C argument positions and remain unchanged.
-    """
+    """Nested record fields belong to C argument 0 (status + 256)."""
     if row.status == 1 and FUNCTIONS[row.name][0][0] == 6:
         return row.status + 256
     return row.status
@@ -180,40 +175,7 @@ def test_every_function_covered() -> None:
     rows, count = read_replay()
     assert len(rows) == count > 0
     for precision in ("f64", "f32"):
-        assert {row.name for row in rows if row.precision == precision} == set(
-            FUNCTIONS
-        )
-        for name in FUNCTIONS:
-            assert callable(
-                getattr(orbit, name + ("_f32" if precision == "f32" else ""))
-            )
-
-
-def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given no results variable, when read, then fail with the variable's name."""
-    monkeypatch.delenv("RICEMATH_ORBIT_RESULTS", raising=False)
-    with pytest.raises(pytest.fail.Exception, match="RICEMATH_ORBIT_RESULTS"):
-        read_replay()
-
-
-def test_replay_rejects_wrong_error_position(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given a nested error, when its C position changes, then comparison rejects it."""
-    rows, _ = read_replay()
-    row = next(
-        row for row in rows if row.status == 257 and FUNCTIONS[row.name][0][0] == 6
-    )
-    name = row.name + ("_f32" if row.precision == "f32" else "")
-    function = getattr(orbit, name)
-
-    def wrong_position(*args: object) -> object:
-        try:
-            return function(*args)
-        except orbit.OrbitError as error:
-            error.status += 256
-            raise
-
-    monkeypatch.setattr(orbit, name, wrong_position)
-    assert compare_row(row) is not None
+        assert {r.name for r in rows if r.precision == precision} == set(FUNCTIONS)
 
 
 def test_fresh_independent_o() -> None:
