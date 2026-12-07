@@ -3,3 +3,4 @@ I will add independent fixture replay and contract checks without changing numer
 I will resolve checkout-local Octave package staging and verify source-tree preservation.
 I will run focused language checks and the declared full gate, recording remaining surface gaps.
 Confirmed the inventory's raw-versus-named-wrapper and fresh-O gaps; added checkout-target staging and recursive content-preservation assertions first to reproduce the package rejection.
+The new package test failed at the original outside-checkout assertion as expected. Implemented canonical ancestor validation allowing only target descendants inside the checkout, rejecting traversal and source staging before creating directories.
