@@ -13,6 +13,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_orbit::Error;
 
+mod functions;
+
 /// The module name that Python imports.
 const MODULE: &str = "pyrmorbit._native_pyo3";
 
@@ -223,5 +225,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("ERROR_NAMES", ERROR_NAMES.join(" "))?;
     m.add_function(wrap_pyfunction!(py_error_class, m)?)?;
     m.add_function(wrap_pyfunction!(raise_rust_error, m)?)?;
+    functions::register(m)?;
     Ok(())
 }
