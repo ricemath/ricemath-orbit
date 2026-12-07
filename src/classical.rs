@@ -51,13 +51,8 @@ use crate::vector::{add, cross, dot, norm, scale, sub};
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/classical.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/classical.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -140,13 +135,8 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/classical.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/classical.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -284,13 +274,8 @@ pub struct Delaunay<T> {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/delaunay.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/delaunay.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -359,13 +344,8 @@ pub fn classical_to_delaunay<T: Float>(
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/delaunay.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/delaunay.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -440,13 +420,8 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
 /// The signed angle is `atan2(e sin(nu), 1 + e cos(nu))`.
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/conic_point.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/conic_point.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite inputs or negative `e`, in
@@ -473,13 +448,8 @@ pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error> {
 /// The conic equation gives `p / (1 + e cos(nu))`.
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/conic_point.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/conic_point.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid inputs in argument order.
@@ -506,13 +476,8 @@ pub fn radius_at_true<T: Float>(p: T, e: T, nu: T) -> Result<T, Error> {
 /// Use consistent units: `p` in `L` and `mu` in `L^3 / t^2`.
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/conic_point.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/conic_point.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid inputs in argument order.
@@ -540,13 +505,8 @@ pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error> {
 /// The result is `acos((p / r - 1) / e)`; both orbit branches share this radius.
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/conic_point.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/conic_point.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid inputs in argument order.

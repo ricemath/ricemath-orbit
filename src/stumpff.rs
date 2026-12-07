@@ -51,13 +51,8 @@ fn series<T: Float>(psi: T, first: u16) -> T {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/stumpff.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/stumpff.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -107,13 +102,8 @@ pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error> {
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/stumpff.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/stumpff.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///

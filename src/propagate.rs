@@ -201,13 +201,8 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/propagate.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/propagate.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -302,13 +297,8 @@ fn new_state<T: Float>(state: State<T>, r0: T, mu: T, dt: T) -> Result<State<T>,
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/propagate.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/propagate.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -359,13 +349,8 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 ///
 /// # Precision and provenance
 ///
-/// Arithmetic runs in the caller's type `T`: an `f32` call keeps `f32`
-/// intermediates and an `f32` result; an `f64` call keeps `f64`. No computed
-/// value is widened; an input range check may compare an exact `f64` copy of an
-/// input (for example an angle against pi).
-/// read: none; the relation is derived from the mathematics in
-/// `spec/j2_propagation.yaml` and no text source was read.
-/// locator: missing; no citation locator was read.
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/j2_propagation.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
