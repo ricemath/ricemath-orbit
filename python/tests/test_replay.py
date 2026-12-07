@@ -48,9 +48,9 @@ TUPLE_FIELDS = {
     name: fields.split()
     for names, fields in (
         ("classical_to_state equinoctial_to_state propagate", _S),
-        ("state_to_classical equinoctial_to_classical", _C),
+        ("state_to_classical equinoctial_to_classical propagate_j2_secular", _C),
         ("state_to_equinoctial classical_to_equinoctial", _E),
-        ("lambert", "v1_x v1_y v1_z v2_x v2_y v2_z"),
+        ("lambert lambert_multi", "v1_x v1_y v1_z v2_x v2_y v2_z"),
     )
     for name in names.split()
 }
@@ -180,9 +180,12 @@ def test_fresh_independent_o() -> None:
     count = 0
     for line in lines:
         row = dict(zip(columns, line.split("\t"), strict=True))
-        values = [float(row[f"a{i}"]) for i in range(1, 9) if row[f"a{i}"] != "-"]
-        if row["function"] == "lambert":
-            values.append(int(row["variant"].startswith("retrograde/")))
+        values = [float(row[f"a{i}"]) for i in range(1, 11) if row[f"a{i}"] != "-"]
+        if row["function"].startswith("lambert"):
+            direction, revs, branch = (row["variant"].split("/")[0].split(":") + ["", ""])[:3]
+            values.append(int(direction == "retrograde"))
+            if row["function"] == "lambert_multi":
+                values += [int(revs), int(branch == "right")]
         for precision in ("64", "32"):
             replay = ReplayRow(
                 "f" + precision, row["function"], "fresh", tuple(values), "-", 0, "-"
