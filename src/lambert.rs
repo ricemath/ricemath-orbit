@@ -748,4 +748,55 @@ mod mutation_tests {
         let upper = 4.0 * f64::PI * f64::PI * (1.0 - f64::EPSILON);
         assert_eq!(problem.solve().unwrap().to_bits(), upper.to_bits());
     }
+
+    #[test]
+    fn zz_explore() {
+        use crate::types::Direction;
+        for a in [-1.0, -0.5, 0.0, 0.5, 1.0, 1.3] {
+            for k in 0..40 {
+                let c = -30.0 + 1.537 * f64::from(k);
+                let mut p = equation(a, 0.0);
+                let Ok((y, t)) = p.sample(c) else { continue };
+                if y <= 0.0 || t <= 0.0 {
+                    continue;
+                }
+                p.tof = t;
+                let r = p.coordinate(None);
+                let s = r.map(|r| (r, p.sample(r).unwrap().1));
+                println!("EXP solve a {a} c {c} -> {s:?} short {}", p.short);
+            }
+            for revs in [1, 2] {
+                for k in 0..20 {
+                    let p0 = equation(a, 0.0);
+                    let n = f64::from(revs);
+                    let psi = 4.0 * f64::PI * f64::PI * (n + 0.05 + 0.045 * f64::from(k)) * (n + 0.05 + 0.045 * f64::from(k));
+                    let t = p0.multi_sample(psi).unwrap().1;
+                    let mut p = equation(a, t);
+                    p.tof = t;
+                    for right in [false, true] {
+                        let r = p.solve_multi(revs, right);
+                        let s = r.map(|r| {
+                            let lo = f64::from_bits(r.to_bits() - 1);
+                            let hi = f64::from_bits(r.to_bits() + 1);
+                            (r, p.multi_sample(lo).unwrap().1, p.multi_sample(r).unwrap().1, p.multi_sample(hi).unwrap().1)
+                        });
+                        println!("EXP multi a {a} revs {revs} k {k} right {right} -> {s:?}");
+                    }
+                }
+            }
+        }
+        for deg in [90.0_f64, 120.0, 60.0] {
+            let ang = deg.to_radians();
+            let r2 = [libm::cos(ang), libm::sin(ang), 0.0];
+            for dir in [Direction::Prograde, Direction::Retrograde] {
+                println!("EXP pub {deg} {:?}", super::lambert([1.0, 0.0, 0.0], r2, ang, 1.0, dir));
+                println!("EXP pub {deg} {:?}", super::lambert_min_energy([1.0, 0.0, 0.0], r2, 1.0, dir));
+                println!("EXP pub {deg} {:?}", super::lambert_multi([1.0, 0.0, 0.0], r2, ang + 2.0 * f64::PI, 1.0, dir, 1, true));
+            }
+        }
+        println!("EXP pub perp {:?}", super::lambert([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, 1.0, Direction::Prograde));
+        println!("EXP pub perp {:?}", super::lambert_min_energy([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, Direction::Prograde));
+        println!("EXP pub perp {:?}", super::lambert_parabolic_time([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, Direction::Prograde));
+        println!("EXP pub perp {:?}", super::lambert([1.0, 0.0, 0.0], [-1.0, 1.0, 0.0], 3.0, 1.0, Direction::Prograde));
+    }
 }
