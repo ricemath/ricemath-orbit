@@ -15,3 +15,4 @@ Why: report.md lists these subsets as SKIPPED/unchecked (F1).
 - 2026-12-07T08:16:44Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-0b86c08f7cad4e358d86d2924eab40ab.md, tests/sverif.rs.
 - 2026-12-07T08:17:44Z launcher: no commit for 60 s; 726 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-0b86c08f7cad4e358d86d2924eab40ab.md, tests/sverif.rs.
 - 2026-12-07T08:18:45Z launcher: no commit for 60 s; 786 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-0b86c08f7cad4e358d86d2924eab40ab.md, tests/sverif.rs.
+- GATE GREEN; done: D4.21, D4.8, D4.10, D4.13, D3.10-12, D4.22 tests; F6 ignored witness; report updated. D3.1-9/D3.13-21 full matrices stay SKIPPED.
