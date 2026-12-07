@@ -1934,7 +1934,12 @@ fn core_signed_zero_and_subnormal_scalar_inputs() {
 /// Relative unit-change check: `scaled` must equal `factor * original` within
 /// 128 eps of the scaled magnitude plus `floor` (the unit magnitude of the field).
 fn unit_close<T: Float>(original: T, scaled: T, factor: T, floor: T) {
-    core_bound(scaled, factor * original, factor * (original.abs() + floor), 128);
+    core_bound(
+        scaled,
+        factor * original,
+        factor * (original.abs() + floor),
+        128,
+    );
 }
 
 fn unit_change_elements<T: Float>(c: Classical<T>, mu: T) {
@@ -1964,7 +1969,13 @@ fn unit_change_elements<T: Float>(c: Classical<T>, mu: T) {
     let q = equinoctial::classical_to_equinoctial(c).unwrap();
     let qs = equinoctial::classical_to_equinoctial(cs).unwrap();
     unit_close(q.p, qs.p, fl, c.p);
-    for (a, b) in [(q.f, qs.f), (q.g, qs.g), (q.h, qs.h), (q.k, qs.k), (q.l, qs.l)] {
+    for (a, b) in [
+        (q.f, qs.f),
+        (q.g, qs.g),
+        (q.h, qs.h),
+        (q.k, qs.k),
+        (q.l, qs.l),
+    ] {
         assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
     }
     let es = equinoctial::equinoctial_to_state(qs, fmu * mu).unwrap();
@@ -1989,7 +2000,11 @@ fn unit_change_elements<T: Float>(c: Classical<T>, mu: T) {
     unit_close(c.p, cb.p, fl, c.p);
     let d = classical_to_delaunay(c, mu).unwrap();
     let ds = classical_to_delaunay(cs, fmu * mu).unwrap();
-    for (a, b) in [(d.big_l, ds.big_l), (d.big_g, ds.big_g), (d.big_h, ds.big_h)] {
+    for (a, b) in [
+        (d.big_l, ds.big_l),
+        (d.big_g, ds.big_g),
+        (d.big_h, ds.big_h),
+    ] {
         unit_close(a, b, fa, d.big_l);
     }
     for (a, b) in [(d.l, ds.l), (d.g, ds.g), (d.h, ds.h)] {
@@ -2211,12 +2226,11 @@ fn fresh_element_points<T: Float + core::str::FromStr>() -> Vec<(Classical<T>, T
 
 fn state_agrees<T: Float>(a: State<T>, b: State<T>, scales: [f64; 6], k: f64) {
     let eps = T::EPSILON.to_f64();
-    for (index, (x, y)) in a
-        .r
-        .into_iter()
-        .chain(a.v)
-        .zip(b.r.into_iter().chain(b.v))
-        .enumerate()
+    for (index, (x, y)) in
+        a.r.into_iter()
+            .chain(a.v)
+            .zip(b.r.into_iter().chain(b.v))
+            .enumerate()
     {
         let (x, y) = (x.to_f64(), y.to_f64());
         let bound = k * eps * (scales[index] + x.abs());
@@ -2241,16 +2255,37 @@ fn equinoctial_identities<T: Float + core::str::FromStr>() {
             continue;
         };
         let q = equinoctial::classical_to_equinoctial(c).unwrap();
-        state_agrees(s, equinoctial::equinoctial_to_state(q, mu).unwrap(), scales, 128.0);
+        state_agrees(
+            s,
+            equinoctial::equinoctial_to_state(q, mu).unwrap(),
+            scales,
+            128.0,
+        );
         let back = equinoctial::equinoctial_to_classical(q).unwrap();
-        state_agrees(s, classical::classical_to_state(back, mu).unwrap(), scales, 128.0);
+        state_agrees(
+            s,
+            classical::classical_to_state(back, mu).unwrap(),
+            scales,
+            128.0,
+        );
         let qs = equinoctial::state_to_equinoctial(s, mu).unwrap();
-        state_agrees(s, equinoctial::equinoctial_to_state(qs, mu).unwrap(), scales, 256.0);
+        state_agrees(
+            s,
+            equinoctial::equinoctial_to_state(qs, mu).unwrap(),
+            scales,
+            256.0,
+        );
     }
     let o = T::ONE;
     let z = T::ZERO;
     let eps = T::EPSILON.to_f64();
-    let small = [o / T::from(16u16), o / T::from(4096u16), T::EPSILON.sqrt(), T::EPSILON, z];
+    let small = [
+        o / T::from(16u16),
+        o / T::from(4096u16),
+        T::EPSILON.sqrt(),
+        T::EPSILON,
+        z,
+    ];
     for raan in [z, T::HALF, T::TWO, T::from(5u16)] {
         for argp in [z, o, T::from(4u16)] {
             let nu = T::HALF;
@@ -2279,7 +2314,7 @@ fn equinoctial_identities<T: Float + core::str::FromStr>() {
                     let direct = classical::classical_to_state(c, o).unwrap();
                     state_agrees(direct, s, [4.0; 6], 128.0);
                     let longitude = (raan + argp + nu).to_f64();
-                    assert!(wrapped(q.l.to_f64() - longitude) .abs() <= 128.0 * eps * 16.0);
+                    assert!(wrapped(q.l.to_f64() - longitude).abs() <= 128.0 * eps * 16.0);
                     let qs = equinoctial::state_to_equinoctial(direct, o).unwrap();
                     assert!(wrapped(qs.l.to_f64() - longitude).abs() <= 128.0 * eps * 16.0);
                     assert!((0.0..core::f64::consts::TAU).contains(&qs.l.to_f64()));
@@ -2316,7 +2351,12 @@ fn delaunay_identities<T: Float + core::str::FromStr>() {
         let back = delaunay_to_classical(d, mu).unwrap();
         let s = classical::classical_to_state(c, mu).unwrap();
         let k = 256.0 * amplification;
-        state_agrees(s, classical::classical_to_state(back, mu).unwrap(), scales, k);
+        state_agrees(
+            s,
+            classical::classical_to_state(back, mu).unwrap(),
+            scales,
+            k,
+        );
         checked += 1;
     }
     assert!(checked > 0);
@@ -2372,9 +2412,14 @@ fn lambert_zero_revolutions<T: Float + core::str::FromStr>() {
         for direction in [Direction::Prograde, Direction::Retrograde] {
             let base = lambert(r1, r2, a[6], a[7], direction).unwrap();
             for branch in [false, true] {
-                let multi = lambert::lambert_multi(r1, r2, a[6], a[7], direction, 0, branch)
-                    .unwrap();
-                for (x, y) in base.v1.into_iter().chain(base.v2).zip(multi.v1.into_iter().chain(multi.v2)) {
+                let multi =
+                    lambert::lambert_multi(r1, r2, a[6], a[7], direction, 0, branch).unwrap();
+                for (x, y) in base
+                    .v1
+                    .into_iter()
+                    .chain(base.v2)
+                    .zip(multi.v1.into_iter().chain(multi.v2))
+                {
                     assert_eq!(x.to_f64().to_bits(), y.to_f64().to_bits());
                 }
             }
@@ -2452,13 +2497,35 @@ fn delaunay_action_limits<T: Float>() {
     core_bound(c.i, z, o, 1 << 14);
     let c = delaunay_to_classical(Delaunay { big_h: -o, ..d }, o).unwrap();
     core_bound(c.i, T::PI, T::PI, 1 << 14);
-    let c = delaunay_to_classical(Delaunay { big_g: T::EPSILON.sqrt().sqrt(), big_h: z, ..d }, o).unwrap();
+    let c = delaunay_to_classical(
+        Delaunay {
+            big_g: T::EPSILON.sqrt().sqrt(),
+            big_h: z,
+            ..d
+        },
+        o,
+    )
+    .unwrap();
     assert!(c.e < o && c.e > o - step_of::<T>());
     for bad in [
-        Delaunay { big_g: o + tiny, big_h: z, ..d },
-        Delaunay { big_h: o + tiny, ..d },
-        Delaunay { big_h: -o - tiny, ..d },
-        Delaunay { big_g: z, big_h: z, ..d },
+        Delaunay {
+            big_g: o + tiny,
+            big_h: z,
+            ..d
+        },
+        Delaunay {
+            big_h: o + tiny,
+            ..d
+        },
+        Delaunay {
+            big_h: -o - tiny,
+            ..d
+        },
+        Delaunay {
+            big_g: z,
+            big_h: z,
+            ..d
+        },
         Delaunay { big_l: z, ..d },
     ] {
         assert!(delaunay_to_classical(bad, o).is_err());
@@ -2481,14 +2548,26 @@ fn longitude_crossings<T: Float>() {
         true_longitude_from_mean,
     ];
     for map in maps {
-        for x in [z, T::HALF, -T::HALF, T::TAU + T::HALF, -T::TAU - T::HALF, T::from(100u16)] {
+        for x in [
+            z,
+            T::HALF,
+            -T::HALF,
+            T::TAU + T::HALF,
+            -T::TAU - T::HALF,
+            T::from(100u16),
+        ] {
             let y = map(z, z, x).unwrap().to_f64();
             assert!((0.0..tau).contains(&y), "{y}");
             let d = wrapped(y - x.to_f64());
-            assert!(d.abs() <= 128.0 * eps * (1.0 + x.to_f64().abs()), "{x} -> {y}");
+            assert!(
+                d.abs() <= 128.0 * eps * (1.0 + x.to_f64().abs()),
+                "{x} -> {y}"
+            );
         }
         let near = o - step_of::<T>();
-        let y = map(near * T::HALF, near * T::HALF, T::TWO).unwrap().to_f64();
+        let y = map(near * T::HALF, near * T::HALF, T::TWO)
+            .unwrap()
+            .to_f64();
         assert!((0.0..tau).contains(&y));
         assert!(map(near, z, T::TWO).is_ok());
         assert!(map(o, z, T::TWO).is_err());
