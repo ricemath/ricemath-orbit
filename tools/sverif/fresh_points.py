@@ -154,9 +154,12 @@ def named(fields: tuple, values: tuple) -> dict:
 # Ranges stay inside the open domain (0 < e < 1, r between the apsides, |H| < G <= L).
 _P, _E, _NU = (0.9, 1.1), (0.3, 0.6), (0.1, 3.0)
 FUNCS.update({
-    "flight_path_angle": (lambda *a: CONIC.oracle(0, list(a)), [(_E, _NU), ((0.05, 0.3), (-3.0, -0.1))]),
-    "radius_at_true": (lambda *a: CONIC.oracle(1, [*a, 1]), [(_P, _E, _NU), (_P, _E, (-3.0, -0.1))]),
-    "speed_at_true": (lambda *a: CONIC.oracle(2, list(a)), [(_P, _E, _NU, *MU), (_P, _E, (-3.0, -0.1), *MU)]),
+    "flight_path_angle": (lambda *a: CONIC.oracle(0, list(a)), [(_E, _NU),
+                         ((0.05, 0.3), (-3.0, -0.1))]),
+    "radius_at_true": (lambda *a: CONIC.oracle(1, [*a, 1]),
+                       [(_P, _E, _NU), (_P, _E, (-3.0, -0.1))]),
+    "speed_at_true": (lambda *a: CONIC.oracle(2, list(a)),
+                      [(_P, _E, _NU, *MU), (_P, _E, (-3.0, -0.1), *MU)]),
     "true_at_radius": (lambda *a: CONIC.oracle(3, [*a, 1]), [(_P, _E, (0.9, 1.2))]),
     "classical_to_delaunay": (
         lambda *a: named(DELAUNAY.FIELDS[0], DELAUNAY.forward(list(a))),
@@ -167,7 +170,8 @@ FUNCS.update({
 })
 for _name in LONGITUDE.FUNCTIONS:
     FUNCS[_name] = (lambda *a, name=_name: LONGITUDE.oracle(name, list(a)),
-                    [((-0.5, 0.5), (-0.5, 0.5), (0.1, 6.2)), ((-1e-6, 1e-6), (-1e-6, 1e-6), (0.1, 6.2))])
+                    [((-0.5, 0.5), (-0.5, 0.5), (0.1, 6.2)),
+                     ((-1e-6, 1e-6), (-1e-6, 1e-6), (0.1, 6.2))])
 
 
 def f32(x: float) -> float:
