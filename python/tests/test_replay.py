@@ -252,7 +252,6 @@ def test_fresh_independent_o() -> None:
 @pytest.mark.parametrize("kind", [1, 2, 3, 4, 5, 6, 99])
 def test_error_translation_fallback_and_snapshot(kind: int) -> None:
     """Given synthetic C details, when translated, then categories and copied metadata persist."""
-
     detail = ErrorDetail()
     detail.field, detail.reason = b"e", b"synthetic transport failure"
     detail.set = 31
