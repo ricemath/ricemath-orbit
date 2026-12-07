@@ -85,7 +85,9 @@ fn vector<T: Real, const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<[T; N]>
 fn revs_of(revs: &Bound<'_, PyAny>) -> PyResult<u32> {
     let value = revs.is_instance_of::<PyInt>().then(|| revs.extract().ok());
     let message = "revs must be an integer in uint32_t range";
-    value.flatten().ok_or_else(|| PyValueError::new_err(message))
+    value
+        .flatten()
+        .ok_or_else(|| PyValueError::new_err(message))
 }
 
 /// A core result as the Python value of the ctypes layer.
@@ -171,10 +173,18 @@ macro_rules! param {
 
 /// The core value of an argument of a kind.
 macro_rules! convert {
-    (num, $t:ident, $arg:ident) => { $arg };
-    (vec, $t:ident, $arg:ident) => { vector::<$t, 3>($arg)? };
-    (pack, $t:ident, $arg:ident) => { Packed::unpack(vector::<$t, 6>($arg)?) };
-    (revs, $t:ident, $arg:ident) => { revs_of($arg)? };
+    (num, $t:ident, $arg:ident) => {
+        $arg
+    };
+    (vec, $t:ident, $arg:ident) => {
+        vector::<$t, 3>($arg)?
+    };
+    (pack, $t:ident, $arg:ident) => {
+        Packed::unpack(vector::<$t, 6>($arg)?)
+    };
+    (revs, $t:ident, $arg:ident) => {
+        revs_of($arg)?
+    };
 }
 
 /// Each row: `Ok` (cannot fail) or `tried`, f64 name, f32 name, core path, the arguments in C
