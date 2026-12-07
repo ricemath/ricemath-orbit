@@ -8,7 +8,10 @@ use ricemath_orbit::anomaly::{
 };
 use ricemath_orbit::kepler::eccentric_from_mean;
 use ricemath_orbit::maneuver::{combined_plane_change, hohmann, plane_change};
-use ricemath_orbit::{Error, Float, stumpff_c2, stumpff_c3};
+use ricemath_orbit::{
+    Classical, Direction, Equinoctial, Error, Float, State, stumpff_c2, stumpff_c3,
+};
+use ricemath_orbit::{classical, equinoctial, j2, kepler, lambert, maneuver, propagate};
 
 /// One row of the fresh file: function, inputs, and the oracle of each type.
 struct Row {
@@ -48,8 +51,69 @@ fn rows() -> Vec<Row> {
         .collect()
 }
 
+fn state<T: Float>(a: &[T]) -> State<T> {
+    State {
+        r: [a[0], a[1], a[2]],
+        v: [a[3], a[4], a[5]],
+    }
+}
+
+fn elements<T: Float>(a: &[T]) -> Classical<T> {
+    Classical {
+        p: a[0],
+        e: a[1],
+        i: a[2],
+        raan: a[3],
+        argp: a[4],
+        nu: a[5],
+    }
+}
+
+fn eq_elements<T: Float>(a: &[T]) -> Equinoctial<T> {
+    Equinoctial {
+        p: a[0],
+        f: a[1],
+        g: a[2],
+        h: a[3],
+        k: a[4],
+        l: a[5],
+    }
+}
+
+fn pick<T: Float>(field: &str, names: &[&str], values: &[T]) -> T {
+    let index = names
+        .iter()
+        .position(|name| *name == field)
+        .expect("known result field");
+    values[index]
+}
+
+fn pick_state<T: Float>(s: State<T>, field: &str) -> T {
+    pick(
+        field,
+        &["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"],
+        &[s.r[0], s.r[1], s.r[2], s.v[0], s.v[1], s.v[2]],
+    )
+}
+
+fn pick_classical<T: Float>(c: Classical<T>, field: &str) -> T {
+    pick(
+        field,
+        &["p", "e", "i", "raan", "argp", "nu"],
+        &[c.p, c.e, c.i, c.raan, c.argp, c.nu],
+    )
+}
+
+fn pick_equinoctial<T: Float>(q: Equinoctial<T>, field: &str) -> T {
+    pick(
+        field,
+        &["p", "f", "g", "h", "k", "l"],
+        &[q.p, q.f, q.g, q.h, q.k, q.l],
+    )
+}
+
 fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> {
-    let _ = variant;
+    let (option, field) = variant.rsplit_once('/').unwrap_or(("", variant));
     match name {
         "true_from_eccentric" => true_from_eccentric(a[0], a[1]),
         "eccentric_from_true" => eccentric_from_true(a[0], a[1]),
@@ -62,6 +126,80 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
         "stumpff_c3" => stumpff_c3(a[0]),
         "plane_change" => plane_change(a[0], a[1]),
         "combined_plane_change" => combined_plane_change(a[0], a[1], a[2]),
+        "hyperbolic_from_mean" => kepler::hyperbolic_from_mean(a[0], a[1]),
+        "true_from_parabolic_mean" => kepler::true_from_parabolic_mean(a[0]),
+        "parabolic_mean_from_true" => kepler::parabolic_mean_from_true(a[0]),
+        "true_from_mean" => kepler::true_from_mean(a[0], a[1]),
+        "classical_to_state" => {
+            classical::classical_to_state(elements(a), a[6]).map(|s| pick_state(s, field))
+        }
+        "state_to_classical" => {
+            classical::state_to_classical(state(a), a[6]).map(|c| pick_classical(c, field))
+        }
+        "equinoctial_to_state" => {
+            equinoctial::equinoctial_to_state(eq_elements(a), a[6]).map(|s| pick_state(s, field))
+        }
+        "state_to_equinoctial" => {
+            equinoctial::state_to_equinoctial(state(a), a[6]).map(|q| pick_equinoctial(q, field))
+        }
+        "classical_to_equinoctial" => {
+            equinoctial::classical_to_equinoctial(elements(a)).map(|q| pick_equinoctial(q, field))
+        }
+        "equinoctial_to_classical" => {
+            equinoctial::equinoctial_to_classical(eq_elements(a)).map(|c| pick_classical(c, field))
+        }
+        "universal_anomaly" => propagate::universal_anomaly(a[0], a[1], a[2], a[3], a[4]),
+        "propagate" => propagate::propagate(state(a), a[6], a[7]).map(|s| pick_state(s, field)),
+        "lambert" => {
+            let direction = match option {
+                "prograde" => Direction::Prograde,
+                "retrograde" => Direction::Retrograde,
+                _ => panic!("unknown direction {option}"),
+            };
+            lambert::lambert(
+                [a[0], a[1], a[2]],
+                [a[3], a[4], a[5]],
+                a[6],
+                a[7],
+                direction,
+            )
+            .map(|l| {
+                pick(
+                    field,
+                    &["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"],
+                    &[l.v1[0], l.v1[1], l.v1[2], l.v2[0], l.v2[1], l.v2[2]],
+                )
+            })
+        }
+        "hohmann" => maneuver::hohmann(a[0], a[1], a[2])
+            .map(|h| pick(field, &["dv1", "dv2", "tof"], &[h.dv1, h.dv2, h.tof])),
+        "bielliptic" => maneuver::bielliptic(a[0], a[1], a[2], a[3]).map(|b| {
+            pick(
+                field,
+                &["dv1", "dv2", "dv3", "tof"],
+                &[b.dv1, b.dv2, b.dv3, b.tof],
+            )
+        }),
+        "j2_rates" => j2::j2_rates(a[0], a[1], a[2], a[3], a[4], a[5]).map(|r| {
+            pick(
+                field,
+                &["raan_dot", "argp_dot", "mean_anomaly_dot"],
+                &[r.raan_dot, r.argp_dot, r.mean_anomaly_dot],
+            )
+        }),
+        "sun_synchronous_inclination" => {
+            j2::sun_synchronous_inclination(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
+        "phasing" => {
+            // revs is an exact integer in the TSV, not a floating input to the API.
+            assert_eq!(a[2].to_f64().to_bits(), 3.0_f64.to_bits());
+            maneuver::phasing(a[0], a[1], 3, a[3])
+                .map(|h| pick(field, &["dv1", "dv2", "tof"], &[h.dv1, h.dv2, h.tof]))
+        }
+        "departure_delta_v" => maneuver::departure_delta_v(a[0], a[1], a[2]),
+        "rendezvous_phase_angle" => maneuver::rendezvous_phase_angle(a[0], a[1], a[2]),
+        "time_of_flight" => kepler::time_of_flight(a[0], a[1], a[2], a[3], a[4]),
+        "true_at_time" => kepler::true_at_time(a[0], a[1], a[2], a[3], a[4]),
         _ => Err(Error::NoValue {
             reason: "unknown function of the fresh file",
         }),
@@ -175,8 +313,14 @@ fn fresh_component_coverage() {
         ("state_to_classical", &['p', 'e', 'i', 'r', 'a', 'n'][..]),
         ("equinoctial_to_state", &['r', 'v'][..]),
         ("state_to_equinoctial", &['p', 'f', 'g', 'h', 'k', 'l'][..]),
-        ("classical_to_equinoctial", &['p', 'f', 'g', 'h', 'k', 'l'][..]),
-        ("equinoctial_to_classical", &['p', 'e', 'i', 'r', 'a', 'n'][..]),
+        (
+            "classical_to_equinoctial",
+            &['p', 'f', 'g', 'h', 'k', 'l'][..],
+        ),
+        (
+            "equinoctial_to_classical",
+            &['p', 'e', 'i', 'r', 'a', 'n'][..],
+        ),
         ("lambert", &['p', 'r'][..]),
         ("propagate", &['r', 'v'][..]),
         ("j2_rates", &['r', 'a', 'm'][..]),
@@ -185,8 +329,11 @@ fn fresh_component_coverage() {
         ("true_at_time", &['-'][..]),
     ] {
         for field in fields {
-            assert!(rows.iter().any(|r| r.function == name && r.variant.starts_with(*field)),
-                "missing {name} component {field}");
+            assert!(
+                rows.iter()
+                    .any(|r| r.function == name && r.variant.starts_with(*field)),
+                "missing {name} component {field}"
+            );
         }
     }
 }
