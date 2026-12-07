@@ -49,6 +49,11 @@ use crate::vector::{add, cross, dot, norm, scale, sub};
 /// Use semi-latus rectum `p`, not semi-major axis; stay inside the conic's asymptotes.
 /// `f32::PI` rounds above mathematical pi and is rejected as an inclination.
 ///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/classical.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite field or `mu`, `p <= 0`,
@@ -127,6 +132,11 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
 /// `i` in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, and `nu` in `(-pi, pi]`, in radians.
 /// The node is zero for equatorial motion and `argp` zero for exactly circular motion.
 /// Do not mix length units; a radial state has no orbital plane.
+///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/classical.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -262,6 +272,11 @@ pub struct Delaunay<T> {
 /// Angles are in radians; use consistent length and time units for `p` and `mu`.
 /// The returned actions have units of length squared per unit time.
 ///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/delaunay.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid fields in the order `p`, `e`,
@@ -326,6 +341,11 @@ pub fn classical_to_delaunay<T: Float>(
 /// Supply Delaunay actions in length squared per unit time and angles in radians.
 /// Use a positive `mu` in the matching length and time units. The result describes
 /// an elliptic orbit with semi-latus rectum `p` in those length units.
+///
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/delaunay.yaml`; no text source read); locator: missing.
 ///
 /// # Errors
 ///
@@ -398,6 +418,11 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
 /// # Usage
 /// Supply dimensionless eccentricity `e >= 0` and finite anomaly `nu` in radians.
 /// The signed angle is `atan2(e sin(nu), 1 + e cos(nu))`.
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/conic_point.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite inputs or negative `e`, in
 /// argument order. Returns [`Error::NoValue`] at or beyond an asymptote or on overflow.
@@ -421,6 +446,11 @@ pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error> {
 /// # Usage
 /// Supply finite `p > 0`, dimensionless `e >= 0`, and `nu` in radians.
 /// The conic equation gives `p / (1 + e cos(nu))`.
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/conic_point.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid inputs in argument order.
 /// Returns [`Error::NoValue`] at or beyond an asymptote or on overflow.
@@ -444,6 +474,11 @@ pub fn radius_at_true<T: Float>(p: T, e: T, nu: T) -> Result<T, Error> {
 /// # Usage
 /// Supply finite `p, mu > 0`, `e >= 0`, and `nu` in radians.
 /// Use consistent units: `p` in `L` and `mu` in `L^3 / t^2`.
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/conic_point.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid inputs in argument order.
 /// Returns [`Error::NoValue`] at or beyond an asymptote or on overflow.
@@ -468,6 +503,11 @@ pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error> {
 /// # Usage
 /// Supply finite `p, r > 0` in the same length units and dimensionless `e >= 0`.
 /// The result is `acos((p / r - 1) / e)`; both orbit branches share this radius.
+/// # Precision and provenance
+///
+/// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
+/// read: none (`spec/conic_point.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid inputs in argument order.
 /// Returns [`Error::NoValue`] for a circle, an unreachable radius, or overflow.
