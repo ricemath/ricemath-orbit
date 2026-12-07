@@ -13,6 +13,7 @@ use ricemath_orbit::{Error, Float, stumpff_c2, stumpff_c3};
 /// One row of the fresh file: function, inputs, and the oracle of each type.
 struct Row {
     function: String,
+    variant: String,
     args: Vec<String>,
     o64: f64,
     scale64: f64,
@@ -31,22 +32,24 @@ fn rows() -> Vec<Row> {
             let f: Vec<&str> = l.split('\t').collect();
             Row {
                 function: f[0].to_string(),
-                args: f[1..4]
+                variant: f[1].to_string(),
+                args: f[2..10]
                     .iter()
                     .filter(|s| **s != "-")
                     .map(ToString::to_string)
                     .collect(),
-                o64: f[4].parse().unwrap(),
-                scale64: f[5].parse().unwrap(),
-                o32: f[6].parse().unwrap(),
-                scale32: f[7].parse().unwrap(),
-                k: f[8].parse().unwrap(),
+                o64: f[10].parse().unwrap(),
+                scale64: f[11].parse().unwrap(),
+                o32: f[12].parse().unwrap(),
+                scale32: f[13].parse().unwrap(),
+                k: f[14].parse().unwrap(),
             }
         })
         .collect()
 }
 
-fn call<T: Float + core::str::FromStr>(name: &str, a: &[T]) -> Result<T, Error> {
+fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> {
+    let _ = variant;
     match name {
         "true_from_eccentric" => true_from_eccentric(a[0], a[1]),
         "eccentric_from_true" => eccentric_from_true(a[0], a[1]),
@@ -76,7 +79,7 @@ fn replay<T: Float + core::str::FromStr>() -> (usize, Vec<String>) {
             (r.o32, r.scale32)
         };
         n += 1;
-        let y = match call(&r.function, &args) {
+        let y = match call(&r.function, &r.variant, &args) {
             Ok(y) => y.to_f64(),
             Err(e) => {
                 bad.push(format!("{} {:?}: error {e:?}", r.function, r.args));
@@ -161,5 +164,29 @@ fn anomaly_round_trip_elliptic() {
         let m = mean_from_eccentric(big_e, e).unwrap();
         let e2 = eccentric_from_mean(m, e).unwrap();
         assert!((e2 - big_e).abs() < 1e-12, "{nu} {e} {e2}");
+    }
+}
+
+#[test]
+fn fresh_component_coverage() {
+    let rows = rows();
+    for (name, fields) in [
+        ("classical_to_state", &['r', 'v'][..]),
+        ("state_to_classical", &['p', 'e', 'i', 'r', 'a', 'n'][..]),
+        ("equinoctial_to_state", &['r', 'v'][..]),
+        ("state_to_equinoctial", &['p', 'f', 'g', 'h', 'k', 'l'][..]),
+        ("classical_to_equinoctial", &['p', 'f', 'g', 'h', 'k', 'l'][..]),
+        ("equinoctial_to_classical", &['p', 'e', 'i', 'r', 'a', 'n'][..]),
+        ("lambert", &['p', 'r'][..]),
+        ("propagate", &['r', 'v'][..]),
+        ("j2_rates", &['r', 'a', 'm'][..]),
+        ("phasing", &['d', 't'][..]),
+        ("time_of_flight", &['-'][..]),
+        ("true_at_time", &['-'][..]),
+    ] {
+        for field in fields {
+            assert!(rows.iter().any(|r| r.function == name && r.variant.starts_with(*field)),
+                "missing {name} component {field}");
+        }
     }
 }
