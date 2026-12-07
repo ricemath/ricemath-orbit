@@ -229,13 +229,19 @@ def test_fresh_independent_o() -> None:
         if row["function"] == "lambert":
             values.append(int(row["variant"].startswith("retrograde/")))
         for precision in ("64", "32"):
-            replay = ReplayRow("f" + precision, row["function"], "fresh", tuple(values), "-", 0, "-")
+            replay = ReplayRow(
+                "f" + precision, row["function"], "fresh", tuple(values), "-", 0, "-"
+            )
             name = row["function"] + ("_f32" if precision == "32" else "")
             result = getattr(orbit, name)(*arguments(replay))
             component = row["variant"].split("/")[-1]
             if component != "-":
                 result = getattr(result, component)
-            bound = float(row["k"]) * 2 ** (-23 if precision == "32" else -52) * float(row["scale" + precision])
+            bound = (
+                float(row["k"])
+                * 2 ** (-23 if precision == "32" else -52)
+                * float(row["scale" + precision])
+            )
             assert abs(result - float(row["o" + precision])) <= bound, (name, component)
             count += 1
     assert count == 2 * (len(lines))
@@ -265,4 +271,7 @@ def test_error_translation_fallback_and_snapshot(kind: int) -> None:
     assert error.name == "e" and error.reason == "synthetic transport failure"
     with pytest.raises(ERRORS[1]) as unset:
         check(257, detail)
-    assert all(getattr(unset.value, name) is None for name in ("expected", "found", "index", "expected_value", "found_value"))
+    assert all(
+        getattr(unset.value, name) is None
+        for name in ("expected", "found", "index", "expected_value", "found_value")
+    )

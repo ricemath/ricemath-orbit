@@ -300,3 +300,79 @@ func BenchmarkUniversalAnomalyGo(b *testing.B)   { benchUniversal(b, orbit.Unive
 func BenchmarkUniversalAnomalyCgo(b *testing.B)  { benchUniversal(b, UniversalAnomaly) }
 func BenchmarkTrueFromEccentricGo(b *testing.B)  { benchTrue(b, orbit.TrueFromEccentric[float64]) }
 func BenchmarkTrueFromEccentricCgo(b *testing.B) { benchTrue(b, TrueFromEccentric) }
+
+// Given fresh independent O rows, when Go and cgo run, then all exposed components meet the core bounds.
+func TestFreshIndependentO(t *testing.T) {
+	table, err := fixture.Read("../../tests/sverif/generated/fresh_points.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, f := range agreementFunctions {
+		for _, row := range table.Rows {
+			if row[table.Col("function")] != f.name {
+				continue
+			}
+			for _, bits := range []int{64, 32} {
+				args := fixtureArgs(t, table, row, bits)
+				gofn, cfn := f.go64, f.c64
+				if bits == 32 {
+					gofn, cfn = f.go32, f.c32
+				}
+				variant := row[table.Col("variant")]
+				_, field, found := strings.Cut(variant, "/")
+				if !found {
+					field = variant
+				}
+				suffix, eps := "64", math.Ldexp(1, -52)
+				if bits == 32 {
+					suffix, eps = "32", math.Ldexp(1, -23)
+				}
+				oracle := numberFor(t, row[table.Col("o"+suffix)], 64)
+				bound := numberFor(t, row[table.Col("k")], 64) * eps * numberFor(t, row[table.Col("scale"+suffix)], 64)
+				for _, fn := range []any{gofn, cfn} {
+					result, callErr := callFixture(fn, args, variant)
+					if callErr != nil {
+						t.Fatal(f.name, callErr)
+					}
+					got := resultField(result, field)
+					if math.IsNaN(got) || math.Abs(got-oracle) > bound {
+						t.Errorf("%s f%d %s: got %g want %g bound %g", f.name, bits, variant, got, oracle, bound)
+					}
+				}
+			}
+			seen[f.name] = true
+		}
+	}
+	if len(seen) != len(agreementFunctions) {
+		t.Fatalf("fresh coverage %d / %d", len(seen), len(agreementFunctions))
+	}
+}
+
+// Given alternating failures and success, when cgo is called again, then prior typed details remain unchanged.
+func TestErrorMetadataAndRecovery(t *testing.T) {
+	for _, fn := range []any{TrueFromEccentric, TrueFromEccentricF32} {
+		_, first := callFixture(fn, []float64{math.NaN(), math.NaN()}, "-")
+		var input *orbit.InvalidInputError
+		if !errors.As(first, &input) || input.Name != "eccentric_anomaly" || input.Reason == "" {
+			t.Fatal(first)
+		}
+		text := first.Error()
+		_, second := callFixture(fn, []float64{0, math.NaN()}, "-")
+		var next *orbit.InvalidInputError
+		if !errors.As(second, &next) || next.Name != "e" || next.Reason == "" {
+			t.Fatal(second)
+		}
+		value, good := callFixture(fn, []float64{0, 0}, "-")
+		if good != nil || value.Float() != 0 || first.Error() != text {
+			t.Fatal("detail leaked across calls")
+		}
+	}
+	for _, fn := range []any{NewLambert, NewLambertF32} {
+		_, err := callFixture(fn, []float64{1, 0, 0, 2, 0, 0, 1, 1}, "prograde/-")
+		var noValue *orbit.NoValueError
+		if !errors.As(err, &noValue) || noValue.Reason == "" || !errors.Is(err, orbit.ErrNoValue) {
+			t.Fatal(err)
+		}
+	}
+}
