@@ -778,7 +778,7 @@ mod mutation_tests {
                         checked += 1;
                         let (mine, theirs) = (own.abs(), at(partner).abs());
                         assert!(mine <= theirs, "a {a} revs {revs} k {k} right {right}");
-                        if mine == theirs {
+                        if mine.to_bits() == theirs.to_bits() {
                             ties += 1;
                             assert!(root > partner, "tie: a {a} revs {revs} k {k} right {right}");
                         }
