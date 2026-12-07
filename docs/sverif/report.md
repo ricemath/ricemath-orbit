@@ -81,6 +81,12 @@ no_std has no catch-unwind recovery. UnknownError is unreachable with the curren
 core enum (InvalidInput, NoValue, NoConvergence); its wildcard is future-variant
 protection. Metadata lookup of kinds 3/5/6 does not count as an error-call witness.
 
+## R3-3 remaining core subsets
+
+Date 2026-12-07. Tests only; implementation, specs, fixtures and generator unchanged. New tests in `tests/sverif.rs` (f64 and f32): `unit_change_matrix_all_api_families` (D4.21), `equinoctial_fresh_round_trips_and_singular_continuity` (D4.8), `delaunay_fresh_action_identities_and_limits` (D4.10), `lambert_multi_zero_revolutions_bit_identical_on_fresh_points` (D4.13), `extension_conic_delaunay_longitude_crossings` (D3.10-D3.12), `vectors_every_f32_subnormal_and_f64_subnormal_binades` (D4.22). `cargo test --offline --test sverif`: 35 passed, 5 ignored.
+
+F6, grade C, OPEN: f32 `delaunay_to_classical` with L=G=1, H=-1 returns i=`f32::consts::PI`, 8.74e-8 above real pi, outside [0, pi]; `classical_to_state` then rejects it. Ignored witness `delaunay_f32_retrograde_inclination_witness`. D3.1-D3.9 and D3.13-D3.21 full matrices stay SKIPPED with the reasons in the statement table; D1.24 is handled by SVERIF-FIX-R3-5.
+
 ## R2 original-core edge and property evidence
 
 Current grade: **C**. F1–F3 remain open at grade B. New F4 and F5 are
@@ -108,8 +114,8 @@ not the differently normalized mean anomalies of the three conics.
 | D3.16, D3.17 | `core_maneuver_endpoints_limits_and_units`: zero/tiny/near-pi and caller-rounded pi plane changes, negative/outside angle rejection, equal/adjacent/reversed radii, rb=max(r1,r2) limit, phasing ±2pi inside/outside, apsis positivity crossing and phase/revs order. | All phasing revolution-count boundaries, exact real-2pi representation cases, departure/rendezvous extreme ranges and every bielliptic rb crossing remain unswept. |
 | D3.18 | Time asymptote crossings for e=2 in `core_classical_equinoctial_and_time_domain_crossings`; e=1±sqrt(eps) continuity and time inversion for e=0.5/1/2 in the anomaly suite. | Parabolic ±pi caller-precision endpoint matrix, multi-period wrap endpoints and full conic/asymptote combinations remain unswept. |
 | D3.22, D7.4 | Existing InvalidInput plus new explicit NoValue asymptote/radial/retrograde/overflow paths execute. Two new numerical failures were observed before ignoring their witnesses. | No reproducible public-call NoConvergence input was established. Source branches or recognized error codes are not evidence of execution; binding error coverage remains separate and incomplete. |
-| D4.21 | Propagation and Hohmann independently change L by 8 and t by 4, hence v by 2 and mu by 32, checking all output fields; plane-change speed scaling also checked. | Full element, Lambert, rate, angle and extension unit-change matrix remains SKIPPED. |
-| D4.22 | `core_vectors_subnormal_to_large_and_signed_zero`: 3:4:5 norms from smallest subnormal through MIN_POSITIVE to MAX/8, add/sub/scale, cross orthogonality and Gram identity; IEEE NaN/infinity/overflow probes, signed-zero norms and bit-preserving zero-dt states. | Every representable subnormal and fixed-operation-order/FMA discriminator matrix remains unswept; no exhaustive-range claim. |
+| D4.21 | Propagation and Hohmann (R2) and the R3-3 `unit_change_matrix_all_api_families` matrix over element, Lambert, rate, angle and extension APIs. | Extreme-magnitude rescalings are not swept. |
+| D4.22 | yes | R3-3 `vectors_every_f32_subnormal_and_f64_subnormal_binades`: every f32 subnormal gives exact axis norms, cross antisymmetry, orthogonality and dot symmetry; 3:4:5 norm exact for the 2^21 smallest; every f64 subnormal binade with four mantissas. FMA/operation order is not discriminated by these tests. |
 
 F4, grade C, CLOSED 2026-12-07 (evidence: `core_c3_f32_finite_range_witness` passes, not ignored; see the R3 table above). Original finding: `stumpff_c3(-10570.0_f32)` returns NoValue even though
 its result is representable. Independent proof in
@@ -341,9 +347,9 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D3.7 | SKIPPED | Fresh universal_anomaly crosses alpha=0 and both dt signs; `tests/propagate.rs` preserves zero dt. The full radial and rv0 crossing matrix is not checked. |
 | D3.8 | SKIPPED | Fresh classical_to_state includes e=1 and e>1; `tests/classical.rs::circular_equatorial_and_retrograde` and `asymptote_and_radial_orbits_have_no_value` cover singularities; full crossing matrix not done. |
 | D3.9 | SKIPPED | `tests/equinoctial.rs::circular_equatorial_and_domain_rules` covers retrograde and circular rules; not every w=0 and inclination-limit crossing checked. |
-| D3.10 | SKIPPED | `tests/conic_point.rs::properties_both_precisions` covers domain limits; full just-inside/on/outside asymptote matrix not audited. |
-| D3.11 | SKIPPED | `tests/delaunay.rs::domain_checks_f64` and `domain_checks_f32` exist; full action-limit matrix not audited. |
-| D3.12 | SKIPPED | `tests/equinoctial_longitude.rs::circular_turns_extreme_angles_and_input_order` exists; complete eccentricity-boundary matrix not audited. |
+| D3.10 | yes | R3-3 `extension_conic_delaunay_longitude_crossings` (f64, f32): e=0 radius/speed/angle, ellipse apsides, true_at_radius just inside/outside both ends of [rp, ra] with forward-map round trip, circular rejection, parabola lower limit, hyperbola asymptote inside/outside for both signs. Overflow-scale inputs are not swept. |
+| D3.11 | yes | R3-3 `extension_conic_delaunay_longitude_crossings`: G=L (e=0), H=+G (i=0), H=-G (i=pi), e near 1 (G=eps^(1/4)); G>L, \|H\|>G, G=0, L=0 rejected. G=sqrt(eps) gives NoValue (e rounds to 1). f32 retrograde output i exceeds real pi: F6. |
+| D3.12 | yes | R3-3 `extension_conic_delaunay_longitude_crossings`: all three longitude maps with f=g=0 equal reduced inputs across 2pi wraps of both signs and 100 rad, outputs in [0,2pi); hypot just below 1 accepted, e=1 rejected, f-then-g InvalidInput order. The 100-iteration safeguard was not re-read. |
 | D3.13 | SKIPPED | `tests/lambert.rs::invalid_and_collinear_inputs` and fresh inclined transfers in both directions; vertical-plane and all near-collinear limits not checked. |
 | D3.14 | SKIPPED | Fresh moderate-tof Lambert solves meet O bounds; arbitrarily short/long time and unrepresentable limits not swept. |
 | D3.15 | SKIPPED | `tests/lambert_multi.rs::invalid_inputs_and_unrepresentable_revolutions` exists; all requested minima/branch crossings not audited. |
@@ -361,12 +367,12 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D4.5 | yes | `tests/propagate.rs::dt_zero_is_the_same_bits`, `forward_then_back`, `energy_and_angular_momentum`; fresh O both types. |
 | D4.6 | SKIPPED | Existing propagation conservation/round-trip tests provide partial evidence; no independent reconstruction of all four Lagrange coefficients is retained in this continuation. |
 | D4.7 | yes | `tests/classical.rs::round_trips_and_energy`, `circular_equatorial_and_retrograde`; fresh six-field output replay both types. |
-| D4.8 | SKIPPED | `tests/equinoctial.rs::state_round_trips_and_precision`, `classical_round_trips`, `circular_equatorial_and_domain_rules`; no continuity sweep approaching both singular limits. |
+| D4.8 | yes | R3-3 `equinoctial_fresh_round_trips_and_singular_continuity`: every fresh classical_to_state point closes classical/equinoctial/state round trips within 128 (256 for the state round trip) eps times the oracle condition scale of each component; e and i each in 1/16, 1/4096, sqrt(eps), eps and 0 over 12 node/periapsis orientations stay within 4(e+i) of the e=i=0 state, and the wrapped true longitude matches raan+argp+nu. |
 | D4.9 | yes | Recheck R1: read tests/conic_point.rs::state_property (dot(r,v).atan2(norm(cross(r,v))), state norms), replay_both_precisions and properties_both_precisions (nonnegative inverse). These tests pass for both types in gate default/no_std runs. |
-| D4.10 | SKIPPED | Existing Delaunay replay/properties; complete circular/retrograde action identities not audited. |
+| D4.10 | yes | R3-3 `delaunay_fresh_action_identities_and_limits`: on every fresh elliptic point L^2/mu=a, G^2/mu=p, H=G cos i and the state round trip meet condition bounds; hyperbolic points are rejected; circular G=L and retrograde H=-G limits close. F6 (f32 retrograde i above real pi) is an ignored witness. |
 | D4.11 | yes | Recheck R1: read tests/equinoctial_longitude.rs::properties: mean/true inverse, eccentric equation and lp=0 comparison for both precisions; boundary_properties checks turns and circular reduction. Both corresponding test entry points pass in default/no_std gate runs. |
 | D4.12 | yes | `tests/lambert.rs::angular_momentum_and_energy`, `quarter_circle_and_long_way`; fresh both-direction six-velocity replay. |
-| D4.13 | SKIPPED | `tests/lambert_multi.rs::zero_revolutions_preserve_bits` and endpoint replays exist; independent revolution-count proof not established. |
+| D4.13 | yes | R3-3 `lambert_multi_zero_revolutions_bit_identical_on_fresh_points`: N=0 equals lambert bit for bit on both branches and directions for every fresh Lambert point; `lambert_multi_endpoints_and_independent_revolution_count` checks fresh N=1..3 endpoints by propagation and the revolution count by independent period/phase. |
 | D4.14 | yes | `tests/lambert_bounds.rs::replay_both_precisions` runs properties: energy at minimum-energy time and sign at 0.99/1.01 parabolic time. |
 | D4.15 | yes | `tests/maneuver.rs::equal_orbit_burns_are_zero`, `reversed_transfer_negates_burns`, `bielliptic_with_rb_at_r2_is_hohmann`, `combined_plane_change_bounds`. |
 | D4.16 | yes | `tests/phasing.rs::physical_limits` checks both types: zero-phase periods/burns, escape limit and equal-radius rendezvous angle. |
@@ -374,8 +380,8 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D4.18 | yes | `tests/j2.rs::nodal_rate_sign`, `critical_inclination`, `sun_synchronous_round_trip`. |
 | D4.19 | yes | `tests/j2_periods.rs::sun_synchronous_round_trip`, `zero_j2_gives_the_kepler_period`, both precisions. |
 | D4.20 | yes | `tests/j2_propagation.rs::given_oracles_when_replayed_then_all_bounds_errors_and_properties_hold` invokes properties/edges for both types, including j2=0 Cartesian comparison and time reversal. |
-| D4.21 | SKIPPED | No full API rate/angle/element unit-rescaling matrix is established by the fresh replay. |
-| D4.22 | SKIPPED | src/vector.rs uses explicit operation order and scaled norm; full representable-subnormal range and identity matrix not audited. |
+| D4.21 | yes | R3-3 `unit_change_matrix_all_api_families` (f64, f32): L x8, t x4 for classical/equinoctial/Delaunay conversions, conic-point, time of flight, Lambert, multi-revolution Lambert, min-energy/parabolic time, J2 rates, periods, sun-synchronous inverses, J2 secular propagation, bielliptic, departure, phasing, rendezvous and combined plane change; every output field scales by L, L/t, L^2/t, t or 1/t, or is invariant. Pure-angle APIs have only dimensionless inputs. |
+| D4.22 | yes | R3-3 `vectors_every_f32_subnormal_and_f64_subnormal_binades`: every f32 subnormal gives exact axis norms, cross antisymmetry, orthogonality and dot symmetry; 3:4:5 norm exact for the 2^21 smallest; every f64 subnormal binade with four mantissas. FMA/operation order is not discriminated by these tests. |
 | D5.1–D5.13 | CHECKED WITH GAPS | Binding inventory below distinguishes replay, spot tests, unavailable errors, named wrappers and transport parity. Fresh independent O points from `tests/sverif/generated/fresh_points.tsv` are replayed by wasm (raw transport and named wrappers, f64/f32) and Excel custom functions (f64) against the unchanged core bounds; remaining per-surface gaps are listed below. |
 | D6.1 | CHECKED WITH GAPS | All 55 core public free-function docs read; per-function table below. Shared item and binding doc limitations are explicit. |
 | D6.2–D6.5 | CHECKED WITH GAPS | Examples and doc-contract inspection below; section headings alone do not establish completeness. Citation and precision statements are missing per function. |
