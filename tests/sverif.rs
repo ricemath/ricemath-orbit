@@ -721,6 +721,12 @@ fn core_hyperbolic_and_parabolic_properties<T: Float>() {
             Err(Error::NoValue { .. })
         ));
     }
+    for e in [T::ZERO, T::HALF, o, T::TWO] {
+        for m in [T::EPSILON, o / T::from(8), o] {
+            let nu = kepler::true_from_mean(m, e).unwrap();
+            core_bound(kepler::true_from_mean(-m, e).unwrap(), -nu, nu.abs(), 64);
+        }
+    }
     for m in [T::EPSILON, o / T::from(8), o, T::from(10)] {
         let nu = kepler::true_from_parabolic_mean(m).unwrap();
         core_bound(
@@ -1074,8 +1080,11 @@ fn core_near_parabolic_time_integral_witness() {
     }
     let reference = sum * h / 3.0;
     let actual = kepler::time_of_flight(1.0, e, 0.0, 0.5, 1.0).unwrap();
+    // Condition scale: |t| + |p dt/dp| + |mu dt/dmu| = 3|t|.
+    // |e dt/de| <= 2|t| here; the endpoint contribution is nu*dt/dnu.
+    let condition_scale = 5.0 * reference + 0.5 * integrand(0.5);
     assert!(
-        (actual - reference).abs() <= 128.0 * f64::EPSILON * reference,
+        (actual - reference).abs() <= 128.0 * f64::EPSILON * condition_scale,
         "e={e:?}, time={actual:?}, integral={reference:?}, error={:?}",
         (actual - reference).abs()
     );
