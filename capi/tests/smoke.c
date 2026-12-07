@@ -199,8 +199,8 @@ static void lambert_multi_branches(void)
             CHECK(fabs((double)narrow[branch].v2[k] - wide[branch].v2[k]) <= 1e-3 * (fabs(wide[branch].v2[k]) + 1e-3));
         }
     }
-    CHECK(memcmp(wide[0].v1, wide[1].v1, sizeof wide[0].v1) != 0);
-    CHECK(memcmp(narrow[0].v1, narrow[1].v1, sizeof narrow[0].v1) != 0);
+    CHECK(wide[0].v1[0] != wide[1].v1[0] || wide[0].v1[1] != wide[1].v1[1] || wide[0].v1[2] != wide[1].v1[2]);
+    CHECK(narrow[0].v1[0] != narrow[1].v1[0] || narrow[0].v1[1] != narrow[1].v1[1] || narrow[0].v1[2] != narrow[1].v1[2]);
     CHECK(rm_orbit_lambert_multi(r1, r2, 20000.0, 398600.4418, 0, 1u, 2, &wide[0], NULL) == 1 + 7 * 256);
     CHECK(rm_orbit_lambert_multi_f32(n1, n2, 20000.0f, 398600.4418f, 0, 1u, 2, &narrow[0], NULL) == 1 + 7 * 256);
 }
