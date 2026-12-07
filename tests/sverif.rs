@@ -498,9 +498,8 @@ fn fresh_component_coverage() {
 }
 
 /// Given the nine conic-point, Delaunay and longitude APIs, fresh O must cover each component.
-/// Ignored until `tools/sverif/fresh_points.py` is run with mpmath and its output is committed.
+/// The rows come from `tools/sverif/fresh_points.py` run with mpmath.
 #[test]
-#[ignore = "SVERIF F1: fresh_points.tsv not yet regenerated with the nine element APIs"]
 fn fresh_element_component_coverage() {
     let rows = rows();
     for field in "big_l big_g big_h l g h".split_whitespace() {
@@ -520,7 +519,6 @@ fn fresh_element_component_coverage() {
 
 /// Given all specified APIs, fresh O must cover each name in both precisions.
 #[test]
-#[ignore = "SVERIF F1: 9 spec functions lack fresh O rows: classical_to_delaunay, delaunay_to_classical, flight_path_angle, radius_at_true, speed_at_true, true_at_radius, mean_longitude_from_true, eccentric_longitude_from_mean, true_longitude_from_mean"]
 fn recheck_f1_all_spec_functions_have_fresh_points() {
     let fresh = rows();
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));

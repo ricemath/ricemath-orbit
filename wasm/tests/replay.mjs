@@ -136,6 +136,8 @@ for (const line of freshLines) {
       hohmann: ['dv1', 'dv2', 'tof'], phasing: ['dv1', 'dv2', 'tof'],
       bielliptic: ['dv1', 'dv2', 'dv3', 'tof'],
       j2_rates: ['raan_dot', 'argp_dot', 'mean_anomaly_dot'],
+      classical_to_delaunay: ['big_l', 'big_g', 'big_h', 'l', 'g', 'h'],
+      delaunay_to_classical: fields.classical,
     };
     const index = component === '-' ? 0 : shapes[row.function].indexOf(component);
     assert.ok(index >= 0, `fresh component ${row.function} ${component}`);

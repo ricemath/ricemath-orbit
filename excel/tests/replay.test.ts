@@ -151,6 +151,8 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
     phasing: ["dv1", "dv2", "tof"],
     bielliptic: ["dv1", "dv2", "dv3", "tof"],
     j2_rates: ["raan_dot", "argp_dot", "mean_anomaly_dot"],
+    classical_to_delaunay: ["big_l", "big_g", "big_h", "l", "g", "h"],
+    delaunay_to_classical: ["p", "e", "i", "raan", "argp", "nu"],
   };
   let count = 0;
   for (const line of lines) {
