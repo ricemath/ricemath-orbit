@@ -13,6 +13,7 @@ import importlib
 import importlib.util
 import math
 import pathlib
+import platform
 import struct
 import sys
 import types
@@ -25,7 +26,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
 if importlib.util.find_spec("scipy") is None:
-    # formulas.py imports scipy for its route S and route P helpers only; route O (used here)
+    # formulas.py imports scipy for its route S and route X helpers only; route O (used here)
     # does not call it. Stub the names so the import works, and say so in the header.
     SCIPY = "missing (route O only)"
     for _n in ("scipy", "scipy.integrate", "scipy.optimize"):
@@ -64,6 +65,79 @@ FUNCS = {
 }
 
 
+CLASSICAL_RANGES = ((0.8, 3.0), (0.1, 0.85), (0.15, 2.8), (0.2, 5.8),
+                    (0.2, 5.8), (-1.5, 1.5))
+EQUINOCTIAL_RANGES = ((0.8, 3.0), (0.1, 0.4), (-0.3, -0.1), (0.1, 0.7),
+                      (-0.5, -0.1), (0.3, 5.5))
+STATE_RANGES = ((0.8, 1.5), (0.1, 0.4), (0.1, 0.4), (-0.3, -0.1),
+                (0.8, 1.5), (0.2, 0.7))
+MU = ((0.8, 1.3),)
+BODY = ((0.8, 1.3), (0.0005, 0.002), (0.3, 0.6))
+PHASING = importlib.import_module("gen_phasing")
+FLIGHT = importlib.import_module("gen_time_of_flight")
+
+
+def elements(names: tuple, args: tuple) -> dict:
+    """Unpack the spec's element field order."""
+    return dict(zip(names, args, strict=True))
+
+
+FUNCS.update({
+    "hyperbolic_from_mean": (F.o_hyperbolic_from_mean, HYP),
+    "true_from_parabolic_mean": (F.o_true_from_parabolic_mean, [((-4.0, 4.0),)]),
+    "parabolic_mean_from_true": (F.o_parabolic_mean_from_true, [((-2.8, 2.8),)]),
+    "true_from_mean": (F.o_true_from_mean, ELL + HYP + [((-2.0, 2.0), (1.0, 1.0))]),
+    "classical_to_state": (lambda *a: F.o_classical_to_state(elements(F.CLASSICAL, a[:6]), a[6]),
+                           [CLASSICAL_RANGES + MU,
+                            (CLASSICAL_RANGES[0], (1.0, 1.0), *CLASSICAL_RANGES[2:], *MU),
+                            (CLASSICAL_RANGES[0], (1.1, 2.0), *CLASSICAL_RANGES[2:], *MU)]),
+    "state_to_classical": (lambda *a: F.o_state_to_classical(a[:3], a[3:6], a[6]),
+                           [STATE_RANGES + MU]),
+    "equinoctial_to_state": (lambda *a: F.o_equinoctial_to_state(
+        elements(F.EQUINOCTIAL, a[:6]), a[6]),
+                             [EQUINOCTIAL_RANGES + MU]),
+    "state_to_equinoctial": (lambda *a: F.o_state_to_equinoctial(a[:3], a[3:6], a[6]),
+                             [STATE_RANGES + MU]),
+    "classical_to_equinoctial": (lambda *a: F.o_classical_to_equinoctial(elements(F.CLASSICAL, a)),
+                                 [CLASSICAL_RANGES]),
+    "equinoctial_to_classical": (lambda *a: F.o_equinoctial_to_classical(
+        elements(F.EQUINOCTIAL, a)),
+                                 [EQUINOCTIAL_RANGES]),
+    "universal_anomaly": (F.o_universal_anomaly,
+                          [((0.8, 1.3), (-0.3, 0.3), alpha, time, *MU)
+                           for alpha in ((-0.4, -0.1), (0.0, 0.0), (0.1, 0.8))
+                           for time in ((-2.0, -0.1), (0.1, 2.0))]),
+    "propagate": (lambda *a: F.o_propagate(a[:3], a[3:6], a[6], a[7]),
+                   [(*STATE_RANGES, time, *MU)
+                    for time in ((-2.0, -0.1), (1e-8, 1e-6), (0.1, 3.0))]),
+    "hohmann": (F.o_hohmann, [((0.7, 1.0), (1.1, 3.0), *MU),
+                              ((1.1, 3.0), (0.7, 1.0), *MU)]),
+    "bielliptic": (F.o_bielliptic, [((0.7, 1.0), (3.1, 5.0), (1.1, 3.0), *MU)]),
+    "j2_rates": (F.o_j2_rates, [((1.0, 3.0), (0.01, 0.8), (0.1, 3.0), *BODY)]),
+    "sun_synchronous_inclination": (F.o_sun_synchronous_inclination,
+                                    [((1.0, 1.5), (0.01, 0.3), (1e-6, 1e-5), *BODY)]),
+    "phasing": (lambda *a: {f: PHASING.evaluate("phasing", f, list(a), mp)
+                            for f in ("dv1", "dv2", "tof")},
+                [((0.8, 2.0), phase, (3.0, 3.0), *MU)
+                          for phase in ((-3.0, -0.1), (0.1, 3.0), (1e-8, 1e-6))]),
+    "departure_delta_v": (lambda *a: PHASING.evaluate("departure_delta_v", "-", [*a, 0], mp),
+                           [((0.8, 2.0), (0.0, 3.0), *MU)]),
+    "rendezvous_phase_angle": (lambda *a: PHASING.evaluate("rendezvous_phase_angle", "-",
+                                                         [*a, 0], mp),
+                               [((0.8, 2.0), (2.1, 4.0), *MU)]),
+})
+for _name in ("time_of_flight", "true_at_time"):
+    FUNCS[_name] = (lambda *a, name=_name: FLIGHT.evaluate(name, list(a), FLIGHT.MpBackend),
+                    [((0.8, 2.0), e, (-1.0, 1.0), (-0.8, 1.5), *MU)
+                     for e in ((0.1, 0.8), (1.0, 1.0), (1.1, 2.0))])
+for _prograde in (True, False):
+    FUNCS[f"lambert:{'prograde' if _prograde else 'retrograde'}"] = (
+        lambda *a, prograde=_prograde: F.o_lambert(a[:3], a[3:6], a[6], a[7],
+                                                 prograde=prograde),
+        [((0.8, 1.4), (0.1, 0.3), (0.1, 0.3), (-0.4, 0.1), (0.8, 1.4),
+          (0.3, 0.7), (0.8, 3.0), *MU)])
+
+
 def f32(x: float) -> float:
     """Round a float to float32 and back."""
     try:
@@ -76,37 +150,56 @@ def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]
     """Read fixture inputs rounded to both types, and each function's k."""
     seen = {}
     k = {}
-    for name in ("values.tsv", "values_f32.tsv"):
+    paths = [ROOT / "tests" / "fixtures" / name
+             for name in ("values.tsv", "values_f32.tsv")]
+    paths.extend(sorted((ROOT / "tests" / "data").glob("*.tsv")))
+    for path in paths:
         cols = None
-        for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
+        for line in path.read_text().splitlines():
+            if line.startswith("# function"):
+                cols = line.removeprefix("# ").split("\t")
             if line.startswith("#"):
                 continue
             f = line.split("\t")
             if cols is None:
                 cols = f
                 continue
-            row = dict(zip(cols, f, strict=False))
+            row = dict(zip(cols, f, strict=True))
             args = tuple(float(row[c]) for c in cols
                          if c[0] == "a" and c[1:].isdigit() and row[c] != "-")
             d = seen.setdefault(row["function"], set())
             d.add(args)
             d.add(tuple(f32(a) for a in args))
-            k.setdefault(row["function"], row["k"])
+            if row.get("k", "-") != "-":
+                k.setdefault(row["function"], row["k"])
+            if row["function"] in ("departure_delta_v", "rendezvous_phase_angle"):
+                d.add(args[:3])
+                d.add(tuple(f32(a) for a in args[:3]))
     return seen, k
 
 
-def scale_of(fn: Callable[..., mp.mpf], args: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
-    """|o| + sum |a_i do/da_i|, central differences of route O with relative step 1e-25."""
-    o = fn(*args)
-    s = abs(o)
+def outputs(fn: Callable, args: list[mp.mpf]) -> dict:
+    """Normalize scalar and structured oracle outputs without dropping components."""
+    result = fn(*args)
+    return result if isinstance(result, dict) else {"-": result}
+
+
+def scale_of(fn: Callable, args: list[mp.mpf], *, discrete: bool = False) -> tuple[dict, dict]:
+    """Component condition scales, excluding only the exact integer revs."""
+    oracle = outputs(fn, args)
+    scales = {key: abs(value) for key, value in oracle.items()}
     for i, a in enumerate(args):
+        if discrete and i == 2:
+            continue
         h = max(abs(a), mp.mpf(1)) * mp.mpf(10) ** -25
-        up = args.copy()
-        dn = args.copy()
-        up[i] = a + h
-        dn[i] = a - h
-        s += abs(a * (fn(*up) - fn(*dn)) / (2 * h))
-    return o, s
+        up, dn = args.copy(), args.copy()
+        up[i], dn[i] = a + h, a - h
+        # Conic formulas near e=1 lose digits internally before the derivative division.
+        with mp.workdps(110):
+            upper, lower = outputs(fn, up), outputs(fn, dn)
+        for key in oracle:
+            scales[key] += abs(a * (upper[key] - lower[key]) / (2 * h))
+    return oracle, scales
 
 
 def main() -> None:
@@ -119,26 +212,30 @@ def main() -> None:
     rng = np.random.default_rng(20261206)
     today = dt.datetime.now(dt.UTC).date().isoformat()
     print(f"# generator: tools/sverif/fresh_points.py {today} "
-          f"mpmath {mp.__version__} upstream {upstream}")
+          f"version 2 Python {platform.python_version()} mpmath {mp.__version__} "
+          f"numpy {np.__version__} upstream {upstream}")
     print(f"# scipy {SCIPY}; oracle digits {DIGITS}")
     print("# inputs not in tests/fixtures/ after rounding to f64 and to f32; "
           "o64/o32: oracle of the inputs rounded to the type")
-    print("function\ta1\ta2\ta3\to64\tscale64\to32\tscale32\tk\tupstream")
-    for name, (fn, cats) in FUNCS.items():
+    print("function\tvariant\t" + "\t".join(f"a{i}" for i in range(1, 9))
+          + "\to64\tscale64\to32\tscale32\tk\tupstream")
+    for entry, (fn, cats) in FUNCS.items():
+        name, _, option = entry.partition(":")
         for cat in cats:
             for _ in range(2):
                 while True:
                     args = tuple(float(repr(rng.uniform(*r))) for r in cat)
-                    if args not in seen[name] and tuple(f32(a) for a in args) not in seen[name]:
+                    existing = seen.get(name, set())
+                    if args not in existing and tuple(f32(a) for a in args) not in existing:
                         break
-                try:
-                    o64, s64 = scale_of(fn, [mp.mpf(a) for a in args])
-                    o32, s32 = scale_of(fn, [mp.mpf(f32(a)) for a in args])
-                except (F.NoValueError, ValueError, ZeroDivisionError):
-                    continue
-                pad = [repr(a) for a in args] + ["-"] * (3 - len(args))
-                vals = [mp.nstr(v, 17) for v in (o64, s64, o32, s32)]
-                print("\t".join([name, *pad, *vals, kk[name], "-"]))
+                o64, s64 = scale_of(fn, [mp.mpf(a) for a in args], discrete=name == "phasing")
+                o32, s32 = scale_of(fn, [mp.mpf(f32(a)) for a in args],
+                                   discrete=name == "phasing")
+                pad = [repr(a) for a in args] + ["-"] * (8 - len(args))
+                for field in o64:
+                    vals = [mp.nstr(v[field], 17) for v in (o64, s64, o32, s32)]
+                    variant = f"{option}/{field}" if option else field
+                    print("\t".join([name, variant, *pad, *vals, kk[name], "-"]))
 
 
 if __name__ == "__main__":

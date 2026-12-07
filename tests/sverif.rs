@@ -8,11 +8,15 @@ use ricemath_orbit::anomaly::{
 };
 use ricemath_orbit::kepler::eccentric_from_mean;
 use ricemath_orbit::maneuver::{combined_plane_change, hohmann, plane_change};
-use ricemath_orbit::{Error, Float, stumpff_c2, stumpff_c3};
+use ricemath_orbit::{
+    Classical, Direction, Equinoctial, Error, Float, State, stumpff_c2, stumpff_c3,
+};
+use ricemath_orbit::{classical, equinoctial, j2, kepler, lambert, maneuver, propagate};
 
 /// One row of the fresh file: function, inputs, and the oracle of each type.
 struct Row {
     function: String,
+    variant: String,
     args: Vec<String>,
     o64: f64,
     scale64: f64,
@@ -25,28 +29,126 @@ fn rows() -> Vec<Row> {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    let _columns = lines.next().unwrap();
+    let columns = lines.next().unwrap();
+    assert_eq!(columns.split('\t').count(), 16);
     lines
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
+            assert_eq!(f.len(), 16, "malformed fresh row: {l}");
             Row {
                 function: f[0].to_string(),
-                args: f[1..4]
+                variant: f[1].to_string(),
+                args: f[2..10]
                     .iter()
                     .filter(|s| **s != "-")
                     .map(ToString::to_string)
                     .collect(),
-                o64: f[4].parse().unwrap(),
-                scale64: f[5].parse().unwrap(),
-                o32: f[6].parse().unwrap(),
-                scale32: f[7].parse().unwrap(),
-                k: f[8].parse().unwrap(),
+                o64: f[10].parse().unwrap(),
+                scale64: f[11].parse().unwrap(),
+                o32: f[12].parse().unwrap(),
+                scale32: f[13].parse().unwrap(),
+                k: f[14].parse().unwrap(),
             }
         })
         .collect()
 }
 
-fn call<T: Float + core::str::FromStr>(name: &str, a: &[T]) -> Result<T, Error> {
+fn state<T: Float>(a: &[T]) -> State<T> {
+    State {
+        r: [a[0], a[1], a[2]],
+        v: [a[3], a[4], a[5]],
+    }
+}
+
+macro_rules! input_elements {
+    ($function:ident, $ty:ident; $($member:ident),+) => {
+        fn $function<T: Float>(a: &[T]) -> $ty<T> {
+            let mut args = a.iter().copied();
+            $ty { $($member: args.next().expect("element field"),)+ }
+        }
+    };
+}
+input_elements!(elements, Classical; p, e, i, raan, argp, nu);
+input_elements!(eq_elements, Equinoctial; p, f, g, h, k, l);
+macro_rules! components {
+    ($function:ident, $ty:ident; $($member:ident),+) => {
+        components!($function, $ty; $($member => $member),+);
+    };
+    ($function:ident, $ty:ident; $($name:ident => $member:ident $([$index:literal])?),+) => {
+        fn $function<T: Float>(value: ricemath_orbit::$ty<T>, field: &str) -> T {
+            match field {
+                $(stringify!($name) => value.$member $([$index])?,)+
+                _ => panic!("unknown result field {field}"),
+            }
+        }
+    };
+}
+components!(pick_state, State; r_x => r[0], r_y => r[1], r_z => r[2],
+            v_x => v[0], v_y => v[1], v_z => v[2]);
+components!(pick_lambert, Lambert; v1_x => v1[0], v1_y => v1[1], v1_z => v1[2],
+            v2_x => v2[0], v2_y => v2[1], v2_z => v2[2]);
+components!(pick_classical, Classical; p, e, i, raan, argp, nu);
+components!(pick_equinoctial, Equinoctial; p, f, g, h, k, l);
+components!(pick_hohmann, Hohmann; dv1, dv2, tof);
+components!(pick_bielliptic, BiElliptic; dv1, dv2, dv3, tof);
+components!(pick_rates, J2Rates; raan_dot, argp_dot, mean_anomaly_dot);
+
+fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> {
+    let (option, field) = variant.rsplit_once('/').unwrap_or(("", variant));
+    match name {
+        "classical_to_state" => {
+            classical::classical_to_state(elements(a), a[6]).map(|s| pick_state(s, field))
+        }
+        "state_to_classical" => {
+            classical::state_to_classical(state(a), a[6]).map(|c| pick_classical(c, field))
+        }
+        "equinoctial_to_state" => {
+            equinoctial::equinoctial_to_state(eq_elements(a), a[6]).map(|s| pick_state(s, field))
+        }
+        "state_to_equinoctial" => {
+            equinoctial::state_to_equinoctial(state(a), a[6]).map(|q| pick_equinoctial(q, field))
+        }
+        "classical_to_equinoctial" => {
+            equinoctial::classical_to_equinoctial(elements(a)).map(|q| pick_equinoctial(q, field))
+        }
+        "equinoctial_to_classical" => {
+            equinoctial::equinoctial_to_classical(eq_elements(a)).map(|c| pick_classical(c, field))
+        }
+        "universal_anomaly" => propagate::universal_anomaly(a[0], a[1], a[2], a[3], a[4]),
+        "propagate" => propagate(state(a), a[6], a[7]).map(|s| pick_state(s, field)),
+        "lambert" => {
+            let direction = match option {
+                "prograde" => Direction::Prograde,
+                "retrograde" => Direction::Retrograde,
+                _ => panic!("unknown direction {option}"),
+            };
+            let endpoints = state(a);
+            lambert(endpoints.r, endpoints.v, a[6], a[7], direction).map(|l| pick_lambert(l, field))
+        }
+        "hohmann" => hohmann(a[0], a[1], a[2]).map(|h| pick_hohmann(h, field)),
+        "bielliptic" => {
+            maneuver::bielliptic(a[0], a[1], a[2], a[3]).map(|b| pick_bielliptic(b, field))
+        }
+        "j2_rates" => {
+            j2::j2_rates(a[0], a[1], a[2], a[3], a[4], a[5]).map(|r| pick_rates(r, field))
+        }
+        "sun_synchronous_inclination" => {
+            j2::sun_synchronous_inclination(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
+        "phasing" => {
+            // revs is an exact integer in the TSV, not a floating input to the API.
+            assert_eq!(a[2].to_f64().to_bits(), 3.0_f64.to_bits());
+            maneuver::phasing(a[0], a[1], 3, a[3]).map(|h| pick_hohmann(h, field))
+        }
+        "departure_delta_v" => maneuver::departure_delta_v(a[0], a[1], a[2]),
+        "rendezvous_phase_angle" => maneuver::rendezvous_phase_angle(a[0], a[1], a[2]),
+        "time_of_flight" => kepler::time_of_flight(a[0], a[1], a[2], a[3], a[4]),
+        "true_at_time" => kepler::true_at_time(a[0], a[1], a[2], a[3], a[4]),
+        _ => call_scalar(name, a),
+    }
+}
+
+fn call_scalar<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match name {
         "true_from_eccentric" => true_from_eccentric(a[0], a[1]),
         "eccentric_from_true" => eccentric_from_true(a[0], a[1]),
@@ -59,9 +161,11 @@ fn call<T: Float + core::str::FromStr>(name: &str, a: &[T]) -> Result<T, Error> 
         "stumpff_c3" => stumpff_c3(a[0]),
         "plane_change" => plane_change(a[0], a[1]),
         "combined_plane_change" => combined_plane_change(a[0], a[1], a[2]),
-        _ => Err(Error::NoValue {
-            reason: "unknown function of the fresh file",
-        }),
+        "hyperbolic_from_mean" => kepler::hyperbolic_from_mean(a[0], a[1]),
+        "true_from_parabolic_mean" => kepler::true_from_parabolic_mean(a[0]),
+        "parabolic_mean_from_true" => kepler::parabolic_mean_from_true(a[0]),
+        "true_from_mean" => kepler::true_from_mean(a[0], a[1]),
+        _ => panic!("unknown fresh function {name}"),
     }
 }
 
@@ -76,19 +180,23 @@ fn replay<T: Float + core::str::FromStr>() -> (usize, Vec<String>) {
             (r.o32, r.scale32)
         };
         n += 1;
-        let y = match call(&r.function, &args) {
+        let y = match call(&r.function, &r.variant, &args) {
             Ok(y) => y.to_f64(),
             Err(e) => {
-                bad.push(format!("{} {:?}: error {e:?}", r.function, r.args));
+                bad.push(format!(
+                    "{} {} {:?}: error {e:?}",
+                    r.function, r.variant, r.args
+                ));
                 continue;
             }
         };
+        assert!(o.is_finite() && scale.is_finite() && scale >= 0.0 && r.k > 0.0);
         let bound = r.k * T::EPSILON.to_f64() * scale;
         let err = (y - o).abs();
         if err.is_nan() || err > bound {
             bad.push(format!(
-                "{} {:?}: got {y:e}, oracle {o:e}, error {err:e}, bound {bound:e}",
-                r.function, r.args
+                "{} {} {:?}: got {y:e}, oracle {o:e}, error {err:e}, bound {bound:e}",
+                r.function, r.variant, r.args
             ));
         }
     }
@@ -164,6 +272,7 @@ fn anomaly_round_trip_elliptic() {
     }
 }
 
+<<<<<<< HEAD
 /// Given public core functions, when the audit is read, then every function has
 /// an explicit units/range/citation/precision assessment in the report.
 #[test]
@@ -251,5 +360,55 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
             gap_row.contains(variant),
             "unreported C error gap: {variant}"
         );
+=======
+fn assert_coverage(rows: &[Row], name: &str, field: &str) {
+    assert!(
+        rows.iter()
+            .filter(|r| r.function == name && r.variant == field)
+            .count()
+            >= 2,
+        "missing fresh cases for {name}/{field}"
+    );
+}
+
+#[test]
+fn fresh_component_coverage() {
+    let rows = rows();
+    let state = "r_x r_y r_z v_x v_y v_z";
+    let classical = "p e i raan argp nu";
+    let eq = "p f g h k l";
+    for (name, fields) in [
+        ("classical_to_state", state),
+        ("state_to_classical", classical),
+        ("equinoctial_to_state", state),
+        ("state_to_equinoctial", eq),
+        ("classical_to_equinoctial", eq),
+        ("equinoctial_to_classical", classical),
+        ("propagate", state),
+        ("j2_rates", "raan_dot argp_dot mean_anomaly_dot"),
+        ("hohmann", "dv1 dv2 tof"),
+        ("bielliptic", "dv1 dv2 dv3 tof"),
+        ("phasing", "dv1 dv2 tof"),
+        (
+            "lambert",
+            "prograde/v1_x prograde/v1_y prograde/v1_z prograde/v2_x
+                     prograde/v2_y prograde/v2_z retrograde/v1_x retrograde/v1_y
+                     retrograde/v1_z retrograde/v2_x retrograde/v2_y retrograde/v2_z",
+        ),
+    ] {
+        for field in fields.split_whitespace() {
+            assert_coverage(&rows, name, field);
+        }
+    }
+    for name in "true_from_eccentric eccentric_from_true mean_from_eccentric
+                 true_from_hyperbolic hyperbolic_from_true mean_from_hyperbolic
+                 eccentric_from_mean hyperbolic_from_mean true_from_parabolic_mean
+                 parabolic_mean_from_true true_from_mean universal_anomaly stumpff_c2
+                 stumpff_c3 plane_change combined_plane_change sun_synchronous_inclination
+                 departure_delta_v rendezvous_phase_angle time_of_flight true_at_time"
+        .split_whitespace()
+    {
+        assert_coverage(&rows, name, "-");
+>>>>>>> origin/dev-001
     }
 }
