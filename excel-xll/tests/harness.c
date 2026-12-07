@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <float.h>
 
 typedef XLOPER12 *(__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
@@ -89,6 +90,33 @@ static void edge_checks(HMODULE library) {
         for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) { check(phasing(1, 0.1, bad[i], 1)->xltype == xltypeErr && phasing(1, 0.1, bad[i], 1)->val.err == xlerrNum); }
     }
 }
+/* Given inputs that reach each XLL error status, each UDF returns the Excel error that its core status maps to.
+ * Panic and UnknownError are unreachable from public inputs; docs/sverif/report.md names the reasons. */
+static void error_witnesses(HMODULE library) {
+    typedef XLOPER12 *(__stdcall *ScalarCall)(double, double);
+    typedef XLOPER12 *(__stdcall *PairCall)(XLOPER12 *, XLOPER12 *);
+    double ignored = 0.0;
+    const double mean = DBL_MAX; const double eccentricity = 1.0 + DBL_EPSILON;
+    check(rm_orbit_error_kind(rm_orbit_hyperbolic_from_mean(mean, eccentricity, &ignored, NULL)) == RM_ORBIT_NO_CONVERGENCE);
+    FARPROC address = GetProcAddress(library, "xll_hyperbolic_from_mean"); ScalarCall hyperbolic = NULL;
+    memcpy((void *)&hyperbolic, (const void *)&address, sizeof hyperbolic); check(hyperbolic != NULL);
+    if (hyperbolic != NULL) {
+        const XLOPER12 *actual = hyperbolic(mean, eccentricity);
+        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrValue);
+        check(same_result(actual, RM_ORBIT_NO_CONVERGENCE, NULL, 0));
+    }
+    check(rm_orbit_error_kind(rm_orbit_dot(NULL, NULL, &ignored, NULL)) == RM_ORBIT_NULL_POINTER);
+    address = GetProcAddress(library, "xll_dot"); PairCall dot = NULL;
+    memcpy((void *)&dot, (const void *)&address, sizeof dot); check(dot != NULL);
+    if (dot != NULL) {
+        XLOPER12 cells[3] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}};
+        XLOPER12 range = {.val.array = {cells, 1, 3}, .xltype = xltypeMulti};
+        const XLOPER12 *actual = dot(NULL, &range);
+        check(actual != NULL && same_result(actual, RM_ORBIT_NULL_POINTER, NULL, 0));
+        actual = dot(&range, NULL);
+        check(actual != NULL && same_result(actual, RM_ORBIT_NULL_POINTER, NULL, 0));
+    }
+}
 static void check_coverage(void) {
     for (size_t i = 0; i < 55; ++i) {
         if (i >= sizeof names / sizeof names[0] || seen[i] != 1) {
@@ -110,6 +138,7 @@ int main(int argc, char **argv) {
     check_coverage();
     check(docs_check(library) == 0);
     edge_checks(library);
+    error_witnesses(library);
     check(argc >= 3 && replay(library, argv[2]) == 0);
     typedef int32_t (*Core)(double, double, double *, rm_orbit_error_detail *);
     const Core cores[] = {rm_orbit_true_from_eccentric, rm_orbit_eccentric_from_true,
