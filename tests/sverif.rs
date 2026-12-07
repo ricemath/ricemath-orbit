@@ -115,21 +115,6 @@ fn pick_equinoctial<T: Float>(q: Equinoctial<T>, field: &str) -> T {
 fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> {
     let (option, field) = variant.rsplit_once('/').unwrap_or(("", variant));
     match name {
-        "true_from_eccentric" => true_from_eccentric(a[0], a[1]),
-        "eccentric_from_true" => eccentric_from_true(a[0], a[1]),
-        "mean_from_eccentric" => mean_from_eccentric(a[0], a[1]),
-        "true_from_hyperbolic" => true_from_hyperbolic(a[0], a[1]),
-        "hyperbolic_from_true" => hyperbolic_from_true(a[0], a[1]),
-        "mean_from_hyperbolic" => mean_from_hyperbolic(a[0], a[1]),
-        "eccentric_from_mean" => eccentric_from_mean(a[0], a[1]),
-        "stumpff_c2" => stumpff_c2(a[0]),
-        "stumpff_c3" => stumpff_c3(a[0]),
-        "plane_change" => plane_change(a[0], a[1]),
-        "combined_plane_change" => combined_plane_change(a[0], a[1], a[2]),
-        "hyperbolic_from_mean" => kepler::hyperbolic_from_mean(a[0], a[1]),
-        "true_from_parabolic_mean" => kepler::true_from_parabolic_mean(a[0]),
-        "parabolic_mean_from_true" => kepler::parabolic_mean_from_true(a[0]),
-        "true_from_mean" => kepler::true_from_mean(a[0], a[1]),
         "classical_to_state" => {
             classical::classical_to_state(elements(a), a[6]).map(|s| pick_state(s, field))
         }
@@ -149,14 +134,14 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
             equinoctial::equinoctial_to_classical(eq_elements(a)).map(|c| pick_classical(c, field))
         }
         "universal_anomaly" => propagate::universal_anomaly(a[0], a[1], a[2], a[3], a[4]),
-        "propagate" => propagate::propagate(state(a), a[6], a[7]).map(|s| pick_state(s, field)),
+        "propagate" => propagate(state(a), a[6], a[7]).map(|s| pick_state(s, field)),
         "lambert" => {
             let direction = match option {
                 "prograde" => Direction::Prograde,
                 "retrograde" => Direction::Retrograde,
                 _ => panic!("unknown direction {option}"),
             };
-            lambert::lambert(
+            lambert(
                 [a[0], a[1], a[2]],
                 [a[3], a[4], a[5]],
                 a[6],
@@ -171,7 +156,7 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
                 )
             })
         }
-        "hohmann" => maneuver::hohmann(a[0], a[1], a[2])
+        "hohmann" => hohmann(a[0], a[1], a[2])
             .map(|h| pick(field, &["dv1", "dv2", "tof"], &[h.dv1, h.dv2, h.tof])),
         "bielliptic" => maneuver::bielliptic(a[0], a[1], a[2], a[3]).map(|b| {
             pick(
@@ -200,9 +185,28 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
         "rendezvous_phase_angle" => maneuver::rendezvous_phase_angle(a[0], a[1], a[2]),
         "time_of_flight" => kepler::time_of_flight(a[0], a[1], a[2], a[3], a[4]),
         "true_at_time" => kepler::true_at_time(a[0], a[1], a[2], a[3], a[4]),
-        _ => Err(Error::NoValue {
-            reason: "unknown function of the fresh file",
-        }),
+        _ => call_scalar(name, a),
+    }
+}
+
+fn call_scalar<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
+    match name {
+        "true_from_eccentric" => true_from_eccentric(a[0], a[1]),
+        "eccentric_from_true" => eccentric_from_true(a[0], a[1]),
+        "mean_from_eccentric" => mean_from_eccentric(a[0], a[1]),
+        "true_from_hyperbolic" => true_from_hyperbolic(a[0], a[1]),
+        "hyperbolic_from_true" => hyperbolic_from_true(a[0], a[1]),
+        "mean_from_hyperbolic" => mean_from_hyperbolic(a[0], a[1]),
+        "eccentric_from_mean" => eccentric_from_mean(a[0], a[1]),
+        "stumpff_c2" => stumpff_c2(a[0]),
+        "stumpff_c3" => stumpff_c3(a[0]),
+        "plane_change" => plane_change(a[0], a[1]),
+        "combined_plane_change" => combined_plane_change(a[0], a[1], a[2]),
+        "hyperbolic_from_mean" => kepler::hyperbolic_from_mean(a[0], a[1]),
+        "true_from_parabolic_mean" => kepler::true_from_parabolic_mean(a[0]),
+        "parabolic_mean_from_true" => kepler::parabolic_mean_from_true(a[0]),
+        "true_from_mean" => kepler::true_from_mean(a[0], a[1]),
+        _ => panic!("unknown fresh function {name}"),
     }
 }
 

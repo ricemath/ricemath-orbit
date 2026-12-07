@@ -117,7 +117,7 @@ FUNCS.update({
                            for alpha in [(-0.4, -0.1), (0.0, 0.0), (0.1, 0.8)]
                            for time in [(-2.0, -0.1), (0.1, 2.0)]]),
     "propagate": (lambda *a: F.o_propagate(a[:3], a[3:6], a[6], a[7]),
-                   [STATE_RANGES + (time,) + MU
+                   [(*STATE_RANGES, time, *MU)
                     for time in [(-2.0, -0.1), (1e-8, 1e-6), (0.1, 3.0)]]),
     "hohmann": (F.o_hohmann, [((0.7, 1.0), (1.1, 3.0), *MU),
                               ((1.1, 3.0), (0.7, 1.0), *MU)]),
@@ -227,13 +227,12 @@ def main() -> None:
             for _ in range(2):
                 while True:
                     args = tuple(float(repr(rng.uniform(*r))) for r in cat)
-                    if args not in seen.get(name, set()) and tuple(f32(a) for a in args) not in seen.get(name, set()):
+                    existing = seen.get(name, set())
+                    if args not in existing and tuple(f32(a) for a in args) not in existing:
                         break
-                try:
-                    o64, s64 = scale_of(fn, [mp.mpf(a) for a in args], discrete=name == "phasing")
-                    o32, s32 = scale_of(fn, [mp.mpf(f32(a)) for a in args], discrete=name == "phasing")
-                except (F.NoValueError, ValueError, ZeroDivisionError):
-                    raise
+                o64, s64 = scale_of(fn, [mp.mpf(a) for a in args], discrete=name == "phasing")
+                o32, s32 = scale_of(fn, [mp.mpf(f32(a)) for a in args],
+                                   discrete=name == "phasing")
                 pad = [repr(a) for a in args] + ["-"] * (8 - len(args))
                 for field in o64:
                     vals = [mp.nstr(v[field], 17) for v in (o64, s64, o32, s32)]
