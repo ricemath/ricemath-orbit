@@ -598,7 +598,7 @@ fn recheck_report_and_followups_agree() {
     let blocks: Vec<_> = followups.split("KEY_TAIL: ").skip(1).collect();
     assert!((1..=6).contains(&blocks.len()));
     for block in blocks {
-        assert!(block.starts_with("SVERIF-FIX-R2-"));
+        assert!(block.starts_with("SVERIF-FIX-R3-"));
         assert!(block.contains("SIZE: m\nDEPENDS_ON: none\n"));
         assert!(block.contains("Files it may change: "));
         assert!(
