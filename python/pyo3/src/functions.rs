@@ -14,12 +14,12 @@ use ricemath_orbit::{BiElliptic, Error, Hohmann, J2Rates};
 use super::{MODULE, PANIC, status_error};
 
 /// The C status of a core error: an invalid input adds 256 times its C position plus 1 from
-/// `names` (argument names in C order), as `mapped_fault` of the C library.
-fn status_of(error: &Error, names: &[&str]) -> i32 {
+/// `table` (field name and C argument position), as `mapped_fault` of the C library.
+fn status_of(error: &Error, table: &[(&str, i32)]) -> i32 {
     match error {
         Error::InvalidInput { name, .. } => {
-            let position = names.iter().position(|field| field == name);
-            1 + position.map_or(0, |k| 256 * (i32::try_from(k).unwrap_or(0) + 1))
+            let position = table.iter().find_map(|(field, k)| (field == name).then_some(*k));
+            1 + position.map_or(0, |k| 256 * (k + 1))
         }
         Error::NoValue { .. } => 2,
         Error::NoConvergence { .. } => 3,
@@ -31,7 +31,7 @@ fn status_of(error: &Error, names: &[&str]) -> i32 {
 /// field and reason of `fault_of`.
 fn run<T: Send>(
     py: Python<'_>,
-    names: &[&str],
+    table: &[(&str, i32)],
     call: impl FnOnce() -> Result<T, Error> + Send,
 ) -> PyResult<T> {
     match py.detach(|| std::panic::catch_unwind(AssertUnwindSafe(call))) {
@@ -42,7 +42,7 @@ fn run<T: Send>(
                 Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
                 _ => ("", ""),
             };
-            Err(status_error(py, status_of(&error, names), name, reason))
+            Err(status_error(py, status_of(&error, table), name, reason))
         }
         Err(_) => {
             let reason = "the library had an internal error";
@@ -65,10 +65,10 @@ macro_rules! real {
 }
 real!(f64 f32);
 
-/// A 3-vector of a slice input: a C-contiguous buffer of `T` is read through the buffer protocol;
+/// `N` numbers of a slice input: a C-contiguous buffer of `T` is read through the buffer protocol;
 /// any other object is read as the ctypes layer reads it (each item through `float`). A count
-/// other than 3 raises the `ValueError` of the ctypes layer.
-fn vector<T: Real>(value: &Bound<'_, PyAny>) -> PyResult<[T; 3]> {
+/// other than `N` raises the `ValueError` of the ctypes layer.
+fn vector<T: Real, const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<[T; N]> {
     let py = value.py();
     let items: Vec<T> = match PyBuffer::<T>::get(value) {
         Ok(buffer) if buffer.is_c_contiguous() => buffer.to_vec(py)?,
@@ -80,9 +80,66 @@ fn vector<T: Real>(value: &Bound<'_, PyAny>) -> PyResult<[T; 3]> {
                 .collect::<PyResult<_>>()?
         }
     };
-    <[T; 3]>::try_from(items.as_slice())
-        .map_err(|_| PyValueError::new_err(format!("expected 3 numbers, got {}", items.len())))
+    <[T; N]>::try_from(items.as_slice())
+        .map_err(|_| PyValueError::new_err(format!("expected {N} numbers, got {}", items.len())))
 }
+
+/// A C structure input or output as its flat list of numbers in field order (`build`, `flatten`).
+trait Packed<T: Real>: Sized {
+    /// Make the value from the numbers in field order.
+    fn unpack(x: [T; 6]) -> Self;
+    /// List the numbers in field order.
+    fn pack(self) -> [T; 6];
+}
+
+impl<T: Real> Packed<T> for State<T> {
+    fn unpack(x: [T; 6]) -> Self {
+        Self { r: [x[0], x[1], x[2]], v: [x[3], x[4], x[5]] }
+    }
+    fn pack(self) -> [T; 6] {
+        let (r, v) = (self.r, self.v);
+        [r[0], r[1], r[2], v[0], v[1], v[2]]
+    }
+}
+
+/// `Packed` for an element set of six scalar fields.
+macro_rules! packed {
+    ($($class:ident: $($field:ident)+;)+) => {$(impl<T: Real> Packed<T> for $class<T> {
+        fn unpack(x: [T; 6]) -> Self {
+            let [$($field),+] = x;
+            Self { $($field),+ }
+        }
+        fn pack(self) -> [T; 6] { [$(self.$field),+] }
+    })+};
+}
+packed! { Classical: p e i raan argp nu; Equinoctial: p f g h k l; }
+
+/// Each `Packed` result is the tuple of the ctypes layer.
+macro_rules! packed_out {
+    ($($class:ident)+) => {$(impl<T: Real> Out for $class<T> {
+        fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+            let items = self.pack().map(Into::<f64>::into);
+            Ok(PyTuple::new(py, items)?.into_any().unbind())
+        }
+    })+};
+}
+packed_out!(State Classical Equinoctial);
+
+/// The C argument positions of plain arguments: each name at its index.
+fn positions(names: &[&'static str]) -> Vec<(&'static str, i32)> {
+    names.iter().zip(0..).map(|(name, k)| (*name, k)).collect()
+}
+
+/// The field table of a row: the explicit table, or the argument positions.
+macro_rules! table {
+    (($($arg:ident),+)) => { &positions(&[$(stringify!($arg)),+]) };
+    (($($arg:ident),+) $table:expr) => { $table };
+}
+
+/// The field tables of the C library (`CLASSICAL_INPUTS`, `EQUINOCTIAL_INPUTS`, state inputs).
+const CLASSICAL: &[(&str, i32)] = &[("p", 0), ("e", 0), ("i", 0), ("raan", 0), ("argp", 0), ("nu", 0), ("mu", 1)];
+const EQUINOCTIAL: &[(&str, i32)] = &[("p", 0), ("f", 0), ("g", 0), ("h", 0), ("k", 0), ("l", 0), ("mu", 1)];
+const STATE: &[(&str, i32)] = &[("r", 0), ("v", 0), ("mu", 1)];
 
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
 fn revs_of(revs: &Bound<'_, PyAny>) -> PyResult<u32> {
