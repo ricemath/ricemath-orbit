@@ -222,6 +222,20 @@ def f32(x: float) -> float:
         return math.copysign(math.inf, x)
 
 
+def row_args(row: dict, cols: list[str]) -> tuple[float, ...]:
+    """Read the numeric inputs of one fixture row."""
+    if "r1" in row:
+        keys = ("mu",) if row["function"] in {
+            "lambert_min_energy", "lambert_parabolic_time"} else ("tof", "mu")
+        return (tuple(float(v) for key in ("r1", "r2") for v in row[key].split(","))
+                + tuple(float(row[key]) for key in keys))
+    if "p" in row:
+        return tuple(float(row[key]) for key in SECULAR.NAMES)
+    first, last = cols.index("function") + 1, cols.index("error")
+    return tuple(float(row[c]) for c in cols[first:last]
+                 if c != "variant" and row[c] != "-")
+
+
 def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]:
     """Read fixture inputs rounded to both types, and each function's k."""
     seen = {}
@@ -241,20 +255,7 @@ def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]
                 cols = f
                 continue
             row = dict(zip(cols, f, strict=True))
-            if "r1" not in row and "p" not in row:
-                args = tuple(float(row[c]) for c in cols[cols.index("function") + 1:cols.index("error")]
-                             if c != "variant" and row[c] != "-")
-            else:
-                args = tuple(float(row[c]) for c in cols
-                             if c[0] == "a" and c[1:].isdigit() and row[c] != "-")
-                if "r1" in row:
-                    args = tuple(float(v) for key in ("r1", "r2")
-                                 for v in row[key].split(","))
-                    keys = ("mu",) if row["function"] in {
-                        "lambert_min_energy", "lambert_parabolic_time"} else ("tof", "mu")
-                    args += tuple(float(row[key]) for key in keys)
-                elif "p" in row:
-                    args = tuple(float(row[key]) for key in SECULAR.NAMES)
+            args = row_args(row, cols)
             d = seen.setdefault(row["function"], set())
             d.add(args)
             d.add(tuple(f32(a) for a in args))
