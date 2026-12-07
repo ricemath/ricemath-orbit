@@ -60,3 +60,16 @@ CRITERIA:
 1. Given every `pub fn` in src/, when a new tests/sverif.rs audit test reads its rustdoc, then each one states its f32 rule and citation provenance or links to a section that does.
 2. Given the changed rustdoc, when `cargo test --offline --doc` runs, then all doctests pass and no code line outside rustdoc is changed.
 3. Given docs/sverif/report.md, when it is read, then F3 is closed with the audit test as evidence, or the remaining items are named.
+
+KEY_TAIL: SVERIF-FIX-R3-6-FRESH-ELEMENT-ROWS-IN-BINDINGS
+TITLE: SVERIF: commit fresh element rows and replay them in bindings
+SIZE: m
+DEPENDS_ON: none
+TEXT: F1 (B), D2.3, D2.4, D2.6: `tools/sverif/fresh_points.py` emits fresh O rows for classical_to_delaunay, delaunay_to_classical, flight_path_angle, radius_at_true, speed_at_true, true_at_radius and the three longitude APIs. With these rows committed, `wasm/tests/replay.mjs` fails at its fresh-row shape table (TypeError at line 140). Teach each binding replay that reads the TSV the new functions and their components, commit the generated TSV, and turn on the ignored tests `fresh_element_component_coverage` and `recheck_f1_all_spec_functions_have_fresh_points` in tests/sverif.rs.
+Files it may change: tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, wasm/tests/replay.mjs, go/cgo/orbitcgo_test.go, python/tests/test_replay.py, perl/t/10-replay.t, matlab/tests/test_replay.m, excel/tests/replay.test.ts, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given the TSV from `python3 -I tools/sverif/fresh_points.py` with mpmath, when it is committed and `cargo test --offline --test sverif` runs, then `fresh_element_component_coverage` and `recheck_f1_all_spec_functions_have_fresh_points` pass without `#[ignore]`.
+2. Given the new fresh rows, when each binding replay that reads the TSV runs, then every component of the nine APIs meets its O bound in each exposed precision, or the binding skips the row with a named reason.
+3. Given docs/sverif/report.md, when it is read, then D2.3, D2.4 and D2.6 are yes with the test names as evidence.
