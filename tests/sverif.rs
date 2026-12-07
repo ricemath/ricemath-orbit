@@ -98,20 +98,15 @@ fn pick_state<T: Float>(s: State<T>, field: &str) -> T {
     )
 }
 
-fn pick_classical<T: Float>(c: Classical<T>, field: &str) -> T {
-    pick(
-        field,
-        &["p", "e", "i", "raan", "argp", "nu"],
-        &[c.p, c.e, c.i, c.raan, c.argp, c.nu],
-    )
-}
-
-fn pick_equinoctial<T: Float>(q: Equinoctial<T>, field: &str) -> T {
-    pick(
-        field,
-        &["p", "f", "g", "h", "k", "l"],
-        &[q.p, q.f, q.g, q.h, q.k, q.l],
-    )
+// Select named scalar fields without repeating their order in a second array.
+macro_rules! component {
+    ($value:expr, $field:expr; $($member:ident),+) => {{
+        let value = $value;
+        match $field {
+            $(stringify!($member) => value.$member,)+
+            _ => panic!("unknown result field {}", $field),
+        }
+    }};
 }
 
 fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> {
@@ -120,21 +115,17 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
         "classical_to_state" => {
             classical::classical_to_state(elements(a), a[6]).map(|s| pick_state(s, field))
         }
-        "state_to_classical" => {
-            classical::state_to_classical(state(a), a[6]).map(|c| pick_classical(c, field))
-        }
+        "state_to_classical" => classical::state_to_classical(state(a), a[6])
+            .map(|c| component!(c, field; p, e, i, raan, argp, nu)),
         "equinoctial_to_state" => {
             equinoctial::equinoctial_to_state(eq_elements(a), a[6]).map(|s| pick_state(s, field))
         }
-        "state_to_equinoctial" => {
-            equinoctial::state_to_equinoctial(state(a), a[6]).map(|q| pick_equinoctial(q, field))
-        }
-        "classical_to_equinoctial" => {
-            equinoctial::classical_to_equinoctial(elements(a)).map(|q| pick_equinoctial(q, field))
-        }
-        "equinoctial_to_classical" => {
-            equinoctial::equinoctial_to_classical(eq_elements(a)).map(|c| pick_classical(c, field))
-        }
+        "state_to_equinoctial" => equinoctial::state_to_equinoctial(state(a), a[6])
+            .map(|q| component!(q, field; p, f, g, h, k, l)),
+        "classical_to_equinoctial" => equinoctial::classical_to_equinoctial(elements(a))
+            .map(|q| component!(q, field; p, f, g, h, k, l)),
+        "equinoctial_to_classical" => equinoctial::equinoctial_to_classical(eq_elements(a))
+            .map(|c| component!(c, field; p, e, i, raan, argp, nu)),
         "universal_anomaly" => propagate::universal_anomaly(a[0], a[1], a[2], a[3], a[4]),
         "propagate" => propagate(state(a), a[6], a[7]).map(|s| pick_state(s, field)),
         "lambert" => {
@@ -158,30 +149,18 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
                 )
             })
         }
-        "hohmann" => hohmann(a[0], a[1], a[2])
-            .map(|h| pick(field, &["dv1", "dv2", "tof"], &[h.dv1, h.dv2, h.tof])),
-        "bielliptic" => maneuver::bielliptic(a[0], a[1], a[2], a[3]).map(|b| {
-            pick(
-                field,
-                &["dv1", "dv2", "dv3", "tof"],
-                &[b.dv1, b.dv2, b.dv3, b.tof],
-            )
-        }),
-        "j2_rates" => j2::j2_rates(a[0], a[1], a[2], a[3], a[4], a[5]).map(|r| {
-            pick(
-                field,
-                &["raan_dot", "argp_dot", "mean_anomaly_dot"],
-                &[r.raan_dot, r.argp_dot, r.mean_anomaly_dot],
-            )
-        }),
+        "hohmann" => hohmann(a[0], a[1], a[2]).map(|h| component!(h, field; dv1, dv2, tof)),
+        "bielliptic" => maneuver::bielliptic(a[0], a[1], a[2], a[3])
+            .map(|b| component!(b, field; dv1, dv2, dv3, tof)),
+        "j2_rates" => j2::j2_rates(a[0], a[1], a[2], a[3], a[4], a[5])
+            .map(|r| component!(r, field; raan_dot, argp_dot, mean_anomaly_dot)),
         "sun_synchronous_inclination" => {
             j2::sun_synchronous_inclination(a[0], a[1], a[2], a[3], a[4], a[5])
         }
         "phasing" => {
             // revs is an exact integer in the TSV, not a floating input to the API.
             assert_eq!(a[2].to_f64().to_bits(), 3.0_f64.to_bits());
-            maneuver::phasing(a[0], a[1], 3, a[3])
-                .map(|h| pick(field, &["dv1", "dv2", "tof"], &[h.dv1, h.dv2, h.tof]))
+            maneuver::phasing(a[0], a[1], 3, a[3]).map(|h| component!(h, field; dv1, dv2, tof))
         }
         "departure_delta_v" => maneuver::departure_delta_v(a[0], a[1], a[2]),
         "rendezvous_phase_angle" => maneuver::rendezvous_phase_angle(a[0], a[1], a[2]),
@@ -315,12 +294,22 @@ fn anomaly_round_trip_elliptic() {
     }
 }
 
+fn assert_coverage(rows: &[Row], name: &str, field: &str) {
+    assert!(
+        rows.iter()
+            .filter(|r| r.function == name && r.variant == field)
+            .count()
+            >= 2,
+        "missing fresh cases for {name}/{field}"
+    );
+}
+
 #[test]
 fn fresh_component_coverage() {
     let rows = rows();
-    let state = &["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"][..];
-    let classical = &["p", "e", "i", "raan", "argp", "nu"][..];
-    let eq = &["p", "f", "g", "h", "k", "l"][..];
+    let state = "r_x r_y r_z v_x v_y v_z";
+    let classical = "p e i raan argp nu";
+    let eq = "p f g h k l";
     for (name, fields) in [
         ("classical_to_state", state),
         ("state_to_classical", classical),
@@ -329,71 +318,30 @@ fn fresh_component_coverage() {
         ("classical_to_equinoctial", eq),
         ("equinoctial_to_classical", classical),
         ("propagate", state),
-        (
-            "j2_rates",
-            &["raan_dot", "argp_dot", "mean_anomaly_dot"][..],
-        ),
-        ("hohmann", &["dv1", "dv2", "tof"][..]),
-        ("bielliptic", &["dv1", "dv2", "dv3", "tof"][..]),
-        ("phasing", &["dv1", "dv2", "tof"][..]),
+        ("j2_rates", "raan_dot argp_dot mean_anomaly_dot"),
+        ("hohmann", "dv1 dv2 tof"),
+        ("bielliptic", "dv1 dv2 dv3 tof"),
+        ("phasing", "dv1 dv2 tof"),
         (
             "lambert",
-            &[
-                "prograde/v1_x",
-                "prograde/v1_y",
-                "prograde/v1_z",
-                "prograde/v2_x",
-                "prograde/v2_y",
-                "prograde/v2_z",
-                "retrograde/v1_x",
-                "retrograde/v1_y",
-                "retrograde/v1_z",
-                "retrograde/v2_x",
-                "retrograde/v2_y",
-                "retrograde/v2_z",
-            ][..],
+            "prograde/v1_x prograde/v1_y prograde/v1_z prograde/v2_x
+                     prograde/v2_y prograde/v2_z retrograde/v1_x retrograde/v1_y
+                     retrograde/v1_z retrograde/v2_x retrograde/v2_y retrograde/v2_z",
         ),
     ] {
-        for field in fields {
-            assert!(
-                rows.iter()
-                    .filter(|r| r.function == name && r.variant == *field)
-                    .count()
-                    >= 2,
-                "missing fresh cases for {name}/{field}"
-            );
+        for field in fields.split_whitespace() {
+            assert_coverage(&rows, name, field);
         }
     }
-    for name in [
-        "true_from_eccentric",
-        "eccentric_from_true",
-        "mean_from_eccentric",
-        "true_from_hyperbolic",
-        "hyperbolic_from_true",
-        "mean_from_hyperbolic",
-        "eccentric_from_mean",
-        "hyperbolic_from_mean",
-        "true_from_parabolic_mean",
-        "parabolic_mean_from_true",
-        "true_from_mean",
-        "universal_anomaly",
-        "stumpff_c2",
-        "stumpff_c3",
-        "plane_change",
-        "combined_plane_change",
-        "sun_synchronous_inclination",
-        "departure_delta_v",
-        "rendezvous_phase_angle",
-        "time_of_flight",
-        "true_at_time",
-    ] {
-        assert!(
-            rows.iter()
-                .filter(|r| r.function == name && r.variant == "-")
-                .count()
-                >= 2,
-            "missing fresh scalar {name}"
-        );
+    for name in "true_from_eccentric eccentric_from_true mean_from_eccentric
+                 true_from_hyperbolic hyperbolic_from_true mean_from_hyperbolic
+                 eccentric_from_mean hyperbolic_from_mean true_from_parabolic_mean
+                 parabolic_mean_from_true true_from_mean universal_anomaly stumpff_c2
+                 stumpff_c3 plane_change combined_plane_change sun_synchronous_inclination
+                 departure_delta_v rendezvous_phase_angle time_of_flight true_at_time"
+        .split_whitespace()
+    {
+        assert_coverage(&rows, name, "-");
     }
 }
 
