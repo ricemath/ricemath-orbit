@@ -95,7 +95,8 @@ func supplemental[T Float](t *testing.T, name string, nargs, want int, eval func
 			t.Errorf("%s: %s", line, f)
 		}
 	}
-	t.Logf("%s %T: %+v", name, *new(T), rep)
+	var zero T
+	t.Logf("%s %T: %+v", name, zero, rep)
 	if rep.rows != want {
 		t.Errorf("rows %d want %d", rep.rows, want)
 	}

@@ -18,12 +18,16 @@ type Table struct {
 }
 
 // Read skips comment lines and rejects rows with a different field count.
-func Read(path string) (*Table, error) {
+func Read(path string) (result *Table, err error) {
 	file, err := os.OpenInRoot(filepath.Dir(path), filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
-	defer func() { _ = file.Close() }()
+	defer func() {
+		if closeErr := file.Close(); closeErr != nil && err == nil {
+			result, err = nil, fmt.Errorf("close fixture: %w", closeErr)
+		}
+	}()
 	table := &Table{}
 	scanner := bufio.NewScanner(file)
 	for line := 1; scanner.Scan(); line++ {
@@ -41,8 +45,8 @@ func Read(path string) (*Table, error) {
 		}
 		table.Rows = append(table.Rows, fields)
 	}
-	if err := scanner.Err(); err != nil {
-		return nil, fmt.Errorf("scan fixture: %w", err)
+	if scanErr := scanner.Err(); scanErr != nil {
+		return nil, fmt.Errorf("scan fixture: %w", scanErr)
 	}
 	if table.Columns == nil {
 		return nil, fmt.Errorf("fixture %s: missing header", path)

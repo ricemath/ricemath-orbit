@@ -138,8 +138,8 @@ func meanAndMotion[T Float](p, e, nu, mu T) (meanAnomaly, meanMotion T, err erro
 	p3 := p * p * p
 	if e == 1 {
 		n := 2 * sqrt(mu/p3)
-		mean, err := ParabolicMeanFromTrue(nu)
-		return mean, n, firstError(err, finiteResults(n))
+		mean, parabolicErr := ParabolicMeanFromTrue(nu)
+		return mean, n, firstError(parabolicErr, finiteResults(n))
 	}
 	q := (1 - e) * (1 + e)
 	first, second := EccentricFromTrue[T], MeanFromEccentric[T]

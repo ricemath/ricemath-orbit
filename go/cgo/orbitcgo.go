@@ -96,84 +96,84 @@ func equinoctialToC32(x orbit.Equinoctial[float32]) C.rm_orbit_equinoctial_f32 {
 }
 
 // TrueFromEccentric calls the Rust true_from_eccentric function; units, domains and errors match orbit.TrueFromEccentric.
-func TrueFromEccentric(eccentricAnomaly float64, e float64) (float64, error) {
+func TrueFromEccentric(eccentricAnomaly, e float64) (float64, error) {
 	return invoke(number[float64, C.double], "eccentric_anomaly,e", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_true_from_eccentric(C.double(eccentricAnomaly), C.double(e), out, detail)
 	})
 }
 
 // TrueFromEccentricF32 calls the Rust true_from_eccentric function; units, domains and errors match orbit.TrueFromEccentric.
-func TrueFromEccentricF32(eccentricAnomaly float32, e float32) (float32, error) {
+func TrueFromEccentricF32(eccentricAnomaly, e float32) (float32, error) {
 	return invoke(number[float32, C.float], "eccentric_anomaly,e", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_true_from_eccentric_f32(C.float(eccentricAnomaly), C.float(e), out, detail)
 	})
 }
 
 // EccentricFromTrue calls the Rust eccentric_from_true function; units, domains and errors match orbit.EccentricFromTrue.
-func EccentricFromTrue(trueAnomaly float64, e float64) (float64, error) {
+func EccentricFromTrue(trueAnomaly, e float64) (float64, error) {
 	return invoke(number[float64, C.double], "true_anomaly,e", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_eccentric_from_true(C.double(trueAnomaly), C.double(e), out, detail)
 	})
 }
 
 // EccentricFromTrueF32 calls the Rust eccentric_from_true function; units, domains and errors match orbit.EccentricFromTrue.
-func EccentricFromTrueF32(trueAnomaly float32, e float32) (float32, error) {
+func EccentricFromTrueF32(trueAnomaly, e float32) (float32, error) {
 	return invoke(number[float32, C.float], "true_anomaly,e", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_eccentric_from_true_f32(C.float(trueAnomaly), C.float(e), out, detail)
 	})
 }
 
 // MeanFromEccentric calls the Rust mean_from_eccentric function; units, domains and errors match orbit.MeanFromEccentric.
-func MeanFromEccentric(eccentricAnomaly float64, e float64) (float64, error) {
+func MeanFromEccentric(eccentricAnomaly, e float64) (float64, error) {
 	return invoke(number[float64, C.double], "eccentric_anomaly,e", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_mean_from_eccentric(C.double(eccentricAnomaly), C.double(e), out, detail)
 	})
 }
 
 // MeanFromEccentricF32 calls the Rust mean_from_eccentric function; units, domains and errors match orbit.MeanFromEccentric.
-func MeanFromEccentricF32(eccentricAnomaly float32, e float32) (float32, error) {
+func MeanFromEccentricF32(eccentricAnomaly, e float32) (float32, error) {
 	return invoke(number[float32, C.float], "eccentric_anomaly,e", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_mean_from_eccentric_f32(C.float(eccentricAnomaly), C.float(e), out, detail)
 	})
 }
 
 // TrueFromHyperbolic calls the Rust true_from_hyperbolic function; units, domains and errors match orbit.TrueFromHyperbolic.
-func TrueFromHyperbolic(hyperbolicAnomaly float64, e float64) (float64, error) {
+func TrueFromHyperbolic(hyperbolicAnomaly, e float64) (float64, error) {
 	return invoke(number[float64, C.double], "hyperbolic_anomaly,e", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_true_from_hyperbolic(C.double(hyperbolicAnomaly), C.double(e), out, detail)
 	})
 }
 
 // TrueFromHyperbolicF32 calls the Rust true_from_hyperbolic function; units, domains and errors match orbit.TrueFromHyperbolic.
-func TrueFromHyperbolicF32(hyperbolicAnomaly float32, e float32) (float32, error) {
+func TrueFromHyperbolicF32(hyperbolicAnomaly, e float32) (float32, error) {
 	return invoke(number[float32, C.float], "hyperbolic_anomaly,e", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_true_from_hyperbolic_f32(C.float(hyperbolicAnomaly), C.float(e), out, detail)
 	})
 }
 
 // HyperbolicFromTrue calls the Rust hyperbolic_from_true function; units, domains and errors match orbit.HyperbolicFromTrue.
-func HyperbolicFromTrue(trueAnomaly float64, e float64) (float64, error) {
+func HyperbolicFromTrue(trueAnomaly, e float64) (float64, error) {
 	return invoke(number[float64, C.double], "true_anomaly,e", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_hyperbolic_from_true(C.double(trueAnomaly), C.double(e), out, detail)
 	})
 }
 
 // HyperbolicFromTrueF32 calls the Rust hyperbolic_from_true function; units, domains and errors match orbit.HyperbolicFromTrue.
-func HyperbolicFromTrueF32(trueAnomaly float32, e float32) (float32, error) {
+func HyperbolicFromTrueF32(trueAnomaly, e float32) (float32, error) {
 	return invoke(number[float32, C.float], "true_anomaly,e", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_hyperbolic_from_true_f32(C.float(trueAnomaly), C.float(e), out, detail)
 	})
 }
 
 // MeanFromHyperbolic calls the Rust mean_from_hyperbolic function; units, domains and errors match orbit.MeanFromHyperbolic.
-func MeanFromHyperbolic(hyperbolicAnomaly float64, e float64) (float64, error) {
+func MeanFromHyperbolic(hyperbolicAnomaly, e float64) (float64, error) {
 	return invoke(number[float64, C.double], "hyperbolic_anomaly,e", func(out *C.double, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_mean_from_hyperbolic(C.double(hyperbolicAnomaly), C.double(e), out, detail)
 	})
 }
 
 // MeanFromHyperbolicF32 calls the Rust mean_from_hyperbolic function; units, domains and errors match orbit.MeanFromHyperbolic.
-func MeanFromHyperbolicF32(hyperbolicAnomaly float32, e float32) (float32, error) {
+func MeanFromHyperbolicF32(hyperbolicAnomaly, e float32) (float32, error) {
 	return invoke(number[float32, C.float], "hyperbolic_anomaly,e", func(out *C.float, detail *C.rm_orbit_error_detail) C.int32_t {
 		return C.rm_orbit_mean_from_hyperbolic_f32(C.float(hyperbolicAnomaly), C.float(e), out, detail)
 	})
