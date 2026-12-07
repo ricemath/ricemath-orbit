@@ -460,4 +460,12 @@ runtime path, gate, source implementation, fixture or plan was changed to bypass
 this check. XLL runtime requires a writable environment; no full-gate success is
 claimed. The report and all three requested audit criteria are complete.
 
+Post-check correction (2026-12-06): the fresh-point audit now annotates its
+optional X descriptor with an explicit protocol instead of `object`. Pyright
+with the isolated oracle interpreter reports zero errors and zero warnings;
+Ruff also passes. The available-X audit again reports 554 retained, zero dropped
+and 106 unavailable evaluations. The focused Rust suite passes 13 tests with
+three ignored witnesses; explicitly running those witnesses reproduces F1–F3
+in 0.01 s. Their grades and the six R2 follow-ups remain applicable.
+
 SVERIF: B 2026-12-06 90d7348585da44977daeb88e231c949a289c863d
