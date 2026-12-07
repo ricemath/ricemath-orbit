@@ -137,11 +137,13 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
         }
         "nodal_period" => j2::nodal_period(a[0], a[1], a[2], a[3], a[4], a[5]),
         "apsidal_period" => j2::apsidal_period(a[0], a[1], a[2], a[3], a[4], a[5]),
-        "sun_synchronous_semi_major_axis" =>
-            j2::sun_synchronous_semi_major_axis(a[0], a[1], a[2], a[3], a[4], a[5]),
-        "propagate_j2_secular" =>
+        "sun_synchronous_semi_major_axis" => {
+            j2::sun_synchronous_semi_major_axis(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
+        "propagate_j2_secular" => {
             propagate::propagate_j2_secular(elements(a), a[6], a[7], a[8], a[9])
-                .map(|c| pick_classical(c, field)),
+                .map(|c| pick_classical(c, field))
+        }
         "lambert_min_energy" | "lambert_parabolic_time" | "lambert_multi" => {
             let mut choices = option.split(':');
             let direction = match choices.next().unwrap() {
@@ -156,12 +158,13 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
                 lambert::lambert_multi(endpoints.r, endpoints.v, a[6], a[7], direction, revs, right)
                     .map(|l| pick_lambert(l, field))
             } else if name == "lambert_min_energy" {
-                lambert::lambert_min_energy(endpoints.r, endpoints.v, a[6], direction)
-                    .map(|(axis, tof)| match field {
+                lambert::lambert_min_energy(endpoints.r, endpoints.v, a[6], direction).map(
+                    |(axis, tof)| match field {
                         "semi_major_axis" => axis,
                         "tof" => tof,
                         _ => panic!("unknown minimum-energy field {field}"),
-                    })
+                    },
+                )
             } else {
                 lambert::lambert_parabolic_time(endpoints.r, endpoints.v, a[6], direction)
             }
@@ -548,7 +551,11 @@ fn recheck_report_and_followups_agree() {
 #[test]
 fn fresh_j2_lambert_component_coverage() {
     let rows = rows();
-    for name in ["nodal_period", "apsidal_period", "sun_synchronous_semi_major_axis"] {
+    for name in [
+        "nodal_period",
+        "apsidal_period",
+        "sun_synchronous_semi_major_axis",
+    ] {
         assert_coverage(&rows, name, "-");
     }
     for field in ["p", "e", "i", "raan", "argp", "nu"] {
@@ -562,7 +569,11 @@ fn fresh_j2_lambert_component_coverage() {
         for revs in [1, 2, 3] {
             for branch in ["left", "right"] {
                 for field in ["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"] {
-                    assert_coverage(&rows, "lambert_multi", &format!("{direction}:{revs}:{branch}/{field}"));
+                    assert_coverage(
+                        &rows,
+                        "lambert_multi",
+                        &format!("{direction}:{revs}:{branch}/{field}"),
+                    );
                 }
             }
         }
@@ -587,11 +598,18 @@ fn mean_phase(r: [f64; 3], v: [f64; 3], mu: f64, axis: f64) -> f64 {
 }
 
 fn multi_phase<T: Float + core::str::FromStr>() {
-    for row in rows().into_iter().filter(|r| r.function == "lambert_multi" && r.variant.ends_with("/v1_x")) {
+    for row in rows()
+        .into_iter()
+        .filter(|r| r.function == "lambert_multi" && r.variant.ends_with("/v1_x"))
+    {
         let a: Vec<T> = row.args.iter().map(|s| s.parse().ok().unwrap()).collect();
         let (option, _) = row.variant.split_once('/').unwrap();
         let mut choices = option.split(':');
-        let direction = if choices.next().unwrap() == "prograde" { Direction::Prograde } else { Direction::Retrograde };
+        let direction = if choices.next().unwrap() == "prograde" {
+            Direction::Prograde
+        } else {
+            Direction::Retrograde
+        };
         let revs: u32 = choices.next().unwrap().parse().unwrap();
         let right = choices.next().unwrap() == "right";
         let r1 = [a[0], a[1], a[2]];
@@ -618,7 +636,12 @@ fn multi_phase<T: Float + core::str::FromStr>() {
         let phase = (mean_phase(r2, v2, mu, axis) - mean_phase(r1, v1, mu, axis))
             .rem_euclid(core::f64::consts::TAU);
         let turns = a[6].to_f64() / period - phase / core::f64::consts::TAU;
-        assert!((turns - f64::from(revs)).abs() <= 128.0 * T::EPSILON.to_f64() * (1.0 + f64::from(revs)), "{}: turns {turns}", row.variant);
+        assert!(
+            (turns - f64::from(revs)).abs()
+                <= 128.0 * T::EPSILON.to_f64() * (1.0 + f64::from(revs)),
+            "{}: turns {turns}",
+            row.variant
+        );
         let hz = r1[0] * v1[1] - r1[1] * v1[0];
         assert_eq!(hz > 0.0, direction == Direction::Prograde);
     }
@@ -673,18 +696,48 @@ fn lambert_minima<T: Float>() {
             let high: u16 = upper.to_string().parse().unwrap();
             let mut velocities = Vec::new();
             for right in [false, true] {
-                assert!(matches!(lambert::lambert_multi(r1, r2, T::from(low) / center, T::ONE, direction, revs, right), Err(Error::NoValue { .. })));
-                let out = lambert::lambert_multi(r1, r2, T::from(high) / center, T::ONE, direction, revs, right).unwrap();
+                assert!(matches!(
+                    lambert::lambert_multi(
+                        r1,
+                        r2,
+                        T::from(low) / center,
+                        T::ONE,
+                        direction,
+                        revs,
+                        right
+                    ),
+                    Err(Error::NoValue { .. })
+                ));
+                let out = lambert::lambert_multi(
+                    r1,
+                    r2,
+                    T::from(high) / center,
+                    T::ONE,
+                    direction,
+                    revs,
+                    right,
+                )
+                .unwrap();
                 velocities.push(out.v1[0].to_f64());
             }
             assert!((velocities[0] - velocities[1]).abs() > 0.001);
         }
         for right in [false, true] {
-            assert!(matches!(lambert::lambert_multi(r1, r2, T::from(10), T::ONE, direction, u32::MAX, right), Err(Error::NoValue { .. })));
+            assert!(matches!(
+                lambert::lambert_multi(r1, r2, T::from(10), T::ONE, direction, u32::MAX, right),
+                Err(Error::NoValue { .. })
+            ));
             let plain = lambert(r1, r2, T::from(3), T::ONE, direction).unwrap();
-            let zero = lambert::lambert_multi(r1, r2, T::from(3), T::ONE, direction, 0, right).unwrap();
-            assert_eq!(zero.v1.map(|x| x.to_f64().to_bits()), plain.v1.map(|x| x.to_f64().to_bits()));
-            assert_eq!(zero.v2.map(|x| x.to_f64().to_bits()), plain.v2.map(|x| x.to_f64().to_bits()));
+            let zero =
+                lambert::lambert_multi(r1, r2, T::from(3), T::ONE, direction, 0, right).unwrap();
+            assert_eq!(
+                zero.v1.map(|x| x.to_f64().to_bits()),
+                plain.v1.map(|x| x.to_f64().to_bits())
+            );
+            assert_eq!(
+                zero.v2.map(|x| x.to_f64().to_bits()),
+                plain.v2.map(|x| x.to_f64().to_bits())
+            );
         }
     }
 }
@@ -695,4 +748,186 @@ fn lambert_minima<T: Float>() {
 fn lambert_multi_crosses_time_minima() {
     lambert_minima::<f64>();
     lambert_minima::<f32>();
+}
+
+fn j2_crossings<T: Float>() {
+    let zero = T::ZERO;
+    let one = T::ONE;
+    let small = one / T::from(1000);
+    let half_pi = T::PI / T::TWO;
+    for i in [zero, half_pi, T::PI] {
+        for j in [-small, zero, small] {
+            let rates = j2::j2_rates(one, zero, i, one, j, one).unwrap();
+            close(rates.raan_dot, -1.5 * j.to_f64() * i.to_f64().cos(), 1.0);
+            if j.to_f64().abs() > 0.0 {
+                let period = j2::apsidal_period(one, zero, i, one, j, one).unwrap();
+                close(period * rates.argp_dot.abs(), core::f64::consts::TAU, 10.0);
+            } else {
+                assert!(matches!(
+                    j2::apsidal_period(one, zero, i, one, j, one),
+                    Err(Error::NoValue { .. })
+                ));
+                close(
+                    j2::nodal_period(one, zero, i, one, j, one).unwrap(),
+                    core::f64::consts::TAU,
+                    10.0,
+                );
+                assert!(matches!(
+                    j2::sun_synchronous_inclination(one, zero, zero, one, j, one),
+                    Err(Error::NoValue { .. })
+                ));
+            }
+        }
+    }
+    // The critical inclination changes the sign of periapsis rotation.
+    let critical = (one / T::from(5).sqrt()).acos();
+    let below = j2::j2_rates(one, zero, critical - small, one, small, one).unwrap();
+    let above = j2::j2_rates(one, zero, critical + small, one, small, one).unwrap();
+    assert!(below.argp_dot > zero && above.argp_dot < zero);
+    for i in [critical - small, critical + small] {
+        assert!(j2::apsidal_period(one, zero, i, one, small, one).unwrap() > zero);
+    }
+    // At i=pi/2 and e=0 the nodal sum is 1 - 3*j2/2.
+    for j in [T::TWO / T::from(3) - small, T::TWO / T::from(3) + small] {
+        let nodal = j2::nodal_period(one, zero, half_pi, one, j, one);
+        if j < T::TWO / T::from(3) {
+            close(
+                nodal.unwrap() * (one - T::from(3) * j / T::TWO),
+                core::f64::consts::TAU,
+                100.0,
+            );
+        } else {
+            assert!(matches!(nodal, Err(Error::NoValue { .. })));
+        }
+    }
+    let k = T::from(3) * small / T::TWO;
+    for sign in [-one, one] {
+        let edge = j2::sun_synchronous_inclination(one, zero, sign * k, one, small, one).unwrap();
+        close(
+            edge,
+            if sign > zero {
+                core::f64::consts::PI
+            } else {
+                0.0
+            },
+            1.0,
+        );
+        assert!(
+            j2::sun_synchronous_inclination(one, zero, sign * k * (one - small), one, small, one)
+                .is_ok()
+        );
+        assert!(matches!(
+            j2::sun_synchronous_inclination(one, zero, sign * k * (one + small), one, small, one),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    // Cross the inverse-axis base through zero by changing J2's sign.
+    for j in [-small, zero, small] {
+        let axis = j2::sun_synchronous_semi_major_axis(zero, zero, -small, one, j, one);
+        if j > zero {
+            close(axis.unwrap(), 1.5_f64.powf(2.0 / 7.0), 10.0);
+        } else {
+            assert!(matches!(axis, Err(Error::NoValue { .. })));
+        }
+    }
+    assert!(matches!(
+        j2::sun_synchronous_semi_major_axis(zero, zero, zero, one, small, one),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+/// Given J2 rate and inverse boundaries, when signs/attainability cross them,
+/// then periods and inverse APIs obey their zero, positive and NoValue domains.
+#[test]
+fn j2_zero_rate_and_base_crossings() {
+    j2_crossings::<f64>();
+    j2_crossings::<f32>();
+}
+
+fn secular_edges<T: Float>() {
+    let z = T::ZERO;
+    let o = T::ONE;
+    let delta = o / T::from(1000);
+    let base = Classical {
+        p: o,
+        e: z,
+        i: z,
+        raan: delta,
+        argp: T::TAU - delta,
+        nu: T::PI - delta,
+    };
+    for j in [-delta, z, delta] {
+        for dt in [-T::TWO * delta, z, T::TWO * delta] {
+            let out = propagate::propagate_j2_secular(base, dt, o, j, o).unwrap();
+            for field in ["p", "e", "i"] {
+                assert_eq!(
+                    pick_classical(out, field).to_f64().to_bits(),
+                    pick_classical(base, field).to_f64().to_bits()
+                );
+            }
+            // Independent circular/equatorial closed rates: node=-3j/2,
+            // periapsis=3j, mean=1+3j/2. Wrapped phase uses sin/cos.
+            for (got, want) in [
+                (out.raan, base.raan - T::from(3) * j * dt / T::TWO),
+                (out.argp, base.argp + T::from(3) * j * dt),
+                (out.nu, base.nu + (o + T::from(3) * j / T::TWO) * dt),
+            ] {
+                close((got - want).sin(), 0.0, 10.0);
+            }
+            assert!(out.raan >= z && out.raan < T::TAU);
+            assert!(out.argp >= z && out.argp < T::TAU);
+            assert!(out.nu > -T::PI && out.nu <= T::PI);
+        }
+    }
+    for field in [
+        "p", "e", "i", "raan", "argp", "nu", "dt", "mu", "j2", "r_eq",
+    ] {
+        for bad in [T::NAN, T::MAX * T::TWO, -T::MAX * T::TWO] {
+            let mut c = base;
+            let (mut dt, mut mu, mut j, mut radius) = (o, o, delta, o);
+            match field {
+                "p" => c.p = bad,
+                "e" => c.e = bad,
+                "i" => c.i = bad,
+                "raan" => c.raan = bad,
+                "argp" => c.argp = bad,
+                "nu" => c.nu = bad,
+                "dt" => dt = bad,
+                "mu" => mu = bad,
+                "j2" => j = bad,
+                "r_eq" => radius = bad,
+                _ => unreachable!(),
+            }
+            assert!(
+                matches!(propagate::propagate_j2_secular(c, dt, mu, j, radius), Err(Error::InvalidInput { name, .. }) if name == field)
+            );
+        }
+    }
+    for (field, bad) in [
+        ("p", z),
+        ("p", -o),
+        ("e", -delta),
+        ("e", o),
+        ("i", -delta),
+        ("i", T::PI + delta),
+    ] {
+        let mut c = base;
+        match field {
+            "p" => c.p = bad,
+            "e" => c.e = bad,
+            "i" => c.i = bad,
+            _ => unreachable!(),
+        }
+        assert!(
+            matches!(propagate::propagate_j2_secular(c, o, o, delta, o), Err(Error::InvalidInput { name, .. }) if name == field)
+        );
+    }
+}
+
+/// Given secular boundaries, when signed/zero time and J2 cross wraps or inputs
+/// leave the elliptic domain, then phases, invariant fields and error names hold.
+#[test]
+fn j2_secular_wraps_and_invalid_elements() {
+    secular_edges::<f64>();
+    secular_edges::<f32>();
 }
