@@ -2,7 +2,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -34,11 +33,10 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Run cargo in the repository root and copy the library and header."""
         super().run()
-        subprocess.run(
-            ["cargo", "build", "--release", "--locked", "-p", "ricemath-orbit-capi"],
-            cwd=ROOT,
-            check=True,
-        )
+        # The manifest path runs cargo in the repository root, so target/ is the root's target/.
+        manifest = str(ROOT / "Cargo.toml")
+        options = ["--release", "--locked", "-p", "ricemath-orbit-capi"]
+        self.spawn(["cargo", "build", "--manifest-path", manifest, *options])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target/release"
         destination = Path(self.build_lib) / "pyrmorbit" / "_lib"
