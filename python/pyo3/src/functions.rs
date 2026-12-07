@@ -18,7 +18,9 @@ use super::{MODULE, PANIC, status_error};
 fn status_of(error: &Error, table: &[(&str, i32)]) -> i32 {
     match error {
         Error::InvalidInput { name, .. } => {
-            let position = table.iter().find_map(|(field, k)| (field == name).then_some(*k));
+            let position = table
+                .iter()
+                .find_map(|(field, k)| (field == name).then_some(*k));
             1 + position.map_or(0, |k| 256 * (k + 1))
         }
         Error::NoValue { .. } => 2,
@@ -94,7 +96,10 @@ trait Packed<T: Real>: Sized {
 
 impl<T: Real> Packed<T> for State<T> {
     fn unpack(x: [T; 6]) -> Self {
-        Self { r: [x[0], x[1], x[2]], v: [x[3], x[4], x[5]] }
+        Self {
+            r: [x[0], x[1], x[2]],
+            v: [x[3], x[4], x[5]],
+        }
     }
     fn pack(self) -> [T; 6] {
         let (r, v) = (self.r, self.v);
@@ -137,8 +142,24 @@ macro_rules! table {
 }
 
 /// The field tables of the C library (`CLASSICAL_INPUTS`, `EQUINOCTIAL_INPUTS`, state inputs).
-const CLASSICAL: &[(&str, i32)] = &[("p", 0), ("e", 0), ("i", 0), ("raan", 0), ("argp", 0), ("nu", 0), ("mu", 1)];
-const EQUINOCTIAL: &[(&str, i32)] = &[("p", 0), ("f", 0), ("g", 0), ("h", 0), ("k", 0), ("l", 0), ("mu", 1)];
+const CLASSICAL: &[(&str, i32)] = &[
+    ("p", 0),
+    ("e", 0),
+    ("i", 0),
+    ("raan", 0),
+    ("argp", 0),
+    ("nu", 0),
+    ("mu", 1),
+];
+const EQUINOCTIAL: &[(&str, i32)] = &[
+    ("p", 0),
+    ("f", 0),
+    ("g", 0),
+    ("h", 0),
+    ("k", 0),
+    ("l", 0),
+    ("mu", 1),
+];
 const STATE: &[(&str, i32)] = &[("r", 0), ("v", 0), ("mu", 1)];
 
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
