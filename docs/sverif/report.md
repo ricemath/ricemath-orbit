@@ -2,6 +2,22 @@
 
 The merged report retains the F1 numerical verification and the subsequent D5–D7 binding/documentation audit. Current fresh-point coverage is described first; earlier counts and gate results are historical. No independent binding accuracy evidence is inferred from parity tests.
 
+## Recheck R4 (2026-12-07)
+
+Base: `ffc286ea4618cf7c0d4cde2b8befdf444818984e`, after the R3 fix rows (R3-1 to R3-6). Current grade: **C**.
+No source, fixture, oracle module or tolerance changed. Command: `cargo test --offline --test sverif`; output: `39 passed; 0 failed; 1 ignored` (7.1 s). The one ignored test is `delaunay_f32_retrograde_inclination_witness` (F6). Run alone with `-- --ignored`, it still fails: `panicked at tests/sverif.rs: i = 3.1415927`.
+
+| Finding | R4 check and evidence | Status |
+|---|---|---|
+| F1 (B) | R3-6 committed the fresh O rows of the nine element APIs. `fresh_element_component_coverage` and `recheck_f1_all_spec_functions_have_fresh_points` now run without `#[ignore]` and pass; D2.3, D2.4 and D2.6 are yes. R3-3 tests (`unit_change_matrix_all_api_families`, `equinoctial_fresh_round_trips_and_singular_continuity`, `delaunay_fresh_action_identities_and_limits`, `lambert_multi_zero_revolutions_bit_identical_on_fresh_points`, `extension_conic_delaunay_longitude_crossings`, `vectors_every_f32_subnormal_and_f64_subnormal_binades`) pass. Retry of SKIPPED statements: `python3 -I -c 'import mpmath'` succeeds (mpmath 1.3.0), so the tool is present; the remaining statements are SKIPPED because their full matrices or audits are not written, not because a tool is missing. Still SKIPPED: D3.1-D3.9, D3.13-D3.21 (full crossing matrices), D4.1-D4.3 (oddness and signed turns), D4.6 (Lagrange coefficient reconstruction), D1.23 (placeholder audit), D2.20 (coefficient inventory), D1.24 (no permitted upstream inventory; no network). | OPEN, grade B (narrowed) |
+| F2 (B) | No change since R3: the Excel XLL and C `lambert_multi` gaps are closed by R3-4; the other D5 rows stay named with their reasons. | OPEN, grade B |
+| F3 (B) | `recheck_f3_function_docs_state_precision_and_provenance` passes, not ignored. | CLOSED (core rustdoc) |
+| F4 (C) | `core_c3_f32_finite_range_witness` passes, not ignored. | CLOSED |
+| F5 (C) | `core_near_parabolic_time_integral_witness` passes, not ignored. | CLOSED |
+| F6 (C) | `delaunay_f32_retrograde_inclination_witness` fails without `#[ignore]` (i = 3.1415927 = `f32::consts::PI`, above real pi). No fix row ran for F6. The code is not changed in this row. | OPEN, grade C |
+
+F6, grade C, OPEN (R4): the ignored test stays ignored and names F6. The grade is the lowest open grade: C. Follow-ups: docs/sverif/followups.md (R4 rows).
+
 ## Recheck R3 (2026-12-07)
 
 Base: `351a877a1de264347e84a17998ee79bf99fb7b0a`, after the six R2 fix rows. Current grade: **C**.
@@ -281,6 +297,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
   earlier sessions, or lacks complete matrix/source evidence. R1 successfully retried scipy; adapter limitations and the current gate outcome are recorded above. D5 replay tests have been read; concrete gaps remain inventoried below. Proof: the table below.
 
 - F2, grade B, OPEN: the C operation omissions are repaired by R2; Go pure vector replay and other bindings' convergence/error fallback paths remain incomplete. Full inventories and non-replay evidence are below.
+- F6, grade C, OPEN (R3-3, rechecked R4): f32 `delaunay_to_classical` with L=G=1, H=-1 returns i above real pi; ignored witness `delaunay_f32_retrograde_inclination_witness`. F4 and F5 are CLOSED (R3-1, R3-2).
 - F3, grade B, CLOSED (R3-5): every one of the 55 core free functions has local citation provenance (`read: none`, `locator: missing`, spec file named) and an explicit f32 computation rule in its rustdoc; evidence: `recheck_f3_function_docs_state_precision_and_provenance`. Remaining item named, not repaired by R3-5: the shared binding guides still contain stale or incomplete statements. Units/domains and inherited conventions are assessed below.
 
 ## Statements
@@ -635,4 +652,6 @@ that is absent the stage is SKIPPED, not passed.
 
 SVERIF: C 2026-12-06 90d7348585da44977daeb88e231c949a289c863d (historical R1 line)
 
-SVERIF: C 2026-12-07 351a877a1de264347e84a17998ee79bf99fb7b0a
+SVERIF: C 2026-12-07 351a877a1de264347e84a17998ee79bf99fb7b0a (historical R3 line)
+
+SVERIF: C 2026-12-07 ffc286ea4618cf7c0d4cde2b8befdf444818984e
