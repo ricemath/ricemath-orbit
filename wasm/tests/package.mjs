@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const js = join(root, 'wasm', 'js');
 const env = { ...process.env, PATH: `${join(homedir(), '.cargo', 'bin')}:${process.env.PATH}` };
 const run = (cmd, args, cwd = root) =>
-  execFileSync(cmd, args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  execFileSync(cmd, args, { cwd, env, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'inherit'] });
 const pkg = JSON.parse(readFileSync(join(js, 'package.json'), 'utf8'));
 const files = ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'orbit.d.ts', 'orbit.js',
   'orbit.wasm', 'package.json'];
