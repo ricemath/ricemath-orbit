@@ -36,7 +36,20 @@ consistent length/time rescaling. Existing ignored tests remain unchanged; none 
 
 Validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes
 11 tests (0 failed, 0 ignored) in 0.60 seconds, replaying 330 rows in each precision.
-Focused Clippy and Ruff pass. Final gate outcome is recorded below after completion.
+Focused Clippy, Ruff and lint-standard checks pass. `cargo test --offline --locked -j 2
+--test sverif -- --ignored` runs zero tests. A second generator run matches the TSV
+byte-for-byte. All 88 requested D1–D4 statement IDs have one outcome and evidence row.
+
+The unchanged `nice -n 10 bash tools/gate.sh` initially stopped at staticcheck's read-only
+cache. With temporary writable XDG cache/runtime, golangci cache and TMPDIR environment
+overrides, it passed Rust default/no_std tests, Clippy, docs, microcontroller builds, C,
+Go lint/race/cross builds, wasm replay (11281 equal-bit rows), Python (11305 tests), Perl
+(783 tests), Octave (11281 rows, zero differences), Excel (71 tests), and XLL build/lint.
+It then exited 1 at `XLL: UDF harness under wine`:
+`wineserver: mkdir /run/user/1000/wine/server-fc02-14082028: Read-only file system`.
+The runtime override did not redirect Wine's server directory. `GATE GREEN` was not reached.
+The outstanding validation is the XLL Wine harness on an environment with a writable Wine
+server directory, followed by a complete gate run. No gate step was skipped or weakened.
 The initial coverage test failed against the old scalar schema before the generator extension.
 
 ## Findings
