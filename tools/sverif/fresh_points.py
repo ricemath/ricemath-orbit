@@ -2,12 +2,14 @@
 
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 Redirect stdout to tests/sverif/generated/fresh_points.tsv.
+Use --check-available-x to cross-check stored O rows with available numpy/scipy routes.
 
 The oracle is tools/oracle/formulas.py (route O, mpmath at 60 digits). The scale of a row is
 |o| + sum |a_i do/da_i| (central differences, as in the fixtures). Inputs are drawn with a fixed
 seed; a draw that equals a fixture input after rounding to f64 or to f32 is drawn again.
 """
 
+import csv
 import datetime as dt
 import importlib
 import importlib.util
@@ -202,6 +204,51 @@ def scale_of(fn: Callable, args: list[mp.mpf], *, discrete: bool = False) -> tup
     return oracle, scales
 
 
+def check_available_x() -> None:
+    """Audit available X against stored O without calling the crate or changing references."""
+    generator = importlib.import_module("gen_fixtures")
+    functions = {fn.name: fn for fn in generator.build()}
+    counts = {}
+    path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    with path.open() as stream:
+        rows = csv.DictReader((line for line in stream if not line.startswith("#")),
+                              delimiter="\t")
+        for row in rows:
+            name, variant = row["function"], row["variant"]
+            args = [float(row[f"a{i}"]) for i in range(1, 9) if row[f"a{i}"] != "-"]
+            fn = functions.get(name)
+            option, _, field = variant.partition("/")
+            field = field or variant
+            if name == "lambert":
+                fn = generator.lambert_fn(fn, option)
+            tally = counts.setdefault(name, {"retained": 0, "dropped": 0, "unavailable": 0})
+            for precision in ("64", "32"):
+                rounded = args if precision == "64" else [f32(a) for a in args]
+                try:
+                    if name in {"phasing", "departure_delta_v", "rendezvous_phase_angle"}:
+                        packed = rounded if name == "phasing" else [*rounded, 0]
+                        value = PHASING.evaluate(name, field, packed, PHASING.NumpyBackend)
+                    elif name in {"time_of_flight", "true_at_time"}:
+                        value = FLIGHT.evaluate(name, rounded, FLIGHT.NpBackend)
+                    else:
+                        value = fn.x(*rounded) if fn is not None and fn.x is not None else None
+                    if isinstance(value, dict):
+                        value = value[field]
+                except (OverflowError, ValueError):
+                    value = None
+                if value is None:
+                    tally["unavailable"] += 1
+                elif not math.isfinite(value) or abs(value - float(row[f"o{precision}"])) > (
+                        1e-6 * float(row[f"scale{precision}"])):
+                    tally["dropped"] += 1
+                else:
+                    tally["retained"] += 1
+    for name, tally in sorted(counts.items()):
+        print(name, " ".join(f"{key}={value}" for key, value in tally.items()))
+    print("X totals:", {key: sum(tally[key] for tally in counts.values())
+                         for key in ("retained", "dropped", "unavailable")})
+
+
 def main() -> None:
     """Write deterministic fresh route O rows to stdout."""
     upstream = "none"
@@ -240,4 +287,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     with mp.workdps(DIGITS):
-        main()
+        if "--check-available-x" in sys.argv:
+            check_available_x()
+        else:
+            main()
