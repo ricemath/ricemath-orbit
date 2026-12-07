@@ -511,3 +511,29 @@ fn recheck_report_and_followups_agree() {
         }
     }
 }
+
+/// Given seven extension APIs, when fresh rows are inspected, then every component,
+/// direction and multirevolution branch has at least two independent O cases.
+#[test]
+fn fresh_j2_lambert_component_coverage() {
+    let rows = rows();
+    for name in ["nodal_period", "apsidal_period", "sun_synchronous_semi_major_axis"] {
+        assert_coverage(&rows, name, "-");
+    }
+    for field in ["p", "e", "i", "raan", "argp", "nu"] {
+        assert_coverage(&rows, "propagate_j2_secular", field);
+    }
+    for direction in ["prograde", "retrograde"] {
+        for field in ["semi_major_axis", "tof"] {
+            assert_coverage(&rows, "lambert_min_energy", &format!("{direction}/{field}"));
+        }
+        assert_coverage(&rows, "lambert_parabolic_time", &format!("{direction}/-"));
+        for revs in [1, 2, 3] {
+            for branch in ["left", "right"] {
+                for field in ["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"] {
+                    assert_coverage(&rows, "lambert_multi", &format!("{direction}:{revs}:{branch}/{field}"));
+                }
+            }
+        }
+    }
+}
