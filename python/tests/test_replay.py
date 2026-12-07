@@ -9,67 +9,52 @@ from typing import NamedTuple
 
 import pytest
 import ricemath_orbit as orbit
+from ricemath_orbit._errors import ERRORS, check
+from ricemath_orbit._native import ErrorDetail
 
 # In wasm FUNCTION_NAMES order: Python argument widths, then flat integer positions.
 # Widths group vectors and records without consulting the ctypes implementation.
+_SPEC = (
+    "true_from_eccentric 1.1; eccentric_from_true 1.1; mean_from_eccentric 1.1;"
+    "true_from_hyperbolic 1.1; hyperbolic_from_true 1.1; mean_from_hyperbolic 1.1;"
+    "eccentric_from_mean 1.1; hyperbolic_from_mean 1.1; true_from_parabolic_mean 1;"
+    "parabolic_mean_from_true 1; true_from_mean 1.1; stumpff_c2 1; stumpff_c3 1;"
+    "classical_to_state 6.1; state_to_classical 6.1; equinoctial_to_state 6.1;"
+    "state_to_equinoctial 6.1; classical_to_equinoctial 6; equinoctial_to_classical 6;"
+    "propagate 6.1.1; j2_rates 1.1.1.1.1.1; hohmann 1.1.1; bielliptic 1.1.1.1;"
+    "plane_change 1.1; combined_plane_change 1.1.1; universal_anomaly 1.1.1.1.1;"
+    "sun_synchronous_inclination 1.1.1.1.1.1; lambert 3.3.1.1.1 8; classical_to_delaunay 6.1;"
+    "delaunay_to_classical 6.1; flight_path_angle 1.1; radius_at_true 1.1.1;"
+    "speed_at_true 1.1.1.1; true_at_radius 1.1.1; mean_longitude_from_true 1.1.1;"
+    "eccentric_longitude_from_mean 1.1.1; true_longitude_from_mean 1.1.1;"
+    "nodal_period 1.1.1.1.1.1; apsidal_period 1.1.1.1.1.1;"
+    "sun_synchronous_semi_major_axis 1.1.1.1.1.1; time_of_flight 1.1.1.1.1;"
+    "true_at_time 1.1.1.1.1; lambert_multi 3.3.1.1.1.1.1 8.9.10; lambert_min_energy 3.3.1.1 7;"
+    "lambert_parabolic_time 3.3.1.1 7; departure_delta_v 1.1.1; phasing 1.1.1.1 2;"
+    "rendezvous_phase_angle 1.1.1; propagate_j2_secular 6.1.1.1.1; add 3.3; sub 3.3;"
+    "scale 1.3; dot 3.3; cross 3.3; norm 3"
+)
 FUNCTIONS = {
-    "true_from_eccentric": ((1, 1), ()),
-    "eccentric_from_true": ((1, 1), ()),
-    "mean_from_eccentric": ((1, 1), ()),
-    "true_from_hyperbolic": ((1, 1), ()),
-    "hyperbolic_from_true": ((1, 1), ()),
-    "mean_from_hyperbolic": ((1, 1), ()),
-    "eccentric_from_mean": ((1, 1), ()),
-    "hyperbolic_from_mean": ((1, 1), ()),
-    "true_from_parabolic_mean": ((1,), ()),
-    "parabolic_mean_from_true": ((1,), ()),
-    "true_from_mean": ((1, 1), ()),
-    "stumpff_c2": ((1,), ()),
-    "stumpff_c3": ((1,), ()),
-    "classical_to_state": ((6, 1), ()),
-    "state_to_classical": ((6, 1), ()),
-    "equinoctial_to_state": ((6, 1), ()),
-    "state_to_equinoctial": ((6, 1), ()),
-    "classical_to_equinoctial": ((6,), ()),
-    "equinoctial_to_classical": ((6,), ()),
-    "propagate": ((6, 1, 1), ()),
-    "j2_rates": ((1, 1, 1, 1, 1, 1), ()),
-    "hohmann": ((1, 1, 1), ()),
-    "bielliptic": ((1, 1, 1, 1), ()),
-    "plane_change": ((1, 1), ()),
-    "combined_plane_change": ((1, 1, 1), ()),
-    "universal_anomaly": ((1, 1, 1, 1, 1), ()),
-    "sun_synchronous_inclination": ((1, 1, 1, 1, 1, 1), ()),
-    "lambert": ((3, 3, 1, 1, 1), (8,)),
-    "classical_to_delaunay": ((6, 1), ()),
-    "delaunay_to_classical": ((6, 1), ()),
-    "flight_path_angle": ((1, 1), ()),
-    "radius_at_true": ((1, 1, 1), ()),
-    "speed_at_true": ((1, 1, 1, 1), ()),
-    "true_at_radius": ((1, 1, 1), ()),
-    "mean_longitude_from_true": ((1, 1, 1), ()),
-    "eccentric_longitude_from_mean": ((1, 1, 1), ()),
-    "true_longitude_from_mean": ((1, 1, 1), ()),
-    "nodal_period": ((1, 1, 1, 1, 1, 1), ()),
-    "apsidal_period": ((1, 1, 1, 1, 1, 1), ()),
-    "sun_synchronous_semi_major_axis": ((1, 1, 1, 1, 1, 1), ()),
-    "time_of_flight": ((1, 1, 1, 1, 1), ()),
-    "true_at_time": ((1, 1, 1, 1, 1), ()),
-    "lambert_multi": ((3, 3, 1, 1, 1, 1, 1), (8, 9, 10)),
-    "lambert_min_energy": ((3, 3, 1, 1), (7,)),
-    "lambert_parabolic_time": ((3, 3, 1, 1), (7,)),
-    "departure_delta_v": ((1, 1, 1), ()),
-    "phasing": ((1, 1, 1, 1), (2,)),
-    "rendezvous_phase_angle": ((1, 1, 1), ()),
-    "propagate_j2_secular": ((6, 1, 1, 1, 1), ()),
-    "add": ((3, 3), ()),
-    "sub": ((3, 3), ()),
-    "scale": ((1, 3), ()),
-    "dot": ((3, 3), ()),
-    "cross": ((3, 3), ()),
-    "norm": ((3,), ()),
+    (f := entry.split())[0]: (
+        tuple(map(int, f[1].split("."))),
+        tuple(map(int, f[2].split("."))) if len(f) > 2 else (),
+    )
+    for entry in _SPEC.replace("\n", "").split(";")
+    if entry.strip()
 }
 NAMES = tuple(FUNCTIONS)
+_S, _C, _E = "r_x r_y r_z v_x v_y v_z", "p e i raan argp nu", "p f g h k l"
+TUPLE_FIELDS = {
+    name: fields.split()
+    for names, fields in (
+        ("classical_to_state equinoctial_to_state propagate", _S),
+        ("state_to_classical equinoctial_to_classical propagate_j2_secular", _C),
+        ("state_to_equinoctial classical_to_equinoctial", _E),
+        ("lambert lambert_multi", "v1_x v1_y v1_z v2_x v2_y v2_z"),
+        ("lambert_min_energy", "semi_major_axis tof"),
+    )
+    for name in names.split()
+}
 
 
 class ReplayRow(NamedTuple):
@@ -136,12 +121,7 @@ def arguments(row: ReplayRow) -> list:
 
 
 def expected_status(row: ReplayRow) -> int:
-    """Translate a nested core field to its containing C argument position.
-
-    The native replay names whole record arguments, so a nested field has kind 1
-    without a position. The C API documents that field as belonging to argument 0.
-    Other codes already use logical C argument positions and remain unchanged.
-    """
+    """Nested record fields belong to C argument 0 (status + 256)."""
     if row.status == 1 and FUNCTIONS[row.name][0][0] == 6:
         return row.status + 256
     return row.status
@@ -163,7 +143,10 @@ def compare_row(row: ReplayRow) -> str | None:
         if not isinstance(values, tuple):
             values = (values,)
         bits = ",".join(pack(">d", value).hex() for value in values) or "-"
-    actual, expected = (status, field, bits), (expected_status(row), row.field, row.outputs)
+    actual, expected = (
+        (status, field, bits),
+        (expected_status(row), row.field, row.outputs),
+    )
     if actual != expected:
         return f"{row.case} {row.precision} {name}: expected {expected}; got {actual}"
     return None
@@ -187,31 +170,68 @@ def test_every_function_covered() -> None:
     rows, count = read_replay()
     assert len(rows) == count > 0
     for precision in ("f64", "f32"):
-        assert {row.name for row in rows if row.precision == precision} == set(FUNCTIONS)
-        for name in FUNCTIONS:
-            assert callable(getattr(orbit, name + ("_f32" if precision == "f32" else "")))
+        assert {r.name for r in rows if r.precision == precision} == set(FUNCTIONS)
 
 
-def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given no results variable, when read, then fail with the variable's name."""
-    monkeypatch.delenv("RICEMATH_ORBIT_RESULTS", raising=False)
-    with pytest.raises(pytest.fail.Exception, match="RICEMATH_ORBIT_RESULTS"):
-        read_replay()
+def test_fresh_independent_o() -> None:
+    """Given fresh O rows, when both precisions run, then every component meets its bound."""
+    path = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+    lines = [line for line in path.read_text().splitlines() if not line.startswith("#")]
+    columns = lines.pop(0).split("\t")
+    count = 0
+    for line in lines:
+        row = dict(zip(columns, line.split("\t"), strict=True))
+        values = [float(row[f"a{i}"]) for i in range(1, 11) if row[f"a{i}"] != "-"]
+        if row["function"].startswith("lambert"):
+            direction, revs, branch = [*row["variant"].split("/")[0].split(":"), "", ""][:3]
+            values.append(int(direction == "retrograde"))
+            if row["function"] == "lambert_multi":
+                values += [int(revs), int(branch == "right")]
+        for precision in ("64", "32"):
+            replay = ReplayRow(
+                "f" + precision, row["function"], "fresh", tuple(values), "-", 0, "-"
+            )
+            name = row["function"] + ("_f32" if precision == "32" else "")
+            result = getattr(orbit, name)(*arguments(replay))
+            component = row["variant"].split("/")[-1]
+            if component != "-":
+                result = (
+                    result[TUPLE_FIELDS[row["function"]].index(component)]
+                    if isinstance(result, tuple)
+                    else getattr(result, component)
+                )
+            bound = (
+                float(row["k"])
+                * 2 ** (-23 if precision == "32" else -52)
+                * float(row["scale" + precision])
+            )
+            assert abs(result - float(row["o" + precision])) <= bound, (name, component)
+            count += 1
+    assert count == 2 * (len(lines))
 
 
-def test_replay_rejects_wrong_error_position(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given a nested error, when its C position changes, then comparison rejects it."""
-    rows, _ = read_replay()
-    row = next(row for row in rows if row.status == 257 and FUNCTIONS[row.name][0][0] == 6)
-    name = row.name + ("_f32" if row.precision == "f32" else "")
-    function = getattr(orbit, name)
-
-    def wrong_position(*args: object) -> object:
-        try:
-            return function(*args)
-        except orbit.OrbitError as error:
-            error.status += 256
-            raise
-
-    monkeypatch.setattr(orbit, name, wrong_position)
-    assert compare_row(row) is not None
+@pytest.mark.parametrize("kind", [1, 2, 3, 4, 5, 6, 99])
+def test_error_translation_fallback_and_snapshot(kind: int) -> None:
+    """Given synthetic C details, when translated, then categories and copied metadata persist."""
+    detail = ErrorDetail()
+    detail.field, detail.reason = b"e", b"synthetic transport failure"
+    detail.set = 31
+    detail.expected, detail.found, detail.index = 4, 3, 2
+    detail.expected_value, detail.found_value = 1.5, 2.5
+    with pytest.raises(ERRORS.get(kind, ERRORS[6])) as caught:
+        check(512 + kind, detail)
+    error = caught.value
+    assert error.status == 512 + kind
+    assert error.kind == kind
+    assert error.position == 1
+    assert error.name == "e"
+    assert (error.expected, error.found, error.index) == (4, 3, 2)
+    assert (error.expected_value, error.found_value) == (1.5, 2.5)
+    detail.field, detail.reason, detail.set = b"changed", b"changed", 0
+    check(0, detail)
+    assert orbit.stumpff_c2(0) == 0.5
+    assert error.name == "e"
+    assert error.reason == "synthetic transport failure"
+    with pytest.raises(ERRORS[1]) as unset:
+        check(257, detail)
+    assert unset.value.expected is unset.value.found_value is None

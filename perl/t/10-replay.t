@@ -84,5 +84,39 @@ my ($single) = grep {
 my $got = Math::RiceMath::Orbit::true_from_eccentric_f32( Replay::arguments($single) );
 my ($want) = Replay::decode( $single->{outputs} );
 is( Replay::bits( $got, 'f32' ), Replay::bits( $want, 'f32' ), 'native f32 result bits match' );
+
+# Given independently generated O points, when both public precisions run, then each component meets the core bound.
+{
+    my ( $count, $failed, $total )
+        = Replay::fresh_points("$Bin/../../tests/sverif/generated/fresh_points.tsv");
+    is( $count,  $total, 'both precisions replay every fresh component' );
+    is( $failed, 0,      'all fresh O bounds hold' );
+}
+
+# Given synthetic transport details, when fallback classes are constructed, then metadata survives later calls.
+for my $kind ( 3, 4, 5, 6, 99 ) {
+    my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
+    $detail->code( 512 + $kind );
+    $detail->set(31);
+    $detail->field('e');
+    $detail->reason('synthetic transport failure');
+    $detail->expected(4);
+    $detail->found(3);
+    $detail->index(2);
+    $detail->expected_value(1.5);
+    $detail->found_value(2.5);
+    my $error = dies( sub { Math::RiceMath::Orbit::Error->throw($detail) } );
+    my %class = ( 3 => 'NoConvergence', 4 => 'NullPointer', 5 => 'Panic', 6 => 'UnknownError' );
+    isa_ok( $error, [ 'Math::RiceMath::Orbit::Error::' . ( $class{$kind} // 'UnknownError' ) ] );
+    is( $error->status,   512 + $kind, 'full status' );
+    is( $error->position, 1,           'logical argument position' );
+    is( [ $error->expected, $error->found, $error->index ], [ 4, 3, 2 ],  'numeric metadata' );
+    is( [ $error->expected_value, $error->found_value ],    [ 1.5, 2.5 ], 'value metadata' );
+    $detail->field('changed');
+    $detail->reason('changed');
+    Math::RiceMath::Orbit::stumpff_c2(0);
+    is( $error->field,  'e',                           'copied field' );
+    is( $error->reason, 'synthetic transport failure', 'copied reason' );
+}
 done_testing();
 1;

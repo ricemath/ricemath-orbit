@@ -47,6 +47,10 @@ await test("Orbit errors map by kind and other exceptions pass through", (): voi
   for (const [status, expected] of [
     [STATUS.NO_VALUE, "#NUM!"],
     [STATUS.NO_CONVERGENCE, "#VALUE!"],
+    [STATUS.NULL_POINTER, "#VALUE!"],
+    [STATUS.PANIC, "#VALUE!"],
+    [STATUS.UNKNOWN_ERROR, "#VALUE!"],
+    [99, "#VALUE!"],
   ] as const) {
     assert.throws(
       (): never =>

@@ -127,3 +127,63 @@ await test("ranges flatten row by row, vectors spill as columns and records as r
     [4],
   );
 });
+
+await test("fresh independent O components meet unchanged f64 core bounds", (): void => {
+  const lines = readFileSync("tests/sverif/generated/fresh_points.tsv", "utf8")
+    .trimEnd()
+    .split("\n")
+    .filter((line) => !line.startsWith("#"));
+  const columns = lines.shift()?.split("\t");
+  assert.ok(columns);
+  const shapes: Record<string, string[]> = {
+    classical_to_state: ["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"],
+    equinoctial_to_state: ["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"],
+    propagate: ["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"],
+    state_to_classical: ["p", "e", "i", "raan", "argp", "nu"],
+    equinoctial_to_classical: ["p", "e", "i", "raan", "argp", "nu"],
+    state_to_equinoctial: ["p", "f", "g", "h", "k", "l"],
+    classical_to_equinoctial: ["p", "f", "g", "h", "k", "l"],
+    lambert: ["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"],
+    lambert_multi: ["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"],
+    lambert_min_energy: ["semi_major_axis", "tof"],
+    propagate_j2_secular: ["p", "e", "i", "raan", "argp", "nu"],
+    hohmann: ["dv1", "dv2", "tof"],
+    phasing: ["dv1", "dv2", "tof"],
+    bielliptic: ["dv1", "dv2", "dv3", "tof"],
+    j2_rates: ["raan_dot", "argp_dot", "mean_anomaly_dot"],
+  };
+  let count = 0;
+  for (const line of lines) {
+    const row: Record<string, string | undefined> = {};
+    line.split("\t").forEach((cell, i) => {
+      const key = columns[i];
+      assert.ok(key !== undefined);
+      row[key] = cell;
+    });
+    const name = row.function;
+    const variant = row.variant;
+    assert.ok(name && variant);
+    const values = Array.from({ length: 10 }, (_, i) => row[`a${String(i + 1)}`])
+      .filter((cell): cell is string => cell !== undefined && cell !== "-")
+      .map(Number);
+    if (name.startsWith("lambert")) {
+      const [direction, revs, branch] = (variant.split("/")[0] ?? "").split(":");
+      values.push(direction === "retrograde" ? 1 : 0);
+      if (name === "lambert_multi") values.push(Number(revs), branch === "right" ? 1 : 0);
+    }
+    const fn = bindings[name];
+    assert.ok(fn);
+    const result = fn(...argumentsFor(name, values));
+    const flat = typeof result === "number" ? [result] : result.flat();
+    const component = variant.split("/").at(-1);
+    assert.ok(component);
+    const index = component === "-" ? 0 : shapes[name]?.indexOf(component);
+    assert.ok(index !== undefined && index >= 0);
+    const got = flat[index];
+    assert.ok(got !== undefined);
+    const bound = Number(row.k) * Number.EPSILON * Number(row.scale64);
+    assert.ok(Math.abs(got - Number(row.o64)) <= bound, `${name} ${variant}`);
+    count++;
+  }
+  assert.equal(count, lines.length);
+});

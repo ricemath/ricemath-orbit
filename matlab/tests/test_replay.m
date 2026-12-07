@@ -4,6 +4,10 @@ function test_replay(mode)
     if nargin == 0
         mode = 'all';
     end
+    if strcmp(mode, 'fresh')
+        fresh_o();
+        return
+    end
     path = getenv('RICEMATH_ORBIT_RESULTS');
     assert(~isempty(path), 'RICEMATH_ORBIT_RESULTS must name the native fixture results');
     lines = strsplit(strtrim(fileread(path)), '\n');
@@ -189,3 +193,68 @@ end
 %! unwind_protect_cleanup
 %!     setenv('RICEMATH_ORBIT_RESULTS', previous);
 %! end_unwind_protect
+
+function fresh_o()
+    % Independent generator O values, not the native parity stream.
+    lines = strsplit(strtrim(fileread('tests/sverif/generated/fresh_points.tsv')), '\n');
+    lines = lines(~cellfun(@(line) strncmp(line, '#', 1), lines));
+    columns = strsplit(lines{1}, '\t');
+    [names, inputs, unused] = catalog();
+    checked = 0;
+    for line = lines(2:end)
+        cells = strsplit(line{1}, '\t');
+        row = cell2struct(cells, columns, 2);
+        number = find(strcmp(names, row.function));
+        values = {};
+        for index = 1:10
+            text = row.(['a' num2str(index)]);
+            if ~strcmp(text, '-')
+                values{end + 1} = text;
+            end
+        end
+        args = cellfun(@str2double, values);
+        if strncmp(row.function, 'lambert', 7)
+            lead = strsplit(strtok(row.variant, '/'), ':');
+            args(end + 1) = strcmp(lead{1}, 'retrograde');
+            if strcmp(row.function, 'lambert_multi')
+                args(end + 1) = str2double(lead{2});
+                args(end + 1) = strcmp(lead{3}, 'right');
+            end
+        end
+        for precision = {'64', '32'}
+            hex = num2hex(args(:)).';
+            transport = strjoin(cellstr(reshape(hex(:), 16, []).'), ',');
+            replay = {'R', ['f' precision{1}], '', '', transport};
+            grouped = arguments_for(replay, inputs{number});
+            call = str2func(['ricemath.orbit.' row.function]);
+            [result, err] = call(grouped{:});
+            assert(isempty(err));
+            component = strsplit(row.variant, '/');
+            component = component{end};
+            if strcmp(row.function, 'lambert_min_energy')
+                component = strrep(strrep(component, 'semi_major_axis', 'axis'), 'tof', 'time');
+            end
+            if ~strcmp(component, '-')
+                axis = regexp(component, '^(.+)_([xyz])$', 'tokens', 'once');
+                if isempty(axis)
+                    result = result.(component);
+                else
+                    vector = result.(axis{1});
+                    result = vector(find('xyz' == axis{2}));
+                end
+            end
+            exponent = -52;
+            if strcmp(precision{1}, '32')
+                exponent = -23;
+            end
+            bound = str2double(row.k) * 2^exponent * str2double(row.(['scale' precision{1}]));
+            assert(abs(double(result) - str2double(row.(['o' precision{1}]))) <= bound);
+            checked = checked + 1;
+        end
+    end
+    assert(checked == 2 * (numel(lines) - 1));
+end
+
+%!test
+%! % Given fresh independent O inputs, when wrappers run, then every component meets its bound.
+%! test_replay('fresh');
