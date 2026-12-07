@@ -175,7 +175,8 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
     const got = flat[index];
     assert.ok(got !== undefined);
     const bound = Number(row.k) * Number.EPSILON * Number(row.scale64);
-    assert.ok(Math.abs(got - Number(row.o64)) <= bound, `${name} ${variant}`);    count++;
+    assert.ok(Math.abs(got - Number(row.o64)) <= bound, `${name} ${variant}`);
+    count++;
   }
   assert.equal(count, lines.length);
 });
