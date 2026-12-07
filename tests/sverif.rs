@@ -82,33 +82,24 @@ fn eq_elements<T: Float>(a: &[T]) -> Equinoctial<T> {
     }
 }
 
-fn pick<T: Float>(field: &str, names: &[&str], values: &[T]) -> T {
-    let index = names
-        .iter()
-        .position(|name| *name == field)
-        .expect("known result field");
-    values[index]
-}
-
-fn pick_state<T: Float>(s: State<T>, field: &str) -> T {
-    pick(
-        field,
-        &["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"],
-        &[s.r[0], s.r[1], s.r[2], s.v[0], s.v[1], s.v[2]],
-    )
-}
-
 // A single field declaration per result type serves every conversion.
 macro_rules! components {
     ($function:ident, $ty:ident; $($member:ident),+) => {
+        components!($function, $ty; $($member => $member),+);
+    };
+    ($function:ident, $ty:ident; $($name:ident => $member:ident $([$index:literal])?),+) => {
         fn $function<T: Float>(value: ricemath_orbit::$ty<T>, field: &str) -> T {
             match field {
-                $(stringify!($member) => value.$member,)+
+                $(stringify!($name) => value.$member $([$index])?,)+
                 _ => panic!("unknown result field {field}"),
             }
         }
     };
 }
+components!(pick_state, State; r_x => r[0], r_y => r[1], r_z => r[2],
+            v_x => v[0], v_y => v[1], v_z => v[2]);
+components!(pick_lambert, Lambert; v1_x => v1[0], v1_y => v1[1], v1_z => v1[2],
+            v2_x => v2[0], v2_y => v2[1], v2_z => v2[2]);
 components!(pick_classical, Classical; p, e, i, raan, argp, nu);
 components!(pick_equinoctial, Equinoctial; p, f, g, h, k, l);
 components!(pick_hohmann, Hohmann; dv1, dv2, tof);
@@ -145,13 +136,7 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
                 _ => panic!("unknown direction {option}"),
             };
             let endpoints = state(a);
-            lambert(endpoints.r, endpoints.v, a[6], a[7], direction).map(|l| {
-                pick(
-                    field,
-                    &["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"],
-                    &[l.v1[0], l.v1[1], l.v1[2], l.v2[0], l.v2[1], l.v2[2]],
-                )
-            })
+            lambert(endpoints.r, endpoints.v, a[6], a[7], direction).map(|l| pick_lambert(l, field))
         }
         "hohmann" => hohmann(a[0], a[1], a[2]).map(|h| pick_hohmann(h, field)),
         "bielliptic" => {

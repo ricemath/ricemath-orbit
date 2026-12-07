@@ -77,14 +77,9 @@ PHASING = importlib.import_module("gen_phasing")
 FLIGHT = importlib.import_module("gen_time_of_flight")
 
 
-def classical(args: tuple) -> dict:
-    """Unpack the spec's classical field order."""
-    return dict(zip(F.CLASSICAL, args, strict=True))
-
-
-def equinoctial(args: tuple) -> dict:
-    """Unpack the spec's equinoctial field order."""
-    return dict(zip(F.EQUINOCTIAL, args, strict=True))
+def elements(names: tuple, args: tuple) -> dict:
+    """Unpack the spec's element field order."""
+    return dict(zip(names, args, strict=True))
 
 
 def phasing(*args: mp.mpf) -> dict:
@@ -98,19 +93,19 @@ FUNCS.update({
     "true_from_parabolic_mean": (F.o_true_from_parabolic_mean, [((-4.0, 4.0),)]),
     "parabolic_mean_from_true": (F.o_parabolic_mean_from_true, [((-2.8, 2.8),)]),
     "true_from_mean": (F.o_true_from_mean, ELL + HYP + [((-2.0, 2.0), (1.0, 1.0))]),
-    "classical_to_state": (lambda *a: F.o_classical_to_state(classical(a[:6]), a[6]),
+    "classical_to_state": (lambda *a: F.o_classical_to_state(elements(F.CLASSICAL, a[:6]), a[6]),
                            [CLASSICAL_RANGES + MU,
                             (CLASSICAL_RANGES[0], (1.0, 1.0), *CLASSICAL_RANGES[2:], *MU),
                             (CLASSICAL_RANGES[0], (1.1, 2.0), *CLASSICAL_RANGES[2:], *MU)]),
     "state_to_classical": (lambda *a: F.o_state_to_classical(a[:3], a[3:6], a[6]),
                            [STATE_RANGES + MU]),
-    "equinoctial_to_state": (lambda *a: F.o_equinoctial_to_state(equinoctial(a[:6]), a[6]),
+    "equinoctial_to_state": (lambda *a: F.o_equinoctial_to_state(elements(F.EQUINOCTIAL, a[:6]), a[6]),
                              [EQUINOCTIAL_RANGES + MU]),
     "state_to_equinoctial": (lambda *a: F.o_state_to_equinoctial(a[:3], a[3:6], a[6]),
                              [STATE_RANGES + MU]),
-    "classical_to_equinoctial": (lambda *a: F.o_classical_to_equinoctial(classical(a)),
+    "classical_to_equinoctial": (lambda *a: F.o_classical_to_equinoctial(elements(F.CLASSICAL, a)),
                                  [CLASSICAL_RANGES]),
-    "equinoctial_to_classical": (lambda *a: F.o_equinoctial_to_classical(equinoctial(a)),
+    "equinoctial_to_classical": (lambda *a: F.o_equinoctial_to_classical(elements(F.EQUINOCTIAL, a)),
                                  [EQUINOCTIAL_RANGES]),
     "universal_anomaly": (F.o_universal_anomaly,
                           [((0.8, 1.3), (-0.3, 0.3), alpha, time, *MU)
