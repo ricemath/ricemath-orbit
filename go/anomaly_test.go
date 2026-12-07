@@ -211,9 +211,9 @@ func TestHyperbolicFromTrueRelations(t *testing.T) {
 				t.Fatalf("e=%v h=%v nu=%v %v", e, h, nu, err)
 			}
 			if h < 8 {
-				back, err := HyperbolicFromTrue(nu, e)
-				if err != nil || math.Abs(back-h) > 1e-9*math.Max(h, 1e-6) {
-					t.Errorf("e=%v h=%v back=%v %v", e, h, back, err)
+				back, backErr := HyperbolicFromTrue(nu, e)
+				if backErr != nil || math.Abs(back-h) > 1e-9*math.Max(h, 1e-6) {
+					t.Errorf("e=%v h=%v back=%v %v", e, h, back, backErr)
 				}
 			}
 			m, err := MeanFromHyperbolic(h, e)

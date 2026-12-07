@@ -141,8 +141,8 @@ func TestEquinoctialToStateCircularEquatorialAndDomainRules(t *testing.T) {
 		}
 	}
 	var nv *NoValueError
-	if _, err := StateToEquinoctial(State[float64]{s.R, [3]float64{0, -1, 0}}, 1); !errors.As(err, &nv) {
-		t.Errorf("retrograde equatorial: %v", err)
+	if _, retroErr := StateToEquinoctial(State[float64]{s.R, [3]float64{0, -1, 0}}, 1); !errors.As(retroErr, &nv) {
+		t.Errorf("retrograde equatorial: %v", retroErr)
 	}
 	var in *InvalidInputError
 	q.P = -1
