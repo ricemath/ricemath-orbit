@@ -7,8 +7,8 @@ from pathlib import Path
 from struct import pack, unpack
 from typing import NamedTuple
 
-import pytest
 import pyrmorbit as orbit
+import pytest
 from pyrmorbit._errors import ERRORS, check
 from pyrmorbit._native import ErrorDetail
 

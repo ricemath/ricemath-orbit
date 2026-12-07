@@ -10,8 +10,8 @@ from inspect import signature
 from pathlib import Path
 from struct import pack, unpack
 
-import pytest
 import pyrmorbit as orbit
+import pytest
 from pyrmorbit import _native
 from pyrmorbit._errors import ERRORS
 
@@ -90,7 +90,7 @@ def test_public_contract() -> None:
 
 
 def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing override, when importing, then both search paths are named."""
+    """Given a missing override, when importing, then every search path is named."""
     missing = tmp_path / "absent.so"
     with pytest.raises(subprocess.CalledProcessError) as caught:
         subprocess.check_output(
@@ -100,5 +100,10 @@ def test_missing_library(tmp_path: Path) -> None:
         )
     assert all(
         text.encode() in caught.value.output
-        for text in ("LibraryNotFoundError", str(missing), str(ROOT / "target/release"))
+        for text in (
+            "LibraryNotFoundError",
+            str(missing),
+            "installed wheel=",
+            str(ROOT / "target/release"),
+        )
     )

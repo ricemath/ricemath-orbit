@@ -5,8 +5,8 @@ import os
 from pathlib import Path
 from struct import pack
 
-import pytest
 import pyrmorbit as orbit
+import pytest
 from pyrmorbit import _native
 from pyrmorbit._errors import ERRORS, check
 from pyrmorbit._functions import build
