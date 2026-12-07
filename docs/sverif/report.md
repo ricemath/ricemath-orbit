@@ -467,5 +467,13 @@ Ruff also passes. The available-X audit again reports 554 retained, zero dropped
 and 106 unavailable evaluations. The focused Rust suite passes 13 tests with
 three ignored witnesses; explicitly running those witnesses reproduces F1–F3
 in 0.01 s. Their grades and the six R2 follow-ups remain applicable.
+Regenerating the fresh oracle output in memory reproduces all 330 stored data
+rows, every column. The prescribed gate command with checkout-local temporary
+and cache directories exits 1 at Octave: `test_pkg.m: 0/1 passed`.
+The other Octave tests pass, including all 11281 replay rows with zero
+differences. Earlier stages pass, including Pyright's separately run check,
+Rust default/no_std, C, Go, wasm, 11305 Python tests and 783 Perl tests.
+This run does not reach the later Excel/XLL stages or `GATE GREEN`; the existing
+staging limitation remains. No gate or protected implementation is changed.
 
 SVERIF: B 2026-12-06 90d7348585da44977daeb88e231c949a289c863d
