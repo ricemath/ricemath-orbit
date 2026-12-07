@@ -2,6 +2,52 @@
 
 The merged report retains the F1 numerical verification and the subsequent D5–D7 binding/documentation audit. Current fresh-point coverage is described first; earlier counts and gate results are historical. No independent binding accuracy evidence is inferred from parity tests.
 
+## C replay repair R2 (2026-12-06)
+
+The C portion of F2 is repaired: `recheck_f2_c_replay_covers_all_core_functions`
+is enabled. `capi/tests/replay.rs::all_operations_replay` executes all 55 core
+operations successfully in each precision, using the original generated files,
+all nine supplemental generated file pairs, and six vector probes whose inputs
+come from an existing generated Lambert row. There are 5648 f64 and 5633 f32
+rows, including the vector probes. Each successful call compares every scalar,
+vector and record component with exact core transport bits. This is transport
+parity, not independent numerical accuracy or fresh independent points (D5.12).
+No fixtures, tolerances or production code change. Other F2 binding gaps stay open.
+
+Given generated inputs, when `all_operations_replay` and the enabled F2 check run,
+then both precision dispatchers witness successful calls of every operation.
+Given success, failure and concurrent calls, when `input_checks`, `metadata`,
+`concurrent_replay`, `no_convergence_witness` and the C smoke test run, then
+optional per-call details, status names, version and untouched failure outputs
+satisfy the tested header contract. Given these results, this report distinguishes
+transport parity from independent accuracy and retains the other binding gaps.
+
+The replay independently constructs expected error-detail records from core error
+fields/reasons and the test's argument-position map; it does not use the C fault
+mapper to compute expected details. Null required pointers are tested for every
+operation. All replay calls are repeated with null details, including successes;
+input checks cover NaN and both infinities in checked floating inputs. Invalid
+Lambert directions and multi-revolution branch flags are tested in both precisions.
+The C smoke test reuses a poisoned detail through invalid-input, success, no-value
+and null-output calls in both precisions, checking success clears all 208 bytes
+and failures preserve outputs. `concurrent_replay` runs four callers with separate
+output/detail storage over every operation and generated error category, twice.
+These are observed calls, not proof of every source-level write ordering.
+
+Error witnesses are explicit: generated rows produce InvalidInput and NoValue;
+`input_checks` produces NullPointer; `no_convergence_witness` calls
+`hyperbolic_from_mean(MAX, 1 + EPSILON)` in both precisions and observes
+NoConvergence, its exact reason, preserved scalar output and null-detail parity.
+The finite inputs overflow the initial upper estimates; this witnesses the
+iteration-limit path without asserting an accurate numerical result.
+Panic has no supported input witness: std boundaries catch internal panics, while
+the current safe arithmetic core exposes no panic-injection argument. Its existing
+internal `panic_detail` unit test injects a closure panic; that is not a public C
+operation witness. A panic caused by a future defect is not proven impossible;
+no_std has no catch-unwind recovery. UnknownError is unreachable with the current
+core enum (InvalidInput, NoValue, NoConvergence); its wildcard is future-variant
+protection. Metadata lookup of kinds 3/5/6 does not count as an error-call witness.
+
 ## R2 original-core edge and property evidence
 
 Current grade: **C**. F1–F3 remain open at grade B. New F4 and F5 are
@@ -71,7 +117,7 @@ These are test-only findings; sampled passing properties do not close F1's
 extension witness, which belongs to the other R2 rows. Outstanding subsets above
 remain explicit for continuation; no task plan, board, Petri net or service changed.
 
-## Recheck R1 (2026-12-06)
+## Recheck R1 (2026-12-06; historical execution counts)
 
 Base: `90d7348585da44977daeb88e231c949a289c863d`. Current grade: **B**.
 F1, F2 and F3 remain open; none is a witnessed numerical implementation defect.
@@ -82,7 +128,7 @@ without ignores: all three failed in 0.01 s. They now retain the open finding ID
 | Finding | Current evidence and ignored test in tests/sverif.rs |
 |---|---|
 | F1 | `recheck_f1_all_spec_functions_have_fresh_points`: compares the 49 spec names with stored fresh rows; 16 names missing. Original 28 APIs and five extensions retain passing fresh O evidence. |
-| F2 | `recheck_f2_c_replay_covers_all_core_functions`: 27 missing C replay dispatch entries, exactly matching the binding inventory below. |
+| F2 | C recheck enabled and passing after R2; 55 successful operations per precision. Other binding/error gaps remain open below. |
 | F3 | `recheck_f3_function_docs_state_precision_and_provenance`: the complete local rustdoc of true_from_eccentric lacks citation read/locator and an f32 rule. The existing all-55-functions documentation table remains applicable. |
 
 `nice -n 10 cargo test --offline --locked -j 2 --test sverif` now passes 13 tests, with three ignored finding witnesses, in 0.02 s. `-- --ignored` reproduces all three failures in 0.01 s (expected exit 101). The new report/follow-up consistency test first failed against the old report, then passed after the R1 edits.
@@ -202,7 +248,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 - F1, grade B, OPEN: incomplete numerical/structural verification. Every statement marked SKIPPED in the table was not checked in this
   earlier sessions, or lacks complete matrix/source evidence. R1 successfully retried scipy; adapter limitations and the current gate outcome are recorded above. D5 replay tests have been read; concrete gaps remain inventoried below. Proof: the table below.
 
-- F2, grade B, OPEN: replay coverage is incomplete for the C ABI (27 exported operations), Go pure vector helpers and convergence/error fallback paths. Full inventories and non-replay evidence are below.
+- F2, grade B, OPEN: the C operation omissions are repaired by R2; Go pure vector replay and other bindings' convergence/error fallback paths remain incomplete. Full inventories and non-replay evidence are below.
 - F3, grade B, OPEN: all 55 core free-function docs lack local citation provenance and an explicit f32 computation rule; shared binding guides also contain stale or incomplete statements. Units/domains and inherited conventions are assessed below.
 
 ## Statements
@@ -321,7 +367,7 @@ it does not mean every error path or metadata helper is replayed.
 
 | Surface / replay | Functions missing from replay | Error variants missing from replay | Evidence / limits |
 |---|---|---|---|
-| C ABI replay | `classical_to_delaunay`, `delaunay_to_classical`, `flight_path_angle`, `radius_at_true`, `speed_at_true`, `true_at_radius`, `mean_longitude_from_true`, `eccentric_longitude_from_mean`, `true_longitude_from_mean`, `nodal_period`, `apsidal_period`, `sun_synchronous_semi_major_axis`, `time_of_flight`, `true_at_time`, `lambert_multi`, `lambert_min_energy`, `lambert_parabolic_time`, `departure_delta_v`, `phasing`, `rendezvous_phase_angle`, `propagate_j2_secular`, `add`, `sub`, `scale`, `dot`, `cross`, `norm` | `NoConvergence`, `Panic`, `UnknownError`; `NullPointer` is in `input_checks`, not fixture replay | `capi/tests/replay.rs`: 28 functions, 2791 f64 and 2776 f32 rows; bits, entire detail and unchanged output markers. All 27 listed omissions apply to both precisions. |
+| C ABI replay | None (55, both precisions) | `Panic`, `UnknownError`; `NullPointer` is in `input_checks`; `NoConvergence` is witnessed by `no_convergence_witness` | `all_operations_replay`: 5648 f64 and 5633 f32 rows; exact core bits for every component, independently constructed entire details and unchanged output markers. Successful calls required for all 55 names per precision. |
 | C branch spot tests | All except `lambert_multi` (f64 only); no f32 branch call | All except `InvalidInput` | `branch_zero_and_one_match_core` compares both velocity arrays with core, selects both branches; `branch_out_of_range_is_invalid_input` tests 2, -1, i32 extremes and argument position 6 / field `right_branch`. Does not close fixture-replay gaps. |
 | Go pure replay | `add`, `sub`, `scale`, `dot`, `cross`, `norm` | `NoConvergenceError` | Module replay adapters cover all 49 specified functions in float32/float64, original fixtures plus supplemental `tests/data/`. `TestAddSubScaleDotCrossNorm` spot-checks all six helpers in both types. `TestErrors` constructs all three typed errors and checks Error/Is/As, but that is not a solver replay of NoConvergence. |
 | Go cgo agreement | None of its 28 exposed operations | `NoConvergenceError`; no C NullPointer/Panic/UnknownError case | `TestFixtureAgreement` compares both implementations with O bounds in both precisions; cross-implementation difference permits 2*bound, not bit identity. `TestInvalidInputAgreement` injects NaN in numeric fields; `TestConcurrentCalls` mixes valid/invalid f64 calls in eight workers. |
@@ -332,22 +378,22 @@ it does not mean every error path or metadata helper is replayed.
 | Excel Office.js replay | None of its 55 f64 custom functions; f32 is not exposed | `NoConvergence`, `NullPointer`, `Panic`, `UnknownError` | `excel/tests/replay.test.ts`: every f64 R row, all exported functions seen, custom-function registration checked. InvalidInput/NoValue collapse to #NUM!, other failures to #VALUE!: detail/category preservation is not claimed. |
 | Excel XLL replay | None of its 55 f64 UDFs in the harness inventory; f32 is not exposed | `NoConvergence`, `NullPointer`, `Panic`, `UnknownError` | `excel-xll/tests/replay.c`: every successful UDF must be seen; missing symbols may initially be skipped but `missing_valid` fails them. f32 rows explicitly bypassed. Errors compare Excel #NUM!/#VALUE!, not original field/reason. Runtime execution is subject to D7.8. |
 
-Go cgo intentionally has no wrappers for the 27 functions named in the C ABI
-replay gap row. `go/cgo/doc.go` lists them as pure-Go-only; these are absent API,
+Go cgo intentionally has no wrappers for the 27 operations added to C replay in R2
+(the supplemental numerical operations and six vector helpers). `go/cgo/doc.go` lists them as pure-Go-only; these are absent API,
 not untested cgo exports. No pyo3 or SIMD surface is present.
 
 The wasm named-wrapper replay omissions are: `eccentric_from_true`, `mean_from_eccentric`, `true_from_hyperbolic`, `hyperbolic_from_true`, `mean_from_hyperbolic`, `classical_to_state`, `state_to_classical`, `classical_to_delaunay`, `delaunay_to_classical`, `flight_path_angle`, `radius_at_true`, `speed_at_true`, `true_at_radius`, `equinoctial_to_state`, `state_to_equinoctial`, `classical_to_equinoctial`, `equinoctial_to_classical`, `mean_longitude_from_true`, `eccentric_longitude_from_mean`, `true_longitude_from_mean`, `j2_rates`, `sun_synchronous_inclination`, `nodal_period`, `apsidal_period`, `sun_synchronous_semi_major_axis`, `eccentric_from_mean`, `hyperbolic_from_mean`, `true_from_parabolic_mean`, `parabolic_mean_from_true`, `true_from_mean`, `time_of_flight`, `true_at_time`, `lambert`, `lambert_multi`, `lambert_min_energy`, `lambert_parabolic_time`, `bielliptic`, `plane_change`, `combined_plane_change`, `departure_delta_v`, `phasing`, `rendezvous_phase_angle`, `universal_anomaly`, `propagate`, `propagate_j2_secular`, `stumpff_c2`, `stumpff_c3`, `add`, `sub`, `scale`, `dot`, `norm`. Their raw `call` paths are replayed.
 
 Metadata coverage is narrower than numerical replay (D5.3, D5.6, D5.13):
-C replay invokes `rm_orbit_error_kind`, but not `rm_orbit_error_kind_name` or
-`rm_orbit_version`. The wasm replay invokes `load` and thereby reads version,
+C replay tests now assert `rm_orbit_error_kind`, `rm_orbit_error_kind_name`
+(including encoded argument positions and an unknown kind), and exact `rm_orbit_version`. The wasm replay invokes `load` and thereby reads version,
 function names, memory and raw transport exports; it does not assert the version,
 STATUS constants, unknown function name/number, wrong arity, oversized allocation,
 or result clearing after failure. Python part 1 checks version and signatures;
 its example test checks the documented export table. Go `TestVersionAndModule`
 checks the pure-Go version; the cgo agreement suite has no version assertion.
-C per-call null detail and untouched output are checked; C concurrency belongs to
-the separate C thread test, not `replay.rs`. These observations do not certify
+C per-call null detail and untouched output are checked; C concurrency is covered
+both by `replay.rs::concurrent_replay` and the existing separate Rust thread test. These observations do not certify
 all source-level write ordering or every possible cross-call sequence.
 
 ## Public documentation audit (D6)
@@ -490,7 +536,8 @@ angles modulo a turn (longitude replay and true_at_time). Longitude replay addit
 
 D7.4/D7.5: the original fixture pair contains InvalidInput and NoValue but no
 NoConvergence rows; the native transport producer accepts those same categories
-for supplemental files. Thus a replay dispatcher recognizing a convergence code
+for supplemental files. R2 separately witnesses a C NoConvergence call in each
+precision; other surfaces retain their listed gaps. A dispatcher recognizing a convergence code
 is not evidence it occurred. Coverage gaps and non-replay spot tests are named in
 the binding table. Independent route X, properties, all invalid-argument cases
 and fresh wrap-edge properties for every function are not established by reading
