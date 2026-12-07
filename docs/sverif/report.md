@@ -57,7 +57,8 @@ round-trip discrepancy prompted this independent check; the witness tests time
 itself, rather than attributing all error to one leg of a round trip.
 
 Both new witnesses failed when first run without ignores. They remain executable
-with `--ignored core_`; no previously ignored F1–F3 witness was enabled.
+by filtering each full test name with `--ignored --exact`; no previously ignored
+F1–F3 test was changed.
 These are test-only findings; sampled passing properties do not close F1's
 extension witness, which belongs to the other R2 rows. Outstanding subsets above
 remain explicit for continuation; no task plan, board, Petri net or service changed.
