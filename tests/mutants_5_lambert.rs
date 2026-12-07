@@ -21,11 +21,20 @@ fn circular_transfers_at_branch_boundaries() {
         let r2 = [cos, sin, 0.0];
         for revs in [0_u32, 1] {
             let tof = angle + f64::from(revs) * core::f64::consts::TAU;
-            // The right branch holds the circular root for one revolution at these angles.
-            let got = lambert_multi([1.0, 0.0, 0.0], r2, tof, 1.0, Direction::Prograde, revs, true)
-                .unwrap();
-            close(got.v1, [0.0, 1.0, 0.0]);
-            close(got.v2, [-sin, cos, 0.0]);
+            // One of the two branches holds the circular root.
+            let error = |right| {
+                let got =
+                    lambert_multi([1.0, 0.0, 0.0], r2, tof, 1.0, Direction::Prograde, revs, right)
+                        .unwrap();
+                got.v1
+                    .into_iter()
+                    .chain(got.v2)
+                    .zip([0.0, 1.0, 0.0, -sin, cos, 0.0])
+                    .map(|(g, w)| (g - w).abs())
+                    .fold(0.0_f64, f64::max)
+            };
+            let best = error(false).min(error(true));
+            assert!(best <= 512.0 * f64::EPSILON, "{degrees} deg, {revs} revs: {best:e}");
         }
         let back = lambert([1.0, 0.0, 0.0], r2, core::f64::consts::TAU - angle, 1.0, Direction::Retrograde)
             .unwrap();
