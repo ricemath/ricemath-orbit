@@ -1051,3 +1051,161 @@ fn core_near_parabolic_time_integral_witness() {
         (actual - reference).abs()
     );
 }
+
+fn core_element_crossings<T: Float>() {
+    let o = T::ONE;
+    let z = T::ZERO;
+    let step = T::EPSILON.sqrt();
+    for e in [z, T::EPSILON, o - step, o, o + step, T::TWO] {
+        for i in [z, T::EPSILON, T::PI - step] {
+            let c = Classical {
+                p: o,
+                e,
+                i,
+                raan: z,
+                argp: z,
+                nu: T::HALF,
+            };
+            let s = classical::classical_to_state(c, o).unwrap();
+            let q = equinoctial::classical_to_equinoctial(c).unwrap();
+            let other = equinoctial::equinoctial_to_state(q, o).unwrap();
+            for (a, b) in
+                s.r.into_iter()
+                    .chain(s.v)
+                    .zip(other.r.into_iter().chain(other.v))
+            {
+                core_bound(a, b, T::from(4), 128);
+            }
+        }
+    }
+    let base = Classical {
+        p: o,
+        e: T::TWO,
+        i: z,
+        raan: z,
+        argp: z,
+        nu: z,
+    };
+    let limit = (-T::HALF).acos();
+    for sign in [-o, o] {
+        let inner = sign * limit * (o - step);
+        let outer = sign * limit * (o + step);
+        assert!(classical::classical_to_state(Classical { nu: inner, ..base }, o).is_ok());
+        assert!(matches!(
+            classical::classical_to_state(Classical { nu: outer, ..base }, o),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(kepler::time_of_flight(o, T::TWO, z, inner, o).is_ok());
+        assert!(matches!(
+            kepler::time_of_flight(o, T::TWO, z, outer, o),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    // Exact w crossing at l=0, f=-1: w=1+f, independent of g.
+    for f in [-o - T::EPSILON, -o, -o + T::EPSILON] {
+        let q = Equinoctial {
+            p: o,
+            f,
+            g: z,
+            h: z,
+            k: z,
+            l: z,
+        };
+        let result = equinoctial::equinoctial_to_state(q, o);
+        if f > -o {
+            assert!(result.is_ok());
+        } else {
+            assert!(matches!(result, Err(Error::NoValue { .. })));
+        }
+    }
+    // Exactly retrograde and exactly radial states have independent geometric witnesses.
+    assert!(matches!(
+        equinoctial::state_to_equinoctial(
+            State {
+                r: [o, z, z],
+                v: [z, -o, z]
+            },
+            o
+        ),
+        Err(Error::NoValue { .. })
+    ));
+    let radial = State {
+        r: [o, z, z],
+        v: [o, z, z],
+    };
+    assert!(matches!(
+        classical::state_to_classical(radial, o),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        equinoctial::state_to_equinoctial(radial, o),
+        Err(Error::NoValue { .. })
+    ));
+    let n = T::NAN;
+    for (j, field) in ["p", "e", "i", "raan", "argp", "nu"]
+        .into_iter()
+        .enumerate()
+    {
+        let mut a = [o, z, z, z, z, z, o];
+        for x in &mut a[j..] {
+            *x = n;
+        }
+        invalid_field(classical::classical_to_state(elements(&a), a[6]), field);
+        invalid_field(equinoctial::classical_to_equinoctial(elements(&a)), field);
+    }
+    for (j, field) in ["p", "f", "g", "h", "k", "l"].into_iter().enumerate() {
+        let mut a = [o, z, z, z, z, z, o];
+        for x in &mut a[j..] {
+            *x = n;
+        }
+        invalid_field(
+            equinoctial::equinoctial_to_state(eq_elements(&a), a[6]),
+            field,
+        );
+        invalid_field(
+            equinoctial::equinoctial_to_classical(eq_elements(&a)),
+            field,
+        );
+    }
+}
+core_pair!(
+    core_classical_equinoctial_and_time_domain_crossings,
+    core_element_crossings
+);
+
+fn core_tiny_inputs<T: Float>(tiny: T) {
+    let z = T::ZERO;
+    let o = T::ONE;
+    for x in [z, -z, tiny, -tiny, T::MIN_POSITIVE, -T::MIN_POSITIVE] {
+        for name in [
+            "true_from_eccentric",
+            "eccentric_from_true",
+            "mean_from_eccentric",
+            "eccentric_from_mean",
+        ] {
+            let y = call_scalar(name, &[x, z]).unwrap();
+            // Mathematical circular identity; allow signed-zero normalization by sums.
+            assert!((y - x).abs() <= tiny, "{name}: x={x:?}, y={y:?}");
+        }
+        for name in [
+            "true_from_hyperbolic",
+            "hyperbolic_from_true",
+            "mean_from_hyperbolic",
+            "hyperbolic_from_mean",
+            "true_from_parabolic_mean",
+            "parabolic_mean_from_true",
+        ] {
+            let y = call_scalar(name, &[x, T::TWO]).unwrap();
+            assert!(y.is_finite(), "{name}: x={x:?}");
+        }
+        core_bound(stumpff_c2(x).unwrap(), T::HALF, o, 16);
+        core_bound(stumpff_c3(x).unwrap(), o / T::from(6), o, 16);
+        assert!(plane_change(x.abs(), T::HALF).unwrap().is_finite());
+    }
+}
+
+#[test]
+fn core_signed_zero_and_subnormal_scalar_inputs() {
+    core_tiny_inputs(f64::from_bits(1));
+    core_tiny_inputs(f32::from_bits(1));
+}
