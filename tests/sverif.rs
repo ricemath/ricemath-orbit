@@ -29,10 +29,12 @@ fn rows() -> Vec<Row> {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    let _columns = lines.next().unwrap();
+    let columns = lines.next().unwrap();
+    assert_eq!(columns.split('\t').count(), 16);
     lines
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
+            assert_eq!(f.len(), 16, "malformed fresh row: {l}");
             Row {
                 function: f[0].to_string(),
                 variant: f[1].to_string(),
@@ -224,16 +226,17 @@ fn replay<T: Float + core::str::FromStr>() -> (usize, Vec<String>) {
         let y = match call(&r.function, &r.variant, &args) {
             Ok(y) => y.to_f64(),
             Err(e) => {
-                bad.push(format!("{} {:?}: error {e:?}", r.function, r.args));
+                bad.push(format!("{} {} {:?}: error {e:?}", r.function, r.variant, r.args));
                 continue;
             }
         };
+        assert!(o.is_finite() && scale.is_finite() && scale >= 0.0 && r.k > 0.0);
         let bound = r.k * T::EPSILON.to_f64() * scale;
         let err = (y - o).abs();
         if err.is_nan() || err > bound {
             bad.push(format!(
-                "{} {:?}: got {y:e}, oracle {o:e}, error {err:e}, bound {bound:e}",
-                r.function, r.args
+                "{} {} {:?}: got {y:e}, oracle {o:e}, error {err:e}, bound {bound:e}",
+                r.function, r.variant, r.args
             ));
         }
     }
@@ -312,32 +315,36 @@ fn anomaly_round_trip_elliptic() {
 #[test]
 fn fresh_component_coverage() {
     let rows = rows();
+    let state = &["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"][..];
+    let classical = &["p", "e", "i", "raan", "argp", "nu"][..];
+    let eq = &["p", "f", "g", "h", "k", "l"][..];
     for (name, fields) in [
-        ("classical_to_state", &['r', 'v'][..]),
-        ("state_to_classical", &['p', 'e', 'i', 'r', 'a', 'n'][..]),
-        ("equinoctial_to_state", &['r', 'v'][..]),
-        ("state_to_equinoctial", &['p', 'f', 'g', 'h', 'k', 'l'][..]),
-        (
-            "classical_to_equinoctial",
-            &['p', 'f', 'g', 'h', 'k', 'l'][..],
-        ),
-        (
-            "equinoctial_to_classical",
-            &['p', 'e', 'i', 'r', 'a', 'n'][..],
-        ),
-        ("lambert", &['p', 'r'][..]),
-        ("propagate", &['r', 'v'][..]),
-        ("j2_rates", &['r', 'a', 'm'][..]),
-        ("phasing", &['d', 't'][..]),
-        ("time_of_flight", &['-'][..]),
-        ("true_at_time", &['-'][..]),
+        ("classical_to_state", state), ("state_to_classical", classical),
+        ("equinoctial_to_state", state), ("state_to_equinoctial", eq),
+        ("classical_to_equinoctial", eq), ("equinoctial_to_classical", classical),
+        ("propagate", state),
+        ("j2_rates", &["raan_dot", "argp_dot", "mean_anomaly_dot"][..]),
+        ("hohmann", &["dv1", "dv2", "tof"][..]),
+        ("bielliptic", &["dv1", "dv2", "dv3", "tof"][..]),
+        ("phasing", &["dv1", "dv2", "tof"][..]),
+        ("lambert", &["prograde/v1_x", "prograde/v1_y", "prograde/v1_z",
+                       "prograde/v2_x", "prograde/v2_y", "prograde/v2_z",
+                       "retrograde/v1_x", "retrograde/v1_y", "retrograde/v1_z",
+                       "retrograde/v2_x", "retrograde/v2_y", "retrograde/v2_z"][..]),
     ] {
         for field in fields {
-            assert!(
-                rows.iter()
-                    .any(|r| r.function == name && r.variant.starts_with(*field)),
-                "missing {name} component {field}"
-            );
+            assert!(rows.iter().filter(|r| r.function == name && r.variant == *field).count() >= 2,
+                "missing fresh cases for {name}/{field}");
         }
+    }
+    for name in ["true_from_eccentric", "eccentric_from_true", "mean_from_eccentric",
+        "true_from_hyperbolic", "hyperbolic_from_true", "mean_from_hyperbolic",
+        "eccentric_from_mean", "hyperbolic_from_mean", "true_from_parabolic_mean",
+        "parabolic_mean_from_true", "true_from_mean", "universal_anomaly",
+        "stumpff_c2", "stumpff_c3", "plane_change", "combined_plane_change",
+        "sun_synchronous_inclination", "departure_delta_v", "rendezvous_phase_angle",
+        "time_of_flight", "true_at_time"] {
+        assert!(rows.iter().filter(|r| r.function == name && r.variant == "-").count() >= 2,
+            "missing fresh scalar {name}");
     }
 }
