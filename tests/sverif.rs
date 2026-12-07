@@ -70,8 +70,6 @@ macro_rules! input_elements {
 }
 input_elements!(elements, Classical; p, e, i, raan, argp, nu);
 input_elements!(eq_elements, Equinoctial; p, f, g, h, k, l);
-
-// A single field declaration per result type serves every conversion.
 macro_rules! components {
     ($function:ident, $ty:ident; $($member:ident),+) => {
         components!($function, $ty; $($member => $member),+);
