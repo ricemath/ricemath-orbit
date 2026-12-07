@@ -17,8 +17,18 @@ else:
     native = pytest.importorskip("pyrmorbit._native_pyo3")
 
 FIELDS = (
-    "status kind kind_name name reason position expected found index expected_value found_value"
-).split()
+    "status",
+    "kind",
+    "kind_name",
+    "name",
+    "reason",
+    "position",
+    "expected",
+    "found",
+    "index",
+    "expected_value",
+    "found_value",
+)
 # Kinds 1 to 6, kind 0 (no class) and kinds above 6 with an input position.
 STATUSES = (1, 2, 3, 4, 5, 6, 0x0201, 7, 255, 0x0107)
 
