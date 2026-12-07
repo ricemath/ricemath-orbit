@@ -82,12 +82,6 @@ def elements(names: tuple, args: tuple) -> dict:
     return dict(zip(names, args, strict=True))
 
 
-def phasing(*args: mp.mpf) -> dict:
-    """Use the independent phasing oracle; revs is exact and not differentiated."""
-    return {f: PHASING.evaluate("phasing", f, list(args), mp)
-            for f in ("dv1", "dv2", "tof")}
-
-
 FUNCS.update({
     "hyperbolic_from_mean": (F.o_hyperbolic_from_mean, HYP),
     "true_from_parabolic_mean": (F.o_true_from_parabolic_mean, [((-4.0, 4.0),)]),
@@ -122,7 +116,9 @@ FUNCS.update({
     "j2_rates": (F.o_j2_rates, [((1.0, 3.0), (0.01, 0.8), (0.1, 3.0), *BODY)]),
     "sun_synchronous_inclination": (F.o_sun_synchronous_inclination,
                                     [((1.0, 1.5), (0.01, 0.3), (1e-6, 1e-5), *BODY)]),
-    "phasing": (phasing, [((0.8, 2.0), phase, (3.0, 3.0), *MU)
+    "phasing": (lambda *a: {f: PHASING.evaluate("phasing", f, list(a), mp)
+                            for f in ("dv1", "dv2", "tof")},
+                [((0.8, 2.0), phase, (3.0, 3.0), *MU)
                           for phase in ((-3.0, -0.1), (0.1, 3.0), (1e-8, 1e-6))]),
     "departure_delta_v": (lambda *a: PHASING.evaluate("departure_delta_v", "-", [*a, 0], mp),
                            [((0.8, 2.0), (0.0, 3.0), *MU)]),
