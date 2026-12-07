@@ -438,7 +438,6 @@ fn recheck_f1_all_spec_functions_have_fresh_points() {
 
 /// Given public core APIs, the C replay must dispatch every operation.
 #[test]
-#[ignore = "SVERIF F2: 27 C operations lack replay dispatch"]
 fn recheck_f2_c_replay_covers_all_core_functions() {
     let dispatch = include_str!("../capi/tests/replay.rs");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
