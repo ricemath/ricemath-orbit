@@ -12,3 +12,4 @@ All authored work is complete. Full gate is checking Go lint; no implementation,
 Go race tests and cgo agreement tests pass; static analysis reports 0 issues. Gate is cross-building Go before wasm/Python/Perl/Octave/Excel checks.
 - 2026-12-07T01:15:30Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-c096a0a423314508b0f9fe9aadf4d3fc.md, tests/sverif.rs.
 Wasm replay passed 11281 rows with equal native bits; full gate continues through remaining language bindings and runtimes.
+Full gate stopped at Octave test_pkg with staging inside the checkout; Octave replay itself passed all 11281 rows. Rerun uses an external task-local /tmp staging directory and private runtime directory, with no gate changes.
