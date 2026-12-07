@@ -2,35 +2,13 @@
 
 Date 2026-12-06. Tests-only continuation of F1; production code, specs, release fixtures and plan are unchanged.
 
-`tools/sverif/fresh_points.py` version 2 generates 330 component rows covering all 28 original APIs plus
-phasing, departure_delta_v, rendezvous_phase_angle, time_of_flight and true_at_time. Every field of State,
-Classical, Equinoctial, Lambert (both directions), Hohmann, BiElliptic and J2Rates is replayed in both types.
-The header records Python, mpmath, numpy, scipy availability, date and precision. Cached mpmath 1.4.1
-provides route O; system numpy 2.3.5 draws inputs (pinned version 2.5.5). No package source was read or network used.
-Scipy is unavailable; the import-only stub supports O. Fresh X and upstream comparison remain SKIPPED.
+Generator version 2 stores 330 component rows: all 28 original APIs plus phasing, departure_delta_v, rendezvous_phase_angle, time_of_flight and true_at_time. Fresh replay covers every field of all seven result structs, including both Lambert directions, in f64/f32.
+Cases include elliptic/parabolic/hyperbolic conics, signed universal alpha/dt, short propagation, ascending/descending transfers and signed/tiny phasing. Inputs are rounded independently before 60-digit O evaluation. Scales use central differences at step 1e-25 (110-digit derivative evaluation near e=1); exact revs=3 is excluded. Existing reference k values and the route O bound in `tests/common/mod.rs` apply, including equality for zero scale.
+The header records versions/precision. The stored rows used cached mpmath 1.4.1 and numpy 2.3.5 for input draws (pinned numpy 2.5.5). No source was read or network used. Scipy is absent; an import-only stub supports O; Fresh X/upstream comparison remain SKIPPED.
+`fresh_points_f64`/`fresh_points_f32` replay every row; `fresh_component_coverage` requires every scalar/component and both Lambert directions, with at least two cases each. The generator rejects reference-input matches after both roundings, retains all fields and aborts on failure. Duplicate Rust freshness bookkeeping and additional propagation property checks were removed to keep this continuation within the size budget; existing property suites remain the evidence below. No ignored test is enabled.
 
-Cases include elliptic/parabolic/hyperbolic conics, signed universal alpha and dt, short propagation,
-both Lambert directions, ascending/descending transfers and signed/tiny phasing. Inputs are independently
-rounded before each type's 60-digit oracle evaluation. Scales are `abs(o) + sum abs(ai * doi/dai)`;
-central differences use step 1e-25 and 110-digit derivative evaluation near e=1. Exact phasing revs=3
-is not differentiated. Existing reference k values and the route O bound in `tests/common/mod.rs` apply:
-`abs(y-o) <= k * eps * scale`, including equality when scale is zero. No failed draw is silently dropped.
-
-`tests/sverif.rs` checks fresh O in `fresh_points_f64`/`fresh_points_f32`, every component/scalar and both
-Lambert directions in `fresh_component_coverage` (at least two cases each), and absence from release/extension
-references after both input roundings in `fresh_inputs_do_not_reuse_reference_cases`. The generator rejects
-matches too. `lagrange_determinant_and_propagation_units` reconstructs coefficients by projection and checks
-the determinant and length/time rescaling in both types. Existing ignored tests remain unchanged.
-
-Validation pending for this post-check correction: focused replay and lint pass; a full gate is running.
-The original coverage test failed against the old scalar schema before the extension. The prior generator
-rerun matched the TSV byte-for-byte. Field selection and coverage now share helpers; all cases are retained.
-
-F1, grade B, narrowed: original APIs and five extensions have fresh O evidence. SKIPPED rows below name
-remaining gaps; D5–D7 are outside scope. No numerical failure was witnessed, so no new ignored defect test
-is needed. Any numerical witness must have a proof and an ignored `SVERIF F<n>` test.
-
-“Yes” describes the named checks, not all real inputs. SKIPPED means the full statement is unestablished.
+Validation: focused replay/lint pass; full gate is running. The original coverage test failed on the old schema; the prior generator rerun matched the TSV. This correction changes only five list iterations to tuples in the generator; mpmath is absent from the current Python environment, so regeneration was not repeated.
+F1, grade B, narrowed: original APIs and five extensions have fresh O evidence. No numerical defect was witnessed; any new numerical witness requires a proof and ignored `SVERIF F<n>` test. SKIPPED rows name incomplete evidence; D5–D7 remain outside scope. “Yes” describes the named checks, not all real inputs.
 
 | Id | Result | Evidence |
 |---|---|---|
@@ -105,7 +83,7 @@ is needed. Any numerical witness must have a proof and an ignored `SVERIF F<n>` 
 | D4.3 | SKIPPED | `tests/kepler.rs::elliptic_odd_and_bounded` covers ellipse bounds; all-solver oddness and near-parabolic continuity not established. |
 | D4.4 | yes | `tests/stumpff.rs::double_angle_identity`, `falling_and_positive`, `branches_join_and_f32_agrees`; new fresh O and exact-zero tests. |
 | D4.5 | yes | `tests/propagate.rs::dt_zero_is_the_same_bits`, `forward_then_back`, `energy_and_angular_momentum`; fresh O both types. |
-| D4.6 | yes | New `tests/sverif.rs::lagrange_determinant_and_propagation_units` reconstructs coefficients from output projections and checks determinant for both precisions and signed dt. |
+| D4.6 | SKIPPED | Existing propagation conservation/round-trip tests provide partial evidence; no independent reconstruction of all four Lagrange coefficients is retained in this continuation. |
 | D4.7 | yes | `tests/classical.rs::round_trips_and_energy`, `circular_equatorial_and_retrograde`; fresh six-field output replay both types. |
 | D4.8 | SKIPPED | `tests/equinoctial.rs::state_round_trips_and_precision`, `classical_round_trips`, `circular_equatorial_and_domain_rules`; no continuity sweep approaching both singular limits. |
 | D4.9 | SKIPPED | Existing conic-point state properties and inverse tests; complete vector-derived flight-path identity was not audited. |
@@ -120,7 +98,7 @@ is needed. Any numerical witness must have a proof and an ignored `SVERIF F<n>` 
 | D4.18 | yes | `tests/j2.rs::nodal_rate_sign`, `critical_inclination`, `sun_synchronous_round_trip`. |
 | D4.19 | yes | `tests/j2_periods.rs::sun_synchronous_round_trip`, `zero_j2_gives_the_kepler_period`, both precisions. |
 | D4.20 | yes | `tests/j2_propagation.rs::given_oracles_when_replayed_then_all_bounds_errors_and_properties_hold` invokes properties/edges for both types, including j2=0 Cartesian comparison and time reversal. |
-| D4.21 | SKIPPED | New propagation unit-rescaling check covers positions/speeds/mu/time in both types; no full API rate/angle/element rescaling matrix. |
+| D4.21 | SKIPPED | No full API rate/angle/element unit-rescaling matrix is established by the fresh replay. |
 | D4.22 | SKIPPED | src/vector.rs uses explicit operation order and scaled norm; full representable-subnormal range and identity matrix not audited. |
 
 D5.1–D5.13, D6.1–D6.5 and D7.1–D7.8: SKIPPED in this continuation; binding and release audits remain outside its scope. The gate result alone does not prove their full statements.
