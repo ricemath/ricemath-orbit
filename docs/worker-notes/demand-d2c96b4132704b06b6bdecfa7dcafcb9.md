@@ -4,3 +4,4 @@ I will resolve checkout-local Octave package staging and verify source-tree pres
 I will run focused language checks and the declared full gate, recording remaining surface gaps.
 Confirmed the inventory's raw-versus-named-wrapper and fresh-O gaps; added checkout-target staging and recursive content-preservation assertions first to reproduce the package rejection.
 The new package test failed at the original outside-checkout assertion as expected. Implemented canonical ancestor validation allowing only target descendants inside the checkout, rejecting traversal and source staging before creating directories.
+Added full wasm named-wrapper replay beside raw transport, fresh independent O replay, and transport misuse/recovery checks. Added Python fresh O and synthetic fallback/detail-snapshot tests; started the full gate to build all required artifacts.

@@ -20,7 +20,7 @@ const hex = values => values.length ? values.map(bits).join(',') : '-';
 const fields = {
   classical: ['p', 'e', 'i', 'raan', 'argp', 'nu'],
   equinoctial: ['p', 'f', 'g', 'h', 'k', 'l'],
-  delaunay: ['bigL', 'bigG', 'bigH', 'l', 'g', 'h'],
+  delaunay: ['big_l', 'big_g', 'big_h', 'l', 'g', 'h'],
 };
 function namedArgs(name, values) {
   const a = [...values];
@@ -142,7 +142,7 @@ for (const line of freshLines) {
 }
 assert.ok(freshCount > 0);
 // Given transport misuse, when rejected, then results clear and the next valid call succeeds.
-assert.equal(m.version, JSON.parse(readFileSync('wasm/package.json', 'utf8')).version);
+assert.match(readFileSync('Cargo.toml', 'utf8'), new RegExp(`version = "${m.version.replaceAll('.', '\\.')}"`));
 assert.deepEqual(STATUS, { OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
   NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
 const badCall = fn => assert.throws(fn, error => error instanceof OrbitError && error.status === STATUS.BAD_CALL);

@@ -215,3 +215,54 @@ def test_replay_rejects_wrong_error_position(monkeypatch: pytest.MonkeyPatch) ->
 
     monkeypatch.setattr(orbit, name, wrong_position)
     assert compare_row(row) is not None
+
+
+def test_fresh_independent_o() -> None:
+    """Given fresh O rows, when both precisions run, then every component meets its bound."""
+    path = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+    lines = [line for line in path.read_text().splitlines() if not line.startswith("#")]
+    columns = lines.pop(0).split("\t")
+    count = 0
+    for line in lines:
+        row = dict(zip(columns, line.split("\t"), strict=True))
+        values = [float(row[f"a{i}"]) for i in range(1, 9) if row[f"a{i}"] != "-"]
+        if row["function"] == "lambert":
+            values.append(int(row["variant"].startswith("retrograde/")))
+        for precision in ("64", "32"):
+            replay = ReplayRow("f" + precision, row["function"], "fresh", tuple(values), "-", 0, "-")
+            name = row["function"] + ("_f32" if precision == "32" else "")
+            result = getattr(orbit, name)(*arguments(replay))
+            component = row["variant"].split("/")[-1]
+            if component != "-":
+                result = getattr(result, component)
+            bound = float(row["k"]) * 2 ** (-23 if precision == "32" else -52) * float(row["scale" + precision])
+            assert abs(result - float(row["o" + precision])) <= bound, (name, component)
+            count += 1
+    assert count == 2 * (len(lines))
+
+
+@pytest.mark.parametrize("kind", [1, 2, 3, 4, 5, 6, 99])
+def test_error_translation_fallback_and_snapshot(kind: int) -> None:
+    """Given synthetic C details, when translated, then categories and copied metadata persist."""
+    from ricemath_orbit._errors import ERRORS, check
+    from ricemath_orbit._native import ErrorDetail
+
+    detail = ErrorDetail()
+    detail.field, detail.reason = b"e", b"synthetic transport failure"
+    detail.set = 31
+    detail.expected, detail.found, detail.index = 4, 3, 2
+    detail.expected_value, detail.found_value = 1.5, 2.5
+    with pytest.raises(ERRORS.get(kind, ERRORS[6])) as caught:
+        check(512 + kind, detail)
+    error = caught.value
+    assert error.status == 512 + kind and error.kind == kind
+    assert error.position == 1 and error.name == "e"
+    assert (error.expected, error.found, error.index) == (4, 3, 2)
+    assert (error.expected_value, error.found_value) == (1.5, 2.5)
+    detail.field, detail.reason, detail.set = b"changed", b"changed", 0
+    check(0, detail)
+    assert orbit.stumpff_c2(0) == 0.5
+    assert error.name == "e" and error.reason == "synthetic transport failure"
+    with pytest.raises(ERRORS[1]) as unset:
+        check(257, detail)
+    assert all(getattr(unset.value, name) is None for name in ("expected", "found", "index", "expected_value", "found_value"))
