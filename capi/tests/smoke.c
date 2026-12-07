@@ -181,6 +181,30 @@ static void details(void)
     CHECK(memcmp(bytes, zero, sizeof d) == 0);
 }
 
+/* Given one multi-revolution geometry, branch 0 and 1 succeed and differ in f64 and f32,
+ * f32 agrees with f64 to single precision, and branch 2 is invalid input at position 6. */
+static void lambert_multi_branches(void)
+{
+    const double r1[3] = {7000.0, 0.0, 0.0}; const double r2[3] = {0.0, 8000.0, 0.0};
+    const float n1[3] = {7000.0f, 0.0f, 0.0f}; const float n2[3] = {0.0f, 8000.0f, 0.0f};
+    rm_orbit_lambert_result wide[2] = {{{0}, {0}}, {{0}, {0}}};
+    rm_orbit_lambert_result_f32 narrow[2] = {{{0}, {0}}, {{0}, {0}}};
+    int32_t branch; int k;
+    for (branch = 0; branch < 2; ++branch) {
+        CHECK(rm_orbit_lambert_multi(r1, r2, 20000.0, 398600.4418, 0, 1u, branch, &wide[branch], NULL) == 0);
+        CHECK(rm_orbit_lambert_multi_f32(n1, n2, 20000.0f, 398600.4418f, 0, 1u, branch, &narrow[branch], NULL) == 0);
+        for (k = 0; k < 3; ++k) {
+            CHECK(isfinite(wide[branch].v1[k]) && isfinite(wide[branch].v2[k]));
+            CHECK(fabs((double)narrow[branch].v1[k] - wide[branch].v1[k]) <= 1e-3 * (fabs(wide[branch].v1[k]) + 1e-3));
+            CHECK(fabs((double)narrow[branch].v2[k] - wide[branch].v2[k]) <= 1e-3 * (fabs(wide[branch].v2[k]) + 1e-3));
+        }
+    }
+    CHECK(memcmp(wide[0].v1, wide[1].v1, sizeof wide[0].v1) != 0);
+    CHECK(memcmp(narrow[0].v1, narrow[1].v1, sizeof narrow[0].v1) != 0);
+    CHECK(rm_orbit_lambert_multi(r1, r2, 20000.0, 398600.4418, 0, 1u, 2, &wide[0], NULL) == 1 + 7 * 256);
+    CHECK(rm_orbit_lambert_multi_f32(n1, n2, 20000.0f, 398600.4418f, 0, 1u, 2, &narrow[0], NULL) == 1 + 7 * 256);
+}
+
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
@@ -188,7 +212,7 @@ int main(void)
     layout(); layout_f32();
     if (!failed) {
         scalars(); scalars_f32(); elements(); elements_f32();
-        transfers(); transfers_f32(); propagation(); propagation_f32(); errors(); errors_f32(); details();
+        transfers(); transfers_f32(); propagation(); propagation_f32(); errors(); errors_f32(); details(); lambert_multi_branches();
     }
     CHECK(rm_orbit_error_kind(513) == 1);
     CHECK(strcmp(rm_orbit_error_kind_name(513), "invalid_input") == 0);
