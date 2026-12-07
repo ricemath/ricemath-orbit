@@ -9,7 +9,7 @@ No source, fixture, oracle module or tolerance changed. Each open finding was re
 
 | Finding | R3 check and evidence | Status |
 |---|---|---|
-| F1 (B) | `python3 -I tools/sverif/fresh_points.py` (mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3, oracle 60 digits) reproduces the committed `fresh_points.tsv` byte for byte except nothing: `git diff` is empty. The TSV has fresh O rows for all 49 spec APIs, including classical_to_delaunay/delaunay_to_classical (12 rows each), flight_path_angle, radius_at_true, speed_at_true, true_at_radius, the three longitude APIs, nodal/apsidal periods, propagate_j2_secular, lambert_min_energy, lambert_parabolic_time and lambert_multi. `fresh_element_component_coverage` and `recheck_f1_all_spec_functions_have_fresh_points` were un-ignored and pass. | OPEN, grade B, narrowed: D2.3, D2.4, D2.6, D2.8, D2.9, D2.12 and D2.13 are now yes. The SKIPPED statements of the table and the "remaining subsets" of R2 below stay unchecked: D1.24 (no permitted upstream inventory), D4.21 (full unit-change matrix), D3.1–D3.21 full crossing matrices, D4.8/D4.10/D4.13 identities, D4.22 full subnormal range. |
+| F1 (B) | `python3 -I tools/sverif/fresh_points.py` (mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3, oracle 60 digits) reproduces the committed `fresh_points.tsv`: `git diff` of the file after the run is empty. The TSV has fresh O rows for all 49 spec APIs, including classical_to_delaunay/delaunay_to_classical (12 rows each), flight_path_angle, radius_at_true, speed_at_true, true_at_radius, the three longitude APIs, nodal/apsidal periods, propagate_j2_secular, lambert_min_energy, lambert_parabolic_time and lambert_multi. `fresh_element_component_coverage` and `recheck_f1_all_spec_functions_have_fresh_points` were un-ignored and pass. | OPEN, grade B, narrowed: D2.3, D2.4, D2.6, D2.8, D2.9, D2.12 and D2.13 are now yes. The SKIPPED statements of the table and the "remaining subsets" of R2 below stay unchecked: D1.24 (no permitted upstream inventory), D4.21 (full unit-change matrix), D3.1–D3.21 full crossing matrices, D4.8/D4.10/D4.13 identities, D4.22 full subnormal range. |
 | F2 (B) | C replay stays enabled and passing. D5 table below still lists binding gaps, for example the Excel XLL replay has no error-path witness (`NoConvergence`, `NullPointer`, `Panic`, `UnknownError`) and C `lambert_multi` branch spot tests are f64 only. | OPEN, grade B |
 | F3 (B) | `recheck_f3_function_docs_state_precision_and_provenance` passes (not ignored). But `grep -n -E '^/// # (Citation\|Precision\|Provenance\|Source)' src/*.rs` finds 6 `# Precision and provenance` sections for 55 `pub fn` items in src/. | OPEN, grade B |
 | F4 (C) | `cargo test --offline --test sverif -- --ignored` : `core_c3_f32_finite_range_witness` panics at the unwrap with `NoValue { reason: "the result is not a finite value of the type" }`. | OPEN, grade C, test stays ignored |
@@ -296,17 +296,17 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D1.24 | SKIPPED | No permitted upstream inventory is available; no network/source download was attempted. |
 | D2.1 | yes | Fresh O covers every function/component of `anomaly` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.2 | yes | Fresh O covers every function/component of `classical` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
-| D2.3 | SKIPPED | Existing `tests/conic_point.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
-| D2.4 | SKIPPED | Existing `tests/delaunay.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.3 | yes (R3: fresh O rows, see Recheck R3) | Before R3: `tests/conic_point.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.4 | yes (R3: fresh O rows, see Recheck R3) | Before R3: `tests/delaunay.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
 | D2.5 | yes | Fresh O covers every function/component of `equinoctial` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
-| D2.6 | SKIPPED | Existing `tests/equinoctial_longitude.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.6 | yes (R3: fresh O rows, see Recheck R3) | Before R3: `tests/equinoctial_longitude.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
 | D2.7 | yes | Fresh O covers every function/component of `j2` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
-| D2.8 | SKIPPED | Existing `tests/j2_periods.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
-| D2.9 | SKIPPED | Existing `tests/j2_propagation.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.8 | yes (R3: fresh O rows, see Recheck R3) | Before R3: `tests/j2_periods.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.9 | yes (R3: fresh O rows, see Recheck R3) | Before R3: `tests/j2_propagation.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
 | D2.10 | yes | Fresh O covers every function/component of `kepler` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.11 | yes | Fresh O covers every function/component of `lambert` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
-| D2.12 | SKIPPED | Existing `tests/lambert_bounds.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
-| D2.13 | SKIPPED | Existing `tests/lambert_multi.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.12 | yes (R3: fresh O rows, see Recheck R3) | Before R3: `tests/lambert_bounds.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
+| D2.13 | yes (R3: fresh O rows, see Recheck R3) | Before R3: `tests/lambert_multi.rs` reference replay is not fresh-point evidence; no fresh O/X rows added for this extension. |
 | D2.14 | yes | Fresh O covers every function/component of `maneuver` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.15 | yes | Fresh O covers every function/component of `phasing` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.16 | yes | Fresh O covers every function/component of `propagate` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
@@ -616,4 +616,6 @@ with `GATE GREEN`; the XLL runtime stage ran (55 registrations, 0 failures).
 XLL runtime availability still depends on a writable Wine environment; where
 that is absent the stage is SKIPPED, not passed.
 
-SVERIF: C 2026-12-06 90d7348585da44977daeb88e231c949a289c863d
+SVERIF: C 2026-12-06 90d7348585da44977daeb88e231c949a289c863d (historical R1 line)
+
+SVERIF: C 2026-12-07 351a877a1de264347e84a17998ee79bf99fb7b0a
