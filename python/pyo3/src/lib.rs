@@ -182,9 +182,10 @@ fn new_class<'py>(
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let annotations = PyDict::new(py);
+    let union = py.import("operator")?.getattr("or_")?;
     for (field, base) in NUMERIC_FIELDS {
         let builtin = py.import("builtins")?.getattr(base)?;
-        annotations.set_item(field, builtin.call_method1("__or__", (py.None(),))?)?;
+        annotations.set_item(field, union.call1((builtin, py.None()))?)?;
     }
     let namespace = PyDict::new(py);
     namespace.set_item("__module__", MODULE)?;
