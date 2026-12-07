@@ -51,17 +51,17 @@ CRITERIA:
 3. Given transport parity results, when report.md is read, then it distinguishes exact-bit replay from independent accuracy and never closes unrelated F2 binding gaps.
 
 KEY_TAIL: SVERIF-FIX-R2-5-BINDING-EVIDENCE
-TITLE: SVERIF: complete non-C binding coverage evidence
+TITLE: SVERIF: complete non-C binding evidence and local package staging
 SIZE: m
 DEPENDS_ON: none
-TEXT: F2 (B), D5.1, D5.5–D5.13, D7.1–D7.5: address the per-surface inventory in report.md: Go vector replay/error metadata, cgo metadata/errors, wasm named wrappers and transport misuse, Python/Perl/MATLAB/Excel error fallbacks, and fresh independent binding points. Reuse generated O values rather than calling core to create expectations. Absent APIs and unrepresentable errors need explicit reasons. No ignored test is enabled here; the F2 witness is the C-specific row 4 responsibility. Keep each new test under 5 seconds; if the surface inventory exceeds 40 minutes of writing, retain its exact unfinished surfaces for a dependent continuation.
-Files it may change: go/*_test.go, go/cgo/orbitcgo_test.go, wasm/tests/replay.mjs, python/tests/test_replay.py, perl/t/, matlab/tests/, excel/tests/, excel-xll/tests/, tests/sverif.rs, docs/sverif/report.md.
-Limits: tests only.
+TEXT: F2 (B), D5.1, D5.5–D5.13, D7.1–D7.5, and F1 D7.8: address the per-surface inventory in report.md: Go vector replay/error metadata, cgo metadata/errors, wasm named wrappers and transport misuse, Python/Perl/MATLAB/Excel error fallbacks, and fresh independent binding points. Reuse generated O values rather than calling core to create expectations. Absent APIs and unrepresentable errors need explicit reasons. Resolve the witnessed Octave package-staging conflict: the required checkout-local TMPDIR currently fails build_pkg with output directory must be outside the checkout. Permit isolated target staging while preserving rejection of staging in source paths, and prove that packaging leaves the source tree unchanged. No numerical implementation changes. No ignored test is enabled here; the F2 witness is the C-specific row 4 responsibility. Keep each new test under 5 seconds; if the surface inventory exceeds 40 minutes of writing, retain its exact unfinished surfaces for a dependent continuation.
+Files it may change: go/*_test.go, go/cgo/orbitcgo_test.go, wasm/tests/replay.mjs, python/tests/test_replay.py, perl/t/, matlab/tests/, matlab/pkg/build_pkg.m, excel/tests/, excel-xll/tests/, tests/sverif.rs, docs/sverif/report.md.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given each present binding's named gaps, when its language replay/metadata tests run, then operation, field order, error and repeated-call behavior meet its public contract, and excluded/unreachable cases have explicit reasons in report.md.
 2. Given independently generated fresh O inputs, when the same binding tests replay them in each exposed precision, then every output component meets the unchanged core route bounds without deriving expectations from core calls.
-3. Given the updated inventory, when report.md is read, then it names remaining gaps per surface, including XLL runtime availability, and distinguishes raw transport from named-wrapper coverage.
+3. Given checkout-local temporary/cache directories, when matlab/tests/test_pkg.m and the full gate run, then package installation passes without changing the source tree or permitting staging in matlab/ source paths.
+4. Given the updated inventory, when report.md is read, then it names remaining gaps per surface, including XLL runtime availability, and distinguishes raw transport from named-wrapper coverage.
 
 KEY_TAIL: SVERIF-FIX-R2-6-PUBLIC-DOCS
 TITLE: SVERIF: state local provenance and precision contracts
