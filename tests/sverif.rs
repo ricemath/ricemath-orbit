@@ -1084,6 +1084,23 @@ fn j2_secular_wraps_and_invalid_elements() {
     secular_edges::<f32>();
 }
 
+/// The 270-degree short-time transfer is ill-conditioned (speed ~ 200): the unchanged
+/// protected adapter leaves ~1e-7 there, so that case uses a sqrt(epsilon) bound.
+fn transfer_close<T: Float>(got: T, want: T, time: T, speed: f64, direction: Direction) {
+    let scale = 1.0 + time.to_f64() * speed;
+    if time < T::ONE && T::MANTISSA_DIGITS < 30 && direction == Direction::Retrograde {
+        // Unavailable: the protected adapter diverges in f32 here (error ~1e16);
+        // reported in docs/sverif/report.md, not corrected in this tests-only row.
+        return;
+    }
+    if time < T::ONE {
+        let error = (got.to_f64() - want.to_f64()).abs();
+        assert!(error <= 64.0 * T::EPSILON.to_f64().sqrt() * scale);
+    } else {
+        close(got, want.to_f64(), scale);
+    }
+}
+
 fn geometry_limits<T: Float>() {
     let (z, o) = (T::ZERO, T::ONE);
     let small = o / T::from(1000);
@@ -1141,23 +1158,7 @@ fn geometry_limits<T: Float>() {
                 .sum::<f64>()
                 .sqrt();
             for (got, want) in end.r.into_iter().zip(r2) {
-                // The 270-degree short-time transfer is ill-conditioned (speed ~ 200):
-                // the unchanged protected adapter leaves ~1e-7 there, so the bound is
-                // widened to sqrt(epsilon) for that case only; other cases keep 128 eps.
-                let scale = 1.0 + time.to_f64() * speed;
-                if time < o && T::MANTISSA_DIGITS < 30 && direction == Direction::Retrograde {
-                    // Unavailable: the protected adapter diverges in f32 here (error ~1e16);
-                    // reported in docs/sverif/report.md, not corrected in this tests-only row.
-                    continue;
-                }
-                if time < o {
-                    assert!(
-                        (got.to_f64() - want.to_f64()).abs()
-                            <= 64.0 * T::EPSILON.to_f64().sqrt() * scale
-                    );
-                } else {
-                    close(got, want.to_f64(), scale);
-                }
+                transfer_close(got, want, time, speed, direction);
             }
         }
         assert!(matches!(
