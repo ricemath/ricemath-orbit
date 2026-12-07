@@ -1,0 +1,59 @@
+# Build the pyrmorbit platform wheels (py3-none-<platform>) and keep them as artifacts.
+# This workflow has no publish step and reads no secret.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheel ${{ matrix.os }} ${{ matrix.archs }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, archs: x86_64 }
+          - { os: ubuntu-24.04-arm, archs: aarch64 }
+          - { os: macos-13, archs: x86_64 }
+          - { os: macos-14, archs: arm64 }
+          - { os: windows-2022, archs: AMD64 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pypa/cibuildwheel@faf86a6ed7efa889faf6996aa23820831055001a # v2.23.3
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          # The wheel is py3-none-<platform>: one CPython build per platform is enough.
+          CIBW_BUILD: "cp312-*"
+          CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_BUILD_FRONTEND: build
+          # Linux: manylinux and musllinux containers have no Rust, so install it first.
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          CIBW_BEFORE_ALL_MACOS: rustup show
+          CIBW_BEFORE_ALL_WINDOWS: rustup show
+          CIBW_ENVIRONMENT_LINUX: >-
+            PATH="$HOME/.cargo/bin:$PATH" RICEMATH_ORBIT_RESULTS=/project/fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: >-
+            RICEMATH_ORBIT_RESULTS="${{ github.workspace }}/fixture_results.tsv"
+          CIBW_ENVIRONMENT_WINDOWS: >-
+            RICEMATH_ORBIT_RESULTS="${{ github.workspace }}\\fixture_results.tsv"
+          # The replay test compares Python bits with the native Rust fixture results.
+          CIBW_BEFORE_TEST: >-
+            cargo run --locked --manifest-path {project}/Cargo.toml -p ricemath-orbit-wasm
+            --example fixture_results > {project}/fixture_results.tsv
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_COMMAND: >-
+            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
