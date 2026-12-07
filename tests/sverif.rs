@@ -202,3 +202,38 @@ fn reported_kepler_panic_is_test_only() {
     assert!(tests.contains("panic!(\"no result\")"));
     assert!(include_str!("../docs/sverif/report.md").contains("panic is inside test code"));
 }
+
+/// Given the C dispatch and Python table, when compared to core functions,
+/// then the report explicitly names C replay gaps and Python omits none.
+#[test]
+fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
+    let report = include_str!("../docs/sverif/report.md");
+    let gap_row = report
+        .lines()
+        .find(|row| row.starts_with("| C ABI replay |"))
+        .expect("C replay gap inventory");
+    let python = include_str!("../python/tests/test_replay.py");
+    let dispatch = include_str!("../capi/tests/replay.rs");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut gaps = 0;
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        for line in std::fs::read_to_string(path).unwrap().lines() {
+            if let Some(signature) = line.strip_prefix("pub fn ") {
+                let name = signature.split(['<', '(']).next().unwrap();
+                assert!(python.contains(&format!("\"{name}\": ((")), "Python: {name}");
+                if !dispatch.contains(&format!("rm_orbit_{name},")) {
+                    assert!(gap_row.contains(&format!("`{name}`")), "unreported C gap: {name}");
+                    gaps += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(gaps, 27);
+    for variant in ["NoConvergence", "Panic", "UnknownError"] {
+        assert!(gap_row.contains(variant), "unreported C error gap: {variant}");
+    }
+}
