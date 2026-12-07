@@ -9,6 +9,15 @@ readme = "README.md"
 keywords = ["orbit", "kepler", "lambert", "astrodynamics", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-orbit-rust"
+# The crates.io package: the crate and its release files. The second group are files that a test
+# reads (tests/doc_examples.rs, tests/sverif.rs, tests/fn_docs.rs); tools/gate.sh checks the list.
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/guide/**", "/docs/sverif/report.md", "/docs/sverif/followups.md", "/spec/**",
+    "/python/tests/test_replay.py", "/capi/tests/replay.rs", "/tools/lint/check_fn_docs.py",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
