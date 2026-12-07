@@ -87,7 +87,8 @@ is( Replay::bits( $got, 'f32' ), Replay::bits( $want, 'f32' ), 'native f32 resul
 
 # Given independently generated O points, when both public precisions run, then each component meets the core bound.
 {
-    my ( $count, $failed, $total ) = Replay::fresh_points("$Bin/../../tests/sverif/generated/fresh_points.tsv");
+    my ( $count, $failed, $total )
+        = Replay::fresh_points("$Bin/../../tests/sverif/generated/fresh_points.tsv");
     is( $count,  $total, 'both precisions replay every fresh component' );
     is( $failed, 0,      'all fresh O bounds hold' );
 }
