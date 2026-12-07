@@ -114,9 +114,7 @@ def arguments(row: ReplayRow) -> list:
         values[position] = int(values[position])
     grouped, offset = [], 0
     for width in widths:
-        grouped.append(
-            values[offset] if width == 1 else tuple(values[offset : offset + width])
-        )
+        grouped.append(values[offset] if width == 1 else tuple(values[offset : offset + width]))
         offset += width
     return grouped
 
@@ -139,9 +137,7 @@ def compare_row(row: ReplayRow) -> str | None:
         field = error.name or "-"
     else:
         values = (
-            astuple(result)
-            if is_dataclass(result) and not isinstance(result, type)
-            else result
+            astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
         )
         if not isinstance(values, tuple):
             values = (values,)
@@ -165,9 +161,7 @@ def test_fixture_rows_replay() -> None:
             differences += 1
             if len(first) < 10:
                 first.append(difference)
-    assert differences == 0, f"{differences} differing fixture rows:\n" + "\n".join(
-        first
-    )
+    assert differences == 0, f"{differences} differing fixture rows:\n" + "\n".join(first)
 
 
 def test_every_function_covered() -> None:
@@ -180,9 +174,7 @@ def test_every_function_covered() -> None:
 
 def test_fresh_independent_o() -> None:
     """Given fresh O rows, when both precisions run, then every component meets its bound."""
-    path = (
-        Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
-    )
+    path = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
     lines = [line for line in path.read_text().splitlines() if not line.startswith("#")]
     columns = lines.pop(0).split("\t")
     count = 0
