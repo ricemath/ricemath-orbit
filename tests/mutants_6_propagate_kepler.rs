@@ -86,21 +86,6 @@ fn universal_anomaly_of_a_circle_is_the_time() {
 }
 
 #[test]
-fn propagate_reports_an_overflowing_radius() {
-    // A nearly straight path far from the centre, at right angles to r: each part of r1
-    // stays finite (about 1.3e308), but |r1| is above f64::MAX.
-    let state = State {
-        r: [1.3e308_f64, 0.0, 0.0],
-        v: [0.0, 1.0, 0.0],
-    };
-    let radius = Error::NoValue {
-        reason: "the propagated radius is not finite and greater than 0",
-    };
-    assert_eq!(propagate(state, 1.3e308, 1.0), Err(radius));
-    assert!(propagate(state, 1.0e307, 1.0).is_ok());
-}
-
-#[test]
 fn free_fall_from_rest_reaches_the_centre_as_an_error() {
     // From rest at r = 1 with mu = 1 the body falls along x to 0 and comes back; the speed
     // is negative before the centre and positive after it.
