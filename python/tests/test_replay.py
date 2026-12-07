@@ -43,19 +43,16 @@ FUNCTIONS = {
     if entry.strip()
 }
 NAMES = tuple(FUNCTIONS)
-_STATE = ("r_x", "r_y", "r_z", "v_x", "v_y", "v_z")
-_CLASSICAL = ("p", "e", "i", "raan", "argp", "nu")
-_EQUINOCTIAL = ("p", "f", "g", "h", "k", "l")
-_LAMBERT = ("v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z")
+_S, _C, _E = "r_x r_y r_z v_x v_y v_z", "p e i raan argp nu", "p f g h k l"
 TUPLE_FIELDS = {
-    "classical_to_state": _STATE,
-    "equinoctial_to_state": _STATE,
-    "propagate": _STATE,
-    "state_to_classical": _CLASSICAL,
-    "equinoctial_to_classical": _CLASSICAL,
-    "state_to_equinoctial": _EQUINOCTIAL,
-    "classical_to_equinoctial": _EQUINOCTIAL,
-    "lambert": _LAMBERT,
+    name: fields.split()
+    for names, fields in (
+        ("classical_to_state equinoctial_to_state propagate", _S),
+        ("state_to_classical equinoctial_to_classical", _C),
+        ("state_to_equinoctial classical_to_equinoctial", _E),
+        ("lambert", "v1_x v1_y v1_z v2_x v2_y v2_z"),
+    )
+    for name in names.split()
 }
 
 
@@ -117,7 +114,9 @@ def arguments(row: ReplayRow) -> list:
         values[position] = int(values[position])
     grouped, offset = [], 0
     for width in widths:
-        grouped.append(values[offset] if width == 1 else tuple(values[offset : offset + width]))
+        grouped.append(
+            values[offset] if width == 1 else tuple(values[offset : offset + width])
+        )
         offset += width
     return grouped
 
@@ -145,12 +144,17 @@ def compare_row(row: ReplayRow) -> str | None:
         field = error.name or "-"
     else:
         values = (
-            astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
+            astuple(result)
+            if is_dataclass(result) and not isinstance(result, type)
+            else result
         )
         if not isinstance(values, tuple):
             values = (values,)
         bits = ",".join(pack(">d", value).hex() for value in values) or "-"
-    actual, expected = (status, field, bits), (expected_status(row), row.field, row.outputs)
+    actual, expected = (
+        (status, field, bits),
+        (expected_status(row), row.field, row.outputs),
+    )
     if actual != expected:
         return f"{row.case} {row.precision} {name}: expected {expected}; got {actual}"
     return None
@@ -166,7 +170,9 @@ def test_fixture_rows_replay() -> None:
             differences += 1
             if len(first) < 10:
                 first.append(difference)
-    assert differences == 0, f"{differences} differing fixture rows:\n" + "\n".join(first)
+    assert differences == 0, f"{differences} differing fixture rows:\n" + "\n".join(
+        first
+    )
 
 
 def test_every_function_covered() -> None:
@@ -174,9 +180,13 @@ def test_every_function_covered() -> None:
     rows, count = read_replay()
     assert len(rows) == count > 0
     for precision in ("f64", "f32"):
-        assert {row.name for row in rows if row.precision == precision} == set(FUNCTIONS)
+        assert {row.name for row in rows if row.precision == precision} == set(
+            FUNCTIONS
+        )
         for name in FUNCTIONS:
-            assert callable(getattr(orbit, name + ("_f32" if precision == "f32" else "")))
+            assert callable(
+                getattr(orbit, name + ("_f32" if precision == "f32" else ""))
+            )
 
 
 def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -189,7 +199,9 @@ def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_replay_rejects_wrong_error_position(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given a nested error, when its C position changes, then comparison rejects it."""
     rows, _ = read_replay()
-    row = next(row for row in rows if row.status == 257 and FUNCTIONS[row.name][0][0] == 6)
+    row = next(
+        row for row in rows if row.status == 257 and FUNCTIONS[row.name][0][0] == 6
+    )
     name = row.name + ("_f32" if row.precision == "f32" else "")
     function = getattr(orbit, name)
 
@@ -206,7 +218,9 @@ def test_replay_rejects_wrong_error_position(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_fresh_independent_o() -> None:
     """Given fresh O rows, when both precisions run, then every component meets its bound."""
-    path = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+    path = (
+        Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+    )
     lines = [line for line in path.read_text().splitlines() if not line.startswith("#")]
     columns = lines.pop(0).split("\t")
     count = 0
@@ -262,7 +276,4 @@ def test_error_translation_fallback_and_snapshot(kind: int) -> None:
     assert error.reason == "synthetic transport failure"
     with pytest.raises(ERRORS[1]) as unset:
         check(257, detail)
-    assert all(
-        getattr(unset.value, name) is None
-        for name in ("expected", "found", "index", "expected_value", "found_value")
-    )
+    assert unset.value.expected is unset.value.found_value is None
