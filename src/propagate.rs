@@ -549,4 +549,43 @@ mod tests {
             Err(Error::NoValue { reason })
         );
     }
+
+    /// `F(chi)` changes sign within `8` ulps of `chi`: the root is reached.
+    fn root_is_bracketed(c: &Coeff<f64>, chi: f64) -> bool {
+        let below = residual(c, chi * (1.0 - 8.0 * EPS)).unwrap().0;
+        let above = residual(c, chi * (1.0 + 8.0 * EPS)).unwrap().0;
+        below * above <= 0.0
+    }
+
+    #[test]
+    fn newton_takes_the_exact_newton_point() {
+        // alpha r0 = 1 and rv = 0: F(chi) = 2 chi - 6; one Newton step from 10 lands on 3.
+        let c = coeff(2.0, 0.0, 0.5, 6.0, -3.0);
+        assert_eq!(newton_chi(&c, 0.0, 10.0).map(f64::to_bits), Ok(3.0_f64.to_bits()));
+        assert_eq!(newton_chi(&c, 10.0, 0.0).map(f64::to_bits), Ok(3.0_f64.to_bits()));
+    }
+
+    #[test]
+    fn newton_reaches_the_root_of_cubic_and_exponential_f() {
+        // alpha = 0: F(chi) = rv chi^2 / 2 + chi^3 / 6 + r0 chi - target, a cubic; a root near
+        // 1e17 makes a step quotient next / chi small against the ulp scale of chi.
+        let cases = [
+            coeff(1.0, 0.0, 0.0, 1e51, -1.0),
+            coeff(1.0, 0.0, 0.0, -1e51, 1.0),
+            coeff(1.0, 0.5, 0.0, 1e30, -1.0),
+            coeff(3.0, -0.7, 0.0, 1e3, -1.0),
+            coeff(1.0, 0.0, 0.0, 7.0, -1.0),
+            // hyperbolic: F grows as exp(sqrt(-alpha) chi).
+            coeff(1.0, 0.3, -4.0, 1e40, -1.0),
+            coeff(1.0, 0.3, -4.0, 1e5, -1.0),
+            coeff(2.0, -1.0, -0.25, -1e20, 1.0),
+            // elliptic, several revolutions.
+            coeff(1.0, 0.1, 0.9, 200.0, -1.0),
+        ];
+        for c in &cases {
+            let (lo, hi) = open_bracket(c).unwrap();
+            let chi = newton_chi(c, lo, hi).unwrap();
+            assert!(root_is_bracketed(c, chi), "{} {chi}", c.target);
+        }
+    }
 }

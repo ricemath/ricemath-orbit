@@ -219,7 +219,10 @@ mod tests {
             let x2 = 506_000.0 + 613.37 * f64::from(k);
             let x1 = x2 + 517.0 + 0.193 * f64::from(k);
             let (t1, t2) = (Float::sqrt(x1), Float::sqrt(x2));
-            let ratio = Float::exp((x1 - x2) / (t1 + t2)) * Float::powf(x2 / x1, 1.5);
+            let ratio = Float::exp((x1 - x2) / (t1 + t2)) * {
+                let q = x2 / x1;
+                q * Float::sqrt(q)
+            };
             let got = stumpff_c3(-x1).unwrap() / stumpff_c3(-x2).unwrap();
             worst = Float::max(worst, Float::abs(got / ratio - 1.0) / f64::EPSILON);
         }
