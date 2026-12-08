@@ -6,7 +6,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathorbit"
 version = "0.1.0"
-description = "Two-body orbital mechanics from the ricemath-orbit Rust C library, through pyo3 (ctypes fallback)."
+description = "Calculate two-body orbits: Kepler solvers, propagation, Lambert transfers, maneuvers and J2 rates."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -27,7 +27,10 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-orbit"
+Documentation = "https://github.com/ricemath/ricemath-orbit/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-orbit-rust"
+Issues = "https://github.com/ricemath/ricemath-orbit/issues"
 
 [tool.maturin]
 manifest-path = "pyo3/Cargo.toml"
