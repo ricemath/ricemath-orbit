@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-orbit"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Two-body orbital mechanics: Kepler and Barker equations, universal-variable propagation, orbital elements, Lambert transfers, Hohmann maneuvers and J2 rates for f32 and f64; no_std."

@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 require Math::RiceMath::Orbit::FFI;
 my %layouts = (

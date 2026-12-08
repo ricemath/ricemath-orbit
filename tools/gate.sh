@@ -78,6 +78,10 @@ step "workflow files name no retired macOS runner"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "wheels.yml: py-v tag publish job and trusted publishing"
 python3 -I - <<'PYCODE'
 import pathlib
@@ -387,8 +391,8 @@ command -v maturin >/dev/null || fail "required tool maturin is not installed (w
 mkdir -p python/pyrmathorbit/_lib
 cp -f target/release/libricemath_orbit_capi.so capi/include/ricemath_orbit.h python/pyrmathorbit/_lib/
 (cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathorbit-0.1.0-cp311-abi3-*.whl' | sort)
-[[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmathorbit-0.1.0-cp311-abi3-<platform>.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathorbit-0.1.1-cp311-abi3-*.whl' | sort)
+[[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmathorbit-0.1.1-cp311-abi3-<platform>.whl, found ${#WHEELS[@]}"
 [[ $(find target/wheels -maxdepth 1 -name 'pyrmathorbit-*.whl' | wc -l) -eq 1 ]] || fail "more than one pyrmathorbit wheel"
 python3 -I - "${WHEELS[0]}" <<'PYCODE'
 import sys
