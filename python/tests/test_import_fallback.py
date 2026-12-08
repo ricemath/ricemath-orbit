@@ -1,4 +1,4 @@
-"""Given `pyrmathorbit._native_pyo3` cannot be imported, `import pyrmathorbit` uses the ctypes layer."""
+"""Given no pyo3 module, `import pyrmathorbit` uses the ctypes layer."""
 
 import importlib
 import sys
@@ -24,7 +24,7 @@ def blocked_import() -> ModuleType:
 
 
 def test_fallback_uses_ctypes_with_same_names() -> None:
-    """Given no pyo3 module, when pyrmathorbit is imported, then ctypes answers with the same names."""
+    """Given no pyo3 module, when imported, then ctypes answers with the same names."""
     fallback = blocked_import()
     assert fallback.BACKEND == "ctypes"
     assert fallback.stumpff_c2.__module__ == "pyrmathorbit._functions"
