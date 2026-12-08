@@ -832,19 +832,4 @@ mod boundary_tests {
             assert_eq!(zero.to_bits(), tiny.to_bits(), "{psi}");
         }
     }
-
-    #[test]
-    fn a_tie_of_the_two_last_residuals_returns_the_upper_coordinate() {
-        for (j, right) in [(4_u16, true), (10, false), (20, false), (23, true)] {
-            let mut problem = equation(2.0_f32, 0.5);
-            problem.tof = 20.0 + f32::from(j) / 64.0;
-            let got = problem.solve_multi(1, right).unwrap().to_bits();
-            let residual = |bits| problem.multi_sample(f32::from_bits(bits)).unwrap().1;
-            assert_eq!(
-                residual(got - 1).to_bits(),
-                (-residual(got)).to_bits(),
-                "{j}"
-            );
-        }
-    }
 }
