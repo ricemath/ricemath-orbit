@@ -41,7 +41,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl \
-  maturin perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine \
+  perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine \
   x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
 done
@@ -328,6 +328,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_LIB="$PWD/target/rele
 
 step "Python: maturin wheel (pyo3 module + ctypes layer), install and replay through pyo3"
 find target/wheels -maxdepth 1 -name 'pyrmorbit-*.whl' -delete 2>/dev/null || true
+command -v maturin >/dev/null || fail "required tool maturin is not installed (wheel step)"
 mkdir -p python/pyrmorbit/_lib
 cp -f target/release/libricemath_orbit_capi.so capi/include/ricemath_orbit.h python/pyrmorbit/_lib/
 (cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
