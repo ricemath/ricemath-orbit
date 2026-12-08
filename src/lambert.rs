@@ -158,7 +158,7 @@ impl<T: Float> TimeEquation<T> {
             if residual == T::ZERO {
                 return Ok(mid);
             }
-            if (residual < T::ZERO) == right {
+            if (residual <= T::ZERO) == right {
                 lo = mid;
             } else {
                 hi = mid;
