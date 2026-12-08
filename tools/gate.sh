@@ -117,8 +117,8 @@ check("pattern: wheels-*" in publish, "publish must download wheels-* artifacts"
 for name, block in blocks.items():
     if name == "publish":
         continue
-    check("id-token" not in block, f"job {name} must not have id-token")
-check(publish.count("id-token: write") == 1, "publish must have id-token: write")
+    check("id-token" not in block, f"job {name} must not set id-token")
+check(publish.count("id-token: write") == 1, "publish must set id-token: write")
 PYCODE
 
 step "release files: CITATION.cff and .zenodo.json"
