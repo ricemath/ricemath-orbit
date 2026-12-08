@@ -74,6 +74,53 @@ step "workflow actions are pinned by full commit hash"
   done
 )
 
+step "wheels.yml: py-v tag publish job and trusted publishing"
+python3 -I - <<'PYCODE'
+import pathlib
+import re
+
+
+def check(condition, message):
+    if not condition:
+        raise SystemExit(f"wheels.yml: {message}")
+
+
+text = pathlib.Path(".github/workflows/wheels.yml").read_text()
+lines = text.splitlines()
+check(re.search(r'^  push:\n    tags: \["py-v\*"\]$', text, re.MULTILINE) is not None,
+      "push trigger must be tags py-v*")
+check(not re.search(r'tags:.*"v\*"', text), "no v* tag trigger may remain")
+check(re.search(r'^  workflow_dispatch:$', text, re.MULTILINE) is not None,
+      "workflow_dispatch trigger required")
+jobs = re.split(r'^  (?=[A-Za-z_-]+:$)', text.split("\njobs:\n", 1)[1], flags=re.MULTILINE)
+blocks = {}
+for job in jobs:
+    if not job.strip():
+        continue
+    name = job.split(":", 1)[0]
+    blocks[name] = job
+check("publish" in blocks, "job publish is missing")
+check("wheels" in blocks, "build job wheels is missing")
+publish = blocks["publish"]
+check(re.search(r'^    needs: wheels$', publish, re.MULTILINE) is not None,
+      "publish must need the build job wheels")
+check(re.search(r"^    if: startsWith\(github\.ref, 'refs/tags/py-v'\)$", publish, re.MULTILINE),
+      "publish must run only on refs/tags/py-v")
+check(re.search(r'^      name: pypi$', publish, re.MULTILINE) is not None,
+      "publish environment must be pypi")
+check(re.search(r'^      url: https://pypi\.org/p/pyrmathorbit$', publish, re.MULTILINE) is not None,
+      "publish environment url must be https://pypi.org/p/pyrmathorbit")
+check("pypa/gh-action-pypi-publish@" in publish, "publish step must use pypa/gh-action-pypi-publish")
+check("pyproject.toml" in publish and "GITHUB_REF_NAME" in publish,
+      "publish must check the version against the tag")
+check("pattern: wheels-*" in publish, "publish must download wheels-* artifacts")
+for name, block in blocks.items():
+    if name == "publish":
+        continue
+    check("id-token" not in block, f"job {name} must not have id-token")
+check(publish.count("id-token: write") == 1, "publish must have id-token: write")
+PYCODE
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYCODE'
 import json
