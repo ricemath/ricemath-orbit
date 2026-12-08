@@ -91,7 +91,7 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
         return flatten(output) if hasattr(output, "_fields_") else output.value
 
     invoke.__name__ = name
-    invoke.__doc__ = f"Compute {name}; L, t, radians. Raises OrbitError on C failure."
+    setattr(invoke, "__doc__", f"Compute {name}; L, t, radians. Raises OrbitError on C failure.")
     invoke.__annotations__ = {p: v.annotation for p, v in signature.parameters.items()}
     invoke.__annotations__["return"] = signature.return_annotation
     invoke.__dict__["__signature__"] = signature
@@ -112,4 +112,4 @@ EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
 )
-__all__ = list(EXPORTS)
+__all__ = list(EXPORTS)  # pyright: ignore[reportUnsupportedDunderAll]

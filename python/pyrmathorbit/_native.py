@@ -73,7 +73,7 @@ for _return, _name, _args in re.findall(
         _params.append(_param.lstrip("*"))
     _function = getattr(LIB, _name)
     _function.argtypes = _kinds
-    _function.restype = c.c_int32 if _return.strip() == "int32_t" else c.c_char_p
+    setattr(_function, "restype", c.c_int32 if _return.strip() == "int32_t" else c.c_char_p)
     _output = _kinds[-2]._type_ if _params[-1:] == ["detail"] else None
     PROTOTYPES[_name] = (_function, _output)
     if _output is not None:
