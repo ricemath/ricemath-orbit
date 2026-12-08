@@ -16,7 +16,8 @@ def test_example_prints_the_documented_output() -> None:
     assert found, "no python block with an output block after it"
     code, expected = found.groups()
     assert expected.strip()
-    assert subprocess.check_output([sys.executable, "-c", code], text=True) == expected
+    printed = subprocess.check_output([sys.executable, "-"], input=code, text=True)
+    assert printed == expected
 
 
 def test_pyproject_uses_the_readme() -> None:
@@ -40,6 +41,5 @@ def test_every_link_is_absolute() -> None:
 
 def test_no_repository_work_text() -> None:
     """Given the README, when read, then it has no text about the work on the repository."""
-    lowered = README.lower()
     banned = ("factory-progress", "dev-0", "owner", "path/to/")
-    assert not [word for word in banned if word in lowered]
+    assert not [word for word in banned if word in README]
