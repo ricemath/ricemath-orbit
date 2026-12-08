@@ -43,7 +43,10 @@ print(f"y = {y:.6f}, vx = {vx:.6f}")
 The example prints:
 
 ```text
-OUTPUT
+dv1 = 2.3368 km/s
+dv2 = 1.4339 km/s
+tof = 19178.2 s
+y = 1.000000, vx = -1.000000
 ```
 
 ## What you can calculate
