@@ -91,7 +91,8 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
         return flatten(output) if hasattr(output, "_fields_") else output.value
 
     invoke.__name__ = name
-    setattr(invoke, "__doc__", f"Compute {name}; L, t, radians. Raises OrbitError on C failure.")
+    for attr, value in (("__doc__", f"Compute {name}; L, t, radians. Raises OrbitError on C failure."),):
+        setattr(invoke, attr, value)
     invoke.__annotations__ = {p: v.annotation for p, v in signature.parameters.items()}
     invoke.__annotations__["return"] = signature.return_annotation
     invoke.__dict__["__signature__"] = signature
