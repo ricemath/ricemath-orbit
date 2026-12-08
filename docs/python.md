@@ -36,7 +36,10 @@ that `pyrmorbit._native_pyo3` is the module in use, and replays the fixtures.
 
 Both layers call the same Rust code, so the results have equal bits. The difference is the cost of one
 call from Python. The `ctypes` layer converts each argument, makes the output and detail structs and
-calls through libffi. The pyo3 module converts the arguments in compiled code. MEASURED_NOTE
+calls through libffi. The pyo3 module converts the arguments in compiled code. For a short call such as
+`stumpff_c2`, most of the time is this conversion, so the pyo3 module has the lower call overhead. For a
+long call such as `lambert_multi`, the Rust work is most of the time, and the two layers are close. The
+measured numbers are in the commit message of the change that made the wheel use the pyo3 module.
 
 ## Why ctypes
 
