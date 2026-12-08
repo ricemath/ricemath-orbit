@@ -1,0 +1,7 @@
+GATE-SETUP: install octave-dev instead of liboctave-dev
+
+Ubuntu 24.04 has no liboctave-dev package. The Octave development
+files are in octave-dev, so the gate setup apt-get line now names it.
+Other packages on that line are unchanged.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
