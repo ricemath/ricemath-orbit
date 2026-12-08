@@ -1,9 +1,18 @@
 {
   "name": "@ricemath/orbit",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Orbital mechanics functions of ricemath-orbit as a WebAssembly module with a small JavaScript wrapper.",
   "type": "module",
   "main": "./orbit.js",
   "types": "./orbit.d.ts",
   "exports": { ".": { "types": "./orbit.d.ts", "import": "./orbit.js" } },
+  "files": ["orbit.js", "orbit.d.ts", "orbit.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-orbit-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }
