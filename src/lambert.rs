@@ -214,7 +214,7 @@ impl<T: Float> TimeEquation<T> {
                 });
             }
             let fraction = -lower.2 / (upper.2 - lower.2);
-            let fraction = if fraction >= T::ONE / T::from(10) && fraction < T::from(9) / T::from(10)
+            let fraction = if fraction > T::ONE / T::from(10) && fraction < T::from(9) / T::from(10)
             {
                 fraction
             } else {
@@ -406,7 +406,7 @@ fn transfer<T: Float>(
     };
     let psi = equation.psi(coordinate);
     let g = a * (y / mu).sqrt();
-    let (v1, v2) = if half_cos < T::HALF {
+    let (v1, v2) = if half_cos <= T::HALF {
         // Near antipodal endpoints, resolve f/g in a radial/transverse basis.
         let c = if psi >= T::ZERO {
             (psi.sqrt() * T::HALF).cos()
