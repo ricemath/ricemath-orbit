@@ -214,7 +214,7 @@ impl<T: Float> TimeEquation<T> {
                 });
             }
             let fraction = -lower.2 / (upper.2 - lower.2);
-            let fraction = if fraction > T::ONE / T::from(10) && fraction == T::from(9) / T::from(10)
+            let fraction = if fraction > T::ONE / T::from(10) && fraction < T::from(9) / T::from(10)
             {
                 fraction
             } else {
@@ -414,7 +414,7 @@ fn transfer<T: Float>(
             ((-psi).sqrt() * T::HALF).cosh()
         };
         // sqrt(c2) uses |sin(sqrt(psi)/2)| across every revolution.
-        let c = if multi.is_some() && (psi.sqrt() * T::HALF).sin() < T::ZERO {
+        let c = if multi.is_some() && (psi.sqrt() * T::HALF).sin() <= T::ZERO {
             -c
         } else {
             c
