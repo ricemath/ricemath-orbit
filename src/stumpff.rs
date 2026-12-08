@@ -178,15 +178,16 @@ mod tests {
         let text = include_str!("../tests/fixtures/values.tsv");
         let mut rows = 0;
         for line in text.lines() {
-            let fields: Vec<&str> = line.split('\t').collect();
-            if fields.first() != Some(&"stumpff_c3") || fields.get(11).is_none_or(|v| *v == "-") {
+            // No Vec: this module also builds in no_std mode, so read fields by index.
+            let field = |i: usize| line.split('\t').nth(i);
+            if field(0) != Some("stumpff_c3") || field(11).is_none_or(|v| v == "-") {
                 continue;
             }
-            let psi: f64 = fields[2].parse().unwrap();
+            let psi: f64 = field(2).unwrap().parse().unwrap();
             if psi >= 0.0 || Float::sinh(Float::sqrt(-psi)).is_finite() {
                 continue;
             }
-            let want: f64 = fields[11].parse().unwrap();
+            let want: f64 = field(11).unwrap().parse().unwrap();
             let got = c3_large(-psi, Float::sqrt(-psi));
             assert!(near(got, want, 4.0), "psi {psi}: {got} vs {want}");
             rows += 1;
