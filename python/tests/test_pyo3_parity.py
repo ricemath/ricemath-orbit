@@ -3,9 +3,9 @@
 import array
 import ast
 import inspect
-from types import SimpleNamespace
 from math import nan
 from pathlib import Path
+from types import SimpleNamespace
 
 import pyrmorbit
 import pytest

@@ -1,14 +1,20 @@
 # Python package
 
-The directory `python/` holds the package `pyrmorbit`. It calls the C library `capi/` (see
-`c-api.md`) through `ctypes`, and uses the standard library only.
+The directory `python/` holds the package `pyrmorbit`. The wheel uses the compiled pyo3 module
+`pyrmorbit._native_pyo3` (source in `python/pyo3/`). If that module cannot be imported, the package uses
+its `ctypes` layer over the C library `capi/` (see `c-api.md`). The public names, error classes and
+messages are the same in both. `pyrmorbit.BACKEND` names the module in use: `"pyrmorbit._native_pyo3"`
+or `"ctypes"`. A function that the pyo3 module does not have yet calls the `ctypes` layer, and its
+errors are raised as the error classes of the pyo3 module.
 
 ## Status
 
-The package `pyrmorbit` goes to PyPI as platform wheels (`py3-none-<platform>`). Each wheel holds the C
-library of `capi/` in `pyrmorbit/_lib/`. The workflow `.github/workflows/wheels.yml` builds the wheels
-for Linux (x86_64, aarch64; manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64), and
-keeps them as artifacts. It does not upload them.
+maturin builds the package `pyrmorbit` as platform wheels (`cp311-abi3-<platform>`, Python 3.11 or
+later). Each wheel holds the compiled pyo3 module `pyrmorbit/_native_pyo3` and the `ctypes` layer, with
+the C library of `capi/` in `pyrmorbit/_lib/`. The workflow `.github/workflows/wheels.yml` builds the
+wheels with maturin-action for Linux (x86_64, aarch64; manylinux), macOS (x86_64, arm64) and Windows
+(x64), replays the fixtures through the pyo3 module, and keeps the wheels as artifacts. It does not
+upload them.
 
 ## Install
 
@@ -21,7 +27,16 @@ import pyrmorbit
 ```
 
 The installed package has no runtime dependency. To build a wheel from a checkout, with Rust and
-`setuptools` installed: `python3 -m pip wheel --no-deps -w target/wheels ./python`.
+maturin installed: build the C library (see Setup), copy it and `capi/include/ricemath_orbit.h` to
+`python/pyrmorbit/_lib/`, then run `maturin build --release --locked --out ../target/wheels` in
+`python/`. `tools/gate.sh` does these steps, installs the wheel in a fresh virtual environment, checks
+that `pyrmorbit._native_pyo3` is the module in use, and replays the fixtures.
+
+## Call overhead: ctypes and pyo3
+
+Both layers call the same Rust code, so the results have equal bits. The difference is the cost of one
+call from Python. The `ctypes` layer converts each argument, makes the output and detail structs and
+calls through libffi. The pyo3 module converts the arguments in compiled code. MEASURED_NOTE
 
 ## Why ctypes
 
