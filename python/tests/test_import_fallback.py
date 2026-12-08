@@ -24,10 +24,8 @@ print(json.dumps([pyrmorbit.BACKEND, pyrmorbit.__all__,
 
 def blocked_import() -> list:
     """Import pyrmorbit in a child interpreter in which the pyo3 module cannot be imported."""
-    child = subprocess.run(
-        [sys.executable, "-c", BLOCK], capture_output=True, text=True, env=os.environ, check=True
-    )
-    return json.loads(child.stdout)
+    output = subprocess.check_output([sys.executable, "-c", BLOCK], env=os.environ, text=True)
+    return json.loads(output)
 
 
 def test_fallback_uses_ctypes_with_same_names() -> None:
