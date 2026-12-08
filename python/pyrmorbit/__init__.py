@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from functools import wraps
+from importlib import import_module
 
 from . import _errors
 from ._functions import EXPORTS
@@ -9,7 +10,7 @@ from ._functions import __all__ as __all__
 from ._native import LIB
 
 try:
-    from . import _native_pyo3 as _pyo3
+    _pyo3 = import_module("._native_pyo3", __name__)
 except ImportError:
     _pyo3 = None
 

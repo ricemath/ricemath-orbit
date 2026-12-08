@@ -1,20 +1,10 @@
 """Given `pyrmorbit._native_pyo3` cannot be imported, `import pyrmorbit` uses the ctypes layer."""
 
 import importlib
-import importlib.abc
 import sys
 from types import ModuleType
 
 import pyrmorbit
-
-
-class Block(importlib.abc.MetaPathFinder):
-    """Refuse the pyo3 module, as on a platform with no compiled module."""
-
-    def find_spec(self, name: str, *_: object) -> None:
-        """Raise ImportError for pyrmorbit._native_pyo3; let every other import through."""
-        if name == "pyrmorbit._native_pyo3":
-            raise ImportError(name=name)
 
 
 def blocked_import() -> ModuleType:
@@ -22,11 +12,12 @@ def blocked_import() -> ModuleType:
     saved = {n: m for n, m in sys.modules.items() if n.split(".")[0] == "pyrmorbit"}
     for name in saved:
         del sys.modules[name]
-    sys.meta_path.insert(0, Block())
+    # A None entry in sys.modules makes the import raise ImportError, as on a platform
+    # with no compiled module.
+    sys.modules["pyrmorbit._native_pyo3"] = None  # type: ignore[assignment]
     try:
         return importlib.import_module("pyrmorbit")
     finally:
-        del sys.meta_path[0]
         for name in [n for n in sys.modules if n.split(".")[0] == "pyrmorbit"]:
             del sys.modules[name]
         sys.modules.update(saved)
@@ -37,7 +28,7 @@ def test_fallback_uses_ctypes_with_same_names() -> None:
     fallback = blocked_import()
     assert fallback.BACKEND == "ctypes"
     assert fallback.stumpff_c2.__module__ == "pyrmorbit._functions"
-    assert fallback.OrbitError.__module__ == "pyrmorbit"
+    assert fallback.OrbitError.__module__ == "pyrmorbit._errors"
     assert fallback.__all__ == pyrmorbit.__all__
     for name in pyrmorbit.__all__:
         assert callable(getattr(fallback, name)) == callable(getattr(pyrmorbit, name)), name
