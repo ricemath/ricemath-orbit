@@ -1,6 +1,8 @@
 //! temporary probe
+#![allow(trivial_numeric_casts)]
 use ricemath_orbit::lambert::{lambert, lambert_min_energy, lambert_multi, lambert_parabolic_time};
-use ricemath_orbit::{Direction, eccentric_from_mean, hyperbolic_from_mean, time_of_flight};
+use ricemath_orbit::{Direction, eccentric_from_mean, hyperbolic_from_mean};
+use ricemath_orbit::kepler::time_of_flight;
 
 macro_rules! probe {
     ($name:ident, $t:ty, $exp:expr, $eps:expr) => {

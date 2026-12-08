@@ -151,7 +151,7 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
         let mut hi = (am + e).min(T::PI);
         let mut lo = am;
         let c = (small::<T>(6) * am).cbrt();
-        if c < hi {
+        if c <= hi {
             if resid(c) >= T::ZERO {
                 hi = c;
             } else if c > lo {
