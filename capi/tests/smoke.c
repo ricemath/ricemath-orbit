@@ -218,7 +218,7 @@ int main(void)
     CHECK(strcmp(rm_orbit_error_kind_name(513), "invalid_input") == 0);
     for (i = 0; i < 7; ++i) { CHECK(strcmp(rm_orbit_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_orbit_error_kind_name(99), "unknown") == 0);
-    CHECK(strcmp(rm_orbit_version(), "0.1.0") == 0);
+    CHECK(strcmp(rm_orbit_version(), "0.1.1") == 0);
     (void)printf("%u checks\n", checks);
     return failed;
 }
