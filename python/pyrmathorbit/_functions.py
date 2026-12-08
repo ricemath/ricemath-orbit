@@ -35,7 +35,7 @@ def flatten(value: c.Structure) -> tuple[float, ...]:
     return tuple(items)
 
 
-def build(kind: Any, values: Sequence[float]) -> object:
+def build(kind: type, values: Sequence[float]) -> object:
     """Make a C argument from a flat sequence: a 3-array, or a structure in field order."""
     pointee: Any = kind._type_
     flat = list(map(float, values))
@@ -91,7 +91,7 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
         return flatten(output) if hasattr(output, "_fields_") else output.value
 
     invoke.__name__ = name
-    setattr(invoke, "__doc__", f"Compute {name}; L, t, radians. Raises OrbitError on C failure.")
+    invoke.__doc__ = f"Compute {name}; L, t, radians. Raises OrbitError on C failure."
     invoke.__annotations__ = {p: v.annotation for p, v in signature.parameters.items()}
     invoke.__annotations__["return"] = signature.return_annotation
     invoke.__dict__["__signature__"] = signature
@@ -112,4 +112,4 @@ EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
 )
-__all__ = [*EXPORTS]
+__all__ = list(EXPORTS)
