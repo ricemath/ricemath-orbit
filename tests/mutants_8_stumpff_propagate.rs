@@ -35,3 +35,17 @@ fn j2_secular_inclination_bounds() {
         assert!(propagate_j2_secular(elements(i), 1.0, 1.0, 1e-3, 1.0).is_ok(), "i {i}");
     }
 }
+
+#[test]
+fn j2_secular_checks_inclination_before_raan() {
+    // `i` is checked before `raan`: a bad `i` with a bad `raan` names `i`.
+    let want = Err(Error::InvalidInput {
+        name: "i",
+        reason: "must be finite and in [0, pi]",
+    });
+    for i in [-0.5_f64, 3.5] {
+        let mut el = elements(i);
+        el.raan = f64::NAN;
+        assert_eq!(propagate_j2_secular(el, 1.0, 1.0, 1e-3, 1.0), want, "i {i}");
+    }
+}
