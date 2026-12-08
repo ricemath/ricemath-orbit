@@ -1,11 +1,9 @@
-Not caught before this row: 39; killed by this row: 2; listed as equivalent: 37 (5 exact; 32 path-only, see below).
+Not caught before this row: 39; killed by this row: 0; listed as equivalent: 37 (5 exact; 32 path-only, see below); not killed and not shown equivalent: 2.
 
 cargo-mutants 27.1.0 was run on `src/kepler.rs` (complete) and on the listed lines of `src/lambert.rs`
 (`--re`, 60 mutants, 4 minutes). Production code is unchanged. Line numbers refer to the base commit.
 
-Killed (2) by `tests/mutants_7_lambert_kepler.rs`: `src/kepler.rs` line 163 (`+` to `*` in the Newton
-derivative of `eccentric_from_mean`) by `eccentric_roots_meet_the_equation_on_a_grid`, and line 423
-(`>` to `>=` in `near_parabolic_time`) by the same grid tests.
+Not killed (2): `src/kepler.rs` line 163 (`+` to `*` in the Newton derivative of `eccentric_from_mean`) and line 423 (`>` to `>=` in `near_parabolic_time`). The first full run reported them as caught, but a second run with the final tests reports them as MISSED. They are not shown to be equivalent and stay open for the next row.
 
 "Exact" means the mutant gives the same bits for every input. "Path-only" means that the mutation changes
 only the start bracket or the step rule of a safeguarded iteration. The result still meets the equation
