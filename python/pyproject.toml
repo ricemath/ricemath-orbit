@@ -1,10 +1,10 @@
 [build-system]
-# maturin builds the pyo3 module pyrmorbit._native_pyo3 (abi3) and packs the ctypes layer with it.
+# maturin builds the pyo3 module pyrmathorbit._native_pyo3 (abi3) and packs the ctypes layer with it.
 requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmorbit"
+name = "pyrmathorbit"
 version = "0.1.0"
 description = "Two-body orbital mechanics from the ricemath-orbit Rust C library, through pyo3 (ctypes fallback)."
 readme = "README.md"
@@ -32,9 +32,9 @@ Repository = "https://github.com/ricemath/ricemath-orbit-rust"
 [tool.maturin]
 manifest-path = "pyo3/Cargo.toml"
 bindings = "pyo3"
-module-name = "pyrmorbit._native_pyo3"
+module-name = "pyrmathorbit._native_pyo3"
 python-source = "."
 # The abi3-py311 feature of pyo3 (pyo3/Cargo.toml) gives one cp311-abi3 wheel per platform.
-# The C library and header of capi/ are copied to pyrmorbit/_lib/ before the build (gate, CI).
-include = [{ path = "pyrmorbit/_lib/*", format = "wheel" }]
-exclude = [{ path = "pyrmorbit/__pycache__/**", format = "wheel" }]
+# The C library and header of capi/ are copied to pyrmathorbit/_lib/ before the build (gate, CI).
+include = [{ path = "pyrmathorbit/_lib/*", format = "wheel" }]
+exclude = [{ path = "pyrmathorbit/__pycache__/**", format = "wheel" }]

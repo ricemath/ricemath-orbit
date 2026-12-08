@@ -1,11 +1,11 @@
 [package]
-name = "pyrmorbit-pyo3"
+name = "pyrmathorbit-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "pyo3 module pyrmorbit._native_pyo3 over ricemath-orbit."
+description = "pyo3 module pyrmathorbit._native_pyo3 over ricemath-orbit."
 
 [lib]
 name = "_native_pyo3"

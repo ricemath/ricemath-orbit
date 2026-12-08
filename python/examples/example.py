@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmorbit as orbit
+import pyrmathorbit as orbit
 
 
 def show(label: str, values: tuple[float, ...]) -> None:

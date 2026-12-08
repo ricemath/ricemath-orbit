@@ -236,7 +236,7 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let make = py.import("dataclasses")?.getattr("make_dataclass")?;
     let kwargs = PyDict::new(py);
     kwargs.set_item("frozen", true)?;
-    kwargs.set_item("module", "pyrmorbit")?;
+    kwargs.set_item("module", "pyrmathorbit")?;
     let float = py.import("builtins")?.getattr("float")?;
     for &(class, fields) in RESULTS {
         let spec: Vec<_> = fields.iter().map(|f| (*f, float.clone())).collect();

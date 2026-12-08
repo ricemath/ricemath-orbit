@@ -1,5 +1,5 @@
-# Build the pyrmorbit platform wheels (cp311-abi3-<platform>) with maturin and keep them as artifacts.
-# Each wheel holds the pyo3 module pyrmorbit._native_pyo3 and the ctypes layer with the C library.
+# Build the pyrmathorbit platform wheels (cp311-abi3-<platform>) with maturin and keep them as artifacts.
+# Each wheel holds the pyo3 module pyrmathorbit._native_pyo3 and the ctypes layer with the C library.
 # This workflow has no publish step and reads no secret.
 name: wheels
 
@@ -29,14 +29,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # macOS and Windows: build the C library on the runner and put it in pyrmorbit/_lib/.
+      # macOS and Windows: build the C library on the runner and put it in pyrmathorbit/_lib/.
       - name: C library for the ctypes layer
         if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-orbit-capi
-          mkdir -p python/pyrmorbit/_lib
-          cp target/release/${{ matrix.lib }} capi/include/ricemath_orbit.h python/pyrmorbit/_lib/
+          mkdir -p python/pyrmathorbit/_lib
+          cp target/release/${{ matrix.lib }} capi/include/ricemath_orbit.h python/pyrmathorbit/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
@@ -46,8 +46,8 @@ jobs:
           # Linux: the manylinux container builds the C library, so its glibc matches the wheel tag.
           before-script-linux: |
             cargo build --release --locked --manifest-path ../Cargo.toml -p ricemath-orbit-capi
-            mkdir -p pyrmorbit/_lib
-            cp ../target/release/libricemath_orbit_capi.so ../capi/include/ricemath_orbit.h pyrmorbit/_lib/
+            mkdir -p pyrmathorbit/_lib
+            cp ../target/release/libricemath_orbit_capi.so ../capi/include/ricemath_orbit.h pyrmathorbit/_lib/
       # The replay test compares the bits of the pyo3 module with the native Rust fixture results.
       - name: Install the wheel and replay the fixtures through pyo3
         shell: bash
@@ -56,7 +56,7 @@ jobs:
         run: |
           cargo run --locked -p ricemath-orbit-wasm --example fixture_results > fixture_results.tsv
           python -m pip install pytest
-          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmorbit
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmathorbit
           export RICEMATH_ORBIT_RESULTS="$PWD/fixture_results.tsv"
           cd wheelhouse
           python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py \
