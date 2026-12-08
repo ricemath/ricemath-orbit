@@ -151,7 +151,7 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
         let mut hi = (am + e).min(T::PI);
         let mut lo = am;
         let c = (small::<T>(6) * am).cbrt();
-        if c == hi {
+        if c < hi {
             if resid(c) >= T::ZERO {
                 hi = c;
             } else if c > lo {
@@ -412,7 +412,7 @@ fn mean_and_motion<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<(T, T), Error> 
 /// `|beta| D^2 <= 1/16`, else `None`. For an ellipse the result is the time modulo the period.
 fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
     let b = T::ONE - e;
-    if b == T::ZERO || b.abs() > T::ONE / small::<T>(64) {
+    if b == T::ZERO || b.abs() >= T::ONE / small::<T>(64) {
         return None;
     }
     let a = T::ONE + e;
