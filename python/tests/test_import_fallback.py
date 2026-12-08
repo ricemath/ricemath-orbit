@@ -11,10 +11,10 @@ import pyrmorbit
 class Block(importlib.abc.MetaPathFinder):
     """Refuse the pyo3 module, as on a platform with no compiled module."""
 
-    def find_spec(self, name: str, path: object = None, target: object = None) -> None:
+    def find_spec(self, name: str, *_: object) -> None:
         """Raise ImportError for pyrmorbit._native_pyo3; let every other import through."""
         if name == "pyrmorbit._native_pyo3":
-            raise ImportError("blocked by test_import_fallback")
+            raise ImportError(name=name)
 
 
 def blocked_import() -> ModuleType:
