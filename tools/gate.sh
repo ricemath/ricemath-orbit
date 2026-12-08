@@ -74,6 +74,53 @@ step "workflow actions are pinned by full commit hash"
   done
 )
 
+step "wheels.yml: py-v tag publish job and trusted publishing"
+python3 -I - <<'PYCODE'
+import pathlib
+import re
+
+
+def check(condition, message):
+    if not condition:
+        raise SystemExit(f"wheels.yml: {message}")
+
+
+text = pathlib.Path(".github/workflows/wheels.yml").read_text()
+lines = text.splitlines()
+check(re.search(r'^  push:\n    tags: \["py-v\*"\]$', text, re.MULTILINE) is not None,
+      "push trigger must be tags py-v*")
+check(not re.search(r'tags:.*"v\*"', text), "no v* tag trigger may remain")
+check(re.search(r'^  workflow_dispatch:$', text, re.MULTILINE) is not None,
+      "workflow_dispatch trigger required")
+jobs = re.split(r'^  (?=[A-Za-z_-]+:$)', text.split("\njobs:\n", 1)[1], flags=re.MULTILINE)
+blocks = {}
+for job in jobs:
+    if not job.strip():
+        continue
+    name = job.split(":", 1)[0]
+    blocks[name] = job
+check("publish" in blocks, "job publish is missing")
+check("wheels" in blocks, "build job wheels is missing")
+publish = blocks["publish"]
+check(re.search(r'^    needs: wheels$', publish, re.MULTILINE) is not None,
+      "publish must need the build job wheels")
+check(re.search(r"^    if: startsWith\(github\.ref, 'refs/tags/py-v'\)$", publish, re.MULTILINE),
+      "publish must run only on refs/tags/py-v")
+check(re.search(r'^      name: pypi$', publish, re.MULTILINE) is not None,
+      "publish environment must be pypi")
+check(re.search(r'^      url: https://pypi\.org/p/pyrmathorbit$', publish, re.MULTILINE) is not None,
+      "publish environment url must be https://pypi.org/p/pyrmathorbit")
+check("pypa/gh-action-pypi-publish@" in publish, "publish step must use pypa/gh-action-pypi-publish")
+check("pyproject.toml" in publish and "GITHUB_REF_NAME" in publish,
+      "publish must check the version against the tag")
+check("pattern: wheels-*" in publish, "publish must download wheels-* artifacts")
+for name, block in blocks.items():
+    if name == "publish":
+        continue
+    check("id-token" not in block, f"job {name} must not set id-token")
+check(publish.count("id-token: write") == 1, "publish must set id-token: write")
+PYCODE
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYCODE'
 import json
@@ -220,6 +267,10 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -327,52 +378,52 @@ cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBIT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: maturin wheel (pyo3 module + ctypes layer), install and replay through pyo3"
-find target/wheels -maxdepth 1 -name 'pyrmorbit-*.whl' -delete 2>/dev/null || true
+find target/wheels -maxdepth 1 -name 'pyrmathorbit-*.whl' -delete 2>/dev/null || true
 command -v maturin >/dev/null || fail "required tool maturin is not installed (wheel step)"
-mkdir -p python/pyrmorbit/_lib
-cp -f target/release/libricemath_orbit_capi.so capi/include/ricemath_orbit.h python/pyrmorbit/_lib/
+mkdir -p python/pyrmathorbit/_lib
+cp -f target/release/libricemath_orbit_capi.so capi/include/ricemath_orbit.h python/pyrmathorbit/_lib/
 (cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmorbit-0.1.0-cp311-abi3-*.whl' | sort)
-[[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmorbit-0.1.0-cp311-abi3-<platform>.whl, found ${#WHEELS[@]}"
-[[ $(find target/wheels -maxdepth 1 -name 'pyrmorbit-*.whl' | wc -l) -eq 1 ]] || fail "more than one pyrmorbit wheel"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathorbit-0.1.0-cp311-abi3-*.whl' | sort)
+[[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmathorbit-0.1.0-cp311-abi3-<platform>.whl, found ${#WHEELS[@]}"
+[[ $(find target/wheels -maxdepth 1 -name 'pyrmathorbit-*.whl' | wc -l) -eq 1 ]] || fail "more than one pyrmathorbit wheel"
 python3 -I - "${WHEELS[0]}" <<'PYCODE'
 import sys
 import zipfile
 
 names = set(zipfile.ZipFile(sys.argv[1]).namelist())
 need = {
-    "pyrmorbit/__init__.py",
-    "pyrmorbit/_functions.py",
-    "pyrmorbit/_native.py",
-    "pyrmorbit/_errors.py",
-    "pyrmorbit/_lib/libricemath_orbit_capi.so",
-    "pyrmorbit/_lib/ricemath_orbit.h",
+    "pyrmathorbit/__init__.py",
+    "pyrmathorbit/_functions.py",
+    "pyrmathorbit/_native.py",
+    "pyrmathorbit/_errors.py",
+    "pyrmathorbit/_lib/libricemath_orbit_capi.so",
+    "pyrmathorbit/_lib/ricemath_orbit.h",
 }
 if missing := need - names:
     raise SystemExit(f"wheel misses the ctypes layer files {sorted(missing)}: {sorted(names)}")
-pyo3 = [n for n in names if n.startswith("pyrmorbit/_native_pyo3.") and n.endswith(".so")]
-if pyo3 != ["pyrmorbit/_native_pyo3.abi3.so"]:
-    raise SystemExit(f"wheel has no abi3 pyo3 module pyrmorbit/_native_pyo3.abi3.so: {sorted(names)}")
-print(f"wheel {sys.argv[1]}: {len(names)} files, pyo3 module {pyo3[0]}, C library in pyrmorbit/_lib/")
+pyo3 = [n for n in names if n.startswith("pyrmathorbit/_native_pyo3.") and n.endswith(".so")]
+if pyo3 != ["pyrmathorbit/_native_pyo3.abi3.so"]:
+    raise SystemExit(f"wheel has no abi3 pyo3 module pyrmathorbit/_native_pyo3.abi3.so: {sorted(names)}")
+print(f"wheel {sys.argv[1]}: {len(names)} files, pyo3 module {pyo3[0]}, C library in pyrmathorbit/_lib/")
 PYCODE
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "${WHEELS[0]}"
 GATE_ROOT="$PWD"
 (cd target/wheel-venv && env -u RICEMATH_ORBIT_LIB -u PYTHONPATH bin/python -I -c \
-  'import pathlib, sys, pyrmorbit; p = pathlib.Path(pyrmorbit.__file__).resolve(); assert "site-packages" in p.parts, p; m = sys.modules["pyrmorbit._native_pyo3"]; assert pyrmorbit.BACKEND == m.__name__ and pyrmorbit.stumpff_c2 is m.stumpff_c2, pyrmorbit.BACKEND; print("pyrmorbit from", p, "module in use", m.__name__, m.__file__)')
+  'import pathlib, sys, pyrmathorbit; p = pathlib.Path(pyrmathorbit.__file__).resolve(); assert "site-packages" in p.parts, p; m = sys.modules["pyrmathorbit._native_pyo3"]; assert pyrmathorbit.BACKEND == m.__name__ and pyrmathorbit.stumpff_c2 is m.stumpff_c2, pyrmathorbit.BACKEND; print("pyrmathorbit from", p, "module in use", m.__name__, m.__file__)')
 (cd target/wheel-venv && env -u RICEMATH_ORBIT_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_PYO3=1 \
   RICEMATH_ORBIT_RESULTS="$GATE_ROOT/target/python/fixture_results.tsv" \
   bin/python -m pytest -q -p no:cacheprovider "$GATE_ROOT/python/tests/test_replay.py" \
   "$GATE_ROOT/python/tests/test_import_fallback.py")
 
-step "Python: pyo3 module pyrmorbit._native_pyo3 (python/pyo3): fmt, clippy, build, tests"
+step "Python: pyo3 module pyrmathorbit._native_pyo3 (python/pyo3): fmt, clippy, build, tests"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
-mkdir -p target/pyo3-site/pyrmorbit/_lib
-cp -f python/pyrmorbit/*.py python/pyrmorbit/*.pyi target/pyo3-site/pyrmorbit/
-cp -f capi/include/ricemath_orbit.h target/pyo3-site/pyrmorbit/_lib/
-cp -f python/pyo3/target/release/lib_native_pyo3.so target/pyo3-site/pyrmorbit/_native_pyo3.abi3.so
+mkdir -p target/pyo3-site/pyrmathorbit/_lib
+cp -f python/pyrmathorbit/*.py python/pyrmathorbit/*.pyi target/pyo3-site/pyrmathorbit/
+cp -f capi/include/ricemath_orbit.h target/pyo3-site/pyrmathorbit/_lib/
+cp -f python/pyo3/target/release/lib_native_pyo3.so target/pyo3-site/pyrmathorbit/_native_pyo3.abi3.so
 PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_PYO3=1 \
   RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" \
   python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py \

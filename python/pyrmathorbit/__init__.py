@@ -17,7 +17,7 @@ except ImportError:
 __version__ = LIB.rm_orbit_version().decode()
 globals().update(EXPORTS)
 
-# The module that answers the public functions: "pyrmorbit._native_pyo3" or "ctypes".
+# The module that answers the public functions: "pyrmathorbit._native_pyo3" or "ctypes".
 BACKEND = "ctypes"
 
 

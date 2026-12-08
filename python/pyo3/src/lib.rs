@@ -1,6 +1,6 @@
-//! The pyo3 module `pyrmorbit._native_pyo3`.
+//! The pyo3 module `pyrmathorbit._native_pyo3`.
 //!
-//! It defines the exception classes of `python/pyrmorbit/_errors.py` with the same names, bases,
+//! It defines the exception classes of `python/pyrmathorbit/_errors.py` with the same names, bases,
 //! fields and status numbers, and maps each Rust [`Error`] to the class that the ctypes layer
 //! raises for the same C status (`capi/src/lib.rs`: 1 invalid input, plus 256 times the
 //! position of the input plus 1; 2 no value; 3 no convergence; 4 null pointer; 5 panic;
@@ -16,7 +16,7 @@ use ricemath_orbit::Error;
 mod functions;
 
 /// The module name that Python imports.
-const MODULE: &str = "pyrmorbit._native_pyo3";
+const MODULE: &str = "pyrmathorbit._native_pyo3";
 
 /// The class names in status order (status 1 to 6), as `ERROR_NAMES` of `_errors.py`.
 const ERROR_NAMES: [&str; 6] = [
@@ -178,7 +178,7 @@ fn new_class<'py>(
     py.get_type::<PyType>().call1((name, bases, namespace))
 }
 
-/// The module `pyrmorbit._native_pyo3`.
+/// The module `pyrmathorbit._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -211,7 +211,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
             py.get_type::<PyArithmeticError>()
         };
         let namespace = PyDict::new(py);
-        namespace.set_item("__module__", "pyrmorbit")?;
+        namespace.set_item("__module__", "pyrmathorbit")?;
         let class = new_class(
             py,
             name,

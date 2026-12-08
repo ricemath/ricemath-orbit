@@ -20,16 +20,17 @@ def load() -> c.CDLL:
     override = os.environ.get("RICEMATH_ORBIT_LIB")
     # An explicit override is the only candidate, so a wrong path never loads another file.
     candidates = [override] if override is not None else [str(bundled), str(default)]
+    failures: list[OSError] = []
     for candidate in candidates:
         try:
             return c.CDLL(candidate)
         except OSError as error:
-            last = error
+            failures.append(error)
     message = (
         f"Library not found: RICEMATH_ORBIT_LIB={override!r}; installed wheel={bundled}; "
         f"repository build={default}"
     )
-    raise LibraryNotFoundError(message) from last
+    raise LibraryNotFoundError(message) from failures[-1]
 
 
 def header() -> str:
@@ -72,7 +73,8 @@ for _return, _name, _args in re.findall(
         _params.append(_param.lstrip("*"))
     _function = getattr(LIB, _name)
     _function.argtypes = _kinds
-    _function.restype = c.c_int32 if _return.strip() == "int32_t" else c.c_char_p
+    for attr, value in (("restype", c.c_int32 if _return.strip() == "int32_t" else c.c_char_p),):
+        setattr(_function, attr, value)
     _output = _kinds[-2]._type_ if _params[-1:] == ["detail"] else None
     PROTOTYPES[_name] = (_function, _output)
     if _output is not None:

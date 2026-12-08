@@ -7,19 +7,19 @@ from math import nan
 from pathlib import Path
 from types import SimpleNamespace
 
-import pyrmorbit
+import pyrmathorbit
 import pytest
-from pyrmorbit._functions import EXPORTS
+from pyrmathorbit._functions import EXPORTS
 from test_pyo3_errors import FIELDS, native
 
-# The ctypes layer itself: `pyrmorbit` answers through the pyo3 module when it is present.
+# The ctypes layer itself: `pyrmathorbit` answers through the pyo3 module when it is present.
 CTYPES = SimpleNamespace(**EXPORTS)
 ROOT = Path(__file__).resolve().parents[1]
 # Functions of the ctypes layer that a continuation row adds to the pyo3 module.
 BASE = "lambert lambert_multi lambert_min_energy lambert_parabolic_time propagate_j2_secular "
 BASE += "classical_to_delaunay delaunay_to_classical"
 PENDING = {name + suffix for name in BASE.split() for suffix in ("", "_f32")}
-FUNCTIONS = [n for n in pyrmorbit.__all__ if n not in PENDING and n.islower()]
+FUNCTIONS = [n for n in pyrmathorbit.__all__ if n not in PENDING and n.islower()]
 MU, S, Z = 398600.0, (7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), (0.0, 0.0, 0.0, 0.1, 7.5, 0.2)
 CL, EQ = (7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), (7000.0, 0.05, 0.02, 0.1, 0.2, 0.7)
 CASES = {
@@ -63,7 +63,7 @@ def same(name: str, *args: object) -> None:
 
 def test_public_names() -> None:
     """Given both layers, then each public name of the ctypes layer exists in pyo3."""
-    missing = {name for name in pyrmorbit.__all__ if not hasattr(native, name)}
+    missing = {name for name in pyrmathorbit.__all__ if not hasattr(native, name)}
     assert missing - {"Direction", "LibraryNotFoundError"} == PENDING
 
 
@@ -98,7 +98,7 @@ def test_slice_inputs(name: str, values: list[float], suffix: str) -> None:
 
 def test_stubs() -> None:
     """Given the .pyi stubs, then each public function and class has an equal entry."""
-    tree = ast.parse((ROOT / "pyrmorbit/_native_pyo3.pyi").read_text())
+    tree = ast.parse((ROOT / "pyrmathorbit/_native_pyo3.pyi").read_text())
     stubs = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef | ast.ClassDef)}
     imports = [n for n in tree.body if isinstance(n, ast.ImportFrom)]
     stubs |= {a.asname or a.name: a for n in imports for a in n.names}

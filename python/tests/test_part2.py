@@ -5,11 +5,11 @@ import os
 from pathlib import Path
 from struct import pack
 
-import pyrmorbit as orbit
+import pyrmathorbit as orbit
 import pytest
-from pyrmorbit import _native
-from pyrmorbit._errors import ERRORS, check
-from pyrmorbit._functions import build
+from pyrmathorbit import _native
+from pyrmathorbit._errors import ERRORS, check
+from pyrmathorbit._functions import build
 from test_part1 import decode
 
 NUMBERS = dict(

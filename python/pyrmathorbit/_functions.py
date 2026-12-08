@@ -7,6 +7,7 @@ from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from pathlib import Path
+from typing import Any
 
 from ._errors import ERRORS, OrbitError, check
 from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
@@ -28,7 +29,7 @@ RESULTS = {
 def flatten(value: c.Structure) -> tuple[float, ...]:
     """List every field of a C structure in order, arrays expanded."""
     items: list[float] = []
-    for field, kind in value._fields_:
+    for field, kind, *_ in value._fields_:
         item = getattr(value, field)
         items.extend(item) if issubclass(kind, c.Array) else items.append(item)
     return tuple(items)
@@ -36,8 +37,10 @@ def flatten(value: c.Structure) -> tuple[float, ...]:
 
 def build(kind: type, values: Sequence[float]) -> object:
     """Make a C argument from a flat sequence: a 3-array, or a structure in field order."""
-    pointee, flat = kind._type_, list(map(float, values))
-    fields = pointee._fields_ if issubclass(pointee, c.Structure) else [("", pointee * 3)]
+    pointee: Any = kind._type_
+    flat = list(map(float, values))
+    is_struct = issubclass(pointee, c.Structure)
+    fields: Any = pointee._fields_ if is_struct else [("", pointee * 3)]
     sizes = [getattr(k, "_length_", 1) for _, k in fields]
     if len(flat) != sum(sizes):
         message = f"expected {sum(sizes)} numbers, got {len(flat)}"
@@ -47,7 +50,7 @@ def build(kind: type, values: Sequence[float]) -> object:
         k(*[next(iterator) for _ in range(n)]) if hasattr(k, "_length_") else next(iterator)
         for (_, k), n in zip(fields, sizes, strict=True)
     ]
-    return c.byref(pointee(*parts)) if issubclass(pointee, c.Structure) else parts[0]
+    return c.byref(pointee(*parts)) if is_struct else parts[0]
 
 
 def factory(name: str, params: list[str], output_type: type) -> Callable:
@@ -87,8 +90,11 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
             return result(*(getattr(output, f) for f, _ in output._fields_))
         return flatten(output) if hasattr(output, "_fields_") else output.value
 
-    invoke.__name__ = invoke.__qualname__ = name
-    invoke.__doc__ = f"Compute {name}; L, t, radians. Raises OrbitError on C failure."
+    invoke.__name__ = name
+    for attr, value in (
+        ("__doc__", f"Compute {name}; L, t, radians. Raises OrbitError on C failure."),
+    ):
+        setattr(invoke, attr, value)
     invoke.__annotations__ = {p: v.annotation for p, v in signature.parameters.items()}
     invoke.__annotations__["return"] = signature.return_annotation
     invoke.__dict__["__signature__"] = signature
@@ -109,4 +115,4 @@ EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
 )
-__all__ = list(EXPORTS)
+__all__ = list(EXPORTS)  # pyright: ignore[reportUnsupportedDunderAll]
