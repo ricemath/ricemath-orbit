@@ -835,31 +835,24 @@ mod boundary_tests {
 
     #[test]
     fn a_tie_of_the_two_last_residuals_returns_the_upper_coordinate() {
-        let mut ties = 0;
-        for j in 0..4000_u16 {
+        for (j, right) in [(4_u16, true), (10, false), (20, false), (23, true)] {
             let mut problem = equation(2.0_f32, 0.5);
             problem.tof = 20.0 + f32::from(j) / 64.0;
-            for right in [false, true] {
-                let Ok(got) = problem.solve_multi(1, right) else {
-                    continue;
-                };
-                let residual = |bits| problem.multi_sample(f32::from_bits(bits)).unwrap().1;
-                let here = residual(got.to_bits());
-                if here == 0.0 {
-                    continue;
-                }
-                ties += u32::from(residual(got.to_bits() - 1) == -here);
-                if residual(got.to_bits() - 1) == -here { std::println!("T {j} {right}"); }
-            }
+            let got = problem.solve_multi(1, right).unwrap().to_bits();
+            let residual = |bits| problem.multi_sample(f32::from_bits(bits)).unwrap().1;
+            assert_eq!(
+                residual(got - 1).to_bits(),
+                (-residual(got)).to_bits(),
+                "{j}"
+            );
         }
-        assert!(ties > 0);
     }
 
     #[test]
     fn a_zero_slope_closes_the_minimum_bracket_from_above() {
         let mut flat = 0;
         for j in 1..200_u16 {
-            let mut problem = equation(2.0_f32, f32::from(j) / 128.0);
+            let mut problem = equation(2.0_f32, f32::from(j) / 256.0);
             // The first coordinate of the interval where the slope is not negative.
             let pi = core::f32::consts::PI;
             let (mut lo, mut hi) = ((5.0 * pi * pi).to_bits(), (15.0 * pi * pi).to_bits());
