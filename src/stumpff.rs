@@ -171,6 +171,19 @@ mod tests {
     use crate::error::Error;
     use crate::float::Float;
 
+    #[test]
+    fn c3_large_matches_the_sinh_form_where_both_hold() {
+        // For s = sqrt(x) near 100..632, exp(-s) is below 1e-43 of exp(s), so exp(s) / (2 s^3)
+        // and (sinh(s) - s) / s^3 agree to the rounding of the two routes. The values of x are
+        // not squares, so the Dekker product s * s has a low part that the split must keep.
+        for x in [10_007.0_f64, 12_345.678, 20_011.5, 30_001.25, 99_991.0, 400_003.3] {
+            let s = Float::sqrt(x);
+            let want = stumpff_c3(-x).unwrap();
+            let got = c3_large(x, s);
+            assert!(near(got, want, 8.0), "x {x}: {got} vs {want}");
+        }
+    }
+
     fn near(a: f64, b: f64, k: f64) -> bool {
         Float::abs(a - b) <= k * f64::EPSILON * Float::abs(b)
     }
