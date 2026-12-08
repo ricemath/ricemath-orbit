@@ -214,7 +214,7 @@ impl<T: Float> TimeEquation<T> {
                 });
             }
             let fraction = -lower.2 / (upper.2 - lower.2);
-            let fraction = if fraction > T::ONE * T::from(10) && fraction < T::from(9) / T::from(10)
+            let fraction = if fraction > T::ONE / T::from(10) && fraction < T::from(9) / T::from(10)
             {
                 fraction
             } else {
@@ -375,7 +375,7 @@ fn transfer<T: Float>(
     } else {
         -T::ONE
     };
-    let half_cos = if product < T::ZERO {
+    let half_cos = if product <= T::ZERO {
         (cr_norm.atan2(-product) * T::HALF).sin()
     } else {
         (theta * T::HALF).cos()
