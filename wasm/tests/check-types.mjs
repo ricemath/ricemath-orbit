@@ -18,7 +18,8 @@ const members = names(body, /^\s*(\w+)\(/gm);
 assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions and f64 members');
 assert.deepEqual(members, Object.keys(m.f32).sort(), 'Functions and f32 members');
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.private, true);
+// The package is published to npm (wasm/js/README.md), so it has no "private" key.
+assert.equal(Object.hasOwn(pkg, 'private'), false, 'package.json has no private key');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

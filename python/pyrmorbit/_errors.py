@@ -33,7 +33,7 @@ ERROR_NAMES = (
 )
 for _kind, _name in enumerate(ERROR_NAMES.split(), 1):
     _base = ValueError if _kind in (1, 4) else ArithmeticError
-    ERRORS[_kind] = type(_name, (OrbitError, _base), {"__module__": "ricemath_orbit"})
+    ERRORS[_kind] = type(_name, (OrbitError, _base), {"__module__": "pyrmorbit"})
 
 
 def check(code: int, detail: c.Structure) -> None:

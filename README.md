@@ -147,8 +147,8 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for build steps and a runn
 
 ## Python
 
-The package `ricemath_orbit` in `python/` calls the C library through `ctypes`, with the standard library only.
-It is not published; see [docs/python.md](docs/python.md) for setup and a runnable example checked by the gate.
+The package `pyrmorbit` in `python/` calls the C library through `ctypes`, with the standard library only.
+The PyPI package is `pyrmorbit` (`pip install pyrmorbit`), a platform wheel with the C library inside; see [docs/python.md](docs/python.md) for setup and a runnable example checked by the gate.
 
 The dist `Math::RiceMath::Orbit` in `perl/` calls the C library through `FFI::Platypus`. It is not on CPAN; see [docs/perl.md](docs/perl.md).
 

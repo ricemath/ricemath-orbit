@@ -1,12 +1,45 @@
 # Python package
 
-The directory `python/` holds the package `ricemath_orbit`. It calls the C library `capi/` (see
-`c-api.md`) through `ctypes`, and uses the standard library only.
+The directory `python/` holds the package `pyrmorbit`. The wheel uses the compiled pyo3 module
+`pyrmorbit._native_pyo3` (source in `python/pyo3/`). If that module cannot be imported, the package uses
+its `ctypes` layer over the C library `capi/` (see `c-api.md`). The public names, error classes and
+messages are the same in both. `pyrmorbit.BACKEND` names the module in use: `"pyrmorbit._native_pyo3"`
+or `"ctypes"`. A function that the pyo3 module does not have yet calls the `ctypes` layer, and its
+errors are raised as the error classes of the pyo3 module.
 
 ## Status
 
-The package is not published. There is no wheel and no upload to PyPI. You build the C library
-and load it from a checkout of this repository.
+maturin builds the package `pyrmorbit` as platform wheels (`cp311-abi3-<platform>`, Python 3.11 or
+later). Each wheel holds the compiled pyo3 module `pyrmorbit/_native_pyo3` and the `ctypes` layer, with
+the C library of `capi/` in `pyrmorbit/_lib/`. The workflow `.github/workflows/wheels.yml` builds the
+wheels with maturin-action for Linux (x86_64, aarch64; manylinux), macOS (x86_64, arm64) and Windows
+(x64), replays the fixtures through the pyo3 module, and keeps the wheels as artifacts. It does not
+upload them.
+
+## Install
+
+```
+pip install pyrmorbit
+```
+
+```python
+import pyrmorbit
+```
+
+The installed package has no runtime dependency. To build a wheel from a checkout, with Rust and
+maturin installed: build the C library (see Setup), copy it and `capi/include/ricemath_orbit.h` to
+`python/pyrmorbit/_lib/`, then run `maturin build --release --locked --out ../target/wheels` in
+`python/`. `tools/gate.sh` does these steps, installs the wheel in a fresh virtual environment, checks
+that `pyrmorbit._native_pyo3` is the module in use, and replays the fixtures.
+
+## Call overhead: ctypes and pyo3
+
+Both layers call the same Rust code, so the results have equal bits. The difference is the cost of one
+call from Python. The `ctypes` layer converts each argument, makes the output and detail structs and
+calls through libffi. The pyo3 module converts the arguments in compiled code. For a short call such as
+`stumpff_c2`, most of the time is this conversion, so the pyo3 module has the lower call overhead. For a
+long call such as `lambert_multi`, the Rust work is most of the time, and the two layers are close. The
+measured numbers are in the commit message of the change that made the wheel use the pyo3 module.
 
 ## Why ctypes
 
@@ -20,7 +53,8 @@ converts arguments, makes the output and detail structs, and raises errors.
    `target/release/libricemath_orbit_capi.so` (`.dylib` on macOS, `.dll` on Windows).
 2. Put the package on the path: `PYTHONPATH=python`.
 3. To use another library file, set `RICEMATH_ORBIT_LIB` to its path. Without it, the package loads
-   the release build of this repository. If no library loads, import raises `LibraryNotFoundError`.
+   `_lib/` next to `_native.py` (an installed wheel), then the release build of this repository.
+   If no library loads, import raises `LibraryNotFoundError`, which names all three paths.
 
 Run the example with `PYTHONPATH=python python3 python/examples/example.py`.
 

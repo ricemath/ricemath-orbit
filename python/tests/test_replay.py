@@ -7,10 +7,10 @@ from pathlib import Path
 from struct import pack, unpack
 from typing import NamedTuple
 
+import pyrmorbit as orbit
 import pytest
-import ricemath_orbit as orbit
-from ricemath_orbit._errors import ERRORS, check
-from ricemath_orbit._native import ErrorDetail
+from pyrmorbit._errors import ERRORS, check
+from pyrmorbit._native import ErrorDetail
 
 # In wasm FUNCTION_NAMES order: Python argument widths, then flat integer positions.
 # Widths group vectors and records without consulting the ctypes implementation.
@@ -152,6 +152,13 @@ def compare_row(row: ReplayRow) -> str | None:
     if actual != expected:
         return f"{row.case} {row.precision} {name}: expected {expected}; got {actual}"
     return None
+
+
+def test_module_in_use() -> None:
+    """Given RICEMATH_ORBIT_PYO3=1 (the gate's wheel step), then the pyo3 module answers."""
+    if os.environ.get("RICEMATH_ORBIT_PYO3") == "1":
+        assert orbit.BACKEND == "pyrmorbit._native_pyo3"
+        assert orbit.stumpff_c2.__module__ == "pyrmorbit._native_pyo3"
 
 
 def test_fixture_rows_replay() -> None:

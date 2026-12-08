@@ -118,6 +118,70 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     raise SystemExit(f"release files: {error}") from error
 PYCODE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYCODE'
+import os
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+# Paths that a test reads outside src/, tests/ and examples/ (the include list of Cargo.toml).
+# A path that ends in "/" is a folder: each file under it is allowed.
+EXTRA = (
+    "docs/guide/",
+    "docs/sverif/report.md",
+    "docs/sverif/followups.md",
+    "spec/",
+    "python/tests/test_replay.py",
+    "capi/tests/replay.rs",
+    "tools/lint/check_fn_docs.py",
+)
+ALLOWED = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+    *(path for path in EXTRA if not path.endswith("/")),
+}
+FOLDERS = ("src/", "tests/", "examples/", *(path for path in EXTRA if path.endswith("/")))
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    raise SystemExit(f"crates.io package: {message}")
+
+
+try:
+    listing = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    fail(f"cannot run cargo: {error}")
+if listing.returncode != 0:
+    fail(f"cargo package --list failed ({listing.returncode}): {listing.stderr.strip()}")
+paths = [line.strip() for line in listing.stdout.splitlines() if line.strip()]
+for path in paths:
+    if path not in ALLOWED and not path.startswith(FOLDERS):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PYCODE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -261,6 +325,58 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBIT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: maturin wheel (pyo3 module + ctypes layer), install and replay through pyo3"
+find target/wheels -maxdepth 1 -name 'pyrmorbit-*.whl' -delete 2>/dev/null || true
+command -v maturin >/dev/null || fail "required tool maturin is not installed (wheel step)"
+mkdir -p python/pyrmorbit/_lib
+cp -f target/release/libricemath_orbit_capi.so capi/include/ricemath_orbit.h python/pyrmorbit/_lib/
+(cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmorbit-0.1.0-cp311-abi3-*.whl' | sort)
+[[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmorbit-0.1.0-cp311-abi3-<platform>.whl, found ${#WHEELS[@]}"
+[[ $(find target/wheels -maxdepth 1 -name 'pyrmorbit-*.whl' | wc -l) -eq 1 ]] || fail "more than one pyrmorbit wheel"
+python3 -I - "${WHEELS[0]}" <<'PYCODE'
+import sys
+import zipfile
+
+names = set(zipfile.ZipFile(sys.argv[1]).namelist())
+need = {
+    "pyrmorbit/__init__.py",
+    "pyrmorbit/_functions.py",
+    "pyrmorbit/_native.py",
+    "pyrmorbit/_errors.py",
+    "pyrmorbit/_lib/libricemath_orbit_capi.so",
+    "pyrmorbit/_lib/ricemath_orbit.h",
+}
+if missing := need - names:
+    raise SystemExit(f"wheel misses the ctypes layer files {sorted(missing)}: {sorted(names)}")
+pyo3 = [n for n in names if n.startswith("pyrmorbit/_native_pyo3.") and n.endswith(".so")]
+if pyo3 != ["pyrmorbit/_native_pyo3.abi3.so"]:
+    raise SystemExit(f"wheel has no abi3 pyo3 module pyrmorbit/_native_pyo3.abi3.so: {sorted(names)}")
+print(f"wheel {sys.argv[1]}: {len(names)} files, pyo3 module {pyo3[0]}, C library in pyrmorbit/_lib/")
+PYCODE
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "${WHEELS[0]}"
+GATE_ROOT="$PWD"
+(cd target/wheel-venv && env -u RICEMATH_ORBIT_LIB -u PYTHONPATH bin/python -I -c \
+  'import pathlib, sys, pyrmorbit; p = pathlib.Path(pyrmorbit.__file__).resolve(); assert "site-packages" in p.parts, p; m = sys.modules["pyrmorbit._native_pyo3"]; assert pyrmorbit.BACKEND == m.__name__ and pyrmorbit.stumpff_c2 is m.stumpff_c2, pyrmorbit.BACKEND; print("pyrmorbit from", p, "module in use", m.__name__, m.__file__)')
+(cd target/wheel-venv && env -u RICEMATH_ORBIT_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_PYO3=1 \
+  RICEMATH_ORBIT_RESULTS="$GATE_ROOT/target/python/fixture_results.tsv" \
+  bin/python -m pytest -q -p no:cacheprovider "$GATE_ROOT/python/tests/test_replay.py" \
+  "$GATE_ROOT/python/tests/test_import_fallback.py")
+
+step "Python: pyo3 module pyrmorbit._native_pyo3 (python/pyo3): fmt, clippy, build, tests"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+mkdir -p target/pyo3-site/pyrmorbit/_lib
+cp -f python/pyrmorbit/*.py python/pyrmorbit/*.pyi target/pyo3-site/pyrmorbit/
+cp -f capi/include/ricemath_orbit.h target/pyo3-site/pyrmorbit/_lib/
+cp -f python/pyo3/target/release/lib_native_pyo3.so target/pyo3-site/pyrmorbit/_native_pyo3.abi3.so
+PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_PYO3=1 \
+  RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" \
+  python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py \
+  python/tests/test_pyo3_parity.py
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
