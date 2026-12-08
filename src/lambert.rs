@@ -375,7 +375,7 @@ fn transfer<T: Float>(
     } else {
         -T::ONE
     };
-    let half_cos = if product <= T::ZERO {
+    let half_cos = if product < T::ZERO {
         (cr_norm.atan2(-product) * T::HALF).sin()
     } else {
         (theta * T::HALF).cos()
