@@ -603,3 +603,20 @@ mod tests {
         assert!((value - 1.5).abs() <= 1e-12, "value {value}");
     }
 }
+
+#[cfg(test)]
+mod boundary_tests {
+    use super::near_parabolic_time;
+
+    #[test]
+    fn series_ratio_of_exactly_one_sixteenth_is_accepted() {
+        // Inputs for which `|beta| D^2` rounds to exactly 1/16 in `f32`.
+        for (j, bits) in [(9_u16, 1_075_864_800_u32), (21, 1_076_157_899)] {
+            let e = 1.0_f32 - f32::from(64 - j) / 4096.0;
+            let nu = f32::from_bits(bits);
+            assert!(near_parabolic_time(1.0, e, nu, 1.0).is_some(), "{j}");
+            let above = f32::from_bits(bits + 8);
+            assert!(near_parabolic_time(1.0, e, above, 1.0).is_none(), "{j}");
+        }
+    }
+}
