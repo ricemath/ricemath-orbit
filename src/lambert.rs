@@ -790,3 +790,49 @@ mod mutation_tests {
         assert!(ties >= 1, "no tie seen");
     }
 }
+
+#[cfg(test)]
+mod boundary_tests {
+    use super::TimeEquation;
+
+    fn equation<T: crate::Float>(radii: T, a: T) -> TimeEquation<T> {
+        TimeEquation {
+            radii,
+            a,
+            sqrt_mu: T::ONE,
+            tof: T::ZERO,
+            y0: radii - T::TWO.sqrt() * a,
+            short: false,
+        }
+    }
+
+    #[test]
+    fn time_at_psi_of_minus_one_uses_the_stumpff_form() {
+        for j in [1_u16, 2, 5, 9, 15] {
+            let a = -f32::from(j) / 64.0;
+            let narrow = equation(2.0_f32, a);
+            let y0 = f64::from(narrow.y0);
+            let wide = TimeEquation {
+                y0,
+                ..equation(2.0_f64, f64::from(a))
+            };
+            let want = wide.sample(-1.0).unwrap().1;
+            let got = narrow.sample(-1.0).unwrap().1;
+            let ulp = f64::from(f32::from_bits(got.to_bits() + 1)) - f64::from(got);
+            assert!(
+                libm::fabs(f64::from(got) - want) <= 0.5 * libm::fabs(ulp),
+                "{j}"
+            );
+        }
+    }
+
+    #[test]
+    fn zero_a_gives_the_bits_of_a_vanishing_positive_a() {
+        for j in 17..400_u16 {
+            let psi = -f64::from(j) / 16.0;
+            let zero = equation(2.0, 0.0).sample(psi).unwrap().1;
+            let tiny = equation(2.0, 1.0e-300).sample(psi).unwrap().1;
+            assert_eq!(zero.to_bits(), tiny.to_bits(), "{psi}");
+        }
+    }
+}
