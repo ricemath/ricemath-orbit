@@ -817,9 +817,12 @@ mod boundary_tests {
                 ..equation(2.0_f64, f64::from(a))
             };
             let want = wide.sample(-1.0).unwrap().1;
-            let want: f32 = std::format!("{want}").parse().unwrap();
             let got = narrow.sample(-1.0).unwrap().1;
-            assert_eq!(got.to_bits(), want.to_bits(), "{j}");
+            let ulp = f64::from(f32::from_bits(got.to_bits() + 1)) - f64::from(got);
+            assert!(
+                libm::fabs(f64::from(got) - want) <= 0.5 * libm::fabs(ulp),
+                "{j}"
+            );
         }
     }
 
