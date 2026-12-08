@@ -36,7 +36,7 @@ def flatten(value: c.Structure) -> tuple[float, ...]:
 
 def build(kind: type, values: Sequence[float]) -> object:
     """Make a C argument from a flat sequence: a 3-array, or a structure in field order."""
-    pointee, flat = kind._type_, [float(v) for v in values]
+    pointee, flat = kind._type_, list(map(float, values))
     fields = pointee._fields_ if issubclass(pointee, c.Structure) else [("", pointee * 3)]
     sizes = [getattr(k, "_length_", 1) for _, k in fields]
     if len(flat) != sum(sizes):
