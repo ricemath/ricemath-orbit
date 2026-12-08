@@ -414,7 +414,7 @@ fn transfer<T: Float>(
             ((-psi).sqrt() * T::HALF).cosh()
         };
         // sqrt(c2) uses |sin(sqrt(psi)/2)| across every revolution.
-        let c = if multi.is_some() && (psi.sqrt() * T::HALF).sin() <= T::ZERO {
+        let c = if multi.is_some() && (psi.sqrt() * T::HALF).sin() < T::ZERO {
             -c
         } else {
             c
