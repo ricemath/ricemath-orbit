@@ -346,7 +346,8 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+# Other gate runs on this machine can hold the golangci-lint lock: wait for it, do not fail.
+(cd go && golangci-lint run --allow-serial-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
