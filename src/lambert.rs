@@ -790,3 +790,95 @@ mod mutation_tests {
         assert!(ties >= 1, "no tie seen");
     }
 }
+
+#[cfg(test)]
+mod boundary_tests {
+    use super::TimeEquation;
+
+    fn equation<T: crate::Float>(radii: T, a: T) -> TimeEquation<T> {
+        TimeEquation {
+            radii,
+            a,
+            sqrt_mu: T::ONE,
+            tof: T::ZERO,
+            y0: radii - T::TWO.sqrt() * a,
+            short: false,
+        }
+    }
+
+    #[test]
+    fn time_at_psi_of_minus_one_uses_the_stumpff_form() {
+        for j in [1_u16, 2, 5, 9, 15] {
+            let a = -f32::from(j) / 64.0;
+            let narrow = equation(2.0_f32, a);
+            let y0 = f64::from(narrow.y0);
+            let wide = TimeEquation {
+                y0,
+                ..equation(2.0_f64, f64::from(a))
+            };
+            let want = wide.sample(-1.0).unwrap().1;
+            let want: f32 = std::format!("{want}").parse().unwrap();
+            let got = narrow.sample(-1.0).unwrap().1;
+            assert_eq!(got.to_bits(), want.to_bits(), "{j}");
+        }
+    }
+
+    #[test]
+    fn zero_a_gives_the_bits_of_a_vanishing_positive_a() {
+        for j in 17..400_u16 {
+            let psi = -f64::from(j) / 16.0;
+            let zero = equation(2.0, 0.0).sample(psi).unwrap().1;
+            let tiny = equation(2.0, 1.0e-300).sample(psi).unwrap().1;
+            assert_eq!(zero.to_bits(), tiny.to_bits(), "{psi}");
+        }
+    }
+
+    #[test]
+    fn a_tie_of_the_two_last_residuals_returns_the_upper_coordinate() {
+        let mut ties = 0;
+        for j in 0..4000_u16 {
+            let mut problem = equation(2.0_f32, 0.5);
+            problem.tof = 20.0 + f32::from(j) / 64.0;
+            for right in [false, true] {
+                let Ok(got) = problem.solve_multi(1, right) else {
+                    continue;
+                };
+                let residual = |bits| problem.multi_sample(f32::from_bits(bits)).unwrap().1;
+                let here = residual(got.to_bits());
+                if here == 0.0 {
+                    continue;
+                }
+                ties += u32::from(residual(got.to_bits() - 1) == -here);
+                if residual(got.to_bits() - 1) == -here { std::println!("T {j} {right}"); }
+            }
+        }
+        assert!(ties > 0);
+    }
+
+    #[test]
+    fn a_zero_slope_closes_the_minimum_bracket_from_above() {
+        let mut flat = 0;
+        for j in 1..200_u16 {
+            let mut problem = equation(2.0_f32, f32::from(j) / 128.0);
+            // The first coordinate of the interval where the slope is not negative.
+            let pi = core::f32::consts::PI;
+            let (mut lo, mut hi) = ((5.0 * pi * pi).to_bits(), (15.0 * pi * pi).to_bits());
+            while hi - lo > 1 {
+                let mid = lo + (hi - lo) / 2;
+                if problem.slope(f32::from_bits(mid)).unwrap() < 0.0 {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            if problem.slope(f32::from_bits(hi)).unwrap() != 0.0 {
+                continue;
+            }
+            flat += 1;
+            problem.tof = problem.multi_sample(f32::from_bits(hi)).unwrap().1;
+            let got = problem.solve_multi(1, false).unwrap();
+            assert!(got.to_bits() <= hi, "{j}");
+        }
+        assert!(flat > 0);
+    }
+}
