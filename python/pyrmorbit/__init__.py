@@ -1,8 +1,48 @@
-"""Pure Python ctypes bindings for ricemath-orbit."""
+"""Two-body orbital mechanics: the compiled pyo3 module when present, else ctypes bindings."""
 
+from collections.abc import Callable
+from functools import wraps
+from importlib import import_module
+
+from . import _errors
 from ._functions import EXPORTS
 from ._functions import __all__ as __all__
 from ._native import LIB
 
+try:
+    _pyo3 = import_module("._native_pyo3", __name__)
+except ImportError:
+    _pyo3 = None
+
 __version__ = LIB.rm_orbit_version().decode()
 globals().update(EXPORTS)
+
+# The module that answers the public functions: "pyrmorbit._native_pyo3" or "ctypes".
+BACKEND = "ctypes"
+
+
+def _translated(function: Callable) -> Callable:
+    """Wrap a ctypes function so that it raises the pyo3 module's error classes."""
+
+    @wraps(function)
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return function(*args, **kwargs)
+        except _errors.OrbitError as error:
+            kind = getattr(_pyo3, type(error).__name__)
+            translated = kind.__new__(kind)
+            translated.args = error.args
+            translated.__dict__.update(error.__dict__)
+            raise translated from None
+
+    return call
+
+
+if _pyo3 is not None:
+    BACKEND = _pyo3.__name__
+    for _name in __all__:
+        if hasattr(_pyo3, _name):
+            globals()[_name] = getattr(_pyo3, _name)
+        elif callable(EXPORTS[_name]) and _name.islower():
+            # A function that the pyo3 module does not have yet keeps the ctypes call.
+            globals()[_name] = _translated(EXPORTS[_name])

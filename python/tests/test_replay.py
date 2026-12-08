@@ -154,6 +154,13 @@ def compare_row(row: ReplayRow) -> str | None:
     return None
 
 
+def test_module_in_use() -> None:
+    """Given RICEMATH_ORBIT_PYO3=1 (the gate's wheel step), then the pyo3 module answers."""
+    if os.environ.get("RICEMATH_ORBIT_PYO3") == "1":
+        assert orbit.BACKEND == "pyrmorbit._native_pyo3"
+        assert orbit.stumpff_c2.__module__ == "pyrmorbit._native_pyo3"
+
+
 def test_fixture_rows_replay() -> None:
     """Given native rows, when Python replays them, then status, detail and bits match."""
     rows, _ = read_replay()

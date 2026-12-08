@@ -6,6 +6,7 @@ from ._errors import OrbitError as OrbitError
 from ._functions import __all__ as __all__
 
 __version__: str
+BACKEND: str
 
 @dataclass(frozen=True)
 class Hohmann:

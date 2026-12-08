@@ -5,11 +5,15 @@ import ast
 import inspect
 from math import nan
 from pathlib import Path
+from types import SimpleNamespace
 
 import pyrmorbit
 import pytest
+from pyrmorbit._functions import EXPORTS
 from test_pyo3_errors import FIELDS, native
 
+# The ctypes layer itself: `pyrmorbit` answers through the pyo3 module when it is present.
+CTYPES = SimpleNamespace(**EXPORTS)
 ROOT = Path(__file__).resolve().parents[1]
 # Functions of the ctypes layer that a continuation row adds to the pyo3 module.
 BASE = "lambert lambert_multi lambert_min_energy lambert_parabolic_time propagate_j2_secular "
@@ -54,7 +58,7 @@ def outcome(module: object, name: str, *args: object) -> tuple:
 
 def same(name: str, *args: object) -> None:
     """Assert that the ctypes layer and the pyo3 module give the same outcome."""
-    assert outcome(native, name, *args) == outcome(pyrmorbit, name, *args)
+    assert outcome(native, name, *args) == outcome(CTYPES, name, *args)
 
 
 def test_public_names() -> None:
@@ -66,7 +70,7 @@ def test_public_names() -> None:
 @pytest.mark.parametrize("name", FUNCTIONS)
 def test_signature(name: str) -> None:
     """Given a public function, then parameter names, kinds and defaults are equal."""
-    shapes = [inspect.signature(getattr(m, name)).parameters.values() for m in (native, pyrmorbit)]
+    shapes = [inspect.signature(getattr(m, name)).parameters.values() for m in (native, CTYPES)]
     pyo3_shape, ctypes_shape = ([(p.name, p.kind, p.default) for p in s] for s in shapes)
     assert pyo3_shape == ctypes_shape
 
