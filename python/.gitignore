@@ -1,2 +1,2 @@
-build/
-*.egg-info/
+# The gate and the wheels workflow copy the C library of capi/ here before maturin runs.
+/pyrmorbit/_lib/

@@ -1,16 +1,16 @@
 [build-system]
-# setuptools 77 is the first release that reads an SPDX `license` expression (PEP 639).
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+# maturin builds the pyo3 module pyrmorbit._native_pyo3 (abi3) and packs the ctypes layer with it.
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmorbit"
 version = "0.1.0"
-description = "Two-body orbital mechanics from the ricemath-orbit Rust C library, through ctypes."
+description = "Two-body orbital mechanics from the ricemath-orbit Rust C library, through pyo3 (ctypes fallback)."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -29,9 +29,12 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-orbit-rust"
 
-[tool.setuptools]
-packages = ["pyrmorbit"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmorbit = ["_lib/*", "py.typed", "__init__.pyi"]
+[tool.maturin]
+manifest-path = "pyo3/Cargo.toml"
+bindings = "pyo3"
+module-name = "pyrmorbit._native_pyo3"
+python-source = "."
+# The abi3-py311 feature of pyo3 (pyo3/Cargo.toml) gives one cp311-abi3 wheel per platform.
+# The C library and header of capi/ are copied to pyrmorbit/_lib/ before the build (gate, CI).
+include = [{ path = "pyrmorbit/_lib/*", format = "wheel" }]
+exclude = [{ path = "pyrmorbit/__pycache__/**", format = "wheel" }]
