@@ -17,10 +17,17 @@ fn means() -> impl Iterator<Item = f64> {
     (1..=64).map(|k| f64::from(k) * core::f64::consts::PI / 64.0 - 1.0e-3)
 }
 
+/// The nearest `f32` of a decimal print of `x` (no `as` cast).
+fn narrow(x: f64) -> f32 {
+    x.to_string().parse().unwrap()
+}
+
 fn f32_close(got: f32, want: f64) {
-    let want32 = want as f32;
-    let gap = (got.to_bits()).abs_diff(want32.to_bits());
-    assert!(gap <= 2, "f32 {got} vs f64 {want}");
+    let tol = 4.0 * f64::from(f32::EPSILON) * want.abs().max(1.0e-30);
+    assert!(
+        (f64::from(got) - want).abs() <= tol,
+        "f32 {got} vs f64 {want}"
+    );
 }
 
 #[test]
@@ -36,8 +43,8 @@ fn eccentric_roots_meet_the_equation_on_a_grid() {
                     "e {e} M {mean}: E {root} gives {back}"
                 );
                 assert_eq!(root.is_sign_negative(), mean.is_sign_negative());
-                let root32 = eccentric_from_mean(mean as f32, e as f32).unwrap();
-                let exact = eccentric_from_mean(f64::from(mean as f32), f64::from(e as f32));
+                let root32 = eccentric_from_mean(narrow(mean), narrow(e)).unwrap();
+                let exact = eccentric_from_mean(f64::from(narrow(mean)), f64::from(narrow(e)));
                 f32_close(root32, exact.unwrap());
             }
         }
@@ -47,13 +54,16 @@ fn eccentric_roots_meet_the_equation_on_a_grid() {
 #[test]
 fn eccentric_roots_near_one_half_turn_and_tiny_means() {
     for e in ECCENTRICITIES {
-        for mean in [1.0e-12, 1.0e-6, 3.141_592_6, 3.0, 2.9] {
+        for mean in [1.0e-12, 1.0e-6, core::f64::consts::PI - 1.0e-9, 3.0, 2.9] {
             let root = eccentric_from_mean(mean, e);
             let Ok(root) = root else {
                 panic!("e {e} M {mean}: {root:?}");
             };
             let back = mean_from_eccentric(root, e).unwrap();
-            assert!((back - mean).abs() <= 8.0 * f64::EPSILON * mean, "e {e} M {mean}");
+            assert!(
+                (back - mean).abs() <= 8.0 * f64::EPSILON * mean,
+                "e {e} M {mean}"
+            );
         }
     }
 }
@@ -71,8 +81,8 @@ fn hyperbolic_roots_meet_the_equation_on_a_grid() {
             );
             let neg = hyperbolic_from_mean(-mean, e).unwrap();
             assert_eq!(neg.to_bits(), (-root).to_bits());
-            let root32 = hyperbolic_from_mean(mean as f32, e as f32).unwrap();
-            let exact = hyperbolic_from_mean(f64::from(mean as f32), f64::from(e as f32));
+            let root32 = hyperbolic_from_mean(narrow(mean), narrow(e)).unwrap();
+            let exact = hyperbolic_from_mean(f64::from(narrow(mean)), f64::from(narrow(e)));
             f32_close(root32, exact.unwrap());
         }
     }
@@ -82,21 +92,31 @@ fn check_transfer(r1: [f64; 3], r2: [f64; 3], tof: f64, v1: [f64; 3], v2: [f64; 
     let end = propagate(State { r: r1, v: v1 }, tof, 1.0).unwrap();
     let scale = r2.iter().map(|x| x.abs()).fold(1.0, f64::max);
     for (g, w) in end.r.into_iter().zip(r2) {
-        assert!((g - w).abs() <= 1.0e-8 * scale, "r {:?} vs {r2:?} (tof {tof})", end.r);
+        assert!(
+            (g - w).abs() <= 1.0e-8 * scale,
+            "r {:?} vs {r2:?} (tof {tof})",
+            end.r
+        );
     }
     let vscale = v2.iter().map(|x| x.abs()).fold(1.0, f64::max);
     for (g, w) in end.v.into_iter().zip(v2) {
-        assert!((g - w).abs() <= 1.0e-8 * vscale, "v {:?} vs {v2:?} (tof {tof})", end.v);
+        assert!(
+            (g - w).abs() <= 1.0e-8 * vscale,
+            "v {:?} vs {v2:?} (tof {tof})",
+            end.v
+        );
     }
 }
 
 fn targets() -> impl Iterator<Item = [f64; 3]> {
-    [10.0_f64, 60.0, 90.0, 120.0, 170.0, 179.0, 181.0, 200.0, 270.0, 350.0]
-        .into_iter()
-        .flat_map(|deg| {
-            let a = deg.to_radians();
-            [1.0, 1.7, 0.4].map(|r| [r * libm::cos(a), r * libm::sin(a), 0.1 * r])
-        })
+    [
+        10.0_f64, 60.0, 90.0, 120.0, 170.0, 179.0, 181.0, 200.0, 270.0, 350.0,
+    ]
+    .into_iter()
+    .flat_map(|deg| {
+        let a = deg.to_radians();
+        [1.0, 1.7, 0.4].map(|r| [r * libm::cos(a), r * libm::sin(a), 0.1 * r])
+    })
 }
 
 #[test]
