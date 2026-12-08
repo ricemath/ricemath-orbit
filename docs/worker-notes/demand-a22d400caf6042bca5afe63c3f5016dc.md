@@ -4,3 +4,4 @@ Remove publish-state/owner text. Add tests/readme_for_users.rs checking order an
 Keep doc_examples.rs README checks green; run gate.
 - README rewritten, tests/readme_for_users.rs added, doc_examples heading lists updated; focused tests pass; running gate.
 - 2026-12-08T13:45:19Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-a22d400caf6042bca5afe63c3f5016dc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T13:46:27Z launcher: no commit for 64 s; 189 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-a22d400caf6042bca5afe63c3f5016dc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
