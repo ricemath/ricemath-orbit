@@ -10,10 +10,10 @@ from inspect import signature
 from pathlib import Path
 from struct import pack, unpack
 
-import pyrmorbit as orbit
+import pyrmathorbit as orbit
 import pytest
-from pyrmorbit import _native
-from pyrmorbit._errors import ERRORS
+from pyrmathorbit import _native
+from pyrmathorbit._errors import ERRORS
 
 ROOT = Path(__file__).resolve().parents[2]
 # C exports follow the original core dispatch order, then the appended functions.
@@ -72,7 +72,7 @@ def test_core_bits_and_errors(row: list[str]) -> None:
 
 def test_public_contract() -> None:
     """Given the package, when inspected, then stubs, version and coverage agree."""
-    tree = ast.parse((ROOT / "python/pyrmorbit/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathorbit/__init__.pyi").read_text())
     names = {getattr(n, "name", getattr(n, "id", "")) for n in ast.walk(tree)}
     assert set(orbit.__all__) <= names
     for node in tree.body:
@@ -94,7 +94,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "absent.so"
     with pytest.raises(subprocess.CalledProcessError) as caught:
         subprocess.check_output(
-            [sys.executable, "-c", "import pyrmorbit"],
+            [sys.executable, "-c", "import pyrmathorbit"],
             env=os.environ | {"RICEMATH_ORBIT_LIB": str(missing)},
             stderr=subprocess.STDOUT,
         )

@@ -1,17 +1,17 @@
-# Stubs of the pyo3 module pyrmorbit._native_pyo3: the names and signatures of pyrmorbit.
+# Stubs of the pyo3 module pyrmathorbit._native_pyo3: the names and signatures of pyrmathorbit.
 
 from collections.abc import Sequence
 
-from pyrmorbit import BiElliptic as BiElliptic
-from pyrmorbit import Hohmann as Hohmann
-from pyrmorbit import InvalidInputError as InvalidInputError
-from pyrmorbit import J2Rates as J2Rates
-from pyrmorbit import NoConvergenceError as NoConvergenceError
-from pyrmorbit import NoValueError as NoValueError
-from pyrmorbit import NullPointerError as NullPointerError
-from pyrmorbit import OrbitError as OrbitError
-from pyrmorbit import PanicError as PanicError
-from pyrmorbit import UnknownError as UnknownError
+from pyrmathorbit import BiElliptic as BiElliptic
+from pyrmathorbit import Hohmann as Hohmann
+from pyrmathorbit import InvalidInputError as InvalidInputError
+from pyrmathorbit import J2Rates as J2Rates
+from pyrmathorbit import NoConvergenceError as NoConvergenceError
+from pyrmathorbit import NoValueError as NoValueError
+from pyrmathorbit import NullPointerError as NullPointerError
+from pyrmathorbit import OrbitError as OrbitError
+from pyrmathorbit import PanicError as PanicError
+from pyrmathorbit import UnknownError as UnknownError
 
 ERRORS: dict[int, type[OrbitError]]
 ERROR_NAMES: str

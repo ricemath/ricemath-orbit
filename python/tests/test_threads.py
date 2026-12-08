@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import fields, is_dataclass
 
-import pyrmorbit as orbit
+import pyrmathorbit as orbit
 from test_replay import ReplayRow, arguments, read_replay
 
 # The C library has no state, each call makes its own output and detail struct,

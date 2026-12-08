@@ -8,13 +8,13 @@ import importlib
 import os
 
 import pytest
-from pyrmorbit import _errors
-from pyrmorbit._native import ErrorDetail
+from pyrmathorbit import _errors
+from pyrmathorbit._native import ErrorDetail
 
 if os.environ.get("RICEMATH_ORBIT_PYO3") == "1":
-    native = importlib.import_module("pyrmorbit._native_pyo3")
+    native = importlib.import_module("pyrmathorbit._native_pyo3")
 else:
-    native = pytest.importorskip("pyrmorbit._native_pyo3")
+    native = pytest.importorskip("pyrmathorbit._native_pyo3")
 
 FIELDS = (
     "status",
@@ -54,8 +54,8 @@ def shape(cls: type) -> tuple:
 
 def test_import() -> None:
     """Given the built module, when Python imports it, then the import succeeds."""
-    module = importlib.import_module("pyrmorbit._native_pyo3")
-    assert module.__name__ == "pyrmorbit._native_pyo3"
+    module = importlib.import_module("pyrmathorbit._native_pyo3")
+    assert module.__name__ == "pyrmathorbit._native_pyo3"
 
 
 def test_classes_equal() -> None:
