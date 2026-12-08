@@ -561,8 +561,14 @@ mod tests {
     fn newton_takes_the_exact_newton_point() {
         // alpha r0 = 1 and rv = 0: F(chi) = 2 chi - 6; one Newton step from 10 lands on 3.
         let c = coeff(2.0, 0.0, 0.5, 6.0, -3.0);
-        assert_eq!(newton_chi(&c, 0.0, 10.0).map(f64::to_bits), Ok(3.0_f64.to_bits()));
-        assert_eq!(newton_chi(&c, 10.0, 0.0).map(f64::to_bits), Ok(3.0_f64.to_bits()));
+        assert_eq!(
+            newton_chi(&c, 0.0, 10.0).map(f64::to_bits),
+            Ok(3.0_f64.to_bits())
+        );
+        assert_eq!(
+            newton_chi(&c, 10.0, 0.0).map(f64::to_bits),
+            Ok(3.0_f64.to_bits())
+        );
     }
 
     #[test]

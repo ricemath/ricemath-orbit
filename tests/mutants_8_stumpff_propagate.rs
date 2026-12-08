@@ -23,7 +23,14 @@ fn j2_secular_inclination_bounds() {
         reason: "must be finite and in [0, pi]",
     });
     // Finite but outside [0, pi]: each of the three conditions is needed.
-    for i in [-0.5_f64, -f64::MIN_POSITIVE, 3.5, 2.0 * PI, f64::NAN, f64::NEG_INFINITY] {
+    for i in [
+        -0.5_f64,
+        -f64::MIN_POSITIVE,
+        3.5,
+        2.0 * PI,
+        f64::NAN,
+        f64::NEG_INFINITY,
+    ] {
         assert_eq!(
             propagate_j2_secular(elements(i), 1.0, 1.0, 1e-3, 1.0),
             want,
@@ -32,7 +39,10 @@ fn j2_secular_inclination_bounds() {
     }
     // The two ends are in the range.
     for i in [0.0_f64, PI] {
-        assert!(propagate_j2_secular(elements(i), 1.0, 1.0, 1e-3, 1.0).is_ok(), "i {i}");
+        assert!(
+            propagate_j2_secular(elements(i), 1.0, 1.0, 1e-3, 1.0).is_ok(),
+            "i {i}"
+        );
     }
 }
 
