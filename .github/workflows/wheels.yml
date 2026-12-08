@@ -22,8 +22,8 @@ jobs:
         include:
           - { os: ubuntu-24.04, target: x86_64, lib: libricemath_orbit_capi.so }
           - { os: ubuntu-24.04-arm, target: aarch64, lib: libricemath_orbit_capi.so }
-          - { os: macos-13, target: x86_64, lib: libricemath_orbit_capi.dylib }
-          - { os: macos-14, target: aarch64, lib: libricemath_orbit_capi.dylib }
+          - { os: macos-15-intel, target: x86_64, lib: libricemath_orbit_capi.dylib }
+          - { os: macos-15, target: aarch64, lib: libricemath_orbit_capi.dylib }
           - { os: windows-2022, target: x64, lib: ricemath_orbit_capi.dll }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

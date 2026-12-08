@@ -74,6 +74,10 @@ step "workflow actions are pinned by full commit hash"
   done
 )
 
+step "workflow files name no retired macOS runner"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py
+
 step "wheels.yml: py-v tag publish job and trusted publishing"
 python3 -I - <<'PYCODE'
 import pathlib
