@@ -167,7 +167,7 @@ fn c3_large<T: Float>(x: T, s: T) -> T {
 
 #[cfg(test)]
 mod tests {
-    use super::{series, stumpff_c2, stumpff_c3};
+    use super::{c3_large, series, stumpff_c2, stumpff_c3};
     use crate::error::Error;
     use crate::float::Float;
 
@@ -208,5 +208,38 @@ mod tests {
             stumpff_c2(f64::INFINITY),
             Err(Error::InvalidInput { name: "psi", .. })
         ));
+    }
+
+    /// Above the `sinh` range `c3(-x) = exp(t) / (2 x t)` with `t = sqrt(x)`, so two values
+    /// have the ratio `exp(t1 - t2) (x2 / x1)^(3/2)`, with `t1 - t2 = (x1 - x2) / (t1 + t2)`.
+    #[test]
+    fn c3_large_neighbours_have_the_exp_ratio() {
+        let mut worst = 0.0_f64;
+        for k in 0..40_u32 {
+            let x2 = 506_000.0 + 613.37 * f64::from(k);
+            let x1 = x2 + 517.0 + 0.193 * f64::from(k);
+            let (t1, t2) = (Float::sqrt(x1), Float::sqrt(x2));
+            let ratio = Float::exp((x1 - x2) / (t1 + t2)) * {
+                let q = x2 / x1;
+                q * Float::sqrt(q)
+            };
+            let got = stumpff_c3(-x1).unwrap() / stumpff_c3(-x2).unwrap();
+            worst = Float::max(worst, Float::abs(got / ratio - 1.0) / f64::EPSILON);
+        }
+        assert!(worst <= 24.0, "{worst}");
+    }
+
+    /// `s` one step of `2^-10` away from `sqrt(x)`: the first-order correction keeps the value
+    /// within `d^2` of the value with the rounded root.
+    #[test]
+    fn c3_large_corrects_a_shifted_root() {
+        for x in [510_000.0_f64, 520_000.0, 530_000.0] {
+            let s = Float::sqrt(x);
+            let good = c3_large(x, s);
+            for d in [1.0 / 1024.0, -1.0 / 1024.0] {
+                let shifted = c3_large(x, s + d);
+                assert!(Float::abs(shifted / good - 1.0) <= 1.2e-6, "{x} {d}");
+            }
+        }
     }
 }
