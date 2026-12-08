@@ -6,8 +6,9 @@ fn readme_has_ordered_sections_and_complete_function_index() -> Result<(), Strin
     let readme = include_str!("../README.md");
     let mut rest = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and propagate an orbit",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function and its units",
         "## Handle errors and choose a float type",
         "## Check accuracy and validation",
@@ -201,11 +202,11 @@ fn guide_links_resolve_and_index_covers_readme_tasks() -> Result<(), Box<dyn cor
     }
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let (_, tasks) = readme
-        .split_once("## What you can compute")
+        .split_once("## What you can calculate")
         .ok_or("missing task group")?;
     let (tasks, _) = tasks
-        .split_once("## Install")
-        .ok_or("missing install section")?;
+        .split_once("## Find a function")
+        .ok_or("missing function section")?;
     for link in tasks.split("](docs/guide/").skip(1) {
         let (target, _) = link.split_once(')').ok_or("unterminated task link")?;
         assert!(guide.join(target).is_file(), "missing guide: {target}");

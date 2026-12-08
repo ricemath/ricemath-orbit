@@ -1,33 +1,34 @@
 # ricemath-orbit
 
-Compute two-body orbits in Rust for engineers and scientists with Kepler and Barker equations,
-universal variables, Lambert transfers, Hohmann maneuvers and first-order J2 rates, using consistent
-length and time units and angles in radians.
+`ricemath-orbit` calculates two-body orbits in Rust. It is for engineers and scientists.
+It solves the Kepler and Barker equations and propagates states with universal variables.
+It also solves Lambert transfers, Hohmann and bi-elliptic maneuvers, plane changes and first-order J2 rates.
+You use one length unit and one time unit, and angles in radians.
 
-## What you can compute
+- `no_std`: the crate works without the standard library.
+- No allocation: the library allocates nothing. It uses `libm` for transcendental math.
+- No unsafe code in the Rust crate.
+- `f32` and `f64` through the sealed `Float` trait.
+- Every public function returns a `Result`.
 
-Use the [guide index and question-to-function map](docs/guide/index.md) to choose a calculation.
+## Install
 
-- [Convert anomalies and solve Kepler and Barker equations](docs/guide/solve-kepler-and-barker-equations.md).
-- [Compute Stumpff functions c2 and c3](docs/guide/compute-stumpff-functions.md).
-- [Propagate a Cartesian state with universal variables](docs/guide/propagate-orbit-with-universal-variables.md).
-- [Convert Cartesian states, classical and modified equinoctial elements](docs/guide/convert-orbital-elements.md).
-- [Solve a Lambert transfer with universal variables](docs/guide/solve-lambert-transfer.md).
-- [Compute Hohmann, bi-elliptic transfers and plane changes](docs/guide/compute-orbit-transfer-maneuvers.md).
-- [Compute J2 secular rates and sun-synchronous inclination](docs/guide/compute-j2-rates-and-sun-synchronous-inclination.md).
-
-## Install and propagate an orbit
-
-Release 0.1.0 is ready for the owner and is not published. From a local checkout, add this dependency
-to your application's `Cargo.toml`, adjusting the path to the checkout:
-
-```toml
-[dependencies]
-ricemath-orbit = { path = "../ricemath-orbit" }
+```sh
+cargo add ricemath-orbit
 ```
 
-Propagate a circular orbit by a quarter period. Here length, time and `mu` use normalized units.
-This example returns `Result<(), ricemath_orbit::Error>` so `?` passes errors to the caller.
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-orbit = "0.1"
+```
+
+For `no_std`, use `ricemath-orbit = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example propagates a circular orbit by a quarter period. Length, time and `mu` use normalized units.
+The example returns `Result<(), ricemath_orbit::Error>`, so `?` sends errors to the caller.
 
 ```rust
 use ricemath_orbit::{Error, State, propagate};
@@ -42,14 +43,26 @@ assert!((next.r[1] - 1.0).abs() <= 128.0 * f64::EPSILON);
 Ok::<(), Error>(())
 ```
 
+## What you can calculate
+
+Use the [guide index and question-to-function map](docs/guide/index.md) to choose a calculation.
+
+- [Convert anomalies and solve Kepler and Barker equations](docs/guide/solve-kepler-and-barker-equations.md).
+- [Compute Stumpff functions c2 and c3](docs/guide/compute-stumpff-functions.md).
+- [Propagate a Cartesian state with universal variables](docs/guide/propagate-orbit-with-universal-variables.md).
+- [Convert Cartesian states, classical and modified equinoctial elements](docs/guide/convert-orbital-elements.md).
+- [Solve a Lambert transfer with universal variables](docs/guide/solve-lambert-transfer.md).
+- [Compute Hohmann, bi-elliptic transfers and plane changes](docs/guide/compute-orbit-transfer-maneuvers.md).
+- [Compute J2 secular rates and sun-synchronous inclination](docs/guide/compute-j2-rates-and-sun-synchronous-inclination.md).
+
 ## Find a function and its units
 
-Every function re-exported by [the crate root](src/lib.rs) is listed below and returns a `Result`.
-Use one length unit `L` and one time unit `t` throughout; `mu` is the gravitational parameter
-in `L^3/t^2`. For example, km and s require `mu` in km³/s² and give velocities in km/s.
-All angles are in radians; eccentricity `e`, hyperbolic anomaly `H`, hyperbolic mean anomaly
+Each function that [the crate root](src/lib.rs) exports is in the table below. Each function returns a `Result`.
+Use one length unit `L` and one time unit `t` for all inputs. `mu` is the gravitational parameter in `L^3/t^2`.
+For example, with km and s, `mu` is in km³/s² and velocities are in km/s.
+All angles are in radians. Eccentricity `e`, hyperbolic anomaly `H`, hyperbolic mean anomaly
 and parabolic mean anomaly are dimensionless. Elliptic `E`, elliptic `M` and true anomaly `nu`
-are angles. No unit conversion is performed.
+are angles. The library does no unit conversion.
 
 `State` contains position `r` in `L` and velocity `v` in `L/t`.
 `Classical` contains semi-latus rectum `p` in `L`, dimensionless `e`, and angles `i`, `raan`,
@@ -109,15 +122,8 @@ and `nu` in `(-pi, pi]`. Circular states use `argp = 0`; equatorial states use `
 Modified equinoctial elements avoid circular and equatorial singularities but are singular at `i = pi`.
 Bounds involving mathematical pi can reject `f32::PI`, which lies above pi; see the function's spec.
 
-The sealed `Float` trait supports `f32` and `f64`. Choose a type with a suffix such as `1.0_f64`
-or `1.0_f32`; all scalar inputs to a call use the same type. Overflow limits differ by type.
-The library allocates nothing and uses `libm` for transcendental math.
-For `no_std`, disable default features in the dependency:
-
-```toml
-[dependencies]
-ricemath-orbit = { path = "../ricemath-orbit", default-features = false }
-```
+The sealed `Float` trait supports `f32` and `f64`. Choose the type with a suffix, such as `1.0_f64`
+or `1.0_f32`. All scalar inputs to one call use the same type. Overflow limits are different for each type.
 
 ## Check accuracy and validation
 
@@ -128,29 +134,47 @@ Route S independently checks oracle values; propagation includes numerical integ
 Route X supplies numpy/scipy float64 checks for 2,055 `f64` rows and 1,763 `f32` rows; coverage is partial and absent for some functions.
 Route P tests round trips, conservation laws and limit relations; see [the Rust tests](tests/) and [validation route definitions](PLAN.md#sources-and-validation-routes).
 
-## C library
+## Other languages
 
-The C library `capi/` exposes every function to C with the bits of the Rust result,
-a generated header and a `no_std` static library. It uses `unsafe` only at the C boundary;
-the Rust crate has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
+### Python
 
-A pure Go port of every function is in `go/` (package `orbit`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmorbit`, pyo3 and `ctypes`).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-## JavaScript and WebAssembly
+### C
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
+The repository of this crate also contains a binding over the Rust crate for C (`capi/`, a generated header and a `no_std` static library).
+It uses `unsafe` only at the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-The private JavaScript wrapper calls the WebAssembly module from Node or a browser, with f64 and f32 members.
-It is not published; see [docs/wasm.md](docs/wasm.md) for build steps and a runnable Node example checked by the gate.
+### WebAssembly and JavaScript
 
-## Python
+The repository of this crate also contains a WebAssembly build of the Rust crate for JavaScript, with `f64` and `f32` members for Node or a browser.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
-The package `pyrmorbit` in `python/` calls the C library through `ctypes`, with the standard library only.
-The PyPI package is `pyrmorbit` (`pip install pyrmorbit`), a platform wheel with the C library inside; see [docs/python.md](docs/python.md) for setup and a runnable example checked by the gate.
+### Go
 
-The dist `Math::RiceMath::Orbit` in `perl/` calls the C library through `FFI::Platypus`. It is not on CPAN; see [docs/perl.md](docs/perl.md).
+The repository of this crate also contains a complete port for Go (package `orbit`, standard library only, `float32` and `float64`).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Orbit`, through `FFI::Platypus`).
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in over WebAssembly for Excel.
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (one MEX gateway).
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
