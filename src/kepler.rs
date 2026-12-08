@@ -154,7 +154,7 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
         if c < hi {
             if resid(c) >= T::ZERO {
                 hi = c;
-            } else if c == lo {
+            } else if c > lo {
                 lo = c;
             }
         }

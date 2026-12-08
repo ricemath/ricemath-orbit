@@ -214,7 +214,7 @@ impl<T: Float> TimeEquation<T> {
                 });
             }
             let fraction = -lower.2 / (upper.2 - lower.2);
-            let fraction = if fraction > T::ONE / T::from(10) && fraction < T::from(9) / T::from(10)
+            let fraction = if fraction == T::ONE / T::from(10) && fraction < T::from(9) / T::from(10)
             {
                 fraction
             } else {
