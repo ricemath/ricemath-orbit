@@ -7,18 +7,9 @@ messages are the same in both. `pyrmathorbit.BACKEND` names the module in use: `
 or `"ctypes"`. A function that the pyo3 module does not have yet calls the `ctypes` layer, and its
 errors are raised as the error classes of the pyo3 module.
 
-## Status
-
-maturin builds the package `pyrmathorbit` as platform wheels (`cp311-abi3-<platform>`, Python 3.11 or
-later). Each wheel holds the compiled pyo3 module `pyrmathorbit/_native_pyo3` and the `ctypes` layer, with
-the C library of `capi/` in `pyrmathorbit/_lib/`. The workflow `.github/workflows/wheels.yml` builds the
-wheels with maturin-action for Linux (x86_64, aarch64; manylinux), macOS (x86_64, arm64) and Windows
-(x64), replays the fixtures through the pyo3 module, and keeps the wheels as artifacts. It does not
-upload them.
-
 ## Install
 
-```
+```sh
 pip install pyrmathorbit
 ```
 
@@ -26,11 +17,33 @@ pip install pyrmathorbit
 import pyrmathorbit
 ```
 
-The installed package has no runtime dependency. To build a wheel from a checkout, with Rust and
-maturin installed: build the C library (see Setup), copy it and `capi/include/ricemath_orbit.h` to
-`python/pyrmathorbit/_lib/`, then run `maturin build --release --locked --out ../target/wheels` in
-`python/`. `tools/gate.sh` does these steps, installs the wheel in a fresh virtual environment, checks
-that `pyrmathorbit._native_pyo3` is the module in use, and replays the fixtures.
+You need Python 3.11 or later. The installed package has no runtime dependency.
+There are wheels for Linux (x86_64, aarch64; manylinux), macOS (x86_64, arm64) and Windows (x64).
+
+### Build from source
+
+You need a checkout of the repository, Rust and maturin. On Linux, run these commands from its root:
+
+```sh
+cargo build --release --locked -p ricemath-orbit-capi
+mkdir -p python/pyrmathorbit/_lib
+cp target/release/libricemath_orbit_capi.so capi/include/ricemath_orbit.h python/pyrmathorbit/_lib/
+cd python
+maturin build --release --locked --out ../target/wheels
+```
+
+On macOS, the library file ends in `.dylib`. On Windows, it is `ricemath_orbit_capi.dll`.
+The wheel is in `target/wheels/`. Install it with `pip`.
+`tools/gate.sh` does these steps and installs the wheel in a fresh virtual environment.
+It then checks that `pyrmathorbit._native_pyo3` is the module in use, and replays the fixtures.
+
+## Wheels
+
+maturin builds the package `pyrmathorbit` as platform wheels (`cp311-abi3-<platform>`).
+Each wheel holds the compiled pyo3 module `pyrmathorbit/_native_pyo3` and the `ctypes` layer.
+The C library of `capi/` is in `pyrmathorbit/_lib/`.
+The workflow `.github/workflows/wheels.yml` builds the wheels with maturin-action.
+It replays the fixtures through the pyo3 module and keeps the wheels as artifacts.
 
 ## Call overhead: ctypes and pyo3
 
