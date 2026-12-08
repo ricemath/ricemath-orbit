@@ -20,6 +20,10 @@ There are wheels for these platforms:
 
 A wheel has no runtime dependency.
 
+See also [Install](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-install.md),
+[Wheels](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-wheels.md) and
+[Python notes](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example calculates a Hohmann transfer from a radius of 7000 km to a radius of 42164 km.
