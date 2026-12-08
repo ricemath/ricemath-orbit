@@ -212,7 +212,7 @@ pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
     }
     let resid = |x: T| mean_from_hyperbolic(x, e).map_or(T::MAX, |v| v - am);
     let lo = (am / e).asinh();
-    let mut hi = (am / (e - T::ONE)).min((small::<T>(6) * am / e).cbrt());
+    let mut hi = (am / (e - T::ONE)).min((small::<T>(6) * am * e).cbrt());
     let b = (T::TWO * am / e).asinh();
     if b < hi && resid(b) >= T::ZERO {
         hi = b;

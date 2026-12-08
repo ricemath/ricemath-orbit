@@ -1,83 +1,70 @@
 //! temporary probe
-#![allow(trivial_numeric_casts)]
-use ricemath_orbit::lambert::{lambert, lambert_min_energy, lambert_multi, lambert_parabolic_time};
-use ricemath_orbit::{Direction, eccentric_from_mean, hyperbolic_from_mean};
+#![allow(trivial_numeric_casts, clippy::all)]
 use ricemath_orbit::kepler::time_of_flight;
+use ricemath_orbit::lambert::{lambert, lambert_parabolic_time};
+use ricemath_orbit::{Direction, hyperbolic_from_mean};
 
-macro_rules! probe {
-    ($name:ident, $t:ty, $exp:expr, $eps:expr) => {
-        #[test]
-        fn $name() {
-            let show = |r: Result<$t, ricemath_orbit::Error>| match r {
-                Ok(v) => format!("{:x}", v.to_bits()),
-                Err(e) => format!("E{}", format!("{e:?}").replace(' ', "_")),
-            };
-            let pi = std::f64::consts::PI as $t;
-            let mut mags: Vec<$t> = Vec::new();
-            for k in -$exp..$exp {
-                for f in [1.0, 1.7, 3.1, 6.0] {
-                    mags.push((f as $t) * (10.0 as $t).powi(k));
-                }
+fn ulp(a: f32, b: f64) -> u32 {
+    (a.to_bits() as i64 - (b as f32).to_bits() as i64).unsigned_abs().min(999) as u32
+}
+fn w(v: [f32; 3]) -> [f64; 3] {
+    v.map(f64::from)
+}
+fn both(r1: [f32; 3], r2: [f32; 3], t: f32, d: Direction) -> Option<u32> {
+    let a = lambert(r1, r2, t, 1.0, d).ok()?;
+    let b = lambert(w(r1), w(r2), f64::from(t), 1.0, d).ok()?;
+    Some((0..3).map(|k| ulp(a.v1[k], b.v1[k]) + ulp(a.v2[k], b.v2[k])).sum())
+}
+
+#[test]
+fn probe32() {
+    let mut s = 12345_u64;
+    let mut rnd = move |n: u64| {
+        s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((s >> 33) % n) as i64
+    };
+    for i in 0..40000 {
+        let r2: [f32; 3] = [(rnd(33) - 16) as f32 / 8.0, (rnd(33) - 16) as f32 / 8.0, 0.0];
+        let t = (1 + rnd(256)) as f32 / 32.0;
+        for d in [Direction::Prograde, Direction::Retrograde] {
+            if let Some(e) = both([1.0, 0.0, 0.0], r2, t, d) {
+                println!("P ll {}_{}_{t}_{d:?} {e}", r2[0], r2[1]);
             }
-            for k in 1..64 {
-                mags.push(k as $t * pi / 64.0);
-            }
-            let es: [$t; 12] = [$eps, 1e-6, 0.01, 0.2, 0.5, 0.8, 0.9, 0.97, 0.999, 1.0 - 1e-5, 1.0 - 4.0 * $eps, 1.0 - $eps];
-            for &e in &es {
-                for &m in &mags {
-                    println!("P ke e{e:e}_m{m:e} {}", show(eccentric_from_mean(m, e)));
-                }
-            }
-            let hs: [$t; 11] = [1.0 + $eps, 1.0 + 4.0 * $eps, 1.0001, 1.01, 1.5, 2.0, 3.0, 10.0, 1e3, 1e8, 1e30];
-            for &e in &hs {
-                for &m in &mags {
-                    println!("P kh e{e:e}_m{m:e} {}", show(hyperbolic_from_mean(m, e)));
-                }
-            }
-            for d in [1.0 / 64.0, -1.0 / 64.0, 1.0 / 128.0] {
-                for k in -60..60 {
-                    let nu = k as $t * 0.05;
-                    println!("P np d{d}_nu{k} {}", show(time_of_flight(1.0, 1.0 - d as $t, 0.0, nu, 1.0)));
-                }
-            }
-            let angles: [$t; 14] = [1e-4, 0.01, 0.3, 1.0, 1.5, pi / 2.0, 2.0, 2.5, 3.0, pi - 1e-3, 3.5, 4.5, 3.0 * pi / 2.0, 6.0];
-            let radii: [$t; 5] = [1.0, 0.5, 2.0, 100.0, 1e-3];
-            let tofs: [$t; 22] = [1e-30, 1e-12, 1e-6, 1e-3, 0.03, 0.1, 0.3, 0.7, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0, 13.0, 20.0, 50.0, 100.0, 1e3, 1e6, 1e12, 1e30];
-            let mut geo: Vec<([$t; 3], [$t; 3])> = Vec::new();
-            for &a in &angles {
-                for &r in &radii {
-                    geo.push(([1.0, 0.0, 0.0], [r * a.cos(), r * a.sin(), 0.0]));
-                }
-            }
-            for r in radii {
-                geo.push(([1.0, 0.0, 0.0], [0.0, r, 0.0]));
-                geo.push(([0.0, 1.0, 0.0], [-r, 0.0, 0.0]));
-                geo.push(([1.0, 0.0, 0.0], [0.0, 0.0, r]));
-            }
-            for (i, &(r1, r2)) in geo.iter().enumerate() {
-                for dir in [Direction::Prograde, Direction::Retrograde] {
-                    let pt = lambert_parabolic_time(r1, r2, 1.0, dir);
-                    println!("P lp g{i}{dir:?} {}", show(pt));
-                    println!("P le g{i}{dir:?} {:?}", lambert_min_energy(r1, r2, 1.0, dir).map(|x| format!("{x:?}").replace(' ', "")));
-                    let mut ts = tofs.to_vec();
-                    if let Ok(p) = pt {
-                        ts.extend([p, p * (1.0 + $eps), p * (1.0 - $eps), p * 1.001, p * 0.999]);
-                    }
-                    for (j, &t) in ts.iter().enumerate() {
-                        for (n, right) in [(0, false), (1, false), (1, true), (3, true)] {
-                            let r = lambert_multi(r1, r2, t, 1.0, dir, n, right);
-                            let s = match r {
-                                Ok(l) => l.v1.iter().chain(l.v2.iter()).map(|v| format!("{:x},", v.to_bits())).collect::<String>(),
-                                Err(e) => format!("E{}", format!("{e:?}").replace(' ', "_")),
-                            };
-                            println!("P ll g{i}{dir:?}_t{j}_n{n}{right} {s}");
-                        }
-                    }
-                    let _ = lambert(r1, r2, 1.0, 1.0, dir);
+            if i < 3000 {
+                let r1: [f32; 3] = [(1 + rnd(32)) as f32 / 8.0, 0.0, 0.0];
+                let r2: [f32; 3] = [0.0, (1 + rnd(64)) as f32 / 8.0, 0.0];
+                if let (Ok(a), Ok(b)) = (lambert_parabolic_time(r1, r2, 1.0, d), lambert_parabolic_time(w(r1), w(r2), 1.0, d)) {
+                    println!("P lp {}_{}_{d:?} {}", r1[0], r2[1], ulp(a, b));
                 }
             }
         }
-    };
+    }
+    let y0 = (3.0_f32.sqrt() / 2.0).to_bits();
+    for k in [1.0_f32, 0.5, 2.0, 4.0] {
+        for dy in 0..40 {
+            let r2 = [-0.5 * k, f32::from_bits(y0 + dy - 20) * k, 0.0];
+            for j in 1..40 {
+                let t = j as f32 / 4.0;
+                if let Some(e) = both([1.0, 0.0, 0.0], r2, t, Direction::Prograde) {
+                    println!("P lh {k}_{}_{t} {e}", r2[1].to_bits());
+                }
+            }
+        }
+    }
+    for e in [1.0_f32 + f32::EPSILON, 1.0 + 1.0 / 1024.0, 1.0 + 1.0 / 64.0, 1.125] {
+        for j in 1..400 {
+            let m = j as f32 / 256.0;
+            if let (Ok(a), Ok(b)) = (hyperbolic_from_mean(m, e), hyperbolic_from_mean(f64::from(m), f64::from(e))) {
+                println!("P kh {e}_{m} {}", ulp(a, b));
+            }
+        }
+    }
+    for e in [63.0_f32 / 64.0, 65.0 / 64.0] {
+        for j in 1..40 {
+            let nu = j as f32 / 32.0;
+            if let (Ok(a), Ok(b)) = (time_of_flight(1.0, e, 0.0, nu, 1.0), time_of_flight(1.0, f64::from(e), 0.0, f64::from(nu), 1.0)) {
+                println!("P np {e}_{nu} {}", ulp(a, b));
+            }
+        }
+    }
 }
-probe!(probe64, f64, 300, f64::EPSILON);
-probe!(probe32, f32, 38, f32::EPSILON);
