@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-orbit-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-orbit",
 ]
 
 [[package]]
 name = "ricemath-orbit-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-orbit",
  "ricemath-orbit-capi",

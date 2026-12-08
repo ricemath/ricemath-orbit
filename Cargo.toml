@@ -18,6 +18,9 @@ include = [
     "/docs/guide/**", "/docs/sverif/report.md", "/docs/sverif/followups.md", "/spec/**",
     "/python/tests/test_replay.py", "/capi/tests/replay.rs", "/tools/lint/check_fn_docs.py",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_orbit"
 
