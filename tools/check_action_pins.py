@@ -33,7 +33,8 @@ def check_text(name: str, text: str) -> list[str]:
 
 def self_test() -> int:
     """Check the three self-test cases. Return 0 when all behave as expected."""
-    good = "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+    good_pin = "pypa/gh-action-pypi-publish@" + "7245906fb61fa33a13554f9d5fb856fe61758086"
+    good = "      - uses: " + good_pin + " # v1.14.3\n"
     short = "      - uses: actions/checkout@11bd719 # v4.2.2\n"
     bad = "      - uses: " + BAD_PIN + " # v1.14.3\n"
     failures = []
