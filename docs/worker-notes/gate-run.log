@@ -504,3 +504,449 @@ All checks passed!
    Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work)
    Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/capi)
    Compiling ricemath-orbit-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.76s
+     Running unittests src/lib.rs (target/debug/build/ricemath-orbit/1db32607775e6e18/out/ricemath_orbit-1db32607775e6e18)
+
+running 47 tests
+test anomaly::tests::beta_of_the_circle ... ok
+test anomaly::tests::circle_is_the_identity ... ok
+test anomaly::tests::domains ... ok
+test anomaly::tests::relative_accuracy_near_the_parabola ... ok
+test anomaly::tests::round_trips_keep_the_turns ... ok
+test error::tests::checks ... ok
+test anomaly::tests::series_join_the_closed_forms ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::inverse_and_hyperbolic_functions_use_libm ... ok
+test float::tests::libm_functions_are_used ... ok
+test kepler::boundary_tests::series_ratio_of_exactly_one_sixteenth_is_accepted ... ok
+test kepler::tests::newton_step_above_the_bracket_becomes_the_midpoint ... ok
+test kepler::tests::newton_step_below_the_bracket_becomes_the_midpoint ... ok
+test kepler::tests::newton_step_inside_the_bracket_is_taken_and_ends_on_a_zero ... ok
+test lambert::boundary_tests::time_at_psi_of_minus_one_uses_the_stumpff_form ... ok
+test lambert::mutation_tests::equal_endpoint_residuals_choose_the_upper_coordinate ... ok
+test lambert::mutation_tests::exact_parabolic_time_does_not_select_short_coordinate ... ok
+test lambert::mutation_tests::high_revolution_limb_has_a_positive_minimum ... ok
+test lambert::mutation_tests::slope_matches_independent_difference ... ok
+test lambert::mutation_tests::unrepresentable_intervals_report_the_guard ... ok
+test lambert::mutation_tests::zero_a_uses_the_regular_coordinate ... ok
+test propagate::tests::in_bracket_edges_order_and_non_finite ... ok
+test propagate::tests::newton_on_a_straight_line_finds_the_root ... ok
+test lambert::boundary_tests::zero_a_gives_the_bits_of_a_vanishing_positive_a ... ok
+test propagate::tests::open_bracket_first_guess_is_target_over_r0 ... ok
+test propagate::tests::open_bracket_zero_guess_is_an_error ... ok
+test propagate::tests::residual_needs_both_values_finite ... ok
+test propagate::tests::same_sign_needs_both_strict ... ok
+test lambert::mutation_tests::minimum_time_is_included_on_both_branches ... ok
+test propagate::tests::scale_that_is_not_finite_names_its_cause ... ok
+test propagate::tests::within_ulps_bracket_boundary ... ok
+test propagate::tests::within_ulps_step_boundary ... ok
+test propagate::tests::newton_takes_the_exact_newton_point ... ok
+test lambert::mutation_tests::singular_endpoints_are_never_returned ... ok
+test stumpff::tests::c3_large_corrects_a_shifted_root ... ok
+test lambert::mutation_tests::zero_revolution_resolves_known_time_samples ... ok
+test stumpff::tests::identity_and_large_negative_psi ... ok
+test stumpff::tests::c3_large_neighbours_have_the_exp_ratio ... ok
+test stumpff::tests::values_at_zero_and_series_join ... ok
+test tests::version_is_set ... ok
+test types::tests::types_are_plain_data ... ok
+test vector::tests::arithmetic ... ok
+test vector::tests::norm_scales ... ok
+test propagate::tests::newton_reaches_the_root_of_cubic_and_exponential_f ... ok
+test stumpff::tests::c3_large_is_within_a_few_ulps_of_the_oracle ... ok
+test lambert::mutation_tests::resolved_multi_bracket_returns_the_smaller_residual_end ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/anomaly.rs (target/debug/build/ricemath-orbit/6294938f97b2a61e/out/anomaly-6294938f97b2a61e)
+
+running 6 tests
+test elliptic_round_trips ... ok
+test f32_agrees_with_f64 ... ok
+test hyperbolic_relations ... ok
+test mean_anomaly_rises ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/classical.rs (target/debug/build/ricemath-orbit/feb3f7c2e44ff36d/out/classical-feb3f7c2e44ff36d)
+
+running 6 tests
+test asymptote_and_radial_orbits_have_no_value ... ok
+test circular_equatorial_and_retrograde ... ok
+test f32_agrees_with_f64 ... ok
+test round_trips_and_energy ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/conic_point.rs (target/debug/build/ricemath-orbit/d80832d5882a7588/out/conic_point-d80832d5882a7588)
+
+running 2 tests
+test properties_both_precisions ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/delaunay.rs (target/debug/build/ricemath-orbit/7743709296311354/out/delaunay-7743709296311354)
+
+running 5 tests
+test circular_actions ... ok
+test domain_checks_f32 ... ok
+test domain_checks_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-orbit/093f931b9c374b3c/out/doc_examples-093f931b9c374b3c)
+
+running 12 tests
+test compute_orbit_transfer_maneuvers_block_1 ... ok
+test compute_j2_rates_and_sun_synchronous_inclination_block_1 ... ok
+test compute_stumpff_functions_block_1 ... ok
+test convert_orbital_elements_block_1 ... ok
+test propagate_orbit_with_universal_variables_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test readme_rust_blocks_match_runnable_tests ... ok
+test solve_lambert_transfer_block_1 ... ok
+test solve_kepler_and_barker_equations_block_1 ... ok
+test readme_has_ordered_sections_and_complete_function_index ... ok
+test guide_rust_blocks_match_runnable_tests ... ok
+test guide_links_resolve_and_index_covers_readme_tasks ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/equinoctial.rs (target/debug/build/ricemath-orbit/d367e886f44e7297/out/equinoctial-d367e886f44e7297)
+
+running 11 tests
+test circular_equatorial_and_domain_rules ... ok
+test classical_round_trips ... ok
+test state_round_trips_and_precision ... ok
+test state32 ... ok
+test equinoctial64 ... ok
+test to_classical32 ... ok
+test to_classical64 ... ok
+test from_classical64 ... ok
+test state64 ... ok
+test from_classical32 ... ok
+test equinoctial32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/equinoctial_longitude.rs (target/debug/build/ricemath-orbit/39c8d3c2b2ee71a9/out/equinoctial_longitude-39c8d3c2b2ee71a9)
+
+running 3 tests
+test circular_turns_extreme_angles_and_input_order ... ok
+test inverse_equation_and_classical_agreement ... ok
+test replay_both_float_types ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-orbit/3523c12b70605f34/out/fixtures-3523c12b70605f34)
+
+running 3 tests
+test the_hard_cases_have_rows ... ok
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-orbit/621c074299cac2ac/out/fn_docs-621c074299cac2ac)
+
+running 4 tests
+test given_the_crate_when_linted_from_another_directory_then_it_passes ... ok
+test given_non_items_and_fenced_headings_when_checked_then_they_do_not_satisfy_docs ... ok
+test given_documented_functions_when_checked_then_attributes_and_multiline_results_work ... ok
+test given_missing_sections_when_checked_then_each_is_reported ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/j2.rs (target/debug/build/ricemath-orbit/cda9163ace538764/out/j2-cda9163ace538764)
+
+running 7 tests
+test critical_inclination ... ok
+test nodal_rate_sign ... ok
+test rates_double_with_j2 ... ok
+test rejected_inputs ... ok
+test sun_synchronous_round_trip ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/j2_periods.rs (target/debug/build/ricemath-orbit/28a206ef56d1ed1f/out/j2_periods-28a206ef56d1ed1f)
+
+running 4 tests
+test sun_synchronous_round_trip ... ok
+test zero_j2_gives_the_kepler_period ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/j2_propagation.rs (target/debug/build/ricemath-orbit/52887aabbb8642cc/out/j2_propagation-52887aabbb8642cc)
+
+running 1 test
+test given_oracles_when_replayed_then_all_bounds_errors_and_properties_hold ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/kepler.rs (target/debug/build/ricemath-orbit/7226073f8840bb9b/out/kepler-7226073f8840bb9b)
+
+running 8 tests
+test elliptic_odd_and_bounded ... ok
+test elliptic_round_trips ... ok
+test error_cases ... ok
+test hyperbolic_round_trips ... ok
+test parabolic_round_trip ... ok
+test true_from_mean_dispatch ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/lambert.rs (target/debug/build/ricemath-orbit/f183a43bb6783fb5/out/lambert-f183a43bb6783fb5)
+
+running 7 tests
+test invalid_and_collinear_inputs ... ok
+test quarter_circle_and_long_way ... ok
+test angular_momentum_and_energy ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f32 ... ok
+test propagation_through_cancellation_cases ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/lambert_bounds.rs (target/debug/build/ricemath-orbit/c1795f9fd997a7de/out/lambert_bounds-c1795f9fd997a7de)
+
+running 1 test
+test replay_both_precisions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/lambert_multi.rs (target/debug/build/ricemath-orbit/06fd00ab733be576/out/lambert_multi-06fd00ab733be576)
+
+running 4 tests
+test invalid_inputs_and_unrepresentable_revolutions ... ok
+test zero_revolutions_preserve_bits ... ok
+test fixture_replay_f32 ... ok
+test fixture_replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/maneuver.rs (target/debug/build/ricemath-orbit/169d7dd4aad9551e/out/maneuver-169d7dd4aad9551e)
+
+running 8 tests
+test bad_inputs ... ok
+test bielliptic_with_rb_at_r2_is_hohmann ... ok
+test equal_orbit_burns_are_zero ... ok
+test combined_plane_change_bounds ... ok
+test reversed_transfer_negates_burns ... ok
+test unknown_field_is_no_value ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/mutants_10_equinoctial_propagate.rs (target/debug/build/ricemath-orbit/2474cfb07de44913/out/mutants_10_equinoctial_propagate-2474cfb07de44913)
+
+running 5 tests
+test apoapsis_true_anomaly_is_plus_pi ... ok
+test apsidal_period_with_no_rotation_names_the_reason ... ok
+test classical_to_state_rejects_an_overflowed_position ... ok
+test delaunay_big_g_zero_is_invalid ... ok
+test nodal_period_with_a_zero_rate_names_the_reason ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_lambert.rs (target/debug/build/ricemath-orbit/65974f15b66e7076/out/mutants_1_lambert-65974f15b66e7076)
+
+running 10 tests
+test invalid_inputs_are_rejected_in_order ... ok
+test quarter_circle_has_unit_speed_in_both_directions ... ok
+test multi_revolution_time_below_the_minimum_is_no_value ... ok
+test multi_revolution_branches_differ_and_are_found ... ok
+test units_scale_through_mu ... ok
+test bounds_satisfy_lambert_and_euler_laws ... ok
+test every_pair_has_a_solution_at_a_mid_range_time ... ok
+test hyperbolic_short_and_huge_times_resolve ... ok
+test single_revolution_free_transfers_reach_their_target ... ok
+test multi_revolution_roots_reach_their_target_on_both_branches ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_3_lambert.rs (target/debug/build/ricemath-orbit/e860e108c014bd61/out/mutants_3_lambert-e860e108c014bd61)
+
+running 3 tests
+test quarter_circle_in_vertical_plane ... ok
+test circular_orbits_f32 ... ok
+test circular_orbits_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_4_kepler.rs (target/debug/build/ricemath-orbit/44e72211c0d0da3d/out/mutants_4_kepler-44e72211c0d0da3d)
+
+running 6 tests
+test conic_functions_reject_negative_and_infinite_e_with_their_own_message ... ok
+test hyperbolic_root_satisfies_its_equation_near_e_one ... ok
+test time_of_flight_between_equal_angles_is_zero_on_an_ellipse ... ok
+test true_at_time_gives_plus_pi_not_minus_pi ... ok
+test true_at_time_wraps_a_circle_after_many_turns ... ok
+test true_from_mean_rejects_negative_and_infinite_e_with_its_own_message ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_lambert.rs (target/debug/build/ricemath-orbit/18f32a51dd1895eb/out/mutants_5_lambert-18f32a51dd1895eb)
+
+running 2 tests
+test right_angle_minimum_energy_axis_is_a_quarter_perimeter ... ok
+test circular_transfers_at_branch_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_propagate_kepler.rs (target/debug/build/ricemath-orbit/a06217d27bf1b8a2/out/mutants_6_propagate_kepler-a06217d27bf1b8a2)
+
+running 8 tests
+test j2_secular_rejects_a_negative_inclination ... ok
+test j2_secular_wraps_a_huge_node_into_one_turn ... ok
+test j2_secular_wraps_two_to_the_52_by_whole_turns_of_the_type ... ok
+test time_of_flight_on_a_circle_is_the_angle ... ok
+test universal_anomaly_of_a_circle_is_the_time ... ok
+test kepler_roots_satisfy_their_equations ... ok
+test free_fall_from_rest_reaches_the_centre_as_an_error ... ok
+test j2_secular_wraps_odd_multiples_of_pi_to_pi ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_7_lambert_kepler.rs (target/debug/build/ricemath-orbit/0a46327058475fe0/out/mutants_7_lambert_kepler-0a46327058475fe0)
+
+running 5 tests
+test eccentric_roots_near_one_half_turn_and_tiny_means ... ok
+test eccentric_roots_meet_the_equation_on_a_grid ... ok
+test hyperbolic_roots_meet_the_equation_on_a_grid ... ok
+test zero_revolution_transfers_reach_the_target ... ok
+test multi_revolution_transfers_reach_the_target ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_8_stumpff_propagate.rs (target/debug/build/ricemath-orbit/865f6c88e8a62719/out/mutants_8_stumpff_propagate-865f6c88e8a62719)
+
+running 2 tests
+test j2_secular_checks_inclination_before_raan ... ok
+test j2_secular_inclination_bounds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_lambert_kepler.rs (target/debug/build/ricemath-orbit/335b3d30238d71e0/out/mutants_9_lambert_kepler-335b3d30238d71e0)
+
+running 7 tests
+test hyperbolic_root_of_a_huge_orbit_converges ... ok
+test hyperbolic_single_precision_root_is_correctly_rounded ... ok
+test elliptic_root_of_a_tiny_mean_anomaly_converges ... ok
+test time_at_the_near_parabolic_limit_uses_the_series ... ok
+test very_long_transfers_converge ... ok
+test lambert_single_precision_velocities_are_correctly_rounded ... ok
+test a_zero_dot_product_gives_the_bits_of_a_vanishing_positive_one ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/phasing.rs (target/debug/build/ricemath-orbit/a8313c9448b499ff/out/phasing-a8313c9448b499ff)
+
+running 3 tests
+test physical_limits ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/propagate.rs (target/debug/build/ricemath-orbit/b65ac2a4eedfa5fd/out/propagate-b65ac2a4eedfa5fd)
+
+running 7 tests
+test dt_zero_is_the_same_bits ... ok
+test rejected_inputs ... ok
+test forward_then_back ... ok
+test energy_and_angular_momentum ... ok
+test time_adds ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-orbit/2ffc5b4bd4d2e00f/out/readme_for_users-2ffc5b4bd4d2e00f)
+
+running 4 tests
+test readme_starts_with_crate_name_and_description ... ok
+test readme_links_each_language_with_a_status ... ok
+test readme_sections_are_in_user_order ... ok
+test readme_has_no_repository_work_text ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-orbit/83827381ecf28fd9/out/replay_guard-83827381ecf28fd9)
+
+running 5 tests
+test the_textbook_stumpff_form_fails ... ok
+test a_wrong_input_name_fails ... ok
+test a_value_for_an_error_row_fails ... ok
+test a_relative_error_of_1e_12_fails ... ok
+test the_textbook_stumpff_c2_form_fails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/stumpff.rs (target/debug/build/ricemath-orbit/626f0c6f82e7d6cd/out/stumpff-626f0c6f82e7d6cd)
+
+running 5 tests
+test branches_join_and_f32_agrees ... ok
+test double_angle_identity ... ok
+test falling_and_positive ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-orbit/ea3f484b5c9df727/out/sverif-ea3f484b5c9df727)
+
+running 40 tests
+test anomaly_round_trip_elliptic ... ok
+test core_c3_f32_finite_range_witness ... ok
+test core_edge_invalid_order_both_precisions ... ok
+test core_maneuver_endpoints_limits_and_units ... ok
+test core_signed_zero_and_subnormal_scalar_inputs ... ok
+test core_classical_equinoctial_and_time_domain_crossings ... ok
+test delaunay_f32_retrograde_inclination_witness ... ignored, SVERIF F6: f32 retrograde delaunay_to_classical returns i above real pi
+test core_vectors_subnormal_to_large_and_signed_zero ... ok
+test core_stumpff_joins_and_precision_overflow ... ok
+test eccentricity_out_of_range_is_invalid_input ... ok
+test core_near_parabolic_time_integral_witness ... ok
+test extension_conic_delaunay_longitude_crossings ... ok
+test core_anomaly_inverse_oddness_turns_and_parabolic_crossing ... ok
+test fresh_element_component_coverage ... ok
+test fresh_component_coverage ... ok
+test fresh_j2_lambert_component_coverage ... ok
+test hohmann_between_equal_radii_costs_nothing ... ok
+test j2_secular_wraps_and_invalid_elements ... ok
+test j2_zero_rate_and_base_crossings ... ok
+test delaunay_fresh_action_identities_and_limits ... ok
+test lambert_multi_crosses_time_minima ... ok
+test lambert_geometry_energy_and_time_limits ... ok
+test nan_input_is_an_error_not_a_value ... ok
+test equinoctial_fresh_round_trips_and_singular_continuity ... ok
+test fresh_points_f32 ... ok
+test binding_replay_audit_names_c_gaps_and_checks_python_inventory ... ok
+test recheck_f1_all_spec_functions_have_fresh_points ... ok
+test recheck_report_and_followups_agree ... ok
+test recheck_f3_function_docs_state_precision_and_provenance ... ok
+test stumpff_at_zero_is_exact ... ok
+test reported_kepler_panic_is_test_only ... ok
+test unit_change_matrix_all_api_families ... ok
+test recheck_f2_c_replay_covers_all_core_functions ... ok
+test zero_angle_plane_change_is_zero_and_pi_is_twice_v ... ok
+test public_function_documentation_audit_is_complete ... ok
+test lambert_multi_zero_revolutions_bit_identical_on_fresh_points ... ok
+test core_propagation_determinant_conservation_and_units ... ok
+test fresh_points_f64 ... ok
+test lambert_multi_endpoints_and_independent_revolution_count ... ok
