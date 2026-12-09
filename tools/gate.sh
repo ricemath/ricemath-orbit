@@ -74,6 +74,10 @@ step "workflow actions are pinned by full commit hash"
   done
 )
 
+step "workflow action pins: full 40-hex shas, no retired publish pin"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "workflow files name no retired macOS runner"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
