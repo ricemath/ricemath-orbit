@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["orbit", "kepler", "lambert", "astrodynamics", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-orbit-rust"
+repository = "https://github.com/ricemath/ricemath-orbit"
 # The crates.io package: the crate and its release files. The second group are files that a test
 # reads (tests/doc_examples.rs, tests/sverif.rs, tests/fn_docs.rs); tools/gate.sh checks the list.
 include = [
