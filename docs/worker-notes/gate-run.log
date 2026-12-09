@@ -2000,3 +2000,458 @@ test_replay.m: 3/3 passed
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: metadata check detects changed parameter text and names its function
+ok 1 - metadata check detects changed parameter text and names its function
+  ---
+  duration_ms: 351.110403
+  type: 'test'
+  ...
+# Subtest: missing descriptions and parameter text identify the function
+ok 2 - missing descriptions and parameter text identify the function
+  ---
+  duration_ms: 297.320719
+  type: 'test'
+  ...
+# Subtest: manifest rejects wrong namespace, missing resource and malformed XML
+ok 3 - manifest rejects wrong namespace, missing resource and malformed XML
+  ---
+  duration_ms: 573.672845
+  type: 'test'
+  ...
+# Subtest: registration map matches all 55 metadata ids and function names
+ok 4 - registration map matches all 55 metadata ids and function names
+  ---
+  duration_ms: 125.31152
+  type: 'test'
+  ...
+# Subtest: build preserves imports and copies every manifest resource
+ok 5 - build preserves imports and copies every manifest resource
+  ---
+  duration_ms: 5631.425918
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 6 - engine requires initialization
+  ---
+  duration_ms: 12.09685
+  type: 'test'
+  ...
+# Subtest: four Excel functions preserve f64 bits at ordinary and boundary inputs
+ok 7 - four Excel functions preserve f64 bits at ordinary and boundary inputs
+  ---
+  duration_ms: 5.570392
+  type: 'test'
+  ...
+# Subtest: invalid input maps to NUM and names the input
+ok 8 - invalid input maps to NUM and names the input
+  ---
+  duration_ms: 1.472324
+  type: 'test'
+  ...
+# Subtest: Orbit errors map by kind and other exceptions pass through
+ok 9 - Orbit errors map by kind and other exceptions pass through
+  ---
+  duration_ms: 1.053473
+  type: 'test'
+  ...
+# Subtest: Office error factory receives the mapped code and message
+ok 10 - Office error factory receives the mapped code and message
+  ---
+  duration_ms: 1.399624
+  type: 'test'
+  ...
+# Subtest: document output equals the example run over RICEMATH_ORBIT_WASM
+ok 11 - document output equals the example run over RICEMATH_ORBIT_WASM
+  ---
+  duration_ms: 698.760082
+  type: 'test'
+  ...
+# Subtest: a changed output line fails with its document line number
+ok 12 - a changed output line fails with its document line number
+  ---
+  duration_ms: 3.989551
+  type: 'test'
+  ...
+# Subtest: document embeds the exact example source
+ok 13 - document embeds the exact example source
+  ---
+  duration_ms: 0.997545
+  type: 'test'
+  ...
+# Subtest: document lists every metadata id with its parameters and Rust function
+ok 14 - document lists every metadata id with its parameters and Rust function
+  ---
+  duration_ms: 11.835072
+  type: 'test'
+  ...
+# Subtest: document covers status, errors, runtime, owner setup and checks
+ok 15 - document covers status, errors, runtime, owner setup and checks
+  ---
+  duration_ms: 1.805118
+  type: 'test'
+  ...
+# Subtest: dot: valid input 1 matches wrapper bits
+ok 16 - dot: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 73.692834
+  type: 'test'
+  ...
+# Subtest: cross: valid input 1 matches wrapper bits
+ok 17 - cross: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 10.165809
+  type: 'test'
+  ...
+# Subtest: norm: valid input 1 matches wrapper bits
+ok 18 - norm: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.905199
+  type: 'test'
+  ...
+# Subtest: classicalToState: valid input 1 matches wrapper bits
+ok 19 - classicalToState: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 24.445324
+  type: 'test'
+  ...
+# Subtest: stateToClassical: valid input 1 matches wrapper bits
+ok 20 - stateToClassical: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 23.676457
+  type: 'test'
+  ...
+# Subtest: classicalToDelaunay: valid input 1 matches wrapper bits
+ok 21 - classicalToDelaunay: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 17.647279
+  type: 'test'
+  ...
+# Subtest: delaunayToClassical: valid input 1 matches wrapper bits
+ok 22 - delaunayToClassical: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 1.069245
+  type: 'test'
+  ...
+# Subtest: flightPathAngle: valid input 1 matches wrapper bits
+ok 23 - flightPathAngle: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.816341
+  type: 'test'
+  ...
+# Subtest: radiusAtTrue: valid input 1 matches wrapper bits
+ok 24 - radiusAtTrue: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.897009
+  type: 'test'
+  ...
+# Subtest: speedAtTrue: valid input 1 matches wrapper bits
+ok 25 - speedAtTrue: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.776743
+  type: 'test'
+  ...
+# Subtest: trueAtRadius: valid input 1 matches wrapper bits
+ok 26 - trueAtRadius: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.553505
+  type: 'test'
+  ...
+# Subtest: equinoctialToState: valid input 1 matches wrapper bits
+ok 27 - equinoctialToState: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 16.505874
+  type: 'test'
+  ...
+# Subtest: stateToEquinoctial: valid input 1 matches wrapper bits
+ok 28 - stateToEquinoctial: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 1.049403
+  type: 'test'
+  ...
+# Subtest: classicalToEquinoctial: valid input 1 matches wrapper bits
+ok 29 - classicalToEquinoctial: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.742813
+  type: 'test'
+  ...
+# Subtest: equinoctialToClassical: valid input 1 matches wrapper bits
+ok 30 - equinoctialToClassical: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 2.954375
+  type: 'test'
+  ...
+# Subtest: meanLongitudeFromTrue: valid input 1 matches wrapper bits
+ok 31 - meanLongitudeFromTrue: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.547987
+  type: 'test'
+  ...
+# Subtest: eccentricLongitudeFromMean: valid input 1 matches wrapper bits
+ok 32 - eccentricLongitudeFromMean: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.487038
+  type: 'test'
+  ...
+# Subtest: trueLongitudeFromMean: valid input 1 matches wrapper bits
+ok 33 - trueLongitudeFromMean: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.538625
+  type: 'test'
+  ...
+# Subtest: lambert: valid input 1 matches wrapper bits
+ok 34 - lambert: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 1.611039
+  type: 'test'
+  ...
+# Subtest: lambertMulti: valid input 1 matches wrapper bits
+ok 35 - lambertMulti: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 1.842687
+  type: 'test'
+  ...
+# Subtest: lambertMinEnergy: valid input 1 matches wrapper bits
+ok 36 - lambertMinEnergy: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 1.089956
+  type: 'test'
+  ...
+# Subtest: lambertParabolicTime: valid input 1 matches wrapper bits
+ok 37 - lambertParabolicTime: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.604214
+  type: 'test'
+  ...
+# Subtest: universalAnomaly: valid input 1 matches wrapper bits
+ok 38 - universalAnomaly: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.669772
+  type: 'test'
+  ...
+# Subtest: propagate: valid input 1 matches wrapper bits
+ok 39 - propagate: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.76162
+  type: 'test'
+  ...
+# Subtest: propagateJ2Secular: valid input 1 matches wrapper bits
+ok 40 - propagateJ2Secular: valid input 1 matches wrapper bits
+  ---
+  duration_ms: 0.970741
+  type: 'test'
+  ...
+# Subtest: dot: valid input 2 matches wrapper bits
+ok 41 - dot: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.276294
+  type: 'test'
+  ...
+# Subtest: cross: valid input 2 matches wrapper bits
+ok 42 - cross: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.679744
+  type: 'test'
+  ...
+# Subtest: norm: valid input 2 matches wrapper bits
+ok 43 - norm: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.278224
+  type: 'test'
+  ...
+# Subtest: classicalToState: valid input 2 matches wrapper bits
+ok 44 - classicalToState: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.376471
+  type: 'test'
+  ...
+# Subtest: stateToClassical: valid input 2 matches wrapper bits
+ok 45 - stateToClassical: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.42969
+  type: 'test'
+  ...
+# Subtest: classicalToDelaunay: valid input 2 matches wrapper bits
+ok 46 - classicalToDelaunay: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.448951
+  type: 'test'
+  ...
+# Subtest: delaunayToClassical: valid input 2 matches wrapper bits
+ok 47 - delaunayToClassical: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.732059
+  type: 'test'
+  ...
+# Subtest: flightPathAngle: valid input 2 matches wrapper bits
+ok 48 - flightPathAngle: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 1.522974
+  type: 'test'
+  ...
+# Subtest: radiusAtTrue: valid input 2 matches wrapper bits
+ok 49 - radiusAtTrue: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.31138
+  type: 'test'
+  ...
+# Subtest: speedAtTrue: valid input 2 matches wrapper bits
+ok 50 - speedAtTrue: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.27721
+  type: 'test'
+  ...
+# Subtest: trueAtRadius: valid input 2 matches wrapper bits
+ok 51 - trueAtRadius: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.283938
+  type: 'test'
+  ...
+# Subtest: equinoctialToState: valid input 2 matches wrapper bits
+ok 52 - equinoctialToState: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.515637
+  type: 'test'
+  ...
+# Subtest: stateToEquinoctial: valid input 2 matches wrapper bits
+ok 53 - stateToEquinoctial: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.4845
+  type: 'test'
+  ...
+# Subtest: classicalToEquinoctial: valid input 2 matches wrapper bits
+ok 54 - classicalToEquinoctial: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.424975
+  type: 'test'
+  ...
+# Subtest: equinoctialToClassical: valid input 2 matches wrapper bits
+ok 55 - equinoctialToClassical: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.441293
+  type: 'test'
+  ...
+# Subtest: meanLongitudeFromTrue: valid input 2 matches wrapper bits
+ok 56 - meanLongitudeFromTrue: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.276393
+  type: 'test'
+  ...
+# Subtest: eccentricLongitudeFromMean: valid input 2 matches wrapper bits
+ok 57 - eccentricLongitudeFromMean: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.250376
+  type: 'test'
+  ...
+# Subtest: trueLongitudeFromMean: valid input 2 matches wrapper bits
+ok 58 - trueLongitudeFromMean: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.331254
+  type: 'test'
+  ...
+# Subtest: lambert: valid input 2 matches wrapper bits
+ok 59 - lambert: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.790888
+  type: 'test'
+  ...
+# Subtest: lambertMulti: valid input 2 matches wrapper bits
+ok 60 - lambertMulti: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.987834
+  type: 'test'
+  ...
+# Subtest: lambertMinEnergy: valid input 2 matches wrapper bits
+ok 61 - lambertMinEnergy: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.359828
+  type: 'test'
+  ...
+# Subtest: lambertParabolicTime: valid input 2 matches wrapper bits
+ok 62 - lambertParabolicTime: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.300088
+  type: 'test'
+  ...
+# Subtest: universalAnomaly: valid input 2 matches wrapper bits
+ok 63 - universalAnomaly: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.531902
+  type: 'test'
+  ...
+# Subtest: propagate: valid input 2 matches wrapper bits
+ok 64 - propagate: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 2.732991
+  type: 'test'
+  ...
+# Subtest: propagateJ2Secular: valid input 2 matches wrapper bits
+ok 65 - propagateJ2Secular: valid input 2 matches wrapper bits
+  ---
+  duration_ms: 0.471364
+  type: 'test'
+  ...
+# Subtest: module errors map to Excel errors
+ok 66 - module errors map to Excel errors
+  ---
+  duration_ms: 5.183697
+  type: 'test'
+  ...
+# Subtest: record ranges and Lambert selectors reject malformed inputs
+ok 67 - record ranges and Lambert selectors reject malformed inputs
+  ---
+  duration_ms: 2.16516
+  type: 'test'
+  ...
+# Subtest: every f64 member has one custom function; a missing binding names its member
+ok 68 - every f64 member has one custom function; a missing binding names its member
+  ---
+  duration_ms: 35.289488
+  type: 'test'
+  ...
+# Subtest: every f64 R line matches native bits or its Excel error
+ok 69 - every f64 R line matches native bits or its Excel error
+  ---
+  duration_ms: 1120.466194
+  type: 'test'
+  ...
+# Replayed 5648 f64 R lines; no unbound members
+# Subtest: phasing validates the u32 count before calling wasm
+ok 70 - phasing validates the u32 count before calling wasm
+  ---
+  duration_ms: 1.874918
+  type: 'test'
+  ...
+# Subtest: ranges flatten row by row, vectors spill as columns and records as rows
+ok 71 - ranges flatten row by row, vectors spill as columns and records as rows
+  ---
+  duration_ms: 2.266221
+  type: 'test'
+  ...
+# Subtest: fresh independent O components meet unchanged f64 core bounds
+ok 72 - fresh independent O components meet unchanged f64 core bounds
+  ---
+  duration_ms: 83.71138
+  type: 'test'
+  ...
+1..72
+# tests 72
+# suites 0
+# pass 72
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7765.312034
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work)
