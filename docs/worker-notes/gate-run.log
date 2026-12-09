@@ -1908,3 +1908,34 @@ pyrmathorbit from /home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e4
     Checking once_cell v1.21.4
     Checking ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work)
    Compiling pyo3-macros v0.30.1
+    Checking pyrmathorbit-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.12s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathorbit-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 22.47s
+........................................................................ [ 29%]
+........................................................................ [ 58%]
+........................................................................ [ 87%]
+...............................                                          [100%]
+247 passed in 0.76s
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Orbit.pm syntax OK
+perl/lib/Math/RiceMath/Orbit.pm pod syntax OK.
+perl/lib/Math/RiceMath/Orbit/Error.pm syntax OK
+perl/lib/Math/RiceMath/Orbit/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Orbit/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Orbit/FFI.pm pod syntax OK.
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
