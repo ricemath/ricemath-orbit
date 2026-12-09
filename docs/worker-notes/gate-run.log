@@ -1648,3 +1648,11 @@ all doctests ran in 0.88s; merged doctests compilation took 0.84s
    Compiling libm v0.2.16
    Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work)
    Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.82s
+
+== C library: C99 smoke test
+310 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
