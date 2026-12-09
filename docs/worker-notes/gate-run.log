@@ -1991,3 +1991,12 @@ Status differences: 0
 test_errors.m: 5/5 passed
 test_part1.m: 4/4 passed
 test_pkg.m: 1/1 passed
+Octave all: 11281 rows, 11281 checked, 0 differences
+Status differences: 0
+test_replay.m: 3/3 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
