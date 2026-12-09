@@ -471,3 +471,36 @@ public function rustdoc sections: ok
 
 == cargo clippy -D warnings
    Compiling libm v0.2.16
+    Checking ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work)
+    Checking ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/capi)
+    Checking ricemath-orbit-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.34s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: ok, self-test, 2 baseline exceptions
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work)
+   Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.53s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/capi/examples/example.c.
+1478 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/capi/tests/smoke.c.
+5577 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work)
+   Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/capi)
+   Compiling ricemath-orbit-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/wasm)
