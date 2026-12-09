@@ -72,7 +72,7 @@ installs and loads the package. The workflow `.github/workflows/npm.yml` publish
 - The argument list limit is 16,777,216 values. An oversized list gives `bad_call` (status 100).
   Memory allocation is also subject to the runtime's available memory.
 - A module panic traps as `WebAssembly.RuntimeError`; it is not an `OrbitError`.
-- The JavaScript package is private and is not published. Use the local wrapper and built module.
+- The npm package `@ricemath/orbit` has no private flag. Do not publish it by hand; the workflow publishes it.
 - Use consistent length and time units and angles in radians, as for the Rust and C APIs.
 
 ## Module ABI
