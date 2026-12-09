@@ -51,6 +51,23 @@ test('package.json: no private key, version of the root Cargo.toml, files list',
   assert.deepEqual(pkg.publishConfig, { access: 'public' });
 });
 
+test('package.json: repository, homepage, bugs and keywords name the root Cargo.toml repository', () => {
+  const cargoText = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repo = cargoText.match(/^repository = "([^"]+)"/m)?.[1];
+  assert.ok(repo, 'root Cargo.toml field repository is missing');
+  assert.equal(pkg.repository?.url, `git+${repo}.git`, 'field repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'field repository.directory must be "wasm/js"');
+  assert.ok(String(pkg.homepage ?? '').startsWith(repo), 'field homepage must start with the Cargo.toml repository');
+  assert.ok(String(pkg.bugs?.url ?? '').startsWith(repo), 'field bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'field keywords must be a non-empty list');
+  assert.ok(pkg.keywords.includes('webassembly') && pkg.keywords.includes('wasm'), 'field keywords must include webassembly and wasm');
+});
+
+test('package.json: repository.url does not name the old repository', () => {
+  assert.equal(String(pkg.repository?.url ?? '').includes('ricemath-orbit-rust'), false,
+    'field repository.url must not name ricemath-orbit-rust');
+});
+
 test('npm pack tarball installs; load() and load(bytes) reproduce a recorded result', async () => {
   run('bash', [join(root, 'wasm', 'build-npm.sh'), '--offline']);
   for (const file of ['orbit.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
@@ -61,6 +78,14 @@ test('npm pack tarball installs; load() and load(bytes) reproduce a recorded res
   try {
     const [packed] = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', work], js));
     assert.deepEqual(packed.files.map(f => f.path).sort(), files, 'tarball lists exactly the files list');
+    const extracted = join(work, 'extracted');
+    mkdirSync(extracted);
+    run('tar', ['-xzf', join(work, packed.filename), '-C', extracted]);
+    for (const f of packed.files) {
+      const content = readFileSync(join(extracted, 'package', f.path));
+      assert.equal(content.includes('ricemath-orbit-rust'), false,
+        `tarball file ${f.path} must not contain the text ricemath-orbit-rust`);
+    }
     const app = join(work, 'app');
     mkdirSync(app);
     writeFileSync(join(app, 'package.json'), '{"name":"orbit-package-test","private":true,"type":"module"}\n');
