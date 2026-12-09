@@ -2460,3 +2460,9 @@ ok 72 - fresh independent O components meet unchanged f64 core bounds
 XLL static library: 11 s
 
 == XLL: cross build with -Werror
+XLL cross build: 17 s
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/excel-xll/src/xll.c.
+71651 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/excel-xll/tests/harness.c.
