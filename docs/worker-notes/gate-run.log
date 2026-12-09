@@ -1548,3 +1548,111 @@ test public_function_documentation_audit_is_complete ... ok
 test recheck_f1_all_spec_functions_have_fresh_points ... ok
 test fresh_points_f64 ... ok
 test lambert_multi_endpoints_and_independent_revolution_count ... ok
+test vectors_every_f32_subnormal_and_f64_subnormal_binades ... ok
+
+test result: ok. 39 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.94s
+
+     Running tests/time_of_flight.rs (target/debug/build/ricemath-orbit/264c1562d11f0034/out/time_of_flight-264c1562d11f0034)
+
+running 3 tests
+test round_trip_and_period_sum ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_orbit
+
+running 56 tests
+test src/anomaly.rs - anomaly::hyperbolic_from_true (line 263) ... ok
+test src/anomaly.rs - anomaly::mean_from_hyperbolic (line 314) ... ok
+test src/anomaly.rs - anomaly::true_from_eccentric (line 84) ... ok
+test src/anomaly.rs - anomaly::true_from_hyperbolic (line 218) ... ok
+test src/classical.rs - classical::classical_to_delaunay (line 288) ... ok
+test src/classical.rs - classical::delaunay_to_classical (line 360) ... ok
+test src/anomaly.rs - anomaly::eccentric_from_true (line 128) ... ok
+test src/classical.rs - classical::flight_path_angle (line 430) ... ok
+test src/classical.rs - classical::radius_at_true (line 458) ... ok
+test src/equinoctial.rs - equinoctial::classical_to_equinoctial (line 255) ... ok
+test src/classical.rs - classical::classical_to_state (line 66) ... ok
+test src/anomaly.rs - anomaly::mean_from_eccentric (line 172) ... ok
+test src/classical.rs - classical::speed_at_true (line 486) ... ok
+test src/classical.rs - classical::true_at_radius (line 515) ... ok
+test src/equinoctial.rs - equinoctial::eccentric_longitude_from_mean (line 410) ... ok
+test src/classical.rs - classical::state_to_classical (line 150) ... ok
+test src/equinoctial.rs - equinoctial::equinoctial_to_classical (line 325) ... ok
+test src/equinoctial.rs - equinoctial::mean_longitude_from_true (line 379) ... ok
+test src/equinoctial.rs - equinoctial::true_longitude_from_mean (line 464) ... ok
+test src/equinoctial.rs - equinoctial::state_to_equinoctial (line 171) ... ok
+test src/j2.rs - j2::sun_synchronous_semi_major_axis (line 290) ... ok
+test src/j2.rs - j2::nodal_period (line 205) ... ok
+test src/j2.rs - j2::sun_synchronous_inclination (line 148) ... ok
+test src/kepler.rs - kepler::eccentric_from_mean (line 125) ... ok
+test src/equinoctial.rs - equinoctial::equinoctial_to_state (line 111) ... ok
+test src/kepler.rs - kepler::hyperbolic_from_mean (line 195) ... ok
+test src/j2.rs - j2::j2_rates (line 88) ... ok
+test src/kepler.rs - kepler::parabolic_mean_from_true (line 292) ... ok
+test src/kepler.rs - kepler::true_from_mean (line 346) ... ok
+test src/kepler.rs - kepler::time_of_flight (line 471) ... ok
+test src/kepler.rs - kepler::true_from_parabolic_mean (line 252) ... ok
+test src/lib.rs - (line 32) ... ok
+test src/j2.rs - j2::apsidal_period (line 248) ... ok
+test src/lambert.rs - lambert::lambert_min_energy (line 484) ... ok
+test src/maneuver.rs - maneuver::departure_delta_v (line 319) ... ok
+test src/kepler.rs - kepler::true_at_time (line 527) ... ok
+test src/maneuver.rs - maneuver::hohmann (line 100) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/lambert.rs - lambert::lambert_multi (line 328) ... ok
+test src/maneuver.rs - maneuver::phasing (line 367) ... ok
+test src/maneuver.rs - maneuver::plane_change (line 232) ... ok
+test src/propagate.rs - propagate::propagate_j2_secular (line 363) ... ok
+test src/maneuver.rs - maneuver::bielliptic (line 165) ... ok
+test src/propagate.rs - propagate::propagate (line 313) ... ok
+test src/maneuver.rs - maneuver::combined_plane_change (line 277) ... ok
+test src/propagate.rs - propagate::universal_anomaly (line 215) ... ok
+test src/stumpff.rs - stumpff::stumpff_c2 (line 68) ... ok
+test src/maneuver.rs - maneuver::rendezvous_phase_angle (line 432) ... ok
+test src/stumpff.rs - stumpff::stumpff_c3 (line 119) ... ok
+test src/vector.rs - vector::scale (line 99) ... ok
+test src/vector.rs - vector::sub (line 63) ... ok
+test src/lambert.rs - lambert::lambert (line 277) ... ok
+test src/vector.rs - vector::norm (line 209) ... ok
+test src/vector.rs - vector::dot (line 134) ... ok
+test src/vector.rs - vector::cross (line 170) ... ok
+test src/vector.rs - vector::add (line 27) ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+all doctests ran in 1.10s; merged doctests compilation took 0.99s
+
+== cargo doc, warnings are errors
+    Checking ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work)
+ Documenting ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work)
+    Checking ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/capi)
+ Documenting ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/capi)
+ Documenting ricemath-orbit-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.38s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/target/doc/ricemath_orbit/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.46s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work)
+   Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.05s
+
+== C library: C99 smoke test
+310 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
