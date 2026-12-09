@@ -149,7 +149,8 @@ It uses `unsafe` only at the C boundary. Status: complete, not yet published. Se
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly build of the Rust crate for JavaScript, with `f64` and `f32` members for Node or a browser.
-Install: `npm install @ricemath/orbit` (Node 22 or later). See [docs/wasm.md](docs/wasm.md).
+Install: `npm install @ricemath/orbit` (Node 22 or later).
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
