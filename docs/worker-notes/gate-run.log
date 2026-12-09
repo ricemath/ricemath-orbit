@@ -500,3 +500,64 @@ All checks passed!
    Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work)
    Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/capi)
    Compiling ricemath-orbit-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 47.47s
+     Running unittests src/lib.rs (target/debug/build/ricemath-orbit/1db32607775e6e18/out/ricemath_orbit-1db32607775e6e18)
+
+running 47 tests
+test anomaly::tests::beta_of_the_circle ... ok
+test anomaly::tests::domains ... ok
+test anomaly::tests::series_join_the_closed_forms ... ok
+test anomaly::tests::round_trips_keep_the_turns ... ok
+test anomaly::tests::relative_accuracy_near_the_parabola ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::inverse_and_hyperbolic_functions_use_libm ... ok
+test error::tests::checks ... ok
+test anomaly::tests::circle_is_the_identity ... ok
+test kepler::boundary_tests::series_ratio_of_exactly_one_sixteenth_is_accepted ... ok
+test kepler::tests::newton_step_below_the_bracket_becomes_the_midpoint ... ok
+test kepler::tests::newton_step_above_the_bracket_becomes_the_midpoint ... ok
+test kepler::tests::newton_step_inside_the_bracket_is_taken_and_ends_on_a_zero ... ok
+test float::tests::libm_functions_are_used ... ok
+test lambert::mutation_tests::equal_endpoint_residuals_choose_the_upper_coordinate ... ok
+test lambert::boundary_tests::time_at_psi_of_minus_one_uses_the_stumpff_form ... ok
+test lambert::mutation_tests::slope_matches_independent_difference ... ok
+test lambert::boundary_tests::zero_a_gives_the_bits_of_a_vanishing_positive_a ... ok
+test lambert::mutation_tests::singular_endpoints_are_never_returned ... ok
+test lambert::mutation_tests::minimum_time_is_included_on_both_branches ... ok
+test lambert::mutation_tests::high_revolution_limb_has_a_positive_minimum ... ok
+test lambert::mutation_tests::zero_a_uses_the_regular_coordinate ... ok
+test lambert::mutation_tests::exact_parabolic_time_does_not_select_short_coordinate ... ok
+test propagate::tests::newton_takes_the_exact_newton_point ... ok
+test lambert::mutation_tests::zero_revolution_resolves_known_time_samples ... ok
+test propagate::tests::open_bracket_first_guess_is_target_over_r0 ... ok
+test propagate::tests::open_bracket_zero_guess_is_an_error ... ok
+test propagate::tests::same_sign_needs_both_strict ... ok
+test propagate::tests::scale_that_is_not_finite_names_its_cause ... ok
+test propagate::tests::within_ulps_bracket_boundary ... ok
+test propagate::tests::within_ulps_step_boundary ... ok
+test propagate::tests::residual_needs_both_values_finite ... ok
+test propagate::tests::in_bracket_edges_order_and_non_finite ... ok
+test lambert::mutation_tests::unrepresentable_intervals_report_the_guard ... ok
+test stumpff::tests::c3_large_corrects_a_shifted_root ... ok
+test propagate::tests::newton_on_a_straight_line_finds_the_root ... ok
+test tests::version_is_set ... ok
+test error::tests::errors_display ... ok
+test propagate::tests::newton_reaches_the_root_of_cubic_and_exponential_f ... ok
+test stumpff::tests::values_at_zero_and_series_join ... ok
+test stumpff::tests::c3_large_neighbours_have_the_exp_ratio ... ok
+test stumpff::tests::identity_and_large_negative_psi ... ok
+test types::tests::types_are_plain_data ... ok
+test vector::tests::norm_scales ... ok
+test vector::tests::arithmetic ... ok
+test stumpff::tests::c3_large_is_within_a_few_ulps_of_the_oracle ... ok
+test lambert::mutation_tests::resolved_multi_bracket_returns_the_smaller_residual_end ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/anomaly.rs (target/debug/build/ricemath-orbit/6294938f97b2a61e/out/anomaly-6294938f97b2a61e)
+
+running 6 tests
+test elliptic_round_trips ... ok
+test f32_agrees_with_f64 ... ok
+test hyperbolic_relations ... ok
+test mean_anomaly_rises ... ok
