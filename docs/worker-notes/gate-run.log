@@ -478,3 +478,25 @@ lint standard v1: ok, self-test, 2 baseline exceptions
     Blocking waiting for file lock on package cache
     Blocking waiting for file lock on package cache
    Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work)
+   Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.23s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/capi/examples/example.c.
+1478 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/capi/tests/smoke.c.
+5577 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work)
+   Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/capi)
+   Compiling ricemath-orbit-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/wasm)
