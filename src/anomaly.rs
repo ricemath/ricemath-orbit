@@ -347,6 +347,14 @@ mod tests {
     }
 
     #[test]
+    fn beta_of_the_circle() {
+        // e = 0: s = 1, so beta = 0 / 2 and 1 - beta = (1 + 1) / 2, both exact.
+        let (b, one_minus_b) = super::beta(0.0_f64);
+        assert_eq!(b, 0.0);
+        assert_eq!(one_minus_b, 1.0);
+    }
+
+    #[test]
     fn circle_is_the_identity() {
         for x in [-7.0_f64, -1.0, 0.0, 0.5, 3.0, 100.0] {
             assert_eq!(

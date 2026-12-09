@@ -171,6 +171,30 @@ mod tests {
     use crate::error::Error;
     use crate::float::Float;
 
+    #[test]
+    fn c3_large_is_within_a_few_ulps_of_the_oracle() {
+        // The oracle rows of the fixture file where sinh(s) overflows: sqrt(-psi) is not exact,
+        // so the Dekker product s * s has a low part that the Veltkamp split must keep.
+        let text = include_str!("../tests/fixtures/values.tsv");
+        let mut rows = 0;
+        for line in text.lines() {
+            // No Vec: this module also builds in no_std mode, so read fields by index.
+            let field = |i: usize| line.split('\t').nth(i);
+            if field(0) != Some("stumpff_c3") || field(11).is_none_or(|v| v == "-") {
+                continue;
+            }
+            let psi: f64 = field(2).unwrap().parse().unwrap();
+            if psi >= 0.0 || Float::sinh(Float::sqrt(-psi)).is_finite() {
+                continue;
+            }
+            let want: f64 = field(11).unwrap().parse().unwrap();
+            let got = c3_large(-psi, Float::sqrt(-psi));
+            assert!(near(got, want, 4.0), "psi {psi}: {got} vs {want}");
+            rows += 1;
+        }
+        assert!(rows > 0, "no overflow row in the fixture");
+    }
+
     fn near(a: f64, b: f64, k: f64) -> bool {
         Float::abs(a - b) <= k * f64::EPSILON * Float::abs(b)
     }
