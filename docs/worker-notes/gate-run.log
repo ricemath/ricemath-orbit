@@ -2466,3 +2466,8 @@ XLL cross build: 17 s
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/excel-xll/src/xll.c.
 71651 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/excel-xll/tests/harness.c.
+146642 warnings generated.
+XLL lint: 36 s
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/target/xll/wine'
