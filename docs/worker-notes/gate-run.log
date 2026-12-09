@@ -1945,3 +1945,41 @@ perl/t/03-part3.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.12s
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/00-dist.t .... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/02-part2.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+-e syntax OK
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=820,  5 wallclock secs ( 0.15 usr  0.03 sys +  4.30 cusr  0.44 csys =  4.92 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 9 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Lint Summary: 9 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4425 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+test_docs.m: 2/2 passed
+Octave errors: 11281 rows, 4 checked, 0 differences
+Status differences: 0
+test_errors.m: 5/5 passed
+test_part1.m: 4/4 passed
+test_pkg.m: 1/1 passed
