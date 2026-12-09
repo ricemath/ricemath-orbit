@@ -1681,3 +1681,8 @@ ok  	github.com/ricemath/ricemath-orbit-rust/go/cgo	0.186s
 ?   	github.com/ricemath/ricemath-orbit-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work)
+   Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116507-ff1f4d0adbd8461d8f7df71070839728/demand-5ae75c1c8a3e470cacecf00f8f04af09-20261208-194642/work/capi)
