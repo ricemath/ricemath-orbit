@@ -26,7 +26,6 @@ TAG_CHECK = re.compile(
     r"npm-v\$\(node -p [\"']require\([\"']\./package\.json[\"']\)\.version[\"']\)"
 )
 ENV_NPM = re.compile(r"^    environment:\s*npm\s*$")
-IF_LINE = re.compile(r"^\s*if:\s*(.*)$")
 TAG_CONDITIONS = (
     "github.event_name == 'push'",
     "github.ref_type == 'tag'",
@@ -146,7 +145,9 @@ jobs:
         working-directory: wasm/js
         run: npm publish --dry-run --access public
   publish:
-    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    if: >-
+      github.event_name == 'push' && github.ref_type == 'tag'
+      && startsWith(github.ref_name, 'npm-v')
     needs: build
     runs-on: ubuntu-24.04
     environment: npm
@@ -160,8 +161,9 @@ jobs:
 """
 
 PUBLISH_IF = (
-    "    if: github.event_name == 'push' && github.ref_type == 'tag' "
-    "&& startsWith(github.ref_name, 'npm-v')\n"
+    "    if: >-\n"
+    "      github.event_name == 'push' && github.ref_type == 'tag'\n"
+    "      && startsWith(github.ref_name, 'npm-v')\n"
 )
 PUBLISH_RUN = "        run: npm publish --provenance --access public"
 CHECKOUT_PIN = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"
