@@ -2471,3 +2471,12 @@ XLL lint: 33 s
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117512-7e0435c78e474f54b3fa135df9b38292/demand-1a50c1c6461c4f9a8418a6aa6e2eae86-20261208-230316/work/target/xll/wine'
+ORBIT.TRUE_FROM_ECCENTRIC(0.25,0.5) = 0.428598352253
+ORBIT.STUMPFF_C2(1) = 0.459697694132
+ORBIT.COMBINED_PLANE_CHANGE(1,2,0.5) = 1.2205202794
+ORBIT.TRUE_FROM_ECCENTRIC(0.25,-1) = #NUM!
+XLL replay: 11281 rows, 5648 f64 calls, 0 unregistered, 0 differences
+XLL: 55 registrations, 0 failures
+XLL wine harness: 42 s
+
+GATE GREEN
