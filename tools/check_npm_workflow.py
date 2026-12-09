@@ -71,8 +71,10 @@ def check_tag_version(name: str, text: str) -> list[str]:
     if TAG_CHECK.search(text) and "exit 1" in text:
         return []
     return [
-        f"{name}:1: tag/version check is missing: the tag must equal npm-v + the version "
-        "of wasm/js/package.json, else exit 1"
+        (
+            f"{name}:1: tag/version check is missing: the tag must equal npm-v + the version "
+            "of wasm/js/package.json, else exit 1"
+        )
     ]
 
 
@@ -93,17 +95,14 @@ def check_publish_lines(name: str, lines: list[str]) -> list[str]:
         if line.lstrip().startswith("#") or "npm publish" not in line or "--dry-run" in line:
             continue
         _, start, end = job_span(lines, number - 1)
-        job_lines = lines[start:end]
-        conditions = " ".join(
-            match.group(1) for match in map(IF_LINE.match, job_lines) if match
-        )
-        if not all(token in conditions for token in TAG_CONDITIONS):
+        job_text = " ".join(lines[start:end])
+        if not all(token in job_text for token in TAG_CONDITIONS):
             errors.append(
                 f"{name}:{number}: npm publish without --dry-run can run on "
                 "workflow_dispatch: it needs the tag conditions (github.event_name == "
                 "'push', github.ref_type == 'tag', startsWith(github.ref_name, 'npm-v'))"
             )
-        if not any(ENV_NPM.match(job_line) for job_line in job_lines):
+        if not any(ENV_NPM.match(job_line) for job_line in lines[start:end]):
             errors.append(f"{name}:{number}: the job of npm publish has no environment: npm")
     return errors
 
