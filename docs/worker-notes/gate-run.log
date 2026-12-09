@@ -1874,3 +1874,14 @@ All checks passed!
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
    Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathorbit-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 28.95s
+📦 Including files matching "pyrmathorbit/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathorbit-0.1.1-cp311-abi3-linux_x86_64.whl
+wheel target/wheels/pyrmathorbit-0.1.1-cp311-abi3-linux_x86_64.whl: 16 files, pyo3 module pyrmathorbit/_native_pyo3.abi3.so, C library in pyrmathorbit/_lib/
+pyrmathorbit from /home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathorbit/__init__.py module in use pyrmathorbit._native_pyo3 /home/kevin/.cache/skybuild-keeper-runs/run-117206-ec5902a8371041d2995461ea6ac53f10/demand-5a24a866dcd846efa022cb371776d5d6-20261208-215950/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathorbit/_native_pyo3.abi3.so
+.............                                                            [100%]
+13 passed in 1.37s
+
+== Python: pyo3 module pyrmathorbit._native_pyo3 (python/pyo3): fmt, clippy, build, tests
