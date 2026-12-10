@@ -3,7 +3,6 @@ package orbit
 import (
 	"errors"
 	"math"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
