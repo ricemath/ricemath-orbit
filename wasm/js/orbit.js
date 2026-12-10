@@ -137,10 +137,11 @@ async function packagedBytes() {
  * @returns {Promise<import('./orbit.js').Orbit>}
  */
 export async function load(given) {
+  /** @type {ArrayBuffer | ArrayBufferView | WebAssembly.Module} */
   const source = given ?? await packagedBytes();
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    source instanceof ArrayBuffer ? source : new Uint8Array(
-      new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
+    ArrayBuffer.isView(source) ? new Uint8Array(
+      new Uint8Array(source.buffer, source.byteOffset, source.byteLength)) : source);
   const instance = await WebAssembly.instantiate(module, {});
   const exports = /** @type {import('./orbit.js').OrbitExports} */ (instance.exports);
   const memory = exports.memory;
