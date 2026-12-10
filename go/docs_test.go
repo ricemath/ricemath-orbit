@@ -15,10 +15,7 @@ import (
 
 func readGoDocument(t *testing.T) string {
 	t.Helper()
-	data, err := repoFile(t, "docs/go.md"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "docs/go.md")
 	return string(data)
 }
 
@@ -150,7 +147,7 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	for _, heading := range []string{
 		"# orbit\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/orbit.svg)](https://pkg.go.dev/ricemath.com/orbit)",
 		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"\n## Versions\n", "\n## Documentation\n", "\n## Lic" + "ence\n",
 	} {
 		index := strings.Index(readme[position:], heading)
 		if index < 0 {
