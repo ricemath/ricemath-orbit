@@ -3,8 +3,6 @@ package orbit
 import (
 	"errors"
 	"math"
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -59,7 +57,7 @@ func supplemental[T Float](t *testing.T, name string, nargs, want int, eval func
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name + suffix + ".tsv"))
+	data, err := repoFile(t, "tests/data/"+name+suffix+".tsv"), error(nil)
 	if err != nil {
 		t.Fatal(err)
 	}

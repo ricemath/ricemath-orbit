@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	orbit "github.com/ricemath/ricemath-orbit-rust/go"
+	orbit "ricemath.com/orbit"
 )
 
 func ExampleTrueFromEccentric() {

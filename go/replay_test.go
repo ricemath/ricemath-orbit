@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-orbit-rust/go/internal/fixture"
+	"ricemath.com/orbit/internal/fixture"
 )
 
 // Replay helper, ported from tests/common/mod.rs. One function runs over all
@@ -155,7 +155,7 @@ func replayRows[T Float](function string, f replayFunc[T]) (replayReport, error)
 	if is32[T]() {
 		name = "values_f32.tsv"
 	}
-	table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+	table, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 	if err != nil {
 		return rep, err
 	}

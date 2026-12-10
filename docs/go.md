@@ -18,13 +18,13 @@ The pure Go package `orbit` ports every public Rust function, uses only the stan
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-orbit-rust/go`; its package name is `orbit`. Since it is not
+Use Go 1.24 or newer. The module path is `ricemath.com/orbit`; its package name is `orbit`. Since it is not
 published, clone this repository and add a local replacement to your application's `go.mod`, adjusting the path to the clone:
 
 ```go
-require github.com/ricemath/ricemath-orbit-rust/go v0.0.0
+require ricemath.com/orbit v0.0.0
 
-replace github.com/ricemath/ricemath-orbit-rust/go => ../ricemath-orbit-rust/go
+replace ricemath.com/orbit => ../ricemath-orbit-rust/go
 ```
 
 ## API
@@ -181,7 +181,7 @@ The five examples use their functions' first good rows in `values.tsv`; the erro
 
 ## Example
 
-These are example bodies from `go/example_test.go`; import `fmt`, `errors`, `math`, and `github.com/ricemath/ricemath-orbit-rust/go`.
+These are example bodies from `go/example_test.go`; import `fmt`, `errors`, `math`, and `ricemath.com/orbit`.
 
 ```go
 nu, err := orbit.TrueFromEccentric(0.0, 0.0)
@@ -211,7 +211,7 @@ error: invalid input eccentric_anomaly: must be finite
 
 ## cgo package
 
-The optional package `orbitcgo` has import path `github.com/ricemath/ricemath-orbit-rust/go/cgo`.
+The optional package `orbitcgo` has import path `ricemath.com/orbit/cgo`.
 Build the Rust static library first, from the repository root:
 
 ```sh
