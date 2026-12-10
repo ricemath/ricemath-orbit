@@ -6,6 +6,7 @@ import (
 	"go/token"
 	"os"
 	"reflect"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -101,6 +102,165 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		name = name[strings.LastIndex(name, ".")+1:]
 		if !strings.Contains(document, "`"+name+"`") {
 			t.Errorf("docs/go.md: missing %s (Rust %s)", name, rustName)
+		}
+	}
+}
+
+// markedExample returns the first docs:start code and its Output lines from example_test.go.
+func markedExample(t *testing.T) (code string, output []string) {
+	t.Helper()
+	text := readGoFolderFile(t, "example_test.go")
+	_, after, found := strings.Cut(text, "// docs:start\n")
+	if !found {
+		t.Fatal("example_test.go: no docs:start")
+	}
+	body, rest, found := strings.Cut(after, "// docs:end")
+	if !found {
+		t.Fatal("example_test.go: no docs:end")
+	}
+	code = strings.TrimSpace(strings.ReplaceAll(body, "\n\t", "\n"))
+	_, rest, found = strings.Cut(rest, "// Output:\n")
+	if !found {
+		t.Fatal("example_test.go: no Output")
+	}
+	for _, line := range strings.Split(rest, "\n") {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "//") {
+			break
+		}
+		output = append(output, strings.TrimSpace(strings.TrimPrefix(line, "//")))
+	}
+	return code, output
+}
+
+func readGoFolderFile(t *testing.T, name string) string {
+	t.Helper()
+	data, err := os.ReadFile(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// Given go/README.md, when it is read, then the sections come in the required order.
+func TestReadmeSectionsInOrder(t *testing.T) {
+	readme := readGoFolderFile(t, "README.md")
+	position := 0
+	for _, heading := range []string{
+		"# orbit\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/orbit.svg)](https://pkg.go.dev/ricemath.com/orbit)",
+		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
+		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+	} {
+		index := strings.Index(readme[position:], heading)
+		if index < 0 {
+			t.Fatalf("README.md: missing or out of order: %q", strings.TrimSpace(heading))
+		}
+		position += index + len(heading)
+	}
+}
+
+// Given go/README.md, when it is checked, then its example and output equal the first marked example.
+func TestReadmeHoldsTheExample(t *testing.T) {
+	readme := readGoFolderFile(t, "README.md")
+	code, output := markedExample(t)
+	_, after, found := strings.Cut(readme, "```go\n")
+	block, _, closed := strings.Cut(after, "\n```")
+	if !found || !closed {
+		t.Fatal("README.md: missing go block")
+	}
+	var kept []string
+	skip := true
+	for _, line := range strings.Split(block, "\n") {
+		if skip {
+			if strings.HasPrefix(line, "func main() {") {
+				skip = false
+			}
+			continue
+		}
+		if line == "}" {
+			break
+		}
+		kept = append(kept, strings.TrimPrefix(line, "\t"))
+	}
+	if got := strings.Join(kept, "\n"); got != code {
+		t.Errorf("README.md: go block body differs from example_test.go:\ngot  %q\nwant %q", got, code)
+	}
+	if !strings.Contains(block, "package main") {
+		t.Error("README.md: go block has no package main")
+	}
+	_, after, found = strings.Cut(readme, "```text\n")
+	text, _, closed := strings.Cut(after, "\n```")
+	if !found || !closed {
+		t.Fatal("README.md: missing text block")
+	}
+	lines := strings.Split(text, "\n")
+	first := strings.Count(readme[:len(readme)-len(after)], "\n") + 1
+	for i, want := range output {
+		if i >= len(lines) {
+			t.Fatalf("README.md:%d: missing output line %q", first+i, want)
+		}
+		if lines[i] != want {
+			t.Errorf("README.md:%d: got %q, want %q", first+i, lines[i], want)
+		}
+	}
+	if len(lines) > len(output) {
+		t.Errorf("README.md:%d: unexpected output line %q", first+len(output), lines[len(output)])
+	}
+}
+
+// Given the three guides, when links are checked, then each is relative to a file in go/ or is https.
+func TestGuideLinks(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, match := range link.FindAllStringSubmatch(readGoFolderFile(t, name), -1) {
+			target := match[1]
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "#") {
+				t.Errorf("%s: bad link %q", name, target)
+				continue
+			}
+			if _, err := os.Stat(strings.SplitN(target, "#", 2)[0]); err != nil {
+				t.Errorf("%s: link %q: %v", name, target, err)
+			}
+		}
+	}
+}
+
+// Given go/CHANGELOG.md, when read, then its top version equals Version and it names the tag form.
+func TestChangelogTopVersion(t *testing.T) {
+	changelog := readGoFolderFile(t, "CHANGELOG.md")
+	found := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(changelog)
+	if found == nil {
+		t.Fatal("CHANGELOG.md: no version heading")
+	}
+	if found[1] != Version {
+		t.Errorf("CHANGELOG.md: top version %q, want %q", found[1], Version)
+	}
+	if !strings.Contains(changelog, "go/v"+Version) {
+		t.Errorf("CHANGELOG.md: missing tag go/v%s", Version)
+	}
+}
+
+// Given the files in go/, when they are read, then none names a replace line for this module.
+func TestNoReplaceLine(t *testing.T) {
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || entry.Name() == "docs_test.go" {
+			continue
+		}
+		text := readGoFolderFile(t, entry.Name())
+		if strings.Contains(text, "github.com/ricemath/ricemath-orbit-rust/go") {
+			t.Errorf("%s: names the old clone path", entry.Name())
+		}
+		for _, line := range strings.Split(text, "\n") {
+			if strings.Contains(line, "replace") && strings.Contains(line, "ricemath.com/orbit") {
+				t.Errorf("%s: replace line %q", entry.Name(), line)
+			}
 		}
 	}
 }
