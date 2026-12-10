@@ -116,14 +116,8 @@ func longitudeReplay[T Float](t *testing.T, file string, text []byte, bits int) 
 
 // TestMeanLongitudeFromTrueReplay replays the three longitude functions.
 func TestMeanLongitudeFromTrueReplay(t *testing.T) {
-	text64, err := repoFile(t, "tests/data/equinoctial_longitude.tsv"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	text32, err := repoFile(t, "tests/data/equinoctial_longitude_f32.tsv"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	text64 := repoFile(t, "tests/data/equinoctial_longitude.tsv")
+	text32 := repoFile(t, "tests/data/equinoctial_longitude_f32.tsv")
 	longitudeReplay[float64](t, "equinoctial_longitude.tsv", text64, 64)
 	longitudeReplay[float32](t, "equinoctial_longitude_f32.tsv", text32, 32)
 }
