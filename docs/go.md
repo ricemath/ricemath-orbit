@@ -1,6 +1,6 @@
 # Go API
 
-The pure Go package `orbit` ports every public Rust function, uses only the standard library, and is not published.
+The pure Go package `orbit` ports every public Rust function, and uses only the standard library.
 
 ## Status
 
@@ -18,14 +18,13 @@ The pure Go package `orbit` ports every public Rust function, uses only the stan
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `ricemath.com/orbit`; its package name is `orbit`. Since it is not
-published, clone this repository and add a local replacement to your application's `go.mod`, adjusting the path to the clone:
+Use Go 1.24 or newer. The module path is `ricemath.com/orbit`; its package name is `orbit`. Install it from the module proxy:
 
-```go
-require ricemath.com/orbit v0.0.0
-
-replace ricemath.com/orbit => ../ricemath-orbit-rust/go
+```sh
+go get ricemath.com/orbit@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md) for more.
 
 ## API
 
