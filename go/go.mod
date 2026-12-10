@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-orbit-rust/go
+module ricemath.com/orbit
 
 go 1.24

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-orbit-rust/go/internal/fixture"
+	"ricemath.com/orbit/internal/fixture"
 )
 
 func classicalEval[T Float](n, f string, a []T) (T, error) {
@@ -55,7 +55,7 @@ func classicalReplay[T Float](t *testing.T) {
 
 func orbitSupplement[T Float](t *testing.T, name string, nargs, want int, eval func(string, string, []T) (T, error)) {
 	suffix := map[bool]string{true: "_f32"}[is32[T]()]
-	table, e := fixture.Read("../tests/data/" + name + suffix + ".tsv")
+	table, e := fixture.Read(repoPath(t, "tests/data/"+name+suffix+".tsv"))
 	if e != nil {
 		t.Fatal(e)
 	}
