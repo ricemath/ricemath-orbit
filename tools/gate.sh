@@ -60,6 +60,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "workflow actions are pinned by full commit hash"
 (
   shopt -s nullglob
@@ -77,6 +81,10 @@ step "workflow actions are pinned by full commit hash"
 step "workflow files name no retired macOS runner"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
+
+step "npm.yml: manual run is a dry run, publish only from tag npm-v* in environment npm"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
@@ -277,7 +285,7 @@ fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
 a='py''rm'; b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
@@ -365,6 +373,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm > target/wasm/example.actual

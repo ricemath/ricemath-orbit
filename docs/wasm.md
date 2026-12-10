@@ -14,7 +14,16 @@ codes and the detail record of the C library `capi/` (see `c-api.md`).
 | 4 | Gate step: types check and fixture replay | done |
 | 5 | This document in full, and the example | done |
 
-## Build
+## Install from npm
+
+```sh
+npm install @ricemath/orbit
+```
+
+Use Node 22 or later. The package is an ES module only. The npm page is https://www.npmjs.com/package/@ricemath/orbit.
+The source is https://github.com/ricemath/ricemath-orbit.
+
+## Build from source
 
 From the repository root, the owner first installs the target if needed:
 
@@ -63,7 +72,7 @@ installs and loads the package. The workflow `.github/workflows/npm.yml` publish
 - The argument list limit is 16,777,216 values. An oversized list gives `bad_call` (status 100).
   Memory allocation is also subject to the runtime's available memory.
 - A module panic traps as `WebAssembly.RuntimeError`; it is not an `OrbitError`.
-- The JavaScript package is private and is not published. Use the local wrapper and built module.
+- The npm package `@ricemath/orbit` has no private flag. Do not publish it by hand; the workflow publishes it.
 - Use consistent length and time units and angles in radians, as for the Rust and C APIs.
 
 ## Module ABI
