@@ -155,7 +155,7 @@ Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `orbit`, standard library only, `float32` and `float64`).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Install: `go get ricemath.com/orbit@latest`. Documentation: https://pkg.go.dev/ricemath.com/orbit and [docs/go.md](docs/go.md).
 
 ### Perl
 
