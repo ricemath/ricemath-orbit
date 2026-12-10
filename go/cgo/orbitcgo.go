@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package orbitcgo
 
@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	orbit "github.com/ricemath/ricemath-orbit-rust/go"
+	orbit "ricemath.com/orbit"
 )
 
 func statusError(code C.int32_t, d *C.rm_orbit_error_detail, names string) error {

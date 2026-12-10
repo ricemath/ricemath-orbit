@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-orbit-rust/go/internal/fixture"
+	"ricemath.com/orbit/internal/fixture"
 )
 
 func lambertPick[T Float](l Lambert[T], field string) T {
@@ -32,7 +32,7 @@ func lambertReplay[T Float](t *testing.T, suffix string) {
 		t.Fatalf("counts %+v", rep)
 	}
 	for _, name := range []string{"lambert_multi", "lambert_bounds"} {
-		table, e := fixture.Read(filepath.Join("..", "tests", "data", name+suffix+".tsv"))
+		table, e := fixture.Read(repoPath(t, "tests/data/"+name+suffix+".tsv"))
 		if e != nil {
 			t.Fatal(e)
 		}

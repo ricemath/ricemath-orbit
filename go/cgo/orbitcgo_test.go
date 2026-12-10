@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package orbitcgo
 
@@ -13,9 +13,9 @@ import (
 	"sync"
 	"testing"
 
-	orbit "github.com/ricemath/ricemath-orbit-rust/go"
+	orbit "ricemath.com/orbit"
 
-	"github.com/ricemath/ricemath-orbit-rust/go/internal/fixture"
+	"ricemath.com/orbit/internal/fixture"
 )
 
 var agreementFunctions = []struct {
@@ -54,7 +54,7 @@ var agreementFunctions = []struct {
 
 func tableFor(t testing.TB, suffix string) *fixture.Table {
 	t.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values" + suffix + ".tsv")
+	table, err := fixture.Read("../testdata/fixtures/values" + suffix + ".tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -303,7 +303,7 @@ func BenchmarkTrueFromEccentricCgo(b *testing.B) { benchTrue(b, TrueFromEccentri
 
 // Given fresh independent O rows, when Go and cgo run, then all exposed components meet the core bounds.
 func TestFreshIndependentO(t *testing.T) {
-	table, err := fixture.Read("../../tests/sverif/generated/fresh_points.tsv")
+	table, err := fixture.Read(repoPath(t, "tests/sverif/generated/fresh_points.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
