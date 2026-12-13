@@ -20,3 +20,4 @@ The rerun uses the final page checker and passes its tests. Cached Rust checks a
 Go lint and race tests pass with the writable cache. The gate is cross-building the Go port before it checks the remaining bindings; no further content changes are needed.
 The git shim produces an invalid tar stream for git archive; the same read-only command through /usr/bin/git produces a valid archive. I will route only archive calls through /usr/bin/git in the gate process, without changing the gate or Git metadata.
 - 2026-12-13T23:24:07Z launcher: no commit for 61 s; 953 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-ddb63253ac754bcfb1bd5e247d04988d.md, tools/check_pages.py, tools/gate.sh.
+The final gate rerun has passed the new page contract, all lint checks, and standard Rust tests again. The only workarounds are process-local cache placement and the read-only archive command.
