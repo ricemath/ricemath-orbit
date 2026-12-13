@@ -9,3 +9,5 @@ The checker fault tests pass; the real check fails because the reference page is
 - 2026-12-13T23:13:51Z launcher: no commit for 60 s; 337 s elapsed. Files changed so far: docs/worker-notes/demand-ddb63253ac754bcfb1bd5e247d04988d.md, tools/check_pages.py, tools/gate.sh.
 The new reference covers all 78 functions and methods and passes API coverage. Both pages use the exact shared constants. Release notes now use the supplied registry dates and avoid unsupported bug-fix claims.
 The first gate run reached Rust clippy after the new page check passed. I corrected the rendezvous result description to match its unwrapped angle and split the checker into small lint-clean functions within 200 lines.
+Exact source discovery confirms 82 entries, correcting my initial count. All nine planned-language sections have anchors and no dates, and all four supplied releases have dated notes. The second gate run is in progress.
+The second gate has passed API/spec checks, Rust clippy and lint checks and is building language interfaces. I added definitions for the remaining technical terms and clarified units for generic float operations.

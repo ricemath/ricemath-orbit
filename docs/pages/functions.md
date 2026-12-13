@@ -83,6 +83,21 @@ Some calculations also estimate the slow effect of a planet's bulge.
 - **Hyperbolic sine, cosine, and tangent:** mathematical functions used for open paths, with inverse functions that recover their arguments.
 - **Natural logarithm:** the inverse of the exponential function with base about 2.71828.
 
+- **Coordinate:** a number that describes a location, direction, or path property.
+- **Reference plane:** the plane from which orbit tilt and crossing angles are measured.
+- **Equatorial:** in the central body's equator plane, here the reference plane.
+- **Mean elements:** orbit coordinates that describe average motion rather than changes within an orbit.
+- **Energy:** a measure of motion and gravity that helps distinguish a bound path from escape.
+- **Lagrange coefficients:** helper numbers that combine the initial position and velocity into a later state.
+- **Trigonometric functions:** functions such as sine and cosine that connect angles to direction components.
+- **Hypotenuse:** the longest side of a right triangle, calculated here from its two perpendicular sides.
+- **Quadrant:** one of four parts of a plane separated by its two axes.
+- **Scalar:** a single number rather than a vector.
+- **Boolean:** a value that is either `true` or `false`.
+- **Denominator:** the number below the division line in a fraction.
+- **Reciprocal:** one divided by a number.
+- **Pole:** an input location where a mathematical function grows without bound.
+
 ## Units and shared input types
 
 Choose one length unit `L` and one time unit `t` for a call.
@@ -142,7 +157,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### mean_from_eccentric
 
-**In plain words:** Turns an oval path location into a clock-like coordinate. Use it to connect that location to time.
+**In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
 
 **Inputs:**
 
@@ -187,7 +202,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### mean_from_hyperbolic
 
-**In plain words:** Turns a location on an open escape path into a clock-like coordinate. Use it to connect that location to time.
+**In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
 
 **Inputs:**
 
@@ -204,7 +219,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### eccentric_from_mean
 
-**In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a clock-like coordinate.
+**In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
 
 **Inputs:**
 
@@ -248,7 +263,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### parabolic_mean_from_true
 
-**In plain words:** Finds the clock-like coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+**In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
 
 **Inputs:**
 
@@ -262,7 +277,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### true_from_mean
 
-**In plain words:** Tells you the direction to a body from its clock-like coordinate. Use it when the path can be closed or open.
+**In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
 
 **Inputs:**
 
@@ -429,7 +444,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### classical_to_equinoctial
 
-**In plain words:** Changes a size-and-angle description into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+**In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
 
 **Inputs:**
 
@@ -558,7 +573,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### mean_longitude_from_true
 
-**In plain words:** Turns a current path direction into a clock-like longitude. Use it to connect an equinoctial position to time.
+**In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
 
 **Inputs:**
 
@@ -573,7 +588,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### eccentric_longitude_from_mean
 
-**In plain words:** Finds the helper-circle longitude from a clock-like longitude. Use it as an intermediate step in an equinoctial position calculation.
+**In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
 
 **Inputs:**
 
@@ -588,7 +603,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### true_longitude_from_mean
 
-**In plain words:** Finds the current path direction from a clock-like longitude. Use it to recover position in an equinoctial orbit calculation.
+**In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
 
 **Inputs:**
 
@@ -891,7 +906,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### stumpff_c2
 
-**In plain words:** Calculates a helper value for a time-and-position calculation that works for open and closed paths. Use it when you implement a universal-variable calculation.
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
 
 **Inputs:**
 
@@ -905,7 +920,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 ### stumpff_c3
 
-**In plain words:** Calculates a helper value for a time-and-position calculation that works for open and closed paths. Use it when you implement a universal-variable calculation.
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
 
 **Inputs:**
 
@@ -1016,7 +1031,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 
 **Result:** The same value as `f64`.
 
@@ -1030,7 +1045,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 
 **Result:** The absolute value, in the input unit.
 
@@ -1044,7 +1059,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 - `other`: any float value in the same unit as `self`.
 
 **Result:** The smaller value; `other` is returned when comparison is false, including a NaN input.
@@ -1059,7 +1074,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 - `other`: any float value in the same unit as `self`.
 
 **Result:** The larger value; `other` is returned when comparison is false, including a NaN input.
@@ -1074,7 +1089,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 - `sign`: any float value; only its sign is used, so its unit does not matter.
 
 **Result:** The magnitude of `self` with the sign of `sign`, in the unit of `self`.
@@ -1089,7 +1104,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 
 **Result:** The nearest integer-valued float; halfway values round away from zero.
 
@@ -1103,7 +1118,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: nonnegative for a real result; no input check is made.
+- `self`: nonnegative for a real result; any physical unit is accepted, and no input check is made.
 
 **Result:** The square root; its unit is the square root of the input unit.
 
@@ -1117,7 +1132,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 
 **Result:** The real cube root; its unit is the cube root of the input unit.
 
@@ -1131,7 +1146,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 - `other`: any float value in the same unit as `self`.
 
 **Result:** The nonnegative hypotenuse in the input unit.
@@ -1371,7 +1386,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 
 **Result:** A Boolean, true only for NaN; no physical unit.
 
@@ -1385,7 +1400,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: any float value; no input check is made.
+- `self`: any float value; any physical unit is accepted, and no input check is made.
 
 **Result:** A Boolean, true for finite numbers; no physical unit.
 
