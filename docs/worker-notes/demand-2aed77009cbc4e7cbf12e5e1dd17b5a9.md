@@ -1,0 +1,3 @@
+- Plan: generate README.md sections for every public fn (check_pages needs all) from docs/pages/functions.md with a script kept in target/ (not committed).
+- Examples: README rust blocks use println!; tests/doc_examples.rs runs each block verbatim with a println shadow and compares with the following text block.
+- Then update tests/readme_for_users.rs, PROVENANCE.md (citation table), run tools/gate.sh.
