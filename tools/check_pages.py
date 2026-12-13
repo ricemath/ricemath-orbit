@@ -38,9 +38,10 @@ BANNED = (
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
-def normalize(name: str) -> str:
+def normalize(name: str, *, go: bool = False) -> str:
     """Compare Rust, camelCase and PascalCase names."""
-    return name.replace("_", "").lower()
+    key = name.replace("_", "").lower()
+    return key.removeprefix("new") if go else key
 
 
 def sections(text: str) -> list[tuple[str, str]]:
@@ -80,7 +81,7 @@ def page_faults(text: str, *, special: bool) -> list[str]:
     if not special and "## Release notes" not in text.splitlines():
         faults.append("missing Release notes section")
     technical = re.split(r"(?m)^## Technical notes\s*$", text)
-    if len(technical) > 1 and re.search(r"(?m)^## ", technical[-1]):
+    if len(technical) > 2 or (len(technical) == 2 and re.search(r"(?m)^## ", technical[-1])):
         faults.append("Technical notes must be the last section")
     faults.extend(f"banned text: {b}" for b in BANNED if b.lower() in technical[0].lower())
     return faults
@@ -90,11 +91,10 @@ def function_faults(name: str, text: str, canonical: dict[str, str],
                     required: set[str], *, reference: bool) -> list[str]:
     """Match function sections and explicitly named omissions."""
     faults, found = [], {}
+    go = name.startswith("go/") or name == "docs/go.md"
     for heading, body in sections(text.split("## Technical notes", 1)[0]):
         token = re.split(r"[\s(]", heading.strip("` "), maxsplit=1)[0].strip("`")
-        key = normalize(token)
-        if name.startswith("go/") and key.startswith("new"):
-            key = key[3:]
+        key = normalize(token, go=go)
         if key not in canonical:
             continue
         if key in found:
@@ -104,7 +104,7 @@ def function_faults(name: str, text: str, canonical: dict[str, str],
             faults.append(f"{token}: missing or changed In plain words paragraph")
         if reference:
             faults.extend(f"{token}: missing {f}" for f in FIELDS if f"**{f}:**" not in body)
-    omitted = {normalize(t.strip("`"))
+    omitted = {normalize(t.strip("`"), go=go)
                for line in re.findall(r"(?m)^Not in this language: (.+)$", text)
                for t in re.split(r"[,\s]+", line.strip())}
     faults.extend(f"unknown omission: {k}" for k in omitted - canonical.keys())
@@ -172,6 +172,11 @@ def self_test() -> int:
                           canonical, set(canonical))
     assert check_page("example.md", good.replace("rafter_length", "NewRafterLength"),
                           canonical, set(canonical))
+    for name in ("go/README.md", "docs/go.md"):
+        page = good.replace(body, "Not in this language: NewRafterLength\n")
+        assert not check_page(name, page, canonical, set(canonical))
+    for field in FIELDS[1:]:
+        assert check_page("functions.md", good, canonical, set(canonical), reference=True)
     print("check_pages: self-test passed")
     return 0
 
