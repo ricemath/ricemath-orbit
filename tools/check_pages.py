@@ -63,7 +63,8 @@ def public_names(root: pathlib.Path) -> set[str]:
     modules = re.findall(r"^pub mod (\w+);", lib, re.MULTILINE)
     names = set(re.findall(r"^pub fn (\w+)", lib, re.MULTILINE))
     for module in modules:
-        names.update(re.findall(r"^pub fn (\w+)", (root / f"src/{module}.rs").read_text(), re.MULTILINE))
+        source = (root / f"src/{module}.rs").read_text()
+        names.update(re.findall(r"^pub fn (\w+)", source, re.MULTILINE))
     trait = (root / "src/float.rs").read_text().split("macro_rules!", 1)[0]
     names.update(re.findall(r"^    fn (\w+)", trait, re.MULTILINE))
     return names
