@@ -60,7 +60,7 @@ fn readme_rust_blocks_match_runnable_tests() {
         assert_ne!(readme_output(blocks), "", "no output block after: {body}");
         blocks += 1;
     }
-    assert_eq!(blocks, tests.matches("fn readme_example_").count());
+    assert_eq!(blocks, tests.matches("#[test]\nfn readme_example_").count());
 }
 
 #[test]

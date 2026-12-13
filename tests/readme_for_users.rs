@@ -7,28 +7,48 @@ fn position(heading: &str) -> Option<usize> {
 }
 
 #[test]
-fn readme_starts_with_crate_name_and_description() {
-    // Given the README, when its first lines are read, then the name and a description come first.
+fn readme_starts_with_name_languages_and_description() {
+    // Given the README, when its start is read, then the name, the Languages line and a plain
+    // description come before Install.
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-orbit"));
     assert_eq!(lines.next(), Some(""));
-    let intro = lines.next().unwrap_or_default();
-    assert!(intro.contains("calculates"), "first paragraph: {intro}");
+    let languages = lines.next().unwrap_or_default();
+    assert!(
+        languages.starts_with("**Languages:** [Rust]"),
+        "{languages}"
+    );
+    let (start, _) = README.split_once("\n## Install\n").unwrap_or_default();
+    assert!(start.contains("helps you calculate how a satellite moves"));
+    assert!(start.contains("calculates two-body orbits in Rust"));
 }
 
 #[test]
 fn readme_sections_are_in_user_order() -> Result<(), String> {
-    // Given the README, when headings are found, then Install, Example and Citations are in order.
-    let install = position("## Install").ok_or("missing ## Install")?;
-    let example = position("## Example").ok_or("missing ## Example")?;
-    let citations = position("## Citations and licence").ok_or("missing citations")?;
-    assert!(install < example && example < citations);
-    if let Some(languages) = position("## Other languages") {
-        assert!(example < languages && languages < citations);
+    // Given the README, when headings are found, then they follow the page order.
+    let mut last = 0;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = position(heading).ok_or_else(|| format!("missing {heading}"))?;
+        assert!(at > last, "{heading} is out of order");
+        last = at;
     }
     let install_text = README.split("## Install").nth(1).unwrap_or_default();
-    let (install_text, _) = install_text.split_once("## Example").unwrap_or_default();
+    let (install_text, _) = install_text
+        .split_once("## Quick start")
+        .unwrap_or_default();
     assert!(install_text.contains("cargo add ricemath-orbit"));
+    assert!(install_text.contains("use ricemath_orbit::"));
+    assert!(position("## Other languages").is_none());
     Ok(())
 }
 
@@ -45,45 +65,69 @@ fn readme_has_no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
+        "PLAN.md",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
     }
 }
 
 #[test]
-fn readme_links_each_language_with_a_status() -> Result<(), String> {
-    // Given the README, when Other languages is read, then each language has a header, status and link.
-    let (_, languages) = README
-        .split_once("## Other languages")
-        .ok_or("missing ## Other languages")?;
-    let (languages, _) = languages
-        .split_once("\n## ")
-        .ok_or("missing section after languages")?;
-    let mut rest = languages;
-    for (header, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let (_, tail) = rest
-            .split_once(&format!("{header}\n"))
-            .ok_or_else(|| format!("missing or out-of-order header: {header}"))?;
-        let section = tail.split("\n### ").next().unwrap_or_default();
+fn readme_has_release_notes_with_dates_and_footer() {
+    // Given the README, when it is searched, then it has dated release notes and the footer.
+    let (_, notes) = README
+        .split_once("\n## Release notes\n")
+        .unwrap_or_default();
+    let (notes, _) = notes.split_once("\n## Help\n").unwrap_or_default();
+    let newest = notes
+        .find("### Rust 0.1.1 \u{2014} 2026-12-08")
+        .unwrap_or(usize::MAX);
+    let oldest = notes
+        .find("### Rust 0.1.0 \u{2014} 2026-12-08")
+        .unwrap_or(usize::MAX);
+    assert!(
+        newest < oldest,
+        "release notes are missing or not newest first"
+    );
+    assert!(notes.contains("/CHANGELOG.md)"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.contains("[MIT licence]") && README.contains("[Apache Licence 2.0]"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+#[test]
+fn readme_links_are_absolute_or_inside_the_page() {
+    // Given the README, when its links are read, then each is an https link or a `#` link.
+    for link in README.split("](").skip(1) {
+        let target = link.split(')').next().unwrap_or_default();
         assert!(
-            section.contains("Status: complete, not yet published.")
-                || section.contains("Status: partial."),
-            "no status under {header}"
+            target.starts_with("https://") || target.starts_with('#'),
+            "relative link: {target}"
         );
-        assert!(
-            section.contains(&format!("See [{document}]({document}).")),
-            "no link under {header}"
-        );
-        rest = tail;
     }
-    Ok(())
+}
+
+#[test]
+fn readme_function_sections_have_every_field() {
+    // Given the README, when each function section is read, then it has all the fields.
+    let (_, functions) = README.split_once("\n## Functions\n").unwrap_or_default();
+    let (functions, _) = functions.split_once("\n## Errors\n").unwrap_or_default();
+    let mut count = 0;
+    for section in functions.split("\n### `").skip(1) {
+        let name = section.split('`').next().unwrap_or_default();
+        for field in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
+            assert!(section.contains(field), "{name} has no {field}");
+        }
+        count += 1;
+    }
+    assert!(count >= 80, "only {count} function sections");
 }

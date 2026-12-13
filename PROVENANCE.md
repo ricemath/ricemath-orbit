@@ -33,3 +33,17 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of poliastro while writing this repository. Nothing was downloaded.
+
+## Citations
+
+Listing a citation does not claim that its text was read. The Read column says what was read.
+
+| Source | Read | Locator | Note |
+|---|---|---|---|
+| D. A. Vallado, *Fundamentals of Astrodynamics and Applications* | none | missing | named by the plan |
+| D. Izzo, *Revisiting Lambert's problem* (2015) | none | missing | the root Lambert function uses universal variables; it does not implement Izzo's method |
+| M. J. H. Walker, B. Ireland and J. Owens, *A set of modified equinoctial orbit elements* (1985) | none | missing | usual source of the modified equinoctial set |
+| poliastro | none | missing | named by the plan; no code read or copied; no validation comparison with that package |
+| Two-body mathematical relations | none | missing | no source text read |
+| numpy and scipy | none | reference values only | source not read; used for the numpy/scipy checks |
+| mpmath | none | reference values only | source not read; reference-value source for the 60-digit and 35-digit checks |
