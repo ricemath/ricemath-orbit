@@ -46,8 +46,8 @@ def normalize(name):
 def sections(text):
     """Return level-three headings and their bodies, outside fenced examples."""
     text = re.sub(r"(?ms)^```[^\n]*\n.*?^```[^\n]*$", "", text)
-    parts = re.split(r"(?m)^#{2,3} (.+)\n", text)
-    return list(zip(parts[1::2], parts[2::2], strict=True))
+    parts = re.split(r"(?m)^(#{2,3}) (.+)\n", text)
+    return [(h, b) for level, h, b in zip(parts[1::3], parts[2::3], parts[3::3], strict=True) if level == "###"]
 
 
 def words(body):
@@ -88,7 +88,7 @@ def check_page(name, text, canonical, required, reference=False):
             faults.append(f"banned text: {banned}")
     found = {}
     for heading, body in sections(technical[0]):
-        token = re.split(r"[\s(]", heading.strip("` "), 1)[0].strip("`")
+        token = re.split(r"[\s(]", heading.strip("` "), maxsplit=1)[0].strip("`")
         key = normalize(token)
         if name.startswith("go/") and key.startswith("new"):
             key = key[3:]
