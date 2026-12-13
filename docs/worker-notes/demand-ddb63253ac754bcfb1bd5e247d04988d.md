@@ -14,3 +14,4 @@ The second gate has passed API/spec checks, Rust clippy and lint checks and is b
 Rust tests passed. I strengthened the page fault tests for each reference label and for Go constructor names in both Go page paths, including omission lines; repeated Technical notes sections are also rejected.
 All standard Rust, C-wrapper, WebAssembly-wrapper, and Rust documentation tests passed. The final checker is 199 lines and its strengthened self-test and lint checks pass. The gate is now checking no_std builds and the remaining language interfaces.
 The no_std tests and examples passed. The gate is generating Rust API documentation; a Cargo cache last-use warning did not stop it. No library, binding, fixture, or release configuration changed.
+The gate passed the C builds and smoke tests, then Go staticcheck could not write its default cache on the read-only home filesystem. I am rerunning with XDG_CACHE_HOME in target/; this changes only the test process environment.
