@@ -17,3 +17,4 @@ The no_std tests and examples passed. The gate is generating Rust API documentat
 The gate passed the C builds and smoke tests, then Go staticcheck could not write its default cache on the read-only home filesystem. I am rerunning with XDG_CACHE_HOME in target/; this changes only the test process environment.
 - 2026-12-13T23:21:03Z launcher: no commit for 60 s; 769 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-ddb63253ac754bcfb1bd5e247d04988d.md, tools/check_pages.py, tools/gate.sh.
 The rerun uses the final page checker and passes its tests. Cached Rust checks are passing again while the gate proceeds toward Go with the writable cache.
+Go lint and race tests pass with the writable cache. The gate is cross-building the Go port before it checks the remaining bindings; no further content changes are needed.
