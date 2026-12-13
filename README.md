@@ -110,38 +110,13 @@ and true longitude `l` in rad. The table uses these units wherever those types a
 
 The table lists the functions that the crate root exports. Each name links to its section.
 
+
+The table lists the functions that the crate root exports. Each name links to its section.
+
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| [`true_from_eccentric`](#true_from_eccentric) | `nu` (rad) | `E` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
-| [`eccentric_from_true`](#eccentric_from_true) | `E` (rad) | `nu` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
-| [`mean_from_eccentric`](#mean_from_eccentric) | `M` (rad) | `E` (rad), `e` (dimensionless) | Stable form of Kepler's equation. |
-| [`true_from_hyperbolic`](#true_from_hyperbolic) | `nu` (rad) | `H`, `e` (dimensionless) | Hyperbolic half-angle map. |
-| [`hyperbolic_from_true`](#hyperbolic_from_true) | `H` (dimensionless) | `nu` (rad), `e` (dimensionless) | Requires a point inside the asymptotes. |
-| [`mean_from_hyperbolic`](#mean_from_hyperbolic) | `M` (dimensionless) | `H`, `e` (dimensionless) | Hyperbolic Kepler equation. |
-| [`eccentric_from_mean`](#eccentric_from_mean) | `E` (rad) | `M` (rad), `e` (dimensionless) | Elliptic Kepler equation; safeguarded Newton steps. |
-| [`hyperbolic_from_mean`](#hyperbolic_from_mean) | `H` (dimensionless) | `M`, `e` (dimensionless) | Hyperbolic Kepler equation; safeguarded Newton steps. |
-| [`true_from_parabolic_mean`](#true_from_parabolic_mean) | `nu` (rad) | Parabolic `M` (dimensionless) | Solves Barker's equation. |
-| [`parabolic_mean_from_true`](#parabolic_mean_from_true) | Parabolic `M` (dimensionless) | `nu` (rad) | Barker map: `D + D^3/3`, `D = tan(nu/2)`. |
-| [`true_from_mean`](#true_from_mean) | `nu` (rad) | `M` (rad for ellipse, dimensionless otherwise), `e` (dimensionless) | Selects the conic; `e = 1` uses Barker's equation. |
-| [`universal_anomaly`](#universal_anomaly) | `chi` (`sqrt(L)`) | `r0` (`L`), `rv0 = r·v` (`L^2/t`), `alpha` (`1/L`), `dt` (`t`), `mu` (`L^3/t^2`) | `alpha = 2/r0 - v^2/mu`; all conics. |
-| [`propagate`](#propagate) | `State` (`L`, `L/t`) | `State` (`L`, `L/t`), `dt` (`t`), `mu` (`L^3/t^2`) | Universal-variable f and g propagation; negative steps allowed. |
-| [`classical_to_state`](#classical_to_state) | `State` (`L`, `L/t`) | `Classical` (units above), `mu` (`L^3/t^2`) | Semi-latus rectum allows every conic. |
-| [`state_to_classical`](#state_to_classical) | `Classical` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Radial motion has no element set. |
-| [`equinoctial_to_state`](#equinoctial_to_state) | `State` (`L`, `L/t`) | `Equinoctial` (units above), `mu` (`L^3/t^2`) | Requires positive conic radius. |
-| [`state_to_equinoctial`](#state_to_equinoctial) | `Equinoctial` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Singular for radial motion or inclination pi. |
-| [`classical_to_equinoctial`](#classical_to_equinoctial) | `Equinoctial` (units above) | `Classical` (units above) | True longitude keeps turns. |
-| [`equinoctial_to_classical`](#equinoctial_to_classical) | `Classical` (units above) | `Equinoctial` (units above) | Returns principal angular ranges. |
-| [`lambert`](#lambert) | Endpoint velocities `v1`, `v2` (`L/t`) | `r1`, `r2` (`L`), `tof` (`t`), `mu` (`L^3/t^2`), `Direction` | Universal variables; no full revolution. |
-| [`hohmann`](#hohmann) | Signed `dv1`, `dv2` (`L/t`), `tof` (`t`) | Circular radii `r1`, `r2` (`L`), `mu` (`L^3/t^2`) | Coplanar circular orbits; inward burns are negative. |
-| [`bielliptic`](#bielliptic) | Signed `dv1`, `dv2`, `dv3` (`L/t`), `tof` (`t`) | `r1`, `rb`, `r2` (`L`), `mu` (`L^3/t^2`) | Intermediate apoapsis `rb` must reach both radii. |
-| [`plane_change`](#plane_change) | Delta-v magnitude (`L/t`) | Speed `v` (`L/t`), `angle` (rad) | Equal speeds before and after. |
-| [`combined_plane_change`](#combined_plane_change) | Delta-v magnitude (`L/t`) | Speeds `v1`, `v2` (`L/t`), `angle` (rad) | Changes speed and plane together. |
-| [`j2_rates`](#j2_rates) | Node, periapsis, mean-anomaly rates (rad/t) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `i` (rad), `mu` (`L^3/t^2`) | First-order J2; mean-anomaly rate includes mean motion. |
-| [`sun_synchronous_inclination`](#sun_synchronous_inclination) | Inclination (rad) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `raan_dot` (rad/t), `mu` (`L^3/t^2`) | Caller supplies desired node rate. |
-| [`stumpff_c2`](#stumpff_c2) | `c2` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c2(0) = 1/2`. |
-| [`stumpff_c3`](#stumpff_c3) | `c3` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c3(0) = 1/6`. |
 
-These functions are in modules, not at the crate root: [`time_of_flight`](#time_of_flight), [`true_at_time`](#true_at_time), [`propagate_j2_secular`](#propagate_j2_secular), [`classical_to_delaunay`](#classical_to_delaunay), [`delaunay_to_classical`](#delaunay_to_classical), [`flight_path_angle`](#flight_path_angle), [`radius_at_true`](#radius_at_true), [`speed_at_true`](#speed_at_true), [`true_at_radius`](#true_at_radius), [`mean_longitude_from_true`](#mean_longitude_from_true), [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean), [`true_longitude_from_mean`](#true_longitude_from_mean), [`lambert_multi`](#lambert_multi), [`lambert_min_energy`](#lambert_min_energy), [`lambert_parabolic_time`](#lambert_parabolic_time), [`departure_delta_v`](#departure_delta_v), [`phasing`](#phasing), [`rendezvous_phase_angle`](#rendezvous_phase_angle), [`nodal_period`](#nodal_period), [`apsidal_period`](#apsidal_period), [`sun_synchronous_semi_major_axis`](#sun_synchronous_semi_major_axis), [`add`](#add), [`sub`](#sub), [`scale`](#scale), [`dot`](#dot), [`cross`](#cross), [`norm`](#norm), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`copysign`](#copysign), [`round`](#round), [`sqrt`](#sqrt), [`cbrt`](#cbrt), [`hypot`](#hypot), [`exp`](#exp), [`exp_m1`](#exp_m1), [`ln`](#ln), [`ln_1p`](#ln_1p), [`sin`](#sin), [`cos`](#cos), [`tan`](#tan), [`asin`](#asin), [`acos`](#acos), [`atan`](#atan), [`atan2`](#atan2), [`sinh`](#sinh), [`cosh`](#cosh), [`tanh`](#tanh), [`asinh`](#asinh), [`atanh`](#atanh), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
+These functions are in modules, not at the crate root: [`true_from_eccentric`](#true_from_eccentric), [`eccentric_from_true`](#eccentric_from_true), [`mean_from_eccentric`](#mean_from_eccentric), [`true_from_hyperbolic`](#true_from_hyperbolic), [`hyperbolic_from_true`](#hyperbolic_from_true), [`mean_from_hyperbolic`](#mean_from_hyperbolic), [`eccentric_from_mean`](#eccentric_from_mean), [`hyperbolic_from_mean`](#hyperbolic_from_mean), [`true_from_parabolic_mean`](#true_from_parabolic_mean), [`parabolic_mean_from_true`](#parabolic_mean_from_true), [`true_from_mean`](#true_from_mean), [`time_of_flight`](#time_of_flight), [`true_at_time`](#true_at_time), [`universal_anomaly`](#universal_anomaly), [`propagate`](#propagate), [`propagate_j2_secular`](#propagate_j2_secular), [`classical_to_state`](#classical_to_state), [`state_to_classical`](#state_to_classical), [`equinoctial_to_state`](#equinoctial_to_state), [`state_to_equinoctial`](#state_to_equinoctial), [`classical_to_equinoctial`](#classical_to_equinoctial), [`equinoctial_to_classical`](#equinoctial_to_classical), [`classical_to_delaunay`](#classical_to_delaunay), [`delaunay_to_classical`](#delaunay_to_classical), [`flight_path_angle`](#flight_path_angle), [`radius_at_true`](#radius_at_true), [`speed_at_true`](#speed_at_true), [`true_at_radius`](#true_at_radius), [`mean_longitude_from_true`](#mean_longitude_from_true), [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean), [`true_longitude_from_mean`](#true_longitude_from_mean), [`lambert`](#lambert), [`lambert_multi`](#lambert_multi), [`lambert_min_energy`](#lambert_min_energy), [`lambert_parabolic_time`](#lambert_parabolic_time), [`hohmann`](#hohmann), [`bielliptic`](#bielliptic), [`plane_change`](#plane_change), [`combined_plane_change`](#combined_plane_change), [`departure_delta_v`](#departure_delta_v), [`phasing`](#phasing), [`rendezvous_phase_angle`](#rendezvous_phase_angle), [`j2_rates`](#j2_rates), [`sun_synchronous_inclination`](#sun_synchronous_inclination), [`nodal_period`](#nodal_period), [`apsidal_period`](#apsidal_period), [`sun_synchronous_semi_major_axis`](#sun_synchronous_semi_major_axis), [`stumpff_c2`](#stumpff_c2), [`stumpff_c3`](#stumpff_c3), [`add`](#add), [`sub`](#sub), [`scale`](#scale), [`dot`](#dot), [`cross`](#cross), [`norm`](#norm), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`copysign`](#copysign), [`round`](#round), [`sqrt`](#sqrt), [`cbrt`](#cbrt), [`hypot`](#hypot), [`exp`](#exp), [`exp_m1`](#exp_m1), [`ln`](#ln), [`ln_1p`](#ln_1p), [`sin`](#sin), [`cos`](#cos), [`tan`](#tan), [`asin`](#asin), [`acos`](#acos), [`atan`](#atan), [`atan2`](#atan2), [`sinh`](#sinh), [`cosh`](#cosh), [`tanh`](#tanh), [`asinh`](#asinh), [`atanh`](#atanh), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
 
 ### `true_from_eccentric`
 
@@ -3226,6 +3201,8 @@ Classical angles returned from a state use `i` in `[0, pi]`, `raan` and `argp` i
 and `nu` in `(-pi, pi]`. Circular states use `argp = 0`; equatorial states use `raan = 0`.
 Modified equinoctial elements avoid circular and equatorial singularities but are singular at `i = pi`.
 Bounds involving mathematical pi can reject `f32::PI`, which lies above pi; see the function's spec.
+
+## Number types
 
 ## Number types
 
