@@ -16,3 +16,4 @@ All standard Rust, C-wrapper, WebAssembly-wrapper, and Rust documentation tests 
 The no_std tests and examples passed. The gate is generating Rust API documentation; a Cargo cache last-use warning did not stop it. No library, binding, fixture, or release configuration changed.
 The gate passed the C builds and smoke tests, then Go staticcheck could not write its default cache on the read-only home filesystem. I am rerunning with XDG_CACHE_HOME in target/; this changes only the test process environment.
 - 2026-12-13T23:21:03Z launcher: no commit for 60 s; 769 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-ddb63253ac754bcfb1bd5e247d04988d.md, tools/check_pages.py, tools/gate.sh.
+The rerun uses the final page checker and passes its tests. Cached Rust checks are passing again while the gate proceeds toward Go with the writable cache.
