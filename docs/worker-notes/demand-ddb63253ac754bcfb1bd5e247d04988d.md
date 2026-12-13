@@ -30,3 +30,4 @@ XLL lint passed, but Wine could not create its runtime directory under read-only
 - 2026-12-13T23:30:21Z launcher: no commit for 60 s; 1327 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-ddb63253ac754bcfb1bd5e247d04988d.md, tools/check_pages.py, tools/gate.sh.
 The last rerun is passing the Rust checks again with writable runtime and cache directories. All requested files are complete; only the final gate result remains.
 - 2026-12-13T23:31:57Z launcher: no commit for 61 s; 1423 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-ddb63253ac754bcfb1bd5e247d04988d.md, tools/check_pages.py, tools/gate.sh.
+The final rerun passed Go standalone checks, WebAssembly replay, and the Python ctypes suite again. It is rebuilding the wheel under the corrected process environment before continuing to Perl and Octave.
