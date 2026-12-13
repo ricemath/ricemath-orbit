@@ -175,8 +175,12 @@ def self_test() -> int:
     for name in ("go/README.md", "docs/go.md"):
         page = good.replace(body, "Not in this language: NewRafterLength\n")
         assert not check_page(name, page, canonical, set(canonical))
+    ref = good.replace(body, body + "".join(f"**{f}:** value\n\n" for f in FIELDS[1:]))
+    assert not check_page("functions.md", ref, canonical, set(canonical), reference=True)
     for field in FIELDS[1:]:
-        assert check_page("functions.md", good, canonical, set(canonical), reference=True)
+        bad = ref.replace(f"**{field}:**", "")
+        errors = check_page("functions.md", bad, canonical, set(canonical), reference=True)
+        assert any(f"missing {field}" in e for e in errors), errors
     print("check_pages: self-test passed")
     return 0
 

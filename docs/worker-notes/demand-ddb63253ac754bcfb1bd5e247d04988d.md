@@ -11,3 +11,4 @@ The new reference covers all 78 functions and methods and passes API coverage. B
 The first gate run reached Rust clippy after the new page check passed. I corrected the rendezvous result description to match its unwrapped angle and split the checker into small lint-clean functions within 200 lines.
 Exact source discovery confirms 82 entries, correcting my initial count. All nine planned-language sections have anchors and no dates, and all four supplied releases have dated notes. The second gate run is in progress.
 The second gate has passed API/spec checks, Rust clippy and lint checks and is building language interfaces. I added definitions for the remaining technical terms and clarified units for generic float operations.
+Rust tests passed. I strengthened the page fault tests for each reference label and for Go constructor names in both Go page paths, including omission lines; repeated Technical notes sections are also rejected.
