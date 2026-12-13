@@ -133,8 +133,11 @@ def check(root: pathlib.Path) -> list[str]:
         return ["docs/pages/functions.md: missing reference page"]
     text = reference.read_text()
     canonical = {normalize(h): words(b) for h, b in sections(text)}
-    required = {normalize(n) for n in public_names(root)}
+    names = public_names(root)
+    required = {normalize(n) for n in names}
     errors = check_page("docs/pages/functions.md", text, canonical, required, reference=True)
+    headings = {h for h, _ in sections(text)}
+    errors.extend(f"docs/pages/functions.md: missing Rust header: {n}" for n in names - headings)
     paths = [root / p for p in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
