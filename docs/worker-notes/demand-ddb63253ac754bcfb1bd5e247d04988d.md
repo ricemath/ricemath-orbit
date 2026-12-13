@@ -32,3 +32,4 @@ The last rerun is passing the Rust checks again with writable runtime and cache 
 - 2026-12-13T23:31:57Z launcher: no commit for 61 s; 1423 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-ddb63253ac754bcfb1bd5e247d04988d.md, tools/check_pages.py, tools/gate.sh.
 The final rerun passed Go standalone checks, WebAssembly replay, and the Python ctypes suite again. It is rebuilding the wheel under the corrected process environment before continuing to Perl and Octave.
 - 2026-12-13T23:33:35Z launcher: no commit for 60 s; 1521 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-ddb63253ac754bcfb1bd5e247d04988d.md, tools/check_pages.py, tools/gate.sh.
+The final Python wheel and native-extension checks pass. Perl is passing its tests again; the gate will next repeat Octave and Excel before the Wine harness.
