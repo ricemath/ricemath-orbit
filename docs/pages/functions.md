@@ -784,7 +784,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 - `r2`: target circular radius in `L`; finite and greater than zero.
 - `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
 
-**Result:** Target lead angle in rad, in `[-pi, pi)`; a negative value means the target is behind.
+**Result:** Target lead angle in rad, without wrapping; a negative value means the target is behind.
 
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
@@ -1230,7 +1230,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Inputs:**
 
-- `self`: angle in rad; finite and away from odd half-turns of pi for a bounded real result; no input check is made.
+- `self`: angle in rad; finite and away from odd multiples of pi/2 for a bounded real result; no input check is made.
 
 **Result:** The dimensionless tangent.
 
