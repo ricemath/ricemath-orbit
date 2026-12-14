@@ -15,24 +15,22 @@ ok( version::is_strict($Math::RiceMath::Orbit::VERSION), 'strict version' );
 is( $Math::RiceMath::Orbit::VERSION, 'v0.1.1', 'release version' );
 
 # Given a platform, when filenames are requested, then native suffixes are used.
-is( [ Math::RiceMath::Orbit::_library_names('MSWin32') ],
+is( [ Math::RiceMath::Orbit::library_names('MSWin32') ],
     [qw(ricemath_orbit_capi.dll libricemath_orbit_capi.dll)],
     'Windows names'
 );
-is( [ Math::RiceMath::Orbit::_library_names('darwin') ],
+is( [ Math::RiceMath::Orbit::library_names('darwin') ],
     ['libricemath_orbit_capi.dylib'],
     'macOS name'
 );
-is( [ Math::RiceMath::Orbit::_library_names('linux') ],
-    ['libricemath_orbit_capi.so'],
-    'Linux name'
-);
+is( [ Math::RiceMath::Orbit::library_names('linux') ], ['libricemath_orbit_capi.so'],
+    'Linux name' );
 
 my $temp    = tempdir( CLEANUP => 1 );
 my $missing = File::Spec->catfile( $temp, 'missing' );
 {
     local $ENV{RICEMATH_ORBIT_LIB} = $missing;
-    my $error = dies( sub { Math::RiceMath::Orbit::_find_library() } );
+    my $error = dies( sub { Math::RiceMath::Orbit::find_library() } );
     isa_ok( $error, ['Math::RiceMath::Orbit::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_ORBIT_LIB/xms, 'override is named' );
     like(
@@ -46,11 +44,11 @@ open my $file, '>', $fake or croak "Cannot create $fake: $!";
 close $file or croak "Cannot close $fake: $!";
 {
     local $ENV{RICEMATH_ORBIT_LIB} = $fake;
-    is( Math::RiceMath::Orbit::_find_library(), $fake, 'existing override wins' );
+    is( Math::RiceMath::Orbit::find_library(), $fake, 'existing override wins' );
 }
 
 # Given a native installation, when public calls run, then exact identities hold.
-my $path = eval { Math::RiceMath::Orbit::_find_library() };
+my $path = eval { Math::RiceMath::Orbit::find_library() };
 SKIP: {
     if ( !$path ) {
         note("Native library unavailable: $@");

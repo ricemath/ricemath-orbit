@@ -6,6 +6,7 @@ use warnings;
 
 use Carp qw(croak);
 use CPAN::Meta;
+use Archive::Tar;
 use Cwd        qw(abs_path getcwd);
 use File::Copy qw(copy);
 use File::Find qw(find);
@@ -61,7 +62,10 @@ SKIP: {
     }
 
     # Given generated metadata, when validated, then CPAN schema 2 and release fields hold.
-    my $meta = CPAN::Meta->load_file( File::Spec->catfile( $copy, 'META.json' ) );
+    my $archive
+        = Archive::Tar->new( File::Spec->catfile( $copy, 'Math-RiceMath-Orbit-v0.1.1.tar.gz' ) );
+    my $meta = CPAN::Meta->load_json_string(
+        $archive->get_content('Math-RiceMath-Orbit-v0.1.1/META.json') );
     ok( $meta->validate(), 'META.json validates' );
     my $data = $meta->as_struct();
     is( $data->{'meta-spec'}{version}, 2,                        'meta-spec version 2' );

@@ -122,7 +122,7 @@ sub marshal {
 
 sub instance {
     return $ffi if $ffi;
-    my $path = Math::RiceMath::Orbit::_find_library();
+    my $path = Math::RiceMath::Orbit::find_library();
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     return $ffi;
 }
