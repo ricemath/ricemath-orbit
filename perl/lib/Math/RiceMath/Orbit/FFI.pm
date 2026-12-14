@@ -2,9 +2,7 @@ package Math::RiceMath::Orbit::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp           qw(croak);
-use File::Basename qw(dirname);
-use File::Spec;
+use Carp qw(croak);
 
 # Load at runtime so perl -c works without the optional FFI dependency.
 require FFI::Platypus;
@@ -124,16 +122,7 @@ sub marshal {
 
 sub instance {
     return $ffi if $ffi;
-    my $root    = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        'libricemath_orbit_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
-    my $path = $ENV{RICEMATH_ORBIT_LIB} // $default;
-    croak(
-        Math::RiceMath::Orbit::Error::LibraryNotFound->new(
-            message =>
-                "Cannot find RiceMath library: RICEMATH_ORBIT_LIB ($path); repository default ($default)"
-        )
-    ) if !-f $path;
+    my $path = Math::RiceMath::Orbit::find_library();
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     return $ffi;
 }

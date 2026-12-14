@@ -4,9 +4,9 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use Cwd        qw(abs_path);
-use File::Find qw(find);
+use Carp               qw(croak);
+use Cwd                qw(abs_path getcwd);
+use ExtUtils::Manifest qw(manifind);
 use File::Spec;
 use FindBin qw($Bin);
 
@@ -19,18 +19,19 @@ my $manifest_path = File::Spec->catfile( $dist, 'MANIFEST' );
 open my $manifest, '<', $manifest_path or croak "Cannot open $manifest_path: $!";
 my @listed = <$manifest>;
 chomp @listed;
+s/[ \t].*\z//xms for @listed;
+@listed = grep { !/\A(?:META[.](?:yml|json)|MYMETA[.].*)\z/xms } @listed;
 close $manifest or croak "Cannot close $manifest_path: $!";
 
-my @files;
-find(
-    {   no_chdir => 1,
-        wanted   => sub {
-            return if !-f $File::Find::name;
-            push @files, File::Spec->abs2rel( $File::Find::name, $dist );
-        },
-    },
-    $dist
-);
+my $here = getcwd();
+chdir $dist or croak "Cannot enter $dist: $!";
+my @files = grep {
+           !/\A(?:META|MYMETA)[.]/xms
+        && !/\AMakefile(?:[.]old)?\z/xms
+        && $_ ne 'pm_to_blib'
+        && !m{\Ablib[/\\]}xms
+} keys %{ manifind() };
+chdir $here or croak "Cannot return to $here: $!";
 is( [ sort @listed ], [ sort @files ], 'MANIFEST lists every dist file exactly once' );
 for my $file (@listed) {
     ok( -f File::Spec->catfile( $dist, $file ), "MANIFEST entry exists: $file" );
@@ -40,17 +41,21 @@ require Math::RiceMath::Orbit;
 pass('Math::RiceMath::Orbit loads');
 
 my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
-open my $cargo, '<', $cargo_path or croak "Cannot open $cargo_path: $!";
-my $version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
-        $version = $1;
-        last;
+if ( -f $cargo_path ) {
+    open my $cargo, '<', $cargo_path or croak "Cannot open $cargo_path: $!";
+    my $version;
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
+            $version = $1;
+            last;
+        }
     }
+    close $cargo or croak "Cannot close $cargo_path: $!";
+    ok( defined $version, 'Cargo.toml declares a version' );
+    my $perl_version = $Math::RiceMath::Orbit::VERSION;
+    $perl_version =~ s/\Av//xms;
+    is( $perl_version, $version, 'Perl and Cargo versions match' );
 }
-close $cargo or croak "Cannot close $cargo_path: $!";
-ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Orbit::VERSION, $version, 'Perl and Cargo versions match' );
 my @names
     = qw(true_from_eccentric eccentric_from_true mean_from_eccentric true_from_hyperbolic hyperbolic_from_true mean_from_hyperbolic eccentric_from_mean hyperbolic_from_mean true_from_parabolic_mean parabolic_mean_from_true true_from_mean stumpff_c2 stumpff_c3 classical_to_state state_to_classical equinoctial_to_state state_to_equinoctial classical_to_equinoctial equinoctial_to_classical propagate j2_rates hohmann bielliptic plane_change combined_plane_change universal_anomaly sun_synchronous_inclination lambert classical_to_delaunay delaunay_to_classical flight_path_angle radius_at_true speed_at_true true_at_radius mean_longitude_from_true eccentric_longitude_from_mean true_longitude_from_mean nodal_period apsidal_period sun_synchronous_semi_major_axis time_of_flight true_at_time lambert_multi lambert_min_energy lambert_parabolic_time departure_delta_v phasing rendezvous_phase_angle propagate_j2_secular add sub scale dot cross norm);
 is( [ sort @Math::RiceMath::Orbit::EXPORT_OK ],

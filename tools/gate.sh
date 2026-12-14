@@ -377,7 +377,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_alone=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
+git archive --format=tar --output="$go_alone/go.tar" HEAD go
+tar -xf "$go_alone/go.tar" -C "$go_alone"
 (
   cd "$go_alone/go"
   unset RICEMATH_REPO_TESTS
@@ -512,6 +513,9 @@ cargo build --offline --locked $J --release -p ricemath-orbit-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBIT_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball smoke test"
+RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" prove -I perl/lib perl/t/21-dist.t
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
