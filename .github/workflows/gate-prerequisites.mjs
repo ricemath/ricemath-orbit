@@ -385,3 +385,52 @@ test("release workflow runs provisioning, prerequisite tests and the gate in ord
     assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${match[1]}`));
   }
 });
+
+// Given the gate requirements, when setup runs, then every provider is provisioned.
+function provision(t, setup) {
+  const dir = mkdtempSync(join(tmpdir(), "orbit-setup-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const bin = join(dir, "bin");
+  mkdirSync(bin);
+  for (const command of ["sudo", "rustup", "python3", "npm", "go", "cargo"]) {
+    writeFileSync(join(bin, command), `#!/bin/bash
+printf '%s' '${command}'
+printf ' %s' "$@"
+printf '\\n'
+`, { mode: 0o755 });
+  }
+  const result = spawnSync("/bin/bash", ["-c", setup], {
+    cwd: root, encoding: "utf8", timeout: 3000,
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+function checkProvision(output) {
+  for (const [name, pattern] of [
+    ["maturin", /python3 -m pip install [^\n]* maturin==\d+\.\d+\.\d+(?: |$)/m],
+    ["ruff", /python3 -m pip install [^\n]* ruff==\d+\.\d+\.\d+(?: |$)/m],
+    ["pytest", /python3 -m pip install [^\n]* pytest==\d+\.\d+\.\d+(?: |$)/m],
+    ["miss_hit", /python3 -m pip install [^\n]* miss_hit==\d+\.\d+\.\d+(?: |$)/m],
+    ["python3-venv", /sudo apt-get install [^\n]* python3-venv(?: |$)/m],
+    ["python3-dev", /sudo apt-get install [^\n]* python3-dev(?: |$)/m],
+    ["python3-pip", /sudo apt-get install [^\n]* python3-pip(?: |$)/m],
+  ]) {
+    assert.match(output, pattern, `setup must install ${name}`);
+  }
+}
+
+test("setup installs the wheel builder and Python support with pinned pip versions", (t) => {
+  checkProvision(provision(t, readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8")));
+});
+
+// Given a removed provider, when setup is checked, then the failure names it.
+for (const name of ["maturin", "ruff", "pytest", "miss_hit", "python3-venv", "python3-dev", "python3-pip"]) {
+  test(`setup coverage rejects removed ${name}`, (t) => {
+    const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
+    const changed = setup.replace(new RegExp(`${name}(?:==[0-9.]+)?`, "g"), "removed-provider");
+    assert.throws(() => checkProvision(provision(t, changed)), new RegExp(name));
+  });
+}
