@@ -50,7 +50,7 @@ fn check_workflow(text: &str) -> Result<(), String> {
 }
 
 #[test]
-fn workflow_is_valid() -> Result<(), Box<dyn std::error::Error>> {
+fn workflow_is_valid() -> Result<(), Box<dyn core::error::Error>> {
     check_workflow(&read(".github/workflows/c-release.yml")?)?;
     Ok(())
 }
