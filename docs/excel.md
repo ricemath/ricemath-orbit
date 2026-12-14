@@ -1,125 +1,37 @@
-# Excel add-in
+# ricemath-orbit, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
 
-Nothing is published. The Office.js add-in over WebAssembly is private, with no
-AppSource or npm release. The XLL chain follows as a separate native Excel binding.
+This library helps you calculate how a satellite moves around a planet.
+It can tell you where the satellite will be after a given time.
+It can also help you plan a change from one path to another.
+Engineers, scientists, and students can use it in their programs.
+For example, you can estimate where a satellite will be ten minutes after a measured position and speed.
+Most calculations use gravity from one central body and ignore air resistance.
+Some calculations also estimate the slow effect of a planet's bulge.
 
-## Functions
+In Excel you type a formula such as `=ORBIT.HOHMANN(6678,42164,398600.4418)` in a cell.
+The library has 55 functions. Each one starts with `ORBIT.`. All of them use double precision.
+There are two ways to add the functions to Excel: the Office add-in and the XLL.
+The text below explains both. Nothing is published to a package registry; you build both from a checkout of the repository.
 
-Enter `=ORBIT.<ID>(...)`: all 55 functions use double precision only (Rust `f64`).
-Use consistent length `L` and time `t` units: `mu` is L³/t², speed L/t, rates rad/t.
-Angles are radians; no unit conversion is performed. Orbital scalar inputs must
-be finite; raw vector arithmetic performs no numerical range checks.
+## Install
 
-Ranges flatten row by row. Three-number vectors spill down three cells; records
-spill across a row in the listed field order. Keep destination cells free.
-Classical records use `p, e, i, raan, argp, nu`; equinoctial records `p, f, g, h, k, l`;
-states `rx, ry, rz, vx, vy, vz`; Delaunay records `big_l, big_g, big_h, l, g, h`.
-Open-conic true anomalies must be inside their asymptotes; element-to-state calls
-require positive radius. State-to-element calls reject radial motion; equinoctial
-coordinates are singular at inclination pi. Circular classical states use
-`argp = 0`; equatorial states use `raan = 0`.
+### Which one to choose
 
-The table lists arguments, ranges, results and Rust functions. Further numerical
-rules are in the [Rust modules](../src/) and [specifications](../spec/).
+- The **Office add-in** runs in Excel on Windows, on a Mac and on the web.
+  Excel must support the `CustomFunctionsRuntime` and `SharedRuntime` 1.1 requirement sets.
+  It needs a small local web server with HTTPS. Choose it when you do not use Windows desktop Excel.
+- The **XLL** is a native add-in for 64-bit Excel on Windows. It needs no web server.
+  It can be faster on big sheets. It is not signed. It does not work in 32-bit Excel, Excel for Mac or Excel on the web.
+- Both give the same names and the same results. Load only one of them in an Excel session, or the names collide.
 
-| Excel name | Arguments, in order (units and ranges) | Result | Rust function |
-|---|---|---|---|
-| `ORBIT.TRUE_FROM_ECCENTRIC` | `eccentric_anomaly`: Eccentric anomaly in radians; any finite angle; `e`: Dimensionless eccentricity, finite in [0, 1). | True anomaly in radians, preserving the input's turns. | `true_from_eccentric` |
-| `ORBIT.ECCENTRIC_FROM_TRUE` | `true_anomaly`: True anomaly in radians; any finite angle; `e`: Dimensionless eccentricity, finite in [0, 1). | Eccentric anomaly in radians, preserving the input's turns. | `eccentric_from_true` |
-| `ORBIT.MEAN_FROM_ECCENTRIC` | `eccentric_anomaly`: Eccentric anomaly in radians; any finite angle; `e`: Dimensionless eccentricity, finite in [0, 1). | Mean anomaly in radians, without turn reduction. | `mean_from_eccentric` |
-| `ORBIT.TRUE_FROM_HYPERBOLIC` | `hyperbolic_anomaly`: Dimensionless hyperbolic anomaly; any finite value; `e`: Dimensionless eccentricity, finite and greater than 1. | True anomaly in radians between the asymptotes, subject to endpoint rounding. | `true_from_hyperbolic` |
-| `ORBIT.HYPERBOLIC_FROM_TRUE` | `true_anomaly`: Finite radians strictly between -acos(-1/e) and acos(-1/e); `e`: Finite dimensionless eccentricity greater than 1. | Dimensionless hyperbolic anomaly. | `hyperbolic_from_true` |
-| `ORBIT.MEAN_FROM_HYPERBOLIC` | `hyperbolic_anomaly`: Any finite dimensionless hyperbolic anomaly; `e`: Finite dimensionless eccentricity greater than 1. | Dimensionless mean anomaly. | `mean_from_hyperbolic` |
-| `ORBIT.J2_RATES` | `a`: Finite and positive, in L; `e`: Finite dimensionless eccentricity in [0, 1); `i`: Finite inclination in [0, pi] radians; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | One row: raan_dot, argp_dot, mean_anomaly_dot, all radians/t. | `j2_rates` |
-| `ORBIT.SUN_SYNCHRONOUS_INCLINATION` | `a`: Finite and positive, in L; `e`: Finite dimensionless eccentricity in [0, 1); `raan_dot`: Finite nodal rate in radians/t; either sign; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | Inclination in [0, pi] radians. | `sun_synchronous_inclination` |
-| `ORBIT.NODAL_PERIOD` | `a`: Finite and positive, in L; `e`: Finite dimensionless eccentricity in [0, 1); `i`: Finite inclination in [0, pi] radians; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | Period in t. | `nodal_period` |
-| `ORBIT.APSIDAL_PERIOD` | `a`: Finite and positive, in L; `e`: Finite dimensionless eccentricity in [0, 1); `i`: Finite inclination in [0, pi] radians; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | Period in t. | `apsidal_period` |
-| `ORBIT.SUN_SYNCHRONOUS_SEMI_MAJOR_AXIS` | `e`: Finite dimensionless eccentricity in [0, 1); `i`: Finite inclination in [0, pi] radians; `raan_dot`: Finite nodal rate in radians/t; either sign; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | Semi-major axis in L. | `sun_synchronous_semi_major_axis` |
-| `ORBIT.ECCENTRIC_FROM_MEAN` | `mean_anomaly`: Any finite mean anomaly in radians; `e`: Finite dimensionless eccentricity in [0, 1). | Eccentric anomaly in radians, preserving turns. | `eccentric_from_mean` |
-| `ORBIT.HYPERBOLIC_FROM_MEAN` | `mean_anomaly`: Any finite dimensionless hyperbolic mean anomaly; `e`: Finite dimensionless eccentricity greater than 1. | Dimensionless hyperbolic anomaly. | `hyperbolic_from_mean` |
-| `ORBIT.TRUE_FROM_PARABOLIC_MEAN` | `mean_anomaly`: Any finite dimensionless Barker mean anomaly. | True anomaly in radians. | `true_from_parabolic_mean` |
-| `ORBIT.PARABOLIC_MEAN_FROM_TRUE` | `true_anomaly`: Finite radians with absolute value below mathematical pi. | Dimensionless Barker mean anomaly. | `parabolic_mean_from_true` |
-| `ORBIT.TRUE_FROM_MEAN` | `mean_anomaly`: Finite; radians for an ellipse, dimensionless for hyperbola or Barker parabola; `e`: Finite nonnegative dimensionless eccentricity. | True anomaly in radians; ellipse preserves turns. | `true_from_mean` |
-| `ORBIT.TIME_OF_FLIGHT` | `p`: Finite positive semi-latus rectum in L; `e`: Finite nonnegative dimensionless eccentricity; `nu1`: Finite radians; strictly between asymptotes for an open conic; `nu2`: Finite radians; strictly between asymptotes for an open conic; `mu`: Finite and positive, in L^3/t^2. | Flight time in t; ellipse in [0, period). | `time_of_flight` |
-| `ORBIT.TRUE_AT_TIME` | `p`: Finite positive semi-latus rectum in L; `e`: Finite nonnegative dimensionless eccentricity; `nu0`: Finite radians; strictly between asymptotes for an open conic; `dt`: Any finite time step in t, including negative; `mu`: Finite and positive, in L^3/t^2. | True anomaly in (-pi, pi] radians. | `true_at_time` |
-| `ORBIT.HOHMANN` | `r1`: Finite and positive, in L; `r2`: Finite and positive, in L; `mu`: Finite and positive, in L^3/t^2. | One row: dv1, dv2 in L/t (signed), tof in t. | `hohmann` |
-| `ORBIT.BIELLIPTIC` | `r1`: Finite and positive, in L; `rb`: Finite positive radius in L, at least max(r1, r2); `r2`: Finite and positive, in L; `mu`: Finite and positive, in L^3/t^2. | One row: dv1, dv2, dv3 in L/t (signed), tof in t. | `bielliptic` |
-| `ORBIT.PLANE_CHANGE` | `v`: Finite nonnegative speed in L/t; `angle`: Finite angle in [0, f64 pi] radians. | Burn magnitude in L/t. | `plane_change` |
-| `ORBIT.COMBINED_PLANE_CHANGE` | `v1`: Finite nonnegative speed in L/t; `v2`: Finite nonnegative speed in L/t; `angle`: Finite angle in [0, f64 pi] radians. | Burn magnitude in L/t. | `combined_plane_change` |
-| `ORBIT.DEPARTURE_DELTA_V` | `r`: Finite and positive, in L; `v_inf`: Finite nonnegative speed in L/t; `mu`: Finite and positive, in L^3/t^2. | Burn magnitude in L/t. | `departure_delta_v` |
-| `ORBIT.PHASING` | `r`: Finite and positive, in L; `phase`: Finite target lead in radians, absolute value below 2 pi; `revs`: Dimensionless whole revolution count in [1, 4294967295]; `mu`: Finite and positive, in L^3/t^2. | One row: dv1, dv2 burn magnitudes in L/t, tof in t. | `phasing` |
-| `ORBIT.RENDEZVOUS_PHASE_ANGLE` | `r1`: Finite and positive, in L; `r2`: Finite and positive, in L; `mu`: Finite and positive, in L^3/t^2. | Target lead in radians, without wrapping. | `rendezvous_phase_angle` |
-| `ORBIT.STUMPFF_C2` | `psi`: Any finite dimensionless value, including zero. | Dimensionless coefficient. | `stumpff_c2` |
-| `ORBIT.STUMPFF_C3` | `psi`: Any finite dimensionless value, including zero. | Dimensionless coefficient. | `stumpff_c3` |
-| `ORBIT.ADD` | `a`: Range of three numbers, row by row; same units and frame as b; no range check; `b`: Range of three numbers, row by row; same units and frame as a; no range check. | Column of x, y, z, in the input units. | `add` |
-| `ORBIT.SUB` | `a`: Range of three numbers, row by row; same units and frame as b; no range check; `b`: Range of three numbers, row by row; same units and frame as a; no range check. | Column of x, y, z, in the input units. | `sub` |
-| `ORBIT.SCALE` | `s`: Scalar in any units; no range check; `a`: Range of three numbers, row by row; any units; no range check. | Column of x, y, z, in the product of the scalar and vector units. | `scale` |
-| `ORBIT.DOT` | `a`: Three numbers, row by row; shared frame; no numerical range check; `b`: Three numbers, row by row; shared frame; no numerical range check. | Product of the input units. | `dot` |
-| `ORBIT.CROSS` | `a`: Three numbers, row by row; shared frame; no numerical range check; `b`: Three numbers, row by row; shared frame; no numerical range check. | Column x, y, z in the product of input units. | `cross` |
-| `ORBIT.NORM` | `a`: Three numbers, row by row; shared frame; no numerical range check. | Length in the input units. | `norm` |
-| `ORBIT.CLASSICAL_TO_STATE` | `elements`: Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `classical_to_state` |
-| `ORBIT.STATE_TO_CLASSICAL` | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians. | `state_to_classical` |
-| `ORBIT.CLASSICAL_TO_DELAUNAY` | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: big_l, big_g, big_h in L^2/t, l, g, h in radians. | `classical_to_delaunay` |
-| `ORBIT.DELAUNAY_TO_CLASSICAL` | `d`: Six finite numbers, row by row: big_l > 0, 0 < big_g <= big_l, abs(big_h) <= big_g in L^2/t; l, g, h in radians; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: p in L, e dimensionless, i, raan, argp, nu in radians. | `delaunay_to_classical` |
-| `ORBIT.FLIGHT_PATH_ANGLE` | `e`: Finite nonnegative dimensionless eccentricity; `nu`: Finite true anomaly in radians; inside asymptotes. | Flight-path angle in radians. | `flight_path_angle` |
-| `ORBIT.RADIUS_AT_TRUE` | `p`: Finite positive length in L; `e`: Finite nonnegative dimensionless eccentricity; `nu`: Finite true anomaly in radians; inside asymptotes. | Radius in L. | `radius_at_true` |
-| `ORBIT.SPEED_AT_TRUE` | `p`: Finite positive length in L; `e`: Finite nonnegative dimensionless eccentricity; `nu`: Finite true anomaly in radians; inside asymptotes; `mu`: Finite positive gravitational parameter in L^3/t^2. | Speed in L/t. | `speed_at_true` |
-| `ORBIT.TRUE_AT_RADIUS` | `p`: Finite positive length in L; `e`: Finite nonnegative dimensionless eccentricity; `r`: Finite positive length in L. | True anomaly in [0, pi] radians; circle or unreachable radius gives an error. | `true_at_radius` |
-| `ORBIT.EQUINOCTIAL_TO_STATE` | `elements`: Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `equinoctial_to_state` |
-| `ORBIT.STATE_TO_EQUINOCTIAL` | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: p in L, f, g, h, k dimensionless, l in [0, 2 pi) radians. | `state_to_equinoctial` |
-| `ORBIT.CLASSICAL_TO_EQUINOCTIAL` | `elements`: Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite. | One row: p in L, f, g, h, k dimensionless, l in radians without reduction. | `classical_to_equinoctial` |
-| `ORBIT.EQUINOCTIAL_TO_CLASSICAL` | `elements`: Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians. | One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians. | `equinoctial_to_classical` |
-| `ORBIT.MEAN_LONGITUDE_FROM_TRUE` | `f`: Finite dimensionless e cos(argp + raan); hypot(f, g) < 1; `g`: Finite dimensionless e sin(argp + raan); hypot(f, g) < 1; `true_longitude`: Finite true longitude in radians. | Mean longitude in [0, 2 pi) radians. | `mean_longitude_from_true` |
-| `ORBIT.ECCENTRIC_LONGITUDE_FROM_MEAN` | `f`: Finite dimensionless component; hypot(f, g) < 1; `g`: Finite dimensionless component; hypot(f, g) < 1; `mean_longitude`: Finite mean longitude in radians. | Eccentric longitude in [0, 2 pi) radians. | `eccentric_longitude_from_mean` |
-| `ORBIT.TRUE_LONGITUDE_FROM_MEAN` | `f`: Finite dimensionless component; hypot(f, g) < 1; `g`: Finite dimensionless component; hypot(f, g) < 1; `mean_longitude`: Finite mean longitude in radians. | True longitude in [0, 2 pi) radians. | `true_longitude_from_mean` |
-| `ORBIT.LAMBERT` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `lambert` |
-| `ORBIT.LAMBERT_MULTI` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde; `revs`: Dimensionless whole revolution count in [0, 4294967295]; `right_branch`: Dimensionless selector: 0 smaller root, 1 larger root; either for zero revolutions. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `lambert_multi` |
-| `ORBIT.LAMBERT_MIN_ENERGY` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: semi_major_axis in L, tof in t. | `lambert_min_energy` |
-| `ORBIT.LAMBERT_PARABOLIC_TIME` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | Flight time in t. | `lambert_parabolic_time` |
-| `ORBIT.UNIVERSAL_ANOMALY` | `r0`: Finite positive length in L; `rv0`: Finite position dot velocity in L^2/t; `alpha`: Finite reciprocal semi-major axis in 1/L; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | Universal anomaly in sqrt(L). | `universal_anomaly` |
-| `ORBIT.PROPAGATE` | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `propagate` |
-| `ORBIT.PROPAGATE_J2_SECULAR` | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `j2`: Finite dimensionless J2 of either sign; `r_eq`: Finite positive length in L. | One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. | `propagate_j2_secular` |
+### Install the Office add-in
 
-## Errors
+You need a checkout of the repository, Rust with the `wasm32-unknown-unknown` target, Node 22 or later, the TypeScript compiler `tsc`, and a trusted local HTTPS certificate.
+The steps are owner steps: the test gate does not run Excel.
 
-| Cause | Cell | Hover message |
-|---|---|---|
-| Core `InvalidInput` | `#NUM!` | Identifies the input field and reason. |
-| Core `NoValue` | `#NUM!` | Describes why valid inputs have no finite result. |
-| Core `NoConvergence` | `#VALUE!` | Gives the solver failure reason. |
-| Wrapper `bad_call`, malformed range or invalid integer selector | `#VALUE!` | Describes the expected shape or integer range. |
-| Other `OrbitError` status | `#VALUE!` | Preserves the wrapper error message. |
-
-Hover over an error cell to read the original `OrbitError.message`, including the
-input field when present. The runtime creates `CustomFunctions.Error` with the mapped
-code; input checks report the first failure. Dispatch never emits `#N/A`.
-Unexpected JavaScript exceptions and WebAssembly traps pass through.
-
-## How it works
-
-The shared runtime page `excel/src/functions.html` loads Office.js and `register.js`.
-On `Office.onReady`, registration loads the adjacent `ricemath_orbit_wasm.wasm`, calls
-`setEngine`, sets the Office error factory and associates every uppercase id.
-The host must support `CustomFunctionsRuntime` and `SharedRuntime` 1.1.
-
-`excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json`
-from the JSDoc in `excel/src/functions.ts`; `functions-json --check` detects drift.
-Do not edit it by hand. It supplies names, argument descriptions and result shapes.
-
-Calculations call f64 members of [the private wasm wrapper](wasm.md). The Excel
-boundary reshapes ranges; the wrapper preserves Rust result bits. The core uses
-`libm` and allocates nothing; the boundaries use their own storage. Node replay checks
-all 55 functions against native results, plus errors and spill shapes. Runtime
-dependencies are Office.js and the local wrapper/module assets.
-
-## Build and sideload
-
-Owner steps (not run by the gate): use a compatible Excel host, a trusted local HTTPS
-certificate and the tools below to load the local add-in.
-
-1. Follow [the wasm build steps](wasm.md#build), then copy the module:
+1. Follow [the wasm build steps](https://github.com/ricemath/ricemath-orbit/blob/main/docs/wasm.md#build), then copy the module:
 
    ```sh
    mkdir -p target/wasm
@@ -149,7 +61,1889 @@ certificate and the tools below to load the local add-in.
    optional online owner check with that tool installed separately. The gate checks
    XML structure, namespace, resource ids and local resources offline.
 
-## Lint and tests
+### Install the XLL
+
+Read the [XLL page](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel-xll.md) for the full steps. In short:
+
+1. Build `ricemath_orbit.xll` on a host that has Rust with the `x86_64-pc-windows-gnu` target, `x86_64-w64-mingw32-gcc` and Wine. Run `tools/gate.sh` from the repository root.
+2. Copy `target/xll/ricemath_orbit.xll` to a trusted folder on the Windows host. Keep it there.
+3. Unblock the file: right-click it, choose **Properties**, tick **Unblock**, then choose **Apply**.
+4. In Excel choose **File > Options > Add-ins > Excel Add-ins > Browse**, select the XLL and enable it.
+5. Enter `=ORBIT.STUMPFF_C2(0)`. The result is `0.5`.
+
+### Supported versions and import line
+
+- Platforms: Excel with the Office add-in (Windows, Mac, web) or 64-bit Excel on Windows (XLL).
+- There is no import line. After the add-in loads, type `=ORBIT.<NAME>(...)` in any cell.
+
+## Quick start
+
+Each block below shows the formula and the output of a test that replays the formula.
+The output shows 12 significant digits. Excel shows the number with the format of the cell.
+
+A formula that gives a result: the true anomaly (the angle of the satellite on its path) for a mean anomaly of 1 radian and an eccentricity of 0.5.
+
+```excel
+=ORBIT.TRUE_FROM_MEAN(1,0.5)
+```
+
+```text
+2.03080621485
+```
+
+A formula that gives an error: an eccentricity below 0 is not valid.
+
+```excel
+=ORBIT.TRUE_FROM_MEAN(0,-1)
+```
+
+```text
+#NUM!: invalid_input (e): must be finite and at least 0
+```
+
+## Functions
+
+Type `=ORBIT.<NAME>(...)` in a cell. All 55 functions use double precision (Rust `f64`).
+Use the same length unit `L` and time unit `t` in all inputs: `mu` is in L³/t², a speed is in L/t, a rate is in radians per `t`.
+Angles are in radians. The library does not convert units.
+Scalar inputs must be finite numbers.
+The vector helpers `ADD`, `SUB`, `SCALE`, `DOT`, `CROSS` and `NORM` do no range check.
+
+How cells and ranges work:
+
+- A range is read row by row. A vector is a range of 3 numbers. Elements and states are ranges of 6 numbers.
+- A result of 3 numbers spills down 3 cells. A record spills across one row, in the order listed. Keep the cells below and to the right free.
+- Classical records use `p, e, i, raan, argp, nu`. Equinoctial records use `p, f, g, h, k, l`. States use `rx, ry, rz, vx, vy, vz`. Delaunay records use `big_l, big_g, big_h, l, g, h`.
+- An open path (parabola or hyperbola) needs a true anomaly inside its asymptotes. Element-to-state calls need a positive radius. State-to-element calls reject a radial path. Equinoctial coordinates fail at an inclination of pi.
+- A circular classical state has `argp = 0`. An equatorial state has `raan = 0`.
+
+Index of the functions. Click a name to go to its section.
+
+| Excel name | Arguments, in order (units and ranges) | Result | Rust function |
+|---|---|---|---|
+| [`ORBIT.TRUE_FROM_ECCENTRIC`](#true_from_eccentric) | `eccentric_anomaly`: Eccentric anomaly in radians; any finite angle; `e`: Dimensionless eccentricity, finite in [0, 1). | True anomaly in radians, preserving the input's turns. | `true_from_eccentric` |
+| [`ORBIT.ECCENTRIC_FROM_TRUE`](#eccentric_from_true) | `true_anomaly`: True anomaly in radians; any finite angle; `e`: Dimensionless eccentricity, finite in [0, 1). | Eccentric anomaly in radians, preserving the input's turns. | `eccentric_from_true` |
+| [`ORBIT.MEAN_FROM_ECCENTRIC`](#mean_from_eccentric) | `eccentric_anomaly`: Eccentric anomaly in radians; any finite angle; `e`: Dimensionless eccentricity, finite in [0, 1). | Mean anomaly in radians, without turn reduction. | `mean_from_eccentric` |
+| [`ORBIT.TRUE_FROM_HYPERBOLIC`](#true_from_hyperbolic) | `hyperbolic_anomaly`: Dimensionless hyperbolic anomaly; any finite value; `e`: Dimensionless eccentricity, finite and greater than 1. | True anomaly in radians between the asymptotes, subject to endpoint rounding. | `true_from_hyperbolic` |
+| [`ORBIT.HYPERBOLIC_FROM_TRUE`](#hyperbolic_from_true) | `true_anomaly`: Finite radians strictly between -acos(-1/e) and acos(-1/e); `e`: Finite dimensionless eccentricity greater than 1. | Dimensionless hyperbolic anomaly. | `hyperbolic_from_true` |
+| [`ORBIT.MEAN_FROM_HYPERBOLIC`](#mean_from_hyperbolic) | `hyperbolic_anomaly`: Any finite dimensionless hyperbolic anomaly; `e`: Finite dimensionless eccentricity greater than 1. | Dimensionless mean anomaly. | `mean_from_hyperbolic` |
+| [`ORBIT.J2_RATES`](#j2_rates) | `a`: Finite and positive, in L; `e`: Finite dimensionless eccentricity in [0, 1); `i`: Finite inclination in [0, pi] radians; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | One row: raan_dot, argp_dot, mean_anomaly_dot, all radians/t. | `j2_rates` |
+| [`ORBIT.SUN_SYNCHRONOUS_INCLINATION`](#sun_synchronous_inclination) | `a`: Finite and positive, in L; `e`: Finite dimensionless eccentricity in [0, 1); `raan_dot`: Finite nodal rate in radians/t; either sign; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | Inclination in [0, pi] radians. | `sun_synchronous_inclination` |
+| [`ORBIT.NODAL_PERIOD`](#nodal_period) | `a`: Finite and positive, in L; `e`: Finite dimensionless eccentricity in [0, 1); `i`: Finite inclination in [0, pi] radians; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | Period in t. | `nodal_period` |
+| [`ORBIT.APSIDAL_PERIOD`](#apsidal_period) | `a`: Finite and positive, in L; `e`: Finite dimensionless eccentricity in [0, 1); `i`: Finite inclination in [0, pi] radians; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | Period in t. | `apsidal_period` |
+| [`ORBIT.SUN_SYNCHRONOUS_SEMI_MAJOR_AXIS`](#sun_synchronous_semi_major_axis) | `e`: Finite dimensionless eccentricity in [0, 1); `i`: Finite inclination in [0, pi] radians; `raan_dot`: Finite nodal rate in radians/t; either sign; `mu`: Finite and positive, in L^3/t^2; `j2`: Finite dimensionless J2; either sign; `r_eq`: Finite and positive, in L. | Semi-major axis in L. | `sun_synchronous_semi_major_axis` |
+| [`ORBIT.ECCENTRIC_FROM_MEAN`](#eccentric_from_mean) | `mean_anomaly`: Any finite mean anomaly in radians; `e`: Finite dimensionless eccentricity in [0, 1). | Eccentric anomaly in radians, preserving turns. | `eccentric_from_mean` |
+| [`ORBIT.HYPERBOLIC_FROM_MEAN`](#hyperbolic_from_mean) | `mean_anomaly`: Any finite dimensionless hyperbolic mean anomaly; `e`: Finite dimensionless eccentricity greater than 1. | Dimensionless hyperbolic anomaly. | `hyperbolic_from_mean` |
+| [`ORBIT.TRUE_FROM_PARABOLIC_MEAN`](#true_from_parabolic_mean) | `mean_anomaly`: Any finite dimensionless Barker mean anomaly. | True anomaly in radians. | `true_from_parabolic_mean` |
+| [`ORBIT.PARABOLIC_MEAN_FROM_TRUE`](#parabolic_mean_from_true) | `true_anomaly`: Finite radians with absolute value below mathematical pi. | Dimensionless Barker mean anomaly. | `parabolic_mean_from_true` |
+| [`ORBIT.TRUE_FROM_MEAN`](#true_from_mean) | `mean_anomaly`: Finite; radians for an ellipse, dimensionless for hyperbola or Barker parabola; `e`: Finite nonnegative dimensionless eccentricity. | True anomaly in radians; ellipse preserves turns. | `true_from_mean` |
+| [`ORBIT.TIME_OF_FLIGHT`](#time_of_flight) | `p`: Finite positive semi-latus rectum in L; `e`: Finite nonnegative dimensionless eccentricity; `nu1`: Finite radians; strictly between asymptotes for an open conic; `nu2`: Finite radians; strictly between asymptotes for an open conic; `mu`: Finite and positive, in L^3/t^2. | Flight time in t; ellipse in [0, period). | `time_of_flight` |
+| [`ORBIT.TRUE_AT_TIME`](#true_at_time) | `p`: Finite positive semi-latus rectum in L; `e`: Finite nonnegative dimensionless eccentricity; `nu0`: Finite radians; strictly between asymptotes for an open conic; `dt`: Any finite time step in t, including negative; `mu`: Finite and positive, in L^3/t^2. | True anomaly in (-pi, pi] radians. | `true_at_time` |
+| [`ORBIT.HOHMANN`](#hohmann) | `r1`: Finite and positive, in L; `r2`: Finite and positive, in L; `mu`: Finite and positive, in L^3/t^2. | One row: dv1, dv2 in L/t (signed), tof in t. | `hohmann` |
+| [`ORBIT.BIELLIPTIC`](#bielliptic) | `r1`: Finite and positive, in L; `rb`: Finite positive radius in L, at least max(r1, r2); `r2`: Finite and positive, in L; `mu`: Finite and positive, in L^3/t^2. | One row: dv1, dv2, dv3 in L/t (signed), tof in t. | `bielliptic` |
+| [`ORBIT.PLANE_CHANGE`](#plane_change) | `v`: Finite nonnegative speed in L/t; `angle`: Finite angle in [0, f64 pi] radians. | Burn magnitude in L/t. | `plane_change` |
+| [`ORBIT.COMBINED_PLANE_CHANGE`](#combined_plane_change) | `v1`: Finite nonnegative speed in L/t; `v2`: Finite nonnegative speed in L/t; `angle`: Finite angle in [0, f64 pi] radians. | Burn magnitude in L/t. | `combined_plane_change` |
+| [`ORBIT.DEPARTURE_DELTA_V`](#departure_delta_v) | `r`: Finite and positive, in L; `v_inf`: Finite nonnegative speed in L/t; `mu`: Finite and positive, in L^3/t^2. | Burn magnitude in L/t. | `departure_delta_v` |
+| [`ORBIT.PHASING`](#phasing) | `r`: Finite and positive, in L; `phase`: Finite target lead in radians, absolute value below 2 pi; `revs`: Dimensionless whole revolution count in [1, 4294967295]; `mu`: Finite and positive, in L^3/t^2. | One row: dv1, dv2 burn magnitudes in L/t, tof in t. | `phasing` |
+| [`ORBIT.RENDEZVOUS_PHASE_ANGLE`](#rendezvous_phase_angle) | `r1`: Finite and positive, in L; `r2`: Finite and positive, in L; `mu`: Finite and positive, in L^3/t^2. | Target lead in radians, without wrapping. | `rendezvous_phase_angle` |
+| [`ORBIT.STUMPFF_C2`](#stumpff_c2) | `psi`: Any finite dimensionless value, including zero. | Dimensionless coefficient. | `stumpff_c2` |
+| [`ORBIT.STUMPFF_C3`](#stumpff_c3) | `psi`: Any finite dimensionless value, including zero. | Dimensionless coefficient. | `stumpff_c3` |
+| [`ORBIT.ADD`](#add) | `a`: Range of three numbers, row by row; same units and frame as b; no range check; `b`: Range of three numbers, row by row; same units and frame as a; no range check. | Column of x, y, z, in the input units. | `add` |
+| [`ORBIT.SUB`](#sub) | `a`: Range of three numbers, row by row; same units and frame as b; no range check; `b`: Range of three numbers, row by row; same units and frame as a; no range check. | Column of x, y, z, in the input units. | `sub` |
+| [`ORBIT.SCALE`](#scale) | `s`: Scalar in any units; no range check; `a`: Range of three numbers, row by row; any units; no range check. | Column of x, y, z, in the product of the scalar and vector units. | `scale` |
+| [`ORBIT.DOT`](#dot) | `a`: Three numbers, row by row; shared frame; no numerical range check; `b`: Three numbers, row by row; shared frame; no numerical range check. | Product of the input units. | `dot` |
+| [`ORBIT.CROSS`](#cross) | `a`: Three numbers, row by row; shared frame; no numerical range check; `b`: Three numbers, row by row; shared frame; no numerical range check. | Column x, y, z in the product of input units. | `cross` |
+| [`ORBIT.NORM`](#norm) | `a`: Three numbers, row by row; shared frame; no numerical range check. | Length in the input units. | `norm` |
+| [`ORBIT.CLASSICAL_TO_STATE`](#classical_to_state) | `elements`: Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `classical_to_state` |
+| [`ORBIT.STATE_TO_CLASSICAL`](#state_to_classical) | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians. | `state_to_classical` |
+| [`ORBIT.CLASSICAL_TO_DELAUNAY`](#classical_to_delaunay) | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: big_l, big_g, big_h in L^2/t, l, g, h in radians. | `classical_to_delaunay` |
+| [`ORBIT.DELAUNAY_TO_CLASSICAL`](#delaunay_to_classical) | `d`: Six finite numbers, row by row: big_l > 0, 0 < big_g <= big_l, abs(big_h) <= big_g in L^2/t; l, g, h in radians; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: p in L, e dimensionless, i, raan, argp, nu in radians. | `delaunay_to_classical` |
+| [`ORBIT.FLIGHT_PATH_ANGLE`](#flight_path_angle) | `e`: Finite nonnegative dimensionless eccentricity; `nu`: Finite true anomaly in radians; inside asymptotes. | Flight-path angle in radians. | `flight_path_angle` |
+| [`ORBIT.RADIUS_AT_TRUE`](#radius_at_true) | `p`: Finite positive length in L; `e`: Finite nonnegative dimensionless eccentricity; `nu`: Finite true anomaly in radians; inside asymptotes. | Radius in L. | `radius_at_true` |
+| [`ORBIT.SPEED_AT_TRUE`](#speed_at_true) | `p`: Finite positive length in L; `e`: Finite nonnegative dimensionless eccentricity; `nu`: Finite true anomaly in radians; inside asymptotes; `mu`: Finite positive gravitational parameter in L^3/t^2. | Speed in L/t. | `speed_at_true` |
+| [`ORBIT.TRUE_AT_RADIUS`](#true_at_radius) | `p`: Finite positive length in L; `e`: Finite nonnegative dimensionless eccentricity; `r`: Finite positive length in L. | True anomaly in [0, pi] radians; circle or unreachable radius gives an error. | `true_at_radius` |
+| [`ORBIT.EQUINOCTIAL_TO_STATE`](#equinoctial_to_state) | `elements`: Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `equinoctial_to_state` |
+| [`ORBIT.STATE_TO_EQUINOCTIAL`](#state_to_equinoctial) | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: p in L, f, g, h, k dimensionless, l in [0, 2 pi) radians. | `state_to_equinoctial` |
+| [`ORBIT.CLASSICAL_TO_EQUINOCTIAL`](#classical_to_equinoctial) | `elements`: Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite. | One row: p in L, f, g, h, k dimensionless, l in radians without reduction. | `classical_to_equinoctial` |
+| [`ORBIT.EQUINOCTIAL_TO_CLASSICAL`](#equinoctial_to_classical) | `elements`: Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians. | One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians. | `equinoctial_to_classical` |
+| [`ORBIT.MEAN_LONGITUDE_FROM_TRUE`](#mean_longitude_from_true) | `f`: Finite dimensionless e cos(argp + raan); hypot(f, g) < 1; `g`: Finite dimensionless e sin(argp + raan); hypot(f, g) < 1; `true_longitude`: Finite true longitude in radians. | Mean longitude in [0, 2 pi) radians. | `mean_longitude_from_true` |
+| [`ORBIT.ECCENTRIC_LONGITUDE_FROM_MEAN`](#eccentric_longitude_from_mean) | `f`: Finite dimensionless component; hypot(f, g) < 1; `g`: Finite dimensionless component; hypot(f, g) < 1; `mean_longitude`: Finite mean longitude in radians. | Eccentric longitude in [0, 2 pi) radians. | `eccentric_longitude_from_mean` |
+| [`ORBIT.TRUE_LONGITUDE_FROM_MEAN`](#true_longitude_from_mean) | `f`: Finite dimensionless component; hypot(f, g) < 1; `g`: Finite dimensionless component; hypot(f, g) < 1; `mean_longitude`: Finite mean longitude in radians. | True longitude in [0, 2 pi) radians. | `true_longitude_from_mean` |
+| [`ORBIT.LAMBERT`](#lambert) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `lambert` |
+| [`ORBIT.LAMBERT_MULTI`](#lambert_multi) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde; `revs`: Dimensionless whole revolution count in [0, 4294967295]; `right_branch`: Dimensionless selector: 0 smaller root, 1 larger root; either for zero revolutions. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `lambert_multi` |
+| [`ORBIT.LAMBERT_MIN_ENERGY`](#lambert_min_energy) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: semi_major_axis in L, tof in t. | `lambert_min_energy` |
+| [`ORBIT.LAMBERT_PARABOLIC_TIME`](#lambert_parabolic_time) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | Flight time in t. | `lambert_parabolic_time` |
+| [`ORBIT.UNIVERSAL_ANOMALY`](#universal_anomaly) | `r0`: Finite positive length in L; `rv0`: Finite position dot velocity in L^2/t; `alpha`: Finite reciprocal semi-major axis in 1/L; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | Universal anomaly in sqrt(L). | `universal_anomaly` |
+| [`ORBIT.PROPAGATE`](#propagate) | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `propagate` |
+| [`ORBIT.PROPAGATE_J2_SECULAR`](#propagate_j2_secular) | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `j2`: Finite dimensionless J2 of either sign; `r_eq`: Finite positive length in L. | One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. | `propagate_j2_secular` |
+
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
+
+### `TRUE_FROM_ECCENTRIC`
+
+- **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+
+- **Call:** `=ORBIT.TRUE_FROM_ECCENTRIC(eccentric_anomaly, e)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentric_anomaly` | number | see meaning | eccentric anomaly in rad | any finite value |
+| `e` | number | none | dimensionless eccentricity | finite in `[0, 1)` |
+
+- **Result:** number (one cell). True anomaly in radians, preserving the input's turns.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.TRUE_FROM_ECCENTRIC(0.25,0.5)
+```
+
+```text
+0.428598352253
+```
+
+- **Method:** Uses a half-angle correction that stays accurate near a parabola.
+
+### `ECCENTRIC_FROM_TRUE`
+
+- **In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+
+- **Call:** `=ORBIT.ECCENTRIC_FROM_TRUE(true_anomaly, e)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | number | see meaning | true anomaly in rad | any finite value |
+| `e` | number | none | dimensionless eccentricity | finite in `[0, 1)` |
+
+- **Result:** number (one cell). Eccentric anomaly in radians, preserving the input's turns.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.ECCENTRIC_FROM_TRUE(0.5,0.3)
+```
+
+```text
+0.370444231442
+```
+
+- **Method:** Uses the inverse half-angle correction.
+
+### `MEAN_FROM_ECCENTRIC`
+
+- **In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+
+- **Call:** `=ORBIT.MEAN_FROM_ECCENTRIC(eccentric_anomaly, e)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentric_anomaly` | number | see meaning | eccentric anomaly in rad | any finite value |
+| `e` | number | none | dimensionless eccentricity | finite in `[0, 1)` |
+
+- **Result:** number (one cell). Mean anomaly in radians, without turn reduction.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.MEAN_FROM_ECCENTRIC(0.25,0.5)
+```
+
+```text
+0.126298020373
+```
+
+- **Method:** Evaluates Kepler's equation with a series near zero.
+
+### `TRUE_FROM_HYPERBOLIC`
+
+- **In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+
+- **Call:** `=ORBIT.TRUE_FROM_HYPERBOLIC(hyperbolic_anomaly, e)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolic_anomaly` | number | none | dimensionless hyperbolic anomaly | any finite value |
+| `e` | number | none | dimensionless eccentricity | finite and greater than one |
+
+- **Result:** number (one cell). True anomaly in radians between the asymptotes, subject to endpoint rounding.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.TRUE_FROM_HYPERBOLIC(1,1.5)
+```
+
+```text
+1.60357258004
+```
+
+- **Method:** Uses hyperbolic half-angle functions.
+
+### `HYPERBOLIC_FROM_TRUE`
+
+- **In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+
+- **Call:** `=ORBIT.HYPERBOLIC_FROM_TRUE(true_anomaly, e)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | number | see meaning | true anomaly | it must lie strictly between the hyperbola's asymptotes in rad; any finite value |
+| `e` | number | none | dimensionless eccentricity | finite and greater than one |
+
+- **Result:** number (one cell). Dimensionless hyperbolic anomaly.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.HYPERBOLIC_FROM_TRUE(1,1.5)
+```
+
+```text
+0.498713495861
+```
+
+- **Method:** Uses the inverse hyperbolic half-angle relation.
+
+### `MEAN_FROM_HYPERBOLIC`
+
+- **In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+
+- **Call:** `=ORBIT.MEAN_FROM_HYPERBOLIC(hyperbolic_anomaly, e)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolic_anomaly` | number | none | dimensionless hyperbolic anomaly | any finite value |
+| `e` | number | none | dimensionless eccentricity | finite and greater than one |
+
+- **Result:** number (one cell). Dimensionless mean anomaly.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.MEAN_FROM_HYPERBOLIC(1,1.5)
+```
+
+```text
+0.762801790466
+```
+
+- **Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
+
+### `J2_RATES`
+
+- **In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+
+- **Call:** `=ORBIT.J2_RATES(a, e, i, mu, j2, r_eq)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | L | semi-major axis | finite and greater than zero |
+| `e` | number | none | dimensionless eccentricity | finite in `[0, 1)` |
+| `i` | number | see meaning | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `j2` | number | none | dimensionless bulge coefficient | any finite value, including zero and either sign |
+| `r_eq` | number | L | equatorial radius of the central body | finite and greater than zero |
+
+- **Result:** row of 3 numbers (spills across 3 cells). One row: raan_dot, argp_dot, mean_anomaly_dot, all radians/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.J2_RATES(7000,0.01,0.9,398600.4418,0.00108263,6378.137)
+```
+
+```text
+-9.03627802618e-7  6.77415439721e-7  0.00107812331848
+```
+
+- **Method:** Evaluates the first-order secular J2 relations.
+
+### `SUN_SYNCHRONOUS_INCLINATION`
+
+- **In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+
+- **Call:** `=ORBIT.SUN_SYNCHRONOUS_INCLINATION(a, e, raan_dot, mu, j2, r_eq)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | L | semi-major axis | finite and greater than zero |
+| `e` | number | none | dimensionless eccentricity | finite in `[0, 1)` |
+| `raan_dot` | number | rad/t | desired node longitude rate | any finite value |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `j2` | number | none | dimensionless bulge coefficient | any finite value, including zero and either sign |
+| `r_eq` | number | L | equatorial radius of the central body | finite and greater than zero |
+
+- **Result:** number (one cell). Inclination in [0, pi] radians.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.SUN_SYNCHRONOUS_INCLINATION(7000,0.01,0.000000199,398600.4418,0.00108263,6378.137)
+```
+
+```text
+1.70812059880
+```
+
+- **Method:** Inverts the first-order J2 node rate with inverse cosine.
+
+### `NODAL_PERIOD`
+
+- **In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+
+- **Call:** `=ORBIT.NODAL_PERIOD(a, e, i, mu, j2, r_eq)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | L | semi-major axis | finite and greater than zero |
+| `e` | number | none | dimensionless eccentricity | finite in `[0, 1)` |
+| `i` | number | see meaning | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `j2` | number | none | dimensionless bulge coefficient | any finite value, including zero and either sign |
+| `r_eq` | number | L | equatorial radius of the central body | finite and greater than zero |
+
+- **Result:** number (one cell). Period in t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the summed rate is not positive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.NODAL_PERIOD(7000,0.01,0.9,398600.4418,0.00108263,6378.137)
+```
+
+```text
+5824.23158387
+```
+
+- **Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
+
+### `APSIDAL_PERIOD`
+
+- **In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+
+- **Call:** `=ORBIT.APSIDAL_PERIOD(a, e, i, mu, j2, r_eq)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | L | semi-major axis | finite and greater than zero |
+| `e` | number | none | dimensionless eccentricity | finite in `[0, 1)` |
+| `i` | number | see meaning | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `j2` | number | none | dimensionless bulge coefficient | any finite value, including zero and either sign |
+| `r_eq` | number | L | equatorial radius of the central body | finite and greater than zero |
+
+- **Result:** number (one cell). Period in t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.APSIDAL_PERIOD(7000,0.01,0.9,398600.4418,0.00108263,6378.137)
+```
+
+```text
+9275231.91642
+```
+
+- **Method:** Divides a full turn by the magnitude of the periapsis argument rate.
+
+### `SUN_SYNCHRONOUS_SEMI_MAJOR_AXIS`
+
+- **In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+
+- **Call:** `=ORBIT.SUN_SYNCHRONOUS_SEMI_MAJOR_AXIS(e, i, raan_dot, mu, j2, r_eq)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | number | none | dimensionless eccentricity | finite in `[0, 1)` |
+| `i` | number | see meaning | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound |
+| `raan_dot` | number | rad/t | desired node longitude rate | any finite value |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `j2` | number | none | dimensionless bulge coefficient | any finite value, including zero and either sign |
+| `r_eq` | number | L | equatorial radius of the central body | finite and greater than zero |
+
+- **Result:** number (one cell). Semi-major axis in L.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.SUN_SYNCHRONOUS_SEMI_MAJOR_AXIS(0.01,1.7,0.000000199,398600.4418,0.00108263,6378.137)
+```
+
+```text
+6879.85520549
+```
+
+- **Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
+
+### `ECCENTRIC_FROM_MEAN`
+
+- **In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+
+- **Call:** `=ORBIT.ECCENTRIC_FROM_MEAN(mean_anomaly, e)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | number | see meaning | elliptic mean anomaly in rad | any finite value |
+| `e` | number | none | dimensionless eccentricity | finite in `[0, 1)` |
+
+- **Result:** number (one cell). Eccentric anomaly in radians, preserving turns.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.ECCENTRIC_FROM_MEAN(1,0.5)
+```
+
+```text
+1.49870113352
+```
+
+- **Method:** Solves Kepler's equation with bounded Newton steps.
+
+### `HYPERBOLIC_FROM_MEAN`
+
+- **In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+
+- **Call:** `=ORBIT.HYPERBOLIC_FROM_MEAN(mean_anomaly, e)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | number | none | dimensionless hyperbolic mean anomaly | any finite value |
+| `e` | number | none | dimensionless eccentricity | finite and greater than one |
+
+- **Result:** number (one cell). Dimensionless hyperbolic anomaly.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.HYPERBOLIC_FROM_MEAN(1,1.5)
+```
+
+```text
+1.16163544450
+```
+
+- **Method:** Solves the hyperbolic Kepler equation with bounded Newton steps.
+
+### `TRUE_FROM_PARABOLIC_MEAN`
+
+- **In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+
+- **Call:** `=ORBIT.TRUE_FROM_PARABOLIC_MEAN(mean_anomaly)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | number | none | dimensionless parabolic mean anomaly from Barker's equation | any finite value |
+
+- **Result:** number (one cell). True anomaly in radians.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.TRUE_FROM_PARABOLIC_MEAN(1)
+```
+
+```text
+1.37091962105
+```
+
+- **Method:** Solves Barker's cubic relation with inverse hyperbolic functions.
+
+### `PARABOLIC_MEAN_FROM_TRUE`
+
+- **In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+
+- **Call:** `=ORBIT.PARABOLIC_MEAN_FROM_TRUE(true_anomaly)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | number | see meaning | true anomaly, with magnitude less than mathematical pi in rad | any finite value |
+
+- **Result:** number (one cell). Dimensionless Barker mean anomaly.
+
+- **Errors:**
+  - `#NUM!`: The angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `f32::PI` lies outside. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.PARABOLIC_MEAN_FROM_TRUE(1)
+```
+
+```text
+0.600649828874
+```
+
+- **Method:** Evaluates Barker's equation from the tangent of half the angle.
+
+### `TRUE_FROM_MEAN`
+
+- **In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+
+- **Call:** `=ORBIT.TRUE_FROM_MEAN(mean_anomaly, e)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | number | see meaning | finite mean anomaly | rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola |
+| `e` | number | none | dimensionless eccentricity | finite and at least zero |
+
+- **Result:** number (one cell). True anomaly in radians; ellipse preserves turns.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.TRUE_FROM_MEAN(1,0.5)
+```
+
+```text
+2.03080621485
+```
+
+- **Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
+
+### `TIME_OF_FLIGHT`
+
+- **In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+
+- **Call:** `=ORBIT.TIME_OF_FLIGHT(p, e, nu1, nu2, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | L | semi-latus rectum | finite and greater than zero |
+| `e` | number | none | dimensionless eccentricity | finite and at least zero |
+| `nu1` | number | see meaning | starting true anomaly in rad | any finite value |
+| `nu2` | number | see meaning | ending true anomaly in rad | any finite value |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** number (one cell). Flight time in t; ellipse in [0, period).
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.TIME_OF_FLIGHT(10000,0.2,0,2,398600.4418)
+```
+
+```text
+2718.61408928
+```
+
+- **Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
+
+### `TRUE_AT_TIME`
+
+- **In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+
+- **Call:** `=ORBIT.TRUE_AT_TIME(p, e, nu0, dt, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | L | semi-latus rectum | finite and greater than zero |
+| `e` | number | none | dimensionless eccentricity | finite and at least zero |
+| `nu0` | number | see meaning | starting true anomaly in rad | any finite value |
+| `dt` | number | t | time step | finite, with either sign or zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** number (one cell). True anomaly in (-pi, pi] radians.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the starting point is beyond an asymptote, or a calculation or equation search fails. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.TRUE_AT_TIME(10000,0.2,0,1000,398600.4418)
+```
+
+```text
+0.871686348925
+```
+
+- **Method:** Advances mean anomaly with time and solves for true anomaly.
+
+### `HOHMANN`
+
+- **In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+
+- **Call:** `=ORBIT.HOHMANN(r1, r2, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | number | L | starting circular radius | finite and greater than zero |
+| `r2` | number | L | ending circular radius | finite and greater than zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 3 numbers (spills across 3 cells). One row: dv1, dv2 in L/t (signed), tof in t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.HOHMANN(6678,42164,398600.4418)
+```
+
+```text
+2.42576902831  1.46683871528  18990.0518385
+```
+
+- **Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
+
+### `BIELLIPTIC`
+
+- **In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+
+- **Call:** `=ORBIT.BIELLIPTIC(r1, rb, r2, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | number | L | starting circular radius | finite and greater than zero |
+| `rb` | number | L | intermediate apoapsis radius | finite and greater than zero. It must be at least both `r1` and `r2` |
+| `r2` | number | L | ending circular radius | finite and greater than zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 4 numbers (spills across 4 cells). One row: dv1, dv2, dv3 in L/t (signed), tof in t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.BIELLIPTIC(6678,100000,42164,398600.4418)
+```
+
+```text
+2.85263995004  0.831227917984  -0.572185945889  155600.180037
+```
+
+- **Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
+
+### `PLANE_CHANGE`
+
+- **In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+
+- **Call:** `=ORBIT.PLANE_CHANGE(v, angle)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | number | L/t | speed before and after the turn | finite and at least zero |
+| `angle` | number | see meaning | angle between the old and new velocity directions in rad | finite in `[0, pi]` |
+
+- **Result:** number (one cell). Burn magnitude in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.PLANE_CHANGE(7.5,0.1)
+```
+
+```text
+0.749687539060
+```
+
+- **Method:** Uses the sine of half the turn angle.
+
+### `COMBINED_PLANE_CHANGE`
+
+- **In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+
+- **Call:** `=ORBIT.COMBINED_PLANE_CHANGE(v1, v2, angle)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v1` | number | L/t | speed before the burn | finite and at least zero |
+| `v2` | number | L/t | speed after the burn | finite and at least zero |
+| `angle` | number | see meaning | angle between the old and new velocity directions in rad | finite in `[0, pi]` |
+
+- **Result:** number (one cell). Burn magnitude in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.COMBINED_PLANE_CHANGE(7.5,10,0.1)
+```
+
+```text
+2.64563323390
+```
+
+- **Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
+
+### `DEPARTURE_DELTA_V`
+
+- **In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+
+- **Call:** `=ORBIT.DEPARTURE_DELTA_V(r, v_inf, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | number | L | starting circular radius | finite and greater than zero |
+| `v_inf` | number | L/t | speed remaining far from the central body | finite and at least zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** number (one cell). Burn magnitude in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.DEPARTURE_DELTA_V(6678,3,398600.4418)
+```
+
+```text
+3.60452641587
+```
+
+- **Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
+
+### `PHASING`
+
+- **In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+
+- **Call:** `=ORBIT.PHASING(r, phase, revs, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | number | L | circular radius | finite and greater than zero |
+| `phase` | number | see meaning | target angular lead in rad | finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period |
+| `revs` | number | none | temporary-orbit revolution count | integer in `[1, 4294967295]`, dimensionless |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 3 numbers (spills across 3 cells). One row: dv1, dv2 burn magnitudes in L/t, tof in t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the temporary period or other apsis is not positive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+- **Example:**
+
+```excel
+=ORBIT.PHASING(7000,0.5,2,398600.4418)
+```
+
+```text
+0.104242939096  0.104242939096  11193.2146585
+```
+
+- **Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
+
+### `RENDEZVOUS_PHASE_ANGLE`
+
+- **In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+
+- **Call:** `=ORBIT.RENDEZVOUS_PHASE_ANGLE(r1, r2, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | number | L | starting circular radius | finite and greater than zero |
+| `r2` | number | L | target circular radius | finite and greater than zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** number (one cell). Target lead in radians, without wrapping.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.RENDEZVOUS_PHASE_ANGLE(7000,42164,398600.4418)
+```
+
+```text
+1.74309099037
+```
+
+- **Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
+
+### `STUMPFF_C2`
+
+- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:** `=ORBIT.STUMPFF_C2(psi)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | number | none | dimensionless universal-variable argument `alpha * chi^2` | any finite value |
+
+- **Result:** number (one cell). Dimensionless coefficient.
+
+- **Errors:**
+  - `#NUM!`: The input is not finite or the result overflows the selected float type. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.STUMPFF_C2(1)
+```
+
+```text
+0.459697694132
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### `STUMPFF_C3`
+
+- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:** `=ORBIT.STUMPFF_C3(psi)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | number | none | dimensionless universal-variable argument `alpha * chi^2` | any finite value |
+
+- **Result:** number (one cell). Dimensionless coefficient.
+
+- **Errors:**
+  - `#NUM!`: The input is not finite or the result overflows the selected float type. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.STUMPFF_C3(1)
+```
+
+```text
+0.158529015192
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### `ADD`
+
+- **In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+
+- **Call:** `=ORBIT.ADD(a, b)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of 3 numbers (one column or one row) | see meaning | Range of three numbers, row by row | same units and frame as b; no range check |
+| `b` | range of 3 numbers (one column or one row) | see meaning | Range of three numbers, row by row | same units and frame as a; no range check |
+
+- **Result:** column of 3 numbers (spills down 3 cells). Column of x, y, z, in the input units.
+
+- **Errors:**
+  - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.ADD(A1:A3,B1:B3)
+A1:A3 = 1, 2, 3
+B1:B3 = 4, 5, 6
+```
+
+```text
+5.00000000000; 7.00000000000; 9.00000000000
+```
+
+- **Method:** Adds matching parts.
+
+### `SUB`
+
+- **In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+
+- **Call:** `=ORBIT.SUB(a, b)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of 3 numbers (one column or one row) | see meaning | Range of three numbers, row by row | same units and frame as b; no range check |
+| `b` | range of 3 numbers (one column or one row) | see meaning | Range of three numbers, row by row | same units and frame as a; no range check |
+
+- **Result:** column of 3 numbers (spills down 3 cells). Column of x, y, z, in the input units.
+
+- **Errors:**
+  - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.SUB(B1:B3,A1:A3)
+B1:B3 = 4, 5, 6
+A1:A3 = 1, 2, 3
+```
+
+```text
+3.00000000000; 3.00000000000; 3.00000000000
+```
+
+- **Method:** Subtracts matching parts.
+
+### `SCALE`
+
+- **In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+
+- **Call:** `=ORBIT.SCALE(s, a)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number | see meaning | multiplier | any float value, with the unit needed for the calculation |
+| `a` | range of 3 numbers (one column or one row) | see meaning | three-part vector | any float parts in a common unit |
+
+- **Result:** column of 3 numbers (spills down 3 cells). Column of x, y, z, in the product of the scalar and vector units.
+
+- **Errors:**
+  - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.SCALE(2,A1:A3)
+A1:A3 = 1, 2, 3
+```
+
+```text
+2.00000000000; 4.00000000000; 6.00000000000
+```
+
+- **Method:** Multiplies each vector part by the scalar.
+
+### `DOT`
+
+- **In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+
+- **Call:** `=ORBIT.DOT(a, b)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of 3 numbers (one column or one row) | see meaning | Three numbers, row by row | shared frame; no numerical range check |
+| `b` | range of 3 numbers (one column or one row) | see meaning | Three numbers, row by row | shared frame; no numerical range check |
+
+- **Result:** number (one cell). Product of the input units.
+
+- **Errors:**
+  - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.DOT(A1:A3,B1:B3)
+A1:A3 = 1, 2, 3
+B1:B3 = 4, 5, 6
+```
+
+```text
+32.0000000000
+```
+
+- **Method:** Sums the three matching-part products in a fixed order.
+
+### `CROSS`
+
+- **In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+
+- **Call:** `=ORBIT.CROSS(a, b)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of 3 numbers (one column or one row) | see meaning | Three numbers, row by row | shared frame; no numerical range check |
+| `b` | range of 3 numbers (one column or one row) | see meaning | Three numbers, row by row | shared frame; no numerical range check |
+
+- **Result:** column of 3 numbers (spills down 3 cells). Column x, y, z in the product of input units.
+
+- **Errors:**
+  - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.CROSS(A1:A3,B1:B3)
+A1:A3 = 1, 2, 3
+B1:B3 = 4, 5, 6
+```
+
+```text
+-3.00000000000; 6.00000000000; -3.00000000000
+```
+
+- **Method:** Uses the three cross-product differences in a fixed order.
+
+### `NORM`
+
+- **In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+
+- **Call:** `=ORBIT.NORM(a)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | range of 3 numbers (one column or one row) | see meaning | three-part vector with a common unit | no range checks |
+
+- **Result:** number (one cell). Length in the input units.
+
+- **Errors:**
+  - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.NORM(A1:A3)
+A1:A3 = 3, 4, 12
+```
+
+```text
+13.0000000000
+```
+
+- **Method:** Scales by the largest part before calculating the square root.
+
+### `CLASSICAL_TO_STATE`
+
+- **In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+
+- **Call:** `=ORBIT.CLASSICAL_TO_STATE(elements, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | range of 6 numbers (one column or one row) | see meaning | classical input, with the fields and limits above. | finite |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: rx, ry, rz in L, vx, vy, vz in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the angle has no point on the conic, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.CLASSICAL_TO_STATE(A1:A6,398600.4418)
+A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
+```
+
+```text
+4348.30742108  4729.52954109  2603.31426582  -5.18949144059  1.90673283860  5.24388406424
+```
+
+- **Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
+
+### `STATE_TO_CLASSICAL`
+
+- **In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+
+- **Call:** `=ORBIT.STATE_TO_CLASSICAL(state, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | see meaning | state input, with the fields and limits above. | finite |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.STATE_TO_CLASSICAL(A1:A6,398600.4418)
+A1:A6 = 7000, 0, 0, 0, 7.5, 1
+```
+
+```text
+7037.74934953  0.00539276421846  0.132551532297  0.00000000000  0.00000000000  0.00000000000
+```
+
+- **Method:** Uses angular momentum and the eccentricity vector.
+
+### `CLASSICAL_TO_DELAUNAY`
+
+- **In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+
+- **Call:** `=ORBIT.CLASSICAL_TO_DELAUNAY(elements, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | range of 6 numbers (one column or one row) | see meaning | elliptic classical input, with the fields and limits above. | finite |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: big_l, big_g, big_h in L^2/t, l, g, h in radians.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.CLASSICAL_TO_DELAUNAY(A1:A6,398600.4418)
+A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
+```
+
+```text
+52825.0143475  52822.3730308  32834.9136236  0.196055633140  0.300000000000  0.500000000000
+```
+
+- **Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
+
+### `DELAUNAY_TO_CLASSICAL`
+
+- **In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+
+- **Call:** `=ORBIT.DELAUNAY_TO_CLASSICAL(d, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | range of 6 numbers (one column or one row) | see meaning | Six finite numbers, row by row: big_l > 0, 0 < big_g <= big_l, abs(big_h) <= big_g in L^2/t | l, g, h in radians |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: p in L, e dimensionless, i, raan, argp, nu in radians.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.DELAUNAY_TO_CLASSICAL(A1:A6,398600.4418)
+A1:A6 = 53000, 52000, 30000, 0.1, 0.2, 0.3
+```
+
+```text
+6783.73558190  0.193338693697  0.955839722940  0.300000000000  0.200000000000  0.150595902568
+```
+
+- **Method:** Recovers eccentricity and inclination from action ratios, then solves Kepler's equation.
+
+### `FLIGHT_PATH_ANGLE`
+
+- **In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+
+- **Call:** `=ORBIT.FLIGHT_PATH_ANGLE(e, nu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | number | none | dimensionless eccentricity | finite and at least zero |
+| `nu` | number | see meaning | true anomaly in rad | any finite value |
+
+- **Result:** number (one cell). Flight-path angle in radians.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.FLIGHT_PATH_ANGLE(0.2,1)
+```
+
+```text
+0.150729810829
+```
+
+- **Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
+
+### `RADIUS_AT_TRUE`
+
+- **In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+
+- **Call:** `=ORBIT.RADIUS_AT_TRUE(p, e, nu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | L | semi-latus rectum | finite and greater than zero |
+| `e` | number | none | dimensionless eccentricity | finite and at least zero |
+| `nu` | number | see meaning | true anomaly in rad | any finite value |
+
+- **Result:** number (one cell). Radius in L.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.RADIUS_AT_TRUE(7000,0.01,1)
+```
+
+```text
+6962.38208903
+```
+
+- **Method:** Evaluates the conic radius relation.
+
+### `SPEED_AT_TRUE`
+
+- **In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+
+- **Call:** `=ORBIT.SPEED_AT_TRUE(p, e, nu, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | L | semi-latus rectum | finite and greater than zero |
+| `e` | number | none | dimensionless eccentricity | finite and at least zero |
+| `nu` | number | see meaning | true anomaly in rad | any finite value |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** number (one cell). Speed in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.SPEED_AT_TRUE(7000,0.01,1,398600.4418)
+```
+
+```text
+7.58709050767
+```
+
+- **Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
+
+### `TRUE_AT_RADIUS`
+
+- **In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+
+- **Call:** `=ORBIT.TRUE_AT_RADIUS(p, e, r)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | L | semi-latus rectum | finite and greater than zero |
+| `e` | number | none | dimensionless eccentricity | finite and at least zero |
+| `r` | number | L | required radius | finite and greater than zero |
+
+- **Result:** number (one cell). True anomaly in [0, pi] radians; circle or unreachable radius gives an error.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.TRUE_AT_RADIUS(7000,0.2,7100)
+```
+
+```text
+1.64127720043
+```
+
+- **Method:** Inverts the conic radius relation with inverse cosine.
+
+### `EQUINOCTIAL_TO_STATE`
+
+- **In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+
+- **Call:** `=ORBIT.EQUINOCTIAL_TO_STATE(elements, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | range of 6 numbers (one column or one row) | see meaning | equinoctial input, with the fields and limits above. | finite |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: rx, ry, rz in L, vx, vy, vz in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the longitude gives a nonpositive radius denominator, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.EQUINOCTIAL_TO_STATE(A1:A6,398600.4418)
+A1:A6 = 7000, 0.01, 0.02, 0.1, 0.05, 0.5
+```
+
+```text
+6035.05739117  3289.94259371  55.1724350629  -3.68393033442  6.52822252274  1.69522788657
+```
+
+- **Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
+
+### `STATE_TO_EQUINOCTIAL`
+
+- **In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+
+- **Call:** `=ORBIT.STATE_TO_EQUINOCTIAL(state, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | see meaning | state input, with the fields and limits above. | finite |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: p in L, f, g, h, k dimensionless, l in [0, 2 pi) radians.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, motion is radial, inclination is pi, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.STATE_TO_EQUINOCTIAL(A1:A6,398600.4418)
+A1:A6 = 7000, 0, 0, 0, 7.5, 1
+```
+
+```text
+7037.74934953  0.00539276421846  0.00000000000  0.0663729752108  0.00000000000  0.00000000000
+```
+
+- **Method:** Builds an equinoctial frame from angular momentum and projects the state into it.
+
+### `CLASSICAL_TO_EQUINOCTIAL`
+
+- **In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+
+- **Call:** `=ORBIT.CLASSICAL_TO_EQUINOCTIAL(elements)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | range of 6 numbers (one column or one row) | see meaning | classical input, with the fields and limits above. | finite |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: p in L, f, g, h, k dimensionless, l in radians without reduction.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.CLASSICAL_TO_EQUINOCTIAL(A1:A6)
+A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
+```
+
+```text
+7000.00000000  0.00696706709347  0.00717356090900  0.423920702018  0.231588935009  1.00000000000
+```
+
+- **Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
+
+### `EQUINOCTIAL_TO_CLASSICAL`
+
+- **In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+
+- **Call:** `=ORBIT.EQUINOCTIAL_TO_CLASSICAL(elements)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | range of 6 numbers (one column or one row) | see meaning | equinoctial input, with the fields and limits above. | finite |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: p in L, e dimensionless, i in [0, pi], raan and argp in [0, 2 pi), nu in (-pi, pi], radians.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.EQUINOCTIAL_TO_CLASSICAL(A1:A6)
+A1:A6 = 7000, 0.01, 0.02, 0.1, 0.05, 0.5
+```
+
+```text
+7000.00000000  0.0223606797750  0.222682028682  0.463647609001  0.643501108793  -0.607148717794
+```
+
+- **Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
+
+### `MEAN_LONGITUDE_FROM_TRUE`
+
+- **In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+
+- **Call:** `=ORBIT.MEAN_LONGITUDE_FROM_TRUE(f, g, true_longitude)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | number | none | Finite dimensionless e cos(argp + raan) | hypot(f, g) < 1 |
+| `g` | number | none | Finite dimensionless e sin(argp + raan) | hypot(f, g) < 1 |
+| `true_longitude` | number | see meaning | true longitude in rad | any finite value |
+
+- **Result:** number (one cell). Mean longitude in [0, 2 pi) radians.
+
+- **Errors:**
+  - `#NUM!`: A shape coordinate or longitude is not finite, or the shape is not elliptic. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.MEAN_LONGITUDE_FROM_TRUE(0.01,0.02,1)
+```
+
+```text
+1.00470407965
+```
+
+- **Method:** Converts true to eccentric longitude and evaluates the longitude form of Kepler's equation.
+
+### `ECCENTRIC_LONGITUDE_FROM_MEAN`
+
+- **In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+
+- **Call:** `=ORBIT.ECCENTRIC_LONGITUDE_FROM_MEAN(f, g, mean_longitude)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | number | none | Finite dimensionless component | hypot(f, g) < 1 |
+| `g` | number | none | Finite dimensionless component | hypot(f, g) < 1 |
+| `mean_longitude` | number | see meaning | mean longitude in rad | any finite value |
+
+- **Result:** number (one cell). Eccentric longitude in [0, 2 pi) radians.
+
+- **Errors:**
+  - `#NUM!`: A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.ECCENTRIC_LONGITUDE_FROM_MEAN(0.01,0.02,1)
+```
+
+```text
+0.997554296984
+```
+
+- **Method:** Solves the longitude form of Kepler's equation with bounded Newton steps.
+
+### `TRUE_LONGITUDE_FROM_MEAN`
+
+- **In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+
+- **Call:** `=ORBIT.TRUE_LONGITUDE_FROM_MEAN(f, g, mean_longitude)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | number | none | Finite dimensionless component | hypot(f, g) < 1 |
+| `g` | number | none | Finite dimensionless component | hypot(f, g) < 1 |
+| `mean_longitude` | number | see meaning | mean longitude in rad | any finite value |
+
+- **Result:** number (one cell). True longitude in [0, 2 pi) radians.
+
+- **Errors:**
+  - `#NUM!`: A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.TRUE_LONGITUDE_FROM_MEAN(0.01,0.02,1)
+```
+
+```text
+0.995080797335
+```
+
+- **Method:** Solves for eccentric longitude and applies a half-angle correction.
+
+### `LAMBERT`
+
+- **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+
+- **Call:** `=ORBIT.LAMBERT(r1, r2, tof, mu, direction)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | range of 3 numbers (one column or one row) | L | starting position vector | three finite parts and a nonzero vector |
+| `r2` | range of 3 numbers (one column or one row) | L | ending position vector | three finite parts and a nonzero vector |
+| `tof` | number | t | travel time | finite and greater than zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `direction` | number | see meaning | `Direction::Prograde` or `Direction::Retrograde` | no physical unit |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+  - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+- **Example:**
+
+```excel
+=ORBIT.LAMBERT(A1:A3,B1:B3,3600,398600.4418,0)
+A1:A3 = 5000, 10000, 2100
+B1:B3 = -14600, 2500, 7000
+```
+
+```text
+-5.99249502006  1.92536671419  3.24563805049  -3.31245850299  -4.19661900781  -0.385289059836
+```
+
+- **Method:** Solves the universal-variable time equation in an interval below the first full revolution.
+
+### `LAMBERT_MULTI`
+
+- **In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:** `=ORBIT.LAMBERT_MULTI(r1, r2, tof, mu, direction, revs, right_branch)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | range of 3 numbers (one column or one row) | L | starting position vector | three finite parts and a nonzero vector |
+| `r2` | range of 3 numbers (one column or one row) | L | ending position vector | three finite parts and a nonzero vector |
+| `tof` | number | t | travel time | finite and greater than zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `direction` | number | see meaning | `Direction::Prograde` or `Direction::Retrograde` | no physical unit |
+| `revs` | number | none | number of full revolutions | integer in `[0, 4294967295]`, dimensionless |
+| `right_branch` | number | see meaning | Boolean | `true` selects the higher universal-variable solution, `false` the lower; ignored when `revs = 0` |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+  - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+- **Example:**
+
+```excel
+=ORBIT.LAMBERT_MULTI(A1:A3,B1:B3,40000,398600.4418,0,1,0)
+A1:A3 = 5000, 10000, 2100
+B1:B3 = -14600, 2500, 7000
+```
+
+```text
+-6.30544072058  1.69032773762  3.27611486378  -3.69864967229  -4.26434395295  -0.255578912747
+```
+
+- **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
+
+### `LAMBERT_MIN_ENERGY`
+
+- **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+
+- **Call:** `=ORBIT.LAMBERT_MIN_ENERGY(r1, r2, mu, direction)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | range of 3 numbers (one column or one row) | L | starting position vector | three finite parts and a nonzero vector |
+| `r2` | range of 3 numbers (one column or one row) | L | ending position vector | three finite parts and a nonzero vector |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `direction` | number | see meaning | `Direction::Prograde` or `Direction::Retrograde` | no physical unit |
+
+- **Result:** row of 2 numbers (spills across 2 cells). One row: semi_major_axis in L, tof in t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+  - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+- **Example:**
+
+```excel
+=ORBIT.LAMBERT_MIN_ENERGY(A1:A3,B1:B3,398600.4418,0)
+A1:A3 = 5000, 10000, 2100
+B1:B3 = -14600, 2500, 7000
+```
+
+```text
+12327.3701928  6676.23801540
+```
+
+- **Method:** Uses endpoint distances and chord length in the minimum-energy ellipse relation.
+
+### `LAMBERT_PARABOLIC_TIME`
+
+- **In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+
+- **Call:** `=ORBIT.LAMBERT_PARABOLIC_TIME(r1, r2, mu, direction)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | range of 3 numbers (one column or one row) | L | starting position vector | three finite parts and a nonzero vector |
+| `r2` | range of 3 numbers (one column or one row) | L | ending position vector | three finite parts and a nonzero vector |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `direction` | number | see meaning | `Direction::Prograde` or `Direction::Retrograde` | no physical unit |
+
+- **Result:** number (one cell). Flight time in t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+  - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+- **Example:**
+
+```excel
+=ORBIT.LAMBERT_PARABOLIC_TIME(A1:A3,B1:B3,398600.4418,0)
+A1:A3 = 5000, 10000, 2100
+B1:B3 = -14600, 2500, 7000
+```
+
+```text
+2761.37185463
+```
+
+- **Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
+
+### `UNIVERSAL_ANOMALY`
+
+- **In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+
+- **Call:** `=ORBIT.UNIVERSAL_ANOMALY(r0, rv0, alpha, dt, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r0` | number | L | starting radius | finite and greater than zero |
+| `rv0` | number | L²/t | starting position dot velocity | any finite value |
+| `alpha` | number | 1/L | reciprocal semi-major axis, calculated as `2/r0 - speed^2/mu` | any finite value |
+| `dt` | number | t | time step | finite, with either sign or zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** number (one cell). Universal anomaly in sqrt(L).
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
+- **Example:**
+
+```excel
+=ORBIT.UNIVERSAL_ANOMALY(7000,0,0.000142857,600,398600.4418)
+```
+
+```text
+54.1155489843
+```
+
+- **Method:** Solves the universal Kepler equation with a widening interval and bounded Newton steps.
+
+### `PROPAGATE`
+
+- **In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+
+- **Call:** `=ORBIT.PROPAGATE(state, dt, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | see meaning | state input, with the fields and limits above. | finite |
+| `dt` | number | t | time step | finite, with either sign or zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: rx, ry, rz in L, vx, vy, vz in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.PROPAGATE(A1:A6,600,398600.4418)
+A1:A6 = 7000, 0, 0, 0, 7.5, 1
+```
+
+```text
+5586.83119668  4193.03082865  559.070777153  -4.54292879120  5.98753718315  0.798338291087
+```
+
+- **Method:** Uses the universal anomaly and Lagrange position and velocity coefficients.
+
+### `PROPAGATE_J2_SECULAR`
+
+- **In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+
+- **Call:** `=ORBIT.PROPAGATE_J2_SECULAR(elements, dt, mu, j2, r_eq)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | range of 6 numbers (one column or one row) | see meaning | elliptic classical input, with the fields and limits above. | finite |
+| `dt` | number | t | time step | finite, with either sign or zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `j2` | number | none | dimensionless bulge coefficient | any finite value |
+| `r_eq` | number | L | central body equatorial radius | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi].
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+- **Example:**
+
+```excel
+=ORBIT.PROPAGATE_J2_SECULAR(A1:A6,3600,398600.4418,0.00108263,6378.137)
+A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
+```
+
+```text
+7000.00000000  0.0100000000000  0.900000000000  0.496748078339  0.302437842146  -2.22244217422
+```
+
+- **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
+
+## Errors
+
+An error shows in the cell as an Excel error. Hover over the cell to read the message. It names the input and the reason.
+
+| Cell | Cause | What to do |
+|---|---|---|
+| `#NUM!` | An input is outside its limits, or there is no finite result. | Read the Inputs table of the function and correct the input. |
+| `#VALUE!` | A range has the wrong shape, a selector or count is not a valid whole number, or a solver does not converge. | Give the range the right size. Use a whole number for a selector. |
+
+- The Office add-in gives `#NUM!` for invalid input and for a valid input with no value, and `#VALUE!` for no convergence, a bad call, a bad range or a bad selector.
+- The XLL gives `#NUM!` for a bad selector, branch or revolution count. It gives `#VALUE!` for a malformed range, no convergence or a C failure. It shows no hover message.
+- The add-in never gives `#N/A`.
+
+## Number types
+
+- Every function uses double precision (`f64`, 64-bit floating point). Excel numbers are already double precision.
+- There is no single-precision (`f32`) function in Excel.
+- `revs`, `direction` and `right_branch` are whole numbers in a cell. `direction` and `right_branch` are 0 or 1. `revs` is 0 or more (1 or more for `PHASING`) and at most 4294967295.
+- Angles are in radians. A cell with degrees must be converted first, for example with `RADIANS`.
+
+## Accuracy
+
+Each function returns the same bits as the Rust function. A test replays all 55 functions and compares them with the native results, including errors and spill shapes.
+The [validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json) covers 28 functions of the Rust crate for `f64` and `f32`.
+It has 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
+The reference values come from mpmath at 60 digits.
+The largest error divided by `eps * scale` is 49.92 for `f64`. Each row has its own bound `k * eps * scale`. These numbers do not guarantee a global accuracy.
+
+## Release notes
+
+Excel has no release in a package registry. These notes list what an Excel user can see. The newest is first.
+
+- **Unreleased:** the Office add-in and the XLL give 55 functions with the names `ORBIT.<NAME>`. You build them from a checkout of the repository.
+- **Unreleased:** read the [plain-language function guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/functions.md) for input units, limits, results and error causes.
+- The Rust (0.1.0 and 0.1.1, 2026-12-08), Python (0.1.1, 2026-12-11) and JavaScript (0.1.1, 2026-12-10) releases do not change the Excel files.
+
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
+
+## Technical notes
+
+The text below is for people who maintain the binding. The [XLL page](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel-xll.md) holds the XLL build and its technical text.
+
+### How it works
+
+The shared runtime page `excel/src/functions.html` loads Office.js and `register.js`.
+On `Office.onReady`, registration loads the adjacent `ricemath_orbit_wasm.wasm`, calls
+`setEngine`, sets the Office error factory and associates every uppercase id.
+The host must support `CustomFunctionsRuntime` and `SharedRuntime` 1.1.
+
+`excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json`
+from the JSDoc in `excel/src/functions.ts`; `functions-json --check` detects drift.
+Do not edit it by hand. It supplies names, argument descriptions and result shapes.
+
+Calculations call f64 members of [the wasm wrapper](https://github.com/ricemath/ricemath-orbit/blob/main/docs/wasm.md). The Excel
+boundary reshapes ranges; the wrapper preserves Rust result bits. The core uses
+`libm` and allocates nothing; the boundaries use their own storage. Node replay checks
+all 55 functions against native results, plus errors and spill shapes. Runtime
+dependencies are Office.js and the local wrapper/module assets.
+
+### Lint and tests
 
 The owner installs host tools outside the repository (never in the gate):
 
@@ -184,9 +1978,9 @@ The gate's Excel steps are:
 Missing optional tools produce `SKIPPED:`; Node tests require Node and the wasm
 target. A successful complete gate ends with `GATE GREEN`.
 
-## Example
+### Example program
 
-The [example](../excel/examples/example.ts) loads its first argument and calls
+The [example](https://github.com/ricemath/ricemath-orbit/blob/main/excel/examples/example.ts) loads its first argument and calls
 `setEngine`. Five valid formulas cover Kepler, Stumpff, classical, maneuver and J2,
 using normalized units. The last formula assumes A1 = 3 and A2 = 4; two cells fail
 the three-number vector requirement. Results have 12 significant digits; spaces
@@ -244,3 +2038,10 @@ print("=ORBIT.J2_RATES(1,0,0,1,0.001,1)", (): Cell => orbit.j2_rates(1, 0, 0, 1,
 print("=ORBIT.TRUE_FROM_MEAN(0,-1)", (): Cell => orbit.true_from_mean(0, -1));
 print("=ORBIT.NORM(A1:A2)", (): Cell => orbit.norm([[3], [4]]));
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
