@@ -1,5 +1,4 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases.Registration; use AUnit.Test_Cases.Registration;
 with Ricemath_Orbit;
 with Ricemath_Orbit.Types;
 
@@ -40,9 +39,9 @@ package body Ricemath_Orbit_Tests is
 
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
-      Register_Routine (T, Test_Version'Access, "Version");
-      Register_Routine (T, Test_Error_Texts'Access, "Error texts");
-      Register_Routine (T, Test_Types'Access, "Types, Float and Long_Float");
+      AUnit.Test_Cases.Register_Routine (T, Test_Version'Access, "Version");
+      AUnit.Test_Cases.Register_Routine (T, Test_Error_Texts'Access, "Error texts");
+      AUnit.Test_Cases.Register_Routine (T, Test_Types'Access, "Types, Float and Long_Float");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
