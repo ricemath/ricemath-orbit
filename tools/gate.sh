@@ -86,6 +86,10 @@ step "npm.yml: manual run is a dry run, publish only from tag npm-v* in environm
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "user pages: shared plain words and page contract"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
