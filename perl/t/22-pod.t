@@ -2,11 +2,11 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Find ();
 use File::Spec;
-use File::Temp qw(tempfile);
-use FindBin qw($Bin);
+use File::Temp   qw(tempfile);
+use FindBin      qw($Bin);
 use Pod::Checker ();
 use Test::More;
 
@@ -25,8 +25,8 @@ sub slurp {
 
 # Given every module under lib, when Pod::Checker runs, then it finds no error and no warning.
 my @modules;
-File::Find::find( { wanted => sub { push @modules, $File::Find::name if /\.pm\z/xms }, no_chdir => 1 },
-    $lib );
+File::Find::find(
+    { wanted => sub { push @modules, $File::Find::name if /\.pm\z/xms }, no_chdir => 1 }, $lib );
 cmp_ok( scalar @modules, '>=', 1, 'found modules' );
 for my $file ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
@@ -41,9 +41,10 @@ for my $file ( sort @modules ) {
 my $text     = slurp($main);
 my @sections = $text =~ /^=head1\ (.+?)\s*$/xmsg;
 my @required = (
-    'NAME',     'VERSION', 'SYNOPSIS',          'DESCRIPTION',
-    'INSTALLATION', 'EXPORTS', 'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @found = grep {
     my $s = $_;
@@ -68,12 +69,12 @@ SKIP: {
 }
 
 # Given the SYNOPSIS, when it runs, then it exits 0 and prints output.
-my ($synopsis) = $text =~ /^=head1\ SYNOPSIS\s*\n(.*?)^=head1\ /xms;
-my ($code) = ( $synopsis // q{} ) =~ /((?:^[ ]{4}.*\n|^\s*\n)+)/xms;
+my ($synopsis) = $text                =~ /^=head1\ SYNOPSIS\s*\n(.*?)^=head1\ /xms;
+my ($code)     = ( $synopsis // q{} ) =~ /((?:^[ ]{4}.*\n|^\s*\n)+)/xms;
 ok( defined $code && $code =~ /\S/xms, 'SYNOPSIS has a code block' );
 $code //= q{};
 $code =~ s/^[ ]{4}//xmsg;
-unlike( $code, qr/\A\s*print.*VERSION/xms, 'SYNOPSIS is not only the version' );
+unlike( $code, qr/\A\s*print.*VERSION/xms,          'SYNOPSIS is not only the version' );
 unlike( $code, qr/\A[^\n]*VERSION[^\n]*\n\s*\z/xms, 'SYNOPSIS is more than a version line' );
 SKIP: {
     skip 'native library or FFI::Platypus not present', 2 if !$loaded || !eval {
