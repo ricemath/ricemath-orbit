@@ -40,3 +40,5 @@ Final rerun passed 848 Perl assertions and all Perl quality checks; standalone t
 Standalone tarball passed again (12 assertions, 4 seconds); Octave full replay is running.
 Final rerun passed all Octave rows; Excel and XLL stages remain.
 Wine still selects read-only /run/user/1000 despite XDG_RUNTIME_DIR; checking the gate Wine environment before the final validation attempt.
+Final focused Wine attempt with both TMPDIR and XDG_RUNTIME_DIR writable still failed at /run/user/1000/wine (read-only). All CPAN checks pass; full gate cannot reach GATE GREEN in this sandbox.
+Finished: changed tools/gate.sh to write the Go archive directly before extraction; preserved the CPAN implementation. Validation remaining on an unrestricted runner: XLL Wine harness and full gate completion.
