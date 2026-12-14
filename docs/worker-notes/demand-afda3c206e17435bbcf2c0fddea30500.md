@@ -9,3 +9,4 @@ Pinned tools: Rust/clippy/rustfmt 1.100.1; Node 22.22.1; Go 1.26.11; maturin 1.1
 Shell syntax checks pass. As expected, bash cannot parse the JavaScript prerequisite test; node --check passes for that file.
 Ubuntu package installs now use archive snapshot 20261214T000000Z for fixed distribution package revisions. The setup coverage checks require the same snapshot for update and install. All setup tests pass. Network provisioning is not run in this offline session.
 The full gate completed the Rust test compilation and is passing the test binaries. The setup changes retain every gate step and every existing action commit pin. I will finish with a quiet rerun of prerequisite tests after the full gate.
+All 18 focused setup tests pass, including missing and inconsistent Ubuntu snapshots. Rust workspace tests and the validation report passed; the gate is building the no_std tests. No gate or library source change is needed.

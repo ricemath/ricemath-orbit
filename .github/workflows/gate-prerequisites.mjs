@@ -520,7 +520,7 @@ for (const [name, diagnostic] of [
 for (const [name, change] of [
   ["missing snapshot", (text) => text.replaceAll(/--snapshot \d{8}T\d{6}Z /g, "")],
   ["different install snapshot", (text) => text.replace(/(--snapshot )\d{8}T\d{6}Z( install)/,
-    "$120001231T000000Z$2")],
+    (_match, flag, command) => `${flag}20001231T000000Z${command}`)],
 ]) {
   test(`setup rejects ${name}`, (t) => {
     const output = provision(t, readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8"));
