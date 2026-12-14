@@ -34,3 +34,4 @@ XLL build/lint passed; Wine stopped on read-only /run/user/1000. Rerunning with 
 Final gate rerun uses writable cache and runtime directories; the only repository code change remains the direct Go archive file.
 Final rerun continues through cached Rust tests; no prerequisite timeout has recurred in any run.
 Final rerun passed core/no_std/C checks and Go lint; Go standalone and language binding checks continue.
+Final rerun passed standalone Go, WebAssembly, and 11,327 Python tests again; awaiting Perl and final platform checks.
