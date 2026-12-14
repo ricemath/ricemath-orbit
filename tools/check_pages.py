@@ -40,7 +40,7 @@ FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 def normalize(name: str, *, go: bool = False) -> str:
     """Compare Rust, camelCase and PascalCase names."""
-    key = name.replace("_", "").lower()
+    key = name.removeprefix("rm_orbit_").replace("_", "").lower()
     return key.removeprefix("new") if go else key
 
 
