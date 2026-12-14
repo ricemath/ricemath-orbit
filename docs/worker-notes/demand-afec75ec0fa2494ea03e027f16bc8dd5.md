@@ -22,3 +22,4 @@ Direct-archive gate rerun remains green through prerequisite and core checks; aw
 The rerun reached Go lint after passing Rust, no_std, documentation, and C checks again.
 Standalone Go passes with direct archive output; WebAssembly build and replay are next.
 WebAssembly types, 11,281 fixture rows, fresh independent points, and README tests pass; Python binding checks are running.
+Python ctypes tests passed (11,327 passed, 2 skipped); offline wheel build is running before the Perl gate stages.
