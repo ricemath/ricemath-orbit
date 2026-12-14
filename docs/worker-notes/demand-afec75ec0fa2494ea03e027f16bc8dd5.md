@@ -15,3 +15,5 @@ The writable-cache rerun is still green through the standard Rust tests; proceed
 The rerun passed no_std tests, Rust docs, microcontroller builds, and C checks; now testing Go with the writable cache.
 Staticcheck and golangci-lint pass with the temporary XDG cache; Go race tests and benchmarks are running.
 Go race tests and benchmark checks passed; the gate is building the Go platform matrix.
+Go tests and cross builds passed; standalone Go failed because git archive did not provide a valid tar stream. Investigating the sandbox transport before choosing a fix.
+Confirmed stdout git archive was truncated (12,288 bytes), but --output wrote a valid 1,024,000-byte archive with 55 entries. Changed the gate to extract the archive file directly.
