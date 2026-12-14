@@ -28,3 +28,4 @@ All 72 focused Excel tests passed with the Node binary that supports TypeScript.
 The final gate run passed WebAssembly, 11327 Python ctypes tests and all installed-wheel tests again. It is completing the remaining binding and add-in checks with the corrected local tool selection.
 The final run passed PyO3 and Perl again and is finishing Octave replay. Only Excel and the Windows XLL stages remain. All requested code and regression tests are written; validation continues.
 The full gate passed all 72 Excel tests, the add-in build, and the Windows XLL cross build. It is running XLL lint and will then run the final Wine harness.
+XLL lint passed. Wine could not create its server directory under the sandbox's read-only /run/user/1000. I will use a private writable XDG_RUNTIME_DIR under /tmp, check the harness, then rerun the full gate with that environment setting.
