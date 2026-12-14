@@ -9,9 +9,7 @@ use CPAN::Meta;
 use CPAN::Meta::Validator;
 use Archive::Tar;
 use Cwd        qw(abs_path getcwd);
-use File::Copy qw(copy);
-use File::Find qw(find);
-use File::Path qw(make_path);
+use ExtUtils::Manifest qw(maniread manicopy);
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
@@ -23,34 +21,16 @@ plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 my $dist = abs_path( File::Spec->catdir( $Bin, '..' ) );
 
-sub have_make {
-    for my $dir ( File::Spec->path() ) {
-        return 1 if -x File::Spec->catfile( $dir, 'make' );
-    }
-    return 0;
-}
-
 SKIP: {
-    skip( 'make is not installed', 1 ) if !have_make();
+    skip( 'make is not installed', 1 )
+        if !grep { -x File::Spec->catfile( $_, 'make' ) } File::Spec->path();
 
     # Given a copy of perl/ outside the tree, when the dist steps run, then each succeeds.
     my $scratch = tempdir( 'ricemath-perl-dist-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
     my $copy    = File::Spec->catdir( $scratch, 'perl' );
-    find(
-        {   no_chdir => 1,
-            wanted   => sub {
-                my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
-                my $target   = File::Spec->catfile( $copy, $relative );
-                if ( -d $File::Find::name ) {
-                    make_path($target);
-                    return;
-                }
-                copy( $File::Find::name, $target ) or croak "Cannot copy $relative: $!";
-            },
-        },
-        $dist
-    );
     my $here = getcwd();
+    chdir $dist or croak "Cannot enter $dist: $!";
+    manicopy( maniread(), $copy, 'cp' );
     chdir $copy or croak "Cannot enter $copy: $!";
     my @steps = ( [ $^X, 'Makefile.PL' ], [ 'make', 'distcheck' ], [ 'make', 'dist' ] );
     for my $step (@steps) {
