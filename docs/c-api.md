@@ -56,6 +56,28 @@ The import line in your C file is:
 
 The header is [capi/include/ricemath_orbit.h](https://github.com/ricemath/ricemath-orbit/blob/main/capi/include/ricemath_orbit.h).
 
+## Prebuilt archives
+
+Prebuilt C archives are on GitHub Releases: https://github.com/ricemath/ricemath-orbit/releases
+
+Each archive is named `ricemath-orbit-capi-<version>-<target>.tar.gz`. On Windows, the archive is `ricemath-orbit-capi-<version>-<target>.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive has `include/ricemath_orbit.h`, the shared and static libraries in `lib/`, and the license files.
+
+Download `SHA256SUMS.txt` with the archives. Then verify them:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Quick start
 
 This program gets a result. It turns a mean anomaly (a time-like angle) into a true anomaly (a direction angle) for an oval orbit.
