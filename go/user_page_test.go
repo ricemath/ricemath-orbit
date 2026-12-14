@@ -15,7 +15,10 @@ import (
 	"time"
 )
 
-type pageExample struct{ code, output string }
+type pageExample struct {
+	code, output string
+	program      bool
+}
 
 func pageExamples(document string) ([]pageExample, error) {
 	blocks := regexp.MustCompile("(?s)```go\\n(.*?)\\n```(.*?)```text\\n(.*?)\\n```").FindAllStringSubmatch(document, -1)
@@ -25,14 +28,15 @@ func pageExamples(document string) ([]pageExample, error) {
 	examples := make([]pageExample, 0, len(blocks))
 	for _, block := range blocks {
 		code := block[1]
-		if strings.HasPrefix(code, "package main\n") {
+		program := strings.HasPrefix(code, "package main\n")
+		if program {
 			_, body, found := strings.Cut(code, "func main() {\n")
 			if !found || !strings.HasSuffix(body, "\n}") {
 				return nil, fmt.Errorf("complete program needs func main")
 			}
-			code = strings.TrimSuffix(body, "\n}")
+
 		}
-		examples = append(examples, pageExample{code, block[3]})
+		examples = append(examples, pageExample{code, block[3], program})
 	}
 	return examples, nil
 }
@@ -43,16 +47,24 @@ func TestUserPageExamples(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := t.TempDir()
 	var source, expected strings.Builder
-	source.WriteString("package main\nimport (\"fmt\"; \"errors\"; \"math\"; orbit \"ricemath.com/orbit\")\nfunc main() {\n")
+	source.WriteString("package main\nimport (\"fmt\"; orbit \"ricemath.com/orbit\")\nfunc main() {\n")
 	for _, example := range examples {
+		if example.program {
+			runPageProgram(t, example.code, example.output+"\n")
+			continue
+		}
 		source.WriteString("{\n" + example.code + "\n}\n")
 		expected.WriteString(example.output + "\n")
 	}
 	source.WriteString("}\n")
-	path := filepath.Join(dir, "main.go")
-	if err := os.WriteFile(path, []byte(source.String()), 0o600); err != nil {
+	runPageProgram(t, source.String(), expected.String())
+}
+
+func runPageProgram(t *testing.T, source, expected string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "main.go")
+	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
@@ -63,8 +75,8 @@ func TestUserPageExamples(t *testing.T) {
 	if err != nil {
 		t.Fatalf("page programs: %v\n%s", err, output)
 	}
-	if string(output) != expected.String() {
-		t.Fatalf("README.md output differs:\ngot:\n%s\nwant:\n%s", output, expected.String())
+	if string(output) != expected {
+		t.Fatalf("README.md output differs:\ngot:\n%s\nwant:\n%s", output, expected)
 	}
 }
 

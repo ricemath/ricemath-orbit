@@ -2566,7 +2566,12 @@ Thus Go results can differ from Rust results in the last bits.
 The tests compare both number types with high-precision reference values and available independent double-precision values.
 Input sensitivity measures how much a small input change can change the answer.
 Each comparison has a bound based on input sensitivity and rounding.
-All compared results meet those bounds. This is a bound for the tested inputs, not for every possible input.
+The largest measured scaled errors were 38.6 for double precision and 52.8 for single precision,
+both in multi-revolution Lambert comparisons.
+A scaled error divides the absolute error by the number type's rounding step near one and by the input sensitivity scale.
+The rounding steps are `2^-52` for double precision and `2^-23` for single precision.
+These numbers are not errors in kilometres or a relative-error promise.
+All compared results meet their own bounds. This is a bound for the tested inputs, not for every possible input.
 
 ## Release notes
 
