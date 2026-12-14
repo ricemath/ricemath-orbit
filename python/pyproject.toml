@@ -6,7 +6,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathorbit"
 version = "0.1.1"
-description = "Calculate two-body orbits: Kepler solvers, propagation, Lambert transfers, maneuvers and J2 rates."
+description = "Calculate satellite paths, predict positions and plan changes between orbits."
+keywords = ["orbit", "satellite", "astrodynamics", "kepler", "lambert", "space"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -20,7 +21,10 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Astronomy",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
@@ -29,7 +33,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/ricemath/ricemath-orbit"
 Documentation = "https://github.com/ricemath/ricemath-orbit/blob/main/docs/python.md"
-Repository = "https://github.com/ricemath/ricemath-orbit-rust"
+Repository = "https://github.com/ricemath/ricemath-orbit"
 Issues = "https://github.com/ricemath/ricemath-orbit/issues"
 Install = "https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-wheels.md"
