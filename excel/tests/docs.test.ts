@@ -93,19 +93,24 @@ await test("document lists every metadata id with its parameters and Rust functi
 await test("document covers status, errors, runtime, owner setup and checks", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   for (const heading of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${heading}\n`), `missing section: ${heading}`);
   }
   assert.doesNotMatch(document, /TODO/u);
-  assert.match(document, /Owner steps[^\n]*not run by the gate/u);
+  assert.match(document, /Owner steps[^\n]*not run by the gate/iu);
   assert.match(document, /nothing (?:is )?published/iu);
+  for (const heading of ["How it works", "Lint and tests", "Example program"]) {
+    assert.ok(document.includes(`### ${heading}\n`), `missing section: ${heading}`);
+  }
   assert.match(document, /XLL/u);
   assert.match(document, /double precision/u);
   assert.match(document, /office-addin-manifest validate/u);

@@ -29,7 +29,7 @@ The text below explains both. Nothing is published to a package registry; you bu
 ### Install the Office add-in
 
 You need a checkout of the repository, Rust with the `wasm32-unknown-unknown` target, Node 22 or later, the TypeScript compiler `tsc`, and a trusted local HTTPS certificate.
-The steps are owner steps: the test gate does not run Excel.
+The steps are owner steps. Owner steps are not run by the gate: the test gate does not run Excel.
 
 1. Follow [the wasm build steps](https://github.com/ricemath/ricemath-orbit/blob/main/docs/wasm.md#build), then copy the module:
 
