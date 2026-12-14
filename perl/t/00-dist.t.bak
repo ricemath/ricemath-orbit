@@ -68,22 +68,19 @@ open my $workflow_file, '<', $workflow or croak "Cannot open $workflow: $!";
 my $workflow_text = do { local $/ = undef; <$workflow_file> };
 close $workflow_file or croak "Cannot close $workflow: $!";
 ok( -f $workflow, 'CPAN workflow exists' );
-like( $workflow_text, qr/\bv\*/xms,                    'workflow includes v* tags' );
-like( $workflow_text, qr/\bperl-v\*/xms,               'workflow includes perl-v* tags' );
-like( $workflow_text, qr/workflow_dispatch/xms,        'workflow supports manual test runs' );
-like( $workflow_text, qr/environment:\s*cpan/xms,      'publish job uses cpan environment' );
+like( $workflow_text, qr/\bv\*/xms, 'workflow includes v* tags' );
+like( $workflow_text, qr/\bperl-v\*/xms, 'workflow includes perl-v* tags' );
+like( $workflow_text, qr/workflow_dispatch/xms, 'workflow supports manual test runs' );
+like( $workflow_text, qr/environment:\s*cpan/xms, 'publish job uses cpan environment' );
 like( $workflow_text, qr/fastapi[.]metacpan[.]org/xms, 'workflow checks MetaCPAN duplicates' );
 my $publish_start = index( $workflow_text, "\n  publish:\n" );
 ok( $publish_start >= 0, "workflow has a publish job" );
 my $publish_job = substr( $workflow_text, $publish_start );
-like(
-    $publish_job,
-    qr/if:.*github[.]event_name\s*==\s*'push'/xms,
-    'publish condition requires a tag push'
-);
-like( $publish_job,   qr/refs\/tags\/v/xms,      'publish condition accepts v tags' );
-like( $publish_job,   qr/refs\/tags\/perl-v/xms, 'publish condition accepts perl-v tags' );
-like( $workflow_text, qr/cpan-upload/xms,        'workflow uploads with cpan-upload' );
+like( $publish_job, qr/if:.*github[.]event_name\s*==\s*'push'/xms,
+    'publish condition requires a tag push' );
+like( $publish_job, qr/refs\/tags\/v/xms, 'publish condition accepts v tags' );
+like( $publish_job, qr/refs\/tags\/perl-v/xms, 'publish condition accepts perl-v tags' );
+like( $workflow_text, qr/cpan-upload/xms, 'workflow uploads with cpan-upload' );
 
 done_testing();
 
