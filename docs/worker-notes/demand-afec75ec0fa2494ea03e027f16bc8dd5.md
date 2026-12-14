@@ -14,3 +14,4 @@ The rerun with a writable cache passes all 89 prerequisite tests again and is pr
 The writable-cache rerun is still green through the standard Rust tests; proceeding to no_std and binding checks.
 The rerun passed no_std tests, Rust docs, microcontroller builds, and C checks; now testing Go with the writable cache.
 Staticcheck and golangci-lint pass with the temporary XDG cache; Go race tests and benchmarks are running.
+Go race tests and benchmark checks passed; the gate is building the Go platform matrix.
