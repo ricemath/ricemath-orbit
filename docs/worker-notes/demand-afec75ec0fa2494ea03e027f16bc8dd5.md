@@ -28,3 +28,4 @@ pyo3 lint passed; waiting for the release build and Perl distribution checks.
 All Perl syntax, POD, critic, tidy, and 848 assertions pass in the gate; the separate standalone CPAN tarball smoke check is running.
 Standalone CPAN tarball smoke passed (12 assertions); MATLAB lint passed and Octave tests continue.
 Octave replay remains running without a reported failure; CPAN acceptance checks are complete and passing.
+Octave replay passed all 11,281 rows; Excel metadata, TypeScript, and remaining add-in checks are running.
