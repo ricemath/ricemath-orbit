@@ -6,6 +6,7 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 require Test2::V0;
 Test2::V0->import();
+plan(skip_all => 'repository checkout required') if !-e "$Bin/../../.git" && !$ENV{RICEMATH_ORBIT_RESULTS};
 require Replay;
 
 # Given no results variable, when the replay starts, then it names the missing variable.

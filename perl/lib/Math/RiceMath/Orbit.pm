@@ -3,9 +3,81 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 require Math::RiceMath::Orbit::FFI;
+use Carp qw(croak);
+use File::Basename qw(dirname);
+use File::Spec;
+
+sub _library_names {
+    my ($platform) = @_;
+    return qw(ricemath_orbit_capi.dll libricemath_orbit_capi.dll) if $platform eq 'MSWin32';
+    return ('libricemath_orbit_capi.dylib') if $platform eq 'darwin';
+    return ('libricemath_orbit_capi.so');
+}
+
+sub _scan_library {
+    my ($names, @dirs) = @_;
+    for my $dir (@dirs) {
+        next if !defined $dir || ref $dir || !length $dir;
+        for my $name (@{$names}) {
+            my $path = File::Spec->catfile($dir, $name);
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub _alien_library {
+    my $paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
+    return if !$paths;
+    for my $path (ref $paths eq 'ARRAY' ? @{$paths} : ($paths)) {
+        return $path if defined $path && -f $path;
+    }
+    return;
+}
+
+sub _system_library {
+    my $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib(lib => 'ricemath_orbit_capi');
+    };
+    return $path if defined $path && -f $path;
+    return;
+}
+
+sub _find_library {
+    my @names = _library_names($^O);
+    my $root = File::Spec->rel2abs(File::Spec->catdir(dirname(__FILE__), ('..') x 4));
+    my $default = File::Spec->catdir($root, 'target', 'release');
+    my $override = $ENV{RICEMATH_ORBIT_LIB};
+    if (!defined $override || !length $override) {
+        my $path = _alien_library();
+        return $path if defined $path;
+        $path = _scan_library(\@names,
+            map { File::Spec->catdir($_, 'auto', 'share', 'dist', 'Math-RiceMath-Orbit') }
+            grep { !ref } @INC);
+        return $path if defined $path;
+        $path = _system_library();
+        return $path if defined $path;
+        my @variables = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+        my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+        my @dirs = map { split $separator, $ENV{$_} // q{} } @variables;
+        $path = _scan_library(\@names, @dirs, '/usr/local/lib', '/usr/lib',
+            '/opt/homebrew/lib', $default);
+        return $path if defined $path;
+    }
+    else {
+        return $override if -f $override;
+    }
+    croak Math::RiceMath::Orbit::Error::LibraryNotFound->new(
+        message => 'Cannot find RiceMath library: RICEMATH_ORBIT_LIB ('
+            . ($override // q{}) . '); expected ' . join(', ', @names)
+            . "; repository default ($default); download https://github.com/ricemath/ricemath-orbit/releases"
+    );
+}
+
 my %layouts = (
     propagate_j2_secular     => [qw(Classical)],
     propagate                => [qw(State)],
@@ -247,6 +319,11 @@ right_branch is 0 or 1; revs is an unsigned revolution count. Inputs are copied.
 Nonzero status throws a Math::RiceMath::Orbit::Error subclass: InvalidInput,
 NoValue, NoConvergence, NullPointer, Panic or UnknownError. Accessors expose C
 status, kind, kind_name, field, reason, position and valid numeric details.
-LibraryNotFound names RICEMATH_ORBIT_LIB and the repository default path.
+LibraryNotFound names RICEMATH_ORBIT_LIB, the platform filename, and the release archives.
+Set RICEMATH_ORBIT_LIB to an existing native library file to override discovery.
+An invalid override fails immediately. Without an override, discovery checks optional
+Alien::RiceMath, installed share directories, optional FFI::CheckLib, system paths,
+and then the repository release build. Neither optional module is required.
+Download native archives from L<https://github.com/ricemath/ricemath-orbit/releases>.
 
 =cut

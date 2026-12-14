@@ -16,6 +16,7 @@ use FindBin    qw($Bin);
 # Load at runtime so perl -c also works without the optional test dependency.
 require Test2::V0;
 Test2::V0->import();
+plan(skip_all => 'repository checkout required') if !-e "$Bin/../../.git";
 
 my $dist = abs_path( File::Spec->catdir( $Bin, '..' ) );
 
@@ -58,7 +59,8 @@ SKIP: {
         is( $status, 0, join q{ }, 'dist step works:', map { $_ eq $^X ? 'perl' : $_ } @{$step} );
     }
     my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
-    is( scalar @tarballs, 1, 'make dist wrote one tarball in the copy' );
+    is( [map { File::Spec->abs2rel($_, $copy) } @tarballs],
+        ['Math-RiceMath-Orbit-v0.1.1.tar.gz'], 'make dist wrote the versioned tarball' );
     chdir $here or croak "Cannot return to $here: $!";
 }
 
