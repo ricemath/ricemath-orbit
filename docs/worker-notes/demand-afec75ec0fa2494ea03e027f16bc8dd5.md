@@ -37,3 +37,4 @@ Final rerun passed core/no_std/C checks and Go lint; Go standalone and language 
 Final rerun passed standalone Go, WebAssembly, and 11,327 Python tests again; awaiting Perl and final platform checks.
 Installed wheel tests passed again; remaining pyo3 build is finishing before Perl and add-in checks.
 Final rerun passed 848 Perl assertions and all Perl quality checks; standalone tarball check is completing before platform checks.
+Standalone tarball passed again (12 assertions, 4 seconds); Octave full replay is running.
