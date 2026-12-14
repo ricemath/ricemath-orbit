@@ -1,7 +1,6 @@
 # Math::RiceMath::Orbit
 
 Calculate two-body orbits, Kepler anomalies, transfers, and J2 rates from Perl.
-Use Perl 5.20 or later and FFI::Platypus 2.00 or later.
 Get a native C archive from the [releases](https://github.com/ricemath/ricemath-orbit/releases).
 Set `RICEMATH_ORBIT_LIB` to the full path of its `.so`, `.dylib`, or `.dll` file.
 After the CPAN release, install with `cpanm Math::RiceMath::Orbit`.
