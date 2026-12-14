@@ -20,3 +20,4 @@ Confirmed stdout git archive was truncated (12,288 bytes), but --output wrote a 
 The full gate is rerunning with direct archive output and a writable temporary cache; these address the two observed environment failures without changing CPAN behavior.
 Direct-archive gate rerun remains green through prerequisite and core checks; awaiting the standalone Go and binding stages.
 The rerun reached Go lint after passing Rust, no_std, documentation, and C checks again.
+Standalone Go passes with direct archive output; WebAssembly build and replay are next.
