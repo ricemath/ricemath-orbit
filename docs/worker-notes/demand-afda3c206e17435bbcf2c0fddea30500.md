@@ -11,3 +11,4 @@ Ubuntu package installs now use archive snapshot 20261214T000000Z for fixed dist
 The full gate completed the Rust test compilation and is passing the test binaries. The setup changes retain every gate step and every existing action commit pin. I will finish with a quiet rerun of prerequisite tests after the full gate.
 All 18 focused setup tests pass, including missing and inconsistent Ubuntu snapshots. Rust workspace tests and the validation report passed; the gate is building the no_std tests. No gate or library source change is needed.
 The gate passed no_std tests, Rust documentation, the microcontroller builds, C smoke tests and C examples. It has reached the Go checks. The full runner installation remains untested because this session is offline.
+The gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with XDG_CACHE_HOME under target/. This is a test environment change only; no gate check is skipped or changed.
