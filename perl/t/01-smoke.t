@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use File::Spec;
 use File::Temp qw(tempdir);
+use File::Path qw(make_path);
 use Carp       qw(croak);
 use version    ();
 require Test2::V0;
@@ -45,6 +46,43 @@ close $file or croak "Cannot close $fake: $!";
 {
     local $ENV{RICEMATH_ORBIT_LIB} = $fake;
     is( Math::RiceMath::Orbit::find_library(), $fake, 'existing override wins' );
+}
+
+# Given optional providers and search paths, when resolved, then precedence is stable.
+{
+    local $ENV{RICEMATH_ORBIT_LIB}  = q{};
+    local $ENV{LD_LIBRARY_PATH}     = $temp;
+    local $ENV{DYLD_LIBRARY_PATH}   = q{};
+    local $ENV{PATH}                = $temp;
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}   = __FILE__;
+    my $alien  = $fake;
+    my $system = $fake;
+    local *Alien::RiceMath::dynamic_libs = sub { return [$alien]; };
+    local *FFI::CheckLib::find_lib       = sub { return $system; };
+    local @INC                           = ($temp);
+    my $share = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-Orbit' );
+    make_path($share);
+    my ($name)   = Math::RiceMath::Orbit::library_names($^O);
+    my $shared   = File::Spec->catfile( $share, $name );
+    my $env_path = File::Spec->catfile( $temp,  $name );
+
+    for my $path ( $shared, $env_path ) {
+        open my $handle, '>', $path or croak "Cannot create $path: $!";
+        close $handle or croak "Cannot close $path: $!";
+    }
+    is( Math::RiceMath::Orbit::find_library(), $fake, 'Alien precedes share and system' );
+    $alien = $missing;
+    is( Math::RiceMath::Orbit::find_library(), $shared, 'share precedes system' );
+    local @INC = ();
+    is( Math::RiceMath::Orbit::find_library(), $fake, 'optional system search precedes paths' );
+    $system = $missing;
+    is( Math::RiceMath::Orbit::find_library(), $env_path, 'core environment scan works' );
+    local $ENV{RICEMATH_ORBIT_LIB} = $missing;
+    isa_ok(
+        dies( sub { Math::RiceMath::Orbit::find_library() } ),
+        ['Math::RiceMath::Orbit::Error::LibraryNotFound']
+    );
 }
 
 # Given a native installation, when public calls run, then exact identities hold.

@@ -6,6 +6,7 @@ use warnings;
 
 use Carp qw(croak);
 use CPAN::Meta;
+use CPAN::Meta::Validator;
 use Archive::Tar;
 use Cwd        qw(abs_path getcwd);
 use File::Copy qw(copy);
@@ -66,8 +67,9 @@ SKIP: {
         = Archive::Tar->new( File::Spec->catfile( $copy, 'Math-RiceMath-Orbit-v0.1.1.tar.gz' ) );
     my $meta = CPAN::Meta->load_json_string(
         $archive->get_content('Math-RiceMath-Orbit-v0.1.1/META.json') );
-    ok( $meta->validate(), 'META.json validates' );
-    my $data = $meta->as_struct();
+    my $data      = $meta->as_struct();
+    my $validator = CPAN::Meta::Validator->new($data);
+    ok( $validator->is_valid(), 'META.json validates' );
     is( $data->{'meta-spec'}{version}, 2,                        'meta-spec version 2' );
     is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
     is( $data->{license}, [qw(mit apache_2_0)],                  'dual license metadata' );
