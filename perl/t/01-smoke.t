@@ -58,11 +58,9 @@ close $file or croak "Cannot close $fake: $!";
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
     my $alien  = $fake;
     my $system = $fake;
-    local *Alien::RiceMath::dynamic_libs;
-    *Alien::RiceMath::dynamic_libs = sub { return [$alien]; };
-    local *FFI::CheckLib::find_lib;
-    *FFI::CheckLib::find_lib = sub { return $system; };
-    local @INC = ($temp);
+    local *Alien::RiceMath::dynamic_libs = sub { return [$alien]; };
+    local *FFI::CheckLib::find_lib       = sub { return $system; };
+    local @INC                           = ($temp);
     my $share = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-Orbit' );
     make_path($share);
     my ($name)   = Math::RiceMath::Orbit::library_names($^O);
@@ -85,6 +83,10 @@ close $file or croak "Cannot close $fake: $!";
         dies( sub { Math::RiceMath::Orbit::find_library() } ),
         ['Math::RiceMath::Orbit::Error::LibraryNotFound']
     );
+    local $ENV{RICEMATH_ORBIT_LIB}       = q{};
+    local *Alien::RiceMath::dynamic_libs = sub { croak 'provider unavailable'; };
+    local *FFI::CheckLib::find_lib       = sub { croak 'provider unavailable'; };
+    is( Math::RiceMath::Orbit::find_library(), $env_path, 'provider errors permit core scan' );
 }
 
 # Given a native installation, when public calls run, then exact identities hold.
