@@ -2,6 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use File::Find ();
 use File::Spec;
 use File::Temp qw(tempfile);
@@ -15,10 +16,10 @@ my $dist = File::Spec->catdir( $Bin, File::Spec->updir );
 
 sub slurp {
     my ($path) = @_;
-    open my $handle, '<', $path or die "Cannot open $path: $!";
+    open my $handle, '<', $path or croak "Cannot open $path: $!";
     local $/ = undef;
     my $text = <$handle>;
-    close $handle or die "Cannot close $path: $!";
+    close $handle or croak "Cannot close $path: $!";
     return $text;
 }
 
@@ -29,9 +30,9 @@ File::Find::find( { wanted => sub { push @modules, $File::Find::name if /\.pm\z/
 cmp_ok( scalar @modules, '>=', 1, 'found modules' );
 for my $file ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
-    open my $null, '>', File::Spec->devnull or die "Cannot open null device: $!";
+    open my $null, '>', File::Spec->devnull or croak "Cannot open null device: $!";
     $checker->parse_from_file( $file, $null );
-    close $null or die "Cannot close null device: $!";
+    close $null or croak "Cannot close null device: $!";
     is( $checker->num_errors,   0, "$file: no POD errors" );
     is( $checker->num_warnings, 0, "$file: no POD warnings" );
 }
@@ -81,18 +82,23 @@ SKIP: {
     };
     my ( $fh, $script ) = tempfile( 'synopsis-XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $code;
-    close $fh or die "Cannot close script: $!";
-    my $output = qx{"$^X" "-I$lib" "$script" 2>&1};
+    close $fh or croak "Cannot close script: $!";
+    open my $pipe, '-|', $^X, "-I$lib", $script or croak "Cannot run script: $!";
+    my $output = do { local $/ = undef; <$pipe> };
+    close $pipe;
     is( $?, 0, 'SYNOPSIS exits 0' );
-    ok( length $output, 'SYNOPSIS prints output' );
+    ok( length( $output // q{} ), 'SYNOPSIS prints output' );
 }
 
 # Given the distribution, when Changes is read, then it names the current version.
 my $changes = File::Spec->catfile( $dist, 'Changes' );
 ok( -f $changes, 'Changes exists' );
-my $version = $Math::RiceMath::Orbit::VERSION // do { $text =~ /\$VERSION\ =\ '([^']+)'/xms; $1 };
+my $version = $Math::RiceMath::Orbit::VERSION;
+if ( !defined $version && $text =~ /VERSION [ ]= [ ]'([^']+)'/xms ) { $version = $1; }
 $version = defined $version ? $version : q{};
 $version =~ s/\Av//xms;
 like( slurp($changes), qr/\Q$version\E/xms, 'Changes names the version' );
 
 done_testing();
+
+1;
