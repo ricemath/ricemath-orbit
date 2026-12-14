@@ -5,3 +5,4 @@ Inspected loader, metadata, standalone tests, and gate prerequisite regressions;
 The 89 prerequisite regressions pass twice; the full gate has passed prerequisite, metadata, package, and fixture checks and is building Rust targets.
 Focused Perl distribution, loader smoke, and standalone tarball checks pass (3 files, 52 assertions, 5 seconds); no source fix is justified by the reported timeout so far.
 Full gate passed Rust clippy, fixture/spec checks, C lint, JavaScript, Python lint, and shell syntax; Rust workspace tests are running.
+Rust workspace tests are still compiling under the gate CPU limit; no new failures have appeared.
