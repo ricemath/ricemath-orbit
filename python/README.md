@@ -43,20 +43,6 @@ This program calculates a Hohmann transfer (a two-burn move between two circular
 It also propagates (moves forward in time) a circular orbit by a quarter period, with radius 1 and `mu` = 1.
 
 ```python
-import pyrmathorbit as orbit
-```
-
-See also [Install](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-install.md),
-[Wheels](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-wheels.md) and
-[Python notes](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-notes.md).
-The [Python API document](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python.md) explains how the package loads the calculation library.
-
-## Quick start
-
-This program calculates a Hohmann transfer (a two-burn move between two circular orbits) from a radius of 7000 km to a radius of 42164 km.
-It also propagates (moves forward in time) a circular orbit by a quarter period, with radius 1 and `mu` = 1.
-
-```python
 import math
 
 import pyrmathorbit as orbit

@@ -3,6 +3,7 @@
 import contextlib
 import io
 import re
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -20,7 +21,11 @@ SECTIONS = [
     "Release notes",
     "Help",
 ]
-PAIRS = re.findall(r"```python\n(.*?)```\n\n(?:The example prints:\n\n)?```text\n(.*?)```", README, re.DOTALL)
+PAIRS = re.findall(
+    r"```python\n(.*?)```(?:\n\n(?:The example prints:\n\n)?```text\n(.*?)```)?",
+    README,
+    re.DOTALL,
+)
 
 
 def test_sections_are_in_order() -> None:
@@ -29,13 +34,15 @@ def test_sections_are_in_order() -> None:
     assert headings == SECTIONS
 
 
-def test_every_example_prints_the_documented_output() -> None:
+def test_every_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Given each python block with a text block after it, when run, then it prints that text."""
     assert len(PAIRS) > 50
+    example = tmp_path / "readme_example.py"
     for code, expected in PAIRS:
+        example.write_text(code, encoding="utf-8")
         printed = io.StringIO()
         with contextlib.redirect_stdout(printed):
-            exec(compile(code, "<readme>", "exec"), {"__name__": "__readme__"})
+            runpy.run_path(str(example), run_name="__readme__")
         assert printed.getvalue() == expected, code
 
 
@@ -45,7 +52,9 @@ def test_each_public_function_has_a_full_section() -> None:
     assert len(names) >= 55
     fields = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
     for name in names:
-        match = re.search(rf"^### `{name}`\n(.*?)(?=^##)", README + "\n## end", re.DOTALL | re.MULTILINE)
+        match = re.search(
+            rf"^### `{name}`\n(.*?)(?=^##)", README + "\n## end", re.DOTALL | re.MULTILINE
+        )
         assert match, f"no section for {name}"
         assert [f for f in fields if f"**{f}:**" not in match.group(1)] == [], name
         assert f"`{name}_f32`" in match.group(1)
@@ -59,7 +68,9 @@ def test_pyproject_uses_the_readme() -> None:
     assert project["readme"] == "README.md"
     assert len(project["description"]) <= 120
     assert project["keywords"]
-    assert {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} <= project["urls"].keys()
+    required_urls = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
+    assert required_urls <= project["urls"].keys()
+    assert project["urls"]["Repository"] == "https://github.com/ricemath/ricemath-orbit"
     assert not [c for c in project["classifiers"] if c.startswith("License ::")]
 
 
