@@ -7,3 +7,4 @@ Focused Perl distribution, loader smoke, and standalone tarball checks pass (3 f
 Full gate passed Rust clippy, fixture/spec checks, C lint, JavaScript, Python lint, and shell syntax; Rust workspace tests are running.
 Rust workspace tests are still compiling under the gate CPU limit; no new failures have appeared.
 Rust workspace and documentation tests passed; the gate is checking the validation report before remaining language bindings.
+The validation report matches; the no_std host test build is running with no failures reported.
