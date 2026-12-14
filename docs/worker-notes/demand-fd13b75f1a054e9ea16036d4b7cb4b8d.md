@@ -1,3 +1,4 @@
 I will inspect the repository plan and the typed-array narrowing in wasm/js/orbit.js.
 I will fix the three reported TypeScript findings without changing runtime behavior or public signatures.
 I will run the focused JavaScript/type checks and tools/gate.sh, preserving fixture files and lint rules.
+Reproduced all three TS2339 findings with the ES2022 module scan; the repository NodeNext scan was already clean. Extracted the unchanged byte-copy expression into a typed private helper; both scans and lint policy now pass. No matching baseline entry exists to remove.
