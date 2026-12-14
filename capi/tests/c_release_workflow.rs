@@ -55,6 +55,20 @@ fn workflow_is_valid() {
 }
 
 #[test]
+fn macos_targets_use_supported_native_runners() {
+    let text = read(".github/workflows/c-release.yml");
+    for (target, runner) in [
+        ("x86_64-apple-darwin", "macos-15-intel"),
+        ("aarch64-apple-darwin", "macos-15"),
+    ] {
+        assert!(
+            text.contains(&format!("- target: {target}\n            os: {runner}\n")),
+            "{target} must build on its supported native runner {runner}"
+        );
+    }
+}
+
+#[test]
 fn workflow_check_fails_when_release_is_not_gated() {
     let text = read(".github/workflows/c-release.yml").replace(
         "github.event_name == 'push'",
