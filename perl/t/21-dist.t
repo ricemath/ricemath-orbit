@@ -70,8 +70,8 @@ SKIP: {
     my $data      = $meta->as_struct();
     my $validator = CPAN::Meta::Validator->new($data);
     ok( $validator->is_valid(), 'META.json validates' );
-    is( $data->{'meta-spec'}{version},  2, 'meta-spec version 2' );
-    is( $data->{author},                ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
+    is( $data->{'meta-spec'}{version}, 2, 'meta-spec version 2' );
+    is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
     my %licenses = map { $_ => 1 } @{ $data->{license} };
     is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license metadata' );
     my $url = 'https://github.com/ricemath/ricemath-orbit';

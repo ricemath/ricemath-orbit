@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use File::Spec;
-use File::Temp qw(tempdir);
+use File::Temp qw(tempdir tempfile);
 use File::Path qw(make_path);
 use Carp       qw(croak);
 use version    ();
@@ -16,16 +16,15 @@ ok( version::is_strict($Math::RiceMath::Orbit::VERSION), 'strict version' );
 is( $Math::RiceMath::Orbit::VERSION, 'v0.1.1', 'release version' );
 
 # Given a platform, when filenames are requested, then native suffixes are used.
-is( [ Math::RiceMath::Orbit::library_names('MSWin32') ],
-    [qw(ricemath_orbit_capi.dll libricemath_orbit_capi.dll)],
-    'Windows names'
-);
-is( [ Math::RiceMath::Orbit::library_names('darwin') ],
-    ['libricemath_orbit_capi.dylib'],
-    'macOS name'
-);
-is( [ Math::RiceMath::Orbit::library_names('linux') ], ['libricemath_orbit_capi.so'],
-    'Linux name' );
+for my $case (
+    [ MSWin32 => qw(ricemath_orbit_capi.dll libricemath_orbit_capi.dll) ],
+    [ darwin  => 'libricemath_orbit_capi.dylib' ],
+    [ linux   => 'libricemath_orbit_capi.so' ]
+    )
+{
+    my ( $platform, @names ) = @{$case};
+    is( [ Math::RiceMath::Orbit::library_names($platform) ], \@names, "$platform filenames" );
+}
 
 my $temp    = tempdir( CLEANUP => 1 );
 my $missing = File::Spec->catfile( $temp, 'missing' );
@@ -40,8 +39,7 @@ my $missing = File::Spec->catfile( $temp, 'missing' );
         'release archives are named'
     );
 }
-my $fake = File::Spec->catfile( $temp, 'native' );
-open my $file, '>', $fake or croak "Cannot create $fake: $!";
+my ( $file, $fake ) = tempfile( DIR => $temp );
 close $file or croak "Cannot close $fake: $!";
 {
     local $ENV{RICEMATH_ORBIT_LIB} = $fake;

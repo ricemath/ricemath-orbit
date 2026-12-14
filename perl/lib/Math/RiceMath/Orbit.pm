@@ -29,38 +29,27 @@ sub scan_library {
     return;
 }
 
-sub alien_library {
-    my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
-    @paths = @{ $paths[0] } if @paths == 1 && ref $paths[0] eq 'ARRAY';
-    for my $path (@paths) {
-        return $path if defined $path && -f $path;
-    }
-    return;
-}
-
-sub system_library {
-    my $path = eval {
-        require FFI::CheckLib;
-        FFI::CheckLib::find_lib( lib => 'ricemath_orbit_capi' );
-    };
-    return $path if defined $path && -f $path;
-    return;
-}
-
 sub find_library {
     my @names    = library_names($^O);
     my $root     = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), ('..') x 4 ) );
     my $default  = File::Spec->catdir( $root, 'target', 'release' );
     my $override = $ENV{RICEMATH_ORBIT_LIB};
     if ( !defined $override || !length $override ) {
-        my $path = alien_library();
-        return $path if defined $path;
+        my @alien = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
+        @alien = @{ $alien[0] } if @alien == 1 && ref $alien[0] eq 'ARRAY';
+        for my $path (@alien) {
+            return $path if defined $path && -f $path;
+        }
+        my $path;
         $path = scan_library( \@names,
             map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Orbit' ) }
             grep { !ref } @INC );
         return $path if defined $path;
-        $path = system_library();
-        return $path if defined $path;
+        $path = eval {
+            require FFI::CheckLib;
+            FFI::CheckLib::find_lib( lib => 'ricemath_orbit_capi' );
+        };
+        return $path if defined $path && -f $path;
         my @variables = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
         my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
         my @dirs      = map { split $separator, $ENV{$_} // q{} } @variables;
