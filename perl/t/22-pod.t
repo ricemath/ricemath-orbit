@@ -70,7 +70,7 @@ SKIP: {
 
 # Given the SYNOPSIS, when it runs, then it exits 0 and prints output.
 my ($synopsis) = $text                =~ /^=head1\ SYNOPSIS\s*\n(.*?)^=head1\ /xms;
-my ($code)     = ( $synopsis // q{} ) =~ /((?:^[ ]{4}.*\n|^\s*\n)+)/xms;
+my ($code)     = ( $synopsis // q{} ) =~ /((?:^[ ]{4}[^\n]*\n|^[ ]*\n)+)/xms;
 ok( defined $code && $code =~ /\S/xms, 'SYNOPSIS has a code block' );
 $code //= q{};
 $code =~ s/^[ ]{4}//xmsg;
