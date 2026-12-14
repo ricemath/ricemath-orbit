@@ -25,3 +25,4 @@ WebAssembly types, 11,281 fixture rows, fresh independent points, and README tes
 Python ctypes tests passed (11,327 passed, 2 skipped); offline wheel build is running before the Perl gate stages.
 Offline wheel built and its installed tests passed (13 tests); pyo3 lint/build checks continue.
 pyo3 lint passed; waiting for the release build and Perl distribution checks.
+All Perl syntax, POD, critic, tidy, and 848 assertions pass in the gate; the separate standalone CPAN tarball smoke check is running.
