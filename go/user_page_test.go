@@ -34,7 +34,6 @@ func pageExamples(document string) ([]pageExample, error) {
 			if !found || !strings.HasSuffix(body, "\n}") {
 				return nil, fmt.Errorf("complete program needs func main")
 			}
-
 		}
 		examples = append(examples, pageExample{code, block[3], program})
 	}
@@ -47,28 +46,28 @@ func TestUserPageExamples(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
 	var source, expected strings.Builder
 	source.WriteString("package main\nimport (\"fmt\"; orbit \"ricemath.com/orbit\")\nfunc main() {\n")
 	for _, example := range examples {
 		if example.program {
-			runPageProgram(t, example.code, example.output+"\n")
+			runPageProgram(ctx, t, example.code, example.output+"\n")
 			continue
 		}
 		source.WriteString("{\n" + example.code + "\n}\n")
 		expected.WriteString(example.output + "\n")
 	}
 	source.WriteString("}\n")
-	runPageProgram(t, source.String(), expected.String())
+	runPageProgram(ctx, t, source.String(), expected.String())
 }
 
-func runPageProgram(t *testing.T, source, expected string) {
+func runPageProgram(ctx context.Context, t *testing.T, source, expected string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "main.go")
 	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
-	defer cancel()
 	cmd := exec.CommandContext(ctx, "go", "run", path)
 	cmd.Env = append(os.Environ(), "GOMAXPROCS=2", "GOPROXY=off", "GOSUMDB=off")
 	output, err := cmd.CombinedOutput()

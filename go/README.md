@@ -461,7 +461,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The direction is at or beyond an asymptote, or a calculation is not finite. Choose a direction strictly inside the open path and use a representable scale.
 
 Causes for this call: An input breaks the limits above, the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted.
 
@@ -731,7 +731,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): A direction has no point on the path, an open-path endpoint is outside its principal angle range, or a calculation is not finite. Choose endpoints inside the path and use a representable scale.
 
 Causes for this call: An input breaks the limits above, an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite.
 
@@ -859,7 +859,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The new radius is zero or a calculation is not finite. Choose a time step that avoids the central point and use a representable scale.
 - `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
 
 Causes for this call: An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails.
@@ -954,7 +954,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The direction has no point on the conic, or a calculation is not finite. Choose a direction with positive radius denominator and use a representable scale.
 
 Causes for this call: An input breaks the limits above, the angle has no point on the conic, or a calculated value is not finite.
 
@@ -1001,7 +1001,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): Motion is purely radial or a calculation is not finite. Use a state with an orbit plane and a representable scale.
 
 Causes for this call: An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite.
 
@@ -1044,7 +1044,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The radius denominator is nonpositive, or a calculation is not finite. Choose a longitude on the path and use a representable scale.
 
 Causes for this call: An input breaks the limits above, the longitude gives a nonpositive radius denominator, or a calculated value is not finite.
 
@@ -1091,7 +1091,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): Motion is radial, the inclination is pi, or a calculation is not finite. Use nonradial motion with inclination below pi, or use classical coordinates for a retrograde equatorial orbit.
 
 Causes for this call: An input breaks the limits above, motion is radial, inclination is pi, or a calculated value is not finite.
 
@@ -1282,7 +1282,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The ellipse or a calculated value is not representable. Use actions that describe a finite ellipse at the selected precision.
 - `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
 
 Causes for this call: An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails.
@@ -1321,7 +1321,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The radius denominator is nonpositive or a calculation is not finite. Choose a direction on the conic and use a representable scale.
 
 Causes for this call: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
 
@@ -1360,7 +1360,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The radius denominator is nonpositive or a calculation is not finite. Choose a direction on the conic and use a representable scale.
 
 Causes for this call: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
 
@@ -1400,7 +1400,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The radius denominator is nonpositive or a calculation is not finite. Choose a direction on the conic and use a representable scale.
 
 Causes for this call: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
 
@@ -1439,7 +1439,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The path is a circle, the radius is unreachable, or a calculation is not finite. Use a noncircular path and a reachable radius.
 
 Causes for this call: An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite.
 
@@ -1601,7 +1601,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The positions are collinear or a calculation is not finite. Use noncollinear endpoints and a representable travel time and scale.
 - `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
 
 Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish.
@@ -1650,7 +1650,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The positions are collinear, the travel time is below the minimum, the revolution interval is not representable, or a calculation is not finite. Use noncollinear endpoints, a longer travel time, fewer revolutions, or a representable scale.
 - `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
 
 Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable.
@@ -1691,7 +1691,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The positions are collinear or a calculation is not finite. Use noncollinear endpoints and a representable scale.
 
 Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
 
@@ -1731,7 +1731,7 @@ axis: 6407.536453 km; time: 2471.658365 s
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The positions are collinear or a calculation is not finite. Use noncollinear endpoints and a representable scale.
 
 Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
 
@@ -2114,7 +2114,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The J2 rate factor is zero, the requested rate is unattainable, or a calculation is not finite. Use a nonzero bulge effect and an attainable node rate.
 
 Causes for this call: An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite.
 
@@ -2156,7 +2156,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The combined mean-anomaly and periapsis rate is nonpositive or a calculation is not finite. Choose inputs with a positive combined rate and a representable scale.
 
 Causes for this call: An input breaks the limits above, the summed rate is not positive, or a calculated value is not finite.
 
@@ -2198,7 +2198,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The periapsis rate is zero or a calculation is not finite. Choose an orbit with a nonzero periapsis rate and a representable scale.
 
 Causes for this call: An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite.
 
@@ -2240,7 +2240,7 @@ fmt.Printf("%+.10g\n", value)
 **Errors:**
 
 - `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
-- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoValueError` (`ErrNoValue`): The requested node rate is zero, no positive axis has that rate, or a calculation is not finite. Choose a nonzero rate with a sign compatible with the tilt and bulge.
 
 Causes for this call: An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite.
 
