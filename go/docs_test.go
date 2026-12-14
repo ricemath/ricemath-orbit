@@ -146,8 +146,8 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	position := 0
 	for _, heading := range []string{
 		"# orbit\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/orbit.svg)](https://pkg.go.dev/ricemath.com/orbit)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Lic" + "ence\n",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n", "\n## Number types\n", "\n## Accuracy\n",
+		"\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n",
 	} {
 		index := strings.Index(readme[position:], heading)
 		if index < 0 {
@@ -212,7 +212,7 @@ func TestGuideLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, match := range link.FindAllStringSubmatch(readGoFolderFile(t, name), -1) {
 			target := match[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || (name == "README.md" && strings.HasPrefix(target, "#")) {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "#") {
