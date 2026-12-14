@@ -13,10 +13,16 @@ fn readme_starts_with_crate_name_languages_and_description() {
     assert_eq!(lines.next(), Some("# ricemath-orbit"));
     assert_eq!(lines.next(), Some(""));
     let languages = lines.next().unwrap_or_default();
-    assert!(languages.starts_with("**Languages:** [Rust]("), "{languages}");
+    assert!(
+        languages.starts_with("**Languages:** [Rust]("),
+        "{languages}"
+    );
     assert_eq!(lines.next(), Some(""));
     let intro = lines.next().unwrap_or_default();
-    assert!(intro.contains("helps you calculate"), "first paragraph: {intro}");
+    assert!(
+        intro.contains("helps you calculate"),
+        "first paragraph: {intro}"
+    );
     assert!(position("## Install").unwrap_or(0) > 4);
 }
 
