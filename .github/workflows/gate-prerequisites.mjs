@@ -434,3 +434,72 @@ for (const name of ["maturin", "ruff", "pytest", "miss_hit", "python3-venv", "py
     assert.throws(() => checkProvision(provision(t, changed)), new RegExp(name));
   });
 }
+
+// These commands come from the Ubuntu runner image or the workflow toolchains.
+const runnerTools = new Set([
+  "bash", "sh", "awk", "basename", "cat", "cmp", "cp", "cut", "diff", "dirname",
+  "env", "find", "git", "grep", "head", "mkdir", "mktemp", "nice", "rm", "sed",
+  "sort", "tail", "tar", "wc", "xargs", "python3", "perl", "prove", "podchecker",
+  "cargo", "rustup", "node", "go",
+]);
+const providers = {
+  "c++": "build-essential", cc: "build-essential", "g++": "build-essential", gcc: "build-essential",
+  "clang-tidy": "clang-tidy", cppcheck: "cppcheck", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+  mkoctfile: "octave-dev", octave: "octave", perlcritic: "libperl-critic-perl", perltidy: "perltidy",
+  wine: "wine", "FFI::Platypus": "libffi-platypus-perl", "Test2::V0": "libtest2-suite-perl",
+  mh_lint: "miss_hit", mh_metric: "miss_hit", mh_style: "miss_hit",
+  tsc: "typescript", "golangci-lint": "golangci-lint",
+};
+
+function checkCoverage(output, workflow) {
+  checkProvision(output);
+  const commands = gate.match(/for tool in ([\s\S]*?); do/)[1].replaceAll("\\\n", " ").trim().split(/\s+/);
+  for (const match of gate.matchAll(/command -v ([\w-]+)/g)) commands.push(match[1]);
+  const modules = [...gate.matchAll(/perl -M([\w:]+)/g)].map((match) => match[1]);
+  const packages = gate.match(/for package in ([^;]+); do/)[1].trim().split(/\s+/);
+  const tokens = output.trim().split(/\s+/);
+  for (const name of [...commands, ...modules, ...packages]) {
+    if (runnerTools.has(name)) continue;
+    const provider = providers[name] ?? name;
+    assert.ok(tokens.some((token) => token === provider || token.startsWith(`${provider}==`) ||
+      token.startsWith(`${provider}@`) || token.includes(`/${provider}@v`)),
+    `setup must install ${name} (provider ${provider})`);
+  }
+  for (const token of tokens) {
+    if (/^(?:@types\/node|typescript-eslint|eslint|prettier|typescript)@/.test(token)) {
+      assert.match(token, /@\d+\.\d+\.\d+$/, `setup must pin ${token}`);
+    }
+    if (token.includes("@v")) assert.match(token, /@v\d+\.\d+\.\d+$/, `setup must pin ${token}`);
+  }
+  const requiredTargets = gate.match(/for target in ([^;]+); do/)[1].trim().split(/\s+/);
+  for (const target of requiredTargets) assert.ok(tokens.includes(target), `setup must install ${target}`);
+  for (const component of ["clippy", "rustfmt"]) {
+    assert.match(workflow, new RegExp(`rustup toolchain install \\d+\\.\\d+\\.\\d+ .*--component [^\\n]*${component}`));
+  }
+  for (const language of ["node", "go"]) {
+    assert.match(workflow, new RegExp(`${language}-version: ['"]?\\d+\\.\\d+\\.\\d+`), `${language} must have a fixed version`);
+  }
+  for (const manifest of ["Cargo.toml", "capi/Cargo.toml", "wasm/Cargo.toml", "python/pyo3/Cargo.toml"]) {
+    const text = readFileSync(join(root, manifest), "utf8");
+    const workspace = text.includes("workspace = true") && !text.includes("[workspace]");
+    const lock = workspace ? "Cargo.lock" : join(dirname(manifest), "Cargo.lock");
+    assert.ok(readFileSync(join(root, lock), "utf8").includes("[[package]]"), lock);
+    const command = lock === "Cargo.lock" ? "cargo fetch --locked" :
+      `cargo fetch --locked --manifest-path ${manifest}`;
+    assert.ok(output.split("\n").includes(command), `setup must fetch ${lock}`);
+  }
+}
+
+test("setup covers gate tools, modules, targets, components and lockfiles", (t) => {
+  checkCoverage(provision(t, readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8")),
+    readFileSync(join(root, ".github/workflows/ci.yml"), "utf8"));
+});
+
+for (const name of ["build-essential", "libffi-platypus-perl", "octave-dev", "gofumpt", "typescript-eslint",
+  "wasm32-unknown-unknown", "python/pyo3/Cargo.toml"]) {
+  test(`setup coverage names missing ${name}`, (t) => {
+    const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8").replaceAll(name, "removed-provider");
+    assert.throws(() => checkCoverage(provision(t, setup),
+      readFileSync(join(root, ".github/workflows/ci.yml"), "utf8")));
+  });
+}
