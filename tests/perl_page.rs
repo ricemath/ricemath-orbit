@@ -99,7 +99,10 @@ impl Parser<'_> {
 }
 
 fn parse_call(call: &str) -> (String, Vec<V>) {
-    let mut p = Parser { s: call.as_bytes(), i: 0 };
+    let mut p = Parser {
+        s: call.as_bytes(),
+        i: 0,
+    };
     let name = p.word();
     assert!(p.eat(b'('), "call needs a bracket: {call}");
     let mut args = Vec::new();
@@ -143,10 +146,17 @@ fn lambert_v(l: ro::Lambert<f64>) -> V {
     hash(vec![("v1", V::Vec(l.v1)), ("v2", V::Vec(l.v2))])
 }
 fn hohmann_v(h: ro::Hohmann<f64>) -> V {
-    hash(vec![("dv1", n(h.dv1)), ("dv2", n(h.dv2)), ("tof", n(h.tof))])
+    hash(vec![
+        ("dv1", n(h.dv1)),
+        ("dv2", n(h.dv2)),
+        ("tof", n(h.tof)),
+    ])
 }
 fn state_of(v: &V) -> State<f64> {
-    State { r: v.f("r").v(), v: v.f("v").v() }
+    State {
+        r: v.f("r").v(),
+        v: v.f("v").v(),
+    }
 }
 fn classical_of(v: &V) -> Classical<f64> {
     Classical {
@@ -196,16 +206,23 @@ fn call(name: &str, a: &[V]) -> V {
         "true_from_mean" => ok(ro::true_from_mean(num(0), num(1))),
         "stumpff_c2" => ok(ro::stumpff_c2(num(0))),
         "stumpff_c3" => ok(ro::stumpff_c3(num(0))),
-        "j2_rates" => un(ro::j2_rates(num(0), num(1), num(2), num(3), num(4), num(5)).map(|r| {
-            hash(vec![
-                ("raan_dot", n(r.raan_dot)),
-                ("argp_dot", n(r.argp_dot)),
-                ("mean_anomaly_dot", n(r.mean_anomaly_dot)),
-            ])
-        })),
+        "j2_rates" => un(
+            ro::j2_rates(num(0), num(1), num(2), num(3), num(4), num(5)).map(|r| {
+                hash(vec![
+                    ("raan_dot", n(r.raan_dot)),
+                    ("argp_dot", n(r.argp_dot)),
+                    ("mean_anomaly_dot", n(r.mean_anomaly_dot)),
+                ])
+            }),
+        ),
         "hohmann" => un(ro::hohmann(num(0), num(1), num(2)).map(hohmann_v)),
         "bielliptic" => un(ro::bielliptic(num(0), num(1), num(2), num(3)).map(|b| {
-            hash(vec![("dv1", n(b.dv1)), ("dv2", n(b.dv2)), ("dv3", n(b.dv3)), ("tof", n(b.tof))])
+            hash(vec![
+                ("dv1", n(b.dv1)),
+                ("dv2", n(b.dv2)),
+                ("dv3", n(b.dv3)),
+                ("tof", n(b.tof)),
+            ])
         })),
         "phasing" => {
             un(ro::maneuver::phasing(num(0), num(1), num(2) as u32, num(3)).map(hohmann_v))
@@ -232,14 +249,36 @@ fn call(name: &str, a: &[V]) -> V {
             num(4),
             num(5),
         )),
-        "nodal_period" => ok(ro::j2::nodal_period(num(0), num(1), num(2), num(3), num(4), num(5))),
-        "apsidal_period" => {
-            ok(ro::j2::apsidal_period(num(0), num(1), num(2), num(3), num(4), num(5)))
-        }
-        "time_of_flight" => {
-            ok(ro::kepler::time_of_flight(num(0), num(1), num(2), num(3), num(4)))
-        }
-        "true_at_time" => ok(ro::kepler::true_at_time(num(0), num(1), num(2), num(3), num(4))),
+        "nodal_period" => ok(ro::j2::nodal_period(
+            num(0),
+            num(1),
+            num(2),
+            num(3),
+            num(4),
+            num(5),
+        )),
+        "apsidal_period" => ok(ro::j2::apsidal_period(
+            num(0),
+            num(1),
+            num(2),
+            num(3),
+            num(4),
+            num(5),
+        )),
+        "time_of_flight" => ok(ro::kepler::time_of_flight(
+            num(0),
+            num(1),
+            num(2),
+            num(3),
+            num(4),
+        )),
+        "true_at_time" => ok(ro::kepler::true_at_time(
+            num(0),
+            num(1),
+            num(2),
+            num(3),
+            num(4),
+        )),
         "flight_path_angle" => ok(ro::classical::flight_path_angle(num(0), num(1))),
         "radius_at_true" => ok(ro::classical::radius_at_true(num(0), num(1), num(2))),
         "speed_at_true" => ok(ro::classical::speed_at_true(num(0), num(1), num(2), num(3))),
@@ -247,18 +286,22 @@ fn call(name: &str, a: &[V]) -> V {
         "classical_to_state" => {
             un(ro::classical_to_state(classical_of(&a[0]), num(1)).map(state_v))
         }
-        "state_to_classical" => un(ro::state_to_classical(state_of(&a[0]), num(1)).map(classical_v)),
+        "state_to_classical" => {
+            un(ro::state_to_classical(state_of(&a[0]), num(1)).map(classical_v))
+        }
         "classical_to_delaunay" => {
-            un(ro::classical::classical_to_delaunay(classical_of(&a[0]), num(1)).map(|d| {
-                hash(vec![
-                    ("big_l", n(d.big_l)),
-                    ("big_g", n(d.big_g)),
-                    ("big_h", n(d.big_h)),
-                    ("l", n(d.l)),
-                    ("g", n(d.g)),
-                    ("h", n(d.h)),
-                ])
-            }))
+            un(
+                ro::classical::classical_to_delaunay(classical_of(&a[0]), num(1)).map(|d| {
+                    hash(vec![
+                        ("big_l", n(d.big_l)),
+                        ("big_g", n(d.big_g)),
+                        ("big_h", n(d.big_h)),
+                        ("l", n(d.l)),
+                        ("g", n(d.g)),
+                        ("h", n(d.h)),
+                    ])
+                }),
+            )
         }
         "delaunay_to_classical" => {
             let d = Delaunay {
@@ -283,16 +326,24 @@ fn call(name: &str, a: &[V]) -> V {
         "equinoctial_to_classical" => {
             un(ro::equinoctial_to_classical(equinoctial_of(&a[0])).map(classical_v))
         }
-        "mean_longitude_from_true" => {
-            ok(ro::equinoctial::mean_longitude_from_true(num(0), num(1), num(2)))
+        "mean_longitude_from_true" => ok(ro::equinoctial::mean_longitude_from_true(
+            num(0),
+            num(1),
+            num(2),
+        )),
+        "eccentric_longitude_from_mean" => ok(ro::equinoctial::eccentric_longitude_from_mean(
+            num(0),
+            num(1),
+            num(2),
+        )),
+        "true_longitude_from_mean" => ok(ro::equinoctial::true_longitude_from_mean(
+            num(0),
+            num(1),
+            num(2),
+        )),
+        "lambert" => {
+            un(ro::lambert(vec3(0), vec3(1), num(2), num(3), direction(&a[4])).map(lambert_v))
         }
-        "eccentric_longitude_from_mean" => {
-            ok(ro::equinoctial::eccentric_longitude_from_mean(num(0), num(1), num(2)))
-        }
-        "true_longitude_from_mean" => {
-            ok(ro::equinoctial::true_longitude_from_mean(num(0), num(1), num(2)))
-        }
-        "lambert" => un(ro::lambert(vec3(0), vec3(1), num(2), num(3), direction(&a[4])).map(lambert_v)),
         "lambert_multi" => un(ro::lambert::lambert_multi(
             vec3(0),
             vec3(1),
@@ -303,20 +354,25 @@ fn call(name: &str, a: &[V]) -> V {
             num(6) != 0.0,
         )
         .map(lambert_v)),
-        "lambert_min_energy" => un(ro::lambert::lambert_min_energy(
-            vec3(0),
-            vec3(1),
-            num(2),
-            direction(&a[3]),
-        )
-        .map(|(axis, time)| hash(vec![("axis", n(axis)), ("time", n(time))]))),
+        "lambert_min_energy" => {
+            un(
+                ro::lambert::lambert_min_energy(vec3(0), vec3(1), num(2), direction(&a[3]))
+                    .map(|(axis, time)| hash(vec![("axis", n(axis)), ("time", n(time))])),
+            )
+        }
         "lambert_parabolic_time" => ok(ro::lambert::lambert_parabolic_time(
             vec3(0),
             vec3(1),
             num(2),
             direction(&a[3]),
         )),
-        "universal_anomaly" => ok(ro::universal_anomaly(num(0), num(1), num(2), num(3), num(4))),
+        "universal_anomaly" => ok(ro::universal_anomaly(
+            num(0),
+            num(1),
+            num(2),
+            num(3),
+            num(4),
+        )),
         "propagate" => un(ro::propagate(state_of(&a[0]), num(1), num(2)).map(state_v)),
         "propagate_j2_secular" => un(ro::propagate::propagate_j2_secular(
             classical_of(&a[0]),
@@ -339,7 +395,11 @@ fn call(name: &str, a: &[V]) -> V {
 /// Format like C `%.{digits}g`.
 fn fmt_g(x: f64, digits: usize) -> String {
     if x == 0.0 {
-        return if x.is_sign_negative() { "-0".into() } else { "0".into() };
+        return if x.is_sign_negative() {
+            "-0".into()
+        } else {
+            "0".into()
+        };
     }
     let sci = format!("{:.*e}", digits - 1, x);
     let (mantissa, exp) = sci.split_once('e').unwrap();
@@ -362,8 +422,17 @@ fn fmt_g(x: f64, digits: usize) -> String {
 fn show(v: &V) -> String {
     match v {
         V::N(x) => fmt_g(*x, 15),
-        V::Vec(x) => format!("[{} {} {}]", fmt_g(x[0], 15), fmt_g(x[1], 15), fmt_g(x[2], 15)),
-        V::H(m) => m.iter().map(|(k, v)| format!("{k}={}", show(v))).collect::<Vec<_>>().join(" "),
+        V::Vec(x) => format!(
+            "[{} {} {}]",
+            fmt_g(x[0], 15),
+            fmt_g(x[1], 15),
+            fmt_g(x[2], 15)
+        ),
+        V::H(m) => m
+            .iter()
+            .map(|(k, v)| format!("{k}={}", show(v)))
+            .collect::<Vec<_>>()
+            .join(" "),
     }
 }
 
@@ -384,7 +453,9 @@ fn example_pairs(doc: &str) -> Vec<(String, String)> {
             continue;
         }
         let after = after.trim_start_matches('\n');
-        let body = after.strip_prefix("```text\n").expect("a text block follows a call block");
+        let body = after
+            .strip_prefix("```text\n")
+            .expect("a text block follows a call block");
         let (shown, _) = body.split_once("```").expect("unclosed text block");
         pairs.push((first.to_string(), shown.trim_end().to_string()));
     }
@@ -424,7 +495,11 @@ fn every_perl_function_has_an_example_that_matches_the_page() {
     // Each public function of the page index has one example.
     let index = std::fs::read_to_string("docs/perl.md").unwrap();
     for line in index.lines().filter(|l| l.starts_with("| [`")) {
-        let name = line.split("](#").nth(1).and_then(|s| s.split(')').next()).unwrap();
+        let name = line
+            .split("](#")
+            .nth(1)
+            .and_then(|s| s.split(')').next())
+            .unwrap();
         assert!(names.iter().any(|n| n == name), "no example for {name}");
     }
 }
