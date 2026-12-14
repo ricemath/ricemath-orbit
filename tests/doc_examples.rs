@@ -78,6 +78,12 @@ fn readme_rust_blocks_match_runnable_tests() {
             indented.push('\n');
         }
         assert_ne!(body, "");
+        // A signature block or an import-only block is not a program: it has no test.
+        if body.lines().all(|line| {
+            line.starts_with("pub fn ") || line.starts_with("fn ") || line.starts_with("use ")
+        }) {
+            continue;
+        }
         assert!(
             tests.contains(&indented),
             "README example differs from its test"

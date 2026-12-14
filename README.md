@@ -74,7 +74,7 @@ if let Err(error) = result {
 Printed result:
 
 ```text
-PENDING
+invalid input e: must be finite, at least 0 and less than 1
 ```
 
 ## Functions
@@ -160,7 +160,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.515548152879973
 ```
 
 - **Method:** Uses a half-angle correction that stays accurate near a parabola.
@@ -197,7 +197,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.6110637027332448
 ```
 
 - **Method:** Uses the inverse half-angle correction.
@@ -234,7 +234,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.5792645075960517
 ```
 
 - **Method:** Evaluates Kepler's equation with a series near zero.
@@ -271,7 +271,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.6035725800359886
 ```
 
 - **Method:** Uses hyperbolic half-angle functions.
@@ -308,7 +308,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.49871349586141556
 ```
 
 - **Method:** Uses the inverse hyperbolic half-angle relation.
@@ -345,7 +345,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.7628017904657022
 ```
 
 - **Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
@@ -382,7 +382,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.4987011335178484
 ```
 
 - **Method:** Solves Kepler's equation with bounded Newton steps.
@@ -419,7 +419,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.1616354445046073
 ```
 
 - **Method:** Solves the hyperbolic Kepler equation with bounded Newton steps.
@@ -455,7 +455,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.3709196210464487
 ```
 
 - **Method:** Solves Barker's cubic relation with inverse hyperbolic functions.
@@ -491,7 +491,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.6006498288743455
 ```
 
 - **Method:** Evaluates Barker's equation from the tangent of half the angle.
@@ -528,7 +528,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+2.030806214849156
 ```
 
 - **Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
@@ -569,7 +569,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+823.6999092798462
 ```
 
 - **Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
@@ -610,7 +610,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.7381318230061061
 ```
 
 - **Method:** Advances mean anomaly with time and solves for true anomaly.
@@ -653,7 +653,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+54.16061671412601
 ```
 
 - **Method:** Solves the universal Kepler equation with a widening interval and bounded Newton steps.
@@ -701,7 +701,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+State { r: [5584.427921162198, 4192.052298881907, 0.0], v: [-4.558029758313239, 5.9795741559757465, 0.0] }
 ```
 
 - **Method:** Uses the universal anomaly and Lagrange position and velocity coefficients.
@@ -757,7 +757,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Classical { p: 7200.0, e: 0.1, i: 0.9, raan: 0.9970970642974981, argp: 0.5021762206294409, nu: -2.50047768881941 }
 ```
 
 - **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
@@ -797,7 +797,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+State { r: [7.9333673779454355, 5436.393376509334, 3693.045100422744], v: [-6.129641251272893, -2.831175533141835, 4.572137033912605] }
 ```
 
 - **Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
@@ -837,7 +837,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Classical { p: 6914.819229886764, e: 0.01216868144474792, i: 0.0, raan: 0.0, argp: 3.141592653589793, nu: 3.141592653589793 }
 ```
 
 - **Method:** Uses angular momentum and the eccentricity vector.
@@ -888,7 +888,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+State { r: [3765.6984910442266, 5726.271024245853, 778.4145374630359], v: [-6.334750015061117, 4.242084548165075, 1.5006500365965842] }
 ```
 
 - **Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
@@ -928,7 +928,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Equinoctial { p: 6914.819229886764, f: -0.01216868144474792, g: 0.0, h: -0.0, k: 0.0, l: 0.0 }
 ```
 
 - **Method:** Builds an equinoctial frame from angular momentum and projects the state into it.
@@ -966,7 +966,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Equinoctial { p: 7200.0, f: 0.007073720166770291, g: 0.09974949866040544, h: 0.26099576581392286, k: 0.4064768217808253, l: 1.8 }
 ```
 
 - **Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
@@ -1004,7 +1004,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Classical { p: 7200.0, e: 0.05385164807134504, i: 0.22268202868192777, raan: 0.4636476090008061, argp: 6.200044075291145, nu: 0.6194936228876351 }
 ```
 
 - **Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
@@ -1055,7 +1055,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Delaunay { big_l: 53841.54812038747, big_g: 53571.66397415708, big_h: 33300.68034318248, l: 0.2448896998184557, g: 0.5, h: 1.0 }
 ```
 
 - **Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
@@ -1074,9 +1074,9 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d.big_l` | `see Call` | L^2/t | First action in `L^2/t` | Finite and positive |
-| `d.big_g` | `see Call` | L^2/t | Angular momentum action in `L^2/t` | Finite in `(0, d.big_l]` |
-| `d.big_h` | `see Call` | L^2/t | Action along `z` in `L^2/t` | Finite in `[-d.big_g, d.big_g]` |
+| `d.big_l` | `Delaunay<T>` | L^2/t | First action in `L^2/t` | Finite and positive |
+| `d.big_g` | `Delaunay<T>` | L^2/t | Angular momentum action in `L^2/t` | Finite in `(0, d.big_l]` |
+| `d.big_h` | `Delaunay<T>` | L^2/t | Action along `z` in `L^2/t` | Finite in `[-d.big_g, d.big_g]` |
 | `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
 
 - **Result:** Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained. The Rust type is `Result<Classical<T>, Error>`.
@@ -1098,7 +1098,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Classical { p: 7200.000000000001, e: 0.09999999999999991, i: 0.9000000000000001, raan: 1.0, argp: 0.5, nu: 0.29999999999999993 }
 ```
 
 - **Method:** Recovers eccentricity and inclination from action ratios, then solves Kepler's equation.
@@ -1135,7 +1135,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.026968460507117754
 ```
 
 - **Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
@@ -1173,7 +1173,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+6572.139529577027
 ```
 
 - **Method:** Evaluates the conic radius relation.
@@ -1213,7 +1213,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+8.154292969083368
 ```
 
 - **Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
@@ -1251,7 +1251,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.28104462535885
 ```
 
 - **Method:** Inverts the conic radius relation with inverse cosine.
@@ -1287,7 +1287,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.9394731897082959
 ```
 
 - **Method:** Converts true to eccentric longitude and evaluates the longitude form of Kepler's equation.
@@ -1323,7 +1323,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.032683544098694
 ```
 
 - **Method:** Solves the longitude form of Kepler's equation with bounded Newton steps.
@@ -1359,7 +1359,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.0661034690220432
 ```
 
 - **Method:** Solves for eccentric longitude and applies a half-angle correction.
@@ -1417,7 +1417,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Lambert { v1: [1.8325909598504506, 7.087560243354082, 0.0], v2: [-6.201615212934821, -0.9466459294311911, -0.0] }
 ```
 
 - **Method:** Solves the universal-variable time equation in an interval below the first full revolution.
@@ -1463,7 +1463,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Lambert { v1: [5.03558482385957, 5.687422097856831, 0.0], v2: [-4.976494335624727, -4.324657061627466, -0.0] }
 ```
 
 - **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
@@ -1506,7 +1506,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+(6407.536453183662, 2471.658365112909)
 ```
 
 - **Method:** Uses endpoint distances and chord length in the minimum-energy ellipse relation.
@@ -1549,7 +1549,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1006.9374781471275
 ```
 
 - **Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
@@ -1596,7 +1596,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Hohmann { dv1: 2.4257690283068585, dv2: 1.4668387152844524, tof: 18990.051838481286 }
 ```
 
 - **Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
@@ -1645,7 +1645,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+BiElliptic { dv1: 2.8526399500381916, dv2: 0.83122791798376, dv3: -0.5721859458885347, tof: 155600.18003666613 }
 ```
 
 - **Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
@@ -1682,7 +1682,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.7496875390601749
 ```
 
 - **Method:** Uses the sine of half the turn angle.
@@ -1720,7 +1720,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.830780419107285
 ```
 
 - **Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
@@ -1759,7 +1759,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+3.6045264158718058
 ```
 
 - **Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
@@ -1799,7 +1799,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+Hohmann { dv1: 0.016575737083141206, dv2: 0.016575737083141206, tof: 84792.2347338211 }
 ```
 
 - **Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
@@ -1838,7 +1838,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.7568077156897992
 ```
 
 - **Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
@@ -1890,7 +1890,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+J2Rates { raan_dot: 1.8729987162777754e-7, argp_dot: -6.665132914590921e-7, mean_anomaly_dot: 0.001077317001556961 }
 ```
 
 - **Method:** Evaluates the first-order secular J2 relations.
@@ -1934,7 +1934,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.7081900433779016
 ```
 
 - **Method:** Inverts the first-order J2 node rate with inverse cosine.
@@ -1978,7 +1978,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+5835.86351899759
 ```
 
 - **Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
@@ -2022,7 +2022,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+9426946.75064139
 ```
 
 - **Method:** Divides a full turn by the magnitude of the periapsis argument rate.
@@ -2066,7 +2066,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+6878.867749129035
 ```
 
 - **Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
@@ -2102,7 +2102,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.4795108058487397
 ```
 
 - **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
@@ -2138,7 +2138,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.16254926026886307
 ```
 
 - **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
@@ -2173,7 +2173,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+[5.0, 7.0, 9.0]
 ```
 
 - **Method:** Adds matching parts.
@@ -2208,7 +2208,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+[3.0, 3.0, 3.0]
 ```
 
 - **Method:** Subtracts matching parts.
@@ -2245,7 +2245,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+[2.0, 4.0, 6.0]
 ```
 
 - **Method:** Multiplies each vector part by the scalar.
@@ -2280,7 +2280,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+32.0
 ```
 
 - **Method:** Sums the three matching-part products in a fixed order.
@@ -2315,7 +2315,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+[0.0, 0.0, 1.0]
 ```
 
 - **Method:** Uses the three cross-product differences in a fixed order.
@@ -2351,7 +2351,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+13.0
 ```
 
 - **Method:** Scales by the largest part before calculating the square root.
@@ -2387,7 +2387,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+2.5
 ```
 
 - **Method:** Uses the exact float conversion.
@@ -2423,7 +2423,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+2.5
 ```
 
 - **Method:** Calls the libm absolute-value function.
@@ -2460,7 +2460,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.0
 ```
 
 - **Method:** Compares the two inputs.
@@ -2497,7 +2497,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+2.0
 ```
 
 - **Method:** Compares the two inputs.
@@ -2534,7 +2534,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+-3.0
 ```
 
 - **Method:** Calls the libm sign-copy function.
@@ -2570,7 +2570,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+3.0
 ```
 
 - **Method:** Calls the libm rounding function.
@@ -2606,7 +2606,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.4142135623730951
 ```
 
 - **Method:** Calls the libm square-root function.
@@ -2642,7 +2642,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+3.0
 ```
 
 - **Method:** Calls the libm cube-root function.
@@ -2679,7 +2679,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+5.0
 ```
 
 - **Method:** Calls the libm scaled hypotenuse function.
@@ -2715,7 +2715,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+2.7182818284590455
 ```
 
 - **Method:** Calls the libm exponential function.
@@ -2751,7 +2751,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.0000050000166668e-5
 ```
 
 - **Method:** Calls libm expm1 to retain small differences.
@@ -2787,7 +2787,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+2.302585092994046
 ```
 
 - **Method:** Calls the libm natural-logarithm function.
@@ -2823,7 +2823,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+9.999950000333332e-6
 ```
 
 - **Method:** Calls libm log1p to retain small changes.
@@ -2859,7 +2859,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.8414709848078965
 ```
 
 - **Method:** Calls the libm sine function.
@@ -2895,7 +2895,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.5403023058681398
 ```
 
 - **Method:** Calls the libm cosine function.
@@ -2931,7 +2931,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.5574077246549023
 ```
 
 - **Method:** Calls the libm tangent function.
@@ -2967,7 +2967,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.5235987755982989
 ```
 
 - **Method:** Calls the libm inverse-sine function.
@@ -3003,7 +3003,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.0471975511965979
 ```
 
 - **Method:** Calls the libm inverse-cosine function.
@@ -3039,7 +3039,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.7853981633974483
 ```
 
 - **Method:** Calls the libm inverse-tangent function.
@@ -3076,7 +3076,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+2.356194490192345
 ```
 
 - **Method:** Calls the libm two-argument inverse-tangent function.
@@ -3112,7 +3112,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.1752011936438014
 ```
 
 - **Method:** Calls the libm hyperbolic-sine function.
@@ -3148,7 +3148,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+1.543080634815244
 ```
 
 - **Method:** Calls the libm hyperbolic-cosine function.
@@ -3184,7 +3184,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.7615941559557649
 ```
 
 - **Method:** Calls the libm hyperbolic-tangent function.
@@ -3220,7 +3220,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.881373587019543
 ```
 
 - **Method:** Calls the libm inverse-hyperbolic-sine function.
@@ -3256,7 +3256,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+0.5493061443340548
 ```
 
 - **Method:** Calls the libm inverse-hyperbolic-tangent function.
@@ -3292,7 +3292,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+true
 ```
 
 - **Method:** Uses the primitive float NaN check.
@@ -3328,7 +3328,7 @@ println!("{result:?}");
 Printed result:
 
 ```text
-PENDING
+true
 ```
 
 - **Method:** Uses the primitive float finiteness check.
