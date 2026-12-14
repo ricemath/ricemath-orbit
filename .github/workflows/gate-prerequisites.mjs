@@ -399,7 +399,7 @@ printf ' %s' "$@"
 printf '\\n'
 `, { mode: 0o755 });
   }
-  const result = spawnSync("/bin/bash", ["-c", setup], {
+  const result = spawnSync("/bin/bash", ["-c", setup, join(root, ".github/workflows/gate-setup.sh")], {
     cwd: root, encoding: "utf8", timeout: 3000,
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
   });
