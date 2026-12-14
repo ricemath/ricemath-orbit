@@ -13,3 +13,4 @@ All 18 focused setup tests pass, including missing and inconsistent Ubuntu snaps
 The gate passed no_std tests, Rust documentation, the microcontroller builds, C smoke tests and C examples. It has reached the Go checks. The full runner installation remains untested because this session is offline.
 The gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with XDG_CACHE_HOME under target/. This is a test environment change only; no gate check is skipped or changed.
 The full prerequisite suite passes all 89 tests in about six seconds, including the XLL link test. The gate rerun uses a writable cache under target/ and has passed the Rust tests again. Final shell, JavaScript syntax and whitespace checks pass.
+With the writable cache, staticcheck and golangci-lint passed. Go race tests and benchmarks passed. The gate is now running the Go cross builds before the wasm and Python wheel checks.
