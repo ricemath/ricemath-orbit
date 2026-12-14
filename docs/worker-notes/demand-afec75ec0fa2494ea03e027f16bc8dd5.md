@@ -17,3 +17,4 @@ Staticcheck and golangci-lint pass with the temporary XDG cache; Go race tests a
 Go race tests and benchmark checks passed; the gate is building the Go platform matrix.
 Go tests and cross builds passed; standalone Go failed because git archive did not provide a valid tar stream. Investigating the sandbox transport before choosing a fix.
 Confirmed stdout git archive was truncated (12,288 bytes), but --output wrote a valid 1,024,000-byte archive with 55 entries. Changed the gate to extract the archive file directly.
+The full gate is rerunning with direct archive output and a writable temporary cache; these address the two observed environment failures without changing CPAN behavior.
