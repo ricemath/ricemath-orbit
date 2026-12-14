@@ -23,3 +23,4 @@ The rerun reached Go lint after passing Rust, no_std, documentation, and C check
 Standalone Go passes with direct archive output; WebAssembly build and replay are next.
 WebAssembly types, 11,281 fixture rows, fresh independent points, and README tests pass; Python binding checks are running.
 Python ctypes tests passed (11,327 passed, 2 skipped); offline wheel build is running before the Perl gate stages.
+Offline wheel built and its installed tests passed (13 tests); pyo3 lint/build checks continue.
