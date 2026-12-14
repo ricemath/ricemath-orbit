@@ -30,9 +30,9 @@ sub scan_library {
 }
 
 sub alien_library {
-    my $paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
-    return if !$paths;
-    for my $path ( ref $paths eq 'ARRAY' ? @{$paths} : ($paths) ) {
+    my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
+    @paths = @{ $paths[0] } if @paths == 1 && ref $paths[0] eq 'ARRAY';
+    for my $path (@paths) {
         return $path if defined $path && -f $path;
     }
     return;
