@@ -21,3 +21,5 @@ The installed Git binary produced a valid archive with 55 entries. The third gat
 The standalone Go module and WebAssembly checks passed. Python ctypes tests passed (11327 passed, 2 skipped). The gate has reached the original failure point and maturin is building the wheel successfully so far.
 The maturin wheel build, installation and all 13 installed-wheel tests passed. The separate PyO3 checks passed 247 tests. The gate has reached Perl checks.
 Ubuntu snapshot 20261214T000000Z supplies build-essential, clang-tidy, cppcheck, gcc-mingw-w64-x86-64, libffi-platypus-perl, octave-dev, libperl-critic-perl, libtest2-suite-perl, octave, perltidy, wine, wine64, python3-dev, python3-pip and python3-venv.
+Perl passed 820 tests. MATLAB lint, MEX compilation and Octave fixture replay passed with no differences. The gate is running the Excel checks before the final Windows XLL harness.
+The gate passed Excel lint and formatting but the local Node binary lacks TypeScript support. Putting /usr/bin first fixed Git but may have selected that Node build. I will select only Git explicitly and preserve the original Node search path.
