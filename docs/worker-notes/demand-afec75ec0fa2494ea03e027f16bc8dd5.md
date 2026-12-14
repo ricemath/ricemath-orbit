@@ -36,3 +36,4 @@ Final rerun continues through cached Rust tests; no prerequisite timeout has rec
 Final rerun passed core/no_std/C checks and Go lint; Go standalone and language binding checks continue.
 Final rerun passed standalone Go, WebAssembly, and 11,327 Python tests again; awaiting Perl and final platform checks.
 Installed wheel tests passed again; remaining pyo3 build is finishing before Perl and add-in checks.
+Final rerun passed 848 Perl assertions and all Perl quality checks; standalone tarball check is completing before platform checks.
