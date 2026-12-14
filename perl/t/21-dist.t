@@ -8,7 +8,7 @@ use Carp qw(croak);
 use CPAN::Meta;
 use CPAN::Meta::Validator;
 use Archive::Tar;
-use Cwd        qw(abs_path getcwd);
+use Cwd                qw(abs_path getcwd);
 use ExtUtils::Manifest qw(maniread manicopy);
 use File::Spec;
 use File::Temp qw(tempdir);
@@ -28,11 +28,12 @@ SKIP: {
     # Given a copy of perl/ outside the tree, when the dist steps run, then each succeeds.
     my $scratch = tempdir( 'ricemath-perl-dist-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
     my $copy    = File::Spec->catdir( $scratch, 'perl' );
-    my $here = getcwd();
+    my $here    = getcwd();
     chdir $dist or croak "Cannot enter $dist: $!";
     manicopy( maniread(), $copy, 'cp' );
     chdir $copy or croak "Cannot enter $copy: $!";
     my @steps = ( [ $^X, 'Makefile.PL' ], [ 'make', 'distcheck' ], [ 'make', 'dist' ] );
+
     for my $step (@steps) {
         open my $saved, '>&', \*STDOUT              or croak "Cannot save STDOUT: $!";
         open STDOUT,    '>',  File::Spec->devnull() or croak "Cannot silence STDOUT: $!";
