@@ -317,7 +317,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.TrueFromEccentric(0.8, 0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -353,7 +355,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.EccentricFromTrue(0.8, 0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -389,7 +393,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.MeanFromEccentric(0.8, 0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -425,7 +431,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.TrueFromHyperbolic(0.5, 1.5)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -461,7 +469,9 @@ Causes for this call: An input breaks the limits above, the direction is at or b
 
 ```go
 value, err := orbit.HyperbolicFromTrue(0.5, 1.5)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -497,7 +507,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.MeanFromHyperbolic(0.5, 1.5)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -534,7 +546,9 @@ Causes for this call: An input breaks the limits above, a calculated value is no
 
 ```go
 value, err := orbit.EccentricFromMean(0.8, 0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -571,7 +585,9 @@ Causes for this call: An input breaks the limits above, a calculated value is no
 
 ```go
 value, err := orbit.HyperbolicFromMean(0.5, 1.5)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -606,7 +622,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.TrueFromParabolicMean(0.5)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -626,7 +644,7 @@ fmt.Printf("%+.10g\n", value)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `trueAnomaly` | `T` | rad | true anomaly, with magnitude less than mathematical pi in rad | any finite value. |
+| `trueAnomaly` | `T` | rad | True anomaly | Finite; magnitude less than mathematical pi. |
 
 **Result:** `T`. Dimensionless parabolic mean anomaly.
 
@@ -641,7 +659,9 @@ Causes for this call: The angle is not finite, lies at or beyond the parabolic a
 
 ```go
 value, err := orbit.ParabolicMeanFromTrue(0.5)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -661,7 +681,7 @@ fmt.Printf("%+.10g\n", value)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `meanAnomaly` | `T` | rad | finite mean anomaly | rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola. |
+| `meanAnomaly` | `T` | rad (ellipse); 1 (open path) | Mean anomaly | rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola; finite. |
 | `e` | `T` | 1 | dimensionless eccentricity | finite and at least zero. |
 
 **Result:** `T`. True anomaly in rad; full turns are retained for an ellipse.
@@ -678,7 +698,9 @@ Causes for this call: An input breaks the limits above, a calculated value is no
 
 ```go
 value, err := orbit.TrueFromMean(0.8, 0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -717,7 +739,9 @@ Causes for this call: An input breaks the limits above, an endpoint is at or bey
 
 ```go
 value, err := orbit.TimeOfFlight(7000.0, 0.1, 0, 1, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -757,7 +781,9 @@ Causes for this call: An input breaks the limits above, the starting point is be
 
 ```go
 value, err := orbit.TrueAtTime(7000.0, 0.1, 0, 600, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -797,7 +823,9 @@ Causes for this call: An input breaks the limits above, a calculated value is no
 
 ```go
 value, err := orbit.UniversalAnomaly(7000.0, 0, 1.0/7000, 600, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -840,7 +868,9 @@ Causes for this call: An input breaks the limits above, the new radius is zero, 
 
 ```go
 value, err := orbit.Propagate(orbit.State[float64]{R: [3]float64{7000, 0, 0}, V: [3]float64{0, 7.5, 1}}, 600.0, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -866,7 +896,7 @@ fmt.Printf("%+.10g\n", value)
 | `j2` | `T` | 1 | dimensionless bulge coefficient | any finite value. |
 | `rEq` | `T` | L | central body equatorial radius in `L` | finite and greater than zero. |
 
-**Result:** `Classical[T]`. Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad.
+**Result:** `Classical[T]`. Classical mean elements; `P`, `E`, and `I` stay fixed; `Raan` and `Argp` are in `[0, 2 pi)`, and `Nu` is in `(-pi, pi]` rad.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -889,7 +919,9 @@ Causes for this call: An input breaks the limits above, a calculated value is no
 
 ```go
 value, err := orbit.PropagateJ2Secular(orbit.Classical[float64]{P: 7000, E: 0.1, I: 0.4, Raan: 0.2, Argp: 0.3, Nu: 0.5}, 86400.0, 398600.4418, 0.00108263, 6378.137)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -930,7 +962,9 @@ Causes for this call: An input breaks the limits above, the angle has no point o
 
 ```go
 value, err := orbit.ClassicalToState(orbit.Classical[float64]{P: 7000, E: 0.1, I: 0.4, Raan: 0.2, Argp: 0.3, Nu: 0.5}, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -975,7 +1009,9 @@ Causes for this call: An input breaks the limits above, motion is purely radial 
 
 ```go
 value, err := orbit.StateToClassical(orbit.State[float64]{R: [3]float64{7000, 0, 0}, V: [3]float64{0, 7.5, 1}}, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1016,7 +1052,9 @@ Causes for this call: An input breaks the limits above, the longitude gives a no
 
 ```go
 value, err := orbit.EquinoctialToState(orbit.Equinoctial[float64]{P: 7000, F: 0.1, G: 0.05, H: 0.1, K: 0.05, L: 0.5}, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1039,7 +1077,7 @@ fmt.Printf("%+.10g\n", value)
 | `state` | `State[T]` | By field | Orbit fields; see State[T] input fields above | See the field rules above |
 | `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
 
-**Result:** `Equinoctial[T]`. Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad.
+**Result:** `Equinoctial[T]`. Modified equinoctial elements, with `P` in `L`, `F`, `G`, `H`, `K` dimensionless, and `L` in `[0, 2 pi)` rad.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1061,7 +1099,9 @@ Causes for this call: An input breaks the limits above, motion is radial, inclin
 
 ```go
 value, err := orbit.StateToEquinoctial(orbit.State[float64]{R: [3]float64{7000, 0, 0}, V: [3]float64{0, 7.5, 1}}, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1083,7 +1123,7 @@ fmt.Printf("%+.10g\n", value)
 |---|---|---|---|---|
 | `elements` | `Classical[T]` | By field | Orbit fields; see Classical[T] input fields above | See the field rules above |
 
-**Result:** `Equinoctial[T]`. Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained.
+**Result:** `Equinoctial[T]`. Modified equinoctial elements; `P` in `L`, `F`, `G`, `H`, `K` dimensionless, and `L` in rad with turns retained.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1105,7 +1145,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.ClassicalToEquinoctial(orbit.Classical[float64]{P: 7000, E: 0.1, I: 0.4, Raan: 0.2, Argp: 0.3, Nu: 0.5})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1127,7 +1169,7 @@ fmt.Printf("%+.10g\n", value)
 |---|---|---|---|---|
 | `elements` | `Equinoctial[T]` | By field | Orbit fields; see Equinoctial[T] input fields above | See the field rules above |
 
-**Result:** `Classical[T]`. Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude.
+**Result:** `Classical[T]`. Classical elements; `Raan` and `Argp` in `[0, 2 pi)`, `Nu` in `(-pi, pi]`, `I` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1149,7 +1191,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.EquinoctialToClassical(orbit.Equinoctial[float64]{P: 7000, F: 0.1, G: 0.05, H: 0.1, K: 0.05, L: 0.5})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1172,7 +1216,7 @@ fmt.Printf("%+.10g\n", value)
 | `c` | `Classical[T]` | By field | Orbit fields; see Classical[T] input fields above | Field rules above; 0 <= E < 1 |
 | `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
 
-**Result:** `Delaunay[T]`. Delaunay actions `BigL`, `BigG`, `BigH` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained.
+**Result:** `Delaunay[T]`. Delaunay actions `BigL`, `BigG`, `BigH` in `L^2/t`, and angles `L` (mean anomaly), `G` (periapsis argument), `H` (node longitude) in rad; supplied angle turns are retained.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1194,7 +1238,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.ClassicalToDelaunay(orbit.Classical[float64]{P: 7000, E: 0.1, I: 0.4, Raan: 0.2, Argp: 0.3, Nu: 0.5}, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1214,15 +1260,15 @@ fmt.Printf("%+.10g\n", value)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d.BigL` | `Delaunay[T]` | L^2/t | first action in `L^2/t` | finite and positive. |
-| `d.BigG` | `Delaunay[T]` | L^2/t | angular momentum action in `L^2/t` | finite in `(0, d.big_l]`. |
-| `d.BigH` | `Delaunay[T]` | L^2/t | action along `z` in `L^2/t` | finite in `[-d.big_g, d.big_g]`. |
-| `d.L` | `Delaunay[T]` | rad | mean anomaly, periapsis argument, and node longitude in rad | any finite values. |
-| `d.G` | `Delaunay[T]` | rad | mean anomaly, periapsis argument, and node longitude in rad | any finite values. |
-| `d.H` | `Delaunay[T]` | rad | mean anomaly, periapsis argument, and node longitude in rad | any finite values. |
+| `d.BigL` | `T` | L^2/t | first action in `L^2/t` | finite and positive. |
+| `d.BigG` | `T` | L^2/t | angular momentum action in `L^2/t` | finite in `(0, d.BigL]`. |
+| `d.BigH` | `T` | L^2/t | action along `z` in `L^2/t` | finite in `[-d.BigG, d.BigG]`. |
+| `d.L` | `T` | rad | Mean anomaly in rad | any finite values. |
+| `d.G` | `T` | rad | Periapsis argument in rad | any finite values. |
+| `d.H` | `T` | rad | Node longitude in rad | any finite values. |
 | `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
 
-**Result:** `Classical[T]`. Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained.
+**Result:** `Classical[T]`. Elliptic classical elements; `P` in `L`, `E` dimensionless, angles in rad, with supplied angle turns retained.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1245,7 +1291,9 @@ Causes for this call: An input breaks the limits above, the ellipse is not repre
 
 ```go
 value, err := orbit.DelaunayToClassical(orbit.Delaunay[float64]{BigL: 53000, BigG: 52000, BigH: 48000, L: 0.4, G: 0.3, H: 0.2}, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1281,7 +1329,9 @@ Causes for this call: An input breaks the limits above, the conic radius denomin
 
 ```go
 value, err := orbit.FlightPathAngle(0.1, 0.8)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1318,7 +1368,9 @@ Causes for this call: An input breaks the limits above, the conic radius denomin
 
 ```go
 value, err := orbit.RadiusAtTrue(7000.0, 0.1, 0.8)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1356,7 +1408,9 @@ Causes for this call: An input breaks the limits above, the conic radius denomin
 
 ```go
 value, err := orbit.SpeedAtTrue(7000.0, 0.1, 0.8, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1393,7 +1447,9 @@ Causes for this call: An input breaks the limits above, the path is a circle, th
 
 ```go
 value, err := orbit.TrueAtRadius(7000.0, 0.1, 7000)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1429,7 +1485,9 @@ Causes for this call: A shape coordinate or longitude is not finite, or the shap
 
 ```go
 value, err := orbit.MeanLongitudeFromTrue(0.1, 0.05, 0.8)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1466,7 +1524,9 @@ Causes for this call: A shape coordinate or longitude is not finite, the shape i
 
 ```go
 value, err := orbit.EccentricLongitudeFromMean(0.1, 0.05, 0.8)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1503,7 +1563,9 @@ Causes for this call: A shape coordinate or longitude is not finite, the shape i
 
 ```go
 value, err := orbit.TrueLongitudeFromMean(0.1, 0.05, 0.8)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1529,7 +1591,7 @@ fmt.Printf("%+.10g\n", value)
 | `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
 | `direction` | `Direction` | 1 | `DirectionPrograde` or `DirectionRetrograde` | no physical unit. |
 
-**Result:** `Lambert[T]`. `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+**Result:** `Lambert[T]`. `Lambert.V1` and `Lambert.V2`, each a velocity vector in `L/t`.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1548,7 +1610,9 @@ Causes for this call: An input breaks the limits above, the positions are collin
 
 ```go
 value, err := orbit.NewLambert([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 1800.0, 398600.4418, orbit.DirectionPrograde)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1576,7 +1640,7 @@ fmt.Printf("%+.10g\n", value)
 | `revs` | `uint32` | 1 | number of full revolutions | integer in `[0, 4294967295]`, dimensionless. |
 | `rightBranch` | `bool` | 1 | Boolean | `true` selects the higher universal-variable solution, `false` the lower; ignored when `revs = 0`. |
 
-**Result:** `Lambert[T]`. `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+**Result:** `Lambert[T]`. `Lambert.V1` and `Lambert.V2`, each a velocity vector in `L/t`.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1595,7 +1659,9 @@ Causes for this call: An input breaks the limits above, the positions are collin
 
 ```go
 value, err := orbit.LambertMulti([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 12000.0, 398600.4418, orbit.DirectionPrograde, 1, false)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1633,7 +1699,9 @@ Causes for this call: An input breaks the limits above, the positions are collin
 
 ```go
 axis, time, err := orbit.LambertMinEnergy([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 398600.4418, orbit.DirectionPrograde)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("axis: %.10g km; time: %.10g s\n", axis, time)
 ```
 
@@ -1671,7 +1739,9 @@ Causes for this call: An input breaks the limits above, the positions are collin
 
 ```go
 value, err := orbit.LambertParabolicTime([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 398600.4418, orbit.DirectionPrograde)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1695,7 +1765,7 @@ fmt.Printf("%+.10g\n", value)
 | `r2` | `T` | L | ending circular radius in `L` | finite and greater than zero. |
 | `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
 
-**Result:** `Hohmann[T]`. `Hohmann.dv1`, `Dv2` in `L/t` and `Tof` in `t`; inward-transfer changes are negative.
+**Result:** `Hohmann[T]`. `Hohmann.Dv1`, `Dv2` in `L/t` and `Tof` in `t`; inward-transfer changes are negative.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1714,7 +1784,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.NewHohmann(7000.0, 14000, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1739,7 +1811,7 @@ fmt.Printf("%+.10g\n", value)
 | `r2` | `T` | L | ending circular radius in `L` | finite and greater than zero. |
 | `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
 
-**Result:** `BiElliptic[T]`. `BiElliptic.dv1`, `Dv2`, `Dv3` in `L/t` and `Tof` in `t`; `Dv1` is outward, `Dv2` follows the radius change, and `Dv3` is braking.
+**Result:** `BiElliptic[T]`. `BiElliptic.Dv1`, `Dv2`, `Dv3` in `L/t` and `Tof` in `t`; `Dv1` is outward, `Dv2` follows the radius change, and `Dv3` is braking.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1759,7 +1831,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.Bielliptic(7000.0, 42000, 14000, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1795,7 +1869,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.PlaneChange(7.5, 0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1832,7 +1908,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.CombinedPlaneChange(7.5, 7.8, 0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1869,7 +1947,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.DepartureDeltaV(7000.0, 3, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1894,7 +1974,7 @@ fmt.Printf("%+.10g\n", value)
 | `revs` | `uint32` | 1 | temporary-orbit revolution count | integer in `[1, 4294967295]`, dimensionless. |
 | `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
 
-**Result:** `Hohmann[T]`. `Hohmann.dv1` and `Dv2` are equal burn magnitudes in `L/t`; `Tof` is total time in `t`.
+**Result:** `Hohmann[T]`. `Hohmann.Dv1` and `Dv2` are equal burn magnitudes in `L/t`; `Tof` is total time in `t`.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1913,7 +1993,9 @@ Causes for this call: An input breaks the limits above, the temporary period or 
 
 ```go
 value, err := orbit.Phasing(7000.0, 0.2, 2, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1950,7 +2032,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.RendezvousPhaseAngle(7000.0, 14000, 398600.4418)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -1977,7 +2061,7 @@ fmt.Printf("%+.10g\n", value)
 | `j2` | `T` | 1 | dimensionless bulge coefficient | any finite value, including zero and either sign. |
 | `rEq` | `T` | L | equatorial radius of the central body in `L` | finite and greater than zero. |
 
-**Result:** `J2Rates[T]`. `J2Rates.raan_dot`, `argpDot`, and `meanAnomalyDot` in `rad/t`; the last includes ordinary mean motion.
+**Result:** `J2Rates[T]`. `J2Rates.RaanDot`, `ArgpDot`, and `MeanAnomalyDot` in `rad/t`; the last includes ordinary mean motion.
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -1996,7 +2080,9 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 
 ```go
 value, err := orbit.NewJ2Rates(7000.0, 0.01, 0.5, 398600.4418, 0.00108263, 6378.137)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -2036,7 +2122,9 @@ Causes for this call: An input breaks the limits above, the J2 rate factor is ze
 
 ```go
 value, err := orbit.SunSynchronousInclination(7000.0, 0.01, 1.991e-7, 398600.4418, 0.00108263, 6378.137)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -2076,7 +2164,9 @@ Causes for this call: An input breaks the limits above, the summed rate is not p
 
 ```go
 value, err := orbit.NodalPeriod(7000.0, 0.01, 0.5, 398600.4418, 0.00108263, 6378.137)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -2116,7 +2206,9 @@ Causes for this call: An input breaks the limits above, the periapsis argument r
 
 ```go
 value, err := orbit.ApsidalPeriod(7000.0, 0.01, 0.5, 398600.4418, 0.00108263, 6378.137)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -2156,7 +2248,9 @@ Causes for this call: An input breaks the limits above, the desired rate is zero
 
 ```go
 value, err := orbit.SunSynchronousSemiMajorAxis(0.01, 1.71, 1.991e-7, 398600.4418, 0.00108263, 6378.137)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -2191,7 +2285,9 @@ Causes for this call: The input is not finite or the result overflows the select
 
 ```go
 value, err := orbit.StumpffC2(0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -2226,7 +2322,9 @@ Causes for this call: The input is not finite or the result overflows the select
 
 ```go
 value, err := orbit.StumpffC3(0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%+.10g\n", value)
 ```
 
@@ -2246,8 +2344,8 @@ fmt.Printf("%+.10g\n", value)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `[3]T` | 1 | three-part vectors in the same frame and unit | no range checks. |
-| `b` | `[3]T` | 1 | three-part vectors in the same frame and unit | no range checks. |
+| `a` | `[3]T` | Any common unit | three-part vectors in the same frame and unit | no range checks. |
+| `b` | `[3]T` | Any common unit | three-part vectors in the same frame and unit | no range checks. |
 
 **Result:** `[3]T`. Three-part sum in the input unit.
 
@@ -2278,8 +2376,8 @@ fmt.Printf("%+.10g\n", value)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `[3]T` | 1 | three-part vectors in the same frame and unit | no range checks. |
-| `b` | `[3]T` | 1 | three-part vectors in the same frame and unit | no range checks. |
+| `a` | `[3]T` | Any common unit | three-part vectors in the same frame and unit | no range checks. |
+| `b` | `[3]T` | Any common unit | three-part vectors in the same frame and unit | no range checks. |
 
 **Result:** `[3]T`. Three-part difference in the input unit.
 
@@ -2310,8 +2408,8 @@ fmt.Printf("%+.10g\n", value)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `T` | 1 | multiplier | any float value, with the unit needed for the calculation. |
-| `a` | `[3]T` | 1 | three-part vector | any float parts in a common unit. |
+| `s` | `T` | Any unit | multiplier | any float value, with the unit needed for the calculation. |
+| `a` | `[3]T` | Any common unit | three-part vector | any float parts in a common unit. |
 
 **Result:** `[3]T`. A vector whose unit is the product of the input units.
 
@@ -2342,8 +2440,8 @@ fmt.Printf("%+.10g\n", value)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `[3]T` | 1 | three-part vectors in the same frame | no range checks. |
-| `b` | `[3]T` | 1 | three-part vectors in the same frame | no range checks. |
+| `a` | `[3]T` | Any unit for each vector | three-part vectors in the same frame | no range checks. |
+| `b` | `[3]T` | Any unit for each vector | three-part vectors in the same frame | no range checks. |
 
 **Result:** `T`. One number with the product of the input units.
 
@@ -2374,8 +2472,8 @@ fmt.Printf("%+.10g\n", value)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `[3]T` | 1 | three-part vectors in the same frame | no range checks. |
-| `b` | `[3]T` | 1 | three-part vectors in the same frame | no range checks. |
+| `a` | `[3]T` | Any unit for each vector | three-part vectors in the same frame | no range checks. |
+| `b` | `[3]T` | Any unit for each vector | three-part vectors in the same frame | no range checks. |
 
 **Result:** `[3]T`. A perpendicular vector with the product of the input units.
 
@@ -2406,7 +2504,7 @@ fmt.Printf("%+.10g\n", value)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `[3]T` | 1 | three-part vector with a common unit | no range checks. |
+| `a` | `[3]T` | Any common unit | three-part vector with a common unit | no range checks. |
 
 **Result:** `T`. Nonnegative vector length in the input unit for finite inputs.
 
@@ -2462,9 +2560,11 @@ Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`
 
 The Go functions follow the calculation steps of the Rust code.
 Go uses its standard `math` functions. Rust uses `libm`.
-Go calculates single-precision transcendental functions in double precision, then rounds to single precision.
+A transcendental function includes functions such as sine, cosine, and logarithm.
+Go calculates these functions for single-precision inputs in double precision, then rounds to single precision.
 Thus Go results can differ from Rust results in the last bits.
 The tests compare both number types with high-precision reference values and available independent double-precision values.
+Input sensitivity measures how much a small input change can change the answer.
 Each comparison has a bound based on input sensitivity and rounding.
 All compared results meet those bounds. This is a bound for the tested inputs, not for every possible input.
 
