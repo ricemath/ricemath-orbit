@@ -9,6 +9,12 @@
 //! `key=value` pairs sorted by key, with a space between them.
 
 use std::collections::BTreeMap;
+use std::fmt::Write;
+
+/// An integer argument of a page call, read from a whole number.
+fn to_u32(x: f64) -> u32 {
+    format!("{x}").parse().expect("a whole number")
+}
 
 use ricemath_orbit as ro;
 use ro::classical::Delaunay;
@@ -187,12 +193,12 @@ fn direction(v: &V) -> Direction {
 }
 
 /// Call the named function with the parsed arguments.
-fn call(name: &str, a: &[V]) -> V {
+fn call_1(name: &str, a: &[V]) -> Option<V> {
     let num = |i: usize| a[i].n();
     let vec3 = |i: usize| a[i].v();
     let ok = |r: Result<f64, ro::Error>| V::N(r.unwrap_or_else(|e| panic!("{name}: {e:?}")));
     let un = |r: Result<V, ro::Error>| r.unwrap_or_else(|e| panic!("{name}: {e:?}"));
-    match name {
+    Some(match name {
         "true_from_eccentric" => ok(ro::true_from_eccentric(num(0), num(1))),
         "eccentric_from_true" => ok(ro::eccentric_from_true(num(0), num(1))),
         "mean_from_eccentric" => ok(ro::mean_from_eccentric(num(0), num(1))),
@@ -225,7 +231,7 @@ fn call(name: &str, a: &[V]) -> V {
             ])
         })),
         "phasing" => {
-            un(ro::maneuver::phasing(num(0), num(1), num(2) as u32, num(3)).map(hohmann_v))
+            un(ro::maneuver::phasing(num(0), num(1), to_u32(num(2)), num(3)).map(hohmann_v))
         }
         "plane_change" => ok(ro::plane_change(num(0), num(1))),
         "combined_plane_change" => ok(ro::combined_plane_change(num(0), num(1), num(2))),
@@ -241,6 +247,16 @@ fn call(name: &str, a: &[V]) -> V {
             num(4),
             num(5),
         )),
+        _ => return None,
+    })
+}
+
+fn call_2(name: &str, a: &[V]) -> Option<V> {
+    let num = |i: usize| a[i].n();
+    let vec3 = |i: usize| a[i].v();
+    let ok = |r: Result<f64, ro::Error>| V::N(r.unwrap_or_else(|e| panic!("{name}: {e:?}")));
+    let un = |r: Result<V, ro::Error>| r.unwrap_or_else(|e| panic!("{name}: {e:?}"));
+    Some(match name {
         "sun_synchronous_semi_major_axis" => ok(ro::j2::sun_synchronous_semi_major_axis(
             num(0),
             num(1),
@@ -303,6 +319,16 @@ fn call(name: &str, a: &[V]) -> V {
                 }),
             )
         }
+        _ => return None,
+    })
+}
+
+fn call_3(name: &str, a: &[V]) -> Option<V> {
+    let num = |i: usize| a[i].n();
+    let vec3 = |i: usize| a[i].v();
+    let ok = |r: Result<f64, ro::Error>| V::N(r.unwrap_or_else(|e| panic!("{name}: {e:?}")));
+    let un = |r: Result<V, ro::Error>| r.unwrap_or_else(|e| panic!("{name}: {e:?}"));
+    Some(match name {
         "delaunay_to_classical" => {
             let d = Delaunay {
                 big_l: a[0].f("big_l").n(),
@@ -344,13 +370,23 @@ fn call(name: &str, a: &[V]) -> V {
         "lambert" => {
             un(ro::lambert(vec3(0), vec3(1), num(2), num(3), direction(&a[4])).map(lambert_v))
         }
+        _ => return None,
+    })
+}
+
+fn call_4(name: &str, a: &[V]) -> Option<V> {
+    let num = |i: usize| a[i].n();
+    let vec3 = |i: usize| a[i].v();
+    let ok = |r: Result<f64, ro::Error>| V::N(r.unwrap_or_else(|e| panic!("{name}: {e:?}")));
+    let un = |r: Result<V, ro::Error>| r.unwrap_or_else(|e| panic!("{name}: {e:?}"));
+    Some(match name {
         "lambert_multi" => un(ro::lambert::lambert_multi(
             vec3(0),
             vec3(1),
             num(2),
             num(3),
             direction(&a[4]),
-            num(5) as u32,
+            to_u32(num(5)),
             num(6) != 0.0,
         )
         .map(lambert_v)),
@@ -388,8 +424,16 @@ fn call(name: &str, a: &[V]) -> V {
         "dot" => V::N(ro::vector::dot(vec3(0), vec3(1))),
         "cross" => V::Vec(ro::vector::cross(vec3(0), vec3(1))),
         "norm" => V::N(ro::vector::norm(vec3(0))),
-        other => panic!("no replay for {other}"),
-    }
+        _ => return None,
+    })
+}
+
+fn call(name: &str, a: &[V]) -> V {
+    call_1(name, a)
+        .or_else(|| call_2(name, a))
+        .or_else(|| call_3(name, a))
+        .or_else(|| call_4(name, a))
+        .unwrap_or_else(|| panic!("no replay for {name}"))
 }
 
 /// Format like C `%.{digits}g`.
@@ -411,11 +455,17 @@ fn fmt_g(x: f64, digits: usize) -> String {
             s.to_string()
         }
     };
-    if exp < -4 || exp >= digits as i32 {
+    if exp < -4 || exp >= i32::try_from(digits).unwrap() {
         let sign = if exp < 0 { '-' } else { '+' };
         format!("{}e{}{:02}", strip(mantissa), sign, exp.abs())
     } else {
-        strip(&format!("{:.*}", (digits as i32 - 1 - exp) as usize, x))
+        strip(&format!(
+            "{:.*}",
+            (i32::try_from(digits).unwrap() - 1 - exp)
+                .try_into()
+                .unwrap(),
+            x
+        ))
     }
 }
 
@@ -466,9 +516,9 @@ fn example_pairs(doc: &str) -> Vec<(String, String)> {
 fn format_g_matches_c_printf() {
     assert_eq!(fmt_g(1.0, 15), "1");
     assert_eq!(fmt_g(0.5, 15), "0.5");
-    assert_eq!(fmt_g(1.5937661331096, 15), "1.5937661331096");
+    assert_eq!(fmt_g(1.593_766_133_109_6, 15), "1.593_766_133_109_6");
     assert_eq!(fmt_g(1.0e-5, 15), "1e-05");
-    assert_eq!(fmt_g(123456.0, 3), "1.23e+05");
+    assert_eq!(fmt_g(123_456.0, 3), "1.23e+05");
 }
 
 #[test]
@@ -481,7 +531,7 @@ fn every_perl_function_has_an_example_that_matches_the_page() {
     for (code, _) in &pairs {
         let (name, args) = parse_call(code);
         let actual = show(&call(&name, &args));
-        actuals.push_str(&format!("{code}\n{actual}\n"));
+        writeln!(actuals, "{code}\n{actual}").unwrap();
         outputs.push(actual);
         names.push(name);
     }
