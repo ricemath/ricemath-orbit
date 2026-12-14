@@ -1,7 +1,7 @@
 //! Runnable README examples and checks of the documentation contract.
 //! Each README `rust` block runs here word for word, with `println!` collected into a string.
 
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
