@@ -37,6 +37,7 @@ def test_sections_are_in_order() -> None:
 def test_every_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Given each python block with a text block after it, when run, then it prints that text."""
     assert len(PAIRS) > 50
+    assert len(PAIRS) == len(re.findall(r"^```python$", README, re.MULTILINE))
     example = tmp_path / "readme_example.py"
     for code, expected in PAIRS:
         example.write_text(code, encoding="utf-8")
@@ -48,7 +49,7 @@ def test_every_example_prints_the_documented_output(tmp_path: Path) -> None:
 
 def test_each_public_function_has_a_full_section() -> None:
     """Given the public functions, when the README is read, then each has all the fields."""
-    names = [n for n in pyrmathorbit.__all__ if not n.endswith("_f32")]
+    names = [n for n in pyrmathorbit.__all__ if f"{n}_f32" in pyrmathorbit.__all__]
     assert len(names) >= 55
     fields = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
     for name in names:
