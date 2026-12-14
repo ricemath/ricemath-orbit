@@ -2,6 +2,24 @@
 
 const BASE: &str = "https://github.com/ricemath/ricemath-orbit/blob/main/";
 
+thread_local! {
+    static OUT: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
+}
+
+fn take_out() -> String {
+    OUT.with(|o| core::mem::take(&mut *o.borrow_mut()))
+}
+
+macro_rules! println {
+    ($($t:tt)*) => {{
+        OUT.with(|o| {
+            let mut o = o.borrow_mut();
+            o.push_str(&format!($($t)*));
+            o.push('\n');
+        });
+    }};
+}
+
 #[test]
 fn readme_has_ordered_sections_and_complete_function_index() -> Result<(), String> {
     // Given the crate root exports, when reading the README, then each function has an index row.
@@ -321,17 +339,10 @@ fn readme_output_after(heading: &str) -> Result<String, String> {
 fn readme_example_true_from_eccentric() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::anomaly::true_from_eccentric;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = true_from_eccentric(1.0_f64, 0.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `true_from_eccentric`\n")?,
         "readme_example_true_from_eccentric"
     );
@@ -342,17 +353,10 @@ fn readme_example_true_from_eccentric() -> Result<(), Box<dyn core::error::Error
 fn readme_example_eccentric_from_true() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::anomaly::eccentric_from_true;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = eccentric_from_true(1.0_f64, 0.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `eccentric_from_true`\n")?,
         "readme_example_eccentric_from_true"
     );
@@ -363,17 +367,10 @@ fn readme_example_eccentric_from_true() -> Result<(), Box<dyn core::error::Error
 fn readme_example_mean_from_eccentric() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::anomaly::mean_from_eccentric;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = mean_from_eccentric(1.0_f64, 0.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `mean_from_eccentric`\n")?,
         "readme_example_mean_from_eccentric"
     );
@@ -384,17 +381,10 @@ fn readme_example_mean_from_eccentric() -> Result<(), Box<dyn core::error::Error
 fn readme_example_true_from_hyperbolic() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::anomaly::true_from_hyperbolic;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = true_from_hyperbolic(1.0_f64, 1.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `true_from_hyperbolic`\n")?,
         "readme_example_true_from_hyperbolic"
     );
@@ -405,17 +395,10 @@ fn readme_example_true_from_hyperbolic() -> Result<(), Box<dyn core::error::Erro
 fn readme_example_hyperbolic_from_true() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::anomaly::hyperbolic_from_true;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = hyperbolic_from_true(1.0_f64, 1.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `hyperbolic_from_true`\n")?,
         "readme_example_hyperbolic_from_true"
     );
@@ -426,17 +409,10 @@ fn readme_example_hyperbolic_from_true() -> Result<(), Box<dyn core::error::Erro
 fn readme_example_mean_from_hyperbolic() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::anomaly::mean_from_hyperbolic;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = mean_from_hyperbolic(1.0_f64, 1.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `mean_from_hyperbolic`\n")?,
         "readme_example_mean_from_hyperbolic"
     );
@@ -447,17 +423,10 @@ fn readme_example_mean_from_hyperbolic() -> Result<(), Box<dyn core::error::Erro
 fn readme_example_eccentric_from_mean() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::kepler::eccentric_from_mean;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = eccentric_from_mean(1.0_f64, 0.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `eccentric_from_mean`\n")?,
         "readme_example_eccentric_from_mean"
     );
@@ -468,17 +437,10 @@ fn readme_example_eccentric_from_mean() -> Result<(), Box<dyn core::error::Error
 fn readme_example_hyperbolic_from_mean() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::kepler::hyperbolic_from_mean;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = hyperbolic_from_mean(1.0_f64, 1.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `hyperbolic_from_mean`\n")?,
         "readme_example_hyperbolic_from_mean"
     );
@@ -489,17 +451,10 @@ fn readme_example_hyperbolic_from_mean() -> Result<(), Box<dyn core::error::Erro
 fn readme_example_true_from_parabolic_mean() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::kepler::true_from_parabolic_mean;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = true_from_parabolic_mean(1.0_f64)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `true_from_parabolic_mean`\n")?,
         "readme_example_true_from_parabolic_mean"
     );
@@ -510,17 +465,10 @@ fn readme_example_true_from_parabolic_mean() -> Result<(), Box<dyn core::error::
 fn readme_example_parabolic_mean_from_true() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::kepler::parabolic_mean_from_true;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = parabolic_mean_from_true(1.0_f64)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `parabolic_mean_from_true`\n")?,
         "readme_example_parabolic_mean_from_true"
     );
@@ -531,17 +479,10 @@ fn readme_example_parabolic_mean_from_true() -> Result<(), Box<dyn core::error::
 fn readme_example_true_from_mean() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::kepler::true_from_mean;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = true_from_mean(1.0_f64, 0.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `true_from_mean`\n")?,
         "readme_example_true_from_mean"
     );
@@ -552,18 +493,11 @@ fn readme_example_true_from_mean() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_time_of_flight() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::kepler::time_of_flight;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let result = time_of_flight(7200.0_f64, 0.1, 0.0, 1.0, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `time_of_flight`\n")?,
         "readme_example_time_of_flight"
     );
@@ -574,18 +508,11 @@ fn readme_example_time_of_flight() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_true_at_time() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::kepler::true_at_time;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let result = true_at_time(7200.0_f64, 0.1, 0.0, 600.0, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `true_at_time`\n")?,
         "readme_example_true_at_time"
     );
@@ -596,20 +523,13 @@ fn readme_example_true_at_time() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_universal_anomaly() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::propagate::universal_anomaly;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let r0 = 7000.0_f64;
     let alpha = 2.0 / r0 - 7.5 * 7.5 / mu;
     let result = universal_anomaly(r0, 0.0, alpha, 600.0, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `universal_anomaly`\n")?,
         "readme_example_universal_anomaly"
     );
@@ -621,13 +541,6 @@ fn readme_example_propagate() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::State;
     use ricemath_orbit::propagate::propagate;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let state = State {
         r: [7000.0_f64, 0.0, 0.0],
         v: [0.0, 7.5, 0.0],
@@ -636,7 +549,7 @@ fn readme_example_propagate() -> Result<(), Box<dyn core::error::Error>> {
     let result = propagate(state, 600.0, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `propagate`\n")?,
         "readme_example_propagate"
     );
@@ -648,13 +561,6 @@ fn readme_example_propagate_j2_secular() -> Result<(), Box<dyn core::error::Erro
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Classical;
     use ricemath_orbit::propagate::propagate_j2_secular;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let elements = Classical {
         p: 7200.0_f64,
         e: 0.1,
@@ -669,7 +575,7 @@ fn readme_example_propagate_j2_secular() -> Result<(), Box<dyn core::error::Erro
     let result = propagate_j2_secular(elements, 3600.0, mu, j2, r_eq)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `propagate_j2_secular`\n")?,
         "readme_example_propagate_j2_secular"
     );
@@ -681,13 +587,6 @@ fn readme_example_classical_to_state() -> Result<(), Box<dyn core::error::Error>
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Classical;
     use ricemath_orbit::classical::classical_to_state;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let elements = Classical {
         p: 7200.0_f64,
         e: 0.1,
@@ -700,7 +599,7 @@ fn readme_example_classical_to_state() -> Result<(), Box<dyn core::error::Error>
     let result = classical_to_state(elements, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `classical_to_state`\n")?,
         "readme_example_classical_to_state"
     );
@@ -712,13 +611,6 @@ fn readme_example_state_to_classical() -> Result<(), Box<dyn core::error::Error>
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::State;
     use ricemath_orbit::classical::state_to_classical;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let state = State {
         r: [7000.0_f64, 0.0, 0.0],
         v: [0.0, 7.5, 0.0],
@@ -727,7 +619,7 @@ fn readme_example_state_to_classical() -> Result<(), Box<dyn core::error::Error>
     let result = state_to_classical(state, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `state_to_classical`\n")?,
         "readme_example_state_to_classical"
     );
@@ -739,13 +631,6 @@ fn readme_example_equinoctial_to_state() -> Result<(), Box<dyn core::error::Erro
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Equinoctial;
     use ricemath_orbit::equinoctial::equinoctial_to_state;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let elements = Equinoctial {
         p: 7200.0_f64,
         f: 0.05,
@@ -758,7 +643,7 @@ fn readme_example_equinoctial_to_state() -> Result<(), Box<dyn core::error::Erro
     let result = equinoctial_to_state(elements, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `equinoctial_to_state`\n")?,
         "readme_example_equinoctial_to_state"
     );
@@ -770,13 +655,6 @@ fn readme_example_state_to_equinoctial() -> Result<(), Box<dyn core::error::Erro
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::State;
     use ricemath_orbit::equinoctial::state_to_equinoctial;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let state = State {
         r: [7000.0_f64, 0.0, 0.0],
         v: [0.0, 7.5, 0.0],
@@ -785,7 +663,7 @@ fn readme_example_state_to_equinoctial() -> Result<(), Box<dyn core::error::Erro
     let result = state_to_equinoctial(state, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `state_to_equinoctial`\n")?,
         "readme_example_state_to_equinoctial"
     );
@@ -797,13 +675,6 @@ fn readme_example_classical_to_equinoctial() -> Result<(), Box<dyn core::error::
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Classical;
     use ricemath_orbit::equinoctial::classical_to_equinoctial;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let elements = Classical {
         p: 7200.0_f64,
         e: 0.1,
@@ -815,7 +686,7 @@ fn readme_example_classical_to_equinoctial() -> Result<(), Box<dyn core::error::
     let result = classical_to_equinoctial(elements)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `classical_to_equinoctial`\n")?,
         "readme_example_classical_to_equinoctial"
     );
@@ -827,13 +698,6 @@ fn readme_example_equinoctial_to_classical() -> Result<(), Box<dyn core::error::
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Equinoctial;
     use ricemath_orbit::equinoctial::equinoctial_to_classical;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let elements = Equinoctial {
         p: 7200.0_f64,
         f: 0.05,
@@ -845,7 +709,7 @@ fn readme_example_equinoctial_to_classical() -> Result<(), Box<dyn core::error::
     let result = equinoctial_to_classical(elements)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `equinoctial_to_classical`\n")?,
         "readme_example_equinoctial_to_classical"
     );
@@ -857,13 +721,6 @@ fn readme_example_classical_to_delaunay() -> Result<(), Box<dyn core::error::Err
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Classical;
     use ricemath_orbit::classical::classical_to_delaunay;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let elements = Classical {
         p: 7200.0_f64,
         e: 0.1,
@@ -876,7 +733,7 @@ fn readme_example_classical_to_delaunay() -> Result<(), Box<dyn core::error::Err
     let result = classical_to_delaunay(elements, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `classical_to_delaunay`\n")?,
         "readme_example_classical_to_delaunay"
     );
@@ -888,13 +745,6 @@ fn readme_example_delaunay_to_classical() -> Result<(), Box<dyn core::error::Err
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Classical;
     use ricemath_orbit::classical::{classical_to_delaunay, delaunay_to_classical};
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let elements = Classical {
         p: 7200.0_f64,
         e: 0.1,
@@ -908,7 +758,7 @@ fn readme_example_delaunay_to_classical() -> Result<(), Box<dyn core::error::Err
     let result = delaunay_to_classical(delaunay, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `delaunay_to_classical`\n")?,
         "readme_example_delaunay_to_classical"
     );
@@ -919,17 +769,10 @@ fn readme_example_delaunay_to_classical() -> Result<(), Box<dyn core::error::Err
 fn readme_example_flight_path_angle() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::classical::flight_path_angle;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = flight_path_angle(0.1_f64, 0.3)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `flight_path_angle`\n")?,
         "readme_example_flight_path_angle"
     );
@@ -940,17 +783,10 @@ fn readme_example_flight_path_angle() -> Result<(), Box<dyn core::error::Error>>
 fn readme_example_radius_at_true() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::classical::radius_at_true;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = radius_at_true(7200.0_f64, 0.1, 0.3)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `radius_at_true`\n")?,
         "readme_example_radius_at_true"
     );
@@ -961,18 +797,11 @@ fn readme_example_radius_at_true() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_speed_at_true() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::classical::speed_at_true;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let result = speed_at_true(7200.0_f64, 0.1, 0.3, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `speed_at_true`\n")?,
         "readme_example_speed_at_true"
     );
@@ -983,17 +812,10 @@ fn readme_example_speed_at_true() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_true_at_radius() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::classical::true_at_radius;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = true_at_radius(7200.0_f64, 0.1, 7000.0)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `true_at_radius`\n")?,
         "readme_example_true_at_radius"
     );
@@ -1004,17 +826,10 @@ fn readme_example_true_at_radius() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_mean_longitude_from_true() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::equinoctial::mean_longitude_from_true;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = mean_longitude_from_true(0.05_f64, 0.02, 1.0)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `mean_longitude_from_true`\n")?,
         "readme_example_mean_longitude_from_true"
     );
@@ -1025,17 +840,10 @@ fn readme_example_mean_longitude_from_true() -> Result<(), Box<dyn core::error::
 fn readme_example_eccentric_longitude_from_mean() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::equinoctial::eccentric_longitude_from_mean;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = eccentric_longitude_from_mean(0.05_f64, 0.02, 1.0)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `eccentric_longitude_from_mean`\n")?,
         "readme_example_eccentric_longitude_from_mean"
     );
@@ -1046,17 +854,10 @@ fn readme_example_eccentric_longitude_from_mean() -> Result<(), Box<dyn core::er
 fn readme_example_true_longitude_from_mean() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::equinoctial::true_longitude_from_mean;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = true_longitude_from_mean(0.05_f64, 0.02, 1.0)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `true_longitude_from_mean`\n")?,
         "readme_example_true_longitude_from_mean"
     );
@@ -1068,20 +869,13 @@ fn readme_example_lambert() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Direction;
     use ricemath_orbit::lambert::lambert;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let r1 = [7000.0_f64, 0.0, 0.0];
     let r2 = [0.0, 8000.0, 0.0];
     let mu = 398_600.441_8_f64;
     let result = lambert(r1, r2, 2000.0, mu, Direction::Prograde)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `lambert`\n")?,
         "readme_example_lambert"
     );
@@ -1093,20 +887,13 @@ fn readme_example_lambert_multi() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Direction;
     use ricemath_orbit::lambert::lambert_multi;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let r1 = [7000.0_f64, 0.0, 0.0];
     let r2 = [0.0, 8000.0, 0.0];
     let mu = 398_600.441_8_f64;
     let result = lambert_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `lambert_multi`\n")?,
         "readme_example_lambert_multi"
     );
@@ -1118,20 +905,13 @@ fn readme_example_lambert_min_energy() -> Result<(), Box<dyn core::error::Error>
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Direction;
     use ricemath_orbit::lambert::lambert_min_energy;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let r1 = [7000.0_f64, 0.0, 0.0];
     let r2 = [0.0, 8000.0, 0.0];
     let mu = 398_600.441_8_f64;
     let result = lambert_min_energy(r1, r2, mu, Direction::Prograde)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `lambert_min_energy`\n")?,
         "readme_example_lambert_min_energy"
     );
@@ -1143,20 +923,13 @@ fn readme_example_lambert_parabolic_time() -> Result<(), Box<dyn core::error::Er
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Direction;
     use ricemath_orbit::lambert::lambert_parabolic_time;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let r1 = [7000.0_f64, 0.0, 0.0];
     let r2 = [0.0, 8000.0, 0.0];
     let mu = 398_600.441_8_f64;
     let result = lambert_parabolic_time(r1, r2, mu, Direction::Prograde)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `lambert_parabolic_time`\n")?,
         "readme_example_lambert_parabolic_time"
     );
@@ -1167,18 +940,11 @@ fn readme_example_lambert_parabolic_time() -> Result<(), Box<dyn core::error::Er
 fn readme_example_hohmann() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::maneuver::hohmann;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let result = hohmann(6678.0_f64, 42_164.0, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `hohmann`\n")?,
         "readme_example_hohmann"
     );
@@ -1189,18 +955,11 @@ fn readme_example_hohmann() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_bielliptic() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::maneuver::bielliptic;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let result = bielliptic(6678.0_f64, 100_000.0, 42_164.0, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `bielliptic`\n")?,
         "readme_example_bielliptic"
     );
@@ -1211,17 +970,10 @@ fn readme_example_bielliptic() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_plane_change() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::maneuver::plane_change;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = plane_change(7.5_f64, 0.1)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `plane_change`\n")?,
         "readme_example_plane_change"
     );
@@ -1232,17 +984,10 @@ fn readme_example_plane_change() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_combined_plane_change() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::maneuver::combined_plane_change;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = combined_plane_change(1.5_f64, 3.0, 0.5)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `combined_plane_change`\n")?,
         "readme_example_combined_plane_change"
     );
@@ -1253,18 +998,11 @@ fn readme_example_combined_plane_change() -> Result<(), Box<dyn core::error::Err
 fn readme_example_departure_delta_v() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::maneuver::departure_delta_v;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let result = departure_delta_v(6678.0_f64, 3.0, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `departure_delta_v`\n")?,
         "readme_example_departure_delta_v"
     );
@@ -1275,18 +1013,11 @@ fn readme_example_departure_delta_v() -> Result<(), Box<dyn core::error::Error>>
 fn readme_example_phasing() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::maneuver::phasing;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let result = phasing(42_164.0_f64, 0.1, 1, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `phasing`\n")?,
         "readme_example_phasing"
     );
@@ -1297,18 +1028,11 @@ fn readme_example_phasing() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_rendezvous_phase_angle() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::maneuver::rendezvous_phase_angle;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let result = rendezvous_phase_angle(6678.0_f64, 42_164.0, mu)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `rendezvous_phase_angle`\n")?,
         "readme_example_rendezvous_phase_angle"
     );
@@ -1319,20 +1043,13 @@ fn readme_example_rendezvous_phase_angle() -> Result<(), Box<dyn core::error::Er
 fn readme_example_j2_rates() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::j2::j2_rates;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let j2 = 1.08263e-3_f64;
     let r_eq = 6378.137_f64;
     let result = j2_rates(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `j2_rates`\n")?,
         "readme_example_j2_rates"
     );
@@ -1343,20 +1060,13 @@ fn readme_example_j2_rates() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_sun_synchronous_inclination() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::j2::sun_synchronous_inclination;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let j2 = 1.08263e-3_f64;
     let r_eq = 6378.137_f64;
     let result = sun_synchronous_inclination(7000.0_f64, 0.01, 1.991e-7, mu, j2, r_eq)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `sun_synchronous_inclination`\n")?,
         "readme_example_sun_synchronous_inclination"
     );
@@ -1367,20 +1077,13 @@ fn readme_example_sun_synchronous_inclination() -> Result<(), Box<dyn core::erro
 fn readme_example_nodal_period() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::j2::nodal_period;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let j2 = 1.08263e-3_f64;
     let r_eq = 6378.137_f64;
     let result = nodal_period(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `nodal_period`\n")?,
         "readme_example_nodal_period"
     );
@@ -1391,20 +1094,13 @@ fn readme_example_nodal_period() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_apsidal_period() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::j2::apsidal_period;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let j2 = 1.08263e-3_f64;
     let r_eq = 6378.137_f64;
     let result = apsidal_period(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `apsidal_period`\n")?,
         "readme_example_apsidal_period"
     );
@@ -1415,20 +1111,13 @@ fn readme_example_apsidal_period() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_sun_synchronous_semi_major_axis() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::j2::sun_synchronous_semi_major_axis;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let mu = 398_600.441_8_f64;
     let j2 = 1.08263e-3_f64;
     let r_eq = 6378.137_f64;
     let result = sun_synchronous_semi_major_axis(0.01_f64, 1.7, 1.991e-7, mu, j2, r_eq)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `sun_synchronous_semi_major_axis`\n")?,
         "readme_example_sun_synchronous_semi_major_axis"
     );
@@ -1439,17 +1128,10 @@ fn readme_example_sun_synchronous_semi_major_axis() -> Result<(), Box<dyn core::
 fn readme_example_stumpff_c2() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::stumpff::stumpff_c2;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = stumpff_c2(0.5_f64)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `stumpff_c2`\n")?,
         "readme_example_stumpff_c2"
     );
@@ -1460,17 +1142,10 @@ fn readme_example_stumpff_c2() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_stumpff_c3() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::stumpff::stumpff_c3;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = stumpff_c3(0.5_f64)?;
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `stumpff_c3`\n")?,
         "readme_example_stumpff_c3"
     );
@@ -1481,17 +1156,10 @@ fn readme_example_stumpff_c3() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_add() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::vector::add;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = add([1.0_f64, 2.0, 3.0], [4.0, 5.0, 6.0]);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `add`\n")?,
         "readme_example_add"
     );
@@ -1502,17 +1170,10 @@ fn readme_example_add() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_sub() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::vector::sub;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = sub([4.0_f64, 5.0, 6.0], [1.0, 2.0, 3.0]);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `sub`\n")?,
         "readme_example_sub"
     );
@@ -1523,17 +1184,10 @@ fn readme_example_sub() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_scale() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::vector::scale;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = scale(2.0_f64, [1.0, 2.0, 3.0]);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `scale`\n")?,
         "readme_example_scale"
     );
@@ -1544,17 +1198,10 @@ fn readme_example_scale() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_dot() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::vector::dot;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = dot([1.0_f64, 2.0, 3.0], [4.0, 5.0, 6.0]);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `dot`\n")?,
         "readme_example_dot"
     );
@@ -1565,17 +1212,10 @@ fn readme_example_dot() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_cross() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::vector::cross;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = cross([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0]);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `cross`\n")?,
         "readme_example_cross"
     );
@@ -1586,17 +1226,10 @@ fn readme_example_cross() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_norm() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::vector::norm;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = norm([3.0_f64, 4.0, 12.0]);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `norm`\n")?,
         "readme_example_norm"
     );
@@ -1607,17 +1240,10 @@ fn readme_example_norm() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_to_f64() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::to_f64(2.5_f32);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `to_f64`\n")?,
         "readme_example_to_f64"
     );
@@ -1628,17 +1254,10 @@ fn readme_example_to_f64() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_abs() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::abs(-2.5_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `abs`\n")?,
         "readme_example_abs"
     );
@@ -1649,17 +1268,10 @@ fn readme_example_abs() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_min() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::min(1.0_f64, 2.0);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `min`\n")?,
         "readme_example_min"
     );
@@ -1670,17 +1282,10 @@ fn readme_example_min() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_max() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::max(1.0_f64, 2.0);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `max`\n")?,
         "readme_example_max"
     );
@@ -1691,17 +1296,10 @@ fn readme_example_max() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_copysign() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::copysign(3.0_f64, -1.0);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `copysign`\n")?,
         "readme_example_copysign"
     );
@@ -1712,17 +1310,10 @@ fn readme_example_copysign() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_round() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::round(2.5_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `round`\n")?,
         "readme_example_round"
     );
@@ -1733,17 +1324,10 @@ fn readme_example_round() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_sqrt() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::sqrt(2.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `sqrt`\n")?,
         "readme_example_sqrt"
     );
@@ -1754,17 +1338,10 @@ fn readme_example_sqrt() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_cbrt() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::cbrt(27.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `cbrt`\n")?,
         "readme_example_cbrt"
     );
@@ -1775,17 +1352,10 @@ fn readme_example_cbrt() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_hypot() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::hypot(3.0_f64, 4.0);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `hypot`\n")?,
         "readme_example_hypot"
     );
@@ -1796,17 +1366,10 @@ fn readme_example_hypot() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_exp() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::exp(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `exp`\n")?,
         "readme_example_exp"
     );
@@ -1817,17 +1380,10 @@ fn readme_example_exp() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_exp_m1() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::exp_m1(1.0e-5_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `exp_m1`\n")?,
         "readme_example_exp_m1"
     );
@@ -1838,16 +1394,13 @@ fn readme_example_exp_m1() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_ln() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::ln(10.0_f64);
     println!("{result:?}");
-    assert_eq!(out, readme_output_after("### `ln`\n")?, "readme_example_ln");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `ln`\n")?,
+        "readme_example_ln"
+    );
     Ok(())
 }
 
@@ -1855,17 +1408,10 @@ fn readme_example_ln() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_ln_1p() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::ln_1p(1.0e-5_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `ln_1p`\n")?,
         "readme_example_ln_1p"
     );
@@ -1876,17 +1422,10 @@ fn readme_example_ln_1p() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_sin() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::sin(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `sin`\n")?,
         "readme_example_sin"
     );
@@ -1897,17 +1436,10 @@ fn readme_example_sin() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_cos() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::cos(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `cos`\n")?,
         "readme_example_cos"
     );
@@ -1918,17 +1450,10 @@ fn readme_example_cos() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_tan() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::tan(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `tan`\n")?,
         "readme_example_tan"
     );
@@ -1939,17 +1464,10 @@ fn readme_example_tan() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_asin() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::asin(0.5_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `asin`\n")?,
         "readme_example_asin"
     );
@@ -1960,17 +1478,10 @@ fn readme_example_asin() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_acos() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::acos(0.5_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `acos`\n")?,
         "readme_example_acos"
     );
@@ -1981,17 +1492,10 @@ fn readme_example_acos() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_atan() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::atan(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `atan`\n")?,
         "readme_example_atan"
     );
@@ -2002,17 +1506,10 @@ fn readme_example_atan() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_atan2() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::atan2(1.0_f64, -1.0);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `atan2`\n")?,
         "readme_example_atan2"
     );
@@ -2023,17 +1520,10 @@ fn readme_example_atan2() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_sinh() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::sinh(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `sinh`\n")?,
         "readme_example_sinh"
     );
@@ -2044,17 +1534,10 @@ fn readme_example_sinh() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_cosh() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::cosh(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `cosh`\n")?,
         "readme_example_cosh"
     );
@@ -2065,17 +1548,10 @@ fn readme_example_cosh() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_tanh() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::tanh(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `tanh`\n")?,
         "readme_example_tanh"
     );
@@ -2086,17 +1562,10 @@ fn readme_example_tanh() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_asinh() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::asinh(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `asinh`\n")?,
         "readme_example_asinh"
     );
@@ -2107,17 +1576,10 @@ fn readme_example_asinh() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_atanh() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::atanh(0.5_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `atanh`\n")?,
         "readme_example_atanh"
     );
@@ -2128,17 +1590,10 @@ fn readme_example_atanh() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_is_nan() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::is_nan(f64::NAN);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `is_nan`\n")?,
         "readme_example_is_nan"
     );
@@ -2149,17 +1604,10 @@ fn readme_example_is_nan() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_is_finite() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Float;
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     let result = Float::is_finite(1.0_f64);
     println!("{result:?}");
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("### `is_finite`\n")?,
         "readme_example_is_finite"
     );
@@ -2170,13 +1618,6 @@ fn readme_example_is_finite() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_quick_start_error() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::{Error, kepler::eccentric_from_mean};
-    let mut out = String::new();
-    macro_rules! println {
-        ($($t:tt)*) => {{
-            out.push_str(&format!($($t)*));
-            out.push('\n');
-        }};
-    }
     // An eccentricity of 1.5 is not valid for an ellipse.
     let result = eccentric_from_mean(1.0_f64, 1.5);
     assert!(matches!(result, Err(Error::InvalidInput { name: "e", .. })));
@@ -2184,7 +1625,7 @@ fn readme_example_quick_start_error() -> Result<(), Box<dyn core::error::Error>>
         println!("{error}");
     }
     assert_eq!(
-        out,
+        take_out(),
         readme_output_after("## Quick start\n")?,
         "readme_example_quick_start_error"
     );
