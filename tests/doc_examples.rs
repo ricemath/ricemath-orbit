@@ -1,5 +1,25 @@
 //! Runnable README examples and checks of the documentation contract.
 
+const BASE: &str = "https://github.com/ricemath/ricemath-orbit/blob/main/";
+
+thread_local! {
+    static OUT: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
+}
+
+fn take_out() -> String {
+    OUT.with(|o| core::mem::take(&mut *o.borrow_mut()))
+}
+
+macro_rules! println {
+    ($($t:tt)*) => {{
+        OUT.with(|o| {
+            let mut o = o.borrow_mut();
+            o.push_str(&format!($($t)*));
+            o.push('\n');
+        });
+    }};
+}
+
 #[test]
 fn readme_has_ordered_sections_and_complete_function_index() -> Result<(), String> {
     // Given the crate root exports, when reading the README, then each function has an index row.
@@ -7,12 +27,14 @@ fn readme_has_ordered_sections_and_complete_function_index() -> Result<(), Strin
     let mut rest = readme;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function and its units",
-        "## Handle errors and choose a float type",
-        "## Check accuracy and validation",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         let (_, tail) = rest
             .split_once(heading)
@@ -35,7 +57,7 @@ fn readme_has_ordered_sections_and_complete_function_index() -> Result<(), Strin
         {
             if !name.is_empty() {
                 assert!(
-                    readme.contains(&format!("| `{name}` |")),
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
                     "missing function: {name}"
                 );
             }
@@ -74,6 +96,12 @@ fn readme_rust_blocks_match_runnable_tests() {
             indented.push('\n');
         }
         assert_ne!(body, "");
+        // A signature block or an import-only block is not a program: it has no test.
+        if body.lines().all(|line| {
+            line.starts_with("pub fn ") || line.starts_with("fn ") || line.starts_with("use ")
+        }) {
+            continue;
+        }
         assert!(
             tests.contains(&indented),
             "README example differs from its test"
@@ -200,24 +228,6 @@ fn guide_links_resolve_and_index_covers_readme_tasks() -> Result<(), Box<dyn cor
             "missing question or synonym: {question}"
         );
     }
-    let readme = std::fs::read_to_string(root.join("README.md"))?;
-    let (_, tasks) = readme
-        .split_once("## What you can calculate")
-        .ok_or("missing task group")?;
-    let (tasks, _) = tasks
-        .split_once("## Find a function")
-        .ok_or("missing function section")?;
-    for link in tasks.split("](docs/guide/").skip(1) {
-        let (target, _) = link.split_once(')').ok_or("unterminated task link")?;
-        assert!(guide.join(target).is_file(), "missing guide: {target}");
-        if target == "index.md" {
-            continue;
-        }
-        assert!(
-            index.contains(&format!("]({target})")),
-            "guide absent from index: {target}"
-        );
-    }
     let mut pages = vec![root.join("README.md")];
     for entry in std::fs::read_dir(&guide)? {
         let path = entry?.path();
@@ -230,6 +240,14 @@ fn guide_links_resolve_and_index_covers_readme_tasks() -> Result<(), Box<dyn cor
         for link in text.split("](").skip(1) {
             let (target, _) = link.split_once(')').ok_or("unterminated link")?;
             let target = target.split('#').next().unwrap_or_default();
+            if let Some(path) = target.strip_prefix(BASE) {
+                // An absolute link of the README must name a file or folder of the repository.
+                assert!(root.join(path).exists(), "missing target: {target}");
+                continue;
+            }
+            if target.is_empty() || target.starts_with("https://") {
+                continue;
+            }
             let resolved = page
                 .parent()
                 .ok_or("missing parent")?
@@ -301,4 +319,1315 @@ fn compute_j2_rates_and_sun_synchronous_inclination_block_1() -> Result<(), rice
     assert!(inclination > core::f64::consts::FRAC_PI_2);
     assert!((rates.raan_dot - target).abs() <= 32.0 * f64::EPSILON * target);
     Ok::<(), Error>(())
+}
+
+// --- generated README example tests: each body is a copy of a README block; the printed result is read from the README ---
+
+fn readme_output_after(heading: &str) -> Result<String, String> {
+    let readme = include_str!("../README.md");
+    let (_, tail) = readme
+        .split_once(heading)
+        .ok_or_else(|| format!("missing heading {heading}"))?;
+    let (_, tail) = tail
+        .split_once("```text\n")
+        .ok_or("missing printed result block")?;
+    let (block, _) = tail.split_once("```").ok_or("unterminated block")?;
+    Ok(block.to_owned())
+}
+
+#[test]
+fn readme_example_true_from_eccentric() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::anomaly::true_from_eccentric;
+    let result = true_from_eccentric(1.0_f64, 0.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `true_from_eccentric`\n")?,
+        "readme_example_true_from_eccentric"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_eccentric_from_true() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::anomaly::eccentric_from_true;
+    let result = eccentric_from_true(1.0_f64, 0.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `eccentric_from_true`\n")?,
+        "readme_example_eccentric_from_true"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_mean_from_eccentric() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::anomaly::mean_from_eccentric;
+    let result = mean_from_eccentric(1.0_f64, 0.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `mean_from_eccentric`\n")?,
+        "readme_example_mean_from_eccentric"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_true_from_hyperbolic() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::anomaly::true_from_hyperbolic;
+    let result = true_from_hyperbolic(1.0_f64, 1.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `true_from_hyperbolic`\n")?,
+        "readme_example_true_from_hyperbolic"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_hyperbolic_from_true() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::anomaly::hyperbolic_from_true;
+    let result = hyperbolic_from_true(1.0_f64, 1.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `hyperbolic_from_true`\n")?,
+        "readme_example_hyperbolic_from_true"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_mean_from_hyperbolic() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::anomaly::mean_from_hyperbolic;
+    let result = mean_from_hyperbolic(1.0_f64, 1.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `mean_from_hyperbolic`\n")?,
+        "readme_example_mean_from_hyperbolic"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_eccentric_from_mean() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::kepler::eccentric_from_mean;
+    let result = eccentric_from_mean(1.0_f64, 0.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `eccentric_from_mean`\n")?,
+        "readme_example_eccentric_from_mean"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_hyperbolic_from_mean() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::kepler::hyperbolic_from_mean;
+    let result = hyperbolic_from_mean(1.0_f64, 1.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `hyperbolic_from_mean`\n")?,
+        "readme_example_hyperbolic_from_mean"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_true_from_parabolic_mean() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::kepler::true_from_parabolic_mean;
+    let result = true_from_parabolic_mean(1.0_f64)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `true_from_parabolic_mean`\n")?,
+        "readme_example_true_from_parabolic_mean"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_parabolic_mean_from_true() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::kepler::parabolic_mean_from_true;
+    let result = parabolic_mean_from_true(1.0_f64)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `parabolic_mean_from_true`\n")?,
+        "readme_example_parabolic_mean_from_true"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_true_from_mean() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::kepler::true_from_mean;
+    let result = true_from_mean(1.0_f64, 0.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `true_from_mean`\n")?,
+        "readme_example_true_from_mean"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_time_of_flight() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::kepler::time_of_flight;
+    let mu = 398_600.441_8_f64;
+    let result = time_of_flight(7200.0_f64, 0.1, 0.0, 1.0, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `time_of_flight`\n")?,
+        "readme_example_time_of_flight"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_true_at_time() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::kepler::true_at_time;
+    let mu = 398_600.441_8_f64;
+    let result = true_at_time(7200.0_f64, 0.1, 0.0, 600.0, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `true_at_time`\n")?,
+        "readme_example_true_at_time"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_universal_anomaly() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::propagate::universal_anomaly;
+    let mu = 398_600.441_8_f64;
+    let r0 = 7000.0_f64;
+    let alpha = 2.0 / r0 - 7.5 * 7.5 / mu;
+    let result = universal_anomaly(r0, 0.0, alpha, 600.0, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `universal_anomaly`\n")?,
+        "readme_example_universal_anomaly"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_propagate() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::State;
+    use ricemath_orbit::propagate::propagate;
+    let state = State {
+        r: [7000.0_f64, 0.0, 0.0],
+        v: [0.0, 7.5, 0.0],
+    };
+    let mu = 398_600.441_8_f64;
+    let result = propagate(state, 600.0, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `propagate`\n")?,
+        "readme_example_propagate"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_propagate_j2_secular() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Classical;
+    use ricemath_orbit::propagate::propagate_j2_secular;
+    let elements = Classical {
+        p: 7200.0_f64,
+        e: 0.1,
+        i: 0.9,
+        raan: 1.0,
+        argp: 0.5,
+        nu: 0.3,
+    };
+    let mu = 398_600.441_8_f64;
+    let j2 = 1.08263e-3_f64;
+    let r_eq = 6378.137_f64;
+    let result = propagate_j2_secular(elements, 3600.0, mu, j2, r_eq)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `propagate_j2_secular`\n")?,
+        "readme_example_propagate_j2_secular"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_classical_to_state() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Classical;
+    use ricemath_orbit::classical::classical_to_state;
+    let elements = Classical {
+        p: 7200.0_f64,
+        e: 0.1,
+        i: 0.9,
+        raan: 1.0,
+        argp: 0.5,
+        nu: 0.3,
+    };
+    let mu = 398_600.441_8_f64;
+    let result = classical_to_state(elements, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `classical_to_state`\n")?,
+        "readme_example_classical_to_state"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_state_to_classical() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::State;
+    use ricemath_orbit::classical::state_to_classical;
+    let state = State {
+        r: [7000.0_f64, 0.0, 0.0],
+        v: [0.0, 7.5, 0.0],
+    };
+    let mu = 398_600.441_8_f64;
+    let result = state_to_classical(state, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `state_to_classical`\n")?,
+        "readme_example_state_to_classical"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_equinoctial_to_state() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Equinoctial;
+    use ricemath_orbit::equinoctial::equinoctial_to_state;
+    let elements = Equinoctial {
+        p: 7200.0_f64,
+        f: 0.05,
+        g: 0.02,
+        h: 0.1,
+        k: 0.05,
+        l: 1.0,
+    };
+    let mu = 398_600.441_8_f64;
+    let result = equinoctial_to_state(elements, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `equinoctial_to_state`\n")?,
+        "readme_example_equinoctial_to_state"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_state_to_equinoctial() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::State;
+    use ricemath_orbit::equinoctial::state_to_equinoctial;
+    let state = State {
+        r: [7000.0_f64, 0.0, 0.0],
+        v: [0.0, 7.5, 0.0],
+    };
+    let mu = 398_600.441_8_f64;
+    let result = state_to_equinoctial(state, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `state_to_equinoctial`\n")?,
+        "readme_example_state_to_equinoctial"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_classical_to_equinoctial() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Classical;
+    use ricemath_orbit::equinoctial::classical_to_equinoctial;
+    let elements = Classical {
+        p: 7200.0_f64,
+        e: 0.1,
+        i: 0.9,
+        raan: 1.0,
+        argp: 0.5,
+        nu: 0.3,
+    };
+    let result = classical_to_equinoctial(elements)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `classical_to_equinoctial`\n")?,
+        "readme_example_classical_to_equinoctial"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_equinoctial_to_classical() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Equinoctial;
+    use ricemath_orbit::equinoctial::equinoctial_to_classical;
+    let elements = Equinoctial {
+        p: 7200.0_f64,
+        f: 0.05,
+        g: 0.02,
+        h: 0.1,
+        k: 0.05,
+        l: 1.0,
+    };
+    let result = equinoctial_to_classical(elements)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `equinoctial_to_classical`\n")?,
+        "readme_example_equinoctial_to_classical"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_classical_to_delaunay() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Classical;
+    use ricemath_orbit::classical::classical_to_delaunay;
+    let elements = Classical {
+        p: 7200.0_f64,
+        e: 0.1,
+        i: 0.9,
+        raan: 1.0,
+        argp: 0.5,
+        nu: 0.3,
+    };
+    let mu = 398_600.441_8_f64;
+    let result = classical_to_delaunay(elements, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `classical_to_delaunay`\n")?,
+        "readme_example_classical_to_delaunay"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_delaunay_to_classical() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Classical;
+    use ricemath_orbit::classical::{classical_to_delaunay, delaunay_to_classical};
+    let elements = Classical {
+        p: 7200.0_f64,
+        e: 0.1,
+        i: 0.9,
+        raan: 1.0,
+        argp: 0.5,
+        nu: 0.3,
+    };
+    let mu = 398_600.441_8_f64;
+    let delaunay = classical_to_delaunay(elements, mu)?;
+    let result = delaunay_to_classical(delaunay, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `delaunay_to_classical`\n")?,
+        "readme_example_delaunay_to_classical"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_flight_path_angle() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::classical::flight_path_angle;
+    let result = flight_path_angle(0.1_f64, 0.3)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `flight_path_angle`\n")?,
+        "readme_example_flight_path_angle"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_radius_at_true() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::classical::radius_at_true;
+    let result = radius_at_true(7200.0_f64, 0.1, 0.3)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `radius_at_true`\n")?,
+        "readme_example_radius_at_true"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_speed_at_true() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::classical::speed_at_true;
+    let mu = 398_600.441_8_f64;
+    let result = speed_at_true(7200.0_f64, 0.1, 0.3, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `speed_at_true`\n")?,
+        "readme_example_speed_at_true"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_true_at_radius() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::classical::true_at_radius;
+    let result = true_at_radius(7200.0_f64, 0.1, 7000.0)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `true_at_radius`\n")?,
+        "readme_example_true_at_radius"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_mean_longitude_from_true() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::equinoctial::mean_longitude_from_true;
+    let result = mean_longitude_from_true(0.05_f64, 0.02, 1.0)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `mean_longitude_from_true`\n")?,
+        "readme_example_mean_longitude_from_true"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_eccentric_longitude_from_mean() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::equinoctial::eccentric_longitude_from_mean;
+    let result = eccentric_longitude_from_mean(0.05_f64, 0.02, 1.0)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `eccentric_longitude_from_mean`\n")?,
+        "readme_example_eccentric_longitude_from_mean"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_true_longitude_from_mean() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::equinoctial::true_longitude_from_mean;
+    let result = true_longitude_from_mean(0.05_f64, 0.02, 1.0)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `true_longitude_from_mean`\n")?,
+        "readme_example_true_longitude_from_mean"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_lambert() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Direction;
+    use ricemath_orbit::lambert::lambert;
+    let r1 = [7000.0_f64, 0.0, 0.0];
+    let r2 = [0.0, 8000.0, 0.0];
+    let mu = 398_600.441_8_f64;
+    let result = lambert(r1, r2, 2000.0, mu, Direction::Prograde)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `lambert`\n")?,
+        "readme_example_lambert"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_lambert_multi() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Direction;
+    use ricemath_orbit::lambert::lambert_multi;
+    let r1 = [7000.0_f64, 0.0, 0.0];
+    let r2 = [0.0, 8000.0, 0.0];
+    let mu = 398_600.441_8_f64;
+    let result = lambert_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `lambert_multi`\n")?,
+        "readme_example_lambert_multi"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_lambert_min_energy() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Direction;
+    use ricemath_orbit::lambert::lambert_min_energy;
+    let r1 = [7000.0_f64, 0.0, 0.0];
+    let r2 = [0.0, 8000.0, 0.0];
+    let mu = 398_600.441_8_f64;
+    let result = lambert_min_energy(r1, r2, mu, Direction::Prograde)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `lambert_min_energy`\n")?,
+        "readme_example_lambert_min_energy"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_lambert_parabolic_time() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Direction;
+    use ricemath_orbit::lambert::lambert_parabolic_time;
+    let r1 = [7000.0_f64, 0.0, 0.0];
+    let r2 = [0.0, 8000.0, 0.0];
+    let mu = 398_600.441_8_f64;
+    let result = lambert_parabolic_time(r1, r2, mu, Direction::Prograde)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `lambert_parabolic_time`\n")?,
+        "readme_example_lambert_parabolic_time"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_hohmann() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::maneuver::hohmann;
+    let mu = 398_600.441_8_f64;
+    let result = hohmann(6678.0_f64, 42_164.0, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `hohmann`\n")?,
+        "readme_example_hohmann"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_bielliptic() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::maneuver::bielliptic;
+    let mu = 398_600.441_8_f64;
+    let result = bielliptic(6678.0_f64, 100_000.0, 42_164.0, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `bielliptic`\n")?,
+        "readme_example_bielliptic"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_plane_change() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::maneuver::plane_change;
+    let result = plane_change(7.5_f64, 0.1)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `plane_change`\n")?,
+        "readme_example_plane_change"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_combined_plane_change() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::maneuver::combined_plane_change;
+    let result = combined_plane_change(1.5_f64, 3.0, 0.5)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `combined_plane_change`\n")?,
+        "readme_example_combined_plane_change"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_departure_delta_v() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::maneuver::departure_delta_v;
+    let mu = 398_600.441_8_f64;
+    let result = departure_delta_v(6678.0_f64, 3.0, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `departure_delta_v`\n")?,
+        "readme_example_departure_delta_v"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_phasing() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::maneuver::phasing;
+    let mu = 398_600.441_8_f64;
+    let result = phasing(42_164.0_f64, 0.1, 1, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `phasing`\n")?,
+        "readme_example_phasing"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_rendezvous_phase_angle() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::maneuver::rendezvous_phase_angle;
+    let mu = 398_600.441_8_f64;
+    let result = rendezvous_phase_angle(6678.0_f64, 42_164.0, mu)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `rendezvous_phase_angle`\n")?,
+        "readme_example_rendezvous_phase_angle"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_j2_rates() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::j2::j2_rates;
+    let mu = 398_600.441_8_f64;
+    let j2 = 1.08263e-3_f64;
+    let r_eq = 6378.137_f64;
+    let result = j2_rates(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `j2_rates`\n")?,
+        "readme_example_j2_rates"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_sun_synchronous_inclination() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::j2::sun_synchronous_inclination;
+    let mu = 398_600.441_8_f64;
+    let j2 = 1.08263e-3_f64;
+    let r_eq = 6378.137_f64;
+    let result = sun_synchronous_inclination(7000.0_f64, 0.01, 1.991e-7, mu, j2, r_eq)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `sun_synchronous_inclination`\n")?,
+        "readme_example_sun_synchronous_inclination"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_nodal_period() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::j2::nodal_period;
+    let mu = 398_600.441_8_f64;
+    let j2 = 1.08263e-3_f64;
+    let r_eq = 6378.137_f64;
+    let result = nodal_period(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `nodal_period`\n")?,
+        "readme_example_nodal_period"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_apsidal_period() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::j2::apsidal_period;
+    let mu = 398_600.441_8_f64;
+    let j2 = 1.08263e-3_f64;
+    let r_eq = 6378.137_f64;
+    let result = apsidal_period(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `apsidal_period`\n")?,
+        "readme_example_apsidal_period"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_sun_synchronous_semi_major_axis() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::j2::sun_synchronous_semi_major_axis;
+    let mu = 398_600.441_8_f64;
+    let j2 = 1.08263e-3_f64;
+    let r_eq = 6378.137_f64;
+    let result = sun_synchronous_semi_major_axis(0.01_f64, 1.7, 1.991e-7, mu, j2, r_eq)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `sun_synchronous_semi_major_axis`\n")?,
+        "readme_example_sun_synchronous_semi_major_axis"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_stumpff_c2() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::stumpff::stumpff_c2;
+    let result = stumpff_c2(0.5_f64)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `stumpff_c2`\n")?,
+        "readme_example_stumpff_c2"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_stumpff_c3() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::stumpff::stumpff_c3;
+    let result = stumpff_c3(0.5_f64)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `stumpff_c3`\n")?,
+        "readme_example_stumpff_c3"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_add() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::vector::add;
+    let result = add([1.0_f64, 2.0, 3.0], [4.0, 5.0, 6.0]);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `add`\n")?,
+        "readme_example_add"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_sub() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::vector::sub;
+    let result = sub([4.0_f64, 5.0, 6.0], [1.0, 2.0, 3.0]);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `sub`\n")?,
+        "readme_example_sub"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_scale() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::vector::scale;
+    let result = scale(2.0_f64, [1.0, 2.0, 3.0]);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `scale`\n")?,
+        "readme_example_scale"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_dot() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::vector::dot;
+    let result = dot([1.0_f64, 2.0, 3.0], [4.0, 5.0, 6.0]);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `dot`\n")?,
+        "readme_example_dot"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cross() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::vector::cross;
+    let result = cross([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0]);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cross`\n")?,
+        "readme_example_cross"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_norm() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::vector::norm;
+    let result = norm([3.0_f64, 4.0, 12.0]);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `norm`\n")?,
+        "readme_example_norm"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_to_f64() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::to_f64(2.5_f32);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `to_f64`\n")?,
+        "readme_example_to_f64"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_abs() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::abs(-2.5_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `abs`\n")?,
+        "readme_example_abs"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_min() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::min(1.0_f64, 2.0);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `min`\n")?,
+        "readme_example_min"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_max() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::max(1.0_f64, 2.0);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `max`\n")?,
+        "readme_example_max"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_copysign() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::copysign(3.0_f64, -1.0);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `copysign`\n")?,
+        "readme_example_copysign"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_round() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::round(2.5_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `round`\n")?,
+        "readme_example_round"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_sqrt() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::sqrt(2.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `sqrt`\n")?,
+        "readme_example_sqrt"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cbrt() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::cbrt(27.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cbrt`\n")?,
+        "readme_example_cbrt"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_hypot() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::hypot(3.0_f64, 4.0);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `hypot`\n")?,
+        "readme_example_hypot"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_exp() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::exp(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `exp`\n")?,
+        "readme_example_exp"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_exp_m1() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::exp_m1(1.0e-5_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `exp_m1`\n")?,
+        "readme_example_exp_m1"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_ln() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::ln(10.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `ln`\n")?,
+        "readme_example_ln"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_ln_1p() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::ln_1p(1.0e-5_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `ln_1p`\n")?,
+        "readme_example_ln_1p"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_sin() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::sin(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `sin`\n")?,
+        "readme_example_sin"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cos() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::cos(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cos`\n")?,
+        "readme_example_cos"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_tan() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::tan(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `tan`\n")?,
+        "readme_example_tan"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_asin() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::asin(0.5_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `asin`\n")?,
+        "readme_example_asin"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_acos() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::acos(0.5_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `acos`\n")?,
+        "readme_example_acos"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_atan() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::atan(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `atan`\n")?,
+        "readme_example_atan"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_atan2() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::atan2(1.0_f64, -1.0);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `atan2`\n")?,
+        "readme_example_atan2"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_sinh() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::sinh(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `sinh`\n")?,
+        "readme_example_sinh"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cosh() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::cosh(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cosh`\n")?,
+        "readme_example_cosh"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_tanh() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::tanh(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `tanh`\n")?,
+        "readme_example_tanh"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_asinh() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::asinh(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `asinh`\n")?,
+        "readme_example_asinh"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_atanh() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::atanh(0.5_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `atanh`\n")?,
+        "readme_example_atanh"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_is_nan() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::is_nan(f64::NAN);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `is_nan`\n")?,
+        "readme_example_is_nan"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_is_finite() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Float;
+    let result = Float::is_finite(1.0_f64);
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `is_finite`\n")?,
+        "readme_example_is_finite"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_quick_start_error() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::{Error, kepler::eccentric_from_mean};
+    // An eccentricity of 1.5 is not valid for an ellipse.
+    let result = eccentric_from_mean(1.0_f64, 1.5);
+    assert!(matches!(result, Err(Error::InvalidInput { name: "e", .. })));
+    if let Err(error) = result {
+        println!("{error}");
+    }
+    assert_eq!(
+        take_out(),
+        readme_output_after("## Quick start\n")?,
+        "readme_example_quick_start_error"
+    );
+    Ok(())
 }

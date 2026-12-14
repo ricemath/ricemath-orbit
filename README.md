@@ -1,17 +1,24 @@
 # ricemath-orbit
 
-`ricemath-orbit` calculates two-body orbits in Rust. It is for engineers and scientists.
-It solves the Kepler and Barker equations and propagates states with universal variables.
-It also solves Lambert transfers, Hohmann and bi-elliptic maneuvers, plane changes and first-order J2 rates.
-You use one length unit and one time unit, and angles in radians.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
+
+This library helps you calculate how a satellite moves around a planet.
+It can tell you where the satellite will be after a given time.
+It can also help you plan a change from one path to another.
+Engineers, scientists, and students can use it in their programs.
+For example, you can estimate where a satellite will be ten minutes after a measured position and speed.
+Most calculations use gravity from one central body and ignore air resistance.
+Some calculations also estimate the slow effect of a planet's bulge.
 
 - `no_std`: the crate works without the standard library.
 - No allocation: the library allocates nothing. It uses `libm` for transcendental math.
 - No unsafe code in the Rust crate.
 - `f32` and `f64` through the sealed `Float` trait.
-- Every public function returns a `Result`.
+- Every public function returns a `Result` (the vector helpers and `Float` methods return values directly).
 
 ## Install
+
+Add the crate with this command:
 
 ```sh
 cargo add ricemath-orbit
@@ -23,11 +30,20 @@ Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 ricemath-orbit = "0.1"
 ```
 
-For `no_std`, use `ricemath-orbit = { version = "0.1", default-features = false }`.
+- Versions: release 0.1.1 is the newest on crates.io. Use Rust 1.85 or later (edition 2024).
+- Platforms: the crate is plain Rust with no system calls. It builds for each target that Rust supports.
+- `no_std`: use `ricemath-orbit = { version = "0.1", default-features = false }`. The crate then needs no standard library and no allocator.
 
-## Example
+Import a function from its module, or from the crate root for the 28 root functions. For example:
 
-This example propagates a circular orbit by a quarter period. Length, time and `mu` use normalized units.
+```rust
+use ricemath_orbit::propagate;
+use ricemath_orbit::kepler::time_of_flight;
+```
+
+## Quick start
+
+This program propagates a circular orbit by a quarter period. Length, time and `mu` use normalized units.
 The example returns `Result<(), ricemath_orbit::Error>`, so `?` sends errors to the caller.
 
 ```rust
@@ -43,21 +59,26 @@ assert!((next.r[1] - 1.0).abs() <= 128.0 * f64::EPSILON);
 Ok::<(), Error>(())
 ```
 
-## What you can calculate
+This program shows an error. An ellipse needs an eccentricity below 1, so the call fails.
 
-Use the [guide index and question-to-function map](docs/guide/index.md) to choose a calculation.
+```rust
+use ricemath_orbit::{Error, kepler::eccentric_from_mean};
+// An eccentricity of 1.5 is not valid for an ellipse.
+let result = eccentric_from_mean(1.0_f64, 1.5);
+assert!(matches!(result, Err(Error::InvalidInput { name: "e", .. })));
+if let Err(error) = result {
+    println!("{error}");
+}
+```
 
-- [Convert anomalies and solve Kepler and Barker equations](docs/guide/solve-kepler-and-barker-equations.md).
-- [Compute Stumpff functions c2 and c3](docs/guide/compute-stumpff-functions.md).
-- [Propagate a Cartesian state with universal variables](docs/guide/propagate-orbit-with-universal-variables.md).
-- [Convert Cartesian states, classical and modified equinoctial elements](docs/guide/convert-orbital-elements.md).
-- [Solve a Lambert transfer with universal variables](docs/guide/solve-lambert-transfer.md).
-- [Compute Hohmann, bi-elliptic transfers and plane changes](docs/guide/compute-orbit-transfer-maneuvers.md).
-- [Compute J2 secular rates and sun-synchronous inclination](docs/guide/compute-j2-rates-and-sun-synchronous-inclination.md).
+Printed result:
 
-## Find a function and its units
+```text
+invalid input e: must be finite, at least 0 and less than 1
+```
 
-Each function that [the crate root](src/lib.rs) exports is in the table below. Each function returns a `Result`.
+## Functions
+
 Use one length unit `L` and one time unit `t` for all inputs. `mu` is the gravitational parameter in `L^3/t^2`.
 For example, with km and s, `mu` is in km³/s² and velocities are in km/s.
 All angles are in radians. Eccentricity `e`, hyperbolic anomaly `H`, hyperbolic mean anomaly
@@ -67,43 +88,3313 @@ are angles. The library does no unit conversion.
 `State` contains position `r` in `L` and velocity `v` in `L/t`.
 `Classical` contains semi-latus rectum `p` in `L`, dimensionless `e`, and angles `i`, `raan`,
 `argp`, `nu` in rad. `Equinoctial` contains `p` in `L`, dimensionless `f`, `g`, `h`, `k`,
-and true longitude `l` in rad. The table uses these units wherever those types appear.
+and true longitude `l` in rad.
+
+To choose a calculation, read the [guide index and question-to-function map](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/index.md).
+The [plain-language function guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/functions.md) gives the same text for each function in one page.
+
+The table is the index of the 28 functions that [the crate root](https://github.com/ricemath/ricemath-orbit/blob/main/src/lib.rs) exports. Each name links to its section.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `true_from_eccentric` | `nu` (rad) | `E` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
-| `eccentric_from_true` | `E` (rad) | `nu` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
-| `mean_from_eccentric` | `M` (rad) | `E` (rad), `e` (dimensionless) | Stable form of Kepler's equation. |
-| `true_from_hyperbolic` | `nu` (rad) | `H`, `e` (dimensionless) | Hyperbolic half-angle map. |
-| `hyperbolic_from_true` | `H` (dimensionless) | `nu` (rad), `e` (dimensionless) | Requires a point inside the asymptotes. |
-| `mean_from_hyperbolic` | `M` (dimensionless) | `H`, `e` (dimensionless) | Hyperbolic Kepler equation. |
-| `classical_to_state` | `State` (`L`, `L/t`) | `Classical` (units above), `mu` (`L^3/t^2`) | Semi-latus rectum allows every conic. |
-| `state_to_classical` | `Classical` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Radial motion has no element set. |
-| `classical_to_equinoctial` | `Equinoctial` (units above) | `Classical` (units above) | True longitude keeps turns. |
-| `equinoctial_to_classical` | `Classical` (units above) | `Equinoctial` (units above) | Returns principal angular ranges. |
-| `equinoctial_to_state` | `State` (`L`, `L/t`) | `Equinoctial` (units above), `mu` (`L^3/t^2`) | Requires positive conic radius. |
-| `state_to_equinoctial` | `Equinoctial` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Singular for radial motion or inclination pi. |
-| `j2_rates` | Node, periapsis, mean-anomaly rates (rad/t) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `i` (rad), `mu` (`L^3/t^2`) | First-order J2; mean-anomaly rate includes mean motion. |
-| `sun_synchronous_inclination` | Inclination (rad) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `raan_dot` (rad/t), `mu` (`L^3/t^2`) | Caller supplies desired node rate. |
-| `eccentric_from_mean` | `E` (rad) | `M` (rad), `e` (dimensionless) | Elliptic Kepler equation; safeguarded Newton steps. |
-| `hyperbolic_from_mean` | `H` (dimensionless) | `M`, `e` (dimensionless) | Hyperbolic Kepler equation; safeguarded Newton steps. |
-| `true_from_parabolic_mean` | `nu` (rad) | Parabolic `M` (dimensionless) | Solves Barker's equation. |
-| `parabolic_mean_from_true` | Parabolic `M` (dimensionless) | `nu` (rad) | Barker map: `D + D^3/3`, `D = tan(nu/2)`. |
-| `true_from_mean` | `nu` (rad) | `M` (rad for ellipse, dimensionless otherwise), `e` (dimensionless) | Selects the conic; `e = 1` uses Barker's equation. |
-| `lambert` | Endpoint velocities `v1`, `v2` (`L/t`) | `r1`, `r2` (`L`), `tof` (`t`), `mu` (`L^3/t^2`), `Direction` | Universal variables; no full revolution. |
-| `hohmann` | Signed `dv1`, `dv2` (`L/t`), `tof` (`t`) | Circular radii `r1`, `r2` (`L`), `mu` (`L^3/t^2`) | Coplanar circular orbits; inward burns are negative. |
-| `bielliptic` | Signed `dv1`, `dv2`, `dv3` (`L/t`), `tof` (`t`) | `r1`, `rb`, `r2` (`L`), `mu` (`L^3/t^2`) | Intermediate apoapsis `rb` must reach both radii. |
-| `plane_change` | Delta-v magnitude (`L/t`) | Speed `v` (`L/t`), `angle` (rad) | Equal speeds before and after. |
-| `combined_plane_change` | Delta-v magnitude (`L/t`) | Speeds `v1`, `v2` (`L/t`), `angle` (rad) | Changes speed and plane together. |
-| `universal_anomaly` | `chi` (`sqrt(L)`) | `r0` (`L`), `rv0 = r·v` (`L^2/t`), `alpha` (`1/L`), `dt` (`t`), `mu` (`L^3/t^2`) | `alpha = 2/r0 - v^2/mu`; all conics. |
-| `propagate` | `State` (`L`, `L/t`) | `State` (`L`, `L/t`), `dt` (`t`), `mu` (`L^3/t^2`) | Universal-variable f and g propagation; negative steps allowed. |
-| `stumpff_c2` | `c2` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c2(0) = 1/2`. |
-| `stumpff_c3` | `c3` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c3(0) = 1/6`. |
+| [`true_from_eccentric`](#true_from_eccentric) | `nu` (rad) | `E` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
+| [`eccentric_from_true`](#eccentric_from_true) | `E` (rad) | `nu` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
+| [`mean_from_eccentric`](#mean_from_eccentric) | `M` (rad) | `E` (rad), `e` (dimensionless) | Stable form of Kepler's equation. |
+| [`true_from_hyperbolic`](#true_from_hyperbolic) | `nu` (rad) | `H`, `e` (dimensionless) | Hyperbolic half-angle map. |
+| [`hyperbolic_from_true`](#hyperbolic_from_true) | `H` (dimensionless) | `nu` (rad), `e` (dimensionless) | Requires a point inside the asymptotes. |
+| [`mean_from_hyperbolic`](#mean_from_hyperbolic) | `M` (dimensionless) | `H`, `e` (dimensionless) | Hyperbolic Kepler equation. |
+| [`classical_to_state`](#classical_to_state) | `State` (`L`, `L/t`) | `Classical` (units above), `mu` (`L^3/t^2`) | Semi-latus rectum allows every conic. |
+| [`state_to_classical`](#state_to_classical) | `Classical` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Radial motion has no element set. |
+| [`classical_to_equinoctial`](#classical_to_equinoctial) | `Equinoctial` (units above) | `Classical` (units above) | True longitude keeps turns. |
+| [`equinoctial_to_classical`](#equinoctial_to_classical) | `Classical` (units above) | `Equinoctial` (units above) | Returns principal angular ranges. |
+| [`equinoctial_to_state`](#equinoctial_to_state) | `State` (`L`, `L/t`) | `Equinoctial` (units above), `mu` (`L^3/t^2`) | Requires positive conic radius. |
+| [`state_to_equinoctial`](#state_to_equinoctial) | `Equinoctial` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Singular for radial motion or inclination pi. |
+| [`j2_rates`](#j2_rates) | Node, periapsis, mean-anomaly rates (rad/t) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `i` (rad), `mu` (`L^3/t^2`) | First-order J2; mean-anomaly rate includes mean motion. |
+| [`sun_synchronous_inclination`](#sun_synchronous_inclination) | Inclination (rad) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `raan_dot` (rad/t), `mu` (`L^3/t^2`) | Caller supplies desired node rate. |
+| [`eccentric_from_mean`](#eccentric_from_mean) | `E` (rad) | `M` (rad), `e` (dimensionless) | Elliptic Kepler equation; safeguarded Newton steps. |
+| [`hyperbolic_from_mean`](#hyperbolic_from_mean) | `H` (dimensionless) | `M`, `e` (dimensionless) | Hyperbolic Kepler equation; safeguarded Newton steps. |
+| [`true_from_parabolic_mean`](#true_from_parabolic_mean) | `nu` (rad) | Parabolic `M` (dimensionless) | Solves Barker's equation. |
+| [`parabolic_mean_from_true`](#parabolic_mean_from_true) | Parabolic `M` (dimensionless) | `nu` (rad) | Barker map: `D + D^3/3`, `D = tan(nu/2)`. |
+| [`true_from_mean`](#true_from_mean) | `nu` (rad) | `M` (rad for ellipse, dimensionless otherwise), `e` (dimensionless) | Selects the conic; `e = 1` uses Barker's equation. |
+| [`lambert`](#lambert) | Endpoint velocities `v1`, `v2` (`L/t`) | `r1`, `r2` (`L`), `tof` (`t`), `mu` (`L^3/t^2`), `Direction` | Universal variables; no full revolution. |
+| [`hohmann`](#hohmann) | Signed `dv1`, `dv2` (`L/t`), `tof` (`t`) | Circular radii `r1`, `r2` (`L`), `mu` (`L^3/t^2`) | Coplanar circular orbits; inward burns are negative. |
+| [`bielliptic`](#bielliptic) | Signed `dv1`, `dv2`, `dv3` (`L/t`), `tof` (`t`) | `r1`, `rb`, `r2` (`L`), `mu` (`L^3/t^2`) | Intermediate apoapsis `rb` must reach both radii. |
+| [`plane_change`](#plane_change) | Delta-v magnitude (`L/t`) | Speed `v` (`L/t`), `angle` (rad) | Equal speeds before and after. |
+| [`combined_plane_change`](#combined_plane_change) | Delta-v magnitude (`L/t`) | Speeds `v1`, `v2` (`L/t`), `angle` (rad) | Changes speed and plane together. |
+| [`universal_anomaly`](#universal_anomaly) | `chi` (`sqrt(L)`) | `r0` (`L`), `rv0 = r·v` (`L^2/t`), `alpha` (`1/L`), `dt` (`t`), `mu` (`L^3/t^2`) | `alpha = 2/r0 - v^2/mu`; all conics. |
+| [`propagate`](#propagate) | `State` (`L`, `L/t`) | `State` (`L`, `L/t`), `dt` (`t`), `mu` (`L^3/t^2`) | Universal-variable f and g propagation; negative steps allowed. |
+| [`stumpff_c2`](#stumpff_c2) | `c2` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c2(0) = 1/2`. |
+| [`stumpff_c3`](#stumpff_c3) | `c3` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c3(0) = 1/6`. |
 
-## Handle errors and choose a float type
+These functions are in modules and have a section below: [`time_of_flight`](#time_of_flight), [`true_at_time`](#true_at_time), [`propagate_j2_secular`](#propagate_j2_secular), [`classical_to_delaunay`](#classical_to_delaunay), [`delaunay_to_classical`](#delaunay_to_classical), [`flight_path_angle`](#flight_path_angle), [`radius_at_true`](#radius_at_true), [`speed_at_true`](#speed_at_true), [`true_at_radius`](#true_at_radius), [`mean_longitude_from_true`](#mean_longitude_from_true), [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean), [`true_longitude_from_mean`](#true_longitude_from_mean), [`lambert_multi`](#lambert_multi), [`lambert_min_energy`](#lambert_min_energy), [`lambert_parabolic_time`](#lambert_parabolic_time), [`departure_delta_v`](#departure_delta_v), [`phasing`](#phasing), [`rendezvous_phase_angle`](#rendezvous_phase_angle), [`nodal_period`](#nodal_period), [`apsidal_period`](#apsidal_period), [`sun_synchronous_semi_major_axis`](#sun_synchronous_semi_major_axis), [`add`](#add), [`sub`](#sub), [`scale`](#scale), [`dot`](#dot), [`cross`](#cross), [`norm`](#norm), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`copysign`](#copysign), [`round`](#round), [`sqrt`](#sqrt), [`cbrt`](#cbrt), [`hypot`](#hypot), [`exp`](#exp), [`exp_m1`](#exp_m1), [`ln`](#ln), [`ln_1p`](#ln_1p), [`sin`](#sin), [`cos`](#cos), [`tan`](#tan), [`asin`](#asin), [`acos`](#acos), [`atan`](#atan), [`atan2`](#atan2), [`sinh`](#sinh), [`cosh`](#cosh), [`tanh`](#tanh), [`asinh`](#asinh), [`atanh`](#atanh), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
+
+### `true_from_eccentric`
+
+- **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+
+- **Call:**
+
+```rust
+pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentric_anomaly` | `T` | rad | Eccentric anomaly in rad | Any finite value |
+| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+
+- **Result:** True anomaly in rad, with full turns retained. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::anomaly::true_from_eccentric;
+let result = true_from_eccentric(1.0_f64, 0.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.515548152879973
+```
+
+- **Method:** Uses a half-angle correction that stays accurate near a parabola.
+
+### `eccentric_from_true`
+
+- **In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+
+- **Call:**
+
+```rust
+pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | `T` | rad | True anomaly in rad | Any finite value |
+| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+
+- **Result:** Eccentric anomaly in rad, with full turns retained. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::anomaly::eccentric_from_true;
+let result = eccentric_from_true(1.0_f64, 0.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.6110637027332448
+```
+
+- **Method:** Uses the inverse half-angle correction.
+
+### `mean_from_eccentric`
+
+- **In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+
+- **Call:**
+
+```rust
+pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentric_anomaly` | `T` | rad | Eccentric anomaly in rad | Any finite value |
+| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+
+- **Result:** Elliptic mean anomaly in rad, with full turns retained. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::anomaly::mean_from_eccentric;
+let result = mean_from_eccentric(1.0_f64, 0.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.5792645075960517
+```
+
+- **Method:** Evaluates Kepler's equation with a series near zero.
+
+### `true_from_hyperbolic`
+
+- **In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+
+- **Call:**
+
+```rust
+pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolic_anomaly` | `T` | dimensionless | Dimensionless hyperbolic anomaly | Any finite value |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and greater than one |
+
+- **Result:** True anomaly in rad. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::anomaly::true_from_hyperbolic;
+let result = true_from_hyperbolic(1.0_f64, 1.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.6035725800359886
+```
+
+- **Method:** Uses hyperbolic half-angle functions.
+
+### `hyperbolic_from_true`
+
+- **In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+
+- **Call:**
+
+```rust
+pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | `T` | rad | True anomaly | It must lie strictly between the hyperbola's asymptotes in rad; any finite value |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and greater than one |
+
+- **Result:** Dimensionless hyperbolic anomaly. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::anomaly::hyperbolic_from_true;
+let result = hyperbolic_from_true(1.0_f64, 1.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.49871349586141556
+```
+
+- **Method:** Uses the inverse hyperbolic half-angle relation.
+
+### `mean_from_hyperbolic`
+
+- **In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+
+- **Call:**
+
+```rust
+pub fn mean_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolic_anomaly` | `T` | dimensionless | Dimensionless hyperbolic anomaly | Any finite value |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and greater than one |
+
+- **Result:** Dimensionless hyperbolic mean anomaly. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::anomaly::mean_from_hyperbolic;
+let result = mean_from_hyperbolic(1.0_f64, 1.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.7628017904657022
+```
+
+- **Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
+
+### `eccentric_from_mean`
+
+- **In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+
+- **Call:**
+
+```rust
+pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | `T` | rad | Elliptic mean anomaly in rad | Any finite value |
+| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+
+- **Result:** Eccentric anomaly in rad, with full turns retained. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::kepler::eccentric_from_mean;
+let result = eccentric_from_mean(1.0_f64, 0.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.4987011335178484
+```
+
+- **Method:** Solves Kepler's equation with bounded Newton steps.
+
+### `hyperbolic_from_mean`
+
+- **In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+
+- **Call:**
+
+```rust
+pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | `T` | dimensionless | Dimensionless hyperbolic mean anomaly | Any finite value |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and greater than one |
+
+- **Result:** Dimensionless hyperbolic anomaly. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::kepler::hyperbolic_from_mean;
+let result = hyperbolic_from_mean(1.0_f64, 1.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.1616354445046073
+```
+
+- **Method:** Solves the hyperbolic Kepler equation with bounded Newton steps.
+
+### `true_from_parabolic_mean`
+
+- **In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+
+- **Call:**
+
+```rust
+pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | `T` | dimensionless | Dimensionless parabolic mean anomaly from Barker's equation | Any finite value |
+
+- **Result:** True anomaly in rad. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::kepler::true_from_parabolic_mean;
+let result = true_from_parabolic_mean(1.0_f64)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.3709196210464487
+```
+
+- **Method:** Solves Barker's cubic relation with inverse hyperbolic functions.
+
+### `parabolic_mean_from_true`
+
+- **In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+
+- **Call:**
+
+```rust
+pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | `T` | rad | True anomaly, with magnitude less than mathematical pi in rad | Any finite value |
+
+- **Result:** Dimensionless parabolic mean anomaly. The Rust type is `Result<T, Error>`.
+
+- **Errors:** The angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `f32::PI` lies outside. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::kepler::parabolic_mean_from_true;
+let result = parabolic_mean_from_true(1.0_f64)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.6006498288743455
+```
+
+- **Method:** Evaluates Barker's equation from the tangent of half the angle.
+
+### `true_from_mean`
+
+- **In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+
+- **Call:**
+
+```rust
+pub fn true_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | `T` | dimensionless | Finite mean anomaly | Rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or barker's parabolic mean anomaly for a parabola |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
+
+- **Result:** True anomaly in rad; full turns are retained for an ellipse. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::kepler::true_from_mean;
+let result = true_from_mean(1.0_f64, 0.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+2.030806214849156
+```
+
+- **Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
+
+### `time_of_flight`
+
+- **In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+
+- **Call:**
+
+```rust
+pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
+| `nu1` | `T` | rad | Starting true anomaly in rad | Any finite value |
+| `nu2` | `T` | rad | Ending true anomaly in rad | Any finite value |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** Time in `t`; in `[0, period)` for an ellipse, and signed for an open path. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::kepler::time_of_flight;
+let mu = 398_600.441_8_f64;
+let result = time_of_flight(7200.0_f64, 0.1, 0.0, 1.0, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+823.6999092798462
+```
+
+- **Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
+
+### `true_at_time`
+
+- **In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+
+- **Call:**
+
+```rust
+pub fn true_at_time<T: Float>(p: T, e: T, nu0: T, dt: T, mu: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
+| `nu0` | `T` | rad | Starting true anomaly in rad | Any finite value |
+| `dt` | `T` | t | Time step in `t` | Finite, with either sign or zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** True anomaly in `(-pi, pi]` rad. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the starting point is beyond an asymptote, or a calculation or equation search fails. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::kepler::true_at_time;
+let mu = 398_600.441_8_f64;
+let result = true_at_time(7200.0_f64, 0.1, 0.0, 600.0, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.7381318230061061
+```
+
+- **Method:** Advances mean anomaly with time and solves for true anomaly.
+
+### `universal_anomaly`
+
+- **In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+
+- **Call:**
+
+```rust
+pub fn universal_anomaly<T: Float>(r0: T, rv0: T, alpha: T, dt: T, mu: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r0` | `T` | L | Starting radius in `L` | Finite and greater than zero |
+| `rv0` | `T` | L^2/t | Starting position dot velocity in `L^2/t` | Any finite value |
+| `alpha` | `T` | 1/L | Reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu` | Any finite value |
+| `dt` | `T` | t | Time step in `t` | Finite, with either sign or zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** Universal anomaly `chi` in `sqrt(L)`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::propagate::universal_anomaly;
+let mu = 398_600.441_8_f64;
+let r0 = 7000.0_f64;
+let alpha = 2.0 / r0 - 7.5 * 7.5 / mu;
+let result = universal_anomaly(r0, 0.0, alpha, 600.0, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+54.16061671412601
+```
+
+- **Method:** Solves the universal Kepler equation with a widening interval and bounded Newton steps.
+
+### `propagate`
+
+- **In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+
+- **Call:**
+
+```rust
+pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `State<T>` | - | State input, with the fields and limits above | - |
+| `dt` | `T` | t | Time step in `t` | Finite, with either sign or zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** A state with position in `L` and velocity in `L/t`, in the input frame. The Rust type is `Result<State<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+The struct or enum `State` first appears here. Its fields:
+
+| Field | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `[T; 3]` | L | Position vector. | Three finite parts; not all zero when used as input. |
+| `v` | `[T; 3]` | L/t | Velocity vector. | Three finite parts. |
+
+- **Example:**
+
+```rust
+use ricemath_orbit::State;
+use ricemath_orbit::propagate::propagate;
+let state = State {
+    r: [7000.0_f64, 0.0, 0.0],
+    v: [0.0, 7.5, 0.0],
+};
+let mu = 398_600.441_8_f64;
+let result = propagate(state, 600.0, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+State { r: [5584.427921162198, 4192.052298881907, 0.0], v: [-4.558029758313239, 5.9795741559757465, 0.0] }
+```
+
+- **Method:** Uses the universal anomaly and Lagrange position and velocity coefficients.
+
+### `propagate_j2_secular`
+
+- **In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+
+- **Call:**
+
+```rust
+pub fn propagate_j2_secular<T: Float>(elements: Classical<T>, dt: T, mu: T, j2: T, r_eq: T) -> Result<Classical<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Classical<T>` | - | Elliptic classical input, with the fields and limits above | - |
+| `dt` | `T` | t | Time step in `t` | Finite, with either sign or zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value |
+| `r_eq` | `T` | L | Central body equatorial radius in `L` | Finite and greater than zero |
+
+- **Result:** Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad. The Rust type is `Result<Classical<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+The struct or enum `Classical` first appears here. Its fields:
+
+| Field | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | Semi-latus rectum. | Finite, greater than 0. |
+| `e` | `T` | dimensionless | Eccentricity. | Finite, 0 or more. |
+| `i` | `T` | rad | Inclination. | Finite, in `[0, pi]`. |
+| `raan` | `T` | rad | Node longitude. | Finite. |
+| `argp` | `T` | rad | Argument of periapsis. | Finite. |
+| `nu` | `T` | rad | True anomaly. | Finite. |
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Classical;
+use ricemath_orbit::propagate::propagate_j2_secular;
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
+let mu = 398_600.441_8_f64;
+let j2 = 1.08263e-3_f64;
+let r_eq = 6378.137_f64;
+let result = propagate_j2_secular(elements, 3600.0, mu, j2, r_eq)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Classical { p: 7200.0, e: 0.1, i: 0.9, raan: 0.9970970642974981, argp: 0.5021762206294409, nu: -2.50047768881941 }
+```
+
+- **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
+
+### `classical_to_state`
+
+- **In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+
+- **Call:**
+
+```rust
+pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<State<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Classical<T>` | - | Classical input, with the fields and limits above | - |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** A state with position in `L` and velocity in `L/t`. The Rust type is `Result<State<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, the angle has no point on the conic, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Classical;
+use ricemath_orbit::classical::classical_to_state;
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
+let mu = 398_600.441_8_f64;
+let result = classical_to_state(elements, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+State { r: [7.9333673779454355, 5436.393376509334, 3693.045100422744], v: [-6.129641251272893, -2.831175533141835, 4.572137033912605] }
+```
+
+- **Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
+
+### `state_to_classical`
+
+- **In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+
+- **Call:**
+
+```rust
+pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `State<T>` | - | State input, with the fields and limits above | - |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** Classical elements with the units and principal angle ranges above. The Rust type is `Result<Classical<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::State;
+use ricemath_orbit::classical::state_to_classical;
+let state = State {
+    r: [7000.0_f64, 0.0, 0.0],
+    v: [0.0, 7.5, 0.0],
+};
+let mu = 398_600.441_8_f64;
+let result = state_to_classical(state, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Classical { p: 6914.819229886764, e: 0.01216868144474792, i: 0.0, raan: 0.0, argp: 3.141592653589793, nu: 3.141592653589793 }
+```
+
+- **Method:** Uses angular momentum and the eccentricity vector.
+
+### `equinoctial_to_state`
+
+- **In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+
+- **Call:**
+
+```rust
+pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result<State<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Equinoctial<T>` | - | Equinoctial input, with the fields and limits above | - |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** A state with position in `L` and velocity in `L/t`. The Rust type is `Result<State<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, the longitude gives a nonpositive radius denominator, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+The struct or enum `Equinoctial` first appears here. Its fields:
+
+| Field | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | Semi-latus rectum. | Finite, greater than 0. |
+| `f` | `T` | dimensionless | Eccentricity part along the node-periapsis frame. | Finite. |
+| `g` | `T` | dimensionless | Eccentricity part at a right angle to `f`. | Finite. |
+| `h` | `T` | dimensionless | Plane tilt part. | Finite. |
+| `k` | `T` | dimensionless | Plane tilt part at a right angle to `h`. | Finite. |
+| `l` | `T` | rad | True longitude. | Finite. |
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Equinoctial;
+use ricemath_orbit::equinoctial::equinoctial_to_state;
+let elements = Equinoctial {
+    p: 7200.0_f64,
+    f: 0.05,
+    g: 0.02,
+    h: 0.1,
+    k: 0.05,
+    l: 1.0,
+};
+let mu = 398_600.441_8_f64;
+let result = equinoctial_to_state(elements, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+State { r: [3765.6984910442266, 5726.271024245853, 778.4145374630359], v: [-6.334750015061117, 4.242084548165075, 1.5006500365965842] }
+```
+
+- **Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
+
+### `state_to_equinoctial`
+
+- **In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+
+- **Call:**
+
+```rust
+pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoctial<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `State<T>` | - | State input, with the fields and limits above | - |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad. The Rust type is `Result<Equinoctial<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, motion is radial, inclination is pi, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::State;
+use ricemath_orbit::equinoctial::state_to_equinoctial;
+let state = State {
+    r: [7000.0_f64, 0.0, 0.0],
+    v: [0.0, 7.5, 0.0],
+};
+let mu = 398_600.441_8_f64;
+let result = state_to_equinoctial(state, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Equinoctial { p: 6914.819229886764, f: -0.01216868144474792, g: 0.0, h: -0.0, k: 0.0, l: 0.0 }
+```
+
+- **Method:** Builds an equinoctial frame from angular momentum and projects the state into it.
+
+### `classical_to_equinoctial`
+
+- **In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+
+- **Call:**
+
+```rust
+pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equinoctial<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Classical<T>` | - | Classical input, with the fields and limits above | - |
+
+- **Result:** Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained. The Rust type is `Result<Equinoctial<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Classical;
+use ricemath_orbit::equinoctial::classical_to_equinoctial;
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
+let result = classical_to_equinoctial(elements)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Equinoctial { p: 7200.0, f: 0.007073720166770291, g: 0.09974949866040544, h: 0.26099576581392286, k: 0.4064768217808253, l: 1.8 }
+```
+
+- **Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
+
+### `equinoctial_to_classical`
+
+- **In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+
+- **Call:**
+
+```rust
+pub fn equinoctial_to_classical<T: Float>(elements: Equinoctial<T>) -> Result<Classical<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Equinoctial<T>` | - | Equinoctial input, with the fields and limits above | - |
+
+- **Result:** Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude. The Rust type is `Result<Classical<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Equinoctial;
+use ricemath_orbit::equinoctial::equinoctial_to_classical;
+let elements = Equinoctial {
+    p: 7200.0_f64,
+    f: 0.05,
+    g: 0.02,
+    h: 0.1,
+    k: 0.05,
+    l: 1.0,
+};
+let result = equinoctial_to_classical(elements)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Classical { p: 7200.0, e: 0.05385164807134504, i: 0.22268202868192777, raan: 0.4636476090008061, argp: 6.200044075291145, nu: 0.6194936228876351 }
+```
+
+- **Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
+
+### `classical_to_delaunay`
+
+- **In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+
+- **Call:**
+
+```rust
+pub fn classical_to_delaunay<T: Float>(elements: Classical<T>, mu: T) -> Result<Delaunay<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Classical<T>` | - | Elliptic classical input, with the fields and limits above | - |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** Delaunay actions `big_l`, `big_g`, `big_h` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained. The Rust type is `Result<Delaunay<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+The struct or enum `Delaunay` first appears here. Its fields:
+
+| Field | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `big_l` | `T` | L^2/t | Action `sqrt(mu a)`. | - |
+| `big_g` | `T` | L^2/t | Action `sqrt(mu p)`. | - |
+| `big_h` | `T` | L^2/t | Signed action `G cos(i)`. | - |
+| `l` | `T` | rad | Mean anomaly; it keeps the turns of the true anomaly. | - |
+| `g` | `T` | rad | Argument of periapsis. | - |
+| `h` | `T` | rad | Node longitude. | - |
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Classical;
+use ricemath_orbit::classical::classical_to_delaunay;
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
+let mu = 398_600.441_8_f64;
+let result = classical_to_delaunay(elements, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Delaunay { big_l: 53841.54812038747, big_g: 53571.66397415708, big_h: 33300.68034318248, l: 0.2448896998184557, g: 0.5, h: 1.0 }
+```
+
+- **Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
+
+### `delaunay_to_classical`
+
+- **In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+
+- **Call:**
+
+```rust
+pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classical<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d.big_l` | `Delaunay<T>` | L^2/t | First action in `L^2/t` | Finite and positive |
+| `d.big_g` | `Delaunay<T>` | L^2/t | Angular momentum action in `L^2/t` | Finite in `(0, d.big_l]` |
+| `d.big_h` | `Delaunay<T>` | L^2/t | Action along `z` in `L^2/t` | Finite in `[-d.big_g, d.big_g]` |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained. The Rust type is `Result<Classical<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Classical;
+use ricemath_orbit::classical::{classical_to_delaunay, delaunay_to_classical};
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
+let mu = 398_600.441_8_f64;
+let delaunay = classical_to_delaunay(elements, mu)?;
+let result = delaunay_to_classical(delaunay, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Classical { p: 7200.000000000001, e: 0.09999999999999991, i: 0.9000000000000001, raan: 1.0, argp: 0.5, nu: 0.29999999999999993 }
+```
+
+- **Method:** Recovers eccentricity and inclination from action ratios, then solves Kepler's equation.
+
+### `flight_path_angle`
+
+- **In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+
+- **Call:**
+
+```rust
+pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
+| `nu` | `T` | rad | True anomaly in rad | Any finite value |
+
+- **Result:** Flight-path angle in rad; positive for motion away from the centre. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::classical::flight_path_angle;
+let result = flight_path_angle(0.1_f64, 0.3)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.026968460507117754
+```
+
+- **Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
+
+### `radius_at_true`
+
+- **In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+
+- **Call:**
+
+```rust
+pub fn radius_at_true<T: Float>(p: T, e: T, nu: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
+| `nu` | `T` | rad | True anomaly in rad | Any finite value |
+
+- **Result:** Radius in `L`, measured from the centre rather than the surface. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::classical::radius_at_true;
+let result = radius_at_true(7200.0_f64, 0.1, 0.3)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+6572.139529577027
+```
+
+- **Method:** Evaluates the conic radius relation.
+
+### `speed_at_true`
+
+- **In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+
+- **Call:**
+
+```rust
+pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
+| `nu` | `T` | rad | True anomaly in rad | Any finite value |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** Speed in `L/t`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::classical::speed_at_true;
+let mu = 398_600.441_8_f64;
+let result = speed_at_true(7200.0_f64, 0.1, 0.3, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+8.154292969083368
+```
+
+- **Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
+
+### `true_at_radius`
+
+- **In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+
+- **Call:**
+
+```rust
+pub fn true_at_radius<T: Float>(p: T, e: T, r: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
+| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
+| `r` | `T` | L | Required radius in `L` | Finite and greater than zero |
+
+- **Result:** Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::classical::true_at_radius;
+let result = true_at_radius(7200.0_f64, 0.1, 7000.0)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.28104462535885
+```
+
+- **Method:** Inverts the conic radius relation with inverse cosine.
+
+### `mean_longitude_from_true`
+
+- **In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+
+- **Call:**
+
+```rust
+pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_longitude` | `T` | rad | True longitude in rad | Any finite value |
+
+- **Result:** Mean longitude in `[0, 2 pi)` rad. The Rust type is `Result<T, Error>`.
+
+- **Errors:** A shape coordinate or longitude is not finite, or the shape is not elliptic. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::equinoctial::mean_longitude_from_true;
+let result = mean_longitude_from_true(0.05_f64, 0.02, 1.0)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.9394731897082959
+```
+
+- **Method:** Converts true to eccentric longitude and evaluates the longitude form of Kepler's equation.
+
+### `eccentric_longitude_from_mean`
+
+- **In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+
+- **Call:**
+
+```rust
+pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_longitude` | `T` | rad | Mean longitude in rad | Any finite value |
+
+- **Result:** Eccentric longitude in `[0, 2 pi)` rad. The Rust type is `Result<T, Error>`.
+
+- **Errors:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::equinoctial::eccentric_longitude_from_mean;
+let result = eccentric_longitude_from_mean(0.05_f64, 0.02, 1.0)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.032683544098694
+```
+
+- **Method:** Solves the longitude form of Kepler's equation with bounded Newton steps.
+
+### `true_longitude_from_mean`
+
+- **In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+
+- **Call:**
+
+```rust
+pub fn true_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_longitude` | `T` | rad | Mean longitude in rad | Any finite value |
+
+- **Result:** True longitude in `[0, 2 pi)` rad. The Rust type is `Result<T, Error>`.
+
+- **Errors:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::equinoctial::true_longitude_from_mean;
+let result = true_longitude_from_mean(0.05_f64, 0.02, 1.0)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.0661034690220432
+```
+
+- **Method:** Solves for eccentric longitude and applies a half-angle correction.
+
+### `lambert`
+
+- **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+
+- **Call:**
+
+```rust
+pub fn lambert<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T, direction: Direction) -> Result<Lambert<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[T; 3]` | L | Starting position vector in `L` | Three finite parts and a nonzero vector |
+| `r2` | `[T; 3]` | L | Ending position vector in `L` | Three finite parts and a nonzero vector |
+| `tof` | `T` | t | Travel time in `t` | Finite and greater than zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `direction` | `Direction` | none | `Direction::Prograde` or `Direction::Retrograde` | No physical unit |
+
+- **Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. The Rust type is `Result<Lambert<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+The struct or enum `Direction` first appears here. Its fields:
+
+| Field | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `Prograde` | variant | none | Motion with nonnegative `z` angular momentum. | - |
+| `Retrograde` | variant | none | Motion with nonpositive `z` angular momentum. | - |
+
+The struct or enum `Lambert` first appears here. Its fields:
+
+| Field | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v1` | `[T; 3]` | L/t | Velocity at the start position. | - |
+| `v2` | `[T; 3]` | L/t | Velocity at the end position. | - |
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Direction;
+use ricemath_orbit::lambert::lambert;
+let r1 = [7000.0_f64, 0.0, 0.0];
+let r2 = [0.0, 8000.0, 0.0];
+let mu = 398_600.441_8_f64;
+let result = lambert(r1, r2, 2000.0, mu, Direction::Prograde)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Lambert { v1: [1.8325909598504506, 7.087560243354082, 0.0], v2: [-6.201615212934821, -0.9466459294311911, -0.0] }
+```
+
+- **Method:** Solves the universal-variable time equation in an interval below the first full revolution.
+
+### `lambert_multi`
+
+- **In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:**
+
+```rust
+pub fn lambert_multi<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T, direction: Direction, revs: u32, right_branch: bool) -> Result<Lambert<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[T; 3]` | L | Starting position vector in `L` | Three finite parts and a nonzero vector |
+| `r2` | `[T; 3]` | L | Ending position vector in `L` | Three finite parts and a nonzero vector |
+| `tof` | `T` | t | Travel time in `t` | Finite and greater than zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `direction` | `Direction` | none | `Direction::Prograde` or `Direction::Retrograde` | No physical unit |
+| `revs` | `u32` | [0, 4294967295] | Number of full revolutions | Integer in `[0, 4294967295]`, dimensionless |
+| `right_branch` | `bool` | - | Boolean | `true` selects the higher universal-variable solution, `false` the lower; ignored when `revs = 0` |
+
+- **Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. The Rust type is `Result<Lambert<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Direction;
+use ricemath_orbit::lambert::lambert_multi;
+let r1 = [7000.0_f64, 0.0, 0.0];
+let r2 = [0.0, 8000.0, 0.0];
+let mu = 398_600.441_8_f64;
+let result = lambert_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Lambert { v1: [5.03558482385957, 5.687422097856831, 0.0], v2: [-4.976494335624727, -4.324657061627466, -0.0] }
+```
+
+- **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
+
+### `lambert_min_energy`
+
+- **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+
+- **Call:**
+
+```rust
+pub fn lambert_min_energy<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> Result<(T, T), Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[T; 3]` | L | Starting position vector in `L` | Three finite parts and a nonzero vector |
+| `r2` | `[T; 3]` | L | Ending position vector in `L` | Three finite parts and a nonzero vector |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `direction` | `Direction` | none | `Direction::Prograde` or `Direction::Retrograde` | No physical unit |
+
+- **Result:** A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`. The Rust type is `Result<(T, T), Error>`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Direction;
+use ricemath_orbit::lambert::lambert_min_energy;
+let r1 = [7000.0_f64, 0.0, 0.0];
+let r2 = [0.0, 8000.0, 0.0];
+let mu = 398_600.441_8_f64;
+let result = lambert_min_energy(r1, r2, mu, Direction::Prograde)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+(6407.536453183662, 2471.658365112909)
+```
+
+- **Method:** Uses endpoint distances and chord length in the minimum-energy ellipse relation.
+
+### `lambert_parabolic_time`
+
+- **In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+
+- **Call:**
+
+```rust
+pub fn lambert_parabolic_time<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[T; 3]` | L | Starting position vector in `L` | Three finite parts and a nonzero vector |
+| `r2` | `[T; 3]` | L | Ending position vector in `L` | Three finite parts and a nonzero vector |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `direction` | `Direction` | none | `Direction::Prograde` or `Direction::Retrograde` | No physical unit |
+
+- **Result:** Parabolic transfer time in `t`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Direction;
+use ricemath_orbit::lambert::lambert_parabolic_time;
+let r1 = [7000.0_f64, 0.0, 0.0];
+let r2 = [0.0, 8000.0, 0.0];
+let mu = 398_600.441_8_f64;
+let result = lambert_parabolic_time(r1, r2, mu, Direction::Prograde)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1006.9374781471275
+```
+
+- **Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
+
+### `hohmann`
+
+- **In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+
+- **Call:**
+
+```rust
+pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `T` | L | Starting circular radius in `L` | Finite and greater than zero |
+| `r2` | `T` | L | Ending circular radius in `L` | Finite and greater than zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** `Hohmann.dv1`, `dv2` in `L/t` and `tof` in `t`; inward-transfer changes are negative. The Rust type is `Result<Hohmann<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+The struct or enum `Hohmann` first appears here. Its fields:
+
+| Field | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dv1` | `T` | L/t | Signed first burn. | - |
+| `dv2` | `T` | L/t | Signed second burn. | - |
+| `tof` | `T` | t | Travel time of the transfer. | - |
+
+- **Example:**
+
+```rust
+use ricemath_orbit::maneuver::hohmann;
+let mu = 398_600.441_8_f64;
+let result = hohmann(6678.0_f64, 42_164.0, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Hohmann { dv1: 2.4257690283068585, dv2: 1.4668387152844524, tof: 18990.051838481286 }
+```
+
+- **Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
+
+### `bielliptic`
+
+- **In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+
+- **Call:**
+
+```rust
+pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `T` | L | Starting circular radius in `L` | Finite and greater than zero |
+| `rb` | `T` | L | Intermediate apoapsis radius in `L` | Finite and greater than zero. it must be at least both `r1` and `r2` |
+| `r2` | `T` | L | Ending circular radius in `L` | Finite and greater than zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** `BiElliptic.dv1`, `dv2`, `dv3` in `L/t` and `tof` in `t`; `dv1` is outward, `dv2` follows the radius change, and `dv3` is braking. The Rust type is `Result<BiElliptic<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+The struct or enum `BiElliptic` first appears here. Its fields:
+
+| Field | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dv1` | `T` | L/t | Signed first burn. | - |
+| `dv2` | `T` | L/t | Signed second burn. | - |
+| `dv3` | `T` | L/t | Signed third burn. | - |
+| `tof` | `T` | t | Total travel time. | - |
+
+- **Example:**
+
+```rust
+use ricemath_orbit::maneuver::bielliptic;
+let mu = 398_600.441_8_f64;
+let result = bielliptic(6678.0_f64, 100_000.0, 42_164.0, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+BiElliptic { dv1: 2.8526399500381916, dv2: 0.83122791798376, dv3: -0.5721859458885347, tof: 155600.18003666613 }
+```
+
+- **Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
+
+### `plane_change`
+
+- **In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+
+- **Call:**
+
+```rust
+pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `T` | L/t | Speed before and after the turn in `L/t` | Finite and at least zero |
+| `angle` | `T` | rad | Angle between the old and new velocity directions in rad | Finite in `[0, pi]` |
+
+- **Result:** Nonnegative delta-v magnitude in `L/t`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::maneuver::plane_change;
+let result = plane_change(7.5_f64, 0.1)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.7496875390601749
+```
+
+- **Method:** Uses the sine of half the turn angle.
+
+### `combined_plane_change`
+
+- **In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+
+- **Call:**
+
+```rust
+pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v1` | `T` | L/t | Speed before the burn in `L/t` | Finite and at least zero |
+| `v2` | `T` | L/t | Speed after the burn in `L/t` | Finite and at least zero |
+| `angle` | `T` | rad | Angle between the old and new velocity directions in rad | Finite in `[0, pi]` |
+
+- **Result:** Nonnegative delta-v magnitude in `L/t`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::maneuver::combined_plane_change;
+let result = combined_plane_change(1.5_f64, 3.0, 0.5)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.830780419107285
+```
+
+- **Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
+
+### `departure_delta_v`
+
+- **In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+
+- **Call:**
+
+```rust
+pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `T` | L | Starting circular radius in `L` | Finite and greater than zero |
+| `v_inf` | `T` | L/t | Speed remaining far from the central body in `L/t` | Finite and at least zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** Departure delta-v magnitude in `L/t`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::maneuver::departure_delta_v;
+let mu = 398_600.441_8_f64;
+let result = departure_delta_v(6678.0_f64, 3.0, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+3.6045264158718058
+```
+
+- **Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
+
+### `phasing`
+
+- **In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+
+- **Call:**
+
+```rust
+pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `T` | L | Circular radius in `L` | Finite and greater than zero |
+| `phase` | `T` | rad | Target angular lead in rad | Finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period |
+| `revs` | `u32` | [1, 4294967295] | Temporary-orbit revolution count | Integer in `[1, 4294967295]`, dimensionless |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** `Hohmann.dv1` and `dv2` are equal burn magnitudes in `L/t`; `tof` is total time in `t`. The Rust type is `Result<Hohmann<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, the temporary period or other apsis is not positive, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::maneuver::phasing;
+let mu = 398_600.441_8_f64;
+let result = phasing(42_164.0_f64, 0.1, 1, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Hohmann { dv1: 0.016575737083141206, dv2: 0.016575737083141206, tof: 84792.2347338211 }
+```
+
+- **Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
+
+### `rendezvous_phase_angle`
+
+- **In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+
+- **Call:**
+
+```rust
+pub fn rendezvous_phase_angle<T: Float>(r1: T, r2: T, mu: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `T` | L | Starting circular radius in `L` | Finite and greater than zero |
+| `r2` | `T` | L | Target circular radius in `L` | Finite and greater than zero |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+
+- **Result:** Target lead angle in rad, without wrapping; a negative value means the target is behind. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::maneuver::rendezvous_phase_angle;
+let mu = 398_600.441_8_f64;
+let result = rendezvous_phase_angle(6678.0_f64, 42_164.0, mu)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.7568077156897992
+```
+
+- **Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
+
+### `j2_rates`
+
+- **In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+
+- **Call:**
+
+```rust
+pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2Rates<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | L | Semi-major axis in `L` | Finite and greater than zero |
+| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+| `i` | `T` | rad | Inclination in rad | Finite in `[0, pi]` with mathematical pi as the upper bound |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
+| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+
+- **Result:** `J2Rates.raan_dot`, `argp_dot`, and `mean_anomaly_dot` in `rad/t`; the last includes ordinary mean motion. The Rust type is `Result<J2Rates<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+The struct or enum `J2Rates` first appears here. Its fields:
+
+| Field | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `raan_dot` | `T` | rad/t | Rate of the node longitude. | - |
+| `argp_dot` | `T` | rad/t | Rate of the argument of periapsis. | - |
+| `mean_anomaly_dot` | `T` | rad/t | Rate of the mean anomaly, with the mean motion. | - |
+
+- **Example:**
+
+```rust
+use ricemath_orbit::j2::j2_rates;
+let mu = 398_600.441_8_f64;
+let j2 = 1.08263e-3_f64;
+let r_eq = 6378.137_f64;
+let result = j2_rates(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+J2Rates { raan_dot: 1.8729987162777754e-7, argp_dot: -6.665132914590921e-7, mean_anomaly_dot: 0.001077317001556961 }
+```
+
+- **Method:** Evaluates the first-order secular J2 relations.
+
+### `sun_synchronous_inclination`
+
+- **In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+
+- **Call:**
+
+```rust
+pub fn sun_synchronous_inclination<T: Float>(a: T, e: T, raan_dot: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | L | Semi-major axis in `L` | Finite and greater than zero |
+| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+| `raan_dot` | `T` | rad/t | Desired node longitude rate in `rad/t` | Any finite value |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
+| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+
+- **Result:** Inclination in `[0, pi]` rad. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::j2::sun_synchronous_inclination;
+let mu = 398_600.441_8_f64;
+let j2 = 1.08263e-3_f64;
+let r_eq = 6378.137_f64;
+let result = sun_synchronous_inclination(7000.0_f64, 0.01, 1.991e-7, mu, j2, r_eq)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.7081900433779016
+```
+
+- **Method:** Inverts the first-order J2 node rate with inverse cosine.
+
+### `nodal_period`
+
+- **In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+
+- **Call:**
+
+```rust
+pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | L | Semi-major axis in `L` | Finite and greater than zero |
+| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+| `i` | `T` | rad | Inclination in rad | Finite in `[0, pi]` with mathematical pi as the upper bound |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
+| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+
+- **Result:** Node-to-node period in `t`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the summed rate is not positive, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::j2::nodal_period;
+let mu = 398_600.441_8_f64;
+let j2 = 1.08263e-3_f64;
+let r_eq = 6378.137_f64;
+let result = nodal_period(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+5835.86351899759
+```
+
+- **Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
+
+### `apsidal_period`
+
+- **In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+
+- **Call:**
+
+```rust
+pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | L | Semi-major axis in `L` | Finite and greater than zero |
+| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+| `i` | `T` | rad | Inclination in rad | Finite in `[0, pi]` with mathematical pi as the upper bound |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
+| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+
+- **Result:** Periapsis rotation period in `t`, using the magnitude of its rate. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::j2::apsidal_period;
+let mu = 398_600.441_8_f64;
+let j2 = 1.08263e-3_f64;
+let r_eq = 6378.137_f64;
+let result = apsidal_period(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+9426946.75064139
+```
+
+- **Method:** Divides a full turn by the magnitude of the periapsis argument rate.
+
+### `sun_synchronous_semi_major_axis`
+
+- **In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+
+- **Call:**
+
+```rust
+pub fn sun_synchronous_semi_major_axis<T: Float>(e: T, i: T, raan_dot: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+| `i` | `T` | rad | Inclination in rad | Finite in `[0, pi]` with mathematical pi as the upper bound |
+| `raan_dot` | `T` | rad/t | Desired node longitude rate in `rad/t` | Any finite value |
+| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
+| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+
+- **Result:** Semi-major axis in `L`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::j2::sun_synchronous_semi_major_axis;
+let mu = 398_600.441_8_f64;
+let j2 = 1.08263e-3_f64;
+let r_eq = 6378.137_f64;
+let result = sun_synchronous_semi_major_axis(0.01_f64, 1.7, 1.991e-7, mu, j2, r_eq)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+6878.867749129035
+```
+
+- **Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
+
+### `stumpff_c2`
+
+- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:**
+
+```rust
+pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | `T` | dimensionless | Dimensionless universal-variable argument `alpha * chi^2` | Any finite value |
+
+- **Result:** Dimensionless helper value; at zero the value is one half. The Rust type is `Result<T, Error>`.
+
+- **Errors:** The input is not finite or the result overflows the selected float type. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::stumpff::stumpff_c2;
+let result = stumpff_c2(0.5_f64)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.4795108058487397
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### `stumpff_c3`
+
+- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:**
+
+```rust
+pub fn stumpff_c3<T: Float>(psi: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | `T` | dimensionless | Dimensionless universal-variable argument `alpha * chi^2` | Any finite value |
+
+- **Result:** Dimensionless helper value; at zero the value is one sixth. The Rust type is `Result<T, Error>`.
+
+- **Errors:** The input is not finite or the result overflows the selected float type. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::stumpff::stumpff_c3;
+let result = stumpff_c3(0.5_f64)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.16254926026886307
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### `add`
+
+- **In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+
+- **Call:**
+
+```rust
+pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3]
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+
+- **Result:** Three-part sum in the input unit. The Rust type is `[T; 3]`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::vector::add;
+let result = add([1.0_f64, 2.0, 3.0], [4.0, 5.0, 6.0]);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+[5.0, 7.0, 9.0]
+```
+
+- **Method:** Adds matching parts.
+
+### `sub`
+
+- **In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+
+- **Call:**
+
+```rust
+pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3]
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+
+- **Result:** Three-part difference in the input unit. The Rust type is `[T; 3]`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::vector::sub;
+let result = sub([4.0_f64, 5.0, 6.0], [1.0, 2.0, 3.0]);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+[3.0, 3.0, 3.0]
+```
+
+- **Method:** Subtracts matching parts.
+
+### `scale`
+
+- **In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+
+- **Call:**
+
+```rust
+pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3]
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `T` | - | Multiplier | Any float value, with the unit needed for the calculation |
+| `a` | `[T; 3]` | - | Three-part vector | Any float parts in a common unit |
+
+- **Result:** A vector whose unit is the product of the input units. The Rust type is `[T; 3]`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::vector::scale;
+let result = scale(2.0_f64, [1.0, 2.0, 3.0]);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+[2.0, 4.0, 6.0]
+```
+
+- **Method:** Multiplies each vector part by the scalar.
+
+### `dot`
+
+- **In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+
+- **Call:**
+
+```rust
+pub fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+
+- **Result:** One number with the product of the input units. The Rust type is `T`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::vector::dot;
+let result = dot([1.0_f64, 2.0, 3.0], [4.0, 5.0, 6.0]);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+32.0
+```
+
+- **Method:** Sums the three matching-part products in a fixed order.
+
+### `cross`
+
+- **In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+
+- **Call:**
+
+```rust
+pub fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3]
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+
+- **Result:** A perpendicular vector with the product of the input units. The Rust type is `[T; 3]`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::vector::cross;
+let result = cross([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0]);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+[0.0, 0.0, 1.0]
+```
+
+- **Method:** Uses the three cross-product differences in a fixed order.
+
+### `norm`
+
+- **In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+
+- **Call:**
+
+```rust
+pub fn norm<T: Float>(a: [T; 3]) -> T
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[T; 3]` | - | Three-part vector with a common unit | No range checks |
+
+- **Result:** Nonnegative vector length in the input unit for finite inputs. The Rust type is `T`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::vector::norm;
+let result = norm([3.0_f64, 4.0, 12.0]);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+13.0
+```
+
+- **Method:** Scales by the largest part before calculating the square root.
+
+### `to_f64`
+
+- **In plain words:** Copies a number into the wider float type. Use it when you need an exact wider copy.
+
+- **Call:**
+
+```rust
+fn to_f64(self) -> f64  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+
+- **Result:** The same value as `f64`. The Rust type is `f64`.
+
+- **Errors:** It returns no error; all float values are accepted, including infinity and NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::to_f64(2.5_f32);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+2.5
+```
+
+- **Method:** Uses the exact float conversion.
+
+### `abs`
+
+- **In plain words:** Gives the size of a signed number. Use it when the sign does not matter.
+
+- **Call:**
+
+```rust
+fn abs(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+
+- **Result:** The absolute value, in the input unit. The Rust type is `Self`.
+
+- **Errors:** It returns no error; all float values are accepted, including infinity and NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::abs(-2.5_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+2.5
+```
+
+- **Method:** Calls the libm absolute-value function.
+
+### `min`
+
+- **In plain words:** Selects the smaller of two numbers. Use it to apply an upper limit.
+
+- **Call:**
+
+```rust
+fn min(self, other: Self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+| `other` | `Self` | - | Any float value in the same unit as `self` | - |
+
+- **Result:** The smaller value; `other` is returned when comparison is false, including a NaN input. The Rust type is `Self`.
+
+- **Errors:** It returns no error; all float values are accepted, including infinity and NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::min(1.0_f64, 2.0);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.0
+```
+
+- **Method:** Compares the two inputs.
+
+### `max`
+
+- **In plain words:** Selects the larger of two numbers. Use it to apply a lower limit.
+
+- **Call:**
+
+```rust
+fn max(self, other: Self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+| `other` | `Self` | - | Any float value in the same unit as `self` | - |
+
+- **Result:** The larger value; `other` is returned when comparison is false, including a NaN input. The Rust type is `Self`.
+
+- **Errors:** It returns no error; all float values are accepted, including infinity and NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::max(1.0_f64, 2.0);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+2.0
+```
+
+- **Method:** Compares the two inputs.
+
+### `copysign`
+
+- **In plain words:** Gives one number the sign of another. Use it to retain a direction after a size calculation.
+
+- **Call:**
+
+```rust
+fn copysign(self, sign: Self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+| `sign` | `Self` | - | Any float value | Only its sign is used, so its unit does not matter |
+
+- **Result:** The magnitude of `self` with the sign of `sign`, in the unit of `self`. The Rust type is `Self`.
+
+- **Errors:** It returns no error; all float values are accepted, including infinity and NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::copysign(3.0_f64, -1.0);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+-3.0
+```
+
+- **Method:** Calls the libm sign-copy function.
+
+### `round`
+
+- **In plain words:** Finds the nearest whole number. Use it to count full turns in an angle calculation.
+
+- **Call:**
+
+```rust
+fn round(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+
+- **Result:** The nearest integer-valued float; halfway values round away from zero. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::round(2.5_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+3.0
+```
+
+- **Method:** Calls the libm rounding function.
+
+### `sqrt`
+
+- **In plain words:** Finds the nonnegative number whose square gives the input. Use it to recover a length from a squared length.
+
+- **Call:**
+
+```rust
+fn sqrt(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Nonnegative for a real result | Any physical unit is accepted, and no input check is made |
+
+- **Result:** The square root; its unit is the square root of the input unit. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::sqrt(2.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.4142135623730951
+```
+
+- **Method:** Calls the libm square-root function.
+
+### `cbrt`
+
+- **In plain words:** Finds the number whose cube gives the input. Use it to recover a length from a volume.
+
+- **Call:**
+
+```rust
+fn cbrt(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+
+- **Result:** The real cube root; its unit is the cube root of the input unit. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::cbrt(27.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+3.0
+```
+
+- **Method:** Calls the libm cube-root function.
+
+### `hypot`
+
+- **In plain words:** Finds the length from two perpendicular parts. Use it to combine two components without first squaring large numbers.
+
+- **Call:**
+
+```rust
+fn hypot(self, other: Self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+| `other` | `Self` | - | Any float value in the same unit as `self` | - |
+
+- **Result:** The nonnegative hypotenuse in the input unit. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::hypot(3.0_f64, 4.0);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+5.0
+```
+
+- **Method:** Calls the libm scaled hypotenuse function.
+
+### `exp`
+
+- **In plain words:** Calculates exponential growth from a number. Use it for a mathematical growth factor.
+
+- **Call:**
+
+```rust
+fn exp(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+
+- **Result:** The dimensionless natural exponential. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::exp(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+2.7182818284590455
+```
+
+- **Method:** Calls the libm exponential function.
+
+### `exp_m1`
+
+- **In plain words:** Calculates exponential growth minus its starting value. Use it when the change is small.
+
+- **Call:**
+
+```rust
+fn exp_m1(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+
+- **Result:** The dimensionless natural exponential minus one. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::exp_m1(1.0e-5_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.0000050000166668e-5
+```
+
+- **Method:** Calls libm expm1 to retain small differences.
+
+### `ln`
+
+- **In plain words:** Finds the number that gives the input through natural exponential growth. Use it to undo an exponential.
+
+- **Call:**
+
+```rust
+fn ln(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless and positive for a finite real result | No input check is made |
+
+- **Result:** The dimensionless natural logarithm. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::ln(10.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+2.302585092994046
+```
+
+- **Method:** Calls the libm natural-logarithm function.
+
+### `ln_1p`
+
+- **In plain words:** Finds the logarithm of one plus a change. Use it when that change is small.
+
+- **Call:**
+
+```rust
+fn ln_1p(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless and greater than -1 for a finite real result | No input check is made |
+
+- **Result:** The dimensionless natural logarithm of one plus the input. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::ln_1p(1.0e-5_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+9.999950000333332e-6
+```
+
+- **Method:** Calls libm log1p to retain small changes.
+
+### `sin`
+
+- **In plain words:** Finds the sine of an angle. Use it to find a sideways part of a direction.
+
+- **Call:**
+
+```rust
+fn sin(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | rad | Angle in rad | Finite for a real result; no input check is made |
+
+- **Result:** The dimensionless sine. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::sin(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.8414709848078965
+```
+
+- **Method:** Calls the libm sine function.
+
+### `cos`
+
+- **In plain words:** Finds the cosine of an angle. Use it to find the part of a direction along a reference axis.
+
+- **Call:**
+
+```rust
+fn cos(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | rad | Angle in rad | Finite for a real result; no input check is made |
+
+- **Result:** The dimensionless cosine. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::cos(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.5403023058681398
+```
+
+- **Method:** Calls the libm cosine function.
+
+### `tan`
+
+- **In plain words:** Finds the tangent of an angle. Use it to connect a slope to an angle.
+
+- **Call:**
+
+```rust
+fn tan(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | rad | Angle in rad | Finite and away from odd multiples of pi/2 for a bounded real result; no input check is made |
+
+- **Result:** The dimensionless tangent. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::tan(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.5574077246549023
+```
+
+- **Method:** Calls the libm tangent function.
+
+### `asin`
+
+- **In plain words:** Finds an angle from its sine. Use it when a known component ratio gives the direction.
+
+- **Call:**
+
+```rust
+fn asin(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless in [-1, 1] for a real result | No input check is made |
+
+- **Result:** An angle in [-pi/2, pi/2] rad. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::asin(0.5_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.5235987755982989
+```
+
+- **Method:** Calls the libm inverse-sine function.
+
+### `acos`
+
+- **In plain words:** Finds an angle from its cosine. Use it to recover a direction from a known ratio.
+
+- **Call:**
+
+```rust
+fn acos(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless in [-1, 1] for a real result | No input check is made |
+
+- **Result:** An angle in [0, pi] rad. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::acos(0.5_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.0471975511965979
+```
+
+- **Method:** Calls the libm inverse-cosine function.
+
+### `atan`
+
+- **In plain words:** Finds an angle from a slope. Use it when you only need a direction within half a turn.
+
+- **Call:**
+
+```rust
+fn atan(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+
+- **Result:** An angle in [-pi/2, pi/2] rad. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::atan(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.7853981633974483
+```
+
+- **Method:** Calls the libm inverse-tangent function.
+
+### `atan2`
+
+- **In plain words:** Finds a full direction from two components. Use it to keep the correct quadrant of an angle.
+
+- **Call:**
+
+```rust
+fn atan2(self, other: Self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | - | The y component, in the same unit as `other` | Any float value; no input check is made |
+| `other` | `Self` | - | X component in the same unit as `self` | Any float value |
+
+- **Result:** An angle in [-pi, pi] rad, including signed-zero rules. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::atan2(1.0_f64, -1.0);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+2.356194490192345
+```
+
+- **Method:** Calls the libm two-argument inverse-tangent function.
+
+### `sinh`
+
+- **In plain words:** Calculates the hyperbolic sine of a helper coordinate. Use it in an open-path calculation.
+
+- **Call:**
+
+```rust
+fn sinh(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+
+- **Result:** The dimensionless hyperbolic sine. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::sinh(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.1752011936438014
+```
+
+- **Method:** Calls the libm hyperbolic-sine function.
+
+### `cosh`
+
+- **In plain words:** Calculates the hyperbolic cosine of a helper coordinate. Use it in an open-path calculation.
+
+- **Call:**
+
+```rust
+fn cosh(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+
+- **Result:** The dimensionless hyperbolic cosine. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::cosh(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+1.543080634815244
+```
+
+- **Method:** Calls the libm hyperbolic-cosine function.
+
+### `tanh`
+
+- **In plain words:** Calculates the hyperbolic tangent of a helper coordinate. Use it to connect an open-path coordinate to an angle.
+
+- **Call:**
+
+```rust
+fn tanh(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+
+- **Result:** The dimensionless hyperbolic tangent in [-1, 1]. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::tanh(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.7615941559557649
+```
+
+- **Method:** Calls the libm hyperbolic-tangent function.
+
+### `asinh`
+
+- **In plain words:** Finds a helper coordinate from its hyperbolic sine. Use it to undo an open-path relation.
+
+- **Call:**
+
+```rust
+fn asinh(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+
+- **Result:** The dimensionless inverse hyperbolic sine. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::asinh(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.881373587019543
+```
+
+- **Method:** Calls the libm inverse-hyperbolic-sine function.
+
+### `atanh`
+
+- **In plain words:** Finds a helper coordinate from its hyperbolic tangent. Use it to undo a bounded open-path relation.
+
+- **Call:**
+
+```rust
+fn atanh(self) -> Self  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | dimensionless | Dimensionless in (-1, 1) for a finite real result | No input check is made |
+
+- **Result:** The dimensionless inverse hyperbolic tangent. The Rust type is `Self`.
+
+- **Errors:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::atanh(0.5_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+0.5493061443340548
+```
+
+- **Method:** Calls the libm inverse-hyperbolic-tangent function.
+
+### `is_nan`
+
+- **In plain words:** Checks whether a number marks an invalid numerical result. Use it to detect NaN.
+
+- **Call:**
+
+```rust
+fn is_nan(self) -> bool  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+
+- **Result:** A Boolean, true only for NaN; no physical unit. The Rust type is `bool`.
+
+- **Errors:** It returns no error; all float values are accepted, including infinity and NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::is_nan(f64::NAN);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+true
+```
+
+- **Method:** Uses the primitive float NaN check.
+
+### `is_finite`
+
+- **In plain words:** Checks whether a number has an ordinary finite value. Use it to reject infinity and NaN.
+
+- **Call:**
+
+```rust
+fn is_finite(self) -> bool  // method of the Float trait
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+
+- **Result:** A Boolean, true for finite numbers; no physical unit. The Rust type is `bool`.
+
+- **Errors:** It returns no error; all float values are accepted, including infinity and NaN.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Float;
+let result = Float::is_finite(1.0_f64);
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+true
+```
+
+- **Method:** Uses the primitive float finiteness check.
+
+## Errors
 
 All orbital functions return `Result<T, Error>` or a result struct wrapped in `Result`.
-[Error](src/error.rs) is non-exhaustive and implements `Display` and `core::error::Error`.
+[Error](https://github.com/ricemath/ricemath-orbit/blob/main/src/error.rs) is non-exhaustive and implements `Display` and `core::error::Error`.
 
 - `InvalidInput { name, reason }`: a nonfinite input or an input outside its domain.
   Checks run in argument order and report the first failure. Elliptic functions require
@@ -116,83 +3407,78 @@ All orbital functions return `Result<T, Error>` or a result struct wrapped in `R
 - `NoConvergence { reason }`: Kepler, universal-anomaly or Lambert iterations reach their limit.
   Propagation and `true_from_mean` pass through their solver errors.
 
-See [the specs](spec/) and each public function's rustdoc for exact domains and error rules.
+See [the specs](https://github.com/ricemath/ricemath-orbit/blob/main/spec/) and each public function's rustdoc for exact domains and error rules.
 Classical angles returned from a state use `i` in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`,
 and `nu` in `(-pi, pi]`. Circular states use `argp = 0`; equatorial states use `raan = 0`.
 Modified equinoctial elements avoid circular and equatorial singularities but are singular at `i = pi`.
 Bounds involving mathematical pi can reject `f32::PI`, which lies above pi; see the function's spec.
 
+## Number types
+
 The sealed `Float` trait supports `f32` and `f64`. Choose the type with a suffix, such as `1.0_f64`
 or `1.0_f32`. All scalar inputs to one call use the same type. Overflow limits are different for each type.
+Each section above covers `f32` and `f64` together.
 
-## Check accuracy and validation
+## Accuracy
 
-[The validation report](docs/validation-report.json) covers 28 root functions for both `f64` and `f32`; rows count scalar outputs, including struct components and errors.
+The authors compared the library with independent reference values.
+[The validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json) covers 28 root functions for both `f64` and `f32`.
+A row is one scalar output, such as a field of a struct, or one error case.
 There are 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
-Route O uses mpmath at 60 digits: `worst` is error divided by `eps * scale`, with maxima 49.92 (`f64`) and 4.562 (`f32`); each row's bound is `k * eps * scale`, not a global accuracy guarantee.
-Route S independently checks oracle values; propagation includes numerical integration at 35 digits for the subset described in [the plan](PLAN.md).
-Route X supplies numpy/scipy float64 checks for 2,055 `f64` rows and 1,763 `f32` rows; coverage is partial and absent for some functions.
-Route P tests round trips, conservation laws and limit relations; see [the Rust tests](tests/) and [validation route definitions](PLAN.md#sources-and-validation-routes).
 
-## Other languages
+- The main check compares each result with a value that the mpmath library calculated with 60 digits.
+  The error is measured in units of the machine epsilon of the float type times the size of the result.
+  The largest error is 49.92 of these units for `f64` and 4.562 for `f32`.
+  Each row has its own bound. This is not a promise for every input.
+- A second check compares some values with numerical integration at 35 digits.
+- A third check compares 2,055 `f64` rows and 1,763 `f32` rows with numpy and scipy in `f64`. It covers some functions only.
+- Round trips, conservation laws and limit cases are tested in [the Rust tests](https://github.com/ricemath/ricemath-orbit/blob/main/tests/).
 
-### Python
+## Sources
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmathorbit`, pyo3 and `ctypes`).
-Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The library code is new. It is written from the mathematical relations of two-body motion, not from other code.
 
-### C
+- Kepler's equation and Barker's equation, solved with safeguarded Newton steps.
+- Universal variables with Stumpff functions, and the f and g functions, for propagation and for the Lambert transfer.
+- The perifocal and equinoctial frames for the conversions between a state and orbit elements.
+- Vis-viva, Hohmann and bi-elliptic burns, and first-order secular J2 rates.
 
-The repository of this crate also contains a binding over the Rust crate for C (`capi/`, a generated header and a `no_std` static library).
-It uses `unsafe` only at the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+The books and papers that the project names (Vallado; Izzo; Walker, Ireland and Owens) were not read for the code. The `Read` column of the citation table says `none` for them.
+The libraries mpmath, numpy and scipy supply reference values for the checks. No source text of them was copied.
+See [PROVENANCE.md](https://github.com/ricemath/ricemath-orbit/blob/main/PROVENANCE.md) for the citation table and the details.
 
-### WebAssembly and JavaScript
+## Release notes
 
-The repository of this crate also contains a WebAssembly build of the Rust crate for JavaScript, with `f64` and `f32` members for Node or a browser.
-Install: `npm install @ricemath/orbit` (Node 22 or later).
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+**Unreleased**
 
-### Go
+- Read the [plain-language function guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/functions.md) for input units, limits, results, and error causes for each public Rust function and float method.
 
-The repository of this crate also contains a complete port for Go (package `orbit`, standard library only, `float32` and `float64`).
-Status: complete, not yet published. After the first tag `go/vX.Y.Z`, install with `go get ricemath.com/orbit@latest`. Documentation: https://pkg.go.dev/ricemath.com/orbit. See [docs/go.md](docs/go.md).
+**0.1.1 (2026-12-08)**
 
-### Perl
+- This release provides the Rust two-body orbit API on crates.io as `ricemath-orbit`.
+- Calculate with `f32` or `f64` values and handle invalid inputs through the `Error` type.
 
-The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Orbit`, through `FFI::Platypus`).
-Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+**0.1.0 (2026-12-08)**
 
-### Excel (Office add-in)
+- Calculate positions on circular, oval, and open paths with anomaly conversions and the Kepler and Barker equation solvers.
+- Predict a later or earlier position and velocity with `propagate`.
+- Convert position and velocity to classical or modified equinoctial orbit coordinates, and convert those coordinates back to position and velocity.
+- Find departure and arrival velocities between two positions with `lambert`, for travel without a full revolution.
+- Plan two-burn Hohmann transfers, three-burn bi-elliptic transfers, and changes of orbit plane.
+- Estimate slow orbit changes from the central body's bulge with the first-order J2 calculations.
+- Use all 28 orbital functions from the crate root, plus vector helpers and shared input and result types. Stumpff helper functions support universal-variable calculations.
+- Use the Rust crate without the standard library through `no_std`. The crate allocates no memory and uses `libm` as its only dependency.
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).
 
-The repository of this crate also contains an Office.js add-in over WebAssembly for Excel.
-Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+## Help
 
-### Excel (XLL add-in)
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
 
-The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows.
-Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+Licence: `MIT OR Apache-2.0`. See [LICENSE-MIT](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE).
 
-### MATLAB and Octave
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave (one MEX gateway).
-Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
 
-## Citations and licence
-
-[The specs](spec/) record these citations with `read: none`; source locators are `missing`
-unless identified as reference-value routes. Listing a citation does not claim its text was read.
-
-- D. A. Vallado, *Fundamentals of Astrodynamics and Applications*: named by the plan;
-  `read: none`, locator `missing`.
-- D. Izzo, *Revisiting Lambert's problem* (2015): `read: none`, locator `missing`.
-  The root Lambert function uses universal variables; it does not implement Izzo's method.
-- M. J. H. Walker, B. Ireland and J. Owens, *A set of modified equinoctial orbit elements*
-  (1985): `read: none`, locator `missing`.
-- poliastro: named by the plan; `read: none`, locator `missing`; no code read or copied,
-  and no validation comparison with that package.
-- Two-body mathematical relations: `read: none`, locator `missing`; no source text read.
-- numpy and scipy: `read: none`; locator is route X reference values only, source not read.
-  [Provenance](PROVENANCE.md) also records mpmath as the reference-value source for routes O and S.
-
-Licence: `MIT OR Apache-2.0`, as recorded in [Cargo.toml](Cargo.toml).
-See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+<!-- user-page -->

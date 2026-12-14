@@ -33,3 +33,21 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of poliastro while writing this repository. Nothing was downloaded.
+
+## Citations
+
+The citation table of the Rust page. The `Read` column says whether the text of the source was read for this
+repository. A locator is the place in the source (chapter, section or page) that a claim cites; `missing`
+means that no locator was read.
+
+| Source | Read | Locator | Use |
+|---|---|---|---|
+| D. A. Vallado, *Fundamentals of Astrodynamics and Applications* | none | missing | Named by the plan. No text read. |
+| D. Izzo, *Revisiting Lambert's problem* (2015) | none | missing | The Lambert function uses universal variables. It does not implement Izzo's method. |
+| M. J. H. Walker, B. Ireland and J. Owens, *A set of modified equinoctial orbit elements* (1985) | none | missing | The usual source of the modified equinoctial set. No text read. |
+| poliastro | none | missing | Named by the plan. No code read or copied. No validation comparison with that package. |
+| Two-body mathematical relations | none | missing | No source text read. |
+| numpy and scipy | none | reference values only | Reference values of validation route X. Source not read. |
+| mpmath | none | reference values only | Reference values of validation routes O and S. Source not read. |
+
+A citation in this table does not claim that its text was read.
