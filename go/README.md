@@ -1,18 +1,41 @@
-# orbit
+# orbit, for Go
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
+
+This library helps you calculate how a satellite moves around a planet.
+It can tell you where the satellite will be after a given time.
+It can also help you plan a change from one path to another.
+Engineers, scientists, and students can use it in their programs.
+For example, you can estimate where a satellite will be ten minutes after a measured position and speed.
+Most calculations use gravity from one central body and ignore air resistance.
+Some calculations also estimate the slow effect of a planet's bulge.
+
 
 [![Go Reference](https://pkg.go.dev/badge/ricemath.com/orbit.svg)](https://pkg.go.dev/ricemath.com/orbit)
 
-Package `orbit` calculates two-body orbital mechanics for `float32` and `float64`. It is a port of the Rust crate of the ricemath-orbit repository.
-
 ## Install
 
+Go has no release as of 2026-12-13. `go get` does not work yet.
+Build from a checkout with Go 1.24 or newer:
+
 ```sh
-go get ricemath.com/orbit@latest
+git clone https://github.com/ricemath/ricemath-orbit
+cd ricemath-orbit/go
+go build ./...
+go test ./...
 ```
 
-Use Go 1.24 or newer. The package needs no cgo and no other module.
+The module path is `ricemath.com/orbit`. Import it with `import "ricemath.com/orbit"`.
+Run the programs below from the `go/` directory of the checkout.
+Save a complete program in a separate directory, then use `go run /path/to/main.go` from `go/`.
+The pure Go package needs no C compiler and no other module.
+It builds for Linux, macOS, Windows, and JavaScript/WebAssembly.
+The build checks include linux/amd64, linux/arm64, darwin/arm64,
+windows/amd64, js/wasm, and big-endian linux/s390x.
 
-## Example
+## Quick start
+
+Get a true anomaly, which is the direction from the nearest point of the path:
 
 ```go
 package main
@@ -36,44 +59,2446 @@ func main() {
 true anomaly: 0 rad
 ```
 
+
+Handle a bad input with `errors.Is` and `errors.As`:
+
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+    "math"
+
+    orbit "ricemath.com/orbit"
+)
+
+func main() {
+    _, err := orbit.TrueFromEccentric(math.NaN(), 0.5)
+    fmt.Printf("invalid input: %t\n", errors.Is(err, orbit.ErrInvalidInput))
+    var detail *orbit.InvalidInputError
+    if errors.As(err, &detail) {
+        fmt.Printf("field: %s; reason: %s\n", detail.Name, detail.Reason)
+    }
+    fmt.Printf("error: %v\n", err)
+}
+```
+
+```text
+invalid input: true
+field: eccentric_anomaly; reason: must be finite
+error: invalid input eccentric_anomaly: must be finite
+```
+
 ## Functions
 
-| Function or type | Use |
-|---|---|
-| `TrueFromEccentric`, `EccentricFromTrue`, `MeanFromEccentric` | Convert elliptic anomalies. |
-| `TrueFromHyperbolic`, `HyperbolicFromTrue`, `MeanFromHyperbolic` | Convert hyperbolic anomalies. |
-| `EccentricFromMean`, `HyperbolicFromMean`, `TrueFromMean` | Solve Kepler's equation. |
-| `TrueFromParabolicMean`, `ParabolicMeanFromTrue` | Convert parabolic anomalies. |
-| `ClassicalToState`, `StateToClassical` | Convert between classical elements and a state. |
-| `ClassicalToDelaunay`, `DelaunayToClassical` | Convert between classical and Delaunay elements. |
-| `EquinoctialToState`, `StateToEquinoctial`, `ClassicalToEquinoctial`, `EquinoctialToClassical` | Convert equinoctial elements. |
-| `MeanLongitudeFromTrue`, `EccentricLongitudeFromMean`, `TrueLongitudeFromMean` | Convert longitudes. |
-| `FlightPathAngle`, `RadiusAtTrue`, `SpeedAtTrue`, `TrueAtRadius` | Find a point on a conic. |
-| `NewJ2Rates`, `SunSynchronousInclination`, `SunSynchronousSemiMajorAxis`, `NodalPeriod`, `ApsidalPeriod` | Calculate J2 effects. |
-| `TimeOfFlight`, `TrueAtTime`, `UniversalAnomaly`, `Propagate`, `PropagateJ2Secular` | Propagate an orbit. |
-| `NewLambert`, `LambertMulti`, `LambertMinEnergy`, `LambertParabolicTime` | Solve Lambert's problem. |
-| `NewHohmann`, `Bielliptic`, `PlaneChange`, `CombinedPlaneChange`, `DepartureDeltaV`, `Phasing`, `RendezvousPhaseAngle` | Plan maneuvers. |
-| `StumpffC2`, `StumpffC3` | Calculate Stumpff functions. |
-| `Add`, `Sub`, `Scale`, `Dot`, `Cross`, `Norm` | Do vector operations. |
-| `Float`, `State`, `Classical`, `Equinoctial`, `Delaunay`, `Lambert`, `Hohmann`, `BiElliptic`, `J2Rates`, `Direction`, `Version` | Types and constants. |
+- [TrueFromEccentric](#truefromeccentric)
+- [EccentricFromTrue](#eccentricfromtrue)
+- [MeanFromEccentric](#meanfromeccentric)
+- [TrueFromHyperbolic](#truefromhyperbolic)
+- [HyperbolicFromTrue](#hyperbolicfromtrue)
+- [MeanFromHyperbolic](#meanfromhyperbolic)
+- [EccentricFromMean](#eccentricfrommean)
+- [HyperbolicFromMean](#hyperbolicfrommean)
+- [TrueFromParabolicMean](#truefromparabolicmean)
+- [ParabolicMeanFromTrue](#parabolicmeanfromtrue)
+- [TrueFromMean](#truefrommean)
+- [TimeOfFlight](#timeofflight)
+- [TrueAtTime](#trueattime)
+- [UniversalAnomaly](#universalanomaly)
+- [Propagate](#propagate)
+- [PropagateJ2Secular](#propagatej2secular)
+- [ClassicalToState](#classicaltostate)
+- [StateToClassical](#statetoclassical)
+- [EquinoctialToState](#equinoctialtostate)
+- [StateToEquinoctial](#statetoequinoctial)
+- [ClassicalToEquinoctial](#classicaltoequinoctial)
+- [EquinoctialToClassical](#equinoctialtoclassical)
+- [ClassicalToDelaunay](#classicaltodelaunay)
+- [DelaunayToClassical](#delaunaytoclassical)
+- [FlightPathAngle](#flightpathangle)
+- [RadiusAtTrue](#radiusattrue)
+- [SpeedAtTrue](#speedattrue)
+- [TrueAtRadius](#trueatradius)
+- [MeanLongitudeFromTrue](#meanlongitudefromtrue)
+- [EccentricLongitudeFromMean](#eccentriclongitudefrommean)
+- [TrueLongitudeFromMean](#truelongitudefrommean)
+- [NewLambert](#newlambert)
+- [LambertMulti](#lambertmulti)
+- [LambertMinEnergy](#lambertminenergy)
+- [LambertParabolicTime](#lambertparabolictime)
+- [NewHohmann](#newhohmann)
+- [Bielliptic](#bielliptic)
+- [PlaneChange](#planechange)
+- [CombinedPlaneChange](#combinedplanechange)
+- [DepartureDeltaV](#departuredeltav)
+- [Phasing](#phasing)
+- [RendezvousPhaseAngle](#rendezvousphaseangle)
+- [NewJ2Rates](#newj2rates)
+- [SunSynchronousInclination](#sunsynchronousinclination)
+- [NodalPeriod](#nodalperiod)
+- [ApsidalPeriod](#apsidalperiod)
+- [SunSynchronousSemiMajorAxis](#sunsynchronoussemimajoraxis)
+- [StumpffC2](#stumpffc2)
+- [StumpffC3](#stumpffc3)
+- [Add](#add)
+- [Sub](#sub)
+- [Scale](#scale)
+- [Dot](#dot)
+- [Cross](#cross)
+- [Norm](#norm)
+
+All calls below use `T` for one number type: `float32`, `float64`, or a defined type with either underlying type.
+Use `float32` inputs or an explicit type argument such as `TrueFromMean[float32]` for single precision.
+The signatures, units, limits, errors, and result fields apply to both precisions.
+Examples use `float64`, kilometres, and seconds unless they have no physical unit.
+Each short example needs `fmt` and `orbit "ricemath.com/orbit"` imports inside a program like the quick start.
+
+The following words and field rules apply to all function sections.
+
+- **Orbit:** the path of one body under the pull of another body.
+- **Two-body model:** a calculation that includes the gravity between two bodies only.
+- **Central body:** the planet, star, or other body that supplies the gravity in the calculation.
+- **Frame:** the coordinate axes from which you measure position and motion.
+- **Inertial frame:** a frame whose axes do not turn with the central body.
+- **Vector:** three numbers that give an amount and a direction along the frame's axes.
+- **Position:** the vector from the centre of the central body to the moving body.
+- **Velocity:** the vector that gives speed and direction of motion.
+- **State:** a position vector `r` and a velocity vector `v` in the same inertial frame.
+- **Radius:** the distance from the centre of the central body.
+- **Radian (rad):** an angle unit in which one full turn is `2 pi`.
+- **Pi:** the circle constant, about 3.14159.
+- **Dimensionless:** a number with no physical unit.
+- **Finite:** a number that is neither infinite nor the special value `NaN` (not a number).
+- **Float:** a computer number with limited precision, here Go `float32` or `float64`.
+- **Overflow:** a calculation whose size exceeds what the selected number type can hold.
+- **Conic:** a circle, ellipse, parabola, or hyperbola that can describe a two-body path.
+- **Ellipse:** a closed, oval path, which includes a circle as a special case.
+- **Parabola:** the open path at the boundary between a bound orbit and escape.
+- **Hyperbola:** an open escape or approach path with more energy than a parabola.
+- **Eccentricity (`e`):** the shape number, with `0` for a circle, less than `1` for an ellipse, `1` for a parabola, and greater than `1` for a hyperbola.
+- **Periapsis:** the point on a path nearest the central body.
+- **Apoapsis:** the point on a closed path farthest from the central body.
+- **Asymptote:** a limiting direction that an open path approaches but does not reach at a finite distance.
+- **True anomaly (`nu`):** the angle from periapsis to the body's position in the orbit plane.
+- **Eccentric anomaly (`E`):** an angle on a helper circle used to locate a point on an ellipse.
+- **Hyperbolic anomaly (`H`):** a dimensionless coordinate used to locate a point on a hyperbola.
+- **Mean anomaly (`M`):** a coordinate that advances at a constant rate with time in two-body motion.
+- **Parabolic mean anomaly:** Barker's dimensionless time coordinate for a parabola.
+- **Kepler's equation:** the relation between mean anomaly and eccentric or hyperbolic anomaly.
+- **Barker's equation:** the relation between parabolic mean anomaly and true anomaly.
+- **Mean motion:** the constant rate of the mean anomaly in two-body motion.
+- **Semi-major axis (`a`):** half the longest width of an ellipse.
+- **Semi-latus rectum (`p`):** an orbit size measured as the radius at a right angle from periapsis.
+- **Inclination (`i`):** the tilt of the orbit plane from the reference plane.
+- **Ascending node:** the point where the body crosses the reference plane toward positive `z`.
+- **Node longitude (`raan`):** the angle in the reference plane from positive `x` to the ascending node.
+- **Periapsis argument (`argp`):** the angle in the orbit plane from the ascending node to periapsis.
+- **Classical elements:** the six orbit coordinates `p`, `e`, `i`, `raan`, `argp`, and `nu`.
+- **Modified equinoctial elements:** the six orbit coordinates `p`, `f`, `g`, `h`, `k`, and `l`, which work smoothly for circular or untilted orbits.
+- **True longitude (`l`):** the sum of node longitude, periapsis argument, and true anomaly.
+- **Mean longitude:** the sum of node longitude, periapsis argument, and mean anomaly.
+- **Eccentric longitude:** the sum of node longitude, periapsis argument, and eccentric anomaly.
+- **Delaunay coordinates:** three orbit size and tilt coordinates called actions, plus three angles, for an ellipse.
+- **Gravitational parameter (`mu`):** the gravity strength used for the central body in the two-body model.
+- **Angular momentum:** the vector that describes the size and direction of orbital motion about the centre.
+- **Universal anomaly (`chi`):** a helper coordinate that lets one time calculation handle every conic.
+- **Stumpff functions:** two helper functions, `c2` and `c3`, used in universal-anomaly calculations.
+- **Propagation:** calculation of a later or earlier state from a known state.
+- **Lambert transfer:** a path between two positions with a specified travel time.
+- **Prograde / retrograde:** Lambert motion with respectively nonnegative / nonpositive `z` angular momentum.
+- **Revolution:** one full trip around the central body.
+- **Burn:** a short engine action treated as an instant change in velocity.
+- **Delta-v:** the change in velocity needed for a burn.
+- **Hohmann transfer:** a two-burn path between two circular orbits in the same plane.
+- **Bi-elliptic transfer:** a three-burn path through two ellipses and an intermediate high point.
+- **Phasing:** a temporary change of orbit period to change where a body meets another body.
+- **J2:** a dimensionless gravity coefficient that describes the main effect of the central body's bulge.
+- **Secular rate:** an average change per unit time, without the changes within each orbit.
+- **Sun-synchronous orbit:** an orbit whose plane turns at a rate chosen to follow the Sun's apparent motion.
+- **Singularity:** a case where a chosen set of coordinates cannot describe a unique orientation.
+- **Newton steps:** repeated corrections used to solve an equation, with bounds here to keep the search safe.
+- **Bisection:** a search that repeatedly divides an interval to keep the part that contains the answer.
+- **Series:** a sum of terms used to calculate a function near a point.
+- **Dot product:** multiplication of matching vector parts followed by their sum.
+- **Cross product:** a vector product that is perpendicular to both input vectors.
+- **Hyperbolic sine, cosine, and tangent:** mathematical functions used for open paths, with inverse functions that recover their arguments.
+- **Natural logarithm:** the inverse of the exponential function with base about 2.71828.
+
+- **Coordinate:** a number that describes a location, direction, or path property.
+- **Reference plane:** the plane from which orbit tilt and crossing angles are measured.
+- **Equatorial:** in the central body's equator plane, here the reference plane.
+- **Mean elements:** orbit coordinates that describe average motion rather than changes within an orbit.
+- **Energy:** a measure of motion and gravity that helps distinguish a bound path from escape.
+- **Lagrange coefficients:** helper numbers that combine the initial position and velocity into a later state.
+- **Trigonometric functions:** functions such as sine and cosine that connect angles to direction components.
+- **Hypotenuse:** the longest side of a right triangle, calculated here from its two perpendicular sides.
+- **Quadrant:** one of four parts of a plane separated by its two axes.
+- **Scalar:** a single number rather than a vector.
+- **Boolean:** a value that is either `true` or `false`.
+- **Denominator:** the number below the division line in a fraction.
+- **Reciprocal:** one divided by a number.
+- **Pole:** an input location where a mathematical function grows without bound.
+
+
+Choose one length unit `L` and one time unit `t` for each call.
+The package does no unit conversion. `1` in a unit column means dimensionless.
+All scalar fields use the same `T`. All angles use radians.
+Classical results from a state use `I` in `[0, pi]`, `Raan` and `Argp` in `[0, 2 pi)`, and `Nu` in `(-pi, pi]`.
+Equatorial states use `Raan = 0`. Circular states use `Argp = 0`.
+Equinoctial results from a state use `L` in `[0, 2 pi)`.
+The upper inclination bound is mathematical pi; `float32(math.Pi)` is above it and is rejected.
+
+**State[T] input fields:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| R | [3]T | L | Position from the central body | Finite parts; nonzero vector |
+| V | [3]T | L/t | Velocity in the same inertial frame | Finite parts |
+
+**Classical[T] input fields:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| P | T | L | Semi-latus rectum | Finite; greater than zero |
+| E | T | 1 | Eccentricity | Finite; at least zero |
+| I | T | rad | Inclination | Finite; [0, pi] |
+| Raan | T | rad | Node longitude | Finite |
+| Argp | T | rad | Periapsis argument | Finite |
+| Nu | T | rad | True anomaly | Finite; must describe a point on the path |
+
+**Equinoctial[T] input fields:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| P | T | L | Semi-latus rectum | Finite; greater than zero |
+| F | T | 1 | e cos(Argp + Raan) | Finite |
+| G | T | 1 | e sin(Argp + Raan) | Finite |
+| H | T | 1 | tan(I/2) cos(Raan) | Finite |
+| K | T | 1 | tan(I/2) sin(Raan) | Finite |
+| L | T | rad | True longitude: Raan + Argp + Nu | Finite |
+
+**Delaunay[T] input fields:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| BigL | T | L^2/t | Orbit size action | Finite; positive |
+| BigG | T | L^2/t | Angular momentum action | Finite; (0, BigL] |
+| BigH | T | L^2/t | Action along z | Finite; [-BigG, BigG] |
+| L | T | rad | Mean anomaly | Finite |
+| G | T | rad | Periapsis argument | Finite |
+| H | T | rad | Node longitude | Finite |
+
+An elliptic classical input also requires `0 <= E < 1`.
+
+### TrueFromEccentric
+
+**In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+
+**Call:** `func TrueFromEccentric[T Float](eccentricAnomaly, e T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentricAnomaly` | `T` | rad | eccentric anomaly in rad | any finite value. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite in `[0, 1)`. |
+
+**Result:** `T`. True anomaly in rad, with full turns retained.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.TrueFromEccentric(0.8, 0.1)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.8744837863
+```
+
+**Method:** Uses a half-angle correction that stays accurate near a parabola.
+
+### EccentricFromTrue
+
+**In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+
+**Call:** `func EccentricFromTrue[T Float](trueAnomaly, e T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `trueAnomaly` | `T` | rad | true anomaly in rad | any finite value. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite in `[0, 1)`. |
+
+**Result:** `T`. Eccentric anomaly in rad, with full turns retained.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.EccentricFromTrue(0.8, 0.1)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.7305388493
+```
+
+**Method:** Uses the inverse half-angle correction.
+
+### MeanFromEccentric
+
+**In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+
+**Call:** `func MeanFromEccentric[T Float](eccentricAnomaly, e T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentricAnomaly` | `T` | rad | eccentric anomaly in rad | any finite value. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite in `[0, 1)`. |
+
+**Result:** `T`. Elliptic mean anomaly in rad, with full turns retained.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.MeanFromEccentric(0.8, 0.1)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.7282643909
+```
+
+**Method:** Evaluates Kepler's equation with a series near zero.
+
+### TrueFromHyperbolic
+
+**In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+
+**Call:** `func TrueFromHyperbolic[T Float](hyperbolicAnomaly, e T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolicAnomaly` | `T` | 1 | dimensionless hyperbolic anomaly | any finite value. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and greater than one. |
+
+**Result:** `T`. True anomaly in rad.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.TrueFromHyperbolic(0.5, 1.5)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++1.002081748
+```
+
+**Method:** Uses hyperbolic half-angle functions.
+
+### HyperbolicFromTrue
+
+**In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+
+**Call:** `func HyperbolicFromTrue[T Float](trueAnomaly, e T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `trueAnomaly` | `T` | rad | true anomaly | it must lie strictly between the hyperbola's asymptotes in rad; any finite value. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and greater than one. |
+
+**Result:** `T`. Dimensionless hyperbolic anomaly.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted.
+
+**Example:**
+
+```go
+value, err := orbit.HyperbolicFromTrue(0.5, 1.5)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.229385302
+```
+
+**Method:** Uses the inverse hyperbolic half-angle relation.
+
+### MeanFromHyperbolic
+
+**In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+
+**Call:** `func MeanFromHyperbolic[T Float](hyperbolicAnomaly, e T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolicAnomaly` | `T` | 1 | dimensionless hyperbolic anomaly | any finite value. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and greater than one. |
+
+**Result:** `T`. Dimensionless hyperbolic mean anomaly.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.MeanFromHyperbolic(0.5, 1.5)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.2816429582
+```
+
+**Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
+
+### EccentricFromMean
+
+**In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+
+**Call:** `func EccentricFromMean[T Float](meanAnomaly, e T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `meanAnomaly` | `T` | rad | elliptic mean anomaly in rad | any finite value. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite in `[0, 1)`. |
+
+**Result:** `T`. Eccentric anomaly in rad, with full turns retained.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Example:**
+
+```go
+value, err := orbit.EccentricFromMean(0.8, 0.1)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.8768743613
+```
+
+**Method:** Solves Kepler's equation with bounded Newton steps.
+
+### HyperbolicFromMean
+
+**In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+
+**Call:** `func HyperbolicFromMean[T Float](meanAnomaly, e T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `meanAnomaly` | `T` | 1 | dimensionless hyperbolic mean anomaly | any finite value. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and greater than one. |
+
+**Result:** `T`. Dimensionless hyperbolic anomaly.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Example:**
+
+```go
+value, err := orbit.HyperbolicFromMean(0.5, 1.5)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.767343175
+```
+
+**Method:** Solves the hyperbolic Kepler equation with bounded Newton steps.
+
+### TrueFromParabolicMean
+
+**In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+
+**Call:** `func TrueFromParabolicMean[T Float](meanAnomaly T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `meanAnomaly` | `T` | 1 | dimensionless parabolic mean anomaly from Barker's equation | any finite value. |
+
+**Result:** `T`. True anomaly in rad.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.TrueFromParabolicMean(0.5)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.8725214782
+```
+
+**Method:** Solves Barker's cubic relation with inverse hyperbolic functions.
+
+### ParabolicMeanFromTrue
+
+**In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+
+**Call:** `func ParabolicMeanFromTrue[T Float](trueAnomaly T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `trueAnomaly` | `T` | rad | true anomaly, with magnitude less than mathematical pi in rad | any finite value. |
+
+**Result:** `T`. Dimensionless parabolic mean anomaly.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: The angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `float32(math.Pi)` lies outside.
+
+**Example:**
+
+```go
+value, err := orbit.ParabolicMeanFromTrue(0.5)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.2608913095
+```
+
+**Method:** Evaluates Barker's equation from the tangent of half the angle.
+
+### TrueFromMean
+
+**In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+
+**Call:** `func TrueFromMean[T Float](meanAnomaly, e T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `meanAnomaly` | `T` | rad | finite mean anomaly | rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and at least zero. |
+
+**Result:** `T`. True anomaly in rad; full turns are retained for an ellipse.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Example:**
+
+```go
+value, err := orbit.TrueFromMean(0.8, 0.1)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.9564523274
+```
+
+**Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
+
+### TimeOfFlight
+
+**In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+
+**Call:** `func TimeOfFlight[T Float](p, e, nu1, nu2, mu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and at least zero. |
+| `nu1` | `T` | rad | starting true anomaly in rad | any finite value. |
+| `nu2` | `T` | rad | ending true anomaly in rad | any finite value. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `T`. Time in `t`; in `[0, period)` for an ellipse, and signed for an open path.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.TimeOfFlight(7000.0, 0.1, 0, 1, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++789.6185339
+```
+
+**Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
+
+### TrueAtTime
+
+**In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+
+**Call:** `func TrueAtTime[T Float](p, e, nu0, dt, mu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and at least zero. |
+| `nu0` | `T` | rad | starting true anomaly in rad | any finite value. |
+| `dt` | `T` | t | time step in `t` | finite, with either sign or zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `T`. True anomaly in `(-pi, pi]` rad.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, the starting point is beyond an asymptote, or a calculation or equation search fails.
+
+**Example:**
+
+```go
+value, err := orbit.TrueAtTime(7000.0, 0.1, 0, 600, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.7689395113
+```
+
+**Method:** Advances mean anomaly with time and solves for true anomaly.
+
+### UniversalAnomaly
+
+**In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+
+**Call:** `func UniversalAnomaly[T Float](r0, rv0, alpha, dt, mu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r0` | `T` | L | starting radius in `L` | finite and greater than zero. |
+| `rv0` | `T` | L^2/t | starting position dot velocity in `L^2/t` | any finite value. |
+| `alpha` | `T` | 1/L | reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu` | any finite value. |
+| `dt` | `T` | t | time step in `t` | finite, with either sign or zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `T`. Universal anomaly `chi` in `sqrt(L)`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Example:**
+
+```go
+value, err := orbit.UniversalAnomaly(7000.0, 0, 1.0/7000, 600, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++54.11555268
+```
+
+**Method:** Solves the universal Kepler equation with a widening interval and bounded Newton steps.
+
+### Propagate
+
+**In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+
+**Call:** `func Propagate[T Float](state State[T], dt, mu T) (State[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `State[T]` | By field | Orbit fields; see State[T] input fields above | See the field rules above |
+| `dt` | `T` | t | time step in `t` | finite, with either sign or zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `State[T]`. A state with position in `L` and velocity in `L/t`, in the input frame.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `R` | `[3]T` | L | Position from the central body |
+| `V` | `[3]T` | L/t | Velocity in the same inertial frame |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails.
+
+**Example:**
+
+```go
+value, err := orbit.Propagate(orbit.State[float64]{R: [3]float64{7000, 0, 0}, V: [3]float64{0, 7.5, 1}}, 600.0, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{[+5586.831197 +4193.030829 +559.0707772] [-4.542928791 +5.987537183 +0.7983382911]}
+```
+
+**Method:** Uses the universal anomaly and Lagrange position and velocity coefficients.
+
+### PropagateJ2Secular
+
+**In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+
+**Call:** `func PropagateJ2Secular[T Float](elements Classical[T], dt, mu, j2, rEq T) (Classical[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Classical[T]` | By field | Orbit fields; see Classical[T] input fields above | Field rules above; 0 <= E < 1 |
+| `dt` | `T` | t | time step in `t` | finite, with either sign or zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | `T` | 1 | dimensionless bulge coefficient | any finite value. |
+| `rEq` | `T` | L | central body equatorial radius in `L` | finite and greater than zero. |
+
+**Result:** `Classical[T]`. Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `P` | `T` | L | Semi-latus rectum |
+| `E` | `T` | 1 | Eccentricity |
+| `I` | `T` | rad | Inclination |
+| `Raan` | `T` | rad | Node longitude |
+| `Argp` | `T` | rad | Periapsis argument |
+| `Nu` | `T` | rad | True anomaly |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Example:**
+
+```go
+value, err := orbit.PropagateJ2Secular(orbit.Classical[float64]{P: 7000, E: 0.1, I: 0.4, Raan: 0.2, Argp: 0.3, Nu: 0.5}, 86400.0, 398600.4418, 0.00108263, 6378.137)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+7000 +0.1 +0.4 +0.08606958579 +0.5004947738 -2.168683846}
+```
+
+**Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
+
+### ClassicalToState
+
+**In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+
+**Call:** `func ClassicalToState[T Float](c Classical[T], mu T) (State[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `Classical[T]` | By field | Orbit fields; see Classical[T] input fields above | See the field rules above |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `State[T]`. A state with position in `L` and velocity in `L/t`.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `R` | `[3]T` | L | Position from the central body |
+| `V` | `[3]T` | L/t | Velocity in the same inertial frame |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the angle has no point on the conic, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.ClassicalToState(orbit.Classical[float64]{P: 7000, E: 0.1, I: 0.4, Raan: 0.2, Argp: 0.3, Nu: 0.5}, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{[+3549.379635 +5057.931454 +1797.698457] [-6.617805907 +4.276865344 +2.328054988]}
+```
+
+**Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
+
+### StateToClassical
+
+**In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+
+**Call:** `func StateToClassical[T Float](s State[T], mu T) (Classical[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `State[T]` | By field | Orbit fields; see State[T] input fields above | See the field rules above |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `Classical[T]`. Classical elements with the units and principal angle ranges above.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `P` | `T` | L | Semi-latus rectum |
+| `E` | `T` | 1 | Eccentricity |
+| `I` | `T` | rad | Inclination |
+| `Raan` | `T` | rad | Node longitude |
+| `Argp` | `T` | rad | Periapsis argument |
+| `Nu` | `T` | rad | True anomaly |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.StateToClassical(orbit.State[float64]{R: [3]float64{7000, 0, 0}, V: [3]float64{0, 7.5, 1}}, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+7037.74935 +0.005392764218 +0.1325515323 +0 +0 +0}
+```
+
+**Method:** Uses angular momentum and the eccentricity vector.
+
+### EquinoctialToState
+
+**In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+
+**Call:** `func EquinoctialToState[T Float](elements Equinoctial[T], mu T) (State[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Equinoctial[T]` | By field | Orbit fields; see Equinoctial[T] input fields above | See the field rules above |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `State[T]`. A state with position in `L` and velocity in `L/t`.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `R` | `[3]T` | L | Position from the central body |
+| `V` | `[3]T` | L/t | Velocity in the same inertial frame |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the longitude gives a nonpositive radius denominator, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.EquinoctialToState(orbit.Equinoctial[float64]{P: 7000, F: 0.1, G: 0.05, H: 0.1, K: 0.05, L: 0.5}, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{[+5528.221597 +3013.646851 +50.53894724] [-3.902486396 +7.191716245 +1.851738621]}
+```
+
+**Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
+
+### StateToEquinoctial
+
+**In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+
+**Call:** `func StateToEquinoctial[T Float](state State[T], mu T) (Equinoctial[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `State[T]` | By field | Orbit fields; see State[T] input fields above | See the field rules above |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `Equinoctial[T]`. Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `P` | `T` | L | Semi-latus rectum |
+| `F` | `T` | 1 | e cos(Argp + Raan) |
+| `G` | `T` | 1 | e sin(Argp + Raan) |
+| `H` | `T` | 1 | tan(I/2) cos(Raan) |
+| `K` | `T` | 1 | tan(I/2) sin(Raan) |
+| `L` | `T` | rad | True longitude: Raan + Argp + Nu |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, motion is radial, inclination is pi, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.StateToEquinoctial(orbit.State[float64]{R: [3]float64{7000, 0, 0}, V: [3]float64{0, 7.5, 1}}, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+7037.74935 +0.005392764218 +0 +0.06637297521 +0 +0}
+```
+
+**Method:** Builds an equinoctial frame from angular momentum and projects the state into it.
+
+### ClassicalToEquinoctial
+
+**In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+
+**Call:** `func ClassicalToEquinoctial[T Float](elements Classical[T]) (Equinoctial[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Classical[T]` | By field | Orbit fields; see Classical[T] input fields above | See the field rules above |
+
+**Result:** `Equinoctial[T]`. Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `P` | `T` | L | Semi-latus rectum |
+| `F` | `T` | 1 | e cos(Argp + Raan) |
+| `G` | `T` | 1 | e sin(Argp + Raan) |
+| `H` | `T` | 1 | tan(I/2) cos(Raan) |
+| `K` | `T` | 1 | tan(I/2) sin(Raan) |
+| `L` | `T` | rad | True longitude: Raan + Argp + Nu |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.ClassicalToEquinoctial(orbit.Classical[float64]{P: 7000, E: 0.1, I: 0.4, Raan: 0.2, Argp: 0.3, Nu: 0.5})
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+7000 +0.08775825619 +0.04794255386 +0.1986693308 +0.0402722671 +1}
+```
+
+**Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
+
+### EquinoctialToClassical
+
+**In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+
+**Call:** `func EquinoctialToClassical[T Float](elements Equinoctial[T]) (Classical[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | `Equinoctial[T]` | By field | Orbit fields; see Equinoctial[T] input fields above | See the field rules above |
+
+**Result:** `Classical[T]`. Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `P` | `T` | L | Semi-latus rectum |
+| `E` | `T` | 1 | Eccentricity |
+| `I` | `T` | rad | Inclination |
+| `Raan` | `T` | rad | Node longitude |
+| `Argp` | `T` | rad | Periapsis argument |
+| `Nu` | `T` | rad | True anomaly |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.EquinoctialToClassical(orbit.Equinoctial[float64]{P: 7000, F: 0.1, G: 0.05, H: 0.1, K: 0.05, L: 0.5})
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+7000 +0.1118033989 +0.2226820287 +0.463647609 +0 +0.036352391}
+```
+
+**Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
+
+### ClassicalToDelaunay
+
+**In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+
+**Call:** `func ClassicalToDelaunay[T Float](c Classical[T], mu T) (Delaunay[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `Classical[T]` | By field | Orbit fields; see Classical[T] input fields above | Field rules above; 0 <= E < 1 |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `Delaunay[T]`. Delaunay actions `BigL`, `BigG`, `BigH` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `BigL` | `T` | L^2/t | Orbit size action |
+| `BigG` | `T` | L^2/t | Angular momentum action |
+| `BigH` | `T` | L^2/t | Action along z |
+| `L` | `T` | rad | Mean anomaly |
+| `G` | `T` | rad | Periapsis argument |
+| `H` | `T` | rad | Node longitude |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.ClassicalToDelaunay(orbit.Classical[float64]{P: 7000, E: 0.1, I: 0.4, Raan: 0.2, Argp: 0.3, Nu: 0.5}, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+53088.48239 +52822.37303 +48652.62741 +0.4101165779 +0.3 +0.2}
+```
+
+**Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
+
+### DelaunayToClassical
+
+**In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+
+**Call:** `func DelaunayToClassical[T Float](d Delaunay[T], mu T) (Classical[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d.BigL` | `Delaunay[T]` | L^2/t | first action in `L^2/t` | finite and positive. |
+| `d.BigG` | `Delaunay[T]` | L^2/t | angular momentum action in `L^2/t` | finite in `(0, d.big_l]`. |
+| `d.BigH` | `Delaunay[T]` | L^2/t | action along `z` in `L^2/t` | finite in `[-d.big_g, d.big_g]`. |
+| `d.L` | `Delaunay[T]` | rad | mean anomaly, periapsis argument, and node longitude in rad | any finite values. |
+| `d.G` | `Delaunay[T]` | rad | mean anomaly, periapsis argument, and node longitude in rad | any finite values. |
+| `d.H` | `Delaunay[T]` | rad | mean anomaly, periapsis argument, and node longitude in rad | any finite values. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `Classical[T]`. Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `P` | `T` | L | Semi-latus rectum |
+| `E` | `T` | 1 | Eccentricity |
+| `I` | `T` | rad | Inclination |
+| `Raan` | `T` | rad | Node longitude |
+| `Argp` | `T` | rad | Periapsis argument |
+| `Nu` | `T` | rad | True anomaly |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails.
+
+**Example:**
+
+```go
+value, err := orbit.DelaunayToClassical(orbit.Delaunay[float64]{BigL: 53000, BigG: 52000, BigH: 48000, L: 0.4, G: 0.3, H: 0.2}, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+6783.735582 +0.1933386937 +0.3947911197 +0.2 +0.3 +0.5918390624}
+```
+
+**Method:** Recovers eccentricity and inclination from action ratios, then solves Kepler's equation.
+
+### FlightPathAngle
+
+**In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+
+**Call:** `func FlightPathAngle[T Float](e, nu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | `T` | 1 | dimensionless eccentricity | finite and at least zero. |
+| `nu` | `T` | rad | true anomaly in rad | any finite value. |
+
+**Result:** `T`. Flight-path angle in rad; positive for motion away from the centre.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.FlightPathAngle(0.1, 0.8)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.06696299816
+```
+
+**Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
+
+### RadiusAtTrue
+
+**In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+
+**Call:** `func RadiusAtTrue[T Float](p, e, nu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and at least zero. |
+| `nu` | `T` | rad | true anomaly in rad | any finite value. |
+
+**Result:** `T`. Radius in `L`, measured from the centre rather than the surface.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.RadiusAtTrue(7000.0, 0.1, 0.8)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++6544.070236
+```
+
+**Method:** Evaluates the conic radius relation.
+
+### SpeedAtTrue
+
+**In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+
+**Call:** `func SpeedAtTrue[T Float](p, e, nu, mu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and at least zero. |
+| `nu` | `T` | rad | true anomaly in rad | any finite value. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `T`. Speed in `L/t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.SpeedAtTrue(7000.0, 0.1, 0.8, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++8.089922891
+```
+
+**Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
+
+### TrueAtRadius
+
+**In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+
+**Call:** `func TrueAtRadius[T Float](p, e, r T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite and at least zero. |
+| `r` | `T` | L | required radius in `L` | finite and greater than zero. |
+
+**Result:** `T`. Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.TrueAtRadius(7000.0, 0.1, 7000)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++1.570796327
+```
+
+**Method:** Inverts the conic radius relation with inverse cosine.
+
+### MeanLongitudeFromTrue
+
+**In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+
+**Call:** `func MeanLongitudeFromTrue[T Float](f, g, trueLongitude T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | `T` | 1 | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `g` | `T` | 1 | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `trueLongitude` | `T` | rad | true longitude in rad | any finite value. |
+
+**Result:** `T`. Mean longitude in `[0, 2 pi)` rad.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+
+Causes for this call: A shape coordinate or longitude is not finite, or the shape is not elliptic.
+
+**Example:**
+
+```go
+value, err := orbit.MeanLongitudeFromTrue(0.1, 0.05, 0.8)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.7316798806
+```
+
+**Method:** Converts true to eccentric longitude and evaluates the longitude form of Kepler's equation.
+
+### EccentricLongitudeFromMean
+
+**In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+
+**Call:** `func EccentricLongitudeFromMean[T Float](f, g, meanLongitude T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | `T` | 1 | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `g` | `T` | 1 | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `meanLongitude` | `T` | rad | mean longitude in rad | any finite value. |
+
+**Result:** `T`. Eccentric longitude in `[0, 2 pi)` rad.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
+
+**Example:**
+
+```go
+value, err := orbit.EccentricLongitudeFromMean(0.1, 0.05, 0.8)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.8412177611
+```
+
+**Method:** Solves the longitude form of Kepler's equation with bounded Newton steps.
+
+### TrueLongitudeFromMean
+
+**In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+
+**Call:** `func TrueLongitudeFromMean[T Float](f, g, meanLongitude T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | `T` | 1 | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `g` | `T` | 1 | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `meanLongitude` | `T` | rad | mean longitude in rad | any finite value. |
+
+**Result:** `T`. True longitude in `[0, 2 pi)` rad.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
+
+**Example:**
+
+```go
+value, err := orbit.TrueLongitudeFromMean(0.1, 0.05, 0.8)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.8848320939
+```
+
+**Method:** Solves for eccentric longitude and applies a half-angle correction.
+
+### NewLambert
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+
+**Call:** `func NewLambert[T Float](r1, r2 [3]T, tof, mu T, direction Direction) (Lambert[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[3]T` | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | `[3]T` | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `tof` | `T` | t | travel time in `t` | finite and greater than zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | `Direction` | 1 | `DirectionPrograde` or `DirectionRetrograde` | no physical unit. |
+
+**Result:** `Lambert[T]`. `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `V1` | `[3]T` | L/t | Departure velocity |
+| `V2` | `[3]T` | L/t | Arrival velocity |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish.
+
+**Example:**
+
+```go
+value, err := orbit.NewLambert([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 1800.0, 398600.4418, orbit.DirectionPrograde)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{[+1.198864449 +7.411040934 +0] [-6.484660817 -0.2724843319 -0]}
+```
+
+**Method:** Solves the universal-variable time equation in an interval below the first full revolution.
+
+### LambertMulti
+
+**In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+**Call:** `func LambertMulti[T Float](r1, r2 [3]T, tof, mu T, direction Direction, revs uint32, rightBranch bool) (Lambert[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[3]T` | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | `[3]T` | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `tof` | `T` | t | travel time in `t` | finite and greater than zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | `Direction` | 1 | `DirectionPrograde` or `DirectionRetrograde` | no physical unit. |
+| `revs` | `uint32` | 1 | number of full revolutions | integer in `[0, 4294967295]`, dimensionless. |
+| `rightBranch` | `bool` | 1 | Boolean | `true` selects the higher universal-variable solution, `false` the lower; ignored when `revs = 0`. |
+
+**Result:** `Lambert[T]`. `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `V1` | `[3]T` | L/t | Departure velocity |
+| `V2` | `[3]T` | L/t | Arrival velocity |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+- `*NoConvergenceError` (`ErrNoConvergence`): the equation search reaches its step limit. Check the requested path and time; try a less extreme case.
+
+Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable.
+
+**Example:**
+
+```go
+value, err := orbit.LambertMulti([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 12000.0, 398600.4418, orbit.DirectionPrograde, 1, false)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{[-0.9917145663 +8.653644346 +0] [-7.571938803 +2.073420109 +0]}
+```
+
+**Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `NewLambert`.
+
+### LambertMinEnergy
+
+**In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+
+**Call:** `func LambertMinEnergy[T Float](r1, r2 [3]T, mu T, direction Direction) (semiMajorAxis, timeOfFlight T, err error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[3]T` | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | `[3]T` | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | `Direction` | 1 | `DirectionPrograde` or `DirectionRetrograde` | no physical unit. |
+
+**Result:** `semiMajorAxis T, timeOfFlight T`. A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
+
+**Example:**
+
+```go
+axis, time, err := orbit.LambertMinEnergy([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 398600.4418, orbit.DirectionPrograde)
+if err != nil { panic(err) }
+fmt.Printf("axis: %.10g km; time: %.10g s\n", axis, time)
+```
+
+```text
+axis: 6407.536453 km; time: 2471.658365 s
+```
+
+**Method:** Uses endpoint distances and chord length in the minimum-energy ellipse relation.
+
+### LambertParabolicTime
+
+**In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+
+**Call:** `func LambertParabolicTime[T Float](r1, r2 [3]T, mu T, direction Direction) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[3]T` | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | `[3]T` | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | `Direction` | 1 | `DirectionPrograde` or `DirectionRetrograde` | no physical unit. |
+
+**Result:** `T`. Parabolic transfer time in `t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.LambertParabolicTime([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 398600.4418, orbit.DirectionPrograde)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++1006.937478
+```
+
+**Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
+
+### NewHohmann
+
+**In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+
+**Call:** `func NewHohmann[T Float](r1, r2, mu T) (Hohmann[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `T` | L | starting circular radius in `L` | finite and greater than zero. |
+| `r2` | `T` | L | ending circular radius in `L` | finite and greater than zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `Hohmann[T]`. `Hohmann.dv1`, `Dv2` in `L/t` and `Tof` in `t`; inward-transfer changes are negative.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `Dv1` | `T` | L/t | First velocity change |
+| `Dv2` | `T` | L/t | Second velocity change |
+| `Tof` | `T` | t | Travel time |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.NewHohmann(7000.0, 14000, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+1.167378507 +0.9791495543 +5353.834395}
+```
+
+**Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
+
+### Bielliptic
+
+**In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+
+**Call:** `func Bielliptic[T Float](r1, rb, r2, mu T) (BiElliptic[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `T` | L | starting circular radius in `L` | finite and greater than zero. |
+| `rb` | `T` | L | intermediate apoapsis radius in `L` | finite and greater than zero. It must be at least both `r1` and `r2`. |
+| `r2` | `T` | L | ending circular radius in `L` | finite and greater than zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `BiElliptic[T]`. `BiElliptic.dv1`, `Dv2`, `Dv3` in `L/t` and `Tof` in `t`; `Dv1` is outward, `Dv2` follows the radius change, and `Dv3` is braking.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `Dv1` | `T` | L/t | First velocity change |
+| `Dv2` | `T` | L/t | Second velocity change |
+| `Dv3` | `T` | L/t | Third velocity change |
+| `Tof` | `T` | t | Travel time |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.Bielliptic(7000.0, 42000, 14000, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+2.334049681 +0.5316741206 -1.199208395 +42396.33984}
+```
+
+**Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
+
+### PlaneChange
+
+**In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+
+**Call:** `func PlaneChange[T Float](v, angle T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `T` | L/t | speed before and after the turn in `L/t` | finite and at least zero. |
+| `angle` | `T` | rad | angle between the old and new velocity directions in rad | finite in `[0, pi]`. |
+
+**Result:** `T`. Nonnegative delta-v magnitude in `L/t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.PlaneChange(7.5, 0.1)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.7496875391
+```
+
+**Method:** Uses the sine of half the turn angle.
+
+### CombinedPlaneChange
+
+**In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+
+**Call:** `func CombinedPlaneChange[T Float](v1, v2, angle T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v1` | `T` | L/t | speed before the burn in `L/t` | finite and at least zero. |
+| `v2` | `T` | L/t | speed after the burn in `L/t` | finite and at least zero. |
+| `angle` | `T` | rad | angle between the old and new velocity directions in rad | finite in `[0, pi]`. |
+
+**Result:** `T`. Nonnegative delta-v magnitude in `L/t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.CombinedPlaneChange(7.5, 7.8, 0.1)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.8212871985
+```
+
+**Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
+
+### DepartureDeltaV
+
+**In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+
+**Call:** `func DepartureDeltaV[T Float](r, vInf, mu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `T` | L | starting circular radius in `L` | finite and greater than zero. |
+| `vInf` | `T` | L/t | speed remaining far from the central body in `L/t` | finite and at least zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `T`. Departure delta-v magnitude in `L/t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.DepartureDeltaV(7000.0, 3, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++3.539335314
+```
+
+**Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
+
+### Phasing
+
+**In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+
+**Call:** `func Phasing[T Float](r, phase T, revs uint32, mu T) (Hohmann[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `T` | L | circular radius in `L` | finite and greater than zero. |
+| `phase` | `T` | rad | target angular lead in rad | finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period. |
+| `revs` | `uint32` | 1 | temporary-orbit revolution count | integer in `[1, 4294967295]`, dimensionless. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `Hohmann[T]`. `Hohmann.dv1` and `Dv2` are equal burn magnitudes in `L/t`; `Tof` is total time in `t`.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `Dv1` | `T` | L/t | First velocity change |
+| `Dv2` | `T` | L/t | Second velocity change |
+| `Tof` | `T` | t | Travel time |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the temporary period or other apsis is not positive, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.Phasing(7000.0, 0.2, 2, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{+0.04068129149 +0.04068129149 +11471.50583}
+```
+
+**Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
+
+### RendezvousPhaseAngle
+
+**In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+
+**Call:** `func RendezvousPhaseAngle[T Float](r1, r2, mu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `T` | L | starting circular radius in `L` | finite and greater than zero. |
+| `r2` | `T` | L | target circular radius in `L` | finite and greater than zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** `T`. Target lead angle in rad, without wrapping; a negative value means the target is behind.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.RendezvousPhaseAngle(7000.0, 14000, 398600.4418)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++1.101068369
+```
+
+**Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
+
+### NewJ2Rates
+
+**In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+
+**Call:** `func NewJ2Rates[T Float](a, e, i, mu, j2, rEq T) (J2Rates[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | L | semi-major axis in `L` | finite and greater than zero. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite in `[0, 1)`. |
+| `i` | `T` | rad | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | `T` | 1 | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `rEq` | `T` | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+**Result:** `J2Rates[T]`. `J2Rates.raan_dot`, `argpDot`, and `meanAnomalyDot` in `rad/t`; the last includes ordinary mean motion.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `RaanDot` | `T` | rad/t | Average node longitude rate |
+| `ArgpDot` | `T` | rad/t | Average periapsis argument rate |
+| `MeanAnomalyDot` | `T` | rad/t | Mean anomaly rate, including two-body motion |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.NewJ2Rates(7000.0, 0.01, 0.5, 398600.4418, 0.00108263, 6378.137)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{-1.275732441e-06 +2.072056675e-06 +0.001078960061}
+```
+
+**Method:** Evaluates the first-order secular J2 relations.
+
+### SunSynchronousInclination
+
+**In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+
+**Call:** `func SunSynchronousInclination[T Float](a, e, raanDot, mu, j2, rEq T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | L | semi-major axis in `L` | finite and greater than zero. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite in `[0, 1)`. |
+| `raanDot` | `T` | rad/t | desired node longitude rate in `rad/t` | any finite value. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | `T` | 1 | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `rEq` | `T` | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+**Result:** `T`. Inclination in `[0, pi]` rad.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.SunSynchronousInclination(7000.0, 0.01, 1.991e-7, 398600.4418, 0.00108263, 6378.137)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++1.708190043
+```
+
+**Method:** Inverts the first-order J2 node rate with inverse cosine.
+
+### NodalPeriod
+
+**In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+
+**Call:** `func NodalPeriod[T Float](a, e, i, mu, j2, rEq T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | L | semi-major axis in `L` | finite and greater than zero. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite in `[0, 1)`. |
+| `i` | `T` | rad | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | `T` | 1 | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `rEq` | `T` | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+**Result:** `T`. Node-to-node period in `t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the summed rate is not positive, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.NodalPeriod(7000.0, 0.01, 0.5, 398600.4418, 0.00108263, 6378.137)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++5812.209649
+```
+
+**Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
+
+### ApsidalPeriod
+
+**In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+
+**Call:** `func ApsidalPeriod[T Float](a, e, i, mu, j2, rEq T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` | L | semi-major axis in `L` | finite and greater than zero. |
+| `e` | `T` | 1 | dimensionless eccentricity | finite in `[0, 1)`. |
+| `i` | `T` | rad | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | `T` | 1 | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `rEq` | `T` | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+**Result:** `T`. Periapsis rotation period in `t`, using the magnitude of its rate.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.ApsidalPeriod(7000.0, 0.01, 0.5, 398600.4418, 0.00108263, 6378.137)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++3032342.399
+```
+
+**Method:** Divides a full turn by the magnitude of the periapsis argument rate.
+
+### SunSynchronousSemiMajorAxis
+
+**In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+
+**Call:** `func SunSynchronousSemiMajorAxis[T Float](e, i, raanDot, mu, j2, rEq T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | `T` | 1 | dimensionless eccentricity | finite in `[0, 1)`. |
+| `i` | `T` | rad | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `raanDot` | `T` | rad/t | desired node longitude rate in `rad/t` | any finite value. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | `T` | 1 | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `rEq` | `T` | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+**Result:** `T`. Semi-major axis in `L`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.SunSynchronousSemiMajorAxis(0.01, 1.71, 1.991e-7, 398600.4418, 0.00108263, 6378.137)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++7026.056261
+```
+
+**Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
+
+### StumpffC2
+
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+**Call:** `func StumpffC2[T Float](psi T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | `T` | 1 | dimensionless universal-variable argument `alpha * chi^2` | any finite value. |
+
+**Result:** `T`. Dimensionless helper value; at zero the value is one half.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: The input is not finite or the result overflows the selected float type.
+
+**Example:**
+
+```go
+value, err := orbit.StumpffC2(0.1)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.4958471974
+```
+
+**Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### StumpffC3
+
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+**Call:** `func StumpffC3[T Float](psi T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | `T` | 1 | dimensionless universal-variable argument `alpha * chi^2` | any finite value. |
+
+**Result:** `T`. Dimensionless helper value; at zero the value is one sixth.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: The input is not finite or the result overflows the selected float type.
+
+**Example:**
+
+```go
+value, err := orbit.StumpffC3(0.1)
+if err != nil { panic(err) }
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++0.1658353147
+```
+
+**Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### Add
+
+**In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+
+**Call:** `func Add[T Float](a, b [3]T) [3]T`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[3]T` | 1 | three-part vectors in the same frame and unit | no range checks. |
+| `b` | `[3]T` | 1 | three-part vectors in the same frame and unit | no range checks. |
+
+**Result:** `[3]T`. Three-part sum in the input unit.
+
+**Errors:**
+
+Returns no error. No input check is made. NaN or infinity can pass through the calculation.
+
+**Example:**
+
+```go
+value := orbit.Add([3]float64{7000, 0, 0}, [3]float64{0, 100, 0})
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+[+7000 +100 +0]
+```
+
+**Method:** Adds matching parts.
+
+### Sub
+
+**In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+
+**Call:** `func Sub[T Float](a, b [3]T) [3]T`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[3]T` | 1 | three-part vectors in the same frame and unit | no range checks. |
+| `b` | `[3]T` | 1 | three-part vectors in the same frame and unit | no range checks. |
+
+**Result:** `[3]T`. Three-part difference in the input unit.
+
+**Errors:**
+
+Returns no error. No input check is made. NaN or infinity can pass through the calculation.
+
+**Example:**
+
+```go
+value := orbit.Sub([3]float64{7000, 100, 0}, [3]float64{7000, 0, 0})
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+[+0 +100 +0]
+```
+
+**Method:** Subtracts matching parts.
+
+### Scale
+
+**In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+
+**Call:** `func Scale[T Float](s T, a [3]T) [3]T`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `T` | 1 | multiplier | any float value, with the unit needed for the calculation. |
+| `a` | `[3]T` | 1 | three-part vector | any float parts in a common unit. |
+
+**Result:** `[3]T`. A vector whose unit is the product of the input units.
+
+**Errors:**
+
+Returns no error. No input check is made. NaN or infinity can pass through the calculation.
+
+**Example:**
+
+```go
+value := orbit.Scale(2.0, [3]float64{1, 2, 3})
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+[+2 +4 +6]
+```
+
+**Method:** Multiplies each vector part by the scalar.
+
+### Dot
+
+**In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+
+**Call:** `func Dot[T Float](a, b [3]T) T`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[3]T` | 1 | three-part vectors in the same frame | no range checks. |
+| `b` | `[3]T` | 1 | three-part vectors in the same frame | no range checks. |
+
+**Result:** `T`. One number with the product of the input units.
+
+**Errors:**
+
+Returns no error. No input check is made. NaN or infinity can pass through the calculation.
+
+**Example:**
+
+```go
+value := orbit.Dot([3]float64{1, 2, 3}, [3]float64{4, 5, 6})
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++32
+```
+
+**Method:** Sums the three matching-part products in a fixed order.
+
+### Cross
+
+**In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+
+**Call:** `func Cross[T Float](a, b [3]T) [3]T`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[3]T` | 1 | three-part vectors in the same frame | no range checks. |
+| `b` | `[3]T` | 1 | three-part vectors in the same frame | no range checks. |
+
+**Result:** `[3]T`. A perpendicular vector with the product of the input units.
+
+**Errors:**
+
+Returns no error. No input check is made. NaN or infinity can pass through the calculation.
+
+**Example:**
+
+```go
+value := orbit.Cross([3]float64{1, 0, 0}, [3]float64{0, 1, 0})
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+[+0 +0 +1]
+```
+
+**Method:** Uses the three cross-product differences in a fixed order.
+
+### Norm
+
+**In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+
+**Call:** `func Norm[T Float](a [3]T) T`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[3]T` | 1 | three-part vector with a common unit | no range checks. |
+
+**Result:** `T`. Nonnegative vector length in the input unit for finite inputs.
+
+**Errors:**
+
+Returns no error. No input check is made. NaN or infinity can pass through the calculation.
+
+**Example:**
+
+```go
+value := orbit.Norm([3]float64{7000, 100, 0})
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
++7000.714249
+```
+
+**Method:** Scales by the largest part before calculating the square root.
 
 ## Errors
 
-Success returns a nil error. Use `errors.Is` with `ErrInvalidInput`, `ErrNoValue` or `ErrNoConvergence`. Use `errors.As` with `*InvalidInputError`, `*NoValueError` or `*NoConvergenceError` to read the fields.
+Success returns a nil error. Invalid inputs report the first failing argument in check order.
+Use `errors.Is` for a category, including a wrapped error.
+Use `errors.As` for the fields of a concrete error, as shown in the quick start.
+
+| Category | Concrete error type | Fields | Action |
+|---|---|---|---|
+| `ErrInvalidInput` | `*InvalidInputError` | `Name`, `Reason` | Correct the named input. |
+| `ErrNoValue` | `*NoValueError` | `Reason` | Choose a path with a finite answer and a representable scale. |
+| `ErrNoConvergence` | `*NoConvergenceError` | `Reason` | Check the inputs and try a less extreme case. |
+
+Error text has these forms: `invalid input {name}: {reason}`, `no value: {reason}`,
+and `no convergence: {reason}`.
+Vector helpers return values directly and do not report errors.
+
+## Number types
+
+`Float` is the constraint `~float32 | ~float64`. It also accepts defined types with these underlying types.
+`float32` uses single precision. `float64` uses double precision.
+All numeric inputs and numeric fields in one call must use the same type.
+Use double precision when small changes or long travel times need more digits.
+`revs` is `uint32`. `rightBranch` is `bool`. `direction` is `Direction`.
+Use `DirectionPrograde` for nonnegative z angular momentum or `DirectionRetrograde` for nonpositive z angular momentum.
+`Direction.String()` returns `Prograde`, `Retrograde`, or `Direction(?)` for an unknown value.
+`Version` gives the library version; it does not mean a Go package release exists.
+
+The Rust float helper methods are not public functions in this Go package. Use Go number operations and the standard `math` package where needed.
+
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
 ## Accuracy
 
-The Go functions take the steps of the Rust code. The `math` functions of Go use different algorithms from the Rust `libm`. A Go result can differ from a Rust result in the last bits. The Go tests hold every fixture result within the tolerance of its row. This is a bound for the fixtures, not for every input.
+The Go functions follow the calculation steps of the Rust code.
+Go uses its standard `math` functions. Rust uses `libm`.
+Go calculates single-precision transcendental functions in double precision, then rounds to single precision.
+Thus Go results can differ from Rust results in the last bits.
+The tests compare both number types with high-precision reference values and available independent double-precision values.
+Each comparison has a bound based on input sensitivity and rounding.
+All compared results meet those bounds. This is a bound for the tested inputs, not for every possible input.
 
-## Versions
+## Release notes
 
-Each release is the git tag `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
+### Checkout — no Go release as of 2026-12-13
 
-## Documentation
+- Build the Go port from this repository. There is no Go registry release yet.
+- Use all 55 public calculation functions with `float32` or `float64`.
+- Use typed errors to find invalid inputs, missing answers, and failed searches.
 
-- https://pkg.go.dev/ricemath.com/orbit
-- https://github.com/ricemath/ricemath-orbit/blob/HEAD/docs/go.md
+See the [full release notes](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).
+Version v0 makes no stability promise. The intended tag form is `go/vX.Y.Z`.
 
-## Licence
+## Help
 
-MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+Report a problem or ask for help on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
+See the [Go API guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/go.md) for the port map and build checks.
+
+## Technical notes
+
+The pure Go package is a port of the Rust crate. It needs only the standard library.
+Products that feed a sum use `T(x*y) + z` to round before addition and prevent fused multiply-add.
+Vector operations keep the Rust operation order.
+Tests replay the generated fixtures with the same per-row bounds as Rust and also check round trips and limits.
+The [Go API guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/go.md) lists all validation sets and commands.
+The optional `ricemath.com/orbit/cgo` package calls the Rust static library with the `ricemath_capi` build tag.
+It needs a C compiler and a built Rust C library. It covers 28 functions in double and single precision.
+Choose pure Go for portability and cheap small calls. Choose cgo when you need Rust's exact results.
+The existing guide gives the cgo build command and measured call costs.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
