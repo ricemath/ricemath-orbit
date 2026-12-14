@@ -8,7 +8,7 @@ package Ricemath_Orbit with SPARK_Mode => On, Pure is
 
    type Text is record
       Length : Natural range 0 .. Max_Text := 0;
-      Data   : String (1 .. Max_Text) := (others => ' ');
+      Data   : String (1 .. Max_Text) := [others => ' '];
    end record;
    --  A short fixed text: no allocation.
 

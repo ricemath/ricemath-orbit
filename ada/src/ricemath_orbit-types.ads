@@ -7,7 +7,7 @@ package Ricemath_Orbit.Types with SPARK_Mode => Off is
    type Vector is array (1 .. 3) of Real;
 
    type State is record
-      R, V : Vector := (others => 0.0);
+      R, V : Vector := [others => 0.0];
    end record;
 
    type Classical is record
@@ -21,7 +21,7 @@ package Ricemath_Orbit.Types with SPARK_Mode => Off is
    type Direction is (Prograde, Retrograde);
 
    type Lambert is record
-      V1, V2 : Vector := (others => 0.0);
+      V1, V2 : Vector := [others => 0.0];
    end record;
 
    type Hohmann is record
