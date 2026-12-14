@@ -268,13 +268,13 @@ Inputs:
 
 =over 4
 
-=item C<<< eccentric_anomaly >>>
+=item *
 
-number; unit none; eccentric anomaly in rad; limits: any finite value.
+C<<< eccentric_anomaly >>>: number; unit none; eccentric anomaly in rad; limits: any finite value.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
 =back
 
@@ -284,13 +284,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -328,13 +328,13 @@ Inputs:
 
 =over 4
 
-=item C<<< true_anomaly >>>
+=item *
 
-number; unit none; true anomaly in rad; limits: any finite value.
+C<<< true_anomaly >>>: number; unit none; true anomaly in rad; limits: any finite value.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
 =back
 
@@ -344,13 +344,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -388,13 +388,13 @@ Inputs:
 
 =over 4
 
-=item C<<< eccentric_anomaly >>>
+=item *
 
-number; unit none; eccentric anomaly in rad; limits: any finite value.
+C<<< eccentric_anomaly >>>: number; unit none; eccentric anomaly in rad; limits: any finite value.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
 =back
 
@@ -404,13 +404,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -448,13 +448,13 @@ Inputs:
 
 =over 4
 
-=item C<<< hyperbolic_anomaly >>>
+=item *
 
-number; unit dimensionless; dimensionless hyperbolic anomaly; limits: any finite value.
+C<<< hyperbolic_anomaly >>>: number; unit dimensionless; dimensionless hyperbolic anomaly; limits: any finite value.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
 
 =back
 
@@ -464,13 +464,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -508,13 +508,13 @@ Inputs:
 
 =over 4
 
-=item C<<< true_anomaly >>>
+=item *
 
-number; unit none; true anomaly; limits: it must lie strictly between the hyperbola's asymptotes in rad; any finite value.
+C<<< true_anomaly >>>: number; unit none; true anomaly; limits: it must lie strictly between the hyperbola's asymptotes in rad; any finite value.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
 
 =back
 
@@ -524,13 +524,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the direction is at; beyond an asymptote. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the direction is at; beyond an asymptote. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-the answer is not finite; full turns are not accepted. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the answer is not finite; full turns are not accepted. Use smaller or less extreme inputs.
 
 =back
 
@@ -568,13 +568,13 @@ Inputs:
 
 =over 4
 
-=item C<<< hyperbolic_anomaly >>>
+=item *
 
-number; unit dimensionless; dimensionless hyperbolic anomaly; limits: any finite value.
+C<<< hyperbolic_anomaly >>>: number; unit dimensionless; dimensionless hyperbolic anomaly; limits: any finite value.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
 
 =back
 
@@ -584,13 +584,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -628,13 +628,13 @@ Inputs:
 
 =over 4
 
-=item C<<< mean_anomaly >>>
+=item *
 
-number; unit none; elliptic mean anomaly in rad; limits: any finite value.
+C<<< mean_anomaly >>>: number; unit none; elliptic mean anomaly in rad; limits: any finite value.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
 =back
 
@@ -644,17 +644,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -692,13 +692,13 @@ Inputs:
 
 =over 4
 
-=item C<<< mean_anomaly >>>
+=item *
 
-number; unit dimensionless; dimensionless hyperbolic mean anomaly; limits: any finite value.
+C<<< mean_anomaly >>>: number; unit dimensionless; dimensionless hyperbolic mean anomaly; limits: any finite value.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
 
 =back
 
@@ -708,17 +708,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -756,9 +756,9 @@ Inputs:
 
 =over 4
 
-=item C<<< mean_anomaly >>>
+=item *
 
-number; unit dimensionless; dimensionless parabolic mean anomaly from Barker's equation; limits: any finite value.
+C<<< mean_anomaly >>>: number; unit dimensionless; dimensionless parabolic mean anomaly from Barker's equation; limits: any finite value.
 
 =back
 
@@ -768,13 +768,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -812,9 +812,9 @@ Inputs:
 
 =over 4
 
-=item C<<< true_anomaly >>>
+=item *
 
-number; unit none; true anomaly, with magnitude less than mathematical pi in rad; limits: any finite value.
+C<<< true_anomaly >>>: number; unit none; true anomaly, with magnitude less than mathematical pi in rad; limits: any finite value.
 
 =back
 
@@ -824,13 +824,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-lies at; beyond the parabolic asymptote; while C<<< f32::PI >>> lies outside. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: lies at; beyond the parabolic asymptote; while C<<< f32::PI >>> lies outside. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-the angle is not finite; gives an answer that is not finite; C<<< f64::PI >>> lies inside mathematical pi. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the angle is not finite; gives an answer that is not finite; C<<< f64::PI >>> lies inside mathematical pi. Use smaller or less extreme inputs.
 
 =back
 
@@ -868,13 +868,13 @@ Inputs:
 
 =over 4
 
-=item C<<< mean_anomaly >>>
+=item *
 
-number; unit dimensionless; finite mean anomaly; limits: rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola.
+C<<< mean_anomaly >>>: number; unit dimensionless; finite mean anomaly; limits: rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
 =back
 
@@ -884,17 +884,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -932,9 +932,9 @@ Inputs:
 
 =over 4
 
-=item C<<< psi >>>
+=item *
 
-number; unit dimensionless; dimensionless universal-variable argument C<<< alpha * chi^2 >>>; limits: any finite value.
+C<<< psi >>>: number; unit dimensionless; dimensionless universal-variable argument C<<< alpha * chi^2 >>>; limits: any finite value.
 
 =back
 
@@ -944,13 +944,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-the result overflows the selected float type. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: the result overflows the selected float type. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-the input is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the input is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -988,9 +988,9 @@ Inputs:
 
 =over 4
 
-=item C<<< psi >>>
+=item *
 
-number; unit dimensionless; dimensionless universal-variable argument C<<< alpha * chi^2 >>>; limits: any finite value.
+C<<< psi >>>: number; unit dimensionless; dimensionless universal-variable argument C<<< alpha * chi^2 >>>; limits: any finite value.
 
 =back
 
@@ -1000,13 +1000,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-the result overflows the selected float type. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: the result overflows the selected float type. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-the input is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the input is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1044,29 +1044,29 @@ Inputs:
 
 =over 4
 
-=item C<<< a >>>
+=item *
 
-number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
+C<<< a >>>: number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
-=item C<<< i >>>
+=item *
 
-number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
+C<<< i >>>: number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< j2 >>>
+=item *
 
-number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
+C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item C<<< r_eq >>>
+=item *
 
-number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
+C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
 
 =back
 
@@ -1076,13 +1076,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1120,17 +1120,17 @@ Inputs:
 
 =over 4
 
-=item C<<< r1 >>>
+=item *
 
-number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
+C<<< r1 >>>: number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
 
-=item C<<< r2 >>>
+=item *
 
-number; unit C<<< L >>>; ending circular radius; limits: finite and greater than zero.
+C<<< r2 >>>: number; unit C<<< L >>>; ending circular radius; limits: finite and greater than zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -1140,13 +1140,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1184,21 +1184,21 @@ Inputs:
 
 =over 4
 
-=item C<<< r1 >>>
+=item *
 
-number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
+C<<< r1 >>>: number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
 
-=item C<<< rb >>>
+=item *
 
-number; unit C<<< L >>>; intermediate apoapsis radius; limits: finite and greater than zero. It must be at least both C<<< r1 >>> and C<<< r2 >>>.
+C<<< rb >>>: number; unit C<<< L >>>; intermediate apoapsis radius; limits: finite and greater than zero. It must be at least both C<<< r1 >>> and C<<< r2 >>>.
 
-=item C<<< r2 >>>
+=item *
 
-number; unit C<<< L >>>; ending circular radius; limits: finite and greater than zero.
+C<<< r2 >>>: number; unit C<<< L >>>; ending circular radius; limits: finite and greater than zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -1208,13 +1208,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1252,21 +1252,21 @@ Inputs:
 
 =over 4
 
-=item C<<< r >>>
+=item *
 
-number; unit C<<< L >>>; circular radius; limits: finite and greater than zero.
+C<<< r >>>: number; unit C<<< L >>>; circular radius; limits: finite and greater than zero.
 
-=item C<<< phase >>>
+=item *
 
-number; unit none; target angular lead in rad; limits: finite with magnitude less than mathematical C<<< 2 pi >>>; positive shortens the temporary period.
+C<<< phase >>>: number; unit none; target angular lead in rad; limits: finite with magnitude less than mathematical C<<< 2 pi >>>; positive shortens the temporary period.
 
-=item C<<< revs >>>
+=item *
 
-unsigned integer; unit dimensionless; temporary-orbit revolution count; limits: integer from 0 to 4294967295.
+C<<< revs >>>: unsigned integer; unit dimensionless; temporary-orbit revolution count; limits: integer from 0 to 4294967295.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -1276,13 +1276,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the temporary period; other apsis is not positive. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the temporary period; other apsis is not positive. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1320,13 +1320,13 @@ Inputs:
 
 =over 4
 
-=item C<<< v >>>
+=item *
 
-number; unit C<<< L/t >>>; speed before and after the turn; limits: finite and at least zero.
+C<<< v >>>: number; unit C<<< L/t >>>; speed before and after the turn; limits: finite and at least zero.
 
-=item C<<< angle >>>
+=item *
 
-number; unit none; angle between the old and new velocity directions in rad; limits: finite in C<<< [0, pi] >>>.
+C<<< angle >>>: number; unit none; angle between the old and new velocity directions in rad; limits: finite in C<<< [0, pi] >>>.
 
 =back
 
@@ -1336,13 +1336,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1380,17 +1380,17 @@ Inputs:
 
 =over 4
 
-=item C<<< v1 >>>
+=item *
 
-number; unit C<<< L/t >>>; speed before the burn; limits: finite and at least zero.
+C<<< v1 >>>: number; unit C<<< L/t >>>; speed before the burn; limits: finite and at least zero.
 
-=item C<<< v2 >>>
+=item *
 
-number; unit C<<< L/t >>>; speed after the burn; limits: finite and at least zero.
+C<<< v2 >>>: number; unit C<<< L/t >>>; speed after the burn; limits: finite and at least zero.
 
-=item C<<< angle >>>
+=item *
 
-number; unit none; angle between the old and new velocity directions in rad; limits: finite in C<<< [0, pi] >>>.
+C<<< angle >>>: number; unit none; angle between the old and new velocity directions in rad; limits: finite in C<<< [0, pi] >>>.
 
 =back
 
@@ -1400,13 +1400,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1444,17 +1444,17 @@ Inputs:
 
 =over 4
 
-=item C<<< r >>>
+=item *
 
-number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
+C<<< r >>>: number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
 
-=item C<<< v_inf >>>
+=item *
 
-number; unit C<<< L/t >>>; speed remaining far from the central body; limits: finite and at least zero.
+C<<< v_inf >>>: number; unit C<<< L/t >>>; speed remaining far from the central body; limits: finite and at least zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -1464,13 +1464,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1508,17 +1508,17 @@ Inputs:
 
 =over 4
 
-=item C<<< r1 >>>
+=item *
 
-number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
+C<<< r1 >>>: number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
 
-=item C<<< r2 >>>
+=item *
 
-number; unit C<<< L >>>; target circular radius; limits: finite and greater than zero.
+C<<< r2 >>>: number; unit C<<< L >>>; target circular radius; limits: finite and greater than zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -1528,13 +1528,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1572,29 +1572,29 @@ Inputs:
 
 =over 4
 
-=item C<<< a >>>
+=item *
 
-number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
+C<<< a >>>: number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
-=item C<<< raan_dot >>>
+=item *
 
-number; unit C<<< rad/t >>>; desired node longitude rate; limits: any finite value.
+C<<< raan_dot >>>: number; unit C<<< rad/t >>>; desired node longitude rate; limits: any finite value.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< j2 >>>
+=item *
 
-number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
+C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item C<<< r_eq >>>
+=item *
 
-number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
+C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
 
 =back
 
@@ -1604,13 +1604,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the J2 rate factor is zero; the desired rate is unreachable. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the J2 rate factor is zero; the desired rate is unreachable. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1648,29 +1648,29 @@ Inputs:
 
 =over 4
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
-=item C<<< i >>>
+=item *
 
-number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
+C<<< i >>>: number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
 
-=item C<<< raan_dot >>>
+=item *
 
-number; unit C<<< rad/t >>>; desired node longitude rate; limits: any finite value.
+C<<< raan_dot >>>: number; unit C<<< rad/t >>>; desired node longitude rate; limits: any finite value.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< j2 >>>
+=item *
 
-number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
+C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item C<<< r_eq >>>
+=item *
 
-number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
+C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
 
 =back
 
@@ -1680,13 +1680,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the desired rate is zero; no positive axis can give that rate. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the desired rate is zero; no positive axis can give that rate. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1724,29 +1724,29 @@ Inputs:
 
 =over 4
 
-=item C<<< a >>>
+=item *
 
-number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
+C<<< a >>>: number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
-=item C<<< i >>>
+=item *
 
-number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
+C<<< i >>>: number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< j2 >>>
+=item *
 
-number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
+C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item C<<< r_eq >>>
+=item *
 
-number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
+C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
 
 =back
 
@@ -1756,13 +1756,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the summed rate is not positive. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the summed rate is not positive. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1800,29 +1800,29 @@ Inputs:
 
 =over 4
 
-=item C<<< a >>>
+=item *
 
-number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
+C<<< a >>>: number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
-=item C<<< i >>>
+=item *
 
-number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
+C<<< i >>>: number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< j2 >>>
+=item *
 
-number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
+C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item C<<< r_eq >>>
+=item *
 
-number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
+C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
 
 =back
 
@@ -1832,13 +1832,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the periapsis argument rate is zero. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the periapsis argument rate is zero. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1876,25 +1876,25 @@ Inputs:
 
 =over 4
 
-=item C<<< p >>>
+=item *
 
-number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
+C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item C<<< nu1 >>>
+=item *
 
-number; unit none; starting true anomaly in rad; limits: any finite value.
+C<<< nu1 >>>: number; unit none; starting true anomaly in rad; limits: any finite value.
 
-=item C<<< nu2 >>>
+=item *
 
-number; unit none; ending true anomaly in rad; limits: any finite value.
+C<<< nu2 >>>: number; unit none; ending true anomaly in rad; limits: any finite value.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -1904,13 +1904,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; an endpoint is at; beyond an open-path asymptote. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; an endpoint is at; beyond an open-path asymptote. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -1948,25 +1948,25 @@ Inputs:
 
 =over 4
 
-=item C<<< p >>>
+=item *
 
-number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
+C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item C<<< nu0 >>>
+=item *
 
-number; unit none; starting true anomaly in rad; limits: any finite value.
+C<<< nu0 >>>: number; unit none; starting true anomaly in rad; limits: any finite value.
 
-=item C<<< dt >>>
+=item *
 
-number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
+C<<< dt >>>: number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -1976,13 +1976,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the starting point is beyond an asymptote; a calculation. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the starting point is beyond an asymptote; a calculation. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-equation search fails. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: equation search fails. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -2020,13 +2020,13 @@ Inputs:
 
 =over 4
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item C<<< nu >>>
+=item *
 
-number; unit none; true anomaly in rad; limits: any finite value.
+C<<< nu >>>: number; unit none; true anomaly in rad; limits: any finite value.
 
 =back
 
@@ -2036,13 +2036,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the conic radius denominator is nonpositive. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the conic radius denominator is nonpositive. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2080,17 +2080,17 @@ Inputs:
 
 =over 4
 
-=item C<<< p >>>
+=item *
 
-number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
+C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item C<<< nu >>>
+=item *
 
-number; unit none; true anomaly in rad; limits: any finite value.
+C<<< nu >>>: number; unit none; true anomaly in rad; limits: any finite value.
 
 =back
 
@@ -2100,13 +2100,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the conic radius denominator is nonpositive. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the conic radius denominator is nonpositive. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2144,21 +2144,21 @@ Inputs:
 
 =over 4
 
-=item C<<< p >>>
+=item *
 
-number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
+C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item C<<< nu >>>
+=item *
 
-number; unit none; true anomaly in rad; limits: any finite value.
+C<<< nu >>>: number; unit none; true anomaly in rad; limits: any finite value.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -2168,13 +2168,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the conic radius denominator is nonpositive. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the conic radius denominator is nonpositive. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2212,17 +2212,17 @@ Inputs:
 
 =over 4
 
-=item C<<< p >>>
+=item *
 
-number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
+C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
 
-=item C<<< e >>>
+=item *
 
-number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
+C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item C<<< r >>>
+=item *
 
-number; unit C<<< L >>>; required radius; limits: finite and greater than zero.
+C<<< r >>>: number; unit C<<< L >>>; required radius; limits: finite and greater than zero.
 
 =back
 
@@ -2232,13 +2232,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the path is a circle; the radius is unreachable. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the path is a circle; the radius is unreachable. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2276,13 +2276,13 @@ Inputs:
 
 =over 4
 
-=item C<<< elements >>>
+=item *
 
-Classical hash; unit see Shared types; classical input; limits: every key present; see Shared types.
+C<<< elements >>>: Classical hash; unit see Shared types; classical input; limits: every key present; see Shared types.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -2292,13 +2292,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the angle has no point on the conic. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the angle has no point on the conic. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2336,13 +2336,13 @@ Inputs:
 
 =over 4
 
-=item C<<< state >>>
+=item *
 
-State hash; unit see Shared types; state input; limits: every key present; see Shared types.
+C<<< state >>>: State hash; unit see Shared types; state input; limits: every key present; see Shared types.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -2352,13 +2352,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; motion is purely radial and has no orbit plane. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; motion is purely radial and has no orbit plane. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2396,13 +2396,13 @@ Inputs:
 
 =over 4
 
-=item C<<< elements >>>
+=item *
 
-Classical hash; unit see Shared types; elliptic classical input; limits: every key present; see Shared types.
+C<<< elements >>>: Classical hash; unit see Shared types; elliptic classical input; limits: every key present; see Shared types.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -2412,13 +2412,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2456,13 +2456,13 @@ Inputs:
 
 =over 4
 
-=item C<<< d >>>
+=item *
 
-Delaunay hash; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< d >>>: Delaunay hash; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -2472,17 +2472,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the ellipse is not representable. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the ellipse is not representable. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search fails. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search fails. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -2520,13 +2520,13 @@ Inputs:
 
 =over 4
 
-=item C<<< elements >>>
+=item *
 
-Equinoctial hash; unit see Shared types; equinoctial input; limits: every key present; see Shared types.
+C<<< elements >>>: Equinoctial hash; unit see Shared types; equinoctial input; limits: every key present; see Shared types.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -2536,13 +2536,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the longitude gives a nonpositive radius denominator. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the longitude gives a nonpositive radius denominator. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2580,13 +2580,13 @@ Inputs:
 
 =over 4
 
-=item C<<< state >>>
+=item *
 
-State hash; unit see Shared types; state input; limits: every key present; see Shared types.
+C<<< state >>>: State hash; unit see Shared types; state input; limits: every key present; see Shared types.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -2596,13 +2596,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; motion is radial; inclination is pi. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; motion is radial; inclination is pi. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2640,9 +2640,9 @@ Inputs:
 
 =over 4
 
-=item C<<< elements >>>
+=item *
 
-Classical hash; unit see Shared types; classical input; limits: every key present; see Shared types.
+C<<< elements >>>: Classical hash; unit see Shared types; classical input; limits: every key present; see Shared types.
 
 =back
 
@@ -2652,13 +2652,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2696,9 +2696,9 @@ Inputs:
 
 =over 4
 
-=item C<<< elements >>>
+=item *
 
-Equinoctial hash; unit see Shared types; equinoctial input; limits: every key present; see Shared types.
+C<<< elements >>>: Equinoctial hash; unit see Shared types; equinoctial input; limits: every key present; see Shared types.
 
 =back
 
@@ -2708,13 +2708,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2752,17 +2752,17 @@ Inputs:
 
 =over 4
 
-=item C<<< f >>>
+=item *
 
-number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
+C<<< f >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
 
-=item C<<< g >>>
+=item *
 
-number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
+C<<< g >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
 
-=item C<<< true_longitude >>>
+=item *
 
-number; unit none; true longitude in rad; limits: any finite value.
+C<<< true_longitude >>>: number; unit none; true longitude in rad; limits: any finite value.
 
 =back
 
@@ -2772,13 +2772,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-a shape coordinate; the shape is not elliptic. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: a shape coordinate; the shape is not elliptic. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-longitude is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: longitude is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -2816,17 +2816,17 @@ Inputs:
 
 =over 4
 
-=item C<<< f >>>
+=item *
 
-number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
+C<<< f >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
 
-=item C<<< g >>>
+=item *
 
-number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
+C<<< g >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
 
-=item C<<< mean_longitude >>>
+=item *
 
-number; unit none; mean longitude in rad; limits: any finite value.
+C<<< mean_longitude >>>: number; unit none; mean longitude in rad; limits: any finite value.
 
 =back
 
@@ -2836,17 +2836,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-a shape coordinate; the shape is not elliptic. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: a shape coordinate; the shape is not elliptic. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-longitude is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: longitude is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search reaches its 100-step limit. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search reaches its 100-step limit. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -2884,17 +2884,17 @@ Inputs:
 
 =over 4
 
-=item C<<< f >>>
+=item *
 
-number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
+C<<< f >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
 
-=item C<<< g >>>
+=item *
 
-number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
+C<<< g >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
 
-=item C<<< mean_longitude >>>
+=item *
 
-number; unit none; mean longitude in rad; limits: any finite value.
+C<<< mean_longitude >>>: number; unit none; mean longitude in rad; limits: any finite value.
 
 =back
 
@@ -2904,17 +2904,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-a shape coordinate; the shape is not elliptic. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: a shape coordinate; the shape is not elliptic. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-longitude is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: longitude is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search reaches its 100-step limit. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search reaches its 100-step limit. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -2952,25 +2952,25 @@ Inputs:
 
 =over 4
 
-=item C<<< r1 >>>
+=item *
 
-vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
+C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
 
-=item C<<< r2 >>>
+=item *
 
-vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
+C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
 
-=item C<<< tof >>>
+=item *
 
-number; unit C<<< t >>>; travel time; limits: finite and greater than zero.
+C<<< tof >>>: number; unit C<<< t >>>; travel time; limits: finite and greater than zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< direction >>>
+=item *
 
-integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
+C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
 
 =back
 
@@ -2980,17 +2980,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculation is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculation is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search cannot finish. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -3028,33 +3028,33 @@ Inputs:
 
 =over 4
 
-=item C<<< r1 >>>
+=item *
 
-vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
+C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
 
-=item C<<< r2 >>>
+=item *
 
-vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
+C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
 
-=item C<<< tof >>>
+=item *
 
-number; unit C<<< t >>>; travel time; limits: finite and greater than zero.
+C<<< tof >>>: number; unit C<<< t >>>; travel time; limits: finite and greater than zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< direction >>>
+=item *
 
-integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
+C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
 
-=item C<<< revs >>>
+=item *
 
-unsigned integer; unit dimensionless; number of full revolutions; limits: integer from 0 to 4294967295.
+C<<< revs >>>: unsigned integer; unit dimensionless; number of full revolutions; limits: integer from 0 to 4294967295.
 
-=item C<<< right_branch >>>
+=item *
 
-integer, 0 or 1; unit none; Selects the solution; limits: C<<< 1 >>> selects the higher universal-variable solution, C<<< 0 >>> the lower; ignored when C<<< revs >>> is C<<< 0 >>>.
+C<<< right_branch >>>: integer, 0 or 1; unit none; Selects the solution; limits: C<<< 1 >>> selects the higher universal-variable solution, C<<< 0 >>> the lower; ignored when C<<< revs >>> is C<<< 0 >>>.
 
 =back
 
@@ -3064,17 +3064,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculation is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculation is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search cannot finish. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -3112,21 +3112,21 @@ Inputs:
 
 =over 4
 
-=item C<<< r1 >>>
+=item *
 
-vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
+C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
 
-=item C<<< r2 >>>
+=item *
 
-vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
+C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< direction >>>
+=item *
 
-integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
+C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
 
 =back
 
@@ -3136,13 +3136,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculation is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculation is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -3180,21 +3180,21 @@ Inputs:
 
 =over 4
 
-=item C<<< r1 >>>
+=item *
 
-vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
+C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
 
-=item C<<< r2 >>>
+=item *
 
-vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
+C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< direction >>>
+=item *
 
-integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
+C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
 
 =back
 
@@ -3204,13 +3204,13 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculation is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculation is not finite. Use smaller or less extreme inputs.
 
 =back
 
@@ -3248,25 +3248,25 @@ Inputs:
 
 =over 4
 
-=item C<<< r0 >>>
+=item *
 
-number; unit C<<< L >>>; starting radius; limits: finite and greater than zero.
+C<<< r0 >>>: number; unit C<<< L >>>; starting radius; limits: finite and greater than zero.
 
-=item C<<< rv0 >>>
+=item *
 
-number; unit C<<< L^2/t >>>; starting position dot velocity; limits: any finite value.
+C<<< rv0 >>>: number; unit C<<< L^2/t >>>; starting position dot velocity; limits: any finite value.
 
-=item C<<< alpha >>>
+=item *
 
-number; unit C<<< 1/L >>>; reciprocal semi-major axis, calculated as C<<< 2/r0 - speed^2/mu >>>; limits: any finite value.
+C<<< alpha >>>: number; unit C<<< 1/L >>>; reciprocal semi-major axis, calculated as C<<< 2/r0 - speed^2/mu >>>; limits: any finite value.
 
-=item C<<< dt >>>
+=item *
 
-number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
+C<<< dt >>>: number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -3276,17 +3276,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -3324,17 +3324,17 @@ Inputs:
 
 =over 4
 
-=item C<<< state >>>
+=item *
 
-State hash; unit see Shared types; state input; limits: every key present; see Shared types.
+C<<< state >>>: State hash; unit see Shared types; state input; limits: every key present; see Shared types.
 
-=item C<<< dt >>>
+=item *
 
-number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
+C<<< dt >>>: number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
 =back
 
@@ -3344,17 +3344,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table; the new radius is zero. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the new radius is zero. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the universal-anomaly search fails. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the universal-anomaly search fails. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -3392,25 +3392,25 @@ Inputs:
 
 =over 4
 
-=item C<<< elements >>>
+=item *
 
-Classical hash; unit see Shared types; elliptic classical input; limits: every key present; see Shared types.
+C<<< elements >>>: Classical hash; unit see Shared types; elliptic classical input; limits: every key present; see Shared types.
 
-=item C<<< dt >>>
+=item *
 
-number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
+C<<< dt >>>: number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
 
-=item C<<< mu >>>
+=item *
 
-number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item C<<< j2 >>>
+=item *
 
-number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value.
+C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value.
 
-=item C<<< r_eq >>>
+=item *
 
-number; unit C<<< L >>>; central body equatorial radius; limits: finite and greater than zero.
+C<<< r_eq >>>: number; unit C<<< L >>>; central body equatorial radius; limits: finite and greater than zero.
 
 =back
 
@@ -3420,17 +3420,17 @@ Errors:
 
 =over 4
 
-=item Math::RiceMath::Orbit::Error::InvalidInput
+=item *
 
-an input breaks a limit in the Inputs table. Correct the input and call again.
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item Math::RiceMath::Orbit::Error::NoValue
+=item *
 
-a calculated value is not finite. Use smaller or less extreme inputs.
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item Math::RiceMath::Orbit::Error::NoConvergence
+=item *
 
-the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
+C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
 
 =back
 
@@ -3468,13 +3468,13 @@ Inputs:
 
 =over 4
 
-=item C<<< a >>>
+=item *
 
-vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
+C<<< a >>>: vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
 
-=item C<<< b >>>
+=item *
 
-vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
+C<<< b >>>: vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
 
 =back
 
@@ -3516,13 +3516,13 @@ Inputs:
 
 =over 4
 
-=item C<<< a >>>
+=item *
 
-vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
+C<<< a >>>: vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
 
-=item C<<< b >>>
+=item *
 
-vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
+C<<< b >>>: vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
 
 =back
 
@@ -3564,13 +3564,13 @@ Inputs:
 
 =over 4
 
-=item C<<< s >>>
+=item *
 
-number; unit none; multiplier; limits: any float value, with the unit needed for the calculation.
+C<<< s >>>: number; unit none; multiplier; limits: any float value, with the unit needed for the calculation.
 
-=item C<<< a >>>
+=item *
 
-vector; unit none; three-part vector; limits: any float parts in a common unit.
+C<<< a >>>: vector; unit none; three-part vector; limits: any float parts in a common unit.
 
 =back
 
@@ -3612,13 +3612,13 @@ Inputs:
 
 =over 4
 
-=item C<<< a >>>
+=item *
 
-vector; unit none; three-part vectors in the same frame; limits: no range checks.
+C<<< a >>>: vector; unit none; three-part vectors in the same frame; limits: no range checks.
 
-=item C<<< b >>>
+=item *
 
-vector; unit none; three-part vectors in the same frame; limits: no range checks.
+C<<< b >>>: vector; unit none; three-part vectors in the same frame; limits: no range checks.
 
 =back
 
@@ -3660,13 +3660,13 @@ Inputs:
 
 =over 4
 
-=item C<<< a >>>
+=item *
 
-vector; unit none; three-part vectors in the same frame; limits: no range checks.
+C<<< a >>>: vector; unit none; three-part vectors in the same frame; limits: no range checks.
 
-=item C<<< b >>>
+=item *
 
-vector; unit none; three-part vectors in the same frame; limits: no range checks.
+C<<< b >>>: vector; unit none; three-part vectors in the same frame; limits: no range checks.
 
 =back
 
@@ -3708,9 +3708,9 @@ Inputs:
 
 =over 4
 
-=item C<<< a >>>
+=item *
 
-vector; unit none; three-part vector with a common unit; limits: no range checks.
+C<<< a >>>: vector; unit none; three-part vector with a common unit; limits: no range checks.
 
 =back
 
