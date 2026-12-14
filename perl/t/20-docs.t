@@ -13,7 +13,7 @@ use lib "$Bin/../lib";
 # Load at runtime so perl -c also works without the optional test dependency.
 require Test2::V0;
 Test2::V0->import();
-plan(skip_all => 'repository checkout required') if !-e "$Bin/../../.git";
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 my $dist   = abs_path( File::Spec->catdir( $Bin, '..' ) );
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );

@@ -513,6 +513,35 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBIT_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball smoke test"
+python3 -I - <<'PYCODE'
+import os
+import pathlib
+import shutil
+import subprocess
+import tempfile
+
+root = pathlib.Path.cwd()
+names = ("libricemath_orbit_capi.so", "libricemath_orbit_capi.dylib",
+         "ricemath_orbit_capi.dll", "libricemath_orbit_capi.dll")
+library = next(root / "target/release" / name for name in names
+               if (root / "target/release" / name).is_file())
+env = {key: value for key, value in os.environ.items()
+       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+env["RICEMATH_ORBIT_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build_dir, \
+     tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as test_dir:
+    dist = pathlib.Path(build_dir) / "perl"
+    shutil.copytree(root / "perl", dist)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=dist, env=env, check=True)
+    archive = dist / "Math-RiceMath-Orbit-v0.1.1.tar.gz"
+    subprocess.run(["tar", "xzf", str(archive), "-C", test_dir], check=True)
+    unpacked = pathlib.Path(test_dir) / "Math-RiceMath-Orbit-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=unpacked, env=env, check=True)
+PYCODE
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"

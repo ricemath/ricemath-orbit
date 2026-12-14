@@ -3,10 +3,11 @@ use 5.020;
 use strict;
 use warnings;
 use FindBin qw($Bin);
-use Carp qw(croak);
+use Carp    qw(croak);
 require Test2::V0;
 Test2::V0->import();
-plan(skip_all => 'repository checkout required') if !-e "$Bin/../../.git" && !$ENV{RICEMATH_ORBIT_RESULTS};
+plan( skip_all => 'repository checkout required' )
+    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_ORBIT_RESULTS};
 require Math::RiceMath::Orbit;
 
 # Given native Rust reference results, when each wrapper runs, then its bits match.

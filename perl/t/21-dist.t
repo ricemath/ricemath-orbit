@@ -4,7 +4,8 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
+use Carp qw(croak);
+use CPAN::Meta;
 use Cwd        qw(abs_path getcwd);
 use File::Copy qw(copy);
 use File::Find qw(find);
@@ -16,7 +17,7 @@ use FindBin    qw($Bin);
 # Load at runtime so perl -c also works without the optional test dependency.
 require Test2::V0;
 Test2::V0->import();
-plan(skip_all => 'repository checkout required') if !-e "$Bin/../../.git";
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 my $dist = abs_path( File::Spec->catdir( $Bin, '..' ) );
 
@@ -58,9 +59,30 @@ SKIP: {
         close $saved or croak "Cannot close saved STDOUT: $!";
         is( $status, 0, join q{ }, 'dist step works:', map { $_ eq $^X ? 'perl' : $_ } @{$step} );
     }
+
+    # Given generated metadata, when validated, then CPAN schema 2 and release fields hold.
+    my $meta = CPAN::Meta->load_file( File::Spec->catfile( $copy, 'META.json' ) );
+    ok( $meta->validate(), 'META.json validates' );
+    my $data = $meta->as_struct();
+    is( $data->{'meta-spec'}{version}, 2,                        'meta-spec version 2' );
+    is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
+    is( $data->{license}, [qw(mit apache_2_0)],                  'dual license metadata' );
+    is( $data->{resources},
+        {   homepage   => 'https://github.com/ricemath/ricemath-orbit/blob/HEAD/docs/perl.md',
+            repository => {
+                type => 'git',
+                url  => 'https://github.com/ricemath/ricemath-orbit.git',
+                web  => 'https://github.com/ricemath/ricemath-orbit',
+            },
+            bugtracker => { web => 'https://github.com/ricemath/ricemath-orbit/issues' },
+        },
+        'release resource links'
+    );
     my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
-    is( [map { File::Spec->abs2rel($_, $copy) } @tarballs],
-        ['Math-RiceMath-Orbit-v0.1.1.tar.gz'], 'make dist wrote the versioned tarball' );
+    is( [ map { File::Spec->abs2rel( $_, $copy ) } @tarballs ],
+        ['Math-RiceMath-Orbit-v0.1.1.tar.gz'],
+        'make dist wrote the versioned tarball'
+    );
     chdir $here or croak "Cannot return to $here: $!";
 }
 

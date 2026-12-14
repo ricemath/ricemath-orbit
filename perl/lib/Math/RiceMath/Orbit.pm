@@ -6,23 +6,23 @@ use Exporter qw(import);
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 require Math::RiceMath::Orbit::FFI;
-use Carp qw(croak);
+use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 
 sub _library_names {
     my ($platform) = @_;
     return qw(ricemath_orbit_capi.dll libricemath_orbit_capi.dll) if $platform eq 'MSWin32';
-    return ('libricemath_orbit_capi.dylib') if $platform eq 'darwin';
+    return ('libricemath_orbit_capi.dylib')                       if $platform eq 'darwin';
     return ('libricemath_orbit_capi.so');
 }
 
 sub _scan_library {
-    my ($names, @dirs) = @_;
+    my ( $names, @dirs ) = @_;
     for my $dir (@dirs) {
         next if !defined $dir || ref $dir || !length $dir;
-        for my $name (@{$names}) {
-            my $path = File::Spec->catfile($dir, $name);
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
             return $path if -f $path;
         }
     }
@@ -32,7 +32,7 @@ sub _scan_library {
 sub _alien_library {
     my $paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
     return if !$paths;
-    for my $path (ref $paths eq 'ARRAY' ? @{$paths} : ($paths)) {
+    for my $path ( ref $paths eq 'ARRAY' ? @{$paths} : ($paths) ) {
         return $path if defined $path && -f $path;
     }
     return;
@@ -41,39 +41,41 @@ sub _alien_library {
 sub _system_library {
     my $path = eval {
         require FFI::CheckLib;
-        FFI::CheckLib::find_lib(lib => 'ricemath_orbit_capi');
+        FFI::CheckLib::find_lib( lib => 'ricemath_orbit_capi' );
     };
     return $path if defined $path && -f $path;
     return;
 }
 
 sub _find_library {
-    my @names = _library_names($^O);
-    my $root = File::Spec->rel2abs(File::Spec->catdir(dirname(__FILE__), ('..') x 4));
-    my $default = File::Spec->catdir($root, 'target', 'release');
+    my @names    = _library_names($^O);
+    my $root     = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), ('..') x 4 ) );
+    my $default  = File::Spec->catdir( $root, 'target', 'release' );
     my $override = $ENV{RICEMATH_ORBIT_LIB};
-    if (!defined $override || !length $override) {
+    if ( !defined $override || !length $override ) {
         my $path = _alien_library();
         return $path if defined $path;
-        $path = _scan_library(\@names,
-            map { File::Spec->catdir($_, 'auto', 'share', 'dist', 'Math-RiceMath-Orbit') }
-            grep { !ref } @INC);
+        $path = _scan_library( \@names,
+            map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Orbit' ) }
+            grep { !ref } @INC );
         return $path if defined $path;
         $path = _system_library();
         return $path if defined $path;
         my @variables = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
         my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
-        my @dirs = map { split $separator, $ENV{$_} // q{} } @variables;
-        $path = _scan_library(\@names, @dirs, '/usr/local/lib', '/usr/lib',
-            '/opt/homebrew/lib', $default);
+        my @dirs      = map { split $separator, $ENV{$_} // q{} } @variables;
+        $path = _scan_library( \@names, @dirs, '/usr/local/lib', '/usr/lib',
+            '/opt/homebrew/lib', $default );
         return $path if defined $path;
     }
     else {
         return $override if -f $override;
     }
     croak Math::RiceMath::Orbit::Error::LibraryNotFound->new(
-        message => 'Cannot find RiceMath library: RICEMATH_ORBIT_LIB ('
-            . ($override // q{}) . '); expected ' . join(', ', @names)
+              message => 'Cannot find RiceMath library: RICEMATH_ORBIT_LIB ('
+            . ( $override // q{} )
+            . '); expected '
+            . join( ', ', @names )
             . "; repository default ($default); download https://github.com/ricemath/ricemath-orbit/releases"
     );
 }

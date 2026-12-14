@@ -2,7 +2,7 @@ package Math::RiceMath::Orbit::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp           qw(croak);
+use Carp qw(croak);
 
 # Load at runtime so perl -c works without the optional FFI dependency.
 require FFI::Platypus;
