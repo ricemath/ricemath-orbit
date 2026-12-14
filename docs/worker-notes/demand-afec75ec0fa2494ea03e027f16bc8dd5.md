@@ -38,3 +38,5 @@ Final rerun passed standalone Go, WebAssembly, and 11,327 Python tests again; aw
 Installed wheel tests passed again; remaining pyo3 build is finishing before Perl and add-in checks.
 Final rerun passed 848 Perl assertions and all Perl quality checks; standalone tarball check is completing before platform checks.
 Standalone tarball passed again (12 assertions, 4 seconds); Octave full replay is running.
+Final rerun passed all Octave rows; Excel and XLL stages remain.
+Wine still selects read-only /run/user/1000 despite XDG_RUNTIME_DIR; checking the gate Wine environment before the final validation attempt.
