@@ -8,8 +8,8 @@
 //! Print format (the same in both tests): a number is `%.15g`; a vector is `[a b c]`; a hash is
 //! `key=value` pairs sorted by key, with a space between them.
 
+use core::fmt::Write;
 use std::collections::BTreeMap;
-use std::fmt::Write;
 
 /// An integer argument of a page call, read from a whole number.
 fn to_u32(x: f64) -> u32 {
@@ -195,7 +195,6 @@ fn direction(v: &V) -> Direction {
 /// Call the named function with the parsed arguments.
 fn call_1(name: &str, a: &[V]) -> Option<V> {
     let num = |i: usize| a[i].n();
-    let vec3 = |i: usize| a[i].v();
     let ok = |r: Result<f64, ro::Error>| V::N(r.unwrap_or_else(|e| panic!("{name}: {e:?}")));
     let un = |r: Result<V, ro::Error>| r.unwrap_or_else(|e| panic!("{name}: {e:?}"));
     Some(match name {
@@ -253,7 +252,6 @@ fn call_1(name: &str, a: &[V]) -> Option<V> {
 
 fn call_2(name: &str, a: &[V]) -> Option<V> {
     let num = |i: usize| a[i].n();
-    let vec3 = |i: usize| a[i].v();
     let ok = |r: Result<f64, ro::Error>| V::N(r.unwrap_or_else(|e| panic!("{name}: {e:?}")));
     let un = |r: Result<V, ro::Error>| r.unwrap_or_else(|e| panic!("{name}: {e:?}"));
     Some(match name {
