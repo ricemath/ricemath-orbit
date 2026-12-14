@@ -116,7 +116,6 @@ fn readme_has_ordered_sections_and_complete_function_index() -> Result<(), Strin
 #[test]
 fn readme_example_000_quick_start_result() {
     // Given the README example quick_start_result, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::{State, propagate};
 
     fn main() {
@@ -136,7 +135,6 @@ fn readme_example_000_quick_start_result() {
 #[test]
 fn readme_example_001_quick_start_error() {
     // Given the README example quick_start_error, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::true_from_eccentric;
 
     fn main() {
@@ -152,7 +150,6 @@ fn readme_example_001_quick_start_error() {
 #[test]
 fn readme_example_002_true_from_eccentric() {
     // Given the README example true_from_eccentric, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::true_from_eccentric;
     println!("{:?}", true_from_eccentric(1.0_f64, 0.5));
     assert_eq!(printed(), readme_output(2));
@@ -160,7 +157,6 @@ fn readme_example_002_true_from_eccentric() {
 #[test]
 fn readme_example_003_eccentric_from_true() {
     // Given the README example eccentric_from_true, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::eccentric_from_true;
     println!("{:?}", eccentric_from_true(1.0_f64, 0.5));
     assert_eq!(printed(), readme_output(3));
@@ -168,7 +164,6 @@ fn readme_example_003_eccentric_from_true() {
 #[test]
 fn readme_example_004_mean_from_eccentric() {
     // Given the README example mean_from_eccentric, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::mean_from_eccentric;
     println!("{:?}", mean_from_eccentric(1.0_f64, 0.5));
     assert_eq!(printed(), readme_output(4));
@@ -176,7 +171,6 @@ fn readme_example_004_mean_from_eccentric() {
 #[test]
 fn readme_example_005_true_from_hyperbolic() {
     // Given the README example true_from_hyperbolic, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::true_from_hyperbolic;
     println!("{:?}", true_from_hyperbolic(1.0_f64, 1.5));
     assert_eq!(printed(), readme_output(5));
@@ -184,7 +178,6 @@ fn readme_example_005_true_from_hyperbolic() {
 #[test]
 fn readme_example_006_hyperbolic_from_true() {
     // Given the README example hyperbolic_from_true, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::hyperbolic_from_true;
     println!("{:?}", hyperbolic_from_true(1.0_f64, 1.5));
     assert_eq!(printed(), readme_output(6));
@@ -192,7 +185,6 @@ fn readme_example_006_hyperbolic_from_true() {
 #[test]
 fn readme_example_007_mean_from_hyperbolic() {
     // Given the README example mean_from_hyperbolic, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::mean_from_hyperbolic;
     println!("{:?}", mean_from_hyperbolic(1.0_f64, 1.5));
     assert_eq!(printed(), readme_output(7));
@@ -200,7 +192,6 @@ fn readme_example_007_mean_from_hyperbolic() {
 #[test]
 fn readme_example_008_eccentric_from_mean() {
     // Given the README example eccentric_from_mean, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::eccentric_from_mean;
     println!("{:?}", eccentric_from_mean(1.0_f64, 0.5));
     assert_eq!(printed(), readme_output(8));
@@ -208,7 +199,6 @@ fn readme_example_008_eccentric_from_mean() {
 #[test]
 fn readme_example_009_hyperbolic_from_mean() {
     // Given the README example hyperbolic_from_mean, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::hyperbolic_from_mean;
     println!("{:?}", hyperbolic_from_mean(1.0_f64, 1.5));
     assert_eq!(printed(), readme_output(9));
@@ -216,7 +206,6 @@ fn readme_example_009_hyperbolic_from_mean() {
 #[test]
 fn readme_example_010_true_from_parabolic_mean() {
     // Given the README example true_from_parabolic_mean, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::true_from_parabolic_mean;
     println!("{:?}", true_from_parabolic_mean(1.0_f64));
     assert_eq!(printed(), readme_output(10));
@@ -224,7 +213,6 @@ fn readme_example_010_true_from_parabolic_mean() {
 #[test]
 fn readme_example_011_parabolic_mean_from_true() {
     // Given the README example parabolic_mean_from_true, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::parabolic_mean_from_true;
     println!("{:?}", parabolic_mean_from_true(1.0_f64));
     assert_eq!(printed(), readme_output(11));
@@ -232,7 +220,6 @@ fn readme_example_011_parabolic_mean_from_true() {
 #[test]
 fn readme_example_012_true_from_mean() {
     // Given the README example true_from_mean, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::true_from_mean;
     println!("{:?}", true_from_mean(1.0_f64, 0.5));
     assert_eq!(printed(), readme_output(12));
@@ -240,52 +227,47 @@ fn readme_example_012_true_from_mean() {
 #[test]
 fn readme_example_013_time_of_flight() {
     // Given the README example time_of_flight, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::kepler::time_of_flight;
     println!(
         "{:?}",
-        time_of_flight(7000.0_f64, 0.01, 0.0, 1.0, 398600.4418_f64)
+        time_of_flight(7000.0_f64, 0.01, 0.0, 1.0, 398_600.441_8_f64)
     );
     assert_eq!(printed(), readme_output(13));
 }
 #[test]
 fn readme_example_014_true_at_time() {
     // Given the README example true_at_time, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::kepler::true_at_time;
     println!(
         "{:?}",
-        true_at_time(7000.0_f64, 0.01, 0.0, 600.0, 398600.4418_f64)
+        true_at_time(7000.0_f64, 0.01, 0.0, 600.0, 398_600.441_8_f64)
     );
     assert_eq!(printed(), readme_output(14));
 }
 #[test]
 fn readme_example_015_universal_anomaly() {
     // Given the README example universal_anomaly, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::universal_anomaly;
     println!(
         "{:?}",
-        universal_anomaly(7000.0_f64, 0.0, 1.0 / 7000.0, 600.0, 398600.4418_f64)
+        universal_anomaly(7000.0_f64, 0.0, 1.0 / 7000.0, 600.0, 398_600.441_8_f64)
     );
     assert_eq!(printed(), readme_output(15));
 }
 #[test]
 fn readme_example_016_propagate() {
     // Given the README example propagate, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::{State, propagate};
     let state = State {
         r: [7000.0_f64, 0.0, 0.0],
         v: [0.0, 7.5, 1.0],
     };
-    println!("{:?}", propagate(state, 600.0, 398600.4418_f64));
+    println!("{:?}", propagate(state, 600.0, 398_600.441_8_f64));
     assert_eq!(printed(), readme_output(16));
 }
 #[test]
 fn readme_example_017_propagate_j2_secular() {
     // Given the README example propagate_j2_secular, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Classical;
     use ricemath_orbit::propagate::propagate_j2_secular;
     let elements = Classical {
@@ -301,9 +283,9 @@ fn readme_example_017_propagate_j2_secular() {
         propagate_j2_secular(
             elements,
             600.0,
-            398600.4418_f64,
-            1.08263e-3_f64,
-            6378.137_f64
+            398_600.441_8_f64,
+            1.082_63e-3_f64,
+            6_378.137_f64
         )
     );
     assert_eq!(printed(), readme_output(17));
@@ -311,7 +293,6 @@ fn readme_example_017_propagate_j2_secular() {
 #[test]
 fn readme_example_018_classical_to_state() {
     // Given the README example classical_to_state, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::{Classical, classical_to_state};
     let elements = Classical {
         p: 7000.0_f64,
@@ -321,25 +302,23 @@ fn readme_example_018_classical_to_state() {
         argp: 1.0,
         nu: 0.3,
     };
-    println!("{:?}", classical_to_state(elements, 398600.4418_f64));
+    println!("{:?}", classical_to_state(elements, 398_600.441_8_f64));
     assert_eq!(printed(), readme_output(18));
 }
 #[test]
 fn readme_example_019_state_to_classical() {
     // Given the README example state_to_classical, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::{State, state_to_classical};
     let state = State {
         r: [7000.0_f64, 0.0, 0.0],
         v: [0.0, 7.5, 1.0],
     };
-    println!("{:?}", state_to_classical(state, 398600.4418_f64));
+    println!("{:?}", state_to_classical(state, 398_600.441_8_f64));
     assert_eq!(printed(), readme_output(19));
 }
 #[test]
 fn readme_example_020_equinoctial_to_state() {
     // Given the README example equinoctial_to_state, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::{Equinoctial, equinoctial_to_state};
     let elements = Equinoctial {
         p: 7000.0_f64,
@@ -349,25 +328,23 @@ fn readme_example_020_equinoctial_to_state() {
         k: 0.05,
         l: 0.3,
     };
-    println!("{:?}", equinoctial_to_state(elements, 398600.4418_f64));
+    println!("{:?}", equinoctial_to_state(elements, 398_600.441_8_f64));
     assert_eq!(printed(), readme_output(20));
 }
 #[test]
 fn readme_example_021_state_to_equinoctial() {
     // Given the README example state_to_equinoctial, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::{State, state_to_equinoctial};
     let state = State {
         r: [7000.0_f64, 0.0, 0.0],
         v: [0.0, 7.5, 1.0],
     };
-    println!("{:?}", state_to_equinoctial(state, 398600.4418_f64));
+    println!("{:?}", state_to_equinoctial(state, 398_600.441_8_f64));
     assert_eq!(printed(), readme_output(21));
 }
 #[test]
 fn readme_example_022_classical_to_equinoctial() {
     // Given the README example classical_to_equinoctial, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::{Classical, classical_to_equinoctial};
     let elements = Classical {
         p: 7000.0_f64,
@@ -383,7 +360,6 @@ fn readme_example_022_classical_to_equinoctial() {
 #[test]
 fn readme_example_023_equinoctial_to_classical() {
     // Given the README example equinoctial_to_classical, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::{Equinoctial, equinoctial_to_classical};
     let elements = Equinoctial {
         p: 7000.0_f64,
@@ -399,7 +375,6 @@ fn readme_example_023_equinoctial_to_classical() {
 #[test]
 fn readme_example_024_classical_to_delaunay() {
     // Given the README example classical_to_delaunay, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Classical;
     use ricemath_orbit::classical::classical_to_delaunay;
     let elements = Classical {
@@ -410,29 +385,27 @@ fn readme_example_024_classical_to_delaunay() {
         argp: 1.0,
         nu: 0.3,
     };
-    println!("{:?}", classical_to_delaunay(elements, 398600.4418_f64));
+    println!("{:?}", classical_to_delaunay(elements, 398_600.441_8_f64));
     assert_eq!(printed(), readme_output(24));
 }
 #[test]
 fn readme_example_025_delaunay_to_classical() {
     // Given the README example delaunay_to_classical, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::classical::{Delaunay, delaunay_to_classical};
     let d = Delaunay {
-        big_l: 52821.0_f64,
-        big_g: 52800.0,
-        big_h: 32000.0,
+        big_l: 52_821.0_f64,
+        big_g: 52_800.0,
+        big_h: 32_000.0,
         l: 0.3,
         g: 1.0,
         h: 0.5,
     };
-    println!("{:?}", delaunay_to_classical(d, 398600.4418_f64));
+    println!("{:?}", delaunay_to_classical(d, 398_600.441_8_f64));
     assert_eq!(printed(), readme_output(25));
 }
 #[test]
 fn readme_example_026_flight_path_angle() {
     // Given the README example flight_path_angle, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::classical::flight_path_angle;
     println!("{:?}", flight_path_angle(0.1_f64, 0.5));
     assert_eq!(printed(), readme_output(26));
@@ -440,7 +413,6 @@ fn readme_example_026_flight_path_angle() {
 #[test]
 fn readme_example_027_radius_at_true() {
     // Given the README example radius_at_true, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::classical::radius_at_true;
     println!("{:?}", radius_at_true(7000.0_f64, 0.01, 0.3));
     assert_eq!(printed(), readme_output(27));
@@ -448,18 +420,16 @@ fn readme_example_027_radius_at_true() {
 #[test]
 fn readme_example_028_speed_at_true() {
     // Given the README example speed_at_true, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::classical::speed_at_true;
     println!(
         "{:?}",
-        speed_at_true(7000.0_f64, 0.01, 0.3, 398600.4418_f64)
+        speed_at_true(7000.0_f64, 0.01, 0.3, 398_600.441_8_f64)
     );
     assert_eq!(printed(), readme_output(28));
 }
 #[test]
 fn readme_example_029_true_at_radius() {
     // Given the README example true_at_radius, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::classical::true_at_radius;
     println!("{:?}", true_at_radius(7000.0_f64, 0.01, 7000.0));
     assert_eq!(printed(), readme_output(29));
@@ -467,7 +437,6 @@ fn readme_example_029_true_at_radius() {
 #[test]
 fn readme_example_030_mean_longitude_from_true() {
     // Given the README example mean_longitude_from_true, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::equinoctial::mean_longitude_from_true;
     println!("{:?}", mean_longitude_from_true(0.01_f64, 0.02, 0.3));
     assert_eq!(printed(), readme_output(30));
@@ -475,7 +444,6 @@ fn readme_example_030_mean_longitude_from_true() {
 #[test]
 fn readme_example_031_eccentric_longitude_from_mean() {
     // Given the README example eccentric_longitude_from_mean, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::equinoctial::eccentric_longitude_from_mean;
     println!("{:?}", eccentric_longitude_from_mean(0.01_f64, 0.02, 0.3));
     assert_eq!(printed(), readme_output(31));
@@ -483,7 +451,6 @@ fn readme_example_031_eccentric_longitude_from_mean() {
 #[test]
 fn readme_example_032_true_longitude_from_mean() {
     // Given the README example true_longitude_from_mean, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::equinoctial::true_longitude_from_mean;
     println!("{:?}", true_longitude_from_mean(0.01_f64, 0.02, 0.3));
     assert_eq!(printed(), readme_output(32));
@@ -491,20 +458,18 @@ fn readme_example_032_true_longitude_from_mean() {
 #[test]
 fn readme_example_033_lambert() {
     // Given the README example lambert, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::{Direction, lambert};
     let r1 = [7000.0_f64, 0.0, 0.0];
     let r2 = [0.0, 7500.0, 0.0];
     println!(
         "{:?}",
-        lambert(r1, r2, 2000.0, 398600.4418_f64, Direction::Prograde)
+        lambert(r1, r2, 2000.0, 398_600.441_8_f64, Direction::Prograde)
     );
     assert_eq!(printed(), readme_output(33));
 }
 #[test]
 fn readme_example_034_lambert_multi() {
     // Given the README example lambert_multi, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Direction;
     use ricemath_orbit::lambert::lambert_multi;
     let r1 = [7000.0_f64, 0.0, 0.0];
@@ -514,8 +479,8 @@ fn readme_example_034_lambert_multi() {
         lambert_multi(
             r1,
             r2,
-            12000.0,
-            398600.4418_f64,
+            12_000.0,
+            398_600.441_8_f64,
             Direction::Prograde,
             1,
             true
@@ -526,54 +491,49 @@ fn readme_example_034_lambert_multi() {
 #[test]
 fn readme_example_035_lambert_min_energy() {
     // Given the README example lambert_min_energy, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Direction;
     use ricemath_orbit::lambert::lambert_min_energy;
     let r1 = [7000.0_f64, 0.0, 0.0];
     let r2 = [0.0, 7500.0, 0.0];
     println!(
         "{:?}",
-        lambert_min_energy(r1, r2, 398600.4418_f64, Direction::Prograde)
+        lambert_min_energy(r1, r2, 398_600.441_8_f64, Direction::Prograde)
     );
     assert_eq!(printed(), readme_output(35));
 }
 #[test]
 fn readme_example_036_lambert_parabolic_time() {
     // Given the README example lambert_parabolic_time, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Direction;
     use ricemath_orbit::lambert::lambert_parabolic_time;
     let r1 = [7000.0_f64, 0.0, 0.0];
     let r2 = [0.0, 7500.0, 0.0];
     println!(
         "{:?}",
-        lambert_parabolic_time(r1, r2, 398600.4418_f64, Direction::Prograde)
+        lambert_parabolic_time(r1, r2, 398_600.441_8_f64, Direction::Prograde)
     );
     assert_eq!(printed(), readme_output(36));
 }
 #[test]
 fn readme_example_037_hohmann() {
     // Given the README example hohmann, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::hohmann;
-    println!("{:?}", hohmann(7000.0_f64, 42164.0, 398600.4418_f64));
+    println!("{:?}", hohmann(7000.0_f64, 42_164.0, 398_600.441_8_f64));
     assert_eq!(printed(), readme_output(37));
 }
 #[test]
 fn readme_example_038_bielliptic() {
     // Given the README example bielliptic, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::bielliptic;
     println!(
         "{:?}",
-        bielliptic(7000.0_f64, 100000.0, 42164.0, 398600.4418_f64)
+        bielliptic(7000.0_f64, 100_000.0, 42_164.0, 398_600.441_8_f64)
     );
     assert_eq!(printed(), readme_output(38));
 }
 #[test]
 fn readme_example_039_plane_change() {
     // Given the README example plane_change, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::plane_change;
     println!("{:?}", plane_change(7.5_f64, 0.1));
     assert_eq!(printed(), readme_output(39));
@@ -581,7 +541,6 @@ fn readme_example_039_plane_change() {
 #[test]
 fn readme_example_040_combined_plane_change() {
     // Given the README example combined_plane_change, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::combined_plane_change;
     println!("{:?}", combined_plane_change(7.5_f64, 3.1, 0.5));
     assert_eq!(printed(), readme_output(40));
@@ -589,34 +548,33 @@ fn readme_example_040_combined_plane_change() {
 #[test]
 fn readme_example_041_departure_delta_v() {
     // Given the README example departure_delta_v, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::maneuver::departure_delta_v;
-    println!("{:?}", departure_delta_v(7000.0_f64, 3.0, 398600.4418_f64));
+    println!(
+        "{:?}",
+        departure_delta_v(7000.0_f64, 3.0, 398_600.441_8_f64)
+    );
     assert_eq!(printed(), readme_output(41));
 }
 #[test]
 fn readme_example_042_phasing() {
     // Given the README example phasing, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::maneuver::phasing;
-    println!("{:?}", phasing(42164.0_f64, 0.1, 2, 398600.4418_f64));
+    println!("{:?}", phasing(42_164.0_f64, 0.1, 2, 398_600.441_8_f64));
     assert_eq!(printed(), readme_output(42));
 }
 #[test]
 fn readme_example_043_rendezvous_phase_angle() {
     // Given the README example rendezvous_phase_angle, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::maneuver::rendezvous_phase_angle;
     println!(
         "{:?}",
-        rendezvous_phase_angle(7000.0_f64, 42164.0, 398600.4418_f64)
+        rendezvous_phase_angle(7000.0_f64, 42_164.0, 398_600.441_8_f64)
     );
     assert_eq!(printed(), readme_output(43));
 }
 #[test]
 fn readme_example_044_j2_rates() {
     // Given the README example j2_rates, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::j2_rates;
     println!(
         "{:?}",
@@ -624,9 +582,9 @@ fn readme_example_044_j2_rates() {
             7000.0_f64,
             0.01,
             0.9,
-            398600.4418_f64,
-            1.08263e-3_f64,
-            6378.137_f64
+            398_600.441_8_f64,
+            1.082_63e-3_f64,
+            6_378.137_f64
         )
     );
     assert_eq!(printed(), readme_output(44));
@@ -634,7 +592,6 @@ fn readme_example_044_j2_rates() {
 #[test]
 fn readme_example_045_sun_synchronous_inclination() {
     // Given the README example sun_synchronous_inclination, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::sun_synchronous_inclination;
     println!(
         "{:?}",
@@ -642,9 +599,9 @@ fn readme_example_045_sun_synchronous_inclination() {
             7000.0_f64,
             0.0,
             1.99e-7,
-            398600.4418_f64,
-            1.08263e-3_f64,
-            6378.137_f64
+            398_600.441_8_f64,
+            1.082_63e-3_f64,
+            6_378.137_f64
         )
     );
     assert_eq!(printed(), readme_output(45));
@@ -652,7 +609,6 @@ fn readme_example_045_sun_synchronous_inclination() {
 #[test]
 fn readme_example_046_nodal_period() {
     // Given the README example nodal_period, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::j2::nodal_period;
     println!(
         "{:?}",
@@ -660,9 +616,9 @@ fn readme_example_046_nodal_period() {
             7000.0_f64,
             0.01,
             0.9,
-            398600.4418_f64,
-            1.08263e-3_f64,
-            6378.137_f64
+            398_600.441_8_f64,
+            1.082_63e-3_f64,
+            6_378.137_f64
         )
     );
     assert_eq!(printed(), readme_output(46));
@@ -670,7 +626,6 @@ fn readme_example_046_nodal_period() {
 #[test]
 fn readme_example_047_apsidal_period() {
     // Given the README example apsidal_period, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::j2::apsidal_period;
     println!(
         "{:?}",
@@ -678,9 +633,9 @@ fn readme_example_047_apsidal_period() {
             7000.0_f64,
             0.01,
             0.9,
-            398600.4418_f64,
-            1.08263e-3_f64,
-            6378.137_f64
+            398_600.441_8_f64,
+            1.082_63e-3_f64,
+            6_378.137_f64
         )
     );
     assert_eq!(printed(), readme_output(47));
@@ -688,7 +643,6 @@ fn readme_example_047_apsidal_period() {
 #[test]
 fn readme_example_048_sun_synchronous_semi_major_axis() {
     // Given the README example sun_synchronous_semi_major_axis, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::j2::sun_synchronous_semi_major_axis;
     println!(
         "{:?}",
@@ -696,9 +650,9 @@ fn readme_example_048_sun_synchronous_semi_major_axis() {
             0.0_f64,
             1.7,
             1.99e-7,
-            398600.4418_f64,
-            1.08263e-3_f64,
-            6378.137_f64
+            398_600.441_8_f64,
+            1.082_63e-3_f64,
+            6_378.137_f64
         )
     );
     assert_eq!(printed(), readme_output(48));
@@ -706,7 +660,6 @@ fn readme_example_048_sun_synchronous_semi_major_axis() {
 #[test]
 fn readme_example_049_stumpff_c2() {
     // Given the README example stumpff_c2, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::stumpff_c2;
     println!("{:?}", stumpff_c2(0.5_f64));
     assert_eq!(printed(), readme_output(49));
@@ -714,7 +667,6 @@ fn readme_example_049_stumpff_c2() {
 #[test]
 fn readme_example_050_stumpff_c3() {
     // Given the README example stumpff_c3, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::stumpff_c3;
     println!("{:?}", stumpff_c3(0.5_f64));
     assert_eq!(printed(), readme_output(50));
@@ -722,7 +674,6 @@ fn readme_example_050_stumpff_c3() {
 #[test]
 fn readme_example_051_add() {
     // Given the README example add, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::vector::add;
     println!("{:?}", add([1.0_f64, 2.0, 3.0], [4.0_f64, 5.0, 6.0]));
     assert_eq!(printed(), readme_output(51));
@@ -730,7 +681,6 @@ fn readme_example_051_add() {
 #[test]
 fn readme_example_052_sub() {
     // Given the README example sub, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::vector::sub;
     println!("{:?}", sub([1.0_f64, 2.0, 3.0], [4.0_f64, 5.0, 6.0]));
     assert_eq!(printed(), readme_output(52));
@@ -738,7 +688,6 @@ fn readme_example_052_sub() {
 #[test]
 fn readme_example_053_scale() {
     // Given the README example scale, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::vector::scale;
     println!("{:?}", scale(2.0_f64, [1.0_f64, 2.0, 3.0]));
     assert_eq!(printed(), readme_output(53));
@@ -746,7 +695,6 @@ fn readme_example_053_scale() {
 #[test]
 fn readme_example_054_dot() {
     // Given the README example dot, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::vector::dot;
     println!("{:?}", dot([1.0_f64, 2.0, 3.0], [4.0_f64, 5.0, 6.0]));
     assert_eq!(printed(), readme_output(54));
@@ -754,7 +702,6 @@ fn readme_example_054_dot() {
 #[test]
 fn readme_example_055_cross() {
     // Given the README example cross, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::vector::cross;
     println!("{:?}", cross([1.0_f64, 2.0, 3.0], [4.0_f64, 5.0, 6.0]));
     assert_eq!(printed(), readme_output(55));
@@ -762,7 +709,6 @@ fn readme_example_055_cross() {
 #[test]
 fn readme_example_056_norm() {
     // Given the README example norm, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::vector::norm;
     println!("{:?}", norm([1.0_f64, 2.0, 3.0]));
     assert_eq!(printed(), readme_output(56));
@@ -770,7 +716,6 @@ fn readme_example_056_norm() {
 #[test]
 fn readme_example_057_to_f64() {
     // Given the README example to_f64, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::to_f64(1.5_f32));
     assert_eq!(printed(), readme_output(57));
@@ -778,7 +723,6 @@ fn readme_example_057_to_f64() {
 #[test]
 fn readme_example_058_abs() {
     // Given the README example abs, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::abs(-2.5_f64));
     assert_eq!(printed(), readme_output(58));
@@ -786,7 +730,6 @@ fn readme_example_058_abs() {
 #[test]
 fn readme_example_059_min() {
     // Given the README example min, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::min(1.0_f64, 2.0));
     assert_eq!(printed(), readme_output(59));
@@ -794,7 +737,6 @@ fn readme_example_059_min() {
 #[test]
 fn readme_example_060_max() {
     // Given the README example max, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::max(1.0_f64, 2.0));
     assert_eq!(printed(), readme_output(60));
@@ -802,7 +744,6 @@ fn readme_example_060_max() {
 #[test]
 fn readme_example_061_copysign() {
     // Given the README example copysign, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::copysign(3.0_f64, -1.0));
     assert_eq!(printed(), readme_output(61));
@@ -810,7 +751,6 @@ fn readme_example_061_copysign() {
 #[test]
 fn readme_example_062_round() {
     // Given the README example round, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::round(2.5_f64));
     assert_eq!(printed(), readme_output(62));
@@ -818,7 +758,6 @@ fn readme_example_062_round() {
 #[test]
 fn readme_example_063_sqrt() {
     // Given the README example sqrt, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::sqrt(2.0_f64));
     assert_eq!(printed(), readme_output(63));
@@ -826,7 +765,6 @@ fn readme_example_063_sqrt() {
 #[test]
 fn readme_example_064_cbrt() {
     // Given the README example cbrt, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::cbrt(27.0_f64));
     assert_eq!(printed(), readme_output(64));
@@ -834,7 +772,6 @@ fn readme_example_064_cbrt() {
 #[test]
 fn readme_example_065_hypot() {
     // Given the README example hypot, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::hypot(3.0_f64, 4.0));
     assert_eq!(printed(), readme_output(65));
@@ -842,7 +779,6 @@ fn readme_example_065_hypot() {
 #[test]
 fn readme_example_066_exp() {
     // Given the README example exp, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::exp(1.0_f64));
     assert_eq!(printed(), readme_output(66));
@@ -850,7 +786,6 @@ fn readme_example_066_exp() {
 #[test]
 fn readme_example_067_exp_m1() {
     // Given the README example exp_m1, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::exp_m1(1.0e-3_f64));
     assert_eq!(printed(), readme_output(67));
@@ -858,7 +793,6 @@ fn readme_example_067_exp_m1() {
 #[test]
 fn readme_example_068_ln() {
     // Given the README example ln, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::ln(10.0_f64));
     assert_eq!(printed(), readme_output(68));
@@ -866,7 +800,6 @@ fn readme_example_068_ln() {
 #[test]
 fn readme_example_069_ln_1p() {
     // Given the README example ln_1p, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::ln_1p(1.0e-3_f64));
     assert_eq!(printed(), readme_output(69));
@@ -874,7 +807,6 @@ fn readme_example_069_ln_1p() {
 #[test]
 fn readme_example_070_sin() {
     // Given the README example sin, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::sin(1.0_f64));
     assert_eq!(printed(), readme_output(70));
@@ -882,7 +814,6 @@ fn readme_example_070_sin() {
 #[test]
 fn readme_example_071_cos() {
     // Given the README example cos, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::cos(1.0_f64));
     assert_eq!(printed(), readme_output(71));
@@ -890,7 +821,6 @@ fn readme_example_071_cos() {
 #[test]
 fn readme_example_072_tan() {
     // Given the README example tan, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::tan(1.0_f64));
     assert_eq!(printed(), readme_output(72));
@@ -898,7 +828,6 @@ fn readme_example_072_tan() {
 #[test]
 fn readme_example_073_asin() {
     // Given the README example asin, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::asin(0.5_f64));
     assert_eq!(printed(), readme_output(73));
@@ -906,7 +835,6 @@ fn readme_example_073_asin() {
 #[test]
 fn readme_example_074_acos() {
     // Given the README example acos, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::acos(0.5_f64));
     assert_eq!(printed(), readme_output(74));
@@ -914,7 +842,6 @@ fn readme_example_074_acos() {
 #[test]
 fn readme_example_075_atan() {
     // Given the README example atan, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::atan(1.0_f64));
     assert_eq!(printed(), readme_output(75));
@@ -922,7 +849,6 @@ fn readme_example_075_atan() {
 #[test]
 fn readme_example_076_atan2() {
     // Given the README example atan2, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::atan2(1.0_f64, 2.0));
     assert_eq!(printed(), readme_output(76));
@@ -930,7 +856,6 @@ fn readme_example_076_atan2() {
 #[test]
 fn readme_example_077_sinh() {
     // Given the README example sinh, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::sinh(1.0_f64));
     assert_eq!(printed(), readme_output(77));
@@ -938,7 +863,6 @@ fn readme_example_077_sinh() {
 #[test]
 fn readme_example_078_cosh() {
     // Given the README example cosh, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::cosh(1.0_f64));
     assert_eq!(printed(), readme_output(78));
@@ -946,7 +870,6 @@ fn readme_example_078_cosh() {
 #[test]
 fn readme_example_079_tanh() {
     // Given the README example tanh, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::tanh(1.0_f64));
     assert_eq!(printed(), readme_output(79));
@@ -954,7 +877,6 @@ fn readme_example_079_tanh() {
 #[test]
 fn readme_example_080_asinh() {
     // Given the README example asinh, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::asinh(1.0_f64));
     assert_eq!(printed(), readme_output(80));
@@ -962,7 +884,6 @@ fn readme_example_080_asinh() {
 #[test]
 fn readme_example_081_atanh() {
     // Given the README example atanh, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::atanh(0.5_f64));
     assert_eq!(printed(), readme_output(81));
@@ -970,7 +891,6 @@ fn readme_example_081_atanh() {
 #[test]
 fn readme_example_082_is_nan() {
     // Given the README example is_nan, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::is_nan(f64::NAN));
     assert_eq!(printed(), readme_output(82));
@@ -978,7 +898,6 @@ fn readme_example_082_is_nan() {
 #[test]
 fn readme_example_083_is_finite() {
     // Given the README example is_finite, when it runs, then it prints the block after it.
-    let _ = printed();
     use ricemath_orbit::Float;
     println!("{:?}", Float::is_finite(1.0_f64));
     assert_eq!(printed(), readme_output(83));

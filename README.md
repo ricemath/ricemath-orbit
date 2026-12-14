@@ -545,7 +545,7 @@ pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, 
 use ricemath_orbit::kepler::time_of_flight;
 println!(
     "{:?}",
-    time_of_flight(7000.0_f64, 0.01, 0.0, 1.0, 398600.4418_f64)
+    time_of_flight(7000.0_f64, 0.01, 0.0, 1.0, 398_600.441_8_f64)
 );
 ```
 
@@ -585,7 +585,7 @@ pub fn true_at_time<T: Float>(p: T, e: T, nu0: T, dt: T, mu: T) -> Result<T, Err
 use ricemath_orbit::kepler::true_at_time;
 println!(
     "{:?}",
-    true_at_time(7000.0_f64, 0.01, 0.0, 600.0, 398600.4418_f64)
+    true_at_time(7000.0_f64, 0.01, 0.0, 600.0, 398_600.441_8_f64)
 );
 ```
 
@@ -625,7 +625,7 @@ pub fn universal_anomaly<T: Float>(r0: T, rv0: T, alpha: T, dt: T, mu: T) -> Res
 use ricemath_orbit::universal_anomaly;
 println!(
     "{:?}",
-    universal_anomaly(7000.0_f64, 0.0, 1.0 / 7000.0, 600.0, 398600.4418_f64)
+    universal_anomaly(7000.0_f64, 0.0, 1.0 / 7000.0, 600.0, 398_600.441_8_f64)
 );
 ```
 
@@ -672,7 +672,7 @@ let state = State {
     r: [7000.0_f64, 0.0, 0.0],
     v: [0.0, 7.5, 1.0],
 };
-println!("{:?}", propagate(state, 600.0, 398600.4418_f64));
+println!("{:?}", propagate(state, 600.0, 398_600.441_8_f64));
 ```
 
 ```text
@@ -734,9 +734,9 @@ println!(
     propagate_j2_secular(
         elements,
         600.0,
-        398600.4418_f64,
-        1.08263e-3_f64,
-        6378.137_f64
+        398_600.441_8_f64,
+        1.082_63e-3_f64,
+        6_378.137_f64
     )
 );
 ```
@@ -780,7 +780,7 @@ let elements = Classical {
     argp: 1.0,
     nu: 0.3,
 };
-println!("{:?}", classical_to_state(elements, 398600.4418_f64));
+println!("{:?}", classical_to_state(elements, 398_600.441_8_f64));
 ```
 
 ```text
@@ -818,7 +818,7 @@ let state = State {
     r: [7000.0_f64, 0.0, 0.0],
     v: [0.0, 7.5, 1.0],
 };
-println!("{:?}", state_to_classical(state, 398600.4418_f64));
+println!("{:?}", state_to_classical(state, 398_600.441_8_f64));
 ```
 
 ```text
@@ -871,7 +871,7 @@ let elements = Equinoctial {
     k: 0.05,
     l: 0.3,
 };
-println!("{:?}", equinoctial_to_state(elements, 398600.4418_f64));
+println!("{:?}", equinoctial_to_state(elements, 398_600.441_8_f64));
 ```
 
 ```text
@@ -909,7 +909,7 @@ let state = State {
     r: [7000.0_f64, 0.0, 0.0],
     v: [0.0, 7.5, 1.0],
 };
-println!("{:?}", state_to_equinoctial(state, 398600.4418_f64));
+println!("{:?}", state_to_equinoctial(state, 398_600.441_8_f64));
 ```
 
 ```text
@@ -1045,7 +1045,7 @@ let elements = Classical {
     argp: 1.0,
     nu: 0.3,
 };
-println!("{:?}", classical_to_delaunay(elements, 398600.4418_f64));
+println!("{:?}", classical_to_delaunay(elements, 398_600.441_8_f64));
 ```
 
 ```text
@@ -1082,14 +1082,14 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
 ```rust
 use ricemath_orbit::classical::{Delaunay, delaunay_to_classical};
 let d = Delaunay {
-    big_l: 52821.0_f64,
-    big_g: 52800.0,
-    big_h: 32000.0,
+    big_l: 52_821.0_f64,
+    big_g: 52_800.0,
+    big_h: 32_000.0,
     l: 0.3,
     g: 1.0,
     h: 0.5,
 };
-println!("{:?}", delaunay_to_classical(d, 398600.4418_f64));
+println!("{:?}", delaunay_to_classical(d, 398_600.441_8_f64));
 ```
 
 ```text
@@ -1196,7 +1196,7 @@ pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error>
 use ricemath_orbit::classical::speed_at_true;
 println!(
     "{:?}",
-    speed_at_true(7000.0_f64, 0.01, 0.3, 398600.4418_f64)
+    speed_at_true(7000.0_f64, 0.01, 0.3, 398_600.441_8_f64)
 );
 ```
 
@@ -1386,7 +1386,7 @@ let r1 = [7000.0_f64, 0.0, 0.0];
 let r2 = [0.0, 7500.0, 0.0];
 println!(
     "{:?}",
-    lambert(r1, r2, 2000.0, 398600.4418_f64, Direction::Prograde)
+    lambert(r1, r2, 2000.0, 398_600.441_8_f64, Direction::Prograde)
 );
 ```
 
@@ -1434,8 +1434,8 @@ println!(
     lambert_multi(
         r1,
         r2,
-        12000.0,
-        398600.4418_f64,
+        12_000.0,
+        398_600.441_8_f64,
         Direction::Prograde,
         1,
         true
@@ -1481,7 +1481,7 @@ let r1 = [7000.0_f64, 0.0, 0.0];
 let r2 = [0.0, 7500.0, 0.0];
 println!(
     "{:?}",
-    lambert_min_energy(r1, r2, 398600.4418_f64, Direction::Prograde)
+    lambert_min_energy(r1, r2, 398_600.441_8_f64, Direction::Prograde)
 );
 ```
 
@@ -1523,7 +1523,7 @@ let r1 = [7000.0_f64, 0.0, 0.0];
 let r2 = [0.0, 7500.0, 0.0];
 println!(
     "{:?}",
-    lambert_parabolic_time(r1, r2, 398600.4418_f64, Direction::Prograde)
+    lambert_parabolic_time(r1, r2, 398_600.441_8_f64, Direction::Prograde)
 );
 ```
 
@@ -1567,7 +1567,7 @@ pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error>
 
 ```rust
 use ricemath_orbit::hohmann;
-println!("{:?}", hohmann(7000.0_f64, 42164.0, 398600.4418_f64));
+println!("{:?}", hohmann(7000.0_f64, 42_164.0, 398_600.441_8_f64));
 ```
 
 ```text
@@ -1614,7 +1614,7 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
 use ricemath_orbit::bielliptic;
 println!(
     "{:?}",
-    bielliptic(7000.0_f64, 100000.0, 42164.0, 398600.4418_f64)
+    bielliptic(7000.0_f64, 100_000.0, 42_164.0, 398_600.441_8_f64)
 );
 ```
 
@@ -1719,7 +1719,10 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error>
 
 ```rust
 use ricemath_orbit::maneuver::departure_delta_v;
-println!("{:?}", departure_delta_v(7000.0_f64, 3.0, 398600.4418_f64));
+println!(
+    "{:?}",
+    departure_delta_v(7000.0_f64, 3.0, 398_600.441_8_f64)
+);
 ```
 
 ```text
@@ -1755,7 +1758,7 @@ pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>,
 
 ```rust
 use ricemath_orbit::maneuver::phasing;
-println!("{:?}", phasing(42164.0_f64, 0.1, 2, 398600.4418_f64));
+println!("{:?}", phasing(42_164.0_f64, 0.1, 2, 398_600.441_8_f64));
 ```
 
 ```text
@@ -1792,7 +1795,7 @@ pub fn rendezvous_phase_angle<T: Float>(r1: T, r2: T, mu: T) -> Result<T, Error>
 use ricemath_orbit::maneuver::rendezvous_phase_angle;
 println!(
     "{:?}",
-    rendezvous_phase_angle(7000.0_f64, 42164.0, 398600.4418_f64)
+    rendezvous_phase_angle(7000.0_f64, 42_164.0, 398_600.441_8_f64)
 );
 ```
 
@@ -1845,9 +1848,9 @@ println!(
         7000.0_f64,
         0.01,
         0.9,
-        398600.4418_f64,
-        1.08263e-3_f64,
-        6378.137_f64
+        398_600.441_8_f64,
+        1.082_63e-3_f64,
+        6_378.137_f64
     )
 );
 ```
@@ -1893,9 +1896,9 @@ println!(
         7000.0_f64,
         0.0,
         1.99e-7,
-        398600.4418_f64,
-        1.08263e-3_f64,
-        6378.137_f64
+        398_600.441_8_f64,
+        1.082_63e-3_f64,
+        6_378.137_f64
     )
 );
 ```
@@ -1941,9 +1944,9 @@ println!(
         7000.0_f64,
         0.01,
         0.9,
-        398600.4418_f64,
-        1.08263e-3_f64,
-        6378.137_f64
+        398_600.441_8_f64,
+        1.082_63e-3_f64,
+        6_378.137_f64
     )
 );
 ```
@@ -1989,9 +1992,9 @@ println!(
         7000.0_f64,
         0.01,
         0.9,
-        398600.4418_f64,
-        1.08263e-3_f64,
-        6378.137_f64
+        398_600.441_8_f64,
+        1.082_63e-3_f64,
+        6_378.137_f64
     )
 );
 ```
@@ -2037,9 +2040,9 @@ println!(
         0.0_f64,
         1.7,
         1.99e-7,
-        398600.4418_f64,
-        1.08263e-3_f64,
-        6378.137_f64
+        398_600.441_8_f64,
+        1.082_63e-3_f64,
+        6_378.137_f64
     )
 );
 ```
