@@ -70,26 +70,24 @@ SKIP: {
     my $data      = $meta->as_struct();
     my $validator = CPAN::Meta::Validator->new($data);
     ok( $validator->is_valid(), 'META.json validates' );
-    is( $data->{'meta-spec'}{version}, 2, 'meta-spec version 2' );
-    is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
+    is( $data->{'meta-spec'}{version},  2, 'meta-spec version 2' );
+    is( $data->{author},                ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
     my %licenses = map { $_ => 1 } @{ $data->{license} };
     is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license metadata' );
-    is( $data->{resources},
-        {   homepage   => 'https://github.com/ricemath/ricemath-orbit/blob/HEAD/docs/perl.md',
-            repository => {
-                type => 'git',
-                url  => 'https://github.com/ricemath/ricemath-orbit.git',
-                web  => 'https://github.com/ricemath/ricemath-orbit',
-            },
-            bugtracker => { web => 'https://github.com/ricemath/ricemath-orbit/issues' },
-        },
-        'release resource links'
-    );
-    my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
-    is( [ map { File::Spec->abs2rel( $_, $copy ) } @tarballs ],
-        ['Math-RiceMath-Orbit-v0.1.1.tar.gz'],
-        'make dist wrote the versioned tarball'
-    );
+    my $url = 'https://github.com/ricemath/ricemath-orbit';
+    is( $data->{resources}{homepage}, "$url/blob/HEAD/docs/perl.md", 'homepage' );
+    is( $data->{resources}{repository},
+        { type => 'git', url => "$url.git", web => $url }, 'repository' );
+    is( $data->{resources}{bugtracker}{web}, "$url/issues", 'bugtracker' );
+
+    # Given the tarball outside the repository, when tested, then its tests pass.
+    my $unpack = tempdir( 'ricemath-perl-test-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
+    chdir $unpack                      or croak "Cannot enter $unpack: $!";
+    $archive->extract()                or croak 'Cannot extract distribution';
+    chdir 'Math-RiceMath-Orbit-v0.1.1' or croak "Cannot enter distribution: $!";
+    local $ENV{RICEMATH_ORBIT_RESULTS} = undef;
+    is( system( $^X, 'Makefile.PL' ), 0, 'standalone configuration' );
+    is( system('make test'),          0, 'standalone tests' );
     chdir $here or croak "Cannot return to $here: $!";
 }
 
