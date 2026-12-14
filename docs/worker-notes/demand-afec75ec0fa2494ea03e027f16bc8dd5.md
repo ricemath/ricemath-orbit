@@ -35,3 +35,4 @@ Final gate rerun uses writable cache and runtime directories; the only repositor
 Final rerun continues through cached Rust tests; no prerequisite timeout has recurred in any run.
 Final rerun passed core/no_std/C checks and Go lint; Go standalone and language binding checks continue.
 Final rerun passed standalone Go, WebAssembly, and 11,327 Python tests again; awaiting Perl and final platform checks.
+Installed wheel tests passed again; remaining pyo3 build is finishing before Perl and add-in checks.
