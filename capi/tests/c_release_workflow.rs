@@ -7,8 +7,8 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn read(rel: &str) -> String {
-    fs::read_to_string(root().join(rel)).unwrap()
+fn read(rel: &str) -> std::io::Result<String> {
+    fs::read_to_string(root().join(rel))
 }
 
 fn check_workflow(text: &str) -> Result<(), String> {
@@ -50,13 +50,14 @@ fn check_workflow(text: &str) -> Result<(), String> {
 }
 
 #[test]
-fn workflow_is_valid() {
-    check_workflow(&read(".github/workflows/c-release.yml")).unwrap();
+fn workflow_is_valid() -> Result<(), Box<dyn std::error::Error>> {
+    check_workflow(&read(".github/workflows/c-release.yml")?)?;
+    Ok(())
 }
 
 #[test]
-fn macos_targets_use_supported_native_runners() {
-    let text = read(".github/workflows/c-release.yml");
+fn macos_targets_use_supported_native_runners() -> std::io::Result<()> {
+    let text = read(".github/workflows/c-release.yml")?;
     for (target, runner) in [
         ("x86_64-apple-darwin", "macos-15-intel"),
         ("aarch64-apple-darwin", "macos-15"),
@@ -66,29 +67,33 @@ fn macos_targets_use_supported_native_runners() {
             "{target} must build on its supported native runner {runner}"
         );
     }
+    Ok(())
 }
 
 #[test]
-fn workflow_check_fails_when_release_is_not_gated() {
-    let text = read(".github/workflows/c-release.yml").replace(
+fn workflow_check_fails_when_release_is_not_gated() -> std::io::Result<()> {
+    let text = read(".github/workflows/c-release.yml")?.replace(
         "github.event_name == 'push'",
         "github.event_name == 'workflow_dispatch'",
     );
     assert!(check_workflow(&text).is_err());
+    Ok(())
 }
 
 #[test]
-fn workflow_check_fails_when_pin_removed() {
-    let text = read(".github/workflows/c-release.yml")
+fn workflow_check_fails_when_pin_removed() -> std::io::Result<()> {
+    let text = read(".github/workflows/c-release.yml")?
         .replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7");
     assert!(check_workflow(&text).is_err());
+    Ok(())
 }
 
 #[test]
-fn docs_list_prebuilt_archives() {
-    let doc = read("docs/c-api.md");
+fn docs_list_prebuilt_archives() -> std::io::Result<()> {
+    let doc = read("docs/c-api.md")?;
     assert!(doc.contains("## Prebuilt archives"));
     assert!(doc.contains("https://github.com/ricemath/ricemath-orbit/releases"));
     assert!(doc.contains("ricemath-orbit-capi-<version>-<target>"));
     assert!(doc.contains("sha256sum -c SHA256SUMS.txt"));
+    Ok(())
 }
