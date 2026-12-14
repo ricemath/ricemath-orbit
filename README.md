@@ -561,7 +561,7 @@ pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, 
 
 ```rust
 use ricemath_orbit::kepler::time_of_flight;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = time_of_flight(7200.0_f64, 0.1, 0.0, 1.0, mu)?;
 println!("{result:?}");
 ```
@@ -602,7 +602,7 @@ pub fn true_at_time<T: Float>(p: T, e: T, nu0: T, dt: T, mu: T) -> Result<T, Err
 
 ```rust
 use ricemath_orbit::kepler::true_at_time;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = true_at_time(7200.0_f64, 0.1, 0.0, 600.0, mu)?;
 println!("{result:?}");
 ```
@@ -643,7 +643,7 @@ pub fn universal_anomaly<T: Float>(r0: T, rv0: T, alpha: T, dt: T, mu: T) -> Res
 
 ```rust
 use ricemath_orbit::propagate::universal_anomaly;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let r0 = 7000.0_f64;
 let alpha = 2.0 / r0 - 7.5 * 7.5 / mu;
 let result = universal_anomaly(r0, 0.0, alpha, 600.0, mu)?;
@@ -690,10 +690,13 @@ The struct or enum `State` first appears here. Its fields:
 - **Example:**
 
 ```rust
-use ricemath_orbit::propagate::propagate;
 use ricemath_orbit::State;
-let state = State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
-let mu = 398_600.4418_f64;
+use ricemath_orbit::propagate::propagate;
+let state = State {
+    r: [7000.0_f64, 0.0, 0.0],
+    v: [0.0, 7.5, 0.0],
+};
+let mu = 398_600.441_8_f64;
 let result = propagate(state, 600.0, mu)?;
 println!("{result:?}");
 ```
@@ -744,10 +747,17 @@ The struct or enum `Classical` first appears here. Its fields:
 - **Example:**
 
 ```rust
-use ricemath_orbit::propagate::propagate_j2_secular;
 use ricemath_orbit::Classical;
-let elements = Classical { p: 7200.0_f64, e: 0.1, i: 0.9, raan: 1.0, argp: 0.5, nu: 0.3 };
-let mu = 398_600.4418_f64;
+use ricemath_orbit::propagate::propagate_j2_secular;
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
+let mu = 398_600.441_8_f64;
 let j2 = 1.08263e-3_f64;
 let r_eq = 6378.137_f64;
 let result = propagate_j2_secular(elements, 3600.0, mu, j2, r_eq)?;
@@ -786,10 +796,17 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
 - **Example:**
 
 ```rust
-use ricemath_orbit::classical::classical_to_state;
 use ricemath_orbit::Classical;
-let elements = Classical { p: 7200.0_f64, e: 0.1, i: 0.9, raan: 1.0, argp: 0.5, nu: 0.3 };
-let mu = 398_600.4418_f64;
+use ricemath_orbit::classical::classical_to_state;
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
+let mu = 398_600.441_8_f64;
 let result = classical_to_state(elements, mu)?;
 println!("{result:?}");
 ```
@@ -826,10 +843,13 @@ pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<
 - **Example:**
 
 ```rust
-use ricemath_orbit::classical::state_to_classical;
 use ricemath_orbit::State;
-let state = State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
-let mu = 398_600.4418_f64;
+use ricemath_orbit::classical::state_to_classical;
+let state = State {
+    r: [7000.0_f64, 0.0, 0.0],
+    v: [0.0, 7.5, 0.0],
+};
+let mu = 398_600.441_8_f64;
 let result = state_to_classical(state, mu)?;
 println!("{result:?}");
 ```
@@ -877,10 +897,17 @@ The struct or enum `Equinoctial` first appears here. Its fields:
 - **Example:**
 
 ```rust
-use ricemath_orbit::equinoctial::equinoctial_to_state;
 use ricemath_orbit::Equinoctial;
-let elements = Equinoctial { p: 7200.0_f64, f: 0.05, g: 0.02, h: 0.1, k: 0.05, l: 1.0 };
-let mu = 398_600.4418_f64;
+use ricemath_orbit::equinoctial::equinoctial_to_state;
+let elements = Equinoctial {
+    p: 7200.0_f64,
+    f: 0.05,
+    g: 0.02,
+    h: 0.1,
+    k: 0.05,
+    l: 1.0,
+};
+let mu = 398_600.441_8_f64;
 let result = equinoctial_to_state(elements, mu)?;
 println!("{result:?}");
 ```
@@ -917,10 +944,13 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
 - **Example:**
 
 ```rust
-use ricemath_orbit::equinoctial::state_to_equinoctial;
 use ricemath_orbit::State;
-let state = State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
-let mu = 398_600.4418_f64;
+use ricemath_orbit::equinoctial::state_to_equinoctial;
+let state = State {
+    r: [7000.0_f64, 0.0, 0.0],
+    v: [0.0, 7.5, 0.0],
+};
+let mu = 398_600.441_8_f64;
 let result = state_to_equinoctial(state, mu)?;
 println!("{result:?}");
 ```
@@ -956,9 +986,16 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
 - **Example:**
 
 ```rust
-use ricemath_orbit::equinoctial::classical_to_equinoctial;
 use ricemath_orbit::Classical;
-let elements = Classical { p: 7200.0_f64, e: 0.1, i: 0.9, raan: 1.0, argp: 0.5, nu: 0.3 };
+use ricemath_orbit::equinoctial::classical_to_equinoctial;
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
 let result = classical_to_equinoctial(elements)?;
 println!("{result:?}");
 ```
@@ -994,9 +1031,16 @@ pub fn equinoctial_to_classical<T: Float>(elements: Equinoctial<T>) -> Result<Cl
 - **Example:**
 
 ```rust
-use ricemath_orbit::equinoctial::equinoctial_to_classical;
 use ricemath_orbit::Equinoctial;
-let elements = Equinoctial { p: 7200.0_f64, f: 0.05, g: 0.02, h: 0.1, k: 0.05, l: 1.0 };
+use ricemath_orbit::equinoctial::equinoctial_to_classical;
+let elements = Equinoctial {
+    p: 7200.0_f64,
+    f: 0.05,
+    g: 0.02,
+    h: 0.1,
+    k: 0.05,
+    l: 1.0,
+};
 let result = equinoctial_to_classical(elements)?;
 println!("{result:?}");
 ```
@@ -1044,10 +1088,17 @@ The struct or enum `Delaunay` first appears here. Its fields:
 - **Example:**
 
 ```rust
-use ricemath_orbit::classical::classical_to_delaunay;
 use ricemath_orbit::Classical;
-let elements = Classical { p: 7200.0_f64, e: 0.1, i: 0.9, raan: 1.0, argp: 0.5, nu: 0.3 };
-let mu = 398_600.4418_f64;
+use ricemath_orbit::classical::classical_to_delaunay;
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
+let mu = 398_600.441_8_f64;
 let result = classical_to_delaunay(elements, mu)?;
 println!("{result:?}");
 ```
@@ -1086,10 +1137,17 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
 - **Example:**
 
 ```rust
-use ricemath_orbit::classical::{delaunay_to_classical, classical_to_delaunay};
 use ricemath_orbit::Classical;
-let elements = Classical { p: 7200.0_f64, e: 0.1, i: 0.9, raan: 1.0, argp: 0.5, nu: 0.3 };
-let mu = 398_600.4418_f64;
+use ricemath_orbit::classical::{classical_to_delaunay, delaunay_to_classical};
+let elements = Classical {
+    p: 7200.0_f64,
+    e: 0.1,
+    i: 0.9,
+    raan: 1.0,
+    argp: 0.5,
+    nu: 0.3,
+};
+let mu = 398_600.441_8_f64;
 let delaunay = classical_to_delaunay(elements, mu)?;
 let result = delaunay_to_classical(delaunay, mu)?;
 println!("{result:?}");
@@ -1205,7 +1263,7 @@ pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error>
 
 ```rust
 use ricemath_orbit::classical::speed_at_true;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = speed_at_true(7200.0_f64, 0.1, 0.3, mu)?;
 println!("{result:?}");
 ```
@@ -1405,11 +1463,11 @@ The struct or enum `Lambert` first appears here. Its fields:
 - **Example:**
 
 ```rust
-use ricemath_orbit::lambert::lambert;
 use ricemath_orbit::Direction;
+use ricemath_orbit::lambert::lambert;
 let r1 = [7000.0_f64, 0.0, 0.0];
 let r2 = [0.0, 8000.0, 0.0];
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = lambert(r1, r2, 2000.0, mu, Direction::Prograde)?;
 println!("{result:?}");
 ```
@@ -1451,11 +1509,11 @@ pub fn lambert_multi<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T, direction:
 - **Example:**
 
 ```rust
-use ricemath_orbit::lambert::lambert_multi;
 use ricemath_orbit::Direction;
+use ricemath_orbit::lambert::lambert_multi;
 let r1 = [7000.0_f64, 0.0, 0.0];
 let r2 = [0.0, 8000.0, 0.0];
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = lambert_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
 println!("{result:?}");
 ```
@@ -1494,11 +1552,11 @@ pub fn lambert_min_energy<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Di
 - **Example:**
 
 ```rust
-use ricemath_orbit::lambert::lambert_min_energy;
 use ricemath_orbit::Direction;
+use ricemath_orbit::lambert::lambert_min_energy;
 let r1 = [7000.0_f64, 0.0, 0.0];
 let r2 = [0.0, 8000.0, 0.0];
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = lambert_min_energy(r1, r2, mu, Direction::Prograde)?;
 println!("{result:?}");
 ```
@@ -1537,11 +1595,11 @@ pub fn lambert_parabolic_time<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction
 - **Example:**
 
 ```rust
-use ricemath_orbit::lambert::lambert_parabolic_time;
 use ricemath_orbit::Direction;
+use ricemath_orbit::lambert::lambert_parabolic_time;
 let r1 = [7000.0_f64, 0.0, 0.0];
 let r2 = [0.0, 8000.0, 0.0];
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = lambert_parabolic_time(r1, r2, mu, Direction::Prograde)?;
 println!("{result:?}");
 ```
@@ -1588,7 +1646,7 @@ The struct or enum `Hohmann` first appears here. Its fields:
 
 ```rust
 use ricemath_orbit::maneuver::hohmann;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = hohmann(6678.0_f64, 42_164.0, mu)?;
 println!("{result:?}");
 ```
@@ -1637,7 +1695,7 @@ The struct or enum `BiElliptic` first appears here. Its fields:
 
 ```rust
 use ricemath_orbit::maneuver::bielliptic;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = bielliptic(6678.0_f64, 100_000.0, 42_164.0, mu)?;
 println!("{result:?}");
 ```
@@ -1751,7 +1809,7 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error>
 
 ```rust
 use ricemath_orbit::maneuver::departure_delta_v;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = departure_delta_v(6678.0_f64, 3.0, mu)?;
 println!("{result:?}");
 ```
@@ -1791,7 +1849,7 @@ pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>,
 
 ```rust
 use ricemath_orbit::maneuver::phasing;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = phasing(42_164.0_f64, 0.1, 1, mu)?;
 println!("{result:?}");
 ```
@@ -1830,7 +1888,7 @@ pub fn rendezvous_phase_angle<T: Float>(r1: T, r2: T, mu: T) -> Result<T, Error>
 
 ```rust
 use ricemath_orbit::maneuver::rendezvous_phase_angle;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let result = rendezvous_phase_angle(6678.0_f64, 42_164.0, mu)?;
 println!("{result:?}");
 ```
@@ -1880,7 +1938,7 @@ The struct or enum `J2Rates` first appears here. Its fields:
 
 ```rust
 use ricemath_orbit::j2::j2_rates;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let j2 = 1.08263e-3_f64;
 let r_eq = 6378.137_f64;
 let result = j2_rates(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
@@ -1924,7 +1982,7 @@ pub fn sun_synchronous_inclination<T: Float>(a: T, e: T, raan_dot: T, mu: T, j2:
 
 ```rust
 use ricemath_orbit::j2::sun_synchronous_inclination;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let j2 = 1.08263e-3_f64;
 let r_eq = 6378.137_f64;
 let result = sun_synchronous_inclination(7000.0_f64, 0.01, 1.991e-7, mu, j2, r_eq)?;
@@ -1968,7 +2026,7 @@ pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result
 
 ```rust
 use ricemath_orbit::j2::nodal_period;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let j2 = 1.08263e-3_f64;
 let r_eq = 6378.137_f64;
 let result = nodal_period(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
@@ -2012,7 +2070,7 @@ pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Resu
 
 ```rust
 use ricemath_orbit::j2::apsidal_period;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let j2 = 1.08263e-3_f64;
 let r_eq = 6378.137_f64;
 let result = apsidal_period(7000.0_f64, 0.01, 1.7, mu, j2, r_eq)?;
@@ -2056,7 +2114,7 @@ pub fn sun_synchronous_semi_major_axis<T: Float>(e: T, i: T, raan_dot: T, mu: T,
 
 ```rust
 use ricemath_orbit::j2::sun_synchronous_semi_major_axis;
-let mu = 398_600.4418_f64;
+let mu = 398_600.441_8_f64;
 let j2 = 1.08263e-3_f64;
 let r_eq = 6378.137_f64;
 let result = sun_synchronous_semi_major_axis(0.01_f64, 1.7, 1.991e-7, mu, j2, r_eq)?;
