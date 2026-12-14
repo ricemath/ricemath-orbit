@@ -39,9 +39,9 @@ package body Ricemath_Orbit_Tests is
 
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
-      AUnit.Test_Cases.Register_Routine (T, Test_Version'Access, "Version");
-      AUnit.Test_Cases.Register_Routine (T, Test_Error_Texts'Access, "Error texts");
-      AUnit.Test_Cases.Register_Routine (T, Test_Types'Access, "Types, Float and Long_Float");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Version'Access, "Version");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Error_Texts'Access, "Error texts");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Types'Access, "Types, Float and Long_Float");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
