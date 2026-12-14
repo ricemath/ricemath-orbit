@@ -414,7 +414,8 @@ fn every_perl_function_has_an_example_that_matches_the_page() {
         outputs.push(actual);
         names.push(name);
     }
-    if let Ok(path) = std::env::var("PERL_PAGE_ACTUAL") {
+    if std::path::Path::new("target").is_dir() {
+        let path = "target/perl-page-actual.txt";
         std::fs::write(path, &actuals).unwrap();
     }
     for ((code, shown), actual) in pairs.iter().zip(&outputs) {
