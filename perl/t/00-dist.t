@@ -26,7 +26,9 @@ close $manifest or croak "Cannot close $manifest_path: $!";
 my $here = getcwd();
 chdir $dist or croak "Cannot enter $dist: $!";
 my @files = grep {
-           !/\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib)\z/xms
+           !/\A(?:META|MYMETA)[.]/xms
+        && !/\AMakefile(?:[.]old)?\z/xms
+        && $_ ne 'pm_to_blib'
         && !m{\Ablib[/\\]}xms
 } keys %{ manifind() };
 chdir $here or croak "Cannot return to $here: $!";

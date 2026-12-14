@@ -40,8 +40,7 @@ sub find_library {
         for my $path (@alien) {
             return $path if defined $path && -f $path;
         }
-        my $path;
-        $path = scan_library( \@names,
+        my $path = scan_library( \@names,
             map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Orbit' ) }
             grep { !ref } @INC );
         return $path if defined $path;
