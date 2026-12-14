@@ -13,6 +13,5 @@ my $transfer = hohmann(7000, 8000, 398600);
 printf "Transfer time: %.3f seconds\n", $transfer->{tof};
 ```
 
-Use consistent units. The example uses kilometres and seconds.
+Use kilometres and seconds in this example.
 Read the [Perl guide](https://github.com/ricemath/ricemath-orbit/blob/HEAD/docs/perl.md).
-The license is MIT OR Apache-2.0. See `LICENSE` for the texts and notice.
