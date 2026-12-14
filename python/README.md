@@ -43,6 +43,20 @@ This program calculates a Hohmann transfer (a two-burn move between two circular
 It also propagates (moves forward in time) a circular orbit by a quarter period, with radius 1 and `mu` = 1.
 
 ```python
+import pyrmathorbit as orbit
+```
+
+See also [Install](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-install.md),
+[Wheels](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-wheels.md) and
+[Python notes](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-notes.md).
+The [Python API document](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python.md) explains how the package loads the calculation library.
+
+## Quick start
+
+This program calculates a Hohmann transfer (a two-burn move between two circular orbits) from a radius of 7000 km to a radius of 42164 km.
+It also propagates (moves forward in time) a circular orbit by a quarter period, with radius 1 and `mu` = 1.
+
+```python
 import math
 
 import pyrmathorbit as orbit
@@ -89,6 +103,9 @@ must be finite, at least 0 and less than 1
 Use one length unit `L` and one time unit `t` for all inputs. For example, use kilometres and seconds.
 Angles are in radians (rad). The package does no unit conversion.
 Each function name below has a section with its call, inputs, result, errors, example and method.
+The Rust float methods are not part of this package.
+
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
 Words to know:
 
@@ -160,14 +177,15 @@ Words to know:
 
 ### `true_from_eccentric`
 
-- **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+**In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+
 - **Call:** `def true_from_eccentric(eccentric_anomaly: float, e: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `eccentric_anomaly` | float | rad | Eccentric anomaly. | any finite value. |
-| `e` | float | none | Eccentricity. | finite in `[0, 1)`. |
+| `eccentric_anomaly` | float | rad | Eccentric anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
 
 - **Result:** True anomaly in rad, with full turns retained.
 - **Errors:**
@@ -191,14 +209,15 @@ print(round(result, 6))
 
 ### `eccentric_from_true`
 
-- **In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+**In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+
 - **Call:** `def eccentric_from_true(true_anomaly: float, e: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `true_anomaly` | float | rad | True anomaly. | any finite value. |
-| `e` | float | none | Eccentricity. | finite in `[0, 1)`. |
+| `true_anomaly` | float | rad | True anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
 
 - **Result:** Eccentric anomaly in rad, with full turns retained.
 - **Errors:**
@@ -222,14 +241,15 @@ print(round(result, 6))
 
 ### `mean_from_eccentric`
 
-- **In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+**In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+
 - **Call:** `def mean_from_eccentric(eccentric_anomaly: float, e: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `eccentric_anomaly` | float | rad | Eccentric anomaly. | any finite value. |
-| `e` | float | none | Eccentricity. | finite in `[0, 1)`. |
+| `eccentric_anomaly` | float | rad | Eccentric anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
 
 - **Result:** Elliptic mean anomaly in rad, with full turns retained.
 - **Errors:**
@@ -253,14 +273,15 @@ print(round(result, 6))
 
 ### `true_from_hyperbolic`
 
-- **In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+**In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+
 - **Call:** `def true_from_hyperbolic(hyperbolic_anomaly: float, e: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `hyperbolic_anomaly` | float | none | Hyperbolic anomaly. | any finite value. |
-| `e` | float | none | Eccentricity. | finite and greater than one. |
+| `hyperbolic_anomaly` | float | none | Hyperbolic anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite and greater than one. |
 
 - **Result:** True anomaly in rad.
 - **Errors:**
@@ -284,14 +305,15 @@ print(round(result, 6))
 
 ### `hyperbolic_from_true`
 
-- **In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+**In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+
 - **Call:** `def hyperbolic_from_true(true_anomaly: float, e: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `true_anomaly` | float | rad | True anomaly; it must lie strictly between the hyperbola's asymptotes. | any finite value. |
-| `e` | float | none | Eccentricity. | finite and greater than one. |
+| `true_anomaly` | float | rad | True anomaly; it must lie strictly between the hyperbola's asymptotes. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite and greater than one. |
 
 - **Result:** Dimensionless hyperbolic anomaly.
 - **Errors:**
@@ -315,14 +337,15 @@ print(round(result, 6))
 
 ### `mean_from_hyperbolic`
 
-- **In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+**In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+
 - **Call:** `def mean_from_hyperbolic(hyperbolic_anomaly: float, e: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `hyperbolic_anomaly` | float | none | Hyperbolic anomaly. | any finite value. |
-| `e` | float | none | Eccentricity. | finite and greater than one. |
+| `hyperbolic_anomaly` | float | none | Hyperbolic anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite and greater than one. |
 
 - **Result:** Dimensionless hyperbolic mean anomaly.
 - **Errors:**
@@ -346,14 +369,15 @@ print(round(result, 6))
 
 ### `eccentric_from_mean`
 
-- **In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+**In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+
 - **Call:** `def eccentric_from_mean(mean_anomaly: float, e: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean_anomaly` | float | rad | Elliptic mean anomaly. | any finite value. |
-| `e` | float | none | Eccentricity. | finite in `[0, 1)`. |
+| `mean_anomaly` | float | rad | Elliptic mean anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
 
 - **Result:** Eccentric anomaly in rad, with full turns retained.
 - **Errors:**
@@ -378,14 +402,15 @@ print(round(result, 6))
 
 ### `hyperbolic_from_mean`
 
-- **In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+**In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+
 - **Call:** `def hyperbolic_from_mean(mean_anomaly: float, e: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean_anomaly` | float | none | Hyperbolic mean anomaly. | any finite value. |
-| `e` | float | none | Eccentricity. | finite and greater than one. |
+| `mean_anomaly` | float | none | Hyperbolic mean anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite and greater than one. |
 
 - **Result:** Dimensionless hyperbolic anomaly.
 - **Errors:**
@@ -410,13 +435,14 @@ print(round(result, 6))
 
 ### `true_from_parabolic_mean`
 
-- **In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+**In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+
 - **Call:** `def true_from_parabolic_mean(mean_anomaly: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean_anomaly` | float | none | Parabolic mean anomaly from Barker's equation. | any finite value. |
+| `mean_anomaly` | float | none | Parabolic mean anomaly from Barker's equation. | Any finite value. |
 
 - **Result:** True anomaly in rad.
 - **Errors:**
@@ -440,13 +466,14 @@ print(round(result, 6))
 
 ### `parabolic_mean_from_true`
 
-- **In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+**In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+
 - **Call:** `def parabolic_mean_from_true(true_anomaly: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `true_anomaly` | float | rad | True anomaly, with magnitude less than mathematical pi. | any finite value. |
+| `true_anomaly` | float | rad | True anomaly, with magnitude less than mathematical pi. | Any finite value. |
 
 - **Result:** Dimensionless parabolic mean anomaly.
 - **Errors:**
@@ -470,14 +497,15 @@ print(round(result, 6))
 
 ### `true_from_mean`
 
-- **In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+**In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+
 - **Call:** `def true_from_mean(mean_anomaly: float, e: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean_anomaly` | float | rad (ellipse); none (hyperbola, parabola) | Mean anomaly. For a hyperbola use the hyperbolic mean anomaly; for a parabola use Barker's mean anomaly. | finite. |
-| `e` | float | none | Eccentricity. | finite and at least zero. |
+| `mean_anomaly` | float | rad (ellipse); none (hyperbola, parabola) | Mean anomaly. For a hyperbola use the hyperbolic mean anomaly; for a parabola use Barker's mean anomaly. | Finite. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
 
 - **Result:** True anomaly in rad; full turns are retained for an ellipse.
 - **Errors:**
@@ -502,16 +530,17 @@ print(round(result, 6))
 
 ### `time_of_flight`
 
-- **In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+**In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+
 - **Call:** `def time_of_flight(p: float, e: float, nu1: float, nu2: float, mu: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | float | L | Semi-latus rectum. | finite and greater than zero. |
-| `e` | float | none | Eccentricity. | finite and at least zero. |
-| `nu1` | float | rad | Starting true anomaly. | any finite value. |
-| `nu2` | float | rad | Ending true anomaly. | any finite value. |
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu1` | float | rad | Starting true anomaly. | Any finite value. |
+| `nu2` | float | rad | Ending true anomaly. | Any finite value. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
 - **Result:** Time in `t`; in `[0, period)` for an ellipse, and signed for an open path.
@@ -536,16 +565,17 @@ print(round(result, 6))
 
 ### `true_at_time`
 
-- **In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+**In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+
 - **Call:** `def true_at_time(p: float, e: float, nu0: float, dt: float, mu: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | float | L | Semi-latus rectum. | finite and greater than zero. |
-| `e` | float | none | Eccentricity. | finite and at least zero. |
-| `nu0` | float | rad | Starting true anomaly. | any finite value. |
-| `dt` | float | t | Time step. | finite, with either sign or zero. |
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu0` | float | rad | Starting true anomaly. | Any finite value. |
+| `dt` | float | t | Time step. | Finite, with either sign or zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
 - **Result:** True anomaly in `(-pi, pi]` rad.
@@ -571,16 +601,17 @@ print(round(result, 6))
 
 ### `universal_anomaly`
 
-- **In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+**In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+
 - **Call:** `def universal_anomaly(r0: float, rv0: float, alpha: float, dt: float, mu: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `r0` | float | L | Starting radius. | finite and greater than zero. |
-| `rv0` | float | L^2/t | Starting position dot velocity. | any finite value. |
-| `alpha` | float | 1/L | Reciprocal semi-major axis, calculated as `2/r0 - speed^2/mu`. | any finite value. |
-| `dt` | float | t | Time step. | finite, with either sign or zero. |
+| `r0` | float | L | Starting radius. | Finite and greater than zero. |
+| `rv0` | float | L^2/t | Starting position dot velocity. | Any finite value. |
+| `alpha` | float | 1/L | Reciprocal semi-major axis, calculated as `2/r0 - speed^2/mu`. | Any finite value. |
+| `dt` | float | t | Time step. | Finite, with either sign or zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
 - **Result:** Universal anomaly `chi` in `sqrt(L)`.
@@ -606,14 +637,15 @@ print(round(result, 6))
 
 ### `propagate`
 
-- **In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+**In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+
 - **Call:** `def propagate(state: Sequence[float], dt: float, mu: float) -> tuple[float, ...]`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `state` | sequence of 6 floats `(x, y, z, vx, vy, vz)` | position in L, velocity in L/t | Position and velocity in one inertial frame. | All finite; position not zero. |
-| `dt` | float | t | Time step. | finite, with either sign or zero. |
+| `dt` | float | t | Time step. | Finite, with either sign or zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
 - **Result:** A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`, in the input frame.
@@ -640,17 +672,18 @@ print([round(x, 6) for x in result])
 
 ### `propagate_j2_secular`
 
-- **In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+**In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+
 - **Call:** `def propagate_j2_secular(elements: Sequence[float], dt: float, mu: float, j2: float, r_eq: float) -> tuple[float, ...]`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `elements` | sequence of 6 floats `(p, e, i, raan, argp, nu)` | p in L; e none; i, raan, argp, nu in rad | Classical orbit elements of an ellipse. | `p` > 0; `0 <= e < 1`; `i` in `[0, pi]`; angles finite. |
-| `dt` | float | t | Time step. | finite, with either sign or zero. |
+| `dt` | float | t | Time step. | Finite, with either sign or zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
-| `j2` | float | none | Bulge coefficient. | any finite value. |
-| `r_eq` | float | L | Central body equatorial radius. | finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value. |
+| `r_eq` | float | L | Central body equatorial radius. | Finite and greater than zero. |
 
 - **Result:** A tuple of 6 floats `(p, e, i, raan, argp, nu)` of mean elements. `p`, `e` and `i` do not change. `raan` and `argp` are in `[0, 2 pi)` rad and `nu` is in `(-pi, pi]` rad.
 - **Errors:**
@@ -676,7 +709,8 @@ print([round(x, 6) for x in result])
 
 ### `classical_to_state`
 
-- **In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+**In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+
 - **Call:** `def classical_to_state(elements: Sequence[float], mu: float) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -708,7 +742,8 @@ print([round(x, 6) for x in result])
 
 ### `state_to_classical`
 
-- **In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+**In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+
 - **Call:** `def state_to_classical(state: Sequence[float], mu: float) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -740,7 +775,8 @@ print([round(x, 6) for x in result])
 
 ### `equinoctial_to_state`
 
-- **In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+**In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+
 - **Call:** `def equinoctial_to_state(elements: Sequence[float], mu: float) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -772,7 +808,8 @@ print([round(x, 6) for x in result])
 
 ### `state_to_equinoctial`
 
-- **In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+**In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+
 - **Call:** `def state_to_equinoctial(state: Sequence[float], mu: float) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -804,7 +841,8 @@ print([round(x, 6) for x in result])
 
 ### `classical_to_equinoctial`
 
-- **In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+**In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+
 - **Call:** `def classical_to_equinoctial(elements: Sequence[float]) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -835,7 +873,8 @@ print([round(x, 6) for x in result])
 
 ### `equinoctial_to_classical`
 
-- **In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+**In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+
 - **Call:** `def equinoctial_to_classical(elements: Sequence[float]) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -866,7 +905,8 @@ print([round(x, 6) for x in result])
 
 ### `classical_to_delaunay`
 
-- **In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+**In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+
 - **Call:** `def classical_to_delaunay(elements: Sequence[float], mu: float) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -898,7 +938,8 @@ print([round(x, 6) for x in result])
 
 ### `delaunay_to_classical`
 
-- **In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+**In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+
 - **Call:** `def delaunay_to_classical(d: Sequence[float], mu: float) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -931,14 +972,15 @@ print([round(x, 6) for x in result])
 
 ### `flight_path_angle`
 
-- **In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+**In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+
 - **Call:** `def flight_path_angle(e: float, nu: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `e` | float | none | Eccentricity. | finite and at least zero. |
-| `nu` | float | rad | True anomaly. | any finite value. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu` | float | rad | True anomaly. | Any finite value. |
 
 - **Result:** Flight-path angle in rad; positive for motion away from the centre.
 - **Errors:**
@@ -962,15 +1004,16 @@ print(round(result, 6))
 
 ### `radius_at_true`
 
-- **In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+**In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+
 - **Call:** `def radius_at_true(p: float, e: float, nu: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | float | L | Semi-latus rectum. | finite and greater than zero. |
-| `e` | float | none | Eccentricity. | finite and at least zero. |
-| `nu` | float | rad | True anomaly. | any finite value. |
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu` | float | rad | True anomaly. | Any finite value. |
 
 - **Result:** Radius in `L`, measured from the centre rather than the surface.
 - **Errors:**
@@ -994,15 +1037,16 @@ print(round(result, 6))
 
 ### `speed_at_true`
 
-- **In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+**In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+
 - **Call:** `def speed_at_true(p: float, e: float, nu: float, mu: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | float | L | Semi-latus rectum. | finite and greater than zero. |
-| `e` | float | none | Eccentricity. | finite and at least zero. |
-| `nu` | float | rad | True anomaly. | any finite value. |
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu` | float | rad | True anomaly. | Any finite value. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
 - **Result:** Speed in `L/t`.
@@ -1027,15 +1071,16 @@ print(round(result, 6))
 
 ### `true_at_radius`
 
-- **In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+**In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+
 - **Call:** `def true_at_radius(p: float, e: float, r: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | float | L | Semi-latus rectum. | finite and greater than zero. |
-| `e` | float | none | Eccentricity. | finite and at least zero. |
-| `r` | float | L | Required radius. | finite and greater than zero. |
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `r` | float | L | Required radius. | Finite and greater than zero. |
 
 - **Result:** Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing.
 - **Errors:**
@@ -1059,15 +1104,16 @@ print(round(result, 6))
 
 ### `mean_longitude_from_true`
 
-- **In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+**In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+
 - **Call:** `def mean_longitude_from_true(f: float, g: float, true_longitude: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `f` | float | none | Equinoctial shape coordinates. | both finite, with `hypot(f, g) < 1`. |
-| `g` | float | none | Equinoctial shape coordinates. | both finite, with `hypot(f, g) < 1`. |
-| `true_longitude` | float | rad | True longitude. | any finite value. |
+| `f` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `g` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `true_longitude` | float | rad | True longitude. | Any finite value. |
 
 - **Result:** Mean longitude in `[0, 2 pi)` rad.
 - **Errors:**
@@ -1091,15 +1137,16 @@ print(round(result, 6))
 
 ### `eccentric_longitude_from_mean`
 
-- **In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+**In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+
 - **Call:** `def eccentric_longitude_from_mean(f: float, g: float, mean_longitude: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `f` | float | none | Equinoctial shape coordinates. | both finite, with `hypot(f, g) < 1`. |
-| `g` | float | none | Equinoctial shape coordinates. | both finite, with `hypot(f, g) < 1`. |
-| `mean_longitude` | float | rad | Mean longitude. | any finite value. |
+| `f` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `g` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `mean_longitude` | float | rad | Mean longitude. | Any finite value. |
 
 - **Result:** Eccentric longitude in `[0, 2 pi)` rad.
 - **Errors:**
@@ -1124,15 +1171,16 @@ print(round(result, 6))
 
 ### `true_longitude_from_mean`
 
-- **In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+**In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+
 - **Call:** `def true_longitude_from_mean(f: float, g: float, mean_longitude: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `f` | float | none | Equinoctial shape coordinates. | both finite, with `hypot(f, g) < 1`. |
-| `g` | float | none | Equinoctial shape coordinates. | both finite, with `hypot(f, g) < 1`. |
-| `mean_longitude` | float | rad | Mean longitude. | any finite value. |
+| `f` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `g` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `mean_longitude` | float | rad | Mean longitude. | Any finite value. |
 
 - **Result:** True longitude in `[0, 2 pi)` rad.
 - **Errors:**
@@ -1157,7 +1205,8 @@ print(round(result, 6))
 
 ### `lambert`
 
-- **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+
 - **Call:** `def lambert(r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -1165,7 +1214,7 @@ print(round(result, 6))
 |---|---|---|---|---|
 | `r1` | sequence of 3 floats `(x, y, z)` | L | Starting position. | Finite; not the zero vector. |
 | `r2` | sequence of 3 floats `(x, y, z)` | L | Ending position. | Finite; not the zero vector. |
-| `tof` | float | t | Travel time. | finite and greater than zero. |
+| `tof` | float | t | Travel time. | Finite and greater than zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 | `direction` | int | none | Travel direction. | `Direction.PROGRADE` (0) or `Direction.RETROGRADE` (1). |
 
@@ -1193,7 +1242,8 @@ print([round(x, 6) for x in result])
 
 ### `lambert_multi`
 
-- **In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+**In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+
 - **Call:** `def lambert_multi(r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int, revs: int, right_branch: int) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -1201,7 +1251,7 @@ print([round(x, 6) for x in result])
 |---|---|---|---|---|
 | `r1` | sequence of 3 floats `(x, y, z)` | L | Starting position. | Finite; not the zero vector. |
 | `r2` | sequence of 3 floats `(x, y, z)` | L | Ending position. | Finite; not the zero vector. |
-| `tof` | float | t | Travel time. | finite and greater than zero. |
+| `tof` | float | t | Travel time. | Finite and greater than zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 | `direction` | int | none | Travel direction. | `Direction.PROGRADE` (0) or `Direction.RETROGRADE` (1). |
 | `revs` | int | none | Number of full revolutions. | Whole number in `[0, 4294967295]`. |
@@ -1232,7 +1282,8 @@ print([round(x, 6) for x in result])
 
 ### `lambert_min_energy`
 
-- **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+**In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+
 - **Call:** `def lambert_min_energy(r1: Sequence[float], r2: Sequence[float], mu: float, direction: int) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -1266,7 +1317,8 @@ print([round(x, 6) for x in result])
 
 ### `lambert_parabolic_time`
 
-- **In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+**In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+
 - **Call:** `def lambert_parabolic_time(r1: Sequence[float], r2: Sequence[float], mu: float, direction: int) -> float`
 - **Inputs:**
 
@@ -1300,14 +1352,15 @@ print(round(result, 6))
 
 ### `hohmann`
 
-- **In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+**In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+
 - **Call:** `def hohmann(r1: float, r2: float, mu: float) -> Hohmann`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `r1` | float | L | Starting circular radius. | finite and greater than zero. |
-| `r2` | float | L | Ending circular radius. | finite and greater than zero. |
+| `r1` | float | L | Starting circular radius. | Finite and greater than zero. |
+| `r2` | float | L | Ending circular radius. | Finite and greater than zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
 - **Result:** A `Hohmann` object with three `float` fields: `dv1` (first burn, `L/t`), `dv2` (second burn, `L/t`) and `tof` (transfer time, `t`). A change to an inner orbit gives negative burns.
@@ -1332,15 +1385,16 @@ print({key: round(value, 6) for key, value in vars(result).items()})
 
 ### `bielliptic`
 
-- **In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+**In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+
 - **Call:** `def bielliptic(r1: float, rb: float, r2: float, mu: float) -> BiElliptic`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `r1` | float | L | Starting circular radius. | finite and greater than zero. |
-| `rb` | float | L | Intermediate apoapsis radius. | finite and greater than zero. It must be at least both `r1` and `r2`. |
-| `r2` | float | L | Ending circular radius. | finite and greater than zero. |
+| `r1` | float | L | Starting circular radius. | Finite and greater than zero. |
+| `rb` | float | L | Intermediate apoapsis radius. | Finite and greater than zero. It must be at least both `r1` and `r2`. |
+| `r2` | float | L | Ending circular radius. | Finite and greater than zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
 - **Result:** A `BiElliptic` object with four `float` fields: `dv1` (outward burn), `dv2` (burn at the far point), `dv3` (braking burn), all in `L/t`, and `tof` (total time, `t`).
@@ -1365,14 +1419,15 @@ print({key: round(value, 6) for key, value in vars(result).items()})
 
 ### `plane_change`
 
-- **In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+**In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+
 - **Call:** `def plane_change(v: float, angle: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `v` | float | L/t | Speed before and after the turn. | finite and at least zero. |
-| `angle` | float | rad | Angle between the old and new velocity directions. | finite in `[0, pi]`. |
+| `v` | float | L/t | Speed before and after the turn. | Finite and at least zero. |
+| `angle` | float | rad | Angle between the old and new velocity directions. | Finite in `[0, pi]`. |
 
 - **Result:** Nonnegative delta-v magnitude in `L/t`.
 - **Errors:**
@@ -1396,15 +1451,16 @@ print(round(result, 6))
 
 ### `combined_plane_change`
 
-- **In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+**In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+
 - **Call:** `def combined_plane_change(v1: float, v2: float, angle: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `v1` | float | L/t | Speed before the burn. | finite and at least zero. |
-| `v2` | float | L/t | Speed after the burn. | finite and at least zero. |
-| `angle` | float | rad | Angle between the old and new velocity directions. | finite in `[0, pi]`. |
+| `v1` | float | L/t | Speed before the burn. | Finite and at least zero. |
+| `v2` | float | L/t | Speed after the burn. | Finite and at least zero. |
+| `angle` | float | rad | Angle between the old and new velocity directions. | Finite in `[0, pi]`. |
 
 - **Result:** Nonnegative delta-v magnitude in `L/t`.
 - **Errors:**
@@ -1428,14 +1484,15 @@ print(round(result, 6))
 
 ### `departure_delta_v`
 
-- **In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+**In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+
 - **Call:** `def departure_delta_v(r: float, v_inf: float, mu: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `r` | float | L | Starting circular radius. | finite and greater than zero. |
-| `v_inf` | float | L/t | Speed remaining far from the central body. | finite and at least zero. |
+| `r` | float | L | Starting circular radius. | Finite and greater than zero. |
+| `v_inf` | float | L/t | Speed remaining far from the central body. | Finite and at least zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
 - **Result:** Departure delta-v magnitude in `L/t`.
@@ -1460,14 +1517,15 @@ print(round(result, 6))
 
 ### `phasing`
 
-- **In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+**In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+
 - **Call:** `def phasing(r: float, phase: float, revs: int, mu: float) -> Hohmann`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `r` | float | L | Circular radius. | finite and greater than zero. |
-| `phase` | float | rad | Target angular lead; finite with magnitude less than mathematical `2 pi`. | positive shortens the temporary period. |
+| `r` | float | L | Circular radius. | Finite and greater than zero. |
+| `phase` | float | rad | Target angular lead; finite with magnitude less than mathematical `2 pi`. | Positive shortens the temporary period. |
 | `revs` | int | none | Number of full revolutions. | Whole number in `[0, 4294967295]`. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
@@ -1494,14 +1552,15 @@ print({key: round(value, 6) for key, value in vars(result).items()})
 
 ### `rendezvous_phase_angle`
 
-- **In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+**In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+
 - **Call:** `def rendezvous_phase_angle(r1: float, r2: float, mu: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `r1` | float | L | Starting circular radius. | finite and greater than zero. |
-| `r2` | float | L | Target circular radius. | finite and greater than zero. |
+| `r1` | float | L | Starting circular radius. | Finite and greater than zero. |
+| `r2` | float | L | Target circular radius. | Finite and greater than zero. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
 
 - **Result:** Target lead angle in rad, without wrapping; a negative value means the target is behind.
@@ -1526,18 +1585,19 @@ print(round(result, 6))
 
 ### `j2_rates`
 
-- **In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+**In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+
 - **Call:** `def j2_rates(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> J2Rates`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | float | L | Semi-major axis. | finite and greater than zero. |
-| `e` | float | none | Eccentricity. | finite in `[0, 1)`. |
-| `i` | float | rad | Inclination. | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `a` | float | L | Semi-major axis. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `i` | float | rad | Inclination. | Finite in `[0, pi]` with mathematical pi as the upper bound. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
-| `j2` | float | none | Bulge coefficient. | any finite value, including zero and either sign. |
-| `r_eq` | float | L | Equatorial radius of the central body. | finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
 
 - **Result:** A `J2Rates` object with three `float` fields in `rad/t`: `raan_dot` (node rate), `argp_dot` (periapsis rate) and `mean_anomaly_dot` (mean anomaly rate, which includes the normal mean motion).
 - **Errors:**
@@ -1561,18 +1621,19 @@ print({key: round(value, 6) for key, value in vars(result).items()})
 
 ### `sun_synchronous_inclination`
 
-- **In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+**In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+
 - **Call:** `def sun_synchronous_inclination(a: float, e: float, raan_dot: float, mu: float, j2: float, r_eq: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | float | L | Semi-major axis. | finite and greater than zero. |
-| `e` | float | none | Eccentricity. | finite in `[0, 1)`. |
-| `raan_dot` | float | rad/t | Desired node longitude rate. | any finite value. |
+| `a` | float | L | Semi-major axis. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `raan_dot` | float | rad/t | Desired node longitude rate. | Any finite value. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
-| `j2` | float | none | Bulge coefficient. | any finite value, including zero and either sign. |
-| `r_eq` | float | L | Equatorial radius of the central body. | finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
 
 - **Result:** Inclination in `[0, pi]` rad.
 - **Errors:**
@@ -1596,18 +1657,19 @@ print(round(result, 6))
 
 ### `nodal_period`
 
-- **In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+**In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+
 - **Call:** `def nodal_period(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | float | L | Semi-major axis. | finite and greater than zero. |
-| `e` | float | none | Eccentricity. | finite in `[0, 1)`. |
-| `i` | float | rad | Inclination. | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `a` | float | L | Semi-major axis. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `i` | float | rad | Inclination. | Finite in `[0, pi]` with mathematical pi as the upper bound. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
-| `j2` | float | none | Bulge coefficient. | any finite value, including zero and either sign. |
-| `r_eq` | float | L | Equatorial radius of the central body. | finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
 
 - **Result:** Node-to-node period in `t`.
 - **Errors:**
@@ -1631,18 +1693,19 @@ print(round(result, 6))
 
 ### `apsidal_period`
 
-- **In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+**In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+
 - **Call:** `def apsidal_period(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | float | L | Semi-major axis. | finite and greater than zero. |
-| `e` | float | none | Eccentricity. | finite in `[0, 1)`. |
-| `i` | float | rad | Inclination. | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `a` | float | L | Semi-major axis. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `i` | float | rad | Inclination. | Finite in `[0, pi]` with mathematical pi as the upper bound. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
-| `j2` | float | none | Bulge coefficient. | any finite value, including zero and either sign. |
-| `r_eq` | float | L | Equatorial radius of the central body. | finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
 
 - **Result:** Periapsis rotation period in `t`, using the magnitude of its rate.
 - **Errors:**
@@ -1666,18 +1729,19 @@ print(round(result, 6))
 
 ### `sun_synchronous_semi_major_axis`
 
-- **In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+**In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+
 - **Call:** `def sun_synchronous_semi_major_axis(e: float, i: float, raan_dot: float, mu: float, j2: float, r_eq: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `e` | float | none | Eccentricity. | finite in `[0, 1)`. |
-| `i` | float | rad | Inclination. | finite in `[0, pi]` with mathematical pi as the upper bound. |
-| `raan_dot` | float | rad/t | Desired node longitude rate. | any finite value. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `i` | float | rad | Inclination. | Finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `raan_dot` | float | rad/t | Desired node longitude rate. | Any finite value. |
 | `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
-| `j2` | float | none | Bulge coefficient. | any finite value, including zero and either sign. |
-| `r_eq` | float | L | Equatorial radius of the central body. | finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
 
 - **Result:** Semi-major axis in `L`.
 - **Errors:**
@@ -1701,13 +1765,14 @@ print(round(result, 6))
 
 ### `stumpff_c2`
 
-- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
 - **Call:** `def stumpff_c2(psi: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `psi` | float | none | Universal-variable argument `alpha * chi^2`. | any finite value. |
+| `psi` | float | none | Universal-variable argument `alpha * chi^2`. | Any finite value. |
 
 - **Result:** Dimensionless helper value; at zero the value is one half.
 - **Errors:**
@@ -1731,13 +1796,14 @@ print(round(result, 6))
 
 ### `stumpff_c3`
 
-- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
 - **Call:** `def stumpff_c3(psi: float) -> float`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `psi` | float | none | Universal-variable argument `alpha * chi^2`. | any finite value. |
+| `psi` | float | none | Universal-variable argument `alpha * chi^2`. | Any finite value. |
 
 - **Result:** Dimensionless helper value; at zero the value is one sixth.
 - **Errors:**
@@ -1761,7 +1827,8 @@ print(round(result, 6))
 
 ### `add`
 
-- **In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+**In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+
 - **Call:** `def add(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -1791,7 +1858,8 @@ print([round(x, 6) for x in result])
 
 ### `sub`
 
-- **In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+**In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+
 - **Call:** `def sub(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -1821,13 +1889,14 @@ print([round(x, 6) for x in result])
 
 ### `scale`
 
-- **In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+**In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+
 - **Call:** `def scale(s: float, a: Sequence[float]) -> tuple[float, ...]`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | float | none | Multiplier. | any float value, with the unit needed for the calculation. |
+| `s` | float | none | Multiplier. | Any float value, with the unit needed for the calculation. |
 | `a` | sequence of 3 floats `(x, y, z)` | common unit | The vector. | Three numbers. |
 
 - **Result:** A tuple of 3 floats `(x, y, z)`: each part of `a` times `s`.
@@ -1851,7 +1920,8 @@ print([round(x, 6) for x in result])
 
 ### `dot`
 
-- **In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+**In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+
 - **Call:** `def dot(a: Sequence[float], b: Sequence[float]) -> float`
 - **Inputs:**
 
@@ -1881,7 +1951,8 @@ print(round(result, 6))
 
 ### `cross`
 
-- **In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+**In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+
 - **Call:** `def cross(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
 - **Inputs:**
 
@@ -1911,7 +1982,8 @@ print([round(x, 6) for x in result])
 
 ### `norm`
 
-- **In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+**In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+
 - **Call:** `def norm(a: Sequence[float]) -> float`
 - **Inputs:**
 
