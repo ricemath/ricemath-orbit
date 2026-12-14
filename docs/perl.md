@@ -15,8 +15,15 @@ library. Each function exists for double precision and for single precision.
 
 ## Install
 
-The module is in this repository. It is not on CPAN. You build the C library from a checkout and load the module
-from there.
+Install a prebuilt C library from the [project releases](https://github.com/ricemath/ricemath-orbit/releases).
+Set `RICEMATH_ORBIT_LIB` to its full path, or install the library on the system library path. Then install the
+Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Orbit):
+
+```sh
+cpanm Math::RiceMath::Orbit
+```
+
+You can also build the C library from a checkout and load the module from there.
 
 1. Install Perl 5.20 or later. Perl runs on Linux, macOS and Windows, and so does this module.
 2. Install the Perl module `FFI::Platypus`, version 2.00 or later. It loads the C library without a C compiler.

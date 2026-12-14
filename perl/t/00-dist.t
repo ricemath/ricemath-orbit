@@ -63,6 +63,21 @@ is( [ sort @Math::RiceMath::Orbit::EXPORT_OK ],
     'Exactly the 110 public names are exported'
 );
 
+my $workflow = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
+open my $workflow_file, '<', $workflow or croak "Cannot open $workflow: $!";
+my $workflow_text = do { local $/ = undef; <$workflow_file> };
+close $workflow_file or croak "Cannot close $workflow: $!";
+ok( -f $workflow, 'CPAN workflow exists' );
+like( $workflow_text, qr/\bv\*/xms, 'workflow includes v* tags' );
+like( $workflow_text, qr/\bperl-v\*/xms, 'workflow includes perl-v* tags' );
+like( $workflow_text, qr/workflow_dispatch/xms, 'workflow supports manual test runs' );
+like( $workflow_text, qr/environment:\s*cpan/xms, 'publish job uses cpan environment' );
+like( $workflow_text, qr/fastapi[.]metacpan[.]org/xms, 'workflow checks MetaCPAN duplicates' );
+like( $workflow_text,
+    qr/if:.*github[.]event_name\s*==\s*'push'.*refs\/tags\/v.*refs\/tags\/perl-v/xms,
+    'publish condition is restricted to matching tag pushes' );
+like( $workflow_text, qr/cpan-upload/xms, 'workflow uploads with cpan-upload' );
+
 done_testing();
 
 1;

@@ -18,6 +18,9 @@ Some calculations also estimate the slow effect of a planet's bulge.
 
 ## Install
 
+For Perl, install `Math::RiceMath::Orbit` with `cpanm Math::RiceMath::Orbit`. See the
+[Perl install guide](docs/perl.md) for the C library requirements.
+
 Add the crate with this command:
 
 ```sh
