@@ -196,6 +196,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -225,6 +226,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -254,6 +256,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -283,6 +286,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -312,6 +316,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -341,6 +346,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -374,6 +380,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -407,6 +414,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -440,6 +448,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the summed rate is not positive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -473,6 +482,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -506,6 +516,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -535,6 +546,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -564,6 +576,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -592,6 +605,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -620,6 +634,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: The angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `f32::PI` lies outside. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -649,6 +664,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -681,6 +697,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -713,6 +730,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the starting point is beyond an asymptote, or a calculation or equation search fails. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -743,6 +761,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -774,6 +793,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -803,6 +823,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -833,6 +854,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -863,6 +885,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -895,6 +918,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the temporary period or other apsis is not positive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+
 - **Example:**
 
 ```excel
@@ -925,6 +949,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -953,6 +978,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: The input is not finite or the result overflows the selected float type. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -981,6 +1007,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Errors:**
   - `#NUM!`: The input is not finite or the result overflows the selected float type. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -1011,6 +1038,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 - **Errors:**
   - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1043,6 +1071,7 @@ B1:B3 = 4, 5, 6
 - **Errors:**
   - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1075,6 +1104,7 @@ A1:A3 = 1, 2, 3
 - **Errors:**
   - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1106,6 +1136,7 @@ A1:A3 = 1, 2, 3
 - **Errors:**
   - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1138,6 +1169,7 @@ B1:B3 = 4, 5, 6
 - **Errors:**
   - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1169,6 +1201,7 @@ B1:B3 = 4, 5, 6
 - **Errors:**
   - `#NUM!`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1200,6 +1233,7 @@ A1:A3 = 3, 4, 12
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the angle has no point on the conic, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1231,6 +1265,7 @@ A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1262,6 +1297,7 @@ A1:A6 = 7000, 0, 0, 0, 7.5, 1
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1293,6 +1329,7 @@ A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1323,6 +1360,7 @@ A1:A6 = 53000, 52000, 30000, 0.1, 0.2, 0.3
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -1353,6 +1391,7 @@ A1:A6 = 53000, 52000, 30000, 0.1, 0.2, 0.3
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -1384,6 +1423,7 @@ A1:A6 = 53000, 52000, 30000, 0.1, 0.2, 0.3
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -1414,6 +1454,7 @@ A1:A6 = 53000, 52000, 30000, 0.1, 0.2, 0.3
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -1444,6 +1485,7 @@ A1:A6 = 53000, 52000, 30000, 0.1, 0.2, 0.3
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the longitude gives a nonpositive radius denominator, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1475,6 +1517,7 @@ A1:A6 = 7000, 0.01, 0.02, 0.1, 0.05, 0.5
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, motion is radial, inclination is pi, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1505,6 +1548,7 @@ A1:A6 = 7000, 0, 0, 0, 7.5, 1
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1535,6 +1579,7 @@ A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1566,6 +1611,7 @@ A1:A6 = 7000, 0.01, 0.02, 0.1, 0.05, 0.5
 
 - **Errors:**
   - `#NUM!`: A shape coordinate or longitude is not finite, or the shape is not elliptic. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -1596,6 +1642,7 @@ A1:A6 = 7000, 0.01, 0.02, 0.1, 0.05, 0.5
 
 - **Errors:**
   - `#NUM!`: A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -1626,6 +1673,7 @@ A1:A6 = 7000, 0.01, 0.02, 0.1, 0.05, 0.5
 
 - **Errors:**
   - `#NUM!`: A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -1660,6 +1708,7 @@ A1:A6 = 7000, 0.01, 0.02, 0.1, 0.05, 0.5
   - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
   - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+
 - **Example:**
 
 ```excel
@@ -1698,6 +1747,7 @@ B1:B3 = -14600, 2500, 7000
   - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
   - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+
 - **Example:**
 
 ```excel
@@ -1733,6 +1783,7 @@ B1:B3 = -14600, 2500, 7000
   - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
   - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+
 - **Example:**
 
 ```excel
@@ -1768,6 +1819,7 @@ B1:B3 = -14600, 2500, 7000
   - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
   - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+
 - **Example:**
 
 ```excel
@@ -1802,6 +1854,7 @@ B1:B3 = -14600, 2500, 7000
 
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
+
 - **Example:**
 
 ```excel
@@ -1833,6 +1886,7 @@ B1:B3 = -14600, 2500, 7000
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
@@ -1867,6 +1921,7 @@ A1:A6 = 7000, 0, 0, 0, 7.5, 1
 - **Errors:**
   - `#NUM!`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. Correct the input that breaks a limit in the Inputs table.
   - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
 - **Example:**
 
 ```excel
