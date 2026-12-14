@@ -4,9 +4,9 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use Cwd        qw(abs_path);
-use File::Find qw(find);
+use Carp               qw(croak);
+use Cwd                qw(abs_path getcwd);
+use ExtUtils::Manifest qw(manifind);
 use File::Spec;
 use FindBin qw($Bin);
 
@@ -23,21 +23,13 @@ s/[ \t].*\z//xms for @listed;
 @listed = grep { !/\A(?:META[.](?:yml|json)|MYMETA[.].*)\z/xms } @listed;
 close $manifest or croak "Cannot close $manifest_path: $!";
 
-my @files;
-find(
-    {   no_chdir => 1,
-        wanted   => sub {
-            return if !-f $File::Find::name;
-            my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
-            return if $relative =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*)\z/xms;
-            return if $relative =~ /\AMakefile(?:[.]old)?\z/xms;
-            return if $relative eq 'pm_to_blib';
-            return if $relative =~ m{\Ablib[/\\]}xms;
-            push @files, File::Spec->abs2rel( $File::Find::name, $dist );
-        },
-    },
-    $dist
-);
+my $here = getcwd();
+chdir $dist or croak "Cannot enter $dist: $!";
+my @files = grep {
+           !/\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib)\z/xms
+        && !m{\Ablib[/\\]}xms
+} keys %{ manifind() };
+chdir $here or croak "Cannot return to $here: $!";
 is( [ sort @listed ], [ sort @files ], 'MANIFEST lists every dist file exactly once' );
 for my $file (@listed) {
     ok( -f File::Spec->catfile( $dist, $file ), "MANIFEST entry exists: $file" );

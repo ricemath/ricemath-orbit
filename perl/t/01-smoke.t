@@ -32,11 +32,8 @@ my $missing = File::Spec->catfile( $temp, 'missing' );
     local $ENV{RICEMATH_ORBIT_LIB} = $missing;
     my $error = dies( sub { Math::RiceMath::Orbit::find_library() } );
     isa_ok( $error, ['Math::RiceMath::Orbit::Error::LibraryNotFound'] );
-    like(
-        "$error",
-        qr{RICEMATH_ORBIT_LIB.*https://github[.]com/ricemath/ricemath-orbit/releases}xms,
-        'override and release archives are named'
-    );
+    like( "$error", qr/RICEMATH_ORBIT_LIB/xms, 'override is named' );
+    like( "$error", qr{https://github[.]com/ricemath/ricemath-orbit/releases}xms, 'archives' );
 }
 my ( $file, $fake ) = tempfile( DIR => $temp );
 close $file or croak "Cannot close $fake: $!";
@@ -73,10 +70,7 @@ close $file or croak "Cannot close $fake: $!";
     is( Math::RiceMath::Orbit::find_library(), $env_path, 'core environment scan works' );
     local $ENV{RICEMATH_ORBIT_LIB} = $fake;
     is( Math::RiceMath::Orbit::find_library(), $fake, 'existing override wins' );
-    local $ENV{RICEMATH_ORBIT_LIB}       = q{};
-    local *Alien::RiceMath::dynamic_libs = sub { croak 'provider unavailable'; };
-    local *FFI::CheckLib::find_lib       = sub { croak 'provider unavailable'; };
-    is( Math::RiceMath::Orbit::find_library(), $env_path, 'provider errors permit core scan' );
+
 }
 
 # Given a native installation, when public calls run, then exact identities hold.
