@@ -79,7 +79,7 @@ await test("document lists every metadata id with its parameters and Rust functi
   for (const { id, parameters } of functions) {
     const rows = document
       .split("\n")
-      .filter((row: string): boolean => row.startsWith(`| \`ORBIT.${id}\``));
+      .filter((row: string): boolean => row.startsWith(`| [\`ORBIT.${id}\`]`));
     assert.equal(rows.length, 1, `missing or duplicate function row: ${id}`);
     const row = rows[0];
     assert.ok(row);
