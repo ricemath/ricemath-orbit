@@ -32,3 +32,4 @@ Octave replay passed all 11,281 rows; Excel metadata, TypeScript, and remaining 
 All 72 Excel Node tests, TypeScript, ESLint, formatting, and add-in build passed; Windows XLL checks are running.
 XLL build/lint passed; Wine stopped on read-only /run/user/1000. Rerunning with writable XDG_RUNTIME_DIR as well as XDG_CACHE_HOME.
 Final gate rerun uses writable cache and runtime directories; the only repository code change remains the direct Go archive file.
+Final rerun continues through cached Rust tests; no prerequisite timeout has recurred in any run.
