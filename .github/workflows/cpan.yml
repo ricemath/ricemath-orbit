@@ -66,16 +66,26 @@ jobs:
             echo "archive version $archive_version does not match tag $GITHUB_REF_NAME" >&2
             exit 1
           fi
-          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
-            "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Orbit-$archive_version")
-          if [ "$status" = 200 ]; then
-            echo "Math::RiceMath::Orbit $archive_version already exists on MetaCPAN; skipping upload"
-            exit 0
-          fi
-          if [ "$status" != 404 ]; then
-            echo "MetaCPAN returned HTTP $status" >&2
-            exit 1
-          fi
+          python3 - "$archive_version" <<'PY'
+          import sys
+          import urllib.error
+          import urllib.request
+
+          version = sys.argv[1]
+          url = f"https://fastapi.metacpan.org/v1/release/Math-RiceMath-Orbit-{version}"
+          request = urllib.request.Request(url, method="HEAD")
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  status = response.status
+          except urllib.error.HTTPError as error:
+              status = error.code
+          if status == 200:
+              print(f"Math::RiceMath::Orbit {version} already exists on MetaCPAN; skipping upload")
+              sys.exit(0)
+          if status != 404:
+              print(f"MetaCPAN returned HTTP {status}", file=sys.stderr)
+              sys.exit(1)
+          PY
       - name: Install CPAN uploader
         run: cpanm --notest CPAN::Uploader
       - name: Upload to CPAN
