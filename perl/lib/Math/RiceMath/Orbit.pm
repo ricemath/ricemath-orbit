@@ -266,33 +266,17 @@ For single precision, call C<<< true_from_eccentric_f32 >>> with the same argume
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< eccentric_anomaly >>>: number; unit none; eccentric anomaly in rad; limits: any finite value.
 
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
-
-=back
 
 Returns: A number. True anomaly in rad, with full turns retained.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -326,33 +310,17 @@ For single precision, call C<<< eccentric_from_true_f32 >>> with the same argume
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< true_anomaly >>>: number; unit none; true anomaly in rad; limits: any finite value.
 
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
-
-=back
 
 Returns: A number. Eccentric anomaly in rad, with full turns retained.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -386,33 +354,17 @@ For single precision, call C<<< mean_from_eccentric_f32 >>> with the same argume
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< eccentric_anomaly >>>: number; unit none; eccentric anomaly in rad; limits: any finite value.
 
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
-
-=back
 
 Returns: A number. Elliptic mean anomaly in rad, with full turns retained.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -446,33 +398,17 @@ For single precision, call C<<< true_from_hyperbolic_f32 >>> with the same argum
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< hyperbolic_anomaly >>>: number; unit dimensionless; dimensionless hyperbolic anomaly; limits: any finite value.
 
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
-
-=back
 
 Returns: A number. True anomaly in rad.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -506,33 +442,17 @@ For single precision, call C<<< hyperbolic_from_true_f32 >>> with the same argum
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< true_anomaly >>>: number; unit none; true anomaly; limits: it must lie strictly between the hyperbola's asymptotes in rad; any finite value.
 
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
-
-=back
 
 Returns: A number. Dimensionless hyperbolic anomaly.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the direction is at; beyond an asymptote. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the answer is not finite; full turns are not accepted. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -566,33 +486,17 @@ For single precision, call C<<< mean_from_hyperbolic_f32 >>> with the same argum
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< hyperbolic_anomaly >>>: number; unit dimensionless; dimensionless hyperbolic anomaly; limits: any finite value.
 
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
-
-=back
 
 Returns: A number. Dimensionless hyperbolic mean anomaly.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -626,37 +530,19 @@ For single precision, call C<<< eccentric_from_mean_f32 >>> with the same argume
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< mean_anomaly >>>: number; unit none; elliptic mean anomaly in rad; limits: any finite value.
 
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
-
-=back
 
 Returns: A number. Eccentric anomaly in rad, with full turns retained.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -690,37 +576,19 @@ For single precision, call C<<< hyperbolic_from_mean_f32 >>> with the same argum
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< mean_anomaly >>>: number; unit dimensionless; dimensionless hyperbolic mean anomaly; limits: any finite value.
 
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and greater than one.
-
-=back
 
 Returns: A number. Dimensionless hyperbolic anomaly.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -754,29 +622,15 @@ For single precision, call C<<< true_from_parabolic_mean_f32 >>> with the same a
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< mean_anomaly >>>: number; unit dimensionless; dimensionless parabolic mean anomaly from Barker's equation; limits: any finite value.
-
-=back
 
 Returns: A number. True anomaly in rad.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -810,29 +664,15 @@ For single precision, call C<<< parabolic_mean_from_true_f32 >>> with the same a
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< true_anomaly >>>: number; unit none; true anomaly, with magnitude less than mathematical pi in rad; limits: any finite value.
-
-=back
 
 Returns: A number. Dimensionless parabolic mean anomaly.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: lies at; beyond the parabolic asymptote; while C<<< f32::PI >>> lies outside. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the angle is not finite; gives an answer that is not finite; C<<< f64::PI >>> lies inside mathematical pi. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -866,37 +706,19 @@ For single precision, call C<<< true_from_mean_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< mean_anomaly >>>: number; unit dimensionless; finite mean anomaly; limits: rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola.
 
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
-
-=back
 
 Returns: A number. True anomaly in rad; full turns are retained for an ellipse.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -930,29 +752,15 @@ For single precision, call C<<< stumpff_c2_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< psi >>>: number; unit dimensionless; dimensionless universal-variable argument C<<< alpha * chi^2 >>>; limits: any finite value.
-
-=back
 
 Returns: A number. Dimensionless helper value; at zero the value is one half.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: the result overflows the selected float type. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the input is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -986,29 +794,15 @@ For single precision, call C<<< stumpff_c3_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< psi >>>: number; unit dimensionless; dimensionless universal-variable argument C<<< alpha * chi^2 >>>; limits: any finite value.
-
-=back
 
 Returns: A number. Dimensionless helper value; at zero the value is one sixth.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: the result overflows the selected float type. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the input is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1042,49 +836,25 @@ For single precision, call C<<< j2_rates_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< a >>>: number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
-
-=item *
 
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
-=item *
-
 C<<< i >>>: number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
-
-=item *
 
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item *
-
 C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference. C<<< raan_dot >>>, C<<< argp_dot >>>, and C<<< mean_anomaly_dot >>> in C<<< rad/t >>>; the last includes ordinary mean motion.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1118,37 +888,19 @@ For single precision, call C<<< hohmann_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r1 >>>: number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
-
-=item *
 
 C<<< r2 >>>: number; unit C<<< L >>>; ending circular radius; limits: finite and greater than zero.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference. C<<< dv1 >>>, C<<< dv2 >>> in C<<< L/t >>> and C<<< tof >>> in C<<< t >>>; inward-transfer changes are negative.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1182,41 +934,21 @@ For single precision, call C<<< bielliptic_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r1 >>>: number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
-
-=item *
 
 C<<< rb >>>: number; unit C<<< L >>>; intermediate apoapsis radius; limits: finite and greater than zero. It must be at least both C<<< r1 >>> and C<<< r2 >>>.
 
-=item *
-
 C<<< r2 >>>: number; unit C<<< L >>>; ending circular radius; limits: finite and greater than zero.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference. C<<< dv1 >>>, C<<< dv2 >>>, C<<< dv3 >>> in C<<< L/t >>> and C<<< tof >>> in C<<< t >>>; C<<< dv1 >>> is outward, C<<< dv2 >>> follows the radius change, and C<<< dv3 >>> is braking.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1250,41 +982,21 @@ For single precision, call C<<< phasing_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r >>>: number; unit C<<< L >>>; circular radius; limits: finite and greater than zero.
-
-=item *
 
 C<<< phase >>>: number; unit none; target angular lead in rad; limits: finite with magnitude less than mathematical C<<< 2 pi >>>; positive shortens the temporary period.
 
-=item *
-
 C<<< revs >>>: unsigned integer; unit dimensionless; temporary-orbit revolution count; limits: integer from 0 to 4294967295.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference. C<<< dv1 >>> and C<<< dv2 >>> are equal burn magnitudes in C<<< L/t >>>; C<<< tof >>> is total time in C<<< t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the temporary period; other apsis is not positive. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1318,33 +1030,17 @@ For single precision, call C<<< plane_change_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< v >>>: number; unit C<<< L/t >>>; speed before and after the turn; limits: finite and at least zero.
 
-=item *
-
 C<<< angle >>>: number; unit none; angle between the old and new velocity directions in rad; limits: finite in C<<< [0, pi] >>>.
-
-=back
 
 Returns: A number. Nonnegative delta-v magnitude in C<<< L/t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1378,37 +1074,19 @@ For single precision, call C<<< combined_plane_change_f32 >>> with the same argu
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< v1 >>>: number; unit C<<< L/t >>>; speed before the burn; limits: finite and at least zero.
-
-=item *
 
 C<<< v2 >>>: number; unit C<<< L/t >>>; speed after the burn; limits: finite and at least zero.
 
-=item *
-
 C<<< angle >>>: number; unit none; angle between the old and new velocity directions in rad; limits: finite in C<<< [0, pi] >>>.
-
-=back
 
 Returns: A number. Nonnegative delta-v magnitude in C<<< L/t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1442,37 +1120,19 @@ For single precision, call C<<< departure_delta_v_f32 >>> with the same argument
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r >>>: number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
-
-=item *
 
 C<<< v_inf >>>: number; unit C<<< L/t >>>; speed remaining far from the central body; limits: finite and at least zero.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Departure delta-v magnitude in C<<< L/t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1506,37 +1166,19 @@ For single precision, call C<<< rendezvous_phase_angle_f32 >>> with the same arg
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r1 >>>: number; unit C<<< L >>>; starting circular radius; limits: finite and greater than zero.
-
-=item *
 
 C<<< r2 >>>: number; unit C<<< L >>>; target circular radius; limits: finite and greater than zero.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Target lead angle in rad, without wrapping; a negative value means the target is behind.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1570,49 +1212,25 @@ For single precision, call C<<< sun_synchronous_inclination_f32 >>> with the sam
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< a >>>: number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
-
-=item *
 
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
-=item *
-
 C<<< raan_dot >>>: number; unit C<<< rad/t >>>; desired node longitude rate; limits: any finite value.
-
-=item *
 
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item *
-
 C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Inclination in C<<< [0, pi] >>> rad.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the J2 rate factor is zero; the desired rate is unreachable. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1646,49 +1264,25 @@ For single precision, call C<<< sun_synchronous_semi_major_axis_f32 >>> with the
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
-
-=item *
 
 C<<< i >>>: number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
 
-=item *
-
 C<<< raan_dot >>>: number; unit C<<< rad/t >>>; desired node longitude rate; limits: any finite value.
-
-=item *
 
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item *
-
 C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Semi-major axis in C<<< L >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the desired rate is zero; no positive axis can give that rate. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1722,49 +1316,25 @@ For single precision, call C<<< nodal_period_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< a >>>: number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
-
-=item *
 
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
-=item *
-
 C<<< i >>>: number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
-
-=item *
 
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item *
-
 C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Node-to-node period in C<<< t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the summed rate is not positive. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1798,49 +1368,25 @@ For single precision, call C<<< apsidal_period_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< a >>>: number; unit C<<< L >>>; semi-major axis; limits: finite and greater than zero.
-
-=item *
 
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite in C<<< [0, 1) >>>.
 
-=item *
-
 C<<< i >>>: number; unit none; inclination in rad; limits: finite in C<<< [0, pi] >>> with mathematical pi as the upper bound.
-
-=item *
 
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value, including zero and either sign.
 
-=item *
-
 C<<< r_eq >>>: number; unit C<<< L >>>; equatorial radius of the central body; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Periapsis rotation period in C<<< t >>>, using the magnitude of its rate.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the periapsis argument rate is zero. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1874,45 +1420,23 @@ For single precision, call C<<< time_of_flight_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
-
-=item *
 
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item *
-
 C<<< nu1 >>>: number; unit none; starting true anomaly in rad; limits: any finite value.
-
-=item *
 
 C<<< nu2 >>>: number; unit none; ending true anomaly in rad; limits: any finite value.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Time in C<<< t >>>; in C<<< [0, period) >>> for an ellipse, and signed for an open path.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; an endpoint is at; beyond an open-path asymptote. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -1946,45 +1470,23 @@ For single precision, call C<<< true_at_time_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
-
-=item *
 
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item *
-
 C<<< nu0 >>>: number; unit none; starting true anomaly in rad; limits: any finite value.
-
-=item *
 
 C<<< dt >>>: number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. True anomaly in C<<< (-pi, pi] >>> rad.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the starting point is beyond an asymptote; a calculation. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: equation search fails. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -2018,33 +1520,17 @@ For single precision, call C<<< flight_path_angle_f32 >>> with the same argument
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item *
-
 C<<< nu >>>: number; unit none; true anomaly in rad; limits: any finite value.
-
-=back
 
 Returns: A number. Flight-path angle in rad; positive for motion away from the centre.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the conic radius denominator is nonpositive. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2078,37 +1564,19 @@ For single precision, call C<<< radius_at_true_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
-
-=item *
 
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item *
-
 C<<< nu >>>: number; unit none; true anomaly in rad; limits: any finite value.
-
-=back
 
 Returns: A number. Radius in C<<< L >>>, measured from the centre rather than the surface.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the conic radius denominator is nonpositive. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2142,41 +1610,21 @@ For single precision, call C<<< speed_at_true_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
-
-=item *
 
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item *
-
 C<<< nu >>>: number; unit none; true anomaly in rad; limits: any finite value.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Speed in C<<< L/t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the conic radius denominator is nonpositive. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2210,37 +1658,19 @@ For single precision, call C<<< true_at_radius_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< p >>>: number; unit C<<< L >>>; semi-latus rectum; limits: finite and greater than zero.
-
-=item *
 
 C<<< e >>>: number; unit dimensionless; dimensionless eccentricity; limits: finite and at least zero.
 
-=item *
-
 C<<< r >>>: number; unit C<<< L >>>; required radius; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Nonnegative true anomaly in C<<< [0, pi] >>> rad; the negative angle gives the other crossing.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the path is a circle; the radius is unreachable. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2274,33 +1704,17 @@ For single precision, call C<<< classical_to_state_f32 >>> with the same argumen
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< elements >>>: Classical hash; unit see Shared types; classical input; limits: every key present; see Shared types.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference (state hash). A state hash with position in C<<< L >>> and velocity in C<<< L/t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the angle has no point on the conic. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2334,33 +1748,17 @@ For single precision, call C<<< state_to_classical_f32 >>> with the same argumen
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< state >>>: State hash; unit see Shared types; state input; limits: every key present; see Shared types.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference (classical hash). Classical elements with the units and principal angle ranges above.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; motion is purely radial and has no orbit plane. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2394,33 +1792,17 @@ For single precision, call C<<< classical_to_delaunay_f32 >>> with the same argu
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< elements >>>: Classical hash; unit see Shared types; elliptic classical input; limits: every key present; see Shared types.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference (Delaunay hash). Delaunay actions C<<< big_l >>>, C<<< big_g >>>, C<<< big_h >>> in C<<< L^2/t >>>, and angles C<<< l >>> (mean anomaly), C<<< g >>> (periapsis argument), C<<< h >>> (node longitude) in rad; supplied angle turns are retained.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2454,37 +1836,19 @@ For single precision, call C<<< delaunay_to_classical_f32 >>> with the same argu
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< d >>>: Delaunay hash; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference (classical hash). Elliptic classical elements; C<<< p >>> in C<<< L >>>, C<<< e >>> dimensionless, angles in rad, with supplied angle turns retained.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the ellipse is not representable. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search fails. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -2518,33 +1882,17 @@ For single precision, call C<<< equinoctial_to_state_f32 >>> with the same argum
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< elements >>>: Equinoctial hash; unit see Shared types; equinoctial input; limits: every key present; see Shared types.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference (state hash). A state hash with position in C<<< L >>> and velocity in C<<< L/t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the longitude gives a nonpositive radius denominator. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2578,33 +1926,17 @@ For single precision, call C<<< state_to_equinoctial_f32 >>> with the same argum
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< state >>>: State hash; unit see Shared types; state input; limits: every key present; see Shared types.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference (equinoctial hash). Modified equinoctial elements, with C<<< p >>> in C<<< L >>>, C<<< f >>>, C<<< g >>>, C<<< h >>>, C<<< k >>> dimensionless, and C<<< l >>> in C<<< [0, 2 pi) >>> rad.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; motion is radial; inclination is pi. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2638,29 +1970,15 @@ For single precision, call C<<< classical_to_equinoctial_f32 >>> with the same a
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< elements >>>: Classical hash; unit see Shared types; classical input; limits: every key present; see Shared types.
-
-=back
 
 Returns: Hash reference (equinoctial hash). Modified equinoctial elements; C<<< p >>> in C<<< L >>>, C<<< f >>>, C<<< g >>>, C<<< h >>>, C<<< k >>> dimensionless, and C<<< l >>> in rad with turns retained.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2694,29 +2012,15 @@ For single precision, call C<<< equinoctial_to_classical_f32 >>> with the same a
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< elements >>>: Equinoctial hash; unit see Shared types; equinoctial input; limits: every key present; see Shared types.
-
-=back
 
 Returns: Hash reference (classical hash). Classical elements; C<<< raan >>> and C<<< argp >>> in C<<< [0, 2 pi) >>>, C<<< nu >>> in C<<< (-pi, pi] >>>, C<<< i >>> in C<<< [0, pi] >>> rad; zero tilt or eccentricity uses zero node or periapsis longitude.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2750,37 +2054,19 @@ For single precision, call C<<< mean_longitude_from_true_f32 >>> with the same a
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< f >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
-
-=item *
 
 C<<< g >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
 
-=item *
-
 C<<< true_longitude >>>: number; unit none; true longitude in rad; limits: any finite value.
-
-=back
 
 Returns: A number. Mean longitude in C<<< [0, 2 pi) >>> rad.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: a shape coordinate; the shape is not elliptic. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: longitude is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -2814,41 +2100,21 @@ For single precision, call C<<< eccentric_longitude_from_mean_f32 >>> with the s
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< f >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
-
-=item *
 
 C<<< g >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
 
-=item *
-
 C<<< mean_longitude >>>: number; unit none; mean longitude in rad; limits: any finite value.
-
-=back
 
 Returns: A number. Eccentric longitude in C<<< [0, 2 pi) >>> rad.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: a shape coordinate; the shape is not elliptic. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: longitude is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search reaches its 100-step limit. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -2882,41 +2148,21 @@ For single precision, call C<<< true_longitude_from_mean_f32 >>> with the same a
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< f >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
-
-=item *
 
 C<<< g >>>: number; unit dimensionless; dimensionless equinoctial shape coordinates; limits: both finite, with C<<< hypot(f, g) < 1 >>>.
 
-=item *
-
 C<<< mean_longitude >>>: number; unit none; mean longitude in rad; limits: any finite value.
-
-=back
 
 Returns: A number. True longitude in C<<< [0, 2 pi) >>> rad.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: a shape coordinate; the shape is not elliptic. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: longitude is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search reaches its 100-step limit. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -2950,49 +2196,25 @@ For single precision, call C<<< lambert_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
-
-=item *
 
 C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
 
-=item *
-
 C<<< tof >>>: number; unit C<<< t >>>; travel time; limits: finite and greater than zero.
-
-=item *
 
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
-
-=back
 
 Returns: Hash reference. C<<< v1 >>> and C<<< v2 >>>, each a velocity vector in C<<< L/t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculation is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -3026,57 +2248,29 @@ For single precision, call C<<< lambert_multi_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
-
-=item *
 
 C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
 
-=item *
-
 C<<< tof >>>: number; unit C<<< t >>>; travel time; limits: finite and greater than zero.
-
-=item *
 
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
-
-=item *
 
 C<<< revs >>>: unsigned integer; unit dimensionless; number of full revolutions; limits: integer from 0 to 4294967295.
 
-=item *
-
 C<<< right_branch >>>: integer, 0 or 1; unit none; Selects the solution; limits: C<<< 1 >>> selects the higher universal-variable solution, C<<< 0 >>> the lower; ignored when C<<< revs >>> is C<<< 0 >>>.
-
-=back
 
 Returns: Hash reference. C<<< v1 >>> and C<<< v2 >>>, each a velocity vector in C<<< L/t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculation is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -3110,41 +2304,21 @@ For single precision, call C<<< lambert_min_energy_f32 >>> with the same argumen
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
-
-=item *
 
 C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
-
-=back
 
 Returns: Hash reference. A pair C<<< (axis, time) >>>: semi-major axis in C<<< L >>> and transfer time in C<<< t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculation is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -3178,41 +2352,21 @@ For single precision, call C<<< lambert_parabolic_time_f32 >>> with the same arg
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
-
-=item *
 
 C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
 
-=item *
-
 C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
-
-=back
 
 Returns: A number. Parabolic transfer time in C<<< t >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the positions are collinear and do not fix a plane. Correct the input and call again.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculation is not finite. Use smaller or less extreme inputs.
-
-=back
 
 Example:
 
@@ -3246,49 +2400,25 @@ For single precision, call C<<< universal_anomaly_f32 >>> with the same argument
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< r0 >>>: number; unit C<<< L >>>; starting radius; limits: finite and greater than zero.
-
-=item *
 
 C<<< rv0 >>>: number; unit C<<< L^2/t >>>; starting position dot velocity; limits: any finite value.
 
-=item *
-
 C<<< alpha >>>: number; unit C<<< 1/L >>>; reciprocal semi-major axis, calculated as C<<< 2/r0 - speed^2/mu >>>; limits: any finite value.
-
-=item *
 
 C<<< dt >>>: number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: A number. Universal anomaly C<<< chi >>> in C<<< sqrt(L) >>>.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -3322,41 +2452,21 @@ For single precision, call C<<< propagate_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< state >>>: State hash; unit see Shared types; state input; limits: every key present; see Shared types.
-
-=item *
 
 C<<< dt >>>: number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference (state hash). A state hash with position in C<<< L >>> and velocity in C<<< L/t >>>, in the input frame.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table; the new radius is zero. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the universal-anomaly search fails. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -3390,49 +2500,25 @@ For single precision, call C<<< propagate_j2_secular_f32 >>> with the same argum
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< elements >>>: Classical hash; unit see Shared types; elliptic classical input; limits: every key present; see Shared types.
-
-=item *
 
 C<<< dt >>>: number; unit C<<< t >>>; time step; limits: finite, with either sign or zero.
 
-=item *
-
 C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
-
-=item *
 
 C<<< j2 >>>: number; unit dimensionless; dimensionless bulge coefficient; limits: any finite value.
 
-=item *
-
 C<<< r_eq >>>: number; unit C<<< L >>>; central body equatorial radius; limits: finite and greater than zero.
-
-=back
 
 Returns: Hash reference (classical hash). Classical mean elements; C<<< p >>>, C<<< e >>>, and C<<< i >>> stay fixed; C<<< raan >>> and C<<< argp >>> are in C<<< [0, 2 pi) >>>, and C<<< nu >>> is in C<<< (-pi, pi] >>> rad.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
-
-=item *
 
 C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
 
-=item *
-
 C<<< Math::RiceMath::Orbit::Error::NoConvergence >>>: the equation search cannot finish within its limits. Check that the inputs describe a real orbit, then try nearer values.
-
-=back
 
 Example:
 
@@ -3466,17 +2552,9 @@ For single precision, call C<<< add_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< a >>>: vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
 
-=item *
-
 C<<< b >>>: vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
-
-=back
 
 Returns: A vector (array reference of three numbers). Three-part sum in the input unit.
 
@@ -3514,17 +2592,9 @@ For single precision, call C<<< sub_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< a >>>: vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
 
-=item *
-
 C<<< b >>>: vector; unit none; three-part vectors in the same frame and unit; limits: no range checks.
-
-=back
 
 Returns: A vector (array reference of three numbers). Three-part difference in the input unit.
 
@@ -3562,17 +2632,9 @@ For single precision, call C<<< scale_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< s >>>: number; unit none; multiplier; limits: any float value, with the unit needed for the calculation.
 
-=item *
-
 C<<< a >>>: vector; unit none; three-part vector; limits: any float parts in a common unit.
-
-=back
 
 Returns: A vector (array reference of three numbers). A vector whose unit is the product of the input units.
 
@@ -3610,17 +2672,9 @@ For single precision, call C<<< dot_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< a >>>: vector; unit none; three-part vectors in the same frame; limits: no range checks.
 
-=item *
-
 C<<< b >>>: vector; unit none; three-part vectors in the same frame; limits: no range checks.
-
-=back
 
 Returns: A number. One number with the product of the input units.
 
@@ -3658,17 +2712,9 @@ For single precision, call C<<< cross_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< a >>>: vector; unit none; three-part vectors in the same frame; limits: no range checks.
 
-=item *
-
 C<<< b >>>: vector; unit none; three-part vectors in the same frame; limits: no range checks.
-
-=back
 
 Returns: A vector (array reference of three numbers). A perpendicular vector with the product of the input units.
 
@@ -3706,13 +2752,7 @@ For single precision, call C<<< norm_f32 >>> with the same arguments.
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<<< a >>>: vector; unit none; three-part vector with a common unit; limits: no range checks.
-
-=back
 
 Returns: A number. Nonnegative vector length in the input unit for finite inputs.
 
