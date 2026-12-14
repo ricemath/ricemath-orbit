@@ -18,3 +18,4 @@ The rerun passed Go cross builds but stopped when git archive produced a stream 
 The selected Git command is a session shim. I will rerun with /usr/bin before that shim on PATH while keeping the writable cache. The gate remains unchanged and all test steps will run again.
 - 2026-12-14T19:21:23Z launcher: no commit for 60 s; 737 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-afda3c206e17435bbcf2c0fddea30500.md.
 The installed Git binary produced a valid archive with 55 entries. The third gate run passed all 89 prerequisite tests and reached the standalone Go module check with the real Git binary and writable cache.
+The standalone Go module and WebAssembly checks passed. Python ctypes tests passed (11327 passed, 2 skipped). The gate has reached the original failure point and maturin is building the wheel successfully so far.
