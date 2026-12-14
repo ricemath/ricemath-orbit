@@ -682,7 +682,9 @@ print([round(x, 6) for x in result])
 ```python
 import pyrmathorbit as orbit
 
-result = orbit.propagate_j2_secular((7000.0, 0.01, 0.9, 0.5, 1.0, 0.3), 3600.0, 398600.4418, 1.08263e-3, 6378.137)
+result = orbit.propagate_j2_secular(
+    (7000.0, 0.01, 0.9, 0.5, 1.0, 0.3), 3600.0, 398600.4418, 1.08263e-3, 6378.137
+)
 print([round(x, 6) for x in result])
 ```
 
@@ -1215,7 +1217,9 @@ print(round(result, 6))
 ```python
 import pyrmathorbit as orbit
 
-result = orbit.lambert((7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 3000.0, 398600.4418, orbit.Direction.PROGRADE)
+result = orbit.lambert(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 3000.0, 398600.4418, orbit.Direction.PROGRADE
+)
 print([round(x, 6) for x in result])
 ```
 
@@ -1255,7 +1259,9 @@ print([round(x, 6) for x in result])
 ```python
 import pyrmathorbit as orbit
 
-result = orbit.lambert_multi((7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 20000.0, 398600.4418, orbit.Direction.PROGRADE, 1, 0)
+result = orbit.lambert_multi(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 20000.0, 398600.4418, orbit.Direction.PROGRADE, 1, 0
+)
 print([round(x, 6) for x in result])
 ```
 
@@ -1290,7 +1296,9 @@ print([round(x, 6) for x in result])
 ```python
 import pyrmathorbit as orbit
 
-result = orbit.lambert_min_energy((7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 398600.4418, orbit.Direction.PROGRADE)
+result = orbit.lambert_min_energy(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 398600.4418, orbit.Direction.PROGRADE
+)
 print([round(x, 6) for x in result])
 ```
 
@@ -1325,7 +1333,9 @@ print([round(x, 6) for x in result])
 ```python
 import pyrmathorbit as orbit
 
-result = orbit.lambert_parabolic_time((7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 398600.4418, orbit.Direction.PROGRADE)
+result = orbit.lambert_parabolic_time(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 398600.4418, orbit.Direction.PROGRADE
+)
 print(round(result, 6))
 ```
 
@@ -1738,7 +1748,9 @@ print(round(result, 6))
 ```python
 import pyrmathorbit as orbit
 
-result = orbit.sun_synchronous_semi_major_axis(0.01, 1.7, 1.99e-7, 398600.4418, 1.08263e-3, 6378.137)
+result = orbit.sun_synchronous_semi_major_axis(
+    0.01, 1.7, 1.99e-7, 398600.4418, 1.08263e-3, 6378.137
+)
 print(round(result, 6))
 ```
 
