@@ -369,7 +369,7 @@ test("release workflow runs provisioning, prerequisite tests and the gate in ord
   assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
   assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /node-version: '22\.22\.1'/);
   assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
   const commands = ["bash .github/workflows/gate-setup.sh",
     "node --test .github/workflows/gate-prerequisites.mjs", "nice -n 10 tools/gate.sh"];
@@ -479,7 +479,9 @@ function checkCoverage(output, workflow) {
   for (const language of ["node", "go"]) {
     assert.match(workflow, new RegExp(`${language}-version: ['"]?\\d+\\.\\d+\\.\\d+`), `${language} must have a fixed version`);
   }
-  for (const manifest of ["Cargo.toml", "capi/Cargo.toml", "wasm/Cargo.toml", "python/pyo3/Cargo.toml"]) {
+  const manifests = new Set(["Cargo.toml", "capi/Cargo.toml", "wasm/Cargo.toml",
+    ...[...gate.matchAll(/--manifest-path ([\w/.-]+)/g)].map((match) => match[1])]);
+  for (const manifest of manifests) {
     const text = readFileSync(join(root, manifest), "utf8");
     const workspace = text.includes("workspace = true") && !text.includes("[workspace]");
     const lock = workspace ? "Cargo.lock" : join(dirname(manifest), "Cargo.lock");
@@ -495,11 +497,18 @@ test("setup covers gate tools, modules, targets, components and lockfiles", (t) 
     readFileSync(join(root, ".github/workflows/ci.yml"), "utf8"));
 });
 
-for (const name of ["build-essential", "libffi-platypus-perl", "octave-dev", "gofumpt", "typescript-eslint",
-  "wasm32-unknown-unknown", "python/pyo3/Cargo.toml"]) {
+for (const [name, diagnostic] of [
+  ["build-essential", /setup must install c\+\+/],
+  ["libffi-platypus-perl", /setup must install FFI::Platypus/],
+  ["octave-dev", /setup must install mkoctfile/],
+  ["gofumpt", /setup must install gofumpt/],
+  ["typescript-eslint", /setup must install typescript-eslint/],
+  ["wasm32-unknown-unknown", /setup must install wasm32-unknown-unknown/],
+  ["python/pyo3/Cargo.toml", /setup must fetch python\/pyo3\/Cargo.lock/],
+]) {
   test(`setup coverage names missing ${name}`, (t) => {
     const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8").replaceAll(name, "removed-provider");
     assert.throws(() => checkCoverage(provision(t, setup),
-      readFileSync(join(root, ".github/workflows/ci.yml"), "utf8")));
+      readFileSync(join(root, ".github/workflows/ci.yml"), "utf8")), diagnostic);
   });
 }
