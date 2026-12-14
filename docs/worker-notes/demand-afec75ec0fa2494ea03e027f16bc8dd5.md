@@ -26,3 +26,4 @@ Python ctypes tests passed (11,327 passed, 2 skipped); offline wheel build is ru
 Offline wheel built and its installed tests passed (13 tests); pyo3 lint/build checks continue.
 pyo3 lint passed; waiting for the release build and Perl distribution checks.
 All Perl syntax, POD, critic, tidy, and 848 assertions pass in the gate; the separate standalone CPAN tarball smoke check is running.
+Standalone CPAN tarball smoke passed (12 assertions); MATLAB lint passed and Octave tests continue.
