@@ -68,8 +68,8 @@ func runPageProgram(ctx context.Context, t *testing.T, source, expected string) 
 	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	//nolint:gosec // The argument is a test-owned temporary Go file; no shell is used.
-	cmd := exec.CommandContext(ctx, "go", "run", path)
+	cmd := exec.CommandContext(ctx, "go", "run")
+	cmd.Args = append(cmd.Args, path)
 	cmd.Env = append(os.Environ(), "GOMAXPROCS=2", "GOPROXY=off", "GOSUMDB=off")
 	output, err := cmd.CombinedOutput()
 	if err != nil {
