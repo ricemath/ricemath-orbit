@@ -414,9 +414,9 @@ function checkProvision(output) {
     ["ruff", /python3 -m pip install [^\n]* ruff==\d+\.\d+\.\d+(?: |$)/m],
     ["pytest", /python3 -m pip install [^\n]* pytest==\d+\.\d+\.\d+(?: |$)/m],
     ["miss_hit", /python3 -m pip install [^\n]* miss_hit==\d+\.\d+\.\d+(?: |$)/m],
-    ["python3-venv", /sudo apt-get install [^\n]* python3-venv(?: |$)/m],
-    ["python3-dev", /sudo apt-get install [^\n]* python3-dev(?: |$)/m],
-    ["python3-pip", /sudo apt-get install [^\n]* python3-pip(?: |$)/m],
+    ["python3-venv", /sudo apt-get --snapshot \d{8}T\d{6}Z install [^\n]* python3-venv(?: |$)/m],
+    ["python3-dev", /sudo apt-get --snapshot \d{8}T\d{6}Z install [^\n]* python3-dev(?: |$)/m],
+    ["python3-pip", /sudo apt-get --snapshot \d{8}T\d{6}Z install [^\n]* python3-pip(?: |$)/m],
   ]) {
     assert.match(output, pattern, `setup must install ${name}`);
   }
@@ -453,6 +453,10 @@ const providers = {
 
 function checkCoverage(output, workflow) {
   checkProvision(output);
+  const snapshot = output.match(/^sudo apt-get --snapshot (\d{8}T\d{6}Z) update$/m)?.[1];
+  assert.ok(snapshot, "setup must pin the Ubuntu archive snapshot");
+  assert.ok(output.includes(`sudo apt-get --snapshot ${snapshot} install -y `),
+    "setup must install Ubuntu packages from the same snapshot");
   const commands = gate.match(/for tool in ([\s\S]*?); do/)[1].replaceAll("\\\n", " ").trim().split(/\s+/);
   for (const match of gate.matchAll(/command -v ([\w-]+)/g)) commands.push(match[1]);
   const modules = [...gate.matchAll(/perl -M([\w:]+)/g)].map((match) => match[1]);
