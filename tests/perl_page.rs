@@ -514,7 +514,7 @@ fn example_pairs(doc: &str) -> Vec<(String, String)> {
 fn format_g_matches_c_printf() {
     assert_eq!(fmt_g(1.0, 15), "1");
     assert_eq!(fmt_g(0.5, 15), "0.5");
-    assert_eq!(fmt_g(1.593_766_133_109_6, 15), "1.593_766_133_109_6");
+    assert_eq!(fmt_g(1.593_766_133_109_6, 15), "1.5937661331096");
     assert_eq!(fmt_g(1.0e-5, 15), "1e-05");
     assert_eq!(fmt_g(123_456.0, 3), "1.23e+05");
 }
