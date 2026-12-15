@@ -5,18 +5,24 @@ package body Ricemath_Orbit.Float_Ops with SPARK_Mode => Off is
 
    package EF is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   Zero_Var : Real := 0.0 with Volatile;
+   function Zero return Real is
+      Z : Real := 0.0 with Volatile;
+   begin
+      Z := Z + 0.0;
+      return Z;
+   end Zero;
    --  A run-time zero: the compiler cannot fold 1/0 or 0/0.
 
    function Epsilon return Real is
-     (if Real'Digits <= 6 then Real'Scaling (1.0, -23) else Real'Scaling (1.0, -52));
+     (if Real'Digits <= 6 then Real'Scaling (1.0, -23)
+      else Real'Scaling (1.0, -52));
 
-   function NaN return Real is (Zero_Var / Zero_Var);
+   function NaN return Real is (Zero / Zero);
 
    function Infinity return Real is
       One : constant Real := 1.0;
    begin
-      return One / Zero_Var;
+      return One / Zero;
    end Infinity;
 
    function Is_NaN (X : Real) return Boolean is (X /= X);
@@ -134,7 +140,8 @@ package body Ricemath_Orbit.Float_Ops with SPARK_Mode => Off is
    function Atan2 (Y, X : Real) return Real is
      (if Is_NaN (Y) or else Is_NaN (X) then NaN
       elsif X = 0.0 and then Y = 0.0 then
-        (if Real'Copy_Sign (1.0, X) > 0.0 then Y else Copysign (Real (Ada.Numerics.Pi), Y))
+        (if Real'Copy_Sign (1.0, X) > 0.0 then Y
+         else Copysign (Real (Ada.Numerics.Pi), Y))
       else EF.Arctan (Y, X));
 
    function Sinh (X : Real) return Real is
