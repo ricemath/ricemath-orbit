@@ -57,7 +57,7 @@ fn readme_has_ordered_sections_and_complete_function_index() -> Result<(), Strin
         {
             if !name.is_empty() {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}):")),
                     "missing function: {name}"
                 );
             }
@@ -81,6 +81,14 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_orbit::Error> {
     Ok::<(), Error>(())
 }
 
+/// Remove layout so a broken line equals its one-line form.
+fn squash(text: &str) -> String {
+    text.split_whitespace()
+        .collect::<String>()
+        .replace(",)", ")")
+        .replace(",}", "}")
+}
+
 #[test]
 fn readme_rust_blocks_match_runnable_tests() {
     // Given README Rust blocks, when matched with tests, then every body is run verbatim.
@@ -98,12 +106,18 @@ fn readme_rust_blocks_match_runnable_tests() {
         assert_ne!(body, "");
         // A signature block or an import-only block is not a program: it has no test.
         if body.lines().all(|line| {
-            line.starts_with("pub fn ") || line.starts_with("fn ") || line.starts_with("use ")
+            line.starts_with("pub fn ")
+                || line.starts_with("fn ")
+                || line.starts_with("use ")
+                || line.starts_with("    ")
+                || line.starts_with(')')
+                || line == "};"
         }) {
             continue;
         }
+        // The README breaks long lines the rustfmt way; compare without layout.
         assert!(
-            tests.contains(&indented),
+            squash(tests).contains(&squash(&indented)),
             "README example differs from its test"
         );
         blocks += 1;
