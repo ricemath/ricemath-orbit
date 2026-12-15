@@ -34,7 +34,7 @@ RV NO_IMPLEMENTATION_ATTRIBUTES
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_IMPLICIT_ALIASING
 
-U orbit_replay%b	orbit_replay.adb	8b054867 NE OO PK GE
+U orbit_replay%b	orbit_replay.adb	42db9303 NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 Z ada.containers.generic_array_sort%s
@@ -106,20 +106,20 @@ D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-textio.ads		20250523110204 34ef47de ada.text_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
-D fixture_reader.ads	20261215083558 0b5e02e8 fixture_reader%s
+D fixture_reader.ads	20261215070117 0b5e02e8 fixture_reader%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D orbit_replay.ads	20261215083559 4004e57f orbit_replay%s
-D orbit_replay.adb	20261215083559 17b47aa3 orbit_replay%b
-D replay.ads		20261215083559 794b69a4 replay%s
-D replay.adb		20261215083559 290ac972 replay%b
-D ricemath_orbit.ads	20261215083558 0f4d6ba2 ricemath_orbit%s
-D ricemath_orbit-float_ops.ads  20261215083558 d8e616bd ricemath_orbit.float_ops%s
-D ricemath_orbit-float_ops.adb  20261215083558 6ea9dbf7 ricemath_orbit.float_ops%b
-D ricemath_orbit-j2.ads	20261215083558 34152180 ricemath_orbit.j2%s
-D ricemath_orbit-kepler.ads  20261215083558 2efd7d87 ricemath_orbit.kepler%s
-D ricemath_orbit-maneuver.ads  20261215083558 57e3df7a ricemath_orbit.maneuver%s
-D ricemath_orbit-types.ads  20261215083558 c1d45d1d ricemath_orbit.types%s
+D orbit_replay.ads	20261215070118 4004e57f orbit_replay%s
+D orbit_replay.adb	20261215070118 17b47aa3 orbit_replay%b
+D replay.ads		20261215070118 b095b2c0 replay%s
+D replay.adb		20261215070118 290ac972 replay%b
+D ricemath_orbit.ads	20261215070117 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-float_ops.ads  20261215070117 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215070117 6ea9dbf7 ricemath_orbit.float_ops%b
+D ricemath_orbit-j2.ads	20261215070117 34152180 ricemath_orbit.j2%s
+D ricemath_orbit-kepler.ads  20261215070117 2efd7d87 ricemath_orbit.kepler%s
+D ricemath_orbit-maneuver.ads  20261215070117 57e3df7a ricemath_orbit.maneuver%s
+D ricemath_orbit-types.ads  20261215070117 c1d45d1d ricemath_orbit.types%s
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
@@ -146,8 +146,8 @@ G c Z s b [orbit_replay standard 14 9 none]
 X 1 ada.ads
 16K9*Ada 20e8 39|1r6 103r16
 X 8 a-convec.ads
-91R9 Vector<11|43R9> 39|60r41[40|17[39|7]]
-206V13 Element{38|9F9} 39|63s51[40|17[39|7]]
+91R9 Vector<11|43R9> 39|60r41[40|16[39|7]]
+206V13 Element{38|9F9} 39|63s51[40|16[39|7]]
 X 13 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[8|119]>
@@ -170,33 +170,33 @@ X 38 orbit_replay.ads
 15a30 Data_Dir{string} 39|92b30 110r36 111r36 112r36
 15a40 Suffix{string} 39|92b40 110r62 111r66 112r59
 X 39 orbit_replay.adb
-7K12 R[40|15] 12r34 14r40 16r40 18r40 21r63 32r14 43r14 60r26 60r56 99r26
+7K12 R[40|14] 12r34 14r40 16r40 18r40 21r63 32r14 43r14 60r26 60r56 99r26
 . 99r38
 9i4 Which{positive} 65r12 97m10
-12V13 Ok{40|19R9[7]} 12>17 15s20 17s20 19s20 26s42 27s45 28s20 37s37 38s40
+12V13 Ok{40|18R9[7]} 12>17 15s20 17s20 19s20 26s42 27s45 28s20 37s37 38s40
 . 39s20 48s37 49s40 50s40 51s20
 12*17 V{38|9F9} 12r69
-14V13 Conv{40|19R9[7]} 14>19 67s28 69s28 70s28 71s28
+14V13 Conv{40|18R9[7]} 14>19 67s28 69s28 70s28 71s28
 14r19 X{45|11R9[38|11]} 15r10 15r24 15r59
-16V13 Conv{40|19R9[7]} 16>19 73s28 74s28 75s28 76s28 77s28 78s28 79s28
+16V13 Conv{40|18R9[7]} 16>19 73s28 74s28 75s28 76s28 77s28 78s28 79s28
 16r19 X{46|8R9[38|12]} 17r10 17r24 17r59
-18V13 Conv{40|19R9[7]} 18>19 82s28 83s28 84s28 88s32
+18V13 Conv{40|18R9[7]} 18>19 82s28 83s28 84s28 88s32
 18r19 X{47|12R9[38|13]} 19r10 19r24 19r59
-21V13 Rates{40|19R9[7]} 21b13 21>20 21>36 29l8 29t13 66s28
+21V13 Rates{40|18R9[7]} 21b13 21>20 21>36 29l8 29t13 66s28
 21a20 Field{string} 26r18 27r21
 21r36 X{45|18R9[38|11]} 23r14 24r38 26r46 27r49 28r24
-31V13 Hohmann{40|19R9[7]} 31b13 31>22 31>38 40l8 40t15 80s28 86s20
+31V13 Hohmann{40|18R9[7]} 31b13 31>22 31>38 40l8 40t15 80s28 86s20
 31a22 Field{string} 37r18 38r21
 31r38 X{47|19R9[38|13]} 34r14 35r38 37r41 38r44 39r24
-42V13 Bi{40|19R9[7]} 42b13 42>17 42>33 52l8 52t10 81s28
+42V13 Bi{40|18R9[7]} 42b13 42>17 42>33 52l8 52t10 81s28
 42a17 Field{string} 48r18 49r21 50r21
 42r33 X{47|26R9[38|13]} 45r14 46r38 48r41 49r44 50r44 51r24
 54V13 Revs{36|81M9} 54>19 87s30
 54*19 X{38|9F9} 55r10 56r36
-59V13 Call{40|19R9[7]} 59b13 60>7 60>10 60>22 90l8 90t12 99r57
+59V13 Call{40|18R9[7]} 59b13 60>7 60>10 60>22 90l8 90t12 99r57
 60a7 O{string} 62r28
 60a10 F{string} 66r35 80r37 81r32 86r29
-60r22 A{8|91R9[40|17[39|7]]} 63r49
+60r22 A{8|91R9[40|16[39|7]]} 63r49
 63V16 P{38|9F9} 63>19 66s50 66s57 66s64 66s71 66s78 66s85 68s37 68s44 68s51
 . 68s58 68s65 68s72 69s50 69s57 69s64 69s71 69s78 69s85 70s52 70s59 70s66
 . 70s73 70s80 70s87 72s37 72s44 72s51 72s58 72s65 72s72 73s57 73s64 74s58
@@ -212,23 +212,23 @@ X 39 orbit_replay.adb
 95a21 File{string} 99r45
 95a27 Name{string} 99r51 104r19
 95i42 N{positive} 97r19
-99r13 Z{40|29R9[7]} 101r30 102r16 104r47 105r21
+99r13 Z{40|28R9[7]} 101r30 102r16 104r47 105r21
 110a7 Periods{string} 116r11 117r11 118r11
 111a7 Flight{string} 124r11 125r11
 112a7 Phase{string} 130r11 131r11 132r11
 X 40 replay.ads
-15k9*Replay 39|3w6 7r21 40|42e11
-17K12 Real_Vectors[8|74] 39|60r28[7]
-19R9 Outcome 39|12r36[7] 14r42[7] 16r42[7] 18r42[7] 21r65[7] 32r16[7] 43r16[7]
+14k9*Replay 39|3w6 7r21 40|38e11
+16K12 Real_Vectors[8|74] 39|60r28[7]
+18R9 Outcome 39|12r36[7] 14r42[7] 16r42[7] 18r42[7] 21r65[7] 32r16[7] 43r16[7]
 . 60r58[7]
-19b18 Ok{boolean} 39|12m48[7] 15m39[7] 17m39[7] 19m39[7] 24m18[7] 35m18[7]
+18b18 Ok{boolean} 39|12m48[7] 15m39[7] 17m39[7] 19m39[7] 24m18[7] 35m18[7]
 . 46m18[7]
-21*24 Value{38|9F9} 39|12m60[7]
-22r24 Err{42|24R9} 39|15m52[7] 17m52[7] 19m52[7] 24m31[7] 35m31[7] 46m31[7]
-29R9 Report 39|99r28[7]
-31i7 Failures{natural} 39|101r32[7] 102r18[7] 104r49[7]
-32a7 First_Failure{string} 39|105r23[7]
-38V13 Run{29R9[39|7]} 39|99s40[7]
+20*24 Value{38|9F9} 39|12m60[7]
+21r24 Err{42|24R9} 39|15m52[7] 17m52[7] 19m52[7] 24m31[7] 35m31[7] 46m31[7]
+28R9 Report 39|99r28[7]
+30i7 Failures{natural} 39|101r32[7] 102r18[7] 104r49[7]
+31a7 First_Failure{string} 39|105r23[7]
+34V13 Run{28R9[39|7]} 39|99s40[7]
 X 42 ricemath_orbit.ads
 3K9*Ricemath_Orbit 38|3r6 4r6 5r6 6r6 10r27 11r26 12r26 13r26 42|44e19
 X 45 ricemath_orbit-j2.ads
@@ -262,38 +262,5 @@ X 46 ricemath_orbit-kepler.ads
 X 47 ricemath_orbit-maneuver.ads
 10k24*Maneuver 38|5w21 13r41 47|71e28
 12R9 Result 39|18r25[38|13]
-12b17 Ok{boolean} 39|19r12[38|13]
-14*24 Value{38|9F9} 39|19r26[38|13]
-15r24 Err{42|24R9} 39|19r61[38|13]
-19R9 Hohmann_Result 39|31r44[38|13]
-19b25 Ok{boolean} 39|34r16[38|13]
-21r24 Transfer{48|27R9[38|10]} 39|37r43[38|13] 38r46[38|13] 39r26[38|13]
-22r24 Err{42|24R9} 39|35r40[38|13]
-26R9 Bi_Elliptic_Result 39|42r39[38|13]
-26b29 Ok{boolean} 39|45r16[38|13]
-28r24 Transfer{48|31R9[38|10]} 39|48r43[38|13] 49r46[38|13] 50r46[38|13]
-. 51r26[38|13]
-29r24 Err{42|24R9} 39|46r40[38|13]
-33V13 Hohmann{19R9[38|13]} 39|80s42[38|13]
-40V13 Bielliptic{26R9[38|13]} 39|81s37[38|13]
-45V13 Plane_Change{12R9[38|13]} 39|82s36[38|13]
-49V13 Combined_Plane_Change{12R9[38|13]} 39|83s36[38|13]
-53V13 Departure_Delta_V{12R9[38|13]} 39|84s36[38|13]
-58V13 Phasing{19R9[38|13]} 39|86s34[38|13]
-66V13 Rendezvous_Phase_Angle{12R9[38|13]} 39|88s40[38|13]
-X 48 ricemath_orbit-types.ads
-5k24*Types 38|6w21 10r42 48|39e25
-27R9 Hohmann
-28*7 Dv1{38|9F9} 39|37r52[38|10]
-28*12 Dv2{38|9F9} 39|38r55[38|10]
-28*17 Tof{38|9F9} 39|39r35[38|10]
-31R9 Bi_Elliptic
-32*7 Dv1{38|9F9} 39|48r52[38|10]
-32*12 Dv2{38|9F9} 39|49r55[38|10]
-32*17 Dv3{38|9F9} 39|50r55[38|10]
-32*22 Tof{38|9F9} 39|51r35[38|10]
-35R9 J2_Rates
-36*7 Raan_Dot{38|9F9} 39|26r54[38|10]
-36*17 Argp_Dot{38|9F9} 39|27r57[38|10]
-36*27 Mean_Anomaly_Dot{38|9F9} 39|28r32[38|10]
-
+12b17 Ok{boolean} 39|19r
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1273 bytes)
