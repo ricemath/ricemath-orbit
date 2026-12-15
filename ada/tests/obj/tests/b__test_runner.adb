@@ -63,20 +63,12 @@ package body ada_main is
    E267 : Short_Integer; pragma Import (Ada, E267, "ricemath_orbit__anomaly_E");
    E242 : Short_Integer; pragma Import (Ada, E242, "anomaly_replay_E");
    E287 : Short_Integer; pragma Import (Ada, E287, "ricemath_orbit__kepler_E");
-   E299 : Short_Integer; pragma Import (Ada, E299, "ricemath_orbit__stumpff_E");
    E284 : Short_Integer; pragma Import (Ada, E284, "ricemath_orbit__j2_E");
    E289 : Short_Integer; pragma Import (Ada, E289, "ricemath_orbit__maneuver_E");
    E282 : Short_Integer; pragma Import (Ada, E282, "orbit_replay_E");
-   E297 : Short_Integer; pragma Import (Ada, E297, "ricemath_orbit__vector_E");
-   E295 : Short_Integer; pragma Import (Ada, E295, "ricemath_orbit__classical_E");
-   E293 : Short_Integer; pragma Import (Ada, E293, "part5_replay_E");
-   E305 : Short_Integer; pragma Import (Ada, E305, "ricemath_orbit__equinoctial_E");
-   E303 : Short_Integer; pragma Import (Ada, E303, "equinoctial_checks_E");
    E216 : Short_Integer; pragma Import (Ada, E216, "ricemath_orbit_anomaly_tests_E");
    E278 : Short_Integer; pragma Import (Ada, E278, "ricemath_orbit_part4_tests_E");
-   E291 : Short_Integer; pragma Import (Ada, E291, "ricemath_orbit_part5_tests_E");
-   E301 : Short_Integer; pragma Import (Ada, E301, "ricemath_orbit_part6_tests_E");
-   E307 : Short_Integer; pragma Import (Ada, E307, "ricemath_orbit_tests_E");
+   E291 : Short_Integer; pragma Import (Ada, E291, "ricemath_orbit_tests_E");
    E214 : Short_Integer; pragma Import (Ada, E214, "ricemath_orbit_suite_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
@@ -99,7 +91,7 @@ package body ada_main is
          procedure F2;
          pragma Import (Ada, F2, "ricemath_orbit_tests__finalize_body");
       begin
-         E307 := E307 - 1;
+         E291 := E291 - 1;
          F2;
       end;
       declare
@@ -110,180 +102,154 @@ package body ada_main is
       end;
       declare
          procedure F4;
-         pragma Import (Ada, F4, "ricemath_orbit_part6_tests__finalize_body");
+         pragma Import (Ada, F4, "ricemath_orbit_part4_tests__finalize_body");
       begin
-         E301 := E301 - 1;
+         E278 := E278 - 1;
          F4;
       end;
       declare
          procedure F5;
-         pragma Import (Ada, F5, "ricemath_orbit_part6_tests__finalize_spec");
+         pragma Import (Ada, F5, "ricemath_orbit_part4_tests__finalize_spec");
       begin
          F5;
       end;
       declare
          procedure F6;
-         pragma Import (Ada, F6, "ricemath_orbit_part5_tests__finalize_body");
+         pragma Import (Ada, F6, "ricemath_orbit_anomaly_tests__finalize_body");
       begin
-         E291 := E291 - 1;
+         E216 := E216 - 1;
          F6;
       end;
       declare
          procedure F7;
-         pragma Import (Ada, F7, "ricemath_orbit_part5_tests__finalize_spec");
+         pragma Import (Ada, F7, "ricemath_orbit_anomaly_tests__finalize_spec");
       begin
          F7;
       end;
-      declare
-         procedure F8;
-         pragma Import (Ada, F8, "ricemath_orbit_part4_tests__finalize_body");
-      begin
-         E278 := E278 - 1;
-         F8;
-      end;
-      declare
-         procedure F9;
-         pragma Import (Ada, F9, "ricemath_orbit_part4_tests__finalize_spec");
-      begin
-         F9;
-      end;
-      declare
-         procedure F10;
-         pragma Import (Ada, F10, "ricemath_orbit_anomaly_tests__finalize_body");
-      begin
-         E216 := E216 - 1;
-         F10;
-      end;
-      declare
-         procedure F11;
-         pragma Import (Ada, F11, "ricemath_orbit_anomaly_tests__finalize_spec");
-      begin
-         F11;
-      end;
       E244 := E244 - 1;
       declare
-         procedure F12;
-         pragma Import (Ada, F12, "fixture_reader__finalize_spec");
+         procedure F8;
+         pragma Import (Ada, F8, "fixture_reader__finalize_spec");
       begin
-         F12;
+         F8;
       end;
       E212 := E212 - 1;
       declare
-         procedure F13;
-         pragma Import (Ada, F13, "aunit__test_suites__finalize_spec");
+         procedure F9;
+         pragma Import (Ada, F9, "aunit__test_suites__finalize_spec");
       begin
-         F13;
+         F9;
       end;
       E276 := E276 - 1;
       declare
-         procedure F14;
-         pragma Import (Ada, F14, "aunit__test_cases__finalize_spec");
+         procedure F10;
+         pragma Import (Ada, F10, "aunit__test_cases__finalize_spec");
       begin
-         F14;
+         F10;
       end;
       E204 := E204 - 1;
       declare
-         procedure F15;
-         pragma Import (Ada, F15, "aunit__reporter__text__finalize_spec");
+         procedure F11;
+         pragma Import (Ada, F11, "aunit__reporter__text__finalize_spec");
       begin
-         F15;
+         F11;
       end;
       E157 := E157 - 1;
       E159 := E159 - 1;
       declare
-         procedure F16;
-         pragma Import (Ada, F16, "aunit__simple_test_cases__finalize_spec");
+         procedure F12;
+         pragma Import (Ada, F12, "aunit__simple_test_cases__finalize_spec");
       begin
+         F12;
+      end;
+      declare
+         procedure F13;
+         pragma Import (Ada, F13, "aunit__test_filters__finalize_spec");
+      begin
+         F13;
+      end;
+      E161 := E161 - 1;
+      declare
+         procedure F14;
+         pragma Import (Ada, F14, "aunit__assertions__finalize_spec");
+      begin
+         F14;
+      end;
+      E168 := E168 - 1;
+      declare
+         procedure F15;
+         pragma Import (Ada, F15, "aunit__test_results__finalize_spec");
+      begin
+         F15;
+      end;
+      declare
+         procedure F16;
+         pragma Import (Ada, F16, "aunit__tests__finalize_spec");
+      begin
+         E182 := E182 - 1;
          F16;
       end;
       declare
          procedure F17;
-         pragma Import (Ada, F17, "aunit__test_filters__finalize_spec");
+         pragma Import (Ada, F17, "ada__directories__finalize_body");
       begin
+         E222 := E222 - 1;
          F17;
       end;
-      E161 := E161 - 1;
       declare
          procedure F18;
-         pragma Import (Ada, F18, "aunit__assertions__finalize_spec");
+         pragma Import (Ada, F18, "ada__directories__finalize_spec");
       begin
          F18;
       end;
-      E168 := E168 - 1;
+      E235 := E235 - 1;
       declare
          procedure F19;
-         pragma Import (Ada, F19, "aunit__test_results__finalize_spec");
+         pragma Import (Ada, F19, "system__regexp__finalize_spec");
       begin
          F19;
       end;
-      declare
-         procedure F20;
-         pragma Import (Ada, F20, "aunit__tests__finalize_spec");
-      begin
-         E182 := E182 - 1;
-         F20;
-      end;
-      declare
-         procedure F21;
-         pragma Import (Ada, F21, "ada__directories__finalize_body");
-      begin
-         E222 := E222 - 1;
-         F21;
-      end;
-      declare
-         procedure F22;
-         pragma Import (Ada, F22, "ada__directories__finalize_spec");
-      begin
-         F22;
-      end;
-      E235 := E235 - 1;
-      declare
-         procedure F23;
-         pragma Import (Ada, F23, "system__regexp__finalize_spec");
-      begin
-         F23;
-      end;
       E188 := E188 - 1;
       declare
-         procedure F24;
-         pragma Import (Ada, F24, "system__pool_global__finalize_spec");
+         procedure F20;
+         pragma Import (Ada, F20, "system__pool_global__finalize_spec");
       begin
-         F24;
+         F20;
       end;
       E132 := E132 - 1;
       declare
-         procedure F25;
-         pragma Import (Ada, F25, "ada__text_io__finalize_spec");
+         procedure F21;
+         pragma Import (Ada, F21, "ada__text_io__finalize_spec");
       begin
-         F25;
+         F21;
       end;
       E228 := E228 - 1;
       declare
-         procedure F26;
-         pragma Import (Ada, F26, "ada__strings__unbounded__finalize_spec");
+         procedure F22;
+         pragma Import (Ada, F22, "ada__strings__unbounded__finalize_spec");
       begin
-         F26;
+         F22;
       end;
       E259 := E259 - 1;
       declare
-         procedure F27;
-         pragma Import (Ada, F27, "system__storage_pools__subpools__finalize_spec");
+         procedure F23;
+         pragma Import (Ada, F23, "system__storage_pools__subpools__finalize_spec");
       begin
-         F27;
+         F23;
       end;
       E184 := E184 - 1;
       declare
-         procedure F28;
-         pragma Import (Ada, F28, "system__finalization_masters__finalize_spec");
+         procedure F24;
+         pragma Import (Ada, F24, "system__finalization_masters__finalize_spec");
       begin
-         F28;
+         F24;
       end;
       declare
-         procedure F29;
-         pragma Import (Ada, F29, "system__file_io__finalize_body");
+         procedure F25;
+         pragma Import (Ada, F25, "system__file_io__finalize_body");
       begin
          E136 := E136 - 1;
-         F29;
+         F25;
       end;
       declare
          procedure Reraise_Library_Exception_If_Any;
@@ -343,253 +309,5 @@ package body ada_main is
       pragma Import (C, Default_Stack_Size, "__gl_default_stack_size");
       Default_Secondary_Stack_Size : System.Parameters.Size_Type;
       pragma Import (C, Default_Secondary_Stack_Size, "__gnat_default_ss_size");
-      Bind_Env_Addr : System.Address;
-      pragma Import (C, Bind_Env_Addr, "__gl_bind_env_addr");
-
-      procedure Runtime_Initialize (Install_Handler : Integer);
-      pragma Import (C, Runtime_Initialize, "__gnat_runtime_initialize");
-
-      Finalize_Library_Objects : No_Param_Proc;
-      pragma Import (C, Finalize_Library_Objects, "__gnat_finalize_library_objects");
-      Binder_Sec_Stacks_Count : Natural;
-      pragma Import (Ada, Binder_Sec_Stacks_Count, "__gnat_binder_ss_count");
-      Default_Sized_SS_Pool : System.Address;
-      pragma Import (Ada, Default_Sized_SS_Pool, "__gnat_default_ss_pool");
-
-   begin
-      if Is_Elaborated then
-         return;
-      end if;
-      Is_Elaborated := True;
-      Main_Priority := -1;
-      Time_Slice_Value := -1;
-      WC_Encoding := 'b';
-      Locking_Policy := ' ';
-      Queuing_Policy := ' ';
-      Task_Dispatching_Policy := ' ';
-      Priority_Specific_Dispatching :=
-        Local_Priority_Specific_Dispatching'Address;
-      Num_Specific_Dispatching := 0;
-      Main_CPU := -1;
-      Interrupt_States := Local_Interrupt_States'Address;
-      Num_Interrupt_States := 0;
-      Unreserve_All_Interrupts := 0;
-      Detect_Blocking := 0;
-      Default_Stack_Size := -1;
-
-      ada_main'Elab_Body;
-      Default_Secondary_Stack_Size := System.Parameters.Runtime_Default_Sec_Stack_Size;
-      Binder_Sec_Stacks_Count := 1;
-      Default_Sized_SS_Pool := Sec_Default_Sized_Stacks'Address;
-
-      Runtime_Initialize (1);
-
-      Finalize_Library_Objects := finalize_library'access;
-
-      Ada.Exceptions'Elab_Spec;
-      System.Soft_Links'Elab_Spec;
-      System.Exception_Table'Elab_Body;
-      E010 := E010 + 1;
-      Ada.Containers'Elab_Spec;
-      E035 := E035 + 1;
-      Ada.Io_Exceptions'Elab_Spec;
-      E064 := E064 + 1;
-      Ada.Numerics'Elab_Spec;
-      E025 := E025 + 1;
-      Ada.Strings'Elab_Spec;
-      E007 := E007 + 1;
-      Ada.Strings.Maps'Elab_Spec;
-      E053 := E053 + 1;
-      Ada.Strings.Maps.Constants'Elab_Spec;
-      E056 := E056 + 1;
-      Interfaces.C'Elab_Spec;
-      E040 := E040 + 1;
-      System.Exceptions'Elab_Spec;
-      E019 := E019 + 1;
-      System.Object_Reader'Elab_Spec;
-      E080 := E080 + 1;
-      System.Dwarf_Lines'Elab_Spec;
-      E047 := E047 + 1;
-      System.Os_Lib'Elab_Body;
-      E069 := E069 + 1;
-      System.Soft_Links.Initialize'Elab_Body;
-      E099 := E099 + 1;
-      E012 := E012 + 1;
-      System.Traceback.Symbolic'Elab_Body;
-      E034 := E034 + 1;
-      E016 := E016 + 1;
-      Ada.Assertions'Elab_Spec;
-      E250 := E250 + 1;
-      Ada.Strings.Utf_Encoding'Elab_Spec;
-      E103 := E103 + 1;
-      Ada.Tags'Elab_Spec;
-      Ada.Tags'Elab_Body;
-      E111 := E111 + 1;
-      Ada.Strings.Text_Buffers'Elab_Spec;
-      E005 := E005 + 1;
-      Gnat'Elab_Spec;
-      E191 := E191 + 1;
-      Ada.Streams'Elab_Spec;
-      E123 := E123 + 1;
-      System.File_Control_Block'Elab_Spec;
-      E140 := E140 + 1;
-      System.Finalization_Root'Elab_Spec;
-      E139 := E139 + 1;
-      Ada.Finalization'Elab_Spec;
-      E137 := E137 + 1;
-      System.File_Io'Elab_Body;
-      E136 := E136 + 1;
-      System.Storage_Pools'Elab_Spec;
-      E186 := E186 + 1;
-      System.Finalization_Masters'Elab_Spec;
-      System.Finalization_Masters'Elab_Body;
-      E184 := E184 + 1;
-      System.Storage_Pools.Subpools'Elab_Spec;
-      E259 := E259 + 1;
-      Ada.Strings.Unbounded'Elab_Spec;
-      E228 := E228 + 1;
-      Ada.Calendar'Elab_Spec;
-      Ada.Calendar'Elab_Body;
-      E176 := E176 + 1;
-      Ada.Text_Io'Elab_Spec;
-      Ada.Text_Io'Elab_Body;
-      E132 := E132 + 1;
-      System.Pool_Global'Elab_Spec;
-      E188 := E188 + 1;
-      System.Regexp'Elab_Spec;
-      E235 := E235 + 1;
-      Ada.Directories'Elab_Spec;
-      Ada.Directories'Elab_Body;
-      E222 := E222 + 1;
-      E119 := E119 + 1;
-      E117 := E117 + 1;
-      E166 := E166 + 1;
-      E163 := E163 + 1;
-      Aunit.Tests'Elab_Spec;
-      E182 := E182 + 1;
-      Aunit.Time_Measure'Elab_Spec;
-      E170 := E170 + 1;
-      Aunit.Test_Results'Elab_Spec;
-      E168 := E168 + 1;
-      Aunit.Assertions'Elab_Spec;
-      Aunit.Assertions'Elab_Body;
-      E161 := E161 + 1;
-      Aunit.Test_Filters'Elab_Spec;
-      Aunit.Simple_Test_Cases'Elab_Spec;
-      E159 := E159 + 1;
-      E157 := E157 + 1;
-      Aunit.Reporter'Elab_Spec;
-      E121 := E121 + 1;
-      Aunit.Reporter.Text'Elab_Spec;
-      E204 := E204 + 1;
-      Aunit.Test_Cases'Elab_Spec;
-      E276 := E276 + 1;
-      Aunit.Test_Suites'Elab_Spec;
-      E212 := E212 + 1;
-      E210 := E210 + 1;
-      E252 := E252 + 1;
-      Fixture_Reader'Elab_Spec;
-      E244 := E244 + 1;
-      E265 := E265 + 1;
-      E267 := E267 + 1;
-      E242 := E242 + 1;
-      E287 := E287 + 1;
-      E299 := E299 + 1;
-      E284 := E284 + 1;
-      E289 := E289 + 1;
-      E282 := E282 + 1;
-      E297 := E297 + 1;
-      E295 := E295 + 1;
-      E293 := E293 + 1;
-      E305 := E305 + 1;
-      E303 := E303 + 1;
-      Ricemath_Orbit_Anomaly_Tests'Elab_Spec;
-      Ricemath_Orbit_Anomaly_Tests'Elab_Body;
-      E216 := E216 + 1;
-      Ricemath_Orbit_Part4_Tests'Elab_Spec;
-      Ricemath_Orbit_Part4_Tests'Elab_Body;
-      E278 := E278 + 1;
-      Ricemath_Orbit_Part5_Tests'Elab_Spec;
-      Ricemath_Orbit_Part5_Tests'Elab_Body;
-      E291 := E291 + 1;
-      Ricemath_Orbit_Part6_Tests'Elab_Spec;
-      Ricemath_Orbit_Part6_Tests'Elab_Body;
-      E301 := E301 + 1;
-      Ricemath_Orbit_Tests'Elab_Spec;
-      Ricemath_Orbit_Tests'Elab_Body;
-      E307 := E307 + 1;
-      Ricemath_Orbit_Suite'Elab_Body;
-      E214 := E214 + 1;
-   end adainit;
-
-   procedure Ada_Main_Program;
-   pragma Import (Ada, Ada_Main_Program, "_ada_test_runner");
-
-   function main
-     (argc : Integer;
-      argv : System.Address;
-      envp : System.Address)
-      return Integer
-   is
-      procedure Initialize (Addr : System.Address);
-      pragma Import (C, Initialize, "__gnat_initialize");
-
-      procedure Finalize;
-      pragma Import (C, Finalize, "__gnat_finalize");
-      SEH : aliased array (1 .. 2) of Integer;
-
-      Ensure_Reference : aliased System.Address := Ada_Main_Program_Name'Address;
-      pragma Volatile (Ensure_Reference);
-
-   begin
-      if gnat_argc = 0 then
-         gnat_argc := argc;
-         gnat_argv := argv;
-      end if;
-      gnat_envp := envp;
-
-      Initialize (SEH'Address);
-      adainit;
-      Ada_Main_Program;
-      adafinal;
-      Finalize;
-      return (gnat_exit_status);
-   end;
-
---  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-float_ops.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/fixture_reader.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-anomaly.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/anomaly_replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-kepler.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-stumpff.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-types.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-j2.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-maneuver.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/orbit_replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-vector.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-classical.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/part5_replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-equinoctial.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/equinoctial_checks.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/ricemath_orbit_anomaly_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/ricemath_orbit_part4_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/ricemath_orbit_part5_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/ricemath_orbit_part6_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/ricemath_orbit_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/ricemath_orbit_suite.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/test_runner.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/
-   --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/
-   --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
-   --   -shared
-   --   -lgnat-14
-   --   -lm
-   --   -ldl
---  END Object file/option list   
-
-end ada_main;
+      Bind_Env_Addr : Sy
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 9839 bytes)
