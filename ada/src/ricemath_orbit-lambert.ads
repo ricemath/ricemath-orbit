@@ -21,7 +21,7 @@ package Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       return Lambert_Result;
    --  Same equation, units and errors; solve between 4 pi^2 N^2 and
    --  4 pi^2 (N+1)^2. No_Value for an unresolved interval or time below its
-   --  minimum. Revs=0 gives Lambert. Right_Branch selects the upper root.
+   --  minimum. Revs=0 gives Lambert; Right_Branch selects the upper root.
    function Lambert_Multi
      (R1, R2 : Ty.Vector; Tof, Mu : Real; Direction : Ty.Direction;
       Revs : Revolution_Count; Right_Branch : Boolean) return Lambert_Result;

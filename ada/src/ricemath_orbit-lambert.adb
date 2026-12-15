@@ -4,7 +4,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    package V is new Ricemath_Orbit.Vector (Real, Ty); subtype Vec is Ty.Vector;
    use type Ty.Direction; use type Revolution_Count;
    Pi64 : constant Long_Float := Ada.Numerics.Pi;
-   Tau64 : constant Long_Float := 2.0 * Ada.Numerics.Pi;
+   Tau64 : constant Long_Float := 2.0 * Pi64;
    Limit : constant Real := 4.0 * Real (Pi64) * Real (Pi64);
    function Value (X : Real) return Result is
      (if O.Is_Finite (X) then (True, X) else (False, No_Value_Error
