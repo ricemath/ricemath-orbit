@@ -2,6 +2,7 @@ with Ada.Directories;
 with Ada.Numerics.Long_Elementary_Functions;
 with AUnit.Assertions; use AUnit.Assertions;
 with Orbit_Replay;
+with Ricemath_Orbit.Float_Ops;
 with Ricemath_Orbit.J2;
 with Ricemath_Orbit.Kepler;
 with Ricemath_Orbit.Maneuver;
@@ -120,6 +121,7 @@ package body Ricemath_Orbit_Part4_Tests is
    procedure Test_Barker_Small (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package EF renames Ada.Numerics.Long_Elementary_Functions;
+      package Ops is new Ricemath_Orbit.Float_Ops (Long_Float);
       type Ms is array (Positive range <>) of Long_Float;
       D : Long_Float;
    begin
@@ -129,8 +131,8 @@ package body Ricemath_Orbit_Part4_Tests is
                  "small Barker residual");
       end loop;
       Assert (Long_Float'Copy_Sign
-                (1.0, K64.True_From_Parabolic_Mean (-0.0).Value) < 0.0,
-              "Barker preserves negative zero");
+                (1.0, Ops.Asinh (-0.0)) < 0.0,
+              "inverse sinh preserves negative zero");
    end Test_Barker_Small;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
