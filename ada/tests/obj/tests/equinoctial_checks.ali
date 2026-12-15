@@ -33,7 +33,7 @@ RV NO_IMPLEMENTATION_ATTRIBUTES
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_IMPLICIT_ALIASING
 
-U equinoctial_checks%b	equinoctial_checks.adb	296d1921 NE OO PK GE
+U equinoctial_checks%b	equinoctial_checks.adb	e0b3c245 NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 Z ada.containers.generic_array_sort%s
@@ -128,28 +128,28 @@ D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
 D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D equinoctial_checks.ads  20261215070117 d563d433 equinoctial_checks%s
-D equinoctial_checks.adb  20261215070117 82995d75 equinoctial_checks%b
-D fixture_reader.ads	20261215070117 0b5e02e8 fixture_reader%s
+D equinoctial_checks.ads  20261215092531 d563d433 equinoctial_checks%s
+D equinoctial_checks.adb  20261215092531 82995d75 equinoctial_checks%b
+D fixture_reader.ads	20261215092531 0b5e02e8 fixture_reader%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D replay.ads		20261215070118 b095b2c0 replay%s
-D replay.adb		20261215070118 290ac972 replay%b
-D ricemath_orbit.ads	20261215070117 0f4d6ba2 ricemath_orbit%s
-D ricemath_orbit-anomaly.ads  20261215070117 4f78c78a ricemath_orbit.anomaly%s
-D ricemath_orbit-anomaly.adb  20261215070117 1188788d ricemath_orbit.anomaly%b
-D ricemath_orbit-classical.ads  20261215070117 570dd3cf ricemath_orbit.classical%s
-D ricemath_orbit-classical.adb  20261215070117 bcfca352 ricemath_orbit.classical%b
-D ricemath_orbit-equinoctial.ads  20261215070117 8db18ae4 ricemath_orbit.equinoctial%s
-D ricemath_orbit-float_ops.ads  20261215070117 d8e616bd ricemath_orbit.float_ops%s
-D ricemath_orbit-float_ops.adb  20261215070117 6ea9dbf7 ricemath_orbit.float_ops%b
-D ricemath_orbit-kepler.ads  20261215070117 2efd7d87 ricemath_orbit.kepler%s
-D ricemath_orbit-kepler.adb  20261215070117 1775d448 ricemath_orbit.kepler%b
-D ricemath_orbit-types.ads  20261215070117 c1d45d1d ricemath_orbit.types%s
-D ricemath_orbit-vector.ads  20261215070117 b21762f8 ricemath_orbit.vector%s
-D ricemath_orbit-vector.adb  20261215070117 0af7e722 ricemath_orbit.vector%b
+D replay.ads		20261215092532 794b69a4 replay%s
+D replay.adb		20261215092532 290ac972 replay%b
+D ricemath_orbit.ads	20261215092531 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-anomaly.ads  20261215092531 4f78c78a ricemath_orbit.anomaly%s
+D ricemath_orbit-anomaly.adb  20261215092531 1188788d ricemath_orbit.anomaly%b
+D ricemath_orbit-classical.ads  20261215092531 570dd3cf ricemath_orbit.classical%s
+D ricemath_orbit-classical.adb  20261215092531 bcfca352 ricemath_orbit.classical%b
+D ricemath_orbit-equinoctial.ads  20261215092531 8db18ae4 ricemath_orbit.equinoctial%s
+D ricemath_orbit-float_ops.ads  20261215092531 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215092531 6ea9dbf7 ricemath_orbit.float_ops%b
+D ricemath_orbit-kepler.ads  20261215092531 2efd7d87 ricemath_orbit.kepler%s
+D ricemath_orbit-kepler.adb  20261215092531 1775d448 ricemath_orbit.kepler%b
+D ricemath_orbit-types.ads  20261215092531 c1d45d1d ricemath_orbit.types%s
+D ricemath_orbit-vector.ads  20261215092531 b21762f8 ricemath_orbit.vector%s
+D ricemath_orbit-vector.adb  20261215092531 0af7e722 ricemath_orbit.vector%b
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
@@ -176,8 +176,8 @@ G c Z s b [equinoctial_checks standard 4 9 none]
 X 1 ada.ads
 16K9*Ada 20e8 47|1r6 6r106 60r84 83r125
 X 9 a-convec.ads
-91R9*Vector<12|43R9> 47|13r62[53|16[47|6]] 33r41[48|13]
-206V13 Element{46|2F14} 47|14s54[53|16[47|6]]
+91R9*Vector<12|43R9> 47|13r62[53|17[47|6]] 33r41[48|13]
+206V13 Element{46|2F14} 47|14s54[53|17[47|6]]
 X 15 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[9|119]>
@@ -217,7 +217,7 @@ X 47 equinoctial_checks.adb
 . 53r97 56r111 56r129 57r30 57r48 58r44 58r77 58r94 60r54 61r109 64r148 65r29
 . 65r64 65r97 65r130 66r29 67r129 68r74 68r115 75r53 75r71
 5K12 K[63|6] 51r44
-6K12 R[53|14] 13r47 13r77 25r87 25r120
+6K12 R[53|15] 13r47 13r77 25r87 25r120
 6i36 Which{positive} 16r141 16r159 16r236 18r120 25m103
 6*59 Tau{46|2F14} 42r75 55r36 55r42 56r69 63r66
 8V13 Values{46|5A9} 8>21 22s24 77s35 77s69
@@ -229,10 +229,10 @@ X 47 equinoctial_checks.adb
 11*35 F{46|2F14} 11r113 12r57 12r99
 11*38 G{46|2F14} 11r116 12r60 12r102
 11*41 X{46|2F14} 11r119 12r63 12r105
-13V13 Call{53|18R9[6]} 13b13 13>19 13>24 13>40 23l117 23t121 25r146
+13V13 Call{53|19R9[6]} 13b13 13>19 13>24 13>40 23l117 23t121 25r146
 13a19 Opt{string} 13r111
 13a24 Field{string} 22r91 22r109
-13r40 Args{9|91R9[53|16[47|6]]} 14r49
+13r40 Args{9|91R9[53|17[47|6]]} 14r49
 14V16 P{46|2F14} 14>19 16s180 16s187 16s194 16s201 16s208 16s215 17s86 19s24
 . 19s31 19s38 19s47 19s54 19s61 19s70 19s111 19s118 19s125 19s132 19s139
 . 19s146
@@ -254,7 +254,7 @@ X 47 equinoctial_checks.adb
 25a41 File{string} 25r134
 25i56 Rows{natural} 26r76
 25i62 Errors{natural} 26r100
-25r83 Z{53|28R9[6]} 25m115 26r18 26r41 26r67 26r85
+25r83 Z{53|29R9[6]} 25m115 26r18 26r41 26r67 26r85
 27a7 F{string} 27r130 28r58 28r135 30r62
 31U14 Longitudes 31b14 31>26 44l145 44t155 86s60
 31a26 Root{string} 32r37
@@ -343,18 +343,18 @@ X 48 fixture_reader.ads
 33V13*Field{string} 47|33s123 34s108 36s109
 35V13*Parse{long_float} 47|33s116
 X 53 replay.ads
-14k9*Replay 47|1w54 6r21 53|38e11
-16K12 Real_Vectors[9|74] 47|13r49[6]
-18R9 Outcome 47|13r79[6]
-18b18 Ok{boolean} 47|17m125[6] 20m41[6] 21m114[6] 23m21[6]
-20*24 Value{46|2F14} 47|23m33[6]
-21r24 Err{55|24R9} 47|17m138[6] 20m54[6] 21m127[6]
-28R9 Report 47|25r89[6]
-29i7 Rows{natural} 47|26r69[6]
-29i13 Error_Rows{natural} 47|26r87[6]
-30i7 Failures{natural} 47|26r20[6]
-31a7 First_Failure{string} 47|26r43[6]
-34V13 Run{28R9[47|6]} 47|25s122[6]
+15k9*Replay 47|1w54 6r21 53|42e11
+17K12 Real_Vectors[9|74] 47|13r49[6]
+19R9 Outcome 47|13r79[6]
+19b18 Ok{boolean} 47|17m125[6] 20m41[6] 21m114[6] 23m21[6]
+21*24 Value{46|2F14} 47|23m33[6]
+22r24 Err{55|24R9} 47|17m138[6] 20m54[6] 21m127[6]
+29R9 Report 47|25r89[6]
+30i7 Rows{natural} 47|26r69[6]
+30i13 Error_Rows{natural} 47|26r87[6]
+31i7 Failures{natural} 47|26r20[6]
+32a7 First_Failure{string} 47|26r43[6]
+38V13 Run{29R9[47|6]} 47|25s122[6]
 X 55 ricemath_orbit.ads
 3K9*Ricemath_Orbit 46|1r6 1r28 2r56 3r26 47|2r6 2r32 4r21 5r21 34r16 37r85
 . 38r33 40r37 53r131 59r52 59r90 72r16 82r46 82r94 84r58 55|44e19

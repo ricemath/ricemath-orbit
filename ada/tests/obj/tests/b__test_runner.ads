@@ -468,7 +468,7 @@ package ada_main is
    pragma Export (C, u00213, "aunit__test_suitesB");
    u00214 : constant Version_32 := 16#50924664#;
    pragma Export (C, u00214, "aunit__test_suitesS");
-   u00215 : constant Version_32 := 16#b2b356fd#;
+   u00215 : constant Version_32 := 16#6d014ed1#;
    pragma Export (C, u00215, "ricemath_orbit_suiteB");
    u00216 : constant Version_32 := 16#e327cb83#;
    pragma Export (C, u00216, "ricemath_orbit_suiteS");
@@ -524,7 +524,7 @@ package ada_main is
    pragma Export (C, u00241, "ada__numerics__aux_long_long_floatS");
    u00242 : constant Version_32 := 16#e2164369#;
    pragma Export (C, u00242, "ada__numerics__aux_short_floatS");
-   u00243 : constant Version_32 := 16#6721bd13#;
+   u00243 : constant Version_32 := 16#aeff6677#;
    pragma Export (C, u00243, "anomaly_replayB");
    u00244 : constant Version_32 := 16#4f414445#;
    pragma Export (C, u00244, "anomaly_replayS");
@@ -570,9 +570,9 @@ package ada_main is
    pragma Export (C, u00264, "system__strings__stream_opsB");
    u00265 : constant Version_32 := 16#40062c5a#;
    pragma Export (C, u00265, "system__strings__stream_opsS");
-   u00266 : constant Version_32 := 16#5a2965e2#;
+   u00266 : constant Version_32 := 16#93f7be86#;
    pragma Export (C, u00266, "replayB");
-   u00267 : constant Version_32 := 16#2e239091#;
+   u00267 : constant Version_32 := 16#eca3491d#;
    pragma Export (C, u00267, "replayS");
    u00268 : constant Version_32 := 16#02a80e19#;
    pragma Export (C, u00268, "ricemath_orbit__anomalyB");
@@ -596,64 +596,78 @@ package ada_main is
    pragma Export (C, u00277, "aunit__test_casesB");
    u00278 : constant Version_32 := 16#1aa5f28d#;
    pragma Export (C, u00278, "aunit__test_casesS");
-   u00279 : constant Version_32 := 16#9393d386#;
-   pragma Export (C, u00279, "ricemath_orbit_part4_testsB");
-   u00280 : constant Version_32 := 16#bdf218ec#;
-   pragma Export (C, u00280, "ricemath_orbit_part4_testsS");
-   u00281 : constant Version_32 := 16#7620113d#;
-   pragma Export (C, u00281, "ada__numerics__long_elementary_functionsB");
-   u00282 : constant Version_32 := 16#a798c7f0#;
-   pragma Export (C, u00282, "ada__numerics__long_elementary_functionsS");
-   u00283 : constant Version_32 := 16#42db9303#;
-   pragma Export (C, u00283, "orbit_replayB");
-   u00284 : constant Version_32 := 16#ccdb3b1f#;
-   pragma Export (C, u00284, "orbit_replayS");
-   u00285 : constant Version_32 := 16#0b76c63a#;
-   pragma Export (C, u00285, "ricemath_orbit__j2B");
-   u00286 : constant Version_32 := 16#fa8c173f#;
-   pragma Export (C, u00286, "ricemath_orbit__j2S");
-   u00287 : constant Version_32 := 16#ce9936bf#;
-   pragma Export (C, u00287, "ricemath_orbit__typesS");
-   u00288 : constant Version_32 := 16#2aa8df5b#;
-   pragma Export (C, u00288, "ricemath_orbit__keplerB");
-   u00289 : constant Version_32 := 16#21b01625#;
-   pragma Export (C, u00289, "ricemath_orbit__keplerS");
-   u00290 : constant Version_32 := 16#46cbdc91#;
-   pragma Export (C, u00290, "ricemath_orbit__maneuverB");
-   u00291 : constant Version_32 := 16#086b1004#;
-   pragma Export (C, u00291, "ricemath_orbit__maneuverS");
-   u00292 : constant Version_32 := 16#19c1297a#;
-   pragma Export (C, u00292, "ricemath_orbit_part5_testsB");
-   u00293 : constant Version_32 := 16#d43807e2#;
-   pragma Export (C, u00293, "ricemath_orbit_part5_testsS");
-   u00294 : constant Version_32 := 16#296d1921#;
-   pragma Export (C, u00294, "equinoctial_checksB");
-   u00295 : constant Version_32 := 16#990603ca#;
-   pragma Export (C, u00295, "equinoctial_checksS");
-   u00296 : constant Version_32 := 16#c4e4c31a#;
-   pragma Export (C, u00296, "ricemath_orbit__equinoctialB");
-   u00297 : constant Version_32 := 16#75a0d599#;
-   pragma Export (C, u00297, "ricemath_orbit__equinoctialS");
-   u00298 : constant Version_32 := 16#60069367#;
-   pragma Export (C, u00298, "ricemath_orbit__vectorB");
-   u00299 : constant Version_32 := 16#7c8e5447#;
-   pragma Export (C, u00299, "ricemath_orbit__vectorS");
-   u00300 : constant Version_32 := 16#05bea37b#;
-   pragma Export (C, u00300, "ricemath_orbit__classicalB");
-   u00301 : constant Version_32 := 16#f8115f7d#;
-   pragma Export (C, u00301, "ricemath_orbit__classicalS");
-   u00302 : constant Version_32 := 16#4112b690#;
-   pragma Export (C, u00302, "part5_replayB");
-   u00303 : constant Version_32 := 16#9520620f#;
-   pragma Export (C, u00303, "part5_replayS");
-   u00304 : constant Version_32 := 16#0575e52c#;
-   pragma Export (C, u00304, "ricemath_orbit__stumpffB");
-   u00305 : constant Version_32 := 16#0269aeb2#;
-   pragma Export (C, u00305, "ricemath_orbit__stumpffS");
-   u00306 : constant Version_32 := 16#1b76a00d#;
-   pragma Export (C, u00306, "ricemath_orbit_testsB");
-   u00307 : constant Version_32 := 16#9875efca#;
-   pragma Export (C, u00307, "ricemath_orbit_testsS");
+   u00279 : constant Version_32 := 16#23d714df#;
+   pragma Export (C, u00279, "ricemath_orbit_lambert_testsB");
+   u00280 : constant Version_32 := 16#ca5d2d93#;
+   pragma Export (C, u00280, "ricemath_orbit_lambert_testsS");
+   u00281 : constant Version_32 := 16#4a9a9008#;
+   pragma Export (C, u00281, "ricemath_orbit__lambertB");
+   u00282 : constant Version_32 := 16#dc033d5d#;
+   pragma Export (C, u00282, "ricemath_orbit__lambertS");
+   u00283 : constant Version_32 := 16#ce9936bf#;
+   pragma Export (C, u00283, "ricemath_orbit__typesS");
+   u00284 : constant Version_32 := 16#60069367#;
+   pragma Export (C, u00284, "ricemath_orbit__vectorB");
+   u00285 : constant Version_32 := 16#7c8e5447#;
+   pragma Export (C, u00285, "ricemath_orbit__vectorS");
+   u00286 : constant Version_32 := 16#0575e52c#;
+   pragma Export (C, u00286, "ricemath_orbit__stumpffB");
+   u00287 : constant Version_32 := 16#0269aeb2#;
+   pragma Export (C, u00287, "ricemath_orbit__stumpffS");
+   u00288 : constant Version_32 := 16#9393d386#;
+   pragma Export (C, u00288, "ricemath_orbit_part4_testsB");
+   u00289 : constant Version_32 := 16#bdf218ec#;
+   pragma Export (C, u00289, "ricemath_orbit_part4_testsS");
+   u00290 : constant Version_32 := 16#7620113d#;
+   pragma Export (C, u00290, "ada__numerics__long_elementary_functionsB");
+   u00291 : constant Version_32 := 16#a798c7f0#;
+   pragma Export (C, u00291, "ada__numerics__long_elementary_functionsS");
+   u00292 : constant Version_32 := 16#8b054867#;
+   pragma Export (C, u00292, "orbit_replayB");
+   u00293 : constant Version_32 := 16#ccdb3b1f#;
+   pragma Export (C, u00293, "orbit_replayS");
+   u00294 : constant Version_32 := 16#0b76c63a#;
+   pragma Export (C, u00294, "ricemath_orbit__j2B");
+   u00295 : constant Version_32 := 16#fa8c173f#;
+   pragma Export (C, u00295, "ricemath_orbit__j2S");
+   u00296 : constant Version_32 := 16#2aa8df5b#;
+   pragma Export (C, u00296, "ricemath_orbit__keplerB");
+   u00297 : constant Version_32 := 16#21b01625#;
+   pragma Export (C, u00297, "ricemath_orbit__keplerS");
+   u00298 : constant Version_32 := 16#46cbdc91#;
+   pragma Export (C, u00298, "ricemath_orbit__maneuverB");
+   u00299 : constant Version_32 := 16#086b1004#;
+   pragma Export (C, u00299, "ricemath_orbit__maneuverS");
+   u00300 : constant Version_32 := 16#1d24ae66#;
+   pragma Export (C, u00300, "ricemath_orbit_part5_testsB");
+   u00301 : constant Version_32 := 16#d43807e2#;
+   pragma Export (C, u00301, "ricemath_orbit_part5_testsS");
+   u00302 : constant Version_32 := 16#e0b3c245#;
+   pragma Export (C, u00302, "equinoctial_checksB");
+   u00303 : constant Version_32 := 16#990603ca#;
+   pragma Export (C, u00303, "equinoctial_checksS");
+   u00304 : constant Version_32 := 16#c4e4c31a#;
+   pragma Export (C, u00304, "ricemath_orbit__equinoctialB");
+   u00305 : constant Version_32 := 16#75a0d599#;
+   pragma Export (C, u00305, "ricemath_orbit__equinoctialS");
+   u00306 : constant Version_32 := 16#05bea37b#;
+   pragma Export (C, u00306, "ricemath_orbit__classicalB");
+   u00307 : constant Version_32 := 16#f8115f7d#;
+   pragma Export (C, u00307, "ricemath_orbit__classicalS");
+   u00308 : constant Version_32 := 16#88cc6df4#;
+   pragma Export (C, u00308, "part5_replayB");
+   u00309 : constant Version_32 := 16#9520620f#;
+   pragma Export (C, u00309, "part5_replayS");
+   u00310 : constant Version_32 := 16#37accf9a#;
+   pragma Export (C, u00310, "propagate_checksB");
+   u00311 : constant Version_32 := 16#2a2a988f#;
+   pragma Export (C, u00311, "ricemath_orbit__propagateB");
+   u00312 : constant Version_32 := 16#6efd26ff#;
+   pragma Export (C, u00312, "ricemath_orbit__propagateS");
+   u00313 : constant Version_32 := 16#f37e841a#;
+   pragma Export (C, u00313, "ricemath_orbit_testsB");
+   u00314 : constant Version_32 := 16#9875efca#;
+   pragma Export (C, u00314, "ricemath_orbit_testsS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -952,8 +966,15 @@ package ada_main is
    --  ricemath_orbit.equinoctial%b
    --  equinoctial_checks%s
    --  equinoctial_checks%b
+   --  ricemath_orbit.lambert%s
+   --  ricemath_orbit.lambert%b
+   --  ricemath_orbit.propagate%s
+   --  ricemath_orbit.propagate%b
+   --  propagate_checks%b
    --  ricemath_orbit_anomaly_tests%s
    --  ricemath_orbit_anomaly_tests%b
+   --  ricemath_orbit_lambert_tests%s
+   --  ricemath_orbit_lambert_tests%b
    --  ricemath_orbit_part4_tests%s
    --  ricemath_orbit_part4_tests%b
    --  ricemath_orbit_part5_tests%s
