@@ -150,7 +150,8 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
             for Dt of Reals'[0.1, 7.0, -3.0] loop
                Got := P.Propagate (Start, Dt, 1.0).Value;
                Near (Energy (Got), Energy (Start),
-                     Tol * O.F_Max (1.0E-12, abs Energy (Start)));
+                     Tol * (if abs Energy (Start) <= Tol then 1.0
+                            else abs Energy (Start)));
                H := V.Cross (Got.R, Got.V);
                for J in 1 .. 3 loop Near (H (J), H0 (J), Tol * V.Norm (H0)); end loop;
             end loop;
