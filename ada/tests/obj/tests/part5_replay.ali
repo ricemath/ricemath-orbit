@@ -34,7 +34,7 @@ RV NO_IMPLEMENTATION_ATTRIBUTES
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_IMPLICIT_ALIASING
 
-U part5_replay%b	part5_replay.adb	88cc6df4 NE OO PK GE
+U part5_replay%b	part5_replay.adb	4112b690 NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 Z ada.containers.generic_array_sort%s
@@ -104,21 +104,21 @@ D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-textio.ads		20250523110204 34ef47de ada.text_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
-D fixture_reader.ads	20261215092531 0b5e02e8 fixture_reader%s
+D fixture_reader.ads	20261215070117 0b5e02e8 fixture_reader%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D part5_replay.ads	20261215092532 0edd29cd part5_replay%s
-D part5_replay.adb	20261215092532 cbb56a43 part5_replay%b
-D replay.ads		20261215092532 794b69a4 replay%s
-D replay.adb		20261215092532 290ac972 replay%b
-D ricemath_orbit.ads	20261215092531 0f4d6ba2 ricemath_orbit%s
-D ricemath_orbit-anomaly.ads  20261215092531 4f78c78a ricemath_orbit.anomaly%s
-D ricemath_orbit-classical.ads  20261215092531 570dd3cf ricemath_orbit.classical%s
-D ricemath_orbit-float_ops.ads  20261215092531 d8e616bd ricemath_orbit.float_ops%s
-D ricemath_orbit-float_ops.adb  20261215092531 6ea9dbf7 ricemath_orbit.float_ops%b
-D ricemath_orbit-kepler.ads  20261215092531 2efd7d87 ricemath_orbit.kepler%s
-D ricemath_orbit-stumpff.ads  20261215092531 0d24c510 ricemath_orbit.stumpff%s
-D ricemath_orbit-types.ads  20261215092531 c1d45d1d ricemath_orbit.types%s
+D part5_replay.ads	20261215070118 0edd29cd part5_replay%s
+D part5_replay.adb	20261215070118 cbb56a43 part5_replay%b
+D replay.ads		20261215070118 b095b2c0 replay%s
+D replay.adb		20261215070118 290ac972 replay%b
+D ricemath_orbit.ads	20261215070117 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-anomaly.ads  20261215070117 4f78c78a ricemath_orbit.anomaly%s
+D ricemath_orbit-classical.ads  20261215070117 570dd3cf ricemath_orbit.classical%s
+D ricemath_orbit-float_ops.ads  20261215070117 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215070117 6ea9dbf7 ricemath_orbit.float_ops%b
+D ricemath_orbit-kepler.ads  20261215070117 2efd7d87 ricemath_orbit.kepler%s
+D ricemath_orbit-stumpff.ads  20261215070117 0d24c510 ricemath_orbit.stumpff%s
+D ricemath_orbit-types.ads  20261215070117 c1d45d1d ricemath_orbit.types%s
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
@@ -145,8 +145,8 @@ G c Z s b [part5_replay standard 12 9 none]
 X 1 ada.ads
 16K9*Ada 20e8 39|1r6 66r13
 X 8 a-convec.ads
-91R9 Vector<11|43R9> 39|27r41[40|17[39|6]]
-206V13 Element{38|8F9} 39|30s51[40|17[39|6]]
+91R9 Vector<11|43R9> 39|27r41[40|16[39|6]]
+206V13 Element{38|8F9} 39|30s51[40|16[39|6]]
 X 13 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[8|119]>
@@ -162,23 +162,23 @@ X 38 part5_replay.ads
 13V13*Run_All{natural} 13>22 39|56b13 77l8 77t15
 13a22 Values{string} 39|56b22 63r22
 X 39 part5_replay.adb
-6K12 R[40|15] 11r34 13r40 16r56 21r60 27r26 27r56 60r14 63r15
+6K12 R[40|14] 11r34 13r40 16r56 21r60 27r26 27r56 60r14 63r15
 8i4 Which{positive} 32r12 62m10
-11V13 Ok{40|19R9[6]} 11>17 14s20 17s25 17s59 18s28 18s62 19s28 19s46 22s23
+11V13 Ok{40|18R9[6]} 11>17 14s20 17s25 17s59 18s28 18s62 19s28 19s46 22s23
 . 22s51 23s26 23s57 24s29 24s46
 11*17 V{38|8F9} 11r69
-13V13 Conv{40|19R9[6]} 13>19 33s27 34s27
+13V13 Conv{40|18R9[6]} 13>19 33s27 34s27
 13r19 X{48|8R9[38|10]} 14r10 14r24 14r59
-16V13 Field_Of{40|19R9[6]} 16>23 16>35 41s37
+16V13 Field_Of{40|18R9[6]} 16>23 16>35 41s37
 16a23 F{string} 17r10 17r44 18r13 18r47 19r13
 16r35 V{49|9R9[38|9]} 17r29 17r63 18r32 18r66 19r32 19r50
-21V13 Field_Of{40|19R9[6]} 21>23 21>35 50s37
+21V13 Field_Of{40|18R9[6]} 21>23 21>35 50s37
 21a23 F{string} 22r10 22r38 23r13 23r41 24r13
 21r35 V{49|13R9[38|9]} 22r27 22r55 23r30 23r61 24r33 24r50
-26V13 Call{40|19R9[6]} 26b13 27>7 27>10 27>22 54l8 54t12 63r36
+26V13 Call{40|18R9[6]} 26b13 27>7 27>10 27>22 54l8 54t12 63r36
 27a7 O{string} 29r28
 27a10 F{string} 41r47 50r47
-27r22 A{8|91R9[40|17[39|6]]} 30r49
+27r22 A{8|91R9[40|16[39|6]]} 30r49
 30V16 P{38|8F9} 30>19 33s47 34s47 38s25 38s37 38s49 38s64 39s28 39s41 39s49
 . 47s26 47s33 47s40 47s54 47s61 47s68 48s19
 30i19 I{positive} 30r60
@@ -188,18 +188,18 @@ X 39 part5_replay.adb
 59U17 Go 59b17 59>21 59>36 70l11 70t13 72s7 73s7 74s7 75s7
 59a21 Name{string} 63r30 67r16
 59i36 N{positive} 62r19
-60r10 Z{40|29R9[6]} 63m10 64r27 65r13 67r44 68r18
+60r10 Z{40|28R9[6]} 63m10 64r27 65r13 67r44 68r18
 X 40 replay.ads
-15k9*Replay 39|2w6 6r21 40|42e11
-17K12 Real_Vectors[8|74] 39|27r28[6]
-19R9 Outcome 39|11r36[6] 13r42[6] 16r58[6] 21r62[6] 27r58[6]
-19b18 Ok{boolean} 39|11m48[6] 14m39[6] 42m30[6] 51m30[6]
-21*24 Value{38|8F9} 39|11m60[6]
-22r24 Err{42|24R9} 39|14m52[6] 42m43[6] 51m43[6]
-29R9 Report 39|60r16[6]
-31i7 Failures{natural} 39|64r29[6] 65r15[6] 67r46[6]
-32a7 First_Failure{string} 39|68r20[6]
-38V13 Run{29R9[39|6]} 39|63s17[6]
+14k9*Replay 39|2w6 6r21 40|38e11
+16K12 Real_Vectors[8|74] 39|27r28[6]
+18R9 Outcome 39|11r36[6] 13r42[6] 16r58[6] 21r62[6] 27r58[6]
+18b18 Ok{boolean} 39|11m48[6] 14m39[6] 42m30[6] 51m30[6]
+20*24 Value{38|8F9} 39|11m60[6]
+21r24 Err{42|24R9} 39|14m52[6] 42m43[6] 51m43[6]
+28R9 Report 39|60r16[6]
+30i7 Failures{natural} 39|64r29[6] 65r15[6] 67r46[6]
+31a7 First_Failure{string} 39|68r20[6]
+34V13 Run{28R9[39|6]} 39|63s17[6]
 X 42 ricemath_orbit.ads
 3K9*Ricemath_Orbit 38|3r6 4r6 5r6 9r27 10r26 11r26 42|44e19
 X 44 ricemath_orbit-classical.ads
