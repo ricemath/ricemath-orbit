@@ -262,38 +262,5 @@ X 46 ricemath_orbit-kepler.ads
 X 47 ricemath_orbit-maneuver.ads
 10k24*Maneuver 38|5w21 13r41 47|71e28
 12R9 Result 39|18r25[38|13]
-12b17 Ok{boolean} 39|19r12[38|13]
-14*24 Value{38|9F9} 39|19r26[38|13]
-15r24 Err{42|24R9} 39|19r61[38|13]
-19R9 Hohmann_Result 39|31r44[38|13]
-19b25 Ok{boolean} 39|34r16[38|13]
-21r24 Transfer{48|27R9[38|10]} 39|37r43[38|13] 38r46[38|13] 39r26[38|13]
-22r24 Err{42|24R9} 39|35r40[38|13]
-26R9 Bi_Elliptic_Result 39|42r39[38|13]
-26b29 Ok{boolean} 39|45r16[38|13]
-28r24 Transfer{48|31R9[38|10]} 39|48r43[38|13] 49r46[38|13] 50r46[38|13]
-. 51r26[38|13]
-29r24 Err{42|24R9} 39|46r40[38|13]
-33V13 Hohmann{19R9[38|13]} 39|80s42[38|13]
-40V13 Bielliptic{26R9[38|13]} 39|81s37[38|13]
-45V13 Plane_Change{12R9[38|13]} 39|82s36[38|13]
-49V13 Combined_Plane_Change{12R9[38|13]} 39|83s36[38|13]
-53V13 Departure_Delta_V{12R9[38|13]} 39|84s36[38|13]
-58V13 Phasing{19R9[38|13]} 39|86s34[38|13]
-66V13 Rendezvous_Phase_Angle{12R9[38|13]} 39|88s40[38|13]
-X 48 ricemath_orbit-types.ads
-5k24*Types 38|6w21 10r42 48|39e25
-27R9 Hohmann
-28*7 Dv1{38|9F9} 39|37r52[38|10]
-28*12 Dv2{38|9F9} 39|38r55[38|10]
-28*17 Tof{38|9F9} 39|39r35[38|10]
-31R9 Bi_Elliptic
-32*7 Dv1{38|9F9} 39|48r52[38|10]
-32*12 Dv2{38|9F9} 39|49r55[38|10]
-32*17 Dv3{38|9F9} 39|50r55[38|10]
-32*22 Tof{38|9F9} 39|51r35[38|10]
-35R9 J2_Rates
-36*7 Raan_Dot{38|9F9} 39|26r54[38|10]
-36*17 Argp_Dot{38|9F9} 39|27r57[38|10]
-36*27 Mean_Anomaly_Dot{38|9F9} 39|28r32[38|10]
-
+12b17 Ok{boolean} 39|19r
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1273 bytes)
