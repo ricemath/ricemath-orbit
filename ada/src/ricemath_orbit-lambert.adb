@@ -11,8 +11,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
        ("the result is not a finite value of the type")));
    --  Keep the first error while subsequent arithmetic uses a neutral value.
    function Take (C : in out Result; X : Result) return Real is
-   begin
-      if C.Ok and then not X.Ok then C := X; end if;
+   begin if C.Ok and then not X.Ok then C := X; end if;
       return (if C.Ok then X.Value else 0.0);
    end Take;
    type Data is record
@@ -199,8 +198,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       Revs : Revolution_Count; Right_Branch : Boolean) return Lambert_Result
    is Q : Data := Endpoints (R1, R2, Tof, Mu, Direction);
       Theta, Tm, Product, Df, Sq, X, R : Real;
-   begin
-      if not Q.C.Ok then return (False, Q.C.Err); end if;
+   begin if not Q.C.Ok then return (False, Q.C.Err); end if;
       Theta := O.Atan2 (Q.Cn, Q.Product);
       Tm := (if Q.Short then 1.0 else -1.0); Q.Short := False;
       Q.Hc := (if Q.Product < 0.0 then
@@ -227,8 +225,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    function Bounds (R1, R2 : Vec; Mu : Real; D : Ty.Direction) return Data
    is Q : Data := Endpoints (R1, R2, 1.0, Mu, D);
       Acute, Hc, Perimeter : Real;
-   begin
-      if not Q.C.Ok then return Q; end if;
+   begin if not Q.C.Ok then return Q; end if;
       Acute := O.Atan2 (Q.Cn, abs Q.Product) * 0.5;
       Hc := (if Q.Product < 0.0 then O.Sin (Acute) else O.Cos (Acute));
       Q.Chord := Take (Q.C, Value (V.Norm (V.Sub (R2, R1))));
@@ -252,8 +249,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
      (R1, R2 : Vec; Mu : Real; Direction : Ty.Direction) return Result
    is Q : constant Data := Bounds (R1, R2, Mu, Direction);
       Root_S, Root_D, Numerator : Real;
-   begin
-      if not Q.C.Ok then return Q.C; end if;
+   begin if not Q.C.Ok then return Q.C; end if;
       Root_S := O.Sqrt (Q.Sp); Root_D := O.Sqrt (Q.Df);
       Numerator := (if Q.Short then Q.Chord * ((Q.Sp
         + Root_S * Root_D + Q.Df) / (Root_S + Root_D))
