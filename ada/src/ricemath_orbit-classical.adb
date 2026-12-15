@@ -7,6 +7,8 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
    package Ops is new Ricemath_Orbit.Float_Ops (Real);
    package V is new Ricemath_Orbit.Vector (Real, Ty);
 
+   type Reals is array (Positive range <>) of Real;
+
    Pi  : constant Real := Real (Ada.Numerics.Pi);
    Tau : constant Real := Real (2.0 * Ada.Numerics.Pi);
 
@@ -33,7 +35,8 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
    function Check_Conic_E (E : Real) return Check is
      (if Ops.Is_Finite (E) and then E >= 0.0 then Passed
       else (Ok => False,
-            Err => Invalid_Input_Error ("e", "must be finite and at least 0")));
+            Err => Invalid_Input_Error
+                     ("e", "must be finite and at least 0")));
 
    function Check_Elliptic_E (E : Real) return Check is
      (if Ops.Is_Finite (E) and then E >= 0.0 and then E < 1.0 then Passed
@@ -47,7 +50,8 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
         and then Long_Float (I) <= Long_Float (Ada.Numerics.Pi)
       then Passed
       else (Ok => False,
-            Err => Invalid_Input_Error ("i", "must be finite and in [0, pi]")));
+            Err => Invalid_Input_Error
+                     ("i", "must be finite and in [0, pi]")));
 
    function Check_Value (X : Real) return Check is
      (if Ops.Is_Finite (X) then Passed
@@ -202,7 +206,7 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
          Nu := Nu - Tau;
       end if;
       Argp := Positive_Angle (Argp);
-      for X of [P, Rn, E, I, Raan, Argp, Nu] loop
+      for X of Reals'[P, Rn, E, I, Raan, Argp, Nu] loop
          if not Ops.Is_Finite (X) then
             return (Ok => False, Err => Check_Value (X).Err);
          end if;
