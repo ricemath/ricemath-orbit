@@ -1,3 +1,4 @@
+with Ricemath_Orbit_Anomaly_Tests;
 with Ricemath_Orbit_Tests;
 
 package body Ricemath_Orbit_Suite is
@@ -6,6 +7,7 @@ package body Ricemath_Orbit_Suite is
         new AUnit.Test_Suites.Test_Suite;
    begin
       Result.Add_Test (new Ricemath_Orbit_Tests.Test_Case);
+      Result.Add_Test (new Ricemath_Orbit_Anomaly_Tests.Test_Case);
       return Result;
    end Suite;
 end Ricemath_Orbit_Suite;
