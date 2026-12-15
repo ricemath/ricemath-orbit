@@ -82,7 +82,8 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       end loop;
       Rn := V.Norm (State.R);
       if Rn = 0.0 then
-         return (False, Invalid_Input_Error ("r", "must be nonzero")); end if;
+         return (False, Invalid_Input_Error ("r", "must be nonzero"));
+      end if;
       for X of State.V loop
          C := Finite ("v", X);
          if not C.Ok then return (False, C.Err); end if;
@@ -120,7 +121,8 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
         "must be finite and at least 0"));
       end if;
       if not (O.Is_Finite (E.I) and then E.I >= 0.0
-              and then Long_Float (E.I) <= Pi_64) then
+              and then Long_Float (E.I) <= Pi_64)
+      then
          return (False, Invalid_Input_Error ("i",
         "must be finite and in [0, pi]"));
       end if;
@@ -192,12 +194,14 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       for Iteration in 1 .. 100 loop
          S := O.Sin (Ecc); C := O.Cos (Ecc);
          Residual := (Ecc - Mean) - F * S + G * C;
-         if Residual = 0.0 then return (True, Wrap_Positive (Ecc)); end if;
+         if Residual = 0.0 then return (True, Wrap_Positive (Ecc));
+         end if;
          if Residual < 0.0 then Low := Ecc; else High := Ecc; end if;
          Derivative := 1.0 - F * C - G * S;
          Step := Residual / Derivative;
          if abs Step <= 2.0 * O.Epsilon * abs Ecc then
-            return (True, Wrap_Positive (Ecc)); end if;
+            return (True, Wrap_Positive (Ecc));
+         end if;
          Next := Ecc - Step;
          Ecc := (if Next > Low and then Next < High then Next
                  else Low + (High - Low) * 0.5);
