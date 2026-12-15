@@ -143,7 +143,7 @@ and `Dl : C.Delaunay := (52822.0, 52557.0, 46123.0, 0.2, 2.0, 1.0)`.
 `U` and `W` are `Ty.Vector` values `[1.0, 0.0, 0.0]` and `[0.0, 1.0, 0.0]`.
 Result type names are qualified by the package in the call.
 
-Not in this language: abs, asin, atan, atanh, copysign, cos, cross, eccentric_from_mean, exp_m1, hypot, is_nan, ln_1p, max, min, sinh, sqrt, sub, sun_synchronous_semi_major_axis, tanh, to_f64, true_from_parabolic_mean, true_longitude_from_mean
+Not in this language: abs, max, min, to_f64
 
 ### True_From_Eccentric
 
@@ -250,6 +250,11 @@ Not in this language: abs, asin, atan, atanh, copysign, cos, cross, eccentric_fr
 **In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
 **Call:** `E.Eccentric_Longitude_From_Mean(F, G, Mean_Longitude : Real) return Result`. **Inputs:** `f`, `g`: dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`. ; `mean_longitude`: mean longitude in rad; any finite value. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Eccentric longitude in `[0, 2 pi)` rad. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. No_Convergence can report a search step limit. **Example:** `E.Eccentric_Longitude_From_Mean (0.05, 0.02, 0.7);`
 
+### True_Longitude_From_Mean
+
+**In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+**Call:** `E.True_Longitude_From_Mean(F, G, Mean_Longitude : Real) return Result`. **Inputs:** `f`, `g`: dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`. ; `mean_longitude`: mean longitude in rad; any finite value. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. True longitude in `[0, 2 pi)` rad. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. No_Convergence can report a search step limit. **Example:** `E.True_Longitude_From_Mean (0.05, 0.02, 0.7);`
+
 ### Epsilon
 
 **In plain words:** Returns the spacing above one.
@@ -270,65 +275,130 @@ Not in this language: abs, asin, atan, atanh, copysign, cos, cross, eccentric_fr
 **In plain words:** Checks whether a number has an ordinary finite value. Use it to reject infinity and NaN.
 **Call:** `Ops.Is_Finite(X : Real) return Boolean`. **Inputs:** `self`: any float value; any physical unit is accepted, and no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Boolean`. A Boolean, true for finite numbers; no physical unit. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Is_Finite (0.5);`
 
+### Is_NaN
+
+**In plain words:** Checks whether a number marks an invalid numerical result. Use it to detect NaN.
+**Call:** `Ops.Is_NaN(X : Real) return Boolean`. **Inputs:** `self`: any float value; any physical unit is accepted, and no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Boolean`. A Boolean, true only for NaN; no physical unit. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Is_NaN (0.5);`
+
 ### F_Min
 
 **In plain words:** Returns the smaller value; uses B if A is NaN.
 **Call:** `Ops.F_Min(A, B : Real) return Real`. **Inputs:** A, B : Real. Floating-point values are accepted. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. Real. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.F_Min (1.0, 2.0);`
+
+### F_Max
+
+**In plain words:** Returns the larger value; uses B if A is NaN.
+**Call:** `Ops.F_Max(A, B : Real) return Real`. **Inputs:** A, B : Real. Floating-point values are accepted. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. Real. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.F_Max (1.0, 2.0);`
 
 ### Abs_Of
 
 **In plain words:** Returns the absolute value.
 **Call:** `Ops.Abs_Of(X : Real) return Real`. **Inputs:** X : Real. Floating-point values are accepted. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. Real. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Abs_Of (-1.0);`
 
+### Copysign
+
+**In plain words:** Gives one number the sign of another. Use it to retain a direction after a size calculation.
+**Call:** `Ops.Copysign(X, S : Real) return Real`. **Inputs:** `self`: any float value; any physical unit is accepted, and no input check is made. ; `sign`: any float value; only its sign is used, so its unit does not matter. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The magnitude of `self` with the sign of `sign`, in the unit of `self`. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Copysign (1.0, -1.0);`
+
 ### Round
 
 **In plain words:** Finds the nearest whole number. Use it to count full turns in an angle calculation.
 **Call:** `Ops.Round(X : Real) return Real`. **Inputs:** `self`: any float value; any physical unit is accepted, and no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The nearest integer-valued float; halfway values round away from zero. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Round (0.5);`
+
+### Sqrt
+
+**In plain words:** Finds the nonnegative number whose square gives the input. Use it to recover a length from a squared length.
+**Call:** `Ops.Sqrt(X : Real) return Real`. **Inputs:** `self`: nonnegative for a real result; any physical unit is accepted, and no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The square root; its unit is the square root of the input unit. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Sqrt (0.5);`
 
 ### Cbrt
 
 **In plain words:** Finds the number whose cube gives the input. Use it to recover a length from a volume.
 **Call:** `Ops.Cbrt(X : Real) return Real`. **Inputs:** `self`: any float value; any physical unit is accepted, and no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The real cube root; its unit is the cube root of the input unit. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Cbrt (0.5);`
 
+### Hypot
+
+**In plain words:** Finds the length from two perpendicular parts. Use it to combine two components without first squaring large numbers.
+**Call:** `Ops.Hypot(X, Y : Real) return Real`. **Inputs:** `self`: any float value; any physical unit is accepted, and no input check is made. ; `other`: any float value in the same unit as `self`. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The nonnegative hypotenuse in the input unit. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Hypot (3.0, 4.0);`
+
 ### Exp
 
 **In plain words:** Calculates exponential growth from a number. Use it for a mathematical growth factor.
 **Call:** `Ops.Exp(X : Real) return Real`. **Inputs:** `self`: dimensionless; any float value; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless natural exponential. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Exp (0.5);`
+
+### Expm1
+
+**In plain words:** Calculates exponential growth minus its starting value. Use it when the change is small.
+**Call:** `Ops.Expm1(X : Real) return Real`. **Inputs:** `self`: dimensionless; any float value; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless natural exponential minus one. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Expm1 (0.5);`
 
 ### Ln
 
 **In plain words:** Finds the number that gives the input through natural exponential growth. Use it to undo an exponential.
 **Call:** `Ops.Ln(X : Real) return Real`. **Inputs:** `self`: dimensionless and positive for a finite real result; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless natural logarithm. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Ln (0.5);`
 
+### Ln1p
+
+**In plain words:** Finds the logarithm of one plus a change. Use it when that change is small.
+**Call:** `Ops.Ln1p(X : Real) return Real`. **Inputs:** `self`: dimensionless and greater than -1 for a finite real result; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless natural logarithm of one plus the input. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Ln1p (0.5);`
+
 ### Sin
 
 **In plain words:** Finds the sine of an angle. Use it to find a sideways part of a direction.
 **Call:** `Ops.Sin(X : Real) return Real`. **Inputs:** `self`: angle in rad; finite for a real result; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless sine. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Sin (0.5);`
+
+### Cos
+
+**In plain words:** Finds the cosine of an angle. Use it to find the part of a direction along a reference axis.
+**Call:** `Ops.Cos(X : Real) return Real`. **Inputs:** `self`: angle in rad; finite for a real result; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless cosine. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Cos (0.5);`
 
 ### Tan
 
 **In plain words:** Finds the tangent of an angle. Use it to connect a slope to an angle.
 **Call:** `Ops.Tan(X : Real) return Real`. **Inputs:** `self`: angle in rad; finite and away from odd multiples of pi/2 for a bounded real result; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless tangent. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Tan (0.5);`
 
+### Asin
+
+**In plain words:** Finds an angle from its sine. Use it when a known component ratio gives the direction.
+**Call:** `Ops.Asin(X : Real) return Real`. **Inputs:** `self`: dimensionless in [-1, 1] for a real result; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. An angle in [-pi/2, pi/2] rad. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Asin (0.5);`
+
 ### Acos
 
 **In plain words:** Finds an angle from its cosine. Use it to recover a direction from a known ratio.
 **Call:** `Ops.Acos(X : Real) return Real`. **Inputs:** `self`: dimensionless in [-1, 1] for a real result; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. An angle in [0, pi] rad. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Acos (0.5);`
 
+### Atan
+
+**In plain words:** Finds an angle from a slope. Use it when you only need a direction within half a turn.
+**Call:** `Ops.Atan(X : Real) return Real`. **Inputs:** `self`: dimensionless; any float value; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. An angle in [-pi/2, pi/2] rad. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Atan (0.5);`
+
 ### Atan2
 
 **In plain words:** Finds a full direction from two components. Use it to keep the correct quadrant of an angle.
-**Call:** `Ops.Atan2(Y, X : Real) return Real`. **Inputs:** `self`: the y component, in the same unit as `other`; any float value; no input check is made. ; `other`: x component in the same unit as `self`; any float value. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. An angle in [-pi, pi] rad, including signed-zero rules. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Atan2 (0.5);`
+**Call:** `Ops.Atan2(Y, X : Real) return Real`. **Inputs:** `self`: the y component, in the same unit as `other`; any float value; no input check is made. ; `other`: x component in the same unit as `self`; any float value. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. An angle in [-pi, pi] rad, including signed-zero rules. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Atan2 (1.0, 1.0);`
+
+### Sinh
+
+**In plain words:** Calculates the hyperbolic sine of a helper coordinate. Use it in an open-path calculation.
+**Call:** `Ops.Sinh(X : Real) return Real`. **Inputs:** `self`: dimensionless; any float value; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless hyperbolic sine. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Sinh (0.5);`
 
 ### Cosh
 
 **In plain words:** Calculates the hyperbolic cosine of a helper coordinate. Use it in an open-path calculation.
 **Call:** `Ops.Cosh(X : Real) return Real`. **Inputs:** `self`: dimensionless; any float value; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless hyperbolic cosine. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Cosh (0.5);`
 
+### Tanh
+
+**In plain words:** Calculates the hyperbolic tangent of a helper coordinate. Use it to connect an open-path coordinate to an angle.
+**Call:** `Ops.Tanh(X : Real) return Real`. **Inputs:** `self`: dimensionless; any float value; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless hyperbolic tangent in [-1, 1]. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Tanh (0.5);`
+
 ### Asinh
 
 **In plain words:** Finds a helper coordinate from its hyperbolic sine. Use it to undo an open-path relation.
 **Call:** `Ops.Asinh(X : Real) return Real`. **Inputs:** `self`: dimensionless; any float value; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless inverse hyperbolic sine. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Asinh (0.5);`
+
+### Atanh
+
+**In plain words:** Finds a helper coordinate from its hyperbolic tangent. Use it to undo a bounded open-path relation.
+**Call:** `Ops.Atanh(X : Real) return Real`. **Inputs:** `self`: dimensionless in (-1, 1) for a finite real result; no input check is made. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The dimensionless inverse hyperbolic tangent. **Errors:** No Error record. Domain failures return NaN; overflow can return infinity. **Example:** `Ops.Atanh (0.5);`
 
 ### J2_Rates
 
@@ -350,15 +420,30 @@ Not in this language: abs, asin, atan, atanh, copysign, cos, cross, eccentric_fr
 **In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
 **Call:** `J.Apsidal_Period(A, E, I, Mu, J2, R_Eq : Real) return Result`. **Inputs:** `a`: semi-major axis in `L`; finite and greater than zero. ; `e`: dimensionless eccentricity; finite in `[0, 1)`. ; `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound. ; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. ; `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign. ; `r_eq`: equatorial radius of the central body in `L`; finite and greater than zero. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Periapsis rotation period in `t`, using the magnitude of its rate. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite. **Example:** `J.Apsidal_Period (7000.0, 0.1, 0.5, 398600.0, 0.001, 6378.0);`
 
+### Sun_Synchronous_Semi_Major_Axis
+
+**In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+**Call:** `J.Sun_Synchronous_Semi_Major_Axis(E, I, Raan_Dot, Mu, J2, R_Eq : Real) return Result`. **Inputs:** `e`: dimensionless eccentricity; finite in `[0, 1)`. ; `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound. ; `raan_dot`: desired node longitude rate in `rad/t`; any finite value. ; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. ; `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign. ; `r_eq`: equatorial radius of the central body in `L`; finite and greater than zero. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Semi-major axis in `L`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite. **Example:** `J.Sun_Synchronous_Semi_Major_Axis (0.1, 1.7, 2.0E-7, 398600.0, 0.001, 6378.0);`
+
 ### Newton
 
 **In plain words:** Solves an increasing function within a bracket.
 **Call:** `K.Newton(Lo, Hi : Real) return Result`. **Inputs:** Lo and Hi: Real; Lo < Hi and the root is inside. Supply generic F and Df. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Result, with the root in Value. **Errors:** No_Convergence after 100 steps. **Example:** `Solve (0.0, 1.0); -- instantiate: function Solve is new K.Newton (F, Df);`
 
+### Eccentric_From_Mean
+
+**In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+**Call:** `K.Eccentric_From_Mean(Mean_Anomaly, E : Real) return Result`. **Inputs:** `mean_anomaly`: elliptic mean anomaly in rad; any finite value. ; `e`: dimensionless eccentricity; finite in `[0, 1)`. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Eccentric anomaly in rad, with full turns retained. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. No_Convergence can report a search step limit. **Example:** `K.Eccentric_From_Mean (1.0, 0.1);`
+
 ### Hyperbolic_From_Mean
 
 **In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
 **Call:** `K.Hyperbolic_From_Mean(Mean_Anomaly, E : Real) return Result`. **Inputs:** `mean_anomaly`: dimensionless hyperbolic mean anomaly; any finite value. ; `e`: dimensionless eccentricity; finite and greater than one. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Dimensionless hyperbolic anomaly. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. No_Convergence can report a search step limit. **Example:** `K.Hyperbolic_From_Mean (0.5, 2.0);`
+
+### True_From_Parabolic_Mean
+
+**In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+**Call:** `K.True_From_Parabolic_Mean(Mean_Anomaly : Real) return Result`. **Inputs:** `mean_anomaly`: dimensionless parabolic mean anomaly from Barker's equation; any finite value. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. True anomaly in rad. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `K.True_From_Parabolic_Mean (0.5);`
 
 ### Parabolic_Mean_From_True
 
@@ -475,6 +560,11 @@ Not in this language: abs, asin, atan, atanh, copysign, cos, cross, eccentric_fr
 **In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
 **Call:** `V.Add(A, B : Vec) return Vec`. **Inputs:** `a`, `b`: three-part vectors in the same frame and unit; no range checks. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Vec`. Three-part sum in the input unit. **Errors:** No Error record; NaN and infinity follow floating-point rules. **Example:** `V.Add (U, W);`
 
+### Sub
+
+**In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+**Call:** `V.Sub(A, B : Vec) return Vec`. **Inputs:** `a`, `b`: three-part vectors in the same frame and unit; no range checks. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Vec`. Three-part difference in the input unit. **Errors:** No Error record; NaN and infinity follow floating-point rules. **Example:** `V.Sub (U, W);`
+
 ### Scale
 
 **In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
@@ -484,6 +574,11 @@ Not in this language: abs, asin, atan, atanh, copysign, cos, cross, eccentric_fr
 
 **In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
 **Call:** `V.Dot(A, B : Vec) return Real`. **Inputs:** `a`, `b`: three-part vectors in the same frame; no range checks. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. One number with the product of the input units. **Errors:** No Error record; NaN and infinity follow floating-point rules. **Example:** `V.Dot (U, W);`
+
+### Cross
+
+**In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+**Call:** `V.Cross(A, B : Vec) return Vec`. **Inputs:** `a`, `b`: three-part vectors in the same frame; no range checks. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Vec`. A perpendicular vector with the product of the input units. **Errors:** No Error record; NaN and infinity follow floating-point rules. **Example:** `V.Cross (U, W);`
 
 ### Norm
 
@@ -495,15 +590,30 @@ Not in this language: abs, asin, atan, atanh, copysign, cos, cross, eccentric_fr
 **In plain words:** Copies a short string to fixed text.
 **Call:** `Ricemath_Orbit.To_Text(S : String) return Text`. **Inputs:** S: String; length at most Max_Text (96). **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Text`. Text. **Errors:** Assertion_Error if the length precondition fails with checks on. **Example:** `Ricemath_Orbit.To_Text ("e");`
 
+### Image
+
+**In plain words:** Reads fixed text as a string.
+**Call:** `Ricemath_Orbit.Image(T : Text) return String`. **Inputs:** T: Text. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `String`. String. **Errors:** None. **Example:** `Ricemath_Orbit.Image (Ricemath_Orbit.To_Text ("e"));`
+
 ### Invalid_Input_Error
 
 **In plain words:** Makes an error for a bad input.
 **Call:** `Ricemath_Orbit.Invalid_Input_Error(Name, Reason : String) return Error`. **Inputs:** Name and Reason: String; each at most 96 characters. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Error`. Error. **Errors:** Assertion_Error for a failed length precondition with checks on. **Example:** `Ricemath_Orbit.Invalid_Input_Error ("e", "out of range");`
 
+### No_Value_Error
+
+**In plain words:** Makes an error for an absent finite result.
+**Call:** `Ricemath_Orbit.No_Value_Error(Reason : String) return Error`. **Inputs:** Reason: String; at most 96 characters. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Error`. Error. **Errors:** Assertion_Error for a failed length precondition with checks on. **Example:** `Ricemath_Orbit.No_Value_Error ("overflow");`
+
 ### No_Convergence_Error
 
 **In plain words:** Makes an error for a search step limit.
 **Call:** `Ricemath_Orbit.No_Convergence_Error(Reason : String) return Error`. **Inputs:** Reason: String; at most 96 characters. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Error`. Error. **Errors:** Assertion_Error for a failed length precondition with checks on. **Example:** `Ricemath_Orbit.No_Convergence_Error ("step limit");`
+
+### Display
+
+**In plain words:** Formats an error for a user.
+**Call:** `Ricemath_Orbit.Display(E : Error) return String`. **Inputs:** E: Error. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `String`. String with kind, input name when present, and reason. **Errors:** None. **Example:** `Ricemath_Orbit.Display (Ricemath_Orbit.No_Value_Error ("overflow"));`
 
 ## Release notes
 
