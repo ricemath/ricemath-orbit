@@ -20,15 +20,12 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    function Nonfinite return Error is
      (No_Value_Error ("the result is not a finite value of the type"));
    function Check_Elements (E : Ty.Equinoctial) return Check is
-      C : Check := Positive ("p", E.P);
-   begin
-      if C.Ok then C := Finite ("f", E.F); end if;
-      if C.Ok then C := Finite ("g", E.G); end if;
-      if C.Ok then C := Finite ("h", E.H); end if;
-      if C.Ok then C := Finite ("k", E.K); end if;
-      if C.Ok then C := Finite ("l", E.L); end if;
-      return C;
-   end Check_Elements;
+     (if not Positive ("p", E.P).Ok then Positive ("p", E.P)
+      elsif not O.Is_Finite (E.F) then Finite ("f", E.F)
+      elsif not O.Is_Finite (E.G) then Finite ("g", E.G)
+      elsif not O.Is_Finite (E.H) then Finite ("h", E.H)
+      elsif not O.Is_Finite (E.K) then Finite ("k", E.K)
+      else Finite ("l", E.L));
    function Checked (E : Ty.Equinoctial) return Equinoctial_Result is
      (if (for all X of Reals'[E.P, E.F, E.G, E.H, E.K, E.L] => O.Is_Finite (X))
       then (True, E) else (False, Nonfinite));
@@ -76,18 +73,16 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       Rn, Hn, Den, H, K, Angle, L : Real;
       Hv, Fhat, Ghat, Ev : Ty.Vector;
    begin
-      for X of State.R loop
-         C := Finite ("r", X);
-         if not C.Ok then return (False, C.Err); end if;
-      end loop;
+      if not (for all X of State.R => O.Is_Finite (X)) then
+         return (False, Invalid_Input_Error ("r", "must be finite"));
+      end if;
       Rn := V.Norm (State.R);
       if Rn = 0.0 then
          return (False, Invalid_Input_Error ("r", "must be nonzero"));
       end if;
-      for X of State.V loop
-         C := Finite ("v", X);
-         if not C.Ok then return (False, C.Err); end if;
-      end loop;
+      if not (for all X of State.V => O.Is_Finite (X)) then
+         return (False, Invalid_Input_Error ("v", "must be finite"));
+      end if;
       C := Positive ("mu", Mu);
       if not C.Ok then return (False, C.Err); end if;
       Hv := V.Cross (State.R, State.V); Hn := V.Norm (Hv);
@@ -214,15 +209,13 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       Ecc : constant Result := Eccentric_Longitude_From_Mean (F, G,
         Mean_Longitude);
       E, Lp : Real;
+      Nu : Result;
    begin
       if not Ecc.Ok then return Ecc; end if;
       E := O.Hypot (F, G);
       if E = 0.0 then return Ecc; end if;
       Lp := O.Atan2 (G, F);
-      declare
-         Nu : constant Result := A.True_From_Eccentric (Ecc.Value - Lp, E);
-      begin
-         return (if Nu.Ok then (True, Wrap_Positive (Nu.Value + Lp)) else Nu);
-      end;
+      Nu := A.True_From_Eccentric (Ecc.Value - Lp, E);
+      return (if Nu.Ok then (True, Wrap_Positive (Nu.Value + Lp)) else Nu);
    end True_Longitude_From_Mean;
 end Ricemath_Orbit.Equinoctial;
