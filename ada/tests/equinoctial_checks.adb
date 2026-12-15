@@ -1,5 +1,4 @@
-with Ada.Numerics, Fixture_Reader, AUnit.Assertions, Replay;
-use Fixture_Reader; use AUnit.Assertions;
+with Ada.Numerics, Fixture_Reader, AUnit.Assertions, Replay; use Fixture_Reader; use AUnit.Assertions;
 with Ricemath_Orbit.Float_Ops, Ricemath_Orbit.Kepler;
 package body Equinoctial_Checks is
    package O is new Ricemath_Orbit.Float_Ops (Real);

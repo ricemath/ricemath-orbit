@@ -1,5 +1,4 @@
---  Modified equinoctial elements and longitudes from src/equinoctial.rs.
---  SPARK_Mode is Off: float arithmetic and math functions are not proved.
+--  Equinoctial port; SPARK Off: float arithmetic/math are not proved.
 with Ricemath_Orbit.Anomaly, Ricemath_Orbit.Types;
 generic
    type Real is digits <>;
