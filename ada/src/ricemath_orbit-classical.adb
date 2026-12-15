@@ -132,7 +132,8 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
       Ci := Ops.Cos (Elements.I);
       Si := Ops.Sin (Elements.I);
       Radial := [Co * Cu - So * Su * Ci, So * Cu + Co * Su * Ci, Su * Si];
-      Transverse := [-Co * Su - So * Cu * Ci, -So * Su + Co * Cu * Ci, Cu * Si];
+      Transverse :=
+        [-Co * Su - So * Cu * Ci, -So * Su + Co * Cu * Ci, Cu * Si];
       Kk := Ops.Sqrt (Mu / Elements.P);
       Pos := V.Scale (Elements.P / D, Radial);
       Vel := V.Add (V.Scale (Kk * Elements.E * Ops.Sin (Elements.Nu), Radial),
@@ -162,7 +163,8 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
                           ("r", "must be finite and not the zero vector"));
       end if;
       if not All_Finite (Vv) then
-         return (Ok => False, Err => Invalid_Input_Error ("v", "must be finite"));
+         return (Ok => False,
+                 Err => Invalid_Input_Error ("v", "must be finite"));
       end if;
       C := Check_Positive ("mu", Mu);
       if not C.Ok then
@@ -299,7 +301,8 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
       if E >= 1.0 then
          return (Ok => False,
                  Err => No_Value_Error
-                          ("the eccentricity rounds outside the elliptic domain"));
+                          ("the eccentricity rounds outside the "
+                           & "elliptic domain"));
       end if;
       Root_P := D.Big_G / Ops.Sqrt (Mu);
       P := Root_P * Root_P;
@@ -421,7 +424,8 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
       if E = 0.0 then
          return (Ok => False,
                  Err => No_Value_Error
-                          ("a circle does not determine a true anomaly from radius"));
+                          ("a circle does not determine a true anomaly "
+                           & "from radius"));
       end if;
       Cosine := (P / R - 1.0) / E;
       if not Ops.Is_Finite (Cosine) then
