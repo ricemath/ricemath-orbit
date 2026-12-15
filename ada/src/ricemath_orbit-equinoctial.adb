@@ -117,7 +117,8 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       Den := (if Hv (3) >= 0.0 then Hn + Hv (3)
               else (Hv (1) * Hv (1) + Hv (2) * Hv (2)) / (Hn - Hv (3)));
       if Den = 0.0 then
-         return (False, No_Value_Error ("inclination pi has no equinoctial frame"));
+         return (False, No_Value_Error
+        ("inclination pi has no equinoctial frame"));
       end if;
       H := -Hv (2) / Den; K := Hv (1) / Den;
       Frame (H, K, Fhat, Ghat);
@@ -137,12 +138,14 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    begin
       if not C.Ok then return (False, C.Err); end if;
       if not (O.Is_Finite (E.E) and then E.E >= 0.0) then
-         return (False, Invalid_Input_Error ("e", "must be finite and at least 0"));
+         return (False, Invalid_Input_Error ("e",
+        "must be finite and at least 0"));
       end if;
       if not (O.Is_Finite (E.I) and then E.I >= 0.0
               and then Long_Float (E.I) <= Pi_64)
       then
-         return (False, Invalid_Input_Error ("i", "must be finite and in [0, pi]"));
+         return (False, Invalid_Input_Error ("i",
+        "must be finite and in [0, pi]"));
       end if;
       C := Finite ("raan", E.Raan);
       if C.Ok then C := Finite ("argp", E.Argp); end if;
@@ -167,9 +170,11 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
                  Wrap_Positive (O.Atan2 (Elements.K, Elements.H)));
       Lp := (if E = 0.0 then 0.0 else O.Atan2 (Elements.G, Elements.F));
       return (True, (Elements.P, E, 2.0 * O.Atan (T), Raan,
-                     Wrap_Positive (Lp - Raan), Wrap_Signed (Elements.L - Lp)));
+                     Wrap_Positive (Lp - Raan), Wrap_Signed (Elements.L -
+        Lp)));
    end Equinoctial_To_Classical;
-   function Longitude_E (F, G : Real; Name : String; Angle : Real) return Result is
+   function Longitude_E (F, G : Real; Name : String; Angle : Real) return
+        Result is
       C : Check := Finite ("f", F);
       E : Real;
    begin
@@ -183,8 +188,10 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       C := Finite (Name, Angle);
       return (if C.Ok then (True, E) else (False, C.Err));
    end Longitude_E;
-   function Mean_Longitude_From_True (F, G, True_Longitude : Real) return Result is
-      E : constant Result := Longitude_E (F, G, "true_longitude", True_Longitude);
+   function Mean_Longitude_From_True (F, G, True_Longitude : Real) return
+        Result is
+      E : constant Result := Longitude_E (F, G, "true_longitude",
+        True_Longitude);
       L, S, Sl, Cl, Big_F : Real;
    begin
       if not E.Ok then return E; end if;
@@ -193,12 +200,14 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       S := O.Sqrt ((1.0 - E.Value) * (1.0 + E.Value));
       Sl := O.Sin (L); Cl := O.Cos (L);
       Big_F := L + 2.0 * O.Atan2 (G * Cl - F * Sl, 1.0 + S + F * Cl + G * Sl);
-      return (True, Wrap_Positive (Big_F - F * O.Sin (Big_F) + G * O.Cos (Big_F)));
+      return (True, Wrap_Positive (Big_F - F * O.Sin (Big_F) + G * O.Cos
+        (Big_F)));
    end Mean_Longitude_From_True;
    function Eccentric_Longitude_From_Mean
      (F, G, Mean_Longitude : Real) return Result
    is
-      E : constant Result := Longitude_E (F, G, "mean_longitude", Mean_Longitude);
+      E : constant Result := Longitude_E (F, G, "mean_longitude",
+        Mean_Longitude);
       Mean, Low, High, Ecc, S, C, Residual, Derivative, Step, Next : Real;
    begin
       if not E.Ok then return E; end if;
@@ -222,8 +231,10 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       return (False, No_Convergence_Error
                 ("equinoctial Kepler equation did not converge in 100 steps"));
    end Eccentric_Longitude_From_Mean;
-   function True_Longitude_From_Mean (F, G, Mean_Longitude : Real) return Result is
-      Ecc : constant Result := Eccentric_Longitude_From_Mean (F, G, Mean_Longitude);
+   function True_Longitude_From_Mean (F, G, Mean_Longitude : Real) return
+        Result is
+      Ecc : constant Result := Eccentric_Longitude_From_Mean (F, G,
+        Mean_Longitude);
       E, Lp : Real;
       Nu : A.Result;
    begin

@@ -44,7 +44,8 @@ package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    --  f and g project the eccentricity vector; l = atan2(r.ghat, r.fhat).
    --  Units as above; l in [0, 2 pi). Errors: Invalid_Input r (finite,
    --  nonzero), v (finite), mu (>0), in order. No_Value for radial motion,
-   --  inclination pi, or nonfinite output. The denominator avoids cancellation.
+   --  inclination pi, or nonfinite output. The denominator avoids
+   --  cancellation.
    function Classical_To_Equinoctial
      (Elements : Ty.Classical) return Equinoctial_Result;
    --  t = tan(i/2), lp = argp + raan; f = e cos lp, g = e sin lp,
@@ -59,7 +60,8 @@ package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    --  periapsis use zero angles. p in L; angles in rad, raan and argp in
    --  [0, 2 pi), nu in (-pi, pi]. Errors: Invalid_Input p (>0), f, g, h,
    --  k, l (finite), in order; No_Value for nonfinite e.
-   function Mean_Longitude_From_True (F, G, True_Longitude : Real) return Result;
+   function Mean_Longitude_From_True (F, G, True_Longitude : Real) return
+        Result;
    --  Eccentric longitude F0 from l, then lambda = F0 - f sin F0 + g cos F0.
    --  Angles in rad, output in [0, 2 pi); f and g unitless. Errors:
    --  Invalid_Input f, g (finite), e = hypot(f,g) ([0,1)), true_longitude
@@ -69,7 +71,9 @@ package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    --  Solve F0 - f sin F0 + g cos F0 = lambda by safeguarded Newton,
    --  at most 100 steps. Units and range as above. Errors: Invalid_Input
    --  f, g, e, mean_longitude in order; No_Convergence after 100 steps.
-   function True_Longitude_From_Mean (F, G, Mean_Longitude : Real) return Result;
+   function True_Longitude_From_Mean (F, G, Mean_Longitude : Real) return
+        Result;
    --  lp = atan2(g,f); l = true_from_eccentric(F0-lp,e) + lp.
-   --  Units and range as above. Errors: those of Eccentric_Longitude_From_Mean.
+   --  Units and range as above. Errors: those of
+   --  Eccentric_Longitude_From_Mean.
 end Ricemath_Orbit.Equinoctial;
