@@ -76,7 +76,7 @@ open my $pod, '<', $module or croak "Cannot open $module: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "Cannot close $module: $!";
 for my $name ( sort keys %wanted ) {
-    like( $text, qr/^=item[^\n]*\b\Q$name\E\(/xms, "$name has POD" );
+    like( $text, qr/^=head2[ ]\Q$name\E\s*$/xms, "$name has POD" );
 }
 my $missing
     = q{eval { require Math::RiceMath::Orbit; Math::RiceMath::Orbit::stumpff_c2(0) };}

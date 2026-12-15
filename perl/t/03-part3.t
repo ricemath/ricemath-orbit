@@ -180,7 +180,7 @@ my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "Cannot close $module: $!";
 
 for my $name (@Math::RiceMath::Orbit::EXPORT_OK) {
-    like( $text, qr/^=item[^\n]*\b\Q$name\E\(/xms, "$name has POD" );
+    like( $text, qr/^=head2[ ]\Q$name\E\s*$/xms, "$name has POD" );
 }
 done_testing();
 1;
