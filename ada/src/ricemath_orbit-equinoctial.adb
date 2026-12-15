@@ -73,8 +73,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       end if;
       Frame (E.H, E.K, Fhat, Ghat);
       Pos := V.Scale (E.P / W, V.Add (V.Scale (Cl, Fhat), V.Scale (Sl, Ghat)));
-      Vel := V.Scale (O.Sqrt (Mu / E.P),
-                      V.Add (V.Scale (-(E.G + Sl), Fhat),
+      Vel := V.Scale (O.Sqrt (Mu / E.P), V.Add (V.Scale (-(E.G + Sl), Fhat),
                              V.Scale (E.F + Cl, Ghat)));
       for X of Pos loop
          if not O.Is_Finite (X) then return (False, Nonfinite); end if;

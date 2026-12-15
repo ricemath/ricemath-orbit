@@ -468,7 +468,7 @@ package ada_main is
    pragma Export (C, u00213, "aunit__test_suitesB");
    u00214 : constant Version_32 := 16#50924664#;
    pragma Export (C, u00214, "aunit__test_suitesS");
-   u00215 : constant Version_32 := 16#bf53631d#;
+   u00215 : constant Version_32 := 16#6f5b3231#;
    pragma Export (C, u00215, "ricemath_orbit_part6_testsB");
    u00216 : constant Version_32 := 16#6e6626f0#;
    pragma Export (C, u00216, "ricemath_orbit_part6_testsS");
@@ -520,9 +520,9 @@ package ada_main is
    pragma Export (C, u00239, "ada__numerics__aux_long_long_floatS");
    u00240 : constant Version_32 := 16#e2164369#;
    pragma Export (C, u00240, "ada__numerics__aux_short_floatS");
-   u00241 : constant Version_32 := 16#be3af95d#;
+   u00241 : constant Version_32 := 16#5b34d424#;
    pragma Export (C, u00241, "equinoctial_checksB");
-   u00242 : constant Version_32 := 16#6d193dd4#;
+   u00242 : constant Version_32 := 16#bb8d356d#;
    pragma Export (C, u00242, "equinoctial_checksS");
    u00243 : constant Version_32 := 16#4e42565f#;
    pragma Export (C, u00243, "fixture_readerB");
@@ -578,9 +578,9 @@ package ada_main is
    pragma Export (C, u00268, "ricemath_orbit__keplerB");
    u00269 : constant Version_32 := 16#21b01625#;
    pragma Export (C, u00269, "ricemath_orbit__keplerS");
-   u00270 : constant Version_32 := 16#50a21be3#;
+   u00270 : constant Version_32 := 16#fa9c3392#;
    pragma Export (C, u00270, "ricemath_orbit__equinoctialB");
-   u00271 : constant Version_32 := 16#5660fc26#;
+   u00271 : constant Version_32 := 16#65fad9e6#;
    pragma Export (C, u00271, "ricemath_orbit__equinoctialS");
    u00272 : constant Version_32 := 16#ce9936bf#;
    pragma Export (C, u00272, "ricemath_orbit__typesS");
