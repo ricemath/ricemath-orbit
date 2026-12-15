@@ -19,17 +19,41 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
          when True => X, Y : Real := 0.0; when False => Err : Error;
       end case;
    end record;
-   function Finite (Name : String; X : Real) return Result is
-     (if O.Is_Finite (X) then (True, X)
-      else (False, Invalid_Input_Error (Name, "must be finite")));
-   function Positive (Name : String; X : Real) return Result is
-     (if O.Is_Finite (X) and then X > 0.0 then (True, X)
-      else (False, Invalid_Input_Error
-        (Name, "must be finite and greater than 0")));
    function Value (X : Real) return Result is
      (if O.Is_Finite (X) then (True, X)
       else (False, No_Value_Error
         ("the result is not a finite value of the type")));
+   type Rule is (Finite, Positive, Elliptic, Inclination);
+   type Input_Check is record
+      Name : Text; X : Real; Kind : Rule;
+   end record;
+   type Input_Checks is array (Standard.Positive range <>) of Input_Check;
+   function Input (Name : String; X : Real; Kind : Rule := Finite)
+     return Input_Check is ((To_Text (Name), X, Kind));
+   --  Constructing checks does no arithmetic. Visit them in argument order.
+   function Validate (Checks : Input_Checks) return Result is
+   begin
+      for C of Checks loop
+         declare
+            Valid : constant Boolean := O.Is_Finite (C.X) and then
+              (case C.Kind is
+                 when Finite => True,
+                 when Positive => C.X > 0.0,
+                 when Elliptic => C.X >= 0.0 and then C.X < 1.0,
+                 when Inclination => C.X >= 0.0
+                   and then Long_Float (C.X) <= Pi64);
+         begin
+            if not Valid then return (False, Invalid_Input_Error
+              (Image (C.Name), (case C.Kind is
+                 when Finite => "must be finite",
+                 when Positive => "must be finite and greater than 0",
+                 when Elliptic => "must be finite, at least 0 and less than 1",
+                 when Inclination => "must be finite and in [0, pi]")));
+            end if;
+         end;
+      end loop;
+      return (True, 0.0);
+   end Validate;
    function All_Finite (X : Ty.Vector) return Boolean is
      (O.Is_Finite (X (1)) and then O.Is_Finite (X (2))
       and then O.Is_Finite (X (3)));
@@ -129,16 +153,10 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
       return (False, No_Convergence_Error ("universal anomaly"));
    end Newton;
    function Universal_Anomaly (R0, Rv0, Alpha, Dt, Mu : Real) return Result is
-      Z : Result := Positive ("r0", R0); C : Coeff; B : Pair; Sqrt_Mu : Real;
+      Z : constant Result := Validate
+        ([Input ("r0", R0, Positive), Input ("rv0", Rv0),
+          Input ("alpha", Alpha), Input ("dt", Dt), Input ("mu", Mu, Positive)]); C : Coeff; B : Pair; Sqrt_Mu : Real;
    begin
-      if Z.Ok then Z := Finite ("rv0", Rv0);
-      end if;
-      if Z.Ok then Z := Finite ("alpha", Alpha);
-      end if;
-      if Z.Ok then Z := Finite ("dt", Dt);
-      end if;
-      if Z.Ok then Z := Positive ("mu", Mu);
-      end if;
       if not Z.Ok then return Z;
       end if;
       if Dt = 0.0 then return (True, 0.0);
@@ -204,8 +222,7 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
       if not All_Finite (State.V) then
          return (False, Invalid_Input_Error ("v", "must be finite"));
       end if;
-      Z := Finite ("dt", Dt); if Z.Ok then Z := Positive ("mu", Mu);
-      end if;
+      Z := Validate ([Input ("dt", Dt), Input ("mu", Mu, Positive)]);
       if not Z.Ok then return (False, Z.Err);
       end if;
       return (if Dt = 0.0 then (True, State)
@@ -242,37 +259,12 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
       return Z;
    end Advance;
    function Check_Secular (E : Ty.Classical; Dt, Mu, J2, R_Eq : Real)
-     return Result
-   is
-      Z : Result := Positive ("p", E.P);
-   begin
-      if Z.Ok then
-         if not (O.Is_Finite (E.E) and then E.E >= 0.0 and then E.E < 1.0) then
-            return (False, Invalid_Input_Error
-              ("e", "must be finite, at least 0 and less than 1"));
-         end if;
-         if not (O.Is_Finite (E.I) and then E.I >= 0.0
-                 and then Long_Float (E.I) <= Pi64)
-         then
-            return (False, Invalid_Input_Error
-              ("i", "must be finite and in [0, pi]"));
-         end if;
-         Z := Finite ("raan", E.Raan);
-      end if;
-      if Z.Ok then Z := Finite ("argp", E.Argp);
-      end if;
-      if Z.Ok then Z := Finite ("nu", E.Nu);
-      end if;
-      if Z.Ok then Z := Finite ("dt", Dt);
-      end if;
-      if Z.Ok then Z := Positive ("mu", Mu);
-      end if;
-      if Z.Ok then Z := Finite ("j2", J2);
-      end if;
-      if Z.Ok then Z := Positive ("r_eq", R_Eq);
-      end if;
-      return Z;
-   end Check_Secular;
+     return Result is (Validate
+       ([Input ("p", E.P, Positive), Input ("e", E.E, Elliptic),
+         Input ("i", E.I, Inclination), Input ("raan", E.Raan),
+         Input ("argp", E.Argp), Input ("nu", E.Nu), Input ("dt", Dt),
+         Input ("mu", Mu, Positive), Input ("j2", J2),
+         Input ("r_eq", R_Eq, Positive)]));
    function Propagate_J2_Secular
      (Elements : Ty.Classical; Dt, Mu, J2, R_Eq : Real) return Classical_Result
    is
