@@ -20,7 +20,8 @@ package body Ricemath_Orbit.J2 with SPARK_Mode => Off is
 
    function Positive_Check (Name : String; V : Real) return Result is
      (if Ops.Is_Finite (V) and then V > 0.0 then (Ok => True, Value => 0.0)
-      else Fail (Invalid_Input_Error (Name, "must be finite and greater than 0")));
+      else Fail (Invalid_Input_Error
+                   (Name, "must be finite and greater than 0")));
 
    function Finite_Check (Name : String; V : Real) return Result is
      (if Ops.Is_Finite (V) then (Ok => True, Value => 0.0)

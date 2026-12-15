@@ -20,7 +20,8 @@ package body Ricemath_Orbit.Maneuver with SPARK_Mode => Off is
 
    function Positive_Check (Name : String; V : Real) return Result is
      (if Ops.Is_Finite (V) and then V > 0.0 then (Ok => True, Value => 0.0)
-      else Fail (Invalid_Input_Error (Name, "must be finite and greater than 0")));
+      else Fail (Invalid_Input_Error
+                   (Name, "must be finite and greater than 0")));
 
    function Speed_Check (Name : String; V : Real) return Result is
      (if Ops.Is_Finite (V) and then V >= 0.0 then (Ok => True, Value => 0.0)
@@ -30,7 +31,8 @@ package body Ricemath_Orbit.Maneuver with SPARK_Mode => Off is
      (if Ops.Is_Finite (Angle) and then Angle >= 0.0
         and then Long_Float (Angle) <= Ada.Numerics.Pi
       then (Ok => True, Value => 0.0)
-      else Fail (Invalid_Input_Error ("angle", "must be finite and in [0, pi]")));
+      else Fail (Invalid_Input_Error
+                   ("angle", "must be finite and in [0, pi]")));
 
    function Half_Period (A, Mu : Real) return Real is
      (Pi * A * Ops.Sqrt (A / Mu));
