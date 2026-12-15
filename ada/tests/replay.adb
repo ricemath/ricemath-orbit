@@ -80,16 +80,16 @@ package body Replay is
       Want : constant String := Field (Row, Col (T, "error"));
    begin
       R.Rows := R.Rows + 1;
-                  if Want /= "-" then
-                     R.Error_Rows := R.Error_Rows + 1;
-                     if not Check_Error (Want, Got) then
-                        Fail (R, "expected " & Want);
-                     end if;
-                  elsif not Got.Ok then
-                     Fail (R, "unexpected error in " & Field (Row, Col (T, "function")));
-                  else
-                     Check_Value (R, Row, T, Got.Value);
-                  end if;
+      if Want /= "-" then
+         R.Error_Rows := R.Error_Rows + 1;
+         if not Check_Error (Want, Got) then
+            Fail (R, "expected " & Want);
+         end if;
+      elsif not Got.Ok then
+         Fail (R, "unexpected error in " & Field (Row, Col (T, "function")));
+      else
+         Check_Value (R, Row, T, Got.Value);
+      end if;
    end Check_Row;
 
    function Run (File, Name : String; F : Call_Function) return Report is
