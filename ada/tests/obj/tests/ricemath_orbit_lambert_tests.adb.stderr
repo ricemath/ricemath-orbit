@@ -1,7 +1,0 @@
-lambert_checks.adb:79:82: error: "No_Value" is not visible
-lambert_checks.adb:79:82: error: non-visible declaration at ricemath_orbit.ads:21
-lambert_checks.adb:80:37: error: "Invalid_Input" is not visible
-lambert_checks.adb:80:37: error: non-visible declaration at ricemath_orbit.ads:21
-lambert_checks.adb:80:60: error: "Image" is not visible
-lambert_checks.adb:80:60: error: non-visible declaration at ricemath_orbit.ads:18
-ricemath_orbit-lambert.adb:355:47: error: reserved word "delta" cannot be used as identifier

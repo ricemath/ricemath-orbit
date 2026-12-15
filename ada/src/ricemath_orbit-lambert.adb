@@ -352,14 +352,14 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
      (R1, R2 : Ty.Vector; Mu : Real; Direction : Ty.Direction)
       return Minimum_Result
    is
-      Semiperimeter, Difference, Chord, Axis, Delta, Factor : Real;
+      Semiperimeter, Difference, Chord, Axis, Angle_Gap, Factor : Real;
       Short : Boolean; C : Check; X, Time : Result;
    begin
       Bounds (R1, R2, Mu, Direction, Semiperimeter, Difference, Chord, Short, C);
       if not C.Ok then return (False, C.Err); end if;
       Axis := Semiperimeter * 0.5;
-      Delta := 2.0 * O.Atan2 (O.Sqrt (Chord), O.Sqrt (Difference));
-      Factor := (if Short then Delta + O.Sin (Delta) else Tau - Delta - O.Sin (Delta));
+      Angle_Gap := 2.0 * O.Atan2 (O.Sqrt (Chord), O.Sqrt (Difference));
+      Factor := (if Short then Angle_Gap + O.Sin (Angle_Gap) else Tau - Angle_Gap - O.Sin (Angle_Gap));
       Time := Value (Axis * O.Sqrt (Axis / Mu) * Factor); X := Value (Axis);
       if not X.Ok then return (False, X.Err); end if;
       return (if Time.Ok then (True, X.Value, Time.Value) else (False, Time.Err));

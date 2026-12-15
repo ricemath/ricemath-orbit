@@ -5,6 +5,7 @@ with Replay;
 with Ricemath_Orbit.Float_Ops;
 with Ricemath_Orbit.Vector;
 package body Lambert_Checks is
+   use Ricemath_Orbit;
    package O is new Ricemath_Orbit.Float_Ops (Real);
    package V is new Ricemath_Orbit.Vector (Real, Ty);
    package R is new Replay (Real);
