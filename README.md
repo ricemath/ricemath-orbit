@@ -100,36 +100,34 @@ The [plain-language function guide](https://github.com/ricemath/ricemath-orbit/b
 
 The table is the index of the 28 functions that [the crate root](https://github.com/ricemath/ricemath-orbit/blob/main/src/lib.rs) exports. Each name links to its section.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`true_from_eccentric`](#true_from_eccentric) | `nu` (rad) | `E` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
-| [`eccentric_from_true`](#eccentric_from_true) | `E` (rad) | `nu` (rad), `e` (dimensionless) | Ellipse; keeps turns. |
-| [`mean_from_eccentric`](#mean_from_eccentric) | `M` (rad) | `E` (rad), `e` (dimensionless) | Stable form of Kepler's equation. |
-| [`true_from_hyperbolic`](#true_from_hyperbolic) | `nu` (rad) | `H`, `e` (dimensionless) | Hyperbolic half-angle map. |
-| [`hyperbolic_from_true`](#hyperbolic_from_true) | `H` (dimensionless) | `nu` (rad), `e` (dimensionless) | Requires a point inside the asymptotes. |
-| [`mean_from_hyperbolic`](#mean_from_hyperbolic) | `M` (dimensionless) | `H`, `e` (dimensionless) | Hyperbolic Kepler equation. |
-| [`classical_to_state`](#classical_to_state) | `State` (`L`, `L/t`) | `Classical` (units above), `mu` (`L^3/t^2`) | Semi-latus rectum allows every conic. |
-| [`state_to_classical`](#state_to_classical) | `Classical` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Radial motion has no element set. |
-| [`classical_to_equinoctial`](#classical_to_equinoctial) | `Equinoctial` (units above) | `Classical` (units above) | True longitude keeps turns. |
-| [`equinoctial_to_classical`](#equinoctial_to_classical) | `Classical` (units above) | `Equinoctial` (units above) | Returns principal angular ranges. |
-| [`equinoctial_to_state`](#equinoctial_to_state) | `State` (`L`, `L/t`) | `Equinoctial` (units above), `mu` (`L^3/t^2`) | Requires positive conic radius. |
-| [`state_to_equinoctial`](#state_to_equinoctial) | `Equinoctial` (units above) | `State` (`L`, `L/t`), `mu` (`L^3/t^2`) | Singular for radial motion or inclination pi. |
-| [`j2_rates`](#j2_rates) | Node, periapsis, mean-anomaly rates (rad/t) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `i` (rad), `mu` (`L^3/t^2`) | First-order J2; mean-anomaly rate includes mean motion. |
-| [`sun_synchronous_inclination`](#sun_synchronous_inclination) | Inclination (rad) | `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `raan_dot` (rad/t), `mu` (`L^3/t^2`) | Caller supplies desired node rate. |
-| [`eccentric_from_mean`](#eccentric_from_mean) | `E` (rad) | `M` (rad), `e` (dimensionless) | Elliptic Kepler equation; safeguarded Newton steps. |
-| [`hyperbolic_from_mean`](#hyperbolic_from_mean) | `H` (dimensionless) | `M`, `e` (dimensionless) | Hyperbolic Kepler equation; safeguarded Newton steps. |
-| [`true_from_parabolic_mean`](#true_from_parabolic_mean) | `nu` (rad) | Parabolic `M` (dimensionless) | Solves Barker's equation. |
-| [`parabolic_mean_from_true`](#parabolic_mean_from_true) | Parabolic `M` (dimensionless) | `nu` (rad) | Barker map: `D + D^3/3`, `D = tan(nu/2)`. |
-| [`true_from_mean`](#true_from_mean) | `nu` (rad) | `M` (rad for ellipse, dimensionless otherwise), `e` (dimensionless) | Selects the conic; `e = 1` uses Barker's equation. |
-| [`lambert`](#lambert) | Endpoint velocities `v1`, `v2` (`L/t`) | `r1`, `r2` (`L`), `tof` (`t`), `mu` (`L^3/t^2`), `Direction` | Universal variables; no full revolution. |
-| [`hohmann`](#hohmann) | Signed `dv1`, `dv2` (`L/t`), `tof` (`t`) | Circular radii `r1`, `r2` (`L`), `mu` (`L^3/t^2`) | Coplanar circular orbits; inward burns are negative. |
-| [`bielliptic`](#bielliptic) | Signed `dv1`, `dv2`, `dv3` (`L/t`), `tof` (`t`) | `r1`, `rb`, `r2` (`L`), `mu` (`L^3/t^2`) | Intermediate apoapsis `rb` must reach both radii. |
-| [`plane_change`](#plane_change) | Delta-v magnitude (`L/t`) | Speed `v` (`L/t`), `angle` (rad) | Equal speeds before and after. |
-| [`combined_plane_change`](#combined_plane_change) | Delta-v magnitude (`L/t`) | Speeds `v1`, `v2` (`L/t`), `angle` (rad) | Changes speed and plane together. |
-| [`universal_anomaly`](#universal_anomaly) | `chi` (`sqrt(L)`) | `r0` (`L`), `rv0 = r·v` (`L^2/t`), `alpha` (`1/L`), `dt` (`t`), `mu` (`L^3/t^2`) | `alpha = 2/r0 - v^2/mu`; all conics. |
-| [`propagate`](#propagate) | `State` (`L`, `L/t`) | `State` (`L`, `L/t`), `dt` (`t`), `mu` (`L^3/t^2`) | Universal-variable f and g propagation; negative steps allowed. |
-| [`stumpff_c2`](#stumpff_c2) | `c2` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c2(0) = 1/2`. |
-| [`stumpff_c3`](#stumpff_c3) | `c3` (dimensionless) | `psi = alpha chi^2` (dimensionless) | Series near zero; `c3(0) = 1/6`. |
+- [`true_from_eccentric`](#true_from_eccentric): returns `nu` (rad); inputs `E` (rad), `e` (dimensionless). Ellipse; keeps turns.
+- [`eccentric_from_true`](#eccentric_from_true): returns `E` (rad); inputs `nu` (rad), `e` (dimensionless). Ellipse; keeps turns.
+- [`mean_from_eccentric`](#mean_from_eccentric): returns `M` (rad); inputs `E` (rad), `e` (dimensionless). Stable form of Kepler's equation.
+- [`true_from_hyperbolic`](#true_from_hyperbolic): returns `nu` (rad); inputs `H`, `e` (dimensionless). Hyperbolic half-angle map.
+- [`hyperbolic_from_true`](#hyperbolic_from_true): returns `H` (dimensionless); inputs `nu` (rad), `e` (dimensionless). Requires a point inside the asymptotes.
+- [`mean_from_hyperbolic`](#mean_from_hyperbolic): returns `M` (dimensionless); inputs `H`, `e` (dimensionless). Hyperbolic Kepler equation.
+- [`classical_to_state`](#classical_to_state): returns `State` (`L`, `L/t`); inputs `Classical` (units above), `mu` (`L^3/t^2`). Semi-latus rectum allows every conic.
+- [`state_to_classical`](#state_to_classical): returns `Classical` (units above); inputs `State` (`L`, `L/t`), `mu` (`L^3/t^2`). Radial motion has no element set.
+- [`classical_to_equinoctial`](#classical_to_equinoctial): returns `Equinoctial` (units above); inputs `Classical` (units above). True longitude keeps turns.
+- [`equinoctial_to_classical`](#equinoctial_to_classical): returns `Classical` (units above); inputs `Equinoctial` (units above). Returns principal angular ranges.
+- [`equinoctial_to_state`](#equinoctial_to_state): returns `State` (`L`, `L/t`); inputs `Equinoctial` (units above), `mu` (`L^3/t^2`). Requires positive conic radius.
+- [`state_to_equinoctial`](#state_to_equinoctial): returns `Equinoctial` (units above); inputs `State` (`L`, `L/t`), `mu` (`L^3/t^2`). Singular for radial motion or inclination pi.
+- [`j2_rates`](#j2_rates): returns Node, periapsis, mean-anomaly rates (rad/t); inputs `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `i` (rad), `mu` (`L^3/t^2`). First-order J2; mean-anomaly rate includes mean motion.
+- [`sun_synchronous_inclination`](#sun_synchronous_inclination): returns Inclination (rad); inputs `a`, `r_eq` (`L`), `e`, `j2` (dimensionless), `raan_dot` (rad/t), `mu` (`L^3/t^2`). Caller supplies desired node rate.
+- [`eccentric_from_mean`](#eccentric_from_mean): returns `E` (rad); inputs `M` (rad), `e` (dimensionless). Elliptic Kepler equation; safeguarded Newton steps.
+- [`hyperbolic_from_mean`](#hyperbolic_from_mean): returns `H` (dimensionless); inputs `M`, `e` (dimensionless). Hyperbolic Kepler equation; safeguarded Newton steps.
+- [`true_from_parabolic_mean`](#true_from_parabolic_mean): returns `nu` (rad); inputs Parabolic `M` (dimensionless). Solves Barker's equation.
+- [`parabolic_mean_from_true`](#parabolic_mean_from_true): returns Parabolic `M` (dimensionless); inputs `nu` (rad). Barker map: `D + D^3/3`, `D = tan(nu/2)`.
+- [`true_from_mean`](#true_from_mean): returns `nu` (rad); inputs `M` (rad for ellipse, dimensionless otherwise), `e` (dimensionless). Selects the conic; `e = 1` uses Barker's equation.
+- [`lambert`](#lambert): returns Endpoint velocities `v1`, `v2` (`L/t`); inputs `r1`, `r2` (`L`), `tof` (`t`), `mu` (`L^3/t^2`), `Direction`. Universal variables; no full revolution.
+- [`hohmann`](#hohmann): returns Signed `dv1`, `dv2` (`L/t`), `tof` (`t`); inputs Circular radii `r1`, `r2` (`L`), `mu` (`L^3/t^2`). Coplanar circular orbits; inward burns are negative.
+- [`bielliptic`](#bielliptic): returns Signed `dv1`, `dv2`, `dv3` (`L/t`), `tof` (`t`); inputs `r1`, `rb`, `r2` (`L`), `mu` (`L^3/t^2`). Intermediate apoapsis `rb` must reach both radii.
+- [`plane_change`](#plane_change): returns Delta-v magnitude (`L/t`); inputs Speed `v` (`L/t`), `angle` (rad). Equal speeds before and after.
+- [`combined_plane_change`](#combined_plane_change): returns Delta-v magnitude (`L/t`); inputs Speeds `v1`, `v2` (`L/t`), `angle` (rad). Changes speed and plane together.
+- [`universal_anomaly`](#universal_anomaly): returns `chi` (`sqrt(L)`); inputs `r0` (`L`), `rv0 = r·v` (`L^2/t`), `alpha` (`1/L`), `dt` (`t`), `mu` (`L^3/t^2`). `alpha = 2/r0 - v^2/mu`; all conics.
+- [`propagate`](#propagate): returns `State` (`L`, `L/t`); inputs `State` (`L`, `L/t`), `dt` (`t`), `mu` (`L^3/t^2`). Universal-variable f and g propagation; negative steps allowed.
+- [`stumpff_c2`](#stumpff_c2): returns `c2` (dimensionless); inputs `psi = alpha chi^2` (dimensionless). Series near zero; `c2(0) = 1/2`.
+- [`stumpff_c3`](#stumpff_c3): returns `c3` (dimensionless); inputs `psi = alpha chi^2` (dimensionless). Series near zero; `c3(0) = 1/6`.
 
 These functions are in modules and have a section below: [`time_of_flight`](#time_of_flight), [`true_at_time`](#true_at_time), [`propagate_j2_secular`](#propagate_j2_secular), [`classical_to_delaunay`](#classical_to_delaunay), [`delaunay_to_classical`](#delaunay_to_classical), [`flight_path_angle`](#flight_path_angle), [`radius_at_true`](#radius_at_true), [`speed_at_true`](#speed_at_true), [`true_at_radius`](#true_at_radius), [`mean_longitude_from_true`](#mean_longitude_from_true), [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean), [`true_longitude_from_mean`](#true_longitude_from_mean), [`lambert_multi`](#lambert_multi), [`lambert_min_energy`](#lambert_min_energy), [`lambert_parabolic_time`](#lambert_parabolic_time), [`departure_delta_v`](#departure_delta_v), [`phasing`](#phasing), [`rendezvous_phase_angle`](#rendezvous_phase_angle), [`nodal_period`](#nodal_period), [`apsidal_period`](#apsidal_period), [`sun_synchronous_semi_major_axis`](#sun_synchronous_semi_major_axis), [`add`](#add), [`sub`](#sub), [`scale`](#scale), [`dot`](#dot), [`cross`](#cross), [`norm`](#norm), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`copysign`](#copysign), [`round`](#round), [`sqrt`](#sqrt), [`cbrt`](#cbrt), [`hypot`](#hypot), [`exp`](#exp), [`exp_m1`](#exp_m1), [`ln`](#ln), [`ln_1p`](#ln_1p), [`sin`](#sin), [`cos`](#cos), [`tan`](#tan), [`asin`](#asin), [`acos`](#acos), [`atan`](#atan), [`atan2`](#atan2), [`sinh`](#sinh), [`cosh`](#cosh), [`tanh`](#tanh), [`asinh`](#asinh), [`atanh`](#atanh), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
 
@@ -140,15 +138,16 @@ These functions are in modules and have a section below: [`time_of_flight`](#tim
 - **Call:**
 
 ```rust
-pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error>
+pub fn true_from_eccentric<T: Float>(
+    eccentric_anomaly: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `eccentric_anomaly` | `T` | rad | Eccentric anomaly in rad | Any finite value |
-| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+- `eccentric_anomaly` (type `T`, unit rad): Eccentric anomaly in rad. Limits: Any finite value.
+- `e` (type `T`, unit [0, 1)): Dimensionless eccentricity. Limits: Finite in `[0, 1)`.
 
 - **Result:** True anomaly in rad, with full turns retained. The Rust type is `Result<T, Error>`.
 
@@ -177,15 +176,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
+pub fn eccentric_from_true<T: Float>(
+    true_anomaly: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `true_anomaly` | `T` | rad | True anomaly in rad | Any finite value |
-| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+- `true_anomaly` (type `T`, unit rad): True anomaly in rad. Limits: Any finite value.
+- `e` (type `T`, unit [0, 1)): Dimensionless eccentricity. Limits: Finite in `[0, 1)`.
 
 - **Result:** Eccentric anomaly in rad, with full turns retained. The Rust type is `Result<T, Error>`.
 
@@ -214,15 +214,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error>
+pub fn mean_from_eccentric<T: Float>(
+    eccentric_anomaly: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `eccentric_anomaly` | `T` | rad | Eccentric anomaly in rad | Any finite value |
-| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+- `eccentric_anomaly` (type `T`, unit rad): Eccentric anomaly in rad. Limits: Any finite value.
+- `e` (type `T`, unit [0, 1)): Dimensionless eccentricity. Limits: Finite in `[0, 1)`.
 
 - **Result:** Elliptic mean anomaly in rad, with full turns retained. The Rust type is `Result<T, Error>`.
 
@@ -251,15 +252,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error>
+pub fn true_from_hyperbolic<T: Float>(
+    hyperbolic_anomaly: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hyperbolic_anomaly` | `T` | dimensionless | Dimensionless hyperbolic anomaly | Any finite value |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and greater than one |
+- `hyperbolic_anomaly` (type `T`, unit dimensionless): Dimensionless hyperbolic anomaly. Limits: Any finite value.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and greater than one.
 
 - **Result:** True anomaly in rad. The Rust type is `Result<T, Error>`.
 
@@ -288,15 +290,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
+pub fn hyperbolic_from_true<T: Float>(
+    true_anomaly: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `true_anomaly` | `T` | rad | True anomaly | It must lie strictly between the hyperbola's asymptotes in rad; any finite value |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and greater than one |
+- `true_anomaly` (type `T`, unit rad): True anomaly. Limits: It must lie strictly between the hyperbola's asymptotes in rad; any finite value.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and greater than one.
 
 - **Result:** Dimensionless hyperbolic anomaly. The Rust type is `Result<T, Error>`.
 
@@ -325,15 +328,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn mean_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error>
+pub fn mean_from_hyperbolic<T: Float>(
+    hyperbolic_anomaly: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hyperbolic_anomaly` | `T` | dimensionless | Dimensionless hyperbolic anomaly | Any finite value |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and greater than one |
+- `hyperbolic_anomaly` (type `T`, unit dimensionless): Dimensionless hyperbolic anomaly. Limits: Any finite value.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and greater than one.
 
 - **Result:** Dimensionless hyperbolic mean anomaly. The Rust type is `Result<T, Error>`.
 
@@ -362,15 +366,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
+pub fn eccentric_from_mean<T: Float>(
+    mean_anomaly: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mean_anomaly` | `T` | rad | Elliptic mean anomaly in rad | Any finite value |
-| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
+- `mean_anomaly` (type `T`, unit rad): Elliptic mean anomaly in rad. Limits: Any finite value.
+- `e` (type `T`, unit [0, 1)): Dimensionless eccentricity. Limits: Finite in `[0, 1)`.
 
 - **Result:** Eccentric anomaly in rad, with full turns retained. The Rust type is `Result<T, Error>`.
 
@@ -399,15 +404,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
+pub fn hyperbolic_from_mean<T: Float>(
+    mean_anomaly: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mean_anomaly` | `T` | dimensionless | Dimensionless hyperbolic mean anomaly | Any finite value |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and greater than one |
+- `mean_anomaly` (type `T`, unit dimensionless): Dimensionless hyperbolic mean anomaly. Limits: Any finite value.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and greater than one.
 
 - **Result:** Dimensionless hyperbolic anomaly. The Rust type is `Result<T, Error>`.
 
@@ -436,14 +442,14 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error>
+pub fn true_from_parabolic_mean<T: Float>(
+    mean_anomaly: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mean_anomaly` | `T` | dimensionless | Dimensionless parabolic mean anomaly from Barker's equation | Any finite value |
+- `mean_anomaly` (type `T`, unit dimensionless): Dimensionless parabolic mean anomaly from Barker's equation. Limits: Any finite value.
 
 - **Result:** True anomaly in rad. The Rust type is `Result<T, Error>`.
 
@@ -472,14 +478,14 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error>
+pub fn parabolic_mean_from_true<T: Float>(
+    true_anomaly: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `true_anomaly` | `T` | rad | True anomaly, with magnitude less than mathematical pi in rad | Any finite value |
+- `true_anomaly` (type `T`, unit rad): True anomaly, with magnitude less than mathematical pi in rad. Limits: Any finite value.
 
 - **Result:** Dimensionless parabolic mean anomaly. The Rust type is `Result<T, Error>`.
 
@@ -508,15 +514,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn true_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
+pub fn true_from_mean<T: Float>(
+    mean_anomaly: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mean_anomaly` | `T` | dimensionless | Finite mean anomaly | Rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or barker's parabolic mean anomaly for a parabola |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
+- `mean_anomaly` (type `T`, unit dimensionless): Finite mean anomaly. Limits: Rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or barker's parabolic mean anomaly for a parabola.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and at least zero.
 
 - **Result:** True anomaly in rad; full turns are retained for an ellipse. The Rust type is `Result<T, Error>`.
 
@@ -545,18 +552,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, Error>
+pub fn time_of_flight<T: Float>(
+    p: T,
+    e: T,
+    nu1: T,
+    nu2: T,
+    mu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
-| `nu1` | `T` | rad | Starting true anomaly in rad | Any finite value |
-| `nu2` | `T` | rad | Ending true anomaly in rad | Any finite value |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `p` (type `T`, unit L): Semi-latus rectum in `L`. Limits: Finite and greater than zero.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and at least zero.
+- `nu1` (type `T`, unit rad): Starting true anomaly in rad. Limits: Any finite value.
+- `nu2` (type `T`, unit rad): Ending true anomaly in rad. Limits: Any finite value.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** Time in `t`; in `[0, period)` for an ellipse, and signed for an open path. The Rust type is `Result<T, Error>`.
 
@@ -586,18 +597,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn true_at_time<T: Float>(p: T, e: T, nu0: T, dt: T, mu: T) -> Result<T, Error>
+pub fn true_at_time<T: Float>(
+    p: T,
+    e: T,
+    nu0: T,
+    dt: T,
+    mu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
-| `nu0` | `T` | rad | Starting true anomaly in rad | Any finite value |
-| `dt` | `T` | t | Time step in `t` | Finite, with either sign or zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `p` (type `T`, unit L): Semi-latus rectum in `L`. Limits: Finite and greater than zero.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and at least zero.
+- `nu0` (type `T`, unit rad): Starting true anomaly in rad. Limits: Any finite value.
+- `dt` (type `T`, unit t): Time step in `t`. Limits: Finite, with either sign or zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** True anomaly in `(-pi, pi]` rad. The Rust type is `Result<T, Error>`.
 
@@ -627,18 +642,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn universal_anomaly<T: Float>(r0: T, rv0: T, alpha: T, dt: T, mu: T) -> Result<T, Error>
+pub fn universal_anomaly<T: Float>(
+    r0: T,
+    rv0: T,
+    alpha: T,
+    dt: T,
+    mu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r0` | `T` | L | Starting radius in `L` | Finite and greater than zero |
-| `rv0` | `T` | L^2/t | Starting position dot velocity in `L^2/t` | Any finite value |
-| `alpha` | `T` | 1/L | Reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu` | Any finite value |
-| `dt` | `T` | t | Time step in `t` | Finite, with either sign or zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `r0` (type `T`, unit L): Starting radius in `L`. Limits: Finite and greater than zero.
+- `rv0` (type `T`, unit L^2/t): Starting position dot velocity in `L^2/t`. Limits: Any finite value.
+- `alpha` (type `T`, unit 1/L): Reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu`. Limits: Any finite value.
+- `dt` (type `T`, unit t): Time step in `t`. Limits: Finite, with either sign or zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** Universal anomaly `chi` in `sqrt(L)`. The Rust type is `Result<T, Error>`.
 
@@ -670,16 +689,18 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Error>
+pub fn propagate<T: Float>(
+    state: State<T>,
+    dt: T,
+    mu: T,
+) -> Result<State<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `state` | `State<T>` | - | State input, with the fields and limits above | - |
-| `dt` | `T` | t | Time step in `t` | Finite, with either sign or zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `state` (type `State<T>`, unit -): State input, with the fields and limits above.
+- `dt` (type `T`, unit t): Time step in `t`. Limits: Finite, with either sign or zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** A state with position in `L` and velocity in `L/t`, in the input frame. The Rust type is `Result<State<T>, Error>`.
 
@@ -687,10 +708,8 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 
 The struct or enum `State` first appears here. Its fields:
 
-| Field | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `[T; 3]` | L | Position vector. | Three finite parts; not all zero when used as input. |
-| `v` | `[T; 3]` | L/t | Velocity vector. | Three finite parts. |
+- `r` (type `[T; 3]`, unit L): Position vector. Limits: Three finite parts; not all zero when used as input.
+- `v` (type `[T; 3]`, unit L/t): Velocity vector. Limits: Three finite parts.
 
 - **Example:**
 
@@ -721,18 +740,22 @@ State { r: [5584.427921162198, 4192.052298881907, 0.0], v: [-4.558029758313239, 
 - **Call:**
 
 ```rust
-pub fn propagate_j2_secular<T: Float>(elements: Classical<T>, dt: T, mu: T, j2: T, r_eq: T) -> Result<Classical<T>, Error>
+pub fn propagate_j2_secular<T: Float>(
+    elements: Classical<T>,
+    dt: T,
+    mu: T,
+    j2: T,
+    r_eq: T,
+) -> Result<Classical<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `elements` | `Classical<T>` | - | Elliptic classical input, with the fields and limits above | - |
-| `dt` | `T` | t | Time step in `t` | Finite, with either sign or zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value |
-| `r_eq` | `T` | L | Central body equatorial radius in `L` | Finite and greater than zero |
+- `elements` (type `Classical<T>`, unit -): Elliptic classical input, with the fields and limits above.
+- `dt` (type `T`, unit t): Time step in `t`. Limits: Finite, with either sign or zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `j2` (type `T`, unit dimensionless): Dimensionless bulge coefficient. Limits: Any finite value.
+- `r_eq` (type `T`, unit L): Central body equatorial radius in `L`. Limits: Finite and greater than zero.
 
 - **Result:** Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad. The Rust type is `Result<Classical<T>, Error>`.
 
@@ -740,14 +763,12 @@ pub fn propagate_j2_secular<T: Float>(elements: Classical<T>, dt: T, mu: T, j2: 
 
 The struct or enum `Classical` first appears here. Its fields:
 
-| Field | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | L | Semi-latus rectum. | Finite, greater than 0. |
-| `e` | `T` | dimensionless | Eccentricity. | Finite, 0 or more. |
-| `i` | `T` | rad | Inclination. | Finite, in `[0, pi]`. |
-| `raan` | `T` | rad | Node longitude. | Finite. |
-| `argp` | `T` | rad | Argument of periapsis. | Finite. |
-| `nu` | `T` | rad | True anomaly. | Finite. |
+- `p` (type `T`, unit L): Semi-latus rectum. Limits: Finite, greater than 0.
+- `e` (type `T`, unit dimensionless): Eccentricity. Limits: Finite, 0 or more.
+- `i` (type `T`, unit rad): Inclination. Limits: Finite, in `[0, pi]`.
+- `raan` (type `T`, unit rad): Node longitude. Limits: Finite.
+- `argp` (type `T`, unit rad): Argument of periapsis. Limits: Finite.
+- `nu` (type `T`, unit rad): True anomaly. Limits: Finite.
 
 - **Example:**
 
@@ -784,15 +805,16 @@ Classical { p: 7200.0, e: 0.1, i: 0.9, raan: 0.9970970642974981, argp: 0.5021762
 - **Call:**
 
 ```rust
-pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<State<T>, Error>
+pub fn classical_to_state<T: Float>(
+    elements: Classical<T>,
+    mu: T,
+) -> Result<State<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `elements` | `Classical<T>` | - | Classical input, with the fields and limits above | - |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `elements` (type `Classical<T>`, unit -): Classical input, with the fields and limits above.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** A state with position in `L` and velocity in `L/t`. The Rust type is `Result<State<T>, Error>`.
 
@@ -831,15 +853,16 @@ State { r: [7.9333673779454355, 5436.393376509334, 3693.045100422744], v: [-6.12
 - **Call:**
 
 ```rust
-pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<T>, Error>
+pub fn state_to_classical<T: Float>(
+    state: State<T>,
+    mu: T,
+) -> Result<Classical<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `state` | `State<T>` | - | State input, with the fields and limits above | - |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `state` (type `State<T>`, unit -): State input, with the fields and limits above.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** Classical elements with the units and principal angle ranges above. The Rust type is `Result<Classical<T>, Error>`.
 
@@ -874,15 +897,16 @@ Classical { p: 6914.819229886764, e: 0.01216868144474792, i: 0.0, raan: 0.0, arg
 - **Call:**
 
 ```rust
-pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result<State<T>, Error>
+pub fn equinoctial_to_state<T: Float>(
+    elements: Equinoctial<T>,
+    mu: T,
+) -> Result<State<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `elements` | `Equinoctial<T>` | - | Equinoctial input, with the fields and limits above | - |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `elements` (type `Equinoctial<T>`, unit -): Equinoctial input, with the fields and limits above.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** A state with position in `L` and velocity in `L/t`. The Rust type is `Result<State<T>, Error>`.
 
@@ -890,14 +914,12 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
 
 The struct or enum `Equinoctial` first appears here. Its fields:
 
-| Field | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | L | Semi-latus rectum. | Finite, greater than 0. |
-| `f` | `T` | dimensionless | Eccentricity part along the node-periapsis frame. | Finite. |
-| `g` | `T` | dimensionless | Eccentricity part at a right angle to `f`. | Finite. |
-| `h` | `T` | dimensionless | Plane tilt part. | Finite. |
-| `k` | `T` | dimensionless | Plane tilt part at a right angle to `h`. | Finite. |
-| `l` | `T` | rad | True longitude. | Finite. |
+- `p` (type `T`, unit L): Semi-latus rectum. Limits: Finite, greater than 0.
+- `f` (type `T`, unit dimensionless): Eccentricity part along the node-periapsis frame. Limits: Finite.
+- `g` (type `T`, unit dimensionless): Eccentricity part at a right angle to `f`. Limits: Finite.
+- `h` (type `T`, unit dimensionless): Plane tilt part. Limits: Finite.
+- `k` (type `T`, unit dimensionless): Plane tilt part at a right angle to `h`. Limits: Finite.
+- `l` (type `T`, unit rad): True longitude. Limits: Finite.
 
 - **Example:**
 
@@ -932,15 +954,16 @@ State { r: [3765.6984910442266, 5726.271024245853, 778.4145374630359], v: [-6.33
 - **Call:**
 
 ```rust
-pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoctial<T>, Error>
+pub fn state_to_equinoctial<T: Float>(
+    state: State<T>,
+    mu: T,
+) -> Result<Equinoctial<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `state` | `State<T>` | - | State input, with the fields and limits above | - |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `state` (type `State<T>`, unit -): State input, with the fields and limits above.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad. The Rust type is `Result<Equinoctial<T>, Error>`.
 
@@ -975,14 +998,14 @@ Equinoctial { p: 6914.819229886764, f: -0.01216868144474792, g: 0.0, h: -0.0, k:
 - **Call:**
 
 ```rust
-pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equinoctial<T>, Error>
+pub fn classical_to_equinoctial<T: Float>(
+    elements: Classical<T>,
+) -> Result<Equinoctial<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `elements` | `Classical<T>` | - | Classical input, with the fields and limits above | - |
+- `elements` (type `Classical<T>`, unit -): Classical input, with the fields and limits above.
 
 - **Result:** Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained. The Rust type is `Result<Equinoctial<T>, Error>`.
 
@@ -1020,14 +1043,14 @@ Equinoctial { p: 7200.0, f: 0.007073720166770291, g: 0.09974949866040544, h: 0.2
 - **Call:**
 
 ```rust
-pub fn equinoctial_to_classical<T: Float>(elements: Equinoctial<T>) -> Result<Classical<T>, Error>
+pub fn equinoctial_to_classical<T: Float>(
+    elements: Equinoctial<T>,
+) -> Result<Classical<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `elements` | `Equinoctial<T>` | - | Equinoctial input, with the fields and limits above | - |
+- `elements` (type `Equinoctial<T>`, unit -): Equinoctial input, with the fields and limits above.
 
 - **Result:** Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude. The Rust type is `Result<Classical<T>, Error>`.
 
@@ -1065,15 +1088,16 @@ Classical { p: 7200.0, e: 0.05385164807134504, i: 0.22268202868192777, raan: 0.4
 - **Call:**
 
 ```rust
-pub fn classical_to_delaunay<T: Float>(elements: Classical<T>, mu: T) -> Result<Delaunay<T>, Error>
+pub fn classical_to_delaunay<T: Float>(
+    elements: Classical<T>,
+    mu: T,
+) -> Result<Delaunay<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `elements` | `Classical<T>` | - | Elliptic classical input, with the fields and limits above | - |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `elements` (type `Classical<T>`, unit -): Elliptic classical input, with the fields and limits above.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** Delaunay actions `big_l`, `big_g`, `big_h` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained. The Rust type is `Result<Delaunay<T>, Error>`.
 
@@ -1081,14 +1105,12 @@ pub fn classical_to_delaunay<T: Float>(elements: Classical<T>, mu: T) -> Result<
 
 The struct or enum `Delaunay` first appears here. Its fields:
 
-| Field | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `big_l` | `T` | L^2/t | Action `sqrt(mu a)`. | - |
-| `big_g` | `T` | L^2/t | Action `sqrt(mu p)`. | - |
-| `big_h` | `T` | L^2/t | Signed action `G cos(i)`. | - |
-| `l` | `T` | rad | Mean anomaly; it keeps the turns of the true anomaly. | - |
-| `g` | `T` | rad | Argument of periapsis. | - |
-| `h` | `T` | rad | Node longitude. | - |
+- `big_l` (type `T`, unit L^2/t): Action `sqrt(mu a)`.
+- `big_g` (type `T`, unit L^2/t): Action `sqrt(mu p)`.
+- `big_h` (type `T`, unit L^2/t): Signed action `G cos(i)`.
+- `l` (type `T`, unit rad): Mean anomaly; it keeps the turns of the true anomaly.
+- `g` (type `T`, unit rad): Argument of periapsis.
+- `h` (type `T`, unit rad): Node longitude.
 
 - **Example:**
 
@@ -1123,17 +1145,18 @@ Delaunay { big_l: 53841.54812038747, big_g: 53571.66397415708, big_h: 33300.6803
 - **Call:**
 
 ```rust
-pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classical<T>, Error>
+pub fn delaunay_to_classical<T: Float>(
+    d: Delaunay<T>,
+    mu: T,
+) -> Result<Classical<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d.big_l` | `Delaunay<T>` | L^2/t | First action in `L^2/t` | Finite and positive |
-| `d.big_g` | `Delaunay<T>` | L^2/t | Angular momentum action in `L^2/t` | Finite in `(0, d.big_l]` |
-| `d.big_h` | `Delaunay<T>` | L^2/t | Action along `z` in `L^2/t` | Finite in `[-d.big_g, d.big_g]` |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `d.big_l` (type `Delaunay<T>`, unit L^2/t): First action in `L^2/t`. Limits: Finite and positive.
+- `d.big_g` (type `Delaunay<T>`, unit L^2/t): Angular momentum action in `L^2/t`. Limits: Finite in `(0, d.big_l]`.
+- `d.big_h` (type `Delaunay<T>`, unit L^2/t): Action along `z` in `L^2/t`. Limits: Finite in `[-d.big_g, d.big_g]`.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained. The Rust type is `Result<Classical<T>, Error>`.
 
@@ -1143,7 +1166,10 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
 
 ```rust
 use ricemath_orbit::Classical;
-use ricemath_orbit::classical::{classical_to_delaunay, delaunay_to_classical};
+use ricemath_orbit::classical::{
+    classical_to_delaunay,
+    delaunay_to_classical,
+};
 let elements = Classical {
     p: 7200.0_f64,
     e: 0.1,
@@ -1178,10 +1204,8 @@ pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
-| `nu` | `T` | rad | True anomaly in rad | Any finite value |
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and at least zero.
+- `nu` (type `T`, unit rad): True anomaly in rad. Limits: Any finite value.
 
 - **Result:** Flight-path angle in rad; positive for motion away from the centre. The Rust type is `Result<T, Error>`.
 
@@ -1215,11 +1239,9 @@ pub fn radius_at_true<T: Float>(p: T, e: T, nu: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
-| `nu` | `T` | rad | True anomaly in rad | Any finite value |
+- `p` (type `T`, unit L): Semi-latus rectum in `L`. Limits: Finite and greater than zero.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and at least zero.
+- `nu` (type `T`, unit rad): True anomaly in rad. Limits: Any finite value.
 
 - **Result:** Radius in `L`, measured from the centre rather than the surface. The Rust type is `Result<T, Error>`.
 
@@ -1248,17 +1270,20 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error>
+pub fn speed_at_true<T: Float>(
+    p: T,
+    e: T,
+    nu: T,
+    mu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
-| `nu` | `T` | rad | True anomaly in rad | Any finite value |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `p` (type `T`, unit L): Semi-latus rectum in `L`. Limits: Finite and greater than zero.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and at least zero.
+- `nu` (type `T`, unit rad): True anomaly in rad. Limits: Any finite value.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** Speed in `L/t`. The Rust type is `Result<T, Error>`.
 
@@ -1293,11 +1318,9 @@ pub fn true_at_radius<T: Float>(p: T, e: T, r: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | L | Semi-latus rectum in `L` | Finite and greater than zero |
-| `e` | `T` | dimensionless | Dimensionless eccentricity | Finite and at least zero |
-| `r` | `T` | L | Required radius in `L` | Finite and greater than zero |
+- `p` (type `T`, unit L): Semi-latus rectum in `L`. Limits: Finite and greater than zero.
+- `e` (type `T`, unit dimensionless): Dimensionless eccentricity. Limits: Finite and at least zero.
+- `r` (type `T`, unit L): Required radius in `L`. Limits: Finite and greater than zero.
 
 - **Result:** Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing. The Rust type is `Result<T, Error>`.
 
@@ -1326,14 +1349,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Result<T, Error>
+pub fn mean_longitude_from_true<T: Float>(
+    f: T,
+    g: T,
+    true_longitude: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `true_longitude` | `T` | rad | True longitude in rad | Any finite value |
+- `true_longitude` (type `T`, unit rad): True longitude in rad. Limits: Any finite value.
 
 - **Result:** Mean longitude in `[0, 2 pi)` rad. The Rust type is `Result<T, Error>`.
 
@@ -1362,14 +1387,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error>
+pub fn eccentric_longitude_from_mean<T: Float>(
+    f: T,
+    g: T,
+    mean_longitude: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mean_longitude` | `T` | rad | Mean longitude in rad | Any finite value |
+- `mean_longitude` (type `T`, unit rad): Mean longitude in rad. Limits: Any finite value.
 
 - **Result:** Eccentric longitude in `[0, 2 pi)` rad. The Rust type is `Result<T, Error>`.
 
@@ -1398,14 +1425,16 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn true_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error>
+pub fn true_longitude_from_mean<T: Float>(
+    f: T,
+    g: T,
+    mean_longitude: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mean_longitude` | `T` | rad | Mean longitude in rad | Any finite value |
+- `mean_longitude` (type `T`, unit rad): Mean longitude in rad. Limits: Any finite value.
 
 - **Result:** True longitude in `[0, 2 pi)` rad. The Rust type is `Result<T, Error>`.
 
@@ -1434,18 +1463,22 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn lambert<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T, direction: Direction) -> Result<Lambert<T>, Error>
+pub fn lambert<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+) -> Result<Lambert<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1` | `[T; 3]` | L | Starting position vector in `L` | Three finite parts and a nonzero vector |
-| `r2` | `[T; 3]` | L | Ending position vector in `L` | Three finite parts and a nonzero vector |
-| `tof` | `T` | t | Travel time in `t` | Finite and greater than zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `direction` | `Direction` | none | `Direction::Prograde` or `Direction::Retrograde` | No physical unit |
+- `r1` (type `[T; 3]`, unit L): Starting position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `r2` (type `[T; 3]`, unit L): Ending position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `tof` (type `T`, unit t): Travel time in `t`. Limits: Finite and greater than zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `direction` (type `Direction`, unit none): `Direction::Prograde` or `Direction::Retrograde`. Limits: No physical unit.
 
 - **Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. The Rust type is `Result<Lambert<T>, Error>`.
 
@@ -1453,17 +1486,13 @@ pub fn lambert<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T, direction: Direc
 
 The struct or enum `Direction` first appears here. Its fields:
 
-| Field | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `Prograde` | variant | none | Motion with nonnegative `z` angular momentum. | - |
-| `Retrograde` | variant | none | Motion with nonpositive `z` angular momentum. | - |
+- `Prograde` (type variant, unit none): Motion with nonnegative `z` angular momentum.
+- `Retrograde` (type variant, unit none): Motion with nonpositive `z` angular momentum.
 
 The struct or enum `Lambert` first appears here. Its fields:
 
-| Field | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `v1` | `[T; 3]` | L/t | Velocity at the start position. | - |
-| `v2` | `[T; 3]` | L/t | Velocity at the end position. | - |
+- `v1` (type `[T; 3]`, unit L/t): Velocity at the start position.
+- `v2` (type `[T; 3]`, unit L/t): Velocity at the end position.
 
 - **Example:**
 
@@ -1492,20 +1521,26 @@ Lambert { v1: [1.8325909598504506, 7.087560243354082, 0.0], v2: [-6.201615212934
 - **Call:**
 
 ```rust
-pub fn lambert_multi<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T, direction: Direction, revs: u32, right_branch: bool) -> Result<Lambert<T>, Error>
+pub fn lambert_multi<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+    revs: u32,
+    right_branch: bool,
+) -> Result<Lambert<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1` | `[T; 3]` | L | Starting position vector in `L` | Three finite parts and a nonzero vector |
-| `r2` | `[T; 3]` | L | Ending position vector in `L` | Three finite parts and a nonzero vector |
-| `tof` | `T` | t | Travel time in `t` | Finite and greater than zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `direction` | `Direction` | none | `Direction::Prograde` or `Direction::Retrograde` | No physical unit |
-| `revs` | `u32` | [0, 4294967295] | Number of full revolutions | Integer in `[0, 4294967295]`, dimensionless |
-| `right_branch` | `bool` | - | Boolean | `true` selects the higher universal-variable solution, `false` the lower; ignored when `revs = 0` |
+- `r1` (type `[T; 3]`, unit L): Starting position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `r2` (type `[T; 3]`, unit L): Ending position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `tof` (type `T`, unit t): Travel time in `t`. Limits: Finite and greater than zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `direction` (type `Direction`, unit none): `Direction::Prograde` or `Direction::Retrograde`. Limits: No physical unit.
+- `revs` (type `u32`, unit [0, 4294967295]): Number of full revolutions. Limits: Integer in `[0, 4294967295]`, dimensionless.
+- `right_branch` (type `bool`, unit -): Boolean. Limits: `true` selects the higher universal-variable solution, `false` the lower; ignored when `revs = 0`.
 
 - **Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. The Rust type is `Result<Lambert<T>, Error>`.
 
@@ -1519,7 +1554,8 @@ use ricemath_orbit::lambert::lambert_multi;
 let r1 = [7000.0_f64, 0.0, 0.0];
 let r2 = [0.0, 8000.0, 0.0];
 let mu = 398_600.441_8_f64;
-let result = lambert_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
+let result =
+    lambert_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
 println!("{result:?}");
 ```
 
@@ -1538,17 +1574,20 @@ Lambert { v1: [5.03558482385957, 5.687422097856831, 0.0], v2: [-4.97649433562472
 - **Call:**
 
 ```rust
-pub fn lambert_min_energy<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> Result<(T, T), Error>
+pub fn lambert_min_energy<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    mu: T,
+    direction: Direction,
+) -> Result<(T, T), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1` | `[T; 3]` | L | Starting position vector in `L` | Three finite parts and a nonzero vector |
-| `r2` | `[T; 3]` | L | Ending position vector in `L` | Three finite parts and a nonzero vector |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `direction` | `Direction` | none | `Direction::Prograde` or `Direction::Retrograde` | No physical unit |
+- `r1` (type `[T; 3]`, unit L): Starting position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `r2` (type `[T; 3]`, unit L): Ending position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `direction` (type `Direction`, unit none): `Direction::Prograde` or `Direction::Retrograde`. Limits: No physical unit.
 
 - **Result:** A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`. The Rust type is `Result<(T, T), Error>`.
 
@@ -1581,17 +1620,20 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn lambert_parabolic_time<T: Float>(r1: [T; 3], r2: [T; 3], mu: T, direction: Direction) -> Result<T, Error>
+pub fn lambert_parabolic_time<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    mu: T,
+    direction: Direction,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1` | `[T; 3]` | L | Starting position vector in `L` | Three finite parts and a nonzero vector |
-| `r2` | `[T; 3]` | L | Ending position vector in `L` | Three finite parts and a nonzero vector |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `direction` | `Direction` | none | `Direction::Prograde` or `Direction::Retrograde` | No physical unit |
+- `r1` (type `[T; 3]`, unit L): Starting position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `r2` (type `[T; 3]`, unit L): Ending position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `direction` (type `Direction`, unit none): `Direction::Prograde` or `Direction::Retrograde`. Limits: No physical unit.
 
 - **Result:** Parabolic transfer time in `t`. The Rust type is `Result<T, Error>`.
 
@@ -1624,16 +1666,18 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error>
+pub fn hohmann<T: Float>(
+    r1: T,
+    r2: T,
+    mu: T,
+) -> Result<Hohmann<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1` | `T` | L | Starting circular radius in `L` | Finite and greater than zero |
-| `r2` | `T` | L | Ending circular radius in `L` | Finite and greater than zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `r1` (type `T`, unit L): Starting circular radius in `L`. Limits: Finite and greater than zero.
+- `r2` (type `T`, unit L): Ending circular radius in `L`. Limits: Finite and greater than zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** `Hohmann.dv1`, `dv2` in `L/t` and `tof` in `t`; inward-transfer changes are negative. The Rust type is `Result<Hohmann<T>, Error>`.
 
@@ -1641,11 +1685,9 @@ pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error>
 
 The struct or enum `Hohmann` first appears here. Its fields:
 
-| Field | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `dv1` | `T` | L/t | Signed first burn. | - |
-| `dv2` | `T` | L/t | Signed second burn. | - |
-| `tof` | `T` | t | Travel time of the transfer. | - |
+- `dv1` (type `T`, unit L/t): Signed first burn.
+- `dv2` (type `T`, unit L/t): Signed second burn.
+- `tof` (type `T`, unit t): Travel time of the transfer.
 
 - **Example:**
 
@@ -1671,17 +1713,20 @@ Hohmann { dv1: 2.4257690283068585, dv2: 1.4668387152844524, tof: 18990.051838481
 - **Call:**
 
 ```rust
-pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>, Error>
+pub fn bielliptic<T: Float>(
+    r1: T,
+    rb: T,
+    r2: T,
+    mu: T,
+) -> Result<BiElliptic<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1` | `T` | L | Starting circular radius in `L` | Finite and greater than zero |
-| `rb` | `T` | L | Intermediate apoapsis radius in `L` | Finite and greater than zero. it must be at least both `r1` and `r2` |
-| `r2` | `T` | L | Ending circular radius in `L` | Finite and greater than zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `r1` (type `T`, unit L): Starting circular radius in `L`. Limits: Finite and greater than zero.
+- `rb` (type `T`, unit L): Intermediate apoapsis radius in `L`. Limits: Finite and greater than zero. it must be at least both `r1` and `r2`.
+- `r2` (type `T`, unit L): Ending circular radius in `L`. Limits: Finite and greater than zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** `BiElliptic.dv1`, `dv2`, `dv3` in `L/t` and `tof` in `t`; `dv1` is outward, `dv2` follows the radius change, and `dv3` is braking. The Rust type is `Result<BiElliptic<T>, Error>`.
 
@@ -1689,12 +1734,10 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
 
 The struct or enum `BiElliptic` first appears here. Its fields:
 
-| Field | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `dv1` | `T` | L/t | Signed first burn. | - |
-| `dv2` | `T` | L/t | Signed second burn. | - |
-| `dv3` | `T` | L/t | Signed third burn. | - |
-| `tof` | `T` | t | Total travel time. | - |
+- `dv1` (type `T`, unit L/t): Signed first burn.
+- `dv2` (type `T`, unit L/t): Signed second burn.
+- `dv3` (type `T`, unit L/t): Signed third burn.
+- `tof` (type `T`, unit t): Total travel time.
 
 - **Example:**
 
@@ -1725,10 +1768,8 @@ pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `v` | `T` | L/t | Speed before and after the turn in `L/t` | Finite and at least zero |
-| `angle` | `T` | rad | Angle between the old and new velocity directions in rad | Finite in `[0, pi]` |
+- `v` (type `T`, unit L/t): Speed before and after the turn in `L/t`. Limits: Finite and at least zero.
+- `angle` (type `T`, unit rad): Angle between the old and new velocity directions in rad. Limits: Finite in `[0, pi]`.
 
 - **Result:** Nonnegative delta-v magnitude in `L/t`. The Rust type is `Result<T, Error>`.
 
@@ -1757,16 +1798,18 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Error>
+pub fn combined_plane_change<T: Float>(
+    v1: T,
+    v2: T,
+    angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `v1` | `T` | L/t | Speed before the burn in `L/t` | Finite and at least zero |
-| `v2` | `T` | L/t | Speed after the burn in `L/t` | Finite and at least zero |
-| `angle` | `T` | rad | Angle between the old and new velocity directions in rad | Finite in `[0, pi]` |
+- `v1` (type `T`, unit L/t): Speed before the burn in `L/t`. Limits: Finite and at least zero.
+- `v2` (type `T`, unit L/t): Speed after the burn in `L/t`. Limits: Finite and at least zero.
+- `angle` (type `T`, unit rad): Angle between the old and new velocity directions in rad. Limits: Finite in `[0, pi]`.
 
 - **Result:** Nonnegative delta-v magnitude in `L/t`. The Rust type is `Result<T, Error>`.
 
@@ -1795,16 +1838,18 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error>
+pub fn departure_delta_v<T: Float>(
+    r: T,
+    v_inf: T,
+    mu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `T` | L | Starting circular radius in `L` | Finite and greater than zero |
-| `v_inf` | `T` | L/t | Speed remaining far from the central body in `L/t` | Finite and at least zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `r` (type `T`, unit L): Starting circular radius in `L`. Limits: Finite and greater than zero.
+- `v_inf` (type `T`, unit L/t): Speed remaining far from the central body in `L/t`. Limits: Finite and at least zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** Departure delta-v magnitude in `L/t`. The Rust type is `Result<T, Error>`.
 
@@ -1834,17 +1879,20 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>, Error>
+pub fn phasing<T: Float>(
+    r: T,
+    phase: T,
+    revs: u32,
+    mu: T,
+) -> Result<Hohmann<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `T` | L | Circular radius in `L` | Finite and greater than zero |
-| `phase` | `T` | rad | Target angular lead in rad | Finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period |
-| `revs` | `u32` | [1, 4294967295] | Temporary-orbit revolution count | Integer in `[1, 4294967295]`, dimensionless |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `r` (type `T`, unit L): Circular radius in `L`. Limits: Finite and greater than zero.
+- `phase` (type `T`, unit rad): Target angular lead in rad. Limits: Finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period.
+- `revs` (type `u32`, unit [1, 4294967295]): Temporary-orbit revolution count. Limits: Integer in `[1, 4294967295]`, dimensionless.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** `Hohmann.dv1` and `dv2` are equal burn magnitudes in `L/t`; `tof` is total time in `t`. The Rust type is `Result<Hohmann<T>, Error>`.
 
@@ -1874,16 +1922,18 @@ Hohmann { dv1: 0.016575737083141206, dv2: 0.016575737083141206, tof: 84792.23473
 - **Call:**
 
 ```rust
-pub fn rendezvous_phase_angle<T: Float>(r1: T, r2: T, mu: T) -> Result<T, Error>
+pub fn rendezvous_phase_angle<T: Float>(
+    r1: T,
+    r2: T,
+    mu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1` | `T` | L | Starting circular radius in `L` | Finite and greater than zero |
-| `r2` | `T` | L | Target circular radius in `L` | Finite and greater than zero |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
+- `r1` (type `T`, unit L): Starting circular radius in `L`. Limits: Finite and greater than zero.
+- `r2` (type `T`, unit L): Target circular radius in `L`. Limits: Finite and greater than zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 
 - **Result:** Target lead angle in rad, without wrapping; a negative value means the target is behind. The Rust type is `Result<T, Error>`.
 
@@ -1913,19 +1963,24 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2Rates<T>, Error>
+pub fn j2_rates<T: Float>(
+    a: T,
+    e: T,
+    i: T,
+    mu: T,
+    j2: T,
+    r_eq: T,
+) -> Result<J2Rates<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `T` | L | Semi-major axis in `L` | Finite and greater than zero |
-| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
-| `i` | `T` | rad | Inclination in rad | Finite in `[0, pi]` with mathematical pi as the upper bound |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
-| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+- `a` (type `T`, unit L): Semi-major axis in `L`. Limits: Finite and greater than zero.
+- `e` (type `T`, unit [0, 1)): Dimensionless eccentricity. Limits: Finite in `[0, 1)`.
+- `i` (type `T`, unit rad): Inclination in rad. Limits: Finite in `[0, pi]` with mathematical pi as the upper bound.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `j2` (type `T`, unit dimensionless): Dimensionless bulge coefficient. Limits: Any finite value, including zero and either sign.
+- `r_eq` (type `T`, unit L): Equatorial radius of the central body in `L`. Limits: Finite and greater than zero.
 
 - **Result:** `J2Rates.raan_dot`, `argp_dot`, and `mean_anomaly_dot` in `rad/t`; the last includes ordinary mean motion. The Rust type is `Result<J2Rates<T>, Error>`.
 
@@ -1933,11 +1988,9 @@ pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2R
 
 The struct or enum `J2Rates` first appears here. Its fields:
 
-| Field | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `raan_dot` | `T` | rad/t | Rate of the node longitude. | - |
-| `argp_dot` | `T` | rad/t | Rate of the argument of periapsis. | - |
-| `mean_anomaly_dot` | `T` | rad/t | Rate of the mean anomaly, with the mean motion. | - |
+- `raan_dot` (type `T`, unit rad/t): Rate of the node longitude.
+- `argp_dot` (type `T`, unit rad/t): Rate of the argument of periapsis.
+- `mean_anomaly_dot` (type `T`, unit rad/t): Rate of the mean anomaly, with the mean motion.
 
 - **Example:**
 
@@ -1965,19 +2018,24 @@ J2Rates { raan_dot: 1.8729987162777754e-7, argp_dot: -6.665132914590921e-7, mean
 - **Call:**
 
 ```rust
-pub fn sun_synchronous_inclination<T: Float>(a: T, e: T, raan_dot: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+pub fn sun_synchronous_inclination<T: Float>(
+    a: T,
+    e: T,
+    raan_dot: T,
+    mu: T,
+    j2: T,
+    r_eq: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `T` | L | Semi-major axis in `L` | Finite and greater than zero |
-| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
-| `raan_dot` | `T` | rad/t | Desired node longitude rate in `rad/t` | Any finite value |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
-| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+- `a` (type `T`, unit L): Semi-major axis in `L`. Limits: Finite and greater than zero.
+- `e` (type `T`, unit [0, 1)): Dimensionless eccentricity. Limits: Finite in `[0, 1)`.
+- `raan_dot` (type `T`, unit rad/t): Desired node longitude rate in `rad/t`. Limits: Any finite value.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `j2` (type `T`, unit dimensionless): Dimensionless bulge coefficient. Limits: Any finite value, including zero and either sign.
+- `r_eq` (type `T`, unit L): Equatorial radius of the central body in `L`. Limits: Finite and greater than zero.
 
 - **Result:** Inclination in `[0, pi]` rad. The Rust type is `Result<T, Error>`.
 
@@ -1990,7 +2048,9 @@ use ricemath_orbit::j2::sun_synchronous_inclination;
 let mu = 398_600.441_8_f64;
 let j2 = 1.08263e-3_f64;
 let r_eq = 6378.137_f64;
-let result = sun_synchronous_inclination(7000.0_f64, 0.01, 1.991e-7, mu, j2, r_eq)?;
+let result = sun_synchronous_inclination(
+    7000.0_f64, 0.01, 1.991e-7, mu, j2, r_eq,
+)?;
 println!("{result:?}");
 ```
 
@@ -2009,19 +2069,24 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+pub fn nodal_period<T: Float>(
+    a: T,
+    e: T,
+    i: T,
+    mu: T,
+    j2: T,
+    r_eq: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `T` | L | Semi-major axis in `L` | Finite and greater than zero |
-| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
-| `i` | `T` | rad | Inclination in rad | Finite in `[0, pi]` with mathematical pi as the upper bound |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
-| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+- `a` (type `T`, unit L): Semi-major axis in `L`. Limits: Finite and greater than zero.
+- `e` (type `T`, unit [0, 1)): Dimensionless eccentricity. Limits: Finite in `[0, 1)`.
+- `i` (type `T`, unit rad): Inclination in rad. Limits: Finite in `[0, pi]` with mathematical pi as the upper bound.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `j2` (type `T`, unit dimensionless): Dimensionless bulge coefficient. Limits: Any finite value, including zero and either sign.
+- `r_eq` (type `T`, unit L): Equatorial radius of the central body in `L`. Limits: Finite and greater than zero.
 
 - **Result:** Node-to-node period in `t`. The Rust type is `Result<T, Error>`.
 
@@ -2053,19 +2118,24 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+pub fn apsidal_period<T: Float>(
+    a: T,
+    e: T,
+    i: T,
+    mu: T,
+    j2: T,
+    r_eq: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `T` | L | Semi-major axis in `L` | Finite and greater than zero |
-| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
-| `i` | `T` | rad | Inclination in rad | Finite in `[0, pi]` with mathematical pi as the upper bound |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
-| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+- `a` (type `T`, unit L): Semi-major axis in `L`. Limits: Finite and greater than zero.
+- `e` (type `T`, unit [0, 1)): Dimensionless eccentricity. Limits: Finite in `[0, 1)`.
+- `i` (type `T`, unit rad): Inclination in rad. Limits: Finite in `[0, pi]` with mathematical pi as the upper bound.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `j2` (type `T`, unit dimensionless): Dimensionless bulge coefficient. Limits: Any finite value, including zero and either sign.
+- `r_eq` (type `T`, unit L): Equatorial radius of the central body in `L`. Limits: Finite and greater than zero.
 
 - **Result:** Periapsis rotation period in `t`, using the magnitude of its rate. The Rust type is `Result<T, Error>`.
 
@@ -2097,19 +2167,24 @@ Printed result:
 - **Call:**
 
 ```rust
-pub fn sun_synchronous_semi_major_axis<T: Float>(e: T, i: T, raan_dot: T, mu: T, j2: T, r_eq: T) -> Result<T, Error>
+pub fn sun_synchronous_semi_major_axis<T: Float>(
+    e: T,
+    i: T,
+    raan_dot: T,
+    mu: T,
+    j2: T,
+    r_eq: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | [0, 1) | Dimensionless eccentricity | Finite in `[0, 1)` |
-| `i` | `T` | rad | Inclination in rad | Finite in `[0, pi]` with mathematical pi as the upper bound |
-| `raan_dot` | `T` | rad/t | Desired node longitude rate in `rad/t` | Any finite value |
-| `mu` | `T` | L^3/t^2 | Gravity strength in `L^3/t^2` | Finite and greater than zero |
-| `j2` | `T` | dimensionless | Dimensionless bulge coefficient | Any finite value, including zero and either sign |
-| `r_eq` | `T` | L | Equatorial radius of the central body in `L` | Finite and greater than zero |
+- `e` (type `T`, unit [0, 1)): Dimensionless eccentricity. Limits: Finite in `[0, 1)`.
+- `i` (type `T`, unit rad): Inclination in rad. Limits: Finite in `[0, pi]` with mathematical pi as the upper bound.
+- `raan_dot` (type `T`, unit rad/t): Desired node longitude rate in `rad/t`. Limits: Any finite value.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `j2` (type `T`, unit dimensionless): Dimensionless bulge coefficient. Limits: Any finite value, including zero and either sign.
+- `r_eq` (type `T`, unit L): Equatorial radius of the central body in `L`. Limits: Finite and greater than zero.
 
 - **Result:** Semi-major axis in `L`. The Rust type is `Result<T, Error>`.
 
@@ -2122,7 +2197,9 @@ use ricemath_orbit::j2::sun_synchronous_semi_major_axis;
 let mu = 398_600.441_8_f64;
 let j2 = 1.08263e-3_f64;
 let r_eq = 6378.137_f64;
-let result = sun_synchronous_semi_major_axis(0.01_f64, 1.7, 1.991e-7, mu, j2, r_eq)?;
+let result = sun_synchronous_semi_major_axis(
+    0.01_f64, 1.7, 1.991e-7, mu, j2, r_eq,
+)?;
 println!("{result:?}");
 ```
 
@@ -2146,9 +2223,7 @@ pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `psi` | `T` | dimensionless | Dimensionless universal-variable argument `alpha * chi^2` | Any finite value |
+- `psi` (type `T`, unit dimensionless): Dimensionless universal-variable argument `alpha * chi^2`. Limits: Any finite value.
 
 - **Result:** Dimensionless helper value; at zero the value is one half. The Rust type is `Result<T, Error>`.
 
@@ -2182,9 +2257,7 @@ pub fn stumpff_c3<T: Float>(psi: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `psi` | `T` | dimensionless | Dimensionless universal-variable argument `alpha * chi^2` | Any finite value |
+- `psi` (type `T`, unit dimensionless): Dimensionless universal-variable argument `alpha * chi^2`. Limits: Any finite value.
 
 - **Result:** Dimensionless helper value; at zero the value is one sixth. The Rust type is `Result<T, Error>`.
 
@@ -2218,8 +2291,6 @@ pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3]
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
 
 - **Result:** Three-part sum in the input unit. The Rust type is `[T; 3]`.
 
@@ -2253,8 +2324,6 @@ pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3]
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
 
 - **Result:** Three-part difference in the input unit. The Rust type is `[T; 3]`.
 
@@ -2288,10 +2357,8 @@ pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3]
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `s` | `T` | - | Multiplier | Any float value, with the unit needed for the calculation |
-| `a` | `[T; 3]` | - | Three-part vector | Any float parts in a common unit |
+- `s` (type `T`, unit -): Multiplier. Limits: Any float value, with the unit needed for the calculation.
+- `a` (type `[T; 3]`, unit -): Three-part vector. Limits: Any float parts in a common unit.
 
 - **Result:** A vector whose unit is the product of the input units. The Rust type is `[T; 3]`.
 
@@ -2325,8 +2392,6 @@ pub fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
 
 - **Result:** One number with the product of the input units. The Rust type is `T`.
 
@@ -2360,8 +2425,6 @@ pub fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3]
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
 
 - **Result:** A perpendicular vector with the product of the input units. The Rust type is `[T; 3]`.
 
@@ -2395,9 +2458,7 @@ pub fn norm<T: Float>(a: [T; 3]) -> T
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `[T; 3]` | - | Three-part vector with a common unit | No range checks |
+- `a` (type `[T; 3]`, unit -): Three-part vector with a common unit. Limits: No range checks.
 
 - **Result:** Nonnegative vector length in the input unit for finite inputs. The Rust type is `T`.
 
@@ -2431,9 +2492,7 @@ fn to_f64(self) -> f64  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
 
 - **Result:** The same value as `f64`. The Rust type is `f64`.
 
@@ -2467,9 +2526,7 @@ fn abs(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
 
 - **Result:** The absolute value, in the input unit. The Rust type is `Self`.
 
@@ -2503,10 +2560,8 @@ fn min(self, other: Self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
-| `other` | `Self` | - | Any float value in the same unit as `self` | - |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
+- `other` (type `Self`, unit -): Any float value in the same unit as `self`.
 
 - **Result:** The smaller value; `other` is returned when comparison is false, including a NaN input. The Rust type is `Self`.
 
@@ -2540,10 +2595,8 @@ fn max(self, other: Self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
-| `other` | `Self` | - | Any float value in the same unit as `self` | - |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
+- `other` (type `Self`, unit -): Any float value in the same unit as `self`.
 
 - **Result:** The larger value; `other` is returned when comparison is false, including a NaN input. The Rust type is `Self`.
 
@@ -2577,10 +2630,8 @@ fn copysign(self, sign: Self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
-| `sign` | `Self` | - | Any float value | Only its sign is used, so its unit does not matter |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
+- `sign` (type `Self`, unit -): Any float value. Limits: Only its sign is used, so its unit does not matter.
 
 - **Result:** The magnitude of `self` with the sign of `sign`, in the unit of `self`. The Rust type is `Self`.
 
@@ -2614,9 +2665,7 @@ fn round(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
 
 - **Result:** The nearest integer-valued float; halfway values round away from zero. The Rust type is `Self`.
 
@@ -2650,9 +2699,7 @@ fn sqrt(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Nonnegative for a real result | Any physical unit is accepted, and no input check is made |
+- `self` (type `Self`, unit none): Nonnegative for a real result. Limits: Any physical unit is accepted, and no input check is made.
 
 - **Result:** The square root; its unit is the square root of the input unit. The Rust type is `Self`.
 
@@ -2686,9 +2733,7 @@ fn cbrt(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
 
 - **Result:** The real cube root; its unit is the cube root of the input unit. The Rust type is `Self`.
 
@@ -2722,10 +2767,8 @@ fn hypot(self, other: Self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
-| `other` | `Self` | - | Any float value in the same unit as `self` | - |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
+- `other` (type `Self`, unit -): Any float value in the same unit as `self`.
 
 - **Result:** The nonnegative hypotenuse in the input unit. The Rust type is `Self`.
 
@@ -2759,9 +2802,7 @@ fn exp(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless. Limits: Any float value; no input check is made.
 
 - **Result:** The dimensionless natural exponential. The Rust type is `Self`.
 
@@ -2795,9 +2836,7 @@ fn exp_m1(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless. Limits: Any float value; no input check is made.
 
 - **Result:** The dimensionless natural exponential minus one. The Rust type is `Self`.
 
@@ -2831,9 +2870,7 @@ fn ln(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless and positive for a finite real result | No input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless and positive for a finite real result. Limits: No input check is made.
 
 - **Result:** The dimensionless natural logarithm. The Rust type is `Self`.
 
@@ -2867,9 +2904,7 @@ fn ln_1p(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless and greater than -1 for a finite real result | No input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless and greater than -1 for a finite real result. Limits: No input check is made.
 
 - **Result:** The dimensionless natural logarithm of one plus the input. The Rust type is `Self`.
 
@@ -2903,9 +2938,7 @@ fn sin(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | rad | Angle in rad | Finite for a real result; no input check is made |
+- `self` (type `Self`, unit rad): Angle in rad. Limits: Finite for a real result; no input check is made.
 
 - **Result:** The dimensionless sine. The Rust type is `Self`.
 
@@ -2939,9 +2972,7 @@ fn cos(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | rad | Angle in rad | Finite for a real result; no input check is made |
+- `self` (type `Self`, unit rad): Angle in rad. Limits: Finite for a real result; no input check is made.
 
 - **Result:** The dimensionless cosine. The Rust type is `Self`.
 
@@ -2975,9 +3006,7 @@ fn tan(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | rad | Angle in rad | Finite and away from odd multiples of pi/2 for a bounded real result; no input check is made |
+- `self` (type `Self`, unit rad): Angle in rad. Limits: Finite and away from odd multiples of pi/2 for a bounded real result; no input check is made.
 
 - **Result:** The dimensionless tangent. The Rust type is `Self`.
 
@@ -3011,9 +3040,7 @@ fn asin(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless in [-1, 1] for a real result | No input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless in [-1, 1] for a real result. Limits: No input check is made.
 
 - **Result:** An angle in [-pi/2, pi/2] rad. The Rust type is `Self`.
 
@@ -3047,9 +3074,7 @@ fn acos(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless in [-1, 1] for a real result | No input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless in [-1, 1] for a real result. Limits: No input check is made.
 
 - **Result:** An angle in [0, pi] rad. The Rust type is `Self`.
 
@@ -3083,9 +3108,7 @@ fn atan(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless. Limits: Any float value; no input check is made.
 
 - **Result:** An angle in [-pi/2, pi/2] rad. The Rust type is `Self`.
 
@@ -3119,10 +3142,8 @@ fn atan2(self, other: Self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | - | The y component, in the same unit as `other` | Any float value; no input check is made |
-| `other` | `Self` | - | X component in the same unit as `self` | Any float value |
+- `self` (type `Self`, unit -): The y component, in the same unit as `other`. Limits: Any float value; no input check is made.
+- `other` (type `Self`, unit -): X component in the same unit as `self`. Limits: Any float value.
 
 - **Result:** An angle in [-pi, pi] rad, including signed-zero rules. The Rust type is `Self`.
 
@@ -3156,9 +3177,7 @@ fn sinh(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless. Limits: Any float value; no input check is made.
 
 - **Result:** The dimensionless hyperbolic sine. The Rust type is `Self`.
 
@@ -3192,9 +3211,7 @@ fn cosh(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless. Limits: Any float value; no input check is made.
 
 - **Result:** The dimensionless hyperbolic cosine. The Rust type is `Self`.
 
@@ -3228,9 +3245,7 @@ fn tanh(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless. Limits: Any float value; no input check is made.
 
 - **Result:** The dimensionless hyperbolic tangent in [-1, 1]. The Rust type is `Self`.
 
@@ -3264,9 +3279,7 @@ fn asinh(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless | Any float value; no input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless. Limits: Any float value; no input check is made.
 
 - **Result:** The dimensionless inverse hyperbolic sine. The Rust type is `Self`.
 
@@ -3300,9 +3313,7 @@ fn atanh(self) -> Self  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | dimensionless | Dimensionless in (-1, 1) for a finite real result | No input check is made |
+- `self` (type `Self`, unit dimensionless): Dimensionless in (-1, 1) for a finite real result. Limits: No input check is made.
 
 - **Result:** The dimensionless inverse hyperbolic tangent. The Rust type is `Self`.
 
@@ -3336,9 +3347,7 @@ fn is_nan(self) -> bool  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
 
 - **Result:** A Boolean, true only for NaN; no physical unit. The Rust type is `bool`.
 
@@ -3372,9 +3381,7 @@ fn is_finite(self) -> bool  // method of the Float trait
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | Any float value | Any physical unit is accepted, and no input check is made |
+- `self` (type `Self`, unit none): Any float value. Limits: Any physical unit is accepted, and no input check is made.
 
 - **Result:** A Boolean, true for finite numbers; no physical unit. The Rust type is `bool`.
 

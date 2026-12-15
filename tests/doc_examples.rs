@@ -57,7 +57,7 @@ fn readme_has_ordered_sections_and_complete_function_index() -> Result<(), Strin
         {
             if !name.is_empty() {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}):")),
                     "missing function: {name}"
                 );
             }
