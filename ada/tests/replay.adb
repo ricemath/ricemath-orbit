@@ -72,11 +72,11 @@ package body Replay is
       C_Fn   : constant Natural := Col (T, "function");
       C_Var  : constant Natural := Col (T, "variant");
       C_Err  : constant Natural := Col (T, "error");
+      Needed : constant array (1 .. 7) of Natural :=
+        [C_Fn, C_Var, C_Err, Col (T, "o"), Col (T, "scale"), Col (T, "k"), Col (T, "x")];
       Result : Report;
    begin
-      for Name_Of_Column of [C_Fn, C_Var, C_Err, Col (T, "o"), Col (T, "scale"),
-                             Col (T, "k"), Col (T, "x")]
-      loop
+      for Name_Of_Column of Needed loop
          if Name_Of_Column = 0 then
             raise Fixture_Error with File & ": a column is missing";
          end if;
