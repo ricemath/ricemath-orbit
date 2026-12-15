@@ -68,14 +68,6 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       Q.Y := Take (Q.C, Value (Q.Y));
       if Q.Y < 0.0 and then not Q.Multi then return -Q.Tof; end if;
       Chi := O.Sqrt (Q.Y / C2);
-      if Derivative then
-         D2 := (1.0 - Psi * C3 - 2.0 * C2) / (2.0 * Psi);
-         D3 := (C2 - 3.0 * C3) / (2.0 * Psi); Dy := Q.A * O.Sqrt (C2) / 4.0;
-         Time := Chi * Chi * Chi * C3 + Q.A * O.Sqrt (Q.Y);
-         Time := Take (Q.C, Value (Time / Q.Sqrt_Mu - Q.Tof));
-         return Take (Q.C, Value (Chi * Chi * Chi * (D3 + 3.0 * 0.5 * C3
-           * (Dy / Q.Y - D2 / C2)) + Q.A * Dy / (2.0 * O.Sqrt (Q.Y))));
-      end if;
       if not Q.Multi and then Psi < -1.0 and then Q.A < 0.0 then
          Root := O.Sqrt (-Psi); H := O.Sinh (Root * 0.5);
          C := O.Cosh (Root * 0.5);
@@ -83,7 +75,12 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
            + B * (Root * C - 2.0 * H)) / (2.0 * O.Sqrt (2.0) * H * H * H);
       else Time := Chi * Chi * Chi * C3 + Q.A * O.Sqrt (Q.Y);
       end if;
-      return Take (Q.C, Value (Time / Q.Sqrt_Mu - Q.Tof));
+      Time := Take (Q.C, Value (Time / Q.Sqrt_Mu - Q.Tof));
+      if not Derivative then return Time; end if;
+      D2 := (1.0 - Psi * C3 - 2.0 * C2) / (2.0 * Psi);
+      D3 := (C2 - 3.0 * C3) / (2.0 * Psi); Dy := Q.A * O.Sqrt (C2) / 4.0;
+      return Take (Q.C, Value (Chi * Chi * Chi * (D3 + 3.0 * 0.5 * C3
+        * (Dy / Q.Y - D2 / C2)) + Q.A * Dy / (2.0 * O.Sqrt (Q.Y))));
    end Sample;
    --  Bisection serves both the minimum and each monotone multi root.
    procedure Bisect
@@ -238,7 +235,6 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       Factor := (if Q.Short then Gap + O.Sin (Gap)
         else Real (Tau64) - Gap - O.Sin (Gap));
       Time := Take (Q.C, Value (Axis * O.Sqrt (Axis / Mu) * Factor));
-      Axis := Take (Q.C, Value (Axis));
       return (if Q.C.Ok then (True, Axis, Time) else (False, Q.C.Err));
    end Lambert_Min_Energy;
    function Lambert_Parabolic_Time
