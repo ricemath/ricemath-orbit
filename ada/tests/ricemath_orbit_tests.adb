@@ -71,7 +71,7 @@ package body Ricemath_Orbit_Tests is
    begin
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Name);
       Ada.Text_IO.Put_Line (File, "# comment");
-      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (File, "function" & ASCII.HT & "b");
       Ada.Text_IO.Put_Line (File, "1" & ASCII.HT & "2");
       Ada.Text_IO.Put_Line (File, "3");
       Ada.Text_IO.Close (File);

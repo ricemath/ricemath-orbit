@@ -20,6 +20,11 @@ package body Replay is
            and then Ricemath_Orbit.Image (Got.Err.Name)
                     = Want (Want'First + Prefix'Length .. Want'Last);
       end if;
+      if Want /= "NoValue" then
+         --  A data file of tests/data/ names the input without a prefix.
+         return Got.Err.Kind = Ricemath_Orbit.Invalid_Input
+           and then Ricemath_Orbit.Image (Got.Err.Name) = Want;
+      end if;
       return Got.Err.Kind = Ricemath_Orbit.No_Value;
    end Check_Error;
 
@@ -94,11 +99,15 @@ package body Replay is
                Result.Rows := Result.Rows + 1;
                for I in 1 .. 8 loop
                   declare
-                     Present : Boolean;
-                     V       : constant Long_Float :=
-                       Parse (Field (Row, Col (T, "a" & Ada.Strings.Fixed.Trim
-                                (Integer'Image (I), Ada.Strings.Left))), Present);
+                     Index   : constant Natural :=
+                       Col (T, "a" & Ada.Strings.Fixed.Trim
+                              (Integer'Image (I), Ada.Strings.Left));
+                     Present : Boolean := False;
+                     V       : Long_Float := 0.0;
                   begin
+                     if Index > 0 then
+                        V := Parse (Field (Row, Index), Present);
+                     end if;
                      if Present then
                         Args.Append (Real (V));
                      end if;

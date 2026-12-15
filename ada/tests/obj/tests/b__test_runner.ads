@@ -464,7 +464,7 @@ package ada_main is
    pragma Export (C, u00211, "aunit__test_suitesB");
    u00212 : constant Version_32 := 16#50924664#;
    pragma Export (C, u00212, "aunit__test_suitesS");
-   u00213 : constant Version_32 := 16#052162e0#;
+   u00213 : constant Version_32 := 16#3e295447#;
    pragma Export (C, u00213, "ricemath_orbit_suiteB");
    u00214 : constant Version_32 := 16#e327cb83#;
    pragma Export (C, u00214, "ricemath_orbit_suiteS");
@@ -524,7 +524,7 @@ package ada_main is
    pragma Export (C, u00241, "anomaly_replayB");
    u00242 : constant Version_32 := 16#4f414445#;
    pragma Export (C, u00242, "anomaly_replayS");
-   u00243 : constant Version_32 := 16#8205a77d#;
+   u00243 : constant Version_32 := 16#4e42565f#;
    pragma Export (C, u00243, "fixture_readerB");
    u00244 : constant Version_32 := 16#0263489a#;
    pragma Export (C, u00244, "fixture_readerS");
@@ -566,7 +566,7 @@ package ada_main is
    pragma Export (C, u00262, "system__strings__stream_opsB");
    u00263 : constant Version_32 := 16#40062c5a#;
    pragma Export (C, u00263, "system__strings__stream_opsS");
-   u00264 : constant Version_32 := 16#5521eaae#;
+   u00264 : constant Version_32 := 16#5a2965e2#;
    pragma Export (C, u00264, "replayB");
    u00265 : constant Version_32 := 16#2e239091#;
    pragma Export (C, u00265, "replayS");
@@ -592,12 +592,36 @@ package ada_main is
    pragma Export (C, u00275, "aunit__test_casesB");
    u00276 : constant Version_32 := 16#1aa5f28d#;
    pragma Export (C, u00276, "aunit__test_casesS");
-   u00277 : constant Version_32 := 16#cf0133cb#;
-   pragma Export (C, u00277, "ricemath_orbit_testsB");
-   u00278 : constant Version_32 := 16#9875efca#;
-   pragma Export (C, u00278, "ricemath_orbit_testsS");
-   u00279 : constant Version_32 := 16#ce9936bf#;
-   pragma Export (C, u00279, "ricemath_orbit__typesS");
+   u00277 : constant Version_32 := 16#9393d386#;
+   pragma Export (C, u00277, "ricemath_orbit_part4_testsB");
+   u00278 : constant Version_32 := 16#bdf218ec#;
+   pragma Export (C, u00278, "ricemath_orbit_part4_testsS");
+   u00279 : constant Version_32 := 16#7620113d#;
+   pragma Export (C, u00279, "ada__numerics__long_elementary_functionsB");
+   u00280 : constant Version_32 := 16#a798c7f0#;
+   pragma Export (C, u00280, "ada__numerics__long_elementary_functionsS");
+   u00281 : constant Version_32 := 16#42db9303#;
+   pragma Export (C, u00281, "orbit_replayB");
+   u00282 : constant Version_32 := 16#ccdb3b1f#;
+   pragma Export (C, u00282, "orbit_replayS");
+   u00283 : constant Version_32 := 16#0b76c63a#;
+   pragma Export (C, u00283, "ricemath_orbit__j2B");
+   u00284 : constant Version_32 := 16#fa8c173f#;
+   pragma Export (C, u00284, "ricemath_orbit__j2S");
+   u00285 : constant Version_32 := 16#ce9936bf#;
+   pragma Export (C, u00285, "ricemath_orbit__typesS");
+   u00286 : constant Version_32 := 16#2aa8df5b#;
+   pragma Export (C, u00286, "ricemath_orbit__keplerB");
+   u00287 : constant Version_32 := 16#21b01625#;
+   pragma Export (C, u00287, "ricemath_orbit__keplerS");
+   u00288 : constant Version_32 := 16#46cbdc91#;
+   pragma Export (C, u00288, "ricemath_orbit__maneuverB");
+   u00289 : constant Version_32 := 16#086b1004#;
+   pragma Export (C, u00289, "ricemath_orbit__maneuverS");
+   u00290 : constant Version_32 := 16#1b76a00d#;
+   pragma Export (C, u00290, "ricemath_orbit_testsB");
+   u00291 : constant Version_32 := 16#9875efca#;
+   pragma Export (C, u00291, "ricemath_orbit_testsS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -756,6 +780,8 @@ package ada_main is
    --  system.atomic_counters%b
    --  system.fat_flt%s
    --  system.fat_lflt%s
+   --  ada.numerics.long_elementary_functions%s
+   --  ada.numerics.long_elementary_functions%b
    --  system.fat_llf%s
    --  system.os_constants%s
    --  system.c_time%s
@@ -871,9 +897,19 @@ package ada_main is
    --  ricemath_orbit.anomaly%b
    --  anomaly_replay%s
    --  anomaly_replay%b
+   --  ricemath_orbit.kepler%s
+   --  ricemath_orbit.kepler%b
    --  ricemath_orbit.types%s
+   --  ricemath_orbit.j2%s
+   --  ricemath_orbit.j2%b
+   --  ricemath_orbit.maneuver%s
+   --  ricemath_orbit.maneuver%b
+   --  orbit_replay%s
+   --  orbit_replay%b
    --  ricemath_orbit_anomaly_tests%s
    --  ricemath_orbit_anomaly_tests%b
+   --  ricemath_orbit_part4_tests%s
+   --  ricemath_orbit_part4_tests%b
    --  ricemath_orbit_tests%s
    --  ricemath_orbit_tests%b
    --  ricemath_orbit_suite%s

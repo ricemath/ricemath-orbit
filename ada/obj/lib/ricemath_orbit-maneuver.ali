@@ -1,0 +1,247 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_orbit.maneuver%b  ricemath_orbit-maneuver.adb  46cbdc91 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+W ricemath_orbit.float_ops%s  ricemath_orbit-float_ops.adb  ricemath_orbit-float_ops.ali
+
+U ricemath_orbit.maneuver%s  ricemath_orbit-maneuver.ads  086b1004 BN EE NE OO PK GE
+W interfaces%s		interfac.ads		interfac.ali
+W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+W ricemath_orbit.types%s  ricemath_orbit-types.ads  ricemath_orbit-types.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_orbit.ads	20261215035929 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-float_ops.ads  20261215035929 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215035929 d9b7a9a1 ricemath_orbit.float_ops%b
+D ricemath_orbit-maneuver.ads  20261215035929 57e3df7a ricemath_orbit.maneuver%s
+D ricemath_orbit-maneuver.adb  20261215035929 4d70b2f5 ricemath_orbit.maneuver%b
+D ricemath_orbit-types.ads  20261215035929 c1d45d1d ricemath_orbit.types%s
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [maneuver ricemath_orbit 10 24 none]
+X 1 ada.ads
+16K9*Ada 20e8 17|1r6 10r33 11r39 32r40 158r42
+X 2 a-numeri.ads
+16K13*Numerics 35e17 17|1w10 10r37 11r43 32r44 158r46
+21N4*Pi 17|10r46 11r52 32r53 158r55
+X 12 interfac.ads
+38K9*Interfaces 233e15 16|4w6 59r31 17|6r13 149r31
+81M9*Unsigned_32 16|59r42 17|6r24 149r42
+X 13 ricemath_orbit.ads
+3K9*Ricemath_Orbit 44e19 16|5r6 9r27 10r9 15r32 22r35 29r35 71r5 17|2r6 4r14
+. 8r23 13r23 201r5
+24R9*Error 32e14 16|15r47 22r50 29r50 17|13r38
+34V13*Invalid_Input_Error{24R9} 17|23s18 28s18 34s18 80s38 160s21 164s21
+. 174s38
+36V13*No_Value_Error{24R9} 17|18s18
+X 14 ricemath_orbit-float_ops.ads
+7k24*Float_Ops 46e29 17|2w21 8r38
+15V13 Is_Finite{boolean} 17|17s14[8] 22s14[8] 27s14[8] 31s14[8] 156s33[8]
+20V13 F_Max{16|8F9} 17|79s19[8]
+22V13 Abs_Of{16|8F9} 17|157s49[8] 178s28[8]
+26V13 Sqrt{16|8F9} 17|38s20[8] 52s19[8] 53s21[8] 54s18[8] 55s18[8] 85s19[8]
+. 86s18[8] 90s18[8] 90s52[8] 90s67[8] 91s19[8] 92s20[8] 95s29[8] 95s55[8]
+. 128s28[8] 141s23[8] 142s43[8] 177s23[8] 178s48[8]
+28V13 Hypot{16|8F9} 17|129s25[8] 142s25[8]
+30V13 Expm1{16|8F9} 17|172s18[8] 198s31[8]
+32V13 Ln1p{16|8F9} 17|172s44[8] 198s56[8]
+33V13 Sin{16|8F9} 17|116s35[8] 128s49[8]
+X 16 ricemath_orbit-maneuver.ads
+8F9 Real 9r49 14r32 33r35 40r42 45r38 49r52 53r47 59r18 59r60 66r50 17|8r49
+. 10r19 10r27 11r19 11r27 16r24 21r48 26r45 30r34 37r34 37r47 40r35 42r43
+. 67r42 69r45 70r28 109r38 119r52 121r17 132r47 134r37 149r18 149r60 153r49
+. 170r16 170r55 188r50 190r16
+9K17 Ty[18|5] 21r35 28r35
+10k24*Maneuver 13|3k9 16|8z9 9z17 71l20 71e28 17|4b29 201l20 201t28
+12R9*Result 12d17 17e14 45r51 49r65 53r60 66r63 17|13r52 16r37 21r61 26r58
+. 30r47 41r11 43r20 68r11 71r24 109r51 110r11 119r65 120r11 132r60 133r11
+. 152r11 154r16 188r63 189r11
+12b17 Ok{boolean} 13r12 17|14m7 17m34 22m51 27m52 33m13 45r12 46r12 47r16
+. 60r17 61r17 62r17 73r12 74r12 75r12 76r16 100r17 101r17 102r17 103r17 112r12
+. 113r16 123r12 124r12 125r16 136r12 137r12 138r16 156r12 163r12 166r12 167r16
+. 182r17 183r17 192r12 193r12 194r16
+14*24 Value{8F9} 17|17m46 22m63 27m64 33m25 64r38 64r55 64r72 105r38 105r55
+. 106r38 106r55 185r38 185r55 185r72
+15r24 Err{13|24R9} 17|14m20 48r40 60r56 61r56 62r56 77r40 100r56 101r56 102r56
+. 103r56 168r40 182r56 183r56
+19R9*Hohmann_Result 19d25 24e14 33r48 60r14 17|40r48 150r14
+19b25 Ok{boolean} 20r12 17|48m18 60m33 61m33 62m33 63m15 168m18 174m18 182m33
+. 183m33 184m15
+21r24 Transfer{18|27R9[9]} 17|64m15 185m15
+22r24 Err{13|24R9} 17|48m31 60m46 61m46 62m46 168m31 174m31 182m46 183m46
+26R9*Bi_Elliptic_Result 26d29 31e14 40r55 17|67r55
+26b29 Ok{boolean} 27r12 17|77m18 80m18 100m33 101m33 102m33 103m33 104m15
+28r24 Transfer{18|31R9[9]} 17|105m15
+29r24 Err{13|24R9} 17|77m31 80m31 100m46 101m46 102m46 103m46
+33V13*Hohmann{19R9} 33>22 33>26 33>30 17|40b13 65l8 65t15
+33*22 R1{8F9} 17|40b22 41r43 50r12 51r18 53r33 54r29
+33*26 R2{8F9} 17|40b26 45r47 50r17 51r13 52r31 55r29
+33*30 Mu{8F9} 17|40b30 46r47 54r24 55r24 56r36
+40V13*Bielliptic{26R9} 40>25 40>29 40>33 40>37 17|67b13 107l8 107t18
+40*25 R1{8F9} 17|67b25 68r43 79r26 83r12 84r18 86r29 88r12 88r18 89r25 89r45
+. 93r14
+40*29 Rb{8F9} 17|67b29 73r47 79r10 83r17 84r13 85r31 87r23 88r23 89r14 89r38
+. 89r50 90r35 91r31 91r42 92r38 92r55 93r19 94r19
+40*33 R2{8F9} 17|67b33 74r47 79r30 87r12 87r18 89r20 89r33 91r37 92r31 92r43
+. 92r50 94r14
+40*37 Mu{8F9} 17|67b37 75r47 86r24 90r30 92r26 95r40 95r66
+45V13*Plane_Change{12R9} 45>27 45>30 17|109b13 117l8 117t20
+45*27 V{8F9} 17|109b27 110r39 116r27
+45*30 Angle{8F9} 17|109b30 112r38 116r40
+49V13*Combined_Plane_Change{12R9} 49>36 49>40 49>44 17|119b13 130l8 130t29
+49*36 V1{8F9} 17|119b36 120r40 128r34 129r32
+49*40 V2{8F9} 17|119b40 123r44 128r39 129r37
+49*44 Angle{8F9} 17|119b44 124r38 128r54
+53V13*Departure_Delta_V{12R9} 53>32 53>35 53>42 17|132b13 146l8 146t25
+53*32 R{8F9} 17|132b32 133r42 141r34
+53*35 V_Inf{8F9} 17|132b35 136r47 142r32 145r11 145r20
+53*42 Mu{8F9} 17|132b42 137r47 141r29
+58V13*Phasing{19R9} 59>7 59>10 59>24 59>55 17|148b13 186l8 186t15
+59*7 R{8F9} 17|149b7 152r42 177r34 179r38
+59*10 Phase{8F9} 17|149b10 156r44 157r57 171r20 179r29
+59m24 Revs{12|81M9} 17|149b24 163r24 170r22 170r61
+59*55 Mu{8F9} 17|149b55 166r47 177r29
+66V13*Rendezvous_Phase_Angle{12R9} 66>37 66>41 66>45 17|188b13 199l8 199t30
+66*37 R1{8F9} 17|188b37 189r43 197r19
+66*41 R2{8F9} 17|188b41 192r47 197r24 197r30
+66*45 Mu{8F9} 17|188b45 193r47
+X 17 ricemath_orbit-maneuver.adb
+8K12 Ops[14|7] 17r10 22r10 27r10 31r10 38r16 52r15 53r17 54r14 55r14 79r15
+. 85r15 86r14 90r14 90r48 90r63 91r15 92r16 95r25 95r51 116r31 128r24 128r45
+. 129r21 141r19 142r21 142r39 156r29 157r45 172r14 172r40 177r19 178r24 178r44
+. 198r27 198r52
+10*4 Pi{16|8F9} 38r7 95r14 198r22
+11*4 Tau{16|8F9} 171r29 179r15
+13V13 Fail{16|12R9} 13>19 18s12 23s12 28s12 34s12 160s15 164s15
+13r19 E{13|24R9} 14r27
+16V13 Value{16|12R9} 16>20 57s13 58s13 59s13 96s13 97s13 98s13 99s13 116s14
+. 129s14 144s14 180s13 181s13 198s14
+16*20 V{16|8F9} 17r25 17r55
+21V13 Positive_Check{16|12R9} 21>29 21>44 41s21 45s25 46s25 68s21 73s25 74s25
+. 75s25 133s21 137s25 152s21 166s25 189s21 192s25 193s25
+21a29 Name{string} 24r21
+21*44 V{16|8F9} 22r25 22r37
+26V13 Speed_Check{16|12R9} 26>26 26>41 110s21 120s21 123s25 136s25
+26a26 Name{string} 28r39
+26*41 V{16|8F9} 27r25 27r37
+30V13 Angle_Check{16|12R9} 30>26 112s25 124s25
+30*26 Angle{16|8F9} 31r25 31r41 32r30
+37V13 Half_Period{16|8F9} 37>26 37>29 56s14
+37*26 A{16|8F9} 38r12 38r26
+37*29 Mu{16|8F9} 38r30
+41r7 C{16|12R9} 45r10 45m20 46r10 46m20 47r14 48r38
+42*7 S{16|8F9} 50m7 51r24 52r36 53r38 56r27
+42*10 D{16|8F9} 51m7 54r35 55r35
+42*13 Q_To{16|8F9} 52m7 54r40
+42*19 Q_From{16|8F9} 53m7 55r46
+42*27 Dv1{16|8F9} 54m7 57r20
+42*32 Dv2{16|8F9} 55m7 58r20
+42*37 Tof{16|8F9} 56m7 59r20
+43r7 V1{16|12R9} 57m7 60r14 60r53 64r35
+43r11 V2{16|12R9} 58m7 61r14 61r53 64r52
+43r15 V3{16|12R9} 59m7 62r14 62r53 64r69
+68r7 C{16|12R9} 73r10 73m20 74r10 74m20 75r10 75m20 76r14 77r38
+69*7 S{16|8F9} 83m7 84r24 85r36
+69*10 D{16|8F9} 84m7 86r35
+69*13 Q_To{16|8F9} 85m7 86r40
+69*19 X{16|8F9} 87m7 90r58
+69*22 Y{16|8F9} 88m7 90r73
+69*25 Gap{16|8F9} 89m7 90r41
+69*30 Q_Rb{16|8F9} 91m7 92r68
+69*36 A1{16|8F9} 93m7 95r20 95r35
+69*40 A2{16|8F9} 94m7 95r46 95r61
+70*7 Dv1{16|8F9} 86m7 96r20
+70*12 Dv2{16|8F9} 90m7 97r20
+70*17 Dv3{16|8F9} 92m7 98r20
+70*22 Tof{16|8F9} 95m7 99r20
+71r7 V1{16|12R9} 96m7 100r14 100r53 105r35
+71r11 V2{16|12R9} 97m7 101r14 101r53 105r52
+71r15 V3{16|12R9} 98m7 102r14 102r53 106r35
+71r19 V4{16|12R9} 99m7 103r14 103r53 106r52
+110r7 C{16|12R9} 112r10 112m20 113r14 114r17
+120r7 C{16|12R9} 123r10 123m20 124r10 124m20 125r14 126r17
+121*7 Lateral{16|8F9} 128m7 129r41
+133r7 C{16|12R9} 136r10 136m20 137r10 137m20 138r14 139r17
+134*7 Circular{16|8F9} 141m7 142r56 143r16 145r42
+134*17 Hyperbolic{16|8F9} 142m7 143r27 145r28
+134*29 Ratio{16|8F9} 143m7 145r53 145r69
+152r7 C{16|12R9} 156r10 160m10 163r10 164m10 166r10 166m20 167r14 168r38
+153*7 Turns{16|8F9} 170m7 171r35 179r21
+153*14 Fraction{16|8F9} 171m7 172r50 173r10
+153*24 Gap{16|8F9} 172m7 173r35 178r36 178r60
+153*29 Circular{16|8F9} 177m7 178r13 179r42
+153*39 Dv{16|8F9} 178m7 180r20
+153*43 Tof{16|8F9} 179m7 181r20
+154r7 V1{16|12R9} 180m7 182r14 182r53 185r35 185r52
+154r11 V2{16|12R9} 181m7 183r14 183r53 185r69
+189r7 C{16|12R9} 192r10 192m20 193r10 193m20 194r14 195r17
+190*7 Offset{16|8F9} 197m7 198r62
+X 18 ricemath_orbit-types.ads
+5k24*Types 16|5w21 9r42 18|39e25
+27R9 Hohmann 16|21r38[9]
+28*7 Dv1{16|8F9} 17|64m28[16|9] 185m28[16|9]
+28*12 Dv2{16|8F9} 17|64m45[16|9] 185m45[16|9]
+28*17 Tof{16|8F9} 17|64m62[16|9] 185m62[16|9]
+31R9 Bi_Elliptic 16|28r38[9]
+32*7 Dv1{16|8F9} 17|105m28[16|9]
+32*12 Dv2{16|8F9} 17|105m45[16|9]
+32*17 Dv3{16|8F9} 17|106m28[16|9]
+32*22 Tof{16|8F9} 17|106m45[16|9]
+
