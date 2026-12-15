@@ -12,9 +12,8 @@ generic
    with package K is new Ricemath_Orbit.Kepler (Real);
    with package M is new Ricemath_Orbit.Maneuver (Real, Ty);
 package Orbit_Replay is
-   function Run_All (Values, Data_Dir : String) return Natural;
+   function Run_All (Values, Data_Dir, Suffix : String) return Natural;
    --  The number of failed fixture rows. Values is the file with a header
-   --  (tests/fixtures/values.tsv or values_f32.tsv); Data_Dir ends in "/"
-   --  and holds the files of tests/data/ with the suffix of the float type
-   --  in the name of the last argument Suffix of the child call.
+   --  (values.tsv or values_f32.tsv). Data_Dir ends in "/" and holds the
+   --  files j2_periods, time_of_flight and phasing; Suffix is "" or "_f32".
 end Orbit_Replay;
