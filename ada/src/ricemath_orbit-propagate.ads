@@ -37,7 +37,8 @@ package Ricemath_Orbit.Propagate with SPARK_Mode => Off is
    --  Errors: Invalid_Input r (finite, nonzero), v, dt, mu in order;
    --  No_Value for nonfinite results or zero radius; solver errors pass on.
    function Propagate_J2_Secular
-     (Elements : Ty.Classical; Dt, Mu, J2, R_Eq : Real) return Classical_Result;
+     (Elements : Ty.Classical; Dt, Mu, J2, R_Eq : Real)
+      return Classical_Result;
    --  Advance node, periapsis and mean anomaly by angle1=angle+rate dt;
    --  convert the advanced mean anomaly to true anomaly. Keep p, e, i.
    --  p and r_eq: L; dt: t; mu: L^3/t^2; angles: rad; J2: dimensionless.

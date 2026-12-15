@@ -33,7 +33,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
         (Name, "must be finite and greater than 0")));
    function Value (X : Real) return Result is
      (if O.Is_Finite (X) then (True, X)
-      else (False, No_Value_Error ("the result is not a finite value of the type")));
+      else (False, No_Value_Error
+        ("the result is not a finite value of the type")));
    function All_Finite (X : Ty.Vector) return Boolean is
      (O.Is_Finite (X (1)) and then O.Is_Finite (X (2))
       and then O.Is_Finite (X (3)));
@@ -52,7 +53,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
             return (True, C2.Value, C3.Value);
          end if;
       end if;
-      return (False, No_Value_Error ("a Stumpff function has no finite value"));
+      return (False, No_Value_Error
+        ("a Stumpff function has no finite value"));
    end Stumpff_Pair;
    function Residual (C : Coeff; Chi : Real) return Pair is
       Psi : constant Real := C.Alpha * Chi * Chi;
@@ -98,7 +100,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
             return (False, No_Value_Error ("the bracket is not finite"));
          end if;
       end loop;
-      return (False, No_Value_Error ("the universal anomaly bracket did not close"));
+      return (False, No_Value_Error
+        ("the universal anomaly bracket did not close"));
    end Open_Bracket;
    function Within_Ulps
      (Step, Chi, Next, Lo, Hi, Factor : Real) return Boolean
@@ -143,7 +146,9 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
          if Nz.X = 0.0 or else Within_Ulps (Step, Chi, Next, Lo, Hi, 2.0) then
             return Value (Next);
          end if;
-         if Next = Older and then Within_Ulps (Step, Chi, Next, Lo, Hi, 256.0) then
+         if Next = Older
+           and then Within_Ulps (Step, Chi, Next, Lo, Hi, 256.0)
+         then
             return Value ((if abs Z.X <= abs Nz.X then Chi else Next));
          end if;
          Older := Chi;
@@ -180,12 +185,15 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
       if not O.Is_Finite (C.Rv_Over_Sqrt_Mu)
         or else not O.Is_Finite (C.Target)
       then
-         return (False, No_Value_Error ("the universal anomaly scale is not finite"));
+         return (False, No_Value_Error
+           ("the universal anomaly scale is not finite"));
       end if;
       B := Open_Bracket (C);
       return (if B.Ok then Newton (C, B.X, B.Y) else (False, B.Err));
    end Universal_Anomaly;
-   function New_State (State : Ty.State; R0, Mu, Dt : Real) return State_Result is
+   function New_State
+     (State : Ty.State; R0, Mu, Dt : Real) return State_Result
+   is
       Sqrt_Mu : constant Real := O.Sqrt (Mu);
       Rv0 : constant Real := V.Dot (State.R, State.V);
       Alpha : constant Real := 2.0 / R0 - V.Dot (State.V, State.V) / Mu;
@@ -195,7 +203,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
       R1, V1 : Ty.Vector;
    begin
       if not O.Is_Finite (Alpha) then
-         return (False, No_Value_Error ("alpha is not a finite value of the type"));
+         return (False, No_Value_Error
+           ("alpha is not a finite value of the type"));
       end if;
       Chi := Universal_Anomaly (R0, Rv0, Alpha, Dt, Mu);
       if not Chi.Ok then
@@ -233,7 +242,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
       end if;
       R0 := V.Norm (State.R);
       if R0 = 0.0 then
-         return (False, Invalid_Input_Error ("r", "must not be the zero vector"));
+         return (False, Invalid_Input_Error
+           ("r", "must not be the zero vector"));
       end if;
       if not All_Finite (State.V) then
          return (False, Invalid_Input_Error ("v", "must be finite"));
@@ -245,7 +255,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
       if not Z.Ok then
          return (False, Z.Err);
       end if;
-      return (if Dt = 0.0 then (True, State) else New_State (State, R0, Mu, Dt));
+      return (if Dt = 0.0 then (True, State)
+              else New_State (State, R0, Mu, Dt));
    end Propagate;
    function Signed_Angle (Angle : Real) return Result is
       Wrapped : Real :=
@@ -294,7 +305,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
          if not (O.Is_Finite (E.I) and then E.I >= 0.0
                  and then Long_Float (E.I) <= Pi64)
          then
-            return (False, Invalid_Input_Error ("i", "must be finite and in [0, pi]"));
+            return (False, Invalid_Input_Error
+              ("i", "must be finite and in [0, pi]"));
          end if;
          Z := Finite ("raan", E.Raan);
       end if;
