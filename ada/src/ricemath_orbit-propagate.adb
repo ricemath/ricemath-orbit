@@ -34,23 +34,20 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
    function Validate (Checks : Input_Checks) return Result is
    begin
       for C of Checks loop
-         declare
-            Valid : constant Boolean := O.Is_Finite (C.X) and then
+         if not (O.Is_Finite (C.X) and then
               (case C.Kind is
                  when Finite => True,
                  when Positive => C.X > 0.0,
                  when Elliptic => C.X >= 0.0 and then C.X < 1.0,
                  when Inclination => C.X >= 0.0
-                   and then Long_Float (C.X) <= Pi64);
-         begin
-            if not Valid then return (False, Invalid_Input_Error
+                   and then Long_Float (C.X) <= Pi64))
+         then return (False, Invalid_Input_Error
               (Image (C.Name), (case C.Kind is
                  when Finite => "must be finite",
                  when Positive => "must be finite and greater than 0",
                  when Elliptic => "must be finite, at least 0 and less than 1",
                  when Inclination => "must be finite and in [0, pi]")));
-            end if;
-         end;
+         end if;
       end loop;
       return (True, 0.0);
    end Validate;
@@ -149,7 +146,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
    function Universal_Anomaly (R0, Rv0, Alpha, Dt, Mu : Real) return Result is
       Z : constant Result := Validate
         ([Input ("r0", R0, Positive), Input ("rv0", Rv0),
-          Input ("alpha", Alpha), Input ("dt", Dt), Input ("mu", Mu, Positive)]);
+          Input ("alpha", Alpha), Input ("dt", Dt),
+          Input ("mu", Mu, Positive)]);
       C : Coeff; B : Pair; Sqrt_Mu : Real;
    begin
       if not Z.Ok then return Z;
@@ -237,17 +235,16 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
          return (True, (if X >= Tau then 0.0 else X));
       end if; return Z;
    end Advance;
-   function Check_Secular (E : Ty.Classical; Dt, Mu, J2, R_Eq : Real)
-     return Result is (Validate
-       ([Input ("p", E.P, Positive), Input ("e", E.E, Elliptic),
-         Input ("i", E.I, Inclination), Input ("raan", E.Raan),
-         Input ("argp", E.Argp), Input ("nu", E.Nu), Input ("dt", Dt),
-         Input ("mu", Mu, Positive), Input ("j2", J2),
-         Input ("r_eq", R_Eq, Positive)]));
    function Propagate_J2_Secular
      (Elements : Ty.Classical; Dt, Mu, J2, R_Eq : Real) return Classical_Result
    is
-      Z : Result := Check_Secular (Elements, Dt, Mu, J2, R_Eq);
+      Z : Result := Validate
+        ([Input ("p", Elements.P, Positive),
+          Input ("e", Elements.E, Elliptic),
+          Input ("i", Elements.I, Inclination), Input ("raan", Elements.Raan),
+          Input ("argp", Elements.Argp), Input ("nu", Elements.Nu),
+          Input ("dt", Dt), Input ("mu", Mu, Positive),
+          Input ("j2", J2), Input ("r_eq", R_Eq, Positive)]);
       Rates : J.Rates_Result; Ecc, Mean : A.Result; Nu : K.Result;
       Out_Elements : Ty.Classical := Elements;
    begin

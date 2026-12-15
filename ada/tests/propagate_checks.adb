@@ -9,8 +9,7 @@ with Ricemath_Orbit.Kepler; with Ricemath_Orbit.Anomaly; with Ricemath_Orbit.Pro
       Tau : constant Real := Real (Long_Float'(6.283185307179586)); Tol : constant Real := (if Real'Digits <= 6 then 1.0E-4 else 1.0E-12); Root : constant String :=
         (if Ada.Directories.Exists ("tests/fixtures/values.tsv") then "tests/" else "../tests/");
       Suffix : constant String := (if Real'Digits <= 6 then "_f32" else ""); function Pick (X : Ty.State; F : String) return Real is
-        (if F = "r_x" then X.R (1) elsif F = "r_y" then X.R (2) elsif F = "r_z" then X.R (3) elsif F = "v_x" then X.V (1)
-         elsif F = "v_y" then X.V (2) else X.V (3)); function Parts (X : Ty.Classical) return Reals is
+        (if F = "r_x" then X.R (1) elsif F = "r_y" then X.R (2) elsif F = "r_z" then X.R (3) elsif F = "v_x" then X.V (1) elsif F = "v_y" then X.V (2) else X.V (3)); function Parts (X : Ty.Classical) return Reals is
         ([X.P, X.E, X.I, X.Raan, X.Argp, X.Nu]); function Call (Opt, Field : String; Args : R.Real_Vectors.Vector) return R.Outcome is
          pragma Unreferenced (Opt); function A (I : Positive) return Real is (Args.Element (I)); Z : constant P.State_Result :=
            P.Propagate (([A (1), A (2), A (3)], [A (4), A (5), A (6)]), A (7), A (8)); begin return (if Z.Ok then (True, Pick (Z.Value, Field)) else (False, Z.Err)); end Call;
@@ -26,12 +25,10 @@ with Ricemath_Orbit.Kepler; with Ricemath_Orbit.Anomaly; with Ricemath_Orbit.Pro
          Assert (Chi.Failures = 0, Chi.First_Failure); Assert (Prop.Failures = 0, Prop.First_Failure); Assert (Chi.Rows = 38 and Chi.Error_Rows = 17, "chi counts");
          Assert (Prop.Rows = 152 and Prop.Error_Rows = 26, "propagate counts"); for Row of Tab.Rows loop declare
                A : Reals (1 .. 10); Z : P.Classical_Result; Names : constant array (1 .. 6) of String (1 .. 4) := ["p   ", "e   ", "i   ", "raan", "argp", "nu  "]; begin
-               for J in A'Range loop A (J) := Number (Field (Row, J + 2)); end loop; Z := P.Propagate_J2_Secular
-                 ((A (1), A (2), A (3), A (4), A (5), A (6)), A (7), A (8), A (9), A (10)); if Field (Row, 13) /= "-" then
+               for J in A'Range loop A (J) := Number (Field (Row, J + 2)); end loop; Z := P.Propagate_J2_Secular ((A (1), A (2), A (3), A (4), A (5), A (6)), A (7), A (8), A (9), A (10)); if Field (Row, 13) /= "-" then
                   Errors := Errors + 1; Assert (R.Check_Error ("InvalidInput:" & Field (Row, 13), (if Z.Ok then (True, 0.0) else (False, Z.Err))), "J2 error"); else
                   Assert (Z.Ok, "J2 fixture success"); Assert (Z.Value.Raan >= 0.0 and Z.Value.Raan < Tau and Z.Value.Argp >= 0.0 and Z.Value.Argp < Tau
-                          and Z.Value.Nu > -Pi and Z.Value.Nu <= Pi, "angle ranges"); for J in Counts'Range loop
-                     if Field (Row, 2) = Names (J) (1 .. Field (Row, 2)'Length) then Counts (J) := Counts (J) + 1;
+                          and Z.Value.Nu > -Pi and Z.Value.Nu <= Pi, "angle ranges"); for J in Counts'Range loop if Field (Row, 2) = Names (J) (1 .. Field (Row, 2)'Length) then Counts (J) := Counts (J) + 1;
                         R.Check_Value (Report, Row, Tab, Parts (Z.Value) (J)); end if; end loop; end if; end; end loop;
          Assert (Report.Failures = 0, Report.First_Failure); for Count of Counts loop Assert (Count = 30, "J2 field counts"); end loop;
          Assert (Errors = 41, "J2 error counts"); end Fixtures; function Energy (X : Ty.State) return Real is (V.Dot (X.V, X.V) * 0.5 - 1.0 / V.Norm (X.R)); procedure Near (X, Y, Bound : Real) is
@@ -49,8 +46,7 @@ with Ricemath_Orbit.Kepler; with Ricemath_Orbit.Anomaly; with Ricemath_Orbit.Pro
       --  Given elliptic elements, when J2 is zero, then Cartesian motion
       --  agrees; signed J2 reverses, zero time wraps and edges stay in range.
       procedure Secular_Properties is X : Ty.Classical := (2.0, 0.0, 1.0, -1.0, Tau + 2.0, 0.5); Zero, Got, Back : Ty.Classical; A, Condition : Real;
-         Left, Right : Ty.State; function Advance (Y : Ty.Classical; Dt, J : Real) return Ty.Classical is
-           (P.Propagate_J2_Secular (Y, Dt, 1.0, J, 1.0).Value); begin for E of Reals'[0.0, 0.2, 0.8] loop X.E := E;
+         Left, Right : Ty.State; function Advance (Y : Ty.Classical; Dt, J : Real) return Ty.Classical is (P.Propagate_J2_Secular (Y, Dt, 1.0, J, 1.0).Value); begin for E of Reals'[0.0, 0.2, 0.8] loop X.E := E;
             Zero := Advance (X, 0.0, 0.001); Near (Zero.Raan, Tau - 1.0, 128.0 * O.Epsilon * Tau); Near (Zero.Argp, 2.0, 128.0 * O.Epsilon);
             Near (Zero.Nu, X.Nu, 128.0 * O.Epsilon); for Dt of Reals'[-50.0, -1.0, 0.1, 50.0] loop A := X.P / ((1.0 - E) * (1.0 + E));
                Condition := (1.0 + abs (Dt / (A * O.Sqrt (A)))) / (1.0 - E) ** 2; for J of Reals'[-0.001, 0.0, 0.001] loop Back := Advance (Advance (X, Dt, J), -Dt, J); for K in 1 .. 6 loop
