@@ -1,18 +1,7 @@
-with Ada.Directories;
-with Ada.Unchecked_Conversion;
-with Interfaces;
-with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases;
-with Fixture_Reader; use Fixture_Reader;
-with Replay;
-with Ricemath_Orbit; use Ricemath_Orbit;
-with Ricemath_Orbit.Types;
-with Ricemath_Orbit.Float_Ops;
-with Ricemath_Orbit.Vector;
-with Ricemath_Orbit.Classical;
-with Ricemath_Orbit.Kepler;
-with Ricemath_Orbit.Anomaly;
-with Ricemath_Orbit.Propagate;
+with Ada.Directories; with Ada.Unchecked_Conversion; with Interfaces; with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Test_Cases; with Fixture_Reader; use Fixture_Reader; with Replay; with Ricemath_Orbit; use Ricemath_Orbit;
+with Ricemath_Orbit.Types; with Ricemath_Orbit.Float_Ops; with Ricemath_Orbit.Vector; with Ricemath_Orbit.Classical;
+with Ricemath_Orbit.Kepler; with Ricemath_Orbit.Anomaly; with Ricemath_Orbit.Propagate;
 
 procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
    pragma Unreferenced (T);
@@ -20,19 +9,14 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
       type Real is digits <>;
    procedure Check;
    procedure Check is
-      package Ty is new Ricemath_Orbit.Types (Real);
-      package P is new Ricemath_Orbit.Propagate (Real, Ty);
-      package O is new Ricemath_Orbit.Float_Ops (Real);
-      package V is new Ricemath_Orbit.Vector (Real, Ty);
-      package K is new Ricemath_Orbit.Kepler (Real);
-      package A is new Ricemath_Orbit.Anomaly (Real);
-      package C is new Ricemath_Orbit.Classical (Real, Ty, K, A);
-      package R is new Replay (Real);
+      package Ty is new Ricemath_Orbit.Types (Real); package P is new Ricemath_Orbit.Propagate (Real, Ty);
+      package O is new Ricemath_Orbit.Float_Ops (Real); package V is new Ricemath_Orbit.Vector (Real, Ty);
+      package K is new Ricemath_Orbit.Kepler (Real); package A is new Ricemath_Orbit.Anomaly (Real);
+      package C is new Ricemath_Orbit.Classical (Real, Ty, K, A); package R is new Replay (Real);
       type Reals is array (Positive range <>) of Real;
       Pi : constant Real := Real (Long_Float'(3.141592653589793));
       Tau : constant Real := Real (Long_Float'(6.283185307179586));
-      Tol : constant Real := (if Real'Digits <= 6 then 1.0E-4 else 1.0E-12);
-      Root : constant String :=
+      Tol : constant Real := (if Real'Digits <= 6 then 1.0E-4 else 1.0E-12); Root : constant String :=
         (if Ada.Directories.Exists ("tests/fixtures/values.tsv")
          then "tests/" else "../tests/");
       Suffix : constant String := (if Real'Digits <= 6 then "_f32" else "");
@@ -46,8 +30,7 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
         return R.Outcome
       is
          pragma Unreferenced (Opt);
-         function A (I : Positive) return Real is (Args.Element (I));
-         Z : constant P.State_Result :=
+         function A (I : Positive) return Real is (Args.Element (I)); Z : constant P.State_Result :=
            P.Propagate (([A (1), A (2), A (3)], [A (4), A (5), A (6)]),
                         A (7), A (8));
       begin
@@ -57,8 +40,7 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
         return R.Outcome
       is
          pragma Unreferenced (Opt, Field);
-         function A (I : Positive) return Real is (Args.Element (I));
-         Z : constant P.Result := P.Universal_Anomaly
+         function A (I : Positive) return Real is (Args.Element (I)); Z : constant P.Result := P.Universal_Anomaly
            (A (1), A (2), A (3), A (4), A (5));
       begin
          return (if Z.Ok then (True, Z.Value) else (False, Z.Err));
@@ -72,12 +54,9 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Prop : constant R.Report := R.Run
            (Root & "fixtures/values" & Suffix & ".tsv", "propagate", Call'Access);
          Tab : constant Table := Read (Root & "data/j2_propagation" & Suffix & ".tsv");
-         Counts : array (1 .. 6) of Natural := [others => 0];
-         Errors : Natural := 0;
-         Report : R.Report;
+         Counts : array (1 .. 6) of Natural := [others => 0]; Errors : Natural := 0; Report : R.Report;
          function Number (S : String) return Real is
-            Present : Boolean;
-         begin
+            Present : Boolean; begin
             return Real (Parse (S, Present));
          end Number;
       begin
@@ -87,9 +66,7 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Assert (Prop.Rows = 152 and Prop.Error_Rows = 26, "propagate counts");
          for Row of Tab.Rows loop
             declare
-               A : Reals (1 .. 10);
-               Z : P.Classical_Result;
-               Names : constant array (1 .. 6) of String (1 .. 4) :=
+               A : Reals (1 .. 10); Z : P.Classical_Result; Names : constant array (1 .. 6) of String (1 .. 4) :=
                  ["p   ", "e   ", "i   ", "raan", "argp", "nu  "];
             begin
                for J in A'Range loop A (J) := Number (Field (Row, J + 2)); end loop;
@@ -135,9 +112,7 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Velocities : constant Speeds :=
            [[0.0, 1.0, 0.0], [0.3, 1.1, 0.2],
             [0.0, O.Sqrt (2.0), 0.0], [0.5, 2.0, 0.1]];
-         Start, Mid, Back, Got, Split, Once : Ty.State;
-         H0, H : Ty.Vector;
-      begin
+         Start, Mid, Back, Got, Split, Once : Ty.State; H0, H : Ty.Vector; begin
          for Vel of Velocities loop
             Start := ([1.0, 0.0, 0.0], Vel);
             Mid := P.Propagate (Start, 2.5, 1.0).Value;
@@ -160,9 +135,7 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
       --  Given elliptic elements, when J2 is zero, then Cartesian motion
       --  agrees; signed J2 reverses, zero time wraps and edges stay in range.
       procedure Secular_Properties is
-         X : Ty.Classical := (2.0, 0.0, 1.0, -1.0, Tau + 2.0, 0.5);
-         Zero, Got, Back : Ty.Classical;
-         A, Condition : Real;
+         X : Ty.Classical := (2.0, 0.0, 1.0, -1.0, Tau + 2.0, 0.5); Zero, Got, Back : Ty.Classical; A, Condition : Real;
          Left, Right : Ty.State;
          function Advance (Y : Ty.Classical; Dt, J : Real) return Ty.Classical is
            (P.Propagate_J2_Secular (Y, Dt, 1.0, J, 1.0).Value);
@@ -170,10 +143,8 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
          for E of Reals'[0.0, 0.2, 0.8] loop
             X.E := E;
             Zero := Advance (X, 0.0, 0.001);
-            Near (Zero.Raan, Tau - 1.0, 128.0 * O.Epsilon * Tau);
-            Near (Zero.Argp, 2.0, 128.0 * O.Epsilon);
-            Near (Zero.Nu, X.Nu, 128.0 * O.Epsilon);
-            for Dt of Reals'[-50.0, -1.0, 0.1, 50.0] loop
+            Near (Zero.Raan, Tau - 1.0, 128.0 * O.Epsilon * Tau); Near (Zero.Argp, 2.0, 128.0 * O.Epsilon);
+            Near (Zero.Nu, X.Nu, 128.0 * O.Epsilon); for Dt of Reals'[-50.0, -1.0, 0.1, 50.0] loop
                A := X.P / ((1.0 - E) * (1.0 + E));
                Condition := (1.0 + abs (Dt / (A * O.Sqrt (A)))) / (1.0 - E) ** 2;
                for J of Reals'[-0.001, 0.0, 0.001] loop
@@ -199,9 +170,7 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Secular_Properties;
       --  Given competing invalid inputs, when called, then argument order wins.
       procedure Domains is
-         Z : P.State_Result;
-         Q : P.Result;
-      begin
+         Z : P.State_Result; Q : P.Result; begin
          Z := P.Propagate (([0.0, 0.0, 0.0], [O.NaN, 0.0, 0.0]), O.NaN, 0.0);
          Assert (not Z.Ok and then Image (Z.Err.Name) = "r", "zero r first");
          Z := P.Propagate (([1.0, 0.0, 0.0], [O.NaN, 0.0, 0.0]), O.NaN, 0.0);
@@ -214,14 +183,10 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
    begin Fixtures; Properties; Secular_Properties; Domains; end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
-   package Ty is new Ricemath_Orbit.Types (Long_Float);
-   package P is new Ricemath_Orbit.Propagate (Long_Float, Ty);
+   package Ty is new Ricemath_Orbit.Types (Long_Float); package P is new Ricemath_Orbit.Propagate (Long_Float, Ty);
    function Bits is new Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
-   use type Interfaces.Unsigned_64;
-   Start : constant Ty.State := ([1.0, -0.0, 0.0], [-0.0, 1.0, -0.0]);
-   Got : P.State_Result;
-   Q : P.Result;
-begin
+   use type Interfaces.Unsigned_64; Start : constant Ty.State := ([1.0, -0.0, 0.0], [-0.0, 1.0, -0.0]);
+   Got : P.State_Result; Q : P.Result; begin
    Check64; Check32;
    --  Given signed zeros, when dt is zero, then every component keeps its bits.
    Got := P.Propagate (Start, 0.0, 1.0);

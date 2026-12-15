@@ -24,7 +24,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U replay%b		replay.adb		5a2965e2 NE OO PK GE
+U replay%b		replay.adb		93f7be86 NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
 Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
@@ -40,7 +40,7 @@ W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
 W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
 W ricemath_orbit.float_ops%s  ricemath_orbit-float_ops.adb  ricemath_orbit-float_ops.ali
 
-U replay%s		replay.ads		2e239091 BN EE NE OO PK GE
+U replay%s		replay.ads		eca3491d BN EE NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 Z ada.containers.generic_array_sort%s
@@ -53,6 +53,7 @@ W ada.strings%s		a-string.ads		a-string.ali
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
 Z ada.tags%s		a-tags.adb		a-tags.ali
 Z ada.unchecked_deallocation%s
+W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
 W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
 Z system%s		system.ads		system.ali
 Z system.put_images%s	s-putima.adb		s-putima.ali
@@ -89,13 +90,13 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
-D fixture_reader.ads	20261215070117 0b5e02e8 fixture_reader%s
+D fixture_reader.ads	20261215083558 0b5e02e8 fixture_reader%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D replay.ads		20261215070118 b095b2c0 replay%s
-D replay.adb		20261215070118 290ac972 replay%b
-D ricemath_orbit.ads	20261215070117 0f4d6ba2 ricemath_orbit%s
-D ricemath_orbit-float_ops.ads  20261215070117 d8e616bd ricemath_orbit.float_ops%s
-D ricemath_orbit-float_ops.adb  20261215070117 6ea9dbf7 ricemath_orbit.float_ops%b
+D replay.ads		20261215083559 794b69a4 replay%s
+D replay.adb		20261215083559 290ac972 replay%b
+D ricemath_orbit.ads	20261215083558 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-float_ops.ads  20261215083558 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215083558 6ea9dbf7 ricemath_orbit.float_ops%b
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
@@ -115,15 +116,15 @@ D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
 D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 G a e
-G c Z s b [replay standard 14 9 none]
+G c Z s b [replay standard 15 9 none]
 X 1 ada.ads
-16K9*Ada 20e8 35|9r6 16r32 36|1r6 45r10 96r46 103r38 104r51
+16K9*Ada 20e8 35|9r6 17r32 36|1r6 45r10 96r46 103r38 104r51
 X 4 a-contai.ads
-16K13*Containers 28e19 35|9r10 16r36
+16K13*Containers 28e19 35|9r10 17r36
 X 8 a-convec.ads
-74k24*Vectors 878e27 35|9w21 16r47
-91R9*Vector<11|43R9> 35|26r51[16] 36|50r46[33|13] 94r39[35|16]
-483U14 Append 36|112s30[35|16]
+74k24*Vectors 878e27 35|9w21 17r47
+91R9*Vector<11|43R9> 35|27r51[17] 36r81[33|13] 36|50r46[33|13] 94r39[35|17]
+483U14 Append 36|112s30[35|17]
 X 12 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[8|119]>
@@ -136,10 +137,10 @@ X 24 a-strfix.ads
 252V13*Index{natural} 36|96s64
 1129V13*Trim{string} 36|103s56
 X 33 fixture_reader.ads
-8K9*Fixture_Reader 38e19 36|2w6 2r26
+8K9*Fixture_Reader 38e19 35|11w6 36r52 36r93 36|2w6 2r26
 10X4*Fixture_Error 36|36r16 88r19 137r16
-13K12*Field_Vectors[8|74] 36|50r32
-20R9*Table 23e14 36|50r58 78r25
+13K12*Field_Vectors[8|74] 35|36r67 36|50r32
+20R9*Table 23e14 35|36r108 36|50r58 78r25
 22r7*Rows{8|91R9[17]} 36|91r20
 25V13*Read{20R9} 36|78s34
 30V13*Col{natural} 36|52s56 53s56 54s56 59s47 79s36 80s36 81s36 83s30 83s44
@@ -147,45 +148,46 @@ X 33 fixture_reader.ads
 33V13*Field{string} 36|52s44 53s44 54s44 59s35 92s13 95s45 97s45 109s37
 35V13*Parse{long_float} 36|33s40 109s30
 X 35 replay.ads
-13F9 Real 16r66 20r32 36|7r49 50r71 112r38
-14k9*Replay 13z9 38l5 38e11 36|5b14 142l5 142t11
-16K12*Real_Vectors[8|74] 26r38 36|94r26
-18R9*Outcome 18d18 23e14 26r66 36|11r47 117r34
-18b18 Ok{boolean} 19r12 36|14r14 127r33
-20*24 Value{13F9} 36|130r55
-21r24 Err{37|24R9} 36|19r21 20r47 25r21 26r47 28r18
-25P9*Call_Function(18R9) 26>7 26>15 26>31 34r43 36|77r43
-26a7 Option{string}
-26a15 Field{string}
-26r31 Args{8|91R9[16]}
-28R9*Report 32e14 34r65 36|41r31 50r18 77r65 84r16
-29i7 Rows{natural} 36|99m23 99r38 136r17
-29i13 Error_Rows{natural} 36|123m29 123r50
-29i25 X_Rows{natural} 36|69m15 69r27
-30i7 Failures{natural} 36|43m9 43r23 44r12
-31a7 First_Failure{string} 36|45m42
-34V13*Run{28R9} 34>18 34>24 34>39 36|77b13 140l8 140t11
-34a18 File{string} 36|77b18 78r40 88r38 137r35
-34a24 Name{string} 36|77b24 92r33 128r61 137r60
-34p39 F{25P9} 36|77b39 118r40 119r27
+14F9 Real 17r66 21r32 36r121 36|7r49 50r71 112r38
+15k9*Replay 14z9 42l5 42e11 36|5b14 142l5 142t11
+17K12*Real_Vectors[8|74] 27r38 36|94r26
+19R9*Outcome 19d18 24e14 27r66 35r47 36|11r47 117r34
+19b18 Ok{boolean} 20r12 36|14r14 127r33
+21*24 Value{14F9} 36|130r55
+22r24 Err{37|24R9} 36|19r21 20r47 25r21 26r47 28r18
+26P9*Call_Function(19R9) 27>7 27>15 27>31 38r43 36|77r43
+27a7 Option{string}
+27a15 Field{string}
+27r31 Args{8|91R9[17]}
+29R9*Report 33e14 36r38 38r65 36|41r31 50r18 77r65 84r16
+30i7 Rows{natural} 36|99m23 99r38 136r17
+30i13 Error_Rows{natural} 36|123m29 123r50
+30i25 X_Rows{natural} 36|69m15 69r27
+31i7 Failures{natural} 36|43m9 43r23 44r12
+32a7 First_Failure{string} 36|45m42
+35V13*Check_Error{boolean} 35>26 35>41 36|11b13 29l8 29t19 124s29
+35a26 Want{string} 36|11b26 16r13 17r18 17r24 17r38 21r23 21r29 21r59 23r10
+. 26r59
+35r41 Got{19R9} 36|11b41 14r10 19r17 20r43 25r17 26r43 28r14
+36U14*Check_Value 36=27 36>46 36>89 36>115 36|49b14 75l8 75t19 130s22
+36r27 R{29R9} 36|50b7 62m16 69m13 69r25 71m22
+36r46 Row{8|91R9[33|13]} 36|50b26 52r51 53r51 54r51 59r42
+36r89 T{33|20R9} 36|50b54 52r61 53r61 54r61 59r52
+36*115 Got{14F9} 36|50b65 55r51
+38V13*Run{29R9} 38>18 38>24 38>39 36|77b13 140l8 140t11
+38a18 File{string} 36|77b18 78r40 88r38 137r35
+38a24 Name{string} 36|77b24 92r33 128r61 137r60
+38p39 F{26P9} 36|77b39 118r40 119r27
 X 36 replay.adb
 7K12 Ops[38|7] 56r51
-11V13 Check_Error{boolean} 11b13 11>26 11>41 29l8 29t19 124s29
-11a26 Want{string} 16r13 17r18 17r24 17r38 21r23 21r29 21r59 23r10 26r59
-11r41 Got{35|18R9} 14r10 19r17 20r43 25r17 26r43 28r14
 12a7 Prefix{string} 16r27 17r51 17r72 21r42
 31V13 Num{long_float} 31b13 31>18 39l8 39t11 52s39 53s39 54s39 66s41
 31a18 Text{string} 33r47 36r51
 32b7 Present{boolean} 33m53 33r53 35r14
 33f7 V{long_float} 38r14
 41U14 Fail 41b14 41=20 41>39 47l8 47t12 62s10 71s16 125s25 128s22
-41r20 R{35|28R9} 43m7 43r21 44r10 45m40 45r40
+41r20 R{35|29R9} 43m7 43r21 44r10 45m40 45r40
 41a39 Text{string} 45r34
-49U14 Check_Value 49b14 50=7 50>26 50>54 50>65 75l8 75t19 130s22
-50r7 R{35|28R9} 62m16 69m13 69r25 71m22
-50r26 Row{8|91R9[33|13]} 52r51 53r51 54r51 59r42
-50r54 T{33|20R9} 52r61 53r61 54r61 59r52
-50*65 Got{35|13F9} 55r51
 52f7 O{long_float} 58r48 61r47 62r89 70r44
 53f7 Scale{long_float} 56r66
 54f7 K{long_float} 57r39
@@ -201,11 +203,11 @@ X 36 replay.adb
 80i7 C_Var{natural} 83r16 95r57
 81i7 C_Err{natural} 83r23 97r57
 82a7 Needed(natural) 86r29
-84r7 Result{35|28R9} 99m16 99r31 123m22 123r43 125m31 125r31 128m28 128r28
+84r7 Result{35|29R9} 99m16 99r31 123m22 123r43 125m31 125r31 128m28 128r28
 . 130m35 130r35 136r10 139r14
 86i11 Name_Of_Column{natural} 87r13
 91r11 Row{8|91R9[33|13]} 92r20 95r52 97r52 109r44 130r43
-94r16 Args{8|91R9[35|16]} 112m25 112r25 118r56 120r67
+94r16 Args{8|91R9[35|17]} 112m25 112r25 118r56 120r67
 95a16 Variant{string} 96r71 118r47 119r30 119r39 120r30 120r52
 96i16 Slash{natural} 118r25 119r56 120r39
 97a16 Want{string} 122r22 124r42 125r53
@@ -213,18 +215,18 @@ X 36 replay.adb
 102i22 Index{natural} 108r25 109r49
 105b22 Present{boolean} 109m57 109r57 111r25
 106f22 V{long_float} 109m25 112r44
-117r19 Got{35|18R9} 124r48 127r29 130r51
+117r19 Got{35|19R9} 124r48 127r29 130r51
 X 37 ricemath_orbit.ads
-3K9*Ricemath_Orbit 35|10w6 21r32 36|3r6 7r23 9r13 19r32 20r21 25r32 26r21
+3K9*Ricemath_Orbit 35|10w6 22r32 36|3r6 7r23 9r13 19r32 20r21 25r32 26r21
 . 28r29 37|44e19
 18V13*Image{string} 36|20s36 26s36
 21E9*Error_Kind 36|9r28 37|21e64
 21n24*Invalid_Input{21E9} 36|19r47 25r47
 21n39*No_Value{21E9} 36|28r44
-24R9*Error 35|21r47 37|32e14
+24R9*Error 35|22r47 37|32e14
 24e16*Kind{21E9} 36|19r25 25r25 28r22
 28r13*Name{9R9} 36|20r51 26r51
 X 38 ricemath_orbit-float_ops.ads
 7k24*Float_Ops 36|3w21 7r38 38|46e29
-9V13 Epsilon{35|13F9} 36|56s55[7]
+9V13 Epsilon{35|14F9} 36|56s55[7]
 
