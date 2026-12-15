@@ -10,6 +10,8 @@ with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Float_Ops;
 with Ricemath_Orbit.Vector;
 with Ricemath_Orbit.Classical;
+with Ricemath_Orbit.Kepler;
+with Ricemath_Orbit.Anomaly;
 with Ricemath_Orbit.Propagate;
 
 procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -22,7 +24,9 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package P is new Ricemath_Orbit.Propagate (Real, Ty);
       package O is new Ricemath_Orbit.Float_Ops (Real);
       package V is new Ricemath_Orbit.Vector (Real, Ty);
-      package C is new Ricemath_Orbit.Classical (Real, Ty);
+      package K is new Ricemath_Orbit.Kepler (Real);
+      package A is new Ricemath_Orbit.Anomaly (Real);
+      package C is new Ricemath_Orbit.Classical (Real, Ty, K, A);
       package R is new Replay (Real);
       type Reals is array (Positive range <>) of Real;
       Pi : constant Real := Real (Long_Float'(3.141592653589793));
@@ -211,7 +215,6 @@ procedure Propagate_Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
    procedure Check32 is new Check (Float);
    package Ty is new Ricemath_Orbit.Types (Long_Float);
    package P is new Ricemath_Orbit.Propagate (Long_Float, Ty);
-   package O is new Ricemath_Orbit.Float_Ops (Long_Float);
    function Bits is new Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
    use type Interfaces.Unsigned_64;
    Start : constant Ty.State := ([1.0, -0.0, 0.0], [-0.0, 1.0, -0.0]);

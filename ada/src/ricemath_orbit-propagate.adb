@@ -11,7 +11,6 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
    package J is new Ricemath_Orbit.J2 (Real, Ty);
    package A is new Ricemath_Orbit.Anomaly (Real);
    package K is new Ricemath_Orbit.Kepler (Real);
-   type Reals is array (Positive range <>) of Real;
    Pi64 : constant Long_Float := 3.141592653589793;
    Tau64 : constant Long_Float := 6.283185307179586;
    Pi : constant Real := Real (Pi64);

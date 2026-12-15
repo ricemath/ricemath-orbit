@@ -1,4 +1,0 @@
-propagate_checks.adb:25:07: error: missing actual "K"
-propagate_checks.adb:25:07: error: in instantiation of "Classical" declared at ricemath_orbit-classical.ads:14
-propagate_checks.adb:25:07: error: instantiation abandoned
-propagate_checks.adb:183:24: error: "C" is undefined (more references follow)
