@@ -74,6 +74,24 @@ package body Replay is
       end if;
    end Check_Value;
 
+   procedure Check_Row
+     (R : in out Report; Row : Field_Vectors.Vector; T : Table; Got : Outcome)
+   is
+      Want : constant String := Field (Row, Col (T, "error"));
+   begin
+      R.Rows := R.Rows + 1;
+                  if Want /= "-" then
+                     R.Error_Rows := R.Error_Rows + 1;
+                     if not Check_Error (Want, Got) then
+                        Fail (R, "expected " & Want);
+                     end if;
+                  elsif not Got.Ok then
+                     Fail (R, "unexpected error in " & Field (Row, Col (T, "function")));
+                  else
+                     Check_Value (R, Row, T, Got.Value);
+                  end if;
+   end Check_Row;
+
    function Run (File, Name : String; F : Call_Function) return Report is
       T      : constant Table := Read (File);
       C_Fn   : constant Natural := Col (T, "function");
@@ -94,9 +112,7 @@ package body Replay is
                Args    : Real_Vectors.Vector;
                Variant : constant String := Field (Row, C_Var);
                Slash   : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
-               Want    : constant String := Field (Row, C_Err);
             begin
-               Result.Rows := Result.Rows + 1;
                for I in 1 .. 8 loop
                   declare
                      Index   : constant Natural :=
@@ -119,16 +135,7 @@ package body Replay is
                      else F (Variant (Variant'First .. Slash - 1),
                              Variant (Slash + 1 .. Variant'Last), Args));
                begin
-                  if Want /= "-" then
-                     Result.Error_Rows := Result.Error_Rows + 1;
-                     if not Check_Error (Want, Got) then
-                        Fail (Result, "expected " & Want);
-                     end if;
-                  elsif not Got.Ok then
-                     Fail (Result, "unexpected error in " & Name);
-                  else
-                     Check_Value (Result, Row, T, Got.Value);
-                  end if;
+                  Check_Row (Result, Row, T, Got);
                end;
             end;
          end if;
