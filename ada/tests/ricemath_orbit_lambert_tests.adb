@@ -1,5 +1,4 @@
 with Ada.Directories;
-with AUnit.Test_Cases.Registration;
 with Lambert_Checks;
 with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Lambert;
