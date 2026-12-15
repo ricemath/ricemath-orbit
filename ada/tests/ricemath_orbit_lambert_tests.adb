@@ -5,8 +5,7 @@ package body Ricemath_Orbit_Lambert_Tests is
    package Lambert_Checks is procedure Run (Root : String); end Lambert_Checks;
    package body Lambert_Checks is use Ricemath_Orbit; package O is new Ricemath_Orbit.Float_Ops (Real);
    package V is new Ricemath_Orbit.Vector (Real, Ty); package R is new Replay (Real); type Reals is array (Positive range <>) of Real;
-   function Pick (Z : Ty.Lambert; F : String) return Real is (if F = "v1_x" then Z.V1 (1) elsif F = "v1_y" then Z.V1 (2) elsif F = "v1_z" then Z.V1 (3)
-      elsif F = "v2_x" then Z.V2 (1) elsif F = "v2_y" then Z.V2 (2) else Z.V2 (3));
+   function Pick (Z : Ty.Lambert; F : String) return Real is (if F = "v1_x" then Z.V1 (1) elsif F = "v1_y" then Z.V1 (2) elsif F = "v1_z" then Z.V1 (3) elsif F = "v2_x" then Z.V2 (1) elsif F = "v2_y" then Z.V2 (2) else Z.V2 (3));
    function Call (Opt, Field : String; Args : R.Real_Vectors.Vector) return R.Outcome is
       function P (I : Positive) return Real is (Args.Element (I)); Z : constant L.Lambert_Result := L.Lambert ([P (1), P (2), P (3)], [P (4), P (5), P (6)], P (7), P (8),
         (if Opt = "prograde" then Ty.Prograde else Ty.Retrograde)); begin return (if Z.Ok then (True, Pick (Z.Value, Field)) else (False, Z.Err)); end Call;
@@ -20,14 +19,12 @@ package body Ricemath_Orbit_Lambert_Tests is
                A : constant Ty.Vector := Vec (Field (Row, 3)); B : constant Ty.Vector := Vec (Field (Row, 4)); Mu : constant Real := Real (Number (Field (Row, 6)));
                D : constant Ty.Direction := (if Field (Row, 7) = "prograde" then Ty.Prograde else Ty.Retrograde); begin if F = "lambert_multi" then declare
                      Z : constant L.Lambert_Result := L.Lambert_Multi (A, B, Real (Number (Field (Row, 5))), Mu, D, L.Revolution_Count'Value (Field (Row, 8)), Field (Row, 9) = "1");
-                     Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
-                  begin Got := (if Z.Ok then (True, Pick (Z.Value, Variant (Slash + 1 .. Variant'Last))) else (False, Z.Err)); end; elsif F = "lambert_min_energy" then
+                     Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/"); begin Got := (if Z.Ok then (True, Pick (Z.Value, Variant (Slash + 1 .. Variant'Last))) else (False, Z.Err)); end; elsif F = "lambert_min_energy" then
                   declare Z : constant L.Minimum_Result := L.Lambert_Min_Energy (A, B, Mu, D); begin Got := (if Z.Ok then (True, (if Variant = "a_m" then Z.Axis else Z.Time)) else (False, Z.Err)); end; else
                   declare Z : constant L.Result := L.Lambert_Parabolic_Time (A, B, Mu, D); begin Got := (if Z.Ok then (True, Z.Value) else (False, Z.Err)); end; end if; Report.Rows := Report.Rows + 1;
                if Field (Row, 10) /= "-" then Report.Error_Rows := Report.Error_Rows + 1; Assert (R.Check_Error (Field (Row, 10), Got), F & " error");
                else Assert (Got.Ok, F & " unexpected error"); R.Check_Value (Report, Row, Tab, Got.Value); end if; end; end loop; Assert (Report.Failures = 0, Report.First_Failure); Assert (Report.Rows = Count and Report.Error_Rows = Errors, Name);
-      end Extra; begin Assert (Report.Failures = 0, Report.First_Failure); Assert (Report.Rows = 164 and Report.Error_Rows = 32, "lambert counts");
-      Extra ("lambert_multi", 1224, 72); Extra ("lambert_bounds", 174, 30); end Fixtures;
+      end Extra; begin Assert (Report.Failures = 0, Report.First_Failure); Assert (Report.Rows = 164 and Report.Error_Rows = 32, "lambert counts"); Extra ("lambert_multi", 1224, 72); Extra ("lambert_bounds", 174, 30); end Fixtures;
    function Energy (Velocity, Position : Ty.Vector) return Real is (V.Dot (Velocity, Velocity) / 2.0 - 1.0 / V.Norm (Position));
    --  Given short/long transfers, when tested, then invariants, reversal, circular and parabolic limits hold.
    procedure Properties is Tol : constant Real := (if Real'Digits <= 6 then 1.0E-3 else 1.0E-11); Pi : constant Real := Real (Long_Float'(3.141592653589793));
@@ -80,8 +77,7 @@ package body Ricemath_Orbit_Lambert_Tests is
          for D in T64.Direction loop declare B : constant T64.Vector := [O.Cos (Angle), O.Sin (Angle), 0.0]; X : constant T64.Lambert := L64.Lambert ([1.0, 0.0, 0.0], B, 2.0, 1.0, D).Value;
                Y : constant T32.Lambert := L32.Lambert ([1.0, 0.0, 0.0], [Float (B (1)), Float (B (2)), 0.0], 2.0, 1.0, (if D = T64.Prograde then T32.Prograde else T32.Retrograde)).Value;
                E1, E2, N1, N2 : Long_Float := 0.0; begin for J in 1 .. 3 loop E1 := E1 + (X.V1 (J) - Long_Float (Y.V1 (J))) ** 2; E2 := E2 + (X.V2 (J) - Long_Float (Y.V2 (J))) ** 2;
-                  N1 := N1 + X.V1 (J) ** 2; N2 := N2 + X.V2 (J) ** 2; end loop;
-               AUnit.Assertions.Assert (O.Sqrt (E1) <= 1.0E-3 * O.Sqrt (N1) and O.Sqrt (E2) <= 1.0E-3 * O.Sqrt (N2), "f32 agreement"); end; end loop; end loop; end Precision;
+                  N1 := N1 + X.V1 (J) ** 2; N2 := N2 + X.V2 (J) ** 2; end loop; AUnit.Assertions.Assert (O.Sqrt (E1) <= 1.0E-3 * O.Sqrt (N1) and O.Sqrt (E2) <= 1.0E-3 * O.Sqrt (N2), "f32 agreement"); end; end loop; end loop; end Precision;
    procedure Test_All (T : in out AUnit.Test_Cases.Test_Case'Class) is pragma Unreferenced (T);
       Root : constant String := (if Ada.Directories.Exists ("tests/fixtures/values.tsv") then "tests/" else "../tests/"); begin C64.Run (Root); C32.Run (Root); Precision; end Test_All;
    overriding procedure Register_Tests (T : in out Test_Case) is begin AUnit.Test_Cases.Registration.Register_Routine (T, Test_All'Access, "fixtures and physical properties, f64 and f32"); end Register_Tests;
