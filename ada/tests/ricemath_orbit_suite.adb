@@ -1,7 +1,6 @@
 with Ricemath_Orbit_Anomaly_Tests;
 with Ricemath_Orbit_Part4_Tests;
 with Ricemath_Orbit_Part5_Tests;
-with Ricemath_Orbit_Part6_Tests;
 with Ricemath_Orbit_Tests;
 
 package body Ricemath_Orbit_Suite is
@@ -13,7 +12,6 @@ package body Ricemath_Orbit_Suite is
       Result.Add_Test (new Ricemath_Orbit_Anomaly_Tests.Test_Case);
       Result.Add_Test (new Ricemath_Orbit_Part4_Tests.Test_Case);
       Result.Add_Test (new Ricemath_Orbit_Part5_Tests.Test_Case);
-      Result.Add_Test (new Ricemath_Orbit_Part6_Tests.Test_Case);
       return Result;
    end Suite;
 end Ricemath_Orbit_Suite;

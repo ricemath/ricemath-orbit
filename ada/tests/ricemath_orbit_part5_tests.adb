@@ -1,3 +1,4 @@
+with Equinoctial_Checks, Ricemath_Orbit.Equinoctial;
 with Ada.Directories;
 with Ada.Numerics.Long_Elementary_Functions;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -31,6 +32,10 @@ package body Ricemath_Orbit_Part5_Tests is
    package P64 is new Part5_Replay (Long_Float, T64, S64, C64);
    package P32 is new Part5_Replay (Float, T32, S32, C32);
 
+   package Q64 is new Ricemath_Orbit.Equinoctial (Long_Float, T64, A64);
+   package Q32 is new Ricemath_Orbit.Equinoctial (Float, T32, A32);
+   package Checks64 is new Equinoctial_Checks (Long_Float, T64, Q64);
+   package Checks32 is new Equinoctial_Checks (Float, T32, Q32);
    type Reals is array (Positive range <>) of Long_Float;
 
    Eps : constant Long_Float := 2.0 ** (-52);
@@ -41,6 +46,30 @@ package body Ricemath_Orbit_Part5_Tests is
 
    function Near (A, B, K : Long_Float) return Boolean is
      (abs (A - B) <= K * Eps * abs (B));
+
+   --  Given every fixture row, when replayed in both precisions, then values
+   --  meet row bounds and errors match their kinds and input names.
+   procedure Test_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Close (X : Checks64.Reals; Y : Checks32.Reals; Floor : Long_Float) is
+      begin
+         for J in X'Range loop
+            Assert (abs (X (J) - Long_Float (Y (J))) <= 1.0E-4 *
+              Long_Float'Max (Floor, Long_Float'Max (abs X (J), abs Long_Float (Y (J)))), "precision");
+         end loop;
+      end Close;
+   begin
+      Checks64.Run (Root); Checks32.Run (Root);
+      for N in 0 .. 5 loop
+         declare
+            S : constant T64.State := Checks64.Sample (Long_Float (N));
+            Q : constant Q32.Equinoctial_Result := Q32.State_To_Equinoctial (Checks32.Sample (Float (N)), 1.0);
+         begin
+            Close (Checks64.Values (Q64.State_To_Equinoctial (S, 1.0).Value), Checks32.Values (Q.Value), 1.0);
+            Close (Checks64.Values (S), Checks32.Values (Q32.Equinoctial_To_State (Q.Value, 1.0).Value), 1.0E-15);
+         end;
+      end loop;
+   end Test_All;
 
    procedure Test_Replay_F64 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -242,6 +271,7 @@ package body Ricemath_Orbit_Part5_Tests is
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_All'Access, "Equinoctial fixtures, properties and precision");
       Register_Routine (T, Test_Replay_F64'Access, "Stumpff, classical replay f64");
       Register_Routine (T, Test_Replay_F32'Access, "Stumpff, classical replay f32");
       Register_Routine (T, Test_Stumpff_Join'Access, "Stumpff values at zero and join");
