@@ -140,8 +140,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
                  Wrap (O.Atan2 (Elements.K, Elements.H)));
       Lp := (if E = 0.0 then 0.0 else O.Atan2 (Elements.G, Elements.F));
       return (True, (Elements.P, E, 2.0 * O.Atan (T), Raan,
-                     Wrap (Lp - Raan), Wrap_Signed (Elements.L -
-        Lp)));
+                     Wrap (Lp - Raan), Wrap_Signed (Elements.L - Lp)));
    end Equinoctial_To_Classical;
    function Longitude_E (F, G : Real; Name : String; Angle : Real) return
         Result is
@@ -170,8 +169,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       S := O.Sqrt ((1.0 - E.Value) * (1.0 + E.Value));
       Sl := O.Sin (L); Cl := O.Cos (L);
       Big_F := L + 2.0 * O.Atan2 (G * Cl - F * Sl, 1.0 + S + F * Cl + G * Sl);
-      return (True, Wrap (Big_F - F * O.Sin (Big_F) + G * O.Cos
-        (Big_F)));
+      return (True, Wrap (Big_F - F * O.Sin (Big_F) + G * O.Cos (Big_F)));
    end Mean_Longitude_From_True;
    function Eccentric_Longitude_From_Mean
      (F, G, Mean_Longitude : Real) return Result is

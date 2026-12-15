@@ -3,14 +3,10 @@ use AUnit.Assertions;
 with Equinoctial_Checks;
 with Ricemath_Orbit.Anomaly, Ricemath_Orbit.Types, Ricemath_Orbit.Equinoctial;
 package body Ricemath_Orbit_Part6_Tests is
-   package T64 is new Ricemath_Orbit.Types (Long_Float);
-   package T32 is new Ricemath_Orbit.Types (Float);
-   package A64 is new Ricemath_Orbit.Anomaly (Long_Float);
-   package A32 is new Ricemath_Orbit.Anomaly (Float);
-   package Q64 is new Ricemath_Orbit.Equinoctial (Long_Float, T64, A64);
-   package Q32 is new Ricemath_Orbit.Equinoctial (Float, T32, A32);
-   package C64 is new Equinoctial_Checks (Long_Float, T64, Q64);
-   package C32 is new Equinoctial_Checks (Float, T32, Q32);
+   package T64 is new Ricemath_Orbit.Types (Long_Float); package T32 is new Ricemath_Orbit.Types (Float);
+   package A64 is new Ricemath_Orbit.Anomaly (Long_Float); package A32 is new Ricemath_Orbit.Anomaly (Float);
+   package Q64 is new Ricemath_Orbit.Equinoctial (Long_Float, T64, A64); package Q32 is new Ricemath_Orbit.Equinoctial (Float, T32, A32);
+   package C64 is new Equinoctial_Checks (Long_Float, T64, Q64); package C32 is new Equinoctial_Checks (Float, T32, Q32);
    function Root return String is (if Ada.Directories.Exists ("tests/fixtures/values.tsv") then "tests/" else "../tests/");
    --  Port of the comparisons between f32 and f64 in state_round_trips_and_precision.
    procedure Test_All (T : in out AUnit.Test_Cases.Test_Case'Class) is pragma Unreferenced (T); begin C64.Run (Root); C32.Run (Root); for N in 0 .. 5 loop declare
