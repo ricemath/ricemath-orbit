@@ -1,5 +1,7 @@
 with Ada.Directories;
+with AUnit.Assertions;
 with Lambert_Checks;
+with Ricemath_Orbit.Float_Ops;
 with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Lambert;
 package body Ricemath_Orbit_Lambert_Tests is
@@ -9,11 +11,34 @@ package body Ricemath_Orbit_Lambert_Tests is
    package L32 is new Ricemath_Orbit.Lambert (Float, T32);
    package C64 is new Lambert_Checks (Long_Float, T64, L64);
    package C32 is new Lambert_Checks (Float, T32, L32);
+   use type T64.Direction;
+   package O is new Ricemath_Orbit.Float_Ops (Long_Float);
+   --  Given both real instances, when they solve the same geometries,
+   --  then endpoint velocities agree within the Rust f32 comparison bound.
+   procedure Precision is
+      type Reals is array (Positive range <>) of Long_Float;
+   begin
+      for Angle of Reals'[0.5235987755982988, 1.5707963267948966, 2.356194490192345, 3.12413936106985] loop
+         for D in T64.Direction loop
+            declare
+               B : constant T64.Vector := [O.Cos (Angle), O.Sin (Angle), 0.0];
+               X : constant T64.Lambert := L64.Lambert ([1.0, 0.0, 0.0], B, 2.0, 1.0, D).Value;
+               Y : constant T32.Lambert := L32.Lambert ([1.0, 0.0, 0.0], [Float (B (1)), Float (B (2)), 0.0], 2.0, 1.0,
+                 (if D = T64.Prograde then T32.Prograde else T32.Retrograde)).Value;
+            begin
+               for J in 1 .. 3 loop
+                  AUnit.Assertions.Assert (abs (X.V1 (J) - Long_Float (Y.V1 (J))) <= 1.0E-3, "f32 v1");
+                  AUnit.Assertions.Assert (abs (X.V2 (J) - Long_Float (Y.V2 (J))) <= 1.0E-3, "f32 v2");
+               end loop;
+            end;
+         end loop;
+      end loop;
+   end Precision;
    procedure Test_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Root : constant String := (if Ada.Directories.Exists ("tests/fixtures/values.tsv") then "tests/" else "../tests/");
    begin
-      C64.Run (Root); C32.Run (Root);
+      C64.Run (Root); C32.Run (Root); Precision;
    end Test_All;
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
