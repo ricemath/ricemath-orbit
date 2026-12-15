@@ -223,7 +223,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
          if not Z.Ok then return (False, Z.Err); end if;
          exit when Z.Residual <= 0.0;
          if I = 1999 then return (False, No_Value_Error
-           ("Lambert time bracket limit")); end if;
+           ("Lambert time bracket limit"));
+         end if;
          Lo := Lo * 2.0;
       end loop;
       Z := Sample (Q, Lo);
@@ -241,7 +242,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
          end if;
          Fraction := -Lower.Weight / (Upper.Weight - Lower.Weight);
          if not (Fraction > 1.0 / 10.0 and Fraction < 9.0 / 10.0) then
-           Fraction := 0.5; end if;
+            Fraction := 0.5;
+         end if;
          Coordinate := Lower.Coordinate + Fraction * Width;
          Z := Sample (Q, Coordinate);
          if not Z.Ok then return (False, Z.Err); end if;
