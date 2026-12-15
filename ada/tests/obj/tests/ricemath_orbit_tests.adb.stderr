@@ -1,2 +1,2 @@
-ricemath_orbit_tests.adb:102:41: warning: useless assignment to "P", value overwritten at line 104 [-gnatwm]
-ricemath_orbit_tests.adb:104:07: warning: possibly useless assignment to "V", value might not be referenced [-gnatwm]
+ricemath_orbit_tests.adb:267:34: error: name expected
+ricemath_orbit_tests.adb:273:18: error: missing "end loop;" for "loop" at line 267
