@@ -35,14 +35,16 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
            or else (for all X of Vectors'[R1, R2] (I) => X = 0.0)
          then Q.C := (False, Invalid_Input_Error
            ((if I = 1 then "r1" else "r2"),
-            "must have finite parts and be nonzero")); return Q; end if;
+            "must have finite parts and be nonzero")); return Q;
+         end if;
       end loop;
       for I in 1 .. 2 loop
          if not O.Is_Finite (Scalars'[Tof, Mu] (I))
            or else Scalars'[Tof, Mu] (I) <= 0.0
          then Q.C := (False, Invalid_Input_Error
            ((if I = 1 then "tof" else "mu"),
-            "must be finite and greater than 0")); return Q; end if;
+            "must be finite and greater than 0")); return Q;
+         end if;
       end loop;
       Q.N1 := Take (Q.C, Value (V.Norm (R1)));
       Q.N2 := Take (Q.C, Value (V.Norm (R2))); Q.Cr := V.Cross (R1, R2);
@@ -77,7 +79,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
          C := O.Cosh (Root * 0.5);
          Time := O.Sqrt (Q.Y) * (Q.Radii * (2.0 * H * C - Root)
            + B * (Root * C - 2.0 * H)) / (2.0 * O.Sqrt (2.0) * H * H * H);
-      else Time := Chi * Chi * Chi * C3 + Q.A * O.Sqrt (Q.Y); end if;
+      else Time := Chi * Chi * Chi * C3 + Q.A * O.Sqrt (Q.Y);
+      end if;
       return Take (Q.C, Value (Time / Q.Sqrt_Mu - Q.Tof));
    end Sample;
    function Slope (Q : in out Context; Psi : Real) return Real is
@@ -90,7 +93,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       Chi : constant Real := O.Sqrt (Q.Y / C2);
       pragma Unreferenced (Residual);
    begin return Take (Q.C, Value (Chi * Chi * Chi * (D3 + 3.0 * 0.5 * C3
-     * (Dy / Q.Y - D2 / C2)) + Q.A * Dy / (2.0 * O.Sqrt (Q.Y)))); end Slope;
+     * (Dy / Q.Y - D2 / C2)) + Q.A * Dy / (2.0 * O.Sqrt (Q.Y)))); 
+   end Slope;
    --  Bisection serves both the minimum and each monotone multi root.
    procedure Bisect
      (Q : in out Context; Lo, Hi : in out Real; Right, Root : Boolean)
@@ -106,7 +110,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
          if (R < 0.0) = Right then Lo := Mid; else Hi := Mid; end if;
       end loop;
       if Root and then Q.C.Ok then Q.C := (False, No_Convergence_Error
-        ("multi-revolution Lambert time equation")); end if;
+        ("multi-revolution Lambert time equation"));
+      end if;
    end Bisect;
    function Solve_Multi
      (Q : in out Context; Revs : Revolution_Count; Right : Boolean)
@@ -120,7 +125,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    begin
       if High - Low <= 16.0 * O.Epsilon * High then Q.C := (False,
         No_Value_Error ("revolution interval is not representable"));
-         return 0.0; end if;
+         return 0.0;
+      end if;
       Bisect (Q, Lo, Hi, True, False); Minimum := Lo + (Hi - Lo) * 0.5;
       R := Sample (Q, Minimum);
       if R > 0.0 then Q.C := (False, No_Value_Error
@@ -146,7 +152,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       for I in 0 .. 1999 loop
          R := Sample (Q, Lo); exit when R <= 0.0 or else not Q.C.Ok;
          if I = 1999 then Q.C := (False,
-           No_Value_Error ("Lambert time bracket limit")); return 0.0; end if;
+           No_Value_Error ("Lambert time bracket limit")); return 0.0;
+         end if;
          Lo := Lo * 2.0;
       end loop;
       R := Sample (Q, Lo); E (True) := (Lo, R, R);
@@ -156,10 +163,12 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
          if Width <= 2.0 * O.Epsilon * O.F_Max (O.F_Max
            (abs E (True).X, abs E (False).X), Tiny) or else not Q.C.Ok
          then return (if abs E (True).R < abs E (False).R then E (True).X
-           else E (False).X); end if;
+           else E (False).X);
+         end if;
          Fraction := -E (True).W / (E (False).W - E (True).W);
          if not (Fraction > 1.0 / 10.0 and Fraction < 9.0 / 10.0) then
-            Fraction := 0.5; end if;
+            Fraction := 0.5;
+         end if;
          X := E (True).X + Fraction * Width; R := Sample (Q, X);
          if R = 0.0 then return X; end if;
          Lower := R < 0.0; E (Lower) := (X, R, R);
@@ -226,7 +235,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       Q.Radii := Take (Q.C, Value (Q.N1 + Q.N2));
       Q.Sqrt_Mu := O.Sqrt (Mu); Q.Tof := Tof; Q.Multi := Revs /= 0;
       if not Q.Multi and then Q.A > 0.0 then
-         R := Sample (Q, 0.0); Q.Short := R > 0.0; end if;
+         R := Sample (Q, 0.0); Q.Short := R > 0.0;
+      end if;
       X := (if Q.Multi then Solve_Multi (Q, Revs, Right_Branch)
         else Solve (Q)); R := Sample (Q, X);
       if not Q.C.Ok then return (False, Q.C.Err); end if;
@@ -242,7 +252,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       Q : Context := Endpoints (R1, R2, 1.0, Mu, D);
       Acute, Half_Cos, Perimeter : Real;
    begin
-      if not Q.C.Ok then return Q; end if;
+      if not Q.C.Ok then return Q;
+         end if;
       Acute := O.Atan2 (Q.Cr_Norm, abs Q.Product) * 0.5;
       Half_Cos := (if Q.Product < 0.0 then O.Sin (Acute) else O.Cos (Acute));
       Q.Chord := Take (Q.C, Value (V.Norm (V.Sub (R2, R1))));

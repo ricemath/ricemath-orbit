@@ -54,7 +54,6 @@ package body Lambert_Checks is
                A : constant Ty.Vector := Vec (Field (Row, 3)); B : constant Ty.Vector := Vec (Field (Row, 4));
                Mu : constant Real := Real (Number (Field (Row, 6)));
                D : constant Ty.Direction := (if Field (Row, 7) = "prograde" then Ty.Prograde else Ty.Retrograde);
-               Want : constant String := Field (Row, 10);
                Y : Real := 0.0; Good : Boolean; Err : Ricemath_Orbit.Error;
             begin
                if F = "lambert_multi" then
@@ -75,21 +74,11 @@ package body Lambert_Checks is
                   end;
                end if;
                N := N + 1;
-               if Want /= "-" then
-                  E := E + 1;
-                  Assert (not Good and then (if Want = "NoValue" then Err.Kind = No_Value
-                    else Err.Kind = Invalid_Input and then Image (Err.Name) = Want), F & " error " & Want);
-               else
-                  declare
-                     Oracle : constant Long_Float := Number (Field (Row, 11));
-                     Scale : constant Long_Float := Number (Field (Row, 12));
-                     Bound : constant Long_Float := Number (Field (Row, 13)) * Long_Float (O.Epsilon) * Scale;
-                  begin
-                     Assert (Good, F & " unexpected error");
-                     Assert (abs (Long_Float (Y) - Oracle) <= Bound, F & " O row" & Natural'Image (N));
-                     Assert (abs (Long_Float (Y) - Number (Field (Row, 14))) <= Bound + abs (Number (Field (Row, 14)) - Oracle), F & " X");
-                  end;
-               end if;
+               declare Report : R.Report; begin
+                  R.Check_Row (Report, Row, Tab, (if Good then (True, Y) else (False, Err)));
+                  E := E + Report.Error_Rows;
+                  Assert (Report.Failures = 0, Report.First_Failure);
+               end;
             end;
          end loop;
          Assert (N = Count and E = Errors, Name & " counts");
