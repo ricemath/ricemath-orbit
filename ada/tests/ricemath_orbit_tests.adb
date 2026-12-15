@@ -238,6 +238,8 @@ package body Ricemath_Orbit_Tests is
       Entry_Info : Directory_Entry_Type;
       Page : constant String := Read_Text ("docs/ada.md");
       Count : Natural := 0;
+      Labels : constant array (1 .. 6) of String (1 .. 7) :=
+        ["Call   ", "Inputs ", "Units  ", "Result ", "Errors ", "Example"];
    begin
       Start_Search (Search, "ada/src", "*.ads", (Ordinary_File => True, others => False));
       while More_Entries (Search) loop
@@ -264,8 +266,7 @@ package body Ricemath_Orbit_Tests is
                   declare
                      Body_Text : constant String := Page (Start .. Stop - 1);
                   begin
-                     for Label of ["Call   ", "Inputs ", "Units  ", "Result ",
-                                    "Errors ", "Example"] loop
+                     for Label of Labels loop
                         Assert (Index (Body_Text, "**" & Trim (Label, Ada.Strings.Both)
                                        & ":**") > 0,
                                 Source (First .. Last - 1) & ": missing " & Label);
