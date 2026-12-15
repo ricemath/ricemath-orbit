@@ -20,11 +20,7 @@ For now, use the [C page](https://github.com/ricemath/ricemath-orbit/blob/main/d
 
 <a id="ada"></a>
 
-## Ada
-
-Under construction.
-The planned package will let Ada programs calculate satellite paths and changes between paths.
-For now, use the [C page](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md).
+The Ada port has a [user page](https://github.com/ricemath/ricemath-orbit/blob/main/docs/ada.md).
 
 <a id="kotlin"></a>
 

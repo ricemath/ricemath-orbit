@@ -113,7 +113,12 @@ end Orbit_Example;
 
 <!-- example-output -->
 ```text
-OUTPUT_PENDING
+first burn (km/s): 2.3368
+second burn (km/s): 1.4339
+flight time (s): 19178.1542
+next y: 1.0000
+true anomaly (rad): 1.0867
+invalid input e: must be finite, at least 0 and less than 1
 ```
 
 ## Functions

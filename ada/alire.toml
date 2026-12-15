@@ -1,5 +1,17 @@
 name = "ricemath_orbit"
-description = "Orbital mechanics functions, Ada 2022 port of the ricemath-orbit crate"
+description = "Native Ada 2022 functions for satellite paths and orbit transfers"
 version = "0.1.1"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_orbit.gpr"]
+long-description = """
+Calculate satellite paths around one central body with native Ada 2022.
+Convert orbit coordinates, solve Kepler equations, and move a state through time.
+Plan Lambert transfers and orbit burns. Estimate slow changes caused by J2.
+Use Float or Long_Float with consistent length and time units.
+Read the user guide at https://ricemath.com/orbit.
+"""
+website = "https://ricemath.com/orbit"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
+tags = ["orbital-mechanics", "astrodynamics", "satellite", "ada2022"]

@@ -209,7 +209,7 @@ package body Ricemath_Orbit_Tests is
       pragma Unreferenced (T);
       Page : constant String := Read_Text ("docs/ada.md");
       F : Ada.Text_IO.File_Type;
-      Path : constant String := "ada/tests/obj/document-output.txt";
+      Path : constant String := "target/ada/document-output.txt";
    begin
       Equal_Lines (Read_Text ("ada/examples/orbit_example.adb"),
                    Block (Page, "<!-- example-source -->", "```ada"), "example source");
@@ -241,7 +241,7 @@ package body Ricemath_Orbit_Tests is
       Labels : constant array (1 .. 6) of String (1 .. 7) :=
         ["Call   ", "Inputs ", "Units  ", "Result ", "Errors ", "Example"];
    begin
-      Start_Search (Search, "ada/src", "*.ads", (Ordinary_File => True, others => False));
+      Start_Search (Search, "ada/src", "*.ads", [Ordinary_File => True, others => False]);
       while More_Entries (Search) loop
          Get_Next_Entry (Search, Entry_Info);
          declare
