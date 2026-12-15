@@ -155,7 +155,11 @@ package body Ricemath_Orbit.Float_Ops with SPARK_Mode => Off is
       else EF.Tanh (X));
 
    function Asinh (X : Real) return Real is
-     (if Is_Finite (X) then EF.Arcsinh (X) else X);
+     --  log1p(|x| + x^2/(1+sqrt(1+x^2))) avoids small-x cancellation.
+     (if not Is_Finite (X) or else X = 0.0 then X
+      elsif abs X < 1.0E-3 then Copysign
+        (Ln1p (abs X + X * X / (1.0 + Sqrt (1.0 + X * X))), X)
+      else EF.Arcsinh (X));
 
    function Atanh (X : Real) return Real is
      (if Is_NaN (X) or else abs X > 1.0 then NaN
