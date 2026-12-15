@@ -157,7 +157,7 @@ package body Ricemath_Orbit.Float_Ops with SPARK_Mode => Off is
    function Asinh (X : Real) return Real is
       X2 : Real;
    begin
-      if not Is_Finite (X) then
+      if not Is_Finite (X) or else X = 0.0 then
          return X;
       elsif abs X < 1.0E-3 then
          --  The Taylor form avoids cancellation in small inverse sinh.

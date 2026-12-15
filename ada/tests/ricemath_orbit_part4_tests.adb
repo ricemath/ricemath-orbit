@@ -128,6 +128,9 @@ package body Ricemath_Orbit_Part4_Tests is
          Assert (abs (D + D * D * D / 3.0 - M) <= 8.0 * 2.0**(-52) * abs M,
                  "small Barker residual");
       end loop;
+      Assert (Long_Float'Copy_Sign
+                (1.0, K64.True_From_Parabolic_Mean (-0.0).Value) < 0.0,
+              "Barker preserves negative zero");
    end Test_Barker_Small;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
