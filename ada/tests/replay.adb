@@ -6,6 +6,8 @@ package body Replay is
 
    package Ops is new Ricemath_Orbit.Float_Ops (Real);
 
+   use type Ricemath_Orbit.Error_Kind;
+
    function Check_Error (Want : String; Got : Outcome) return Boolean is
       Prefix : constant String := "InvalidInput:";
    begin

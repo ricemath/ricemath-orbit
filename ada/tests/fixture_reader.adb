@@ -5,6 +5,7 @@ with Ricemath_Orbit.Float_Ops;
 
 package body Fixture_Reader is
    use Ada.Strings.Unbounded;
+   use type Ada.Containers.Count_Type;
 
    package Ops is new Ricemath_Orbit.Float_Ops (Long_Float);
 
