@@ -1,6 +1,5 @@
 --  Universal-variable transfers. SPARK is Off: float math is not proved.
-with Interfaces;
-with Ricemath_Orbit.Types, Ricemath_Orbit.Stumpff;
+with Interfaces, Ricemath_Orbit.Types, Ricemath_Orbit.Stumpff;
 generic
    type Real is digits <>; with package Ty is new Ricemath_Orbit.Types (Real);
 package Ricemath_Orbit.Lambert with SPARK_Mode => Off is
@@ -8,12 +7,12 @@ package Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    subtype Result is S.Result;
    subtype Revolution_Count is Interfaces.Unsigned_32;
    type Lambert_Result (Ok : Boolean := True) is record
-      case Ok is when True => Value : Ty.Lambert;
-         when False => Err : Ricemath_Orbit.Error;
+      case Ok is
+         when True => Value : Ty.Lambert; when False => Err : Error;
       end case; end record;
    type Minimum_Result (Ok : Boolean := True) is record
-      case Ok is when True => Axis, Time : Real := 0.0;
-         when False => Err : Ricemath_Orbit.Error;
+      case Ok is
+         when True => Axis, Time : Real := 0.0; when False => Err : Error;
       end case; end record;
    --  t=(chi^3 c3+A sqrt(y))/sqrt(mu), v1=(r2-f r1)/g, v2=(gdot r2-r1)/g.
    --  Positions: L; tof: t; mu: L^3/t^2; velocities: L/t. Direction sets h_z.

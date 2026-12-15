@@ -1,5 +1,4 @@
-with Ada.Numerics;
-with Ricemath_Orbit.Float_Ops, Ricemath_Orbit.Vector;
+with Ada.Numerics, Ricemath_Orbit.Float_Ops, Ricemath_Orbit.Vector;
 package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    package O is new Ricemath_Orbit.Float_Ops (Real);
    package V is new Ricemath_Orbit.Vector (Real, Ty); subtype Vec is Ty.Vector;
@@ -12,8 +11,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
        ("the result is not a finite value of the type")));
    --  Keep the first error while subsequent arithmetic uses a neutral value.
    function Take (C : in out Result; X : Result) return Real is
-   begin
-      if C.Ok and then not X.Ok then C := X; end if;
+   begin if C.Ok and then not X.Ok then C := X; end if;
       return (if C.Ok then X.Value else 0.0);
    end Take;
    type Data is record
@@ -26,8 +24,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    function Endpoints
      (R1, R2 : Vec; Tof, Mu : Real; D : Ty.Direction) return Data
    is Q : Data; type Vectors is array (1 .. 2) of Vec;
-      type Scalars is array (1 .. 2) of Real;
-   begin
+      type Scalars is array (1 .. 2) of Real; begin
       for I in 1 .. 2 loop
          if (for some X of Vectors'[R1, R2] (I) => not O.Is_Finite (X))
            or else (for all X of Vectors'[R1, R2] (I) => X = 0.0)
@@ -63,8 +60,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       C2 : constant Real := Take (Q.C, S.Stumpff_C2 (Psi));
       C3 : constant Real := Take (Q.C, S.Stumpff_C3 (Psi));
       B : constant Real := O.Sqrt (2.0) * Q.A;
-      Chi, Time, H, C, Root, D2, D3, Dy : Real;
-   begin
+      Chi, Time, H, C, Root, D2, D3, Dy : Real; begin
       if Q.Multi then Q.Y := Q.Radii + Q.A * (Psi * C3 - 1.0) / O.Sqrt (C2);
       elsif Q.Short then Q.Y := X;
       else Q.Y := Q.Y0 + B * Psi * Take (Q.C, S.Stumpff_C2 (Psi / 4.0)) / 4.0;
@@ -92,17 +88,16 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    --  Bisection serves both the minimum and each monotone multi root.
    procedure Bisect
      (Q : in out Data; Lo, Hi : in out Real; Right, Root : Boolean)
-   is Mid, R : Real;
-   begin
+   is Mid, R : Real; Resolved : Boolean := False; begin
       for I in 1 .. 300 loop
          Mid := Lo + (Hi - Lo) * 0.5;
-         if Mid <= Lo or else Mid >= Hi or else not Q.C.Ok then return;
-         end if;
-         R := (if Root then Sample (Q, Mid) else Sample (Q, Mid, True));
+         Resolved := Mid <= Lo or else Mid >= Hi or else not Q.C.Ok;
+         exit when Resolved;
+         R := Sample (Q, Mid, not Root);
          if Root and then R = 0.0 then Lo := Mid; Hi := Mid; return; end if;
          if (R < 0.0) = Right then Lo := Mid; else Hi := Mid; end if;
       end loop;
-      if Root and then Q.C.Ok then Q.C := (False, No_Convergence_Error
+      if Root and then not Resolved and then Q.C.Ok then Q.C := (False, No_Convergence_Error
         ("multi-revolution Lambert time equation"));
       end if;
    end Bisect;
@@ -112,8 +107,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
         * (Real (65_535) + 1.0) + Real (Revs and 65_535);
       Low : constant Real := Limit * N * N;
       High : constant Real := Limit * (N + 1.0) * (N + 1.0);
-      Lo : Real := Low; Hi : Real := High; Minimum, R, A, B : Real;
-   begin
+      Lo : Real := Low; Hi : Real := High; Minimum, R, A, B : Real; begin
       if High - Low <= 16.0 * O.Epsilon * High then Q.C := (False,
         No_Value_Error ("revolution interval is not representable"));
          return 0.0;
@@ -134,12 +128,11 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       type Endpoint is record X, R, W : Real; end record;
       type Ends is array (1 .. 2) of Endpoint;
       E : Ends; Lo : Real := (if Q.Short then 0.0 else -Limit);
-      Hi : constant Real := (if Q.Short then Q.Y0 else Limit
-        * (1.0 - O.Epsilon));
+      Hi : constant Real := (if Q.Short then Q.Y0
+        else Limit * (1.0 - O.Epsilon));
       Width, Fraction, X, R : Real; Lower : Positive; Previous : Natural := 0;
       Tiny : constant Real := Real'Scaling
-        (1.0, (if Real'Digits <= 6 then -126 else -1022));
-   begin
+        (1.0, (if Real'Digits <= 6 then -126 else -1022)); begin
       for I in 0 .. 1999 loop
          R := Sample (Q, Lo); exit when R <= 0.0 or else not Q.C.Ok;
          if I = 1999 then Q.C := (False,
@@ -153,13 +146,12 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
          Width := E (2).X - E (1).X;
          if Width <= 2.0 * O.Epsilon * O.F_Max (O.F_Max
            (abs E (1).X, abs E (2).X), Tiny) or else not Q.C.Ok
-         then return (if abs E (1).R < abs E (2).R then E (1).X
-           else E (2).X);
+         then return (if abs E (1).R < abs E (2).R
+           then E (1).X else E (2).X);
          end if;
          Fraction := -E (1).W / (E (2).W - E (1).W);
-         if not (Fraction > 1.0 / 10.0 and Fraction < 9.0 / 10.0) then
-            Fraction := 0.5;
-         end if;
+         Fraction := (if Fraction > 1.0 / 10.0 and Fraction < 9.0 / 10.0
+           then Fraction else 0.5);
          X := E (1).X + Fraction * Width; R := Sample (Q, X);
          if R = 0.0 then return X; end if;
          Lower := (if R < 0.0 then 1 else 2); E (Lower) := (X, R, R);
@@ -173,9 +165,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    function Velocities (R1, R2 : Vec; Mu : Real; Q : in out Data; Psi : Real)
       return Lambert_Result
    is G : constant Real := Q.A * O.Sqrt (Q.Y / Mu);
-      C, Radial, Vr1, Vr2, St : Real;
-      E1, E2, Normal, V1, V2 : Vec;
-   begin
+      C, Radial, Vr1, Vr2, St : Real; E1, E2, Normal, V1, V2 : Vec; begin
       if Q.Hc < 0.5 then
          C := (if Psi >= 0.0 then O.Cos (O.Sqrt (Psi) * 0.5)
            else O.Cosh (O.Sqrt (-Psi) * 0.5));
@@ -203,8 +193,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
      (R1, R2 : Vec; Tof, Mu : Real; Direction : Ty.Direction;
       Revs : Revolution_Count; Right_Branch : Boolean) return Lambert_Result
    is Q : Data := Endpoints (R1, R2, Tof, Mu, Direction);
-      Theta, Tm, Product, Df, Sq, X, R : Real;
-   begin
+      Theta, Tm, Product, Df, Sq, X, R : Real; begin
       if not Q.C.Ok then return (False, Q.C.Err); end if;
       Theta := O.Atan2 (Q.Cn, Q.Product);
       Tm := (if Q.Short then 1.0 else -1.0); Q.Short := False;
@@ -231,10 +220,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
      (Lambert_Multi (R1, R2, Tof, Mu, Direction, 0, False));
    function Bounds (R1, R2 : Vec; Mu : Real; D : Ty.Direction) return Data
    is Q : Data := Endpoints (R1, R2, 1.0, Mu, D);
-      Acute, Hc, Perimeter : Real;
-   begin
-      if not Q.C.Ok then return Q;
-      end if;
+      Acute, Hc, Perimeter : Real; begin
+      if not Q.C.Ok then return Q; end if;
       Acute := O.Atan2 (Q.Cn, abs Q.Product) * 0.5;
       Hc := (if Q.Product < 0.0 then O.Sin (Acute) else O.Cos (Acute));
       Q.Chord := Take (Q.C, Value (V.Norm (V.Sub (R2, R1))));
@@ -245,8 +232,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    function Lambert_Min_Energy
      (R1, R2 : Vec; Mu : Real; Direction : Ty.Direction) return Minimum_Result
    is Q : Data := Bounds (R1, R2, Mu, Direction);
-      Axis, Gap, Factor, Time : Real;
-   begin
+      Axis, Gap, Factor, Time : Real; begin
       if not Q.C.Ok then return (False, Q.C.Err); end if; Axis := Q.Sp * 0.5;
       Gap := 2.0 * O.Atan2 (O.Sqrt (Q.Chord), O.Sqrt (Q.Df));
       Factor := (if Q.Short then Gap + O.Sin (Gap)
@@ -258,8 +244,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    function Lambert_Parabolic_Time
      (R1, R2 : Vec; Mu : Real; Direction : Ty.Direction) return Result
    is Q : constant Data := Bounds (R1, R2, Mu, Direction);
-      Root_S, Root_D, Numerator : Real;
-   begin
+      Root_S, Root_D, Numerator : Real; begin
       if not Q.C.Ok then return Q.C; end if;
       Root_S := O.Sqrt (Q.Sp); Root_D := O.Sqrt (Q.Df);
       Numerator := (if Q.Short then Q.Chord * ((Q.Sp
