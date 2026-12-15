@@ -1,3 +1,4 @@
+with Propagate_Checks;
 with Equinoctial_Checks, Ricemath_Orbit.Equinoctial;
 with Ada.Directories;
 with Ada.Numerics.Long_Elementary_Functions;
@@ -271,6 +272,7 @@ package body Ricemath_Orbit_Part5_Tests is
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Propagate_Checks'Access, "Propagation fixtures and properties f64/f32");
       Register_Routine (T, Test_All'Access, "Equinoctial fixtures, properties and precision");
       Register_Routine (T, Test_Replay_F64'Access, "Stumpff, classical replay f64");
       Register_Routine (T, Test_Replay_F32'Access, "Stumpff, classical replay f32");
