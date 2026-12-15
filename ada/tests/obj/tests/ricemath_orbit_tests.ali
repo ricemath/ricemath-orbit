@@ -40,7 +40,7 @@ RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 RV NO_OBSOLESCENT_FEATURES
 
-U ricemath_orbit_tests%b  ricemath_orbit_tests.adb  1b76a00d OO PF PK
+U ricemath_orbit_tests%b  ricemath_orbit_tests.adb  f37e841a OO PF PK
 W ada%s			ada.ads			ada.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 Z ada.containers.generic_array_sort%s
@@ -150,20 +150,20 @@ D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
 D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixture_reader.ads	20261215070117 0b5e02e8 fixture_reader%s
+D fixture_reader.ads	20261215092531 0b5e02e8 fixture_reader%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D replay.ads		20261215070118 b095b2c0 replay%s
-D replay.adb		20261215070118 290ac972 replay%b
-D ricemath_orbit.ads	20261215070117 0f4d6ba2 ricemath_orbit%s
-D ricemath_orbit-float_ops.ads  20261215070117 d8e616bd ricemath_orbit.float_ops%s
-D ricemath_orbit-float_ops.adb  20261215070117 6ea9dbf7 ricemath_orbit.float_ops%b
-D ricemath_orbit-types.ads  20261215070117 c1d45d1d ricemath_orbit.types%s
-D ricemath_orbit_tests.ads  20261215070118 a7c29a4e ricemath_orbit_tests%s
-D ricemath_orbit_tests.adb  20261215070118 23f1801c ricemath_orbit_tests%b
+D replay.ads		20261215092532 794b69a4 replay%s
+D replay.adb		20261215092532 290ac972 replay%b
+D ricemath_orbit.ads	20261215092531 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-float_ops.ads  20261215092531 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215092531 6ea9dbf7 ricemath_orbit.float_ops%b
+D ricemath_orbit-types.ads  20261215092531 c1d45d1d ricemath_orbit.types%s
+D ricemath_orbit_tests.ads  20261215092532 a7c29a4e ricemath_orbit_tests%s
+D ricemath_orbit_tests.adb  20261215092708 02277f6f ricemath_orbit_tests%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
@@ -381,141 +381,143 @@ G c Z b b [pow ricemath_orbit_tests__ops32__ef__aux 162 13 45_4_6_4_17_4]
 G c Z b b [exp_strict ricemath_orbit_tests__ops32__ef 65 13 6_4_17_4]
 G c Z b b [local_atan ricemath_orbit_tests__ops32__ef 69 13 6_4_17_4]
 G c Z b b [zero ricemath_orbit_tests__ops32 8 13 17_4]
-G c Z b b [has_element ricemath_orbit_tests__echo_replay__real_vectors 115 13 16_4_18_4]
-G c Z b b [empty ricemath_orbit_tests__echo_replay__real_vectors 125 13 16_4_18_4]
-G c Z b b [Oeq ricemath_orbit_tests__echo_replay__real_vectors 127 24 16_4_18_4]
-G c Z b b [to_vector ricemath_orbit_tests__echo_replay__real_vectors 136 13 16_4_18_4]
-G c Z b b [to_vector ricemath_orbit_tests__echo_replay__real_vectors 139 13 16_4_18_4]
-G c Z b b [Oconcat ricemath_orbit_tests__echo_replay__real_vectors 145 13 16_4_18_4]
-G c Z b b [Oconcat ricemath_orbit_tests__echo_replay__real_vectors 149 13 16_4_18_4]
-G c Z b b [Oconcat ricemath_orbit_tests__echo_replay__real_vectors 153 13 16_4_18_4]
-G c Z b b [Oconcat ricemath_orbit_tests__echo_replay__real_vectors 157 13 16_4_18_4]
-G c Z b b [capacity ricemath_orbit_tests__echo_replay__real_vectors 161 13 16_4_18_4]
-G c Z b b [reserve_capacity ricemath_orbit_tests__echo_replay__real_vectors 164 14 16_4_18_4]
-G c Z b b [length ricemath_orbit_tests__echo_replay__real_vectors 175 13 16_4_18_4]
-G c Z b b [set_length ricemath_orbit_tests__echo_replay__real_vectors 178 14 16_4_18_4]
-G c Z b b [is_empty ricemath_orbit_tests__echo_replay__real_vectors 187 13 16_4_18_4]
-G c Z b b [clear ricemath_orbit_tests__echo_replay__real_vectors 190 14 16_4_18_4]
-G c Z b b [to_cursor ricemath_orbit_tests__echo_replay__real_vectors 194 13 16_4_18_4]
-G c Z b b [to_index ricemath_orbit_tests__echo_replay__real_vectors 201 13 16_4_18_4]
-G c Z b b [element ricemath_orbit_tests__echo_replay__real_vectors 206 13 16_4_18_4]
-G c Z b b [element ricemath_orbit_tests__echo_replay__real_vectors 213 13 16_4_18_4]
-G c Z b b [replace_element ricemath_orbit_tests__echo_replay__real_vectors 217 14 16_4_18_4]
-G c Z b b [replace_element ricemath_orbit_tests__echo_replay__real_vectors 228 14 16_4_18_4]
-G c Z b b [query_element ricemath_orbit_tests__echo_replay__real_vectors 239 14 16_4_18_4]
-G c Z b b [query_element ricemath_orbit_tests__echo_replay__real_vectors 250 14 16_4_18_4]
-G c Z b b [update_element ricemath_orbit_tests__echo_replay__real_vectors 259 14 16_4_18_4]
-G c Z b b [update_element ricemath_orbit_tests__echo_replay__real_vectors 276 14 16_4_18_4]
-G c Z b b [constant_reference ricemath_orbit_tests__echo_replay__real_vectors 303 13 16_4_18_4]
-G c Z b b [reference ricemath_orbit_tests__echo_replay__real_vectors 308 13 16_4_18_4]
-G c Z b b [constant_reference ricemath_orbit_tests__echo_replay__real_vectors 313 13 16_4_18_4]
-G c Z b b [reference ricemath_orbit_tests__echo_replay__real_vectors 318 13 16_4_18_4]
-G c Z b b [assign ricemath_orbit_tests__echo_replay__real_vectors 323 14 16_4_18_4]
-G c Z b b [copy ricemath_orbit_tests__echo_replay__real_vectors 325 13 16_4_18_4]
-G c Z b b [move ricemath_orbit_tests__echo_replay__real_vectors 327 14 16_4_18_4]
-G c Z b b [new_vector ricemath_orbit_tests__echo_replay__real_vectors 333 13 16_4_18_4]
-G c Z b b [insert_vector ricemath_orbit_tests__echo_replay__real_vectors 337 14 16_4_18_4]
-G c Z b b [insert_vector ricemath_orbit_tests__echo_replay__real_vectors 361 14 16_4_18_4]
-G c Z b b [insert_vector ricemath_orbit_tests__echo_replay__real_vectors 378 14 16_4_18_4]
-G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 396 14 16_4_18_4]
-G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 404 14 16_4_18_4]
-G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 412 14 16_4_18_4]
-G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 421 14 16_4_18_4]
-G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 438 14 16_4_18_4]
-G c Z b b [prepend_vector ricemath_orbit_tests__echo_replay__real_vectors 449 14 16_4_18_4]
-G c Z b b [prepend ricemath_orbit_tests__echo_replay__real_vectors 459 14 16_4_18_4]
-G c Z b b [append_vector ricemath_orbit_tests__echo_replay__real_vectors 466 14 16_4_18_4]
-G c Z b b [append ricemath_orbit_tests__echo_replay__real_vectors 476 14 16_4_18_4]
-G c Z b b [append ricemath_orbit_tests__echo_replay__real_vectors 483 14 16_4_18_4]
-G c Z b b [insert_space ricemath_orbit_tests__echo_replay__real_vectors 486 14 16_4_18_4]
-G c Z b b [insert_space ricemath_orbit_tests__echo_replay__real_vectors 503 14 16_4_18_4]
-G c Z b b [delete ricemath_orbit_tests__echo_replay__real_vectors 514 14 16_4_18_4]
-G c Z b b [delete ricemath_orbit_tests__echo_replay__real_vectors 524 14 16_4_18_4]
-G c Z b b [delete_first ricemath_orbit_tests__echo_replay__real_vectors 533 14 16_4_18_4]
-G c Z b b [delete_last ricemath_orbit_tests__echo_replay__real_vectors 538 14 16_4_18_4]
-G c Z b b [reverse_elements ricemath_orbit_tests__echo_replay__real_vectors 546 14 16_4_18_4]
-G c Z b b [swap ricemath_orbit_tests__echo_replay__real_vectors 549 14 16_4_18_4]
-G c Z b b [swap ricemath_orbit_tests__echo_replay__real_vectors 554 14 16_4_18_4]
-G c Z b b [first_index ricemath_orbit_tests__echo_replay__real_vectors 560 13 16_4_18_4]
-G c Z b b [first ricemath_orbit_tests__echo_replay__real_vectors 563 13 16_4_18_4]
-G c Z b b [first_element ricemath_orbit_tests__echo_replay__real_vectors 567 13 16_4_18_4]
-G c Z b b [last_index ricemath_orbit_tests__echo_replay__real_vectors 570 13 16_4_18_4]
-G c Z b b [last ricemath_orbit_tests__echo_replay__real_vectors 574 13 16_4_18_4]
-G c Z b b [last_element ricemath_orbit_tests__echo_replay__real_vectors 578 13 16_4_18_4]
-G c Z b b [next ricemath_orbit_tests__echo_replay__real_vectors 581 13 16_4_18_4]
-G c Z b b [next ricemath_orbit_tests__echo_replay__real_vectors 587 14 16_4_18_4]
-G c Z b b [previous ricemath_orbit_tests__echo_replay__real_vectors 590 13 16_4_18_4]
-G c Z b b [previous ricemath_orbit_tests__echo_replay__real_vectors 596 14 16_4_18_4]
-G c Z b b [find_index ricemath_orbit_tests__echo_replay__real_vectors 599 13 16_4_18_4]
-G c Z b b [find ricemath_orbit_tests__echo_replay__real_vectors 609 13 16_4_18_4]
-G c Z b b [reverse_find_index ricemath_orbit_tests__echo_replay__real_vectors 623 13 16_4_18_4]
-G c Z b b [reverse_find ricemath_orbit_tests__echo_replay__real_vectors 635 13 16_4_18_4]
-G c Z b b [contains ricemath_orbit_tests__echo_replay__real_vectors 649 13 16_4_18_4]
-G c Z b b [iterate ricemath_orbit_tests__echo_replay__real_vectors 654 14 16_4_18_4]
-G c Z b b [reverse_iterate ricemath_orbit_tests__echo_replay__real_vectors 662 14 16_4_18_4]
-G c Z b b [iterate ricemath_orbit_tests__echo_replay__real_vectors 669 13 16_4_18_4]
-G c Z b b [iterate ricemath_orbit_tests__echo_replay__real_vectors 672 13 16_4_18_4]
-G c Z b b [adjust ricemath_orbit_tests__echo_replay__real_vectors__implementation 90 28 726_4_16_4_18_4]
-G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors__implementation 93 28 726_4_16_4_18_4]
-G c Z b b [zero_counts ricemath_orbit_tests__echo_replay__real_vectors__implementation 96 17 726_4_16_4_18_4]
-G c Z b b [busy ricemath_orbit_tests__echo_replay__real_vectors__implementation 100 17 726_4_16_4_18_4]
-G c Z b b [unbusy ricemath_orbit_tests__echo_replay__real_vectors__implementation 104 17 726_4_16_4_18_4]
-G c Z b b [lock ricemath_orbit_tests__echo_replay__real_vectors__implementation 108 17 726_4_16_4_18_4]
-G c Z b b [unlock ricemath_orbit_tests__echo_replay__real_vectors__implementation 112 17 726_4_16_4_18_4]
-G c Z b b [tc_check ricemath_orbit_tests__echo_replay__real_vectors__implementation 116 17 726_4_16_4_18_4]
-G c Z b b [te_check ricemath_orbit_tests__echo_replay__real_vectors__implementation 120 17 726_4_16_4_18_4]
-G c Z b b [is_busy ricemath_orbit_tests__echo_replay__real_vectors__implementation 136 16 726_4_16_4_18_4]
-G c Z b b [is_locked ricemath_orbit_tests__echo_replay__real_vectors__implementation 140 16 726_4_16_4_18_4]
-G c Z b b [initialize ricemath_orbit_tests__echo_replay__real_vectors__implementation 161 28 726_4_16_4_18_4]
-G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors__implementation 162 28 726_4_16_4_18_4]
-G c Z b b [initialize ricemath_orbit_tests__echo_replay__real_vectors__implementation 167 28 726_4_16_4_18_4]
-G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors__implementation 168 28 726_4_16_4_18_4]
-G c Z b b [reference_control_typeDA ricemath_orbit_tests__echo_replay__real_vectors__implementation 84 12 726_4_16_4_18_4]
-G c Z b b [reference_control_typeDF ricemath_orbit_tests__echo_replay__real_vectors__implementation 84 12 726_4_16_4_18_4]
-G c Z b b [reference_control_typeIP ricemath_orbit_tests__echo_replay__real_vectors__implementation 84 12 726_4_16_4_18_4]
-G c Z b b [with_busyDF ricemath_orbit_tests__echo_replay__real_vectors__implementation 158 12 726_4_16_4_18_4]
-G c Z b b [with_busyIP ricemath_orbit_tests__echo_replay__real_vectors__implementation 158 12 726_4_16_4_18_4]
-G c Z b b [with_lockDF ricemath_orbit_tests__echo_replay__real_vectors__implementation 164 12 726_4_16_4_18_4]
-G c Z b b [with_lockIP ricemath_orbit_tests__echo_replay__real_vectors__implementation 164 12 726_4_16_4_18_4]
-G c Z b b [put_image ricemath_orbit_tests__echo_replay__real_vectors 747 14 16_4_18_4]
-G c Z b b [adjust ricemath_orbit_tests__echo_replay__real_vectors 750 25 16_4_18_4]
-G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors 751 25 16_4_18_4]
-G c Z b b [write ricemath_orbit_tests__echo_replay__real_vectors 753 14 16_4_18_4]
-G c Z b b [read ricemath_orbit_tests__echo_replay__real_vectors 759 14 16_4_18_4]
-G c Z b b [read ricemath_orbit_tests__echo_replay__real_vectors 773 14 16_4_18_4]
-G c Z b b [write ricemath_orbit_tests__echo_replay__real_vectors 779 14 16_4_18_4]
-G c Z b b [write ricemath_orbit_tests__echo_replay__real_vectors 798 14 16_4_18_4]
-G c Z b b [read ricemath_orbit_tests__echo_replay__real_vectors 804 14 16_4_18_4]
-G c Z b b [write ricemath_orbit_tests__echo_replay__real_vectors 820 14 16_4_18_4]
-G c Z b b [read ricemath_orbit_tests__echo_replay__real_vectors 826 14 16_4_18_4]
-G c Z b b [pseudo_reference ricemath_orbit_tests__echo_replay__real_vectors 840 13 16_4_18_4]
-G c Z b b [get_element_access ricemath_orbit_tests__echo_replay__real_vectors 849 13 16_4_18_4]
-G c Z b b [cursorIP ricemath_orbit_tests__echo_replay__real_vectors 768 9 16_4_18_4]
-G c Z b b [vectorDA ricemath_orbit_tests__echo_replay__real_vectors 741 9 16_4_18_4]
-G c Z b b [vectorDF ricemath_orbit_tests__echo_replay__real_vectors 741 9 16_4_18_4]
-G c Z b b [vectorIP ricemath_orbit_tests__echo_replay__real_vectors 741 9 16_4_18_4]
-G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors 865 25 16_4_18_4]
-G c Z b b [first ricemath_orbit_tests__echo_replay__real_vectors 867 24 16_4_18_4]
-G c Z b b [last ricemath_orbit_tests__echo_replay__real_vectors 868 24 16_4_18_4]
-G c Z b b [next ricemath_orbit_tests__echo_replay__real_vectors 870 24 16_4_18_4]
-G c Z b b [previous ricemath_orbit_tests__echo_replay__real_vectors 874 24 16_4_18_4]
-G c Z b b [constant_reference_typeDI ricemath_orbit_tests__echo_replay__real_vectors 788 9 16_4_18_4]
-G c Z b b [constant_reference_typeDA ricemath_orbit_tests__echo_replay__real_vectors 788 9 16_4_18_4]
-G c Z b b [constant_reference_typeDF ricemath_orbit_tests__echo_replay__real_vectors 788 9 16_4_18_4]
-G c Z b b [constant_reference_typeIP ricemath_orbit_tests__echo_replay__real_vectors 788 9 16_4_18_4]
-G c Z b b [reference_typeDI ricemath_orbit_tests__echo_replay__real_vectors 810 9 16_4_18_4]
-G c Z b b [reference_typeDA ricemath_orbit_tests__echo_replay__real_vectors 810 9 16_4_18_4]
-G c Z b b [reference_typeDF ricemath_orbit_tests__echo_replay__real_vectors 810 9 16_4_18_4]
-G c Z b b [reference_typeIP ricemath_orbit_tests__echo_replay__real_vectors 810 9 16_4_18_4]
-G c Z b b [elements_arrayIP ricemath_orbit_tests__echo_replay__real_vectors 729 9 16_4_18_4]
-G c Z b b [elements_typeIP ricemath_orbit_tests__echo_replay__real_vectors 732 9 16_4_18_4]
-G c Z b b [iteratorDF ricemath_orbit_tests__echo_replay__real_vectors 857 9 16_4_18_4]
-G c Z b b [iteratorIP ricemath_orbit_tests__echo_replay__real_vectors 857 9 16_4_18_4]
-G c Z b b [free ricemath_orbit_tests__echo_replay__real_vectors 44 14 16_4_18_4]
-G c Z b b [append_slow_path ricemath_orbit_tests__echo_replay__real_vectors 47 14 16_4_18_4]
-G c Z b b [run ricemath_orbit_tests__echo_replay 34 13 18_4]
-G c Z b b [outcomeIP ricemath_orbit_tests__echo_replay 18 9 18_4]
-G c Z b b [reportIP ricemath_orbit_tests__echo_replay 28 9 18_4]
+G c Z b b [has_element ricemath_orbit_tests__echo_replay__real_vectors 115 13 17_4_18_4]
+G c Z b b [empty ricemath_orbit_tests__echo_replay__real_vectors 125 13 17_4_18_4]
+G c Z b b [Oeq ricemath_orbit_tests__echo_replay__real_vectors 127 24 17_4_18_4]
+G c Z b b [to_vector ricemath_orbit_tests__echo_replay__real_vectors 136 13 17_4_18_4]
+G c Z b b [to_vector ricemath_orbit_tests__echo_replay__real_vectors 139 13 17_4_18_4]
+G c Z b b [Oconcat ricemath_orbit_tests__echo_replay__real_vectors 145 13 17_4_18_4]
+G c Z b b [Oconcat ricemath_orbit_tests__echo_replay__real_vectors 149 13 17_4_18_4]
+G c Z b b [Oconcat ricemath_orbit_tests__echo_replay__real_vectors 153 13 17_4_18_4]
+G c Z b b [Oconcat ricemath_orbit_tests__echo_replay__real_vectors 157 13 17_4_18_4]
+G c Z b b [capacity ricemath_orbit_tests__echo_replay__real_vectors 161 13 17_4_18_4]
+G c Z b b [reserve_capacity ricemath_orbit_tests__echo_replay__real_vectors 164 14 17_4_18_4]
+G c Z b b [length ricemath_orbit_tests__echo_replay__real_vectors 175 13 17_4_18_4]
+G c Z b b [set_length ricemath_orbit_tests__echo_replay__real_vectors 178 14 17_4_18_4]
+G c Z b b [is_empty ricemath_orbit_tests__echo_replay__real_vectors 187 13 17_4_18_4]
+G c Z b b [clear ricemath_orbit_tests__echo_replay__real_vectors 190 14 17_4_18_4]
+G c Z b b [to_cursor ricemath_orbit_tests__echo_replay__real_vectors 194 13 17_4_18_4]
+G c Z b b [to_index ricemath_orbit_tests__echo_replay__real_vectors 201 13 17_4_18_4]
+G c Z b b [element ricemath_orbit_tests__echo_replay__real_vectors 206 13 17_4_18_4]
+G c Z b b [element ricemath_orbit_tests__echo_replay__real_vectors 213 13 17_4_18_4]
+G c Z b b [replace_element ricemath_orbit_tests__echo_replay__real_vectors 217 14 17_4_18_4]
+G c Z b b [replace_element ricemath_orbit_tests__echo_replay__real_vectors 228 14 17_4_18_4]
+G c Z b b [query_element ricemath_orbit_tests__echo_replay__real_vectors 239 14 17_4_18_4]
+G c Z b b [query_element ricemath_orbit_tests__echo_replay__real_vectors 250 14 17_4_18_4]
+G c Z b b [update_element ricemath_orbit_tests__echo_replay__real_vectors 259 14 17_4_18_4]
+G c Z b b [update_element ricemath_orbit_tests__echo_replay__real_vectors 276 14 17_4_18_4]
+G c Z b b [constant_reference ricemath_orbit_tests__echo_replay__real_vectors 303 13 17_4_18_4]
+G c Z b b [reference ricemath_orbit_tests__echo_replay__real_vectors 308 13 17_4_18_4]
+G c Z b b [constant_reference ricemath_orbit_tests__echo_replay__real_vectors 313 13 17_4_18_4]
+G c Z b b [reference ricemath_orbit_tests__echo_replay__real_vectors 318 13 17_4_18_4]
+G c Z b b [assign ricemath_orbit_tests__echo_replay__real_vectors 323 14 17_4_18_4]
+G c Z b b [copy ricemath_orbit_tests__echo_replay__real_vectors 325 13 17_4_18_4]
+G c Z b b [move ricemath_orbit_tests__echo_replay__real_vectors 327 14 17_4_18_4]
+G c Z b b [new_vector ricemath_orbit_tests__echo_replay__real_vectors 333 13 17_4_18_4]
+G c Z b b [insert_vector ricemath_orbit_tests__echo_replay__real_vectors 337 14 17_4_18_4]
+G c Z b b [insert_vector ricemath_orbit_tests__echo_replay__real_vectors 361 14 17_4_18_4]
+G c Z b b [insert_vector ricemath_orbit_tests__echo_replay__real_vectors 378 14 17_4_18_4]
+G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 396 14 17_4_18_4]
+G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 404 14 17_4_18_4]
+G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 412 14 17_4_18_4]
+G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 421 14 17_4_18_4]
+G c Z b b [insert ricemath_orbit_tests__echo_replay__real_vectors 438 14 17_4_18_4]
+G c Z b b [prepend_vector ricemath_orbit_tests__echo_replay__real_vectors 449 14 17_4_18_4]
+G c Z b b [prepend ricemath_orbit_tests__echo_replay__real_vectors 459 14 17_4_18_4]
+G c Z b b [append_vector ricemath_orbit_tests__echo_replay__real_vectors 466 14 17_4_18_4]
+G c Z b b [append ricemath_orbit_tests__echo_replay__real_vectors 476 14 17_4_18_4]
+G c Z b b [append ricemath_orbit_tests__echo_replay__real_vectors 483 14 17_4_18_4]
+G c Z b b [insert_space ricemath_orbit_tests__echo_replay__real_vectors 486 14 17_4_18_4]
+G c Z b b [insert_space ricemath_orbit_tests__echo_replay__real_vectors 503 14 17_4_18_4]
+G c Z b b [delete ricemath_orbit_tests__echo_replay__real_vectors 514 14 17_4_18_4]
+G c Z b b [delete ricemath_orbit_tests__echo_replay__real_vectors 524 14 17_4_18_4]
+G c Z b b [delete_first ricemath_orbit_tests__echo_replay__real_vectors 533 14 17_4_18_4]
+G c Z b b [delete_last ricemath_orbit_tests__echo_replay__real_vectors 538 14 17_4_18_4]
+G c Z b b [reverse_elements ricemath_orbit_tests__echo_replay__real_vectors 546 14 17_4_18_4]
+G c Z b b [swap ricemath_orbit_tests__echo_replay__real_vectors 549 14 17_4_18_4]
+G c Z b b [swap ricemath_orbit_tests__echo_replay__real_vectors 554 14 17_4_18_4]
+G c Z b b [first_index ricemath_orbit_tests__echo_replay__real_vectors 560 13 17_4_18_4]
+G c Z b b [first ricemath_orbit_tests__echo_replay__real_vectors 563 13 17_4_18_4]
+G c Z b b [first_element ricemath_orbit_tests__echo_replay__real_vectors 567 13 17_4_18_4]
+G c Z b b [last_index ricemath_orbit_tests__echo_replay__real_vectors 570 13 17_4_18_4]
+G c Z b b [last ricemath_orbit_tests__echo_replay__real_vectors 574 13 17_4_18_4]
+G c Z b b [last_element ricemath_orbit_tests__echo_replay__real_vectors 578 13 17_4_18_4]
+G c Z b b [next ricemath_orbit_tests__echo_replay__real_vectors 581 13 17_4_18_4]
+G c Z b b [next ricemath_orbit_tests__echo_replay__real_vectors 587 14 17_4_18_4]
+G c Z b b [previous ricemath_orbit_tests__echo_replay__real_vectors 590 13 17_4_18_4]
+G c Z b b [previous ricemath_orbit_tests__echo_replay__real_vectors 596 14 17_4_18_4]
+G c Z b b [find_index ricemath_orbit_tests__echo_replay__real_vectors 599 13 17_4_18_4]
+G c Z b b [find ricemath_orbit_tests__echo_replay__real_vectors 609 13 17_4_18_4]
+G c Z b b [reverse_find_index ricemath_orbit_tests__echo_replay__real_vectors 623 13 17_4_18_4]
+G c Z b b [reverse_find ricemath_orbit_tests__echo_replay__real_vectors 635 13 17_4_18_4]
+G c Z b b [contains ricemath_orbit_tests__echo_replay__real_vectors 649 13 17_4_18_4]
+G c Z b b [iterate ricemath_orbit_tests__echo_replay__real_vectors 654 14 17_4_18_4]
+G c Z b b [reverse_iterate ricemath_orbit_tests__echo_replay__real_vectors 662 14 17_4_18_4]
+G c Z b b [iterate ricemath_orbit_tests__echo_replay__real_vectors 669 13 17_4_18_4]
+G c Z b b [iterate ricemath_orbit_tests__echo_replay__real_vectors 672 13 17_4_18_4]
+G c Z b b [adjust ricemath_orbit_tests__echo_replay__real_vectors__implementation 90 28 726_4_17_4_18_4]
+G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors__implementation 93 28 726_4_17_4_18_4]
+G c Z b b [zero_counts ricemath_orbit_tests__echo_replay__real_vectors__implementation 96 17 726_4_17_4_18_4]
+G c Z b b [busy ricemath_orbit_tests__echo_replay__real_vectors__implementation 100 17 726_4_17_4_18_4]
+G c Z b b [unbusy ricemath_orbit_tests__echo_replay__real_vectors__implementation 104 17 726_4_17_4_18_4]
+G c Z b b [lock ricemath_orbit_tests__echo_replay__real_vectors__implementation 108 17 726_4_17_4_18_4]
+G c Z b b [unlock ricemath_orbit_tests__echo_replay__real_vectors__implementation 112 17 726_4_17_4_18_4]
+G c Z b b [tc_check ricemath_orbit_tests__echo_replay__real_vectors__implementation 116 17 726_4_17_4_18_4]
+G c Z b b [te_check ricemath_orbit_tests__echo_replay__real_vectors__implementation 120 17 726_4_17_4_18_4]
+G c Z b b [is_busy ricemath_orbit_tests__echo_replay__real_vectors__implementation 136 16 726_4_17_4_18_4]
+G c Z b b [is_locked ricemath_orbit_tests__echo_replay__real_vectors__implementation 140 16 726_4_17_4_18_4]
+G c Z b b [initialize ricemath_orbit_tests__echo_replay__real_vectors__implementation 161 28 726_4_17_4_18_4]
+G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors__implementation 162 28 726_4_17_4_18_4]
+G c Z b b [initialize ricemath_orbit_tests__echo_replay__real_vectors__implementation 167 28 726_4_17_4_18_4]
+G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors__implementation 168 28 726_4_17_4_18_4]
+G c Z b b [reference_control_typeDA ricemath_orbit_tests__echo_replay__real_vectors__implementation 84 12 726_4_17_4_18_4]
+G c Z b b [reference_control_typeDF ricemath_orbit_tests__echo_replay__real_vectors__implementation 84 12 726_4_17_4_18_4]
+G c Z b b [reference_control_typeIP ricemath_orbit_tests__echo_replay__real_vectors__implementation 84 12 726_4_17_4_18_4]
+G c Z b b [with_busyDF ricemath_orbit_tests__echo_replay__real_vectors__implementation 158 12 726_4_17_4_18_4]
+G c Z b b [with_busyIP ricemath_orbit_tests__echo_replay__real_vectors__implementation 158 12 726_4_17_4_18_4]
+G c Z b b [with_lockDF ricemath_orbit_tests__echo_replay__real_vectors__implementation 164 12 726_4_17_4_18_4]
+G c Z b b [with_lockIP ricemath_orbit_tests__echo_replay__real_vectors__implementation 164 12 726_4_17_4_18_4]
+G c Z b b [put_image ricemath_orbit_tests__echo_replay__real_vectors 747 14 17_4_18_4]
+G c Z b b [adjust ricemath_orbit_tests__echo_replay__real_vectors 750 25 17_4_18_4]
+G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors 751 25 17_4_18_4]
+G c Z b b [write ricemath_orbit_tests__echo_replay__real_vectors 753 14 17_4_18_4]
+G c Z b b [read ricemath_orbit_tests__echo_replay__real_vectors 759 14 17_4_18_4]
+G c Z b b [read ricemath_orbit_tests__echo_replay__real_vectors 773 14 17_4_18_4]
+G c Z b b [write ricemath_orbit_tests__echo_replay__real_vectors 779 14 17_4_18_4]
+G c Z b b [write ricemath_orbit_tests__echo_replay__real_vectors 798 14 17_4_18_4]
+G c Z b b [read ricemath_orbit_tests__echo_replay__real_vectors 804 14 17_4_18_4]
+G c Z b b [write ricemath_orbit_tests__echo_replay__real_vectors 820 14 17_4_18_4]
+G c Z b b [read ricemath_orbit_tests__echo_replay__real_vectors 826 14 17_4_18_4]
+G c Z b b [pseudo_reference ricemath_orbit_tests__echo_replay__real_vectors 840 13 17_4_18_4]
+G c Z b b [get_element_access ricemath_orbit_tests__echo_replay__real_vectors 849 13 17_4_18_4]
+G c Z b b [cursorIP ricemath_orbit_tests__echo_replay__real_vectors 768 9 17_4_18_4]
+G c Z b b [vectorDA ricemath_orbit_tests__echo_replay__real_vectors 741 9 17_4_18_4]
+G c Z b b [vectorDF ricemath_orbit_tests__echo_replay__real_vectors 741 9 17_4_18_4]
+G c Z b b [vectorIP ricemath_orbit_tests__echo_replay__real_vectors 741 9 17_4_18_4]
+G c Z b b [finalize ricemath_orbit_tests__echo_replay__real_vectors 865 25 17_4_18_4]
+G c Z b b [first ricemath_orbit_tests__echo_replay__real_vectors 867 24 17_4_18_4]
+G c Z b b [last ricemath_orbit_tests__echo_replay__real_vectors 868 24 17_4_18_4]
+G c Z b b [next ricemath_orbit_tests__echo_replay__real_vectors 870 24 17_4_18_4]
+G c Z b b [previous ricemath_orbit_tests__echo_replay__real_vectors 874 24 17_4_18_4]
+G c Z b b [constant_reference_typeDI ricemath_orbit_tests__echo_replay__real_vectors 788 9 17_4_18_4]
+G c Z b b [constant_reference_typeDA ricemath_orbit_tests__echo_replay__real_vectors 788 9 17_4_18_4]
+G c Z b b [constant_reference_typeDF ricemath_orbit_tests__echo_replay__real_vectors 788 9 17_4_18_4]
+G c Z b b [constant_reference_typeIP ricemath_orbit_tests__echo_replay__real_vectors 788 9 17_4_18_4]
+G c Z b b [reference_typeDI ricemath_orbit_tests__echo_replay__real_vectors 810 9 17_4_18_4]
+G c Z b b [reference_typeDA ricemath_orbit_tests__echo_replay__real_vectors 810 9 17_4_18_4]
+G c Z b b [reference_typeDF ricemath_orbit_tests__echo_replay__real_vectors 810 9 17_4_18_4]
+G c Z b b [reference_typeIP ricemath_orbit_tests__echo_replay__real_vectors 810 9 17_4_18_4]
+G c Z b b [elements_arrayIP ricemath_orbit_tests__echo_replay__real_vectors 729 9 17_4_18_4]
+G c Z b b [elements_typeIP ricemath_orbit_tests__echo_replay__real_vectors 732 9 17_4_18_4]
+G c Z b b [iteratorDF ricemath_orbit_tests__echo_replay__real_vectors 857 9 17_4_18_4]
+G c Z b b [iteratorIP ricemath_orbit_tests__echo_replay__real_vectors 857 9 17_4_18_4]
+G c Z b b [free ricemath_orbit_tests__echo_replay__real_vectors 44 14 17_4_18_4]
+G c Z b b [append_slow_path ricemath_orbit_tests__echo_replay__real_vectors 47 14 17_4_18_4]
+G c Z b b [check_error ricemath_orbit_tests__echo_replay 35 13 18_4]
+G c Z b b [check_value ricemath_orbit_tests__echo_replay 36 14 18_4]
+G c Z b b [run ricemath_orbit_tests__echo_replay 38 13 18_4]
+G c Z b b [outcomeIP ricemath_orbit_tests__echo_replay 19 9 18_4]
+G c Z b b [reportIP ricemath_orbit_tests__echo_replay 29 9 18_4]
 G c Z b b [epsilon ricemath_orbit_tests__echo_replay__ops 9 13 7_4_18_4]
 G c Z b b [nan ricemath_orbit_tests__echo_replay__ops 12 13 7_4_18_4]
 G c Z b b [infinity ricemath_orbit_tests__echo_replay__ops 13 13 7_4_18_4]
@@ -590,10 +592,8 @@ G c Z b b [pow ricemath_orbit_tests__echo_replay__ops__ef__aux 162 13 45_4_6_4_7
 G c Z b b [exp_strict ricemath_orbit_tests__echo_replay__ops__ef 65 13 6_4_7_4_18_4]
 G c Z b b [local_atan ricemath_orbit_tests__echo_replay__ops__ef 69 13 6_4_7_4_18_4]
 G c Z b b [zero ricemath_orbit_tests__echo_replay__ops 8 13 7_4_18_4]
-G c Z b b [check_error ricemath_orbit_tests__echo_replay 11 13 18_4]
 G c Z b b [num ricemath_orbit_tests__echo_replay 31 13 18_4]
 G c Z b b [fail ricemath_orbit_tests__echo_replay 41 14 18_4]
-G c Z b b [check_value ricemath_orbit_tests__echo_replay 49 14 18_4]
 G c Z b b [fixture_path ricemath_orbit_tests 20 13 none]
 G c Z b b [test_version ricemath_orbit_tests 24 14 none]
 G c Z b b [test_error_texts ricemath_orbit_tests 30 14 none]
@@ -604,23 +604,24 @@ G c Z b b [test_parse ricemath_orbit_tests 93 14 none]
 G c Z b b [echo ricemath_orbit_tests 108 13 none]
 G c Z b b [test_replay ricemath_orbit_tests 117 14 none]
 G c Z b b [test_helpers ricemath_orbit_tests 126 14 none]
+G c Z b b [test_document ricemath_orbit_tests 153 14 none]
 G r i none [b ricemath_orbit_tests 12 1 none] [float_ops ricemath_orbit 7 24 none]
 G r i none [b ricemath_orbit_tests 12 1 none] [types ricemath_orbit 5 24 none]
-G r i none [b ricemath_orbit_tests 12 1 none] [replay standard 14 9 none]
+G r i none [b ricemath_orbit_tests 12 1 none] [replay standard 15 9 none]
 G r c none [register_tests ricemath_orbit_tests 5 25 none] [register_routine aunit__test_cases__registration 65 17 none]
 G r c none [name ricemath_orbit_tests 6 24 none] [format aunit 44 13 none]
 G r s test_case [test_caseIP ricemath_orbit_tests 4 9 none] [test_caseIP aunit__test_cases 116 9 none]
-G r c none [run ricemath_orbit_tests__echo_replay 34 13 18_4] [read fixture_reader 25 13 none]
-G r c none [run ricemath_orbit_tests__echo_replay 34 13 18_4] [col fixture_reader 30 13 none]
-G r c none [run ricemath_orbit_tests__echo_replay 34 13 18_4] [field fixture_reader 33 13 none]
-G r c none [run ricemath_orbit_tests__echo_replay 34 13 18_4] [parse fixture_reader 35 13 none]
-G r c none [run ricemath_orbit_tests__echo_replay 34 13 18_4] [image ricemath_orbit 18 13 none]
-G r s error [outcomeIP ricemath_orbit_tests__echo_replay 18 9 18_4] [errorIP ricemath_orbit 24 9 none]
-G r c none [check_error ricemath_orbit_tests__echo_replay 11 13 18_4] [image ricemath_orbit 18 13 none]
+G r c none [check_error ricemath_orbit_tests__echo_replay 35 13 18_4] [image ricemath_orbit 18 13 none]
+G r c none [check_value ricemath_orbit_tests__echo_replay 36 14 18_4] [col fixture_reader 30 13 none]
+G r c none [check_value ricemath_orbit_tests__echo_replay 36 14 18_4] [field fixture_reader 33 13 none]
+G r c none [check_value ricemath_orbit_tests__echo_replay 36 14 18_4] [parse fixture_reader 35 13 none]
+G r c none [run ricemath_orbit_tests__echo_replay 38 13 18_4] [read fixture_reader 25 13 none]
+G r c none [run ricemath_orbit_tests__echo_replay 38 13 18_4] [col fixture_reader 30 13 none]
+G r c none [run ricemath_orbit_tests__echo_replay 38 13 18_4] [field fixture_reader 33 13 none]
+G r c none [run ricemath_orbit_tests__echo_replay 38 13 18_4] [parse fixture_reader 35 13 none]
+G r c none [run ricemath_orbit_tests__echo_replay 38 13 18_4] [image ricemath_orbit 18 13 none]
+G r s error [outcomeIP ricemath_orbit_tests__echo_replay 19 9 18_4] [errorIP ricemath_orbit 24 9 none]
 G r c none [num ricemath_orbit_tests__echo_replay 31 13 18_4] [parse fixture_reader 35 13 none]
-G r c none [check_value ricemath_orbit_tests__echo_replay 49 14 18_4] [col fixture_reader 30 13 none]
-G r c none [check_value ricemath_orbit_tests__echo_replay 49 14 18_4] [field fixture_reader 33 13 none]
-G r c none [check_value ricemath_orbit_tests__echo_replay 49 14 18_4] [parse fixture_reader 35 13 none]
 G r c none [test_version ricemath_orbit_tests 24 14 none] [assert aunit__assertions 48 14 none]
 G r c none [test_error_texts ricemath_orbit_tests 30 14 none] [invalid_input_error ricemath_orbit 34 13 none]
 G r c none [test_error_texts ricemath_orbit_tests 30 14 none] [display ricemath_orbit 41 13 none]
@@ -642,19 +643,20 @@ G r c none [test_replay ricemath_orbit_tests 117 14 none] [parse fixture_reader 
 G r c none [test_replay ricemath_orbit_tests 117 14 none] [image ricemath_orbit 18 13 none]
 G r c none [test_replay ricemath_orbit_tests 117 14 none] [assert aunit__assertions 48 14 none]
 G r c none [test_helpers ricemath_orbit_tests 126 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_document ricemath_orbit_tests 153 14 none] [assert aunit__assertions 48 14 none]
 X 1 ada.ads
 16K9*Ada 20e8 65|1r6 2r6 3r6 4r6 21r10 69r15 72r7 72r33 73r7 74r7 75r7 76r7
-. 77r7 86r22 87r16 89r7
+. 77r7 86r22 87r16 89r7 156r15
 X 6 a-contai.ads
 22I9*Count_Type<integer>
 X 10 a-convec.ads
-91R9*Vector<14|43R9> 65|109r63[58|16[65|18]]
+91R9*Vector<14|43R9> 65|109r63[58|17[65|18]]
 175V13*Length{6|22I9} 65|60s33[52|17] 61s33[52|17]
-567V13*First_Element{long_float} 65|114s41[58|16[65|18]]
+567V13*First_Element{long_float} 65|114s41[58|17[65|18]]
 X 12 a-direct.ads
-76K13*Directories 524e20 65|1w10 21r14 89r11
+76K13*Directories 524e20 65|1w10 21r14 89r11 156r19
 147U14*Delete_File 65|89s23
-310V13*Exists{boolean} 65|21s26
+310V13*Exists{boolean} 65|21s26 156s31
 X 13 a-except.ads
 44K13*Exceptions 309e19 65|2w10 87r20
 84V13*Exception_Message{string} 65|87s31
@@ -677,15 +679,15 @@ X 41 ada_containers-aunit_lists.ads
 53R9*Cursor
 X 42 aunit.ads
 34K9*AUnit 48e10 64|1r6 4r26 6r52 65|5r6 5r28 24r39 30r43 45r37 54r42 66r39
-. 93r37 117r38 126r39 154r7 155r7 156r7 157r7 158r7 159r7 160r7 161r7 164r52
-. 167r14
-36P9*Message_String(string) 64|6r58 65|164r58
-44V13*Format{36P9} 65|167s20
+. 93r37 117r38 126r39 153r40 161r7 162r7 163r7 164r7 165r7 166r7 167r7 168r7
+. 169r7 172r52 175r14
+36P9*Message_String(string) 64|6r58 65|172r58
+44V13*Format{36P9} 65|175s20
 X 43 aunit-assertions.ads
 44K15*Assertions 155e21 65|5w12 5r34
 48U14*Assert 65|27s7 33s7 37s7 40s7 50s7 60s7 61s7 62s7 63s7 90s7 99s7 101s7
 . 103s7 105s7 122s7 123s7 132s7 133s7 134s7 135s7 136s7 137s7 138s7 139s7
-. 140s7 141s7 142s7 143s7 144s7 145s7 146s7 148s7 149s7
+. 140s7 141s7 142s7 143s7 144s7 145s7 146s7 148s7 149s7 156s7
 101U14*Init_Test
 104U14*Clear_Failures
 107V13*Has_Failures{boolean}
@@ -696,15 +698,16 @@ X 46 aunit-simple_test_cases.ads
 60U14*Tear_Down
 X 47 aunit-test_cases.ads
 39K15*Test_Cases 121e21 64|1w12 4r32 65|24r45 30r49 45r43 54r48 66r45 93r43
-. 117r44 126r45 154r13 155r13 156r13 157r13 158r13 159r13 160r13 161r13
+. 117r44 126r45 153r46 161r13 162r13 163r13 164r13 165r13 166r13 167r13 168r13
+. 169r13
 41H9*Test_Case<46|44R9> 119e14 64|4r43 65|24r56 30r60 45r54 54r59 66r56 93r54
-. 117r55 126r56
+. 117r55 126r56 153r57
 57U14*Set_Up_Case
 60U14*Tear_Down_Case
-63K12*Registration 74e20 65|154r24 155r24 156r24 157r24 158r24 159r24 160r24
-. 161r24
-65U17*Register_Routine 65|154s37 155s37 156s37 157s37 158s37 159s37 160s37
-. 161s37
+63K12*Registration 74e20 65|161r24 162r24 163r24 164r24 165r24 166r24 167r24
+. 168r24 169r24
+65U17*Register_Routine 65|161s37 162s37 163s37 164s37 165s37 166s37 167s37
+. 168s37 169s37
 91U14*Run<46|67p14>
 98U14*Run_Test<46|53p14>
 101V13*Routine_Name{42|36P9}<46|50p13>
@@ -718,15 +721,15 @@ X 52 fixture_reader.ads
 30V13*Col{natural} 65|62s30 63s30
 35V13*Parse{long_float} 65|98s27 100s27 102s27 104s27
 X 58 replay.ads
-14k9*Replay 38e11 65|7w6 18r31
-16K12*Real_Vectors[10|74] 65|109r50[18]
-18R9*Outcome 65|110r26[18]
-18b18*Ok{boolean} 65|114m15[18]
-20f24*Value{long_float} 65|114m27[18]
-28R9*Report 65|119r32[18]
-29i7*Rows{natural} 65|122r17[18]
-30i7*Failures{natural} 65|123r17[18]
-34V13*Run{28R9[65|18]} 65|120s21[18]
+15k9*Replay 42e11 65|7w6 18r31
+17K12*Real_Vectors[10|74] 65|109r50[18]
+19R9*Outcome 65|110r26[18]
+19b18*Ok{boolean} 65|114m15[18]
+21f24*Value{long_float} 65|114m27[18]
+29R9*Report 65|119r32[18]
+30i7*Rows{natural} 65|122r17[18]
+31i7*Failures{natural} 65|123r17[18]
+38V13*Run{29R9[65|18]} 65|120s21[18]
 X 60 ricemath_orbit.ads
 3K9*Ricemath_Orbit 44e19 65|8w6 9r6 10r6 14r31 15r30 16r23 17r25 27r15 34r10
 . 35r13 38r10 38r34 41r10 41r34
@@ -762,13 +765,14 @@ X 63 ricemath_orbit-types.ads
 10a7*R{7A9[65|14]} 65|50r17[14]
 10a10*V{7A9[65|15]} 65|50r40[15]
 X 64 ricemath_orbit_tests.ads
-3K9*Ricemath_Orbit_Tests 7l5 7e25 65|12b14 170l5 170t25
+3K9*Ricemath_Orbit_Tests 7l5 7e25 65|12b14 178l5 178t25
 4R9*Test_Case<47|41R9> 43|101p14 104p14 107p13 113p13 46|57p14 60p14 47|57p14
-. 60p14 91P14 98P14 101P13 64|4e69 5P25 5r52 6P24 6r34 65|152r52 164r34
-5U25*Register_Tests<47|54p14> 5=41 65|152b25 162l8 162t22
-5r41 T{4R9} 65|152b41 154m55 155m55 156m55 157m55 158m55 159m55 160m55 161m55
-6V24*Name{42|36P9}<46|47p13> 6>30 65|164b24 168l8 168t12
-6r30 T{4R9} 65|164b30 165r28
+. 60p14 91P14 98P14 101P13 64|4e69 5P25 5r52 6P24 6r34 65|159r52 172r34
+5U25*Register_Tests<47|54p14> 5=41 65|159b25 170l8 170t22
+5r41 T{4R9} 65|159b41 161m55 162m55 163m55 164m55 165m55 166m55 167m55 168m55
+. 169m55
+6V24*Name{42|36P9}<46|47p13> 6>30 65|172b24 176l8 176t12
+6r30 T{4R9} 65|172b30 173r28
 X 65 ricemath_orbit_tests.adb
 14K12 Float_Types[63|5] 47r20
 15K12 Long_Types[63|5] 48r20
@@ -776,47 +780,49 @@ X 65 ricemath_orbit_tests.adb
 . 139r21 140r21 141r21 142r21 143r15 143r48 144r15 145r15 145r27 145r53 145r65
 . 146r15 146r26 146r55 146r66 148r19 148r34
 17K12 Ops32[61|7] 132r51 149r15 149r28
-18K12 Echo_Replay[58|14] 109r38 110r14 119r20 120r9
+18K12 Echo_Replay[58|15] 109r38 110r14 119r20 120r9
 20V13 Fixture_Path{string} 20>27 57s67 58s67 120s26
 20a27 Name{string} 21r54 22r32 22r65
-24U14 Test_Version 24b14 24=28 28l8 28t20 154r58
+24U14 Test_Version 24b14 24=28 28l8 28t20 162r58
 24c28 T<47|41R9> 25r28
-30U14 Test_Error_Texts 30b14 30=32 43l8 43t24 155r58
+30U14 Test_Error_Texts 30b14 30=32 43l8 43t24 163r58
 30c32 T<47|41R9> 31r28
-45U14 Test_Types 45b14 45=26 52l8 52t18 156r58
+45U14 Test_Types 45b14 45=26 52l8 52t18 164r58
 45c26 T<47|41R9> 46r28
 47r7 F{63|9R9[14]} 50r15
 48r7 L{63|9R9[15]} 50r38
-54U14 Test_Row_Counts 54b14 54=31 64l8 64t23 157r58
+54U14 Test_Row_Counts 54b14 54=31 64l8 64t23 165r58
 54c31 T<47|41R9> 55r28
 57r7 F64{52|20R9} 60r24 62r35 63r35
 58r7 F32{52|20R9} 61r24
-66U14 Test_Bad_Row 66b14 66=28 91l8 91t20 158r58
+66U14 Test_Bad_Row 66b14 66=28 91l8 91t20 166r58
 66c28 T<47|41R9> 67r28
 68a7 Name{string} 72r55 80r76 89r36
 69p7 File{36|67P9} 72m27 72r27 73r29 74r29 75r29 76r29 77m26 77r26
 70b7 Named{boolean} 86m13 90r15
 80r13 Unused{52|20R9}
 85r15 E{13|53R9} 87r50
-93U14 Test_Parse 93b14 93=26 106l8 106t18 159r58
+93U14 Test_Parse 93b14 93=26 106l8 106t18 167r58
 93c26 T<47|41R9> 94r28
 95b7 P{boolean} 98m43 98r43 99r15 100m42 100r42 101r15 102m41 102r41 104m39
 . 104r39 105r19
 96f7 V{long_float} 98m7 99r26 100m7 101r26 101r62 102m7 103r27 104m7
-108V13 Echo{58|18R9[18]} 108b13 109>7 109>15 109>31 115l8 115t12 120r78
+108V13 Echo{58|19R9[18]} 108b13 109>7 109>15 109>31 115l8 115t12 120r78
 109a7 Option{string} 112r28
 109a15 Field{string} 112r36
-109r31 Args{10|91R9[58|16[65|18]]} 114r36
-117U14 Test_Replay 117b14 117=27 124l8 124t19 160r58
+109r31 Args{10|91R9[58|17[65|18]]} 114r36
+117U14 Test_Replay 117b14 117=27 124l8 124t19 168r58
 117c27 T<47|41R9> 118r28
-119r7 R{58|28R9[18]} 122r15 123r15
-126U14 Test_Helpers 126b14 126=28 150l8 150t20 161r58
+119r7 R{58|29R9[18]} 122r15 123r15
+126U14 Test_Helpers 126b14 126=28 150l8 150t20 169r58
 126c28 T<47|41R9> 127r28
 128f7 Tol{long_float} 130r25
 129V16 Near{boolean} 129>22 129>25 133s15 134s15 135s15 136s15 137s15 138s15
 . 139s15 140s15 141s15 142s15
 129f22 A{long_float} 130r15
 129f25 B{long_float} 130r19 130r42
+153U14 Test_Document 153b14 153=29 157l8 157t21 161r58
+153c29 T<47|41R9> 154r28
 X 66 system.ads
 67M9*Address
 X 88 s-memory.ads
