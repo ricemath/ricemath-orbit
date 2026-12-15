@@ -70,7 +70,8 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
         / O.Sqrt (C2);
       elsif Q.Short then Q.Y := X;
       else Q.Y := Q.Y0 + B * Psi
-        * Take (Q.C, S.Stumpff_C2 (Psi / 4.0)) / 4.0; end if;
+        * Take (Q.C, S.Stumpff_C2 (Psi / 4.0)) / 4.0;
+      end if;
       Q.Y := Take (Q.C, Value (Q.Y));
       if Q.Y < 0.0 and then not Q.Multi then return -Q.Tof; end if;
       Chi := O.Sqrt (Q.Y / C2);
@@ -93,7 +94,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       Chi : constant Real := O.Sqrt (Q.Y / C2);
       pragma Unreferenced (Residual);
    begin return Take (Q.C, Value (Chi * Chi * Chi * (D3 + 3.0 * 0.5 * C3
-     * (Dy / Q.Y - D2 / C2)) + Q.A * Dy / (2.0 * O.Sqrt (Q.Y)))); 
+     * (Dy / Q.Y - D2 / C2)) + Q.A * Dy / (2.0 * O.Sqrt (Q.Y))));
    end Slope;
    --  Bisection serves both the minimum and each monotone multi root.
    procedure Bisect
@@ -253,7 +254,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       Acute, Half_Cos, Perimeter : Real;
    begin
       if not Q.C.Ok then return Q;
-         end if;
+      end if;
       Acute := O.Atan2 (Q.Cr_Norm, abs Q.Product) * 0.5;
       Half_Cos := (if Q.Product < 0.0 then O.Sin (Acute) else O.Cos (Acute));
       Q.Chord := Take (Q.C, Value (V.Norm (V.Sub (R2, R1))));
