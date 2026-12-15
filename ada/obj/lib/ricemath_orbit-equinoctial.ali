@@ -1,0 +1,337 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_orbit.equinoctial%b  ricemath_orbit-equinoctial.adb  b522178b NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+W ricemath_orbit.float_ops%s  ricemath_orbit-float_ops.adb  ricemath_orbit-float_ops.ali
+Z ricemath_orbit.types%s  ricemath_orbit-types.ads  ricemath_orbit-types.ali
+W ricemath_orbit.vector%s  ricemath_orbit-vector.adb  ricemath_orbit-vector.ali
+
+U ricemath_orbit.equinoctial%s  ricemath_orbit-equinoctial.ads  75a0d599 BN EE NE OO PK GE
+W ada%s			ada.ads			ada.ali
+Z ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+W ricemath_orbit.anomaly%s  ricemath_orbit-anomaly.adb  ricemath_orbit-anomaly.ali
+W ricemath_orbit.classical%s  ricemath_orbit-classical.adb  ricemath_orbit-classical.ali
+Z ricemath_orbit.float_ops%s  ricemath_orbit-float_ops.adb  ricemath_orbit-float_ops.ali
+W ricemath_orbit.kepler%s  ricemath_orbit-kepler.adb  ricemath_orbit-kepler.ali
+W ricemath_orbit.types%s  ricemath_orbit-types.ads  ricemath_orbit-types.ali
+Z ricemath_orbit.vector%s  ricemath_orbit-vector.adb  ricemath_orbit-vector.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_orbit.ads	20261215055635 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-anomaly.ads  20261215055635 4f78c78a ricemath_orbit.anomaly%s
+D ricemath_orbit-anomaly.adb  20261215055635 1188788d ricemath_orbit.anomaly%b
+D ricemath_orbit-classical.ads  20261215055635 570dd3cf ricemath_orbit.classical%s
+D ricemath_orbit-classical.adb  20261215055635 bcfca352 ricemath_orbit.classical%b
+D ricemath_orbit-equinoctial.ads  20261215061400 8db18ae4 ricemath_orbit.equinoctial%s
+D ricemath_orbit-equinoctial.adb  20261215055635 d6dc4e89 ricemath_orbit.equinoctial%b
+D ricemath_orbit-float_ops.ads  20261215055635 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215060427 bce265d4 ricemath_orbit.float_ops%b
+D ricemath_orbit-kepler.ads  20261215055635 2efd7d87 ricemath_orbit.kepler%s
+D ricemath_orbit-kepler.adb  20261215055635 1775d448 ricemath_orbit.kepler%b
+D ricemath_orbit-types.ads  20261215055635 c1d45d1d ricemath_orbit.types%s
+D ricemath_orbit-vector.ads  20261215055635 b21762f8 ricemath_orbit.vector%s
+D ricemath_orbit-vector.adb  20261215055635 0af7e722 ricemath_orbit.vector%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [equinoctial ricemath_orbit 8 24 none]
+X 1 ada.ads
+16K9*Ada 20e8 18|1r6 6r35 7r51
+X 2 a-numeri.ads
+16K13*Numerics 35e17 18|1w10 6r39 7r55
+21N4*Pi 18|6r48 7r64
+X 12 ricemath_orbit.ads
+3K9*Ricemath_Orbit 44e19 17|2r6 2r30 3r6 3r32 6r27 7r26 8r9 10r21 11r21 68r5
+. 18|1r20 1r46 2r14 3r21 4r21 214r5
+24R9*Error 32e14 17|17r30 18|15r30
+34V13*Invalid_Input_Error{24R9} 18|10s17 13s17 72s25 76s25 79s25 110s25 116s25
+. 152s25
+36V13*No_Value_Error{24R9} 18|16s7 54s25 85s25 90s25
+38V13*No_Convergence_Error{24R9} 18|197s22
+X 13 ricemath_orbit-anomaly.ads
+6k24*Anomaly 51e27 17|2w21 7r41
+8R9 Result 17|9r24[7]
+8b17 Ok{boolean} 18|18r34[17|7] 49r12[17|7] 50r16[17|7] 82r16[17|7] 108r16[17|7]
+. 120r12[17|7] 121r12[17|7] 122r16[17|7] 133r16[17|7] 148r12[17|7] 149r16[17|7]
+. 156r20[17|7] 164r16[17|7] 178r16[17|7] 207r18[17|7] 212r21[17|7]
+10*24 Value{17|5F9} 18|166r12[17|7] 167r29[17|7] 167r47[17|7] 180r12[17|7]
+. 181r23[17|7] 181r47[17|7] 211r40[17|7] 212r45[17|7]
+11r24 Err{12|24R9} 18|50r41[17|7] 82r41[17|7] 108r41[17|7] 122r41[17|7] 133r41[17|7]
+. 149r41[17|7] 156r53[17|7]
+15V13 True_From_Eccentric{8R9[17|7]} 18|211s15[17|7]
+X 15 ricemath_orbit-classical.ads
+14k24*Classical 95e29 17|3w21 11r36
+28R9 State_Result 17|12r30[11]
+35R9 Classical_Result 17|13r34[11]
+X 17 ricemath_orbit-equinoctial.ads
+5F9 Real 6r49 7r50 10r44 11r47 26r39 32r30 53r30 60r30 65r30 18|3r47 4r44
+. 5r47 7r19 7r27 8r40 11r42 27r28 28r26 33r23 33r36 34r24 35r20 38r30 38r43
+. 39r24 40r31 40r49 43r39 46r19 66r30 68r37 106r15 131r24 143r33 143r62 146r11
+. 158r62 162r29 173r30 176r70 200r62 204r15
+6K17 Ty[23|5] 11r53 16r31 26r18 32r15 40r18 47r18 18|4r50 17r33 24r26 27r51
+. 43r18 45r11 47r30 66r15 69r28 103r18 104r11 129r18
+7K17 A[13|6] 9r22 11r60 18|211r13
+8k24*Equinoctial 12|3k9 17|5z9 6z17 7z17 68l20 68e31 18|2b29 214l20 214t31
+9R12*Result{13|8R9[7]} 53r43 60r43 65r43 18|8r53 11r55 17r56 44r11 67r11
+. 105r11 130r20 144r9 145r11 159r9 160r20 173r43 174r20 201r9 202r22 205r12
+10K12*K[21|6] 11r57
+11K12*C[15|14] 12r28 13r32
+12R12*State_Result{15|28R9[11]} 26r52 18|43r52
+13R12*Classical_Result{15|35R9[11]} 47r41 18|129r41
+14R9*Equinoctial_Result 14d29 19e14 32r43 40r39 18|24r49 66r43 103r39
+14b29 Ok{boolean} 15r12
+16r23 Value{23|17R9[6]}
+17r24 Err{12|24R9}
+25V13*Equinoctial_To_State{12R12} 26>7 26>34 18|42b13 64l8 64t28
+26r7 Elements{23|17R9[6]} 18|43b7 44r37 45r34
+26*34 Mu{5F9} 18|43b34 49r41 59r31
+31V13*State_To_Equinoctial{14R9} 32>7 32>25 18|65b13 101l8 101t28
+32r7 State{23|9R9[6]} 18|66b7 71r28 74r21 78r28 83r22 83r31 95r48 96r39 97r32
+. 97r55
+32*25 Mu{5F9} 18|66b25 81r28 95r35 99r34
+39V13*Classical_To_Equinoctial{14R9} 40>7 18|102b13 127l8 127t32
+40r7 Elements{23|13R9[6]} 18|103b7 104r32
+46V13*Equinoctial_To_Classical{13R12} 47>7 18|128b13 142l8 142t32
+47r7 Elements{23|17R9[6]} 18|129b7 130r46 134r21 134r33 136r21 136r33 138r33
+. 138r45 139r48 139r60 140r22 141r53
+52V13*Mean_Longitude_From_True{9R12} 53>7 53>10 53>13 18|158b13 171l8 171t32
+53*7 F{5F9} 18|158b39 160r43 169r44 169r62 170r35
+53*10 G{5F9} 18|158b42 160r46 169r35 169r71 170r55
+53*13 True_Longitude{5F9} 18|158b45 161r9 165r18
+59V13*Eccentric_Longitude_From_Mean{9R12} 60>7 60>10 60>13 18|172b13 199l8
+. 199t37 202s32
+60*7 F{5F9} 18|173b7 174r43 184r37 188r30
+60*10 G{5F9} 18|173b10 174r46 184r45 188r38
+60*13 Mean_Longitude{5F9} 18|173b13 175r9 179r21
+64V13*True_Longitude_From_Mean{9R12} 65>7 65>10 65>13 18|200b13 213l8 213t32
+65*7 F{5F9} 18|200b39 202r63 208r21 210r25
+65*10 G{5F9} 18|200b42 202r66 208r24 210r22
+65*13 Mean_Longitude{5F9} 18|200b45 203r9
+X 18 ricemath_orbit-equinoctial.adb
+3K12 O[19|7] 9r10 12r10 19r17 20r17 21r17 22r17 25r64 34r32 34r41 34r52 39r32
+. 39r41 39r52 51r13 51r32 59r23 61r39 62r39 71r39 78r39 97r16 109r15 113r15
+. 123r12 124r35 124r53 125r28 125r48 134r12 135r14 136r12 138r24 139r39 140r43
+. 150r12 151r15 167r12 168r13 168r30 169r26 170r39 170r59 183r15 183r33 190r31
+. 208r12 210r13
+4K12 V[24|9] 30r15 31r15 58r14 58r32 58r39 58r59 59r14 59r42 59r49 60r30
+. 74r13 83r13 83r47 95r13 95r20 95r39 96r20 97r25 97r48 99r38 99r56
+5A9 Reals(17|5F9)<integer> 25r24
+6f4 Pi_64{long_float} 40r37 40r55 114r44
+7*4 Tau{17|5F9} 35r57 36r26 98r41 100r39
+8V13 Finite{17|9R12} 8>21 8>36 19s40 20s40 21s40 22s40 23s12 119s12 120s25
+. 121s25 145s21 148s25 155s12
+8a21 Name{string} 10r38
+8*36 X{17|5F9} 9r23
+11V13 Positive{17|9R12} 11>23 11>38 18s14 18s42 49s25 81s12 105s21
+11a23 Name{string} 14r13
+11*38 X{17|5F9} 12r23 12r35
+15V13 Nonfinite{12|24R9} 26s35 63s52 135s50
+17V13 Check_Elements{17|9R12} 17>29 44s21 130s30
+17r29 E{23|17R9[17|6]} 18r29 18r57 19r30 19r53 20r30 20r53 21r30 21r53 22r30
+. 22r53 23r25
+24V13 Checked{17|14R9} 24>22 99s14 124s14
+24r22 E{23|17R9[17|6]} 25r31 25r36 25r41 25r46 25r51 25r56 26r19
+25*19 X{17|5F9} 25r77
+27U14 Frame 27b14 27>21 27>24 27<34 27<40 32l8 32t13 57s7 94s7
+27*21 H{17|5F9} 28r47 28r51 30r48 30r52 30r61 31r40 31r61 31r65 31r74
+27*24 K{17|5F9} 28r55 28r59 30r40 30r44 30r65 30r75 31r44 31r53 31r57
+27a34 Fhat{23|7A9[17|6]} 30m7
+27a40 Ghat{23|7A9[17|6]} 31m7
+28*7 Inverse{17|5F9} 30r24 31r24
+33V13 Wrap{17|5F9} 33b13 33>19 37l8 37t12 138s18 141s22 165s12 170s21 179s15
+. 185s47 191s27 212s36
+33*19 X{17|5F9} 34r48 34r59
+34*7 Angle{17|5F9} 35r32 35r49 35r66
+35*7 B{17|5F9} 36r21 36r48
+38V13 Wrap_Signed{17|5F9} 38b13 38>26 41l8 41t19 141s40
+38*26 X{17|5F9} 39r48 39r59
+39*7 Angle{17|5F9} 40r21 40r67
+44r7 C{17|9R12} 49r10 49m20 50r14 50r39
+45r7 E=45:34{23|17R9[17|6]} 51r20 51r39 52r18 52r29 57r14 57r19 58r23 59r36
+. 59r60 60r39
+46*7 Cl{17|5F9} 51m7 52r24 58r48 60r45
+46*11 Sl{17|5F9} 51m26 52r35 58r68 59r66
+46*15 W{17|5F9} 52m7 53r10 58r29
+47a7 Fhat{23|7A9[17|6]} 57m24 58r52 59r71
+47a13 Ghat{23|7A9[17|6]} 57m30 58r72 60r49
+47a19 Pos{23|7A9[17|6]} 58m7 61r32 63r28
+47a24 Vel{23|7A9[17|6]} 59m7 62r32 63r33
+61*27 X{17|5F9} 61r52
+62*27 X{17|5F9} 62r52
+67r7 C{17|9R12} 81m7 82r14 82r39
+68*7 Rn{17|5F9} 74m7 75r10 96r35
+68*11 Hn{17|5F9} 83m41 84r10 87r37 88r59 99r24 99r29
+68*15 Den{17|5F9} 87m7 89r10 93r22 93r41
+68*20 H{17|5F9} 93m7 94r14 100r24
+68*23 K{17|5F9} 93m27 94r17 100r27
+68*26 Angle{17|5F9} 97m7 98r16 98r33 98r50
+68*33 L{17|5F9} 98m7 100r34 100r61
+69a7 Hv{23|7A9[17|6]} 83m7 83r55 87r18 87r42 88r21 88r30 88r39 88r48 88r64
+. 93r13 93r32 95r57
+69a11 Fhat{23|7A9[17|6]} 94m20 97r64 99r49
+69a17 Ghat{23|7A9[17|6]} 94m26 97r41 99r67
+69a23 Ev{23|7A9[17|6]} 95m7 99r45 99r63
+71*23 X{17|5F9} 71r52
+78*23 X{17|5F9} 78r52
+104r7 E=104:32{23|13R9[17|6]} 105r36 109r28 109r42 113r28 113r42 114r36 119r28
+. 120r41 121r39 123r19 123r37 123r46 124r24 124r29 124r47 125r35 125r55 126r24
+. 126r33 126r42
+105r7 C{17|9R12} 108r14 108r39 119m7 120r10 120m20 121r10 121m20 122r14 122r39
+106*7 T{17|5F9} 123m7 125r24 125r44
+106*10 Lp{17|5F9} 123m31 124r42 124r60
+130r7 C{17|9R12} 133r14 133r39
+131*7 E{17|5F9} 134m7 135r27 139r17 140r34
+131*10 T{17|5F9} 136m7 137r19 140r51
+131*13 Raan{17|5F9} 137m7 140r55 141r33
+131*19 Lp{17|5F9} 139m7 141r28 141r66
+143V13 Longitude_E{17|9R12} 143b13 143>26 143>29 143>39 143>54 157l8 157t19
+. 160s30 174s30
+143*26 F{17|5F9} 145r34 150r21
+143*29 G{17|5F9} 148r38 150r24
+143a39 Name{string} 155r20
+143*54 Angle{17|5F9} 155r26
+145r7 C{17|9R12} 148r10 148m20 149r14 149r39 155m7 156r18 156r51
+146*7 E{17|5F9} 150m7 151r28 151r40 151r58 156r35
+160r7 E{17|9R12} 164r14 164r31 166r10 167r27 167r45
+162*7 L{17|5F9} 165m7 166r43 168r20 168r37 169r16
+162*10 S{17|5F9} 167m7 169r58
+162*13 Sl{17|5F9} 168m7 169r48 169r75
+162*17 Cl{17|5F9} 168m24 169r39 169r66
+162*21 Big_F{17|5F9} 169m7 170r27 170r46 170r66
+174r7 E{17|9R12} 178r14 178r31 180r10 181r21 181r45
+176*7 Mean{17|5F9} 179m7 180r43 181r14 181r38 181r61 184r29
+176*13 Low{17|5F9} 181m7 187m33 194r28 195r23 195r37
+176*18 High{17|5F9} 181m30 187m50 194r48 195r30
+176*24 Ecc{17|5F9} 181m54 183r22 183r40 184r23 185r53 187r40 187r58 190r47
+. 191r33 193r18 194m10
+176*29 S{17|5F9} 183m10 184r41 188r42
+176*32 C{17|5F9} 183m28 184r49 188r34
+176*35 Residual{17|5F9} 184m10 185r13 187r13 189r18
+176*45 Derivative{17|5F9} 188m10 189r29
+176*57 Step{17|5F9} 189m10 190r17 193r24
+176*63 Next{17|5F9} 193m10 194r21 194r41 194r58
+182i11 Iteration{integer}
+202r7 Ecc{17|9R12} 207r14 207r33 209r30 211r36
+204*7 E{17|5F9} 208m7 209r10 211r52
+204*10 Lp{17|5F9} 210m7 211r48 212r53
+205r7 Nu{17|9R12} 211m7 212r18 212r42 212r63
+X 19 ricemath_orbit-float_ops.ads
+7k24*Float_Ops 18|1w35 3r36 19|46e29
+9V13 Epsilon{17|5F9} 18|190s33[3]
+15V13 Is_Finite{boolean} 18|9s12[3] 12s12[3] 19s19[3] 20s19[3] 21s19[3] 22s19[3]
+. 25s66[3] 61s41[3] 62s41[3] 71s41[3] 78s41[3] 109s17[3] 113s17[3] 135s16[3]
+. 151s17[3]
+26V13 Sqrt{17|5F9} 18|59s25[3] 167s14[3]
+28V13 Hypot{17|5F9} 18|134s14[3] 136s14[3] 150s14[3] 208s14[3]
+33V13 Sin{17|5F9} 18|34s43[3] 39s43[3] 51s34[3] 124s55[3] 125s50[3] 168s15[3]
+. 170s41[3] 183s17[3]
+34V13 Cos{17|5F9} 18|34s54[3] 39s54[3] 51s15[3] 124s37[3] 125s30[3] 168s32[3]
+. 170s61[3] 183s35[3]
+35V13 Tan{17|5F9} 18|123s14[3]
+38V13 Atan{17|5F9} 18|140s45[3]
+39V13 Atan2{17|5F9} 18|34s34[3] 39s34[3] 97s18[3] 138s26[3] 139s41[3] 169s28[3]
+. 210s15[3]
+X 21 ricemath_orbit-kepler.ads
+6k24*Kepler 17|3w47 10r36 21|58e26
+X 23 ricemath_orbit-types.ads
+5k24*Types 17|2w45 6r42 23|39e25
+7A9 Vector(17|5F9)<integer> 18|27r54[17|6] 47r33[17|6] 69r31[17|6]
+9R9 State 17|32r18[6] 18|66r18[17|6]
+10a7 R{7A9[17|6]} 18|71r34[17|6] 74r27[17|6] 83r28[17|6] 96r45[17|6] 97r38[17|6]
+. 97r61[17|6]
+10a10 V{7A9[17|6]} 18|78r34[17|6] 83r37[17|6] 95r54[17|6]
+13R9 Classical 17|40r21[6] 18|103r21[17|6] 104r14[17|6]
+14*7 P{17|5F9} 18|105r38[17|6] 124r26[17|6]
+14*10 E{17|5F9} 18|109r30[17|6] 109r44[17|6] 124r31[17|6] 124r49[17|6]
+14*13 I{17|5F9} 18|113r30[17|6] 113r44[17|6] 114r38[17|6] 123r21[17|6]
+14*16 Raan{17|5F9} 18|119r30[17|6] 123r48[17|6] 125r37[17|6] 125r57[17|6]
+. 126r26[17|6]
+14*22 Argp{17|5F9} 18|120r43[17|6] 123r39[17|6] 126r35[17|6]
+14*28 Nu{17|5F9} 18|121r41[17|6] 126r44[17|6]
+17R9 Equinoctial 17|16r34[6] 26r21[6] 47r21[6] 18|17r36[17|6] 24r29[17|6]
+. 43r21[17|6] 45r14[17|6] 129r21[17|6]
+18*7 P{17|5F9} 18|18r31[17|6] 18r59[17|6] 25r33[17|6] 58r25[17|6] 59r38[17|6]
+. 140r31[17|6]
+18*10 F{17|5F9} 18|19r32[17|6] 19r55[17|6] 25r38[17|6] 52r20[17|6] 60r41[17|6]
+. 134r30[17|6] 139r69[17|6]
+18*13 G{17|5F9} 18|20r32[17|6] 20r55[17|6] 25r43[17|6] 52r31[17|6] 59r62[17|6]
+. 134r42[17|6] 139r57[17|6]
+18*16 H{17|5F9} 18|21r32[17|6] 21r55[17|6] 25r48[17|6] 57r16[17|6] 136r30[17|6]
+. 138r54[17|6]
+18*19 K{17|5F9} 18|22r32[17|6] 22r55[17|6] 25r53[17|6] 57r21[17|6] 136r42[17|6]
+. 138r42[17|6]
+18*22 L{17|5F9} 18|23r27[17|6] 25r58[17|6] 51r22[17|6] 51r41[17|6] 141r62[17|6]
+X 24 ricemath_orbit-vector.ads
+9k24*Vector 18|1w61 4r36 24|34e26
+11A12 Vec{23|7A9[17|6]}<integer>
+13V13 Add{11A12[18|4]} 18|58s34[4] 59s44[4]
+17V13 Sub{11A12[18|4]} 18|95s15[4]
+20V13 Scale{11A12[18|4]} 18|30s17[4] 31s17[4] 58s16[4] 58s41[4] 58s61[4]
+. 59s16[4] 59s51[4] 60s32[4] 95s22[4] 96s22[4]
+23V13 Dot{17|5F9} 18|97s27[4] 97s50[4] 99s40[4] 99s58[4]
+26V13 Cross{11A12[18|4]} 18|83s15[4] 95s41[4]
+29V13 Norm{17|5F9} 18|74s15[4] 83s49[4]
+

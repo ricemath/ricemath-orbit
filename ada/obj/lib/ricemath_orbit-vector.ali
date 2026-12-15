@@ -1,0 +1,120 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_orbit.vector%b  ricemath_orbit-vector.adb  60069367 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+W ricemath_orbit.float_ops%s  ricemath_orbit-float_ops.adb  ricemath_orbit-float_ops.ali
+
+U ricemath_orbit.vector%s  ricemath_orbit-vector.ads  7c8e5447 BN EE NE OO PK GE
+W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+W ricemath_orbit.types%s  ricemath_orbit-types.ads  ricemath_orbit-types.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_orbit.ads	20261215055635 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-float_ops.ads  20261215055635 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215060427 bce265d4 ricemath_orbit.float_ops%b
+D ricemath_orbit-types.ads  20261215055635 c1d45d1d ricemath_orbit.types%s
+D ricemath_orbit-vector.ads  20261215055635 b21762f8 ricemath_orbit.vector%s
+D ricemath_orbit-vector.adb  20261215055635 0af7e722 ricemath_orbit.vector%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [vector ricemath_orbit 9 24 none]
+X 12 ricemath_orbit.ads
+3K9*Ricemath_Orbit 44e19 16|4r6 8r27 9r9 34r5 17|1r6 3r14 5r23 44r5
+X 13 ricemath_orbit-float_ops.ads
+7k24*Float_Ops 46e29 17|1w21 5r38
+12V13 NaN{16|7F9} 17|33s21[5]
+15V13 Is_Finite{boolean} 17|35s34[5]
+16V13 Is_NaN{boolean} 17|30s14[5] 30s41[5] 31s21[5]
+20V13 F_Max{16|7F9} 17|26s13[5] 26s24[5]
+22V13 Abs_Of{16|7F9} 17|26s35[5] 26s55[5] 27s24[5]
+26V13 Sqrt{16|7F9} 17|41s22[5]
+X 15 ricemath_orbit-types.ads
+5k24*Types 39e25 16|4w21 8r42
+7A9 Vector(16|7F9)<integer> 16|11r22[8]
+X 16 ricemath_orbit-vector.ads
+7F9 Real 8r49 20r24 23r37 29r35 17|5r49 13r24 16r37 24r35 25r20 28r17
+8K17 Ty[15|5] 11r19
+9k24*Vector 12|3k9 16|7z9 8z17 34l20 34e26 17|3b29 44l20 44t26
+11A12*Vec{15|7A9[8]}<integer> 13r25 13r37 17r25 17r37 20r34 20r46 23r25 26r27
+. 26r39 29r23 17|7r25 7r37 10r25 10r37 13r34 13r46 16r25 19r27 19r39 24r23
+13V13*Add{11A12} 13>18 13>21 17|7b13
+13a18 A{11A12} 17|8r8 8r23 8r38
+13a21 B{11A12} 17|8r16 8r31 8r46
+17V13*Sub{11A12} 17>18 17>21 17|10b13
+17a18 A{11A12} 17|11r8 11r23 11r38
+17a21 B{11A12} 17|11r16 11r31 11r46
+20V13*Scale{11A12} 20>20 20>30 17|13b13
+20*20 S{7F9} 17|14r8 14r19 14r30
+20a30 A{11A12} 17|14r12 14r23 14r34
+23V13*Dot{7F9} 23>18 23>21 17|16b13
+23a18 A{11A12} 17|17r7 17r23 17r39
+23a21 B{11A12} 17|17r15 17r31 17r47
+26V13*Cross{11A12} 26>20 26>23 17|19b13
+26a20 A{11A12} 17|20r8 20r24 21r8 21r24 22r8 22r24
+26a23 B{11A12} 17|20r16 20r32 21r16 21r32 22r16 22r32
+29V13*Norm{7F9} 29>19 17|24b13 42l8 42t12
+29a19 A{11A12} 17|24b19 26r43 26r63 27r32 30r22 30r49 31r29 38r12 39r12 40r12
+X 17 ricemath_orbit-vector.adb
+5K12 Ops[13|7] 26r9 26r20 26r31 26r51 27r20 30r10 30r37 31r17 33r17 35r30
+. 41r18
+25*7 M{16|7F9} 35r10 35r45 36r17 38r20 39r20 40r20 41r14
+28*7 X{16|7F9} 38m7 41r28 41r32
+28*10 Y{16|7F9} 39m7 41r36 41r40
+28*13 Z{16|7F9} 40m7 41r44 41r48
+
