@@ -9,11 +9,13 @@ package Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    type Lambert_Result (Ok : Boolean := True) is record
       case Ok is when True => Value : Ty.Lambert;
          when False => Err : Error;
-      end case; end record;
+      end case;
+   end record;
    type Minimum_Result (Ok : Boolean := True) is record
       case Ok is when True => Axis, Time : Real := 0.0;
          when False => Err : Error;
-      end case; end record;
+      end case;
+   end record;
    --  t=(chi^3 c3+A sqrt(y))/sqrt(mu), v1=(r2-f r1)/g, v2=(gdot r2-r1)/g.
    --  Positions: L; tof: t; mu: L^3/t^2; velocities: L/t. Direction sets h_z.
    --  Errors in order: Invalid_Input r1, r2, tof, mu; No_Value for collinear
