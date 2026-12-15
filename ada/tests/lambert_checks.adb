@@ -196,8 +196,37 @@ package body Lambert_Checks is
          end loop;
       end loop;
    end Integration;
+   --  Given invalid inputs, when any branch runs, then the first invalid
+   --  argument wins, before geometry and iteration errors.
+   procedure Domains is
+      A : constant Ty.Vector := [1.0, 0.0, 0.0]; B : constant Ty.Vector := [0.0, 1.0, 0.0];
+      Z : L.Lambert_Result;
+      procedure Invalid (X : L.Lambert_Result; Name : String) is
+      begin
+         Assert (not X.Ok and then X.Err.Kind = Invalid_Input and then Image (X.Err.Name) = Name, "input order " & Name);
+      end Invalid;
+   begin
+      for N in L.Revolution_Count range 0 .. 3 loop
+         for Right in Boolean loop
+            for Bad of Reals'[0.0, -1.0, O.NaN, O.Infinity] loop
+               Invalid (L.Lambert_Multi (A, B, Bad, 1.0, Ty.Prograde, N, Right), "tof");
+               Invalid (L.Lambert_Multi (A, B, 1.0, Bad, Ty.Prograde, N, Right), "mu");
+            end loop;
+            for Bad of Reals'[0.0, O.NaN, O.Infinity] loop
+               Invalid (L.Lambert_Multi ([Bad, 0.0, 0.0], [Bad, 0.0, 0.0], 0.0, 0.0, Ty.Prograde, N, Right), "r1");
+               Invalid (L.Lambert_Multi (A, [Bad, 0.0, 0.0], 0.0, 0.0, Ty.Prograde, N, Right), "r2");
+            end loop;
+            Z := L.Lambert_Multi (A, A, 1.0, 1.0, Ty.Prograde, N, Right);
+            Assert (not Z.Ok and then Z.Err.Kind = No_Value, "collinear");
+         end loop;
+      end loop;
+      if Real'Digits <= 6 then
+         Z := L.Lambert_Multi (A, B, 1.0, 1.0, Ty.Prograde, L.Revolution_Count'Last, False);
+         Assert (not Z.Ok and then Z.Err.Kind = No_Value, "unrepresentable revolutions");
+      end if;
+   end Domains;
    procedure Run (Root : String) is
    begin
-      Fixtures (Root); Properties; Integration;
+      Fixtures (Root); Properties; Integration; Domains;
    end Run;
 end Lambert_Checks;
