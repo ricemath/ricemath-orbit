@@ -2,7 +2,7 @@ with Ada.Numerics;
 with Ricemath_Orbit.Float_Ops, Ricemath_Orbit.Vector;
 package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
    package O is new Ricemath_Orbit.Float_Ops (Real);
-   package V is new Ricemath_Orbit.Vector (Real, Ty);
+   package V is new Ricemath_Orbit.Vector (Real, Ty); subtype Vec is Ty.Vector;
    use type Ty.Direction; use type Revolution_Count;
    Pi64 : constant Long_Float := Ada.Numerics.Pi;
    Tau64 : constant Long_Float := 2.0 * Ada.Numerics.Pi;
@@ -16,18 +16,17 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       if C.Ok and then not X.Ok then C := X; end if;
       return (if C.Ok then X.Value else 0.0);
    end Take;
-   type Context is record
+   type Data is record
       C : Result := (True, 0.0);
-      N1, N2, Cr_Norm, Product, Half_Cos, A, Y0, Radii, Sqrt_Mu, Tof, Y,
-        Semiperimeter, Difference, Chord : Real := 0.0;
-      Cr : Ty.Vector := [others => 0.0];
+      N1, N2, Cn, Product, Hc, A, Y0, Radii, Sqrt_Mu, Tof, Y,
+        Sp, Df, Chord, C2, C3 : Real := 0.0;
+      Cr : Vec := [others => 0.0];
       Short, Multi : Boolean := False;
    end record;
    function Endpoints
-     (R1, R2 : Ty.Vector; Tof, Mu : Real; D : Ty.Direction) return Context
+     (R1, R2 : Vec; Tof, Mu : Real; D : Ty.Direction) return Data
    is
-      Q : Context;
-      type Vectors is array (1 .. 2) of Ty.Vector;
+      Q : Data; type Vectors is array (1 .. 2) of Vec;
       type Scalars is array (1 .. 2) of Real;
    begin
       for I in 1 .. 2 loop
@@ -48,23 +47,24 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       end loop;
       Q.N1 := Take (Q.C, Value (V.Norm (R1)));
       Q.N2 := Take (Q.C, Value (V.Norm (R2))); Q.Cr := V.Cross (R1, R2);
-      Q.Cr_Norm := Take (Q.C, Value (V.Norm (Q.Cr)));
-      if Q.C.Ok and then Q.Cr_Norm = 0.0 then Q.C := (False,
+      Q.Cn := Take (Q.C, Value (V.Norm (Q.Cr)));
+      if Q.C.Ok and then Q.Cn = 0.0 then Q.C := (False,
         No_Value_Error ("collinear positions do not fix a transfer plane"));
       end if;
       Q.Product := Take (Q.C, Value (V.Dot (R1, R2)));
       Q.Short := (Q.Cr (3) >= 0.0) = (D = Ty.Prograde); return Q;
    end Endpoints;
-   function Psi_Of (Q : Context; X : Real) return Real is
+   function Psi_Of (Q : Data; X : Real) return Real is
       H : constant Real := (if Q.Short then O.Asinh (O.Sqrt
         (O.F_Max (Q.Y0 - X, 0.0) / (2.0 * O.Sqrt (2.0) * Q.A))) else 0.0);
    begin return (if Q.Short then -16.0 * H * H else X); end Psi_Of;
-   function Sample (Q : in out Context; X : Real) return Real is
+   function Sample
+     (Q : in out Data; X : Real; Derivative : Boolean := False) return Real is
       Psi : constant Real := Psi_Of (Q, X);
       C2 : constant Real := Take (Q.C, S.Stumpff_C2 (Psi));
       C3 : constant Real := Take (Q.C, S.Stumpff_C3 (Psi));
       B : constant Real := O.Sqrt (2.0) * Q.A;
-      Chi, Time, H, C, Root : Real;
+      Chi, Time, H, C, Root, D2, D3, Dy : Real;
    begin
       if Q.Multi then Q.Y := Q.Radii + Q.A * (Psi * C3 - 1.0)
         / O.Sqrt (C2);
@@ -75,6 +75,14 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       Q.Y := Take (Q.C, Value (Q.Y));
       if Q.Y < 0.0 and then not Q.Multi then return -Q.Tof; end if;
       Chi := O.Sqrt (Q.Y / C2);
+      if Derivative then
+         D2 := (1.0 - Psi * C3 - 2.0 * C2) / (2.0 * Psi);
+         D3 := (C2 - 3.0 * C3) / (2.0 * Psi); Dy := Q.A * O.Sqrt (C2) / 4.0;
+         Time := Chi * Chi * Chi * C3 + Q.A * O.Sqrt (Q.Y);
+         Time := Take (Q.C, Value (Time / Q.Sqrt_Mu - Q.Tof));
+         return Take (Q.C, Value (Chi * Chi * Chi * (D3 + 3.0 * 0.5 * C3
+           * (Dy / Q.Y - D2 / C2)) + Q.A * Dy / (2.0 * O.Sqrt (Q.Y))));
+      end if;
       if not Q.Multi and then Psi < -1.0 and then Q.A < 0.0 then
          Root := O.Sqrt (-Psi); H := O.Sinh (Root * 0.5);
          C := O.Cosh (Root * 0.5);
@@ -84,21 +92,9 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       end if;
       return Take (Q.C, Value (Time / Q.Sqrt_Mu - Q.Tof));
    end Sample;
-   function Slope (Q : in out Context; Psi : Real) return Real is
-      C2 : constant Real := Take (Q.C, S.Stumpff_C2 (Psi));
-      C3 : constant Real := Take (Q.C, S.Stumpff_C3 (Psi));
-      Residual : constant Real := Sample (Q, Psi);
-      D2 : constant Real := (1.0 - Psi * C3 - 2.0 * C2) / (2.0 * Psi);
-      D3 : constant Real := (C2 - 3.0 * C3) / (2.0 * Psi);
-      Dy : constant Real := Q.A * O.Sqrt (C2) / 4.0;
-      Chi : constant Real := O.Sqrt (Q.Y / C2);
-      pragma Unreferenced (Residual);
-   begin return Take (Q.C, Value (Chi * Chi * Chi * (D3 + 3.0 * 0.5 * C3
-     * (Dy / Q.Y - D2 / C2)) + Q.A * Dy / (2.0 * O.Sqrt (Q.Y))));
-   end Slope;
    --  Bisection serves both the minimum and each monotone multi root.
    procedure Bisect
-     (Q : in out Context; Lo, Hi : in out Real; Right, Root : Boolean)
+     (Q : in out Data; Lo, Hi : in out Real; Right, Root : Boolean)
    is
       Mid, R : Real;
    begin
@@ -106,7 +102,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
          Mid := Lo + (Hi - Lo) * 0.5;
          if Mid <= Lo or else Mid >= Hi or else not Q.C.Ok then return;
          end if;
-         R := (if Root then Sample (Q, Mid) else Slope (Q, Mid));
+         R := (if Root then Sample (Q, Mid) else Sample (Q, Mid, True));
          if Root and then R = 0.0 then Lo := Mid; Hi := Mid; return; end if;
          if (R < 0.0) = Right then Lo := Mid; else Hi := Mid; end if;
       end loop;
@@ -115,7 +111,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       end if;
    end Bisect;
    function Solve_Multi
-     (Q : in out Context; Revs : Revolution_Count; Right : Boolean)
+     (Q : in out Data; Revs : Revolution_Count; Right : Boolean)
       return Real
    is
       N : constant Real := Real (Interfaces.Shift_Right (Revs, 16))
@@ -140,7 +136,7 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       A := Sample (Q, Lo); B := Sample (Q, Hi);
       return (if abs A < abs B then Lo else Hi);
    end Solve_Multi;
-   function Solve (Q : in out Context) return Real is
+   function Solve (Q : in out Data) return Real is
       type Endpoint is record X, R, W : Real; end record;
       type Ends is array (Boolean) of Endpoint;
       E : Ends; Lo : Real := (if Q.Short then 0.0 else -Limit);
@@ -181,27 +177,26 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       return 0.0;
    end Solve;
    function Velocities
-     (R1, R2 : Ty.Vector; Mu : Real; Q : in out Context; Psi : Real)
+     (R1, R2 : Vec; Mu : Real; Q : in out Data; Psi : Real)
       return Lambert_Result
    is
       G : constant Real := Q.A * O.Sqrt (Q.Y / Mu);
-      C, Radial, Vr1, Vr2, Sin_Theta : Real;
-      E1, E2, Normal, V1, V2 : Ty.Vector;
+      C, Radial, Vr1, Vr2, St : Real;
+      E1, E2, Normal, V1, V2 : Vec;
    begin
-      if Q.Half_Cos < 0.5 then
+      if Q.Hc < 0.5 then
          C := (if Psi >= 0.0 then O.Cos (O.Sqrt (Psi) * 0.5)
            else O.Cosh (O.Sqrt (-Psi) * 0.5));
          if Q.Multi and then O.Sin (O.Sqrt (Psi) * 0.5) < 0.0 then C := -C;
          end if;
          Radial := C * O.Sqrt (2.0 * Mu / Q.Y);
-         Vr1 := 2.0 * Q.N2 * Q.Half_Cos * Q.Half_Cos / G - Radial;
-         Vr2 := Radial - 2.0 * Q.N1 * Q.Half_Cos * Q.Half_Cos / G;
+         Vr1 := 2.0 * Q.N2 * Q.Hc * Q.Hc / G - Radial;
+         Vr2 := Radial - 2.0 * Q.N1 * Q.Hc * Q.Hc / G;
          E1 := V.Scale (1.0 / Q.N1, R1); E2 := V.Scale (1.0 / Q.N2, R2);
-         Normal := V.Scale (1.0 / Q.Cr_Norm, Q.Cr);
-         Sin_Theta := Q.Cr_Norm / (Q.N1 * Q.N2);
-         V1 := V.Add (V.Scale (Vr1, E1), V.Scale (Q.N2 * Sin_Theta / G,
+         Normal := V.Scale (1.0 / Q.Cn, Q.Cr); St := Q.Cn / (Q.N1 * Q.N2);
+         V1 := V.Add (V.Scale (Vr1, E1), V.Scale (Q.N2 * St / G,
            V.Cross (Normal, E1)));
-         V2 := V.Add (V.Scale (Vr2, E2), V.Scale (Q.N1 * Sin_Theta / G,
+         V2 := V.Add (V.Scale (Vr2, E2), V.Scale (Q.N1 * St / G,
            V.Cross (Normal, E2)));
       else
          V1 := V.Sub (R2, V.Scale (1.0 - Q.Y / Q.N1, R1));
@@ -214,25 +209,24 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       return (if Q.C.Ok then (True, (V1, V2)) else (False, Q.C.Err));
    end Velocities;
    function Lambert_Multi
-     (R1, R2 : Ty.Vector; Tof, Mu : Real; Direction : Ty.Direction;
+     (R1, R2 : Vec; Tof, Mu : Real; Direction : Ty.Direction;
       Revs : Revolution_Count; Right_Branch : Boolean) return Lambert_Result
    is
-      Q : Context := Endpoints (R1, R2, Tof, Mu, Direction);
-      Theta, Tm, Product, Difference, Sin_Quarter, X, R : Real;
+      Q : Data := Endpoints (R1, R2, Tof, Mu, Direction);
+      Theta, Tm, Product, Df, Sq, X, R : Real;
    begin
       if not Q.C.Ok then return (False, Q.C.Err); end if;
-      Theta := O.Atan2 (Q.Cr_Norm, Q.Product);
+      Theta := O.Atan2 (Q.Cn, Q.Product);
       Tm := (if Q.Short then 1.0 else -1.0); Q.Short := False;
-      Q.Half_Cos := (if Q.Product < 0.0 then
-        O.Sin (O.Atan2 (Q.Cr_Norm, -Q.Product) * 0.5)
+      Q.Hc := (if Q.Product < 0.0 then
+        O.Sin (O.Atan2 (Q.Cn, -Q.Product) * 0.5)
         else O.Cos (Theta * 0.5));
       Product := O.Sqrt (Q.N1 * Q.N2);
-      Q.A := Take (Q.C, Value (Tm * O.Sqrt (2.0) * Product * Q.Half_Cos));
-      Difference := O.Sqrt (Q.N1) - O.Sqrt (Q.N2);
-      Sin_Quarter := O.Sin (Theta / 4.0);
-      Q.Y0 := (if Tm > 0.0 then Difference * Difference
-        + 4.0 * Product * Sin_Quarter * Sin_Quarter
-        else Q.N1 + Q.N2 + 2.0 * Product * Q.Half_Cos);
+      Q.A := Take (Q.C, Value (Tm * O.Sqrt (2.0) * Product * Q.Hc));
+      Df := O.Sqrt (Q.N1) - O.Sqrt (Q.N2); Sq := O.Sin (Theta / 4.0);
+      Q.Y0 := (if Tm > 0.0 then Df * Df
+        + 4.0 * Product * Sq * Sq
+        else Q.N1 + Q.N2 + 2.0 * Product * Q.Hc);
       Q.Radii := Take (Q.C, Value (Q.N1 + Q.N2));
       Q.Sqrt_Mu := O.Sqrt (Mu); Q.Tof := Tof; Q.Multi := Revs /= 0;
       if not Q.Multi and then Q.A > 0.0 then
@@ -244,35 +238,34 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       return Velocities (R1, R2, Mu, Q, Psi_Of (Q, X));
    end Lambert_Multi;
    function Lambert
-     (R1, R2 : Ty.Vector; Tof, Mu : Real; Direction : Ty.Direction)
+     (R1, R2 : Vec; Tof, Mu : Real; Direction : Ty.Direction)
       return Lambert_Result is
      (Lambert_Multi (R1, R2, Tof, Mu, Direction, 0, False));
    function Bounds
-     (R1, R2 : Ty.Vector; Mu : Real; D : Ty.Direction) return Context
+     (R1, R2 : Vec; Mu : Real; D : Ty.Direction) return Data
    is
-      Q : Context := Endpoints (R1, R2, 1.0, Mu, D);
-      Acute, Half_Cos, Perimeter : Real;
+      Q : Data := Endpoints (R1, R2, 1.0, Mu, D);
+      Acute, Hc, Perimeter : Real;
    begin
       if not Q.C.Ok then return Q;
       end if;
-      Acute := O.Atan2 (Q.Cr_Norm, abs Q.Product) * 0.5;
-      Half_Cos := (if Q.Product < 0.0 then O.Sin (Acute) else O.Cos (Acute));
+      Acute := O.Atan2 (Q.Cn, abs Q.Product) * 0.5;
+      Hc := (if Q.Product < 0.0 then O.Sin (Acute) else O.Cos (Acute));
       Q.Chord := Take (Q.C, Value (V.Norm (V.Sub (R2, R1))));
       Perimeter := Take (Q.C, Value (Q.N1 + Q.N2 + Q.Chord));
-      Q.Difference := Take (Q.C, Value
-        (2.0 * (Q.N1 / Perimeter) * Half_Cos * Q.N2 * Half_Cos));
-      Q.Semiperimeter := Perimeter * 0.5; return Q;
+      Q.Df := Take (Q.C, Value
+        (2.0 * (Q.N1 / Perimeter) * Hc * Q.N2 * Hc));
+      Q.Sp := Perimeter * 0.5; return Q;
    end Bounds;
    function Lambert_Min_Energy
-     (R1, R2 : Ty.Vector; Mu : Real; Direction : Ty.Direction)
+     (R1, R2 : Vec; Mu : Real; Direction : Ty.Direction)
       return Minimum_Result
    is
-      Q : Context := Bounds (R1, R2, Mu, Direction);
+      Q : Data := Bounds (R1, R2, Mu, Direction);
       Axis, Gap, Factor, Time : Real;
    begin
-      if not Q.C.Ok then return (False, Q.C.Err); end if;
-      Axis := Q.Semiperimeter * 0.5;
-      Gap := 2.0 * O.Atan2 (O.Sqrt (Q.Chord), O.Sqrt (Q.Difference));
+      if not Q.C.Ok then return (False, Q.C.Err); end if; Axis := Q.Sp * 0.5;
+      Gap := 2.0 * O.Atan2 (O.Sqrt (Q.Chord), O.Sqrt (Q.Df));
       Factor := (if Q.Short then Gap + O.Sin (Gap)
         else Real (Tau64) - Gap - O.Sin (Gap));
       Time := Take (Q.C, Value (Axis * O.Sqrt (Axis / Mu) * Factor));
@@ -280,16 +273,16 @@ package body Ricemath_Orbit.Lambert with SPARK_Mode => Off is
       return (if Q.C.Ok then (True, Axis, Time) else (False, Q.C.Err));
    end Lambert_Min_Energy;
    function Lambert_Parabolic_Time
-     (R1, R2 : Ty.Vector; Mu : Real; Direction : Ty.Direction) return Result
+     (R1, R2 : Vec; Mu : Real; Direction : Ty.Direction) return Result
    is
-      Q : constant Context := Bounds (R1, R2, Mu, Direction);
+      Q : constant Data := Bounds (R1, R2, Mu, Direction);
       Root_S, Root_D, Numerator : Real;
    begin
       if not Q.C.Ok then return Q.C; end if;
-      Root_S := O.Sqrt (Q.Semiperimeter); Root_D := O.Sqrt (Q.Difference);
-      Numerator := (if Q.Short then Q.Chord * ((Q.Semiperimeter
-        + Root_S * Root_D + Q.Difference) / (Root_S + Root_D))
-        else Q.Semiperimeter * Root_S + Q.Difference * Root_D);
+      Root_S := O.Sqrt (Q.Sp); Root_D := O.Sqrt (Q.Df);
+      Numerator := (if Q.Short then Q.Chord * ((Q.Sp
+        + Root_S * Root_D + Q.Df) / (Root_S + Root_D))
+        else Q.Sp * Root_S + Q.Df * Root_D);
       return Value (O.Sqrt (2.0) * Numerator / O.Sqrt (Mu) / 3.0);
    end Lambert_Parabolic_Time;
 end Ricemath_Orbit.Lambert;
