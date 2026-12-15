@@ -1,0 +1,3 @@
+ricemath_orbit_part6_tests.adb:2:06: error: file "ricemath_orbit-equinoctial.ads" not found
+ricemath_orbit_part6_tests.adb:2:06: error: "Ricemath_Orbit_Part6_Tests (body)" depends on "Equinoctial_Checks (spec)"
+ricemath_orbit_part6_tests.adb:2:06: error: "Equinoctial_Checks (spec)" depends on "Ricemath_Orbit.Equinoctial (spec)"
