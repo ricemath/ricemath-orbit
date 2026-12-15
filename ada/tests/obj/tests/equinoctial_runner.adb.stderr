@@ -1,0 +1,1 @@
+equinoctial_runner.adb:13:19: warning: use of an anonymous access type allocator [-gnatw_a]
