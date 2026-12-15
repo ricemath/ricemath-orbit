@@ -41,13 +41,11 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    function Wrap_Positive (X : Real) return Real is
       Angle : constant Real := O.Atan2 (O.Sin (X), O.Cos (X));
       B : constant Real := (if Angle < 0.0 then Angle + Tau else Angle);
-   begin
-      return (if B >= Tau then 0.0 else abs B);
+   begin return (if B >= Tau then 0.0 else abs B);
    end Wrap_Positive;
    function Wrap_Signed (X : Real) return Real is
       Angle : constant Real := O.Atan2 (O.Sin (X), O.Cos (X));
-   begin
-      return (if Angle <= -Pi then Pi else Angle);
+   begin return (if Angle <= -Pi then Pi else Angle);
    end Wrap_Signed;
    function Equinoctial_To_State
      (Elements : Ty.Equinoctial; Mu : Real) return State_Result is
@@ -84,8 +82,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       end loop;
       Rn := V.Norm (State.R);
       if Rn = 0.0 then
-         return (False, Invalid_Input_Error ("r", "must be nonzero"));
-      end if;
+         return (False, Invalid_Input_Error ("r", "must be nonzero")); end if;
       for X of State.V loop
          C := Finite ("v", X);
          if not C.Ok then return (False, C.Err); end if;
@@ -123,8 +120,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
         "must be finite and at least 0"));
       end if;
       if not (O.Is_Finite (E.I) and then E.I >= 0.0
-              and then Long_Float (E.I) <= Pi_64)
-      then
+              and then Long_Float (E.I) <= Pi_64) then
          return (False, Invalid_Input_Error ("i",
         "must be finite and in [0, pi]"));
       end if;
@@ -201,8 +197,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
          Derivative := 1.0 - F * C - G * S;
          Step := Residual / Derivative;
          if abs Step <= 2.0 * O.Epsilon * abs Ecc then
-            return (True, Wrap_Positive (Ecc));
-         end if;
+            return (True, Wrap_Positive (Ecc)); end if;
          Next := Ecc - Step;
          Ecc := (if Next > Low and then Next < High then Next
                  else Low + (High - Low) * 0.5);
