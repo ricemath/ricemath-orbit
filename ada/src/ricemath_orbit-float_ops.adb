@@ -155,19 +155,11 @@ package body Ricemath_Orbit.Float_Ops with SPARK_Mode => Off is
       else EF.Tanh (X));
 
    function Asinh (X : Real) return Real is
-      X2 : Real;
-   begin
-      if not Is_Finite (X) or else X = 0.0 then
-         return X;
-      elsif abs X < 1.0E-3 then
-         --  The Taylor form avoids cancellation in small inverse sinh.
-         --  The next term is at most 35*x^9/1152 in this interval.
-         X2 := X * X;
-         return X + X * X2 * (-1.0 / 6.0 + X2 * (3.0 / 40.0
-                    - X2 * (5.0 / 112.0)));
-      end if;
-      return EF.Arcsinh (X);
-   end Asinh;
+     --  log1p(|x| + x^2/(1+sqrt(1+x^2))) avoids small-x cancellation.
+     (if not Is_Finite (X) or else X = 0.0 then X
+      elsif abs X < 1.0E-3 then Copysign
+        (Ln1p (abs X + X * X / (1.0 + Sqrt (1.0 + X * X))), X)
+      else EF.Arcsinh (X));
 
    function Atanh (X : Real) return Real is
      (if Is_NaN (X) or else abs X > 1.0 then NaN

@@ -30,15 +30,14 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       Fhat := V.Scale (Inverse, [1.0 - K * K + H * H, 2.0 * H * K, -2.0 * K]);
       Ghat := V.Scale (Inverse, [2.0 * H * K, 1.0 + K * K - H * H, 2.0 * H]);
    end Frame;
-   function Wrap (X : Real) return Real is
+   function Wrap (X : Real; Signed : Boolean := False) return Real is
       Angle : constant Real := O.Atan2 (O.Sin (X), O.Cos (X));
       B : constant Real := (if Angle < 0.0 then Angle + Tau else Angle);
-   begin return (if B >= Tau then 0.0 else abs B);
+   begin
+      return (if Signed then
+        (if Angle <= -Real (Pi_64) then Real (Pi_64) else Angle)
+        elsif B >= Tau then 0.0 else abs B);
    end Wrap;
-   function Wrap_Signed (X : Real) return Real is
-      Angle : constant Real := O.Atan2 (O.Sin (X), O.Cos (X));
-   begin return (if Angle <= -Real (Pi_64) then Real (Pi_64) else Angle);
-   end Wrap_Signed;
    function Equinoctial_To_State
      (Elements : Ty.Equinoctial; Mu : Real) return State_Result is
       C : Result := Check_Elements (Elements);
@@ -138,7 +137,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
                  Wrap (O.Atan2 (Elements.K, Elements.H)));
       Lp := (if E = 0.0 then 0.0 else O.Atan2 (Elements.G, Elements.F));
       return (True, (Elements.P, E, 2.0 * O.Atan (T), Raan,
-                     Wrap (Lp - Raan), Wrap_Signed (Elements.L - Lp)));
+                     Wrap (Lp - Raan), Wrap (Elements.L - Lp, True)));
    end Equinoctial_To_Classical;
    function Longitude_E (F, G : Real; Name : String; Angle : Real) return
         Result is
