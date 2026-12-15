@@ -149,8 +149,16 @@ package body Ricemath_Orbit_Tests is
       Assert (Ops32.Round (Ops32.Cbrt (8.0)) = 2.0, "Float instance");
    end Test_Helpers;
 
+   --  Given the Ada page, when AUnit runs, then its checked example exists.
+   procedure Test_Document (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Ada.Directories.Exists ("docs/ada.md"), "Ada user page exists");
+   end Test_Document;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Document'Access, "Ada document");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Version'Access, "Version");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Error_Texts'Access, "Error texts");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Types'Access, "Types, Float and Long_Float");

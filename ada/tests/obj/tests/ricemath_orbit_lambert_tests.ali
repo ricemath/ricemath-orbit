@@ -1,0 +1,2080 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwC
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ACCESS_SUBPROGRAMS
+RV NO_ALLOCATORS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTION_PROPAGATION
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IO
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_STREAMS
+RV NO_UNCHECKED_ACCESS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_ALIASING
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U ricemath_orbit_lambert_tests%b  ricemath_orbit_lambert_tests.adb  23d714df OO PF PK
+W ada%s			ada.ads			ada.ali
+W ada.containers%s	a-contai.ads		a-contai.ali
+Z ada.containers.generic_array_sort%s
+Z ada.containers.helpers%s  a-conhel.adb	a-conhel.ali
+Z ada.containers.vectors%s
+W ada.directories%s	a-direct.adb		a-direct.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+Z ada.finalization%s	a-finali.ads		a-finali.ali
+Z ada.iterator_interfaces%s
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+Z ada.streams%s		a-stream.adb		a-stream.ali
+W ada.strings%s		a-string.ads		a-string.ali
+W ada.strings.fixed%s	a-strfix.adb		a-strfix.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+Z ada.unchecked_deallocation%s
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
+Z interfaces%s		interfac.ads		interfac.ali
+W replay%s		replay.adb		replay.ali  ED
+W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+W ricemath_orbit.float_ops%s  ricemath_orbit-float_ops.adb  ricemath_orbit-float_ops.ali  ED
+W ricemath_orbit.lambert%s  ricemath_orbit-lambert.adb  ricemath_orbit-lambert.ali  ED
+Z ricemath_orbit.stumpff%s  ricemath_orbit-stumpff.adb  ricemath_orbit-stumpff.ali  ED
+W ricemath_orbit.types%s  ricemath_orbit-types.ads  ricemath_orbit-types.ali
+W ricemath_orbit.vector%s  ricemath_orbit-vector.adb  ricemath_orbit-vector.ali  ED
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_flt%s	s-exnflt.ads		s-exnflt.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.finalization_masters%s  s-finmas.adb	s-finmas.ali
+Z system.img_flt%s	s-imgflt.ads		s-imgflt.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.img_lflt%s	s-imglfl.ads		s-imglfl.ali
+Z system.put_images%s	s-putima.adb		s-putima.ali
+Z system.return_stack%s	s-retsta.ads		s-retsta.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.standard_library%s  s-stalib.adb	s-stalib.ali
+Z system.storage_elements%s  s-stoele.ads	s-stoele.ali
+Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
+Z system.stream_attributes%s  s-stratt.adb	s-stratt.ali
+Z system.unsigned_types%s  s-unstyp.ads		s-unstyp.ali
+Z system.val_uns%s	s-valuns.ads		s-valuns.ali
+Z system.wch_stw%s	s-wchstw.adb		s-wchstw.ali
+
+U ricemath_orbit_lambert_tests%s  ricemath_orbit_lambert_tests.ads  ca5d2d93 EE OO PF PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+Z system%s		system.ads		system.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-cgarso.ads		20250523110204 9129bfa8 ada.containers.generic_array_sort%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-conhel.adb		20250523110204 854d323e ada.containers.helpers%b
+D a-convec.ads		20250523110204 91fb49f3 ada.containers.vectors%s
+D a-convec.adb		20250523110204 b2ed0168 ada.containers.vectors%b
+D a-direct.ads		20250523110204 467e87a1 ada.directories%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strfix.ads		20250523110204 100e0a05 ada.strings.fixed%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-strsea.ads		20250523110204 2b7aab86 ada.strings.search%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250523110204 98c60381 ada.strings.unbounded%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D fixture_reader.ads	20261215092531 0b5e02e8 fixture_reader%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-c.ads		20250523110204 aac316ce interfaces.c%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D replay.ads		20261215092532 794b69a4 replay%s
+D replay.adb		20261215092532 290ac972 replay%b
+D ricemath_orbit.ads	20261215092531 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-float_ops.ads  20261215092531 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215092531 6ea9dbf7 ricemath_orbit.float_ops%b
+D ricemath_orbit-lambert.ads  20261215092531 8eaf3733 ricemath_orbit.lambert%s
+D ricemath_orbit-lambert.adb  20261215092531 2a7a74dd ricemath_orbit.lambert%b
+D ricemath_orbit-stumpff.ads  20261215092531 0d24c510 ricemath_orbit.stumpff%s
+D ricemath_orbit-stumpff.adb  20261215092531 d0b73681 ricemath_orbit.stumpff%b
+D ricemath_orbit-types.ads  20261215092531 c1d45d1d ricemath_orbit.types%s
+D ricemath_orbit-vector.ads  20261215092531 b21762f8 ricemath_orbit.vector%s
+D ricemath_orbit-vector.adb  20261215092531 0af7e722 ricemath_orbit.vector%b
+D ricemath_orbit_lambert_tests.ads  20261215092532 f5ea5817 ricemath_orbit_lambert_tests%s
+D ricemath_orbit_lambert_tests.adb  20261215092532 602b589d ricemath_orbit_lambert_tests%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-atocou.adb		20250523110204 6fe685de system.atomic_counters%b
+D s-atopri.ads		20250523110204 e19c1d89 system.atomic_primitives%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnflt.ads		20250523110204 84371ff2 system.exn_flt%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imager.ads		20250523110204 45c7157d system.image_r%s
+D s-imageu.ads		20250523110204 b0b50650 system.image_u%s
+D s-imgflt.ads		20250523110204 d12816b5 system.img_flt%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-imglfl.ads		20250523110204 941be202 system.img_lflt%s
+D s-imgllu.ads		20250523110204 55ba53d8 system.img_llu%s
+D s-imguns.ads		20250523110204 c4e23690 system.img_uns%s
+D s-memory.ads		20250523110204 18949c1a system.memory%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-powflt.ads		20250523110204 a51ab9b8 system.powten_flt%s
+D s-powlfl.ads		20250523110204 ac0852c8 system.powten_lflt%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stalib.adb		20250523110204 eb464a47 system.standard_library%b
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stposu.ads		20250523110204 e251976f system.storage_pools.subpools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-valuns.ads		20250523110204 f7ddb71d system.val_uns%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-valueu.ads		20250523110204 a38d32a6 system.value_u%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
+G a e
+G c b b b [b ricemath_orbit_lambert_tests 2 1 none]
+G c Z s b [register_tests ricemath_orbit_lambert_tests 3 25 none]
+G c Z s b [name ricemath_orbit_lambert_tests 3 84 none]
+G c Z s s [test_caseDF ricemath_orbit_lambert_tests 2 46 none]
+G c Z s s [test_caseIP ricemath_orbit_lambert_tests 2 46 none]
+G c Z b b [TvectorBIP ricemath_orbit_lambert_tests__t64 7 4 53_4]
+G c Z b b [stateIP ricemath_orbit_lambert_tests__t64 9 9 53_4]
+G c Z b b [classicalIP ricemath_orbit_lambert_tests__t64 13 9 53_4]
+G c Z b b [equinoctialIP ricemath_orbit_lambert_tests__t64 17 9 53_4]
+G c Z b b [lambertIP ricemath_orbit_lambert_tests__t64 23 9 53_4]
+G c Z b b [hohmannIP ricemath_orbit_lambert_tests__t64 27 9 53_4]
+G c Z b b [bi_ellipticIP ricemath_orbit_lambert_tests__t64 31 9 53_4]
+G c Z b b [j2_ratesIP ricemath_orbit_lambert_tests__t64 35 9 53_4]
+G c Z b b [TvectorBIP ricemath_orbit_lambert_tests__t32 7 4 54_4]
+G c Z b b [stateIP ricemath_orbit_lambert_tests__t32 9 9 54_4]
+G c Z b b [classicalIP ricemath_orbit_lambert_tests__t32 13 9 54_4]
+G c Z b b [equinoctialIP ricemath_orbit_lambert_tests__t32 17 9 54_4]
+G c Z b b [lambertIP ricemath_orbit_lambert_tests__t32 23 9 54_4]
+G c Z b b [hohmannIP ricemath_orbit_lambert_tests__t32 27 9 54_4]
+G c Z b b [bi_ellipticIP ricemath_orbit_lambert_tests__t32 31 9 54_4]
+G c Z b b [j2_ratesIP ricemath_orbit_lambert_tests__t32 35 9 54_4]
+G c Z b b [stumpff_c2 ricemath_orbit_lambert_tests__l64__s 15 13 6_4_55_4]
+G c Z b b [stumpff_c3 ricemath_orbit_lambert_tests__l64__s 22 13 6_4_55_4]
+G c Z b b [series ricemath_orbit_lambert_tests__l64__s 29 13 6_4_55_4]
+G c Z b b [c3_large ricemath_orbit_lambert_tests__l64__s 33 13 6_4_55_4]
+G c Z b b [resultIP ricemath_orbit_lambert_tests__l64__s 8 9 6_4_55_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__l64__s__ops 9 13 5_4_6_4_55_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__l64__s__ops 12 13 5_4_6_4_55_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__l64__s__ops 13 13 5_4_6_4_55_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__l64__s__ops 15 13 5_4_6_4_55_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__l64__s__ops 16 13 5_4_6_4_55_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__l64__s__ops 18 13 5_4_6_4_55_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__l64__s__ops 20 13 5_4_6_4_55_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__l64__s__ops 22 13 5_4_6_4_55_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__l64__s__ops 23 13 5_4_6_4_55_4]
+G c Z b b [round ricemath_orbit_lambert_tests__l64__s__ops 24 13 5_4_6_4_55_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l64__s__ops 26 13 5_4_6_4_55_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__l64__s__ops 27 13 5_4_6_4_55_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__l64__s__ops 28 13 5_4_6_4_55_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l64__s__ops 29 13 5_4_6_4_55_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__l64__s__ops 30 13 5_4_6_4_55_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__l64__s__ops 31 13 5_4_6_4_55_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__l64__s__ops 32 13 5_4_6_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__s__ops 33 13 5_4_6_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__s__ops 34 13 5_4_6_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__s__ops 35 13 5_4_6_4_55_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l64__s__ops 36 13 5_4_6_4_55_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l64__s__ops 37 13 5_4_6_4_55_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l64__s__ops 38 13 5_4_6_4_55_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__l64__s__ops 39 13 5_4_6_4_55_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l64__s__ops 40 13 5_4_6_4_55_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l64__s__ops 41 13 5_4_6_4_55_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l64__s__ops 42 13 5_4_6_4_55_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__l64__s__ops 43 13 5_4_6_4_55_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__l64__s__ops 44 13 5_4_6_4_55_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l64__s__ops__ef 53 13 6_4_5_4_6_4_55_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l64__s__ops__ef 76 13 6_4_5_4_6_4_55_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l64__s__ops__ef 80 13 6_4_5_4_6_4_55_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l64__s__ops__ef 84 13 6_4_5_4_6_4_55_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__l64__s__ops__ef 87 13 6_4_5_4_6_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__s__ops__ef 95 13 6_4_5_4_6_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__s__ops__ef 100 13 6_4_5_4_6_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__s__ops__ef 105 13 6_4_5_4_6_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__s__ops__ef 110 13 6_4_5_4_6_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__s__ops__ef 115 13 6_4_5_4_6_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__s__ops__ef 118 13 6_4_5_4_6_4_55_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l64__s__ops__ef 123 13 6_4_5_4_6_4_55_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l64__s__ops__ef 126 13 6_4_5_4_6_4_55_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l64__s__ops__ef 132 13 6_4_5_4_6_4_55_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l64__s__ops__ef 136 13 6_4_5_4_6_4_55_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l64__s__ops__ef 140 13 6_4_5_4_6_4_55_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l64__s__ops__ef 144 13 6_4_5_4_6_4_55_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l64__s__ops__ef 148 13 6_4_5_4_6_4_55_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l64__s__ops__ef 155 13 6_4_5_4_6_4_55_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l64__s__ops__ef 163 13 6_4_5_4_6_4_55_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l64__s__ops__ef 170 13 6_4_5_4_6_4_55_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l64__s__ops__ef 178 13 6_4_5_4_6_4_55_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l64__s__ops__ef 181 13 6_4_5_4_6_4_55_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l64__s__ops__ef 185 13 6_4_5_4_6_4_55_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__l64__s__ops__ef 189 13 6_4_5_4_6_4_55_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__l64__s__ops__ef 193 13 6_4_5_4_6_4_55_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__l64__s__ops__ef 196 13 6_4_5_4_6_4_55_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__l64__s__ops__ef 201 13 6_4_5_4_6_4_55_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__l64__s__ops__ef 205 13 6_4_5_4_6_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 54 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 63 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 72 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 81 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 90 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 99 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 108 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 117 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 126 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 135 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 144 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 153 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__l64__s__ops__ef__aux 162 13 45_4_6_4_5_4_6_4_55_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__l64__s__ops__ef 65 13 6_4_5_4_6_4_55_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__l64__s__ops__ef 69 13 6_4_5_4_6_4_55_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__l64__s__ops 8 13 5_4_6_4_55_4]
+G c Z b b [finite_value ricemath_orbit_lambert_tests__l64__s 7 13 6_4_55_4]
+G c Z b b [lambert ricemath_orbit_lambert_tests__l64 23 13 55_4]
+G c Z b b [lambert_multi ricemath_orbit_lambert_tests__l64 29 13 55_4]
+G c Z b b [lambert_min_energy ricemath_orbit_lambert_tests__l64 36 13 55_4]
+G c Z b b [lambert_parabolic_time ricemath_orbit_lambert_tests__l64 41 13 55_4]
+G c Z b b [lambert_resultIP ricemath_orbit_lambert_tests__l64 9 9 55_4]
+G c Z b b [minimum_resultIP ricemath_orbit_lambert_tests__l64 14 9 55_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__l64__o 9 13 3_4_55_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__l64__o 12 13 3_4_55_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__l64__o 13 13 3_4_55_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__l64__o 15 13 3_4_55_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__l64__o 16 13 3_4_55_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__l64__o 18 13 3_4_55_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__l64__o 20 13 3_4_55_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__l64__o 22 13 3_4_55_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__l64__o 23 13 3_4_55_4]
+G c Z b b [round ricemath_orbit_lambert_tests__l64__o 24 13 3_4_55_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l64__o 26 13 3_4_55_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__l64__o 27 13 3_4_55_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__l64__o 28 13 3_4_55_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l64__o 29 13 3_4_55_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__l64__o 30 13 3_4_55_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__l64__o 31 13 3_4_55_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__l64__o 32 13 3_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__o 33 13 3_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__o 34 13 3_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__o 35 13 3_4_55_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l64__o 36 13 3_4_55_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l64__o 37 13 3_4_55_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l64__o 38 13 3_4_55_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__l64__o 39 13 3_4_55_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l64__o 40 13 3_4_55_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l64__o 41 13 3_4_55_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l64__o 42 13 3_4_55_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__l64__o 43 13 3_4_55_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__l64__o 44 13 3_4_55_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l64__o__ef 53 13 6_4_3_4_55_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l64__o__ef 76 13 6_4_3_4_55_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l64__o__ef 80 13 6_4_3_4_55_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l64__o__ef 84 13 6_4_3_4_55_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__l64__o__ef 87 13 6_4_3_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__o__ef 95 13 6_4_3_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__o__ef 100 13 6_4_3_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__o__ef 105 13 6_4_3_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__o__ef 110 13 6_4_3_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__o__ef 115 13 6_4_3_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__o__ef 118 13 6_4_3_4_55_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l64__o__ef 123 13 6_4_3_4_55_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l64__o__ef 126 13 6_4_3_4_55_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l64__o__ef 132 13 6_4_3_4_55_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l64__o__ef 136 13 6_4_3_4_55_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l64__o__ef 140 13 6_4_3_4_55_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l64__o__ef 144 13 6_4_3_4_55_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l64__o__ef 148 13 6_4_3_4_55_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l64__o__ef 155 13 6_4_3_4_55_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l64__o__ef 163 13 6_4_3_4_55_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l64__o__ef 170 13 6_4_3_4_55_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l64__o__ef 178 13 6_4_3_4_55_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l64__o__ef 181 13 6_4_3_4_55_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l64__o__ef 185 13 6_4_3_4_55_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__l64__o__ef 189 13 6_4_3_4_55_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__l64__o__ef 193 13 6_4_3_4_55_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__l64__o__ef 196 13 6_4_3_4_55_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__l64__o__ef 201 13 6_4_3_4_55_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__l64__o__ef 205 13 6_4_3_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__o__ef__aux 54 13 45_4_6_4_3_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__o__ef__aux 63 13 45_4_6_4_3_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__o__ef__aux 72 13 45_4_6_4_3_4_55_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l64__o__ef__aux 81 13 45_4_6_4_3_4_55_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l64__o__ef__aux 90 13 45_4_6_4_3_4_55_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l64__o__ef__aux 99 13 45_4_6_4_3_4_55_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l64__o__ef__aux 108 13 45_4_6_4_3_4_55_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l64__o__ef__aux 117 13 45_4_6_4_3_4_55_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l64__o__ef__aux 126 13 45_4_6_4_3_4_55_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l64__o__ef__aux 135 13 45_4_6_4_3_4_55_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l64__o__ef__aux 144 13 45_4_6_4_3_4_55_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l64__o__ef__aux 153 13 45_4_6_4_3_4_55_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__l64__o__ef__aux 162 13 45_4_6_4_3_4_55_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__l64__o__ef 65 13 6_4_3_4_55_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__l64__o__ef 69 13 6_4_3_4_55_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__l64__o 8 13 3_4_55_4]
+G c Z b b [add ricemath_orbit_lambert_tests__l64__v 13 13 4_4_55_4]
+G c Z b b [sub ricemath_orbit_lambert_tests__l64__v 17 13 4_4_55_4]
+G c Z b b [scale ricemath_orbit_lambert_tests__l64__v 20 13 4_4_55_4]
+G c Z b b [dot ricemath_orbit_lambert_tests__l64__v 23 13 4_4_55_4]
+G c Z b b [cross ricemath_orbit_lambert_tests__l64__v 26 13 4_4_55_4]
+G c Z b b [norm ricemath_orbit_lambert_tests__l64__v 29 13 4_4_55_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__l64__v__ops 9 13 5_4_4_4_55_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__l64__v__ops 12 13 5_4_4_4_55_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__l64__v__ops 13 13 5_4_4_4_55_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__l64__v__ops 15 13 5_4_4_4_55_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__l64__v__ops 16 13 5_4_4_4_55_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__l64__v__ops 18 13 5_4_4_4_55_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__l64__v__ops 20 13 5_4_4_4_55_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__l64__v__ops 22 13 5_4_4_4_55_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__l64__v__ops 23 13 5_4_4_4_55_4]
+G c Z b b [round ricemath_orbit_lambert_tests__l64__v__ops 24 13 5_4_4_4_55_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l64__v__ops 26 13 5_4_4_4_55_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__l64__v__ops 27 13 5_4_4_4_55_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__l64__v__ops 28 13 5_4_4_4_55_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l64__v__ops 29 13 5_4_4_4_55_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__l64__v__ops 30 13 5_4_4_4_55_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__l64__v__ops 31 13 5_4_4_4_55_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__l64__v__ops 32 13 5_4_4_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__v__ops 33 13 5_4_4_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__v__ops 34 13 5_4_4_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__v__ops 35 13 5_4_4_4_55_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l64__v__ops 36 13 5_4_4_4_55_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l64__v__ops 37 13 5_4_4_4_55_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l64__v__ops 38 13 5_4_4_4_55_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__l64__v__ops 39 13 5_4_4_4_55_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l64__v__ops 40 13 5_4_4_4_55_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l64__v__ops 41 13 5_4_4_4_55_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l64__v__ops 42 13 5_4_4_4_55_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__l64__v__ops 43 13 5_4_4_4_55_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__l64__v__ops 44 13 5_4_4_4_55_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l64__v__ops__ef 53 13 6_4_5_4_4_4_55_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l64__v__ops__ef 76 13 6_4_5_4_4_4_55_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l64__v__ops__ef 80 13 6_4_5_4_4_4_55_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l64__v__ops__ef 84 13 6_4_5_4_4_4_55_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__l64__v__ops__ef 87 13 6_4_5_4_4_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__v__ops__ef 95 13 6_4_5_4_4_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__v__ops__ef 100 13 6_4_5_4_4_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__v__ops__ef 105 13 6_4_5_4_4_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__v__ops__ef 110 13 6_4_5_4_4_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__v__ops__ef 115 13 6_4_5_4_4_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__v__ops__ef 118 13 6_4_5_4_4_4_55_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l64__v__ops__ef 123 13 6_4_5_4_4_4_55_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l64__v__ops__ef 126 13 6_4_5_4_4_4_55_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l64__v__ops__ef 132 13 6_4_5_4_4_4_55_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l64__v__ops__ef 136 13 6_4_5_4_4_4_55_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l64__v__ops__ef 140 13 6_4_5_4_4_4_55_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l64__v__ops__ef 144 13 6_4_5_4_4_4_55_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l64__v__ops__ef 148 13 6_4_5_4_4_4_55_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l64__v__ops__ef 155 13 6_4_5_4_4_4_55_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l64__v__ops__ef 163 13 6_4_5_4_4_4_55_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l64__v__ops__ef 170 13 6_4_5_4_4_4_55_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l64__v__ops__ef 178 13 6_4_5_4_4_4_55_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l64__v__ops__ef 181 13 6_4_5_4_4_4_55_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l64__v__ops__ef 185 13 6_4_5_4_4_4_55_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__l64__v__ops__ef 189 13 6_4_5_4_4_4_55_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__l64__v__ops__ef 193 13 6_4_5_4_4_4_55_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__l64__v__ops__ef 196 13 6_4_5_4_4_4_55_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__l64__v__ops__ef 201 13 6_4_5_4_4_4_55_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__l64__v__ops__ef 205 13 6_4_5_4_4_4_55_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 54 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 63 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 72 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 81 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 90 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 99 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 108 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 117 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 126 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 135 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 144 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 153 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__l64__v__ops__ef__aux 162 13 45_4_6_4_5_4_4_4_55_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__l64__v__ops__ef 65 13 6_4_5_4_4_4_55_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__l64__v__ops__ef 69 13 6_4_5_4_4_4_55_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__l64__v__ops 8 13 5_4_4_4_55_4]
+G c Z b b [value ricemath_orbit_lambert_tests__l64 9 13 55_4]
+G c Z b b [take ricemath_orbit_lambert_tests__l64 13 13 55_4]
+G c Z b b [dataIP ricemath_orbit_lambert_tests__l64 17 9 55_4]
+G c Z b b [endpoints ricemath_orbit_lambert_tests__l64 24 13 55_4]
+G c Z b b [psi_of ricemath_orbit_lambert_tests__l64 54 13 55_4]
+G c Z b b [sample ricemath_orbit_lambert_tests__l64 58 13 55_4]
+G c Z b b [bisect ricemath_orbit_lambert_tests__l64 88 14 55_4]
+G c Z b b [solve_multi ricemath_orbit_lambert_tests__l64 105 13 55_4]
+G c Z b b [solve ricemath_orbit_lambert_tests__l64 129 13 55_4]
+G c Z b b [velocities ricemath_orbit_lambert_tests__l64 168 13 55_4]
+G c Z b b [bounds ricemath_orbit_lambert_tests__l64 225 13 55_4]
+G c Z b b [stumpff_c2 ricemath_orbit_lambert_tests__l32__s 15 13 6_4_56_4]
+G c Z b b [stumpff_c3 ricemath_orbit_lambert_tests__l32__s 22 13 6_4_56_4]
+G c Z b b [series ricemath_orbit_lambert_tests__l32__s 29 13 6_4_56_4]
+G c Z b b [c3_large ricemath_orbit_lambert_tests__l32__s 33 13 6_4_56_4]
+G c Z b b [resultIP ricemath_orbit_lambert_tests__l32__s 8 9 6_4_56_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__l32__s__ops 9 13 5_4_6_4_56_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__l32__s__ops 12 13 5_4_6_4_56_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__l32__s__ops 13 13 5_4_6_4_56_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__l32__s__ops 15 13 5_4_6_4_56_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__l32__s__ops 16 13 5_4_6_4_56_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__l32__s__ops 18 13 5_4_6_4_56_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__l32__s__ops 20 13 5_4_6_4_56_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__l32__s__ops 22 13 5_4_6_4_56_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__l32__s__ops 23 13 5_4_6_4_56_4]
+G c Z b b [round ricemath_orbit_lambert_tests__l32__s__ops 24 13 5_4_6_4_56_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l32__s__ops 26 13 5_4_6_4_56_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__l32__s__ops 27 13 5_4_6_4_56_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__l32__s__ops 28 13 5_4_6_4_56_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l32__s__ops 29 13 5_4_6_4_56_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__l32__s__ops 30 13 5_4_6_4_56_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__l32__s__ops 31 13 5_4_6_4_56_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__l32__s__ops 32 13 5_4_6_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__s__ops 33 13 5_4_6_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__s__ops 34 13 5_4_6_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__s__ops 35 13 5_4_6_4_56_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l32__s__ops 36 13 5_4_6_4_56_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l32__s__ops 37 13 5_4_6_4_56_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l32__s__ops 38 13 5_4_6_4_56_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__l32__s__ops 39 13 5_4_6_4_56_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l32__s__ops 40 13 5_4_6_4_56_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l32__s__ops 41 13 5_4_6_4_56_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l32__s__ops 42 13 5_4_6_4_56_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__l32__s__ops 43 13 5_4_6_4_56_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__l32__s__ops 44 13 5_4_6_4_56_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l32__s__ops__ef 53 13 6_4_5_4_6_4_56_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l32__s__ops__ef 76 13 6_4_5_4_6_4_56_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l32__s__ops__ef 80 13 6_4_5_4_6_4_56_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l32__s__ops__ef 84 13 6_4_5_4_6_4_56_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__l32__s__ops__ef 87 13 6_4_5_4_6_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__s__ops__ef 95 13 6_4_5_4_6_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__s__ops__ef 100 13 6_4_5_4_6_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__s__ops__ef 105 13 6_4_5_4_6_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__s__ops__ef 110 13 6_4_5_4_6_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__s__ops__ef 115 13 6_4_5_4_6_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__s__ops__ef 118 13 6_4_5_4_6_4_56_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l32__s__ops__ef 123 13 6_4_5_4_6_4_56_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l32__s__ops__ef 126 13 6_4_5_4_6_4_56_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l32__s__ops__ef 132 13 6_4_5_4_6_4_56_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l32__s__ops__ef 136 13 6_4_5_4_6_4_56_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l32__s__ops__ef 140 13 6_4_5_4_6_4_56_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l32__s__ops__ef 144 13 6_4_5_4_6_4_56_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l32__s__ops__ef 148 13 6_4_5_4_6_4_56_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l32__s__ops__ef 155 13 6_4_5_4_6_4_56_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l32__s__ops__ef 163 13 6_4_5_4_6_4_56_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l32__s__ops__ef 170 13 6_4_5_4_6_4_56_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l32__s__ops__ef 178 13 6_4_5_4_6_4_56_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l32__s__ops__ef 181 13 6_4_5_4_6_4_56_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l32__s__ops__ef 185 13 6_4_5_4_6_4_56_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__l32__s__ops__ef 189 13 6_4_5_4_6_4_56_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__l32__s__ops__ef 193 13 6_4_5_4_6_4_56_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__l32__s__ops__ef 196 13 6_4_5_4_6_4_56_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__l32__s__ops__ef 201 13 6_4_5_4_6_4_56_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__l32__s__ops__ef 205 13 6_4_5_4_6_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 54 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 63 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 72 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 81 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 90 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 99 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 108 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 117 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 126 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 135 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 144 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 153 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__l32__s__ops__ef__aux 162 13 45_4_6_4_5_4_6_4_56_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__l32__s__ops__ef 65 13 6_4_5_4_6_4_56_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__l32__s__ops__ef 69 13 6_4_5_4_6_4_56_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__l32__s__ops 8 13 5_4_6_4_56_4]
+G c Z b b [finite_value ricemath_orbit_lambert_tests__l32__s 7 13 6_4_56_4]
+G c Z b b [lambert ricemath_orbit_lambert_tests__l32 23 13 56_4]
+G c Z b b [lambert_multi ricemath_orbit_lambert_tests__l32 29 13 56_4]
+G c Z b b [lambert_min_energy ricemath_orbit_lambert_tests__l32 36 13 56_4]
+G c Z b b [lambert_parabolic_time ricemath_orbit_lambert_tests__l32 41 13 56_4]
+G c Z b b [lambert_resultIP ricemath_orbit_lambert_tests__l32 9 9 56_4]
+G c Z b b [minimum_resultIP ricemath_orbit_lambert_tests__l32 14 9 56_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__l32__o 9 13 3_4_56_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__l32__o 12 13 3_4_56_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__l32__o 13 13 3_4_56_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__l32__o 15 13 3_4_56_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__l32__o 16 13 3_4_56_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__l32__o 18 13 3_4_56_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__l32__o 20 13 3_4_56_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__l32__o 22 13 3_4_56_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__l32__o 23 13 3_4_56_4]
+G c Z b b [round ricemath_orbit_lambert_tests__l32__o 24 13 3_4_56_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l32__o 26 13 3_4_56_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__l32__o 27 13 3_4_56_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__l32__o 28 13 3_4_56_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l32__o 29 13 3_4_56_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__l32__o 30 13 3_4_56_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__l32__o 31 13 3_4_56_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__l32__o 32 13 3_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__o 33 13 3_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__o 34 13 3_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__o 35 13 3_4_56_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l32__o 36 13 3_4_56_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l32__o 37 13 3_4_56_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l32__o 38 13 3_4_56_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__l32__o 39 13 3_4_56_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l32__o 40 13 3_4_56_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l32__o 41 13 3_4_56_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l32__o 42 13 3_4_56_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__l32__o 43 13 3_4_56_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__l32__o 44 13 3_4_56_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l32__o__ef 53 13 6_4_3_4_56_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l32__o__ef 76 13 6_4_3_4_56_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l32__o__ef 80 13 6_4_3_4_56_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l32__o__ef 84 13 6_4_3_4_56_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__l32__o__ef 87 13 6_4_3_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__o__ef 95 13 6_4_3_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__o__ef 100 13 6_4_3_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__o__ef 105 13 6_4_3_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__o__ef 110 13 6_4_3_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__o__ef 115 13 6_4_3_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__o__ef 118 13 6_4_3_4_56_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l32__o__ef 123 13 6_4_3_4_56_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l32__o__ef 126 13 6_4_3_4_56_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l32__o__ef 132 13 6_4_3_4_56_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l32__o__ef 136 13 6_4_3_4_56_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l32__o__ef 140 13 6_4_3_4_56_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l32__o__ef 144 13 6_4_3_4_56_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l32__o__ef 148 13 6_4_3_4_56_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l32__o__ef 155 13 6_4_3_4_56_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l32__o__ef 163 13 6_4_3_4_56_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l32__o__ef 170 13 6_4_3_4_56_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l32__o__ef 178 13 6_4_3_4_56_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l32__o__ef 181 13 6_4_3_4_56_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l32__o__ef 185 13 6_4_3_4_56_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__l32__o__ef 189 13 6_4_3_4_56_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__l32__o__ef 193 13 6_4_3_4_56_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__l32__o__ef 196 13 6_4_3_4_56_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__l32__o__ef 201 13 6_4_3_4_56_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__l32__o__ef 205 13 6_4_3_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__o__ef__aux 54 13 45_4_6_4_3_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__o__ef__aux 63 13 45_4_6_4_3_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__o__ef__aux 72 13 45_4_6_4_3_4_56_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l32__o__ef__aux 81 13 45_4_6_4_3_4_56_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l32__o__ef__aux 90 13 45_4_6_4_3_4_56_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l32__o__ef__aux 99 13 45_4_6_4_3_4_56_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l32__o__ef__aux 108 13 45_4_6_4_3_4_56_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l32__o__ef__aux 117 13 45_4_6_4_3_4_56_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l32__o__ef__aux 126 13 45_4_6_4_3_4_56_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l32__o__ef__aux 135 13 45_4_6_4_3_4_56_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l32__o__ef__aux 144 13 45_4_6_4_3_4_56_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l32__o__ef__aux 153 13 45_4_6_4_3_4_56_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__l32__o__ef__aux 162 13 45_4_6_4_3_4_56_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__l32__o__ef 65 13 6_4_3_4_56_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__l32__o__ef 69 13 6_4_3_4_56_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__l32__o 8 13 3_4_56_4]
+G c Z b b [add ricemath_orbit_lambert_tests__l32__v 13 13 4_4_56_4]
+G c Z b b [sub ricemath_orbit_lambert_tests__l32__v 17 13 4_4_56_4]
+G c Z b b [scale ricemath_orbit_lambert_tests__l32__v 20 13 4_4_56_4]
+G c Z b b [dot ricemath_orbit_lambert_tests__l32__v 23 13 4_4_56_4]
+G c Z b b [cross ricemath_orbit_lambert_tests__l32__v 26 13 4_4_56_4]
+G c Z b b [norm ricemath_orbit_lambert_tests__l32__v 29 13 4_4_56_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__l32__v__ops 9 13 5_4_4_4_56_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__l32__v__ops 12 13 5_4_4_4_56_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__l32__v__ops 13 13 5_4_4_4_56_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__l32__v__ops 15 13 5_4_4_4_56_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__l32__v__ops 16 13 5_4_4_4_56_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__l32__v__ops 18 13 5_4_4_4_56_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__l32__v__ops 20 13 5_4_4_4_56_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__l32__v__ops 22 13 5_4_4_4_56_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__l32__v__ops 23 13 5_4_4_4_56_4]
+G c Z b b [round ricemath_orbit_lambert_tests__l32__v__ops 24 13 5_4_4_4_56_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l32__v__ops 26 13 5_4_4_4_56_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__l32__v__ops 27 13 5_4_4_4_56_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__l32__v__ops 28 13 5_4_4_4_56_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l32__v__ops 29 13 5_4_4_4_56_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__l32__v__ops 30 13 5_4_4_4_56_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__l32__v__ops 31 13 5_4_4_4_56_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__l32__v__ops 32 13 5_4_4_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__v__ops 33 13 5_4_4_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__v__ops 34 13 5_4_4_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__v__ops 35 13 5_4_4_4_56_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l32__v__ops 36 13 5_4_4_4_56_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l32__v__ops 37 13 5_4_4_4_56_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l32__v__ops 38 13 5_4_4_4_56_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__l32__v__ops 39 13 5_4_4_4_56_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l32__v__ops 40 13 5_4_4_4_56_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l32__v__ops 41 13 5_4_4_4_56_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l32__v__ops 42 13 5_4_4_4_56_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__l32__v__ops 43 13 5_4_4_4_56_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__l32__v__ops 44 13 5_4_4_4_56_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l32__v__ops__ef 53 13 6_4_5_4_4_4_56_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l32__v__ops__ef 76 13 6_4_5_4_4_4_56_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l32__v__ops__ef 80 13 6_4_5_4_4_4_56_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l32__v__ops__ef 84 13 6_4_5_4_4_4_56_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__l32__v__ops__ef 87 13 6_4_5_4_4_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__v__ops__ef 95 13 6_4_5_4_4_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__v__ops__ef 100 13 6_4_5_4_4_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__v__ops__ef 105 13 6_4_5_4_4_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__v__ops__ef 110 13 6_4_5_4_4_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__v__ops__ef 115 13 6_4_5_4_4_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__v__ops__ef 118 13 6_4_5_4_4_4_56_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l32__v__ops__ef 123 13 6_4_5_4_4_4_56_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__l32__v__ops__ef 126 13 6_4_5_4_4_4_56_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l32__v__ops__ef 132 13 6_4_5_4_4_4_56_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__l32__v__ops__ef 136 13 6_4_5_4_4_4_56_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l32__v__ops__ef 140 13 6_4_5_4_4_4_56_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__l32__v__ops__ef 144 13 6_4_5_4_4_4_56_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l32__v__ops__ef 148 13 6_4_5_4_4_4_56_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__l32__v__ops__ef 155 13 6_4_5_4_4_4_56_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l32__v__ops__ef 163 13 6_4_5_4_4_4_56_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__l32__v__ops__ef 170 13 6_4_5_4_4_4_56_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l32__v__ops__ef 178 13 6_4_5_4_4_4_56_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l32__v__ops__ef 181 13 6_4_5_4_4_4_56_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l32__v__ops__ef 185 13 6_4_5_4_4_4_56_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__l32__v__ops__ef 189 13 6_4_5_4_4_4_56_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__l32__v__ops__ef 193 13 6_4_5_4_4_4_56_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__l32__v__ops__ef 196 13 6_4_5_4_4_4_56_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__l32__v__ops__ef 201 13 6_4_5_4_4_4_56_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__l32__v__ops__ef 205 13 6_4_5_4_4_4_56_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 54 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 63 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 72 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 81 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 90 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [log ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 99 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 108 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 117 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 126 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 135 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 144 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 153 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__l32__v__ops__ef__aux 162 13 45_4_6_4_5_4_4_4_56_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__l32__v__ops__ef 65 13 6_4_5_4_4_4_56_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__l32__v__ops__ef 69 13 6_4_5_4_4_4_56_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__l32__v__ops 8 13 5_4_4_4_56_4]
+G c Z b b [value ricemath_orbit_lambert_tests__l32 9 13 56_4]
+G c Z b b [take ricemath_orbit_lambert_tests__l32 13 13 56_4]
+G c Z b b [dataIP ricemath_orbit_lambert_tests__l32 17 9 56_4]
+G c Z b b [endpoints ricemath_orbit_lambert_tests__l32 24 13 56_4]
+G c Z b b [psi_of ricemath_orbit_lambert_tests__l32 54 13 56_4]
+G c Z b b [sample ricemath_orbit_lambert_tests__l32 58 13 56_4]
+G c Z b b [bisect ricemath_orbit_lambert_tests__l32 88 14 56_4]
+G c Z b b [solve_multi ricemath_orbit_lambert_tests__l32 105 13 56_4]
+G c Z b b [solve ricemath_orbit_lambert_tests__l32 129 13 56_4]
+G c Z b b [velocities ricemath_orbit_lambert_tests__l32 168 13 56_4]
+G c Z b b [bounds ricemath_orbit_lambert_tests__l32 225 13 56_4]
+G c Z b b [run ricemath_orbit_lambert_tests__c64 4 40 57_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__c64__o 9 13 5_55_57_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__c64__o 12 13 5_55_57_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__c64__o 13 13 5_55_57_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__c64__o 15 13 5_55_57_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__c64__o 16 13 5_55_57_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__c64__o 18 13 5_55_57_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__c64__o 20 13 5_55_57_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__c64__o 22 13 5_55_57_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__c64__o 23 13 5_55_57_4]
+G c Z b b [round ricemath_orbit_lambert_tests__c64__o 24 13 5_55_57_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c64__o 26 13 5_55_57_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__c64__o 27 13 5_55_57_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__c64__o 28 13 5_55_57_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c64__o 29 13 5_55_57_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__c64__o 30 13 5_55_57_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__c64__o 31 13 5_55_57_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__c64__o 32 13 5_55_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__o 33 13 5_55_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__o 34 13 5_55_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__o 35 13 5_55_57_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c64__o 36 13 5_55_57_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c64__o 37 13 5_55_57_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c64__o 38 13 5_55_57_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__c64__o 39 13 5_55_57_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c64__o 40 13 5_55_57_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c64__o 41 13 5_55_57_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c64__o 42 13 5_55_57_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__c64__o 43 13 5_55_57_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__c64__o 44 13 5_55_57_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c64__o__ef 53 13 6_4_5_55_57_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c64__o__ef 76 13 6_4_5_55_57_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c64__o__ef 80 13 6_4_5_55_57_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c64__o__ef 84 13 6_4_5_55_57_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__c64__o__ef 87 13 6_4_5_55_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__o__ef 95 13 6_4_5_55_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__o__ef 100 13 6_4_5_55_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__o__ef 105 13 6_4_5_55_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__o__ef 110 13 6_4_5_55_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__o__ef 115 13 6_4_5_55_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__o__ef 118 13 6_4_5_55_57_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c64__o__ef 123 13 6_4_5_55_57_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c64__o__ef 126 13 6_4_5_55_57_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c64__o__ef 132 13 6_4_5_55_57_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c64__o__ef 136 13 6_4_5_55_57_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c64__o__ef 140 13 6_4_5_55_57_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c64__o__ef 144 13 6_4_5_55_57_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c64__o__ef 148 13 6_4_5_55_57_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c64__o__ef 155 13 6_4_5_55_57_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c64__o__ef 163 13 6_4_5_55_57_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c64__o__ef 170 13 6_4_5_55_57_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c64__o__ef 178 13 6_4_5_55_57_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c64__o__ef 181 13 6_4_5_55_57_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c64__o__ef 185 13 6_4_5_55_57_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__c64__o__ef 189 13 6_4_5_55_57_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__c64__o__ef 193 13 6_4_5_55_57_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__c64__o__ef 196 13 6_4_5_55_57_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__c64__o__ef 201 13 6_4_5_55_57_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__c64__o__ef 205 13 6_4_5_55_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__o__ef__aux 54 13 45_4_6_4_5_55_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__o__ef__aux 63 13 45_4_6_4_5_55_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__o__ef__aux 72 13 45_4_6_4_5_55_57_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c64__o__ef__aux 81 13 45_4_6_4_5_55_57_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c64__o__ef__aux 90 13 45_4_6_4_5_55_57_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c64__o__ef__aux 99 13 45_4_6_4_5_55_57_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c64__o__ef__aux 108 13 45_4_6_4_5_55_57_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c64__o__ef__aux 117 13 45_4_6_4_5_55_57_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c64__o__ef__aux 126 13 45_4_6_4_5_55_57_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c64__o__ef__aux 135 13 45_4_6_4_5_55_57_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c64__o__ef__aux 144 13 45_4_6_4_5_55_57_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c64__o__ef__aux 153 13 45_4_6_4_5_55_57_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__c64__o__ef__aux 162 13 45_4_6_4_5_55_57_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__c64__o__ef 65 13 6_4_5_55_57_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__c64__o__ef 69 13 6_4_5_55_57_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__c64__o 8 13 5_55_57_4]
+G c Z b b [add ricemath_orbit_lambert_tests__c64__v 13 13 6_4_57_4]
+G c Z b b [sub ricemath_orbit_lambert_tests__c64__v 17 13 6_4_57_4]
+G c Z b b [scale ricemath_orbit_lambert_tests__c64__v 20 13 6_4_57_4]
+G c Z b b [dot ricemath_orbit_lambert_tests__c64__v 23 13 6_4_57_4]
+G c Z b b [cross ricemath_orbit_lambert_tests__c64__v 26 13 6_4_57_4]
+G c Z b b [norm ricemath_orbit_lambert_tests__c64__v 29 13 6_4_57_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__c64__v__ops 9 13 5_4_6_4_57_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__c64__v__ops 12 13 5_4_6_4_57_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__c64__v__ops 13 13 5_4_6_4_57_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__c64__v__ops 15 13 5_4_6_4_57_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__c64__v__ops 16 13 5_4_6_4_57_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__c64__v__ops 18 13 5_4_6_4_57_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__c64__v__ops 20 13 5_4_6_4_57_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__c64__v__ops 22 13 5_4_6_4_57_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__c64__v__ops 23 13 5_4_6_4_57_4]
+G c Z b b [round ricemath_orbit_lambert_tests__c64__v__ops 24 13 5_4_6_4_57_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c64__v__ops 26 13 5_4_6_4_57_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__c64__v__ops 27 13 5_4_6_4_57_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__c64__v__ops 28 13 5_4_6_4_57_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c64__v__ops 29 13 5_4_6_4_57_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__c64__v__ops 30 13 5_4_6_4_57_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__c64__v__ops 31 13 5_4_6_4_57_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__c64__v__ops 32 13 5_4_6_4_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__v__ops 33 13 5_4_6_4_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__v__ops 34 13 5_4_6_4_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__v__ops 35 13 5_4_6_4_57_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c64__v__ops 36 13 5_4_6_4_57_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c64__v__ops 37 13 5_4_6_4_57_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c64__v__ops 38 13 5_4_6_4_57_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__c64__v__ops 39 13 5_4_6_4_57_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c64__v__ops 40 13 5_4_6_4_57_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c64__v__ops 41 13 5_4_6_4_57_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c64__v__ops 42 13 5_4_6_4_57_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__c64__v__ops 43 13 5_4_6_4_57_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__c64__v__ops 44 13 5_4_6_4_57_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c64__v__ops__ef 53 13 6_4_5_4_6_4_57_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c64__v__ops__ef 76 13 6_4_5_4_6_4_57_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c64__v__ops__ef 80 13 6_4_5_4_6_4_57_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c64__v__ops__ef 84 13 6_4_5_4_6_4_57_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__c64__v__ops__ef 87 13 6_4_5_4_6_4_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__v__ops__ef 95 13 6_4_5_4_6_4_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__v__ops__ef 100 13 6_4_5_4_6_4_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__v__ops__ef 105 13 6_4_5_4_6_4_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__v__ops__ef 110 13 6_4_5_4_6_4_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__v__ops__ef 115 13 6_4_5_4_6_4_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__v__ops__ef 118 13 6_4_5_4_6_4_57_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c64__v__ops__ef 123 13 6_4_5_4_6_4_57_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c64__v__ops__ef 126 13 6_4_5_4_6_4_57_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c64__v__ops__ef 132 13 6_4_5_4_6_4_57_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c64__v__ops__ef 136 13 6_4_5_4_6_4_57_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c64__v__ops__ef 140 13 6_4_5_4_6_4_57_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c64__v__ops__ef 144 13 6_4_5_4_6_4_57_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c64__v__ops__ef 148 13 6_4_5_4_6_4_57_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c64__v__ops__ef 155 13 6_4_5_4_6_4_57_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c64__v__ops__ef 163 13 6_4_5_4_6_4_57_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c64__v__ops__ef 170 13 6_4_5_4_6_4_57_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c64__v__ops__ef 178 13 6_4_5_4_6_4_57_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c64__v__ops__ef 181 13 6_4_5_4_6_4_57_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c64__v__ops__ef 185 13 6_4_5_4_6_4_57_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__c64__v__ops__ef 189 13 6_4_5_4_6_4_57_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__c64__v__ops__ef 193 13 6_4_5_4_6_4_57_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__c64__v__ops__ef 196 13 6_4_5_4_6_4_57_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__c64__v__ops__ef 201 13 6_4_5_4_6_4_57_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__c64__v__ops__ef 205 13 6_4_5_4_6_4_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 54 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 63 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 72 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 81 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 90 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 99 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 108 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 117 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 126 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 135 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 144 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 153 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__c64__v__ops__ef__aux 162 13 45_4_6_4_5_4_6_4_57_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__c64__v__ops__ef 65 13 6_4_5_4_6_4_57_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__c64__v__ops__ef 69 13 6_4_5_4_6_4_57_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__c64__v__ops 8 13 5_4_6_4_57_4]
+G c Z b b [has_element ricemath_orbit_lambert_tests__c64__r__real_vectors 115 13 17_4_6_55_57_4]
+G c Z b b [empty ricemath_orbit_lambert_tests__c64__r__real_vectors 125 13 17_4_6_55_57_4]
+G c Z b b [Oeq ricemath_orbit_lambert_tests__c64__r__real_vectors 127 24 17_4_6_55_57_4]
+G c Z b b [to_vector ricemath_orbit_lambert_tests__c64__r__real_vectors 136 13 17_4_6_55_57_4]
+G c Z b b [to_vector ricemath_orbit_lambert_tests__c64__r__real_vectors 139 13 17_4_6_55_57_4]
+G c Z b b [Oconcat ricemath_orbit_lambert_tests__c64__r__real_vectors 145 13 17_4_6_55_57_4]
+G c Z b b [Oconcat ricemath_orbit_lambert_tests__c64__r__real_vectors 149 13 17_4_6_55_57_4]
+G c Z b b [Oconcat ricemath_orbit_lambert_tests__c64__r__real_vectors 153 13 17_4_6_55_57_4]
+G c Z b b [Oconcat ricemath_orbit_lambert_tests__c64__r__real_vectors 157 13 17_4_6_55_57_4]
+G c Z b b [capacity ricemath_orbit_lambert_tests__c64__r__real_vectors 161 13 17_4_6_55_57_4]
+G c Z b b [reserve_capacity ricemath_orbit_lambert_tests__c64__r__real_vectors 164 14 17_4_6_55_57_4]
+G c Z b b [length ricemath_orbit_lambert_tests__c64__r__real_vectors 175 13 17_4_6_55_57_4]
+G c Z b b [set_length ricemath_orbit_lambert_tests__c64__r__real_vectors 178 14 17_4_6_55_57_4]
+G c Z b b [is_empty ricemath_orbit_lambert_tests__c64__r__real_vectors 187 13 17_4_6_55_57_4]
+G c Z b b [clear ricemath_orbit_lambert_tests__c64__r__real_vectors 190 14 17_4_6_55_57_4]
+G c Z b b [to_cursor ricemath_orbit_lambert_tests__c64__r__real_vectors 194 13 17_4_6_55_57_4]
+G c Z b b [to_index ricemath_orbit_lambert_tests__c64__r__real_vectors 201 13 17_4_6_55_57_4]
+G c Z b b [element ricemath_orbit_lambert_tests__c64__r__real_vectors 206 13 17_4_6_55_57_4]
+G c Z b b [element ricemath_orbit_lambert_tests__c64__r__real_vectors 213 13 17_4_6_55_57_4]
+G c Z b b [replace_element ricemath_orbit_lambert_tests__c64__r__real_vectors 217 14 17_4_6_55_57_4]
+G c Z b b [replace_element ricemath_orbit_lambert_tests__c64__r__real_vectors 228 14 17_4_6_55_57_4]
+G c Z b b [query_element ricemath_orbit_lambert_tests__c64__r__real_vectors 239 14 17_4_6_55_57_4]
+G c Z b b [query_element ricemath_orbit_lambert_tests__c64__r__real_vectors 250 14 17_4_6_55_57_4]
+G c Z b b [update_element ricemath_orbit_lambert_tests__c64__r__real_vectors 259 14 17_4_6_55_57_4]
+G c Z b b [update_element ricemath_orbit_lambert_tests__c64__r__real_vectors 276 14 17_4_6_55_57_4]
+G c Z b b [constant_reference ricemath_orbit_lambert_tests__c64__r__real_vectors 303 13 17_4_6_55_57_4]
+G c Z b b [reference ricemath_orbit_lambert_tests__c64__r__real_vectors 308 13 17_4_6_55_57_4]
+G c Z b b [constant_reference ricemath_orbit_lambert_tests__c64__r__real_vectors 313 13 17_4_6_55_57_4]
+G c Z b b [reference ricemath_orbit_lambert_tests__c64__r__real_vectors 318 13 17_4_6_55_57_4]
+G c Z b b [assign ricemath_orbit_lambert_tests__c64__r__real_vectors 323 14 17_4_6_55_57_4]
+G c Z b b [copy ricemath_orbit_lambert_tests__c64__r__real_vectors 325 13 17_4_6_55_57_4]
+G c Z b b [move ricemath_orbit_lambert_tests__c64__r__real_vectors 327 14 17_4_6_55_57_4]
+G c Z b b [new_vector ricemath_orbit_lambert_tests__c64__r__real_vectors 333 13 17_4_6_55_57_4]
+G c Z b b [insert_vector ricemath_orbit_lambert_tests__c64__r__real_vectors 337 14 17_4_6_55_57_4]
+G c Z b b [insert_vector ricemath_orbit_lambert_tests__c64__r__real_vectors 361 14 17_4_6_55_57_4]
+G c Z b b [insert_vector ricemath_orbit_lambert_tests__c64__r__real_vectors 378 14 17_4_6_55_57_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c64__r__real_vectors 396 14 17_4_6_55_57_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c64__r__real_vectors 404 14 17_4_6_55_57_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c64__r__real_vectors 412 14 17_4_6_55_57_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c64__r__real_vectors 421 14 17_4_6_55_57_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c64__r__real_vectors 438 14 17_4_6_55_57_4]
+G c Z b b [prepend_vector ricemath_orbit_lambert_tests__c64__r__real_vectors 449 14 17_4_6_55_57_4]
+G c Z b b [prepend ricemath_orbit_lambert_tests__c64__r__real_vectors 459 14 17_4_6_55_57_4]
+G c Z b b [append_vector ricemath_orbit_lambert_tests__c64__r__real_vectors 466 14 17_4_6_55_57_4]
+G c Z b b [append ricemath_orbit_lambert_tests__c64__r__real_vectors 476 14 17_4_6_55_57_4]
+G c Z b b [append ricemath_orbit_lambert_tests__c64__r__real_vectors 483 14 17_4_6_55_57_4]
+G c Z b b [insert_space ricemath_orbit_lambert_tests__c64__r__real_vectors 486 14 17_4_6_55_57_4]
+G c Z b b [insert_space ricemath_orbit_lambert_tests__c64__r__real_vectors 503 14 17_4_6_55_57_4]
+G c Z b b [delete ricemath_orbit_lambert_tests__c64__r__real_vectors 514 14 17_4_6_55_57_4]
+G c Z b b [delete ricemath_orbit_lambert_tests__c64__r__real_vectors 524 14 17_4_6_55_57_4]
+G c Z b b [delete_first ricemath_orbit_lambert_tests__c64__r__real_vectors 533 14 17_4_6_55_57_4]
+G c Z b b [delete_last ricemath_orbit_lambert_tests__c64__r__real_vectors 538 14 17_4_6_55_57_4]
+G c Z b b [reverse_elements ricemath_orbit_lambert_tests__c64__r__real_vectors 546 14 17_4_6_55_57_4]
+G c Z b b [swap ricemath_orbit_lambert_tests__c64__r__real_vectors 549 14 17_4_6_55_57_4]
+G c Z b b [swap ricemath_orbit_lambert_tests__c64__r__real_vectors 554 14 17_4_6_55_57_4]
+G c Z b b [first_index ricemath_orbit_lambert_tests__c64__r__real_vectors 560 13 17_4_6_55_57_4]
+G c Z b b [first ricemath_orbit_lambert_tests__c64__r__real_vectors 563 13 17_4_6_55_57_4]
+G c Z b b [first_element ricemath_orbit_lambert_tests__c64__r__real_vectors 567 13 17_4_6_55_57_4]
+G c Z b b [last_index ricemath_orbit_lambert_tests__c64__r__real_vectors 570 13 17_4_6_55_57_4]
+G c Z b b [last ricemath_orbit_lambert_tests__c64__r__real_vectors 574 13 17_4_6_55_57_4]
+G c Z b b [last_element ricemath_orbit_lambert_tests__c64__r__real_vectors 578 13 17_4_6_55_57_4]
+G c Z b b [next ricemath_orbit_lambert_tests__c64__r__real_vectors 581 13 17_4_6_55_57_4]
+G c Z b b [next ricemath_orbit_lambert_tests__c64__r__real_vectors 587 14 17_4_6_55_57_4]
+G c Z b b [previous ricemath_orbit_lambert_tests__c64__r__real_vectors 590 13 17_4_6_55_57_4]
+G c Z b b [previous ricemath_orbit_lambert_tests__c64__r__real_vectors 596 14 17_4_6_55_57_4]
+G c Z b b [find_index ricemath_orbit_lambert_tests__c64__r__real_vectors 599 13 17_4_6_55_57_4]
+G c Z b b [find ricemath_orbit_lambert_tests__c64__r__real_vectors 609 13 17_4_6_55_57_4]
+G c Z b b [reverse_find_index ricemath_orbit_lambert_tests__c64__r__real_vectors 623 13 17_4_6_55_57_4]
+G c Z b b [reverse_find ricemath_orbit_lambert_tests__c64__r__real_vectors 635 13 17_4_6_55_57_4]
+G c Z b b [contains ricemath_orbit_lambert_tests__c64__r__real_vectors 649 13 17_4_6_55_57_4]
+G c Z b b [iterate ricemath_orbit_lambert_tests__c64__r__real_vectors 654 14 17_4_6_55_57_4]
+G c Z b b [reverse_iterate ricemath_orbit_lambert_tests__c64__r__real_vectors 662 14 17_4_6_55_57_4]
+G c Z b b [iterate ricemath_orbit_lambert_tests__c64__r__real_vectors 669 13 17_4_6_55_57_4]
+G c Z b b [iterate ricemath_orbit_lambert_tests__c64__r__real_vectors 672 13 17_4_6_55_57_4]
+G c Z b b [adjust ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 90 28 726_4_17_4_6_55_57_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 93 28 726_4_17_4_6_55_57_4]
+G c Z b b [zero_counts ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 96 17 726_4_17_4_6_55_57_4]
+G c Z b b [busy ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 100 17 726_4_17_4_6_55_57_4]
+G c Z b b [unbusy ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 104 17 726_4_17_4_6_55_57_4]
+G c Z b b [lock ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 108 17 726_4_17_4_6_55_57_4]
+G c Z b b [unlock ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 112 17 726_4_17_4_6_55_57_4]
+G c Z b b [tc_check ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 116 17 726_4_17_4_6_55_57_4]
+G c Z b b [te_check ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 120 17 726_4_17_4_6_55_57_4]
+G c Z b b [is_busy ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 136 16 726_4_17_4_6_55_57_4]
+G c Z b b [is_locked ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 140 16 726_4_17_4_6_55_57_4]
+G c Z b b [initialize ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 161 28 726_4_17_4_6_55_57_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 162 28 726_4_17_4_6_55_57_4]
+G c Z b b [initialize ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 167 28 726_4_17_4_6_55_57_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 168 28 726_4_17_4_6_55_57_4]
+G c Z b b [reference_control_typeDA ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 84 12 726_4_17_4_6_55_57_4]
+G c Z b b [reference_control_typeDF ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 84 12 726_4_17_4_6_55_57_4]
+G c Z b b [reference_control_typeIP ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 84 12 726_4_17_4_6_55_57_4]
+G c Z b b [with_busyDF ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 158 12 726_4_17_4_6_55_57_4]
+G c Z b b [with_busyIP ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 158 12 726_4_17_4_6_55_57_4]
+G c Z b b [with_lockDF ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 164 12 726_4_17_4_6_55_57_4]
+G c Z b b [with_lockIP ricemath_orbit_lambert_tests__c64__r__real_vectors__implementation 164 12 726_4_17_4_6_55_57_4]
+G c Z b b [put_image ricemath_orbit_lambert_tests__c64__r__real_vectors 747 14 17_4_6_55_57_4]
+G c Z b b [adjust ricemath_orbit_lambert_tests__c64__r__real_vectors 750 25 17_4_6_55_57_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c64__r__real_vectors 751 25 17_4_6_55_57_4]
+G c Z b b [write ricemath_orbit_lambert_tests__c64__r__real_vectors 753 14 17_4_6_55_57_4]
+G c Z b b [read ricemath_orbit_lambert_tests__c64__r__real_vectors 759 14 17_4_6_55_57_4]
+G c Z b b [read ricemath_orbit_lambert_tests__c64__r__real_vectors 773 14 17_4_6_55_57_4]
+G c Z b b [write ricemath_orbit_lambert_tests__c64__r__real_vectors 779 14 17_4_6_55_57_4]
+G c Z b b [write ricemath_orbit_lambert_tests__c64__r__real_vectors 798 14 17_4_6_55_57_4]
+G c Z b b [read ricemath_orbit_lambert_tests__c64__r__real_vectors 804 14 17_4_6_55_57_4]
+G c Z b b [write ricemath_orbit_lambert_tests__c64__r__real_vectors 820 14 17_4_6_55_57_4]
+G c Z b b [read ricemath_orbit_lambert_tests__c64__r__real_vectors 826 14 17_4_6_55_57_4]
+G c Z b b [pseudo_reference ricemath_orbit_lambert_tests__c64__r__real_vectors 840 13 17_4_6_55_57_4]
+G c Z b b [get_element_access ricemath_orbit_lambert_tests__c64__r__real_vectors 849 13 17_4_6_55_57_4]
+G c Z b b [cursorIP ricemath_orbit_lambert_tests__c64__r__real_vectors 768 9 17_4_6_55_57_4]
+G c Z b b [vectorDA ricemath_orbit_lambert_tests__c64__r__real_vectors 741 9 17_4_6_55_57_4]
+G c Z b b [vectorDF ricemath_orbit_lambert_tests__c64__r__real_vectors 741 9 17_4_6_55_57_4]
+G c Z b b [vectorIP ricemath_orbit_lambert_tests__c64__r__real_vectors 741 9 17_4_6_55_57_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c64__r__real_vectors 865 25 17_4_6_55_57_4]
+G c Z b b [first ricemath_orbit_lambert_tests__c64__r__real_vectors 867 24 17_4_6_55_57_4]
+G c Z b b [last ricemath_orbit_lambert_tests__c64__r__real_vectors 868 24 17_4_6_55_57_4]
+G c Z b b [next ricemath_orbit_lambert_tests__c64__r__real_vectors 870 24 17_4_6_55_57_4]
+G c Z b b [previous ricemath_orbit_lambert_tests__c64__r__real_vectors 874 24 17_4_6_55_57_4]
+G c Z b b [constant_reference_typeDI ricemath_orbit_lambert_tests__c64__r__real_vectors 788 9 17_4_6_55_57_4]
+G c Z b b [constant_reference_typeDA ricemath_orbit_lambert_tests__c64__r__real_vectors 788 9 17_4_6_55_57_4]
+G c Z b b [constant_reference_typeDF ricemath_orbit_lambert_tests__c64__r__real_vectors 788 9 17_4_6_55_57_4]
+G c Z b b [constant_reference_typeIP ricemath_orbit_lambert_tests__c64__r__real_vectors 788 9 17_4_6_55_57_4]
+G c Z b b [reference_typeDI ricemath_orbit_lambert_tests__c64__r__real_vectors 810 9 17_4_6_55_57_4]
+G c Z b b [reference_typeDA ricemath_orbit_lambert_tests__c64__r__real_vectors 810 9 17_4_6_55_57_4]
+G c Z b b [reference_typeDF ricemath_orbit_lambert_tests__c64__r__real_vectors 810 9 17_4_6_55_57_4]
+G c Z b b [reference_typeIP ricemath_orbit_lambert_tests__c64__r__real_vectors 810 9 17_4_6_55_57_4]
+G c Z b b [elements_arrayIP ricemath_orbit_lambert_tests__c64__r__real_vectors 729 9 17_4_6_55_57_4]
+G c Z b b [elements_typeIP ricemath_orbit_lambert_tests__c64__r__real_vectors 732 9 17_4_6_55_57_4]
+G c Z b b [iteratorDF ricemath_orbit_lambert_tests__c64__r__real_vectors 857 9 17_4_6_55_57_4]
+G c Z b b [iteratorIP ricemath_orbit_lambert_tests__c64__r__real_vectors 857 9 17_4_6_55_57_4]
+G c Z b b [free ricemath_orbit_lambert_tests__c64__r__real_vectors 44 14 17_4_6_55_57_4]
+G c Z b b [append_slow_path ricemath_orbit_lambert_tests__c64__r__real_vectors 47 14 17_4_6_55_57_4]
+G c Z b b [check_error ricemath_orbit_lambert_tests__c64__r 35 13 6_55_57_4]
+G c Z b b [check_value ricemath_orbit_lambert_tests__c64__r 36 14 6_55_57_4]
+G c Z b b [run ricemath_orbit_lambert_tests__c64__r 38 13 6_55_57_4]
+G c Z b b [outcomeIP ricemath_orbit_lambert_tests__c64__r 19 9 6_55_57_4]
+G c Z b b [reportIP ricemath_orbit_lambert_tests__c64__r 29 9 6_55_57_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__c64__r__ops 9 13 7_4_6_55_57_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__c64__r__ops 12 13 7_4_6_55_57_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__c64__r__ops 13 13 7_4_6_55_57_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__c64__r__ops 15 13 7_4_6_55_57_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__c64__r__ops 16 13 7_4_6_55_57_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__c64__r__ops 18 13 7_4_6_55_57_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__c64__r__ops 20 13 7_4_6_55_57_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__c64__r__ops 22 13 7_4_6_55_57_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__c64__r__ops 23 13 7_4_6_55_57_4]
+G c Z b b [round ricemath_orbit_lambert_tests__c64__r__ops 24 13 7_4_6_55_57_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c64__r__ops 26 13 7_4_6_55_57_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__c64__r__ops 27 13 7_4_6_55_57_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__c64__r__ops 28 13 7_4_6_55_57_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c64__r__ops 29 13 7_4_6_55_57_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__c64__r__ops 30 13 7_4_6_55_57_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__c64__r__ops 31 13 7_4_6_55_57_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__c64__r__ops 32 13 7_4_6_55_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__r__ops 33 13 7_4_6_55_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__r__ops 34 13 7_4_6_55_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__r__ops 35 13 7_4_6_55_57_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c64__r__ops 36 13 7_4_6_55_57_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c64__r__ops 37 13 7_4_6_55_57_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c64__r__ops 38 13 7_4_6_55_57_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__c64__r__ops 39 13 7_4_6_55_57_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c64__r__ops 40 13 7_4_6_55_57_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c64__r__ops 41 13 7_4_6_55_57_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c64__r__ops 42 13 7_4_6_55_57_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__c64__r__ops 43 13 7_4_6_55_57_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__c64__r__ops 44 13 7_4_6_55_57_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c64__r__ops__ef 53 13 6_4_7_4_6_55_57_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c64__r__ops__ef 76 13 6_4_7_4_6_55_57_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c64__r__ops__ef 80 13 6_4_7_4_6_55_57_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c64__r__ops__ef 84 13 6_4_7_4_6_55_57_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__c64__r__ops__ef 87 13 6_4_7_4_6_55_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__r__ops__ef 95 13 6_4_7_4_6_55_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__r__ops__ef 100 13 6_4_7_4_6_55_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__r__ops__ef 105 13 6_4_7_4_6_55_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__r__ops__ef 110 13 6_4_7_4_6_55_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__r__ops__ef 115 13 6_4_7_4_6_55_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__r__ops__ef 118 13 6_4_7_4_6_55_57_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c64__r__ops__ef 123 13 6_4_7_4_6_55_57_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c64__r__ops__ef 126 13 6_4_7_4_6_55_57_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c64__r__ops__ef 132 13 6_4_7_4_6_55_57_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c64__r__ops__ef 136 13 6_4_7_4_6_55_57_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c64__r__ops__ef 140 13 6_4_7_4_6_55_57_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c64__r__ops__ef 144 13 6_4_7_4_6_55_57_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c64__r__ops__ef 148 13 6_4_7_4_6_55_57_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c64__r__ops__ef 155 13 6_4_7_4_6_55_57_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c64__r__ops__ef 163 13 6_4_7_4_6_55_57_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c64__r__ops__ef 170 13 6_4_7_4_6_55_57_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c64__r__ops__ef 178 13 6_4_7_4_6_55_57_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c64__r__ops__ef 181 13 6_4_7_4_6_55_57_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c64__r__ops__ef 185 13 6_4_7_4_6_55_57_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__c64__r__ops__ef 189 13 6_4_7_4_6_55_57_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__c64__r__ops__ef 193 13 6_4_7_4_6_55_57_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__c64__r__ops__ef 196 13 6_4_7_4_6_55_57_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__c64__r__ops__ef 201 13 6_4_7_4_6_55_57_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__c64__r__ops__ef 205 13 6_4_7_4_6_55_57_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 54 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 63 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 72 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 81 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 90 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 99 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 108 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 117 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 126 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 135 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 144 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 153 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__c64__r__ops__ef__aux 162 13 45_4_6_4_7_4_6_55_57_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__c64__r__ops__ef 65 13 6_4_7_4_6_55_57_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__c64__r__ops__ef 69 13 6_4_7_4_6_55_57_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__c64__r__ops 8 13 7_4_6_55_57_4]
+G c Z b b [num ricemath_orbit_lambert_tests__c64__r 31 13 6_55_57_4]
+G c Z b b [fail ricemath_orbit_lambert_tests__c64__r 41 14 6_55_57_4]
+G c Z b b [pick ricemath_orbit_lambert_tests__c64 7 13 57_4]
+G c Z b b [realsIP ricemath_orbit_lambert_tests__c64 6 92 57_4]
+G c Z b b [call ricemath_orbit_lambert_tests__c64 8 13 57_4]
+G c Z b b [number ricemath_orbit_lambert_tests__c64 10 13 57_4]
+G c Z b b [vec ricemath_orbit_lambert_tests__c64 11 13 57_4]
+G c Z b b [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4]
+G c Z b b [energy ricemath_orbit_lambert_tests__c64 23 13 57_4]
+G c Z b b [properties ricemath_orbit_lambert_tests__c64 25 14 57_4]
+G c Z b b [integration ricemath_orbit_lambert_tests__c64 36 14 57_4]
+G c Z b b [domains ricemath_orbit_lambert_tests__c64 45 14 57_4]
+G c Z b b [run ricemath_orbit_lambert_tests__c32 4 40 58_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__c32__o 9 13 5_55_58_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__c32__o 12 13 5_55_58_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__c32__o 13 13 5_55_58_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__c32__o 15 13 5_55_58_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__c32__o 16 13 5_55_58_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__c32__o 18 13 5_55_58_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__c32__o 20 13 5_55_58_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__c32__o 22 13 5_55_58_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__c32__o 23 13 5_55_58_4]
+G c Z b b [round ricemath_orbit_lambert_tests__c32__o 24 13 5_55_58_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c32__o 26 13 5_55_58_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__c32__o 27 13 5_55_58_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__c32__o 28 13 5_55_58_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c32__o 29 13 5_55_58_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__c32__o 30 13 5_55_58_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__c32__o 31 13 5_55_58_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__c32__o 32 13 5_55_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__o 33 13 5_55_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__o 34 13 5_55_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__o 35 13 5_55_58_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c32__o 36 13 5_55_58_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c32__o 37 13 5_55_58_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c32__o 38 13 5_55_58_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__c32__o 39 13 5_55_58_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c32__o 40 13 5_55_58_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c32__o 41 13 5_55_58_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c32__o 42 13 5_55_58_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__c32__o 43 13 5_55_58_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__c32__o 44 13 5_55_58_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c32__o__ef 53 13 6_4_5_55_58_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c32__o__ef 76 13 6_4_5_55_58_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c32__o__ef 80 13 6_4_5_55_58_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c32__o__ef 84 13 6_4_5_55_58_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__c32__o__ef 87 13 6_4_5_55_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__o__ef 95 13 6_4_5_55_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__o__ef 100 13 6_4_5_55_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__o__ef 105 13 6_4_5_55_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__o__ef 110 13 6_4_5_55_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__o__ef 115 13 6_4_5_55_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__o__ef 118 13 6_4_5_55_58_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c32__o__ef 123 13 6_4_5_55_58_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c32__o__ef 126 13 6_4_5_55_58_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c32__o__ef 132 13 6_4_5_55_58_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c32__o__ef 136 13 6_4_5_55_58_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c32__o__ef 140 13 6_4_5_55_58_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c32__o__ef 144 13 6_4_5_55_58_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c32__o__ef 148 13 6_4_5_55_58_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c32__o__ef 155 13 6_4_5_55_58_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c32__o__ef 163 13 6_4_5_55_58_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c32__o__ef 170 13 6_4_5_55_58_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c32__o__ef 178 13 6_4_5_55_58_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c32__o__ef 181 13 6_4_5_55_58_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c32__o__ef 185 13 6_4_5_55_58_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__c32__o__ef 189 13 6_4_5_55_58_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__c32__o__ef 193 13 6_4_5_55_58_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__c32__o__ef 196 13 6_4_5_55_58_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__c32__o__ef 201 13 6_4_5_55_58_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__c32__o__ef 205 13 6_4_5_55_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__o__ef__aux 54 13 45_4_6_4_5_55_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__o__ef__aux 63 13 45_4_6_4_5_55_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__o__ef__aux 72 13 45_4_6_4_5_55_58_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c32__o__ef__aux 81 13 45_4_6_4_5_55_58_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c32__o__ef__aux 90 13 45_4_6_4_5_55_58_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c32__o__ef__aux 99 13 45_4_6_4_5_55_58_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c32__o__ef__aux 108 13 45_4_6_4_5_55_58_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c32__o__ef__aux 117 13 45_4_6_4_5_55_58_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c32__o__ef__aux 126 13 45_4_6_4_5_55_58_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c32__o__ef__aux 135 13 45_4_6_4_5_55_58_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c32__o__ef__aux 144 13 45_4_6_4_5_55_58_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c32__o__ef__aux 153 13 45_4_6_4_5_55_58_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__c32__o__ef__aux 162 13 45_4_6_4_5_55_58_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__c32__o__ef 65 13 6_4_5_55_58_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__c32__o__ef 69 13 6_4_5_55_58_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__c32__o 8 13 5_55_58_4]
+G c Z b b [add ricemath_orbit_lambert_tests__c32__v 13 13 6_4_58_4]
+G c Z b b [sub ricemath_orbit_lambert_tests__c32__v 17 13 6_4_58_4]
+G c Z b b [scale ricemath_orbit_lambert_tests__c32__v 20 13 6_4_58_4]
+G c Z b b [dot ricemath_orbit_lambert_tests__c32__v 23 13 6_4_58_4]
+G c Z b b [cross ricemath_orbit_lambert_tests__c32__v 26 13 6_4_58_4]
+G c Z b b [norm ricemath_orbit_lambert_tests__c32__v 29 13 6_4_58_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__c32__v__ops 9 13 5_4_6_4_58_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__c32__v__ops 12 13 5_4_6_4_58_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__c32__v__ops 13 13 5_4_6_4_58_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__c32__v__ops 15 13 5_4_6_4_58_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__c32__v__ops 16 13 5_4_6_4_58_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__c32__v__ops 18 13 5_4_6_4_58_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__c32__v__ops 20 13 5_4_6_4_58_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__c32__v__ops 22 13 5_4_6_4_58_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__c32__v__ops 23 13 5_4_6_4_58_4]
+G c Z b b [round ricemath_orbit_lambert_tests__c32__v__ops 24 13 5_4_6_4_58_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c32__v__ops 26 13 5_4_6_4_58_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__c32__v__ops 27 13 5_4_6_4_58_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__c32__v__ops 28 13 5_4_6_4_58_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c32__v__ops 29 13 5_4_6_4_58_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__c32__v__ops 30 13 5_4_6_4_58_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__c32__v__ops 31 13 5_4_6_4_58_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__c32__v__ops 32 13 5_4_6_4_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__v__ops 33 13 5_4_6_4_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__v__ops 34 13 5_4_6_4_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__v__ops 35 13 5_4_6_4_58_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c32__v__ops 36 13 5_4_6_4_58_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c32__v__ops 37 13 5_4_6_4_58_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c32__v__ops 38 13 5_4_6_4_58_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__c32__v__ops 39 13 5_4_6_4_58_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c32__v__ops 40 13 5_4_6_4_58_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c32__v__ops 41 13 5_4_6_4_58_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c32__v__ops 42 13 5_4_6_4_58_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__c32__v__ops 43 13 5_4_6_4_58_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__c32__v__ops 44 13 5_4_6_4_58_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c32__v__ops__ef 53 13 6_4_5_4_6_4_58_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c32__v__ops__ef 76 13 6_4_5_4_6_4_58_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c32__v__ops__ef 80 13 6_4_5_4_6_4_58_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c32__v__ops__ef 84 13 6_4_5_4_6_4_58_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__c32__v__ops__ef 87 13 6_4_5_4_6_4_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__v__ops__ef 95 13 6_4_5_4_6_4_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__v__ops__ef 100 13 6_4_5_4_6_4_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__v__ops__ef 105 13 6_4_5_4_6_4_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__v__ops__ef 110 13 6_4_5_4_6_4_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__v__ops__ef 115 13 6_4_5_4_6_4_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__v__ops__ef 118 13 6_4_5_4_6_4_58_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c32__v__ops__ef 123 13 6_4_5_4_6_4_58_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c32__v__ops__ef 126 13 6_4_5_4_6_4_58_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c32__v__ops__ef 132 13 6_4_5_4_6_4_58_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c32__v__ops__ef 136 13 6_4_5_4_6_4_58_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c32__v__ops__ef 140 13 6_4_5_4_6_4_58_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c32__v__ops__ef 144 13 6_4_5_4_6_4_58_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c32__v__ops__ef 148 13 6_4_5_4_6_4_58_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c32__v__ops__ef 155 13 6_4_5_4_6_4_58_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c32__v__ops__ef 163 13 6_4_5_4_6_4_58_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c32__v__ops__ef 170 13 6_4_5_4_6_4_58_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c32__v__ops__ef 178 13 6_4_5_4_6_4_58_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c32__v__ops__ef 181 13 6_4_5_4_6_4_58_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c32__v__ops__ef 185 13 6_4_5_4_6_4_58_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__c32__v__ops__ef 189 13 6_4_5_4_6_4_58_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__c32__v__ops__ef 193 13 6_4_5_4_6_4_58_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__c32__v__ops__ef 196 13 6_4_5_4_6_4_58_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__c32__v__ops__ef 201 13 6_4_5_4_6_4_58_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__c32__v__ops__ef 205 13 6_4_5_4_6_4_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 54 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 63 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 72 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 81 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 90 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 99 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 108 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 117 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 126 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 135 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 144 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 153 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__c32__v__ops__ef__aux 162 13 45_4_6_4_5_4_6_4_58_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__c32__v__ops__ef 65 13 6_4_5_4_6_4_58_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__c32__v__ops__ef 69 13 6_4_5_4_6_4_58_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__c32__v__ops 8 13 5_4_6_4_58_4]
+G c Z b b [has_element ricemath_orbit_lambert_tests__c32__r__real_vectors 115 13 17_4_6_55_58_4]
+G c Z b b [empty ricemath_orbit_lambert_tests__c32__r__real_vectors 125 13 17_4_6_55_58_4]
+G c Z b b [Oeq ricemath_orbit_lambert_tests__c32__r__real_vectors 127 24 17_4_6_55_58_4]
+G c Z b b [to_vector ricemath_orbit_lambert_tests__c32__r__real_vectors 136 13 17_4_6_55_58_4]
+G c Z b b [to_vector ricemath_orbit_lambert_tests__c32__r__real_vectors 139 13 17_4_6_55_58_4]
+G c Z b b [Oconcat ricemath_orbit_lambert_tests__c32__r__real_vectors 145 13 17_4_6_55_58_4]
+G c Z b b [Oconcat ricemath_orbit_lambert_tests__c32__r__real_vectors 149 13 17_4_6_55_58_4]
+G c Z b b [Oconcat ricemath_orbit_lambert_tests__c32__r__real_vectors 153 13 17_4_6_55_58_4]
+G c Z b b [Oconcat ricemath_orbit_lambert_tests__c32__r__real_vectors 157 13 17_4_6_55_58_4]
+G c Z b b [capacity ricemath_orbit_lambert_tests__c32__r__real_vectors 161 13 17_4_6_55_58_4]
+G c Z b b [reserve_capacity ricemath_orbit_lambert_tests__c32__r__real_vectors 164 14 17_4_6_55_58_4]
+G c Z b b [length ricemath_orbit_lambert_tests__c32__r__real_vectors 175 13 17_4_6_55_58_4]
+G c Z b b [set_length ricemath_orbit_lambert_tests__c32__r__real_vectors 178 14 17_4_6_55_58_4]
+G c Z b b [is_empty ricemath_orbit_lambert_tests__c32__r__real_vectors 187 13 17_4_6_55_58_4]
+G c Z b b [clear ricemath_orbit_lambert_tests__c32__r__real_vectors 190 14 17_4_6_55_58_4]
+G c Z b b [to_cursor ricemath_orbit_lambert_tests__c32__r__real_vectors 194 13 17_4_6_55_58_4]
+G c Z b b [to_index ricemath_orbit_lambert_tests__c32__r__real_vectors 201 13 17_4_6_55_58_4]
+G c Z b b [element ricemath_orbit_lambert_tests__c32__r__real_vectors 206 13 17_4_6_55_58_4]
+G c Z b b [element ricemath_orbit_lambert_tests__c32__r__real_vectors 213 13 17_4_6_55_58_4]
+G c Z b b [replace_element ricemath_orbit_lambert_tests__c32__r__real_vectors 217 14 17_4_6_55_58_4]
+G c Z b b [replace_element ricemath_orbit_lambert_tests__c32__r__real_vectors 228 14 17_4_6_55_58_4]
+G c Z b b [query_element ricemath_orbit_lambert_tests__c32__r__real_vectors 239 14 17_4_6_55_58_4]
+G c Z b b [query_element ricemath_orbit_lambert_tests__c32__r__real_vectors 250 14 17_4_6_55_58_4]
+G c Z b b [update_element ricemath_orbit_lambert_tests__c32__r__real_vectors 259 14 17_4_6_55_58_4]
+G c Z b b [update_element ricemath_orbit_lambert_tests__c32__r__real_vectors 276 14 17_4_6_55_58_4]
+G c Z b b [constant_reference ricemath_orbit_lambert_tests__c32__r__real_vectors 303 13 17_4_6_55_58_4]
+G c Z b b [reference ricemath_orbit_lambert_tests__c32__r__real_vectors 308 13 17_4_6_55_58_4]
+G c Z b b [constant_reference ricemath_orbit_lambert_tests__c32__r__real_vectors 313 13 17_4_6_55_58_4]
+G c Z b b [reference ricemath_orbit_lambert_tests__c32__r__real_vectors 318 13 17_4_6_55_58_4]
+G c Z b b [assign ricemath_orbit_lambert_tests__c32__r__real_vectors 323 14 17_4_6_55_58_4]
+G c Z b b [copy ricemath_orbit_lambert_tests__c32__r__real_vectors 325 13 17_4_6_55_58_4]
+G c Z b b [move ricemath_orbit_lambert_tests__c32__r__real_vectors 327 14 17_4_6_55_58_4]
+G c Z b b [new_vector ricemath_orbit_lambert_tests__c32__r__real_vectors 333 13 17_4_6_55_58_4]
+G c Z b b [insert_vector ricemath_orbit_lambert_tests__c32__r__real_vectors 337 14 17_4_6_55_58_4]
+G c Z b b [insert_vector ricemath_orbit_lambert_tests__c32__r__real_vectors 361 14 17_4_6_55_58_4]
+G c Z b b [insert_vector ricemath_orbit_lambert_tests__c32__r__real_vectors 378 14 17_4_6_55_58_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c32__r__real_vectors 396 14 17_4_6_55_58_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c32__r__real_vectors 404 14 17_4_6_55_58_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c32__r__real_vectors 412 14 17_4_6_55_58_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c32__r__real_vectors 421 14 17_4_6_55_58_4]
+G c Z b b [insert ricemath_orbit_lambert_tests__c32__r__real_vectors 438 14 17_4_6_55_58_4]
+G c Z b b [prepend_vector ricemath_orbit_lambert_tests__c32__r__real_vectors 449 14 17_4_6_55_58_4]
+G c Z b b [prepend ricemath_orbit_lambert_tests__c32__r__real_vectors 459 14 17_4_6_55_58_4]
+G c Z b b [append_vector ricemath_orbit_lambert_tests__c32__r__real_vectors 466 14 17_4_6_55_58_4]
+G c Z b b [append ricemath_orbit_lambert_tests__c32__r__real_vectors 476 14 17_4_6_55_58_4]
+G c Z b b [append ricemath_orbit_lambert_tests__c32__r__real_vectors 483 14 17_4_6_55_58_4]
+G c Z b b [insert_space ricemath_orbit_lambert_tests__c32__r__real_vectors 486 14 17_4_6_55_58_4]
+G c Z b b [insert_space ricemath_orbit_lambert_tests__c32__r__real_vectors 503 14 17_4_6_55_58_4]
+G c Z b b [delete ricemath_orbit_lambert_tests__c32__r__real_vectors 514 14 17_4_6_55_58_4]
+G c Z b b [delete ricemath_orbit_lambert_tests__c32__r__real_vectors 524 14 17_4_6_55_58_4]
+G c Z b b [delete_first ricemath_orbit_lambert_tests__c32__r__real_vectors 533 14 17_4_6_55_58_4]
+G c Z b b [delete_last ricemath_orbit_lambert_tests__c32__r__real_vectors 538 14 17_4_6_55_58_4]
+G c Z b b [reverse_elements ricemath_orbit_lambert_tests__c32__r__real_vectors 546 14 17_4_6_55_58_4]
+G c Z b b [swap ricemath_orbit_lambert_tests__c32__r__real_vectors 549 14 17_4_6_55_58_4]
+G c Z b b [swap ricemath_orbit_lambert_tests__c32__r__real_vectors 554 14 17_4_6_55_58_4]
+G c Z b b [first_index ricemath_orbit_lambert_tests__c32__r__real_vectors 560 13 17_4_6_55_58_4]
+G c Z b b [first ricemath_orbit_lambert_tests__c32__r__real_vectors 563 13 17_4_6_55_58_4]
+G c Z b b [first_element ricemath_orbit_lambert_tests__c32__r__real_vectors 567 13 17_4_6_55_58_4]
+G c Z b b [last_index ricemath_orbit_lambert_tests__c32__r__real_vectors 570 13 17_4_6_55_58_4]
+G c Z b b [last ricemath_orbit_lambert_tests__c32__r__real_vectors 574 13 17_4_6_55_58_4]
+G c Z b b [last_element ricemath_orbit_lambert_tests__c32__r__real_vectors 578 13 17_4_6_55_58_4]
+G c Z b b [next ricemath_orbit_lambert_tests__c32__r__real_vectors 581 13 17_4_6_55_58_4]
+G c Z b b [next ricemath_orbit_lambert_tests__c32__r__real_vectors 587 14 17_4_6_55_58_4]
+G c Z b b [previous ricemath_orbit_lambert_tests__c32__r__real_vectors 590 13 17_4_6_55_58_4]
+G c Z b b [previous ricemath_orbit_lambert_tests__c32__r__real_vectors 596 14 17_4_6_55_58_4]
+G c Z b b [find_index ricemath_orbit_lambert_tests__c32__r__real_vectors 599 13 17_4_6_55_58_4]
+G c Z b b [find ricemath_orbit_lambert_tests__c32__r__real_vectors 609 13 17_4_6_55_58_4]
+G c Z b b [reverse_find_index ricemath_orbit_lambert_tests__c32__r__real_vectors 623 13 17_4_6_55_58_4]
+G c Z b b [reverse_find ricemath_orbit_lambert_tests__c32__r__real_vectors 635 13 17_4_6_55_58_4]
+G c Z b b [contains ricemath_orbit_lambert_tests__c32__r__real_vectors 649 13 17_4_6_55_58_4]
+G c Z b b [iterate ricemath_orbit_lambert_tests__c32__r__real_vectors 654 14 17_4_6_55_58_4]
+G c Z b b [reverse_iterate ricemath_orbit_lambert_tests__c32__r__real_vectors 662 14 17_4_6_55_58_4]
+G c Z b b [iterate ricemath_orbit_lambert_tests__c32__r__real_vectors 669 13 17_4_6_55_58_4]
+G c Z b b [iterate ricemath_orbit_lambert_tests__c32__r__real_vectors 672 13 17_4_6_55_58_4]
+G c Z b b [adjust ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 90 28 726_4_17_4_6_55_58_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 93 28 726_4_17_4_6_55_58_4]
+G c Z b b [zero_counts ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 96 17 726_4_17_4_6_55_58_4]
+G c Z b b [busy ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 100 17 726_4_17_4_6_55_58_4]
+G c Z b b [unbusy ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 104 17 726_4_17_4_6_55_58_4]
+G c Z b b [lock ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 108 17 726_4_17_4_6_55_58_4]
+G c Z b b [unlock ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 112 17 726_4_17_4_6_55_58_4]
+G c Z b b [tc_check ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 116 17 726_4_17_4_6_55_58_4]
+G c Z b b [te_check ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 120 17 726_4_17_4_6_55_58_4]
+G c Z b b [is_busy ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 136 16 726_4_17_4_6_55_58_4]
+G c Z b b [is_locked ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 140 16 726_4_17_4_6_55_58_4]
+G c Z b b [initialize ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 161 28 726_4_17_4_6_55_58_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 162 28 726_4_17_4_6_55_58_4]
+G c Z b b [initialize ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 167 28 726_4_17_4_6_55_58_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 168 28 726_4_17_4_6_55_58_4]
+G c Z b b [reference_control_typeDA ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 84 12 726_4_17_4_6_55_58_4]
+G c Z b b [reference_control_typeDF ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 84 12 726_4_17_4_6_55_58_4]
+G c Z b b [reference_control_typeIP ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 84 12 726_4_17_4_6_55_58_4]
+G c Z b b [with_busyDF ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 158 12 726_4_17_4_6_55_58_4]
+G c Z b b [with_busyIP ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 158 12 726_4_17_4_6_55_58_4]
+G c Z b b [with_lockDF ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 164 12 726_4_17_4_6_55_58_4]
+G c Z b b [with_lockIP ricemath_orbit_lambert_tests__c32__r__real_vectors__implementation 164 12 726_4_17_4_6_55_58_4]
+G c Z b b [put_image ricemath_orbit_lambert_tests__c32__r__real_vectors 747 14 17_4_6_55_58_4]
+G c Z b b [adjust ricemath_orbit_lambert_tests__c32__r__real_vectors 750 25 17_4_6_55_58_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c32__r__real_vectors 751 25 17_4_6_55_58_4]
+G c Z b b [write ricemath_orbit_lambert_tests__c32__r__real_vectors 753 14 17_4_6_55_58_4]
+G c Z b b [read ricemath_orbit_lambert_tests__c32__r__real_vectors 759 14 17_4_6_55_58_4]
+G c Z b b [read ricemath_orbit_lambert_tests__c32__r__real_vectors 773 14 17_4_6_55_58_4]
+G c Z b b [write ricemath_orbit_lambert_tests__c32__r__real_vectors 779 14 17_4_6_55_58_4]
+G c Z b b [write ricemath_orbit_lambert_tests__c32__r__real_vectors 798 14 17_4_6_55_58_4]
+G c Z b b [read ricemath_orbit_lambert_tests__c32__r__real_vectors 804 14 17_4_6_55_58_4]
+G c Z b b [write ricemath_orbit_lambert_tests__c32__r__real_vectors 820 14 17_4_6_55_58_4]
+G c Z b b [read ricemath_orbit_lambert_tests__c32__r__real_vectors 826 14 17_4_6_55_58_4]
+G c Z b b [pseudo_reference ricemath_orbit_lambert_tests__c32__r__real_vectors 840 13 17_4_6_55_58_4]
+G c Z b b [get_element_access ricemath_orbit_lambert_tests__c32__r__real_vectors 849 13 17_4_6_55_58_4]
+G c Z b b [cursorIP ricemath_orbit_lambert_tests__c32__r__real_vectors 768 9 17_4_6_55_58_4]
+G c Z b b [vectorDA ricemath_orbit_lambert_tests__c32__r__real_vectors 741 9 17_4_6_55_58_4]
+G c Z b b [vectorDF ricemath_orbit_lambert_tests__c32__r__real_vectors 741 9 17_4_6_55_58_4]
+G c Z b b [vectorIP ricemath_orbit_lambert_tests__c32__r__real_vectors 741 9 17_4_6_55_58_4]
+G c Z b b [finalize ricemath_orbit_lambert_tests__c32__r__real_vectors 865 25 17_4_6_55_58_4]
+G c Z b b [first ricemath_orbit_lambert_tests__c32__r__real_vectors 867 24 17_4_6_55_58_4]
+G c Z b b [last ricemath_orbit_lambert_tests__c32__r__real_vectors 868 24 17_4_6_55_58_4]
+G c Z b b [next ricemath_orbit_lambert_tests__c32__r__real_vectors 870 24 17_4_6_55_58_4]
+G c Z b b [previous ricemath_orbit_lambert_tests__c32__r__real_vectors 874 24 17_4_6_55_58_4]
+G c Z b b [constant_reference_typeDI ricemath_orbit_lambert_tests__c32__r__real_vectors 788 9 17_4_6_55_58_4]
+G c Z b b [constant_reference_typeDA ricemath_orbit_lambert_tests__c32__r__real_vectors 788 9 17_4_6_55_58_4]
+G c Z b b [constant_reference_typeDF ricemath_orbit_lambert_tests__c32__r__real_vectors 788 9 17_4_6_55_58_4]
+G c Z b b [constant_reference_typeIP ricemath_orbit_lambert_tests__c32__r__real_vectors 788 9 17_4_6_55_58_4]
+G c Z b b [reference_typeDI ricemath_orbit_lambert_tests__c32__r__real_vectors 810 9 17_4_6_55_58_4]
+G c Z b b [reference_typeDA ricemath_orbit_lambert_tests__c32__r__real_vectors 810 9 17_4_6_55_58_4]
+G c Z b b [reference_typeDF ricemath_orbit_lambert_tests__c32__r__real_vectors 810 9 17_4_6_55_58_4]
+G c Z b b [reference_typeIP ricemath_orbit_lambert_tests__c32__r__real_vectors 810 9 17_4_6_55_58_4]
+G c Z b b [elements_arrayIP ricemath_orbit_lambert_tests__c32__r__real_vectors 729 9 17_4_6_55_58_4]
+G c Z b b [elements_typeIP ricemath_orbit_lambert_tests__c32__r__real_vectors 732 9 17_4_6_55_58_4]
+G c Z b b [iteratorDF ricemath_orbit_lambert_tests__c32__r__real_vectors 857 9 17_4_6_55_58_4]
+G c Z b b [iteratorIP ricemath_orbit_lambert_tests__c32__r__real_vectors 857 9 17_4_6_55_58_4]
+G c Z b b [free ricemath_orbit_lambert_tests__c32__r__real_vectors 44 14 17_4_6_55_58_4]
+G c Z b b [append_slow_path ricemath_orbit_lambert_tests__c32__r__real_vectors 47 14 17_4_6_55_58_4]
+G c Z b b [check_error ricemath_orbit_lambert_tests__c32__r 35 13 6_55_58_4]
+G c Z b b [check_value ricemath_orbit_lambert_tests__c32__r 36 14 6_55_58_4]
+G c Z b b [run ricemath_orbit_lambert_tests__c32__r 38 13 6_55_58_4]
+G c Z b b [outcomeIP ricemath_orbit_lambert_tests__c32__r 19 9 6_55_58_4]
+G c Z b b [reportIP ricemath_orbit_lambert_tests__c32__r 29 9 6_55_58_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__c32__r__ops 9 13 7_4_6_55_58_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__c32__r__ops 12 13 7_4_6_55_58_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__c32__r__ops 13 13 7_4_6_55_58_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__c32__r__ops 15 13 7_4_6_55_58_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__c32__r__ops 16 13 7_4_6_55_58_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__c32__r__ops 18 13 7_4_6_55_58_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__c32__r__ops 20 13 7_4_6_55_58_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__c32__r__ops 22 13 7_4_6_55_58_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__c32__r__ops 23 13 7_4_6_55_58_4]
+G c Z b b [round ricemath_orbit_lambert_tests__c32__r__ops 24 13 7_4_6_55_58_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c32__r__ops 26 13 7_4_6_55_58_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__c32__r__ops 27 13 7_4_6_55_58_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__c32__r__ops 28 13 7_4_6_55_58_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c32__r__ops 29 13 7_4_6_55_58_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__c32__r__ops 30 13 7_4_6_55_58_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__c32__r__ops 31 13 7_4_6_55_58_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__c32__r__ops 32 13 7_4_6_55_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__r__ops 33 13 7_4_6_55_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__r__ops 34 13 7_4_6_55_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__r__ops 35 13 7_4_6_55_58_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c32__r__ops 36 13 7_4_6_55_58_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c32__r__ops 37 13 7_4_6_55_58_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c32__r__ops 38 13 7_4_6_55_58_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__c32__r__ops 39 13 7_4_6_55_58_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c32__r__ops 40 13 7_4_6_55_58_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c32__r__ops 41 13 7_4_6_55_58_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c32__r__ops 42 13 7_4_6_55_58_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__c32__r__ops 43 13 7_4_6_55_58_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__c32__r__ops 44 13 7_4_6_55_58_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c32__r__ops__ef 53 13 6_4_7_4_6_55_58_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c32__r__ops__ef 76 13 6_4_7_4_6_55_58_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c32__r__ops__ef 80 13 6_4_7_4_6_55_58_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c32__r__ops__ef 84 13 6_4_7_4_6_55_58_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__c32__r__ops__ef 87 13 6_4_7_4_6_55_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__r__ops__ef 95 13 6_4_7_4_6_55_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__r__ops__ef 100 13 6_4_7_4_6_55_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__r__ops__ef 105 13 6_4_7_4_6_55_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__r__ops__ef 110 13 6_4_7_4_6_55_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__r__ops__ef 115 13 6_4_7_4_6_55_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__r__ops__ef 118 13 6_4_7_4_6_55_58_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c32__r__ops__ef 123 13 6_4_7_4_6_55_58_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__c32__r__ops__ef 126 13 6_4_7_4_6_55_58_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c32__r__ops__ef 132 13 6_4_7_4_6_55_58_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__c32__r__ops__ef 136 13 6_4_7_4_6_55_58_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c32__r__ops__ef 140 13 6_4_7_4_6_55_58_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__c32__r__ops__ef 144 13 6_4_7_4_6_55_58_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c32__r__ops__ef 148 13 6_4_7_4_6_55_58_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__c32__r__ops__ef 155 13 6_4_7_4_6_55_58_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c32__r__ops__ef 163 13 6_4_7_4_6_55_58_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__c32__r__ops__ef 170 13 6_4_7_4_6_55_58_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c32__r__ops__ef 178 13 6_4_7_4_6_55_58_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c32__r__ops__ef 181 13 6_4_7_4_6_55_58_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c32__r__ops__ef 185 13 6_4_7_4_6_55_58_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__c32__r__ops__ef 189 13 6_4_7_4_6_55_58_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__c32__r__ops__ef 193 13 6_4_7_4_6_55_58_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__c32__r__ops__ef 196 13 6_4_7_4_6_55_58_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__c32__r__ops__ef 201 13 6_4_7_4_6_55_58_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__c32__r__ops__ef 205 13 6_4_7_4_6_55_58_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 54 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 63 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 72 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 81 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 90 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [log ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 99 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 108 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 117 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 126 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 135 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 144 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 153 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__c32__r__ops__ef__aux 162 13 45_4_6_4_7_4_6_55_58_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__c32__r__ops__ef 65 13 6_4_7_4_6_55_58_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__c32__r__ops__ef 69 13 6_4_7_4_6_55_58_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__c32__r__ops 8 13 7_4_6_55_58_4]
+G c Z b b [num ricemath_orbit_lambert_tests__c32__r 31 13 6_55_58_4]
+G c Z b b [fail ricemath_orbit_lambert_tests__c32__r 41 14 6_55_58_4]
+G c Z b b [pick ricemath_orbit_lambert_tests__c32 7 13 58_4]
+G c Z b b [realsIP ricemath_orbit_lambert_tests__c32 6 92 58_4]
+G c Z b b [call ricemath_orbit_lambert_tests__c32 8 13 58_4]
+G c Z b b [number ricemath_orbit_lambert_tests__c32 10 13 58_4]
+G c Z b b [vec ricemath_orbit_lambert_tests__c32 11 13 58_4]
+G c Z b b [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4]
+G c Z b b [energy ricemath_orbit_lambert_tests__c32 23 13 58_4]
+G c Z b b [properties ricemath_orbit_lambert_tests__c32 25 14 58_4]
+G c Z b b [integration ricemath_orbit_lambert_tests__c32 36 14 58_4]
+G c Z b b [domains ricemath_orbit_lambert_tests__c32 45 14 58_4]
+G c Z b b [epsilon ricemath_orbit_lambert_tests__o 9 13 59_4]
+G c Z b b [nan ricemath_orbit_lambert_tests__o 12 13 59_4]
+G c Z b b [infinity ricemath_orbit_lambert_tests__o 13 13 59_4]
+G c Z b b [is_finite ricemath_orbit_lambert_tests__o 15 13 59_4]
+G c Z b b [is_nan ricemath_orbit_lambert_tests__o 16 13 59_4]
+G c Z b b [f_min ricemath_orbit_lambert_tests__o 18 13 59_4]
+G c Z b b [f_max ricemath_orbit_lambert_tests__o 20 13 59_4]
+G c Z b b [abs_of ricemath_orbit_lambert_tests__o 22 13 59_4]
+G c Z b b [copysign ricemath_orbit_lambert_tests__o 23 13 59_4]
+G c Z b b [round ricemath_orbit_lambert_tests__o 24 13 59_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__o 26 13 59_4]
+G c Z b b [cbrt ricemath_orbit_lambert_tests__o 27 13 59_4]
+G c Z b b [hypot ricemath_orbit_lambert_tests__o 28 13 59_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__o 29 13 59_4]
+G c Z b b [expm1 ricemath_orbit_lambert_tests__o 30 13 59_4]
+G c Z b b [ln ricemath_orbit_lambert_tests__o 31 13 59_4]
+G c Z b b [ln1p ricemath_orbit_lambert_tests__o 32 13 59_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__o 33 13 59_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__o 34 13 59_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__o 35 13 59_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__o 36 13 59_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__o 37 13 59_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__o 38 13 59_4]
+G c Z b b [atan2 ricemath_orbit_lambert_tests__o 39 13 59_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__o 40 13 59_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__o 41 13 59_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__o 42 13 59_4]
+G c Z b b [asinh ricemath_orbit_lambert_tests__o 43 13 59_4]
+G c Z b b [atanh ricemath_orbit_lambert_tests__o 44 13 59_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__o__ef 53 13 6_4_59_4]
+G c Z b b [log ricemath_orbit_lambert_tests__o__ef 76 13 6_4_59_4]
+G c Z b b [log ricemath_orbit_lambert_tests__o__ef 80 13 6_4_59_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__o__ef 84 13 6_4_59_4]
+G c Z b b [Oexpon ricemath_orbit_lambert_tests__o__ef 87 13 6_4_59_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__o__ef 95 13 6_4_59_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__o__ef 100 13 6_4_59_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__o__ef 105 13 6_4_59_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__o__ef 110 13 6_4_59_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__o__ef 115 13 6_4_59_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__o__ef 118 13 6_4_59_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__o__ef 123 13 6_4_59_4]
+G c Z b b [cot ricemath_orbit_lambert_tests__o__ef 126 13 6_4_59_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__o__ef 132 13 6_4_59_4]
+G c Z b b [arcsin ricemath_orbit_lambert_tests__o__ef 136 13 6_4_59_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__o__ef 140 13 6_4_59_4]
+G c Z b b [arccos ricemath_orbit_lambert_tests__o__ef 144 13 6_4_59_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__o__ef 148 13 6_4_59_4]
+G c Z b b [arctan ricemath_orbit_lambert_tests__o__ef 155 13 6_4_59_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__o__ef 163 13 6_4_59_4]
+G c Z b b [arccot ricemath_orbit_lambert_tests__o__ef 170 13 6_4_59_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__o__ef 178 13 6_4_59_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__o__ef 181 13 6_4_59_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__o__ef 185 13 6_4_59_4]
+G c Z b b [coth ricemath_orbit_lambert_tests__o__ef 189 13 6_4_59_4]
+G c Z b b [arcsinh ricemath_orbit_lambert_tests__o__ef 193 13 6_4_59_4]
+G c Z b b [arccosh ricemath_orbit_lambert_tests__o__ef 196 13 6_4_59_4]
+G c Z b b [arctanh ricemath_orbit_lambert_tests__o__ef 201 13 6_4_59_4]
+G c Z b b [arccoth ricemath_orbit_lambert_tests__o__ef 205 13 6_4_59_4]
+G c Z b b [sin ricemath_orbit_lambert_tests__o__ef__aux 54 13 45_4_6_4_59_4]
+G c Z b b [cos ricemath_orbit_lambert_tests__o__ef__aux 63 13 45_4_6_4_59_4]
+G c Z b b [tan ricemath_orbit_lambert_tests__o__ef__aux 72 13 45_4_6_4_59_4]
+G c Z b b [exp ricemath_orbit_lambert_tests__o__ef__aux 81 13 45_4_6_4_59_4]
+G c Z b b [sqrt ricemath_orbit_lambert_tests__o__ef__aux 90 13 45_4_6_4_59_4]
+G c Z b b [log ricemath_orbit_lambert_tests__o__ef__aux 99 13 45_4_6_4_59_4]
+G c Z b b [acos ricemath_orbit_lambert_tests__o__ef__aux 108 13 45_4_6_4_59_4]
+G c Z b b [asin ricemath_orbit_lambert_tests__o__ef__aux 117 13 45_4_6_4_59_4]
+G c Z b b [atan ricemath_orbit_lambert_tests__o__ef__aux 126 13 45_4_6_4_59_4]
+G c Z b b [sinh ricemath_orbit_lambert_tests__o__ef__aux 135 13 45_4_6_4_59_4]
+G c Z b b [cosh ricemath_orbit_lambert_tests__o__ef__aux 144 13 45_4_6_4_59_4]
+G c Z b b [tanh ricemath_orbit_lambert_tests__o__ef__aux 153 13 45_4_6_4_59_4]
+G c Z b b [pow ricemath_orbit_lambert_tests__o__ef__aux 162 13 45_4_6_4_59_4]
+G c Z b b [exp_strict ricemath_orbit_lambert_tests__o__ef 65 13 6_4_59_4]
+G c Z b b [local_atan ricemath_orbit_lambert_tests__o__ef 69 13 6_4_59_4]
+G c Z b b [zero ricemath_orbit_lambert_tests__o 8 13 59_4]
+G c Z b b [precision ricemath_orbit_lambert_tests 62 14 none]
+G c Z b b [test_all ricemath_orbit_lambert_tests 67 14 none]
+G r i none [b ricemath_orbit_lambert_tests 2 1 none] [types ricemath_orbit 5 24 none]
+G r i none [b ricemath_orbit_lambert_tests 2 1 none] [lambert ricemath_orbit 5 24 none]
+G r i none [b ricemath_orbit_lambert_tests 2 1 none] [float_ops ricemath_orbit 7 24 none]
+G r i none [b ricemath_orbit_lambert_tests 2 1 none] [stumpff ricemath_orbit 6 24 none]
+G r i none [b ricemath_orbit_lambert_tests 2 1 none] [vector ricemath_orbit 9 24 none]
+G r i none [b ricemath_orbit_lambert_tests 2 1 none] [replay standard 15 9 none]
+G r c none [register_tests ricemath_orbit_lambert_tests 3 25 none] [register_routine aunit__test_cases__registration 65 17 none]
+G r c none [name ricemath_orbit_lambert_tests 3 84 none] [format aunit 44 13 none]
+G r s test_case [test_caseIP ricemath_orbit_lambert_tests 2 46 none] [test_caseIP aunit__test_cases 116 9 none]
+G r c none [stumpff_c2 ricemath_orbit_lambert_tests__l64__s 15 13 6_4_55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [stumpff_c2 ricemath_orbit_lambert_tests__l64__s 15 13 6_4_55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [stumpff_c3 ricemath_orbit_lambert_tests__l64__s 22 13 6_4_55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [stumpff_c3 ricemath_orbit_lambert_tests__l64__s 22 13 6_4_55_4] [no_value_error ricemath_orbit 36 13 none]
+G r s error [resultIP ricemath_orbit_lambert_tests__l64__s 8 9 6_4_55_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [finite_value ricemath_orbit_lambert_tests__l64__s 7 13 6_4_55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [lambert ricemath_orbit_lambert_tests__l64 23 13 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [lambert ricemath_orbit_lambert_tests__l64 23 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [lambert ricemath_orbit_lambert_tests__l64 23 13 55_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [lambert_multi ricemath_orbit_lambert_tests__l64 29 13 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [lambert_multi ricemath_orbit_lambert_tests__l64 29 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [lambert_multi ricemath_orbit_lambert_tests__l64 29 13 55_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [lambert_min_energy ricemath_orbit_lambert_tests__l64 36 13 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [lambert_min_energy ricemath_orbit_lambert_tests__l64 36 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [lambert_parabolic_time ricemath_orbit_lambert_tests__l64 41 13 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [lambert_parabolic_time ricemath_orbit_lambert_tests__l64 41 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r s error [lambert_resultIP ricemath_orbit_lambert_tests__l64 9 9 55_4] [errorIP ricemath_orbit 24 9 none]
+G r s error [minimum_resultIP ricemath_orbit_lambert_tests__l64 14 9 55_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [value ricemath_orbit_lambert_tests__l64 9 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [endpoints ricemath_orbit_lambert_tests__l64 24 13 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [endpoints ricemath_orbit_lambert_tests__l64 24 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [sample ricemath_orbit_lambert_tests__l64 58 13 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [sample ricemath_orbit_lambert_tests__l64 58 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [bisect ricemath_orbit_lambert_tests__l64 88 14 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [bisect ricemath_orbit_lambert_tests__l64 88 14 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [bisect ricemath_orbit_lambert_tests__l64 88 14 55_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [solve_multi ricemath_orbit_lambert_tests__l64 105 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [solve_multi ricemath_orbit_lambert_tests__l64 105 13 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [solve_multi ricemath_orbit_lambert_tests__l64 105 13 55_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [solve ricemath_orbit_lambert_tests__l64 129 13 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [solve ricemath_orbit_lambert_tests__l64 129 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [solve ricemath_orbit_lambert_tests__l64 129 13 55_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [velocities ricemath_orbit_lambert_tests__l64 168 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [bounds ricemath_orbit_lambert_tests__l64 225 13 55_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [bounds ricemath_orbit_lambert_tests__l64 225 13 55_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [stumpff_c2 ricemath_orbit_lambert_tests__l32__s 15 13 6_4_56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [stumpff_c2 ricemath_orbit_lambert_tests__l32__s 15 13 6_4_56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [stumpff_c3 ricemath_orbit_lambert_tests__l32__s 22 13 6_4_56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [stumpff_c3 ricemath_orbit_lambert_tests__l32__s 22 13 6_4_56_4] [no_value_error ricemath_orbit 36 13 none]
+G r s error [resultIP ricemath_orbit_lambert_tests__l32__s 8 9 6_4_56_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [finite_value ricemath_orbit_lambert_tests__l32__s 7 13 6_4_56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [lambert ricemath_orbit_lambert_tests__l32 23 13 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [lambert ricemath_orbit_lambert_tests__l32 23 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [lambert ricemath_orbit_lambert_tests__l32 23 13 56_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [lambert_multi ricemath_orbit_lambert_tests__l32 29 13 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [lambert_multi ricemath_orbit_lambert_tests__l32 29 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [lambert_multi ricemath_orbit_lambert_tests__l32 29 13 56_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [lambert_min_energy ricemath_orbit_lambert_tests__l32 36 13 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [lambert_min_energy ricemath_orbit_lambert_tests__l32 36 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [lambert_parabolic_time ricemath_orbit_lambert_tests__l32 41 13 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [lambert_parabolic_time ricemath_orbit_lambert_tests__l32 41 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r s error [lambert_resultIP ricemath_orbit_lambert_tests__l32 9 9 56_4] [errorIP ricemath_orbit 24 9 none]
+G r s error [minimum_resultIP ricemath_orbit_lambert_tests__l32 14 9 56_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [value ricemath_orbit_lambert_tests__l32 9 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [endpoints ricemath_orbit_lambert_tests__l32 24 13 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [endpoints ricemath_orbit_lambert_tests__l32 24 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [sample ricemath_orbit_lambert_tests__l32 58 13 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [sample ricemath_orbit_lambert_tests__l32 58 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [bisect ricemath_orbit_lambert_tests__l32 88 14 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [bisect ricemath_orbit_lambert_tests__l32 88 14 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [bisect ricemath_orbit_lambert_tests__l32 88 14 56_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [solve_multi ricemath_orbit_lambert_tests__l32 105 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [solve_multi ricemath_orbit_lambert_tests__l32 105 13 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [solve_multi ricemath_orbit_lambert_tests__l32 105 13 56_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [solve ricemath_orbit_lambert_tests__l32 129 13 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [solve ricemath_orbit_lambert_tests__l32 129 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [solve ricemath_orbit_lambert_tests__l32 129 13 56_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [velocities ricemath_orbit_lambert_tests__l32 168 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [bounds ricemath_orbit_lambert_tests__l32 225 13 56_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [bounds ricemath_orbit_lambert_tests__l32 225 13 56_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [read fixture_reader 25 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [col fixture_reader 30 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [field fixture_reader 33 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [parse fixture_reader 35 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [image ricemath_orbit 18 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [assert aunit__assertions 48 14 none]
+G r s error [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64 4 40 57_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [check_error ricemath_orbit_lambert_tests__c64__r 35 13 6_55_57_4] [image ricemath_orbit 18 13 none]
+G r c none [check_value ricemath_orbit_lambert_tests__c64__r 36 14 6_55_57_4] [col fixture_reader 30 13 none]
+G r c none [check_value ricemath_orbit_lambert_tests__c64__r 36 14 6_55_57_4] [field fixture_reader 33 13 none]
+G r c none [check_value ricemath_orbit_lambert_tests__c64__r 36 14 6_55_57_4] [parse fixture_reader 35 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64__r 38 13 6_55_57_4] [read fixture_reader 25 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64__r 38 13 6_55_57_4] [col fixture_reader 30 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64__r 38 13 6_55_57_4] [field fixture_reader 33 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64__r 38 13 6_55_57_4] [parse fixture_reader 35 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c64__r 38 13 6_55_57_4] [image ricemath_orbit 18 13 none]
+G r s error [outcomeIP ricemath_orbit_lambert_tests__c64__r 19 9 6_55_57_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [num ricemath_orbit_lambert_tests__c64__r 31 13 6_55_57_4] [parse fixture_reader 35 13 none]
+G r c none [call ricemath_orbit_lambert_tests__c64 8 13 57_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [call ricemath_orbit_lambert_tests__c64 8 13 57_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [call ricemath_orbit_lambert_tests__c64 8 13 57_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [number ricemath_orbit_lambert_tests__c64 10 13 57_4] [parse fixture_reader 35 13 none]
+G r c none [vec ricemath_orbit_lambert_tests__c64 11 13 57_4] [parse fixture_reader 35 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [read fixture_reader 25 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [col fixture_reader 30 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [field fixture_reader 33 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [parse fixture_reader 35 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [image ricemath_orbit 18 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [assert aunit__assertions 48 14 none]
+G r s error [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c64 13 14 57_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r s error [properties ricemath_orbit_lambert_tests__c64 25 14 57_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [properties ricemath_orbit_lambert_tests__c64 25 14 57_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c64 25 14 57_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c64 25 14 57_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c64 25 14 57_4] [assert aunit__assertions 48 14 none]
+G r c none [integration ricemath_orbit_lambert_tests__c64 36 14 57_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [integration ricemath_orbit_lambert_tests__c64 36 14 57_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [integration ricemath_orbit_lambert_tests__c64 36 14 57_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [integration ricemath_orbit_lambert_tests__c64 36 14 57_4] [assert aunit__assertions 48 14 none]
+G r s error [domains ricemath_orbit_lambert_tests__c64 45 14 57_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [domains ricemath_orbit_lambert_tests__c64 45 14 57_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [domains ricemath_orbit_lambert_tests__c64 45 14 57_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [domains ricemath_orbit_lambert_tests__c64 45 14 57_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [domains ricemath_orbit_lambert_tests__c64 45 14 57_4] [assert aunit__assertions 48 14 none]
+G r c none [domains ricemath_orbit_lambert_tests__c64 45 14 57_4] [image ricemath_orbit 18 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [read fixture_reader 25 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [col fixture_reader 30 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [field fixture_reader 33 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [parse fixture_reader 35 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [image ricemath_orbit 18 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [assert aunit__assertions 48 14 none]
+G r s error [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32 4 40 58_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [check_error ricemath_orbit_lambert_tests__c32__r 35 13 6_55_58_4] [image ricemath_orbit 18 13 none]
+G r c none [check_value ricemath_orbit_lambert_tests__c32__r 36 14 6_55_58_4] [col fixture_reader 30 13 none]
+G r c none [check_value ricemath_orbit_lambert_tests__c32__r 36 14 6_55_58_4] [field fixture_reader 33 13 none]
+G r c none [check_value ricemath_orbit_lambert_tests__c32__r 36 14 6_55_58_4] [parse fixture_reader 35 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32__r 38 13 6_55_58_4] [read fixture_reader 25 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32__r 38 13 6_55_58_4] [col fixture_reader 30 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32__r 38 13 6_55_58_4] [field fixture_reader 33 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32__r 38 13 6_55_58_4] [parse fixture_reader 35 13 none]
+G r c none [run ricemath_orbit_lambert_tests__c32__r 38 13 6_55_58_4] [image ricemath_orbit 18 13 none]
+G r s error [outcomeIP ricemath_orbit_lambert_tests__c32__r 19 9 6_55_58_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [num ricemath_orbit_lambert_tests__c32__r 31 13 6_55_58_4] [parse fixture_reader 35 13 none]
+G r c none [call ricemath_orbit_lambert_tests__c32 8 13 58_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [call ricemath_orbit_lambert_tests__c32 8 13 58_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [call ricemath_orbit_lambert_tests__c32 8 13 58_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [number ricemath_orbit_lambert_tests__c32 10 13 58_4] [parse fixture_reader 35 13 none]
+G r c none [vec ricemath_orbit_lambert_tests__c32 11 13 58_4] [parse fixture_reader 35 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [read fixture_reader 25 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [col fixture_reader 30 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [field fixture_reader 33 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [parse fixture_reader 35 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [image ricemath_orbit 18 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [assert aunit__assertions 48 14 none]
+G r s error [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [fixtures ricemath_orbit_lambert_tests__c32 13 14 58_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r s error [properties ricemath_orbit_lambert_tests__c32 25 14 58_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [properties ricemath_orbit_lambert_tests__c32 25 14 58_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c32 25 14 58_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c32 25 14 58_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c32 25 14 58_4] [assert aunit__assertions 48 14 none]
+G r s error [domains ricemath_orbit_lambert_tests__c32 45 14 58_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [domains ricemath_orbit_lambert_tests__c32 45 14 58_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [domains ricemath_orbit_lambert_tests__c32 45 14 58_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [domains ricemath_orbit_lambert_tests__c32 45 14 58_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [domains ricemath_orbit_lambert_tests__c32 45 14 58_4] [assert aunit__assertions 48 14 none]
+G r c none [domains ricemath_orbit_lambert_tests__c32 45 14 58_4] [image ricemath_orbit 18 13 none]
+G r c none [precision ricemath_orbit_lambert_tests 62 14 none] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [precision ricemath_orbit_lambert_tests 62 14 none] [no_value_error ricemath_orbit 36 13 none]
+G r c none [precision ricemath_orbit_lambert_tests 62 14 none] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [precision ricemath_orbit_lambert_tests 62 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_all ricemath_orbit_lambert_tests 67 14 none] [read fixture_reader 25 13 none]
+G r c none [test_all ricemath_orbit_lambert_tests 67 14 none] [col fixture_reader 30 13 none]
+G r c none [test_all ricemath_orbit_lambert_tests 67 14 none] [field fixture_reader 33 13 none]
+G r c none [test_all ricemath_orbit_lambert_tests 67 14 none] [parse fixture_reader 35 13 none]
+G r c none [test_all ricemath_orbit_lambert_tests 67 14 none] [image ricemath_orbit 18 13 none]
+G r c none [test_all ricemath_orbit_lambert_tests 67 14 none] [assert aunit__assertions 48 14 none]
+G r s error [test_all ricemath_orbit_lambert_tests 67 14 none] [errorIP ricemath_orbit 24 9 none]
+G r c none [test_all ricemath_orbit_lambert_tests 67 14 none] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [test_all ricemath_orbit_lambert_tests 67 14 none] [no_value_error ricemath_orbit 36 13 none]
+G r c none [test_all ricemath_orbit_lambert_tests 67 14 none] [no_convergence_error ricemath_orbit 38 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 71|1r29 1r179 17r50 67r127
+X 10 a-convec.ads
+91R9*Vector<14|43R9> 71|8r62[58|17[71|6]]
+206V13 Element{71|3F17} 71|9s54[58|17[71|6]]
+X 12 a-direct.ads
+76K13*Directories 524e20 71|1w183 67r131
+310V13*Exists{boolean} 71|67s143
+X 17 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[10|119]>
+X 28 a-string.ads
+16K13*Strings 35e16 71|1r33 17r54
+X 29 a-strfix.ads
+49K21*Fixed 1386e22 71|1w41 17r62
+252V13*Index{natural} 71|17s68
+X 41 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 42 aunit.ads
+34K9*AUnit 48e10 70|1r6 2r63 3r112 71|1r6 1r53 66r81 67r35 68r72 69r52 69r114
+36P9*Message_String(string) 70|3r118 71|69r58
+44V13*Format{36P9} 71|69s120
+X 43 aunit-assertions.ads
+44K15*Assertions 155e21 71|1w12 1r59 66r87
+48U14*Assert 71|20s91 21s21 21s131 21s183 22s24 22s76 27s184 28s13 29s13
+. 29s99 30s80 31s7 33s13 33s168 34s74 34s250 38s228 40s247 41s10 46s72 49s75
+. 50s94 66s98
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<41|53R9[145]>
+113V13*First_Failure{110R9}
+X 46 aunit-simple_test_cases.ads
+57U14*Set_Up
+60U14*Tear_Down
+X 47 aunit-test_cases.ads
+39K15*Test_Cases 121e21 70|1w12 2r69 71|67r41 68r78
+41H9*Test_Case<46|44R9> 119e14 70|2r80 71|67r52
+57U14*Set_Up_Case
+60U14*Tear_Down_Case
+63K12*Registration 74e20 71|68r89
+65U17*Register_Routine 71|68s102
+91U14*Run<46|67p14>
+98U14*Run_Test<46|53p14>
+101V13*Routine_Name{42|36P9}<46|50p13>
+X 52 fixture_reader.ads
+8K9*Fixture_Reader 38e19 71|1w76 1r96
+20R9*Table 23e14 71|14r82
+22r7*Rows{10|91R9[17]} 71|15r25
+25V13*Read{20R9} 71|14s91
+33V13*Field{string} 71|15s66 15s111 15s158 15s206 15s259 16s49 16s227 16s278
+. 16s295 20s19 20s114
+35V13*Parse{long_float} 71|10s86
+X 55 interfac.ads
+81M9*Unsigned_32
+X 58 replay.ads
+15k9*Replay 42e11 71|1w117 6r72
+17K12 Real_Vectors[10|74] 71|8r49[6]
+19R9 Outcome 71|8r79[6] 14r147[6]
+19b18 Ok{boolean} 71|21r33[6]
+21*24 Value{71|3F17} 71|21r100[6]
+29R9 Report 71|13r124[6]
+30i7 Rows{natural} 71|19m177[6] 19r192[6] 21r198[6] 22r91[6]
+30i13 Error_Rows{natural} 71|20m54[6] 20r75[6] 21r222[6] 22r113[6]
+31i7 Failures{natural} 71|21r146[6] 22r39[6]
+32a7 First_Failure{string} 71|21r167[6] 22r60[6]
+35V13 Check_Error{boolean} 71|20s101[6]
+36U14 Check_Value 71|21s65[6]
+38V13 Run{29R9[71|6]} 71|13s136[6]
+X 60 ricemath_orbit.ads
+3K9*Ricemath_Orbit 44e19 71|1r125 1r151 1r203 1r230 3r59 3r110 5r39 5r72
+. 6r21 53r23 54r23 55r23 56r23 59r21
+18V13*Image{string} 71|46s134
+21n24*Invalid_Input{21E9} 71|46r111
+21n39*No_Value{21E9} 71|49r114 50r133
+24e16*Kind{21E9} 71|46r104 49r107 50r126
+28r13*Name{9R9} 71|46r147
+X 61 ricemath_orbit-float_ops.ads
+7k24*Float_Ops 46e29 71|1w140 5r87 59r36
+9V13 Epsilon{71|3F17} 71|33s255[5]
+12V13 NaN{71|3F17} 71|47s67[5] 47s271[5]
+13V13 Infinity{71|3F17} 71|47s74[5] 47s278[5]
+20V13 F_Max{71|3F17} 71|29s46[5]
+26V13 Sqrt{71|3F17} 71|37s83[5] 66s108[59] 66s132[59] 66s148[59] 66s172[59]
+33V13 Sin{71|3F17} 71|26s163[5] 42s108[5] 43s83[5] 63s91[59]
+34V13 Cos{71|3F17} 71|26s148[5] 42s95[5] 43s68[5] 63s76[59]
+X 63 ricemath_orbit-lambert.ads
+5k24*Lambert 43e27 71|1w245 3r125 55r38 56r38
+7R12 Result{65|8R9[6[71|3]]} 71|19r42[3] 32r127[3]
+8M12 Revolution_Count{55|81M9} 71|16r254[3] 46r215[3] 50r63[3]
+9R9*Lambert_Result 71|9r83[3] 16r172[3] 25r235[3] 38r90[3] 45r117[3] 46r32[3]
+9b25 Ok{boolean} 71|9r251[3] 17r109[3] 27r194[3] 30r90[3] 31r25[3] 33r178[3]
+. 34r84[3] 34r260[3] 38r238[3] 46r86[3] 49r89[3] 50r108[3]
+10r31 Value{67|23R9[71|3]} 71|9r274[3] 17r132[3] 28r50[3] 28r75[3] 28r118[3]
+. 28r159[3] 28r189[3] 30r119[3] 30r165[3] 31r62[3] 31r74[3] 31r125[3] 31r137[3]
+. 33r205[3] 34r107[3] 34r274[3] 38r288[3] 38r304[3] 38r320[3] 41r58[3] 41r91[3]
+. 63r184[55] 64r182[56]
+11r24 Err{60|24R9} 71|9r304[3] 17r192[3] 46r100[3] 46r143[3] 49r103[3] 50r122[3]
+14R9 Minimum_Result 71|18r42[3] 32r57[3]
+14b25 Ok{boolean} 71|18r115[3] 33r23[3]
+15*31 Axis{71|3F17} 71|18r157[3] 33r51[3] 33r235[3]
+15*37 Time{71|3F17} 71|18r169[3] 33r73[3] 33r153[3]
+16r24 Err{60|24R9} 71|18r191[3]
+23V13 Lambert{9R9[71|3]} 71|9s103[3] 27s155[3] 30s36[3] 30s235[3] 33s136[3]
+. 34s23[3] 34s204[3] 38s110[3] 63s142[55] 64s48[56]
+29V13 Lambert_Multi{9R9[71|3]} 71|16s192[3] 47s100[3] 47s174[3] 48s27[3]
+. 48s128[3] 49s20[3] 50s17[3]
+36V13 Lambert_Min_Energy{14R9[71|3]} 71|18s62[3] 32s77[3]
+41V13 Lambert_Parabolic_Time{7R12[71|3]} 71|19s54[3] 32s139[3]
+X 65 ricemath_orbit-stumpff.ads
+8R9 Result
+8b17 Ok{boolean} 71|19r111[63|6[71|3]] 33r37[63|6[71|3]]
+10*24 Value{71|3F17} 71|19r128[63|6[71|3]] 33r82[63|6[71|3]] 33r99[63|6[71|3]]
+. 34r40[63|6[71|3]]
+11r24 Err{60|24R9} 71|19r150[63|6[71|3]]
+X 67 ricemath_orbit-types.ads
+5k24*Types 39e25 71|1w218 3r74 53r38 54r38
+7A9*Vector(float)<integer> 71|11r40[3] 11r57[3] 15r143[3] 15r191[3] 23r45[3]
+. 25r176[3] 25r210[3] 38r34[3] 45r41[3] 45r84[3] 63r63[53]
+21E9*Direction 71|16r32[3] 27r133[3] 32r19[3] 38r61[3] 42r66[3] 58r70[53]
+. 63r23[53]
+21n23 Prograde{21E9[71|3]} 71|9r201[3] 16r85[3] 30r69[3] 43r110[3] 47r134[3]
+. 47r208[3] 48r89[3] 48r176[3] 49r54[3] 50r51[3] 64r133[53] 64r151[54]
+21n33 Retrograde{21E9[71|3]} 71|9r218[3] 16r102[3] 30r268[3] 34r237[3] 64r169[54]
+23R9 Lambert 71|7r26[3] 63r127[53] 64r33[54]
+24a7 V1{7A9[71|3]} 71|7r84[3] 7r115[3] 7r146[3] 28r56[3] 28r124[3] 28r165[3]
+. 30r125[3] 31r68[3] 31r143[3] 33r211[3] 34r113[3] 34r280[3] 38r294[3] 38r310[3]
+. 38r326[3] 65r93[53] 65r116[54] 66r32[53]
+24a11 V2{7A9[71|3]} 71|7r177[3] 7r208[3] 7r222[3] 28r81[3] 28r195[3] 30r171[3]
+. 31r80[3] 31r131[3] 41r64[3] 41r97[3] 65r145[53] 65r168[54] 66r58[53]
+X 68 ricemath_orbit-vector.ads
+9k24*Vector 34e26 71|1w166 6r36
+11A12 Vec{67|7A9[71|3]}<integer>
+13V13 Add{11A12[71|6]} 71|31s47[6] 31s110[6]
+17V13 Sub{11A12[71|6]} 71|28s31[6] 30s112[6] 30s158[6] 40s265[6] 41s28[6]
+23V13 Dot{71|3F17} 71|23s71[6]
+26V13 Cross{11A12[71|6]} 71|28s38[6] 28s63[6] 28s106[6]
+29V13 Norm{71|3F17} 71|23s112[6] 28s23[6] 28s98[6] 30s104[6] 30s150[6] 31s39[6]
+. 31s102[6] 40s257[6] 41s20[6] 41s83[6]
+X 70 ricemath_orbit_lambert_tests.ads
+2K9*Ricemath_Orbit_Lambert_Tests 4l5 4e33 71|2b14 70l5 70t33
+2R46*Test_Case<47|41R9> 43|101p14 104p14 107p13 113p13 46|57p14 60p14 47|57p14
+. 60p14 91P14 98P14 101P13 70|2e106 3P25 3r52 3P84 3r94 71|68r52 69r34
+3U25*Register_Tests<47|54p14> 3=41 71|68b25 68l194 68t208
+3r41 T{2R46} 71|68b41 68m120
+3V84*Name{42|36P9}<46|47p13> 3>90 71|69b24 69l144 69t148
+3r90 T{2R46} 71|69b30 69r97
+X 71 ricemath_orbit_lambert_tests.adb
+3F17 Real 3r81 3r134 5r98 6r44 6r80 6r130 7r54 9r40 11r170 11r261 13r74 15r237
+. 15r245 16r213 23r60 25r43 25r55 25r113 25r121 25r265 26r94 36r61 37r73
+. 37r150 38r48 38r200 41r149 49r161
+3K49 Ty[67|5] 3r140 6r50 7r23 9r198 9r215 11r37 11r54 15r140 15r188 16r29
+. 16r82 16r99 23r42 25r173 25r207 27r130 30r66 30r265 32r16 34r234 38r31
+. 38r58 42r63 43r107 45r38 45r81 47r131 47r205 48r86 48r173 49r51 50r48
+3K101 L[63|5] 9r81 9r101 16r170 16r190 16r252 18r40 18r60 19r40 19r52 25r233
+. 27r153 30r34 30r233 32r55 32r75 32r125 32r137 33r134 34r21 34r202 38r88
+. 38r108 45r115 46r30 46r213 47r98 47r172 48r25 48r126 49r18 50r15 50r61
+4k12 Lambert_Checks 3z17 3z49 3z101 4l65 4e79 5b17 52l8 52t22 57r23 58r23
+4U40*Run 4>45 51b14 51l98 51t101 67s223[57] 67s239[58]
+4a45 Root{string} 51b19 51r53
+5K63 O[61|7] 26r146 26r161 29r44 33r253 37r81 42r93 42r106 43r66 43r81 47r65
+. 47r72 47r269 47r276
+6K12 V[68|9] 23r69 23r110 28r21 28r29 28r36 28r61 28r96 28r104 30r102 30r110
+. 30r148 30r156 31r37 31r45 31r100 31r108 40r255 40r263 41r18 41r26 41r81
+6K63 R[58|15] 8r47 8r77 13r122 13r134 14r145 20r99 21r63
+6A92 Reals(3F17)<integer> 26r40 33r298 42r18 42r167 43r21 47r47 47r257
+7V13 Pick{3F17} 7>19 7>35 9s266 17s124
+7r19 Z{67|23R9[3]} 7r82 7r113 7r144 7r175 7r206 7r220
+7a35 F{string} 7r66 7r97 7r128 7r159 7r190
+8V13 Call{58|19R9[6]} 8b13 8>19 8>24 8>40 9l315 9t319 13r196
+8a19 Opt{string} 9r176
+8a24 Field{string} 9r281
+8r40 Args{10|91R9[58|17[71|6]]} 9r49
+9V16 P{3F17} 9>19 9s113 9s120 9s127 9s136 9s143 9s150 9s158 9s165
+9i19 I{positive} 9r63
+9r68 Z{63|9R9[3]} 9r249 9r272 9r302
+10V13 Number{long_float} 10b13 10>21 10l110 10t116 11s176 11s267 15s251 16s219
+10a21 S{string} 10r93
+10b54 Present{boolean} 10m96 10r96
+11V13 Vec{67|7A9[3]} 11b13 11>18 11l312 11t315 15s153 15s201
+11a18 S{string} 11r85 11r128 11r144 11r184 11r275 11r287
+11a50 A{67|7A9[3]} 11m161 11m252 11r305
+11i65 Start{positive} 11r187 11m218 11r278
+11i94 J{positive} 11r164 11m206 11r211 11r255
+11i123 I{integer} 11r147 11r196 11r227
+13U14 Fixtures 13b14 13>24 22l223 22t231 51s43
+13a24 Root{string} 13r141 14r97
+13a42 Suffix{string} 13r168 14r121
+13r113 Report{58|29R9[6]} 14m162 19m170 19r185 20m47 20r68 21m78 21r78 21r139
+. 21r160 21r191 21r215 22r32 22r53 22r84 22r106
+14U17 Extra 14b17 14>24 14>39 14>46 22l11 22t16 22s149 22s184
+14a24 Name{string} 14r114 21r243
+14i39 Count{natural} 21r205
+14i46 Errors{natural} 21r235
+14r67 Tab{52|20R9} 15r21 21r91
+14r139 Got{58|19R9[6]} 17m96 18m102 19m98 20r131 21r29 21r96
+15r14 Row{10|91R9[52|13]} 15r73 15r118 15r165 15r213 15r266 16r56 16r234
+. 16r285 16r302 20r26 20r121 21r86
+15a43 F{string} 16r124 17r210 20r137 21r37
+15a82 Variant{string} 17r75 17r139 17r161 18r134
+15a127 A{67|7A9[3]} 16r207 18r82 19r78
+15a175 B{67|7A9[3]} 16r210 18r85 19r81
+15*223 Mu{3F17} 16r245 18r88 19r84
+16e16 D{67|21E9[3]} 16r249 18r92 19r88
+16r157 Z{63|9R9[3]} 17r107 17r130 17r190
+17i22 Slash{natural} 17r148
+18r27 Z{63|14R9[3]} 18r113 18r155 18r167 18r189
+19r27 Z{63|7R12[3]} 19r109 19r126 19r148
+23V13 Energy{3F17} 23>21 23>31 28s149 28s179 33s195 34s97
+23a21 Velocity{67|7A9[3]} 23r76 23r86
+23a31 Position{67|7A9[3]} 23r118
+25U14 Properties 25b14 34l311 34t321 51s60
+25*28 Tol{3F17} 28r90 29r38 30r135 30r196 31r87 31r150
+25*99 Pi{3F17} 26r122 30r51 30r250 34r219
+25a160 A{67|7A9[3]} 27r164 28r45 28r113 28r169 30r45 30r247 32r97 32r163
+. 33r145 33r215 34r32 34r117 34r213
+25a203 B{67|7A9[3]} 26m140 27m33 27m72 27r167 28r70 28r199 30m7 30r48 30r129
+. 30r244 32r100 32r166 33r148 34r35 34r216
+25r218 Z{63|9R9[3]} 27m148 27r192 28r48 28r73 28r116 28r157 28r187 30m29
+. 30r88 30r117 30r163 31r72 31r135 33m129 33r176 33r203 34m16 34r82 34r105
+. 34m197 34r258 34r272
+25r221 Reverse_Z{63|9R9[3]} 30m220 31r15 31r52 31r115
+25*251 Tof{3F17} 25m304 27m55 27m94 27r170 29r84
+25*256 E1{3F17} 28m143 29r26 29r57 29r107
+25*260 E2{3F17} 28m173 29r31 29r65
+25i281 Case_No{integer} 25r319 26r111 27r16
+26a21 Degrees{6A92} 26r102
+26*77 Angle{3F17} 26r153 26r168
+27e125 D{67|21E9[3]} 27r180
+32e11 D{67|21E9[3]} 32r108 32r174 33r164 34r70
+32r42 M{63|14R9[3]} 33r21 33r49 33r71 33r151 33r233
+32r112 P{63|7R12[3]} 33r35 33r80 33r97 34r38
+33*287 Percent{3F17} 34r48 34r130
+36U14 Integration 36b14 43l145 43t156 51s72
+36A34 State(3F17)<integer> 37r32 37r46 38r179
+37V16 Derivative{36A34} 37b16 37>28 37l266 37t276 39s43 39s136 40s19 40s109
+37a28 X{36A34} 37r89 37r97 37r105 37r113 37r121 37r129 37r207 37r214 37r221
+. 37r232 37r243 37r254
+37*55 Radius{3F17} 37r166 37r175 37r184
+37*137 F{3F17} 37r228 37r239 37r250
+38U17 Endpoint 38b17 38>27 38>42 38>54 41l130 41t138 42s81 43s55
+38a27 B{67|7A9[3]} 38r136 40r293
+38*42 Tof{3F17} 38r139 38r208
+38e54 D{67|21E9[3]} 38r149
+38r75 Z{63|9R9[3]} 38r236 38r286 38r302 38r318 41r56 41r89
+38a153 X{36A34} 38m265 39r55 39r68 39r93 39r164 39r189 40r47 40r72 40r137
+. 40m150 40r159 40r271 40r278 40r285 41r34 41r41 41r48
+38a156 Temp{36A34} 39m81 39r148 39m177 40r31 40m60 40r121
+38a162 K1{36A34} 39m37 39r106 40r173
+38a166 K2{36A34} 39m130 39r202 40r188
+38a170 K3{36A34} 40m13 40r85 40r203
+38a174 K4{36A34} 40m103 40r212
+38*186 Dt{3F17} 39r101 39r197 40r80 40r167
+39i14 Step{integer}
+39i63 J{integer} 39r87 39r96 39r110
+39i159 J{integer} 39r183 39r192 39r206
+40i42 J{integer} 40r66 40r75 40r89
+40i132 J{integer} 40r153 40r162 40r177 40r192 40r207 40r216
+42*11 Gap{3F17} 42r100 42r113
+42e58 D{67|21E9[3]} 42r130
+42*158 Angle{3F17} 43r28 43r35 43r73 43r88
+43*14 Tof{3F17} 43r102
+45U14 Domains 45b14 50l187 50t194 51s85
+45a25 A{67|7A9[3]} 47r115 47r189 48r143 49r35 49r38 50r32
+45a68 B{67|7A9[3]} 47r118 47r192 50r35
+45r111 Z{63|9R9[3]} 49m13 49r87 49r101 50m10 50r106 50r120
+46U17 Invalid 46b17 46>26 46>48 46l189 46t196 47s89 47s163 48s16 48s117
+46r26 X{63|9R9[3]} 46r84 46r98 46r141
+46a48 Name{string} 46r155 46r178
+46m208 N{55|81M9} 47r144 47r218 48r99 48r186 49r64
+47b14 Right{boolean} 47r147 47r221 48r102 48r189 49r67
+47*40 Bad{3F17} 47r121 47r200
+47*250 Bad{3F17} 48r43 48r60 48r147
+53K12 T64[67|5] 55r59 57r51 58r66 63r19 63r59 63r123 64r129
+54K12 T32[67|5] 56r54 58r46 64r29 64r147 64r165
+55K12 L64[63|5] 57r56 63r138
+56K12 L32[63|5] 58r51 64r44
+57K12 C64[4] 67r219
+58K12 C32[4] 67r235
+59K12 O[61|7] 63r74 63r89 66r106 66r130 66r146 66r170
+62U14 Precision 62b14 66l230 66t239 67s251
+62A32 Reals(long_float)<integer> 62r101
+62f92 Angle=62:92{long_float} 63r81 63r96
+63e14 D{67|21E9[53]} 63r181 64r125
+63a46 B{67|7A9[53]} 63r168 64r82 64r97
+63r110 X{67|23R9[53]} 65r91 65r143 66r30 66r56
+64r16 Y{67|23R9[54]} 65r114 65r166
+65f16 E1{long_float} 65m79 65r85 66r114
+65f20 E2{long_float} 65m131 65r137 66r154
+65f24 N1{long_float} 66m19 66r25 66r138
+65f28 N2{long_float} 66m45 66r51 66r178
+65i62 J{integer} 65r97 65r120 65r149 65r172 66r36 66r62
+67U14 Test_All 67b14 67=24 67l266 67t274 68r123
+67c24 T<47|41R9> 67r93
+67a97 Root{string} 67r228 67r244
+X 72 system.ads
+67M9*Address
+X 96 s-memory.ads
+51V13*Alloc{72|67M9} 101i<c,__gnat_malloc>22
+66U14*Free 102i<c,__gnat_free>22
+74V13*Realloc{72|67M9} 103i<c,__gnat_realloc>22
+X 107 s-stalib.adb
+87U14 Break_Start 88i<c,__gnat_break_start>22
+
