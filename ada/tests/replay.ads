@@ -9,6 +9,7 @@
 with Ada.Containers.Vectors;
 with Ricemath_Orbit;
 with Fixture_Reader;
+with Fixture_Reader;
 
 generic
    type Real is digits <>;
@@ -36,6 +37,9 @@ package Replay is
      (R : in out Report; Row : Fixture_Reader.Field_Vectors.Vector;
       T : Fixture_Reader.Table; Got : Outcome);
    --  Check one row from either fixture schema with the same O/X bounds.
+   function Check_Error (Want : String; Got : Outcome) return Boolean;
+   procedure Check_Value (R : in out Report; Row : Fixture_Reader.Field_Vectors.Vector; T : Fixture_Reader.Table; Got : Real);
+   --  Reuse the same O/X bounds and error checks for other fixture schemas.
    function Run (File, Name : String; F : Call_Function) return Report;
    --  Runs every row of the function Name in the fixture file File.
    --  Raises Fixture_Reader.Fixture_Error for a fixture problem.
