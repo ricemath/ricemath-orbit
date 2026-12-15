@@ -20,12 +20,12 @@ RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 RV NO_OBSOLESCENT_FEATURES
 
-U ada_main%b		b__test_runner.adb	b10f8b1c OO PK IL
+U ada_main%b		b__test_runner.adb	edb4a723 OO PK IL
 W ada%s			ada.ads			ada.ali
 W ada.exceptions%s	a-except.adb		a-except.ali
 Z system%s		system.ads		system.ali
 
-U ada_main%s		b__test_runner.ads	60a5c211 EE NE OO PK IL
+U ada_main%s		b__test_runner.ads	cae6ae24 EE NE OO PK IL
 W system%s		system.ads		system.ali
 W system.parameters%s	s-parame.adb		s-parame.ali
 W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
@@ -33,8 +33,8 @@ W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D b__test_runner.ads	20261215041032 82a17bb7 ada_main%s
-D b__test_runner.adb	20261215041032 d439fc72 ada_main%b
+D b__test_runner.ads	20261215055746 28e21782 ada_main%s
+D b__test_runner.adb	20261215055746 22c1bc78 ada_main%b
 D system.ads		20250523110204 14286b0f system%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
 D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
@@ -45,28 +45,28 @@ G a e
 G c Z s b [adainit ada_main 29 14 none]
 G c Z s b [adafinal ada_main 32 14 none]
 G c Z s b [main ada_main 35 13 none]
-G c Z b b [Tsec_default_sized_stacksBIP ada_main 74 4 none]
-G c Z b b [finalize_library ada_main 81 14 none]
-G c Z b b [ada_main_program ada_main 479 14 none]
+G c Z b b [Tsec_default_sized_stacksBIP ada_main 82 4 none]
+G c Z b b [finalize_library ada_main 89 14 none]
+G c Z b b [ada_main_program ada_main 525 14 none]
 X 1 ada.ads
 16K9*Ada 20e8 5|6r6
 X 2 a-except.ads
 44K13*Exceptions 309e19 5|6w10
 X 4 b__test_runner.ads
-6K9*ada_main 920l5 920e13 5|8b14 541l5 541t13
-8i4*gnat_argc{integer} 12m22 12r22 5|499r10 500m10
-9m4*gnat_argv{6|67M9} 13m22 13r22 5|501m10
-10m4*gnat_envp{6|67M9} 14m22 14r22 5|503m7
-16i4*gnat_exit_status{integer} 17m22 17r22 5|510r15
+6K9*ada_main 968l5 968e13 5|8b14 595l5 595t13
+8i4*gnat_argc{integer} 12m22 12r22 5|545r10 546m10
+9m4*gnat_argv{6|67M9} 13m22 13r22 5|547m10
+10m4*gnat_envp{6|67M9} 14m22 14r22 5|549m7
+16i4*gnat_exit_status{integer} 17m22 17r22 5|556r15
 19a4*GNAT_Version{string} 21r22 23r54
 23m4*GNAT_Version_Address{6|67M9} 24r22
-26a4*Ada_Main_Program_Name{string} 27r22 5|495r52
-29U14*adainit 30i<c,adainit>22 5|281b14 477l8 477t15 506s7
-32U14*adafinal 33i<c,adafinal>22 5|262b14 276l8 276t16 508s7
-35V13*main{integer} 36>7 37>7 38>7 40i<c,main>22 5|482b13 511t7
-36i7 argc{integer} 5|483b7 500r23
-37m7 argv{6|67M9} 5|484b7 501r23
-38m7 envp{6|67M9} 5|485b7 503r20
+26a4*Ada_Main_Program_Name{string} 27r22 5|541r52
+29U14*adainit 30i<c,adainit>22 5|315b14 523l8 523t15 552s7
+32U14*adafinal 33i<c,adafinal>22 5|296b14 310l8 310t16 554s7
+35V13*main{integer} 36>7 37>7 38>7 40i<c,main>22 5|528b13 557t7
+36i7 argc{integer} 5|529b7 546r23
+37m7 argv{6|67M9} 5|530b7 547r23
+38m7 envp{6|67M9} 5|531b7 549r20
 42M9*Version_32 43r22 45r22 47r22 49r22 51r22 53r22 55r22 57r22 59r22 61r22
 . 63r22 65r22 67r22 69r22 71r22 73r22 75r22 77r22 79r22 81r22 83r22 85r22
 . 87r22 89r22 91r22 93r22 95r22 97r22 99r22 101r22 103r22 105r22 107r22 109r22
@@ -93,7 +93,8 @@ X 4 b__test_runner.ads
 . 551r22 553r22 555r22 557r22 559r22 561r22 563r22 565r22 567r22 569r22 571r22
 . 573r22 575r22 577r22 579r22 581r22 583r22 585r22 587r22 589r22 591r22 593r22
 . 595r22 597r22 599r22 601r22 603r22 605r22 607r22 609r22 611r22 613r22 615r22
-. 617r22 619r22 621r22 623r22
+. 617r22 619r22 621r22 623r22 625r22 627r22 629r22 631r22 633r22 635r22 637r22
+. 639r22 641r22 643r22 645r22 647r22 649r22 651r22 653r22 655r22
 43m4*u00001{42M9} 44r22
 45m4*u00002{42M9} 46r22
 47m4*u00003{42M9} 48r22
@@ -385,142 +386,170 @@ X 4 b__test_runner.ads
 619m4*u00289{42M9} 620r22
 621m4*u00290{42M9} 622r22
 623m4*u00291{42M9} 624r22
+625m4*u00292{42M9} 626r22
+627m4*u00293{42M9} 628r22
+629m4*u00294{42M9} 630r22
+631m4*u00295{42M9} 632r22
+633m4*u00296{42M9} 634r22
+635m4*u00297{42M9} 636r22
+637m4*u00298{42M9} 638r22
+639m4*u00299{42M9} 640r22
+641m4*u00300{42M9} 642r22
+643m4*u00301{42M9} 644r22
+645m4*u00302{42M9} 646r22
+647m4*u00303{42M9} 648r22
+649m4*u00304{42M9} 650r22
+651m4*u00305{42M9} 652r22
+653m4*u00306{42M9} 654r22
+655m4*u00307{42M9} 656r22
 X 5 b__test_runner.adb
-10i4 E069{short_integer} 10m46 10r46 380m7 380r15
-11i4 E016{short_integer} 11m46 11r46 386m7 386r15
-12i4 E012{short_integer} 12m46 12r46 383m7 383r15
-13i4 E010{short_integer} 13m46 13r46 358m7 358r15
-14i4 E035{short_integer} 14m46 14r46 360m7 360r15
-15i4 E064{short_integer} 15m46 15r46 362m7 362r15
-16i4 E025{short_integer} 16m46 16r46 364m7 364r15
-17i4 E007{short_integer} 17m46 17r46 366m7 366r15
-18i4 E053{short_integer} 18m46 18r46 368m7 368r15
-19i4 E056{short_integer} 19m46 19r46 370m7 370r15
-20i4 E040{short_integer} 20m46 20r46 372m7 372r15
-21i4 E019{short_integer} 21m46 21r46 374m7 374r15
-22i4 E080{short_integer} 22m46 22r46 376m7 376r15
-23i4 E047{short_integer} 23m46 23r46 378m7 378r15
-24i4 E099{short_integer} 24m46 24r46 382m7 382r15
-25i4 E034{short_integer} 25m46 25r46 385m7 385r15
-26i4 E250{short_integer} 26m46 26r46 388m7 388r15
-27i4 E103{short_integer} 27m46 27r46 390m7 390r15
-28i4 E111{short_integer} 28m46 28r46 393m7 393r15
-29i4 E005{short_integer} 29m46 29r46 395m7 395r15
-30i4 E191{short_integer} 30m46 30r46 397m7 397r15
-31i4 E123{short_integer} 31m46 31r46 399m7 399r15
-32i4 E140{short_integer} 32m46 32r46 401m7 401r15
-33i4 E139{short_integer} 33m46 33r46 403m7 403r15
-34i4 E137{short_integer} 34m46 34r46 405m7 405r15
-35i4 E136{short_integer} 35m46 35r46 251m10 251r18 407m7 407r15
-36i4 E186{short_integer} 36m46 36r46 409m7 409r15
-37i4 E184{short_integer} 37m46 37r46 240m7 240r15 412m7 412r15
-38i4 E259{short_integer} 38m46 38r46 233m7 233r15 414m7 414r15
-39i4 E228{short_integer} 39m46 39r46 226m7 226r15 416m7 416r15
-40i4 E176{short_integer} 40m46 40r46 419m7 419r15
-41i4 E132{short_integer} 41m46 41r46 219m7 219r15 422m7 422r15
-42i4 E188{short_integer} 42m46 42r46 212m7 212r15 424m7 424r15
-43i4 E235{short_integer} 43m46 43r46 205m7 205r15 426m7 426r15
-44i4 E222{short_integer} 44m46 44r46 196m10 196r18 429m7 429r15
-45i4 E117{short_integer} 45m46 45r46 431m7 431r15
-46i4 E119{short_integer} 46m46 46r46 430m7 430r15
-47i4 E166{short_integer} 47m46 47r46 432m7 432r15
-48i4 E163{short_integer} 48m46 48r46 433m7 433r15
-49i4 E182{short_integer} 49m46 49r46 189m10 189r18 435m7 435r15
-50i4 E170{short_integer} 50m46 50r46 437m7 437r15
-51i4 E168{short_integer} 51m46 51r46 178m7 178r15 439m7 439r15
-52i4 E161{short_integer} 52m46 52r46 171m7 171r15 442m7 442r15
-53i4 E157{short_integer} 53m46 53r46 157m7 157r15 446m7 446r15
-54i4 E159{short_integer} 54m46 54r46 158m7 158r15 445m7 445r15
-55i4 E121{short_integer} 55m46 55r46 448m7 448r15
-56i4 E204{short_integer} 56m46 56r46 150m7 150r15 450m7 450r15
-57i4 E276{short_integer} 57m46 57r46 143m7 143r15 452m7 452r15
-58i4 E212{short_integer} 58m46 58r46 136m7 136r15 454m7 454r15
-59i4 E210{short_integer} 59m46 59r46 455m7 455r15
-60i4 E252{short_integer} 60m46 60r46 456m7 456r15
-61i4 E244{short_integer} 61m46 61r46 129m7 129r15 458m7 458r15
-62i4 E265{short_integer} 62m46 62r46 459m7 459r15
-63i4 E267{short_integer} 63m46 63r46 460m7 460r15
-64i4 E242{short_integer} 64m46 64r46 461m7 461r15
-65i4 E287{short_integer} 65m46 65r46 462m7 462r15
-66i4 E284{short_integer} 66m46 66r46 463m7 463r15
-67i4 E289{short_integer} 67m46 67r46 464m7 464r15
-68i4 E282{short_integer} 68m46 68r46 465m7 465r15
-69i4 E216{short_integer} 69m46 69r46 120m10 120r18 468m7 468r15
-70i4 E278{short_integer} 70m46 70r46 107m10 107r18 471m7 471r15
-71i4 E291{short_integer} 71m46 71r46 94m10 94r18 474m7 474r15
-72i4 E214{short_integer} 72m46 72r46 87m10 87r18 476m7 476r15
-74a4 Sec_Default_Sized_Stacks(8|43R9) 349m32 349r32
-76a4 Local_Priority_Specific_Dispatching{string} 337r9
-77a4 Local_Interrupt_States{string} 340r27
-79b4 Is_Elaborated{boolean} 270r14 273m7 326r10 329m7
-81U14 finalize_library 81b14 260l8 260t24 353r35
-84U20*F1 85b<ada,ricemath_orbit_suite__finalize_body>30 88s10
-91U20*F2 92b<ada,ricemath_orbit_tests__finalize_body>30 95s10
-98U20*F3 99b<ada,ricemath_orbit_tests__finalize_spec>30 101s10
-104U20*F4 105b<ada,ricemath_orbit_part4_tests__finalize_body>30 108s10
-111U20*F5 112b<ada,ricemath_orbit_part4_tests__finalize_spec>30 114s10
-117U20*F6 118b<ada,ricemath_orbit_anomaly_tests__finalize_body>30 121s10
-124U20*F7 125b<ada,ricemath_orbit_anomaly_tests__finalize_spec>30 127s10
-131U20*F8 132b<ada,fixture_reader__finalize_spec>30 134s10
-138U20*F9 139b<ada,aunit__test_suites__finalize_spec>30 141s10
-145U20*F10 146b<ada,aunit__test_cases__finalize_spec>30 148s10
-152U20*F11 153b<ada,aunit__reporter__text__finalize_spec>30 155s10
-160U20*F12 161b<ada,aunit__simple_test_cases__finalize_spec>30 163s10
-166U20*F13 167b<ada,aunit__test_filters__finalize_spec>30 169s10
-173U20*F14 174b<ada,aunit__assertions__finalize_spec>30 176s10
-180U20*F15 181b<ada,aunit__test_results__finalize_spec>30 183s10
-186U20*F16 187b<ada,aunit__tests__finalize_spec>30 190s10
-193U20*F17 194b<ada,ada__directories__finalize_body>30 197s10
-200U20*F18 201b<ada,ada__directories__finalize_spec>30 203s10
-207U20*F19 208b<ada,system__regexp__finalize_spec>30 210s10
-214U20*F20 215b<ada,system__pool_global__finalize_spec>30 217s10
-221U20*F21 222b<ada,ada__text_io__finalize_spec>30 224s10
-228U20*F22 229b<ada,ada__strings__unbounded__finalize_spec>30 231s10
-235U20*F23 236b<ada,system__storage_pools__subpools__finalize_spec>30 238s10
-242U20*F24 243b<ada,system__finalization_masters__finalize_spec>30 245s10
-248U20*F25 249b<ada,system__file_io__finalize_body>30 252s10
-255U20*Reraise_Library_Exception_If_Any 256b<ada,__gnat_reraise_library_exception_if_any>33
-. 258s10
-263U17*s_stalib_adafinal 264b<ada,system__standard_library__adafinal>27 275s7
-266U17*Runtime_Finalize 267b<c,__gnat_runtime_finalize>25 274s7
-278P9 No_Param_Proc 279r28 318r34
-282i7*Main_Priority{integer} 283m25 283r25 330m7
-284i7*Time_Slice_Value{integer} 285m25 285r25 331m7
-286e7*WC_Encoding{character} 287m25 287r25 332m7
-288e7*Locking_Policy{character} 289m25 289r25 333m7
-290e7*Queuing_Policy{character} 291m25 291r25 334m7
-292e7*Task_Dispatching_Policy{character} 293m25 293r25 335m7
-294m7*Priority_Specific_Dispatching{6|67M9} 295m25 295r25 336m7
-296i7*Num_Specific_Dispatching{integer} 297m25 297r25 338m7
-298i7*Main_CPU{integer} 299m25 299r25 339m7
-300m7*Interrupt_States{6|67M9} 301m25 301r25 340m7
-302i7*Num_Interrupt_States{integer} 303m25 303r25 341m7
-304i7*Unreserve_All_Interrupts{integer} 305m25 305r25 342m7
-306i7*Detect_Blocking{integer} 307m25 307r25 343m7
-308i7*Default_Stack_Size{integer} 309m25 309r25 344m7
-310i7*Default_Secondary_Stack_Size{7|56I9} 311m25 311r25 347m7
-312m7*Bind_Env_Addr{6|67M9} 313m25 313r25
-315U17*Runtime_Initialize 315>37 316b<c,__gnat_runtime_initialize>25 351s7
-315i37 Install_Handler{integer}
-318p7*Finalize_Library_Objects{278P9} 319m25 319r25 353m7
-320i7*Binder_Sec_Stacks_Count{natural} 321m27 321r27 348m7
-322m7*Default_Sized_SS_Pool{6|67M9} 323m27 323r27 349m7
-479U14 Ada_Main_Program 480b<ada,_ada_test_runner>24 507s7
-488U17*Initialize 488>29 489b<c,__gnat_initialize>25 505s7
-488m29 Addr{6|67M9}
-491U17*Finalize 492b<c,__gnat_finalize>25 509s7
-493a7 SEH(integer) 505m19 505r19
-495m7 Ensure_Reference{6|67M9} 496r24
+10i4 E069{short_integer} 10m46 10r46 414m7 414r15
+11i4 E016{short_integer} 11m46 11r46 420m7 420r15
+12i4 E012{short_integer} 12m46 12r46 417m7 417r15
+13i4 E010{short_integer} 13m46 13r46 392m7 392r15
+14i4 E035{short_integer} 14m46 14r46 394m7 394r15
+15i4 E064{short_integer} 15m46 15r46 396m7 396r15
+16i4 E025{short_integer} 16m46 16r46 398m7 398r15
+17i4 E007{short_integer} 17m46 17r46 400m7 400r15
+18i4 E053{short_integer} 18m46 18r46 402m7 402r15
+19i4 E056{short_integer} 19m46 19r46 404m7 404r15
+20i4 E040{short_integer} 20m46 20r46 406m7 406r15
+21i4 E019{short_integer} 21m46 21r46 408m7 408r15
+22i4 E080{short_integer} 22m46 22r46 410m7 410r15
+23i4 E047{short_integer} 23m46 23r46 412m7 412r15
+24i4 E099{short_integer} 24m46 24r46 416m7 416r15
+25i4 E034{short_integer} 25m46 25r46 419m7 419r15
+26i4 E250{short_integer} 26m46 26r46 422m7 422r15
+27i4 E103{short_integer} 27m46 27r46 424m7 424r15
+28i4 E111{short_integer} 28m46 28r46 427m7 427r15
+29i4 E005{short_integer} 29m46 29r46 429m7 429r15
+30i4 E191{short_integer} 30m46 30r46 431m7 431r15
+31i4 E123{short_integer} 31m46 31r46 433m7 433r15
+32i4 E140{short_integer} 32m46 32r46 435m7 435r15
+33i4 E139{short_integer} 33m46 33r46 437m7 437r15
+34i4 E137{short_integer} 34m46 34r46 439m7 439r15
+35i4 E136{short_integer} 35m46 35r46 285m10 285r18 441m7 441r15
+36i4 E186{short_integer} 36m46 36r46 443m7 443r15
+37i4 E184{short_integer} 37m46 37r46 274m7 274r15 446m7 446r15
+38i4 E259{short_integer} 38m46 38r46 267m7 267r15 448m7 448r15
+39i4 E228{short_integer} 39m46 39r46 260m7 260r15 450m7 450r15
+40i4 E176{short_integer} 40m46 40r46 453m7 453r15
+41i4 E132{short_integer} 41m46 41r46 253m7 253r15 456m7 456r15
+42i4 E188{short_integer} 42m46 42r46 246m7 246r15 458m7 458r15
+43i4 E235{short_integer} 43m46 43r46 239m7 239r15 460m7 460r15
+44i4 E222{short_integer} 44m46 44r46 230m10 230r18 463m7 463r15
+45i4 E117{short_integer} 45m46 45r46 465m7 465r15
+46i4 E119{short_integer} 46m46 46r46 464m7 464r15
+47i4 E166{short_integer} 47m46 47r46 466m7 466r15
+48i4 E163{short_integer} 48m46 48r46 467m7 467r15
+49i4 E182{short_integer} 49m46 49r46 223m10 223r18 469m7 469r15
+50i4 E170{short_integer} 50m46 50r46 471m7 471r15
+51i4 E168{short_integer} 51m46 51r46 212m7 212r15 473m7 473r15
+52i4 E161{short_integer} 52m46 52r46 205m7 205r15 476m7 476r15
+53i4 E157{short_integer} 53m46 53r46 191m7 191r15 480m7 480r15
+54i4 E159{short_integer} 54m46 54r46 192m7 192r15 479m7 479r15
+55i4 E121{short_integer} 55m46 55r46 482m7 482r15
+56i4 E204{short_integer} 56m46 56r46 184m7 184r15 484m7 484r15
+57i4 E276{short_integer} 57m46 57r46 177m7 177r15 486m7 486r15
+58i4 E212{short_integer} 58m46 58r46 170m7 170r15 488m7 488r15
+59i4 E210{short_integer} 59m46 59r46 489m7 489r15
+60i4 E252{short_integer} 60m46 60r46 490m7 490r15
+61i4 E244{short_integer} 61m46 61r46 163m7 163r15 492m7 492r15
+62i4 E265{short_integer} 62m46 62r46 493m7 493r15
+63i4 E267{short_integer} 63m46 63r46 494m7 494r15
+64i4 E242{short_integer} 64m46 64r46 495m7 495r15
+65i4 E287{short_integer} 65m46 65r46 496m7 496r15
+66i4 E299{short_integer} 66m46 66r46 497m7 497r15
+67i4 E284{short_integer} 67m46 67r46 498m7 498r15
+68i4 E289{short_integer} 68m46 68r46 499m7 499r15
+69i4 E282{short_integer} 69m46 69r46 500m7 500r15
+70i4 E297{short_integer} 70m46 70r46 501m7 501r15
+71i4 E295{short_integer} 71m46 71r46 502m7 502r15
+72i4 E293{short_integer} 72m46 72r46 503m7 503r15
+73i4 E305{short_integer} 73m46 73r46 504m7 504r15
+74i4 E303{short_integer} 74m46 74r46 505m7 505r15
+75i4 E216{short_integer} 75m46 75r46 154m10 154r18 508m7 508r15
+76i4 E278{short_integer} 76m46 76r46 141m10 141r18 511m7 511r15
+77i4 E291{short_integer} 77m46 77r46 128m10 128r18 514m7 514r15
+78i4 E301{short_integer} 78m46 78r46 115m10 115r18 517m7 517r15
+79i4 E307{short_integer} 79m46 79r46 102m10 102r18 520m7 520r15
+80i4 E214{short_integer} 80m46 80r46 95m10 95r18 522m7 522r15
+82a4 Sec_Default_Sized_Stacks(8|43R9) 383m32 383r32
+84a4 Local_Priority_Specific_Dispatching{string} 371r9
+85a4 Local_Interrupt_States{string} 374r27
+87b4 Is_Elaborated{boolean} 304r14 307m7 360r10 363m7
+89U14 finalize_library 89b14 294l8 294t24 387r35
+92U20*F1 93b<ada,ricemath_orbit_suite__finalize_body>30 96s10
+99U20*F2 100b<ada,ricemath_orbit_tests__finalize_body>30 103s10
+106U20*F3 107b<ada,ricemath_orbit_tests__finalize_spec>30 109s10
+112U20*F4 113b<ada,ricemath_orbit_part6_tests__finalize_body>30 116s10
+119U20*F5 120b<ada,ricemath_orbit_part6_tests__finalize_spec>30 122s10
+125U20*F6 126b<ada,ricemath_orbit_part5_tests__finalize_body>30 129s10
+132U20*F7 133b<ada,ricemath_orbit_part5_tests__finalize_spec>30 135s10
+138U20*F8 139b<ada,ricemath_orbit_part4_tests__finalize_body>30 142s10
+145U20*F9 146b<ada,ricemath_orbit_part4_tests__finalize_spec>30 148s10
+151U20*F10 152b<ada,ricemath_orbit_anomaly_tests__finalize_body>30 155s10
+158U20*F11 159b<ada,ricemath_orbit_anomaly_tests__finalize_spec>30 161s10
+165U20*F12 166b<ada,fixture_reader__finalize_spec>30 168s10
+172U20*F13 173b<ada,aunit__test_suites__finalize_spec>30 175s10
+179U20*F14 180b<ada,aunit__test_cases__finalize_spec>30 182s10
+186U20*F15 187b<ada,aunit__reporter__text__finalize_spec>30 189s10
+194U20*F16 195b<ada,aunit__simple_test_cases__finalize_spec>30 197s10
+200U20*F17 201b<ada,aunit__test_filters__finalize_spec>30 203s10
+207U20*F18 208b<ada,aunit__assertions__finalize_spec>30 210s10
+214U20*F19 215b<ada,aunit__test_results__finalize_spec>30 217s10
+220U20*F20 221b<ada,aunit__tests__finalize_spec>30 224s10
+227U20*F21 228b<ada,ada__directories__finalize_body>30 231s10
+234U20*F22 235b<ada,ada__directories__finalize_spec>30 237s10
+241U20*F23 242b<ada,system__regexp__finalize_spec>30 244s10
+248U20*F24 249b<ada,system__pool_global__finalize_spec>30 251s10
+255U20*F25 256b<ada,ada__text_io__finalize_spec>30 258s10
+262U20*F26 263b<ada,ada__strings__unbounded__finalize_spec>30 265s10
+269U20*F27 270b<ada,system__storage_pools__subpools__finalize_spec>30 272s10
+276U20*F28 277b<ada,system__finalization_masters__finalize_spec>30 279s10
+282U20*F29 283b<ada,system__file_io__finalize_body>30 286s10
+289U20*Reraise_Library_Exception_If_Any 290b<ada,__gnat_reraise_library_exception_if_any>33
+. 292s10
+297U17*s_stalib_adafinal 298b<ada,system__standard_library__adafinal>27 309s7
+300U17*Runtime_Finalize 301b<c,__gnat_runtime_finalize>25 308s7
+312P9 No_Param_Proc 313r28 352r34
+316i7*Main_Priority{integer} 317m25 317r25 364m7
+318i7*Time_Slice_Value{integer} 319m25 319r25 365m7
+320e7*WC_Encoding{character} 321m25 321r25 366m7
+322e7*Locking_Policy{character} 323m25 323r25 367m7
+324e7*Queuing_Policy{character} 325m25 325r25 368m7
+326e7*Task_Dispatching_Policy{character} 327m25 327r25 369m7
+328m7*Priority_Specific_Dispatching{6|67M9} 329m25 329r25 370m7
+330i7*Num_Specific_Dispatching{integer} 331m25 331r25 372m7
+332i7*Main_CPU{integer} 333m25 333r25 373m7
+334m7*Interrupt_States{6|67M9} 335m25 335r25 374m7
+336i7*Num_Interrupt_States{integer} 337m25 337r25 375m7
+338i7*Unreserve_All_Interrupts{integer} 339m25 339r25 376m7
+340i7*Detect_Blocking{integer} 341m25 341r25 377m7
+342i7*Default_Stack_Size{integer} 343m25 343r25 378m7
+344i7*Default_Secondary_Stack_Size{7|56I9} 345m25 345r25 381m7
+346m7*Bind_Env_Addr{6|67M9} 347m25 347r25
+349U17*Runtime_Initialize 349>37 350b<c,__gnat_runtime_initialize>25 385s7
+349i37 Install_Handler{integer}
+352p7*Finalize_Library_Objects{312P9} 353m25 353r25 387m7
+354i7*Binder_Sec_Stacks_Count{natural} 355m27 355r27 382m7
+356m7*Default_Sized_SS_Pool{6|67M9} 357m27 357r27 383m7
+525U14 Ada_Main_Program 526b<ada,_ada_test_runner>24 553s7
+534U17*Initialize 534>29 535b<c,__gnat_initialize>25 551s7
+534m29 Addr{6|67M9}
+537U17*Finalize 538b<c,__gnat_finalize>25 555s7
+539a7 SEH(integer) 551m19 551r19
+541m7 Ensure_Reference{6|67M9} 542r24
 X 6 system.ads
-37K9*System 4|3w6 4r6 5r6 9r16 10r16 23r36 37r14 38r14 5|74r57 74r90 294r39
-. 300r26 310r38 312r23 322r31 347r39 484r14 485r14 488r36 495r34 6|155e11
-67M9*Address 4|9r23 10r23 23r43 37r21 38r21 5|294r46 300r33 312r30 322r38
-. 484r21 485r21 488r43 495r41
+37K9*System 4|3w6 4r6 5r6 9r16 10r16 23r36 37r14 38r14 5|82r57 82r90 328r39
+. 334r26 344r38 346r23 356r31 381r39 530r14 531r14 534r36 541r34 6|155e11
+67M9*Address 4|9r23 10r23 23r43 37r21 38r21 5|328r46 334r33 346r30 356r38
+. 530r21 531r21 534r43 541r41
 X 7 s-parame.ads
-49K16*Parameters 4|4w13 5|74r97 310r45 347r46 7|181e22
-56I9*Size_Type<long_integer> 5|310r56
-91i4*Runtime_Default_Sec_Stack_Size{56I9} 5|74r108 347r57
+49K16*Parameters 4|4w13 5|82r97 344r45 381r46 7|181e22
+56I9*Size_Type<long_integer> 5|344r56
+91i4*Runtime_Default_Sec_Stack_Size{56I9} 5|82r108 381r57
 X 8 s-secsta.ads
-35K16*Secondary_Stack 4|5w13 5|74r64 8|429e27
-43R9*SS_Stack 5|74r80 8|329e14
+35K16*Secondary_Stack 4|5w13 5|82r64 8|429e27
+43R9*SS_Stack 5|82r80 8|329e14
 
