@@ -74,7 +74,7 @@ package body Equinoctial_Checks is
             end;
       end case;
       for I in 1 .. 6 loop
-         if Field & (1 .. 4 - Field'Length => ' ') = Names (Row, I) then
+         if Field & [1 .. 4 - Field'Length => ' '] = Names (Row, I) then
             return (Ok => True, Value => Vals (I));
          end if;
       end loop;

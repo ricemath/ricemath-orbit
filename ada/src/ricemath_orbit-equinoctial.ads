@@ -31,6 +31,8 @@ package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
          when False => Err : Ricemath_Orbit.Error;
       end case;
    end record;
+   --  Frame: s2 = 1 + h*h + k*k; fhat = [1-k*k+h*h, 2*h*k, -2*k]/s2;
+   --  ghat = [2*h*k, 1+k*k-h*h, 2*h]/s2. Both vectors are unitless.
    function Equinoctial_To_State
      (Elements : Ty.Equinoctial; Mu : Real) return State_Result;
    --  w = 1 + f cos l + g sin l; r = (p/w)(cos l fhat + sin l ghat),
