@@ -1,9 +1,16 @@
 # pyrmathorbit
 
-`pyrmathorbit` calculates two-body orbits in Python.
-It is for engineers and scientists.
-It solves the Kepler and Barker equations and propagates states with universal variables.
-It also calculates orbital elements, Lambert transfers, maneuvers and first-order J2 rates.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
+
+This library helps you calculate how a satellite moves around a planet.
+It can tell you where the satellite will be after a given time.
+It can also help you plan a change from one path to another.
+Engineers, scientists, and students can use it in their programs.
+For example, you can estimate where a satellite will be ten minutes after a measured position and speed.
+Most calculations use gravity from one central body and ignore air resistance.
+Some calculations also estimate the slow effect of a planet's bulge.
+
+`pyrmathorbit` is a Python package. You do not need to know Rust to use it.
 
 ## Install
 
@@ -12,22 +19,28 @@ pip install pyrmathorbit
 ```
 
 You need Python 3.11 or later.
-There are wheels for these platforms:
+There are wheels (ready-to-install files) for these platforms:
 
 - Linux: x86_64 and aarch64 (manylinux).
 - macOS: x86_64 and arm64.
 - Windows: x64.
 
 A wheel has no runtime dependency.
+Import the package like this:
+
+```python
+import pyrmathorbit as orbit
+```
 
 See also [Install](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-install.md),
 [Wheels](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-wheels.md) and
 [Python notes](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python-notes.md).
+The [Python API document](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python.md) explains how the package loads the calculation library.
 
-## Example
+## Quick start
 
-This example calculates a Hohmann transfer from a radius of 7000 km to a radius of 42164 km.
-It also propagates a circular orbit by a quarter period, with radius 1 and `mu` = 1.
+This program calculates a Hohmann transfer (a two-burn move between two circular orbits) from a radius of 7000 km to a radius of 42164 km.
+It also propagates (moves forward in time) a circular orbit by a quarter period, with radius 1 and `mu` = 1.
 
 ```python
 import math
@@ -53,37 +66,1949 @@ tof = 19178.2 s
 y = 1.000000, vx = -1.000000
 ```
 
-## What you can calculate
+A failed call raises an exception.
+This program gives an eccentricity that is too large for an ellipse, and reads the error:
 
-Use one length unit and one time unit for all inputs. Angles are in radians.
-`mu` is the gravitational parameter in length³/time². The package does no unit conversion.
+```python
+import pyrmathorbit as orbit
 
-Each name below is an `f64` function. Add the suffix `_f32` for the `f32` function.
+try:
+    orbit.eccentric_from_mean(1.0, 1.5)
+except orbit.InvalidInputError as error:
+    print(error.kind_name, error.position, error.name)
+    print(error.reason)
+```
 
-- Anomaly conversions: `true_from_eccentric`, `eccentric_from_true`, `mean_from_eccentric`,
-  `true_from_hyperbolic`, `hyperbolic_from_true`, `mean_from_hyperbolic`.
-- Kepler and Barker solutions: `eccentric_from_mean`, `hyperbolic_from_mean`,
-  `true_from_parabolic_mean`, `parabolic_mean_from_true`, `true_from_mean`.
-- Time along an orbit: `time_of_flight`, `true_at_time`.
-- Points on a conic: `flight_path_angle`, `radius_at_true`, `speed_at_true`, `true_at_radius`.
-- Element and state conversions: `classical_to_state`, `state_to_classical`,
-  `classical_to_delaunay`, `delaunay_to_classical`, `equinoctial_to_state`,
-  `state_to_equinoctial`, `classical_to_equinoctial`, `equinoctial_to_classical`.
-- Equinoctial longitudes: `mean_longitude_from_true`, `eccentric_longitude_from_mean`,
-  `true_longitude_from_mean`.
-- Propagation: `propagate`, `universal_anomaly`, `propagate_j2_secular`.
-- Stumpff functions: `stumpff_c2`, `stumpff_c3`.
-- Lambert transfers: `lambert`, `lambert_multi`, `lambert_min_energy`, `lambert_parabolic_time`.
-- Maneuvers: `hohmann`, `bielliptic`, `phasing`, `plane_change`, `combined_plane_change`,
-  `departure_delta_v`, `rendezvous_phase_angle`.
-- J2 effects: `j2_rates`, `sun_synchronous_inclination`, `sun_synchronous_semi_major_axis`,
-  `nodal_period`, `apsidal_period`.
-- Vectors: `add`, `sub`, `scale`, `dot`, `cross`, `norm`.
+```text
+invalid_input 1 e
+must be finite, at least 0 and less than 1
+```
 
-The [Python API document](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python.md)
-gives the result of each function.
+## Functions
 
-## Errors and number types
+Use one length unit `L` and one time unit `t` for all inputs. For example, use kilometres and seconds.
+Angles are in radians (rad). The package does no unit conversion.
+Each function name below has a section with its call, inputs, result, errors, example and method.
+The Rust float methods are not part of this package.
+
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
+
+Words to know:
+
+- **`mu`:** the gravity strength of the central body, in `L^3/t^2`.
+- **Eccentricity (`e`):** the shape number of a path. It is 0 for a circle, below 1 for an ellipse, 1 for a parabola and above 1 for a hyperbola.
+- **Anomaly:** an angle that tells where a body is on its path. The true anomaly (`nu`) is the real direction from the central body.
+- **State:** a position and a velocity, given as 6 numbers `(x, y, z, vx, vy, vz)`.
+- **Semi-latus rectum (`p`):** a length that sets the size of a path.
+- **Delta-v:** the change of speed that a burn gives.
+- **J2:** a number for the bulge of a planet at its equator. It makes the orbit turn slowly.
+
+| Function | Group |
+|---|---|
+| [`true_from_eccentric`](#true_from_eccentric) | Convert positions on a path |
+| [`eccentric_from_true`](#eccentric_from_true) | Convert positions on a path |
+| [`mean_from_eccentric`](#mean_from_eccentric) | Convert positions on a path |
+| [`true_from_hyperbolic`](#true_from_hyperbolic) | Convert positions on a path |
+| [`hyperbolic_from_true`](#hyperbolic_from_true) | Convert positions on a path |
+| [`mean_from_hyperbolic`](#mean_from_hyperbolic) | Convert positions on a path |
+| [`eccentric_from_mean`](#eccentric_from_mean) | Find a position from time |
+| [`hyperbolic_from_mean`](#hyperbolic_from_mean) | Find a position from time |
+| [`true_from_parabolic_mean`](#true_from_parabolic_mean) | Find a position from time |
+| [`parabolic_mean_from_true`](#parabolic_mean_from_true) | Find a position from time |
+| [`true_from_mean`](#true_from_mean) | Find a position from time |
+| [`time_of_flight`](#time_of_flight) | Find a position from time |
+| [`true_at_time`](#true_at_time) | Find a position from time |
+| [`universal_anomaly`](#universal_anomaly) | Move a state through time |
+| [`propagate`](#propagate) | Move a state through time |
+| [`propagate_j2_secular`](#propagate_j2_secular) | Move a state through time |
+| [`classical_to_state`](#classical_to_state) | Describe the same path in other coordinates |
+| [`state_to_classical`](#state_to_classical) | Describe the same path in other coordinates |
+| [`equinoctial_to_state`](#equinoctial_to_state) | Describe the same path in other coordinates |
+| [`state_to_equinoctial`](#state_to_equinoctial) | Describe the same path in other coordinates |
+| [`classical_to_equinoctial`](#classical_to_equinoctial) | Describe the same path in other coordinates |
+| [`equinoctial_to_classical`](#equinoctial_to_classical) | Describe the same path in other coordinates |
+| [`classical_to_delaunay`](#classical_to_delaunay) | Describe the same path in other coordinates |
+| [`delaunay_to_classical`](#delaunay_to_classical) | Describe the same path in other coordinates |
+| [`flight_path_angle`](#flight_path_angle) | Find local distance, speed, and direction |
+| [`radius_at_true`](#radius_at_true) | Find local distance, speed, and direction |
+| [`speed_at_true`](#speed_at_true) | Find local distance, speed, and direction |
+| [`true_at_radius`](#true_at_radius) | Find local distance, speed, and direction |
+| [`mean_longitude_from_true`](#mean_longitude_from_true) | Convert equinoctial longitudes |
+| [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean) | Convert equinoctial longitudes |
+| [`true_longitude_from_mean`](#true_longitude_from_mean) | Convert equinoctial longitudes |
+| [`lambert`](#lambert) | Plan travel between two positions |
+| [`lambert_multi`](#lambert_multi) | Plan travel between two positions |
+| [`lambert_min_energy`](#lambert_min_energy) | Plan travel between two positions |
+| [`lambert_parabolic_time`](#lambert_parabolic_time) | Plan travel between two positions |
+| [`hohmann`](#hohmann) | Plan burns |
+| [`bielliptic`](#bielliptic) | Plan burns |
+| [`plane_change`](#plane_change) | Plan burns |
+| [`combined_plane_change`](#combined_plane_change) | Plan burns |
+| [`departure_delta_v`](#departure_delta_v) | Plan burns |
+| [`phasing`](#phasing) | Plan burns |
+| [`rendezvous_phase_angle`](#rendezvous_phase_angle) | Plan burns |
+| [`j2_rates`](#j2_rates) | Estimate the effect of a central body bulge |
+| [`sun_synchronous_inclination`](#sun_synchronous_inclination) | Estimate the effect of a central body bulge |
+| [`nodal_period`](#nodal_period) | Estimate the effect of a central body bulge |
+| [`apsidal_period`](#apsidal_period) | Estimate the effect of a central body bulge |
+| [`sun_synchronous_semi_major_axis`](#sun_synchronous_semi_major_axis) | Estimate the effect of a central body bulge |
+| [`stumpff_c2`](#stumpff_c2) | Universal-motion helper functions |
+| [`stumpff_c3`](#stumpff_c3) | Universal-motion helper functions |
+| [`add`](#add) | Vector helpers |
+| [`sub`](#sub) | Vector helpers |
+| [`scale`](#scale) | Vector helpers |
+| [`dot`](#dot) | Vector helpers |
+| [`cross`](#cross) | Vector helpers |
+| [`norm`](#norm) | Vector helpers |
+
+### `true_from_eccentric`
+
+**In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+
+- **Call:** `def true_from_eccentric(eccentric_anomaly: float, e: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentric_anomaly` | float | rad | Eccentric anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+
+- **Result:** True anomaly in rad, with full turns retained.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.true_from_eccentric(1.0, 0.1)
+print(round(result, 6))
+```
+
+```text
+1.086653
+```
+
+- **Method:** Uses a half-angle correction that stays accurate near a parabola.
+- **Other form:** `true_from_eccentric_f32` is the same function; it rounds each input to `f32` first.
+
+### `eccentric_from_true`
+
+**In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+
+- **Call:** `def eccentric_from_true(true_anomaly: float, e: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | float | rad | True anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+
+- **Result:** Eccentric anomaly in rad, with full turns retained.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.eccentric_from_true(1.0, 0.1)
+print(round(result, 6))
+```
+
+```text
+0.917912
+```
+
+- **Method:** Uses the inverse half-angle correction.
+- **Other form:** `eccentric_from_true_f32` is the same function; it rounds each input to `f32` first.
+
+### `mean_from_eccentric`
+
+**In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+
+- **Call:** `def mean_from_eccentric(eccentric_anomaly: float, e: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentric_anomaly` | float | rad | Eccentric anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+
+- **Result:** Elliptic mean anomaly in rad, with full turns retained.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.mean_from_eccentric(1.0, 0.1)
+print(round(result, 6))
+```
+
+```text
+0.915853
+```
+
+- **Method:** Evaluates Kepler's equation with a series near zero.
+- **Other form:** `mean_from_eccentric_f32` is the same function; it rounds each input to `f32` first.
+
+### `true_from_hyperbolic`
+
+**In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+
+- **Call:** `def true_from_hyperbolic(hyperbolic_anomaly: float, e: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolic_anomaly` | float | none | Hyperbolic anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite and greater than one. |
+
+- **Result:** True anomaly in rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.true_from_hyperbolic(1.0, 1.5)
+print(round(result, 6))
+```
+
+```text
+1.603573
+```
+
+- **Method:** Uses hyperbolic half-angle functions.
+- **Other form:** `true_from_hyperbolic_f32` is the same function; it rounds each input to `f32` first.
+
+### `hyperbolic_from_true`
+
+**In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+
+- **Call:** `def hyperbolic_from_true(true_anomaly: float, e: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | float | rad | True anomaly; it must lie strictly between the hyperbola's asymptotes. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite and greater than one. |
+
+- **Result:** Dimensionless hyperbolic anomaly.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.hyperbolic_from_true(1.0, 1.5)
+print(round(result, 6))
+```
+
+```text
+0.498713
+```
+
+- **Method:** Uses the inverse hyperbolic half-angle relation.
+- **Other form:** `hyperbolic_from_true_f32` is the same function; it rounds each input to `f32` first.
+
+### `mean_from_hyperbolic`
+
+**In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+
+- **Call:** `def mean_from_hyperbolic(hyperbolic_anomaly: float, e: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolic_anomaly` | float | none | Hyperbolic anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite and greater than one. |
+
+- **Result:** Dimensionless hyperbolic mean anomaly.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.mean_from_hyperbolic(1.0, 1.5)
+print(round(result, 6))
+```
+
+```text
+0.762802
+```
+
+- **Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
+- **Other form:** `mean_from_hyperbolic_f32` is the same function; it rounds each input to `f32` first.
+
+### `eccentric_from_mean`
+
+**In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+
+- **Call:** `def eccentric_from_mean(mean_anomaly: float, e: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | float | rad | Elliptic mean anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+
+- **Result:** Eccentric anomaly in rad, with full turns retained.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite, or the equation search cannot finish within its limits. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.eccentric_from_mean(1.0, 0.1)
+print(round(result, 6))
+```
+
+```text
+1.088598
+```
+
+- **Method:** Solves Kepler's equation with bounded Newton steps.
+- **Other form:** `eccentric_from_mean_f32` is the same function; it rounds each input to `f32` first.
+
+### `hyperbolic_from_mean`
+
+**In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+
+- **Call:** `def hyperbolic_from_mean(mean_anomaly: float, e: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | float | none | Hyperbolic mean anomaly. | Any finite value. |
+| `e` | float | none | Eccentricity. | Finite and greater than one. |
+
+- **Result:** Dimensionless hyperbolic anomaly.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite, or the equation search cannot finish within its limits. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.hyperbolic_from_mean(1.0, 1.5)
+print(round(result, 6))
+```
+
+```text
+1.161635
+```
+
+- **Method:** Solves the hyperbolic Kepler equation with bounded Newton steps.
+- **Other form:** `hyperbolic_from_mean_f32` is the same function; it rounds each input to `f32` first.
+
+### `true_from_parabolic_mean`
+
+**In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+
+- **Call:** `def true_from_parabolic_mean(mean_anomaly: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | float | none | Parabolic mean anomaly from Barker's equation. | Any finite value. |
+
+- **Result:** True anomaly in rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.true_from_parabolic_mean(1.0)
+print(round(result, 6))
+```
+
+```text
+1.37092
+```
+
+- **Method:** Solves Barker's cubic relation with inverse hyperbolic functions.
+- **Other form:** `true_from_parabolic_mean_f32` is the same function; it rounds each input to `f32` first.
+
+### `parabolic_mean_from_true`
+
+**In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+
+- **Call:** `def parabolic_mean_from_true(true_anomaly: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | float | rad | True anomaly, with magnitude less than mathematical pi. | Any finite value. |
+
+- **Result:** Dimensionless parabolic mean anomaly.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `f32::PI` lies outside. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.parabolic_mean_from_true(1.0)
+print(round(result, 6))
+```
+
+```text
+0.60065
+```
+
+- **Method:** Evaluates Barker's equation from the tangent of half the angle.
+- **Other form:** `parabolic_mean_from_true_f32` is the same function; it rounds each input to `f32` first.
+
+### `true_from_mean`
+
+**In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+
+- **Call:** `def true_from_mean(mean_anomaly: float, e: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | float | rad (ellipse); none (hyperbola, parabola) | Mean anomaly. For a hyperbola use the hyperbolic mean anomaly; for a parabola use Barker's mean anomaly. | Finite. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+
+- **Result:** True anomaly in rad; full turns are retained for an ellipse.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite, or the equation search cannot finish within its limits. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.true_from_mean(1.0, 0.1)
+print(round(result, 6))
+```
+
+```text
+1.179469
+```
+
+- **Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
+- **Other form:** `true_from_mean_f32` is the same function; it rounds each input to `f32` first.
+
+### `time_of_flight`
+
+**In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+
+- **Call:** `def time_of_flight(p: float, e: float, nu1: float, nu2: float, mu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu1` | float | rad | Starting true anomaly. | Any finite value. |
+| `nu2` | float | rad | Ending true anomaly. | Any finite value. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** Time in `t`; in `[0, period)` for an ellipse, and signed for an open path.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.time_of_flight(7000.0, 0.1, 0.0, 1.0, 398600.4418)
+print(round(result, 6))
+```
+
+```text
+789.618534
+```
+
+- **Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
+- **Other form:** `time_of_flight_f32` is the same function; it rounds each input to `f32` first.
+
+### `true_at_time`
+
+**In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+
+- **Call:** `def true_at_time(p: float, e: float, nu0: float, dt: float, mu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu0` | float | rad | Starting true anomaly. | Any finite value. |
+| `dt` | float | t | Time step. | Finite, with either sign or zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** True anomaly in `(-pi, pi]` rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the starting point is beyond an asymptote, or a calculation or equation search fails. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.true_at_time(7000.0, 0.1, 0.0, 1000.0, 398600.4418)
+print(round(result, 6))
+```
+
+```text
+1.246761
+```
+
+- **Method:** Advances mean anomaly with time and solves for true anomaly.
+- **Other form:** `true_at_time_f32` is the same function; it rounds each input to `f32` first.
+
+### `universal_anomaly`
+
+**In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+
+- **Call:** `def universal_anomaly(r0: float, rv0: float, alpha: float, dt: float, mu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r0` | float | L | Starting radius. | Finite and greater than zero. |
+| `rv0` | float | L^2/t | Starting position dot velocity. | Any finite value. |
+| `alpha` | float | 1/L | Reciprocal semi-major axis, calculated as `2/r0 - speed^2/mu`. | Any finite value. |
+| `dt` | float | t | Time step. | Finite, with either sign or zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** Universal anomaly `chi` in `sqrt(L)`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite, or the equation search cannot finish within its limits. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.universal_anomaly(7000.0, 0.0, 1 / 7000.0, 1000.0, 398600.4418)
+print(round(result, 6))
+```
+
+```text
+90.192588
+```
+
+- **Method:** Solves the universal Kepler equation with a widening interval and bounded Newton steps.
+- **Other form:** `universal_anomaly_f32` is the same function; it rounds each input to `f32` first.
+
+### `propagate`
+
+**In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+
+- **Call:** `def propagate(state: Sequence[float], dt: float, mu: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | sequence of 6 floats `(x, y, z, vx, vy, vz)` | position in L, velocity in L/t | Position and velocity in one inertial frame. | All finite; position not zero. |
+| `dt` | float | t | Time step. | Finite, with either sign or zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`, in the input frame.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.propagate((7000.0, 0.0, 0.0, 0.0, 7.5, 1.0), 600.0, 398600.4418)
+print([round(x, 6) for x in result])
+```
+
+```text
+[5586.831197, 4193.030829, 559.070777, -4.542929, 5.987537, 0.798338]
+```
+
+- **Method:** Uses the universal anomaly and Lagrange position and velocity coefficients.
+- **Other form:** `propagate_f32` is the same function; it rounds each input to `f32` first.
+
+### `propagate_j2_secular`
+
+**In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+
+- **Call:** `def propagate_j2_secular(elements: Sequence[float], dt: float, mu: float, j2: float, r_eq: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | sequence of 6 floats `(p, e, i, raan, argp, nu)` | p in L; e none; i, raan, argp, nu in rad | Classical orbit elements of an ellipse. | `p` > 0; `0 <= e < 1`; `i` in `[0, pi]`; angles finite. |
+| `dt` | float | t | Time step. | Finite, with either sign or zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value. |
+| `r_eq` | float | L | Central body equatorial radius. | Finite and greater than zero. |
+
+- **Result:** A tuple of 6 floats `(p, e, i, raan, argp, nu)` of mean elements. `p`, `e` and `i` do not change. `raan` and `argp` are in `[0, 2 pi)` rad and `nu` is in `(-pi, pi]` rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite, or the equation search cannot finish within its limits. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.propagate_j2_secular(
+    (7000.0, 0.01, 0.9, 0.5, 1.0, 0.3), 3600.0, 398600.4418, 1.08263e-3, 6378.137
+)
+print([round(x, 6) for x in result])
+```
+
+```text
+[7000.0, 0.01, 0.9, 0.496748, 1.002438, -2.125461]
+```
+
+- **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
+- **Other form:** `propagate_j2_secular_f32` is the same function; it rounds each input to `f32` first.
+
+### `classical_to_state`
+
+**In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+
+- **Call:** `def classical_to_state(elements: Sequence[float], mu: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | sequence of 6 floats `(p, e, i, raan, argp, nu)` | p in L; e none; i, raan, argp, nu in rad | Classical orbit elements. | `p` > 0; `e` >= 0; `i` in `[0, pi]`; angles finite. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the angle has no point on the conic, or a calculated value is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.classical_to_state((7000.0, 0.01, 0.9, 0.5, 1.0, 0.3), 398600.4418)
+print([round(x, 6) for x in result])
+```
+
+```text
+[-363.350854, 4533.8487, 5233.47014, -7.050395, -2.39298, 1.61313]
+```
+
+- **Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
+- **Other form:** `classical_to_state_f32` is the same function; it rounds each input to `f32` first.
+
+### `state_to_classical`
+
+**In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+
+- **Call:** `def state_to_classical(state: Sequence[float], mu: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | sequence of 6 floats `(x, y, z, vx, vy, vz)` | position in L, velocity in L/t | Position and velocity in one inertial frame. | All finite; position not zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A tuple of 6 floats `(p, e, i, raan, argp, nu)`: `p` in `L`, `e` none, angles in rad. `i` is in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: motion is purely radial and has no orbit plane, or a calculated value is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.state_to_classical((7000.0, 0.0, 0.0, 0.0, 6.0, 3.0), 398600.4418)
+print([round(x, 6) for x in result])
+```
+
+```text
+[5531.855384, 0.209735, 0.463648, 0.0, 3.141593, 3.141593]
+```
+
+- **Method:** Uses angular momentum and the eccentricity vector.
+- **Other form:** `state_to_classical_f32` is the same function; it rounds each input to `f32` first.
+
+### `equinoctial_to_state`
+
+**In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+
+- **Call:** `def equinoctial_to_state(elements: Sequence[float], mu: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | sequence of 6 floats `(p, f, g, h, k, l)` | p in L; f, g, h, k none; l in rad | Modified equinoctial elements. | `p` > 0; `f`, `g`, `h`, `k`, `l` finite. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the longitude gives a nonpositive radius denominator, or a calculated value is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.equinoctial_to_state((7000.0, 0.01, 0.02, 0.1, 0.2, 0.5), 398600.4418)
+print([round(x, 6) for x in result])
+```
+
+```text
+[5698.236381, 3462.491032, -1670.311943, -3.226401, 6.4266, 2.711453]
+```
+
+- **Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
+- **Other form:** `equinoctial_to_state_f32` is the same function; it rounds each input to `f32` first.
+
+### `state_to_equinoctial`
+
+**In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+
+- **Call:** `def state_to_equinoctial(state: Sequence[float], mu: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | sequence of 6 floats `(x, y, z, vx, vy, vz)` | position in L, velocity in L/t | Position and velocity in one inertial frame. | All finite; position not zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A tuple of 6 floats `(p, f, g, h, k, l)`: `p` in `L`, `f`, `g`, `h`, `k` none, `l` in `[0, 2 pi)` rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: motion is radial, inclination is pi, or a calculated value is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.state_to_equinoctial((7000.0, 0.0, 0.0, 0.0, 6.0, 3.0), 398600.4418)
+print([round(x, 6) for x in result])
+```
+
+```text
+[5531.855384, -0.209735, 0.0, 0.236068, 0.0, 0.0]
+```
+
+- **Method:** Builds an equinoctial frame from angular momentum and projects the state into it.
+- **Other form:** `state_to_equinoctial_f32` is the same function; it rounds each input to `f32` first.
+
+### `classical_to_equinoctial`
+
+**In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+
+- **Call:** `def classical_to_equinoctial(elements: Sequence[float]) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | sequence of 6 floats `(p, e, i, raan, argp, nu)` | p in L; e none; i, raan, argp, nu in rad | Classical orbit elements. | `p` > 0; `e` >= 0; `i` in `[0, pi]`; angles finite. |
+
+- **Result:** A tuple of 6 floats `(p, f, g, h, k, l)`: `p` in `L`, `f`, `g`, `h`, `k` none, `l` in rad (full turns stay).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.classical_to_equinoctial((7000.0, 0.01, 0.9, 0.5, 1.0, 0.3))
+print([round(x, 6) for x in result])
+```
+
+```text
+[7000.0, 0.000707, 0.009975, 0.423921, 0.231589, 1.8]
+```
+
+- **Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
+- **Other form:** `classical_to_equinoctial_f32` is the same function; it rounds each input to `f32` first.
+
+### `equinoctial_to_classical`
+
+**In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+
+- **Call:** `def equinoctial_to_classical(elements: Sequence[float]) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | sequence of 6 floats `(p, f, g, h, k, l)` | p in L; f, g, h, k none; l in rad | Modified equinoctial elements. | `p` > 0; `f`, `g`, `h`, `k`, `l` finite. |
+
+- **Result:** A tuple of 6 floats `(p, e, i, raan, argp, nu)`: `p` in `L`, `e` none, angles in rad. `i` is in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`. Zero tilt or zero eccentricity gives a zero node or periapsis angle.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.equinoctial_to_classical((7000.0, 0.01, 0.02, 0.1, 0.2, 0.5))
+print([round(x, 6) for x in result])
+```
+
+```text
+[7000.0, 0.022361, 0.439976, 1.107149, 0.0, -0.607149]
+```
+
+- **Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
+- **Other form:** `equinoctial_to_classical_f32` is the same function; it rounds each input to `f32` first.
+
+### `classical_to_delaunay`
+
+**In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+
+- **Call:** `def classical_to_delaunay(elements: Sequence[float], mu: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | sequence of 6 floats `(p, e, i, raan, argp, nu)` | p in L; e none; i, raan, argp, nu in rad | Classical orbit elements of an ellipse. | `p` > 0; `0 <= e < 1`; `i` in `[0, pi]`; angles finite. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A tuple of 6 floats `(big_l, big_g, big_h, l, g, h)`: `big_l`, `big_g`, `big_h` in `L^2/t`, and `l` (mean anomaly), `g` (argument of periapsis), `h` (node longitude) in rad. Full turns of the input angles stay.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.classical_to_delaunay((7000.0, 0.01, 0.9, 0.5, 1.0, 0.3), 398600.4418)
+print([round(x, 6) for x in result])
+```
+
+```text
+[52825.014348, 52822.373031, 32834.913624, 0.294132, 1.0, 0.5]
+```
+
+- **Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
+- **Other form:** `classical_to_delaunay_f32` is the same function; it rounds each input to `f32` first.
+
+### `delaunay_to_classical`
+
+**In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+
+- **Call:** `def delaunay_to_classical(d: Sequence[float], mu: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | sequence of 6 floats `(big_l, big_g, big_h, l, g, h)` | big_l, big_g, big_h in L^2/t; l, g, h in rad | Delaunay actions and angles. | `big_l` > 0; `0 < big_g <= big_l`; `-big_g <= big_h <= big_g`; angles finite. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A tuple of 6 floats `(p, e, i, raan, argp, nu)` of an ellipse: `p` in `L`, `e` none, angles in rad. Full turns of the input angles stay.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the ellipse is not representable, a calculated value is not finite, or the equation search fails. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.delaunay_to_classical((52000.0, 50000.0, 30000.0, 0.3, 1.0, 0.5), 398600.4418)
+print([round(x, 6) for x in result])
+```
+
+```text
+[6271.94488, 0.27467, 0.927295, 0.5, 1.0, 0.537024]
+```
+
+- **Method:** Recovers eccentricity and inclination from action ratios, then solves Kepler's equation.
+- **Other form:** `delaunay_to_classical_f32` is the same function; it rounds each input to `f32` first.
+
+### `flight_path_angle`
+
+**In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+
+- **Call:** `def flight_path_angle(e: float, nu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu` | float | rad | True anomaly. | Any finite value. |
+
+- **Result:** Flight-path angle in rad; positive for motion away from the centre.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the conic radius denominator is nonpositive, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.flight_path_angle(0.1, 1.0)
+print(round(result, 6))
+```
+
+```text
+0.079665
+```
+
+- **Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
+- **Other form:** `flight_path_angle_f32` is the same function; it rounds each input to `f32` first.
+
+### `radius_at_true`
+
+**In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+
+- **Call:** `def radius_at_true(p: float, e: float, nu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu` | float | rad | True anomaly. | Any finite value. |
+
+- **Result:** Radius in `L`, measured from the centre rather than the surface.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the conic radius denominator is nonpositive, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.radius_at_true(7000.0, 0.1, 1.0)
+print(round(result, 6))
+```
+
+```text
+6641.175743
+```
+
+- **Method:** Evaluates the conic radius relation.
+- **Other form:** `radius_at_true_f32` is the same function; it rounds each input to `f32` first.
+
+### `speed_at_true`
+
+**In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+
+- **Call:** `def speed_at_true(p: float, e: float, nu: float, mu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `nu` | float | rad | True anomaly. | Any finite value. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** Speed in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the conic radius denominator is nonpositive, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.speed_at_true(7000.0, 0.1, 1.0, 398600.4418)
+print(round(result, 6))
+```
+
+```text
+7.979074
+```
+
+- **Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
+- **Other form:** `speed_at_true_f32` is the same function; it rounds each input to `f32` first.
+
+### `true_at_radius`
+
+**In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+
+- **Call:** `def true_at_radius(p: float, e: float, r: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | float | L | Semi-latus rectum. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite and at least zero. |
+| `r` | float | L | Required radius. | Finite and greater than zero. |
+
+- **Result:** Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the path is a circle, the radius is unreachable, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.true_at_radius(7000.0, 0.1, 7200.0)
+print(round(result, 6))
+```
+
+```text
+1.852276
+```
+
+- **Method:** Inverts the conic radius relation with inverse cosine.
+- **Other form:** `true_at_radius_f32` is the same function; it rounds each input to `f32` first.
+
+### `mean_longitude_from_true`
+
+**In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+
+- **Call:** `def mean_longitude_from_true(f: float, g: float, true_longitude: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `g` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `true_longitude` | float | rad | True longitude. | Any finite value. |
+
+- **Result:** Mean longitude in `[0, 2 pi)` rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a shape coordinate or longitude is not finite, or the shape is not elliptic. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.mean_longitude_from_true(0.05, 0.02, 1.0)
+print(round(result, 6))
+```
+
+```text
+0.939473
+```
+
+- **Method:** Converts true to eccentric longitude and evaluates the longitude form of Kepler's equation.
+- **Other form:** `mean_longitude_from_true_f32` is the same function; it rounds each input to `f32` first.
+
+### `eccentric_longitude_from_mean`
+
+**In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+
+- **Call:** `def eccentric_longitude_from_mean(f: float, g: float, mean_longitude: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `g` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `mean_longitude` | float | rad | Mean longitude. | Any finite value. |
+
+- **Result:** Eccentric longitude in `[0, 2 pi)` rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.eccentric_longitude_from_mean(0.05, 0.02, 1.0)
+print(round(result, 6))
+```
+
+```text
+1.032684
+```
+
+- **Method:** Solves the longitude form of Kepler's equation with bounded Newton steps.
+- **Other form:** `eccentric_longitude_from_mean_f32` is the same function; it rounds each input to `f32` first.
+
+### `true_longitude_from_mean`
+
+**In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+
+- **Call:** `def true_longitude_from_mean(f: float, g: float, mean_longitude: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `g` | float | none | Equinoctial shape coordinates. | Both finite, with `hypot(f, g) < 1`. |
+| `mean_longitude` | float | rad | Mean longitude. | Any finite value. |
+
+- **Result:** True longitude in `[0, 2 pi)` rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.true_longitude_from_mean(0.05, 0.02, 1.0)
+print(round(result, 6))
+```
+
+```text
+1.066103
+```
+
+- **Method:** Solves for eccentric longitude and applies a half-angle correction.
+- **Other form:** `true_longitude_from_mean_f32` is the same function; it rounds each input to `f32` first.
+
+### `lambert`
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+
+- **Call:** `def lambert(r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | sequence of 3 floats `(x, y, z)` | L | Starting position. | Finite; not the zero vector. |
+| `r2` | sequence of 3 floats `(x, y, z)` | L | Ending position. | Finite; not the zero vector. |
+| `tof` | float | t | Travel time. | Finite and greater than zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `direction` | int | none | Travel direction. | `Direction.PROGRADE` (0) or `Direction.RETROGRADE` (1). |
+
+- **Result:** A tuple of 6 floats `(v1x, v1y, v1z, v2x, v2y, v2z)`: the departure velocity `v1` and the arrival velocity `v2`, in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.lambert(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 3000.0, 398600.4418, orbit.Direction.PROGRADE
+)
+print([round(x, 6) for x in result])
+```
+
+```text
+[3.869512, 6.153466, 0.0, -5.384283, -3.100329, -0.0]
+```
+
+- **Method:** Solves the universal-variable time equation in an interval below the first full revolution.
+- **Other form:** `lambert_f32` is the same function; it rounds each input to `f32` first.
+
+### `lambert_multi`
+
+**In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:** `def lambert_multi(r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int, revs: int, right_branch: int) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | sequence of 3 floats `(x, y, z)` | L | Starting position. | Finite; not the zero vector. |
+| `r2` | sequence of 3 floats `(x, y, z)` | L | Ending position. | Finite; not the zero vector. |
+| `tof` | float | t | Travel time. | Finite and greater than zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `direction` | int | none | Travel direction. | `Direction.PROGRADE` (0) or `Direction.RETROGRADE` (1). |
+| `revs` | int | none | Number of full revolutions. | Whole number in `[0, 4294967295]`. |
+| `right_branch` | int | none | Choice of solution when `revs` > 0: 1 is the higher universal-variable solution, 0 the lower. | 0 or 1; not used when `revs` = 0. |
+
+- **Result:** A tuple of 6 floats `(v1x, v1y, v1z, v2x, v2y, v2z)`: the departure velocity `v1` and the arrival velocity `v2`, in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable. Change the inputs so that this case does not occur.
+  - `NoConvergenceError` (also an `ArithmeticError`): the equation search reaches its step limit. Check the inputs, for example `e` near 1 or a very large angle.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+  - `ValueError`: `revs` is outside the `uint32_t` range.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.lambert_multi(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 20000.0, 398600.4418, orbit.Direction.PROGRADE, 1, 0
+)
+print([round(x, 6) for x in result])
+```
+
+```text
+[-1.842259, 9.188187, 0.0, -8.039664, 2.990782, 0.0]
+```
+
+- **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
+- **Other form:** `lambert_multi_f32` is the same function; it rounds each input to `f32` first.
+
+### `lambert_min_energy`
+
+**In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+
+- **Call:** `def lambert_min_energy(r1: Sequence[float], r2: Sequence[float], mu: float, direction: int) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | sequence of 3 floats `(x, y, z)` | L | Starting position. | Finite; not the zero vector. |
+| `r2` | sequence of 3 floats `(x, y, z)` | L | Ending position. | Finite; not the zero vector. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `direction` | int | none | Travel direction. | `Direction.PROGRADE` (0) or `Direction.RETROGRADE` (1). |
+
+- **Result:** A tuple of 2 floats `(axis, time)`: the semi-major axis in `L` and the transfer time in `t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the positions are collinear and do not fix a plane, a calculation is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.lambert_min_energy(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 398600.4418, orbit.Direction.PROGRADE
+)
+print([round(x, 6) for x in result])
+```
+
+```text
+[6407.536453, 2471.658365]
+```
+
+- **Method:** Uses endpoint distances and chord length in the minimum-energy ellipse relation.
+- **Other form:** `lambert_min_energy_f32` is the same function; it rounds each input to `f32` first.
+
+### `lambert_parabolic_time`
+
+**In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+
+- **Call:** `def lambert_parabolic_time(r1: Sequence[float], r2: Sequence[float], mu: float, direction: int) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | sequence of 3 floats `(x, y, z)` | L | Starting position. | Finite; not the zero vector. |
+| `r2` | sequence of 3 floats `(x, y, z)` | L | Ending position. | Finite; not the zero vector. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `direction` | int | none | Travel direction. | `Direction.PROGRADE` (0) or `Direction.RETROGRADE` (1). |
+
+- **Result:** Parabolic transfer time in `t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the positions are collinear and do not fix a plane, a calculation is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: a sequence has the wrong length. Give 3 numbers for a vector and 6 for a state or an element set.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.lambert_parabolic_time(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 398600.4418, orbit.Direction.PROGRADE
+)
+print(round(result, 6))
+```
+
+```text
+1006.937478
+```
+
+- **Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
+- **Other form:** `lambert_parabolic_time_f32` is the same function; it rounds each input to `f32` first.
+
+### `hohmann`
+
+**In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+
+- **Call:** `def hohmann(r1: float, r2: float, mu: float) -> Hohmann`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | float | L | Starting circular radius. | Finite and greater than zero. |
+| `r2` | float | L | Ending circular radius. | Finite and greater than zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A `Hohmann` object with three `float` fields: `dv1` (first burn, `L/t`), `dv2` (second burn, `L/t`) and `tof` (transfer time, `t`). A change to an inner orbit gives negative burns.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.hohmann(7000.0, 42164.0, 398600.4418)
+print({key: round(value, 6) for key, value in vars(result).items()})
+```
+
+```text
+{'dv1': 2.336796, 'dv2': 1.433931, 'tof': 19178.154206}
+```
+
+- **Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
+- **Other form:** `hohmann_f32` is the same function; it rounds each input to `f32` first.
+
+### `bielliptic`
+
+**In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+
+- **Call:** `def bielliptic(r1: float, rb: float, r2: float, mu: float) -> BiElliptic`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | float | L | Starting circular radius. | Finite and greater than zero. |
+| `rb` | float | L | Intermediate apoapsis radius. | Finite and greater than zero. It must be at least both `r1` and `r2`. |
+| `r2` | float | L | Ending circular radius. | Finite and greater than zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A `BiElliptic` object with four `float` fields: `dv1` (outward burn), `dv2` (burn at the far point), `dv3` (braking burn), all in `L/t`, and `tof` (total time, `t`).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.bielliptic(7000.0, 100000.0, 42164.0, 398600.4418)
+print({key: round(value, 6) for key, value in vars(result).items()})
+```
+
+```text
+{'dv1': 2.770698, 'dv2': 0.815486, 'dv3': -0.572186, 'tof': 155877.926149}
+```
+
+- **Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
+- **Other form:** `bielliptic_f32` is the same function; it rounds each input to `f32` first.
+
+### `plane_change`
+
+**In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+
+- **Call:** `def plane_change(v: float, angle: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | float | L/t | Speed before and after the turn. | Finite and at least zero. |
+| `angle` | float | rad | Angle between the old and new velocity directions. | Finite in `[0, pi]`. |
+
+- **Result:** Nonnegative delta-v magnitude in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.plane_change(7.5, 0.1)
+print(round(result, 6))
+```
+
+```text
+0.749688
+```
+
+- **Method:** Uses the sine of half the turn angle.
+- **Other form:** `plane_change_f32` is the same function; it rounds each input to `f32` first.
+
+### `combined_plane_change`
+
+**In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+
+- **Call:** `def combined_plane_change(v1: float, v2: float, angle: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v1` | float | L/t | Speed before the burn. | Finite and at least zero. |
+| `v2` | float | L/t | Speed after the burn. | Finite and at least zero. |
+| `angle` | float | rad | Angle between the old and new velocity directions. | Finite in `[0, pi]`. |
+
+- **Result:** Nonnegative delta-v magnitude in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.combined_plane_change(7.5, 3.07, 0.5)
+print(round(result, 6))
+```
+
+```text
+5.026154
+```
+
+- **Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
+- **Other form:** `combined_plane_change_f32` is the same function; it rounds each input to `f32` first.
+
+### `departure_delta_v`
+
+**In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+
+- **Call:** `def departure_delta_v(r: float, v_inf: float, mu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | float | L | Starting circular radius. | Finite and greater than zero. |
+| `v_inf` | float | L/t | Speed remaining far from the central body. | Finite and at least zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** Departure delta-v magnitude in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.departure_delta_v(7000.0, 2.5, 398600.4418)
+print(round(result, 6))
+```
+
+```text
+3.414596
+```
+
+- **Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
+- **Other form:** `departure_delta_v_f32` is the same function; it rounds each input to `f32` first.
+
+### `phasing`
+
+**In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+
+- **Call:** `def phasing(r: float, phase: float, revs: int, mu: float) -> Hohmann`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | float | L | Circular radius. | Finite and greater than zero. |
+| `phase` | float | rad | Target angular lead; finite with magnitude less than mathematical `2 pi`. | Positive shortens the temporary period. |
+| `revs` | int | none | Number of full revolutions. | Whole number in `[0, 4294967295]`. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** A `Hohmann` object (fields `dv1`, `dv2`, `tof`; see `hohmann`). `dv1` and `dv2` are equal burn sizes in `L/t`. `tof` is the total time in `t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the temporary period or other apsis is not positive, or a calculated value is not finite. Change the inputs so that this case does not occur.
+  - `ValueError`: `revs` is outside the `uint32_t` range.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.phasing(42164.0, 0.5, 2, 398600.4418)
+print({key: round(value, 6) for key, value in vars(result).items()})
+```
+
+```text
+{'dv1': 0.042474, 'dv2': 0.042474, 'tof': 165470.462017}
+```
+
+- **Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
+- **Other form:** `phasing_f32` is the same function; it rounds each input to `f32` first.
+
+### `rendezvous_phase_angle`
+
+**In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+
+- **Call:** `def rendezvous_phase_angle(r1: float, r2: float, mu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | float | L | Starting circular radius. | Finite and greater than zero. |
+| `r2` | float | L | Target circular radius. | Finite and greater than zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+
+- **Result:** Target lead angle in rad, without wrapping; a negative value means the target is behind.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.rendezvous_phase_angle(7000.0, 42164.0, 398600.4418)
+print(round(result, 6))
+```
+
+```text
+1.743091
+```
+
+- **Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
+- **Other form:** `rendezvous_phase_angle_f32` is the same function; it rounds each input to `f32` first.
+
+### `j2_rates`
+
+**In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+
+- **Call:** `def j2_rates(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> J2Rates`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | float | L | Semi-major axis. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `i` | float | rad | Inclination. | Finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
+
+- **Result:** A `J2Rates` object with three `float` fields in `rad/t`: `raan_dot` (node rate), `argp_dot` (periapsis rate) and `mean_anomaly_dot` (mean anomaly rate, which includes the normal mean motion).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.j2_rates(7000.0, 0.01, 0.9, 398600.4418, 1.08263e-3, 6378.137)
+print({key: round(value, 6) for key, value in vars(result).items()})
+```
+
+```text
+{'raan_dot': -1e-06, 'argp_dot': 1e-06, 'mean_anomaly_dot': 0.001078}
+```
+
+- **Method:** Evaluates the first-order secular J2 relations.
+- **Other form:** `j2_rates_f32` is the same function; it rounds each input to `f32` first.
+
+### `sun_synchronous_inclination`
+
+**In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+
+- **Call:** `def sun_synchronous_inclination(a: float, e: float, raan_dot: float, mu: float, j2: float, r_eq: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | float | L | Semi-major axis. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `raan_dot` | float | rad/t | Desired node longitude rate. | Any finite value. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
+
+- **Result:** Inclination in `[0, pi]` rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.sun_synchronous_inclination(7000.0, 0.01, 1.99e-7, 398600.4418, 1.08263e-3, 6378.137)
+print(round(result, 6))
+```
+
+```text
+1.708121
+```
+
+- **Method:** Inverts the first-order J2 node rate with inverse cosine.
+- **Other form:** `sun_synchronous_inclination_f32` is the same function; it rounds each input to `f32` first.
+
+### `nodal_period`
+
+**In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+
+- **Call:** `def nodal_period(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | float | L | Semi-major axis. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `i` | float | rad | Inclination. | Finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
+
+- **Result:** Node-to-node period in `t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the summed rate is not positive, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.nodal_period(7000.0, 0.01, 0.9, 398600.4418, 1.08263e-3, 6378.137)
+print(round(result, 6))
+```
+
+```text
+5824.231584
+```
+
+- **Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
+- **Other form:** `nodal_period_f32` is the same function; it rounds each input to `f32` first.
+
+### `apsidal_period`
+
+**In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+
+- **Call:** `def apsidal_period(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | float | L | Semi-major axis. | Finite and greater than zero. |
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `i` | float | rad | Inclination. | Finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
+
+- **Result:** Periapsis rotation period in `t`, using the magnitude of its rate.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the periapsis argument rate is zero, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.apsidal_period(7000.0, 0.01, 0.9, 398600.4418, 1.08263e-3, 6378.137)
+print(round(result, 6))
+```
+
+```text
+9275231.916422
+```
+
+- **Method:** Divides a full turn by the magnitude of the periapsis argument rate.
+- **Other form:** `apsidal_period_f32` is the same function; it rounds each input to `f32` first.
+
+### `sun_synchronous_semi_major_axis`
+
+**In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+
+- **Call:** `def sun_synchronous_semi_major_axis(e: float, i: float, raan_dot: float, mu: float, j2: float, r_eq: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | float | none | Eccentricity. | Finite in `[0, 1)`. |
+| `i` | float | rad | Inclination. | Finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `raan_dot` | float | rad/t | Desired node longitude rate. | Any finite value. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `j2` | float | none | Bulge coefficient. | Any finite value, including zero and either sign. |
+| `r_eq` | float | L | Equatorial radius of the central body. | Finite and greater than zero. |
+
+- **Result:** Semi-major axis in `L`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.sun_synchronous_semi_major_axis(
+    0.01, 1.7, 1.99e-7, 398600.4418, 1.08263e-3, 6378.137
+)
+print(round(result, 6))
+```
+
+```text
+6879.855205
+```
+
+- **Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
+- **Other form:** `sun_synchronous_semi_major_axis_f32` is the same function; it rounds each input to `f32` first.
+
+### `stumpff_c2`
+
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:** `def stumpff_c2(psi: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | float | none | Universal-variable argument `alpha * chi^2`. | Any finite value. |
+
+- **Result:** Dimensionless helper value; at zero the value is one half.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the input is not finite or the result overflows the selected float type. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.stumpff_c2(1.0)
+print(round(result, 6))
+```
+
+```text
+0.459698
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+- **Other form:** `stumpff_c2_f32` is the same function; it rounds each input to `f32` first.
+
+### `stumpff_c3`
+
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:** `def stumpff_c3(psi: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | float | none | Universal-variable argument `alpha * chi^2`. | Any finite value. |
+
+- **Result:** Dimensionless helper value; at zero the value is one sixth.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: the input is not finite or the result overflows the selected float type. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.stumpff_c3(1.0)
+print(round(result, 6))
+```
+
+```text
+0.158529
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+- **Other form:** `stumpff_c3_f32` is the same function; it rounds each input to `f32` first.
+
+### `add`
+
+**In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+
+- **Call:** `def add(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | sequence of 3 floats `(x, y, z)` | common unit | First vector. | Three numbers; no range check. |
+| `b` | sequence of 3 floats `(x, y, z)` | same unit as `a` | Second vector. | Three numbers; no range check. |
+
+- **Result:** A tuple of 3 floats `(x, y, z)`, the sum, in the unit of the inputs.
+- **Errors:**
+  - No `OrbitError`. A sequence with a length other than 3 raises `ValueError`. A number that is not valid follows float arithmetic and can give `inf` or `nan`.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.add((1.0, 2.0, 3.0), (4.0, 5.0, 6.0))
+print([round(x, 6) for x in result])
+```
+
+```text
+[5.0, 7.0, 9.0]
+```
+
+- **Method:** Adds matching parts.
+- **Other form:** `add_f32` is the same function; it rounds each input to `f32` first.
+
+### `sub`
+
+**In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+
+- **Call:** `def sub(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | sequence of 3 floats `(x, y, z)` | common unit | First vector. | Three numbers; no range check. |
+| `b` | sequence of 3 floats `(x, y, z)` | same unit as `a` | Second vector. | Three numbers; no range check. |
+
+- **Result:** A tuple of 3 floats `(x, y, z)`, the difference `a - b`, in the unit of the inputs.
+- **Errors:**
+  - No `OrbitError`. A sequence with a length other than 3 raises `ValueError`. A number that is not valid follows float arithmetic and can give `inf` or `nan`.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.sub((4.0, 5.0, 6.0), (1.0, 2.0, 3.0))
+print([round(x, 6) for x in result])
+```
+
+```text
+[3.0, 3.0, 3.0]
+```
+
+- **Method:** Subtracts matching parts.
+- **Other form:** `sub_f32` is the same function; it rounds each input to `f32` first.
+
+### `scale`
+
+**In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+
+- **Call:** `def scale(s: float, a: Sequence[float]) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | float | none | Multiplier. | Any float value, with the unit needed for the calculation. |
+| `a` | sequence of 3 floats `(x, y, z)` | common unit | The vector. | Three numbers. |
+
+- **Result:** A tuple of 3 floats `(x, y, z)`: each part of `a` times `s`.
+- **Errors:**
+  - No `OrbitError`. A sequence with a length other than 3 raises `ValueError`. A number that is not valid follows float arithmetic and can give `inf` or `nan`.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.scale(2.0, (1.0, 2.0, 3.0))
+print([round(x, 6) for x in result])
+```
+
+```text
+[2.0, 4.0, 6.0]
+```
+
+- **Method:** Multiplies each vector part by the scalar.
+- **Other form:** `scale_f32` is the same function; it rounds each input to `f32` first.
+
+### `dot`
+
+**In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+
+- **Call:** `def dot(a: Sequence[float], b: Sequence[float]) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | sequence of 3 floats `(x, y, z)` | common unit | First vector. | Three numbers; no range check. |
+| `b` | sequence of 3 floats `(x, y, z)` | same unit as `a` | Second vector. | Three numbers; no range check. |
+
+- **Result:** One number with the product of the input units.
+- **Errors:**
+  - No `OrbitError`. A sequence with a length other than 3 raises `ValueError`. A number that is not valid follows float arithmetic and can give `inf` or `nan`.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.dot((1.0, 2.0, 3.0), (4.0, 5.0, 6.0))
+print(round(result, 6))
+```
+
+```text
+32.0
+```
+
+- **Method:** Sums the three matching-part products in a fixed order.
+- **Other form:** `dot_f32` is the same function; it rounds each input to `f32` first.
+
+### `cross`
+
+**In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+
+- **Call:** `def cross(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | sequence of 3 floats `(x, y, z)` | common unit | First vector. | Three numbers; no range check. |
+| `b` | sequence of 3 floats `(x, y, z)` | same unit as `a` | Second vector. | Three numbers; no range check. |
+
+- **Result:** A tuple of 3 floats `(x, y, z)`, perpendicular to both inputs, in the product of the input units.
+- **Errors:**
+  - No `OrbitError`. A sequence with a length other than 3 raises `ValueError`. A number that is not valid follows float arithmetic and can give `inf` or `nan`.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.cross((1.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+print([round(x, 6) for x in result])
+```
+
+```text
+[0.0, 0.0, 1.0]
+```
+
+- **Method:** Uses the three cross-product differences in a fixed order.
+- **Other form:** `cross_f32` is the same function; it rounds each input to `f32` first.
+
+### `norm`
+
+**In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+
+- **Call:** `def norm(a: Sequence[float]) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | sequence of 3 floats `(x, y, z)` | common unit | The vector. | Three numbers; no range check. |
+
+- **Result:** Nonnegative vector length in the input unit for finite inputs.
+- **Errors:**
+  - No `OrbitError`. A sequence with a length other than 3 raises `ValueError`. A number that is not valid follows float arithmetic and can give `inf` or `nan`.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.norm((3.0, 4.0, 12.0))
+print(round(result, 6))
+```
+
+```text
+13.0
+```
+
+- **Method:** Scales by the largest part before calculating the square root.
+- **Other form:** `norm_f32` is the same function; it rounds each input to `f32` first.
+
+## Errors
 
 A failed calculation raises a subclass of `OrbitError`:
 
@@ -101,7 +2026,28 @@ An error has the fields `status`, `kind`, `kind_name`, `position`, `name` and `r
 It also has `expected`, `found`, `index`, `expected_value` and `found_value`.
 Each of these five fields is `None` when the library does not set it.
 
+```python
+import pyrmathorbit as orbit
+
+try:
+    orbit.hohmann(-7000.0, 42164.0, 398600.4418)
+except orbit.OrbitError as error:
+    print(type(error).__name__, isinstance(error, ValueError))
+    print(error.status, error.kind, error.kind_name)
+    print(error.position, error.name, error.reason)
+    print(error.expected, error.found, error.index, error.expected_value, error.found_value)
+```
+
+```text
+InvalidInputError True
+257 1 invalid_input
+0 r1 must be finite and greater than 0
+None None None None None
+```
+
 The import raises `LibraryNotFoundError`, an `OSError`, if no library loads.
+
+## Number types
 
 Give numbers as `float` or `int`. An `f32` function rounds each number to `f32`.
 Scalar results are Python `float` values.
@@ -117,16 +2063,34 @@ A sequence with the wrong length also raises `ValueError`.
 
 Each function returns the same bits as the Rust function.
 The [validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json)
-covers 28 functions of the Rust crate for `f64` and `f32`.
+compares 28 functions of the Rust crate for `f64` and `f32` with reference values.
 It has 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
 The reference values come from mpmath at 60 digits.
 The largest error divided by `eps * scale` is 49.92 for `f64` and 4.562 for `f32`.
 Each row has its own bound `k * eps * scale`. These numbers do not guarantee a global accuracy.
 
-## Rust core
+## Release notes
 
-The package calls the Rust crate [`ricemath-orbit`](https://crates.io/crates/ricemath-orbit).
+Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).
 
-## Licence
+### Python 0.1.2, 2026-12-14
 
-`MIT OR Apache-2.0`
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+### Python 0.1.1, 2026-12-11
+
+- Install `pyrmathorbit` from PyPI to calculate two-body orbits from Python.
+- Use the Python interface to the Rust calculations through the C library.
+  See [the Python page](https://github.com/ricemath/ricemath-orbit/blob/main/docs/python.md) for installation, examples, and error handling.
+
+## Help
+
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

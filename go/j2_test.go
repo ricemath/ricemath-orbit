@@ -57,10 +57,7 @@ func supplemental[T Float](t *testing.T, name string, nargs, want int, eval func
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	data, err := repoFile(t, "tests/data/"+name+suffix+".tsv"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "tests/data/"+name+suffix+".tsv")
 	rep := replayReport{}
 	c := replayColumns{errorCol: nargs + 2, o: nargs + 3, scale: nargs + 4, k: nargs + 5, x: nargs + 6}
 	for _, line := range strings.Split(string(data), "\n") {
@@ -193,7 +190,7 @@ func TestNewJ2RatesRejectedInputs(t *testing.T) {
 	}
 }
 
-func supplementalArgs[T Float](t *testing.T, r []string, nargs int) ([]T, uint32) {
+func supplementalArgs[T Float](t *testing.T, r []string, nargs int) (args []T, flags uint32) {
 	t.Helper()
 	a := make([]T, nargs)
 	for i := range a {

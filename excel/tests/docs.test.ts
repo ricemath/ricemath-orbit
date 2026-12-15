@@ -79,7 +79,7 @@ await test("document lists every metadata id with its parameters and Rust functi
   for (const { id, parameters } of functions) {
     const rows = document
       .split("\n")
-      .filter((row: string): boolean => row.startsWith(`| \`ORBIT.${id}\``));
+      .filter((row: string): boolean => row.startsWith(`| [\`ORBIT.${id}\`]`));
     assert.equal(rows.length, 1, `missing or duplicate function row: ${id}`);
     const row = rows[0];
     assert.ok(row);
@@ -93,19 +93,24 @@ await test("document lists every metadata id with its parameters and Rust functi
 await test("document covers status, errors, runtime, owner setup and checks", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   for (const heading of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${heading}\n`), `missing section: ${heading}`);
   }
   assert.doesNotMatch(document, /TODO/u);
-  assert.match(document, /Owner steps[^\n]*not run by the gate/u);
+  assert.match(document, /Owner steps[^\n]*not run by the gate/iu);
   assert.match(document, /nothing (?:is )?published/iu);
+  for (const heading of ["How it works", "Lint and tests", "Example program"]) {
+    assert.ok(document.includes(`### ${heading}\n`), `missing section: ${heading}`);
+  }
   assert.match(document, /XLL/u);
   assert.match(document, /double precision/u);
   assert.match(document, /office-addin-manifest validate/u);

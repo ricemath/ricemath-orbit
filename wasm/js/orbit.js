@@ -130,6 +130,14 @@ async function packagedBytes() {
   return response.arrayBuffer();
 }
 
+/** Copy a view's byte range before compilation, independently of module narrowing.
+ * @param {ArrayBufferView} view
+ * @returns {Uint8Array<ArrayBuffer>}
+ */
+function copyBytes(view) {
+  return new Uint8Array(new Uint8Array(view.buffer, view.byteOffset, view.byteLength));
+}
+
 /**
  * Instantiate supplied bytes or a compiled module, without imports. With no argument,
  * load the module packaged next to this file (orbit.wasm).
@@ -137,10 +145,10 @@ async function packagedBytes() {
  * @returns {Promise<import('./orbit.js').Orbit>}
  */
 export async function load(given) {
+  /** @type {ArrayBuffer | ArrayBufferView | WebAssembly.Module} */
   const source = given ?? await packagedBytes();
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    source instanceof ArrayBuffer ? source : new Uint8Array(
-      new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
+    ArrayBuffer.isView(source) ? copyBytes(source) : source);
   const instance = await WebAssembly.instantiate(module, {});
   const exports = /** @type {import('./orbit.js').OrbitExports} */ (instance.exports);
   const memory = exports.memory;

@@ -2,9 +2,12 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use FindBin qw($Bin);
+use Carp    qw(croak);
 require Test2::V0;
 Test2::V0->import();
+plan( skip_all => 'repository checkout required' )
+    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_ORBIT_RESULTS};
 require Math::RiceMath::Orbit;
 
 # References come from one native Rust fixture_results run made by the gate.
@@ -73,7 +76,7 @@ open my $pod, '<', $module or croak "Cannot open $module: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "Cannot close $module: $!";
 for my $name ( sort keys %wanted ) {
-    like( $text, qr/^=item[^\n]*\b\Q$name\E\(/xms, "$name has POD" );
+    like( $text, qr/^=head2[ ]\Q$name\E\s*$/xms, "$name has POD" );
 }
 my $missing
     = q{eval { require Math::RiceMath::Orbit; Math::RiceMath::Orbit::stumpff_c2(0) };}

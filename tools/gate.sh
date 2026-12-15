@@ -86,6 +86,10 @@ step "npm.yml: manual run is a dry run, publish only from tag npm-v* in environm
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "user pages: shared plain words and page contract"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -373,7 +377,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_alone=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
+git archive --format=tar --output="$go_alone/go.tar" HEAD go
+tar -xf "$go_alone/go.tar" -C "$go_alone"
 (
   cd "$go_alone/go"
   unset RICEMATH_REPO_TESTS
@@ -421,8 +426,8 @@ command -v maturin >/dev/null || fail "required tool maturin is not installed (w
 mkdir -p python/pyrmathorbit/_lib
 cp -f target/release/libricemath_orbit_capi.so capi/include/ricemath_orbit.h python/pyrmathorbit/_lib/
 (cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathorbit-0.1.1-cp311-abi3-*.whl' | sort)
-[[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmathorbit-0.1.1-cp311-abi3-<platform>.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathorbit-0.1.2-cp311-abi3-*.whl' | sort)
+[[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmathorbit-0.1.2-cp311-abi3-<platform>.whl, found ${#WHEELS[@]}"
 [[ $(find target/wheels -maxdepth 1 -name 'pyrmathorbit-*.whl' | wc -l) -eq 1 ]] || fail "more than one pyrmathorbit wheel"
 python3 -I - "${WHEELS[0]}" <<'PYCODE'
 import sys
@@ -508,6 +513,9 @@ cargo build --offline --locked $J --release -p ricemath-orbit-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBIT_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball smoke test"
+RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" prove -I perl/lib perl/t/21-dist.t
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

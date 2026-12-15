@@ -1,141 +1,2926 @@
-# C API
+# ricemath-orbit, for C
 
-`capi/` is a thin layer over the Rust crate `ricemath-orbit`. It has no formulas
-of its own: each successful result has the bits of the corresponding Rust result,
-for the same inputs and float type. It stores no state and allocates nothing.
-The C library is not published. Unsafe code is confined to its C boundary;
-the core Rust crate forbids unsafe code.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
 
-## Build and link
+This library helps you calculate how a satellite moves around a planet.
+It can tell you where the satellite will be after a given time.
+It can also help you plan a change from one path to another.
+Engineers, scientists, and students can use it in their programs.
+For example, you can estimate where a satellite will be ten minutes after a measured position and speed.
+Most calculations use gravity from one central body and ignore air resistance.
+Some calculations also estimate the slow effect of a planet's bulge.
 
-Run commands from the repository root. Build the static and shared libraries:
+The C library has no formulas of its own. It calls the Rust crate `ricemath-orbit`, and each successful result has the same bits as the Rust result for the same inputs and float type. It stores no state and allocates no memory. The header also works in C++.
+
+## Install
+
+The C library is not in a package registry. Build it from a checkout of the repository. Run each command from the repository root. You need a Rust toolchain (version 1.85 or later) and a C compiler.
+
+- **Supported language versions:** C99 and C++. The gate compiles with `-std=c99 -Wall -Wextra -Werror -pedantic`.
+- **Supported platforms:** Linux is built and tested. A microcontroller build exists for the `thumbv7em-none-eabihf` target.
+- **Version:** the library reports the version of the Rust core with `rm_orbit_version()`.
+
+Build the static and shared libraries:
 
 ```sh
 cargo build --release -p ricemath-orbit-capi
 ```
 
-On Linux, compile a C99 program against the static library:
+Then compile a C99 program against the static library:
 
 ```sh
 cc -std=c99 -I capi/include prog.c target/release/libricemath_orbit_capi.a -ldl -lpthread -lm -o prog
 ./prog
 ```
 
-Or link the shared library and set the library search path when running:
+Or link the shared library and set the library search path when you run the program:
 
 ```sh
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_orbit_capi -lm -o prog
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
-For a microcontroller with the `thumbv7em-none-eabihf` target installed:
+For a microcontroller, install the `thumbv7em-none-eabihf` target and run:
 
 ```sh
 cargo rustc --release -p ricemath-orbit-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
 ```
 
-This produces `target/thumbv7em-none-eabihf/release/libricemath_orbit_capi.a`.
-The `no_std` static library includes a panic handler that loops. Firmware links
-one Rust static library and supplies its platform startup and linker configuration.
+This makes `target/thumbv7em-none-eabihf/release/libricemath_orbit_capi.a`. The `no_std` static library has a panic handler that loops. Your firmware links this one Rust static library and gives its own startup code and linker settings.
 
-The public header is [capi/include/ricemath_orbit.h](../capi/include/ricemath_orbit.h).
-It supports C99 and C++. Generate it from the Rust C declarations with:
+The import line in your C file is:
 
-```sh
-python3 -I tools/gen_capi.py
+```c
+#include "ricemath_orbit.h"
 ```
 
-The gate checks that the committed header equals the generated header.
+The header is [capi/include/ricemath_orbit.h](https://github.com/ricemath/ricemath-orbit/blob/main/capi/include/ricemath_orbit.h).
 
-## Names, arguments and units
+## Prebuilt archives
 
-`rm_orbit_<function>` uses `double` (`f64`); `rm_orbit_<function>_f32` uses
-`float` (`f32`), including the corresponding struct fields. There are 36
-mathematical functions in each precision. Arguments follow the Rust function's
-order. A `State`, `Classical` or `Equinoctial` input is a pointer to a `const`
-struct. Lambert's `r1` and `r2` point to three values each; `direction` is an
-`int32_t` code. The final arguments are `out`, then `detail`.
-All mathematical calls return an `int32_t` status; their value is written to `out`.
-The three status/version helpers described below have no `out` or `detail`.
+Prebuilt C archives are on GitHub Releases: https://github.com/ricemath/ricemath-orbit/releases
 
-Use one length unit `L` and one time unit `t` throughout: `mu` is in `L^3/t^2`,
-velocities are in `L/t`, and angles are in radians. No units are converted.
-For example, km and s require `mu` in km³/s². Hyperbolic and parabolic mean
-anomalies are dimensionless; elliptic mean and eccentric anomalies are radians.
-Hyperbolic anomaly is dimensionless.
+Each archive is named `ricemath-orbit-capi-<version>-<target>.tar.gz`. On Windows, the archive is `ricemath-orbit-capi-<version>-<target>.zip`.
 
-The seven value structs below have the listed fields in declaration order.
-Their `_f32` variants replace each `double` with `float`; arrays have three
-components. All are plain C structs with no owned memory.
+These targets are supported:
 
-| C type (double variant) | Fields and units |
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive has `include/ricemath_orbit.h`, the shared and static libraries in `lib/`, and the license files.
+
+Download `SHA256SUMS.txt` with the archives. Then verify them:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+## Quick start
+
+This program gets a result. It turns a mean anomaly (a time-like angle) into a true anomaly (a direction angle) for an oval orbit.
+
+```c
+#include "ricemath_orbit.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double nu = 0.0;
+    int32_t code = rm_orbit_true_from_mean(1.0, 0.3, &nu, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("true anomaly: %.15g rad\n", nu);
+    return 0;
+}
+```
+
+The program prints:
+
+```text
+true anomaly: 1.5937661331096 rad
+```
+
+This program shows an error. The eccentricity `e = 1.0` is not allowed for an oval path, so the call fails. The status code says which argument is wrong, and the detail struct names the field.
+
+```c
+#include "ricemath_orbit.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double value = 0.0;
+    rm_orbit_error_detail detail = {0};
+    int32_t code = rm_orbit_eccentric_from_true(1.0, 1.0, &value, &detail);
+    (void)printf("status %d, kind %s, argument %d, field %s\n", (int)code,
+                 rm_orbit_error_kind_name(code), (int)(code / 256 - 1), detail.field);
+    return 0;
+}
+```
+
+The program prints:
+
+```text
+status 513, kind invalid_input, argument 1, field e
+```
+
+The larger program [capi/examples/example.c](https://github.com/ricemath/ricemath-orbit/blob/main/capi/examples/example.c) uses km and s with `mu = 398600.4418`, then a normalized Lambert transfer with `mu = 1`. It also shows an error detail. Build it with the commands above, using `capi/examples/example.c` in place of `prog.c`. The gate compiles it against the static and the shared library and compares each output with this block.
+
+<!-- expected output of capi/examples/example.c -->
+```text
+true_from_mean: 1.5937661331096
+true_from_mean_f32: 1.59377
+classical_to_state r: -5818.76144880401 -1323.08041215003 2284.33956674775
+classical_to_state v: 0.533606787263951 -7.84531023708158 -2.56098622488421
+propagate r: -4042.75364585115 -5293.92412003692 295.844913975469
+propagate v: 5.03236900534016 -4.87663001958897 -3.75279597115437
+hohmann: 2.3367957823862 1.43393145091793 19178.154205709
+lambert v1: -0.509776860526508 1.2868613523315 0
+lambert v2: -1.2868613523315 0.509776860526508 0
+eccentric_from_true error: code=513 kind=1 name=invalid_input position=1 field=e
+```
+
+## Functions
+
+The library has 55 mathematical functions. Each exists in two forms: `rm_orbit_<name>` uses `double`, and `rm_orbit_<name>_f32` uses `float`. The section of each function covers both forms. Click a name to go to its section.
+
+| Function | In short |
 |---|---|
-| `rm_orbit_state` | `r[3]`: position (`L`); `v[3]`: velocity (`L/t`) |
-| `rm_orbit_classical` | `p`: semi-latus rectum (`L`); `e`: eccentricity (dimensionless); `i`, `raan`, `argp`, `nu`: inclination, node longitude, periapsis argument, true anomaly (rad) |
-| `rm_orbit_equinoctial` | `p` (`L`); `f`, `g`: eccentricity components (dimensionless); `h`, `k`: inclination components (dimensionless); `l`: true longitude (rad) |
-| `rm_orbit_lambert_result` | `v1[3]`, `v2[3]`: endpoint velocities (`L/t`) |
-| `rm_orbit_hohmann_result` | `dv1`, `dv2`: signed burns (`L/t`); `tof`: transfer time (`t`) |
-| `rm_orbit_bielliptic_result` | `dv1`, `dv2`, `dv3`: signed burns (`L/t`); `tof`: total transfer time (`t`) |
-| `rm_orbit_j2_rates_result` | `raan_dot`, `argp_dot`, `mean_anomaly_dot`: secular angular rates (rad/t), including mean motion in the last field |
+| [`rm_orbit_true_from_eccentric`](#rm_orbit_true_from_eccentric) | Tells you where a body is on an oval path from its helper-circle angle. |
+| [`rm_orbit_eccentric_from_true`](#rm_orbit_eccentric_from_true) | Finds the helper-circle angle for a known direction on an oval path. |
+| [`rm_orbit_mean_from_eccentric`](#rm_orbit_mean_from_eccentric) | Turns an oval path location into a time coordinate. |
+| [`rm_orbit_true_from_hyperbolic`](#rm_orbit_true_from_hyperbolic) | Tells you the direction to a body on an open escape path. |
+| [`rm_orbit_hyperbolic_from_true`](#rm_orbit_hyperbolic_from_true) | Finds the helper coordinate for a known direction on an open escape path. |
+| [`rm_orbit_mean_from_hyperbolic`](#rm_orbit_mean_from_hyperbolic) | Turns a location on an open escape path into a time coordinate. |
+| [`rm_orbit_eccentric_from_mean`](#rm_orbit_eccentric_from_mean) | Finds the helper-circle angle after a known amount of progress around an oval path. |
+| [`rm_orbit_hyperbolic_from_mean`](#rm_orbit_hyperbolic_from_mean) | Finds the helper coordinate after a known amount of progress along an open escape path. |
+| [`rm_orbit_true_from_parabolic_mean`](#rm_orbit_true_from_parabolic_mean) | Tells you the direction to a body on the boundary between a bound orbit and escape. |
+| [`rm_orbit_parabolic_mean_from_true`](#rm_orbit_parabolic_mean_from_true) | Finds the time coordinate at a known direction on a parabolic path. |
+| [`rm_orbit_true_from_mean`](#rm_orbit_true_from_mean) | Tells you the direction to a body from its time coordinate. |
+| [`rm_orbit_stumpff_c2`](#rm_orbit_stumpff_c2) | Calculates a helper value for a calculation of time and position that works for open and closed paths. |
+| [`rm_orbit_stumpff_c3`](#rm_orbit_stumpff_c3) | Calculates a helper value for a calculation of time and position that works for open and closed paths. |
+| [`rm_orbit_classical_to_state`](#rm_orbit_classical_to_state) | Gives position and velocity from six path coordinates. |
+| [`rm_orbit_state_to_classical`](#rm_orbit_state_to_classical) | Finds the size, shape, and orientation of a path from position and velocity. |
+| [`rm_orbit_equinoctial_to_state`](#rm_orbit_equinoctial_to_state) | Gives position and velocity from path coordinates that also work for circular or untilted orbits. |
+| [`rm_orbit_state_to_equinoctial`](#rm_orbit_state_to_equinoctial) | Describes a measured path with coordinates that stay useful near a circle or an untilted plane. |
+| [`rm_orbit_classical_to_equinoctial`](#rm_orbit_classical_to_equinoctial) | Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. |
+| [`rm_orbit_equinoctial_to_classical`](#rm_orbit_equinoctial_to_classical) | Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. |
+| [`rm_orbit_propagate`](#rm_orbit_propagate) | Tells you where a body will be and how fast it will move after a time step. |
+| [`rm_orbit_j2_rates`](#rm_orbit_j2_rates) | Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. |
+| [`rm_orbit_hohmann`](#rm_orbit_hohmann) | Tells you the two velocity changes and travel time between circular paths in the same plane. |
+| [`rm_orbit_bielliptic`](#rm_orbit_bielliptic) | Tells you the three velocity changes and travel time for a change through an intermediate high point. |
+| [`rm_orbit_plane_change`](#rm_orbit_plane_change) | Tells you the velocity change needed to turn the direction of motion without a speed change. |
+| [`rm_orbit_combined_plane_change`](#rm_orbit_combined_plane_change) | Tells you the velocity change needed to turn and change speed in one burn. |
+| [`rm_orbit_universal_anomaly`](#rm_orbit_universal_anomaly) | Finds the shared helper coordinate for travel during a time step. |
+| [`rm_orbit_sun_synchronous_inclination`](#rm_orbit_sun_synchronous_inclination) | Finds the tilt that makes an orbit plane turn at a chosen rate. |
+| [`rm_orbit_lambert`](#rm_orbit_lambert) | Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. |
+| [`rm_orbit_nodal_period`](#rm_orbit_nodal_period) | Estimates the time between two upward crossings of the reference plane. |
+| [`rm_orbit_apsidal_period`](#rm_orbit_apsidal_period) | Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. |
+| [`rm_orbit_sun_synchronous_semi_major_axis`](#rm_orbit_sun_synchronous_semi_major_axis) | Finds the size of an oval path whose plane turns at a chosen rate. |
+| [`rm_orbit_time_of_flight`](#rm_orbit_time_of_flight) | Tells you how long travel takes between two directions on the same path. |
+| [`rm_orbit_true_at_time`](#rm_orbit_true_at_time) | Tells you the direction to a body after a time step. |
+| [`rm_orbit_departure_delta_v`](#rm_orbit_departure_delta_v) | Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. |
+| [`rm_orbit_rendezvous_phase_angle`](#rm_orbit_rendezvous_phase_angle) | Tells you how far ahead a target must be when a direct two-burn transfer starts. |
+| [`rm_orbit_phasing`](#rm_orbit_phasing) | Tells you how to leave a circular path briefly and return at a different time. |
+| [`rm_orbit_flight_path_angle`](#rm_orbit_flight_path_angle) | Tells you how steeply a body moves toward or away from the central body. |
+| [`rm_orbit_radius_at_true`](#rm_orbit_radius_at_true) | Tells you the distance from the central body at a chosen direction on a path. |
+| [`rm_orbit_speed_at_true`](#rm_orbit_speed_at_true) | Tells you how fast a body moves at a chosen direction on a path. |
+| [`rm_orbit_true_at_radius`](#rm_orbit_true_at_radius) | Finds a direction on a path that reaches a chosen distance. |
+| [`rm_orbit_mean_longitude_from_true`](#rm_orbit_mean_longitude_from_true) | Turns a current path direction into a mean longitude. |
+| [`rm_orbit_eccentric_longitude_from_mean`](#rm_orbit_eccentric_longitude_from_mean) | Finds the helper-circle longitude from a mean longitude. |
+| [`rm_orbit_true_longitude_from_mean`](#rm_orbit_true_longitude_from_mean) | Finds the current path direction from a mean longitude. |
+| [`rm_orbit_propagate_j2_secular`](#rm_orbit_propagate_j2_secular) | Estimates the later average path when the central body has a bulge. |
+| [`rm_orbit_add`](#rm_orbit_add) | Adds two directed amounts. |
+| [`rm_orbit_sub`](#rm_orbit_sub) | Finds the directed change from one amount to another. |
+| [`rm_orbit_scale`](#rm_orbit_scale) | Changes the size of a directed amount. |
+| [`rm_orbit_dot`](#rm_orbit_dot) | Measures how much two directed amounts point along each other. |
+| [`rm_orbit_cross`](#rm_orbit_cross) | Finds a direction perpendicular to two directed amounts. |
+| [`rm_orbit_norm`](#rm_orbit_norm) | Tells you the size of a directed amount. |
+| [`rm_orbit_classical_to_delaunay`](#rm_orbit_classical_to_delaunay) | Changes an oval path description into size and angle coordinates used in orbit theory. |
+| [`rm_orbit_delaunay_to_classical`](#rm_orbit_delaunay_to_classical) | Recovers an oval path description from its Delaunay coordinates. |
+| [`rm_orbit_lambert_multi`](#rm_orbit_lambert_multi) | Finds departure and arrival velocities for travel that can include full trips around the central body. |
+| [`rm_orbit_lambert_min_energy`](#rm_orbit_lambert_min_energy) | Finds the oval transfer path with the least orbital energy between two positions. |
+| [`rm_orbit_lambert_parabolic_time`](#rm_orbit_lambert_parabolic_time) | Finds the travel time at the boundary between a bound transfer and an escape transfer. |
 
-`out` may equal an input struct of the same type, for example propagating a
-state in place. Inputs are copied before the output write.
+The Rust float methods (such as `sqrt` and `sin`) have no C function. Use the C standard library for them.
 
-| Direction constant | `int32_t` value |
-|---|---|
-| `RM_ORBIT_DIRECTION_PROGRADE` | 0 |
-| `RM_ORBIT_DIRECTION_RETROGRADE` | 1 |
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
-Other direction values give `invalid_input` for the `direction` argument.
+### `rm_orbit_true_from_eccentric`
 
-The table omits the common `rm_orbit_` prefix, optional `_f32` suffix, and final
-`out, detail` arguments. `1` means dimensionless; struct units are given above.
-`M` in `true_from_mean` uses radians for an ellipse and is dimensionless otherwise.
-The underlying domains and angular conventions are those of [the Rust API](../README.md).
+- **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
 
-| Module | Function | Inputs in C order (units) | Result (units) |
+- **Call:**
+
+```c
+int32_t rm_orbit_true_from_eccentric(double eccentric_anomaly, double e, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_true_from_eccentric_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
 |---|---|---|---|
-| anomaly | `true_from_eccentric` | `eccentric_anomaly` (rad), `e` (1) | true anomaly (rad) |
-| anomaly | `eccentric_from_true` | `true_anomaly` (rad), `e` (1) | eccentric anomaly (rad) |
-| anomaly | `mean_from_eccentric` | `eccentric_anomaly` (rad), `e` (1) | elliptic mean anomaly (rad) |
-| anomaly | `true_from_hyperbolic` | `hyperbolic_anomaly` (1), `e` (1) | true anomaly (rad) |
-| anomaly | `hyperbolic_from_true` | `true_anomaly` (rad), `e` (1) | hyperbolic anomaly (1) |
-| anomaly | `mean_from_hyperbolic` | `hyperbolic_anomaly` (1), `e` (1) | hyperbolic mean anomaly (1) |
-| stumpff | `stumpff_c2` | `psi` (1) | c2 (1) |
-| stumpff | `stumpff_c3` | `psi` (1) | c3 (1) |
-| kepler | `eccentric_from_mean` | `mean_anomaly` (rad), `e` (1) | eccentric anomaly (rad) |
-| kepler | `hyperbolic_from_mean` | `mean_anomaly` (1), `e` (1) | hyperbolic anomaly (1) |
-| kepler | `true_from_parabolic_mean` | `mean_anomaly` (1) | true anomaly (rad) |
-| kepler | `parabolic_mean_from_true` | `true_anomaly` (rad) | parabolic mean anomaly (1) |
-| kepler | `true_from_mean` | `mean_anomaly` (M), `e` (1) | true anomaly (rad) |
-| propagate | `universal_anomaly` | `r0` (L), `rv0` (L²/t), `alpha` (1/L), `dt` (t), `mu` (L³/t²) | chi (sqrt(L)) |
-| propagate | `propagate` | `state` (state pointer), `dt` (t), `mu` (L³/t²) | state |
-| classical | `classical_to_state` | `elements` (classical pointer), `mu` (L³/t²) | state |
-| classical | `state_to_classical` | `state` (state pointer), `mu` (L³/t²) | classical |
-| equinoctial | `equinoctial_to_state` | `elements` (equinoctial pointer), `mu` (L³/t²) | state |
-| equinoctial | `state_to_equinoctial` | `state` (state pointer), `mu` (L³/t²) | equinoctial |
-| equinoctial | `classical_to_equinoctial` | `elements` (classical pointer) | equinoctial |
-| equinoctial | `equinoctial_to_classical` | `elements` (equinoctial pointer) | classical |
-| lambert | `lambert` | `r1`, `r2` (pointers, L), `tof` (t), `mu` (L³/t²), `direction` (code) | Lambert velocities (L/t) |
-| maneuver | `hohmann` | `r1`, `r2` (L), `mu` (L³/t²) | Hohmann burns (L/t), time (t) |
-| maneuver | `bielliptic` | `r1`, `rb`, `r2` (L), `mu` (L³/t²) | bi-elliptic burns (L/t), time (t) |
-| maneuver | `plane_change` | `v` (L/t), `angle` (rad) | delta-v magnitude (L/t) |
-| maneuver | `combined_plane_change` | `v1`, `v2` (L/t), `angle` (rad) | delta-v magnitude (L/t) |
-| j2 | `j2_rates` | `a` (L), `e` (1), `i` (rad), `mu` (L³/t²), `j2` (1), `r_eq` (L) | J2 rates (rad/t) |
-| j2 | `sun_synchronous_inclination` | `a` (L), `e` (1), `raan_dot` (rad/t), `mu` (L³/t²), `j2` (1), `r_eq` (L) | inclination (rad) |
-| j2 | `nodal_period` | `a` (L), `e` (1), `i` (rad), `mu` (L³/t²), `j2` (1), `r_eq` (L) | period (t) |
-| j2 | `apsidal_period` | `a` (L), `e` (1), `i` (rad), `mu` (L³/t²), `j2` (1), `r_eq` (L) | period (t) |
-| j2 | `sun_synchronous_semi_major_axis` | `e` (1), `i` (rad), `raan_dot` (rad/t), `mu` (L³/t²), `j2` (1), `r_eq` (L) | semi-major axis (L) |
-| kepler | `time_of_flight` | `p` (L), `e` (1), `nu1`, `nu2` (rad), `mu` (L³/t²) | time (t) |
-| kepler | `true_at_time` | `p` (L), `e` (1), `nu0` (rad), `dt` (t), `mu` (L³/t²) | true anomaly (rad) |
-| maneuver | `departure_delta_v` | `r` (L), `v_inf` (L/t), `mu` (L³/t²) | delta-v magnitude (L/t) |
-| maneuver | `rendezvous_phase_angle` | `r1`, `r2` (L), `mu` (L³/t²) | phase angle (rad) |
-| maneuver | `phasing` | `r` (L), `phase` (rad), `revs` (uint32_t count), `mu` (L³/t²) | Hohmann burns (L/t), time (t) |
+| `eccentric_anomaly` | `double` | rad | eccentric anomaly in rad; any finite value. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite in `[0, 1)`. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
 
-For `universal_anomaly`, `r0` is the initial radius, `rv0` is the initial
-position dot velocity, and `alpha = 2/r0 - v²/mu` is the reciprocal semi-major axis.
+- **Result:** One `double` written to `out`. True anomaly in rad, with full turns retained. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
 
-## Status codes and binding stability
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_true_from_eccentric(1.0, 0.3, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.27992405470625
+```
+
+- **Method:** Uses a half-angle correction that stays accurate near a parabola.
+
+### `rm_orbit_eccentric_from_true`
+
+- **In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_eccentric_from_true(double true_anomaly, double e, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_eccentric_from_true_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `true_anomaly` | `double` | rad | true anomaly in rad; any finite value. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite in `[0, 1)`. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Eccentric anomaly in rad, with full turns retained. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_eccentric_from_true(1.0, 0.3, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.76252338611601
+```
+
+- **Method:** Uses the inverse half-angle correction.
+
+### `rm_orbit_mean_from_eccentric`
+
+- **In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_mean_from_eccentric(double eccentric_anomaly, double e, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_mean_from_eccentric_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `eccentric_anomaly` | `double` | rad | eccentric anomaly in rad; any finite value. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite in `[0, 1)`. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Elliptic mean anomaly in rad, with full turns retained. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_mean_from_eccentric(1.0, 0.3, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.747558704557631
+```
+
+- **Method:** Evaluates Kepler's equation with a series near zero.
+
+### `rm_orbit_true_from_hyperbolic`
+
+- **In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_true_from_hyperbolic(double hyperbolic_anomaly, double e, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_true_from_hyperbolic_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `hyperbolic_anomaly` | `double` | 1 | dimensionless hyperbolic anomaly; any finite value. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and greater than one. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. True anomaly in rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_true_from_hyperbolic(1.0, 1.5, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.60357258003599
+```
+
+- **Method:** Uses hyperbolic half-angle functions.
+
+### `rm_orbit_hyperbolic_from_true`
+
+- **In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_hyperbolic_from_true(double true_anomaly, double e, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_hyperbolic_from_true_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `true_anomaly` | `double` | rad | true anomaly; it must lie strictly between the hyperbola's asymptotes in rad; any finite value. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and greater than one. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Dimensionless hyperbolic anomaly. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_hyperbolic_from_true(1.0, 1.5, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.498713495861416
+```
+
+- **Method:** Uses the inverse hyperbolic half-angle relation.
+
+### `rm_orbit_mean_from_hyperbolic`
+
+- **In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_mean_from_hyperbolic(double hyperbolic_anomaly, double e, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_mean_from_hyperbolic_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `hyperbolic_anomaly` | `double` | 1 | dimensionless hyperbolic anomaly; any finite value. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and greater than one. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Dimensionless hyperbolic mean anomaly. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_mean_from_hyperbolic(1.0, 1.5, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.762801790465702
+```
+
+- **Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
+
+### `rm_orbit_eccentric_from_mean`
+
+- **In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_eccentric_from_mean(double mean_anomaly, double e, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_eccentric_from_mean_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mean_anomaly` | `double` | rad | elliptic mean anomaly in rad; any finite value. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite in `[0, 1)`. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Eccentric anomaly in rad, with full turns retained. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_eccentric_from_mean(1.0, 0.3, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.28809131321184
+```
+
+- **Method:** Solves Kepler's equation with bounded Newton steps.
+
+### `rm_orbit_hyperbolic_from_mean`
+
+- **In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_hyperbolic_from_mean(double mean_anomaly, double e, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_hyperbolic_from_mean_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mean_anomaly` | `double` | 1 | dimensionless hyperbolic mean anomaly; any finite value. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and greater than one. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Dimensionless hyperbolic anomaly. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_hyperbolic_from_mean(1.0, 1.5, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.16163544450461
+```
+
+- **Method:** Solves the hyperbolic Kepler equation with bounded Newton steps.
+
+### `rm_orbit_true_from_parabolic_mean`
+
+- **In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_true_from_parabolic_mean(double mean_anomaly, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_true_from_parabolic_mean_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mean_anomaly` | `double` | 1 | dimensionless parabolic mean anomaly from Barker's equation; any finite value. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. True anomaly in rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_true_from_parabolic_mean(1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.37091962104645
+```
+
+- **Method:** Solves Barker's cubic relation with inverse hyperbolic functions.
+
+### `rm_orbit_parabolic_mean_from_true`
+
+- **In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_parabolic_mean_from_true(double true_anomaly, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_parabolic_mean_from_true_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `true_anomaly` | `double` | rad | true anomaly, with magnitude less than mathematical pi in rad; any finite value. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Dimensionless parabolic mean anomaly. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: The angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `f32::PI` lies outside. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_parabolic_mean_from_true(1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.600649828874345
+```
+
+- **Method:** Evaluates Barker's equation from the tangent of half the angle.
+
+### `rm_orbit_true_from_mean`
+
+- **In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_true_from_mean(double mean_anomaly, double e, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_true_from_mean_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mean_anomaly` | `double` | rad | finite mean anomaly; rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and at least zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. True anomaly in rad; full turns are retained for an ellipse. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_true_from_mean(1.0, 0.3, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.5937661331096
+```
+
+- **Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
+
+### `rm_orbit_stumpff_c2`
+
+- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_stumpff_c2(double psi, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_stumpff_c2_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `psi` | `double` | 1 | dimensionless universal-variable argument `alpha * chi^2`; any finite value. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Dimensionless helper value; at zero the value is one half. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: The input is not finite or the result overflows the selected float type. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_stumpff_c2(1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.45969769413186
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### `rm_orbit_stumpff_c3`
+
+- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_stumpff_c3(double psi, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_stumpff_c3_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `psi` | `double` | 1 | dimensionless universal-variable argument `alpha * chi^2`; any finite value. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Dimensionless helper value; at zero the value is one sixth. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: The input is not finite or the result overflows the selected float type. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_stumpff_c3(1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.158529015192103
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### `rm_orbit_classical_to_state`
+
+- **In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_classical_to_state(const rm_orbit_classical *elements, double mu, rm_orbit_state *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_classical_to_state_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `elements` | `const rm_orbit_classical *` | struct | classical input, with the fields and limits above. Pass a pointer to a `rm_orbit_classical`. It must not be null. Fields: `p`, `e`, `i`, `raan`, `argp`, `nu`. `elements.p` is finite and positive in `L`; `elements.e` is finite and nonnegative, dimensionless; `elements.i` is finite in `[0, pi]` rad; `elements.raan`, `elements.argp`, and `elements.nu` are finite angles in rad. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_state *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_state` written to `out`. Fields: `r[3]` position (L), `v[3]` velocity (L/t). A state with position in `L` and velocity in `L/t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the angle has no point on the conic, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_classical elements = {7000.0, 0.01, 0.9, 1.0, 2.0, 0.3};
+    rm_orbit_state out;
+    int32_t code = rm_orbit_classical_to_state(&elements, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("r: %.15g %.15g %.15g\n", out.r[0], out.r[1], out.r[2]);
+    (void)printf("v: %.15g %.15g %.15g\n", out.v[0], out.v[1], out.v[2]);
+```
+
+The printed result:
+
+```text
+r: -5200.62504958527 -2150.86184050338 4050.22345289584
+v: -0.43114858693206 -6.49196093641455 -3.96297383736039
+```
+
+- **Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
+
+### `rm_orbit_state_to_classical`
+
+- **In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_state_to_classical(const rm_orbit_state *state, double mu, rm_orbit_classical *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_state_to_classical_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | struct | state input, with the fields and limits above. Pass a pointer to a `rm_orbit_state`. It must not be null. Fields: `r`, `v`. `state.r` has three finite parts in `L` and must be nonzero; `state.v` has three finite parts in `L/t`. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_classical *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_classical` written to `out`. Fields: `p` (L), `e` (1), `i`, `raan`, `argp`, `nu` (rad). Classical elements with the units and principal angle ranges above. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_state state = {{-5818.76, -1323.08, 2284.34}, {0.5336, -7.8453, -2.5610}};
+    rm_orbit_classical out;
+    int32_t code = rm_orbit_state_to_classical(&state, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("p: %.15g\n", out.p);
+    (void)printf("e: %.15g\n", out.e);
+    (void)printf("i: %.15g\n", out.i);
+    (void)printf("raan: %.15g\n", out.raan);
+    (void)printf("argp: %.15g\n", out.argp);
+    (void)printf("nu: %.15g\n", out.nu);
+```
+
+The printed result:
+
+```text
+p: 6999.98735717705
+e: 0.0999982525518264
+i: 0.500001511239785
+raan: 0.999996892385609
+argp: 1.99999945113271
+nu: 0.300003213747388
+```
+
+- **Method:** Uses angular momentum and the eccentricity vector.
+
+### `rm_orbit_equinoctial_to_state`
+
+- **In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_equinoctial_to_state(const rm_orbit_equinoctial *elements, double mu, rm_orbit_state *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_equinoctial_to_state_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `elements` | `const rm_orbit_equinoctial *` | struct | equinoctial input, with the fields and limits above. Pass a pointer to a `rm_orbit_equinoctial`. It must not be null. Fields: `p`, `f`, `g`, `h`, `k`, `l`. `elements.p` is finite and positive in `L`; `elements.f`, `elements.g`, `elements.h`, and `elements.k` are finite and dimensionless; `elements.l` is a finite angle in rad. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_state *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_state` written to `out`. Fields: `r[3]` position (L), `v[3]` velocity (L/t). A state with position in `L` and velocity in `L/t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the longitude gives a nonpositive radius denominator, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_equinoctial elements = {7000.0, 0.1, 0.05, 0.2, 0.1, 1.0};
+    rm_orbit_state out;
+    int32_t code = rm_orbit_equinoctial_to_state(&elements, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("r: %.15g %.15g %.15g\n", out.r[0], out.r[1], out.r[2]);
+    (void)printf("v: %.15g %.15g %.15g\n", out.v[0], out.v[1], out.v[2]);
+```
+
+The printed result:
+
+```text
+r: 3589.50326479448 5095.8614376853 1389.9409706476
+v: -6.41488568743714 4.20735158084393 3.12201870507895
+```
+
+- **Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
+
+### `rm_orbit_state_to_equinoctial`
+
+- **In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_state_to_equinoctial(const rm_orbit_state *state, double mu, rm_orbit_equinoctial *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_state_to_equinoctial_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | struct | state input, with the fields and limits above. Pass a pointer to a `rm_orbit_state`. It must not be null. Fields: `r`, `v`. `state.r` has three finite parts in `L` and must be nonzero; `state.v` has three finite parts in `L/t`. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_equinoctial *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_equinoctial` written to `out`. Fields: `p` (L), `f`, `g`, `h`, `k` (1), `l` (rad). Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, motion is radial, inclination is pi, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_state state = {{-5818.76, -1323.08, 2284.34}, {0.5336, -7.8453, -2.5610}};
+    rm_orbit_equinoctial out;
+    int32_t code = rm_orbit_state_to_equinoctial(&state, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("p: %.15g\n", out.p);
+    (void)printf("f: %.15g\n", out.f);
+    (void)printf("g: %.15g\n", out.g);
+    (void)printf("h: %.15g\n", out.h);
+    (void)printf("k: %.15g\n", out.k);
+    (void)printf("l: %.15g\n", out.l);
+```
+
+The printed result:
+
+```text
+p: 6999.98735717705
+f: -0.0989974680994321
+g: 0.0141121161886089
+h: 0.137962931414558
+k: 0.214863066466338
+l: 3.29999955726571
+```
+
+- **Method:** Builds an equinoctial frame from angular momentum and projects the state into it.
+
+### `rm_orbit_classical_to_equinoctial`
+
+- **In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_classical_to_equinoctial(const rm_orbit_classical *elements, rm_orbit_equinoctial *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_classical_to_equinoctial_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `elements` | `const rm_orbit_classical *` | struct | classical input, with the fields and limits above. Pass a pointer to a `rm_orbit_classical`. It must not be null. Fields: `p`, `e`, `i`, `raan`, `argp`, `nu`. `elements.p` is finite and positive in `L`; `elements.e` is finite and nonnegative, dimensionless; `elements.i` is finite in `[0, pi]` rad; `elements.raan`, `elements.argp`, and `elements.nu` are finite angles in rad. |
+| `out` | `rm_orbit_equinoctial *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_equinoctial` written to `out`. Fields: `p` (L), `f`, `g`, `h`, `k` (1), `l` (rad). Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_classical elements = {7000.0, 0.01, 0.9, 1.0, 2.0, 0.3};
+    rm_orbit_equinoctial out;
+    int32_t code = rm_orbit_classical_to_equinoctial(&elements, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("p: %.15g\n", out.p);
+    (void)printf("f: %.15g\n", out.f);
+    (void)printf("g: %.15g\n", out.g);
+    (void)printf("h: %.15g\n", out.h);
+    (void)printf("k: %.15g\n", out.k);
+    (void)printf("l: %.15g\n", out.l);
+```
+
+The printed result:
+
+```text
+p: 7000
+f: -0.00989992496600445
+g: 0.00141120008059867
+h: 0.260995765813923
+k: 0.406476821780825
+l: 3.3
+```
+
+- **Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
+
+### `rm_orbit_equinoctial_to_classical`
+
+- **In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_equinoctial_to_classical(const rm_orbit_equinoctial *elements, rm_orbit_classical *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_equinoctial_to_classical_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `elements` | `const rm_orbit_equinoctial *` | struct | equinoctial input, with the fields and limits above. Pass a pointer to a `rm_orbit_equinoctial`. It must not be null. Fields: `p`, `f`, `g`, `h`, `k`, `l`. `elements.p` is finite and positive in `L`; `elements.f`, `elements.g`, `elements.h`, and `elements.k` are finite and dimensionless; `elements.l` is a finite angle in rad. |
+| `out` | `rm_orbit_classical *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_classical` written to `out`. Fields: `p` (L), `e` (1), `i`, `raan`, `argp`, `nu` (rad). Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_equinoctial elements = {7000.0, 0.1, 0.05, 0.2, 0.1, 1.0};
+    rm_orbit_classical out;
+    int32_t code = rm_orbit_equinoctial_to_classical(&elements, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("p: %.15g\n", out.p);
+    (void)printf("e: %.15g\n", out.e);
+    (void)printf("i: %.15g\n", out.i);
+    (void)printf("raan: %.15g\n", out.raan);
+    (void)printf("argp: %.15g\n", out.argp);
+    (void)printf("nu: %.15g\n", out.nu);
+```
+
+The printed result:
+
+```text
+p: 7000
+e: 0.111803398874989
+i: 0.439975954790919
+raan: 0.463647609000806
+argp: 0
+nu: 0.536352390999194
+```
+
+- **Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
+
+### `rm_orbit_propagate`
+
+- **In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_propagate(const rm_orbit_state *state, double dt, double mu, rm_orbit_state *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_propagate_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | struct | state input, with the fields and limits above. Pass a pointer to a `rm_orbit_state`. It must not be null. Fields: `r`, `v`. `state.r` has three finite parts in `L` and must be nonzero; `state.v` has three finite parts in `L/t`. |
+| `dt` | `double` | t | time step in `t`; finite, with either sign or zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_state *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_state` written to `out`. Fields: `r[3]` position (L), `v[3]` velocity (L/t). A state with position in `L` and velocity in `L/t`, in the input frame. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_state state = {{-5818.76, -1323.08, 2284.34}, {0.5336, -7.8453, -2.5610}};
+    rm_orbit_state out;
+    int32_t code = rm_orbit_propagate(&state, 600.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("r: %.15g %.15g %.15g\n", out.r[0], out.r[1], out.r[2]);
+    (void)printf("v: %.15g %.15g %.15g\n", out.v[0], out.v[1], out.v[2]);
+```
+
+The printed result:
+
+```text
+r: -4042.75503571216 -5293.91745289484 295.837312442464
+v: 5.0323674759357 -4.87661882345309 -3.75280779351774
+```
+
+- **Method:** Uses the universal anomaly and Lagrange position and velocity coefficients.
+
+### `rm_orbit_j2_rates`
+
+- **In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_j2_rates(double a, double e, double i, double mu, double j2, double r_eq, rm_orbit_j2_rates_result *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_j2_rates_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `a` | `double` | L | semi-major axis in `L`; finite and greater than zero. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite in `[0, 1)`. |
+| `i` | `double` | rad | inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `j2` | `double` | 1 | dimensionless bulge coefficient; any finite value, including zero and either sign. |
+| `r_eq` | `double` | rad | equatorial radius of the central body in `L`; finite and greater than zero. |
+| `out` | `rm_orbit_j2_rates_result *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_j2_rates_result` written to `out`. Fields: `raan_dot`, `argp_dot`, `mean_anomaly_dot`: rates (rad/t). `J2Rates.raan_dot`, `argp_dot`, and `mean_anomaly_dot` in `rad/t`; the last includes ordinary mean motion. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    rm_orbit_j2_rates_result out;
+    int32_t code = rm_orbit_j2_rates(7000.0, 0.01, 0.9, 398600.4418, 1.08263e-3, 6378.137, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("raan_dot: %.15g\n", out.raan_dot);
+    (void)printf("argp_dot: %.15g\n", out.argp_dot);
+    (void)printf("mean_anomaly_dot: %.15g\n", out.mean_anomaly_dot);
+```
+
+The printed result:
+
+```text
+raan_dot: -9.03627802617611e-07
+argp_dot: 6.77415439721223e-07
+mean_anomaly_dot: 0.0010781233184768
+```
+
+- **Method:** Evaluates the first-order secular J2 relations.
+
+### `rm_orbit_hohmann`
+
+- **In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_hohmann(double r1, double r2, double mu, rm_orbit_hohmann_result *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_hohmann_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r1` | `double` | rad | starting circular radius in `L`; finite and greater than zero. |
+| `r2` | `double` | rad | ending circular radius in `L`; finite and greater than zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_hohmann_result *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_hohmann_result` written to `out`. Fields: `dv1`, `dv2`: signed burns (L/t); `tof`: transfer time (t). `Hohmann.dv1`, `dv2` in `L/t` and `tof` in `t`; inward-transfer changes are negative. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    rm_orbit_hohmann_result out;
+    int32_t code = rm_orbit_hohmann(7000.0, 42164.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("dv1: %.15g\n", out.dv1);
+    (void)printf("dv2: %.15g\n", out.dv2);
+    (void)printf("tof: %.15g\n", out.tof);
+```
+
+The printed result:
+
+```text
+dv1: 2.3367957823862
+dv2: 1.43393145091793
+tof: 19178.154205709
+```
+
+- **Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
+
+### `rm_orbit_bielliptic`
+
+- **In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_bielliptic(double r1, double rb, double r2, double mu, rm_orbit_bielliptic_result *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_bielliptic_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r1` | `double` | rad | starting circular radius in `L`; finite and greater than zero. |
+| `rb` | `double` | rad | intermediate apoapsis radius in `L`; finite and greater than zero. It must be at least both `r1` and `r2`. |
+| `r2` | `double` | rad | ending circular radius in `L`; finite and greater than zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_bielliptic_result *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_bielliptic_result` written to `out`. Fields: `dv1`, `dv2`, `dv3`: signed burns (L/t); `tof`: total time (t). `BiElliptic.dv1`, `dv2`, `dv3` in `L/t` and `tof` in `t`; `dv1` is outward, `dv2` follows the radius change, and `dv3` is braking. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    rm_orbit_bielliptic_result out;
+    int32_t code = rm_orbit_bielliptic(7000.0, 70000.0, 42164.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("dv1: %.15g\n", out.dv1);
+    (void)printf("dv2: %.15g\n", out.dv2);
+    (void)printf("dv3: %.15g\n", out.dv3);
+    (void)printf("tof: %.15g\n", out.tof);
+```
+
+The printed result:
+
+```text
+dv1: 2.62904289055406
+dv2: 1.05157867585375
+dv3: -0.360401085533485
+tof: 103677.007078506
+```
+
+- **Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
+
+### `rm_orbit_plane_change`
+
+- **In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_plane_change(double v, double angle, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_plane_change_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `v` | `double` | L/t | speed before and after the turn in `L/t`; finite and at least zero. |
+| `angle` | `double` | rad | angle between the old and new velocity directions in rad; finite in `[0, pi]`. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Nonnegative delta-v magnitude in `L/t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_plane_change(7.5, 0.1, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.749687539060175
+```
+
+- **Method:** Uses the sine of half the turn angle.
+
+### `rm_orbit_combined_plane_change`
+
+- **In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_combined_plane_change(double v1, double v2, double angle, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_combined_plane_change_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `v1` | `double` | L/t | speed before the burn in `L/t`; finite and at least zero. |
+| `v2` | `double` | L/t | speed after the burn in `L/t`; finite and at least zero. |
+| `angle` | `double` | rad | angle between the old and new velocity directions in rad; finite in `[0, pi]`. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Nonnegative delta-v magnitude in `L/t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_combined_plane_change(7.5, 7.6, 0.1, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.761265497907965
+```
+
+- **Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
+
+### `rm_orbit_universal_anomaly`
+
+- **In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_universal_anomaly(double r0, double rv0, double alpha, double dt, double mu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_universal_anomaly_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r0` | `double` | rad | starting radius in `L`; finite and greater than zero. |
+| `rv0` | `double` | see meaning | starting position dot velocity in `L^2/t`; any finite value. |
+| `alpha` | `double` | see meaning | reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu`; any finite value. |
+| `dt` | `double` | t | time step in `t`; finite, with either sign or zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Universal anomaly `chi` in `sqrt(L)`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_universal_anomaly(7000.0, 0.0, 1.0 / 7000.0, 600.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+54.1155526793908
+```
+
+- **Method:** Solves the universal Kepler equation with a widening interval and bounded Newton steps.
+
+### `rm_orbit_sun_synchronous_inclination`
+
+- **In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_sun_synchronous_inclination(double a, double e, double raan_dot, double mu, double j2, double r_eq, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_sun_synchronous_inclination_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `a` | `double` | L | semi-major axis in `L`; finite and greater than zero. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite in `[0, 1)`. |
+| `raan_dot` | `double` | rad/t | desired node longitude rate in `rad/t`; any finite value. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `j2` | `double` | 1 | dimensionless bulge coefficient; any finite value, including zero and either sign. |
+| `r_eq` | `double` | rad | equatorial radius of the central body in `L`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Inclination in `[0, pi]` rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_sun_synchronous_inclination(7000.0, 0.01, 1.991e-7, 398600.4418, 1.08263e-3, 6378.137, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.7081900433779
+```
+
+- **Method:** Inverts the first-order J2 node rate with inverse cosine.
+
+### `rm_orbit_lambert`
+
+- **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_lambert(const double *r1, const double *r2, double tof, double mu, int32_t direction, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_lambert_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r1` | `const double *` | L | starting position vector in `L`; three finite parts and a nonzero vector. Pass a pointer to three `double` values. It must not be null. |
+| `r2` | `const double *` | L | ending position vector in `L`; three finite parts and a nonzero vector. Pass a pointer to three `double` values. It must not be null. |
+| `tof` | `double` | t | travel time in `t`; finite and greater than zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `direction` | `int32_t` | 1 | `int32_t` code: 0 is `RM_ORBIT_DIRECTION_PROGRADE`, 1 is `RM_ORBIT_DIRECTION_RETROGRADE`; no other value |
+| `out` | `rm_orbit_lambert_result *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_lambert_result` written to `out`. Fields: `v1[3]`, `v2[3]`: velocities at the two ends (L/t). `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double r1[3] = {5000.0, 10000.0, 2100.0};
+    const double r2[3] = {-14600.0, 2500.0, 7000.0};
+    rm_orbit_lambert_result out;
+    int32_t code = rm_orbit_lambert(r1, r2, 3600.0, 398600.4418, RM_ORBIT_DIRECTION_PROGRADE, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("v1: %.15g %.15g %.15g\n", out.v1[0], out.v1[1], out.v1[2]);
+    (void)printf("v2: %.15g %.15g %.15g\n", out.v2[0], out.v2[1], out.v2[2]);
+```
+
+The printed result:
+
+```text
+v1: -5.99249502005808 1.9253667141904 3.24563805048897
+v2: -3.31245850299409 -4.19661900781148 -0.385289059836177
+```
+
+- **Method:** Solves the universal-variable time equation in an interval below the first full revolution.
+
+### `rm_orbit_nodal_period`
+
+- **In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_nodal_period(double a, double e, double i, double mu, double j2, double r_eq, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_nodal_period_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `a` | `double` | L | semi-major axis in `L`; finite and greater than zero. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite in `[0, 1)`. |
+| `i` | `double` | rad | inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `j2` | `double` | 1 | dimensionless bulge coefficient; any finite value, including zero and either sign. |
+| `r_eq` | `double` | rad | equatorial radius of the central body in `L`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Node-to-node period in `t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the summed rate is not positive, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_nodal_period(7000.0, 0.01, 0.9, 398600.4418, 1.08263e-3, 6378.137, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+5824.23158387079
+```
+
+- **Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
+
+### `rm_orbit_apsidal_period`
+
+- **In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_apsidal_period(double a, double e, double i, double mu, double j2, double r_eq, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_apsidal_period_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `a` | `double` | L | semi-major axis in `L`; finite and greater than zero. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite in `[0, 1)`. |
+| `i` | `double` | rad | inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `j2` | `double` | 1 | dimensionless bulge coefficient; any finite value, including zero and either sign. |
+| `r_eq` | `double` | rad | equatorial radius of the central body in `L`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Periapsis rotation period in `t`, using the magnitude of its rate. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_apsidal_period(7000.0, 0.01, 0.9, 398600.4418, 1.08263e-3, 6378.137, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+9275231.91642238
+```
+
+- **Method:** Divides a full turn by the magnitude of the periapsis argument rate.
+
+### `rm_orbit_sun_synchronous_semi_major_axis`
+
+- **In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_sun_synchronous_semi_major_axis(double e, double i, double raan_dot, double mu, double j2, double r_eq, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_sun_synchronous_semi_major_axis_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `e` | `double` | 1 | dimensionless eccentricity; finite in `[0, 1)`. |
+| `i` | `double` | rad | inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `raan_dot` | `double` | rad/t | desired node longitude rate in `rad/t`; any finite value. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `j2` | `double` | 1 | dimensionless bulge coefficient; any finite value, including zero and either sign. |
+| `r_eq` | `double` | rad | equatorial radius of the central body in `L`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Semi-major axis in `L`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_sun_synchronous_semi_major_axis(0.01, 1.7, 1.991e-7, 398600.4418, 1.08263e-3, 6378.137, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+6878.86774912903
+```
+
+- **Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
+
+### `rm_orbit_time_of_flight`
+
+- **In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_time_of_flight(double p, double e, double nu1, double nu2, double mu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_time_of_flight_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `p` | `double` | L | semi-latus rectum in `L`; finite and greater than zero. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and at least zero. |
+| `nu1` | `double` | rad | starting true anomaly in rad; any finite value. |
+| `nu2` | `double` | rad | ending true anomaly in rad; any finite value. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Time in `t`; in `[0, period)` for an ellipse, and signed for an open path. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_time_of_flight(7000.0, 0.3, 0.2, 1.5, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+872.720651334421
+```
+
+- **Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
+
+### `rm_orbit_true_at_time`
+
+- **In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_true_at_time(double p, double e, double nu0, double dt, double mu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_true_at_time_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `p` | `double` | L | semi-latus rectum in `L`; finite and greater than zero. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and at least zero. |
+| `nu0` | `double` | rad | starting true anomaly in rad; any finite value. |
+| `dt` | `double` | t | time step in `t`; finite, with either sign or zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. True anomaly in `(-pi, pi]` rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the starting point is beyond an asymptote, or a calculation or equation search fails. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_true_at_time(7000.0, 0.3, 0.5, 600.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.3801029626962
+```
+
+- **Method:** Advances mean anomaly with time and solves for true anomaly.
+
+### `rm_orbit_departure_delta_v`
+
+- **In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_departure_delta_v(double r, double v_inf, double mu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_departure_delta_v_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r` | `double` | rad | starting circular radius in `L`; finite and greater than zero. |
+| `v_inf` | `double` | L/t | speed remaining far from the central body in `L/t`; finite and at least zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Departure delta-v magnitude in `L/t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_departure_delta_v(7000.0, 3.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+3.53933531446044
+```
+
+- **Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
+
+### `rm_orbit_rendezvous_phase_angle`
+
+- **In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_rendezvous_phase_angle(double r1, double r2, double mu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_rendezvous_phase_angle_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r1` | `double` | rad | starting circular radius in `L`; finite and greater than zero. |
+| `r2` | `double` | rad | target circular radius in `L`; finite and greater than zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Target lead angle in rad, without wrapping; a negative value means the target is behind. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_rendezvous_phase_angle(7000.0, 42164.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.74309099036773
+```
+
+- **Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
+
+### `rm_orbit_phasing`
+
+- **In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_phasing(double r, double phase, uint32_t revs, double mu, rm_orbit_hohmann_result *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_phasing_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r` | `double` | rad | circular radius in `L`; finite and greater than zero. |
+| `phase` | `double` | rad | target angular lead in rad; finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period. |
+| `revs` | `uint32_t` | 1 | temporary-orbit revolution count; integer in `[1, 4294967295]`, dimensionless. (C type `uint32_t`) |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_hohmann_result *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_hohmann_result` written to `out`. Fields: `dv1`, `dv2`: signed burns (L/t); `tof`: transfer time (t). `Hohmann.dv1` and `dv2` are equal burn magnitudes in `L/t`; `tof` is total time in `t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the temporary period or other apsis is not positive, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    rm_orbit_hohmann_result out;
+    int32_t code = rm_orbit_phasing(7000.0, 0.5, 1u, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("dv1: %.15g\n", out.dv1);
+    (void)printf("dv2: %.15g\n", out.dv2);
+    (void)printf("tof: %.15g\n", out.tof);
+```
+
+The printed result:
+
+```text
+dv1: 0.21758915232832
+dv2: 0.21758915232832
+tof: 5364.69802079547
+```
+
+- **Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
+
+### `rm_orbit_flight_path_angle`
+
+- **In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_flight_path_angle(double e, double nu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_flight_path_angle_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `e` | `double` | 1 | dimensionless eccentricity; finite and at least zero. |
+| `nu` | `double` | rad | true anomaly in rad; any finite value. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Flight-path angle in rad; positive for motion away from the centre. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_flight_path_angle(0.3, 1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.213906927985487
+```
+
+- **Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
+
+### `rm_orbit_radius_at_true`
+
+- **In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_radius_at_true(double p, double e, double nu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_radius_at_true_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `p` | `double` | L | semi-latus rectum in `L`; finite and greater than zero. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and at least zero. |
+| `nu` | `double` | rad | true anomaly in rad; any finite value. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Radius in `L`, measured from the centre rather than the surface. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_radius_at_true(7000.0, 0.3, 1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+6023.62625364097
+```
+
+- **Method:** Evaluates the conic radius relation.
+
+### `rm_orbit_speed_at_true`
+
+- **In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_speed_at_true(double p, double e, double nu, double mu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_speed_at_true_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `p` | `double` | L | semi-latus rectum in `L`; finite and greater than zero. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and at least zero. |
+| `nu` | `double` | rad | true anomaly in rad; any finite value. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Speed in `L/t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_speed_at_true(7000.0, 0.3, 1.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+8.97371816756943
+```
+
+- **Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
+
+### `rm_orbit_true_at_radius`
+
+- **In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_true_at_radius(double p, double e, double r, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_true_at_radius_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `p` | `double` | L | semi-latus rectum in `L`; finite and greater than zero. |
+| `e` | `double` | 1 | dimensionless eccentricity; finite and at least zero. |
+| `r` | `double` | rad | required radius in `L`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_true_at_radius(7000.0, 0.3, 8000.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+2.00057175809942
+```
+
+- **Method:** Inverts the conic radius relation with inverse cosine.
+
+### `rm_orbit_mean_longitude_from_true`
+
+- **In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_mean_longitude_from_true(double f, double g, double true_longitude, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_mean_longitude_from_true_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `f` | `double` | 1 | dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`. |
+| `g` | `double` | 1 | dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`. |
+| `true_longitude` | `double` | rad | true longitude in rad; any finite value. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Mean longitude in `[0, 2 pi)` rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: A shape coordinate or longitude is not finite, or the shape is not elliptic. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_mean_longitude_from_true(0.1, 0.05, 1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.893541526759405
+```
+
+- **Method:** Converts true to eccentric longitude and evaluates the longitude form of Kepler's equation.
+
+### `rm_orbit_eccentric_longitude_from_mean`
+
+- **In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_eccentric_longitude_from_mean(double f, double g, double mean_longitude, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_eccentric_longitude_from_mean_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `f` | `double` | 1 | dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`. |
+| `g` | `double` | 1 | dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`. |
+| `mean_longitude` | `double` | rad | mean longitude in rad; any finite value. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Eccentric longitude in `[0, 2 pi)` rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_eccentric_longitude_from_mean(0.1, 0.05, 1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.0630762114788
+```
+
+- **Method:** Solves the longitude form of Kepler's equation with bounded Newton steps.
+
+### `rm_orbit_true_longitude_from_mean`
+
+- **In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_true_longitude_from_mean(double f, double g, double mean_longitude, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_true_longitude_from_mean_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `f` | `double` | 1 | dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`. |
+| `g` | `double` | 1 | dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`. |
+| `mean_longitude` | `double` | rad | mean longitude in rad; any finite value. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. True longitude in `[0, 2 pi)` rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_true_longitude_from_mean(0.1, 0.05, 1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+1.12939835332744
+```
+
+- **Method:** Solves for eccentric longitude and applies a half-angle correction.
+
+### `rm_orbit_propagate_j2_secular`
+
+- **In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_propagate_j2_secular(const rm_orbit_classical *elements, double dt, double mu, double j2, double r_eq, rm_orbit_classical *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_propagate_j2_secular_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `elements` | `const rm_orbit_classical *` | struct | elliptic classical input, with the fields and limits above. Pass a pointer to a `rm_orbit_classical`. It must not be null. Fields: `p`, `e`, `i`, `raan`, `argp`, `nu`. `elements.p` is finite and positive in `L`; `elements.e` is finite and nonnegative, dimensionless; `elements.i` is finite in `[0, pi]` rad; `elements.raan`, `elements.argp`, and `elements.nu` are finite angles in rad. |
+| `dt` | `double` | t | time step in `t`; finite, with either sign or zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `j2` | `double` | 1 | dimensionless bulge coefficient; any finite value. |
+| `r_eq` | `double` | rad | central body equatorial radius in `L`; finite and greater than zero. |
+| `out` | `rm_orbit_classical *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_classical` written to `out`. Fields: `p` (L), `e` (1), `i`, `raan`, `argp`, `nu` (rad). Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_classical elements = {7000.0, 0.01, 0.9, 1.0, 2.0, 0.3};
+    rm_orbit_classical out;
+    int32_t code = rm_orbit_propagate_j2_secular(&elements, 3600.0, 398600.4418, 1.08263e-3, 6378.137, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("p: %.15g\n", out.p);
+    (void)printf("e: %.15g\n", out.e);
+    (void)printf("i: %.15g\n", out.i);
+    (void)printf("raan: %.15g\n", out.raan);
+    (void)printf("argp: %.15g\n", out.argp);
+    (void)printf("nu: %.15g\n", out.nu);
+```
+
+The printed result:
+
+```text
+p: 7000
+e: 0.01
+i: 0.9
+raan: 0.996748078339294
+argp: 2.00243784214623
+nu: -2.12546066216139
+```
+
+- **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
+
+### `rm_orbit_add`
+
+- **In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_add(const double *a, const double *b, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_add_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `a` | `const double *` | see meaning | three-part vectors in the same frame and unit; no range checks. Pass a pointer to three `double` values. It must not be null. |
+| `b` | `const double *` | see meaning | three-part vectors in the same frame and unit; no range checks. Pass a pointer to three `double` values. It must not be null. |
+| `out` | `rm_orbit_vector *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_vector` written to `out`. Fields: `v[3]`: the three parts, in the unit of the result. Three-part sum in the input unit. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double a[3] = {1.0, 2.0, 3.0};
+    const double b[3] = {4.0, 5.0, 6.0};
+    rm_orbit_vector out;
+    int32_t code = rm_orbit_add(a, b, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("v: %.15g %.15g %.15g\n", out.v[0], out.v[1], out.v[2]);
+```
+
+The printed result:
+
+```text
+v: 5 7 9
+```
+
+- **Method:** Adds matching parts.
+
+### `rm_orbit_sub`
+
+- **In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_sub(const double *a, const double *b, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_sub_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `a` | `const double *` | see meaning | three-part vectors in the same frame and unit; no range checks. Pass a pointer to three `double` values. It must not be null. |
+| `b` | `const double *` | see meaning | three-part vectors in the same frame and unit; no range checks. Pass a pointer to three `double` values. It must not be null. |
+| `out` | `rm_orbit_vector *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_vector` written to `out`. Fields: `v[3]`: the three parts, in the unit of the result. Three-part difference in the input unit. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double a[3] = {1.0, 2.0, 3.0};
+    const double b[3] = {4.0, 5.0, 6.0};
+    rm_orbit_vector out;
+    int32_t code = rm_orbit_sub(a, b, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("v: %.15g %.15g %.15g\n", out.v[0], out.v[1], out.v[2]);
+```
+
+The printed result:
+
+```text
+v: -3 -3 -3
+```
+
+- **Method:** Subtracts matching parts.
+
+### `rm_orbit_scale`
+
+- **In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_scale(double s, const double *a, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_scale_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `s` | `double` | see meaning | multiplier; any float value, with the unit needed for the calculation. |
+| `a` | `const double *` | see meaning | three-part vector; any float parts in a common unit. Pass a pointer to three `double` values. It must not be null. |
+| `out` | `rm_orbit_vector *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_vector` written to `out`. Fields: `v[3]`: the three parts, in the unit of the result. A vector whose unit is the product of the input units. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double a[3] = {1.0, 2.0, 3.0};
+    rm_orbit_vector out;
+    int32_t code = rm_orbit_scale(2.0, a, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("v: %.15g %.15g %.15g\n", out.v[0], out.v[1], out.v[2]);
+```
+
+The printed result:
+
+```text
+v: 2 4 6
+```
+
+- **Method:** Multiplies each vector part by the scalar.
+
+### `rm_orbit_dot`
+
+- **In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_dot(const double *a, const double *b, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_dot_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `a` | `const double *` | see meaning | three-part vectors in the same frame; no range checks. Pass a pointer to three `double` values. It must not be null. |
+| `b` | `const double *` | see meaning | three-part vectors in the same frame; no range checks. Pass a pointer to three `double` values. It must not be null. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. One number with the product of the input units. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double a[3] = {1.0, 2.0, 3.0};
+    const double b[3] = {4.0, 5.0, 6.0};
+    double out = 0.0;
+    int32_t code = rm_orbit_dot(a, b, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+32
+```
+
+- **Method:** Sums the three matching-part products in a fixed order.
+
+### `rm_orbit_cross`
+
+- **In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cross(const double *a, const double *b, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cross_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `a` | `const double *` | see meaning | three-part vectors in the same frame; no range checks. Pass a pointer to three `double` values. It must not be null. |
+| `b` | `const double *` | see meaning | three-part vectors in the same frame; no range checks. Pass a pointer to three `double` values. It must not be null. |
+| `out` | `rm_orbit_vector *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_vector` written to `out`. Fields: `v[3]`: the three parts, in the unit of the result. A perpendicular vector with the product of the input units. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double a[3] = {1.0, 2.0, 3.0};
+    const double b[3] = {4.0, 5.0, 6.0};
+    rm_orbit_vector out;
+    int32_t code = rm_orbit_cross(a, b, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("v: %.15g %.15g %.15g\n", out.v[0], out.v[1], out.v[2]);
+```
+
+The printed result:
+
+```text
+v: -3 6 -3
+```
+
+- **Method:** Uses the three cross-product differences in a fixed order.
+
+### `rm_orbit_norm`
+
+- **In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_norm(const double *a, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_norm_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `a` | `const double *` | see meaning | three-part vector with a common unit; no range checks. Pass a pointer to three `double` values. It must not be null. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Nonnegative vector length in the input unit for finite inputs. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double a[3] = {1.0, 2.0, 3.0};
+    double out = 0.0;
+    int32_t code = rm_orbit_norm(a, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+3.74165738677394
+```
+
+- **Method:** Scales by the largest part before calculating the square root.
+
+### `rm_orbit_classical_to_delaunay`
+
+- **In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_classical_to_delaunay(const rm_orbit_classical *elements, double mu, rm_orbit_delaunay *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_classical_to_delaunay_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `elements` | `const rm_orbit_classical *` | struct | elliptic classical input, with the fields and limits above. Pass a pointer to a `rm_orbit_classical`. It must not be null. Fields: `p`, `e`, `i`, `raan`, `argp`, `nu`. `elements.p` is finite and positive in `L`; `elements.e` is finite and nonnegative, dimensionless; `elements.i` is finite in `[0, pi]` rad; `elements.raan`, `elements.argp`, and `elements.nu` are finite angles in rad. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_delaunay *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_delaunay` written to `out`. Fields: `big_l`, `big_g`, `big_h`: action variables (L²/t); `l`, `g`, `h`: angles (rad). Delaunay actions `big_l`, `big_g`, `big_h` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_classical elements = {7000.0, 0.01, 0.9, 1.0, 2.0, 0.3};
+    rm_orbit_delaunay out;
+    int32_t code = rm_orbit_classical_to_delaunay(&elements, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("big_l: %.15g\n", out.big_l);
+    (void)printf("big_g: %.15g\n", out.big_g);
+    (void)printf("big_h: %.15g\n", out.big_h);
+    (void)printf("l: %.15g\n", out.l);
+    (void)printf("g: %.15g\n", out.g);
+    (void)printf("h: %.15g\n", out.h);
+```
+
+The printed result:
+
+```text
+big_l: 52825.0143475047
+big_g: 52822.3730307528
+big_h: 32834.9136236274
+l: 0.294131685088297
+g: 2
+h: 1
+```
+
+- **Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
+
+### `rm_orbit_delaunay_to_classical`
+
+- **In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_delaunay_to_classical(const rm_orbit_delaunay *d, double mu, rm_orbit_classical *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_delaunay_to_classical_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `d` | `const rm_orbit_delaunay *` | struct |  Pass a pointer to a `rm_orbit_delaunay`. It must not be null. Fields: `big_l`, `big_g`, `big_h`, `l`, `g`, `h`. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_classical *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_classical` written to `out`. Fields: `p` (L), `e` (1), `i`, `raan`, `argp`, `nu` (rad). Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_delaunay d = {52800.0, 52000.0, 40000.0, 0.3, 1.0, 2.0};
+    rm_orbit_classical out;
+    int32_t code = rm_orbit_delaunay_to_classical(&d, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("p: %.15g\n", out.p);
+    (void)printf("e: %.15g\n", out.e);
+    (void)printf("i: %.15g\n", out.i);
+    (void)printf("raan: %.15g\n", out.raan);
+    (void)printf("argp: %.15g\n", out.argp);
+    (void)printf("nu: %.15g\n", out.nu);
+```
+
+The printed result:
+
+```text
+p: 6783.7355819007
+e: 0.173417017306964
+i: 0.693159907576754
+raan: 2
+argp: 1
+nu: 0.428543391266074
+```
+
+- **Method:** Recovers eccentricity and inclination from action ratios, then solves Kepler's equation.
+
+### `rm_orbit_lambert_multi`
+
+- **In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_lambert_multi(const double *r1, const double *r2, double tof, double mu, int32_t direction, uint32_t revs, int32_t right_branch, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_lambert_multi_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r1` | `const double *` | L | starting position vector in `L`; three finite parts and a nonzero vector. Pass a pointer to three `double` values. It must not be null. |
+| `r2` | `const double *` | L | ending position vector in `L`; three finite parts and a nonzero vector. Pass a pointer to three `double` values. It must not be null. |
+| `tof` | `double` | t | travel time in `t`; finite and greater than zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `direction` | `int32_t` | 1 | `int32_t` code: 0 is `RM_ORBIT_DIRECTION_PROGRADE`, 1 is `RM_ORBIT_DIRECTION_RETROGRADE`; no other value |
+| `revs` | `uint32_t` | 1 | number of full revolutions; integer in `[0, 4294967295]`, dimensionless. (C type `uint32_t`) |
+| `right_branch` | `int32_t` | 1 | `int32_t` flag: nonzero selects the right branch, zero the left branch. Boolean; `true` selects the higher universal-variable solution, `false` the lower; ignored when `revs = 0`. |
+| `out` | `rm_orbit_lambert_result *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_lambert_result` written to `out`. Fields: `v1[3]`, `v2[3]`: velocities at the two ends (L/t). `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double r1[3] = {5000.0, 10000.0, 2100.0};
+    const double r2[3] = {-14600.0, 2500.0, 7000.0};
+    rm_orbit_lambert_result out;
+    int32_t code = rm_orbit_lambert_multi(r1, r2, 40000.0, 398600.4418, RM_ORBIT_DIRECTION_PROGRADE, 1u, 0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("v1: %.15g %.15g %.15g\n", out.v1[0], out.v1[1], out.v1[2]);
+    (void)printf("v2: %.15g %.15g %.15g\n", out.v2[0], out.v2[1], out.v2[2]);
+```
+
+The printed result:
+
+```text
+v1: -6.30544072057559 1.69032773762002 3.2761148637817
+v2: -3.69864967228659 -4.26434395295476 -0.255578912747337
+```
+
+- **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
+
+### `rm_orbit_lambert_min_energy`
+
+- **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_lambert_min_energy(const double *r1, const double *r2, double mu, int32_t direction, rm_orbit_pair *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_lambert_min_energy_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r1` | `const double *` | L | starting position vector in `L`; three finite parts and a nonzero vector. Pass a pointer to three `double` values. It must not be null. |
+| `r2` | `const double *` | L | ending position vector in `L`; three finite parts and a nonzero vector. Pass a pointer to three `double` values. It must not be null. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `direction` | `int32_t` | 1 | `int32_t` code: 0 is `RM_ORBIT_DIRECTION_PROGRADE`, 1 is `RM_ORBIT_DIRECTION_RETROGRADE`; no other value |
+| `out` | `rm_orbit_pair *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_pair` written to `out`. Fields: `axis`: semi-major axis of the minimum-energy path (L); `time`: its travel time (t). A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double r1[3] = {5000.0, 10000.0, 2100.0};
+    const double r2[3] = {-14600.0, 2500.0, 7000.0};
+    rm_orbit_pair out;
+    int32_t code = rm_orbit_lambert_min_energy(r1, r2, 398600.4418, RM_ORBIT_DIRECTION_PROGRADE, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("axis: %.15g\n", out.axis);
+    (void)printf("time: %.15g\n", out.time);
+```
+
+The printed result:
+
+```text
+axis: 12327.3701928107
+time: 6676.23801540482
+```
+
+- **Method:** Uses endpoint distances and chord length in the minimum-energy ellipse relation.
+
+### `rm_orbit_lambert_parabolic_time`
+
+- **In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_lambert_parabolic_time(const double *r1, const double *r2, double mu, int32_t direction, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_lambert_parabolic_time_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r1` | `const double *` | L | starting position vector in `L`; three finite parts and a nonzero vector. Pass a pointer to three `double` values. It must not be null. |
+| `r2` | `const double *` | L | ending position vector in `L`; three finite parts and a nonzero vector. Pass a pointer to three `double` values. It must not be null. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `direction` | `int32_t` | 1 | `int32_t` code: 0 is `RM_ORBIT_DIRECTION_PROGRADE`, 1 is `RM_ORBIT_DIRECTION_RETROGRADE`; no other value |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `double` written to `out`. Parabolic transfer time in `t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double r1[3] = {5000.0, 10000.0, 2100.0};
+    const double r2[3] = {-14600.0, 2500.0, 7000.0};
+    double out = 0.0;
+    int32_t code = rm_orbit_lambert_parabolic_time(r1, r2, 398600.4418, RM_ORBIT_DIRECTION_PROGRADE, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+2761.37185462691
+```
+
+- **Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
+
+## Errors
 
 Zero means success. Otherwise the code is `kind + 256 * (position + 1)` when
 an argument is identified, or `kind` alone when none is identified. Positions
@@ -159,10 +2944,9 @@ above, or `unknown` for an unrecognized kind. `rm_orbit_version()` returns the
 core version string. The returned strings have static lifetime, end in a zero
 byte, and must never be freed or modified.
 
-These status codes and kind names are stable for bindings, including .NET,
-Java, Perl and Ada. Callers can use the integer status without requesting details.
+These status codes and kind names are stable. You can use the integer status without asking for details.
 
-## Caller-owned error details
+### Error detail
 
 Every mathematical call accepts `rm_orbit_error_detail *detail` as its last
 argument. `rm_orbit_error_kind`, `rm_orbit_error_kind_name` and
@@ -205,7 +2989,7 @@ any other argument, including `out`. `out` may still equal an input struct of
 the same type. Use a separate detail struct for each call in progress: never
 share one between concurrent threads or tasks. The library stores no error state.
 
-## Output, pointers, panics and threads
+### Pointers, panics and threads
 
 A successful call writes `out` once; errors leave it untouched. The call checks
 required pointers for null, invokes the core, writes output on success, writes
@@ -224,25 +3008,89 @@ Concurrent calls are allowed: the library has no shared mutable state. Each
 call needs its own output and detail storage, or externally synchronized access;
 read-only inputs may be shared.
 
-## Example
+## Number types
 
-The complete C99 program is [capi/examples/example.c](../capi/examples/example.c).
-It uses km and s with `mu = 398600.4418`, then a normalized Lambert transfer
-with `mu = 1`. It also demonstrates a caller-owned detail struct for an invalid
-eccentricity. Build and run it using the commands above with `prog.c` replaced
-by `capi/examples/example.c`. The gate compiles it against both the static and
-shared libraries and compares each output with this block.
+`rm_orbit_<function>` uses `double` (64-bit float). `rm_orbit_<function>_f32` uses `float` (32-bit float), also in the struct fields. All numbers in one call use the same type. A `float` result has fewer correct digits than a `double` result.
 
-<!-- expected output of capi/examples/example.c -->
-```text
-true_from_mean: 1.5937661331096
-true_from_mean_f32: 1.59377
-classical_to_state r: -5818.76144880401 -1323.08041215003 2284.33956674775
-classical_to_state v: 0.533606787263951 -7.84531023708158 -2.56098622488421
-propagate r: -4042.75364585115 -5293.92412003692 295.844913975469
-propagate v: 5.03236900534016 -4.87663001958897 -3.75279597115437
-hohmann: 2.3367957823862 1.43393145091793 19178.154205709
-lambert v1: -0.509776860526508 1.2868613523315 0
-lambert v2: -1.2868613523315 0.509776860526508 0
-eccentric_from_true error: code=513 kind=1 name=invalid_input position=1 field=e
-```
+`rm_orbit_<function>` uses `double` (`f64`); `rm_orbit_<function>_f32` uses
+`float` (`f32`), including the corresponding struct fields. Arguments follow the Rust function's
+order. A `State`, `Classical` or `Equinoctial` input is a pointer to a `const`
+struct. Lambert's `r1` and `r2` point to three values each; `direction` is an
+`int32_t` code. The final arguments are `out`, then `detail`.
+All mathematical calls return an `int32_t` status; their value is written to `out`.
+The three status/version helpers described below have no `out` or `detail`.
+
+Use one length unit `L` and one time unit `t` throughout: `mu` is in `L^3/t^2`,
+velocities are in `L/t`, and angles are in radians. No units are converted.
+For example, km and s require `mu` in km³/s². Hyperbolic and parabolic mean
+anomalies are dimensionless; elliptic mean and eccentric anomalies are radians.
+Hyperbolic anomaly is dimensionless.
+
+The value structs have these fields, in declaration order. The `_f32` variants use `float` in place of `double`. Arrays have three components. All are plain C structs with no owned memory.
+
+| C type (double variant) | Fields and units |
+|---|---|
+| `rm_orbit_state` | `r[3]`: position (`L`); `v[3]`: velocity (`L/t`) |
+| `rm_orbit_classical` | `p`: semi-latus rectum (`L`); `e`: eccentricity (dimensionless); `i`, `raan`, `argp`, `nu`: inclination, node longitude, periapsis argument, true anomaly (rad) |
+| `rm_orbit_equinoctial` | `p` (`L`); `f`, `g`: eccentricity components (dimensionless); `h`, `k`: inclination components (dimensionless); `l`: true longitude (rad) |
+| `rm_orbit_lambert_result` | `v1[3]`, `v2[3]`: endpoint velocities (`L/t`) |
+| `rm_orbit_hohmann_result` | `dv1`, `dv2`: signed burns (`L/t`); `tof`: transfer time (`t`) |
+| `rm_orbit_bielliptic_result` | `dv1`, `dv2`, `dv3`: signed burns (`L/t`); `tof`: total transfer time (`t`) |
+| `rm_orbit_j2_rates_result` | `raan_dot`, `argp_dot`, `mean_anomaly_dot`: secular angular rates (rad/t), including mean motion in the last field |
+
+`out` may equal an input struct of the same type, for example propagating a
+state in place. Inputs are copied before the output write.
+
+### Direction codes
+
+| Direction constant | `int32_t` value |
+|---|---|
+| `RM_ORBIT_DIRECTION_PROGRADE` | 0 |
+| `RM_ORBIT_DIRECTION_RETROGRADE` | 1 |
+
+Any other direction value gives `invalid_input` for the `direction` argument.
+
+## Accuracy
+
+The Rust core was compared with a reference calculation that uses 60 decimal digits (the mpmath package). It was also compared with numpy and scipy values in 64-bit floats for part of the functions, and with round trips and conservation laws. The report covers 2,791 `double` rows and 2,776 `float` rows. The largest error is 49.92 times `eps * scale` for `double` and 4.562 times `eps * scale` for `float`. Here `eps` is the smallest float step and `scale` is the size of the answer. The limit of each row is set per function. It is not one accuracy promise for all inputs.
+
+The C library adds no error. Each successful C result has the same bits as the Rust result. See [the validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json).
+
+## Release notes
+
+The C library is in this repository only. It has no package release yet. The notes below show what a C user can see, newest first.
+
+### Unreleased
+
+- Read this page for each C function: plain words, call, inputs, result, errors, an example and the method. The [plain-language function guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/functions.md) has the same words.
+
+### Rust 0.1.1 — 2026-12-08
+
+- The core crate is on crates.io as `ricemath-orbit`. The C library calls this core, so its results follow it.
+
+### Rust 0.1.0 — 2026-12-08
+
+- The core calculates positions on circular, oval and open paths, predicts a later position and velocity, converts between state and orbit elements, solves Lambert transfers, plans Hohmann and bi-elliptic transfers and plane changes, and estimates J2 effects. The C library gives all of these in both float sizes.
+
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a problem on [the issues page](https://github.com/ricemath/ricemath-orbit/issues).
+
+## Technical notes
+
+This section is for people who maintain the C library.
+
+- `capi/` is a thin layer over the Rust crate. Unsafe code is only at its C boundary. The core crate forbids unsafe code.
+- Generate the header from the Rust C declarations with `python3 -I tools/gen_capi.py`. The gate checks that the committed header equals the generated header.
+- The status codes and kind names are stable for bindings, including .NET, Java, Perl and Ada.
+- The gate builds the C smoke test, compiles `capi/examples/example.c` against both libraries, and runs `capi/tests/doc_examples.rs`. That test compiles and runs each C block of this page and compares its output with the block after it.
+- Tests in `capi/tests/` compare every exported function with the core on all test rows and on invalid inputs.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

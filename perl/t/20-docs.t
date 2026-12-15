@@ -13,6 +13,7 @@ use lib "$Bin/../lib";
 # Load at runtime so perl -c also works without the optional test dependency.
 require Test2::V0;
 Test2::V0->import();
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 my $dist   = abs_path( File::Spec->catdir( $Bin, '..' ) );
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
@@ -30,7 +31,7 @@ my $text       = slurp($doc);
 my $marker     = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $text =~ /\Q$marker\E\n```text\n(.*?)```/xms;
 ok( defined $expected, 'document has the expected-output block after the marker' );
-my ($shown) = $text =~ /^\#\#\ Example\n.*?\n```perl\n(.*?)```/xms;
+my ($shown) = $text =~ /^\#\#\ Quick\ start\n.*?\n```perl\n(.*?)```/xms;
 ok( defined $shown, 'document has a perl block' );
 
 # Given unavailable bindings, when syntax is checked, then no runtime dependency loads.

@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readme = readFileSync(join(root, 'wasm', 'js', 'README.md'), 'utf8');
 const lines = readme.split('\n');
-const sections = ['# @ricemath/orbit', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const sections = ['# @ricemath/orbit, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 /** Find the built module: the packaged file, the gate copy or the cargo output; else build it. */
 function wasmPath() {
@@ -36,6 +36,7 @@ test('every link starts with https:// and no line names ricemath-orbit-rust', ()
   lines.forEach((line, index) => {
     assert.equal(line.includes('ricemath-orbit-rust'), false, `line ${index + 1} names ricemath-orbit-rust: ${line}`);
     for (const [, target] of line.matchAll(/\]\(([^)]*)\)/g)) {
+      if (target.startsWith('#')) continue;
       assert.match(target, /^https:\/\//, `line ${index + 1}: link ${target} does not start with https://`);
     }
     for (const [url] of line.matchAll(/\b[a-z]+:\/\/\S+/g)) {
@@ -45,13 +46,15 @@ test('every link starts with https:// and no line names ricemath-orbit-rust', ()
 });
 
 test('the first Node example prints the output of its comments', () => {
-  const start = lines.indexOf('## Example (Node)');
+  const start = lines.indexOf('### Node');
   const open = lines.findIndex((line, i) => i > start && line === '```js');
   const close = lines.findIndex((line, i) => i > open && line === '```');
-  assert.ok(start >= 0 && open > start && close > open, 'a js block follows ## Example (Node)');
+  const outOpen = lines.findIndex((line, i) => i > close && line === '```text');
+  const outClose = lines.findIndex((line, i) => i > outOpen && line === '```');
+  assert.ok(start >= 0 && open > start && close > open && outOpen > close && outClose > outOpen,
+    'a js block and a text block follow ### Node');
   const code = lines.slice(open + 1, close);
-  const expected = code.flatMap(line => (line.match(/\/\/ prints: (.*)$/) ?? []).slice(1));
-  assert.ok(expected.length >= 3, 'the example has at least three expected outputs');
+  const expected = lines.slice(outOpen + 1, outClose);
   const dir = mkdtempSync(join(tmpdir(), 'orbit-readme-'));
   try {
     copyFileSync(join(root, 'wasm', 'js', 'orbit.js'), join(dir, 'orbit.js'));

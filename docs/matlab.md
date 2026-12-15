@@ -1,14 +1,29 @@
-# MATLAB and Octave functions
+# ricemath.orbit, for MATLAB and Octave
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
 
-Not published, including on File Exchange. `ricemath.orbit` calls the Rust core through
-the C library and one stateless MEX gateway. Rebuild the Octave package's prebuilt gateway
-for a different operating system, architecture or incompatible Octave ABI.
+This library helps you calculate how a satellite moves around a planet.
+It can tell you where the satellite will be after a given time.
+It can also help you plan a change from one path to another.
+Engineers, scientists, and students can use it in their programs.
+For example, you can estimate where a satellite will be ten minutes after a measured position and speed.
+Most calculations use gravity from one central body and ignore air resistance.
+Some calculations also estimate the slow effect of a planet's bulge.
 
-## Build with Octave
+## Install
 
-With Octave 8 or later, `mkoctfile`, Cargo and Python 3, run the gate's Linux commands from the repository root:
+This interface is in this repository only. It is not on File Exchange and not in any package registry.
+You build it from a checkout of the repository. You need Cargo (the Rust build tool) and a C compiler.
+
+- **Supported versions:** Octave 8 or later, or MATLAB with the R2018a C MEX interface (`-R2018a`).
+- **Supported platforms:** the build steps below are the ones that the repository checks on Linux.
+  For another operating system or processor, change the system link libraries in the build command.
+  Build the Octave package again for each operating system, processor and incompatible Octave version.
+- **Import line:** MATLAB and Octave need no import. Add the folders to the path, then call `ricemath.orbit.<function>`.
+
+### Build and use with Octave
+
+With Octave 8 or later, `mkoctfile`, Cargo and Python 3, run these Linux commands from the repository root:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-orbit-capi
@@ -40,7 +55,7 @@ It includes `matlab/src`, generated namespace, MEX binary, DESCRIPTION, INDEX fr
 and both licenses. Version must match Cargo.toml; no network or checkout writes are needed. Installation uses
 Octave's normal prefix; `test_pkg.m` uses a temporary prefix/list in a separate process and cleans up with `onCleanup`.
 
-## Build with MATLAB
+### Build and use with MATLAB
 
 After building the static library, configure MATLAB's C compiler and run on Linux:
 
@@ -53,129 +68,21 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-Adjust system link libraries for other platforms. The gate has no MATLAB license;
-MATLAB `checkcode` is an owner step (D54). MATLAB uses `addpath`; `build_pkg` and `pkg` need Octave.
+Adjust system link libraries for other platforms. The repository checks run without a MATLAB licence;
+MATLAB uses `addpath`; `build_pkg` and `pkg` need Octave.
 
-## API
+### What differs between MATLAB and Octave
 
-The table gives double C exports, MATLAB calls in C argument order, and results.
-Any `single` input or input field selects `_f32` for the whole call; otherwise double
-is used. Inputs are real, full `double` or `single` arrays. Integer selectors require
-exact values: `direction` is 0 (prograde) or 1 (retrograde), `revs` is in uint32 range,
-and `right_branch` is an int32 selector.
+- MATLAB uses `mex` and `addpath` only. The commands `build_pkg` and `pkg` need Octave.
+- Octave can also install a binary package. MATLAB cannot.
+- The repository checks run in Octave. They do not run in MATLAB, which needs a licence.
+- The calls, the results and the error identifiers are the same in both.
 
-Scalar channels broadcast over singleton dimensions; vectors have leading size 3
-(`3-by-...`) and broadcast trailing dimensions. Input structs are scalar, with array
-fields; result structs hold arrays in the same layout. Numeric results include empty
-arrays for empty broadcasts. Use consistent length/time units and radians as in
-[the C API](c-api.md); units are not converted.
+## Quick start
 
-Input fields: state `r`, `v` (three components each); classical `p`, `e`, `i`, `raan`,
-`argp`, `nu`; equinoctial `p`, `f`, `g`, `h`, `k`, `l`; Delaunay `big_l`, `big_g`,
-`big_h`, `l`, `g`, `h`. Result vector fields have three components; others are scalars.
-
-| C export (double) | MATLAB call and arguments | Result fields |
-|---|---|---|
-| `rm_orbit_true_from_eccentric` | `ricemath.orbit.true_from_eccentric(eccentric_anomaly, e)` | numeric array |
-| `rm_orbit_eccentric_from_true` | `ricemath.orbit.eccentric_from_true(true_anomaly, e)` | numeric array |
-| `rm_orbit_mean_from_eccentric` | `ricemath.orbit.mean_from_eccentric(eccentric_anomaly, e)` | numeric array |
-| `rm_orbit_true_from_hyperbolic` | `ricemath.orbit.true_from_hyperbolic(hyperbolic_anomaly, e)` | numeric array |
-| `rm_orbit_hyperbolic_from_true` | `ricemath.orbit.hyperbolic_from_true(true_anomaly, e)` | numeric array |
-| `rm_orbit_mean_from_hyperbolic` | `ricemath.orbit.mean_from_hyperbolic(hyperbolic_anomaly, e)` | numeric array |
-| `rm_orbit_eccentric_from_mean` | `ricemath.orbit.eccentric_from_mean(mean_anomaly, e)` | numeric array |
-| `rm_orbit_hyperbolic_from_mean` | `ricemath.orbit.hyperbolic_from_mean(mean_anomaly, e)` | numeric array |
-| `rm_orbit_true_from_parabolic_mean` | `ricemath.orbit.true_from_parabolic_mean(mean_anomaly)` | numeric array |
-| `rm_orbit_parabolic_mean_from_true` | `ricemath.orbit.parabolic_mean_from_true(true_anomaly)` | numeric array |
-| `rm_orbit_true_from_mean` | `ricemath.orbit.true_from_mean(mean_anomaly, e)` | numeric array |
-| `rm_orbit_stumpff_c2` | `ricemath.orbit.stumpff_c2(psi)` | numeric array |
-| `rm_orbit_stumpff_c3` | `ricemath.orbit.stumpff_c3(psi)` | numeric array |
-| `rm_orbit_classical_to_state` | `ricemath.orbit.classical_to_state(elements, mu)` | `r` (3), `v` (3) |
-| `rm_orbit_state_to_classical` | `ricemath.orbit.state_to_classical(state, mu)` | `p`, `e`, `i`, `raan`, `argp`, `nu` |
-| `rm_orbit_equinoctial_to_state` | `ricemath.orbit.equinoctial_to_state(elements, mu)` | `r` (3), `v` (3) |
-| `rm_orbit_state_to_equinoctial` | `ricemath.orbit.state_to_equinoctial(state, mu)` | `p`, `f`, `g`, `h`, `k`, `l` |
-| `rm_orbit_classical_to_equinoctial` | `ricemath.orbit.classical_to_equinoctial(elements)` | `p`, `f`, `g`, `h`, `k`, `l` |
-| `rm_orbit_equinoctial_to_classical` | `ricemath.orbit.equinoctial_to_classical(elements)` | `p`, `e`, `i`, `raan`, `argp`, `nu` |
-| `rm_orbit_propagate` | `ricemath.orbit.propagate(state, dt, mu)` | `r` (3), `v` (3) |
-| `rm_orbit_j2_rates` | `ricemath.orbit.j2_rates(a, e, i, mu, j2, r_eq)` | `raan_dot`, `argp_dot`, `mean_anomaly_dot` |
-| `rm_orbit_hohmann` | `ricemath.orbit.hohmann(r1, r2, mu)` | `dv1`, `dv2`, `tof` |
-| `rm_orbit_bielliptic` | `ricemath.orbit.bielliptic(r1, rb, r2, mu)` | `dv1`, `dv2`, `dv3`, `tof` |
-| `rm_orbit_plane_change` | `ricemath.orbit.plane_change(v, angle)` | numeric array |
-| `rm_orbit_combined_plane_change` | `ricemath.orbit.combined_plane_change(v1, v2, angle)` | numeric array |
-| `rm_orbit_universal_anomaly` | `ricemath.orbit.universal_anomaly(r0, rv0, alpha, dt, mu)` | numeric array |
-| `rm_orbit_sun_synchronous_inclination` | `ricemath.orbit.sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq)` | numeric array |
-| `rm_orbit_nodal_period` | `ricemath.orbit.nodal_period(a, e, i, mu, j2, r_eq)` | numeric array |
-| `rm_orbit_apsidal_period` | `ricemath.orbit.apsidal_period(a, e, i, mu, j2, r_eq)` | numeric array |
-| `rm_orbit_sun_synchronous_semi_major_axis` | `ricemath.orbit.sun_synchronous_semi_major_axis(e, i, raan_dot, mu, j2, r_eq)` | numeric array |
-| `rm_orbit_time_of_flight` | `ricemath.orbit.time_of_flight(p, e, nu1, nu2, mu)` | numeric array |
-| `rm_orbit_true_at_time` | `ricemath.orbit.true_at_time(p, e, nu0, dt, mu)` | numeric array |
-| `rm_orbit_departure_delta_v` | `ricemath.orbit.departure_delta_v(r, v_inf, mu)` | numeric array |
-| `rm_orbit_rendezvous_phase_angle` | `ricemath.orbit.rendezvous_phase_angle(r1, r2, mu)` | numeric array |
-| `rm_orbit_phasing` | `ricemath.orbit.phasing(r, phase, revs, mu)` | `dv1`, `dv2`, `tof` |
-| `rm_orbit_flight_path_angle` | `ricemath.orbit.flight_path_angle(e, nu)` | numeric array |
-| `rm_orbit_radius_at_true` | `ricemath.orbit.radius_at_true(p, e, nu)` | numeric array |
-| `rm_orbit_speed_at_true` | `ricemath.orbit.speed_at_true(p, e, nu, mu)` | numeric array |
-| `rm_orbit_true_at_radius` | `ricemath.orbit.true_at_radius(p, e, r)` | numeric array |
-| `rm_orbit_mean_longitude_from_true` | `ricemath.orbit.mean_longitude_from_true(f, g, true_longitude)` | numeric array |
-| `rm_orbit_eccentric_longitude_from_mean` | `ricemath.orbit.eccentric_longitude_from_mean(f, g, mean_longitude)` | numeric array |
-| `rm_orbit_true_longitude_from_mean` | `ricemath.orbit.true_longitude_from_mean(f, g, mean_longitude)` | numeric array |
-| `rm_orbit_propagate_j2_secular` | `ricemath.orbit.propagate_j2_secular(elements, dt, mu, j2, r_eq)` | `p`, `e`, `i`, `raan`, `argp`, `nu` |
-| `rm_orbit_add` | `ricemath.orbit.add(a, b)` | `v` (3) |
-| `rm_orbit_sub` | `ricemath.orbit.sub(a, b)` | `v` (3) |
-| `rm_orbit_scale` | `ricemath.orbit.scale(s, a)` | `v` (3) |
-| `rm_orbit_dot` | `ricemath.orbit.dot(a, b)` | numeric array |
-| `rm_orbit_cross` | `ricemath.orbit.cross(a, b)` | `v` (3) |
-| `rm_orbit_norm` | `ricemath.orbit.norm(a)` | numeric array |
-| `rm_orbit_classical_to_delaunay` | `ricemath.orbit.classical_to_delaunay(elements, mu)` | `big_l`, `big_g`, `big_h`, `l`, `g`, `h` |
-| `rm_orbit_delaunay_to_classical` | `ricemath.orbit.delaunay_to_classical(d, mu)` | `p`, `e`, `i`, `raan`, `argp`, `nu` |
-| `rm_orbit_lambert_multi` | `ricemath.orbit.lambert_multi(r1, r2, tof, mu, direction, revs, right_branch)` | `v1` (3), `v2` (3) |
-| `rm_orbit_lambert_min_energy` | `ricemath.orbit.lambert_min_energy(r1, r2, mu, direction)` | `axis`, `time` |
-| `rm_orbit_lambert_parabolic_time` | `ricemath.orbit.lambert_parabolic_time(r1, r2, mu, direction)` | numeric array |
-| `rm_orbit_lambert` | `ricemath.orbit.lambert(r1, r2, tof, mu, direction)` | `v1` (3), `v2` (3) |
-| `rm_orbit_version` | `ricemath.orbit.version()` | version character string |
-
-C's `rm_orbit_error_kind` and `rm_orbit_error_kind_name` use the error record below
-instead of wrappers. `ricemath_orbit_mex('functions')` lists bound function names.
-
-`value = ricemath.orbit.<name>(...)` throws on a core error. With `[value, err] = ricemath.orbit.<name>(...)`,
-success returns `err = []`; a core error returns `value = []` and a copied detail struct. Failed broadcasts
-return no partial result. Gateway argument/shape/type errors always throw, including with two outputs.
-
-Error fields are `code`, `status`, `kind_name`, `field`, `reason`, `set`, `message`.
-`expected`, `found`, `index`, `expected_value`, `found_value` appear only when their
-C detail flags are set. Kind is `mod(err.status, 256)`; a named argument's zero-based
-C position is `floor(err.status / 256) - 1`. Identifiers follow `kind_name`:
-`ricemath:orbit:invalid_input`, `ricemath:orbit:no_value`, `ricemath:orbit:no_convergence`,
-`ricemath:orbit:null_pointer`, `ricemath:orbit:panic`, `ricemath:orbit:unknown_error`.
-Messages use Rust Display wording; later calls cannot change an earlier error record.
-
-## Bits
-
-The gateway preserves C library and Rust core result bits, status and detail fields, with no mathematical implementation.
-Single inputs select single precision for the whole call. `test_replay.m` compares every native fixture result in both
-precisions, including errors, by bits. This contract covers numerical channels, not printed decimal representations.
-
-## Lint and tests
-
-Run `nice -n 10 tools/gate.sh`; success ends with `GATE GREEN`. It checks generated files with
-`python3 -I tools/matlab/gen_mex.py --check`, runs miss_hit `mh_style`, `mh_lint`, `mh_metric --ci` on `matlab/`,
-and lints the C gateway with GCC, clang-tidy and cppcheck when available. Exceptions use only
-`% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>", "<reason>");`.
-
-The gate builds the gateway and native replay data, then runs every
-`matlab/tests/test_*.m` through `matlab/tests/run_tests.m`. To repeat that step:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-orbit-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_ORBIT_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-```
-
-`test_docs.m` checks example source, output and every `--list` function, and proves a
-changed output line fails with its line number. `test_pkg.m` builds, installs, loads and
-removes the binary package in temporary directories. Octave tests run in under one minute.
-
-## Example
-
-With the checkout paths above, run `eval(fileread('matlab/examples/example.m'))` (normalized units, `%.12g`).
+Run this program from the repository root, after the build and the `addpath` line above.
+It prints a true anomaly (an angle that shows where a body is on its path), a single-precision result,
+a transfer between two circular paths, a propagated state and one error.
 
 ```matlab
 % Example calls with normalized length and time units; angles are radians.
@@ -203,3 +110,2254 @@ propagate r: 0.540302305868 0.841470984808 0
 propagate v: -0.841470984808 0.540302305868 0
 eccentric_from_true error: 513 invalid_input e
 ```
+
+This second program shows how to catch an error. It gives an eccentricity of 1, which is not valid for an oval path.
+
+```matlab
+try
+    ricemath.orbit.true_from_eccentric(0, 1);
+catch err
+    fprintf('%s\n%s\n', err.identifier, err.message);
+end
+```
+
+<!-- example output -->
+```text
+ricemath:orbit:invalid_input
+invalid input e: must be finite, at least 0 and less than 1
+```
+
+## Words to know
+
+- **Orbit:** the path of one body under the pull of another body.
+- **Two-body model:** a calculation that includes the gravity between two bodies only.
+- **Central body:** the planet, star, or other body that supplies the gravity in the calculation.
+- **Frame:** the coordinate axes from which you measure position and motion.
+- **Inertial frame:** a frame whose axes do not turn with the central body.
+- **Vector:** three numbers that give an amount and a direction along the frame's axes.
+- **Position:** the vector from the centre of the central body to the moving body.
+- **Velocity:** the vector that gives speed and direction of motion.
+- **State:** a position vector `r` and a velocity vector `v` in the same inertial frame.
+- **Radius:** the distance from the centre of the central body.
+- **Radian (rad):** an angle unit in which one full turn is `2 pi`.
+- **Pi:** the circle constant, about 3.14159.
+- **Dimensionless:** a number with no physical unit.
+- **Finite:** a number that is neither infinite nor the special value `NaN` (not a number).
+- **Float:** a computer number with limited precision, here Rust `f32` or `f64`.
+- **Overflow:** a calculation whose size exceeds what the selected number type can hold.
+- **Conic:** a circle, ellipse, parabola, or hyperbola that can describe a two-body path.
+- **Ellipse:** a closed, oval path, which includes a circle as a special case.
+- **Parabola:** the open path at the boundary between a bound orbit and escape.
+- **Hyperbola:** an open escape or approach path with more energy than a parabola.
+- **Eccentricity (`e`):** the shape number, with `0` for a circle, less than `1` for an ellipse, `1` for a parabola, and greater than `1` for a hyperbola.
+- **Periapsis:** the point on a path nearest the central body.
+- **Apoapsis:** the point on a closed path farthest from the central body.
+- **Asymptote:** a limiting direction that an open path approaches but does not reach at a finite distance.
+- **True anomaly (`nu`):** the angle from periapsis to the body's position in the orbit plane.
+- **Eccentric anomaly (`E`):** an angle on a helper circle used to locate a point on an ellipse.
+- **Hyperbolic anomaly (`H`):** a dimensionless coordinate used to locate a point on a hyperbola.
+- **Mean anomaly (`M`):** a coordinate that advances at a constant rate with time in two-body motion.
+- **Parabolic mean anomaly:** Barker's dimensionless time coordinate for a parabola.
+- **Kepler's equation:** the relation between mean anomaly and eccentric or hyperbolic anomaly.
+- **Barker's equation:** the relation between parabolic mean anomaly and true anomaly.
+- **Mean motion:** the constant rate of the mean anomaly in two-body motion.
+- **Semi-major axis (`a`):** half the longest width of an ellipse.
+- **Semi-latus rectum (`p`):** an orbit size measured as the radius at a right angle from periapsis.
+- **Inclination (`i`):** the tilt of the orbit plane from the reference plane.
+- **Ascending node:** the point where the body crosses the reference plane toward positive `z`.
+- **Node longitude (`raan`):** the angle in the reference plane from positive `x` to the ascending node.
+- **Periapsis argument (`argp`):** the angle in the orbit plane from the ascending node to periapsis.
+- **Classical elements:** the six orbit coordinates `p`, `e`, `i`, `raan`, `argp`, and `nu`.
+- **Modified equinoctial elements:** the six orbit coordinates `p`, `f`, `g`, `h`, `k`, and `l`, which work smoothly for circular or untilted orbits.
+- **True longitude (`l`):** the sum of node longitude, periapsis argument, and true anomaly.
+- **Mean longitude:** the sum of node longitude, periapsis argument, and mean anomaly.
+- **Eccentric longitude:** the sum of node longitude, periapsis argument, and eccentric anomaly.
+- **Delaunay coordinates:** three orbit size and tilt coordinates called actions, plus three angles, for an ellipse.
+- **Gravitational parameter (`mu`):** the gravity strength used for the central body in the two-body model.
+- **Angular momentum:** the vector that describes the size and direction of orbital motion about the centre.
+- **Universal anomaly (`chi`):** a helper coordinate that lets one time calculation handle every conic.
+- **Stumpff functions:** two helper functions, `c2` and `c3`, used in universal-anomaly calculations.
+- **Propagation:** calculation of a later or earlier state from a known state.
+- **Lambert transfer:** a path between two positions with a specified travel time.
+- **Prograde / retrograde:** Lambert motion with respectively nonnegative / nonpositive `z` angular momentum.
+- **Revolution:** one full trip around the central body.
+- **Burn:** a short engine action treated as an instant change in velocity.
+- **Delta-v:** the change in velocity needed for a burn.
+- **Hohmann transfer:** a two-burn path between two circular orbits in the same plane.
+- **Bi-elliptic transfer:** a three-burn path through two ellipses and an intermediate high point.
+- **Phasing:** a temporary change of orbit period to change where a body meets another body.
+- **J2:** a dimensionless gravity coefficient that describes the main effect of the central body's bulge.
+- **Secular rate:** an average change per unit time, without the changes within each orbit.
+- **Sun-synchronous orbit:** an orbit whose plane turns at a rate chosen to follow the Sun's apparent motion.
+- **Singularity:** a case where a chosen set of coordinates cannot describe a unique orientation.
+- **Newton steps:** repeated corrections used to solve an equation, with bounds here to keep the search safe.
+- **Bisection:** a search that repeatedly divides an interval to keep the part that contains the answer.
+- **Series:** a sum of terms used to calculate a function near a point.
+- **Dot product:** multiplication of matching vector parts followed by their sum.
+- **Cross product:** a vector product that is perpendicular to both input vectors.
+- **Hyperbolic sine, cosine, and tangent:** mathematical functions used for open paths, with inverse functions that recover their arguments.
+- **Natural logarithm:** the inverse of the exponential function with base about 2.71828.
+
+- **Coordinate:** a number that describes a location, direction, or path property.
+- **Reference plane:** the plane from which orbit tilt and crossing angles are measured.
+- **Equatorial:** in the central body's equator plane, here the reference plane.
+- **Mean elements:** orbit coordinates that describe average motion rather than changes within an orbit.
+- **Energy:** a measure of motion and gravity that helps distinguish a bound path from escape.
+- **Lagrange coefficients:** helper numbers that combine the initial position and velocity into a later state.
+- **Trigonometric functions:** functions such as sine and cosine that connect angles to direction components.
+- **Hypotenuse:** the longest side of a right triangle, calculated here from its two perpendicular sides.
+- **Quadrant:** one of four parts of a plane separated by its two axes.
+- **Scalar:** a single number rather than a vector.
+- **Boolean:** a value that is either `true` or `false`.
+- **Denominator:** the number below the division line in a fraction.
+- **Reciprocal:** one divided by a number.
+- **Pole:** an input location where a mathematical function grows without bound.
+
+## Functions
+
+All functions are in the package `ricemath.orbit`. Use the same length and time units in one call.
+Angles are in radians. The library does not change units.
+Scalar inputs broadcast over singleton dimensions. A vector has 3 rows (`3-by-N`).
+Select a function in the index to go to its section.
+
+| Function | Call | Result |
+|---|---|---|
+| [`true_from_eccentric`](#true_from_eccentric) | `ricemath.orbit.true_from_eccentric(eccentric_anomaly, e)` | numeric array |
+| [`eccentric_from_true`](#eccentric_from_true) | `ricemath.orbit.eccentric_from_true(true_anomaly, e)` | numeric array |
+| [`mean_from_eccentric`](#mean_from_eccentric) | `ricemath.orbit.mean_from_eccentric(eccentric_anomaly, e)` | numeric array |
+| [`true_from_hyperbolic`](#true_from_hyperbolic) | `ricemath.orbit.true_from_hyperbolic(hyperbolic_anomaly, e)` | numeric array |
+| [`hyperbolic_from_true`](#hyperbolic_from_true) | `ricemath.orbit.hyperbolic_from_true(true_anomaly, e)` | numeric array |
+| [`mean_from_hyperbolic`](#mean_from_hyperbolic) | `ricemath.orbit.mean_from_hyperbolic(hyperbolic_anomaly, e)` | numeric array |
+| [`eccentric_from_mean`](#eccentric_from_mean) | `ricemath.orbit.eccentric_from_mean(mean_anomaly, e)` | numeric array |
+| [`hyperbolic_from_mean`](#hyperbolic_from_mean) | `ricemath.orbit.hyperbolic_from_mean(mean_anomaly, e)` | numeric array |
+| [`true_from_parabolic_mean`](#true_from_parabolic_mean) | `ricemath.orbit.true_from_parabolic_mean(mean_anomaly)` | numeric array |
+| [`parabolic_mean_from_true`](#parabolic_mean_from_true) | `ricemath.orbit.parabolic_mean_from_true(true_anomaly)` | numeric array |
+| [`true_from_mean`](#true_from_mean) | `ricemath.orbit.true_from_mean(mean_anomaly, e)` | numeric array |
+| [`stumpff_c2`](#stumpff_c2) | `ricemath.orbit.stumpff_c2(psi)` | numeric array |
+| [`stumpff_c3`](#stumpff_c3) | `ricemath.orbit.stumpff_c3(psi)` | numeric array |
+| [`classical_to_state`](#classical_to_state) | `ricemath.orbit.classical_to_state(elements, mu)` | `r`, `v` |
+| [`state_to_classical`](#state_to_classical) | `ricemath.orbit.state_to_classical(state, mu)` | `p`, `e`, `i`, `raan`, `argp`, `nu` |
+| [`equinoctial_to_state`](#equinoctial_to_state) | `ricemath.orbit.equinoctial_to_state(elements, mu)` | `r`, `v` |
+| [`state_to_equinoctial`](#state_to_equinoctial) | `ricemath.orbit.state_to_equinoctial(state, mu)` | `p`, `f`, `g`, `h`, `k`, `l` |
+| [`classical_to_equinoctial`](#classical_to_equinoctial) | `ricemath.orbit.classical_to_equinoctial(elements)` | `p`, `f`, `g`, `h`, `k`, `l` |
+| [`equinoctial_to_classical`](#equinoctial_to_classical) | `ricemath.orbit.equinoctial_to_classical(elements)` | `p`, `e`, `i`, `raan`, `argp`, `nu` |
+| [`propagate`](#propagate) | `ricemath.orbit.propagate(state, dt, mu)` | `r`, `v` |
+| [`j2_rates`](#j2_rates) | `ricemath.orbit.j2_rates(a, e, i, mu, j2, r_eq)` | `raan_dot`, `argp_dot`, `mean_anomaly_dot` |
+| [`hohmann`](#hohmann) | `ricemath.orbit.hohmann(r1, r2, mu)` | `dv1`, `dv2`, `tof` |
+| [`bielliptic`](#bielliptic) | `ricemath.orbit.bielliptic(r1, rb, r2, mu)` | `dv1`, `dv2`, `dv3`, `tof` |
+| [`plane_change`](#plane_change) | `ricemath.orbit.plane_change(v, angle)` | numeric array |
+| [`combined_plane_change`](#combined_plane_change) | `ricemath.orbit.combined_plane_change(v1, v2, angle)` | numeric array |
+| [`universal_anomaly`](#universal_anomaly) | `ricemath.orbit.universal_anomaly(r0, rv0, alpha, dt, mu)` | numeric array |
+| [`sun_synchronous_inclination`](#sun_synchronous_inclination) | `ricemath.orbit.sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq)` | numeric array |
+| [`nodal_period`](#nodal_period) | `ricemath.orbit.nodal_period(a, e, i, mu, j2, r_eq)` | numeric array |
+| [`apsidal_period`](#apsidal_period) | `ricemath.orbit.apsidal_period(a, e, i, mu, j2, r_eq)` | numeric array |
+| [`sun_synchronous_semi_major_axis`](#sun_synchronous_semi_major_axis) | `ricemath.orbit.sun_synchronous_semi_major_axis(e, i, raan_dot, mu, j2, r_eq)` | numeric array |
+| [`time_of_flight`](#time_of_flight) | `ricemath.orbit.time_of_flight(p, e, nu1, nu2, mu)` | numeric array |
+| [`true_at_time`](#true_at_time) | `ricemath.orbit.true_at_time(p, e, nu0, dt, mu)` | numeric array |
+| [`departure_delta_v`](#departure_delta_v) | `ricemath.orbit.departure_delta_v(r, v_inf, mu)` | numeric array |
+| [`rendezvous_phase_angle`](#rendezvous_phase_angle) | `ricemath.orbit.rendezvous_phase_angle(r1, r2, mu)` | numeric array |
+| [`phasing`](#phasing) | `ricemath.orbit.phasing(r, phase, revs, mu)` | `dv1`, `dv2`, `tof` |
+| [`flight_path_angle`](#flight_path_angle) | `ricemath.orbit.flight_path_angle(e, nu)` | numeric array |
+| [`radius_at_true`](#radius_at_true) | `ricemath.orbit.radius_at_true(p, e, nu)` | numeric array |
+| [`speed_at_true`](#speed_at_true) | `ricemath.orbit.speed_at_true(p, e, nu, mu)` | numeric array |
+| [`true_at_radius`](#true_at_radius) | `ricemath.orbit.true_at_radius(p, e, r)` | numeric array |
+| [`mean_longitude_from_true`](#mean_longitude_from_true) | `ricemath.orbit.mean_longitude_from_true(f, g, true_longitude)` | numeric array |
+| [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean) | `ricemath.orbit.eccentric_longitude_from_mean(f, g, mean_longitude)` | numeric array |
+| [`true_longitude_from_mean`](#true_longitude_from_mean) | `ricemath.orbit.true_longitude_from_mean(f, g, mean_longitude)` | numeric array |
+| [`propagate_j2_secular`](#propagate_j2_secular) | `ricemath.orbit.propagate_j2_secular(elements, dt, mu, j2, r_eq)` | `p`, `e`, `i`, `raan`, `argp`, `nu` |
+| [`add`](#add) | `ricemath.orbit.add(a, b)` | `v` |
+| [`sub`](#sub) | `ricemath.orbit.sub(a, b)` | `v` |
+| [`scale`](#scale) | `ricemath.orbit.scale(s, a)` | `v` |
+| [`dot`](#dot) | `ricemath.orbit.dot(a, b)` | numeric array |
+| [`cross`](#cross) | `ricemath.orbit.cross(a, b)` | `v` |
+| [`norm`](#norm) | `ricemath.orbit.norm(a)` | numeric array |
+| [`classical_to_delaunay`](#classical_to_delaunay) | `ricemath.orbit.classical_to_delaunay(elements, mu)` | `big_l`, `big_g`, `big_h`, `l`, `g`, `h` |
+| [`delaunay_to_classical`](#delaunay_to_classical) | `ricemath.orbit.delaunay_to_classical(d, mu)` | `p`, `e`, `i`, `raan`, `argp`, `nu` |
+| [`lambert_multi`](#lambert_multi) | `ricemath.orbit.lambert_multi(r1, r2, tof, mu, direction, revs, right_branch)` | `v1`, `v2` |
+| [`lambert_min_energy`](#lambert_min_energy) | `ricemath.orbit.lambert_min_energy(r1, r2, mu, direction)` | `axis`, `time` |
+| [`lambert_parabolic_time`](#lambert_parabolic_time) | `ricemath.orbit.lambert_parabolic_time(r1, r2, mu, direction)` | numeric array |
+| [`lambert`](#lambert) | `ricemath.orbit.lambert(r1, r2, tof, mu, direction)` | `v1`, `v2` |
+
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
+
+### `version`
+
+- **Call:** `ricemath.orbit.version()`.
+
+- **Result:** character vector with the version of the library, for example `0.1.2`.
+
+- **Errors:** none.
+
+### `true_from_eccentric`
+
+- **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+
+- **Call:** `result = ricemath.orbit.true_from_eccentric(eccentric_anomaly, e)`, or `[result, err] = ricemath.orbit.true_from_eccentric(eccentric_anomaly, e)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentric_anomaly` | real array | rad | eccentric anomaly in rad | any finite value. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite in `[0, 1)`. |
+
+- **Result:** real array, same size as the broadcast inputs. True anomaly in rad, with full turns retained. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.true_from_eccentric(1, 0.3);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.27992405471
+```
+
+- **Method:** Uses a half-angle correction that stays accurate near a parabola.
+
+### `eccentric_from_true`
+
+- **In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+
+- **Call:** `result = ricemath.orbit.eccentric_from_true(true_anomaly, e)`, or `[result, err] = ricemath.orbit.eccentric_from_true(true_anomaly, e)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | real array | rad | true anomaly in rad | any finite value. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite in `[0, 1)`. |
+
+- **Result:** real array, same size as the broadcast inputs. Eccentric anomaly in rad, with full turns retained. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.eccentric_from_true(1, 0.3);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.762523386116
+```
+
+- **Method:** Uses the inverse half-angle correction.
+
+### `mean_from_eccentric`
+
+- **In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+
+- **Call:** `result = ricemath.orbit.mean_from_eccentric(eccentric_anomaly, e)`, or `[result, err] = ricemath.orbit.mean_from_eccentric(eccentric_anomaly, e)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentric_anomaly` | real array | rad | eccentric anomaly in rad | any finite value. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite in `[0, 1)`. |
+
+- **Result:** real array, same size as the broadcast inputs. Elliptic mean anomaly in rad, with full turns retained. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.mean_from_eccentric(1, 0.3);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.747558704558
+```
+
+- **Method:** Evaluates Kepler's equation with a series near zero.
+
+### `true_from_hyperbolic`
+
+- **In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+
+- **Call:** `result = ricemath.orbit.true_from_hyperbolic(hyperbolic_anomaly, e)`, or `[result, err] = ricemath.orbit.true_from_hyperbolic(hyperbolic_anomaly, e)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolic_anomaly` | real array | dimensionless | dimensionless hyperbolic anomaly | any finite value. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and greater than one. |
+
+- **Result:** real array, same size as the broadcast inputs. True anomaly in rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.true_from_hyperbolic(1, 1.5);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.60357258004
+```
+
+- **Method:** Uses hyperbolic half-angle functions.
+
+### `hyperbolic_from_true`
+
+- **In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+
+- **Call:** `result = ricemath.orbit.hyperbolic_from_true(true_anomaly, e)`, or `[result, err] = ricemath.orbit.hyperbolic_from_true(true_anomaly, e)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | real array | - | true anomaly | it must lie strictly between the hyperbola's asymptotes in rad; any finite value. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and greater than one. |
+
+- **Result:** real array, same size as the broadcast inputs. Dimensionless hyperbolic anomaly. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.hyperbolic_from_true(1, 1.5);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.498713495861
+```
+
+- **Method:** Uses the inverse hyperbolic half-angle relation.
+
+### `mean_from_hyperbolic`
+
+- **In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+
+- **Call:** `result = ricemath.orbit.mean_from_hyperbolic(hyperbolic_anomaly, e)`, or `[result, err] = ricemath.orbit.mean_from_hyperbolic(hyperbolic_anomaly, e)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolic_anomaly` | real array | dimensionless | dimensionless hyperbolic anomaly | any finite value. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and greater than one. |
+
+- **Result:** real array, same size as the broadcast inputs. Dimensionless hyperbolic mean anomaly. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.mean_from_hyperbolic(1, 1.5);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.762801790466
+```
+
+- **Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
+
+### `eccentric_from_mean`
+
+- **In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+
+- **Call:** `result = ricemath.orbit.eccentric_from_mean(mean_anomaly, e)`, or `[result, err] = ricemath.orbit.eccentric_from_mean(mean_anomaly, e)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | real array | rad | elliptic mean anomaly in rad | any finite value. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite in `[0, 1)`. |
+
+- **Result:** real array, same size as the broadcast inputs. Eccentric anomaly in rad, with full turns retained. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.eccentric_from_mean(1, 0.3);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.28809131321
+```
+
+- **Method:** Solves Kepler's equation with bounded Newton steps.
+
+### `hyperbolic_from_mean`
+
+- **In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+
+- **Call:** `result = ricemath.orbit.hyperbolic_from_mean(mean_anomaly, e)`, or `[result, err] = ricemath.orbit.hyperbolic_from_mean(mean_anomaly, e)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | real array | dimensionless | dimensionless hyperbolic mean anomaly | any finite value. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and greater than one. |
+
+- **Result:** real array, same size as the broadcast inputs. Dimensionless hyperbolic anomaly. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.hyperbolic_from_mean(1, 1.5);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.1616354445
+```
+
+- **Method:** Solves the hyperbolic Kepler equation with bounded Newton steps.
+
+### `true_from_parabolic_mean`
+
+- **In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+
+- **Call:** `result = ricemath.orbit.true_from_parabolic_mean(mean_anomaly)`, or `[result, err] = ricemath.orbit.true_from_parabolic_mean(mean_anomaly)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | real array | dimensionless | dimensionless parabolic mean anomaly from Barker's equation | any finite value. |
+
+- **Result:** real array, same size as the broadcast inputs. True anomaly in rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.true_from_parabolic_mean(1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.37091962105
+```
+
+- **Method:** Solves Barker's cubic relation with inverse hyperbolic functions.
+
+### `parabolic_mean_from_true`
+
+- **In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+
+- **Call:** `result = ricemath.orbit.parabolic_mean_from_true(true_anomaly)`, or `[result, err] = ricemath.orbit.parabolic_mean_from_true(true_anomaly)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_anomaly` | real array | rad | true anomaly, with magnitude less than mathematical pi in rad | any finite value. |
+
+- **Result:** real array, same size as the broadcast inputs. Dimensionless parabolic mean anomaly. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** The angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `f32::PI` lies outside.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.parabolic_mean_from_true(1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.600649828874
+```
+
+- **Method:** Evaluates Barker's equation from the tangent of half the angle.
+
+### `true_from_mean`
+
+- **In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+
+- **Call:** `result = ricemath.orbit.true_from_mean(mean_anomaly, e)`, or `[result, err] = ricemath.orbit.true_from_mean(mean_anomaly, e)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean_anomaly` | real array | dimensionless | finite mean anomaly | rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and at least zero. |
+
+- **Result:** real array, same size as the broadcast inputs. True anomaly in rad; full turns are retained for an ellipse. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.true_from_mean(1, 0.3);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.59376613311
+```
+
+- **Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
+
+### `stumpff_c2`
+
+- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:** `result = ricemath.orbit.stumpff_c2(psi)`, or `[result, err] = ricemath.orbit.stumpff_c2(psi)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | real array | dimensionless | dimensionless universal-variable argument `alpha * chi^2` | any finite value. |
+
+- **Result:** real array, same size as the broadcast inputs. Dimensionless helper value; at zero the value is one half. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** The input is not finite or the result overflows the selected float type.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.stumpff_c2(1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.459697694132
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### `stumpff_c3`
+
+- **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+- **Call:** `result = ricemath.orbit.stumpff_c3(psi)`, or `[result, err] = ricemath.orbit.stumpff_c3(psi)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | real array | dimensionless | dimensionless universal-variable argument `alpha * chi^2` | any finite value. |
+
+- **Result:** real array, same size as the broadcast inputs. Dimensionless helper value; at zero the value is one sixth. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** The input is not finite or the result overflows the selected float type.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.stumpff_c3(1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.158529015192
+```
+
+- **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+### `classical_to_state`
+
+- **In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+
+- **Call:** `result = ricemath.orbit.classical_to_state(elements, mu)`, or `[result, err] = ricemath.orbit.classical_to_state(elements, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | scalar struct | - | scalar struct with the classical fields. | - |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `r`, `v`. A state with position in `L` and velocity in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the angle has no point on the conic, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+elements = struct('p', 7000, 'e', 0.01, 'i', 0.9, 'raan', 0.5, 'argp', 1, 'nu', 0.3);
+result = ricemath.orbit.classical_to_state(elements, 398600.4418);
+fprintf('r:'); fprintf(' %.12g', result.r); fprintf('\n');
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+r: -363.350853697 4533.84870035 5233.47013951
+v: -7.05039453915 -2.392980494 1.61313010548
+```
+
+- **Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
+
+### `state_to_classical`
+
+- **In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+
+- **Call:** `result = ricemath.orbit.state_to_classical(state, mu)`, or `[result, err] = ricemath.orbit.state_to_classical(state, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | scalar struct | - | scalar struct with the fields `r` and `v`. | - |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `p`, `e`, `i`, `raan`, `argp`, `nu`. Classical elements with the units and principal angle ranges above. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+state = struct('r', [7000; 0; 0], 'v', [0; 7.5; 1]);
+result = ricemath.orbit.state_to_classical(state, 398600.4418);
+fprintf('p:'); fprintf(' %.12g', result.p); fprintf('\n');
+fprintf('e:'); fprintf(' %.12g', result.e); fprintf('\n');
+fprintf('i:'); fprintf(' %.12g', result.i); fprintf('\n');
+fprintf('raan:'); fprintf(' %.12g', result.raan); fprintf('\n');
+fprintf('argp:'); fprintf(' %.12g', result.argp); fprintf('\n');
+fprintf('nu:'); fprintf(' %.12g', result.nu); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+p: 7037.74934953
+e: 0.00539276421846
+i: 0.132551532297
+raan: 0
+argp: 0
+nu: 0
+```
+
+- **Method:** Uses angular momentum and the eccentricity vector.
+
+### `equinoctial_to_state`
+
+- **In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+
+- **Call:** `result = ricemath.orbit.equinoctial_to_state(elements, mu)`, or `[result, err] = ricemath.orbit.equinoctial_to_state(elements, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | scalar struct | - | scalar struct with the equinoctial fields. | - |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `r`, `v`. A state with position in `L` and velocity in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the longitude gives a nonpositive radius denominator, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+elements = struct('p', 7000, 'f', 0.01, 'g', 0.02, 'h', 0.1, 'k', 0.05, 'l', 0.3);
+result = ricemath.orbit.equinoctial_to_state(elements, 398600.4418);
+fprintf('r:'); fprintf(' %.12g', result.r); fprintf('\n');
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+r: 6573.11730533 2061.94195405 -248.023635163
+v: -2.29722911593 7.11707423454 1.67406355291
+```
+
+- **Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
+
+### `state_to_equinoctial`
+
+- **In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+
+- **Call:** `result = ricemath.orbit.state_to_equinoctial(state, mu)`, or `[result, err] = ricemath.orbit.state_to_equinoctial(state, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | scalar struct | - | scalar struct with the fields `r` and `v`. | - |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `p`, `f`, `g`, `h`, `k`, `l`. Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, motion is radial, inclination is pi, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+state = struct('r', [7000; 0; 0], 'v', [0; 7.5; 1]);
+result = ricemath.orbit.state_to_equinoctial(state, 398600.4418);
+fprintf('p:'); fprintf(' %.12g', result.p); fprintf('\n');
+fprintf('f:'); fprintf(' %.12g', result.f); fprintf('\n');
+fprintf('g:'); fprintf(' %.12g', result.g); fprintf('\n');
+fprintf('h:'); fprintf(' %.12g', result.h); fprintf('\n');
+fprintf('k:'); fprintf(' %.12g', result.k); fprintf('\n');
+fprintf('l:'); fprintf(' %.12g', result.l); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+p: 7037.74934953
+f: 0.00539276421846
+g: 0
+h: 0.0663729752108
+k: 0
+l: 0
+```
+
+- **Method:** Builds an equinoctial frame from angular momentum and projects the state into it.
+
+### `classical_to_equinoctial`
+
+- **In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+
+- **Call:** `result = ricemath.orbit.classical_to_equinoctial(elements)`, or `[result, err] = ricemath.orbit.classical_to_equinoctial(elements)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | scalar struct | - | scalar struct with the classical fields. | - |
+
+- **Result:** scalar struct with the fields `p`, `f`, `g`, `h`, `k`, `l`. Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+elements = struct('p', 7000, 'e', 0.01, 'i', 0.9, 'raan', 0.5, 'argp', 1, 'nu', 0.3);
+result = ricemath.orbit.classical_to_equinoctial(elements);
+fprintf('p:'); fprintf(' %.12g', result.p); fprintf('\n');
+fprintf('f:'); fprintf(' %.12g', result.f); fprintf('\n');
+fprintf('g:'); fprintf(' %.12g', result.g); fprintf('\n');
+fprintf('h:'); fprintf(' %.12g', result.h); fprintf('\n');
+fprintf('k:'); fprintf(' %.12g', result.k); fprintf('\n');
+fprintf('l:'); fprintf(' %.12g', result.l); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+p: 7000
+f: 0.000707372016677
+g: 0.00997494986604
+h: 0.423920702018
+k: 0.231588935009
+l: 1.8
+```
+
+- **Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
+
+### `equinoctial_to_classical`
+
+- **In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+
+- **Call:** `result = ricemath.orbit.equinoctial_to_classical(elements)`, or `[result, err] = ricemath.orbit.equinoctial_to_classical(elements)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | scalar struct | - | scalar struct with the equinoctial fields. | - |
+
+- **Result:** scalar struct with the fields `p`, `e`, `i`, `raan`, `argp`, `nu`. Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+elements = struct('p', 7000, 'f', 0.01, 'g', 0.02, 'h', 0.1, 'k', 0.05, 'l', 0.3);
+result = ricemath.orbit.equinoctial_to_classical(elements);
+fprintf('p:'); fprintf(' %.12g', result.p); fprintf('\n');
+fprintf('e:'); fprintf(' %.12g', result.e); fprintf('\n');
+fprintf('i:'); fprintf(' %.12g', result.i); fprintf('\n');
+fprintf('raan:'); fprintf(' %.12g', result.raan); fprintf('\n');
+fprintf('argp:'); fprintf(' %.12g', result.argp); fprintf('\n');
+fprintf('nu:'); fprintf(' %.12g', result.nu); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+p: 7000
+e: 0.022360679775
+i: 0.222682028682
+raan: 0.463647609001
+argp: 0.643501108793
+nu: -0.807148717794
+```
+
+- **Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
+
+### `propagate`
+
+- **In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+
+- **Call:** `result = ricemath.orbit.propagate(state, dt, mu)`, or `[result, err] = ricemath.orbit.propagate(state, dt, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | scalar struct | - | scalar struct with the fields `r` and `v`. | - |
+| `dt` | real array | t | time step in `t` | finite, with either sign or zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `r`, `v`. A state with position in `L` and velocity in `L/t`, in the input frame. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+state = struct('r', [7000; 0; 0], 'v', [0; 7.5; 1]);
+result = ricemath.orbit.propagate(state, 600, 398600.4418);
+fprintf('r:'); fprintf(' %.12g', result.r); fprintf('\n');
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+r: 5586.83119668 4193.03082865 559.070777153
+v: -4.5429287912 5.98753718315 0.798338291087
+```
+
+- **Method:** Uses the universal anomaly and Lagrange position and velocity coefficients.
+
+### `j2_rates`
+
+- **In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+
+- **Call:** `result = ricemath.orbit.j2_rates(a, e, i, mu, j2, r_eq)`, or `[result, err] = ricemath.orbit.j2_rates(a, e, i, mu, j2, r_eq)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real array | L | semi-major axis in `L` | finite and greater than zero. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite in `[0, 1)`. |
+| `i` | real array | rad | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | real array | dimensionless | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `r_eq` | real array | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `raan_dot`, `argp_dot`, `mean_anomaly_dot`. `raan_dot`, `argp_dot`, and `mean_anomaly_dot` in `rad/t`; the last includes ordinary mean motion. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.j2_rates(7000, 0.01, 0.9, 398600.4418, 1.08263e-3, 6378.137);
+fprintf('raan_dot:'); fprintf(' %.12g', result.raan_dot); fprintf('\n');
+fprintf('argp_dot:'); fprintf(' %.12g', result.argp_dot); fprintf('\n');
+fprintf('mean_anomaly_dot:'); fprintf(' %.12g', result.mean_anomaly_dot); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+raan_dot: -9.03627802618e-07
+argp_dot: 6.77415439721e-07
+mean_anomaly_dot: 0.00107812331848
+```
+
+- **Method:** Evaluates the first-order secular J2 relations.
+
+### `hohmann`
+
+- **In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+
+- **Call:** `result = ricemath.orbit.hohmann(r1, r2, mu)`, or `[result, err] = ricemath.orbit.hohmann(r1, r2, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | real array | L | starting circular radius in `L` | finite and greater than zero. |
+| `r2` | real array | L | ending circular radius in `L` | finite and greater than zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `dv1`, `dv2`, `tof`. `dv1`, `dv2` in `L/t` and `tof` in `t`; inward-transfer changes are negative. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.hohmann(6678, 42164, 398600.4418);
+fprintf('dv1:'); fprintf(' %.12g', result.dv1); fprintf('\n');
+fprintf('dv2:'); fprintf(' %.12g', result.dv2); fprintf('\n');
+fprintf('tof:'); fprintf(' %.12g', result.tof); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+dv1: 2.42576902831
+dv2: 1.46683871528
+tof: 18990.0518385
+```
+
+- **Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
+
+### `bielliptic`
+
+- **In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+
+- **Call:** `result = ricemath.orbit.bielliptic(r1, rb, r2, mu)`, or `[result, err] = ricemath.orbit.bielliptic(r1, rb, r2, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | real array | L | starting circular radius in `L` | finite and greater than zero. |
+| `rb` | real array | L | intermediate apoapsis radius in `L` | finite and greater than zero. It must be at least both `r1` and `r2`. |
+| `r2` | real array | L | ending circular radius in `L` | finite and greater than zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `dv1`, `dv2`, `dv3`, `tof`. `dv1`, `dv2`, `dv3` in `L/t` and `tof` in `t`; `dv1` is outward, `dv2` follows the radius change, and `dv3` is braking. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.bielliptic(6678, 90000, 42164, 398600.4418);
+fprintf('dv1:'); fprintf(' %.12g', result.dv1); fprintf('\n');
+fprintf('dv2:'); fprintf(' %.12g', result.dv2); fprintf('\n');
+fprintf('dv3:'); fprintf(' %.12g', result.dv3); fprintf('\n');
+fprintf('tof:'); fprintf(' %.12g', result.tof); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+dv1: 2.8160413961
+dv2: 0.898828176042
+dv3: -0.513542053047
+tof: 137413.391549
+```
+
+- **Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
+
+### `plane_change`
+
+- **In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+
+- **Call:** `result = ricemath.orbit.plane_change(v, angle)`, or `[result, err] = ricemath.orbit.plane_change(v, angle)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | real array | L/t | speed before and after the turn in `L/t` | finite and at least zero. |
+| `angle` | real array | rad | angle between the old and new velocity directions in rad | finite in `[0, pi]`. |
+
+- **Result:** real array, same size as the broadcast inputs. Nonnegative delta-v magnitude in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.plane_change(7.5, 0.1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.74968753906
+```
+
+- **Method:** Uses the sine of half the turn angle.
+
+### `combined_plane_change`
+
+- **In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+
+- **Call:** `result = ricemath.orbit.combined_plane_change(v1, v2, angle)`, or `[result, err] = ricemath.orbit.combined_plane_change(v1, v2, angle)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v1` | real array | L/t | speed before the burn in `L/t` | finite and at least zero. |
+| `v2` | real array | L/t | speed after the burn in `L/t` | finite and at least zero. |
+| `angle` | real array | rad | angle between the old and new velocity directions in rad | finite in `[0, pi]`. |
+
+- **Result:** real array, same size as the broadcast inputs. Nonnegative delta-v magnitude in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.combined_plane_change(7.5, 7.0, 0.1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.880092407539
+```
+
+- **Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
+
+### `universal_anomaly`
+
+- **In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+
+- **Call:** `result = ricemath.orbit.universal_anomaly(r0, rv0, alpha, dt, mu)`, or `[result, err] = ricemath.orbit.universal_anomaly(r0, rv0, alpha, dt, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r0` | real array | L | starting radius in `L` | finite and greater than zero. |
+| `rv0` | real array | L^2/t | starting position dot velocity in `L^2/t` | any finite value. |
+| `alpha` | real array | 1/L | reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu` | any finite value. |
+| `dt` | real array | t | time step in `t` | finite, with either sign or zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Universal anomaly `chi` in `sqrt(L)`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.universal_anomaly(7000, 0, 1.446e-4, 600, 398600.4418);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+54.1607329526
+```
+
+- **Method:** Solves the universal Kepler equation with a widening interval and bounded Newton steps.
+
+### `sun_synchronous_inclination`
+
+- **In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+
+- **Call:** `result = ricemath.orbit.sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq)`, or `[result, err] = ricemath.orbit.sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real array | L | semi-major axis in `L` | finite and greater than zero. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite in `[0, 1)`. |
+| `raan_dot` | real array | rad/t | desired node longitude rate in `rad/t` | any finite value. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | real array | dimensionless | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `r_eq` | real array | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Inclination in `[0, pi]` rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.sun_synchronous_inclination(7000, 0.001, 1.991e-7, 398600.4418, 1.08263e-3, 6378.137);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.70821742396
+```
+
+- **Method:** Inverts the first-order J2 node rate with inverse cosine.
+
+### `nodal_period`
+
+- **In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+
+- **Call:** `result = ricemath.orbit.nodal_period(a, e, i, mu, j2, r_eq)`, or `[result, err] = ricemath.orbit.nodal_period(a, e, i, mu, j2, r_eq)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real array | L | semi-major axis in `L` | finite and greater than zero. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite in `[0, 1)`. |
+| `i` | real array | rad | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | real array | dimensionless | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `r_eq` | real array | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Node-to-node period in `t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the summed rate is not positive, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.nodal_period(7000, 0.01, 0.9, 398600.4418, 1.08263e-3, 6378.137);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+5824.23158387
+```
+
+- **Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
+
+### `apsidal_period`
+
+- **In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+
+- **Call:** `result = ricemath.orbit.apsidal_period(a, e, i, mu, j2, r_eq)`, or `[result, err] = ricemath.orbit.apsidal_period(a, e, i, mu, j2, r_eq)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real array | L | semi-major axis in `L` | finite and greater than zero. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite in `[0, 1)`. |
+| `i` | real array | rad | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | real array | dimensionless | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `r_eq` | real array | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Periapsis rotation period in `t`, using the magnitude of its rate. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.apsidal_period(7000, 0.01, 0.9, 398600.4418, 1.08263e-3, 6378.137);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+9275231.91642
+```
+
+- **Method:** Divides a full turn by the magnitude of the periapsis argument rate.
+
+### `sun_synchronous_semi_major_axis`
+
+- **In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+
+- **Call:** `result = ricemath.orbit.sun_synchronous_semi_major_axis(e, i, raan_dot, mu, j2, r_eq)`, or `[result, err] = ricemath.orbit.sun_synchronous_semi_major_axis(e, i, raan_dot, mu, j2, r_eq)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real array | dimensionless | dimensionless eccentricity | finite in `[0, 1)`. |
+| `i` | real array | rad | inclination in rad | finite in `[0, pi]` with mathematical pi as the upper bound. |
+| `raan_dot` | real array | rad/t | desired node longitude rate in `rad/t` | any finite value. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | real array | dimensionless | dimensionless bulge coefficient | any finite value, including zero and either sign. |
+| `r_eq` | real array | L | equatorial radius of the central body in `L` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Semi-major axis in `L`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.sun_synchronous_semi_major_axis(0.001, 1.7, 1.991e-7, 398600.4418, 1.08263e-3, 6378.137);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+6878.47859311
+```
+
+- **Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
+
+### `time_of_flight`
+
+- **In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+
+- **Call:** `result = ricemath.orbit.time_of_flight(p, e, nu1, nu2, mu)`, or `[result, err] = ricemath.orbit.time_of_flight(p, e, nu1, nu2, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real array | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and at least zero. |
+| `nu1` | real array | rad | starting true anomaly in rad | any finite value. |
+| `nu2` | real array | rad | ending true anomaly in rad | any finite value. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Time in `t`; in `[0, period)` for an ellipse, and signed for an open path. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.time_of_flight(7000, 0.1, 0, 1, 398600.4418);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+789.618533899
+```
+
+- **Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
+
+### `true_at_time`
+
+- **In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+
+- **Call:** `result = ricemath.orbit.true_at_time(p, e, nu0, dt, mu)`, or `[result, err] = ricemath.orbit.true_at_time(p, e, nu0, dt, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real array | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and at least zero. |
+| `nu0` | real array | rad | starting true anomaly in rad | any finite value. |
+| `dt` | real array | t | time step in `t` | finite, with either sign or zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. True anomaly in `(-pi, pi]` rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the starting point is beyond an asymptote, or a calculation or equation search fails.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.true_at_time(7000, 0.1, 0, 600, 398600.4418);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.768939511335
+```
+
+- **Method:** Advances mean anomaly with time and solves for true anomaly.
+
+### `departure_delta_v`
+
+- **In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+
+- **Call:** `result = ricemath.orbit.departure_delta_v(r, v_inf, mu)`, or `[result, err] = ricemath.orbit.departure_delta_v(r, v_inf, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | real array | L | starting circular radius in `L` | finite and greater than zero. |
+| `v_inf` | real array | L/t | speed remaining far from the central body in `L/t` | finite and at least zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Departure delta-v magnitude in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.departure_delta_v(6678, 3, 398600.4418);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+3.60452641587
+```
+
+- **Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
+
+### `rendezvous_phase_angle`
+
+- **In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+
+- **Call:** `result = ricemath.orbit.rendezvous_phase_angle(r1, r2, mu)`, or `[result, err] = ricemath.orbit.rendezvous_phase_angle(r1, r2, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | real array | L | starting circular radius in `L` | finite and greater than zero. |
+| `r2` | real array | L | target circular radius in `L` | finite and greater than zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Target lead angle in rad, without wrapping; a negative value means the target is behind. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.rendezvous_phase_angle(6678, 42164, 398600.4418);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.75680771569
+```
+
+- **Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
+
+### `phasing`
+
+- **In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+
+- **Call:** `result = ricemath.orbit.phasing(r, phase, revs, mu)`, or `[result, err] = ricemath.orbit.phasing(r, phase, revs, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | real array | L | circular radius in `L` | finite and greater than zero. |
+| `phase` | real array | rad | target angular lead in rad | finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period. |
+| `revs` | integer-valued `double` | dimensionless | temporary-orbit revolution count | whole number in `[0, 4294967295]` |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `dv1`, `dv2`, `tof`. `dv1` and `dv2` are equal burn magnitudes in `L/t`; `tof` is total time in `t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the temporary period or other apsis is not positive, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.phasing(42164, 0.2, 2, 398600.4418);
+fprintf('dv1:'); fprintf(' %.12g', result.dv1); fprintf('\n');
+fprintf('dv2:'); fprintf(' %.12g', result.dv2); fprintf('\n');
+fprintf('tof:'); fprintf(' %.12g', result.tof); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+dv1: 0.0165757370831
+dv2: 0.0165757370831
+tof: 169584.469468
+```
+
+- **Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
+
+### `flight_path_angle`
+
+- **In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+
+- **Call:** `result = ricemath.orbit.flight_path_angle(e, nu)`, or `[result, err] = ricemath.orbit.flight_path_angle(e, nu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and at least zero. |
+| `nu` | real array | rad | true anomaly in rad | any finite value. |
+
+- **Result:** real array, same size as the broadcast inputs. Flight-path angle in rad; positive for motion away from the centre. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.flight_path_angle(0.3, 1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.213906927985
+```
+
+- **Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
+
+### `radius_at_true`
+
+- **In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+
+- **Call:** `result = ricemath.orbit.radius_at_true(p, e, nu)`, or `[result, err] = ricemath.orbit.radius_at_true(p, e, nu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real array | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and at least zero. |
+| `nu` | real array | rad | true anomaly in rad | any finite value. |
+
+- **Result:** real array, same size as the broadcast inputs. Radius in `L`, measured from the centre rather than the surface. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.radius_at_true(7000, 0.1, 1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+6641.17574323
+```
+
+- **Method:** Evaluates the conic radius relation.
+
+### `speed_at_true`
+
+- **In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+
+- **Call:** `result = ricemath.orbit.speed_at_true(p, e, nu, mu)`, or `[result, err] = ricemath.orbit.speed_at_true(p, e, nu, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real array | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and at least zero. |
+| `nu` | real array | rad | true anomaly in rad | any finite value. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Speed in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.speed_at_true(7000, 0.1, 1, 398600.4418);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+7.97907436256
+```
+
+- **Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
+
+### `true_at_radius`
+
+- **In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+
+- **Call:** `result = ricemath.orbit.true_at_radius(p, e, r)`, or `[result, err] = ricemath.orbit.true_at_radius(p, e, r)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real array | L | semi-latus rectum in `L` | finite and greater than zero. |
+| `e` | real array | dimensionless | dimensionless eccentricity | finite and at least zero. |
+| `r` | real array | L | required radius in `L` | finite and greater than zero. |
+
+- **Result:** real array, same size as the broadcast inputs. Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.true_at_radius(7000, 0.1, 7100);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.71211126899
+```
+
+- **Method:** Inverts the conic radius relation with inverse cosine.
+
+### `mean_longitude_from_true`
+
+- **In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+
+- **Call:** `result = ricemath.orbit.mean_longitude_from_true(f, g, true_longitude)`, or `[result, err] = ricemath.orbit.mean_longitude_from_true(f, g, true_longitude)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | real array | dimensionless | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `g` | real array | dimensionless | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `true_longitude` | real array | rad | true longitude in rad | any finite value. |
+
+- **Result:** real array, same size as the broadcast inputs. Mean longitude in `[0, 2 pi)` rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** A shape coordinate or longitude is not finite, or the shape is not elliptic.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.mean_longitude_from_true(0.01, 0.02, 1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1.00470407965
+```
+
+- **Method:** Converts true to eccentric longitude and evaluates the longitude form of Kepler's equation.
+
+### `eccentric_longitude_from_mean`
+
+- **In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+
+- **Call:** `result = ricemath.orbit.eccentric_longitude_from_mean(f, g, mean_longitude)`, or `[result, err] = ricemath.orbit.eccentric_longitude_from_mean(f, g, mean_longitude)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | real array | dimensionless | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `g` | real array | dimensionless | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `mean_longitude` | real array | rad | mean longitude in rad | any finite value. |
+
+- **Result:** real array, same size as the broadcast inputs. Eccentric longitude in `[0, 2 pi)` rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.eccentric_longitude_from_mean(0.01, 0.02, 1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.997554296984
+```
+
+- **Method:** Solves the longitude form of Kepler's equation with bounded Newton steps.
+
+### `true_longitude_from_mean`
+
+- **In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+
+- **Call:** `result = ricemath.orbit.true_longitude_from_mean(f, g, mean_longitude)`, or `[result, err] = ricemath.orbit.true_longitude_from_mean(f, g, mean_longitude)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f` | real array | dimensionless | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `g` | real array | dimensionless | dimensionless equinoctial shape coordinates | both finite, with `hypot(f, g) < 1`. |
+| `mean_longitude` | real array | rad | mean longitude in rad | any finite value. |
+
+- **Result:** real array, same size as the broadcast inputs. True longitude in `[0, 2 pi)` rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.true_longitude_from_mean(0.01, 0.02, 1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.995080797335
+```
+
+- **Method:** Solves for eccentric longitude and applies a half-angle correction.
+
+### `propagate_j2_secular`
+
+- **In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+
+- **Call:** `result = ricemath.orbit.propagate_j2_secular(elements, dt, mu, j2, r_eq)`, or `[result, err] = ricemath.orbit.propagate_j2_secular(elements, dt, mu, j2, r_eq)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | scalar struct | - | scalar struct with the classical fields; `e` must be in `[0, 1)`. | - |
+| `dt` | real array | t | time step in `t` | finite, with either sign or zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `j2` | real array | dimensionless | dimensionless bulge coefficient | any finite value. |
+| `r_eq` | real array | L | central body equatorial radius in `L` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `p`, `e`, `i`, `raan`, `argp`, `nu`. Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+elements = struct('p', 7000, 'e', 0.01, 'i', 0.9, 'raan', 0.5, 'argp', 1, 'nu', 0.3);
+result = ricemath.orbit.propagate_j2_secular(elements, 3600, 398600.4418, 1.08263e-3, 6378.137);
+fprintf('p:'); fprintf(' %.12g', result.p); fprintf('\n');
+fprintf('e:'); fprintf(' %.12g', result.e); fprintf('\n');
+fprintf('i:'); fprintf(' %.12g', result.i); fprintf('\n');
+fprintf('raan:'); fprintf(' %.12g', result.raan); fprintf('\n');
+fprintf('argp:'); fprintf(' %.12g', result.argp); fprintf('\n');
+fprintf('nu:'); fprintf(' %.12g', result.nu); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+p: 7000
+e: 0.01
+i: 0.9
+raan: 0.496748078339
+argp: 1.00243784215
+nu: -2.12546066216
+```
+
+- **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
+
+### `add`
+
+- **In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+
+- **Call:** `result = ricemath.orbit.add(a, b)`, or `[result, err] = ricemath.orbit.add(a, b)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real 3-by-N array | - | three-part vectors in the same frame and unit | no range checks. |
+| `b` | real 3-by-N array | - | three-part vectors in the same frame and unit | no range checks. |
+
+- **Result:** scalar struct with the fields `v`. Three-part sum in the input unit. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.add([1; 2; 3], [4; 5; 6]);
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+v: 5 7 9
+```
+
+- **Method:** Adds matching parts.
+
+### `sub`
+
+- **In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+
+- **Call:** `result = ricemath.orbit.sub(a, b)`, or `[result, err] = ricemath.orbit.sub(a, b)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real 3-by-N array | - | three-part vectors in the same frame and unit | no range checks. |
+| `b` | real 3-by-N array | - | three-part vectors in the same frame and unit | no range checks. |
+
+- **Result:** scalar struct with the fields `v`. Three-part difference in the input unit. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.sub([1; 2; 3], [4; 5; 6]);
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+v: -3 -3 -3
+```
+
+- **Method:** Subtracts matching parts.
+
+### `scale`
+
+- **In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+
+- **Call:** `result = ricemath.orbit.scale(s, a)`, or `[result, err] = ricemath.orbit.scale(s, a)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | real array | - | multiplier | any float value, with the unit needed for the calculation. |
+| `a` | real 3-by-N array | - | three-part vector | any float parts in a common unit. |
+
+- **Result:** scalar struct with the fields `v`. A vector whose unit is the product of the input units. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.scale(2, [1; 2; 3]);
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+v: 2 4 6
+```
+
+- **Method:** Multiplies each vector part by the scalar.
+
+### `dot`
+
+- **In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+
+- **Call:** `result = ricemath.orbit.dot(a, b)`, or `[result, err] = ricemath.orbit.dot(a, b)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real 3-by-N array | - | three-part vectors in the same frame | no range checks. |
+| `b` | real 3-by-N array | - | three-part vectors in the same frame | no range checks. |
+
+- **Result:** real array, same size as the broadcast inputs. One number with the product of the input units. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.dot([1; 2; 3], [4; 5; 6]);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+32
+```
+
+- **Method:** Sums the three matching-part products in a fixed order.
+
+### `cross`
+
+- **In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+
+- **Call:** `result = ricemath.orbit.cross(a, b)`, or `[result, err] = ricemath.orbit.cross(a, b)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real 3-by-N array | - | three-part vectors in the same frame | no range checks. |
+| `b` | real 3-by-N array | - | three-part vectors in the same frame | no range checks. |
+
+- **Result:** scalar struct with the fields `v`. A perpendicular vector with the product of the input units. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.cross([1; 2; 3], [4; 5; 6]);
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+v: -3 6 -3
+```
+
+- **Method:** Uses the three cross-product differences in a fixed order.
+
+### `norm`
+
+- **In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+
+- **Call:** `result = ricemath.orbit.norm(a)`, or `[result, err] = ricemath.orbit.norm(a)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real 3-by-N array | - | three-part vector with a common unit | no range checks. |
+
+- **Result:** real array, same size as the broadcast inputs. Nonnegative vector length in the input unit for finite inputs. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.norm([3; 4; 12]);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+13
+```
+
+- **Method:** Scales by the largest part before calculating the square root.
+
+### `classical_to_delaunay`
+
+- **In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+
+- **Call:** `result = ricemath.orbit.classical_to_delaunay(elements, mu)`, or `[result, err] = ricemath.orbit.classical_to_delaunay(elements, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elements` | scalar struct | - | scalar struct with the classical fields; `e` must be in `[0, 1)`. | - |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `big_l`, `big_g`, `big_h`, `l`, `g`, `h`. Delaunay actions `big_l`, `big_g`, `big_h` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+elements = struct('p', 7000, 'e', 0.01, 'i', 0.9, 'raan', 0.5, 'argp', 1, 'nu', 0.3);
+result = ricemath.orbit.classical_to_delaunay(elements, 398600.4418);
+fprintf('big_l:'); fprintf(' %.12g', result.big_l); fprintf('\n');
+fprintf('big_g:'); fprintf(' %.12g', result.big_g); fprintf('\n');
+fprintf('big_h:'); fprintf(' %.12g', result.big_h); fprintf('\n');
+fprintf('l:'); fprintf(' %.12g', result.l); fprintf('\n');
+fprintf('g:'); fprintf(' %.12g', result.g); fprintf('\n');
+fprintf('h:'); fprintf(' %.12g', result.h); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+big_l: 52825.0143475
+big_g: 52822.3730308
+big_h: 32834.9136236
+l: 0.294131685088
+g: 1
+h: 0.5
+```
+
+- **Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
+
+### `delaunay_to_classical`
+
+- **In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+
+- **Call:** `result = ricemath.orbit.delaunay_to_classical(d, mu)`, or `[result, err] = ricemath.orbit.delaunay_to_classical(d, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d.big_l` | real array | L^2/t | first action in `L^2/t` | finite and positive. |
+| `d.big_g` | real array | L^2/t | angular momentum action in `L^2/t` | finite in `(0, d.big_l]`. |
+| `d.big_h` | real array | L^2/t | action along `z` in `L^2/t` | finite in `[-d.big_g, d.big_g]`. |
+| `d.l` | real array | rad | mean anomaly, periapsis argument, and node longitude in rad | any finite values. |
+| `d.g` | real array | rad | mean anomaly, periapsis argument, and node longitude in rad | any finite values. |
+| `d.h` | real array | rad | mean anomaly, periapsis argument, and node longitude in rad | any finite values. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+- **Result:** scalar struct with the fields `p`, `e`, `i`, `raan`, `argp`, `nu`. Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+d = struct('big_l', 50000, 'big_g', 49000, 'big_h', 30000, 'l', 0.5, 'g', 1, 'h', 0.3);
+result = ricemath.orbit.delaunay_to_classical(d, 398600.4418);
+fprintf('p:'); fprintf(' %.12g', result.p); fprintf('\n');
+fprintf('e:'); fprintf(' %.12g', result.e); fprintf('\n');
+fprintf('i:'); fprintf(' %.12g', result.i); fprintf('\n');
+fprintf('raan:'); fprintf(' %.12g', result.raan); fprintf('\n');
+fprintf('argp:'); fprintf(' %.12g', result.argp); fprintf('\n');
+fprintf('nu:'); fprintf(' %.12g', result.nu); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+p: 6023.57586248
+e: 0.198997487421
+i: 0.911899604785
+raan: 0.3
+argp: 1
+nu: 0.740915938012
+```
+
+- **Method:** Recovers eccentricity and inclination from action ratios, then solves Kepler's equation.
+
+### `lambert_multi`
+
+- **In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:** `result = ricemath.orbit.lambert_multi(r1, r2, tof, mu, direction, revs, right_branch)`, or `[result, err] = ricemath.orbit.lambert_multi(r1, r2, tof, mu, direction, revs, right_branch)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | real 3-by-N array | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | real 3-by-N array | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `tof` | real array | t | travel time in `t` | finite and greater than zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | integer-valued `double` (0 or 1) | dimensionless | travel direction | `0` for prograde or `1` for retrograde; no other value |
+| `revs` | integer-valued `double` | dimensionless | number of full revolutions | whole number in `[0, 4294967295]` |
+| `right_branch` | integer-valued `int32` (0 or 1) | - | choice of solution | `1` selects the higher universal-variable solution, `0` the lower; ignored when `revs` is `0` |
+
+- **Result:** scalar struct with the fields `v1`, `v2`. `v1` and `v2`, each a velocity vector in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+r1 = [7000; 0; 0];
+r2 = [0; 8000; 1000];
+result = ricemath.orbit.lambert_multi(r1, r2, 20000, 398600.4418, 0, 1, 1);
+fprintf('v1:'); fprintf(' %.12g', result.v1); fprintf('\n');
+fprintf('v2:'); fprintf(' %.12g', result.v2); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+v1: 7.16826855675 4.92346731251 0.615433414064
+v2: -4.30803389845 -6.46421372026 -0.808026715032
+```
+
+- **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
+
+### `lambert_min_energy`
+
+- **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+
+- **Call:** `result = ricemath.orbit.lambert_min_energy(r1, r2, mu, direction)`, or `[result, err] = ricemath.orbit.lambert_min_energy(r1, r2, mu, direction)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | real 3-by-N array | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | real 3-by-N array | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | integer-valued `double` (0 or 1) | dimensionless | travel direction | `0` for prograde or `1` for retrograde; no other value |
+
+- **Result:** scalar struct with the fields `axis`, `time`. A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+r1 = [7000; 0; 0];
+r2 = [0; 8000; 1000];
+result = ricemath.orbit.lambert_min_energy(r1, r2, 398600.4418, 0);
+fprintf('axis:'); fprintf(' %.12g', result.axis); fprintf('\n');
+fprintf('time:'); fprintf(' %.12g', result.time); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+axis: 6434.83400008
+time: 2487.56467892
+```
+
+- **Method:** Uses endpoint distances and chord length in the minimum-energy ellipse relation.
+
+### `lambert_parabolic_time`
+
+- **In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+
+- **Call:** `result = ricemath.orbit.lambert_parabolic_time(r1, r2, mu, direction)`, or `[result, err] = ricemath.orbit.lambert_parabolic_time(r1, r2, mu, direction)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | real 3-by-N array | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | real 3-by-N array | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | integer-valued `double` (0 or 1) | dimensionless | travel direction | `0` for prograde or `1` for retrograde; no other value |
+
+- **Result:** real array, same size as the broadcast inputs. Parabolic transfer time in `t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+r1 = [7000; 0; 0];
+r2 = [0; 8000; 1000];
+result = ricemath.orbit.lambert_parabolic_time(r1, r2, 398600.4418, 0);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+1013.46531611
+```
+
+- **Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
+
+### `lambert`
+
+- **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+
+- **Call:** `result = ricemath.orbit.lambert(r1, r2, tof, mu, direction)`, or `[result, err] = ricemath.orbit.lambert(r1, r2, tof, mu, direction)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | real 3-by-N array | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | real 3-by-N array | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `tof` | real array | t | travel time in `t` | finite and greater than zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | integer-valued `double` (0 or 1) | dimensionless | travel direction | `0` for prograde or `1` for retrograde; no other value |
+
+- **Result:** scalar struct with the fields `v1`, `v2`. `v1` and `v2`, each a velocity vector in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+r1 = [7000; 0; 0];
+r2 = [0; 8000; 1000];
+result = ricemath.orbit.lambert(r1, r2, 3000, 398600.4418, 0);
+fprintf('v1:'); fprintf(' %.12g', result.v1); fprintf('\n');
+fprintf('v2:'); fprintf(' %.12g', result.v2); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+v1: 3.85861211796 6.12795123958 0.765993904947
+v2: -5.36195733463 -3.02141583893 -0.377676979867
+```
+
+- **Method:** Solves the universal-variable time equation in an interval below the first full revolution.
+
+
+## Errors
+
+A core error means that the library cannot give a result, for example because an input breaks a limit.
+There are two forms.
+
+- `value = ricemath.orbit.<name>(...)` throws an error. Catch it with `try` and `catch err`, then read `err.identifier` and `err.message`.
+- `[value, err] = ricemath.orbit.<name>(...)` does not throw a core error. On success, `err` is `[]`. On a core error, `value` is `[]` and `err` is a struct.
+
+The error identifiers are `ricemath:orbit:invalid_input`, `ricemath:orbit:no_value`, `ricemath:orbit:no_convergence`,
+`ricemath:orbit:null_pointer`, `ricemath:orbit:panic` and `ricemath:orbit:unknown_error`.
+The message uses the wording of the Rust library, for example `invalid input e: must be finite, at least 0 and less than 1`.
+
+The error struct has the fields `code`, `status`, `kind_name`, `field`, `reason`, `set` and `message`.
+The fields `expected`, `found`, `index`, `expected_value` and `found_value` appear only when the library sets them.
+The kind is `mod(err.status, 256)`. The zero-based position of a named argument is `floor(err.status / 256) - 1`.
+A failed broadcast gives no partial result.
+
+A wrong argument count, class or shape always throws `ricemath:orbit:invalid_input`, also in the two-output form.
+Inputs must be real, full `double` or `single` arrays.
+
+## Number types
+
+- Inputs are real, full `double` or `single` arrays. Integer selectors need whole values.
+- Any `single` input or input field selects single precision for the whole call. Otherwise the call uses `double`.
+- Vectors have 3 rows (`3-by-N`). Struct inputs are scalar structs with array fields. A struct result holds arrays in the same layout.
+- An empty broadcast gives an empty result.
+- `direction` is `0` (prograde) or `1` (retrograde). `revs` is a whole number in the `uint32` range. `right_branch` is an `int32` selector, `0` or `1`.
+
+### Struct inputs
+
+These are the fields of each struct input: state `r`, `v` (three components each); classical `p`, `e`, `i`, `raan`,
+`argp`, `nu`; equinoctial `p`, `f`, `g`, `h`, `k`, `l`; Delaunay `big_l`, `big_g`,
+`big_h`, `l`, `g`, `h`. Result vector fields have three components; others are scalars.
+
+Choose one length unit `L` and one time unit `t` for a call.
+For example, use kilometres and seconds throughout.
+Then `mu` uses `L^3/t^2`, velocity uses `L/t`, and angular rates use `rad/t`.
+The library does no unit conversion.
+All scalar fields in a call use the same float type.
+
+These descriptions apply to the struct inputs of the function sections:
+
+- **State input:** `state.r` has three finite parts in `L` and must be nonzero; `state.v` has three finite parts in `L/t`.
+- **Classical input:** `elements.p` is finite and positive in `L`; `elements.e` is finite and nonnegative, dimensionless; `elements.i` is finite in `[0, pi]` rad; `elements.raan`, `elements.argp`, and `elements.nu` are finite angles in rad.
+- **Elliptic classical input:** the classical input rules apply, with `0 <= elements.e < 1`.
+- **Equinoctial input:** `elements.p` is finite and positive in `L`; `elements.f`, `elements.g`, `elements.h`, and `elements.k` are finite and dimensionless; `elements.l` is a finite angle in rad.
+- **Equinoctial shape:** `f` and `g` describe eccentricity and periapsis direction; `h` and `k` describe plane tilt and node direction.
+
+An inclination bound uses mathematical pi: the `single` value of pi is above that bound and is rejected.
+Classical results from a state use `i` in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, and `nu` in `(-pi, pi]`.
+An equatorial state uses `raan = 0`.
+A circular state uses `argp = 0`.
+An equinoctial result from a state uses `l` in `[0, 2 pi)`.
+`invalid_input` identifies a bad input; `no_value` means no finite answer exists in the calculation; `no_convergence` means a search reached its step limit.
+
+## Accuracy
+
+The library was compared with a reference that uses high-precision arithmetic (60 digits).
+Each result is compared with a bound of the form `k * eps * scale`, where `eps` is the smallest relative step of the number type.
+The largest measured error is 49.92 times that step and scale for `double`, and 4.562 times for `single`.
+The check has 2,791 `double` rows and 2,776 `single` rows. Some rows check that an error is reported.
+The MATLAB and Octave interface adds no mathematics. It returns the bits of the C library result, in both precisions.
+This is not a guarantee of accuracy for every input.
+
+## Release notes
+
+Newest first. Only changes that a MATLAB or Octave user can see are listed.
+The [full change log](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md) lists all changes.
+
+- **Not released.** No MATLAB or Octave release exists. Build the interface from a checkout, as in [Install](#install).
+- **Library 0.1.1 (Rust, 2026-12-08).** The calculations that the interface calls are the same as in the Rust crate `ricemath-orbit` 0.1.1.
+- **Library 0.1.0 (Rust, 2026-12-08).** The calculations include anomaly conversions, Kepler and Barker solvers, propagation, conversion between state, classical and equinoctial coordinates, Lambert transfers, Hohmann and bi-elliptic transfers, plane changes and first-order J2 estimates.
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
+
+## Technical notes
+
+These notes are for maintainers.
+
+### Status
+
+Not published, including on File Exchange. `ricemath.orbit` calls the Rust core through
+the C library and one stateless MEX gateway. Rebuild the Octave package's prebuilt gateway
+for a different operating system, architecture or incompatible Octave ABI.
+
+### Binding rules
+
+Any `single` input or input field selects `_f32` for the whole call; otherwise double
+is used. Inputs are real, full `double` or `single` arrays. Integer selectors require
+exact values: `direction` is 0 (prograde) or 1 (retrograde), `revs` is in uint32 range,
+and `right_branch` is an int32 selector.
+
+Scalar channels broadcast over singleton dimensions; vectors have leading size 3
+(`3-by-...`) and broadcast trailing dimensions. Input structs are scalar, with array
+fields; result structs hold arrays in the same layout. Numeric results include empty
+arrays for empty broadcasts. Use consistent length/time units and radians as in
+[the C API](c-api.md); units are not converted.
+
+`ricemath_orbit_mex('functions')` lists bound function names. C's `rm_orbit_error_kind` and `rm_orbit_error_kind_name` use the error record instead of wrappers.
+Messages use Rust Display wording; later calls cannot change an earlier error record.
+
+### Bits
+
+The gateway preserves C library and Rust core result bits, status and detail fields, with no mathematical implementation.
+Single inputs select single precision for the whole call. `test_replay.m` compares every native fixture result in both
+precisions, including errors, by bits. This contract covers numerical channels, not printed decimal representations.
+
+### Lint and tests
+
+Run `nice -n 10 tools/gate.sh`; success ends with `GATE GREEN`. It checks generated files with
+`python3 -I tools/matlab/gen_mex.py --check`, runs miss_hit `mh_style`, `mh_lint`, `mh_metric --ci` on `matlab/`,
+and lints the C gateway with GCC, clang-tidy and cppcheck when available. Exceptions use only
+`% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>", "<reason>");`.
+
+The gate builds the gateway and native replay data, then runs every
+`matlab/tests/test_*.m` through `matlab/tests/run_tests.m`. To repeat that step:
+
+```sh
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-orbit-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_ORBIT_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+```
+
+`test_docs.m` checks example source, output and every `--list` function, and proves a
+changed output line fails with its line number. `test_pkg.m` builds, installs, loads and
+removes the binary package in temporary directories. Octave tests run in under one minute.
+
+`test_docs.m` also runs each `matlab` example block of this page that is followed by the marker `<!-- example output -->`, and compares its printed output with the text block after the marker.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

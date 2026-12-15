@@ -1,0 +1,5 @@
+name = "ricemath_orbit"
+description = "Orbital mechanics functions, Ada 2022 port of the ricemath-orbit crate"
+version = "0.1.2"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_orbit.gpr"]

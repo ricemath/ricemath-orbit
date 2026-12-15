@@ -1,29 +1,56 @@
-# Changelog
+# Release notes
 
-## Unreleased
+## Rust 0.1.2 and Python 0.1.2 — 2026-12-14
 
-- Private Python package `python/` (ctypes over the C library, not published), with a thread test and a gate-checked example in [docs/python.md](docs/python.md).
-- Private WebAssembly module and JavaScript wrapper, with build instructions and a gate-checked Node example in [docs/wasm.md](docs/wasm.md).
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_orbit.h`, every function in f64 and f32, not published).
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- Read the [plain-language function guide](docs/pages/functions.md) for input units,
+  limits, results, and error causes for each public Rust function and float method.
+  [Planned language packages](docs/pages/under-construction.md) link to pages you can use now.
 
-## 0.1.0 (not yet published)
+## Python 0.1.1 — 2026-12-11
 
-- Shared API: sealed `Float` trait for f32 and f64 through libm, `Error`, `State`, `Classical`,
-  `Equinoctial`, `Lambert`, `Hohmann`, `BiElliptic`, `J2Rates`, `Direction` and vector helpers.
-- Anomalies: `true_from_eccentric`, `eccentric_from_true`, `mean_from_eccentric`,
-  `true_from_hyperbolic`, `hyperbolic_from_true`, `mean_from_hyperbolic`.
-- Stumpff functions: `stumpff_c2`, `stumpff_c3`.
-- Kepler solvers: `eccentric_from_mean`, `hyperbolic_from_mean`, `true_from_parabolic_mean`,
-  `parabolic_mean_from_true`, `true_from_mean`.
-- Universal variables: `universal_anomaly`, `propagate`.
-- Classical elements: `classical_to_state`, `state_to_classical`.
-- Modified equinoctial elements: `equinoctial_to_state`, `state_to_equinoctial`,
-  `classical_to_equinoctial`, `equinoctial_to_classical`.
-- Zero-revolution Lambert transfer: `lambert`.
-- Maneuvers: `hohmann`, `bielliptic`, `plane_change`, `combined_plane_change`.
-- J2: `j2_rates`, `sun_synchronous_inclination`.
-- All 28 orbital functions are re-exported at the crate root, with f64 and f32 fixture replays and
-  property tests. [The validation report](docs/validation-report.json) records route O errors and
-  route X coverage; the gate checks its committed output against `examples/validation_report.rs`.
-- `no_std`, no allocation, libm as the only dependency; lint standard v1 and offline gate.
-- [Owner release checklist](docs/release-checklist-0.1.md); publishing remains disabled.
+- Install `pyrmathorbit` from PyPI to calculate two-body orbits from Python.
+- Use the Python interface to the Rust calculations through the C library.
+  See [the Python page](docs/python.md) for installation, examples, and error handling.
+
+## JavaScript 0.1.1 — 2026-12-10
+
+- Install `@ricemath/orbit` from npm to calculate two-body orbits from JavaScript or TypeScript.
+- Use the WebAssembly calculations with `f64` or `f32` values in Node or a browser.
+  See [the JavaScript page](wasm/js/README.md) for installation and examples.
+
+## Rust 0.1.1 — 2026-12-08
+
+- This release provides the Rust two-body orbit API on crates.io as `ricemath-orbit`.
+- Calculate with `f32` or `f64` values and handle invalid inputs through the `Error` type.
+  See [the Rust page](README.md) for installation and examples.
+
+## Rust 0.1.0 — 2026-12-08
+
+- Calculate positions on circular, oval, and open paths with anomaly conversions and
+  the Kepler and Barker equation solvers.
+- Predict a later or earlier position and velocity with `propagate`.
+- Convert position and velocity to classical or modified equinoctial orbit coordinates,
+  and convert those coordinates back to position and velocity.
+- Find departure and arrival velocities between two positions with `lambert`, for travel
+  without a full revolution.
+- Plan two-burn Hohmann transfers, three-burn bi-elliptic transfers, and changes of orbit plane.
+- Estimate slow orbit changes from the central body's bulge with the first-order J2 calculations.
+- Use all 28 orbital functions from the crate root, plus vector helpers and shared input
+  and result types. Stumpff helper functions support universal-variable calculations.
+- Use the Rust crate without the standard library through `no_std`. The crate allocates
+  no memory and uses `libm` as its only dependency.
+
+## Build other language interfaces from a checkout
+
+These interfaces are available in this repository rather than a package registry:
+
+- [C](docs/c-api.md): build static or shared libraries with both float sizes.
+- [Perl](docs/perl.md): call the C library through `FFI::Platypus`.
+- [MATLAB and Octave](docs/matlab.md): call the C library through one MEX gateway.
+- [Excel](docs/excel.md): use the Office add-in, or build the Windows
+  [XLL add-in](docs/excel-xll.md).
+
+The [Go page](docs/go.md) explains how to build the Go port from a checkout.
+Go has no release yet, so `go get` does not work yet.
