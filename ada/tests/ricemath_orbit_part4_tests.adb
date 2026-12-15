@@ -116,11 +116,26 @@ package body Ricemath_Orbit_Part4_Tests is
       end loop;
    end Test_Kepler_Round_Trip;
 
+   --  Check Barker's defining equation without a reference math function.
+   procedure Test_Barker_Small (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package EF renames Ada.Numerics.Long_Elementary_Functions;
+      type Ms is array (Positive range <>) of Long_Float;
+      D : Long_Float;
+   begin
+      for M of Ms'[1.0E-12, -1.0E-9, 1.0E-4] loop
+         D := EF.Tan (K64.True_From_Parabolic_Mean (M).Value * 0.5);
+         Assert (abs (D + D * D * D / 3.0 - M) <= 8.0 * 2.0**(-52) * abs M,
+                 "small Barker residual");
+      end loop;
+   end Test_Barker_Small;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Replay_F64'Access, "J2, Kepler, maneuver replay f64");
       Register_Routine (T, Test_Replay_F32'Access, "J2, Kepler, maneuver replay f32");
+      Register_Routine (T, Test_Barker_Small'Access, "Small Barker equation");
       Register_Routine (T, Test_Newton'Access, "Newton steps");
       Register_Routine (T, Test_Errors'Access, "Error values");
       Register_Routine (T, Test_Kepler_Round_Trip'Access, "Kepler equation holds");
