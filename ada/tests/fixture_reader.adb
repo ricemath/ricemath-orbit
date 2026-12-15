@@ -42,9 +42,34 @@ package body Fixture_Reader is
             Number := Number + 1;
             if Line'Length > 0 and then Line (Line'First) = '#' then
                null;
-            elsif not Have_Header then
+            elsif not Have_Header and then Field (Split (Line), 1) = "function"
+            then
                Result.Columns := Split (Line);
                Have_Header := True;
+            elsif not Have_Header then
+               --  A data file of tests/data/ has no header line: the columns
+               --  are function, variant, a1 .. an, error, o, scale, k, x.
+               declare
+                  use Ada.Strings.Unbounded;
+                  Fields : constant Field_Vectors.Vector := Split (Line);
+                  Args   : constant Integer := Integer (Fields.Length) - 7;
+               begin
+                  for Name of [To_Unbounded_String ("function"),
+                               To_Unbounded_String ("variant")]
+                  loop
+                     Result.Columns.Append (Name);
+                  end loop;
+                  for I in 1 .. Args loop
+                     Result.Columns.Append (To_Unbounded_String
+                       ("a" & Ada.Strings.Fixed.Trim
+                          (Integer'Image (I), Ada.Strings.Left)));
+                  end loop;
+                  for Name of ["error", "o", "scale", "k", "x"] loop
+                     Result.Columns.Append (To_Unbounded_String (Name));
+                  end loop;
+                  Have_Header := True;
+                  Result.Rows.Append (Fields);
+               end;
             else
                declare
                   Fields : constant Field_Vectors.Vector := Split (Line);
