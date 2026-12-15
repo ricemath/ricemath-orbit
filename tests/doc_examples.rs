@@ -81,6 +81,14 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_orbit::Error> {
     Ok::<(), Error>(())
 }
 
+/// Remove layout so a broken line equals its one-line form.
+fn squash(text: &str) -> String {
+    text.split_whitespace()
+        .collect::<String>()
+        .replace(",)", ")")
+        .replace(",}", "}")
+}
+
 #[test]
 fn readme_rust_blocks_match_runnable_tests() {
     // Given README Rust blocks, when matched with tests, then every body is run verbatim.
@@ -107,8 +115,9 @@ fn readme_rust_blocks_match_runnable_tests() {
         }) {
             continue;
         }
+        // The README breaks long lines the rustfmt way; compare without layout.
         assert!(
-            tests.contains(&indented),
+            squash(tests).contains(&squash(&indented)),
             "README example differs from its test"
         );
         blocks += 1;
