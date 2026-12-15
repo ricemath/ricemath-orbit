@@ -176,32 +176,34 @@ package body Ricemath_Orbit_Tests is
       return Page (First .. Last - 1);
    end Block;
 
-   procedure Equal_Lines (Expected, Actual, Label : String) is
+   function Difference (Expected, Actual, Label : String) return String is
       Line : Positive := 1;
    begin
       for I in 1 .. Natural'Min (Expected'Length, Actual'Length) loop
-         Assert (Expected (Expected'First + I - 1) = Actual (Actual'First + I - 1),
-                 Label & " line" & Line'Image);
+         if Expected (Expected'First + I - 1) /= Actual (Actual'First + I - 1) then
+            return Label & " line" & Line'Image;
+         end if;
          if Expected (Expected'First + I - 1) = ASCII.LF then
             Line := Line + 1;
          end if;
       end loop;
-      Assert (Expected'Length = Actual'Length, Label & " line" & Line'Image);
+      return (if Expected'Length = Actual'Length then "" else Label & " line" & Line'Image);
+   end Difference;
+
+   procedure Equal_Lines (Expected, Actual, Label : String) is
+      Message : constant String := Difference (Expected, Actual, Label);
+   begin
+      Assert (Message = "", Message);
    end Equal_Lines;
 
    --  Given a changed document line, comparison reports its relative line.
    procedure Test_Line_Diagnostic (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Found : Boolean := False;
    begin
-      begin
-         Equal_Lines ("ok" & ASCII.LF & "bad", "ok" & ASCII.LF & "new", "output");
-      exception
-         when E : AUnit.Assertions.Assertion_Error =>
-            Found := Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "output line 2") > 0;
-      end;
-      Assert (Found, "a changed output line names line 2");
+      Assert (Difference ("ok" & ASCII.LF & "bad", "ok" & ASCII.LF & "new", "output")
+              = "output line 2", "a changed output line names line 2");
+      Assert (Difference ("ok", "ok" & ASCII.LF, "output") = "output line 1",
+              "an extra newline names the line");
    end Test_Line_Diagnostic;
 
    --  Given the page, running its program preserves both source and output.
