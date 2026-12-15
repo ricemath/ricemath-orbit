@@ -31,12 +31,8 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    end Check_Elements;
    function Checked (E : Ty.Equinoctial) return Equinoctial_Result is
    begin
-      for X of Reals'[E.P, E.F, E.G, E.H, E.K, E.L] loop
-         if not O.Is_Finite (X) then
-            return (Ok => False, Err => Nonfinite);
-         end if;
-      end loop;
-      return (Ok => True, Value => E);
+      return (if (for all X of Reals'[E.P, E.F, E.G, E.H, E.K, E.L] =>
+                    O.Is_Finite (X)) then (True, E) else (False, Nonfinite));
    end Checked;
    procedure Frame (H, K : Real; Fhat, Ghat : out Ty.Vector) is
       Inverse : constant Real := 1.0 / (1.0 + H * H + K * K);
@@ -75,13 +71,9 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       Pos := V.Scale (E.P / W, V.Add (V.Scale (Cl, Fhat), V.Scale (Sl, Ghat)));
       Vel := V.Scale (O.Sqrt (Mu / E.P), V.Add (V.Scale (-(E.G + Sl), Fhat),
                              V.Scale (E.F + Cl, Ghat)));
-      for X of Pos loop
-         if not O.Is_Finite (X) then return (False, Nonfinite); end if;
-      end loop;
-      for X of Vel loop
-         if not O.Is_Finite (X) then return (False, Nonfinite); end if;
-      end loop;
-      return (Ok => True, Value => (Pos, Vel));
+      return (if (for all X of Pos => O.Is_Finite (X)) and then
+                 (for all X of Vel => O.Is_Finite (X))
+              then (True, (Pos, Vel)) else (False, Nonfinite));
    end Equinoctial_To_State;
    function State_To_Equinoctial
      (State : Ty.State; Mu : Real) return Equinoctial_Result
