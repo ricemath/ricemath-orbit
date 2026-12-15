@@ -1,0 +1,4 @@
+ricemath_orbit_lambert_tests.adb:2:06: error: file "aunit-test_cases-registration.ads" not found
+ricemath_orbit_lambert_tests.adb:3:06: error: file "ricemath_orbit-lambert.ads" not found
+ricemath_orbit_lambert_tests.adb:3:06: error: "Ricemath_Orbit_Lambert_Tests (body)" depends on "Lambert_Checks (spec)"
+ricemath_orbit_lambert_tests.adb:3:06: error: "Lambert_Checks (spec)" depends on "Ricemath_Orbit.Lambert (spec)"
