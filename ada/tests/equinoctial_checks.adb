@@ -17,9 +17,7 @@ package body Equinoctial_Checks is
    function Call (Opt, Field : String; Args : R.Real_Vectors.Vector) return R.Outcome is pragma Unreferenced (Opt);
       function P (I : Positive) return Real is (Args.Element (I)); E : Ty.Equinoctial; Vals : Reals (1 .. 6);
       Names : constant array (1 .. 3, 1 .. 6) of String (1 .. 4) := [["r_x ", "r_y ", "r_z ", "v_x ", "v_y ", "v_z "],
-         ["p   ", "f   ", "g   ", "h   ", "k   ", "l   "], ["p   ", "e   ", "i   ", "raan", "argp", "nu  "]]; Row : Positive := 2; begin if Which >= 5 then
-         declare Z : constant Q.Result := Scalar (Which, P (1), P (2), P (3)); begin return (if Z.Ok then (Ok => True, Value => Z.Value)
-                    else (Ok => False, Err => Z.Err)); end; end if; if Which /= 2 then E := (P (1), P (2), P (3), P (4), P (5), P (6)); end if; case Which is
+         ["p   ", "f   ", "g   ", "h   ", "k   ", "l   "], ["p   ", "e   ", "i   ", "raan", "argp", "nu  "]]; Row : Positive := 2; begin if Which /= 2 then E := (P (1), P (2), P (3), P (4), P (5), P (6)); end if; case Which is
          when 1 => declare Z : constant Q.State_Result := Q.Equinoctial_To_State (E, P (7)); begin if not Z.Ok then return (Ok => False, Err => Z.Err); end if;
                Vals := Values (Z.Value); Row := 1; end; when 2 | 3 => declare Z : constant Q.Equinoctial_Result := (if Which = 2 then Q.State_To_Equinoctial
                     (([P (1), P (2), P (3)], [P (4), P (5), P (6)]), P (7)) else Q.Classical_To_Equinoctial ((P (1), P (2), P (3), P (4), P (5), P (6)))); begin
