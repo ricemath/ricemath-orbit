@@ -4,9 +4,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    package V is new Ricemath_Orbit.Vector (Real, Ty);
    type Reals is array (Positive range <>) of Real;
    Pi_64 : constant Long_Float := Ada.Numerics.Pi;
-   Tau_64 : constant Long_Float := 2.0 * Ada.Numerics.Pi;
-   Pi : constant Real := Real (Pi_64);
-   Tau : constant Real := Real (Tau_64);
+   Tau : constant Real := Real (Long_Float'(2.0 * Ada.Numerics.Pi));
    function Finite (Name : String; X : Real) return Result is
      (if O.Is_Finite (X) then (True, 0.0) else
         (False, Invalid_Input_Error (Name, "must be finite")));
@@ -39,7 +37,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    end Wrap;
    function Wrap_Signed (X : Real) return Real is
       Angle : constant Real := O.Atan2 (O.Sin (X), O.Cos (X));
-   begin return (if Angle <= -Pi then Pi else Angle);
+   begin return (if Angle <= -Real (Pi_64) then Real (Pi_64) else Angle);
    end Wrap_Signed;
    function Equinoctial_To_State
      (Elements : Ty.Equinoctial; Mu : Real) return State_Result is
@@ -98,7 +96,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
                    V.Scale (1.0 / Rn, State.R));
       Angle := O.Atan2 (V.Dot (State.R, Ghat), V.Dot (State.R, Fhat));
       L := (if Angle < 0.0 then Angle + Tau else Angle);
-      return Resulted ((Hn * Hn / Mu, V.Dot (Ev, Fhat), V.Dot (Ev, Ghat),
+      return Checked ((Hn * Hn / Mu, V.Dot (Ev, Fhat), V.Dot (Ev, Ghat),
                        H, K, (if L >= Tau then 0.0 else abs L)));
    end State_To_Equinoctial;
    function Classical_To_Equinoctial
@@ -123,7 +121,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       if C.Ok then C := Finite ("nu", E.Nu); end if;
       if not C.Ok then return (False, C.Err); end if;
       T := O.Tan (E.I * 0.5); Lp := E.Argp + E.Raan;
-      return Resulted ((E.P, E.E * O.Cos (Lp), E.E * O.Sin (Lp),
+      return Checked ((E.P, E.E * O.Cos (Lp), E.E * O.Sin (Lp),
                        T * O.Cos (E.Raan), T * O.Sin (E.Raan),
                        E.Raan + E.Argp + E.Nu));
    end Classical_To_Equinoctial;
