@@ -1,0 +1,4 @@
+equinoctial_checks.adb:8:12: warning: package "K" is not referenced [-gnatwu]
+equinoctial_checks.adb:12:04: warning: constant "Tau" is not referenced [-gnatwu]
+equinoctial_checks.adb:19:13: warning: function "Wrap" is not referenced [-gnatwu]
+equinoctial_checks.adb:76:21: warning: array aggregate using () is an obsolescent syntax, use [] instead [-gnatwj]
