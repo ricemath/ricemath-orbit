@@ -1,0 +1,2 @@
+ricemath_orbit_suite.adb:9:24: warning: use of an anonymous access type allocator [-gnatw_a]
+ricemath_orbit_suite.adb:10:24: warning: use of an anonymous access type allocator [-gnatw_a]
