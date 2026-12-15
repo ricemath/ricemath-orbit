@@ -25,6 +25,10 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
     )
 )
+ADA_LANGUAGES = LANGUAGES.replace(
+    f"[Ada (under construction)]({BASE}docs/pages/under-construction.md#ada)",
+    f"[Ada]({BASE}docs/ada.md)",
+)
 FOOTER = (
     "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
     "who makes this library.\n\nCopyright (c) 2026 Kevin J. Rice. Licensed under the "
@@ -74,7 +78,7 @@ def public_names(root: pathlib.Path) -> set[str]:
 def page_faults(text: str, *, special: bool) -> list[str]:
     """Check shared links, footer, releases and the final technical section."""
     faults = []
-    if LANGUAGES not in text.splitlines():
+    if not any(line in text.splitlines() for line in (LANGUAGES, ADA_LANGUAGES)):
         faults.append("missing Languages line")
     if not text.rstrip().endswith(FOOTER):
         faults.append("missing exact footer")
@@ -175,6 +179,8 @@ def self_test() -> int:
     for name in ("go/README.md", "docs/go.md"):
         page = good.replace(body, "Not in this language: NewRafterLength\n")
         assert not check_page(name, page, canonical, set(canonical))
+    assert not check_page("example.md", good.replace(LANGUAGES, ADA_LANGUAGES),
+                          canonical, set(canonical))
     ref = good.replace(body, body + "".join(f"**{f}:** value\n\n" for f in FIELDS[1:]))
     assert not check_page("functions.md", ref, canonical, set(canonical), reference=True)
     for field in FIELDS[1:]:
