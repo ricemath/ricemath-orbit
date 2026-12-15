@@ -1,0 +1,3 @@
+ricemath_orbit_part5_tests.adb:1:06: error: file "ricemath_orbit-propagate.ads" not found
+ricemath_orbit_part5_tests.adb:1:06: error: "Ricemath_Orbit_Part5_Tests (body)" depends on "Propagate_Checks (body)"
+ricemath_orbit_part5_tests.adb:1:06: error: "Propagate_Checks (body)" depends on "Ricemath_Orbit.Propagate (spec)"
