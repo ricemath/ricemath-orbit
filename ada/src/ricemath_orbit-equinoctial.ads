@@ -1,26 +1,19 @@
 --  Equinoctial port; SPARK Off: float arithmetic/math are not proved.
 with Ricemath_Orbit.Anomaly, Ricemath_Orbit.Types;
+with Ricemath_Orbit.Classical, Ricemath_Orbit.Kepler;
 generic
    type Real is digits <>;
    with package Ty is new Ricemath_Orbit.Types (Real);
    with package A is new Ricemath_Orbit.Anomaly (Real);
 package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    subtype Result is A.Result;
-   type State_Result (Ok : Boolean := True) is record
-      case Ok is
-         when True => Value : Ty.State;
-         when False => Err : Error;
-      end case;
-   end record;
+   package K is new Ricemath_Orbit.Kepler (Real);
+   package C is new Ricemath_Orbit.Classical (Real, Ty, K, A);
+   subtype State_Result is C.State_Result;
+   subtype Classical_Result is C.Classical_Result;
    type Equinoctial_Result (Ok : Boolean := True) is record
       case Ok is
          when True => Value : Ty.Equinoctial;
-         when False => Err : Error;
-      end case;
-   end record;
-   type Classical_Result (Ok : Boolean := True) is record
-      case Ok is
-         when True => Value : Ty.Classical;
          when False => Err : Error;
       end case;
    end record;
