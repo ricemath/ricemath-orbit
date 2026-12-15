@@ -39,7 +39,7 @@ RV NO_IMPLICIT_ALIASING
 RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 
-U ricemath_orbit_part5_tests%b  ricemath_orbit_part5_tests.adb  2dac8d33 OO PF PK
+U ricemath_orbit_part5_tests%b  ricemath_orbit_part5_tests.adb  1d24ae66 OO PF PK
 W ada%s			ada.ads			ada.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 Z ada.containers.generic_array_sort%s
@@ -171,7 +171,7 @@ D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D part5_replay.ads	20261215083559 0edd29cd part5_replay%s
 D part5_replay.adb	20261215083559 cbb56a43 part5_replay%b
-D propagate_checks.adb	20261215084043 160f7ca6 propagate_checks%b
+D propagate_checks.adb	20261215084223 26875ff3 propagate_checks%b
 D replay.ads		20261215083559 794b69a4 replay%s
 D replay.adb		20261215083559 290ac972 replay%b
 D ricemath_orbit.ads	20261215083558 0f4d6ba2 ricemath_orbit%s
@@ -3966,8 +3966,8 @@ G c Z b b [test_classical_errors ricemath_orbit_part5_tests 219 14 none]
 G c Z b b [test_delaunay_and_conic ricemath_orbit_part5_tests 242 14 none]
 G r i none [b ricemath_orbit_part5_tests 15 1 none] [classical ricemath_orbit 14 24 none]
 G r i none [b ricemath_orbit_part5_tests 15 1 none] [float_ops ricemath_orbit 7 24 none]
-G r i none [b ricemath_orbit_part5_tests 15 1 none] [vector ricemath_orbit 9 24 none]
 G r i none [b ricemath_orbit_part5_tests 15 1 none] [part5_replay standard 12 9 none]
+G r i none [b ricemath_orbit_part5_tests 15 1 none] [vector ricemath_orbit 9 24 none]
 G r i none [b ricemath_orbit_part5_tests 15 1 none] [anomaly ricemath_orbit 6 24 none]
 G r i none [b ricemath_orbit_part5_tests 15 1 none] [equinoctial ricemath_orbit 8 24 none]
 G r i none [b ricemath_orbit_part5_tests 15 1 none] [equinoctial_checks standard 4 9 none]
