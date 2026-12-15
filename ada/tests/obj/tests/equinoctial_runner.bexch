@@ -1,0 +1,39 @@
+[GENERATED OBJECT FILE]
+b__equinoctial_runner.o
+[PROJECT FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/ricemath_orbit_tests.gpr
+20261215050837 a473a7ddfdfc1853273b007b83f391f5
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/ricemath_orbit.gpr
+20261215050127 5f5bbb99be61c1a64d39f1b12267b077
+/usr/share/gpr/aunit.gpr
+20260206201045 ca3362494a21997db4a9658b2703195f
+[BOUND OBJECT FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-float_ops.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/fixture_reader.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/replay.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-anomaly.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-kepler.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-types.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-vector.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/ricemath_orbit-equinoctial.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/equinoctial_checks.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/ricemath_orbit_part6_tests.o
+/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/equinoctial_runner.o
+[GENERATED SOURCE FILES]
+b__equinoctial_runner.ads
+b__equinoctial_runner.adb
+b__equinoctial_runner.ali
+[RESULTING OPTIONS]
+-L/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/tests/obj/tests/
+-L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-129044-7fdc2ae6f3ac4c8f80886d0f1d6996f6/demand-6d12d170eb5746118e1d18c715d390d0-20261214-230126/work/ada/obj/lib/
+-L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
+-shared
+-lgnat-14
+-lm
+-ldl
+[RUN PATH OPTION]
+/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
+/usr/lib

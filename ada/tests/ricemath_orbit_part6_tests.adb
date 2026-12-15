@@ -1,6 +1,5 @@
 with Ada.Directories;
 with AUnit.Assertions; use AUnit.Assertions;
-with Ricemath_Orbit.Float_Ops;
 with Equinoctial_Checks;
 with Ricemath_Orbit.Anomaly;
 with Ricemath_Orbit.Types;
@@ -29,32 +28,15 @@ package body Ricemath_Orbit_Part6_Tests is
    --  Port of the comparisons between f32 and f64 in state_round_trips_and_precision.
    procedure Cross_Precision (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package O is new Ricemath_Orbit.Float_Ops (Long_Float);
       type Reals is array (Positive range <>) of Long_Float;
       function Values (E : T64.Equinoctial) return Reals is
         ([E.P, E.F, E.G, E.H, E.K, E.L]);
    begin
       for N in 0 .. 5 loop
          declare
-            I : constant Long_Float := Long_Float (N) * 6.0 / 10.0;
-            E : constant Long_Float := Long_Float (N) * 18.0 / 100.0;
-            Co : constant Long_Float := O.Cos (0.7);
-            So : constant Long_Float := O.Sin (0.7);
-            Cu : constant Long_Float := O.Cos (1.1);
-            Su : constant Long_Float := O.Sin (1.1);
-            Ci : constant Long_Float := O.Cos (I);
-            Si : constant Long_Float := O.Sin (I);
-            Rad : constant T64.Vector := [Co * Cu - So * Su * Ci, So * Cu + Co * Su * Ci, Su * Si];
-            Trans : constant T64.Vector := [-Co * Su - So * Cu * Ci, -So * Su + Co * Cu * Ci, Cu * Si];
-            W : constant Long_Float := 1.0 + E * O.Cos (0.3);
-            S : T64.State;
-            F : T32.State;
+            S : constant T64.State := C64.Sample (Long_Float (N));
+            F : constant T32.State := C32.Sample (Float (N));
          begin
-            for J in 1 .. 3 loop
-               S.R (J) := 2.0 / W * Rad (J);
-               S.V (J) := (E * O.Sin (0.3) * Rad (J) + W * Trans (J)) / O.Sqrt (2.0);
-               F.R (J) := Float (S.R (J)); F.V (J) := Float (S.V (J));
-            end loop;
             declare
                D : constant T64.Equinoctial := Q64.State_To_Equinoctial (S, 1.0).Value;
                B : constant T32.Equinoctial := Q32.State_To_Equinoctial (F, 1.0).Value;

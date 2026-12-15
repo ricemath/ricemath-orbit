@@ -7,12 +7,7 @@ generic
    with package Ty is new Ricemath_Orbit.Types (Real);
    with package A is new Ricemath_Orbit.Anomaly (Real);
 package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
-   type Result (Ok : Boolean := True) is record
-      case Ok is
-         when True => Value : Real := 0.0;
-         when False => Err : Ricemath_Orbit.Error;
-      end case;
-   end record;
+   subtype Result is A.Result;
    type State_Result (Ok : Boolean := True) is record
       case Ok is
          when True => Value : Ty.State;

@@ -9,17 +9,12 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    Tau_64 : constant Long_Float := 2.0 * Ada.Numerics.Pi;
    Pi : constant Real := Real (Pi_64);
    Tau : constant Real := Real (Tau_64);
-   type Check (Ok : Boolean := True) is record
-      case Ok is
-         when True => null;
-         when False => Err : Ricemath_Orbit.Error;
-      end case;
-   end record;
+   subtype Check is Result;
    function Finite (Name : String; X : Real) return Check is
-     (if O.Is_Finite (X) then (Ok => True) else
+     (if O.Is_Finite (X) then (Ok => True, Value => 0.0) else
         (Ok => False, Err => Invalid_Input_Error (Name, "must be finite")));
    function Positive (Name : String; X : Real) return Check is
-     (if O.Is_Finite (X) and then X > 0.0 then (Ok => True) else
+     (if O.Is_Finite (X) and then X > 0.0 then (Ok => True, Value => 0.0) else
         (Ok => False, Err => Invalid_Input_Error
            (Name, "must be finite and greater than 0")));
    function Nonfinite return Error is
