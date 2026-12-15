@@ -23,11 +23,13 @@ package body Ricemath_Orbit.Anomaly with SPARK_Mode => Off is
    function Hyperbolic_Check (E : Real) return Result is
      (if Ops.Is_Finite (E) and then E > 1.0
       then (Ok => True, Value => 0.0)
-      else Fail (Invalid_Input_Error ("e", "must be finite and greater than 1")));
+      else Fail (Invalid_Input_Error
+                   ("e", "must be finite and greater than 1")));
 
    function Finite_Value (V : Real) return Result is
      (if Ops.Is_Finite (V) then (Ok => True, Value => V)
-      else Fail (No_Value_Error ("the result is not a finite value of the type")));
+      else Fail (No_Value_Error
+                   ("the result is not a finite value of the type")));
 
    procedure Beta (E : Real; B, One_Minus_B : out Real) is
       One_Minus_E : constant Real := 1.0 - E;
@@ -102,10 +104,12 @@ package body Ricemath_Orbit.Anomaly with SPARK_Mode => Off is
            ((1.0 - E) * Eccentric_Anomaly
             + E * Odd_Tail (Eccentric_Anomaly, -1.0));
       end if;
-      return Finite_Value (Eccentric_Anomaly - E * Ops.Sin (Eccentric_Anomaly));
+      return Finite_Value
+        (Eccentric_Anomaly - E * Ops.Sin (Eccentric_Anomaly));
    end Mean_From_Eccentric;
 
-   function True_From_Hyperbolic (Hyperbolic_Anomaly, E : Real) return Result is
+   function True_From_Hyperbolic
+     (Hyperbolic_Anomaly, E : Real) return Result is
       C : Result := Finite_Check ("hyperbolic_anomaly", Hyperbolic_Anomaly);
       Y : Real;
    begin
@@ -135,7 +139,8 @@ package body Ricemath_Orbit.Anomaly with SPARK_Mode => Off is
          return Fail (No_Value_Error
                         ("the true anomaly is at or beyond an asymptote"));
       end if;
-      X := Ops.Sqrt (E - 1.0) * Ops.Tan (True_Anomaly * 0.5) / Ops.Sqrt (E + 1.0);
+      X := Ops.Sqrt (E - 1.0) * Ops.Tan (True_Anomaly * 0.5)
+           / Ops.Sqrt (E + 1.0);
       if Ops.Abs_Of (X) >= 1.0 then
          return Fail (No_Value_Error
                         ("the true anomaly is at or beyond an asymptote"));
@@ -143,7 +148,8 @@ package body Ricemath_Orbit.Anomaly with SPARK_Mode => Off is
       return Finite_Value (2.0 * Ops.Atanh (X));
    end Hyperbolic_From_True;
 
-   function Mean_From_Hyperbolic (Hyperbolic_Anomaly, E : Real) return Result is
+   function Mean_From_Hyperbolic
+     (Hyperbolic_Anomaly, E : Real) return Result is
       C : Result := Finite_Check ("hyperbolic_anomaly", Hyperbolic_Anomaly);
       H : constant Real := Hyperbolic_Anomaly;
    begin

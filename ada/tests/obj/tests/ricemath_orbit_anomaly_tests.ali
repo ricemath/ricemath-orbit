@@ -162,7 +162,7 @@ D replay.ads		20261215031406 b095b2c0 replay%s
 D replay.adb		20261215031406 2602463e replay%b
 D ricemath_orbit.ads	20261215031406 0f4d6ba2 ricemath_orbit%s
 D ricemath_orbit-anomaly.ads  20261215031439 4f78c78a ricemath_orbit.anomaly%s
-D ricemath_orbit-anomaly.adb  20261215031439 1188788d ricemath_orbit.anomaly%b
+D ricemath_orbit-anomaly.adb  20261215031624 1188788d ricemath_orbit.anomaly%b
 D ricemath_orbit-float_ops.ads  20261215031406 d8e616bd ricemath_orbit.float_ops%s
 D ricemath_orbit-float_ops.adb  20261215031406 d9b7a9a1 ricemath_orbit.float_ops%b
 D ricemath_orbit_anomaly_tests.ads  20261215031519 4d7f930a ricemath_orbit_anomaly_tests%s
@@ -309,8 +309,8 @@ G c Z b b [fail ricemath_orbit_anomaly_tests__a64 10 13 9_4]
 G c Z b b [finite_check ricemath_orbit_anomaly_tests__a64 13 13 9_4]
 G c Z b b [elliptic_check ricemath_orbit_anomaly_tests__a64 17 13 9_4]
 G c Z b b [hyperbolic_check ricemath_orbit_anomaly_tests__a64 23 13 9_4]
-G c Z b b [finite_value ricemath_orbit_anomaly_tests__a64 28 13 9_4]
-G c Z b b [beta ricemath_orbit_anomaly_tests__a64 32 14 9_4]
+G c Z b b [finite_value ricemath_orbit_anomaly_tests__a64 29 13 9_4]
+G c Z b b [beta ricemath_orbit_anomaly_tests__a64 34 14 9_4]
 G c Z b b [true_from_eccentric ricemath_orbit_anomaly_tests__a32 15 13 10_4]
 G c Z b b [eccentric_from_true ricemath_orbit_anomaly_tests__a32 21 13 10_4]
 G c Z b b [mean_from_eccentric ricemath_orbit_anomaly_tests__a32 26 13 10_4]
@@ -397,8 +397,8 @@ G c Z b b [fail ricemath_orbit_anomaly_tests__a32 10 13 10_4]
 G c Z b b [finite_check ricemath_orbit_anomaly_tests__a32 13 13 10_4]
 G c Z b b [elliptic_check ricemath_orbit_anomaly_tests__a32 17 13 10_4]
 G c Z b b [hyperbolic_check ricemath_orbit_anomaly_tests__a32 23 13 10_4]
-G c Z b b [finite_value ricemath_orbit_anomaly_tests__a32 28 13 10_4]
-G c Z b b [beta ricemath_orbit_anomaly_tests__a32 32 14 10_4]
+G c Z b b [finite_value ricemath_orbit_anomaly_tests__a32 29 13 10_4]
+G c Z b b [beta ricemath_orbit_anomaly_tests__a32 34 14 10_4]
 G c Z b b [epsilon ricemath_orbit_anomaly_tests__ops32 9 13 11_4]
 G c Z b b [nan ricemath_orbit_anomaly_tests__ops32 12 13 11_4]
 G c Z b b [infinity ricemath_orbit_anomaly_tests__ops32 13 13 11_4]
@@ -949,7 +949,7 @@ G r s error [resultIP ricemath_orbit_anomaly_tests__a64 8 9 9_4] [errorIP ricema
 G r c none [finite_check ricemath_orbit_anomaly_tests__a64 13 13 9_4] [invalid_input_error ricemath_orbit 34 13 none]
 G r c none [elliptic_check ricemath_orbit_anomaly_tests__a64 17 13 9_4] [invalid_input_error ricemath_orbit 34 13 none]
 G r c none [hyperbolic_check ricemath_orbit_anomaly_tests__a64 23 13 9_4] [invalid_input_error ricemath_orbit 34 13 none]
-G r c none [finite_value ricemath_orbit_anomaly_tests__a64 28 13 9_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [finite_value ricemath_orbit_anomaly_tests__a64 29 13 9_4] [no_value_error ricemath_orbit 36 13 none]
 G r c none [true_from_eccentric ricemath_orbit_anomaly_tests__a32 15 13 10_4] [invalid_input_error ricemath_orbit 34 13 none]
 G r c none [true_from_eccentric ricemath_orbit_anomaly_tests__a32 15 13 10_4] [no_value_error ricemath_orbit 36 13 none]
 G r c none [eccentric_from_true ricemath_orbit_anomaly_tests__a32 21 13 10_4] [invalid_input_error ricemath_orbit 34 13 none]
@@ -966,7 +966,7 @@ G r s error [resultIP ricemath_orbit_anomaly_tests__a32 8 9 10_4] [errorIP ricem
 G r c none [finite_check ricemath_orbit_anomaly_tests__a32 13 13 10_4] [invalid_input_error ricemath_orbit 34 13 none]
 G r c none [elliptic_check ricemath_orbit_anomaly_tests__a32 17 13 10_4] [invalid_input_error ricemath_orbit 34 13 none]
 G r c none [hyperbolic_check ricemath_orbit_anomaly_tests__a32 23 13 10_4] [invalid_input_error ricemath_orbit 34 13 none]
-G r c none [finite_value ricemath_orbit_anomaly_tests__a32 28 13 10_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [finite_value ricemath_orbit_anomaly_tests__a32 29 13 10_4] [no_value_error ricemath_orbit 36 13 none]
 G r c none [run_all ricemath_orbit_anomaly_tests__p64 8 13 12_4] [read fixture_reader 25 13 none]
 G r c none [run_all ricemath_orbit_anomaly_tests__p64 8 13 12_4] [col fixture_reader 30 13 none]
 G r c none [run_all ricemath_orbit_anomaly_tests__p64 8 13 12_4] [field fixture_reader 33 13 none]
