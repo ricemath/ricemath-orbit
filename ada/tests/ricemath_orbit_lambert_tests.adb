@@ -25,11 +25,13 @@ package body Ricemath_Orbit_Lambert_Tests is
                X : constant T64.Lambert := L64.Lambert ([1.0, 0.0, 0.0], B, 2.0, 1.0, D).Value;
                Y : constant T32.Lambert := L32.Lambert ([1.0, 0.0, 0.0], [Float (B (1)), Float (B (2)), 0.0], 2.0, 1.0,
                  (if D = T64.Prograde then T32.Prograde else T32.Retrograde)).Value;
+               E1, E2, N1, N2 : Long_Float := 0.0;
             begin
                for J in 1 .. 3 loop
-                  AUnit.Assertions.Assert (abs (X.V1 (J) - Long_Float (Y.V1 (J))) <= 1.0E-3, "f32 v1");
-                  AUnit.Assertions.Assert (abs (X.V2 (J) - Long_Float (Y.V2 (J))) <= 1.0E-3, "f32 v2");
+                  E1 := E1 + (X.V1 (J) - Long_Float (Y.V1 (J))) ** 2; E2 := E2 + (X.V2 (J) - Long_Float (Y.V2 (J))) ** 2;
+                  N1 := N1 + X.V1 (J) ** 2; N2 := N2 + X.V2 (J) ** 2;
                end loop;
+               AUnit.Assertions.Assert (O.Sqrt (E1) <= 1.0E-3 * O.Sqrt (N1) and O.Sqrt (E2) <= 1.0E-3 * O.Sqrt (N2), "f32 agreement");
             end;
          end loop;
       end loop;
