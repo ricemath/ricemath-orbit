@@ -20,6 +20,11 @@ package body Replay is
            and then Ricemath_Orbit.Image (Got.Err.Name)
                     = Want (Want'First + Prefix'Length .. Want'Last);
       end if;
+      if Want /= "NoValue" then
+         --  A data file of tests/data/ names the input without a prefix.
+         return Got.Err.Kind = Ricemath_Orbit.Invalid_Input
+           and then Ricemath_Orbit.Image (Got.Err.Name) = Want;
+      end if;
       return Got.Err.Kind = Ricemath_Orbit.No_Value;
    end Check_Error;
 
