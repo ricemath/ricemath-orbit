@@ -98,7 +98,12 @@ fn readme_rust_blocks_match_runnable_tests() {
         assert_ne!(body, "");
         // A signature block or an import-only block is not a program: it has no test.
         if body.lines().all(|line| {
-            line.starts_with("pub fn ") || line.starts_with("fn ") || line.starts_with("use ")
+            line.starts_with("pub fn ")
+                || line.starts_with("fn ")
+                || line.starts_with("use ")
+                || line.starts_with("    ")
+                || line.starts_with(')')
+                || line == "};"
         }) {
             continue;
         }
@@ -744,7 +749,10 @@ fn readme_example_classical_to_delaunay() -> Result<(), Box<dyn core::error::Err
 fn readme_example_delaunay_to_classical() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Classical;
-    use ricemath_orbit::classical::{classical_to_delaunay, delaunay_to_classical};
+    use ricemath_orbit::classical::{
+        classical_to_delaunay,
+        delaunay_to_classical,
+    };
     let elements = Classical {
         p: 7200.0_f64,
         e: 0.1,
@@ -890,7 +898,8 @@ fn readme_example_lambert_multi() -> Result<(), Box<dyn core::error::Error>> {
     let r1 = [7000.0_f64, 0.0, 0.0];
     let r2 = [0.0, 8000.0, 0.0];
     let mu = 398_600.441_8_f64;
-    let result = lambert_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
+    let result =
+        lambert_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
     println!("{result:?}");
     assert_eq!(
         take_out(),
@@ -1063,7 +1072,9 @@ fn readme_example_sun_synchronous_inclination() -> Result<(), Box<dyn core::erro
     let mu = 398_600.441_8_f64;
     let j2 = 1.08263e-3_f64;
     let r_eq = 6378.137_f64;
-    let result = sun_synchronous_inclination(7000.0_f64, 0.01, 1.991e-7, mu, j2, r_eq)?;
+    let result = sun_synchronous_inclination(
+        7000.0_f64, 0.01, 1.991e-7, mu, j2, r_eq,
+    )?;
     println!("{result:?}");
     assert_eq!(
         take_out(),
@@ -1114,7 +1125,9 @@ fn readme_example_sun_synchronous_semi_major_axis() -> Result<(), Box<dyn core::
     let mu = 398_600.441_8_f64;
     let j2 = 1.08263e-3_f64;
     let r_eq = 6378.137_f64;
-    let result = sun_synchronous_semi_major_axis(0.01_f64, 1.7, 1.991e-7, mu, j2, r_eq)?;
+    let result = sun_synchronous_semi_major_axis(
+        0.01_f64, 1.7, 1.991e-7, mu, j2, r_eq,
+    )?;
     println!("{result:?}");
     assert_eq!(
         take_out(),
