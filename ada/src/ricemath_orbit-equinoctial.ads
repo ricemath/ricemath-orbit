@@ -48,7 +48,7 @@ package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
      (Elements : Ty.Equinoctial) return Classical_Result;
    --  e=hypot(f,g); i=2 atan(hypot(h,k)); raan=atan2(k,h);
    --  lp=atan2(g,f); argp=lp-raan in [0,2 pi); nu=l-lp in (-pi,pi].
-   --  Zero node/periapsis use zero; errors: p>0, finite f,g,h,k,l,e.
+   --  Errors: p>0, finite f,g,h,k,l; No_Value for nonfinite e.
    function Mean_Longitude_From_True
      (F, G, True_Longitude : Real) return Result;
    --  Eccentric longitude F0 from l; lambda=F0-f sin F0+g cos F0.
