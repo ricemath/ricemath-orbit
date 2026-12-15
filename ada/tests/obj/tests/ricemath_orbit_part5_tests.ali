@@ -171,7 +171,7 @@ D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D part5_replay.ads	20261215083559 0edd29cd part5_replay%s
 D part5_replay.adb	20261215083559 cbb56a43 part5_replay%b
-D propagate_checks.adb	20261215085824 26875ff3 propagate_checks%b
+D propagate_checks.adb	20261215085857 26875ff3 propagate_checks%b
 D replay.ads		20261215083559 794b69a4 replay%s
 D replay.adb		20261215083559 290ac972 replay%b
 D ricemath_orbit.ads	20261215083558 0f4d6ba2 ricemath_orbit%s

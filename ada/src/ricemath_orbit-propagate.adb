@@ -38,7 +38,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
      (O.Is_Finite (X) and then X >= O.F_Min (Lo, Hi)
       and then X <= O.F_Max (Lo, Hi));
    function Stumpff_Pair (Psi : Real) return Pair is
-      C2 : constant S.Result := S.Stumpff_C2 (Psi); C3 : S.Result; begin
+      C2 : constant S.Result := S.Stumpff_C2 (Psi); C3 : S.Result;
+   begin
       if C2.Ok then C3 := S.Stumpff_C3 (Psi);
          if C3.Ok then return (True, C2.Value, C3.Value); end if; end if;
       return (False, No_Value_Error
@@ -46,7 +47,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
    end Stumpff_Pair;
    function Residual (C : Coeff; Chi : Real) return Pair is
       Psi : constant Real := C.Alpha * Chi * Chi;
-      St : constant Pair := Stumpff_Pair (Psi); Chi2, F, Fp : Real; begin
+      St : constant Pair := Stumpff_Pair (Psi); Chi2, F, Fp : Real;
+   begin
       if not St.Ok then return St; end if;
       Chi2 := Chi * Chi;
       F := C.Rv_Over_Sqrt_Mu * Chi2 * St.X
@@ -59,7 +61,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
                 ("the universal Kepler function is not finite")));
    end Residual;
    function Open_Bracket (C : Coeff) return Pair is
-      Lo : Real := 0.0; Hi : Real := C.Target / C.R0; Z : Pair; begin
+      Lo : Real := 0.0; Hi : Real := C.Target / C.R0; Z : Pair;
+   begin
       for Step in 1 .. 2000 loop if not O.Is_Finite (Hi) or else Hi = 0.0 then
             return (False, No_Value_Error ("the bracket is not finite"));
          end if;
@@ -77,14 +80,16 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
    end Open_Bracket;
    function Within_Ulps
      (Step, Chi, Next, Lo, Hi, Factor : Real) return Boolean is
-      Scale : constant Real := Factor * O.Epsilon; begin
+      Scale : constant Real := Factor * O.Epsilon;
+   begin
       return Step <= Scale * O.F_Max (abs Chi, abs Next)
         or else abs (Hi - Lo) <= Scale * O.F_Max (abs Lo, abs Hi);
    end Within_Ulps;
    function Newton (C : Coeff; Lower, Upper : Real) return Result is
       Lo : Real := Lower; Hi : Real := Upper; Chi : Real := Hi;
       Older : Real := Hi; Bisect : Boolean := False; Z, Nz : Pair;
-      Proposed, Width_Before, Next, Step : Real; begin
+      Proposed, Width_Before, Next, Step : Real;
+   begin
       for Iteration in 1 .. 200 loop Z := Residual (C, Chi);
          if not Z.Ok then return (False, Z.Err); end if;
          if Z.X = 0.0 then return Value (Chi); end if;
@@ -170,14 +175,16 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
    function Signed_Angle (Angle : Real) return Result is Wrapped : Real :=
         (if abs Angle > 1.0 / O.Epsilon
          then O.Atan2 (O.Sin (Angle), O.Cos (Angle))
-         else Angle - Tau * O.Round (Angle / Tau)); begin
+         else Angle - Tau * O.Round (Angle / Tau));
+   begin
       if not O.Is_Finite (Wrapped) then return Value (Wrapped); end if;
       if Wrapped <= -Pi then Wrapped := Wrapped + Tau;
       elsif Wrapped > Pi then Wrapped := Wrapped - Tau; end if;
       return Value (Wrapped);
    end Signed_Angle;
    function Advance (Angle, Rate, Dt : Real; Positive_Range : Boolean)
-     return Result is Z : Result := Value (Rate * Dt); X : Real; begin
+     return Result is Z : Result := Value (Rate * Dt); X : Real;
+   begin
       if Z.Ok then Z := Value (Angle + Z.Value); end if;
       if Z.Ok then Z := Signed_Angle (Z.Value); end if;
       if Z.Ok and then Positive_Range then
@@ -207,7 +214,8 @@ package body Ricemath_Orbit.Propagate with SPARK_Mode => Off is
      (Elements : Ty.Classical; Dt, Mu, J2, R_Eq : Real) return Classical_Result
    is Z : Result := Check_Secular (Elements, Dt, Mu, J2, R_Eq);
       Rates : J.Rates_Result; Ecc, Mean : A.Result; Nu : K.Result;
-      Out_Elements : Ty.Classical := Elements; begin
+      Out_Elements : Ty.Classical := Elements;
+   begin
       if not Z.Ok then return (False, Z.Err); end if;
       Z := Value (Elements.P / ((1.0 - Elements.E) * (1.0 + Elements.E)));
       if not Z.Ok then return (False, Z.Err); end if;
