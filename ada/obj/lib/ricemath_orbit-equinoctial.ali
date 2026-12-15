@@ -79,20 +79,20 @@ D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
 D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_orbit.ads	20261215083558 0f4d6ba2 ricemath_orbit%s
-D ricemath_orbit-anomaly.ads  20261215083558 4f78c78a ricemath_orbit.anomaly%s
-D ricemath_orbit-anomaly.adb  20261215083558 1188788d ricemath_orbit.anomaly%b
-D ricemath_orbit-classical.ads  20261215083558 570dd3cf ricemath_orbit.classical%s
-D ricemath_orbit-classical.adb  20261215083558 bcfca352 ricemath_orbit.classical%b
-D ricemath_orbit-equinoctial.ads  20261215083558 8db18ae4 ricemath_orbit.equinoctial%s
-D ricemath_orbit-equinoctial.adb  20261215083558 a71a9a18 ricemath_orbit.equinoctial%b
-D ricemath_orbit-float_ops.ads  20261215083558 d8e616bd ricemath_orbit.float_ops%s
-D ricemath_orbit-float_ops.adb  20261215083558 6ea9dbf7 ricemath_orbit.float_ops%b
-D ricemath_orbit-kepler.ads  20261215083558 2efd7d87 ricemath_orbit.kepler%s
-D ricemath_orbit-kepler.adb  20261215083558 1775d448 ricemath_orbit.kepler%b
-D ricemath_orbit-types.ads  20261215083558 c1d45d1d ricemath_orbit.types%s
-D ricemath_orbit-vector.ads  20261215083558 b21762f8 ricemath_orbit.vector%s
-D ricemath_orbit-vector.adb  20261215083558 0af7e722 ricemath_orbit.vector%b
+D ricemath_orbit.ads	20261215070117 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-anomaly.ads  20261215070117 4f78c78a ricemath_orbit.anomaly%s
+D ricemath_orbit-anomaly.adb  20261215070117 1188788d ricemath_orbit.anomaly%b
+D ricemath_orbit-classical.ads  20261215070117 570dd3cf ricemath_orbit.classical%s
+D ricemath_orbit-classical.adb  20261215070117 bcfca352 ricemath_orbit.classical%b
+D ricemath_orbit-equinoctial.ads  20261215070117 8db18ae4 ricemath_orbit.equinoctial%s
+D ricemath_orbit-equinoctial.adb  20261215070117 a71a9a18 ricemath_orbit.equinoctial%b
+D ricemath_orbit-float_ops.ads  20261215070117 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215070117 6ea9dbf7 ricemath_orbit.float_ops%b
+D ricemath_orbit-kepler.ads  20261215070117 2efd7d87 ricemath_orbit.kepler%s
+D ricemath_orbit-kepler.adb  20261215070117 1775d448 ricemath_orbit.kepler%b
+D ricemath_orbit-types.ads  20261215070117 c1d45d1d ricemath_orbit.types%s
+D ricemath_orbit-vector.ads  20261215070117 b21762f8 ricemath_orbit.vector%s
+D ricemath_orbit-vector.adb  20261215070117 0af7e722 ricemath_orbit.vector%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
@@ -265,67 +265,5 @@ X 18 ricemath_orbit-equinoctial.adb
 . 188r33 190r18 191m10
 174*29 S{17|5F9} 181m10 182r41 186r48
 174*32 C{17|5F9} 181m28 182r49 186r40
-174*35 Residual{17|5F9} 182m10 183r13 185r13 186r18
-174*45 Step{17|5F9} 186m10 187r17 190r24
-174*51 Next{17|5F9} 190m10 191r21 191r41 191r58
-180i11 Iteration{integer}
-199r7 Ecc{17|9R12} 204r14 204r33 206r30 208r36
-201*7 E{17|5F9} 205m7 206r10 208r52
-201*10 Lp{17|5F9} 207m7 208r48 209r53
-202r7 Nu{17|9R12} 208m7 209r18 209r42 209r63
-X 19 ricemath_orbit-float_ops.ads
-7k24*Float_Ops 18|1w35 3r36 19|46e29
-9V13 Epsilon{17|5F9} 18|187s33[3]
-15V13 Is_Finite{boolean} 18|9s12[3] 12s12[3] 19s19[3] 20s19[3] 21s19[3] 22s19[3]
-. 25s66[3] 60s41[3] 61s41[3] 70s41[3] 77s41[3] 108s17[3] 112s17[3] 134s16[3]
-. 149s17[3]
-26V13 Sqrt{17|5F9} 18|58s25[3] 165s14[3]
-28V13 Hypot{17|5F9} 18|133s14[3] 135s14[3] 148s14[3] 205s14[3]
-33V13 Sin{17|5F9} 18|34s43[3] 50s34[3] 123s55[3] 124s50[3] 166s15[3] 168s41[3]
-. 181s17[3]
-34V13 Cos{17|5F9} 18|34s54[3] 50s15[3] 123s37[3] 124s30[3] 166s32[3] 168s61[3]
-. 181s35[3]
-35V13 Tan{17|5F9} 18|122s14[3]
-38V13 Atan{17|5F9} 18|139s45[3]
-39V13 Atan2{17|5F9} 18|34s34[3] 96s14[3] 137s26[3] 138s41[3] 167s28[3] 207s15[3]
-X 21 ricemath_orbit-kepler.ads
-6k24*Kepler 17|3w47 10r36 21|58e26
-X 23 ricemath_orbit-types.ads
-5k24*Types 17|2w45 6r42 23|39e25
-7A9 Vector(17|5F9)<integer> 18|27r54[17|6] 46r33[17|6] 68r31[17|6]
-9R9 State 17|28r18[6] 18|65r18[17|6]
-10a7 R{7A9[17|6]} 18|70r34[17|6] 73r27[17|6] 82r28[17|6] 95r45[17|6] 96r34[17|6]
-. 96r57[17|6]
-10a10 V{7A9[17|6]} 18|77r34[17|6] 82r37[17|6] 94r54[17|6]
-13R9 Classical 17|34r21[6] 18|102r21[17|6] 103r14[17|6]
-14*7 P{17|5F9} 18|104r38[17|6] 123r26[17|6]
-14*10 E{17|5F9} 18|108r30[17|6] 108r44[17|6] 123r31[17|6] 123r49[17|6]
-14*13 I{17|5F9} 18|112r30[17|6] 112r44[17|6] 113r38[17|6] 122r21[17|6]
-14*16 Raan{17|5F9} 18|118r30[17|6] 122r48[17|6] 124r37[17|6] 124r57[17|6]
-. 125r26[17|6]
-14*22 Argp{17|5F9} 18|119r43[17|6] 122r39[17|6] 125r35[17|6]
-14*28 Nu{17|5F9} 18|120r41[17|6] 125r44[17|6]
-17R9 Equinoctial 17|16r34[6] 24r21[6] 38r21[6] 18|17r36[17|6] 24r29[17|6]
-. 42r21[17|6] 44r14[17|6] 128r21[17|6]
-18*7 P{17|5F9} 18|18r31[17|6] 18r59[17|6] 25r33[17|6] 57r25[17|6] 58r38[17|6]
-. 139r31[17|6]
-18*10 F{17|5F9} 18|19r32[17|6] 19r55[17|6] 25r38[17|6] 51r20[17|6] 59r41[17|6]
-. 133r30[17|6] 138r69[17|6]
-18*13 G{17|5F9} 18|20r32[17|6] 20r55[17|6] 25r43[17|6] 51r31[17|6] 58r62[17|6]
-. 133r42[17|6] 138r57[17|6]
-18*16 H{17|5F9} 18|21r32[17|6] 21r55[17|6] 25r48[17|6] 56r16[17|6] 135r30[17|6]
-. 137r54[17|6]
-18*19 K{17|5F9} 18|22r32[17|6] 22r55[17|6] 25r53[17|6] 56r21[17|6] 135r42[17|6]
-. 137r42[17|6]
-18*22 L{17|5F9} 18|23r27[17|6] 25r58[17|6] 50r22[17|6] 50r41[17|6] 140r55[17|6]
-X 24 ricemath_orbit-vector.ads
-9k24*Vector 18|1w61 4r36 24|34e26
-11A12 Vec{23|7A9[17|6]}<integer>
-13V13 Add{11A12[18|4]} 18|57s34[4] 58s44[4]
-17V13 Sub{11A12[18|4]} 18|94s15[4]
-20V13 Scale{11A12[18|4]} 18|30s17[4] 31s17[4] 57s16[4] 57s41[4] 57s61[4]
-. 58s16[4] 58s51[4] 59s32[4] 94s22[4] 95s22[4]
-23V13 Dot{17|5F9} 18|96s23[4] 96s46[4] 98s40[4] 98s58[4]
-26V13 Cross{11A12[18|4]} 18|82s15[4] 94s41[4]
-29V13 Norm{17|5F9} 18|73s15[4] 82s49[4]
-
+174*35 Residual{17|5F9} 182m10 183r13 
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2955 bytes)

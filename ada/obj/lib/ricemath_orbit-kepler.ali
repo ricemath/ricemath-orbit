@@ -63,13 +63,13 @@ D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
 D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_orbit.ads	20261215083558 0f4d6ba2 ricemath_orbit%s
-D ricemath_orbit-anomaly.ads  20261215083558 4f78c78a ricemath_orbit.anomaly%s
-D ricemath_orbit-anomaly.adb  20261215083558 1188788d ricemath_orbit.anomaly%b
-D ricemath_orbit-float_ops.ads  20261215083558 d8e616bd ricemath_orbit.float_ops%s
-D ricemath_orbit-float_ops.adb  20261215083558 6ea9dbf7 ricemath_orbit.float_ops%b
-D ricemath_orbit-kepler.ads  20261215083558 2efd7d87 ricemath_orbit.kepler%s
-D ricemath_orbit-kepler.adb  20261215083558 1775d448 ricemath_orbit.kepler%b
+D ricemath_orbit.ads	20261215070117 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-anomaly.ads  20261215070117 4f78c78a ricemath_orbit.anomaly%s
+D ricemath_orbit-anomaly.adb  20261215070117 1188788d ricemath_orbit.anomaly%b
+D ricemath_orbit-float_ops.ads  20261215070117 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215070117 6ea9dbf7 ricemath_orbit.float_ops%b
+D ricemath_orbit-kepler.ads  20261215070117 2efd7d87 ricemath_orbit.kepler%s
+D ricemath_orbit-kepler.adb  20261215070117 1775d448 ricemath_orbit.kepler%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
@@ -272,30 +272,5 @@ X 18 ricemath_orbit-kepler.adb
 291*34 P{17|5F9} 317r22 317r26 317r30
 291*37 E{17|5F9} 292r34 298r18
 291*40 Nu{17|5F9} 300r21
-291*44 Mu{17|5F9} 317r34
-292*7 B{17|5F9} 295r10 295r38 299r15
-293*7 A{17|5F9} 298m7 299r19 317r48 317r52
-293*10 Beta{17|5F9} 299m7 302r13
-293*16 D{17|5F9} 300m7 301r12 301r16 307r16
-293*19 X{17|5F9} 301m7 302r20 311r46
-293*22 G{17|5F9} 302m7 303r29 303r52 315r27
-293*25 Sum{17|5F9} 306m7 312r18 313r27 314m10 317r58
-293*30 Power{17|5F9} 307m7 310r31 315m10 315r19
-293*37 Kk{17|5F9} 309m10 310r19 311r34 311r57
-293*41 Term{17|5F9} 310m10 312r24
-293*47 Next{17|5F9} 312m10 313r20 314r17
-293*53 T{17|5F9} 317m7 318r33 318r62
-308i11 K{integer} 309r22
-323r7 C{17|8R9} 328r10 328m20 329r10 329m20 330r14 331r17
-324r7 M1{247R9} 333m7 334r14 334r38 342r26 342r37 345r26
-324r11 M2{247R9} 335m7 336r14 336r38 342r16
-325r7 T1{284R9} 337m7 339r10 340r22
-325r11 T2{284R9} 338m7 339r28 340r15
-326*7 T{17|5F9} 340m10 342m10 346r15 346r39 349r21
-326*10 Period{17|5F9} 345m10 346r19 346r43 347r44
-326*18 R{17|5F9} 346m10 347r27 347r40 347r56
-353r7 C{17|8R9} 358r10 358m20 359r10 359m20 360r14 361r17
-354r7 M0{247R9} 363m7 364r14 364r38 365r29 365r39
-355r7 Nu{17|8R9} 365m7 366r14 367r17 369r18 369r46
-356*7 Wrapped{17|5F9} 369m7 370r24 370r44 370r63
 
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1134 bytes)
