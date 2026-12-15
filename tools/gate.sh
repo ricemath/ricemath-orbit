@@ -86,30 +86,6 @@ step "npm.yml: manual run is a dry run, publish only from tag npm-v* in environm
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
-step "Ada: Alire description and owner metadata"
-python3 - <<'PYCODE'
-import pathlib
-import tomllib
-
-manifest = tomllib.loads(pathlib.Path("ada/alire.toml").read_text())
-assert manifest["name"] == "ricemath_orbit"
-assert 0 < len(manifest["description"]) <= 72
-assert "\n" not in manifest["description"]
-assert "https://ricemath.com/orbit" in manifest["long-description"]
-assert manifest["website"] == "https://ricemath.com/orbit"
-assert manifest["authors"] == ["Kevin J. Rice"]
-assert manifest["maintainers"] == ["Kevin J. Rice <info@ricemath.com>"]
-assert manifest["maintainers-logins"] == ["justanyone"]
-assert manifest["licenses"] == "MIT OR Apache-2.0"
-assert manifest["tags"] and all(isinstance(tag, str) for tag in manifest["tags"])
-PYCODE
-
-step "Ada: AUnit, public API page, checked example and line diagnostic"
-require_tool gprbuild
-mkdir -p target/ada
-RICEMATH_ORBIT_BUILD_DIR="$PWD/target/ada" gprbuild -p -j2 -P ada/tests/ricemath_orbit_tests.gpr
-timeout 60 target/ada/tests/test_runner
-
 step "user pages: shared plain words and page contract"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
@@ -652,5 +628,29 @@ XLL_START=$SECONDS
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_orbit.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL wine harness: $((SECONDS - XLL_START)) s"
+
+step "Ada: Alire description and owner metadata"
+python3 - <<'PYCODE'
+import pathlib
+import tomllib
+
+manifest = tomllib.loads(pathlib.Path("ada/alire.toml").read_text())
+assert manifest["name"] == "ricemath_orbit"
+assert 0 < len(manifest["description"]) <= 72
+assert "\n" not in manifest["description"]
+assert "https://ricemath.com/orbit" in manifest["long-description"]
+assert manifest["website"] == "https://ricemath.com/orbit"
+assert manifest["authors"] == ["Kevin J. Rice"]
+assert manifest["maintainers"] == ["Kevin J. Rice <info@ricemath.com>"]
+assert manifest["maintainers-logins"] == ["justanyone"]
+assert manifest["licenses"] == "MIT OR Apache-2.0"
+assert manifest["tags"] and all(isinstance(tag, str) for tag in manifest["tags"])
+PYCODE
+
+step "Ada: AUnit, public API page, checked example and line diagnostic"
+require_tool gprbuild
+mkdir -p target/ada
+RICEMATH_ORBIT_BUILD_DIR="$PWD/target/ada" gprbuild -p -j2 -P ada/tests/ricemath_orbit_tests.gpr
+timeout 60 target/ada/tests/test_runner
 
 printf '\nGATE GREEN\n'
