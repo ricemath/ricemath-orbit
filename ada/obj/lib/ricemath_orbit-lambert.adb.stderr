@@ -1,3 +1,0 @@
-ricemath_orbit-lambert.adb:73:55: (style) "end" in wrong column, should be in column 7 [-gnatyl]
-ricemath_orbit-lambert.adb:96:66: (style) trailing spaces not permitted [-gnatyb]
-ricemath_orbit-lambert.adb:256:10: (style) "end" in wrong column, should be in column 7 [-gnatyl]

@@ -468,7 +468,7 @@ package ada_main is
    pragma Export (C, u00213, "aunit__test_suitesB");
    u00214 : constant Version_32 := 16#50924664#;
    pragma Export (C, u00214, "aunit__test_suitesS");
-   u00215 : constant Version_32 := 16#be8e3451#;
+   u00215 : constant Version_32 := 16#a32c9dcb#;
    pragma Export (C, u00215, "ricemath_orbit_lambert_testsB");
    u00216 : constant Version_32 := 16#ca5d2d93#;
    pragma Export (C, u00216, "ricemath_orbit_lambert_testsS");
@@ -562,13 +562,13 @@ package ada_main is
    pragma Export (C, u00260, "system__strings__stream_opsB");
    u00261 : constant Version_32 := 16#40062c5a#;
    pragma Export (C, u00261, "system__strings__stream_opsS");
-   u00262 : constant Version_32 := 16#39b493ae#;
+   u00262 : constant Version_32 := 16#61977cb4#;
    pragma Export (C, u00262, "lambert_checksB");
-   u00263 : constant Version_32 := 16#cb6cf674#;
+   u00263 : constant Version_32 := 16#d6ce5fee#;
    pragma Export (C, u00263, "lambert_checksS");
-   u00264 : constant Version_32 := 16#5a2965e2#;
+   u00264 : constant Version_32 := 16#006fc896#;
    pragma Export (C, u00264, "replayB");
-   u00265 : constant Version_32 := 16#2e239091#;
+   u00265 : constant Version_32 := 16#04006fff#;
    pragma Export (C, u00265, "replayS");
    u00266 : constant Version_32 := 16#ce9936bf#;
    pragma Export (C, u00266, "ricemath_orbit__typesS");
@@ -576,9 +576,9 @@ package ada_main is
    pragma Export (C, u00267, "ricemath_orbit__vectorB");
    u00268 : constant Version_32 := 16#7c8e5447#;
    pragma Export (C, u00268, "ricemath_orbit__vectorS");
-   u00269 : constant Version_32 := 16#bea32432#;
+   u00269 : constant Version_32 := 16#da92908c#;
    pragma Export (C, u00269, "ricemath_orbit__lambertB");
-   u00270 : constant Version_32 := 16#c596e04b#;
+   u00270 : constant Version_32 := 16#d5108cc1#;
    pragma Export (C, u00270, "ricemath_orbit__lambertS");
    u00271 : constant Version_32 := 16#0575e52c#;
    pragma Export (C, u00271, "ricemath_orbit__stumpffB");
