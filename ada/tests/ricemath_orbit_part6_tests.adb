@@ -28,27 +28,18 @@ package body Ricemath_Orbit_Part6_Tests is
    --  Port of the comparisons between f32 and f64 in state_round_trips_and_precision.
    procedure Cross_Precision (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      type Reals is array (Positive range <>) of Long_Float;
-      function Values (E : T64.Equinoctial) return Reals is
-        ([E.P, E.F, E.G, E.H, E.K, E.L]);
    begin
       for N in 0 .. 5 loop
          declare
-            S : constant T64.State := C64.Sample (Long_Float (N));
-            F : constant T32.State := C32.Sample (Float (N));
+            X : constant C64.Reals := C64.Values
+              (Q64.State_To_Equinoctial (C64.Sample (Long_Float (N)), 1.0).Value);
+            Y : constant C32.Reals := C32.Values
+              (Q32.State_To_Equinoctial (C32.Sample (Float (N)), 1.0).Value);
          begin
-            declare
-               D : constant T64.Equinoctial := Q64.State_To_Equinoctial (S, 1.0).Value;
-               B : constant T32.Equinoctial := Q32.State_To_Equinoctial (F, 1.0).Value;
-               X : constant Reals := Values (D);
-               Y : constant Reals := [Long_Float (B.P), Long_Float (B.F), Long_Float (B.G),
-                 Long_Float (B.H), Long_Float (B.K), Long_Float (B.L)];
-            begin
-               for J in X'Range loop
-                  Assert (abs (X (J) - Y (J)) <= 1.0E-4 * Long_Float'Max (abs X (J), 1.0),
-                          "precision of equinoctial fields");
-               end loop;
-            end;
+            for J in X'Range loop
+               Assert (abs (X (J) - Long_Float (Y (J))) <=
+                 1.0E-4 * Long_Float'Max (abs X (J), 1.0), "equinoctial precision");
+            end loop;
          end;
       end loop;
    end Cross_Precision;

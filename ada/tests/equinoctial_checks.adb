@@ -8,7 +8,6 @@ package body Equinoctial_Checks is
    package O is new Ricemath_Orbit.Float_Ops (Real);
    package K is new Ricemath_Orbit.Kepler (Real);
    package R is new Replay (Real);
-   type Reals is array (Positive range <>) of Real;
    Which : Positive := 1;
    Tau : constant Real := Real (Long_Float'(2.0 * Ada.Numerics.Pi));
    function Values (E : Ty.Equinoctial) return Reals is
