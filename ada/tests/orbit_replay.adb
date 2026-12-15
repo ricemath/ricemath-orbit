@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with Interfaces;
 with Replay;
 
@@ -50,6 +51,11 @@ package body Orbit_Replay is
               else Ok (X.Transfer.Tof));
    end Bi;
 
+   function Revs (X : Real) return Interfaces.Unsigned_32 is
+     (if X >= 4_294_967_295.0 then Interfaces.Unsigned_32'Last
+      else Interfaces.Unsigned_32 (X));
+   --  The f32 value of the largest revs rounds up to 2**32.
+
    function Call
      (O, F : String; A : R.Real_Vectors.Vector) return R.Outcome
    is
@@ -78,7 +84,7 @@ package body Orbit_Replay is
          when 17 => return Conv (M.Departure_Delta_V (P (1), P (2), P (3)));
          when 18 =>
             return Hohmann (F, M.Phasing
-              (P (1), P (2), Interfaces.Unsigned_32 (P (3)), P (4)));
+              (P (1), P (2), Revs (P (3)), P (4)));
          when others => return Conv (M.Rendezvous_Phase_Angle (P (1), P (2), P (3)));
       end case;
    end Call;
@@ -89,7 +95,16 @@ package body Orbit_Replay is
       procedure Go (File, Name : String; N : Positive) is
       begin
          Which := N;
-         Total := Total + R.Run (File, Name, Call'Access).Failures;
+         declare
+            Z : constant R.Report := R.Run (File, Name, Call'Access);
+         begin
+            Total := Total + Z.Failures;
+            if Z.Failures > 0 then
+               Ada.Text_IO.Put_Line
+                 (Name & ":" & Natural'Image (Z.Failures) & " failed, first: "
+                  & Z.First_Failure);
+            end if;
+         end;
       end Go;
 
       Periods : constant String := Data_Dir & "j2_periods" & Suffix & ".tsv";
