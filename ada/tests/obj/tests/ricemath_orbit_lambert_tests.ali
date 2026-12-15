@@ -163,7 +163,7 @@ D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D lambert_checks.ads	20261215064454 90a6845c lambert_checks%s
-D lambert_checks.adb	20261215064740 44ba9d71 lambert_checks%b
+D lambert_checks.adb	20261215064858 2d26a8cb lambert_checks%b
 D replay.ads		20261215064328 b095b2c0 replay%s
 D replay.adb		20261215064328 290ac972 replay%b
 D ricemath_orbit.ads	20261215064327 0f4d6ba2 ricemath_orbit%s
@@ -1135,6 +1135,9 @@ G c Z b b [call ricemath_orbit_lambert_tests__c64 17 13 10_4]
 G c Z b b [number ricemath_orbit_lambert_tests__c64 26 13 10_4]
 G c Z b b [vec ricemath_orbit_lambert_tests__c64 31 13 10_4]
 G c Z b b [fixtures ricemath_orbit_lambert_tests__c64 43 14 10_4]
+G c Z b b [realsIP ricemath_orbit_lambert_tests__c64 102 9 10_4]
+G c Z b b [properties ricemath_orbit_lambert_tests__c64 105 14 10_4]
+G c Z b b [integration ricemath_orbit_lambert_tests__c64 162 14 10_4]
 G c Z b b [run ricemath_orbit_lambert_tests__c32 8 14 11_4]
 G c Z b b [epsilon ricemath_orbit_lambert_tests__c32__o 9 13 9_4_11_4]
 G c Z b b [nan ricemath_orbit_lambert_tests__c32__o 12 13 9_4_11_4]
@@ -1508,6 +1511,9 @@ G c Z b b [call ricemath_orbit_lambert_tests__c32 17 13 11_4]
 G c Z b b [number ricemath_orbit_lambert_tests__c32 26 13 11_4]
 G c Z b b [vec ricemath_orbit_lambert_tests__c32 31 13 11_4]
 G c Z b b [fixtures ricemath_orbit_lambert_tests__c32 43 14 11_4]
+G c Z b b [realsIP ricemath_orbit_lambert_tests__c32 102 9 11_4]
+G c Z b b [properties ricemath_orbit_lambert_tests__c32 105 14 11_4]
+G c Z b b [integration ricemath_orbit_lambert_tests__c32 162 14 11_4]
 G c Z b b [test_all ricemath_orbit_lambert_tests 12 14 none]
 G r i none [b ricemath_orbit_lambert_tests 5 1 none] [float_ops ricemath_orbit 7 24 none]
 G r i none [b ricemath_orbit_lambert_tests 5 1 none] [stumpff ricemath_orbit 6 24 none]
@@ -1650,6 +1656,16 @@ G r s error [fixtures ricemath_orbit_lambert_tests__c64 43 14 10_4] [errorIP ric
 G r c none [fixtures ricemath_orbit_lambert_tests__c64 43 14 10_4] [invalid_input_error ricemath_orbit 34 13 none]
 G r c none [fixtures ricemath_orbit_lambert_tests__c64 43 14 10_4] [no_value_error ricemath_orbit 36 13 none]
 G r c none [fixtures ricemath_orbit_lambert_tests__c64 43 14 10_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r s error [properties ricemath_orbit_lambert_tests__c64 105 14 10_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [properties ricemath_orbit_lambert_tests__c64 105 14 10_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c64 105 14 10_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c64 105 14 10_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c64 105 14 10_4] [assert aunit__assertions 48 14 none]
+G r c none [integration ricemath_orbit_lambert_tests__c64 162 14 10_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r s error [integration ricemath_orbit_lambert_tests__c64 162 14 10_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [integration ricemath_orbit_lambert_tests__c64 162 14 10_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [integration ricemath_orbit_lambert_tests__c64 162 14 10_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [integration ricemath_orbit_lambert_tests__c64 162 14 10_4] [assert aunit__assertions 48 14 none]
 G r c none [run ricemath_orbit_lambert_tests__c32 8 14 11_4] [read fixture_reader 25 13 none]
 G r c none [run ricemath_orbit_lambert_tests__c32 8 14 11_4] [col fixture_reader 30 13 none]
 G r c none [run ricemath_orbit_lambert_tests__c32 8 14 11_4] [field fixture_reader 33 13 none]
@@ -1687,6 +1703,11 @@ G r s error [fixtures ricemath_orbit_lambert_tests__c32 43 14 11_4] [errorIP ric
 G r c none [fixtures ricemath_orbit_lambert_tests__c32 43 14 11_4] [invalid_input_error ricemath_orbit 34 13 none]
 G r c none [fixtures ricemath_orbit_lambert_tests__c32 43 14 11_4] [no_value_error ricemath_orbit 36 13 none]
 G r c none [fixtures ricemath_orbit_lambert_tests__c32 43 14 11_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r s error [properties ricemath_orbit_lambert_tests__c32 105 14 11_4] [errorIP ricemath_orbit 24 9 none]
+G r c none [properties ricemath_orbit_lambert_tests__c32 105 14 11_4] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c32 105 14 11_4] [no_value_error ricemath_orbit 36 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c32 105 14 11_4] [no_convergence_error ricemath_orbit 38 13 none]
+G r c none [properties ricemath_orbit_lambert_tests__c32 105 14 11_4] [assert aunit__assertions 48 14 none]
 G r c none [test_all ricemath_orbit_lambert_tests 12 14 none] [read fixture_reader 25 13 none]
 G r c none [test_all ricemath_orbit_lambert_tests 12 14 none] [col fixture_reader 30 13 none]
 G r c none [test_all ricemath_orbit_lambert_tests 12 14 none] [field fixture_reader 33 13 none]
