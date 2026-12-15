@@ -64,7 +64,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    function State_To_Equinoctial
      (State : Ty.State; Mu : Real) return Equinoctial_Result is
       C : Result;
-      Rn, Hn, Den, H, K, Angle, L : Real;
+      Rn, Hn, Den, H, K, L : Real;
       Hv, Fhat, Ghat, Ev : Ty.Vector;
    begin
       if not (for all X of State.R => O.Is_Finite (X)) then
@@ -93,8 +93,8 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       Frame (H, K, Fhat, Ghat);
       Ev := V.Sub (V.Scale (1.0 / Mu, V.Cross (State.V, Hv)),
                    V.Scale (1.0 / Rn, State.R));
-      Angle := O.Atan2 (V.Dot (State.R, Ghat), V.Dot (State.R, Fhat));
-      L := (if Angle < 0.0 then Angle + Tau else Angle);
+      L := O.Atan2 (V.Dot (State.R, Ghat), V.Dot (State.R, Fhat));
+      if L < 0.0 then L := L + Tau; end if;
       return Checked ((Hn * Hn / Mu, V.Dot (Ev, Fhat), V.Dot (Ev, Ghat),
                        H, K, (if L >= Tau then 0.0 else abs L)));
    end State_To_Equinoctial;
@@ -139,8 +139,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       return (True, (Elements.P, E, 2.0 * O.Atan (T), Raan,
                      Wrap (Lp - Raan), Wrap (Elements.L - Lp, True)));
    end Equinoctial_To_Classical;
-   function Longitude_E (F, G : Real; Name : String; Angle : Real) return
-        Result is
+   function Longitude_E (F, G, Angle : Real; Name : String) return Result is
       C : Result := Finite ("f", F);
       E : Real;
    begin
@@ -156,8 +155,8 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    end Longitude_E;
    function Mean_Longitude_From_True (F, G, True_Longitude : Real) return
         Result is
-      E : constant Result := Longitude_E (F, G, "true_longitude",
-        True_Longitude);
+      E : constant Result := Longitude_E (F, G, True_Longitude,
+        "true_longitude");
       L, S, Sl, Cl, Big_F : Real;
    begin
       if not E.Ok then return E; end if;
@@ -170,9 +169,9 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    end Mean_Longitude_From_True;
    function Eccentric_Longitude_From_Mean
      (F, G, Mean_Longitude : Real) return Result is
-      E : constant Result := Longitude_E (F, G, "mean_longitude",
-        Mean_Longitude);
-      Mean, Low, High, Ecc, S, C, Residual, Derivative, Step, Next : Real;
+      E : constant Result := Longitude_E (F, G, Mean_Longitude,
+        "mean_longitude");
+      Mean, Low, High, Ecc, S, C, Residual, Step, Next : Real;
    begin
       if not E.Ok then return E; end if;
       Mean := Wrap (Mean_Longitude);
@@ -184,8 +183,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
          if Residual = 0.0 then return (True, Wrap (Ecc));
          end if;
          if Residual < 0.0 then Low := Ecc; else High := Ecc; end if;
-         Derivative := 1.0 - F * C - G * S;
-         Step := Residual / Derivative;
+         Step := Residual / (1.0 - F * C - G * S);
          if abs Step <= 2.0 * O.Epsilon * abs Ecc then
             return (True, Wrap (Ecc));
          end if;
