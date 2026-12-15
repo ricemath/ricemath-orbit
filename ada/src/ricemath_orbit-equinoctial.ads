@@ -20,8 +20,6 @@ package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    --  Units: p,r in L; v in L/t; mu in L^3/t^2; angles in radians.
    --  Other fields have no units. Invalid_Input checks follow field order:
    --  finite fields, p>0, classical e>=0 and i in [0,pi], then finite mu>0.
-   --  Frame: fhat=[1-k*k+h*h,2*h*k,-2*k]/(1+h*h+k*k),
-   --  ghat=[2*h*k,1+k*k-h*h,2*h]/(1+h*h+k*k).
    function Equinoctial_To_State
      (Elements : Ty.Equinoctial; Mu : Real) return State_Result;
    --  w=1+f cos l+g sin l; r=(p/w)(cos l fhat+sin l ghat);
