@@ -1,7 +1,6 @@
 --  Modified equinoctial elements and longitudes from src/equinoctial.rs.
 --  SPARK_Mode is Off: float arithmetic and math functions are not proved.
-with Ricemath_Orbit.Anomaly;
-with Ricemath_Orbit.Types;
+with Ricemath_Orbit.Anomaly, Ricemath_Orbit.Types;
 generic
    type Real is digits <>;
    with package Ty is new Ricemath_Orbit.Types (Real);
@@ -39,8 +38,8 @@ package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
      (State : Ty.State; Mu : Real) return Equinoctial_Result;
    --  hv=r x v; p=|hv|^2/mu; h=-hy/(|hv|+hz); k=hx/(|hv|+hz);
    --  f,g project eccentricity; l=atan2(r.ghat,r.fhat) in [0,2 pi).
-   --  Errors: finite nonzero r, finite v, mu>0; No_Value for radial,
-   --  inclination pi, or overflow. The denominator avoids cancellation.
+   --  Errors: finite nonzero r, finite v, mu>0; No_Value for radial
+   --  motion, inclination pi, or overflow.
    function Classical_To_Equinoctial
      (Elements : Ty.Classical) return Equinoctial_Result;
    --  t=tan(i/2); lp=argp+raan; f=e cos lp; g=e sin lp;
@@ -50,18 +49,15 @@ package Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
      (Elements : Ty.Equinoctial) return Classical_Result;
    --  e=hypot(f,g); i=2 atan(hypot(h,k)); raan=atan2(k,h);
    --  lp=atan2(g,f); argp=lp-raan in [0,2 pi); nu=l-lp in (-pi,pi].
-   --  Zero node/periapsis use zero. Errors: p>0, finite f,g,h,k,l;
-   --  No_Value for nonfinite e.
+   --  Zero node/periapsis use zero; errors: p>0, finite f,g,h,k,l,e.
    function Mean_Longitude_From_True
      (F, G, True_Longitude : Real) return Result;
    --  Eccentric longitude F0 from l; lambda=F0-f sin F0+g cos F0.
-   --  Output in [0,2 pi). Errors: finite f,g, hypot(f,g)<1,
-   --  finite true_longitude, in order.
+   --  Range [0,2 pi); errors: finite f,g, hypot(f,g)<1, finite angle.
    function Eccentric_Longitude_From_Mean
      (F, G, Mean_Longitude : Real) return Result;
    --  Solve F0-f sin F0+g cos F0=lambda by safeguarded Newton.
-   --  Range as above. Errors: finite f,g, hypot(f,g)<1, finite
-   --  mean_longitude; No_Convergence after 100 steps.
+   --  Same range/checks; No_Convergence after 100 steps.
    function True_Longitude_From_Mean
      (F, G, Mean_Longitude : Real) return Result;
    --  lp=atan2(g,f); l=true_from_eccentric(F0-lp,e)+lp.

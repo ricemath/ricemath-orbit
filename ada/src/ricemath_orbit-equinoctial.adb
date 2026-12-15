@@ -1,6 +1,4 @@
-with Ada.Numerics;
-with Ricemath_Orbit.Float_Ops;
-with Ricemath_Orbit.Vector;
+with Ada.Numerics, Ricemath_Orbit.Float_Ops, Ricemath_Orbit.Vector;
 package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    package O is new Ricemath_Orbit.Float_Ops (Real);
    package V is new Ricemath_Orbit.Vector (Real, Ty);
@@ -9,17 +7,16 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    Tau_64 : constant Long_Float := 2.0 * Ada.Numerics.Pi;
    Pi : constant Real := Real (Pi_64);
    Tau : constant Real := Real (Tau_64);
-   subtype Check is Result;
-   function Finite (Name : String; X : Real) return Check is
+   function Finite (Name : String; X : Real) return Result is
      (if O.Is_Finite (X) then (True, 0.0) else
         (False, Invalid_Input_Error (Name, "must be finite")));
-   function Positive (Name : String; X : Real) return Check is
+   function Positive (Name : String; X : Real) return Result is
      (if O.Is_Finite (X) and then X > 0.0 then (True, 0.0) else
         (False, Invalid_Input_Error
            (Name, "must be finite and greater than 0")));
    function Nonfinite return Error is
      (No_Value_Error ("the result is not a finite value of the type"));
-   function Check_Elements (E : Ty.Equinoctial) return Check is
+   function Check_Elements (E : Ty.Equinoctial) return Result is
      (if not Positive ("p", E.P).Ok then Positive ("p", E.P)
       elsif not O.Is_Finite (E.F) then Finite ("f", E.F)
       elsif not O.Is_Finite (E.G) then Finite ("g", E.G)
@@ -35,18 +32,18 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       Fhat := V.Scale (Inverse, [1.0 - K * K + H * H, 2.0 * H * K, -2.0 * K]);
       Ghat := V.Scale (Inverse, [2.0 * H * K, 1.0 + K * K - H * H, 2.0 * H]);
    end Frame;
-   function Wrap_Positive (X : Real) return Real is
+   function Wrap (X : Real) return Real is
       Angle : constant Real := O.Atan2 (O.Sin (X), O.Cos (X));
       B : constant Real := (if Angle < 0.0 then Angle + Tau else Angle);
    begin return (if B >= Tau then 0.0 else abs B);
-   end Wrap_Positive;
+   end Wrap;
    function Wrap_Signed (X : Real) return Real is
       Angle : constant Real := O.Atan2 (O.Sin (X), O.Cos (X));
    begin return (if Angle <= -Pi then Pi else Angle);
    end Wrap_Signed;
    function Equinoctial_To_State
      (Elements : Ty.Equinoctial; Mu : Real) return State_Result is
-      C : Check := Check_Elements (Elements);
+      C : Result := Check_Elements (Elements);
       E : Ty.Equinoctial renames Elements;
       Cl, Sl, W : Real;
       Fhat, Ghat, Pos, Vel : Ty.Vector;
@@ -69,7 +66,7 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
    end Equinoctial_To_State;
    function State_To_Equinoctial
      (State : Ty.State; Mu : Real) return Equinoctial_Result is
-      C : Check;
+      C : Result;
       Rn, Hn, Den, H, K, Angle, L : Real;
       Hv, Fhat, Ghat, Ev : Ty.Vector;
    begin
@@ -101,13 +98,13 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
                    V.Scale (1.0 / Rn, State.R));
       Angle := O.Atan2 (V.Dot (State.R, Ghat), V.Dot (State.R, Fhat));
       L := (if Angle < 0.0 then Angle + Tau else Angle);
-      return Checked ((Hn * Hn / Mu, V.Dot (Ev, Fhat), V.Dot (Ev, Ghat),
+      return Resulted ((Hn * Hn / Mu, V.Dot (Ev, Fhat), V.Dot (Ev, Ghat),
                        H, K, (if L >= Tau then 0.0 else abs L)));
    end State_To_Equinoctial;
    function Classical_To_Equinoctial
      (Elements : Ty.Classical) return Equinoctial_Result is
       E : Ty.Classical renames Elements;
-      C : Check := Positive ("p", E.P);
+      C : Result := Positive ("p", E.P);
       T, Lp : Real;
    begin
       if not C.Ok then return (False, C.Err); end if;
@@ -126,13 +123,13 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       if C.Ok then C := Finite ("nu", E.Nu); end if;
       if not C.Ok then return (False, C.Err); end if;
       T := O.Tan (E.I * 0.5); Lp := E.Argp + E.Raan;
-      return Checked ((E.P, E.E * O.Cos (Lp), E.E * O.Sin (Lp),
+      return Resulted ((E.P, E.E * O.Cos (Lp), E.E * O.Sin (Lp),
                        T * O.Cos (E.Raan), T * O.Sin (E.Raan),
                        E.Raan + E.Argp + E.Nu));
    end Classical_To_Equinoctial;
    function Equinoctial_To_Classical
      (Elements : Ty.Equinoctial) return Classical_Result is
-      C : constant Check := Check_Elements (Elements);
+      C : constant Result := Check_Elements (Elements);
       E, T, Raan, Lp : Real;
    begin
       if not C.Ok then return (False, C.Err); end if;
@@ -140,15 +137,15 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       if not O.Is_Finite (E) then return (False, Nonfinite); end if;
       T := O.Hypot (Elements.H, Elements.K);
       Raan := (if T = 0.0 then 0.0 else
-                 Wrap_Positive (O.Atan2 (Elements.K, Elements.H)));
+                 Wrap (O.Atan2 (Elements.K, Elements.H)));
       Lp := (if E = 0.0 then 0.0 else O.Atan2 (Elements.G, Elements.F));
       return (True, (Elements.P, E, 2.0 * O.Atan (T), Raan,
-                     Wrap_Positive (Lp - Raan), Wrap_Signed (Elements.L -
+                     Wrap (Lp - Raan), Wrap_Signed (Elements.L -
         Lp)));
    end Equinoctial_To_Classical;
    function Longitude_E (F, G : Real; Name : String; Angle : Real) return
         Result is
-      C : Check := Finite ("f", F);
+      C : Result := Finite ("f", F);
       E : Real;
    begin
       if C.Ok then C := Finite ("g", G); end if;
@@ -168,12 +165,12 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       L, S, Sl, Cl, Big_F : Real;
    begin
       if not E.Ok then return E; end if;
-      L := Wrap_Positive (True_Longitude);
+      L := Wrap (True_Longitude);
       if E.Value = 0.0 then return (True, L); end if;
       S := O.Sqrt ((1.0 - E.Value) * (1.0 + E.Value));
       Sl := O.Sin (L); Cl := O.Cos (L);
       Big_F := L + 2.0 * O.Atan2 (G * Cl - F * Sl, 1.0 + S + F * Cl + G * Sl);
-      return (True, Wrap_Positive (Big_F - F * O.Sin (Big_F) + G * O.Cos
+      return (True, Wrap (Big_F - F * O.Sin (Big_F) + G * O.Cos
         (Big_F)));
    end Mean_Longitude_From_True;
    function Eccentric_Longitude_From_Mean
@@ -183,19 +180,19 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       Mean, Low, High, Ecc, S, C, Residual, Derivative, Step, Next : Real;
    begin
       if not E.Ok then return E; end if;
-      Mean := Wrap_Positive (Mean_Longitude);
+      Mean := Wrap (Mean_Longitude);
       if E.Value = 0.0 then return (True, Mean); end if;
       Low := Mean - E.Value; High := Mean + E.Value; Ecc := Mean;
       for Iteration in 1 .. 100 loop
          S := O.Sin (Ecc); C := O.Cos (Ecc);
          Residual := (Ecc - Mean) - F * S + G * C;
-         if Residual = 0.0 then return (True, Wrap_Positive (Ecc));
+         if Residual = 0.0 then return (True, Wrap (Ecc));
          end if;
          if Residual < 0.0 then Low := Ecc; else High := Ecc; end if;
          Derivative := 1.0 - F * C - G * S;
          Step := Residual / Derivative;
          if abs Step <= 2.0 * O.Epsilon * abs Ecc then
-            return (True, Wrap_Positive (Ecc));
+            return (True, Wrap (Ecc));
          end if;
          Next := Ecc - Step;
          Ecc := (if Next > Low and then Next < High then Next
@@ -216,6 +213,6 @@ package body Ricemath_Orbit.Equinoctial with SPARK_Mode => Off is
       if E = 0.0 then return Ecc; end if;
       Lp := O.Atan2 (G, F);
       Nu := A.True_From_Eccentric (Ecc.Value - Lp, E);
-      return (if Nu.Ok then (True, Wrap_Positive (Nu.Value + Lp)) else Nu);
+      return (if Nu.Ok then (True, Wrap (Nu.Value + Lp)) else Nu);
    end True_Longitude_From_Mean;
 end Ricemath_Orbit.Equinoctial;
