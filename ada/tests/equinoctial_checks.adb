@@ -83,5 +83,63 @@ package body Equinoctial_Checks is
         ((P => -1.0, others => 0.0), 1.0).Err.Name) = "p", "negative p"); Z := Q.Classical_To_Equinoctial ((1.0, 0.5, Real (Ada.Numerics.Pi), 1.0, 2.0, 0.5));
       if Real'Digits <= 6 then Assert (not Z.Ok and then Ricemath_Orbit.Image (Z.Err.Name) = "i", "f32 pi"); else
          Assert (Z.Ok and then abs Z.Value.H > 1.0E15 and then abs Z.Value.K > 1.0E15, "f64 pi"); end if; end Elements;
-   procedure Run (Root : String) is begin Fixtures (Root); Longitudes (Root); Elements; Longitude_Properties; Boundaries; end Run;
+   --  Multiple invalid fields must return the first error, with Rust text.
+   procedure Error_Order is
+      use type Ricemath_Orbit.Error_Kind;
+      E : Ty.Equinoctial := (P => 0.0, others => O.NaN);
+      S : Ty.State := ([0.0, 0.0, 0.0], [others => O.NaN]);
+      Z : Q.Equinoctial_Result;
+      C : Ty.Classical := (P => 1.0, E => -1.0, others => O.NaN);
+      Names : constant array (1 .. 6) of Character := ['p', 'f', 'g', 'h', 'k', 'l'];
+      procedure Check (Err : Ricemath_Orbit.Error; Name, Reason : String) is
+      begin
+         Assert (Err.Kind = Ricemath_Orbit.Invalid_Input
+                 and then Ricemath_Orbit.Image (Err.Name) = Name
+                 and then Ricemath_Orbit.Image (Err.Reason) = Reason,
+                 "ordered error: " & Name);
+      end Check;
+   begin
+      for J in Names'Range loop
+         Check (Q.Equinoctial_To_State (E, O.NaN).Err, "" & Names (J),
+                (if J = 1 then "must be finite and greater than 0"
+                 else "must be finite"));
+         Check (Q.Equinoctial_To_Classical (E).Err, "" & Names (J),
+                (if J = 1 then "must be finite and greater than 0"
+                 else "must be finite"));
+         case J is
+            when 1 => E.P := 1.0;
+            when 2 => E.F := 0.0;
+            when 3 => E.G := 0.0;
+            when 4 => E.H := 0.0;
+            when 5 => E.K := 0.0;
+            when others => E.L := 0.0;
+         end case;
+      end loop;
+      Check (Q.Equinoctial_To_State (E, O.NaN).Err, "mu",
+             "must be finite and greater than 0");
+      Check (Q.State_To_Equinoctial (S, O.NaN).Err, "r", "must be nonzero");
+      S.R (1) := O.NaN;
+      Check (Q.State_To_Equinoctial (S, O.NaN).Err, "r", "must be finite");
+      S.R := [1.0, 0.0, 0.0];
+      Check (Q.State_To_Equinoctial (S, O.NaN).Err, "v", "must be finite");
+      S.V := [0.0, 0.0, 0.0];
+      Check (Q.State_To_Equinoctial (S, O.NaN).Err, "mu",
+             "must be finite and greater than 0");
+      Z := Q.State_To_Equinoctial (S, 1.0);
+      Assert (not Z.Ok and then Z.Err.Kind = Ricemath_Orbit.No_Value
+              and then Ricemath_Orbit.Image (Z.Err.Reason) =
+                "radial motion has no orbital frame", "radial reason");
+      Check (Q.Classical_To_Equinoctial (C).Err, "e",
+             "must be finite and at least 0");
+      C.E := 0.0;
+      Check (Q.Classical_To_Equinoctial (C).Err, "i",
+             "must be finite and in [0, pi]");
+      C.I := 0.0;
+      Check (Q.Classical_To_Equinoctial (C).Err, "raan", "must be finite");
+      C.Raan := 0.0;
+      Check (Q.Classical_To_Equinoctial (C).Err, "argp", "must be finite");
+      C.Argp := 0.0;
+      Check (Q.Classical_To_Equinoctial (C).Err, "nu", "must be finite");
+   end Error_Order;
+   procedure Run (Root : String) is begin Fixtures (Root); Longitudes (Root); Error_Order; Elements; Longitude_Properties; Boundaries; end Run;
 end Equinoctial_Checks;
