@@ -160,7 +160,7 @@ D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D propagate_checks.adb	20261215085857 26875ff3 propagate_checks%b
+D propagate_checks.adb	20261215090240 26875ff3 propagate_checks%b
 D replay.ads		20261215083559 794b69a4 replay%s
 D replay.adb		20261215083559 290ac972 replay%b
 D ricemath_orbit.ads	20261215083558 0f4d6ba2 ricemath_orbit%s
@@ -175,7 +175,7 @@ D ricemath_orbit-j2.adb	20261215083558 633b56a4 ricemath_orbit.j2%b
 D ricemath_orbit-kepler.ads  20261215083558 2efd7d87 ricemath_orbit.kepler%s
 D ricemath_orbit-kepler.adb  20261215083558 1775d448 ricemath_orbit.kepler%b
 D ricemath_orbit-propagate.ads  20261215084153 a0641040 ricemath_orbit.propagate%s
-D ricemath_orbit-propagate.adb  20261215085932 3b353774 ricemath_orbit.propagate%b
+D ricemath_orbit-propagate.adb  20261215090240 cde5692c ricemath_orbit.propagate%b
 D ricemath_orbit-stumpff.ads  20261215083558 0d24c510 ricemath_orbit.stumpff%s
 D ricemath_orbit-stumpff.adb  20261215083558 d0b73681 ricemath_orbit.stumpff%b
 D ricemath_orbit-types.ads  20261215083558 c1d45d1d ricemath_orbit.types%s
@@ -233,259 +233,260 @@ D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
 G a e
-G c Z b b [propagate_checks standard 6 11 none]
-G r i none [propagate_checks standard 6 11 none] [types ricemath_orbit 5 24 none]
-G r i none [propagate_checks standard 6 11 none] [float_ops ricemath_orbit 7 24 none]
-G r i none [propagate_checks standard 6 11 none] [vector ricemath_orbit 9 24 none]
-G r i none [propagate_checks standard 6 11 none] [stumpff ricemath_orbit 6 24 none]
-G r i none [propagate_checks standard 6 11 none] [j2 ricemath_orbit 9 24 none]
-G r i none [propagate_checks standard 6 11 none] [anomaly ricemath_orbit 6 24 none]
-G r i none [propagate_checks standard 6 11 none] [kepler ricemath_orbit 6 24 none]
-G r i none [propagate_checks standard 6 11 none] [propagate ricemath_orbit 7 24 none]
-G r s error [propagate_checks standard 6 11 none] [errorIP ricemath_orbit 24 9 none]
-G r i none [propagate_checks standard 6 11 none] [classical ricemath_orbit 14 24 none]
-G r i none [propagate_checks standard 6 11 none] [replay standard 15 9 none]
-G r c none [propagate_checks standard 6 11 none] [read fixture_reader 25 13 none]
-G r c none [propagate_checks standard 6 11 none] [col fixture_reader 30 13 none]
-G r c none [propagate_checks standard 6 11 none] [field fixture_reader 33 13 none]
-G r c none [propagate_checks standard 6 11 none] [parse fixture_reader 35 13 none]
-G r c none [propagate_checks standard 6 11 none] [image ricemath_orbit 18 13 none]
-G r c none [propagate_checks standard 6 11 none] [assert aunit__assertions 48 14 none]
-G r c none [propagate_checks standard 6 11 none] [invalid_input_error ricemath_orbit 34 13 none]
-G r c none [propagate_checks standard 6 11 none] [no_value_error ricemath_orbit 36 13 none]
-G r c none [propagate_checks standard 6 11 none] [no_convergence_error ricemath_orbit 38 13 none]
+G c Z b b [propagate_checks standard 5 12 none]
+G r i none [propagate_checks standard 5 12 none] [types ricemath_orbit 5 24 none]
+G r i none [propagate_checks standard 5 12 none] [float_ops ricemath_orbit 7 24 none]
+G r i none [propagate_checks standard 5 12 none] [vector ricemath_orbit 9 24 none]
+G r i none [propagate_checks standard 5 12 none] [stumpff ricemath_orbit 6 24 none]
+G r i none [propagate_checks standard 5 12 none] [j2 ricemath_orbit 9 24 none]
+G r i none [propagate_checks standard 5 12 none] [anomaly ricemath_orbit 6 24 none]
+G r i none [propagate_checks standard 5 12 none] [kepler ricemath_orbit 6 24 none]
+G r i none [propagate_checks standard 5 12 none] [propagate ricemath_orbit 7 24 none]
+G r s error [propagate_checks standard 5 12 none] [errorIP ricemath_orbit 24 9 none]
+G r i none [propagate_checks standard 5 12 none] [classical ricemath_orbit 14 24 none]
+G r i none [propagate_checks standard 5 12 none] [replay standard 15 9 none]
+G r c none [propagate_checks standard 5 12 none] [read fixture_reader 25 13 none]
+G r c none [propagate_checks standard 5 12 none] [col fixture_reader 30 13 none]
+G r c none [propagate_checks standard 5 12 none] [field fixture_reader 33 13 none]
+G r c none [propagate_checks standard 5 12 none] [parse fixture_reader 35 13 none]
+G r c none [propagate_checks standard 5 12 none] [image ricemath_orbit 18 13 none]
+G r c none [propagate_checks standard 5 12 none] [assert aunit__assertions 48 14 none]
+G r c none [propagate_checks standard 5 12 none] [to_text ricemath_orbit 15 13 none]
+G r c none [propagate_checks standard 5 12 none] [invalid_input_error ricemath_orbit 34 13 none]
+G r c none [propagate_checks standard 5 12 none] [no_value_error ricemath_orbit 36 13 none]
+G r c none [propagate_checks standard 5 12 none] [no_convergence_error ricemath_orbit 38 13 none]
 X 1 ada.ads
-16K9*Ada 20e8 58|1r6 1r28 15r13 90r25
+16K9*Ada 20e8 58|1r6 1r28 13r13 82r25
 X 10 a-convec.ads
-91R9*Vector<14|43R9> 58|19r108[59|17[58|11]] 23r69[59|17[58|11]]
-206V13 Element{58|7F12} 58|20s84[59|17[58|11]] 24s57[59|17[58|11]]
+91R9*Vector<14|43R9> 58|17r108[59|17[58|10]] 21r69[59|17[58|10]]
+206V13 Element{58|6F12} 58|18s84[59|17[58|10]] 22s57[59|17[58|10]]
 X 12 a-direct.ads
-76K13*Directories 524e20 58|1w10 15r17
-310V13*Exists{boolean} 58|15s29
+76K13*Directories 524e20 58|1w10 13r17
+310V13*Exists{boolean} 58|13s29
 X 17 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[10|119]>
 X 38 a-unccon.ads
-20v14*Unchecked_Conversion 58|1w32 90r29
+20v14*Unchecked_Conversion 58|1w32 82r29
 X 42 aunit.ads
-34K9*AUnit 48e10 58|1r76 1r98 2r6 6r40
+34K9*AUnit 48e10 58|1r76 1r98 2r6 5r41
 X 43 aunit-assertions.ads
 44K15*Assertions 155e21 58|1w82 1r104
-48U14*Assert 58|34s10 34s56 35s10 36s10 41s41 43s19 43s56 48s10 48s87 49s10
-. 51s13 80s10 83s10 85s10 86s10 94s42 95s7 97s63 99s4
+48U14*Assert 58|31s10 31s56 31s104 32s10 37s41 38s19 38s56 42s10 42s87 43s10
+. 45s13 73s10 76s10 77s10 78s10 85s42 85s99 87s63 89s4
 X 47 aunit-test_cases.ads
-39K15*Test_Cases 121e21 58|2w12 6r46
-41H9*Test_Case<46|44R9> 119e14 58|6r57
+39K15*Test_Cases 121e21 58|2w12 5r47
+41H9*Test_Case<46|44R9> 119e14 58|5r58
 X 52 fixture_reader.ads
 8K9*Fixture_Reader 38e19 58|2w29 2r49
-20R9*Table 23e14 58|31r25
-22r7*Rows{10|91R9[17]} 58|36r96
-25V13*Read{20R9} 58|31s34
-33V13*Field{string} 58|39s55 40s96 41s82 46s25 46s58
-35V13*Parse{long_float} 58|33s92
+20R9*Table 23e14 58|28r99
+22r7*Rows{10|91R9[17]} 58|32r96
+25V13*Read{20R9} 58|28s108
+33V13*Field{string} 58|35s55 36s96 37s82 40s25 40s58
+35V13*Parse{long_float} 58|30s92
 X 55 interfac.ads
-38K9*Interfaces 233e15 58|1w59 90r63 91r13
-84M9*Unsigned_64 58|90r74 91r24
+38K9*Interfaces 233e15 58|1w59 82r63 83r13
+84M9*Unsigned_64 58|82r74 83r24
 X 58 propagate_checks.adb
-6U11*Propagate_Checks 6b11 6=29 100l81 100t97
-6c29 T<47|41R9> 6r98
-7F12 Real 8r47 8r97 9r50 9r97 10r47 10r95 11r50 11r92 12r50 12r70 12r78 13r22
-. 13r30 14r22 14r34 16r39 16r126 20r70 24r43 33r46 33r86 49r103 50r86 51r122
-. 67r116 68r78 74r43
-7u41 Check 7b58 87l128 87t133 88r29 88r74
-8K15 Ty[76|5] 8r103 9r103 11r56 16r97 18r74 49r86 51r104 55r64 57r47 57r65
-. 67r14 67r87 68r24 68r56 68r91
-8K62 P[72|7] 20r111 21r12 24r84 24r96 37r41 39r91 58r20 58r65 59r22 59r35
-. 59r97 61r23 69r13 76r72 82r32 82r52 82r73 84r15 85r79 86r83
-9K15 O[66|7] 56r53 70r82 70r130 71r42 72r51 74r100 74r109 74r120 75r42 77r76
-. 78r58 78r94 82r105 82r124 84r47 84r66 87r36
-9K65 V[77|9] 50r10 50r41 60r58 62r61 63r64
-10K15 K[70|6] 11r60
-10K62 A[62|6] 11r63
-11K15 C[64|14] 76r24 76r85
-11K75 R[59|15] 19r93 19r123 23r54 23r84 28r44 28r56 29r112 29r124 32r95 41r49
-. 47r25
-12A12 Reals(7F12)<integer> 18r95 37r20 60r96 69r80 71r64 72r92
-12*56 Pi{7F12} 45r45 45r66 79r43 80r65
-13*7 Tau{7F12} 43r103 44r70 67r52 70r63 70r94 79r31 79r37
-14*7 Tol{7F12} 58r127 60r39 61r95 61r127 63r58
-14a78 Root{string} 29r13 30r13 31r40
-16a7 Suffix{string} 29r40 30r40 31r71
-16V87 Pick{7F12} 16>93 16>107 22s38
-16r93 X{76|9R9[8]} 17r28 17r57 17r86 17r115 18r31 18r44
-16a107 F{string} 17r13 17r42 17r71 17r100 18r16
-18V63 Parts{12A12} 18>70 47s58 74s51 74s70
-18r70 X{76|13R9[8]} 19r11 19r16 19r21 19r26 19r34 19r42
-19V59 Call{59|19R9[11]} 19b59 19>65 19>70 19>86 22l87 22t91 30r70
-19a65 Opt{string} 20r31
-19a70 Field{string} 22r53
-19r86 Args{10|91R9[59|17[58|11]]} 20r79
-20V46 A{7F12} 20>49 21s27 21s34 21s41 21s50 21s57 21s64 21s73 21s80
-20i49 I{positive} 20r93
-20r98 Z{72|14R9[8]} 22r21 22r44 22r74
-23V16 Chi_Call{59|19R9[11]} 23b16 23>26 23>31 23>47 25l118 25t126 29r78
-23a26 Opt{string} 23r118
-23a31 Field{string} 23r123
-23r47 Args{10|91R9[59|17[58|11]]} 24r52
-24V19 A{7F12} 24>22 25s13 25s20 25s27 25s34 25s41
-24i22 I{positive} 24r66
-24r71 Z{72|8R9[8]} 25r66 25r83 25r105
-28U17 Fixtures 28b17 49l55 49t63 87s73
-28r29 Chi{59|29R9[11]} 34r18 34r36 35r18 35r36
-29r96 Prop{59|29R9[11]} 34r64 34r83 36r18 36r38
-31r10 Tab{52|20R9} 36r92 47r53
-32a10 Counts(natural) 45r96 46m86 46r100 48r75
-32i63 Errors{natural} 41m19 41r29 49r18
-32r86 Report{59|29R9[11]} 47m40 47r40 48r18 48r39
-33V19 Number{7F12} 33b19 33>27 33l117 33t123 39s47
-33a27 S{string} 33r99
-33b54 Present{boolean} 33m102 33r102
-36r85 Row{10|91R9[52|13]} 39r62 40r103 41r89 46r32 46r65 47r48
-37a16 A{12A12} 39r25 39m38 40r20 40r27 40r34 40r41 40r48 40r55 40r63 40r70
-. 40r77 40r84
-37r37 Z{72|20R9[8]} 39m86 42r31 42r66 43r27 43r64 43r88 44r31 44r55 45r31
-. 45r52 47r65
-37a61 Names(string) 46r42
-39i20 J{integer} 39r41 39r67
-45i91 J{integer} 46r49 46r94 46r108 47r75
-48i66 Count{natural} 48r95
-49V74 Energy{7F12} 49>82 61s65 61s79 61s109 62s38
-49r82 X{76|9R9[8]} 50r17 50r22 50r49
-50U66 Near 50b66 50>72 50>75 50>78 51l68 51t72 52s31 52s63 61s59 63s37 70s46
-. 70s100 71s13 74s94 77s37 78s19 87s10
-50*72 X{7F12} 51r26
-50*75 Y{7F12} 51r30
-50*78 Bound{7F12} 51r36
-51U84 States_Near 51b84 51>97 51>100 51>114 52l109 52t120 58s101 60s13
-51r97 X{76|9R9[8]} 52r37 52r69
-51r100 Y{76|9R9[8]} 52r46 52r78
-51*114 Bound{7F12} 52r55 52r87
-52i14 J{integer} 52r42 52r51 52r74 52r83
-55U17 Properties 55b17 63l112 63t122 87s83
-55A36 Speeds(76|7A9[8])<integer> 55r97
-55a75 Velocities{55A36} 57r93
-57r10 Start{76|9R9[8]} 57m109 58r33 58r120 59r48 59r110 60r67 60r76 61r36
-. 61r87 61r117 62r46
-57r17 Mid{76|9R9[8]} 58m13 58r78
-57r22 Back{76|9R9[8]} 58m57 58r114
-57r28 Got{76|9R9[8]} 61m16 61r73 62r70 62r77
-57r33 Split{76|9R9[8]} 59m13 60r26
-57r40 Once{76|9R9[8]} 59m89 60r33
-57a57 H0{76|7A9[8]} 60m52 63r50 63r72
-57a61 H{76|7A9[8]} 62m56 63r43
-57a86 Vel{76|7A9[8]} 57r136
-60*90 Dt{7F12} 61r43
-63i20 J{integer} 63r46 63r54
-66U17 Secular_Properties 66b17 80l88 80t106 87s95
-67r10 X{76|13R9[8]} 69m107 70r30 71r28 71r105 73r45 75r107 76r107 78r102
-. 79m10 79r64
-67r69 Zero{76|13R9[8]} 70m13 70r52 70r106 71r19 74r77
-67r75 Got{76|13R9[8]} 75m91 76r46 79m48 80r18 80r37 80r56
-67r80 Back{76|13R9[8]} 73m19 74r58
-67*101 A{7F12} 71m100 72r47 72r59 77r100
-67*104 Condition{7F12} 72m16 75r54 77r88 78r70
-68r10 Left{76|9R9[8]} 76m16 77r43 78r25
-68r16 Right{76|9R9[8]} 76m63 77r55 78r37
-68V43 Advance{76|13R9[8]} 68>52 68>70 68>74 70s21 73s27 73s36 75s98 79s55
-68r52 Y{76|13R9[8]} 69r37
-68*70 Dt{7F12} 69r40
-68*74 J{7F12} 69r49
-69*75 E{7F12} 69r114 71r119 71r131 72r74 77r111 78r89
-71*58 Dt{7F12} 72r41 73r48 73r57 75r110 76r122
-72*87 J{7F12} 73r52 73r61
-73i69 K{integer} 74r65 74r84
-74*30 D{7F12} 74r116 74r127
-77i20 K{integer} 77r51 77r64 78r33 78r46
-82U17 Domains 82b17 87l58 87t65 87s115
-82r28 Z{72|14R9[8]} 82m68 83r22 83r43 84m10 85r22 85r43
-82r48 Q{72|8R9[8]} 85m74 86r22 86r43 86m78 87r16
-88U14 Check64[7] 7b58 92s46
-88U59 Check32[7] 7b58 92s55
-89K12 Ty[76|5] 89r112 91r54
-89K65 P[72|7] 92r10 92r30 94r11 97r9 98r84
-90V13 Bits[38|20]{55|84M9} 95s15 95s40 96s19 96s44
-91r37 Start{76|9R9[89]} 94r24 95r46 96r50
-92r4 Got{72|14R9[89]} 94m4 94r50 95r21 96r25
-92r26 Q{72|8R9[89]} 97m4 97r75 97r96 98m79 99r16 99r37
-94i82 J{integer} 95r34 95r55 96r38 96r59
+5U12*Propagate_Checks 5b12 5=30 89l122 89t138
+5c30 T<47|41R9> 5r99
+6F12 Real 7r47 7r97 8r50 8r97 9r47 9r95 10r50 10r92 11r50 11r70 11r78 12r22
+. 12r30 12r84 12r96 14r39 14r126 18r70 22r43 30r46 30r86 43r103 44r86 45r122
+. 60r145 61r78 67r43
+6u41 Check 6b58 79l128 79t133 80r29 80r74
+7K15 Ty[76|5] 7r103 8r103 10r56 14r97 16r74 43r86 45r104 49r64 51r47 51r65
+. 60r43 60r116 61r24 61r56 61r91
+7K62 P[72|7] 18r111 19r12 22r84 22r96 33r41 35r91 52r20 52r65 53r22 53r35
+. 53r97 55r23 62r13 69r72 75r32 75r52 75r73 76r84 77r79 78r83
+8K15 O[66|7] 50r53 63r82 63r130 64r42 65r51 67r100 67r109 67r120 68r42 70r76
+. 71r58 71r94 75r105 75r124 76r116 76r135 79r36
+8K65 V[77|9] 44r10 44r41 54r58 56r61 57r64
+9K15 K[70|6] 10r60
+9K62 A[62|6] 10r63
+10K15 C[64|14] 69r24 69r85
+10K75 R[59|15] 17r93 17r123 21r54 21r84 26r44 26r56 27r112 27r124 29r95 37r49
+. 41r25
+11A12 Reals(6F12)<integer> 16r95 33r20 54r96 62r80 64r64 65r92
+11*56 Pi{6F12} 39r45 39r66 72r43 73r65
+12*7 Tau{6F12} 38r103 38r150 60r81 63r63 63r94 72r31 72r37
+12*69 Tol{6F12} 52r127 54r39 55r95 55r127 57r58
+12a140 Root{string} 27r13 28r13 28r114
+14a7 Suffix{string} 27r40 28r40 28r145
+14V87 Pick{6F12} 14>93 14>107 20s38
+14r93 X{76|9R9[7]} 15r28 15r57 15r86 15r115 16r31 16r44
+14a107 F{string} 15r13 15r42 15r71 15r100 16r16
+16V63 Parts{11A12} 16>70 41s58 67s51 67s70
+16r70 X{76|13R9[7]} 17r11 17r16 17r21 17r26 17r34 17r42
+17V59 Call{59|19R9[10]} 17b59 17>65 17>70 17>86 20l87 20t91 28r70
+17a65 Opt{string} 18r31
+17a70 Field{string} 20r53
+17r86 Args{10|91R9[59|17[58|10]]} 18r79
+18V46 A{6F12} 18>49 19s27 19s34 19s41 19s50 19s57 19s64 19s73 19s80
+18i49 I{positive} 18r93
+18r98 Z{72|14R9[7]} 20r21 20r44 20r74
+21V16 Chi_Call{59|19R9[10]} 21b16 21>26 21>31 21>47 23l118 23t126 27r78
+21a26 Opt{string} 21r118
+21a31 Field{string} 21r123
+21r47 Args{10|91R9[59|17[58|10]]} 22r52
+22V19 A{6F12} 22>22 23s13 23s20 23s27 23s34 23s41
+22i22 I{positive} 22r66
+22r71 Z{72|8R9[7]} 23r66 23r83 23r105
+26U17 Fixtures 26b17 43l55 43t63 79s73
+26r29 Chi{59|29R9[10]} 31r18 31r36 31r112 31r130
+27r96 Prop{59|29R9[10]} 31r64 31r83 32r18 32r38
+28r84 Tab{52|20R9} 32r92 41r53
+29a10 Counts(natural) 39r96 40m86 40r100 42r75
+29i63 Errors{natural} 37m19 37r29 43r18
+29r86 Report{59|29R9[10]} 41m40 41r40 42r18 42r39
+30V19 Number{6F12} 30b19 30>27 30l117 30t123 35s47
+30a27 S{string} 30r99
+30b54 Present{boolean} 30m102 30r102
+32r85 Row{10|91R9[52|13]} 35r62 36r103 37r89 40r32 40r65 41r48
+33a16 A{11A12} 35r25 35m38 36r20 36r27 36r34 36r41 36r48 36r55 36r63 36r70
+. 36r77 36r84
+33r37 Z{72|20R9[7]} 35m86 37r103 37r138 38r27 38r64 38r88 38r111 38r135 39r31
+. 39r52 41r65
+33a61 Names(string) 40r42
+35i20 J{integer} 35r41 35r67
+39i91 J{integer} 40r49 40r94 40r108 41r75
+42i66 Count{natural} 42r95
+43V74 Energy{6F12} 43>82 55s65 55s79 55s109 56s38
+43r82 X{76|9R9[7]} 44r17 44r22 44r49
+44U66 Near 44b66 44>72 44>75 44>78 45l68 45t72 46s31 46s63 55s59 57s37 63s46
+. 63s100 64s13 67s94 70s37 71s19 79s10
+44*72 X{6F12} 45r26
+44*75 Y{6F12} 45r30
+44*78 Bound{6F12} 45r36
+45U84 States_Near 45b84 45>97 45>100 45>114 46l109 46t120 52s101 54s13
+45r97 X{76|9R9[7]} 46r37 46r69
+45r100 Y{76|9R9[7]} 46r46 46r78
+45*114 Bound{6F12} 46r55 46r87
+46i14 J{integer} 46r42 46r51 46r74 46r83
+49U17 Properties 49b17 57l112 57t122 79s83
+49A36 Speeds(76|7A9[7])<integer> 49r97
+49a75 Velocities{49A36} 51r93
+51r10 Start{76|9R9[7]} 51m109 52r33 52r120 53r48 53r110 54r67 54r76 55r36
+. 55r87 55r117 56r46
+51r17 Mid{76|9R9[7]} 52m13 52r78
+51r22 Back{76|9R9[7]} 52m57 52r114
+51r28 Got{76|9R9[7]} 55m16 55r73 56r70 56r77
+51r33 Split{76|9R9[7]} 53m13 54r26
+51r40 Once{76|9R9[7]} 53m89 54r33
+51a57 H0{76|7A9[7]} 54m52 57r50 57r72
+51a61 H{76|7A9[7]} 56m56 57r43
+51a86 Vel{76|7A9[7]} 51r136
+54*90 Dt{6F12} 55r43
+57i20 J{integer} 57r46 57r54
+60U17 Secular_Properties 60b17 73l88 73t106 79s95
+60r39 X{76|13R9[7]} 62m107 63r30 64r28 64r105 66r45 68r107 69r107 71r102
+. 72m10 72r64
+60r98 Zero{76|13R9[7]} 63m13 63r52 63r106 64r19 67r77
+60r104 Got{76|13R9[7]} 68m91 69r46 72m48 73r18 73r37 73r56
+60r109 Back{76|13R9[7]} 66m19 67r58
+60*130 A{6F12} 64m100 65r47 65r59 70r100
+60*133 Condition{6F12} 65m16 68r54 70r88 71r70
+61r10 Left{76|9R9[7]} 69m16 70r43 71r25
+61r16 Right{76|9R9[7]} 69m63 70r55 71r37
+61V43 Advance{76|13R9[7]} 61>52 61>70 61>74 63s21 66s27 66s36 68s98 72s55
+61r52 Y{76|13R9[7]} 62r37
+61*70 Dt{6F12} 62r40
+61*74 J{6F12} 62r49
+62*75 E{6F12} 62r114 64r119 64r131 65r74 70r111 71r89
+64*58 Dt{6F12} 65r41 66r48 66r57 68r110 69r122
+65*87 J{6F12} 66r52 66r61
+66i69 K{integer} 67r65 67r84
+67*30 D{6F12} 67r116 67r127
+70i20 K{integer} 70r51 70r64 71r33 71r46
+75U17 Domains 75b17 79l58 79t65 79s115
+75r28 Z{72|14R9[7]} 75m68 76r22 76r43 76m79 77r22 77r43
+75r48 Q{72|8R9[7]} 77m74 78r22 78r43 78m78 79r16
+80U14 Check64[6] 6b58 83s147
+80U59 Check32[6] 6b58 83s156
+81K12 Ty[76|5] 81r112 83r54
+81K65 P[72|7] 83r111 83r131 85r11 87r9 88r84
+82V13 Bits[38|20]{55|84M9} 85s107 85s132 86s19 86s44
+83r37 Start{76|9R9[81]} 85r24 85r138 86r50
+83r105 Got{72|14R9[81]} 85m4 85r50 85r113 86r25
+83r127 Q{72|8R9[81]} 87m4 87r75 87r96 88m79 89r16 89r37
+85i82 J{integer} 85r126 85r147 86r38 86r59
 X 59 replay.ads
-15k9*Replay 58|2w70 11r84 59|42e11
-17K12 Real_Vectors[10|74] 58|19r95[11] 23r56[11]
-19R9 Outcome 58|19r125[11] 23r86[11]
-29R9 Report 58|28r46[11] 29r114[11] 32r97[11]
-30i7 Rows{natural} 58|35r22[11] 36r23[11]
-30i13 Error_Rows{natural} 58|35r40[11] 36r43[11]
-31i7 Failures{natural} 58|34r22[11] 34r69[11] 48r25[11]
-32a7 First_Failure{string} 58|34r40[11] 34r88[11] 48r46[11]
-35V13 Check_Error{boolean} 58|41s51[11]
-36U14 Check_Value 58|47s27[11]
-38V13 Run{29R9[58|11]} 58|28s58[11] 29s126[11]
+15k9*Replay 58|2w70 10r84 59|42e11
+17K12 Real_Vectors[10|74] 58|17r95[10] 21r56[10]
+19R9 Outcome 58|17r125[10] 21r86[10]
+29R9 Report 58|26r46[10] 27r114[10] 29r97[10]
+30i7 Rows{natural} 58|31r116[10] 32r23[10]
+30i13 Error_Rows{natural} 58|31r134[10] 32r43[10]
+31i7 Failures{natural} 58|31r22[10] 31r69[10] 42r25[10]
+32a7 First_Failure{string} 58|31r40[10] 31r88[10] 42r46[10]
+35V13 Check_Error{boolean} 58|37s51[10]
+36U14 Check_Value 58|41s27[10]
+38V13 Run{29R9[58|10]} 58|26s58[10] 27s126[10]
 X 61 ricemath_orbit.ads
-3K9*Ricemath_Orbit 58|2w83 2r103 3r6 3r33 3r64 3r92 4r6 4r34 4r63 8r25 8r71
-. 9r24 9r74 10r24 10r71 11r24 89r22 89r74 61|44e19
-18V13*Image{string} 58|83s36 85s36 86s36 97s89 99s30
-25r7*Reason{9R9} 58|97r102 99r43
-28r13*Name{9R9} 58|83r49 85r49 86r49
+3K9*Ricemath_Orbit 58|2w83 2r103 3r6 3r33 3r64 3r92 4r6 4r34 4r63 7r25 7r71
+. 8r24 8r74 9r24 9r71 10r24 81r22 81r74 61|44e19
+18V13*Image{string} 58|76s36 77s36 78s36 87s89 89s30
+25r7*Reason{9R9} 58|87r102 89r43
+28r13*Name{9R9} 58|76r49 77r49 78r49
 X 62 ricemath_orbit-anomaly.ads
-6k24*Anomaly 58|4w49 10r86 62|51e27
+6k24*Anomaly 58|4w49 9r86 62|51e27
 X 64 ricemath_orbit-classical.ads
-14k24*Classical 58|3w107 11r39 64|95e29
+14k24*Classical 58|3w107 10r39 64|95e29
 28R9 State_Result
-30r24 Value{76|9R9[58|8]} 58|76r56[11] 76r115[11]
-49V13 Classical_To_State{28R9[58|11]} 58|76s26[11] 76s87[11]
+30r24 Value{76|9R9[58|7]} 58|69r56[10] 69r115[10]
+49V13 Classical_To_State{28R9[58|10]} 58|69s26[10] 69s87[10]
 X 66 ricemath_orbit-float_ops.ads
-7k24*Float_Ops 58|3w48 9r39 66|46e29
-9V13 Epsilon{58|7F12} 58|70s84[9] 70s132[9] 71s44[9] 75s44[9] 77s78[9] 78s60[9]
-. 87s38[9]
-12V13 NaN{58|7F12} 58|82s107[9] 82s126[9] 84s49[9] 84s68[9]
-26V13 Sqrt{58|7F12} 58|56s55[9] 72s53[9] 78s96[9]
-33V13 Sin{58|7F12} 58|74s111[9]
-34V13 Cos{58|7F12} 58|74s122[9]
-39V13 Atan2{58|7F12} 58|74s102[9]
+7k24*Float_Ops 58|3w48 8r39 66|46e29
+9V13 Epsilon{58|6F12} 58|63s84[8] 63s132[8] 64s44[8] 68s44[8] 70s78[8] 71s60[8]
+. 79s38[8]
+12V13 NaN{58|6F12} 58|75s107[8] 75s126[8] 76s118[8] 76s137[8]
+26V13 Sqrt{58|6F12} 58|50s55[8] 65s53[8] 71s96[8]
+33V13 Sin{58|6F12} 58|67s111[8]
+34V13 Cos{58|6F12} 58|67s122[8]
+39V13 Atan2{58|6F12} 58|67s102[8]
 X 70 ricemath_orbit-kepler.ads
-6k24*Kepler 58|4w21 10r39 70|58e26
+6k24*Kepler 58|4w21 9r39 70|58e26
 X 72 ricemath_orbit-propagate.ads
-7k24*Propagate 58|4w78 8r86 89r89 72|47e29
-8R9 Result 58|24r86[8] 82r54[8] 92r32[89]
-8b17 Ok{boolean} 58|25r68[8] 86r24[8] 97r77[89] 99r18[89]
-10*23 Value{58|7F12} 58|25r85[8] 87r18[8]
-11r24 Err{61|24R9} 58|25r107[8] 86r45[8] 97r98[89] 99r39[89]
-14R9 State_Result 58|20r113[8] 82r34[8] 92r12[89]
-14b23 Ok{boolean} 58|22r23[8] 83r24[8] 85r24[8] 94r54[89]
-16r23 Value{76|9R9[58|8]} 58|22r46[8] 58r50[8] 58r94[8] 59r65[8] 59r82[8]
-. 59r127[8] 61r52[8] 76r131[8] 95r25[89] 96r29[89]
-17r24 Err{61|24R9} 58|22r76[8] 83r45[8] 85r45[8]
-20R9 Classical_Result 58|37r43[8]
-20b27 Ok{boolean} 58|42r33[8] 43r29[8]
-22r23 Value{76|13R9[58|8]} 58|43r66[8] 43r90[8] 44r33[8] 44r57[8] 45r33[8]
-. 45r54[8] 47r67[8] 69r57[8]
-23r24 Err{61|24R9} 58|42r68[8]
-26V13 Universal_Anomaly{8R9[58|8]} 58|24s98[8] 85s81[8] 86s85[8] 97s11[89]
-. 98s86[89]
-32V13 Propagate{14R9[58|8]} 58|21s14[8] 58s22[8] 58s67[8] 59s24[8] 59s37[8]
-. 59s99[8] 61s25[8] 76s74[8] 82s75[8] 84s17[8] 94s13[89]
-39V13 Propagate_J2_Secular{20R9[58|8]} 58|39s93[8] 69s15[8]
+7k24*Propagate 58|4w78 7r86 81r89 72|47e29
+8R9 Result 58|22r86[7] 75r54[7] 83r133[81]
+8b17 Ok{boolean} 58|23r68[7] 78r24[7] 87r77[81] 89r18[81]
+10*23 Value{58|6F12} 58|23r85[7] 79r18[7]
+11r24 Err{61|24R9} 58|23r107[7] 78r45[7] 87r98[81] 89r39[81]
+14R9 State_Result 58|18r113[7] 75r34[7] 83r113[81]
+14b23 Ok{boolean} 58|20r23[7] 76r24[7] 77r24[7] 85r54[81]
+16r23 Value{76|9R9[58|7]} 58|20r46[7] 52r50[7] 52r94[7] 53r65[7] 53r82[7]
+. 53r127[7] 55r52[7] 69r131[7] 85r117[81] 86r29[81]
+17r24 Err{61|24R9} 58|20r76[7] 76r45[7] 77r45[7]
+20R9 Classical_Result 58|33r43[7]
+20b27 Ok{boolean} 58|37r105[7] 38r29[7]
+22r23 Value{76|13R9[58|7]} 58|38r66[7] 38r90[7] 38r113[7] 38r137[7] 39r33[7]
+. 39r54[7] 41r67[7] 62r57[7]
+23r24 Err{61|24R9} 58|37r140[7]
+26V13 Universal_Anomaly{8R9[58|7]} 58|22s98[7] 77s81[7] 78s85[7] 87s11[81]
+. 88s86[81]
+32V13 Propagate{14R9[58|7]} 58|19s14[7] 52s22[7] 52s67[7] 53s24[7] 53s37[7]
+. 53s99[7] 55s25[7] 69s74[7] 75s75[7] 76s86[7] 85s13[81]
+39V13 Propagate_J2_Secular{20R9[58|7]} 58|35s93[7] 62s15[7]
 X 76 ricemath_orbit-types.ads
-5k24*Types 58|3w21 8r40 89r37 76|39e25
-7A9 Vector(long_float)<integer> 58|55r67[8] 57r68[8]
-9R9 State 58|16r100[8] 49r89[8] 51r107[8] 57r50[8] 68r27[8] 91r57[89]
-10a7 R{7A9[58|8]} 58|17r30[8] 17r59[8] 17r88[8] 50r51[8] 52r39[8] 52r48[8]
-. 60r73[8] 62r74[8] 77r48[8] 77r61[8] 95r31[89] 95r52[89]
-10a10 V{7A9[58|8]} 58|17r117[8] 18r33[8] 18r46[8] 50r19[8] 50r24[8] 52r71[8]
-. 52r80[8] 60r82[8] 62r81[8] 78r30[8] 78r43[8] 96r35[89] 96r56[89]
-13R9 Classical 58|18r77[8] 67r17[8] 67r90[8] 68r59[8] 68r94[8]
-14*7 P{58|7F12} 58|19r13[8] 71r107[8] 78r104[8]
-14*10 E{58|7F12} 58|19r18[8] 69m109[8]
-14*13 I{58|7F12} 58|19r23[8]
-14*16 Raan{58|7F12} 58|19r28[8] 43r72[8] 43r96[8] 70r57[8] 80r22[8]
-14*22 Argp{58|7F12} 58|19r36[8] 44r39[8] 44r63[8] 70r111[8] 80r41[8]
-14*28 Nu{58|7F12} 58|19r44[8] 45r39[8] 45r60[8] 71r24[8] 71r30[8] 80r60[8]
+5k24*Types 58|3w21 7r40 81r37 76|39e25
+7A9 Vector(long_float)<integer> 58|49r67[7] 51r68[7]
+9R9 State 58|14r100[7] 43r89[7] 45r107[7] 51r50[7] 61r27[7] 83r57[81]
+10a7 R{7A9[58|7]} 58|15r30[7] 15r59[7] 15r88[7] 44r51[7] 46r39[7] 46r48[7]
+. 54r73[7] 56r74[7] 70r48[7] 70r61[7] 85r123[81] 85r144[81]
+10a10 V{7A9[58|7]} 58|15r117[7] 16r33[7] 16r46[7] 44r19[7] 44r24[7] 46r71[7]
+. 46r80[7] 54r82[7] 56r81[7] 71r30[7] 71r43[7] 86r35[81] 86r56[81]
+13R9 Classical 58|16r77[7] 60r46[7] 60r119[7] 61r59[7] 61r94[7]
+14*7 P{58|6F12} 58|17r13[7] 64r107[7] 71r104[7]
+14*10 E{58|6F12} 58|17r18[7] 62m109[7]
+14*13 I{58|6F12} 58|17r23[7]
+14*16 Raan{58|6F12} 58|17r28[7] 38r72[7] 38r96[7] 63r57[7] 73r22[7]
+14*22 Argp{58|6F12} 58|17r36[7] 38r119[7] 38r143[7] 63r111[7] 73r41[7]
+14*28 Nu{58|6F12} 58|17r44[7] 39r39[7] 39r60[7] 64r24[7] 64r30[7] 73r60[7]
 X 77 ricemath_orbit-vector.ads
-9k24*Vector 58|3w79 9r89 77|34e26
-11A12 Vec{76|7A9[58|8]}<integer>
-23V13 Dot{58|7F12} 58|50s12[9]
-26V13 Cross{11A12[58|9]} 58|60s60[9] 62s63[9]
-29V13 Norm{58|7F12} 58|50s43[9] 63s66[9]
+9k24*Vector 58|3w79 8r89 77|34e26
+11A12 Vec{76|7A9[58|7]}<integer>
+23V13 Dot{58|6F12} 58|44s12[8]
+26V13 Cross{11A12[58|8]} 58|54s60[8] 56s63[8]
+29V13 Norm{58|6F12} 58|44s43[8] 57s66[8]
 X 79 system.ads
 67M9*Address
 X 104 s-memory.ads
