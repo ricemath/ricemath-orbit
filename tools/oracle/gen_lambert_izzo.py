@@ -44,15 +44,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     options = parser.parse_args()
-    mp.mp.dps = 60
     header = [
         "# gen_lambert_izzo.py version 1; date " + options.date,
-        "# rows of gen_lambert_multi.py (O: 60 digits mpmath; S: element propagation;"
-        " X: scipy brentq)",
+        ("# rows of gen_lambert_multi.py (O: 60 digits mpmath; S: element propagation; "
+         "X: scipy brentq)"),
         "# bound: |value-o| <= k eps scale; eps=2^-52",
         HEADER,
     ]
-    rows = convert(list(gm.generate(float)))
+    with mp.workdps(60):
+        rows = convert(list(gm.generate(float)))
     output = ROOT / "tests" / "data"
     output.mkdir(exist_ok=True)
     (output / "lambert_izzo.tsv").write_text("\n".join([*header, *rows]) + "\n", encoding="utf-8")
