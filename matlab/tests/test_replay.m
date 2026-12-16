@@ -17,6 +17,11 @@ function test_replay(mode)
     cells = vertcat(rows{:});
     assert(all(strcmp(cells(:, 1), 'R')), 'Expected R lines');
     numbers = str2double(cells(:, 3)) + 1;
+    total = size(cells, 1);
+    % Drop the rows of the two Izzo functions (last native IDs), see catalog().
+    skipped = numbers > numel(names) & numbers <= numel(names) + 2;
+    cells = cells(~skipped, :);
+    numbers = numbers(~skipped);
     assert(all(isfinite(numbers) & numbers == fix(numbers) & ...
                numbers >= 1 & numbers <= numel(names)), 'Unknown function number');
     assert(all(ismember(cells(:, 2), {'f64', 'f32'})), 'Unknown precision');
@@ -26,7 +31,7 @@ function test_replay(mode)
     end
     ending = regexp(lines{end}, '^END (\d+)$', 'tokens', 'once');
     assert(~isempty(ending), 'Missing or malformed END');
-    assert(size(cells, 1) == str2double(ending{1}), 'Row count differs from END');
+    assert(total == str2double(ending{1}), 'Row count differs from END');
     assert(numel(unique(cells(:, 4))) == size(cells, 1), 'Duplicate case');
     bound = ricemath_orbit_mex('functions');
     assert(isequal(sort([names, {'version'}]), sort(bound)), 'Bound function coverage');
@@ -65,6 +70,8 @@ function [names, inputs, outputs] = catalog()
     block = regexp(source, 'FUNCTION_NAMES:[\s\S]*?= \[([\s\S]*?)\];', 'tokens', 'once');
     tokens = regexp(block{1}, 'c"([a-z0-9_]+)"', 'tokens');
     names = cellfun(@(part) part{1}, tokens, 'UniformOutput', false);
+    % docs/matlab.md lists the Izzo functions as not in MATLAB.
+    names = names(~ismember(names, {'lambert_izzo', 'lambert_izzo_multi'}));
     table = fileread('matlab/generated/ricemath_orbit_mex_table.h');
     header = fileread('capi/include/ricemath_orbit.h');
     inputs = cell(size(names));
