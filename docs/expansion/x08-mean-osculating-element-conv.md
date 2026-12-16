@@ -44,3 +44,7 @@ rebuilt):
 ## C and wasm/TypeScript status (ORBIT-X08-MEAN-OSCULATING-ELEMENT-CONV-C)
 
 No mean/osculating conversion is built in `src/` on this head, so no C ABI (`capi/`) or wasm/TypeScript export is added for this part; nothing listed as built to expose.
+
+## Python (ctypes and pyo3) status (ORBIT-X08-MEAN-OSCULATING-ELEMENT-CONV-PY)
+
+No mean/osculating conversion is built in `src/` on this head, so no Python (ctypes or pyo3) binding is added for this part; nothing listed as built to expose.
