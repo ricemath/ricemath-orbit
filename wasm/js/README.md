@@ -2032,7 +2032,7 @@ console.log(JSON.stringify(f64.norm([3, 4, 0])));
 
 ### `lambertIzzo`
 
-**In plain words:** Finds departure and arrival velocities for a single-revolution transfer between two positions with the Izzo method. Use it as a second solver to check `lambert`.
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
 
 **Call:** `f64.lambertIzzo(r1, r2, tof, mu, direction)`, or `f32.lambertIzzo(r1, r2, tof, mu, direction)`
 
@@ -2068,7 +2068,7 @@ console.log(JSON.stringify(f64.lambertIzzo(r1, r2, 3000, 398600.4418, 0)));
 
 ### `lambertIzzoMulti`
 
-**In plain words:** Finds departure and arrival velocities for a transfer that can include full trips around the central body, with the Izzo method.
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
 
 **Call:** `f64.lambertIzzoMulti(r1, r2, tof, mu, direction, revs, right_branch)`, or `f32.lambertIzzoMulti(r1, r2, tof, mu, direction, revs, right_branch)`
 
