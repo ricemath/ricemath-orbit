@@ -114,6 +114,10 @@ pub fn lambert_izzo<T: Float>(
 /// Choose `revs` of 1 or more, then pick the root with `right_branch`. A `tof` below the
 /// minimum time for `revs` gives an error.
 ///
+/// # Precision and provenance
+/// `f32` rule: arithmetic runs in `T`. Accuracy falls near the parabolic transfer.
+/// read: none (`spec/lambert_izzo.yaml`; no text source read); locator: missing.
+///
 /// # Errors
 /// As [`lambert_izzo`]; `InvalidInput` for `revs` above 65535; `NoValue` when `tof` is below the
 /// minimum time for `revs`.
