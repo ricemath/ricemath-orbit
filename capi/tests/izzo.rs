@@ -8,6 +8,9 @@ use ricemath_orbit_capi::{RM_ORBIT_INVALID_INPUT, RM_ORBIT_OK, RmOrbitLambert};
 const R1: [f64; 3] = [7000.0, 0.0, 0.0];
 const R2: [f64; 3] = [0.0, 8000.0, 0.0];
 const MU: f64 = 398_600.441_8;
+const R1_F32: [f32; 3] = [7000.0, 0.0, 0.0];
+const R2_F32: [f32; 3] = [0.0, 8000.0, 0.0];
+const MU_F32: f32 = 398_600.44;
 
 fn zero<T: Copy + Default>() -> RmOrbitLambert<T> {
     RmOrbitLambert {
@@ -34,10 +37,10 @@ fn single_revolution_matches_core() {
         )
     };
     assert_eq!(code, RM_ORBIT_OK);
-    let core = lambert_izzo(R1, R2, 3000.0, MU, Direction::Prograde).expect("core");
-    assert_eq!(out.v1.map(f64::to_bits), core.v1.map(f64::to_bits));
-    assert_eq!(out.v2.map(f64::to_bits), core.v2.map(f64::to_bits));
-    let (n1, n2) = (R1.map(|x| x as f32), R2.map(|x| x as f32));
+    let want = lambert_izzo(R1, R2, 3000.0, MU, Direction::Prograde).expect("core");
+    assert_eq!(out.v1.map(f64::to_bits), want.v1.map(f64::to_bits));
+    assert_eq!(out.v2.map(f64::to_bits), want.v2.map(f64::to_bits));
+    let (n1, n2) = (R1_F32, R2_F32);
     let mut narrow = zero::<f32>();
     // SAFETY: as above.
     let code = unsafe {
@@ -45,7 +48,7 @@ fn single_revolution_matches_core() {
             &raw const n1,
             &raw const n2,
             3000.0,
-            MU as f32,
+            MU_F32,
             0,
             &raw mut narrow,
             core::ptr::null_mut(),
@@ -53,7 +56,7 @@ fn single_revolution_matches_core() {
     };
     assert_eq!(code, RM_ORBIT_OK);
     for k in 0..3 {
-        assert!((f64::from(narrow.v1[k]) - core.v1[k]).abs() <= 1e-3 * (core.v1[k].abs() + 1e-3));
+        assert!((f64::from(narrow.v1[k]) - want.v1[k]).abs() <= 1e-3 * (want.v1[k].abs() + 1e-3));
     }
 }
 
@@ -79,11 +82,11 @@ fn multi_revolution_matches_core() {
             )
         };
         assert_eq!(code, RM_ORBIT_OK);
-        let core = lambert_izzo_multi(R1, R2, 20_000.0, MU, Direction::Prograde, 1, right == 1)
+        let want = lambert_izzo_multi(R1, R2, 20_000.0, MU, Direction::Prograde, 1, right == 1)
             .expect("core");
-        assert_eq!(out.v1.map(f64::to_bits), core.v1.map(f64::to_bits));
-        assert_eq!(out.v2.map(f64::to_bits), core.v2.map(f64::to_bits));
-        let (n1, n2) = (R1.map(|x| x as f32), R2.map(|x| x as f32));
+        assert_eq!(out.v1.map(f64::to_bits), want.v1.map(f64::to_bits));
+        assert_eq!(out.v2.map(f64::to_bits), want.v2.map(f64::to_bits));
+        let (n1, n2) = (R1_F32, R2_F32);
         let mut narrow = zero::<f32>();
         // SAFETY: as above.
         let code = unsafe {
@@ -91,7 +94,7 @@ fn multi_revolution_matches_core() {
                 &raw const n1,
                 &raw const n2,
                 20_000.0,
-                MU as f32,
+                MU_F32,
                 0,
                 1,
                 right,
@@ -102,7 +105,7 @@ fn multi_revolution_matches_core() {
         assert_eq!(code, RM_ORBIT_OK);
         for k in 0..3 {
             assert!(
-                (f64::from(narrow.v2[k]) - core.v2[k]).abs() <= 1e-2 * (core.v2[k].abs() + 1e-2)
+                (f64::from(narrow.v2[k]) - want.v2[k]).abs() <= 1e-2 * (want.v2[k].abs() + 1e-2)
             );
         }
     }
