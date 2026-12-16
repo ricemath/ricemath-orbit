@@ -140,6 +140,8 @@ static int replay(HMODULE library, const char *path) {
     unsigned seen_valid[55] = {0}; unsigned end_count = 0; int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { if (ended || !end_line(line, &end_count)) { ++differences; } ended = 1; continue; }
+        /* docs/excel.md lists the Izzo functions as not in Excel: count their rows, call no UDF. */
+        if (!ended && strstr(line, "\tlambert_izzo") != NULL) { ++rows; continue; }
         if (strncmp(line, "R\tf64\t", 6) == 0) { ++f64_rows; }
         char original[4096]; (void)snprintf(original, sizeof original, "%s", line);
         if (ended || !replay_line(library, line, seen_valid, &skipped)) {
