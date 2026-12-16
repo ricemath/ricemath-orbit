@@ -14,7 +14,7 @@ use std::process::ExitCode;
 
 /// Fixture files by name, and the type of the file.
 #[rustfmt::skip]
-const FILES: [(&str, &str, bool); 20] = [
+const FILES: [(&str, &str, bool); 22] = [
     ("values", include_str!("../../tests/fixtures/values.tsv"), false),
     ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), true),
     ("conic_point", include_str!("../../tests/data/conic_point.tsv"), false),
@@ -31,6 +31,8 @@ const FILES: [(&str, &str, bool); 20] = [
     ("lambert_bounds_f32", include_str!("../../tests/data/lambert_bounds_f32.tsv"), true),
     ("lambert_multi", include_str!("../../tests/data/lambert_multi.tsv"), false),
     ("lambert_multi_f32", include_str!("../../tests/data/lambert_multi_f32.tsv"), true),
+    ("lambert_izzo", include_str!("../../tests/data/lambert_izzo.tsv"), false),
+    ("lambert_izzo_f32", include_str!("../../tests/data/lambert_izzo.tsv"), true),
     ("phasing", include_str!("../../tests/data/phasing.tsv"), false),
     ("phasing_f32", include_str!("../../tests/data/phasing_f32.tsv"), true),
     ("time_of_flight", include_str!("../../tests/data/time_of_flight.tsv"), false),
