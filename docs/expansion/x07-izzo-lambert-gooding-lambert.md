@@ -38,9 +38,10 @@ replayed against their own mpmath fixtures), propagation reaches `r2` and `v2`, 
 for N = 1..3, and ordered input errors. `spec/lambert_izzo.yaml` names the three routes.
 `tools/check_specs.py` lists the module so the spec is part of the gate.
 The C library (`capi/`) and the WebAssembly package (`wasm/`) export both functions;
-`capi/tests/izzo.rs` and `wasm/tests/izzo.mjs` prove them. The other language bindings and the
-55-function audit in `docs/sverif/report.md` do not include these functions, and their replay
-tests skip these rows. `tests/sverif.rs` keeps that audit on the closed set. A later task for
+`capi/tests/izzo.rs` and `wasm/tests/izzo.mjs` prove them. The Python package (`python/`, ctypes
+and pyo3) has both functions; `python/tests/test_replay.py` replays their rows with identical bits.
+The other language bindings and the 55-function audit in `docs/sverif/report.md` do not include
+these functions, and their replay tests skip these rows. `tests/sverif.rs` keeps that audit on the closed set. A later task for
 each language reads this file.
 
 ## Left out

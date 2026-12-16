@@ -112,6 +112,18 @@ def lambert_min_energy(
 def lambert_parabolic_time(
     r1: Sequence[float], r2: Sequence[float], mu: float, direction: int
 ) -> float: ...
+def lambert_izzo(
+    r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int
+) -> tuple[float, ...]: ...
+def lambert_izzo_multi(
+    r1: Sequence[float],
+    r2: Sequence[float],
+    tof: float,
+    mu: float,
+    direction: int,
+    revs: int,
+    right_branch: int,
+) -> tuple[float, ...]: ...
 def universal_anomaly(r0: float, rv0: float, alpha: float, dt: float, mu: float) -> float: ...
 def propagate(state: Sequence[float], dt: float, mu: float) -> tuple[float, ...]: ...
 def propagate_j2_secular(
@@ -170,6 +182,8 @@ lambert_f32 = lambert
 lambert_multi_f32 = lambert_multi
 lambert_min_energy_f32 = lambert_min_energy
 lambert_parabolic_time_f32 = lambert_parabolic_time
+lambert_izzo_f32 = lambert_izzo
+lambert_izzo_multi_f32 = lambert_izzo_multi
 universal_anomaly_f32 = universal_anomaly
 propagate_f32 = propagate
 propagate_j2_secular_f32 = propagate_j2_secular

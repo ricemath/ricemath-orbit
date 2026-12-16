@@ -32,7 +32,8 @@ _SPEC = (
     "true_at_time 1.1.1.1.1; lambert_multi 3.3.1.1.1.1.1 8.9.10; lambert_min_energy 3.3.1.1 7;"
     "lambert_parabolic_time 3.3.1.1 7; departure_delta_v 1.1.1; phasing 1.1.1.1 2;"
     "rendezvous_phase_angle 1.1.1; propagate_j2_secular 6.1.1.1.1; add 3.3; sub 3.3;"
-    "scale 1.3; dot 3.3; cross 3.3; norm 3"
+    "scale 1.3; dot 3.3; cross 3.3; norm 3; lambert_izzo 3.3.1.1.1 8;"
+    "lambert_izzo_multi 3.3.1.1.1.1.1 8.9.10"
 )
 FUNCTIONS = {
     (f := entry.split())[0]: (
@@ -52,7 +53,7 @@ TUPLE_FIELDS = {
         ("delaunay_to_classical", _C),
         ("classical_to_delaunay", "big_l big_g big_h l g h"),
         ("state_to_equinoctial classical_to_equinoctial", _E),
-        ("lambert lambert_multi", "v1_x v1_y v1_z v2_x v2_y v2_z"),
+        ("lambert lambert_multi lambert_izzo lambert_izzo_multi", "v1_x v1_y v1_z v2_x v2_y v2_z"),
         ("lambert_min_energy", "semi_major_axis tof"),
     )
     for name in names.split()
@@ -102,11 +103,9 @@ def read_replay() -> tuple[list[ReplayRow], int]:
     lines = Path(path).read_text().splitlines()
     assert lines, "native Rust fixture results must not be empty"
     assert re.fullmatch(r"END \d+", lines[-1]), "one final END <count> is required"
-    # The Izzo functions (numbers past the Python table) are not in Python: docs/python.md.
-    kept = [line for line in lines[:-1] if int(line.split("\t")[2]) < len(NAMES)]
-    rows = [decode_line(line) for line in kept]
+    rows = [decode_line(line) for line in lines[:-1]]
     assert len({row.case for row in rows}) == len(rows), "duplicate fixture case"
-    return rows, int(lines[-1].split()[1]) - (len(lines) - 1 - len(kept))
+    return rows, int(lines[-1].split()[1])
 
 
 def arguments(row: ReplayRow) -> list:
