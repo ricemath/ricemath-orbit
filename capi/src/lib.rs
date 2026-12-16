@@ -703,6 +703,7 @@ const LAMBERT_MULTI_INPUTS: &[(&str, i32)] = &[
     ("revs", 5),
     ("right_branch", 6),
 ];
+const LAMBERT_INPUTS: &[(&str, i32)] = &[("r1", 0), ("r2", 1), ("tof", 2), ("mu", 3), ("direction", 4)];
 const LAMBERT_BOUND_INPUTS: &[(&str, i32)] = &[("r1", 0), ("r2", 1), ("mu", 2), ("direction", 3)];
 
 // Each export below: inputs are aligned and readable; `out` and `detail` are null or writable and disjoint.
@@ -850,6 +851,38 @@ pub unsafe extern "C" fn rm_orbit_lambert_multi(r1: *const [f64; 3], r2: *const 
 #[must_use]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_lambert_multi_f32(r1: *const [f32; 3], r2: *const [f32; 3], tof: f32, mu: f32, direction: i32, revs: u32, right_branch: i32, out: *mut RmOrbitLambert<f32>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 7, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_MULTI_INPUTS); let dir = crate::direction(direction).map_err(f)?; let right = branch(right_branch).map_err(f)?; ricemath_orbit::lambert::lambert_multi(a, b, tof, mu, dir, revs, right).map(Into::into).map_err(f) }), detail) }
+/// Izzo Lambert velocities; direction 0 or 1.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_izzo(r1: *const [f64; 3], r2: *const [f64; 3], tof: f64, mu: f64, direction: i32, out: *mut RmOrbitLambert<f64>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 5, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_INPUTS); let dir = crate::direction(direction).map_err(f)?; ricemath_orbit::lambert_izzo::lambert_izzo(a, b, tof, mu, dir).map(Into::into).map_err(f) }), detail) }
+/// Izzo Lambert velocities; direction 0 or 1.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_izzo_f32(r1: *const [f32; 3], r2: *const [f32; 3], tof: f32, mu: f32, direction: i32, out: *mut RmOrbitLambert<f32>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 5, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_INPUTS); let dir = crate::direction(direction).map_err(f)?; ricemath_orbit::lambert_izzo::lambert_izzo(a, b, tof, mu, dir).map(Into::into).map_err(f) }), detail) }
+/// Izzo Lambert velocities with revolutions; direction 0 or 1, `right_branch` 0 or 1 (the larger `x`).
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_izzo_multi(r1: *const [f64; 3], r2: *const [f64; 3], tof: f64, mu: f64, direction: i32, revs: u32, right_branch: i32, out: *mut RmOrbitLambert<f64>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 7, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_MULTI_INPUTS); let dir = crate::direction(direction).map_err(f)?; let right = branch(right_branch).map_err(f)?; ricemath_orbit::lambert_izzo::lambert_izzo_multi(a, b, tof, mu, dir, revs, right).map(Into::into).map_err(f) }), detail) }
+/// Izzo Lambert velocities with revolutions; direction 0 or 1, `right_branch` 0 or 1 (the larger `x`).
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_lambert_izzo_multi_f32(r1: *const [f32; 3], r2: *const [f32; 3], tof: f32, mu: f32, direction: i32, revs: u32, right_branch: i32, out: *mut RmOrbitLambert<f32>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 7, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_MULTI_INPUTS); let dir = crate::direction(direction).map_err(f)?; let right = branch(right_branch).map_err(f)?; ricemath_orbit::lambert_izzo::lambert_izzo_multi(a, b, tof, mu, dir, revs, right).map(Into::into).map_err(f) }), detail) }
 /// Minimum-energy semi-major axis and time; direction 0 or 1.
 ///
 /// # Safety

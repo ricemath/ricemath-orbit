@@ -169,6 +169,10 @@ int32_t rm_orbit_delaunay_to_classical(const rm_orbit_delaunay *d, double mu, rm
 int32_t rm_orbit_delaunay_to_classical_f32(const rm_orbit_delaunay_f32 *d, float mu, rm_orbit_classical_f32 *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_multi(const double *r1, const double *r2, double tof, double mu, int32_t direction, uint32_t revs, int32_t right_branch, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_multi_f32(const float *r1, const float *r2, float tof, float mu, int32_t direction, uint32_t revs, int32_t right_branch, rm_orbit_lambert_result_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_izzo(const double *r1, const double *r2, double tof, double mu, int32_t direction, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_izzo_f32(const float *r1, const float *r2, float tof, float mu, int32_t direction, rm_orbit_lambert_result_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_izzo_multi(const double *r1, const double *r2, double tof, double mu, int32_t direction, uint32_t revs, int32_t right_branch, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lambert_izzo_multi_f32(const float *r1, const float *r2, float tof, float mu, int32_t direction, uint32_t revs, int32_t right_branch, rm_orbit_lambert_result_f32 *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_min_energy(const double *r1, const double *r2, double mu, int32_t direction, rm_orbit_pair *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_min_energy_f32(const float *r1, const float *r2, float mu, int32_t direction, rm_orbit_pair_f32 *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_parabolic_time(const double *r1, const double *r2, double mu, int32_t direction, double *out, rm_orbit_error_detail *detail);
