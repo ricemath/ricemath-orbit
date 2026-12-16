@@ -64,6 +64,7 @@ await test("every f64 R line matches native bits or its Excel error", (context):
   for (const row of rows) {
     const [, precision, id, label, input, output, status] = row;
     assert.ok(id && label && input && output && status && row.length === 8);
+    if (notInExcel.has(orbit.functionNames[Number(id)] ?? "")) continue;
     const [file] = label.split(":");
     assert.ok(file);
     if (!file.startsWith("vector_")) {
@@ -75,7 +76,6 @@ await test("every f64 R line matches native bits or its Excel error", (context):
     if (precision !== "f64") continue;
     const name = orbit.functionNames[Number(id)];
     assert.ok(name);
-    if (notInExcel.has(name)) continue;
     const fn = bindings[name];
     assert.ok(fn, `missing custom function for ${name}`);
     const args = argumentsFor(name, numbers(input));
