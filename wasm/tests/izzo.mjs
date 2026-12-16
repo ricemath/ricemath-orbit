@@ -22,6 +22,6 @@ for (const right of [0, 1]) {
   near(m.f32.lambertIzzoMulti(r1, r2, 20000, mu, 0, 1, right).v1, izzo.v1, 1e-2);
 }
 assert.throws(() => m.f64.lambertIzzoMulti(r1, r2, 20000, mu, 0, 1, 2),
-  e => e instanceof OrbitError && e.status === STATUS.INVALID_INPUT + 256 * 7);
+  e => e instanceof OrbitError && e.status === STATUS.BAD_CALL);
 assert.throws(() => m.f64.lambertIzzo(r1, r2, -1, mu, 0), OrbitError);
 console.log('wasm izzo: agreement checks passed');

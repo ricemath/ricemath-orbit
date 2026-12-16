@@ -206,13 +206,12 @@ The index below links to the section of each function.
 - [`dot`](#dot)
 - [`cross`](#cross)
 - [`norm`](#norm)
+- [`lambertIzzo`](#lambertizzo)
+- [`lambertIzzoMulti`](#lambertizzomulti)
 
 The Rust float methods have no counterpart in this package. JavaScript has the `Math` object for them.
 
 Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
-
-Not in this language: lambert_izzo, lambert_izzo_multi
-
 
 **Convert positions on a path**
 
@@ -2028,6 +2027,82 @@ console.log(JSON.stringify(f64.norm([3, 4, 0])));
 **Method:** Scales by the largest part before calculating the square root.
 
 **Single precision:** `f32.norm` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns a JavaScript number. The same example with `f32` gives `5`.
+
+**Plan travel with the Izzo method**
+
+### `lambertIzzo`
+
+**In plain words:** Finds departure and arrival velocities for a single-revolution transfer between two positions with the Izzo method. Use it as a second solver to check `lambert`.
+
+**Call:** `f64.lambertIzzo(r1, r2, tof, mu, direction)`, or `f32.lambertIzzo(r1, r2, tof, mu, direction)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `r1` | array of 3 numbers | L | starting position vector in `L` | three finite parts and a nonzero vector |
+| `r2` | array of 3 numbers | L | ending position vector in `L` | three finite parts and a nonzero vector |
+| `tof` | number | t | travel time in `t` | finite and greater than zero |
+| `mu` | number | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero |
+| `direction` | number | none | travel direction | 0 for prograde, 1 for retrograde |
+
+**Result:** object `Lambert` with fields `v1`, `v2`. `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the travel time is below the minimum. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+const r1 = [7000, 0, 0];
+const r2 = [0, 8000, 0];
+console.log(JSON.stringify(f64.lambertIzzo(r1, r2, 3000, 398600.4418, 0)));
+```
+
+```text
+{"v1":[3.8695123514564136,6.153466459716375,0],"v2":[-5.384283152251828,-3.1003290439918665,0]}
+```
+
+**Method:** Izzo 2015 formulation, with the root found by bisection. Accuracy falls near the parabolic transfer.
+
+**Single precision:** `f32.lambertIzzo` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns a JavaScript number. The same example with `f32` gives `{"v1":[3.8695125579833984,6.153466701507568,0],"v2":[-5.384283065795898,-3.1003291606903076,0]}`.
+
+### `lambertIzzoMulti`
+
+**In plain words:** Finds departure and arrival velocities for a transfer that can include full trips around the central body, with the Izzo method.
+
+**Call:** `f64.lambertIzzoMulti(r1, r2, tof, mu, direction, revs, right_branch)`, or `f32.lambertIzzoMulti(r1, r2, tof, mu, direction, revs, right_branch)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `r1` | array of 3 numbers | L | starting position vector in `L` | three finite parts and a nonzero vector |
+| `r2` | array of 3 numbers | L | ending position vector in `L` | three finite parts and a nonzero vector |
+| `tof` | number | t | travel time in `t` | finite and greater than zero |
+| `mu` | number | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero |
+| `direction` | number | none | travel direction | 0 for prograde, 1 for retrograde |
+| `revs` | number | none | number of full revolutions | whole number in 0 to 65535 |
+| `right_branch` | number | none | solution side when `revs` is above 0 (`1` is the larger `x`, which is the opposite flag of `lambertMulti`) | 0 or 1 |
+
+**Result:** object `Lambert` with fields `v1`, `v2`. `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the travel time is below the minimum. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+const r1 = [7000, 0, 0];
+const r2 = [0, 8000, 0];
+console.log(JSON.stringify(f64.lambertIzzoMulti(r1, r2, 20000, 398600.4418, 0, 1, 1)));
+```
+
+```text
+{"v1":[-1.8422587772848469,9.188187393453846,0],"v2":[-8.039663969272116,2.9907822014665775,0]}
+```
+
+**Method:** Izzo 2015 formulation, with the root found by bisection on the selected side of the minimum travel time.
+
+**Single precision:** `f32.lambertIzzoMulti` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns a JavaScript number. The same example with `f32` gives `{"v1":[-1.8422590494155884,9.188187599182129,0],"v2":[-8.039664268493652,2.9907824993133545,0]}`.
 
 ## Errors
 
