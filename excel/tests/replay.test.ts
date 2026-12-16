@@ -13,10 +13,18 @@ const wasm = process.env.RICEMATH_ORBIT_WASM;
 assert.ok(wasm, "RICEMATH_ORBIT_WASM must name the wasm module");
 const orbit = await load(readFileSync(wasm));
 setEngine(orbit);
+// docs/excel.md lists the Izzo functions as not in Excel.
+const notInExcel = new Set([
+  "lambertIzzo",
+  "lambertIzzoMulti",
+  "lambert_izzo",
+  "lambert_izzo_multi",
+]);
 function requireBindings(candidate: Record<string, Binding | undefined>): void {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   const tags = [...source.matchAll(/@customfunction ([A-Z_0-9]+)/g)].map((match) => match[1]);
-  for (const member of Object.keys(orbit.f64).filter((name) => name !== "call")) {
+  const members = Object.keys(orbit.f64).filter((name) => name !== "call" && !notInExcel.has(name));
+  for (const member of members) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.equal(typeof candidate[name], "function", `missing custom function for ${member}`);
     assert.equal(tags.filter((id) => id === name.toUpperCase()).length, 1, member);
@@ -56,6 +64,7 @@ await test("every f64 R line matches native bits or its Excel error", (context):
   for (const row of rows) {
     const [, precision, id, label, input, output, status] = row;
     assert.ok(id && label && input && output && status && row.length === 8);
+    if (notInExcel.has(orbit.functionNames[Number(id)] ?? "")) continue;
     const [file] = label.split(":");
     assert.ok(file);
     if (!file.startsWith("vector_")) {

@@ -102,9 +102,11 @@ def read_replay() -> tuple[list[ReplayRow], int]:
     lines = Path(path).read_text().splitlines()
     assert lines, "native Rust fixture results must not be empty"
     assert re.fullmatch(r"END \d+", lines[-1]), "one final END <count> is required"
-    rows = [decode_line(line) for line in lines[:-1]]
+    # The Izzo functions (numbers past the Python table) are not in Python: docs/python.md.
+    kept = [line for line in lines[:-1] if int(line.split("\t")[2]) < len(NAMES)]
+    rows = [decode_line(line) for line in kept]
     assert len({row.case for row in rows}) == len(rows), "duplicate fixture case"
-    return rows, int(lines[-1].split()[1])
+    return rows, int(lines[-1].split()[1]) - (len(lines) - 1 - len(kept))
 
 
 def arguments(row: ReplayRow) -> list:

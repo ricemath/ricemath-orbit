@@ -126,11 +126,18 @@ sub read_replay {
 ## no critic (InputOutput::RequireBriefOpen) -- Parse the reference stream before closing its handle.
     open my $input, '<', $path or croak "Cannot open $path: $!";
     my ( @rows, %cases, $end );
+    my $skipped = 0;
     while ( my $line = <$input> ) {
         chomp $line;
         croak 'END must be last' if defined $end;
         if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) {
             $end = 0 + $1;
+            next;
+        }
+
+        # The Izzo functions (numbers past the Perl table) are not in Perl: docs/perl.md.
+        if ( $line =~ /\AR\t[^\t]*\t([0-9]+)\t/xms && $1 >= @functions ) {
+            $skipped++;
             next;
         }
         my $row = decode_line($line);
@@ -139,7 +146,7 @@ sub read_replay {
     }
     close $input or croak "Cannot close $path: $!";
     croak 'One final END <count> is required' if !defined $end;
-    return ( \@rows, $end );
+    return ( \@rows, $end - $skipped );
 }
 
 sub take_argument {
