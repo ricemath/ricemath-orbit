@@ -93,8 +93,6 @@ The Rust float methods are not part of this package.
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
-Not in this language: lambert_izzo, lambert_izzo_multi
-
 Words to know:
 
 - **`mu`:** the gravity strength of the central body, in `L^3/t^2`.
@@ -1352,7 +1350,7 @@ print(round(result, 6))
 
 ### `lambert_izzo`
 
-**In plain words:** Finds the departure and arrival velocities by the Izzo method for a transfer with less than one full revolution.
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
 
 - **Call:** `def lambert_izzo(r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int) -> tuple[float, ...]`
 - **Inputs:**
@@ -1390,7 +1388,7 @@ print([round(x, 6) for x in result])
 
 ### `lambert_izzo_multi`
 
-**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body.
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
 
 - **Call:** `def lambert_izzo_multi(r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int, revs: int, right_branch: int) -> tuple[float, ...]`
 - **Inputs:**
