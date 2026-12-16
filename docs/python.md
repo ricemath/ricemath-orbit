@@ -133,6 +133,8 @@ the same order. `revs` and `right_branch` are integers. `direction` is `Directio
 | `lambert_multi`, `lambert_multi_f32` | `rm_orbit_lambert_multi` | tuple of floats |
 | `lambert_min_energy`, `lambert_min_energy_f32` | `rm_orbit_lambert_min_energy` | tuple of floats |
 | `lambert_parabolic_time`, `lambert_parabolic_time_f32` | `rm_orbit_lambert_parabolic_time` | float |
+| `lambert_izzo`, `lambert_izzo_f32` | `rm_orbit_lambert_izzo` | tuple of 6 floats (`v1`, `v2`) |
+| `lambert_izzo_multi`, `lambert_izzo_multi_f32` | `rm_orbit_lambert_izzo_multi` | tuple of 6 floats (`v1`, `v2`) |
 | `universal_anomaly`, `universal_anomaly_f32` | `rm_orbit_universal_anomaly` | float |
 | `propagate`, `propagate_f32` | `rm_orbit_propagate` | tuple of 6 floats |
 | `propagate_j2_secular`, `propagate_j2_secular_f32` | `rm_orbit_propagate_j2_secular` | tuple of 6 floats |
