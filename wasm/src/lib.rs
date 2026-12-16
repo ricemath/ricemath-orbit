@@ -7,7 +7,8 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_orbit::{
     Classical, Direction, Equinoctial, Error, Float, Lambert, State as OrbitState, anomaly,
-    classical, equinoctial, j2, kepler, lambert, lambert_izzo, maneuver, propagate, stumpff, vector,
+    classical, equinoctial, j2, kepler, lambert, lambert_izzo, maneuver, propagate, stumpff,
+    vector,
 };
 use ricemath_orbit_capi::{Fault as CFault, RmOrbitErrorDetail, fault_of};
 

@@ -79,8 +79,8 @@ fn multi_revolution_matches_core() {
             )
         };
         assert_eq!(code, RM_ORBIT_OK);
-        let core =
-            lambert_izzo_multi(R1, R2, 20_000.0, MU, Direction::Prograde, 1, right == 1).expect("core");
+        let core = lambert_izzo_multi(R1, R2, 20_000.0, MU, Direction::Prograde, 1, right == 1)
+            .expect("core");
         assert_eq!(out.v1.map(f64::to_bits), core.v1.map(f64::to_bits));
         assert_eq!(out.v2.map(f64::to_bits), core.v2.map(f64::to_bits));
         let (n1, n2) = (R1.map(|x| x as f32), R2.map(|x| x as f32));
@@ -101,7 +101,9 @@ fn multi_revolution_matches_core() {
         };
         assert_eq!(code, RM_ORBIT_OK);
         for k in 0..3 {
-            assert!((f64::from(narrow.v2[k]) - core.v2[k]).abs() <= 1e-2 * (core.v2[k].abs() + 1e-2));
+            assert!(
+                (f64::from(narrow.v2[k]) - core.v2[k]).abs() <= 1e-2 * (core.v2[k].abs() + 1e-2)
+            );
         }
     }
     let mut out = zero::<f64>();

@@ -703,7 +703,13 @@ const LAMBERT_MULTI_INPUTS: &[(&str, i32)] = &[
     ("revs", 5),
     ("right_branch", 6),
 ];
-const LAMBERT_INPUTS: &[(&str, i32)] = &[("r1", 0), ("r2", 1), ("tof", 2), ("mu", 3), ("direction", 4)];
+const LAMBERT_INPUTS: &[(&str, i32)] = &[
+    ("r1", 0),
+    ("r2", 1),
+    ("tof", 2),
+    ("mu", 3),
+    ("direction", 4),
+];
 const LAMBERT_BOUND_INPUTS: &[(&str, i32)] = &[("r1", 0), ("r2", 1), ("mu", 2), ("direction", 3)];
 
 // Each export below: inputs are aligned and readable; `out` and `detail` are null or writable and disjoint.
