@@ -656,6 +656,44 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
 
+### lambert_izzo
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite.
+
+**Method:** Izzo's root search on the Lancaster-Blanchard time equation.
+
+### lambert_izzo_multi
+
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+- `revs`: number of full revolutions; integer in `[0, 65535]`, dimensionless.
+- `right_branch`: Boolean; `true` selects the root with larger `x`, `false` the other; ignored when `revs = 0`.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite. It also fails if `revs` is above 65535 or travel time is below the minimum.
+
+**Method:** Finds the minimum travel time for `revs`, then bisects the selected side; zero revolutions uses `lambert_izzo`.
+
 ### lambert_min_energy
 
 **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.

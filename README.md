@@ -129,7 +129,7 @@ The table is the index of the 28 functions that [the crate root](https://github.
 - [`stumpff_c2`](#stumpff_c2): returns `c2` (dimensionless); inputs `psi = alpha chi^2` (dimensionless). Series near zero; `c2(0) = 1/2`.
 - [`stumpff_c3`](#stumpff_c3): returns `c3` (dimensionless); inputs `psi = alpha chi^2` (dimensionless). Series near zero; `c3(0) = 1/6`.
 
-These functions are in modules and have a section below: [`time_of_flight`](#time_of_flight), [`true_at_time`](#true_at_time), [`propagate_j2_secular`](#propagate_j2_secular), [`classical_to_delaunay`](#classical_to_delaunay), [`delaunay_to_classical`](#delaunay_to_classical), [`flight_path_angle`](#flight_path_angle), [`radius_at_true`](#radius_at_true), [`speed_at_true`](#speed_at_true), [`true_at_radius`](#true_at_radius), [`mean_longitude_from_true`](#mean_longitude_from_true), [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean), [`true_longitude_from_mean`](#true_longitude_from_mean), [`lambert_multi`](#lambert_multi), [`lambert_min_energy`](#lambert_min_energy), [`lambert_parabolic_time`](#lambert_parabolic_time), [`departure_delta_v`](#departure_delta_v), [`phasing`](#phasing), [`rendezvous_phase_angle`](#rendezvous_phase_angle), [`nodal_period`](#nodal_period), [`apsidal_period`](#apsidal_period), [`sun_synchronous_semi_major_axis`](#sun_synchronous_semi_major_axis), [`add`](#add), [`sub`](#sub), [`scale`](#scale), [`dot`](#dot), [`cross`](#cross), [`norm`](#norm), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`copysign`](#copysign), [`round`](#round), [`sqrt`](#sqrt), [`cbrt`](#cbrt), [`hypot`](#hypot), [`exp`](#exp), [`exp_m1`](#exp_m1), [`ln`](#ln), [`ln_1p`](#ln_1p), [`sin`](#sin), [`cos`](#cos), [`tan`](#tan), [`asin`](#asin), [`acos`](#acos), [`atan`](#atan), [`atan2`](#atan2), [`sinh`](#sinh), [`cosh`](#cosh), [`tanh`](#tanh), [`asinh`](#asinh), [`atanh`](#atanh), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
+These functions are in modules and have a section below: [`time_of_flight`](#time_of_flight), [`true_at_time`](#true_at_time), [`propagate_j2_secular`](#propagate_j2_secular), [`classical_to_delaunay`](#classical_to_delaunay), [`delaunay_to_classical`](#delaunay_to_classical), [`flight_path_angle`](#flight_path_angle), [`radius_at_true`](#radius_at_true), [`speed_at_true`](#speed_at_true), [`true_at_radius`](#true_at_radius), [`mean_longitude_from_true`](#mean_longitude_from_true), [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean), [`true_longitude_from_mean`](#true_longitude_from_mean), [`lambert_multi`](#lambert_multi), [`lambert_izzo`](#lambert_izzo), [`lambert_izzo_multi`](#lambert_izzo_multi), [`lambert_min_energy`](#lambert_min_energy), [`lambert_parabolic_time`](#lambert_parabolic_time), [`departure_delta_v`](#departure_delta_v), [`phasing`](#phasing), [`rendezvous_phase_angle`](#rendezvous_phase_angle), [`nodal_period`](#nodal_period), [`apsidal_period`](#apsidal_period), [`sun_synchronous_semi_major_axis`](#sun_synchronous_semi_major_axis), [`add`](#add), [`sub`](#sub), [`scale`](#scale), [`dot`](#dot), [`cross`](#cross), [`norm`](#norm), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`copysign`](#copysign), [`round`](#round), [`sqrt`](#sqrt), [`cbrt`](#cbrt), [`hypot`](#hypot), [`exp`](#exp), [`exp_m1`](#exp_m1), [`ln`](#ln), [`ln_1p`](#ln_1p), [`sin`](#sin), [`cos`](#cos), [`tan`](#tan), [`asin`](#asin), [`acos`](#acos), [`atan`](#atan), [`atan2`](#atan2), [`sinh`](#sinh), [`cosh`](#cosh), [`tanh`](#tanh), [`asinh`](#asinh), [`atanh`](#atanh), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
 
 ### `true_from_eccentric`
 
@@ -1566,6 +1566,106 @@ Lambert { v1: [5.03558482385957, 5.687422097856831, 0.0], v2: [-4.97649433562472
 ```
 
 - **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
+
+### `lambert_izzo`
+
+- **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+- **Call:**
+
+```rust
+pub fn lambert_izzo<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+) -> Result<Lambert<T>, Error>
+```
+
+- **Inputs:**
+
+- `r1` (type `[T; 3]`, unit L): Starting position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `r2` (type `[T; 3]`, unit L): Ending position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `tof` (type `T`, unit t): Travel time in `t`. Limits: Finite and greater than zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `direction` (type `Direction`, unit none): `Direction::Prograde` or `Direction::Retrograde`. Limits: No physical unit.
+
+- **Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. The Rust type is `Result<Lambert<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Direction;
+use ricemath_orbit::lambert_izzo::lambert_izzo;
+let r1 = [7000.0_f64, 0.0, 0.0];
+let r2 = [0.0, 8000.0, 0.0];
+let mu = 398_600.441_8_f64;
+let result = lambert_izzo(r1, r2, 2_000.0, mu, Direction::Prograde)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Lambert { v1: [1.832590959850453, 7.087560243354079, 0.0], v2: [-6.201615212934819, -0.9466459294311933, 0.0] }
+```
+
+- **Method:** Izzo, "Revisiting Lambert's problem", Celest. Mech. Dyn. Astron. 121 (2015): a root search on the Lancaster-Blanchard time equation.
+
+### `lambert_izzo_multi`
+
+- **In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:**
+
+```rust
+pub fn lambert_izzo_multi<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+    revs: u32,
+    right_branch: bool,
+) -> Result<Lambert<T>, Error>
+```
+
+- **Inputs:**
+
+- `r1` (type `[T; 3]`, unit L): Starting position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `r2` (type `[T; 3]`, unit L): Ending position vector in `L`. Limits: Three finite parts and a nonzero vector.
+- `tof` (type `T`, unit t): Travel time in `t`. Limits: Finite and greater than zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
+- `direction` (type `Direction`, unit none): `Direction::Prograde` or `Direction::Retrograde`. Limits: No physical unit.
+- `revs` (type `u32`, unit [0, 65535]): Number of full revolutions. Limits: Integer in `[0, 65535]`, dimensionless.
+- `right_branch` (type `bool`, unit -): Boolean. Limits: `true` selects the root with larger `x`, `false` the other; ignored when `revs = 0`.
+
+- **Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. The Rust type is `Result<Lambert<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite. It also fails if `revs` is above 65535 or travel time is below the minimum for `revs`. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::Direction;
+use ricemath_orbit::lambert_izzo::lambert_izzo_multi;
+let r1 = [7000.0_f64, 0.0, 0.0];
+let r2 = [0.0, 8000.0, 0.0];
+let mu = 398_600.441_8_f64;
+let result = lambert_izzo_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
+println!("{result:?}");
+```
+
+Printed result:
+
+```text
+Lambert { v1: [-0.48393143915953496, 8.348340799026914, 0.0], v2: [-7.304798199148551, 1.5274740390378994, 0.0] }
+```
+
+- **Method:** Finds the minimum travel time for `revs` by golden-section search, then bisects the selected side; zero revolutions uses `lambert_izzo`.
 
 ### `lambert_min_energy`
 

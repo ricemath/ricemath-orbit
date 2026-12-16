@@ -153,6 +153,8 @@ The Rust float methods are not in the Perl module. Use the Perl operators and fu
 
 Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
 
+Not in this language: lambert_izzo, lambert_izzo_multi
+
 ### Index of functions
 
 | Perl function (f64, f32) | Arguments | Result |

@@ -179,6 +179,8 @@ Index of the functions. Click a name to go to its section.
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
+Not in this language: lambert_izzo, lambert_izzo_multi
+
 ### `TRUE_FROM_ECCENTRIC`
 
 - **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.

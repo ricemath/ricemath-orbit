@@ -2556,6 +2556,8 @@ The Rust float helper methods are not public functions in this Go package. Use G
 
 Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
+Not in this language: lambert_izzo, lambert_izzo_multi
+
 ## Accuracy
 
 The Go functions follow the calculation steps of the Rust code.
