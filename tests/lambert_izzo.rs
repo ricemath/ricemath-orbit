@@ -1,0 +1,107 @@
+//! Izzo Lambert: checked against the universal-variable solver (itself replayed against the
+//! mpmath fixtures in `tests/lambert.rs` and `tests/lambert_multi.rs`) and by propagation.
+
+use ricemath_orbit::lambert::{lambert, lambert_multi};
+use ricemath_orbit::lambert_izzo::{lambert_izzo, lambert_izzo_multi};
+use ricemath_orbit::propagate::propagate;
+use ricemath_orbit::vector::{norm, sub};
+use ricemath_orbit::{Direction, Error, State};
+
+const GEOMETRIES: [([f64; 3], [f64; 3]); 4] = [
+    ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0]),
+    ([1.0, 0.0, 0.0], [-0.4, 0.8, 0.2]),
+    ([1.0, 0.2, 0.0], [-1.5, -0.3, 0.4]),
+    ([1.0, 0.0, 0.1], [1.2, 0.6, -0.1]),
+];
+
+fn close(a: [f64; 3], b: [f64; 3], tol: f64) -> bool {
+    norm(sub(a, b)) <= tol * (1.0 + norm(b))
+}
+
+#[test]
+fn zero_revolutions_match_universal_variables() {
+    for (r1, r2) in GEOMETRIES {
+        for dir in [Direction::Prograde, Direction::Retrograde] {
+            for tof in [0.05, 0.5, 2.0, 6.0, 40.0] {
+                let a = lambert_izzo(r1, r2, tof, 1.0, dir).unwrap();
+                let b = lambert(r1, r2, tof, 1.0, dir).unwrap();
+                assert!(close(a.v1, b.v1, 1e-8), "{r1:?} {r2:?} {tof} {a:?} {b:?}");
+                assert!(close(a.v2, b.v2, 1e-8), "{r1:?} {r2:?} {tof} {a:?} {b:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn propagation_reaches_second_position() {
+    for (r1, r2) in GEOMETRIES {
+        for dir in [Direction::Prograde, Direction::Retrograde] {
+            for tof in [0.5, 2.0, 6.0] {
+                let a = lambert_izzo(r1, r2, tof, 1.0, dir).unwrap();
+                let s = propagate(State { r: r1, v: a.v1 }, tof, 1.0).unwrap();
+                assert!(norm(sub(s.r, r2)) < 1e-8, "{r1:?} {r2:?} {tof}");
+                assert!(close(s.v, a.v2, 1e-8));
+            }
+        }
+    }
+}
+
+#[test]
+fn multi_revolution_roots_propagate_and_match() {
+    let (r1, r2) = ([1.0, 0.0, 0.0], [-0.4, 0.8, 0.2]);
+    for revs in 1..=3_u32 {
+        for dir in [Direction::Prograde, Direction::Retrograde] {
+            let tof = 8.0 * f64::from(revs) + 12.0;
+            let mut found = Vec::new();
+            for right in [false, true] {
+                let a = lambert_izzo_multi(r1, r2, tof, 1.0, dir, revs, right).unwrap();
+                let s = propagate(State { r: r1, v: a.v1 }, tof, 1.0).unwrap();
+                assert!(norm(sub(s.r, r2)) < 1e-7, "N={revs} right={right}");
+                found.push(a);
+            }
+            assert!(!close(found[0].v1, found[1].v1, 1e-6), "two distinct roots");
+            for right in [false, true] {
+                let b = lambert_multi(r1, r2, tof, 1.0, dir, revs, right).unwrap();
+                assert!(found.iter().any(|a| close(a.v1, b.v1, 1e-7)), "N={revs}");
+            }
+        }
+    }
+}
+
+#[test]
+fn zero_revolutions_delegate() {
+    let (r1, r2) = GEOMETRIES[1];
+    let a = lambert_izzo(r1, r2, 2.0, 1.0, Direction::Prograde).unwrap();
+    let b = lambert_izzo_multi(r1, r2, 2.0, 1.0, Direction::Prograde, 0, true).unwrap();
+    assert_eq!(a, b);
+}
+
+#[test]
+fn errors() {
+    let (r1, r2) = GEOMETRIES[0];
+    let d = Direction::Prograde;
+    assert!(matches!(
+        lambert_izzo([0.0; 3], r2, 1.0, 1.0, d),
+        Err(Error::InvalidInput { name: "r1", .. })
+    ));
+    assert!(matches!(
+        lambert_izzo(r1, r2, -1.0, 1.0, d),
+        Err(Error::InvalidInput { name: "tof", .. })
+    ));
+    assert!(matches!(
+        lambert_izzo(r1, r2, 1.0, 0.0, d),
+        Err(Error::InvalidInput { name: "mu", .. })
+    ));
+    assert!(matches!(
+        lambert_izzo(r1, [-2.0, 0.0, 0.0], 1.0, 1.0, d),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        lambert_izzo_multi(r1, r2, 0.5, 1.0, d, 2, false),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        lambert_izzo_multi(r1, r2, 5.0, 1.0, d, 70_000, false),
+        Err(Error::InvalidInput { name: "revs", .. })
+    ));
+}
