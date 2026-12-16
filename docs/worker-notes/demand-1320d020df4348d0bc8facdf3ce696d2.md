@@ -5,3 +5,5 @@ Review failed because `tools/gate.sh` exits 101 on rustdoc: unresolved `crate::l
 Plan: read `src/lambert_izzo.rs` and the crate docs around the bad links, fix the intra-doc links so rustdoc resolves, then run the focused Lambert tests and `tools/gate.sh`.
 
 Do not change the Petri net, fixtures by hand, or pause controls. Keep existing Izzo/Gooding math if it already matches the expansion doc.
+
+Tried: the three rustdoc links in `src/lambert_izzo.rs` pointed at `crate::lambert` (function and module) and `crate::lambert_multi` (not at the crate root). Rewrote them to `fn@crate::lambert` and `crate::lambert::lambert_multi`. Next: `cargo doc -D warnings` and `cargo test --test lambert_izzo`.
