@@ -1641,7 +1641,7 @@ pub fn lambert_izzo_multi<T: Float>(
 - `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: Finite and greater than zero.
 - `direction` (type `Direction`, unit none): `Direction::Prograde` or `Direction::Retrograde`. Limits: No physical unit.
 - `revs` (type `u32`, unit [0, 65535]): Number of full revolutions. Limits: Integer in `[0, 65535]`, dimensionless.
-- `right_branch` (type `bool`, unit -): Boolean. Limits: `true` selects the root with larger `x`, `false` the other; ignored when `revs = 0`.
+- `right_branch` (type `bool`, unit -): Boolean. Limits: `true` selects the root with larger `x`, `false` the other; ignored when `revs = 0`. Larger `x` is the low universal-variable branch, so this flag is the opposite of `lambert_multi`.
 
 - **Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. The Rust type is `Result<Lambert<T>, Error>`.
 

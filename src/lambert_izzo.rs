@@ -106,8 +106,9 @@ pub fn lambert_izzo<T: Float>(
 
 /// Velocities by the Izzo method for `revs` complete revolutions and one of the two roots.
 ///
-/// `right_branch` selects the root with larger `x`; `revs == 0` gives [`lambert_izzo`]. Units
-/// and range as [`lambert_izzo`]; `revs` is at most 65535.
+/// `right_branch` selects the root with larger `x`. That root is the low universal-variable
+/// branch, so the flag is the opposite of [`crate::lambert_multi`]'s `right_branch`.
+/// `revs == 0` gives [`lambert_izzo`]. Units and range as [`lambert_izzo`]; `revs` is at most 65535.
 ///
 /// # Usage
 /// Choose `revs` of 1 or more, then pick the root with `right_branch`. A `tof` below the

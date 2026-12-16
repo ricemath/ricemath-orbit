@@ -686,7 +686,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 - `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
 - `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
 - `revs`: number of full revolutions; integer in `[0, 65535]`, dimensionless.
-- `right_branch`: Boolean; `true` selects the root with larger `x`, `false` the other; ignored when `revs = 0`.
+- `right_branch`: Boolean; `true` selects the root with larger `x`, `false` the other; ignored when `revs = 0`. Larger `x` is the low universal-variable branch, so this flag is the opposite of `lambert_multi`.
 
 **Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
 

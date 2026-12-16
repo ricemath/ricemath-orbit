@@ -23,7 +23,9 @@ Units: positions `L`, `tof` `t`, `mu` `L^3/t^2`, velocities `L/t`. `revs` at mos
 `InvalidInput` (r1, r2, tof, mu, revs), `NoValue` (collinear, below the minimum time, non-finite).
 Method: Izzo 2015 (Celest. Mech. Dyn. Astron. 121, 1-15), written from the mathematics; no text read.
 The root is found by bisection, not Householder iteration. Accuracy falls near the parabolic transfer
-(`x` near 1). `lib.rs` has one added line, `pub mod lambert_izzo;`, because a new module needs it.
+(`x` near 1). `right_branch` true is the larger `x`, which is the low universal-variable branch, so
+the flag is the opposite of `lambert_multi`. `lib.rs` has one added line, `pub mod lambert_izzo;`,
+because a new module needs it.
 
 ## Tests
 

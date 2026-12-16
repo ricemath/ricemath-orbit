@@ -234,7 +234,10 @@ fn replay(data: &str) {
             if r.revs > 0 {
                 let alpha = 2.0 / norm(r.r1) - dot(got.v1, got.v1) / r.mu;
                 let period = core::f64::consts::TAU / (r.mu * alpha * alpha * alpha).sqrt();
-                assert_eq!((r.tof / period).floor().to_bits(), f64::from(r.revs).to_bits());
+                assert_eq!(
+                    (r.tof / period).floor().to_bits(),
+                    f64::from(r.revs).to_bits()
+                );
             }
         }
     }
