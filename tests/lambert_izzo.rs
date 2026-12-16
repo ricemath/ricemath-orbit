@@ -176,7 +176,8 @@ fn row<'a, T: core::str::FromStr>(line: &'a str) -> Row<'a, T> {
             _ => panic!("invalid direction"),
         },
         revs: number(revs),
-        right: branch == "1",
+        // Branch 0 is the low universal-variable side. That side is the larger Izzo `x`.
+        right: branch == "0",
         field,
         error: error == "NoValue",
         oracle: if error == "-" { number(o) } else { 0.0 },
