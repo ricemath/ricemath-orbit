@@ -40,3 +40,7 @@ rebuilt):
 - Add the mean/osculating definitions to `tools/oracle/formulas.py` so the fixture generator produces the
   reference rows.
 - Then build `mean_to_osculating` and `osculating_to_mean` in a new `src/meanosc.rs` as one function row each.
+
+## C and wasm/TypeScript status (ORBIT-X08-MEAN-OSCULATING-ELEMENT-CONV-C)
+
+No mean/osculating conversion is built in `src/` on this head, so no C ABI (`capi/`) or wasm/TypeScript export is added for this part; nothing listed as built to expose.
