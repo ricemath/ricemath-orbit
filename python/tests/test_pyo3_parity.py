@@ -22,6 +22,7 @@ PENDING = {name + suffix for name in BASE.split() for suffix in ("", "_f32")}
 FUNCTIONS = [n for n in pyrmathorbit.__all__ if n not in PENDING and n.islower()]
 MU, S, Z = 398600.0, (7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), (0.0, 0.0, 0.0, 0.1, 7.5, 0.2)
 CL, EQ = (7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), (7000.0, 0.05, 0.02, 0.1, 0.2, 0.7)
+R1, R2 = (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0)
 CASES = {
     "eccentric_from_true": [(1.0, 1.0), (nan, 0.5)],
     "hyperbolic_from_true": [(3.0, 2.0)],
@@ -32,6 +33,14 @@ CASES = {
     "j2_rates": [(7000.0, 0.1, 0.5, MU, 1e-3, nan), (7000.0, 0.01, 0.9, MU, 1.08e-3, 6378.0)],
     "phasing": [(7000.0, 0.1, revs, MU) for revs in (-1, 1.5, 2**32, 2)] + [(nan, 0.1, 1, MU)],
     "universal_anomaly": [(1.0, 0.0, 1.0, 1.0, -1.0)],
+    "lambert_izzo": [(R1, R2, 3000.0, MU, 0), (R1, R2, 3000.0, MU, 2), (R1, R1, 3000.0, MU, 0)],
+    "lambert_izzo_multi": [
+        (R1, R2, 20_000.0, MU, 0, 1, 1),
+        (R1, R2, 20_000.0, MU, 0, 1, 2),
+        (R1, R2, -1.0, MU, 2, 1, 2),
+        (R1, R2, 20_000.0, MU, 0, 65536, 0),
+        (R1, R2, 20_000.0, MU, 0, -1, 0),
+    ],
     "true_at_radius": [(1.0, 0.5, 100.0)],
     "speed_at_true": [(7000.0, 0.1, 0.4, MU)],
     "norm": [(3.0,)],
