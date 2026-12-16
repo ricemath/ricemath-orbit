@@ -1,11 +1,12 @@
-//! Izzo Lambert: checked against the universal-variable solver (itself replayed against the
-//! mpmath fixtures in `tests/lambert.rs` and `tests/lambert_multi.rs`) and by propagation.
+//! Izzo Lambert: replay of the mpmath table in `tests/data/lambert_izzo.tsv`
+//! (`tools/oracle/gen_lambert_izzo.py`, rows of `gen_lambert_multi.py`: route O at 60 digits,
+//! route X the scipy brentq column) and properties against the universal-variable solver.
 
 use ricemath_orbit::lambert::{lambert, lambert_multi};
 use ricemath_orbit::lambert_izzo::{lambert_izzo, lambert_izzo_multi};
 use ricemath_orbit::propagate::propagate;
-use ricemath_orbit::vector::{norm, sub};
-use ricemath_orbit::{Direction, Error, State};
+use ricemath_orbit::vector::{dot, norm, sub};
+use ricemath_orbit::{Direction, Error, Float, State};
 
 const GEOMETRIES: [([f64; 3], [f64; 3]); 4] = [
     ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0]),
@@ -104,4 +105,142 @@ fn errors() {
         lambert_izzo_multi(r1, r2, 5.0, 1.0, d, 70_000, false),
         Err(Error::InvalidInput { name: "revs", .. })
     ));
+}
+
+struct Row<T> {
+    function: &'static str,
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+    revs: u32,
+    right: bool,
+    field: usize,
+    error: bool,
+    oracle: f64,
+    scale: f64,
+    k: f64,
+    cross: f64,
+}
+
+fn number<T: core::str::FromStr>(s: &str) -> T {
+    s.parse().ok().unwrap()
+}
+
+fn vector<T: core::str::FromStr>(s: &str) -> [T; 3] {
+    s.split(',')
+        .map(number)
+        .collect::<Vec<_>>()
+        .try_into()
+        .ok()
+        .unwrap()
+}
+
+fn row<T: core::str::FromStr>(line: &str) -> Row<T> {
+    let columns: [&str; 14] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+    let [
+        function,
+        variant,
+        r1,
+        r2,
+        tof,
+        mu,
+        direction,
+        revs,
+        branch,
+        error,
+        o,
+        scale,
+        k,
+        x,
+    ] = columns;
+    assert!(matches!(function, "lambert_izzo" | "lambert_izzo_multi"));
+    let (prefix, field) = variant.split_once('/').unwrap();
+    assert_eq!(prefix, direction);
+    let field = ["v1_x", "v1_y", "v1_z", "v2_x", "v2_y", "v2_z"]
+        .iter()
+        .position(|&name| name == field)
+        .unwrap();
+    assert!(matches!(branch, "0" | "1"));
+    assert!(matches!(error, "-" | "NoValue"));
+    Row {
+        function,
+        r1: vector(r1),
+        r2: vector(r2),
+        tof: number(tof),
+        mu: number(mu),
+        direction: match direction {
+            "prograde" => Direction::Prograde,
+            "retrograde" => Direction::Retrograde,
+            _ => panic!("invalid direction"),
+        },
+        revs: number(revs),
+        right: branch == "1",
+        field,
+        error: error == "NoValue",
+        oracle: if error == "-" { number(o) } else { 0.0 },
+        scale: if error == "-" { number(scale) } else { 0.0 },
+        k: number(k),
+        cross: if error == "-" { number(x) } else { 0.0 },
+    }
+}
+
+fn replay(data: &str) {
+    let mut counts = (0, 0);
+    for (line_number, line) in data.lines().enumerate() {
+        if line.starts_with('#') || line.starts_with("function") {
+            continue;
+        }
+        let r = row::<f64>(line);
+        let got = if r.function == "lambert_izzo" {
+            assert_eq!(r.revs, 0);
+            lambert_izzo(r.r1, r.r2, r.tof, r.mu, r.direction)
+        } else {
+            lambert_izzo_multi(r.r1, r.r2, r.tof, r.mu, r.direction, r.revs, r.right)
+        };
+        counts.0 += 1;
+        if r.error {
+            counts.1 += 1;
+            assert!(
+                matches!(got, Err(Error::NoValue { .. })),
+                "line {}: {got:?}",
+                line_number + 1
+            );
+            continue;
+        }
+        let got = got.unwrap();
+        let values = [
+            got.v1[0], got.v1[1], got.v1[2], got.v2[0], got.v2[1], got.v2[2],
+        ];
+        let error = (values[r.field].to_f64() - r.oracle).abs();
+        let bound = r.k * f64::EPSILON * r.scale;
+        assert!(
+            error <= bound,
+            "line {}: error {error:e}, bound {bound:e}",
+            line_number + 1
+        );
+        assert!((r.cross - r.oracle).abs() <= 1e-6 * r.scale);
+        if r.field == 0 {
+            let state = propagate(State { r: r.r1, v: got.v1 }, r.tof, r.mu).unwrap();
+            let reach = norm(r.r2) + r.tof * (norm(got.v1) + r.scale);
+            let reach_bound = r.k * f64::EPSILON * reach;
+            assert!(
+                norm(sub(state.r, r.r2)) <= reach_bound,
+                "propagation line {}",
+                line_number + 1
+            );
+            if r.revs > 0 {
+                let alpha = 2.0 / norm(r.r1) - dot(got.v1, got.v1) / r.mu;
+                let period = core::f64::consts::TAU / (r.mu * alpha * alpha * alpha).sqrt();
+                assert_eq!((r.tof / period).floor().to_bits(), f64::from(r.revs).to_bits());
+            }
+        }
+    }
+    assert_eq!(counts, (1080, 72));
+}
+
+#[test]
+fn fixture_replay_matches_mpmath() {
+    replay(include_str!("data/lambert_izzo.tsv"));
 }
