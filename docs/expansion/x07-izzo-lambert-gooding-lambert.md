@@ -27,10 +27,14 @@ The root is found by bisection, not Householder iteration. Accuracy falls near t
 
 ## Tests
 
-`tests/lambert_izzo.rs`: agreement within 1e-8 with `lambert`/`lambert_multi` (replayed against mpmath
-fixtures in `tests/lambert.rs`, `tests/lambert_multi.rs`); propagation reaches `r2` and `v2`; both
-branches for N=1..3; input errors. No new fixture was typed; a mpmath fixture for Izzo needs
-`tools/oracle`, which a row may not edit.
+`tests/lambert_izzo.rs` replays `tests/data/lambert_izzo.tsv`. That file is written by
+`tools/oracle/gen_lambert_izzo.py` from the rows of `gen_lambert_multi.py`: route O is mpmath at
+60 digits, route X is the scipy `brentq` column. The bound is `|value - o| <= 128 * eps * scale`
+with `eps = 2^-52`. The same test checks that the route X column stays within `1e-6` scale of
+`o`. Property checks: agreement within 1e-8 with `lambert` / `lambert_multi` (those solvers are
+replayed against their own mpmath fixtures), propagation reaches `r2` and `v2`, both branches
+for N = 1..3, and ordered input errors. `spec/lambert_izzo.yaml` names the three routes.
+`tools/check_specs.py` lists the module so the spec is part of the gate.
 
 ## Left out
 

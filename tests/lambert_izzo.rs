@@ -6,7 +6,7 @@ use ricemath_orbit::lambert::{lambert, lambert_multi};
 use ricemath_orbit::lambert_izzo::{lambert_izzo, lambert_izzo_multi};
 use ricemath_orbit::propagate::propagate;
 use ricemath_orbit::vector::{dot, norm, sub};
-use ricemath_orbit::{Direction, Error, Float, State};
+use ricemath_orbit::{Direction, Error, State};
 
 const GEOMETRIES: [([f64; 3], [f64; 3]); 4] = [
     ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0]),
@@ -107,8 +107,8 @@ fn errors() {
     ));
 }
 
-struct Row<T> {
-    function: &'static str,
+struct Row<'a, T> {
+    function: &'a str,
     r1: [T; 3],
     r2: [T; 3],
     tof: T,
@@ -137,7 +137,7 @@ fn vector<T: core::str::FromStr>(s: &str) -> [T; 3] {
         .unwrap()
 }
 
-fn row<T: core::str::FromStr>(line: &str) -> Row<T> {
+fn row<'a, T: core::str::FromStr>(line: &'a str) -> Row<'a, T> {
     let columns: [&str; 14] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
     let [
         function,
@@ -213,7 +213,7 @@ fn replay(data: &str) {
         let values = [
             got.v1[0], got.v1[1], got.v1[2], got.v2[0], got.v2[1], got.v2[2],
         ];
-        let error = (values[r.field].to_f64() - r.oracle).abs();
+        let error = (values[r.field] - r.oracle).abs();
         let bound = r.k * f64::EPSILON * r.scale;
         assert!(
             error <= bound,
