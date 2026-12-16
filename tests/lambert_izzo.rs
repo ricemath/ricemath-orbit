@@ -137,7 +137,7 @@ fn vector<T: core::str::FromStr>(s: &str) -> [T; 3] {
         .unwrap()
 }
 
-fn row<'a, T: core::str::FromStr>(line: &'a str) -> Row<'a, T> {
+fn row<T: core::str::FromStr>(line: &str) -> Row<'_, T> {
     let columns: [&str; 14] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
     let [
         function,
