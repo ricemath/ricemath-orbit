@@ -8,7 +8,9 @@ use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyInt, PyTuple};
+use ricemath_orbit::lambert_izzo::{lambert_izzo as core_izzo, lambert_izzo_multi as core_multi};
 use ricemath_orbit::{BiElliptic, Classical, Equinoctial, Error, Hohmann, J2Rates, State};
+use ricemath_orbit::{Direction, Float, Lambert};
 use ricemath_orbit::{anomaly as an, classical as cl, equinoctial as eq, j2 as jt, kepler as kp};
 use ricemath_orbit::{maneuver as mv, stumpff as st, vector as vc};
 
@@ -69,6 +71,60 @@ fn vector<T: Real, const N: usize>(value: &Bound<'_, PyAny>) -> PyResult<[T; N]>
     };
     let message = || format!("expected {N} numbers, got {}", items.len());
     <[T; N]>::try_from(items.as_slice()).map_err(|_| PyValueError::new_err(message()))
+}
+
+/// The `direction` check of the C library.
+fn direction_of(code: i32) -> Result<Direction, Error> {
+    match code {
+        0 => Ok(Direction::Prograde),
+        1 => Ok(Direction::Retrograde),
+        _ => Err(Error::InvalidInput {
+            name: "direction",
+            reason: "must be 0 (prograde) or 1 (retrograde)",
+        }),
+    }
+}
+
+/// `lambert_izzo` with the integer direction of the C library.
+fn izzo<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: i32,
+) -> Result<Lambert<T>, Error> {
+    core_izzo(r1, r2, tof, mu, direction_of(direction)?)
+}
+
+/// `lambert_izzo_multi` with the integer direction and branch of the C library.
+fn izzo_multi<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: i32,
+    revs: u32,
+    right_branch: i32,
+) -> Result<Lambert<T>, Error> {
+    let direction = direction_of(direction)?;
+    let right = match right_branch {
+        0 => false,
+        1 => true,
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "right_branch",
+                reason: "must be 0 (left) or 1 (right)",
+            });
+        }
+    };
+    core_multi(r1, r2, tof, mu, direction, revs, right)
+}
+
+impl<T: Real> Out for Lambert<T> {
+    fn out(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let ([a, b, c], [d, e, f]) = (self.v1, self.v2);
+        [a, b, c, d, e, f].out(py)
+    }
 }
 
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
@@ -144,6 +200,8 @@ results! { Hohmann: dv1 dv2 tof; BiElliptic: dv1 dv2 dv3 tof; J2Rates: raan_dot 
 #[rustfmt::skip]
 macro_rules! arg {
     (type num, $t:ident) => { $t };
+    (type int, $t:ident) => { i32 };
+    (int, $t:ident, $a:ident) => { $a };
     (type $kind:ident, $t:ident) => { &Bound<'_, PyAny> };
     (num, $t:ident, $a:ident) => { $a };
     (vec, $t:ident, $a:ident) => { vector::<$t, 3>($a)? };
@@ -215,6 +273,8 @@ functions! {
     tried hohmann hohmann_f32 ricemath_orbit::hohmann => (r1 num, r2 num, mu num);
     tried bielliptic bielliptic_f32 ricemath_orbit::bielliptic => (r1 num, rb num, r2 num, mu num);
     tried phasing phasing_f32 mv::phasing => (r num, phase num, revs revs, mu num);
+    tried lambert_izzo lambert_izzo_f32 izzo => (r1 vec, r2 vec, tof num, mu num, direction int);
+    tried lambert_izzo_multi lambert_izzo_multi_f32 izzo_multi => (r1 vec, r2 vec, tof num, mu num, direction int, revs revs, right_branch int);
     Ok add add_f32 vc::add => (a vec, b vec);
     Ok sub sub_f32 vc::sub => (a vec, b vec);
     Ok scale scale_f32 vc::scale => (s num, a vec);
