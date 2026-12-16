@@ -37,6 +37,9 @@ with `eps = 2^-52`. The same test checks that the route X column stays within `1
 replayed against their own mpmath fixtures), propagation reaches `r2` and `v2`, both branches
 for N = 1..3, and ordered input errors. `spec/lambert_izzo.yaml` names the three routes.
 `tools/check_specs.py` lists the module so the spec is part of the gate.
+Language bindings and the 55-function audit in `docs/sverif/report.md` do not include
+these functions. `tests/sverif.rs` keeps that audit on the closed set. A later task for
+each language reads this file.
 
 ## Left out
 

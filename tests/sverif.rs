@@ -356,7 +356,9 @@ fn anomaly_round_trip_elliptic() {
 /// Izzo is Rust-only until a later language row. The binding audit stays 55 functions.
 fn audited_rust_source(path: &std::path::Path) -> bool {
     path.extension().is_some_and(|ext| ext == "rs")
-        && path.file_name().is_some_and(|name| name != "lambert_izzo.rs")
+        && path
+            .file_name()
+            .is_some_and(|name| name != "lambert_izzo.rs")
 }
 
 /// Given public core functions, when the audit is read, then every function has
@@ -532,7 +534,10 @@ fn recheck_f1_all_spec_functions_have_fresh_points() {
     for entry in std::fs::read_dir(root.join("spec")).unwrap() {
         let path = entry.unwrap().path();
         // Izzo's reference is tests/data/lambert_izzo.tsv, not the fresh-point file.
-        if path.file_name().is_some_and(|name| name == "lambert_izzo.yaml") {
+        if path
+            .file_name()
+            .is_some_and(|name| name == "lambert_izzo.yaml")
+        {
             continue;
         }
         let source = std::fs::read_to_string(path).unwrap();
