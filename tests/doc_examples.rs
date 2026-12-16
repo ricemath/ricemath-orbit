@@ -915,6 +915,42 @@ fn readme_example_lambert_multi() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
+fn readme_example_lambert_izzo() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Direction;
+    use ricemath_orbit::lambert_izzo::lambert_izzo;
+    let r1 = [7000.0_f64, 0.0, 0.0];
+    let r2 = [0.0, 8000.0, 0.0];
+    let mu = 398_600.441_8_f64;
+    let result = lambert_izzo(r1, r2, 2_000.0, mu, Direction::Prograde)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `lambert_izzo`\n")?,
+        "readme_example_lambert_izzo"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_lambert_izzo_multi() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::Direction;
+    use ricemath_orbit::lambert_izzo::lambert_izzo_multi;
+    let r1 = [7000.0_f64, 0.0, 0.0];
+    let r2 = [0.0, 8000.0, 0.0];
+    let mu = 398_600.441_8_f64;
+    let result = lambert_izzo_multi(r1, r2, 10_000.0, mu, Direction::Prograde, 1, true)?;
+    println!("{result:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `lambert_izzo_multi`\n")?,
+        "readme_example_lambert_izzo_multi"
+    );
+    Ok(())
+}
+
+#[test]
 fn readme_example_lambert_min_energy() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::Direction;
