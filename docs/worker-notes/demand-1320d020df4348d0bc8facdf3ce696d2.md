@@ -15,6 +15,8 @@ Gate run 1 died at staticcheck: `~/.cache/staticcheck` is not writable here. Gat
 Gate run 3, with `FORCE_COLOR` unset, passed through the XLL lint. Wine then failed: `wineserver` cannot mkdir `/run/user/1000/wine/server-…` (permission denied in this sandbox). About 5 minutes remain. Next: redirect that directory with a preload and rerun the gate if the harness passes.
 
 The preload harness passed: `XLL replay: 11281 rows, 0 differences`. Next: full gate with that `wine` wrapper on `PATH`, `FORCE_COLOR` unset, and lint caches under `/tmp`.
+
+`tools/gate.sh` finished with exit 0 and last line `GATE GREEN`. The only source change is the three rustdoc links in `src/lambert_izzo.rs`. `lambert_izzo` tests: 6 passed. Gooding stays left out, as the expansion note already records.
 - 2026-12-16T07:13:53Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-1320d020df4348d0bc8facdf3ce696d2.md, src/lambert_izzo.rs.
 - 2026-12-16T07:14:54Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-1320d020df4348d0bc8facdf3ce696d2.md, src/lambert_izzo.rs.
 - 2026-12-16T07:15:54Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-1320d020df4348d0bc8facdf3ce696d2.md, src/lambert_izzo.rs.
