@@ -133,6 +133,12 @@ static unsigned missing_valid(const unsigned seen_valid[55]) {
         if (seen_valid[i] == 0) { (void)printf("XLL missing valid replay: rm_orbit_%s\n", replay_functions[i].name); ++missing; }
     }
     return missing; }
+/* docs/excel.md lists the Izzo functions as not in Excel: their rows call no UDF. */
+static int replay_row(HMODULE library, char *line, unsigned *seen_valid, unsigned *skipped, unsigned *f64_rows) {
+    if (strstr(line, "\tlambert_izzo") != NULL) { return 1; }
+    if (strncmp(line, "R\tf64\t", 6) == 0) { ++*f64_rows; }
+    return replay_line(library, line, seen_valid, skipped);
+}
 static int replay(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)puts("XLL replay: missing results file"); return 1; }
@@ -140,11 +146,8 @@ static int replay(HMODULE library, const char *path) {
     unsigned seen_valid[55] = {0}; unsigned end_count = 0; int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { if (ended || !end_line(line, &end_count)) { ++differences; } ended = 1; continue; }
-        /* docs/excel.md lists the Izzo functions as not in Excel: count their rows, call no UDF. */
-        if (!ended && strstr(line, "\tlambert_izzo") != NULL) { ++rows; continue; }
-        if (strncmp(line, "R\tf64\t", 6) == 0) { ++f64_rows; }
         char original[4096]; (void)snprintf(original, sizeof original, "%s", line);
-        if (ended || !replay_line(library, line, seen_valid, &skipped)) {
+        if (ended || !replay_row(library, line, seen_valid, &skipped, &f64_rows)) {
             if (differences < 10) { (void)printf("XLL replay difference: %s", original); } ++differences;
         }
         ++rows;
