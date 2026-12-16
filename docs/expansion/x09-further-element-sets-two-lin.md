@@ -10,8 +10,8 @@ mean elements (Brouwer, Kozai, Hoots), SGP4.
 | Function or set | State | Evidence |
 |---|---|---|
 | Flight-path angle | already present | `src/classical.rs:437` `pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error>` |
-| Delaunay set: `classical_to_delaunay` | already present | `src/classical.rs:285` (listed in `docs/sverif/report.md`) |
-| Delaunay set: `delaunay_to_classical` | already present | `src/classical.rs:352` (listed in `docs/sverif/report.md`) |
+| Delaunay set: `classical_to_delaunay` | already present | `src/classical.rs:300` (listed in `docs/sverif/report.md`) |
+| Delaunay set: `delaunay_to_classical` | already present | `src/classical.rs:372` (listed in `docs/sverif/report.md`) |
 | Two-line-element mean elements (TLE) | left out (see below) | no function in `src/`; no text match for "two-line", "TLE", "Brouwer", "Kozai", "Hoots" or "SGP4" |
 
 ## Built in this task
