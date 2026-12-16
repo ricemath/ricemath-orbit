@@ -29,7 +29,7 @@ def convert(rows: list[str]) -> list[str]:
         cells = row.split("\t")
         if cells[7] == "0":
             cells[0] = "lambert_izzo"
-            key = tuple(cells[:7] + cells[8:9] * 0 + cells[9:])
+            key = tuple(cells[:8] + cells[9:])
             if key in seen:
                 continue
             seen.add(key)
