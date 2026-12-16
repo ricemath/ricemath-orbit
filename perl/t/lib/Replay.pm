@@ -134,6 +134,7 @@ sub read_replay {
             $end = 0 + $1;
             next;
         }
+
         # The Izzo functions (numbers past the Perl table) are not in Perl: docs/perl.md.
         if ( $line =~ /\AR\t[^\t]*\t([0-9]+)\t/xms && $1 >= @functions ) {
             $skipped++;
