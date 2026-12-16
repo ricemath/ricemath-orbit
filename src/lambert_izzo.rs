@@ -33,7 +33,7 @@ fn time_of_x<T: Float>(x: T, lambda: T, revs: u16) -> T {
         a * a.sqrt() * T::HALF * (alpha - alpha.sin() - beta + beta.sin() + rev)
     } else {
         let na = one / -d;
-        let alpha = two * x.acosh();
+        let alpha = two * (x + (x * x - one).sqrt()).ln();
         let beta = two.copysign(lambda) * (l2 * -d).sqrt().asinh();
         na * na.sqrt() * T::HALF * (alpha.sinh() - alpha - beta.sinh() + beta)
     }
