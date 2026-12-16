@@ -90,6 +90,10 @@ fn bisect<T: Float>(
 ///     .unwrap();
 /// assert!(t.v1[1] > 0.0);
 /// ```
+///
+/// # See also
+/// [`lambert_izzo_multi`] adds complete revolutions; [`crate::lambert`] is the universal-variable
+/// solver.
 pub fn lambert_izzo<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
@@ -105,6 +109,10 @@ pub fn lambert_izzo<T: Float>(
 /// `right_branch` selects the root with larger `x`; `revs == 0` gives [`lambert_izzo`]. Units
 /// and range as [`lambert_izzo`]; `revs` is at most 65535.
 ///
+/// # Usage
+/// Choose `revs` of 1 or more, then pick the root with `right_branch`. A `tof` below the
+/// minimum time for `revs` gives an error.
+///
 /// # Errors
 /// As [`lambert_izzo`]; `InvalidInput` for `revs` above 65535; `NoValue` when `tof` is below the
 /// minimum time for `revs`.
@@ -116,6 +124,10 @@ pub fn lambert_izzo<T: Float>(
 ///     Direction::Prograde, 1, false).unwrap();
 /// assert!(t.v1[1].is_finite());
 /// ```
+///
+/// # See also
+/// [`lambert_izzo`] is the zero-revolution form; [`crate::lambert_multi`] is the universal-variable
+/// form.
 pub fn lambert_izzo_multi<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
