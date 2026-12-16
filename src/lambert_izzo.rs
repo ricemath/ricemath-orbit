@@ -129,50 +129,8 @@ pub fn lambert_izzo_multi<T: Float>(
     izzo(r1, r2, tof, mu, direction, revs, right_branch)
 }
 
-fn izzo<T: Float>(
-    r1: [T; 3],
-    r2: [T; 3],
-    tof: T,
-    mu: T,
-    direction: Direction,
-    revs: u16,
-    right: bool,
-) -> Result<Lambert<T>, Error> {
-    for (name, r) in [("r1", r1), ("r2", r2)] {
-        if r.iter().any(|v| !v.is_finite()) || r.iter().all(|v| *v == T::ZERO) {
-            return Err(invalid(name, "must have finite parts and be nonzero"));
-        }
-    }
-    for (name, v) in [("tof", tof), ("mu", mu)] {
-        if !v.is_finite() || v <= T::ZERO {
-            return Err(invalid(name, "must be finite and greater than 0"));
-        }
-    }
-    let n1 = norm(r1);
-    let n2 = norm(r2);
-    let chord = norm(sub(r2, r1));
-    let h = cross(r1, r2);
-    let hn = norm(h);
-    if !(n1.is_finite() && n2.is_finite() && chord.is_finite() && hn.is_finite())
-        || hn == T::ZERO
-    {
-        return Err(no_value("collinear positions do not fix a transfer plane"));
-    }
-    let s = (n1 + n2 + chord) * T::HALF;
-    let mut lambda = (T::ONE - chord / s).max(T::ZERO).sqrt();
-    let ih = scale(T::ONE / hn, h);
-    let ir1 = scale(T::ONE / n1, r1);
-    let ir2 = scale(T::ONE / n2, r2);
-    let mut it1 = cross(ih, ir1);
-    let mut it2 = cross(ih, ir2);
-    let [_, _, hz] = h;
-    if (hz >= T::ZERO) != (direction == Direction::Prograde) {
-        lambda = -lambda;
-        it1 = scale(-T::ONE, it1);
-        it2 = scale(-T::ONE, it2);
-    }
-    let t = (T::TWO * mu / (s * s * s)).sqrt() * tof;
-    let x = if revs == 0 {
+fn solve_x<T: Float>(lambda: T, t: T, revs: u16, right: bool) -> Result<T, Error> {
+    Ok(if revs == 0 {
         let mut hi = T::TWO;
         for _ in 0..2000 {
             if time_of_x(hi, lambda, 0) < t {
@@ -206,7 +164,51 @@ fn izzo<T: Float>(
         } else {
             bisect(-T::ONE, xm, t, lambda, revs, true)?
         }
-    };
+    })
+}
+
+fn izzo<T: Float>(
+    r1: [T; 3],
+    r2: [T; 3],
+    tof: T,
+    mu: T,
+    direction: Direction,
+    revs: u16,
+    right: bool,
+) -> Result<Lambert<T>, Error> {
+    for (name, r) in [("r1", r1), ("r2", r2)] {
+        if r.iter().any(|v| !v.is_finite()) || r.iter().all(|v| *v == T::ZERO) {
+            return Err(invalid(name, "must have finite parts and be nonzero"));
+        }
+    }
+    for (name, v) in [("tof", tof), ("mu", mu)] {
+        if !v.is_finite() || v <= T::ZERO {
+            return Err(invalid(name, "must be finite and greater than 0"));
+        }
+    }
+    let n1 = norm(r1);
+    let n2 = norm(r2);
+    let chord = norm(sub(r2, r1));
+    let h = cross(r1, r2);
+    let hn = norm(h);
+    if !(n1.is_finite() && n2.is_finite() && chord.is_finite() && hn.is_finite()) || hn == T::ZERO {
+        return Err(no_value("collinear positions do not fix a transfer plane"));
+    }
+    let s = (n1 + n2 + chord) * T::HALF;
+    let mut lambda = (T::ONE - chord / s).max(T::ZERO).sqrt();
+    let ih = scale(T::ONE / hn, h);
+    let ir1 = scale(T::ONE / n1, r1);
+    let ir2 = scale(T::ONE / n2, r2);
+    let mut it1 = cross(ih, ir1);
+    let mut it2 = cross(ih, ir2);
+    let [_, _, hz] = h;
+    if (hz >= T::ZERO) != (direction == Direction::Prograde) {
+        lambda = -lambda;
+        it1 = scale(-T::ONE, it1);
+        it2 = scale(-T::ONE, it2);
+    }
+    let t = (T::TWO * mu / (s * s * s)).sqrt() * tof;
+    let x = solve_x(lambda, t, revs, right)?;
     let gamma = (mu * s * T::HALF).sqrt();
     let rho = (n1 - n2) / chord;
     let sigma = (T::ONE - rho * rho).max(T::ZERO).sqrt();
