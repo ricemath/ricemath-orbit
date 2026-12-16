@@ -92,8 +92,8 @@ fn bisect<T: Float>(
 /// ```
 ///
 /// # See also
-/// [`lambert_izzo_multi`] adds complete revolutions; [`crate::lambert`] is the universal-variable
-/// solver.
+/// [`lambert_izzo_multi`] adds complete revolutions; [`lambert`](fn@crate::lambert) is the
+/// universal-variable solver.
 pub fn lambert_izzo<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
@@ -107,7 +107,8 @@ pub fn lambert_izzo<T: Float>(
 /// Velocities by the Izzo method for `revs` complete revolutions and one of the two roots.
 ///
 /// `right_branch` selects the root with larger `x`. That root is the low universal-variable
-/// branch, so the flag is the opposite of [`crate::lambert_multi`]'s `right_branch`.
+/// branch, so the flag is the opposite of
+/// [`lambert_multi`](crate::lambert::lambert_multi)'s `right_branch`.
 /// `revs == 0` gives [`lambert_izzo`]. Units and range as [`lambert_izzo`]; `revs` is at most 65535.
 ///
 /// # Usage
@@ -131,8 +132,8 @@ pub fn lambert_izzo<T: Float>(
 /// ```
 ///
 /// # See also
-/// [`lambert_izzo`] is the zero-revolution form; [`crate::lambert_multi`] is the universal-variable
-/// form.
+/// [`lambert_izzo`] is the zero-revolution form;
+/// [`lambert_multi`](crate::lambert::lambert_multi) is the universal-variable form.
 pub fn lambert_izzo_multi<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
