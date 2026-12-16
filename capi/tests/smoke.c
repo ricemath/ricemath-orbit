@@ -211,7 +211,8 @@ static void lambert_izzo_calls(void)
 {
     const double r1[3] = {7000.0, 0.0, 0.0}; const double r2[3] = {0.0, 8000.0, 0.0};
     const float n1[3] = {7000.0f, 0.0f, 0.0f}; const float n2[3] = {0.0f, 8000.0f, 0.0f};
-    rm_orbit_lambert_result a = {{0}, {0}}, b = {{0}, {0}};
+    rm_orbit_lambert_result a = {{0}, {0}};
+    rm_orbit_lambert_result b = {{0}, {0}};
     rm_orbit_lambert_result_f32 c = {{0}, {0}};
     int k;
     CHECK(rm_orbit_lambert_izzo(r1, r2, 3000.0, 398600.4418, 0, &a, NULL) == 0);
