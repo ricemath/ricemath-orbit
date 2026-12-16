@@ -14,7 +14,12 @@ assert.ok(wasm, "RICEMATH_ORBIT_WASM must name the wasm module");
 const orbit = await load(readFileSync(wasm));
 setEngine(orbit);
 // docs/excel.md lists the Izzo functions as not in Excel.
-const notInExcel = new Set(["lambertIzzo", "lambertIzzoMulti", "lambert_izzo", "lambert_izzo_multi"]);
+const notInExcel = new Set([
+  "lambertIzzo",
+  "lambertIzzoMulti",
+  "lambert_izzo",
+  "lambert_izzo_multi",
+]);
 function requireBindings(candidate: Record<string, Binding | undefined>): void {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   const tags = [...source.matchAll(/@customfunction ([A-Z_0-9]+)/g)].map((match) => match[1]);
