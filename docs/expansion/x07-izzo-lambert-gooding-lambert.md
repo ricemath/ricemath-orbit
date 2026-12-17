@@ -43,9 +43,15 @@ and pyo3) has both functions; `python/tests/test_replay.py` replays their rows w
 Ada (`Ricemath_Orbit.Lambert_Izzo`, proved by `ada/tests/ricemath_orbit_izzo_tests.adb`: f64 replay of
 the table, f32 property checks) and Perl (proved by the native-result replay `perl/t/10-replay.t`,
 f64 and f32 bits) also have both functions.
-The other language bindings and the 55-function audit in `docs/sverif/report.md` do not include
-these functions, and their replay tests skip these rows. `tests/sverif.rs` keeps that audit on the closed set. A later task for
-each language reads this file.
+MATLAB and Octave call `ricemath.orbit.lambert_izzo` and `ricemath.orbit.lambert_izzo_multi`.
+`matlab/tests/test_izzo.m` replays `tests/data/lambert_izzo.tsv` under the same bound as the Rust
+test. `matlab/tests/test_replay.m` checks native bits for every exported function, including these two.
+Office.js exposes `ORBIT.LAMBERT_IZZO` and `ORBIT.LAMBERT_IZZO_MULTI` in `excel/src/functions.ts`.
+`excel/tests/replay.test.ts` checks their native bits. The XLL registers the same names.
+`excel-xll/tests/harness.c` checks registration, and `excel-xll/tests/replay.c` checks native bits.
+The 55-function audit in `docs/sverif/report.md` still omits these functions, and its replay rows
+skip them. `tests/sverif.rs` keeps that audit on the closed set. Languages still under construction
+do not include these functions.
 
 ## Go (`go/`)
 
