@@ -36,3 +36,5 @@ Also, the plan (`PLAN.md`, "Adjustments" item 2) lists two-line-element mean ele
 element set. That scope decision stands unless the owner says otherwise.
 
 - Go (go/): nothing built for this part, so no Go port was written; the Rust functions it would mirror are not built either (see above).
+
+Ada and Perl part (ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-ADAPL): nothing built, so no Ada port and no Perl binding was written for these functions.
