@@ -48,3 +48,7 @@ No mean/osculating conversion is built in `src/` on this head, so no C ABI (`cap
 ## Python (ctypes and pyo3) status (ORBIT-X08-MEAN-OSCULATING-ELEMENT-CONV-PY)
 
 No mean/osculating conversion is built in `src/` on this head, so no Python (ctypes or pyo3) binding is added for this part; nothing listed as built to expose.
+
+## Go status (ORBIT-X08-MEAN-OSCULATING-ELEMENT-CONV-GO)
+
+No mean/osculating conversion is built in `src/` on this head, so no Go port (`go/`) is added for this part; nothing listed as built to expose.
