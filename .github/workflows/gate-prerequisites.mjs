@@ -13,7 +13,7 @@ const tools = [
   "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "node", "octave", "perl", "perlcritic", "perltidy", "prove",
   "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
-  "x86_64-w64-mingw32-gcc", "eslint", "prettier",
+  "x86_64-w64-mingw32-gcc", "eslint", "prettier", "R", "Rscript",
 ];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
