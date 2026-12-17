@@ -34,3 +34,5 @@ values from mpmath (route S) and a read locator for each formula.
 
 Also, the plan (`PLAN.md`, "Adjustments" item 2) lists two-line-element mean elements as a later
 element set. That scope decision stands unless the owner says otherwise.
+
+- Go (go/): nothing built for this part, so no Go port was written; the Rust functions it would mirror are not built either (see above).
