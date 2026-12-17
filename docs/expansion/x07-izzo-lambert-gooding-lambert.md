@@ -44,6 +44,13 @@ The other language bindings and the 55-function audit in `docs/sverif/report.md`
 these functions, and their replay tests skip these rows. `tests/sverif.rs` keeps that audit on the closed set. A later task for
 each language reads this file.
 
+## Go (`go/`)
+
+`go/lambert_izzo.go` has `NewLambertIzzo` and `LambertIzzoMulti`, the Go forms of `lambert_izzo` and
+`lambert_izzo_multi`, with the same method and branch flag. `go/lambert_izzo_test.go` replays
+`tests/data/lambert_izzo.tsv` (1080 rows, 72 error rows) under the same O and X bounds. `lambert_gooding` is
+left out, so Go has no Gooding function.
+
 ## Left out
 
 Gooding Lambert (Gooding 1990, Celest. Mech. Dyn. Astron. 48, 145-165): the method is not in
