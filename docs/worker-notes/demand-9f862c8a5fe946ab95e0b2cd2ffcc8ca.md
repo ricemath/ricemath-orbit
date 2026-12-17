@@ -1,2 +1,3 @@
 - Plan: resolve conflict markers in x09 doc, check whether MATLAB/Office parts exist, run gate.
 - 2026-12-17T16:15:05Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/expansion/x09-further-element-sets-two-lin.md, docs/worker-notes/demand-9f862c8a5fe946ab95e0b2cd2ffcc8ca.md, fortran/fpm.toml, tools/gate.sh.
+- 2026-12-17T16:16:05Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/expansion/x09-further-element-sets-two-lin.md, docs/worker-notes/demand-9f862c8a5fe946ab95e0b2cd2ffcc8ca.md, fortran/fpm.toml, tools/gate.sh.
