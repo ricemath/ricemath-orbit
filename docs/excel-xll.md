@@ -195,7 +195,7 @@ clang-tidy uses `excel-xll/.clang-tidy`, all configured warnings as errors,
 `--target=x86_64-w64-mingw32 -std=c11` and the mingw system include directory.
 cppcheck uses `--platform=win64 --enable=warning,style,performance,portability
 --error-exitcode=1 --inline-suppr --std=c11 -D_WIN64` and the same project includes.
-Both inspect `xll.c` and `harness.c`; the harness includes `replay.c` and `docs.c`
+Both inspect `xll.c` and `harness.c`; the harness includes `replay.h` and `docs.h`
 so the existing build and lint commands cover them too.
 
 Allowed exception syntax is `// NOLINT(<check>): <reason>` for clang-tidy or
@@ -211,7 +211,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The DLL overrides disable `mscoree` and `mshtml`. The harness supplies the Excel
 callback, verifies all 57 registrations and signatures, replays fixture results
 through exported UDFs with equal f64 bits, and checks malformed ranges and counts.
-It does not read logfiles. `docs.c` checks every registered Excel id has one table
+It does not read logfiles. `docs.h` checks every registered Excel id has one table
 row, required install/declaration statements, and the example below. A changed
 example line fails with its document line number and the expected and actual text;
 missing/extra output lines and duplicate/missing markers fail as well.

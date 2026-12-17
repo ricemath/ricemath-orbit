@@ -28,7 +28,7 @@ static const char *const ids[] = {
 #include "udf_list.h"
 #undef UDF
 };
-#include "docs.c" // NOLINT(bugprone-suspicious-include): docs.c shares the harness registration ids and Windows ABI
+#include "docs.h"
 static void check(int condition) {
     if (condition == 0) { ++failures; }
 }
