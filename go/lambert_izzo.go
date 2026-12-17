@@ -59,7 +59,7 @@ func izzoSolveX[T Float](lambda, t T, revs uint16, right bool) (T, error) {
 	a, b := T(-1), T(1)
 	for range 400 {
 		c, d := a+g*(b-a), b-g*(b-a)
-		if !(c > a && d < b && c < d) {
+		if ok := c > a && d < b && c < d; !ok {
 			break
 		}
 		if izzoTime(c, lambda, revs) < izzoTime(d, lambda, revs) {
@@ -101,7 +101,7 @@ func LambertIzzoMulti[T Float](r1, r2 [3]T, tof, mu T, direction Direction, revs
 	n1, n2, chord := Norm(r1), Norm(r2), Norm(Sub(r2, r1))
 	h := Cross(r1, r2)
 	hn := Norm(h)
-	if !(isFinite(n1) && isFinite(n2) && isFinite(chord) && isFinite(hn)) || hn == 0 {
+	if !isFinite(n1) || !isFinite(n2) || !isFinite(chord) || !isFinite(hn) || hn == 0 {
 		return Lambert[T]{}, noValue("collinear positions do not fix a transfer plane")
 	}
 	s := (n1 + n2 + chord) * T(0.5)
