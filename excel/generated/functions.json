@@ -1480,7 +1480,7 @@
         },
         {
           "name": "revs",
-          "description": "Dimensionless whole revolution count in [0, 4294967295].",
+          "description": "Dimensionless whole revolution count in [0, 65535].",
           "type": "number",
           "dimensionality": "scalar"
         },
