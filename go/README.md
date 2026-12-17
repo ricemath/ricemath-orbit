@@ -1675,7 +1675,7 @@ fmt.Printf("%+.10g\n", value)
 
 ### NewLambertIzzo
 
-**In plain words:** Finds departure and arrival velocities for a transfer with no full trip around the central body, by Izzo's method. Use it as a second solver to compare with `NewLambert`.
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
 
 **Call:** `func NewLambertIzzo[T Float](r1, r2 [3]T, tof, mu T, direction Direction) (Lambert[T], error)`
 
@@ -1721,7 +1721,7 @@ fmt.Printf("%+.10g\n", value)
 
 ### LambertIzzoMulti
 
-**In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body, by Izzo's method.
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
 
 **Call:** `func LambertIzzoMulti[T Float](r1, r2 [3]T, tof, mu T, direction Direction, revs uint32, rightBranch bool) (Lambert[T], error)`
 
@@ -2652,7 +2652,6 @@ The Rust float helper methods are not public functions in this Go package. Use G
 
 Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
-Not in this language: lambert_izzo, lambert_izzo_multi
 
 ## Accuracy
 
