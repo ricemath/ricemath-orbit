@@ -2275,3 +2275,99 @@ pyrmathorbit from /home/kevin/.cache/skybuild-keeper-runs/run-136859-924a1d6c309
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling pyrmathorbit-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136859-924a1d6c309c47799ae072123f96e7f5/demand-bb538b4e2bed41dfb47467bec05c4106-20261217-011251/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 14.69s
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+...................................................                      [100%]
+267 passed in 0.37s
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Orbit.pm syntax OK
+perl/lib/Math/RiceMath/Orbit.pm pod syntax OK.
+perl/lib/Math/RiceMath/Orbit/Error.pm syntax OK
+perl/lib/Math/RiceMath/Orbit/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Orbit/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Orbit/FFI.pm pod syntax OK.
+perl/t/21-dist.t syntax OK
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at perl/t/01-smoke.t line 51.
+Name "FFI::CheckLib::find_lib" used only once: possible typo at perl/t/01-smoke.t line 52.
+perl/t/01-smoke.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Orbit.pm source OK
+perl/lib/Math/RiceMath/Orbit/Error.pm source OK
+perl/lib/Math/RiceMath/Orbit/FFI.pm source OK
+perl/t/21-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/22-pod.t source OK
+perl/t/02-part2.t source OK
+perl/t/00-dist.t source OK
+perl/t/03-part3.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/00-dist.t .... ok
+Name "FFI::CheckLib::find_lib" used only once: possible typo at perl/t/01-smoke.t line 52.
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at perl/t/01-smoke.t line 51.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/01-smoke.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/02-part2.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/10-replay.t .. ok
+-e syntax OK
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/20-docs.t .... ok
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at t/01-smoke.t line 51.
+Name "FFI::CheckLib::find_lib" used only once: possible typo at t/01-smoke.t line 52.
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=887,  7 wallclock secs ( 0.15 usr  0.03 sys +  5.47 cusr  0.88 csys =  6.53 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball smoke test
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+Name "FFI::CheckLib::find_lib" used only once: possible typo at t/01-smoke.t line 52.
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at t/01-smoke.t line 51.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/21-dist.t .. ok
+All tests successful.
+Files=1, Tests=12,  3 wallclock secs ( 0.05 usr  0.01 sys +  2.57 cusr  0.60 csys =  3.23 CPU)
+Result: PASS
+
+== R: generated files match the C header (r/)
+
+== R: install the package and run testthat (r/)
+    Finished `release` profile [optimized] target(s) in 0.02s
+* installing *source* package ‘ricemathorbit’ ...
+** this is package ‘ricemathorbit’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG   -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c glue.c -o glue.o
