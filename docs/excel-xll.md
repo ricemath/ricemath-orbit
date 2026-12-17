@@ -16,7 +16,7 @@ route in an Excel session to avoid name collisions.
 
 ## Functions
 
-Enter `=ORBIT.<ID>(...)`. All 55 registered functions are listed below; the final
+Enter `=ORBIT.<ID>(...)`. All 57 registered functions are listed below; the final
 column names the underlying C function (double precision, no `_f32` suffix).
 Use one length unit `L` and time unit `t` throughout: `mu` is L^3/t^2, velocity
 is L/t, rates are rad/t and angles are radians. No units are converted.
@@ -95,6 +95,8 @@ C API's argument order. See [C API](c-api.md) and [specs](../spec/) for domains.
 | `ORBIT.TRUE_LONGITUDE_FROM_MEAN` | `f`: Finite dimensionless component; hypot(f, g) < 1; `g`: Finite dimensionless component; hypot(f, g) < 1; `mean_longitude`: Finite mean longitude in radians. | True longitude in [0, 2 pi) radians. | `rm_orbit_true_longitude_from_mean` |
 | `ORBIT.LAMBERT` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `rm_orbit_lambert` |
 | `ORBIT.LAMBERT_MULTI` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde; `revs`: Dimensionless whole revolution count in [0, 4294967295]; `right_branch`: Dimensionless selector: 0 smaller root, 1 larger root; either for zero revolutions. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `rm_orbit_lambert_multi` |
+| `ORBIT.LAMBERT_IZZO` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `rm_orbit_lambert_izzo` |
+| `ORBIT.LAMBERT_IZZO_MULTI` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde; `revs`: Dimensionless whole revolution count in [0, 65535]; `right_branch`: Dimensionless selector: 0 smaller root, 1 larger root; the opposite flag of LAMBERT_MULTI. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `rm_orbit_lambert_izzo_multi` |
 | `ORBIT.LAMBERT_MIN_ENERGY` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: semi_major_axis in L, tof in t. | `rm_orbit_lambert_min_energy` |
 | `ORBIT.LAMBERT_PARABOLIC_TIME` | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | Flight time in t. | `rm_orbit_lambert_parabolic_time` |
 | `ORBIT.UNIVERSAL_ANOMALY` | `r0`: Finite positive length in L; `rv0`: Finite position dot velocity in L^2/t; `alpha`: Finite reciprocal semi-major axis in 1/L; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | Universal anomaly in sqrt(L). | `rm_orbit_universal_anomaly` |
@@ -207,7 +209,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 ```
 
 The DLL overrides disable `mscoree` and `mshtml`. The harness supplies the Excel
-callback, verifies all 55 registrations and signatures, replays fixture results
+callback, verifies all 57 registrations and signatures, replays fixture results
 through exported UDFs with equal f64 bits, and checks malformed ranges and counts.
 It does not read logfiles. `docs.c` checks every registered Excel id has one table
 row, required install/declaration statements, and the example below. A changed

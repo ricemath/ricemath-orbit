@@ -277,10 +277,10 @@ Select a function in the index to go to its section.
 | [`lambert_min_energy`](#lambert_min_energy) | `ricemath.orbit.lambert_min_energy(r1, r2, mu, direction)` | `axis`, `time` |
 | [`lambert_parabolic_time`](#lambert_parabolic_time) | `ricemath.orbit.lambert_parabolic_time(r1, r2, mu, direction)` | numeric array |
 | [`lambert`](#lambert) | `ricemath.orbit.lambert(r1, r2, tof, mu, direction)` | `v1`, `v2` |
+| [`lambert_izzo`](#lambert_izzo) | `ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction)` | `v1`, `v2` |
+| [`lambert_izzo_multi`](#lambert_izzo_multi) | `ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, right_branch)` | `v1`, `v2` |
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
-
-Not in this language: lambert_izzo, lambert_izzo_multi
 
 ### `version`
 
@@ -2226,6 +2226,86 @@ v2: -5.36195733463 -3.02141583893 -0.377676979867
 
 - **Method:** Solves the universal-variable time equation in an interval below the first full revolution.
 
+
+### `lambert_izzo`
+
+- **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+- **Call:** `result = ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction)`, or `[result, err] = ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | real 3-by-N array | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | real 3-by-N array | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `tof` | real array | t | travel time in `t` | finite and greater than zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | integer-valued `double` (0 or 1) | dimensionless | travel direction | `0` for prograde or `1` for retrograde; no other value |
+
+- **Result:** scalar struct with the fields `v1`, `v2`. `v1` and `v2`, each a velocity vector in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+r1 = [7000; 0; 0];
+r2 = [0; 8000; 1000];
+result = ricemath.orbit.lambert_izzo(r1, r2, 3000, 398600.4418, 0);
+fprintf('v1:'); fprintf(' %.12g', result.v1); fprintf('\n');
+fprintf('v2:'); fprintf(' %.12g', result.v2); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+v1: 3.85861211796 6.12795123958 0.765993904947
+v2: -5.36195733463 -3.02141583893 -0.377676979867
+```
+
+- **Method:** Izzo's root search on the Lancaster-Blanchard time equation.
+
+### `lambert_izzo_multi`
+
+- **In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:** `result = ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, right_branch)`, or `[result, err] = ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, right_branch)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | real 3-by-N array | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | real 3-by-N array | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `tof` | real array | t | travel time in `t` | finite and greater than zero. |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | integer-valued `double` (0 or 1) | dimensionless | travel direction | `0` for prograde or `1` for retrograde; no other value |
+| `revs` | integer-valued `double` | dimensionless | number of full revolutions | whole number in `[0, 65535]` |
+| `right_branch` | integer-valued `int32` (0 or 1) | - | choice of solution | `1` selects the larger `x` (the low universal-variable solution), `0` the other; ignored when `revs` is `0`; opposite of `lambert_multi` |
+
+- **Result:** scalar struct with the fields `v1`, `v2`. `v1` and `v2`, each a velocity vector in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or `revs` is above 65535.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists; `ricemath:orbit:no_convergence` when the search reaches its step limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+r1 = [7000; 0; 0];
+r2 = [0; 8000; 1000];
+result = ricemath.orbit.lambert_izzo_multi(r1, r2, 20000, 398600.4418, 0, 1, 1);
+fprintf('v1:'); fprintf(' %.12g', result.v1); fprintf('\n');
+fprintf('v2:'); fprintf(' %.12g', result.v2); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+v1: -1.79416552664 9.12623723012 1.14077965376
+v2: -7.98545757635 2.98275510091 0.372844387614
+```
+
+- **Method:** Finds the minimum travel time for `revs`, then bisects the selected side; zero revolutions uses `lambert_izzo`.
 
 ## Errors
 

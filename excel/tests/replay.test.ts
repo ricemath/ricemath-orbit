@@ -13,17 +13,10 @@ const wasm = process.env.RICEMATH_ORBIT_WASM;
 assert.ok(wasm, "RICEMATH_ORBIT_WASM must name the wasm module");
 const orbit = await load(readFileSync(wasm));
 setEngine(orbit);
-// docs/excel.md lists the Izzo functions as not in Excel.
-const notInExcel = new Set([
-  "lambertIzzo",
-  "lambertIzzoMulti",
-  "lambert_izzo",
-  "lambert_izzo_multi",
-]);
 function requireBindings(candidate: Record<string, Binding | undefined>): void {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   const tags = [...source.matchAll(/@customfunction ([A-Z_0-9]+)/g)].map((match) => match[1]);
-  const members = Object.keys(orbit.f64).filter((name) => name !== "call" && !notInExcel.has(name));
+  const members = Object.keys(orbit.f64).filter((name) => name !== "call");
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.equal(typeof candidate[name], "function", `missing custom function for ${member}`);
@@ -64,7 +57,6 @@ await test("every f64 R line matches native bits or its Excel error", (context):
   for (const row of rows) {
     const [, precision, id, label, input, output, status] = row;
     assert.ok(id && label && input && output && status && row.length === 8);
-    if (notInExcel.has(orbit.functionNames[Number(id)] ?? "")) continue;
     const [file] = label.split(":");
     assert.ok(file);
     if (!file.startsWith("vector_")) {
@@ -180,7 +172,8 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
     if (name.startsWith("lambert")) {
       const [direction, revs, branch] = (variant.split("/")[0] ?? "").split(":");
       values.push(direction === "retrograde" ? 1 : 0);
-      if (name === "lambert_multi") values.push(Number(revs), branch === "right" ? 1 : 0);
+      if (name === "lambert_multi" || name === "lambert_izzo_multi")
+        values.push(Number(revs), branch === "right" ? 1 : 0);
     }
     const fn = bindings[name];
     assert.ok(fn);

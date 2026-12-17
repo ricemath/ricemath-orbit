@@ -26,8 +26,10 @@ export function results(): string[][] {
 export function fixture(name: string): Map<string, string[]> {
   assert.match(name, /^[a-z0-9_]+$/);
   const folder = name.startsWith("values") ? "fixtures" : "data";
+  // The single-precision Izzo rows replay the double-precision table: no separate f32 file exists.
+  const file = name === "lambert_izzo_f32" ? "lambert_izzo" : name;
   const text = readFileSync(
-    new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
+    new URL(`../../../tests/${folder}/${file}.tsv`, import.meta.url),
     "utf8",
   );
   const rows = new Map<string, string[]>();
