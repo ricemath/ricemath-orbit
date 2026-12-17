@@ -49,5 +49,6 @@ means that no locator was read.
 | Two-body mathematical relations | none | missing | No source text read. |
 | numpy and scipy | none | reference values only | Reference values of validation route X. Source not read. |
 | mpmath | none | reference values only | Reference values of validation routes O and S. Source not read. |
+| D. A. Vallado, P. J. Crawford, R. Hujsak and T. S. Kelso, *Revisiting Spacetrack Report #3* (AIAA, 2006) | none | missing | Approved by the owner (question c6a8ed98) as the source of the two-line-element mean elements. Text not on the machine of the x09 run; no formula, locator or table read. |
 
 A citation in this table does not claim that its text was read.
