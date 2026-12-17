@@ -74,6 +74,8 @@ my %layouts = (
     lambert_min_energy       => [qw(Pair)],
     lambert_multi            => [qw(Lambert)],
     lambert                  => [qw(Lambert)],
+    lambert_izzo             => [qw(Lambert)],
+    lambert_izzo_multi       => [qw(Lambert)],
     equinoctial_to_classical => [qw(Classical)],
     classical_to_equinoctial => [qw(Equinoctial)],
     state_to_equinoctial     => [qw(Equinoctial)],
@@ -149,6 +151,9 @@ my @functions = (
     [qw(rendezvous_phase_angle rm_orbit_rendezvous_phase_angle r1 r2 mu)],
     [qw(stumpff_c2 rm_orbit_stumpff_c2 psi)],
     [qw(stumpff_c3 rm_orbit_stumpff_c3 psi)],
+    [qw(lambert_izzo rm_orbit_lambert_izzo r1:Vector r2:Vector tof mu direction)],
+    [   qw(lambert_izzo_multi rm_orbit_lambert_izzo_multi r1:Vector r2:Vector tof mu direction revs right_branch)
+    ],
 );
 
 for my $row (@functions) {
