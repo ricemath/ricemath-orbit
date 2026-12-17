@@ -153,8 +153,6 @@ The Rust float methods are not in the Perl module. Use the Perl operators and fu
 
 Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
 
-Not in this language: lambert_izzo, lambert_izzo_multi
-
 ### Index of functions
 
 | Perl function (f64, f32) | Arguments | Result |
@@ -203,6 +201,8 @@ Not in this language: lambert_izzo, lambert_izzo_multi
 | [`true_longitude_from_mean`](#true_longitude_from_mean), `true_longitude_from_mean_f32` | f, g, mean_longitude | number |
 | [`lambert`](#lambert), `lambert_f32` | r1, r2, tof, mu, direction | hash v1, v2 (vectors) |
 | [`lambert_multi`](#lambert_multi), `lambert_multi_f32` | r1, r2, tof, mu, direction, revs, right_branch | hash v1, v2 (vectors) |
+| [`lambert_izzo`](#lambert_izzo), `lambert_izzo_f32` | r1, r2, tof, mu, direction | hash v1, v2 (vectors) |
+| [`lambert_izzo_multi`](#lambert_izzo_multi), `lambert_izzo_multi_f32` | r1, r2, tof, mu, direction, revs, right_branch | hash v1, v2 (vectors) |
 | [`lambert_min_energy`](#lambert_min_energy), `lambert_min_energy_f32` | r1, r2, mu, direction | hash axis, time |
 | [`lambert_parabolic_time`](#lambert_parabolic_time), `lambert_parabolic_time_f32` | r1, r2, mu, direction | number |
 | [`universal_anomaly`](#universal_anomaly), `universal_anomaly_f32` | r0, rv0, alpha, dt, mu | number |
@@ -1630,6 +1630,76 @@ v1=[-0.991714566251527 8.65364434582728 0] v2=[-7.57193880259887 2.0734201094799
 ```
 
 - **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
+
+### `lambert_izzo`
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+- **Call:** `lambert_izzo($r1, $r2, $tof, $mu, $direction)`. For single precision, call `lambert_izzo_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | vector | `L` | starting position vector | three finite parts and a nonzero vector |
+| `r2` | vector | `L` | ending position vector | three finite parts and a nonzero vector |
+| `tof` | number | `t` | travel time | finite and greater than zero |
+| `mu` | number | `L^3/t^2` | gravity strength | finite and greater than zero |
+| `direction` | integer, 0 or 1 | none | Direction of travel, `0` for prograde and `1` for retrograde | `0` or `1` |
+
+- **Result:** Hash reference. `v1` and `v2`, each a velocity vector in `L/t`.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: the positions are collinear, the time is below the minimum, or a result is not finite. Change the inputs and call again.
+
+- **Example:**
+
+```perl
+lambert_izzo( [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, 1.0, 0 )
+```
+
+```text
+v1=[-0.509776860526512 1.2868613523315 0] v2=[-1.2868613523315 0.509776860526512 0]
+```
+
+- **Method:** Izzo method: a bracketed bisection on the time equation.
+
+### `lambert_izzo_multi`
+
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:** `lambert_izzo_multi($r1, $r2, $tof, $mu, $direction, $revs, $right_branch)`. For single precision, call `lambert_izzo_multi_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | vector | `L` | starting position vector | three finite parts and a nonzero vector |
+| `r2` | vector | `L` | ending position vector | three finite parts and a nonzero vector |
+| `tof` | number | `t` | travel time | finite and greater than zero |
+| `mu` | number | `L^3/t^2` | gravity strength | finite and greater than zero |
+| `direction` | integer, 0 or 1 | none | Direction of travel, `0` for prograde and `1` for retrograde | `0` or `1` |
+| `revs` | unsigned integer | dimensionless | number of full revolutions | integer from 0 to 65535 |
+| `right_branch` | integer, 0 or 1 | none | Selects the solution | `1` selects the larger Izzo x, which is the lower universal-variable solution (the opposite of `lambert_multi`); ignored when `revs` is `0` |
+
+- **Result:** Hash reference. `v1` and `v2`, each a velocity vector in `L/t`.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: the positions are collinear, the time is below the minimum, or a result is not finite. Change the inputs and call again.
+
+- **Example:**
+
+```perl
+lambert_izzo_multi( [7000.0, 0.0, 0.0], [0.0, 8000.0, 0.0], 12000.0, 398600.4418, 0, 1, 0 )
+```
+
+```text
+v1=[5.79053594876524 5.41042817528596 0] v2=[-4.73412465337522 -5.11423242685449 0]
+```
+
+- **Method:** Izzo method: finds the time minimum, then bisects the selected side; zero revolutions uses the `lambert_izzo` path.
 
 ### `lambert_min_energy`
 

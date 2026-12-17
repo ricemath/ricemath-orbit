@@ -52,3 +52,7 @@ No mean/osculating conversion is built in `src/` on this head, so no Python (cty
 ## Go status (ORBIT-X08-MEAN-OSCULATING-ELEMENT-CONV-GO)
 
 No mean/osculating conversion is built in `src/` on this head, so no Go port (`go/`) is added for this part; nothing listed as built to expose.
+
+## Ada and Perl status (ORBIT-X08-MEAN-OSCULATING-ELEMENT-CONV-ADAPL)
+
+No mean/osculating conversion is built in `src/` on this head, so no Ada or Perl binding is added for this part; nothing listed as built to expose.

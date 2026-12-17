@@ -40,9 +40,19 @@ for N = 1..3, and ordered input errors. `spec/lambert_izzo.yaml` names the three
 The C library (`capi/`) and the WebAssembly package (`wasm/`) export both functions;
 `capi/tests/izzo.rs` and `wasm/tests/izzo.mjs` prove them. The Python package (`python/`, ctypes
 and pyo3) has both functions; `python/tests/test_replay.py` replays their rows with identical bits.
+Ada (`Ricemath_Orbit.Lambert_Izzo`, proved by `ada/tests/ricemath_orbit_izzo_tests.adb`: f64 replay of
+the table, f32 property checks) and Perl (proved by the native-result replay `perl/t/10-replay.t`,
+f64 and f32 bits) also have both functions.
 The other language bindings and the 55-function audit in `docs/sverif/report.md` do not include
 these functions, and their replay tests skip these rows. `tests/sverif.rs` keeps that audit on the closed set. A later task for
 each language reads this file.
+
+## Go (`go/`)
+
+`go/lambert_izzo.go` has `NewLambertIzzo` and `LambertIzzoMulti`, the Go forms of `lambert_izzo` and
+`lambert_izzo_multi`, with the same method and branch flag. `go/lambert_izzo_test.go` replays
+`tests/data/lambert_izzo.tsv` (1080 rows, 72 error rows) under the same O and X bounds. `lambert_gooding` is
+left out, so Go has no Gooding function.
 
 ## Left out
 

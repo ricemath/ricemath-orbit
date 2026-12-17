@@ -74,6 +74,8 @@ my %layouts = (
     lambert_min_energy       => [qw(Pair)],
     lambert_multi            => [qw(Lambert)],
     lambert                  => [qw(Lambert)],
+    lambert_izzo             => [qw(Lambert)],
+    lambert_izzo_multi       => [qw(Lambert)],
     equinoctial_to_classical => [qw(Classical)],
     classical_to_equinoctial => [qw(Equinoctial)],
     state_to_equinoctial     => [qw(Equinoctial)],
@@ -149,6 +151,9 @@ my @functions = (
     [qw(rendezvous_phase_angle rm_orbit_rendezvous_phase_angle r1 r2 mu)],
     [qw(stumpff_c2 rm_orbit_stumpff_c2 psi)],
     [qw(stumpff_c3 rm_orbit_stumpff_c3 psi)],
+    [qw(lambert_izzo rm_orbit_lambert_izzo r1:Vector r2:Vector tof mu direction)],
+    [   qw(lambert_izzo_multi rm_orbit_lambert_izzo_multi r1:Vector r2:Vector tof mu direction revs right_branch)
+    ],
 );
 
 for my $row (@functions) {
@@ -2292,6 +2297,110 @@ Call form: C<<< lambert_multi_f32(...) >>> with the arguments of L</lambert_mult
 The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
 
 Errors: the same classes as L</lambert_multi>.
+
+
+=head2 lambert_izzo
+
+Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+Call form: C<<< lambert_izzo($r1, $r2, $tof, $mu, $direction) >>>.
+
+For single precision, call C<<< lambert_izzo_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
+
+C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
+
+C<<< tof >>>: number; unit C<<< t >>>; travel time; limits: finite and greater than zero.
+
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+
+C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
+
+Returns: Hash reference. C<<< v1 >>> and C<<< v2 >>>, each a velocity vector in C<<< L/t >>>.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the positions are collinear, the time is below the minimum, or a result is not finite. Change the inputs and call again.
+
+Example:
+
+    lambert_izzo( [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, 1.0, 0 )
+
+Printed result:
+
+    v1=[-0.509776860526512 1.2868613523315 0] v2=[-1.2868613523315 0.509776860526512 0]
+
+Method: Izzo method: a bracketed bisection on the time equation.
+
+
+=head2 lambert_izzo_f32
+
+Single-precision twin of L</lambert_izzo>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< lambert_izzo_f32(...) >>> with the arguments of L</lambert_izzo>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</lambert_izzo>.
+
+
+=head2 lambert_izzo_multi
+
+Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+Call form: C<<< lambert_izzo_multi($r1, $r2, $tof, $mu, $direction, $revs, $right_branch) >>>.
+
+For single precision, call C<<< lambert_izzo_multi_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< r1 >>>: vector; unit C<<< L >>>; starting position vector; limits: three finite parts and a nonzero vector.
+
+C<<< r2 >>>: vector; unit C<<< L >>>; ending position vector; limits: three finite parts and a nonzero vector.
+
+C<<< tof >>>: number; unit C<<< t >>>; travel time; limits: finite and greater than zero.
+
+C<<< mu >>>: number; unit C<<< L^3/t^2 >>>; gravity strength; limits: finite and greater than zero.
+
+C<<< direction >>>: integer, 0 or 1; unit none; Direction of travel, C<<< 0 >>> for prograde and C<<< 1 >>> for retrograde; limits: C<<< 0 >>> or C<<< 1 >>>.
+
+C<<< revs >>>: unsigned integer; unit dimensionless; number of full revolutions; limits: integer from 0 to 65535.
+
+C<<< right_branch >>>: integer, 0 or 1; unit none; Selects the solution; limits: C<<< 1 >>> selects the larger Izzo x, which is the lower universal-variable solution (the opposite of C<<< lambert_multi >>>); ignored when C<<< revs >>> is C<<< 0 >>>.
+
+Returns: Hash reference. C<<< v1 >>> and C<<< v2 >>>, each a velocity vector in C<<< L/t >>>.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: the positions are collinear, the time is below the minimum, or a result is not finite. Change the inputs and call again.
+
+Example:
+
+    lambert_izzo_multi( [7000.0, 0.0, 0.0], [0.0, 8000.0, 0.0], 12000.0, 398600.4418, 0, 1, 0 )
+
+Printed result:
+
+    v1=[5.79053594876524 5.41042817528596 0] v2=[-4.73412465337522 -5.11423242685449 0]
+
+Method: Izzo method: finds the time minimum, then bisects the selected side; zero revolutions uses the C<<< lambert_izzo >>> path.
+
+
+=head2 lambert_izzo_multi_f32
+
+Single-precision twin of L</lambert_izzo_multi>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< lambert_izzo_multi_f32(...) >>> with the arguments of L</lambert_izzo_multi>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</lambert_izzo_multi>.
 
 
 =head2 lambert_min_energy
