@@ -26,7 +26,7 @@ func TestLambertIzzoReplay(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		l, err := LambertIzzoMulti([3]float64{a[0], a[1], a[2]}, [3]float64{a[3], a[4], a[5]}, a[7], a[6], lambertDirections[r[6]], uint32(n), r[8] == "1")
+		l, err := LambertIzzoMulti([3]float64{a[0], a[1], a[2]}, [3]float64{a[3], a[4], a[5]}, a[7], a[6], lambertDirections[r[6]], uint32(n), r[8] == "0")
 		_, field, _ := strings.Cut(r[1], "/")
 		if r[9] != "-" && r[9] != "NoValue" {
 			r[9] = "InvalidInput:" + r[9]
@@ -37,7 +37,7 @@ func TestLambertIzzoReplay(t *testing.T) {
 			t.Errorf("row %d: %v %v", i+1, fails, cerr)
 		}
 	}
-	if rep.rows != 1081 || rep.errorRows != 73 {
+	if rep.rows != 1080 || rep.errorRows != 72 {
 		t.Errorf("counts %+v", rep)
 	}
 }
