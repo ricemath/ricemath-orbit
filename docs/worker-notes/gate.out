@@ -2921,3 +2921,91 @@ ricemath_orbit_suite.adb:18:24: warning: use of an anonymous access type allocat
 ricemath_orbit_izzo_tests.adb:57:68: warning: useless assignment to "Present", value overwritten at line 58 [-gnatwm]
    [Ada]          ricemath_orbit_part4_tests.adb
    [Ada]          ricemath_orbit_part5_tests.adb
+   [Ada]          ricemath_orbit_tests.adb
+ricemath_orbit_tests.adb:104:41: warning: useless assignment to "P", value overwritten at line 106 [-gnatwm]
+ricemath_orbit_tests.adb:106:07: warning: possibly useless assignment to "V", value might not be referenced [-gnatwm]
+   [Ada]          ricemath_orbit.adb
+   [Ada]          ricemath_orbit-anomaly.adb
+   [Ada]          ricemath_orbit-float_ops.adb
+   [Ada]          ricemath_orbit-j2.adb
+   [Ada]          ricemath_orbit-kepler.adb
+   [Ada]          ricemath_orbit-maneuver.adb
+   [Ada]          ricemath_orbit-propagate.adb
+   [Ada]          ricemath_orbit-stumpff.adb
+   [Ada]          ricemath_orbit-types.ads
+   [Ada]          ricemath_orbit-vector.adb
+   [Ada]          anomaly_replay.adb
+anomaly_replay.adb:27:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:27:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:29:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:29:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:31:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:31:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:33:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:33:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:35:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:35:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:37:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:37:20: warning: formal parameter "F" is not referenced [-gnatwf]
+   [Ada]          fixture_reader.adb
+   [Ada]          replay.adb
+   [Ada]          ricemath_orbit-lambert.adb
+   [Ada]          ricemath_orbit-lambert_izzo.adb
+   [Ada]          orbit_replay.adb
+   [Ada]          equinoctial_checks.adb
+   [Ada]          part5_replay.adb
+   [Ada]          propagate_checks.adb
+   [Ada]          ricemath_orbit-classical.adb
+   [Ada]          ricemath_orbit-equinoctial.adb
+Bind
+   [gprbind]      test_runner.bexch
+   [gprbind]      orbit_example.bexch
+   [Ada]          test_runner.ali
+   [Ada]          orbit_example.ali
+Link
+   [link]         test_runner.adb
+   [link]         orbit_example.adb
+
+OK Ricemath_Orbit : Ada document
+OK Ricemath_Orbit : Ada coverage
+OK Ricemath_Orbit : Ada line diagnostic
+OK Ricemath_Orbit : Version
+OK Ricemath_Orbit : Error texts
+OK Ricemath_Orbit : Types, Float and Long_Float
+OK Ricemath_Orbit : Fixture row counts
+OK Ricemath_Orbit : Bad row names the line
+OK Ricemath_Orbit : Number parsing
+OK Ricemath_Orbit : Replay helper
+OK Ricemath_Orbit : Float helpers
+OK Ricemath_Orbit.Anomaly : Anomaly replay f64
+OK Ricemath_Orbit.Anomaly : Anomaly replay f32
+OK Ricemath_Orbit.Anomaly : Circle is the identity
+OK Ricemath_Orbit.Anomaly : Round trips keep the turns
+OK Ricemath_Orbit.Anomaly : Series join the closed forms
+OK Ricemath_Orbit.Anomaly : Relative accuracy near the parabola
+OK Ricemath_Orbit.Anomaly : Domains
+OK Ricemath_Orbit.J2, Kepler, Maneuver : J2, Kepler, maneuver replay f64
+OK Ricemath_Orbit.J2, Kepler, Maneuver : J2, Kepler, maneuver replay f32
+OK Ricemath_Orbit.J2, Kepler, Maneuver : Newton steps
+OK Ricemath_Orbit.J2, Kepler, Maneuver : Error values
+OK Ricemath_Orbit.J2, Kepler, Maneuver : Kepler equation holds
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Propagation fixtures and properties f64/f32
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Equinoctial fixtures, properties and precision
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Stumpff, classical replay f64
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Stumpff, classical replay f32
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Stumpff values at zero and join
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Stumpff identity and large psi
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Stumpff c3 large
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Vector arithmetic and norm
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Classical round trip
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Classical errors
+OK Ricemath_Orbit.Stumpff, Vector, Classical : Delaunay and conic point
+OK Lambert : fixtures and physical properties, f64 and f32
+OK Lambert Izzo : Izzo fixtures and properties
+
+Total Tests Run:   36
+Successful Tests:  36
+Failed Assertions: 0
+Unexpected Errors: 0
+
+GATE GREEN
