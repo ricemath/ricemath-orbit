@@ -1403,6 +1403,100 @@
       }
     },
     {
+      "id": "LAMBERT_IZZO",
+      "name": "LAMBERT_IZZO",
+      "description": "Solve a zero-revolution Lambert transfer with the Izzo method.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tof",
+          "description": "Finite positive flight time in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "direction",
+          "description": "Dimensionless selector: 0 prograde, 1 retrograde.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAMBERT_IZZO_MULTI",
+      "name": "LAMBERT_IZZO_MULTI",
+      "description": "Solve a Lambert transfer with complete revolutions with the Izzo method.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Three finite positions in L, row by row; nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tof",
+          "description": "Finite positive flight time in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "direction",
+          "description": "Dimensionless selector: 0 prograde, 1 retrograde.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "revs",
+          "description": "Dimensionless whole revolution count in [0, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_branch",
+          "description": "Dimensionless selector: 0 smaller root, 1 larger root; the opposite flag of lambert_multi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "LAMBERT_MIN_ENERGY",
       "name": "LAMBERT_MIN_ENERGY",
       "description": "Find the minimum-energy Lambert transfer.",
