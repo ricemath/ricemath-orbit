@@ -26,3 +26,6 @@ __pycache__/
 *.log
 *.tmp
 .grok-write-*
+
+# Octave scratch session dump
+octave-workspace
