@@ -36,3 +36,5 @@ Also, the plan (`PLAN.md`, "Adjustments" item 2) lists two-line-element mean ele
 element set. That scope decision stands unless the owner says otherwise.
 
 - Go (go/): nothing built for this part, so no Go port was written; the Rust functions it would mirror are not built either (see above).
+
+MATLAB/Octave and Excel (Office.js, XLL) part of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-MLXL: **nothing built, so nothing exported** (no function in `src/` or `capi/` to mirror; see the search above). Nothing added to `matlab/`, `excel/` or `excel-xll/`.
