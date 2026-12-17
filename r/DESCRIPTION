@@ -2,7 +2,7 @@ Package: ricemathorbit
 Type: Package
 Title: Orbit Calculations for Satellites
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "noreply@ricemath.com", role = c("aut", "cre", "cph"))
 Description: Calculates how a satellite moves around a central body: anomalies,
     element conversions, propagation, Lambert transfers, manoeuvres and
     J2 effects. It calls the C library of ricemath-orbit.
