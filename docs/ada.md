@@ -152,8 +152,6 @@ Use `Ops.Abs_Of`, `Ops.F_Max` and `Ops.F_Min` for absolute value, maximum and mi
 Use an Ada type conversion to change precision. The Rust names below have no Ada declaration.
 Not in this language: abs, max, min, to_f64
 
-Not in this language: lambert_izzo, lambert_izzo_multi
-
 ### True_From_Eccentric
 
 **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
@@ -496,12 +494,12 @@ Not in this language: lambert_izzo, lambert_izzo_multi
 
 ### Lambert_Izzo
 
-**In plain words:** Finds the departure and arrival velocities by the Izzo method, with less than one full revolution. Instantiate `Ricemath_Orbit.Lambert_Izzo (Real, Ty)`; here it is `Z`.
-**Call:** `Z.Lambert_Izzo(R1, R2 : Ty.Vector; Tof, Mu : Real; Direction : Ty.Direction) return Lambert_Result`. **Inputs:** as [`Lambert`](#lambert). **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Lambert_Result`. `Value.V1` and `Value.V2`, each a velocity vector in `L/t`. **Errors:** Invalid_Input for r1, r2, tof or mu, checked in that order. No_Value for collinear positions or a result that is not finite. Accuracy falls near the parabolic transfer. **Example:** `Answer : constant Z.Lambert_Result := Z.Lambert_Izzo (U, W, 2.0, 1.0, Ty.Prograde);`
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+**Call:** `Z.Lambert_Izzo(R1, R2 : Ty.Vector; Tof, Mu : Real; Direction : Ty.Direction) return Lambert_Result`, where `Z` is `Ricemath_Orbit.Lambert_Izzo (Real, Ty)`. **Inputs:** as [`Lambert`](#lambert). **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Lambert_Result`. `Value.V1` and `Value.V2`, each a velocity vector in `L/t`. **Errors:** Invalid_Input for r1, r2, tof or mu, checked in that order. No_Value for collinear positions or a result that is not finite. Accuracy falls near the parabolic transfer. **Example:** `Answer : constant Z.Lambert_Result := Z.Lambert_Izzo (U, W, 2.0, 1.0, Ty.Prograde);`
 
 ### Lambert_Izzo_Multi
 
-**In plain words:** Finds the velocities by the Izzo method for travel with full revolutions.
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
 **Call:** `Z.Lambert_Izzo_Multi(R1, R2 : Ty.Vector; Tof, Mu : Real; Direction : Ty.Direction; Revs : Revolution_Count; Right_Branch : Boolean) return Lambert_Result`. **Inputs:** as [`Lambert`](#lambert); `revs`: number of full revolutions, at most 65535; `right_branch`: `true` selects the larger Izzo x, which is the lower universal-variable solution (the opposite of `Lambert_Multi`); ignored when `revs = 0`. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Lambert_Result`. `Value.V1` and `Value.V2`, each a velocity vector in `L/t`. **Errors:** As `Lambert_Izzo`; also Invalid_Input for `revs` above 65535 (checked first) and No_Value for a time below the minimum of `revs`. **Example:** `Answer : constant Z.Lambert_Result := Z.Lambert_Izzo_Multi (U, W, 10.0, 1.0, Ty.Prograde, 1, False);`
 
 ### Hohmann
