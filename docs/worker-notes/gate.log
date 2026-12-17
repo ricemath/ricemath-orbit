@@ -572,3 +572,43 @@ check_npm_workflow self-test: ok
 check_pages: self-test passed
 
 == version: python/pyproject.toml equals the root Cargo.toml
+check_versions self-test: 4 cases ok
+
+== wheels.yml: py-v tag publish job and trusted publishing
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 118 files, archive 793298 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 4 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 19 specs, 51 functions, 51 implemented, all consistent
+
+== public functions keep their rustdoc sections (standard-library check)
+public function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work)
+    Checking ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work/capi)
+    Checking ricemath-orbit-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.10s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: ok, self-test, 2 baseline exceptions
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work)
+   Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work/capi)
+    Finished `release` profile [optimized] target(s) in 8.93s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work/capi/examples/example.c.
+1478 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work/capi/tests/smoke.c.
+5577 warnings generated.
