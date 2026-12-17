@@ -2249,4 +2249,48 @@ All checks passed!
 ........................................................................ [ 87%]
 ........................................................................ [ 88%]
 ........................................................................ [ 88%]
-........................................
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+........................................................................ [ 99%]
+.......................                                                  [100%]
+11327 passed, 2 skipped in 19.82s
+
+== Python: maturin wheel (pyo3 module + ctypes layer), install and replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.10
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135932-599ac739b7ec4f2c9042d639c886a6e9/demand-59ccbaef318745f48c1007660e3bc631-20261216-220127/work)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathorbit-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135932-599ac739b7ec4f2c9042d639c886a6e9/demand-59ccbaef318745f48c1007660e3bc631-20261216-220127/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 20.15s
+📦 Including files matching "pyrmathorbit/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathorbit-0.1.1-cp311-abi3-linux_x86_64.whl
+wheel target/wheels/pyrmathorbit-0.1.1-cp311-abi3-linux_x86_64.whl: 16 files, pyo3 module pyrmathorbit/_native_pyo3.abi3.so, C library in pyrmathorbit/_lib/
