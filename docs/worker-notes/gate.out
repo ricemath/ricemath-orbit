@@ -2886,3 +2886,38 @@ XLL cross build: 6 s
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136859-924a1d6c309c47799ae072123f96e7f5/demand-bb538b4e2bed41dfb47467bec05c4106-20261217-011251/work/excel-xll/src/xll.c.
 71651 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136859-924a1d6c309c47799ae072123f96e7f5/demand-bb538b4e2bed41dfb47467bec05c4106-20261217-011251/work/excel-xll/tests/harness.c.
+146642 warnings generated.
+XLL lint: 14 s
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-136859-924a1d6c309c47799ae072123f96e7f5/demand-bb538b4e2bed41dfb47467bec05c4106-20261217-011251/work/target/xll/wine'
+ORBIT.TRUE_FROM_ECCENTRIC(0.25,0.5) = 0.428598352253
+ORBIT.STUMPFF_C2(1) = 0.459697694132
+ORBIT.COMBINED_PLANE_CHANGE(1,2,0.5) = 1.2205202794
+ORBIT.TRUE_FROM_ECCENTRIC(0.25,-1) = #NUM!
+XLL replay: 13441 rows, 6728 f64 calls, 0 unregistered, 0 differences
+XLL: 57 registrations, 0 failures
+XLL wine harness: 10 s
+
+== Ada: Alire description and owner metadata
+
+== Ada: AUnit, public API page, checked example and line diagnostic
+Setup
+   [mkdir]        object directory for project Ricemath_Orbit
+   [mkdir]        object directory for project Ricemath_Orbit_Tests
+Compile
+   [Ada]          test_runner.adb
+   [Ada]          orbit_example.adb
+   [Ada]          ricemath_orbit_suite.adb
+ricemath_orbit_suite.adb:13:24: warning: use of an anonymous access type allocator [-gnatw_a]
+ricemath_orbit_suite.adb:14:24: warning: use of an anonymous access type allocator [-gnatw_a]
+ricemath_orbit_suite.adb:15:24: warning: use of an anonymous access type allocator [-gnatw_a]
+ricemath_orbit_suite.adb:16:24: warning: use of an anonymous access type allocator [-gnatw_a]
+ricemath_orbit_suite.adb:17:24: warning: use of an anonymous access type allocator [-gnatw_a]
+ricemath_orbit_suite.adb:18:24: warning: use of an anonymous access type allocator [-gnatw_a]
+   [Ada]          ricemath_orbit_anomaly_tests.adb
+   [Ada]          ricemath_orbit_izzo_tests.adb
+   [Ada]          ricemath_orbit_lambert_tests.adb
+ricemath_orbit_izzo_tests.adb:57:68: warning: useless assignment to "Present", value overwritten at line 58 [-gnatwm]
+   [Ada]          ricemath_orbit_part4_tests.adb
+   [Ada]          ricemath_orbit_part5_tests.adb
