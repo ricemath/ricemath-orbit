@@ -15,7 +15,7 @@ INT_RANGE = {"uint32_t": (0, 4294967295), "int32_t": (-2147483648, 2147483647)}
 FIELD_RE = re.compile(r"\*\*(In plain words|Inputs|Result|It fails when|Method):\*\*")
 
 
-def read_header():
+def read_header() -> tuple[dict, dict]:
     """Return the struct table and the function list of the header."""
     text = (ROOT / "capi/include/ricemath_orbit.h").read_text()
     structs = {}
@@ -31,7 +31,7 @@ def read_header():
     return structs, functions
 
 
-def parse_args(raw, structs):
+def parse_args(raw: list, structs: dict) -> tuple[list, dict]:
     """Turn declaration strings into argument records and the output record."""
     args = []
     for item in raw[:-2]:
@@ -60,11 +60,11 @@ def parse_args(raw, structs):
     return args, outrec
 
 
-def c_adapter(name, prec, args, outrec, structs):
+def c_adapter(name: str, prec: str, args: list, outrec: dict) -> str:
     """Write one C adapter that reads flat doubles and writes flat doubles."""
     real = "float" if prec == "f32" else "double"
-    lines = [f"static int32_t c{prec[1:]}_{name}(const double *a, double *o, "
-             "rm_orbit_error_detail *d)", "{"]
+    lines = [(f"static int32_t c{prec[1:]}_{name}(const double *a, double *o, "
+              "rm_orbit_error_detail *d)"), "{"]
     decl, load, call = [], [], []
     offset = 0
     for index, arg in enumerate(args):
@@ -94,13 +94,13 @@ def c_adapter(name, prec, args, outrec, structs):
         call.append("&y")
         store = f"    RMO_STORE({real}, y, o, {outrec['size']});"
     call.append("d")
-    lines += ["    int32_t st;"] + decl + load
+    lines += ["    int32_t st;", *decl, *load]
     lines.append(f"    st = rm_orbit_{name}{'_f32' if prec == 'f32' else ''}({', '.join(call)});")
     lines += ["    if (st == 0) {", "    " + store, "    }", "    return st;", "}", ""]
     return "\n".join(lines)
 
 
-def build_model():
+def build_model() -> tuple[list, dict]:
     """Pair each double function with its f32 twin and record the shapes."""
     structs, functions = read_header()
     model = []
@@ -117,13 +117,13 @@ def build_model():
     return model, structs
 
 
-def arg_fields(arg, structs):
+def arg_fields(arg: dict, structs: dict) -> tuple[list, list]:
     """Return field names and sizes of a struct argument."""
     base = arg["ctype"].removesuffix("_f32")
     return [f for _, f, _ in structs[base]], [c for _, _, c in structs[base]]
 
 
-def read_docs():
+def read_docs() -> dict:
     """Read the function sections of docs/pages/functions.md."""
     text = (ROOT / "docs/pages/functions.md").read_text()
     docs = {}
@@ -138,13 +138,13 @@ def read_docs():
     return docs
 
 
-def rd_escape(text):
+def rd_escape(text: str) -> str:
     """Escape text for an Rd file and turn backticks into code marks."""
     text = text.replace("\\", "\\\\").replace("%", "\\%").replace("{", "\\{").replace("}", "\\}")
     return re.sub(r"`([^`]+)`", r"\\code{\1}", text)
 
 
-def r_code(entry, structs):
+def r_code(entry: dict, structs: dict) -> str:
     """Write the R wrapper of one function (double and f32)."""
     names = [a["name"] for a in entry["args"]]
     out = entry["out"]
@@ -157,7 +157,7 @@ def r_code(entry, structs):
             sl = ", ".join(str(s) for s in sizes)
             pieces.append(f'.rmo_struct({label}, c({fl}), c({sl}), "{label}")')
         elif label == "direction":
-            pieces.append(f'.rmo_direction({label})')
+            pieces.append(f".rmo_direction({label})")
         else:
             pieces.append(f'.rmo_num({label}, {arg["size"]}L, "{label}")')
         del index
@@ -175,7 +175,7 @@ def r_code(entry, structs):
     return "\n".join(text)
 
 
-def spec_text(entry, structs):
+def spec_text(entry: dict, structs: dict) -> str:
     """Describe the flat layout of the arguments for the tests."""
     parts = []
     for arg in entry["args"]:
@@ -191,7 +191,7 @@ def spec_text(entry, structs):
     return f'  {entry["name"]} = list(' + ", ".join(parts) + ")"
 
 
-def rd_page(entry, docs):
+def rd_page(entry: dict, docs: dict) -> str:
     """Write the manual page of one function."""
     name = entry["name"]
     doc = docs.get(name, {})
@@ -205,9 +205,9 @@ def rd_page(entry, docs):
             items[match.group(1)] = match.group(2)
     lines = [f"\\name{{{name}}}", f"\\alias{{{name}}}", f"\\alias{{{name}_f32}}",
              f"\\title{{{rd_escape(title)}}}",
-             f"\\description{{{rd_escape(plain)}\n\n"
-             f"The function \\code{{{name}_f32}} does the same in single precision: "
-             "it rounds each input to a 32-bit float and returns the result as a double.}",
+             (f"\\description{{{rd_escape(plain)}\n\n"
+              f"The function \\code{{{name}_f32}} does the same in single precision: "
+              "it rounds each input to a 32-bit float and returns the result as a double.}"),
              f"\\usage{{\n{name}({', '.join(names)})\n{name}_f32({', '.join(names)})\n}}",
              "\\arguments{"]
     for arg in entry["args"]:
@@ -223,7 +223,7 @@ def rd_page(entry, docs):
     return "\n".join(lines) + "\n"
 
 
-def readme_section(entry, docs):
+def readme_section(entry: dict, docs: dict) -> str:
     """Write the user-page section of one function."""
     name = entry["name"]
     doc = docs[name]
@@ -235,7 +235,7 @@ def readme_section(entry, docs):
     return "\n".join(parts)
 
 
-def generate():
+def generate() -> dict:
     """Return a map from path to text for every generated file."""
     model, structs = build_model()
     docs = read_docs()
@@ -245,12 +245,12 @@ def generate():
     for entry in model:
         for prec in ("f64", "f32"):
             args, outrec = (entry["args"], entry["out"]) if prec == "f64" else entry["twin"]
-            c_text.append(c_adapter(entry["name"], prec, args, outrec, structs))
+            c_text.append(c_adapter(entry["name"], prec, args, outrec))
         n_in = sum(a["size"] for a in entry["args"])
         table.append(f'    {{"{entry["name"]}", {n_in}, {entry["out"]["size"]}, '
                      f'c64_{entry["name"]}, c32_{entry["name"]}}},')
     c_text.append("static const rmo_entry rmo_table[] = {")
-    c_text += table + ["    {NULL, 0, 0, NULL, NULL}", "};", ""]
+    c_text += [*table, "    {NULL, 0, 0, NULL, NULL}", "};", ""]
     files["r/src/calls.h"] = "\n".join(c_text)
     r_text = ["# Generated by r/data-raw/gen_wrappers.py. Do not edit by hand.", ""]
     r_text += [r_code(e, structs) for e in model]
@@ -269,7 +269,7 @@ def generate():
     return files
 
 
-def main():
+def main() -> int:
     """Write the files, check them, or print the function sections."""
     files = generate()
     if sys.argv[1:] == ["--readme"]:
