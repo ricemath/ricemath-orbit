@@ -467,7 +467,7 @@ const providers = {
   mkoctfile: "octave-dev", octave: "octave", perlcritic: "libperl-critic-perl", perltidy: "perltidy",
   wine: "wine", "FFI::Platypus": "libffi-platypus-perl", "Test2::V0": "libtest2-suite-perl",
   mh_lint: "miss_hit", mh_metric: "miss_hit", mh_style: "miss_hit",
-  tsc: "typescript", "golangci-lint": "golangci-lint",
+  tsc: "typescript", "golangci-lint": "golangci-lint", R: "r-base", Rscript: "r-base",
 };
 
 function checkCoverage(output, workflow) {
