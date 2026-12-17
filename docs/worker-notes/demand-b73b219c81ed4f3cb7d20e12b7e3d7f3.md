@@ -1,0 +1,2 @@
+- Plan: resolve conflict in docs/expansion/x09-further-element-sets-two-lin.md keeping both sides, commit on branch.
+- Resolved: kept both Python and MLXL paragraphs, removed markers. Next: commit.
