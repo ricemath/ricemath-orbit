@@ -2349,3 +2349,72 @@ perl/t/00-dist.t syntax OK
 perl/t/03-part3.t syntax OK
 
 == Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Orbit.pm source OK
+perl/lib/Math/RiceMath/Orbit/Error.pm source OK
+perl/lib/Math/RiceMath/Orbit/FFI.pm source OK
+perl/t/21-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/22-pod.t source OK
+perl/t/02-part2.t source OK
+perl/t/00-dist.t source OK
+perl/t/03-part3.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.27s
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/00-dist.t .... ok
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at perl/t/01-smoke.t line 51.
+Name "FFI::CheckLib::find_lib" used only once: possible typo at perl/t/01-smoke.t line 52.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/01-smoke.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/02-part2.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/10-replay.t .. ok
+-e syntax OK
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/20-docs.t .... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at t/01-smoke.t line 51.
+Name "FFI::CheckLib::find_lib" used only once: possible typo at t/01-smoke.t line 52.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=887,  7 wallclock secs ( 0.12 usr  0.01 sys +  6.56 cusr  0.91 csys =  7.60 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball smoke test
+Name "FFI::CheckLib::find_lib" used only once: possible typo at t/01-smoke.t line 52.
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at t/01-smoke.t line 51.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/21-dist.t .. ok
+All tests successful.
+Files=1, Tests=12,  4 wallclock secs ( 0.04 usr  0.00 sys +  3.01 cusr  0.69 csys =  3.74 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 58 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 58 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 58 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4425 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.03s
