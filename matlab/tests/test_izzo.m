@@ -18,8 +18,9 @@ function test_izzo()
         if strcmp(row.function, 'lambert_izzo')
             result = ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction);
         else
-            result = ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, ...
-                str2double(row.revs), str2double(row.branch));
+            revs = str2double(row.revs);
+            branch = str2double(row.branch);
+            result = ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, branch);
         end
         parts = strsplit(row.variant, '/');
         axis = regexp(parts{end}, '^(v[12])_([xyz])$', 'tokens', 'once');
