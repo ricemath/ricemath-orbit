@@ -452,7 +452,7 @@ export function lambert_izzo(r1: Range, r2: Range, tof: number, mu: number, dire
   );
 }
 /** Solve a Lambert transfer with complete revolutions with the Izzo method. @customfunction LAMBERT_IZZO_MULTI
- * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param tof Finite positive flight time in t. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde. @param revs Dimensionless whole revolution count in [0, 4294967295]. @param right_branch Dimensionless selector: 0 smaller root, 1 larger root; the opposite flag of lambert_multi.
+ * @param r1 Three finite positions in L, row by row; nonzero. @param r2 Three finite positions in L, row by row; nonzero. @param tof Finite positive flight time in t. @param mu Finite positive gravitational parameter in L^3/t^2. @param direction Dimensionless selector: 0 prograde, 1 retrograde. @param revs Dimensionless whole revolution count in [0, 65535]. @param right_branch Dimensionless selector: 0 smaller root, 1 larger root; the opposite flag of lambert_multi.
  * @returns One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. */
 export function lambert_izzo_multi(
   r1: Range,
@@ -471,7 +471,7 @@ export function lambert_izzo_multi(
         tof,
         mu,
         integer(direction, "direction", 1),
-        integer(revs, "revs", 4294967295),
+        integer(revs, "revs", 65535),
         integer(right_branch, "right_branch", 1),
       ),
     ),

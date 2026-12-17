@@ -18,6 +18,7 @@ function test_izzo()
         if strcmp(row.function, 'lambert_izzo')
             result = ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction);
         else
+            % Column branch 0 is the larger Izzo x, so the call flag is 1.
             revs = str2double(row.revs);
             branch = double(strcmp(row.branch, '0'));
             result = ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, branch);
