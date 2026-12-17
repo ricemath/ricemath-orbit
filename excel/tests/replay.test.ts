@@ -172,7 +172,8 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
     if (name.startsWith("lambert")) {
       const [direction, revs, branch] = (variant.split("/")[0] ?? "").split(":");
       values.push(direction === "retrograde" ? 1 : 0);
-      if (name === "lambert_multi" || name === "lambert_izzo_multi") values.push(Number(revs), branch === "right" ? 1 : 0);
+      if (name === "lambert_multi" || name === "lambert_izzo_multi")
+        values.push(Number(revs), branch === "right" ? 1 : 0);
     }
     const fn = bindings[name];
     assert.ok(fn);
