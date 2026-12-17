@@ -2891,3 +2891,15 @@ ok 72 - fresh independent O components meet unchanged f64 core bounds
 
 == XLL: capi static library (windows-gnu)
    Compiling libm v0.2.16
+   Compiling ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135932-599ac739b7ec4f2c9042d639c886a6e9/demand-59ccbaef318745f48c1007660e3bc631-20261216-220127/work)
+   Compiling ricemath-orbit-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135932-599ac739b7ec4f2c9042d639c886a6e9/demand-59ccbaef318745f48c1007660e3bc631-20261216-220127/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.94s
+XLL static library: 6 s
+
+== XLL: cross build with -Werror
+XLL cross build: 10 s
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-135932-599ac739b7ec4f2c9042d639c886a6e9/demand-59ccbaef318745f48c1007660e3bc631-20261216-220127/work/excel-xll/src/xll.c.
+71651 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-135932-599ac739b7ec4f2c9042d639c886a6e9/demand-59ccbaef318745f48c1007660e3bc631-20261216-220127/work/excel-xll/tests/harness.c.
