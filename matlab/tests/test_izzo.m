@@ -19,7 +19,7 @@ function test_izzo()
             result = ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction);
         else
             revs = str2double(row.revs);
-            branch = str2double(row.branch);
+            branch = double(strcmp(row.branch, '0'));
             result = ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, branch);
         end
         parts = strsplit(row.variant, '/');
