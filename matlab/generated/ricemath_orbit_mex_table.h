@@ -1969,6 +1969,126 @@ return status;
 }
 static const ChannelSpec in_lambert[] = {{0, "", 3}, {1, "", 3}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
 static const ChannelSpec out_lambert[] = {{0, "v1", 3}, {0, "v2", 3}};
+static int32_t call_lambert_izzo(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0[3];
+a0[0] = in[0];
+a0[1] = in[1];
+a0[2] = in[2];
+double a1[3];
+a1[0] = in[3];
+a1[1] = in[4];
+a1[2] = in[5];
+double a2;
+a2 = in[6];
+double a3;
+a3 = in[7];
+int32_t a4;
+a4 = (int32_t)integer_value(in[8], 0);
+rm_orbit_lambert_result result;
+int32_t status = rm_orbit_lambert_izzo(a0, a1, a2, a3, a4, &result, detail);
+if (status == 0) {
+out[0] = result.v1[0];
+out[1] = result.v1[1];
+out[2] = result.v1[2];
+out[3] = result.v2[0];
+out[4] = result.v2[1];
+out[5] = result.v2[2];
+}
+return status;
+}
+static int32_t call_lambert_izzo_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0[3];
+a0[0] = (float)in[0];
+a0[1] = (float)in[1];
+a0[2] = (float)in[2];
+float a1[3];
+a1[0] = (float)in[3];
+a1[1] = (float)in[4];
+a1[2] = (float)in[5];
+float a2;
+a2 = (float)in[6];
+float a3;
+a3 = (float)in[7];
+int32_t a4;
+a4 = (int32_t)integer_value(in[8], 0);
+rm_orbit_lambert_result_f32 result;
+int32_t status = rm_orbit_lambert_izzo_f32(a0, a1, a2, a3, a4, &result, detail);
+if (status == 0) {
+out[0] = (double)result.v1[0];
+out[1] = (double)result.v1[1];
+out[2] = (double)result.v1[2];
+out[3] = (double)result.v2[0];
+out[4] = (double)result.v2[1];
+out[5] = (double)result.v2[2];
+}
+return status;
+}
+static const ChannelSpec in_lambert_izzo[] = {{0, "", 3}, {1, "", 3}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
+static const ChannelSpec out_lambert_izzo[] = {{0, "v1", 3}, {0, "v2", 3}};
+static int32_t call_lambert_izzo_multi(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0[3];
+a0[0] = in[0];
+a0[1] = in[1];
+a0[2] = in[2];
+double a1[3];
+a1[0] = in[3];
+a1[1] = in[4];
+a1[2] = in[5];
+double a2;
+a2 = in[6];
+double a3;
+a3 = in[7];
+int32_t a4;
+a4 = (int32_t)integer_value(in[8], 0);
+uint32_t a5;
+a5 = (uint32_t)integer_value(in[9], 1);
+int32_t a6;
+a6 = (int32_t)integer_value(in[10], 0);
+rm_orbit_lambert_result result;
+int32_t status = rm_orbit_lambert_izzo_multi(a0, a1, a2, a3, a4, a5, a6, &result, detail);
+if (status == 0) {
+out[0] = result.v1[0];
+out[1] = result.v1[1];
+out[2] = result.v1[2];
+out[3] = result.v2[0];
+out[4] = result.v2[1];
+out[5] = result.v2[2];
+}
+return status;
+}
+static int32_t call_lambert_izzo_multi_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0[3];
+a0[0] = (float)in[0];
+a0[1] = (float)in[1];
+a0[2] = (float)in[2];
+float a1[3];
+a1[0] = (float)in[3];
+a1[1] = (float)in[4];
+a1[2] = (float)in[5];
+float a2;
+a2 = (float)in[6];
+float a3;
+a3 = (float)in[7];
+int32_t a4;
+a4 = (int32_t)integer_value(in[8], 0);
+uint32_t a5;
+a5 = (uint32_t)integer_value(in[9], 1);
+int32_t a6;
+a6 = (int32_t)integer_value(in[10], 0);
+rm_orbit_lambert_result_f32 result;
+int32_t status = rm_orbit_lambert_izzo_multi_f32(a0, a1, a2, a3, a4, a5, a6, &result, detail);
+if (status == 0) {
+out[0] = (double)result.v1[0];
+out[1] = (double)result.v1[1];
+out[2] = (double)result.v1[2];
+out[3] = (double)result.v2[0];
+out[4] = (double)result.v2[1];
+out[5] = (double)result.v2[2];
+}
+return status;
+}
+static const ChannelSpec in_lambert_izzo_multi[] = {{0, "", 3}, {1, "", 3}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}, {6, "", 1}};
+static const ChannelSpec out_lambert_izzo_multi[] = {{0, "v1", 3}, {0, "v2", 3}};
 static const Binding bindings[] = {
 {"true_from_eccentric", 2, in_true_from_eccentric, COUNT(in_true_from_eccentric), out_true_from_eccentric, COUNT(out_true_from_eccentric), call_true_from_eccentric, call_true_from_eccentric_f32},
 {"eccentric_from_true", 2, in_eccentric_from_true, COUNT(in_eccentric_from_true), out_eccentric_from_true, COUNT(out_eccentric_from_true), call_eccentric_from_true, call_eccentric_from_true_f32},
@@ -2025,4 +2145,6 @@ static const Binding bindings[] = {
 {"lambert_min_energy", 4, in_lambert_min_energy, COUNT(in_lambert_min_energy), out_lambert_min_energy, COUNT(out_lambert_min_energy), call_lambert_min_energy, call_lambert_min_energy_f32},
 {"lambert_parabolic_time", 4, in_lambert_parabolic_time, COUNT(in_lambert_parabolic_time), out_lambert_parabolic_time, COUNT(out_lambert_parabolic_time), call_lambert_parabolic_time, call_lambert_parabolic_time_f32},
 {"lambert", 5, in_lambert, COUNT(in_lambert), out_lambert, COUNT(out_lambert), call_lambert, call_lambert_f32},
+{"lambert_izzo", 5, in_lambert_izzo, COUNT(in_lambert_izzo), out_lambert_izzo, COUNT(out_lambert_izzo), call_lambert_izzo, call_lambert_izzo_f32},
+{"lambert_izzo_multi", 7, in_lambert_izzo_multi, COUNT(in_lambert_izzo_multi), out_lambert_izzo_multi, COUNT(out_lambert_izzo_multi), call_lambert_izzo_multi, call_lambert_izzo_multi_f32},
 };
