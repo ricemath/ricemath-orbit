@@ -2,7 +2,7 @@
 --  This unit has no float arithmetic, so SPARK checks it.
 package Ricemath_Orbit with SPARK_Mode => On, Pure is
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    Max_Text : constant := 96;
 

@@ -1,0 +1,299 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwC
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ACCESS_SUBPROGRAMS
+RV NO_ALLOCATORS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTION_PROPAGATION
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IO
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_STREAMS
+RV NO_UNCHECKED_ACCESS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_ALIASING
+
+U orbit_replay%b	orbit_replay.adb	42db9303 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.containers%s	a-contai.ads		a-contai.ali
+Z ada.containers.generic_array_sort%s
+Z ada.containers.helpers%s  a-conhel.adb	a-conhel.ali
+Z ada.containers.vectors%s
+Z ada.finalization%s	a-finali.ads		a-finali.ali
+Z ada.iterator_interfaces%s
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+Z ada.streams%s		a-stream.adb		a-stream.ali
+W ada.strings%s		a-string.ads		a-string.ali
+Z ada.strings.fixed%s	a-strfix.adb		a-strfix.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W ada.text_io%s		a-textio.adb		a-textio.ali
+Z ada.unchecked_deallocation%s
+Z fixture_reader%s	fixture_reader.adb	fixture_reader.ali
+W interfaces%s		interfac.ads		interfac.ali
+W replay%s		replay.adb		replay.ali
+Z ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+Z ricemath_orbit.float_ops%s  ricemath_orbit-float_ops.adb  ricemath_orbit-float_ops.ali
+Z system%s		system.ads		system.ali
+Z system.put_images%s	s-putima.adb		s-putima.ali
+
+U orbit_replay%s	orbit_replay.ads	ccdb3b1f BN EE NE OO PK GE
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+W ricemath_orbit.j2%s	ricemath_orbit-j2.adb	ricemath_orbit-j2.ali
+W ricemath_orbit.kepler%s  ricemath_orbit-kepler.adb  ricemath_orbit-kepler.ali
+W ricemath_orbit.maneuver%s  ricemath_orbit-maneuver.adb  ricemath_orbit-maneuver.ali
+W ricemath_orbit.types%s  ricemath_orbit-types.ads  ricemath_orbit-types.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-cgarso.ads		20250523110204 9129bfa8 ada.containers.generic_array_sort%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-conhel.adb		20250523110204 854d323e ada.containers.helpers%b
+D a-convec.ads		20250523110204 91fb49f3 ada.containers.vectors%s
+D a-convec.adb		20250523110204 b2ed0168 ada.containers.vectors%b
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strfix.ads		20250523110204 100e0a05 ada.strings.fixed%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-strsea.ads		20250523110204 2b7aab86 ada.strings.search%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250523110204 98c60381 ada.strings.unbounded%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
+D fixture_reader.ads	20261215070117 0b5e02e8 fixture_reader%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D orbit_replay.ads	20261215070118 4004e57f orbit_replay%s
+D orbit_replay.adb	20261215070118 17b47aa3 orbit_replay%b
+D replay.ads		20261215070118 b095b2c0 replay%s
+D replay.adb		20261215070118 290ac972 replay%b
+D ricemath_orbit.ads	20261215070117 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-float_ops.ads  20261215070117 d8e616bd ricemath_orbit.float_ops%s
+D ricemath_orbit-float_ops.adb  20261215070117 6ea9dbf7 ricemath_orbit.float_ops%b
+D ricemath_orbit-j2.ads	20261215070117 34152180 ricemath_orbit.j2%s
+D ricemath_orbit-kepler.ads  20261215070117 2efd7d87 ricemath_orbit.kepler%s
+D ricemath_orbit-maneuver.ads  20261215070117 57e3df7a ricemath_orbit.maneuver%s
+D ricemath_orbit-types.ads  20261215070117 c1d45d1d ricemath_orbit.types%s
+D system.ads		20250523110204 14286b0f system%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c Z s b [orbit_replay standard 14 9 none]
+X 1 ada.ads
+16K9*Ada 20e8 39|1r6 103r16
+X 8 a-convec.ads
+91R9 Vector<11|43R9> 39|60r41[40|16[39|7]]
+206V13 Element{38|9F9} 39|63s51[40|16[39|7]]
+X 13 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[8|119]>
+X 32 a-textio.ads
+58K13*Text_IO 785e16 39|1w10 103r20
+565U14*Put_Line 39|103s28
+X 36 interfac.ads
+38K9*Interfaces 233e15 39|2w6 54r36 55r36 56r12
+81M9*Unsigned_32 39|54r47 55r47 56r23
+X 38 orbit_replay.ads
+9F9 Real 10r49 11r45 12r49 13r51 39|7r29 12r21 54r23 63r40
+10K17 Ty[48|5] 11r51 13r57
+11K17 J[45|9] 39|14r23 21r40 66r38 67r34 69r34 70r34 71r34
+12K17 K[46|6] 39|16r23 73r34 74r34 75r34 76r34 77r34 78r34 79r34
+13K17 M[47|10] 39|18r23 31r42 42r37 80r40 81r35 82r34 83r34 84r34 86r32 88r38
+14k9*Orbit_Replay 9z9 10z17 11z17 12z17 13z17 19l5 19e17 39|5b14 136l5 136t17
+15V13*Run_All{natural} 15>22 15>30 15>40 39|92b13 134l8 134t15
+15a22 Values{string} 39|92b22 114r11 115r11 119r11 120r11 121r11 122r11 123r11
+. 126r11 127r11 128r11 129r11
+15a30 Data_Dir{string} 39|92b30 110r36 111r36 112r36
+15a40 Suffix{string} 39|92b40 110r62 111r66 112r59
+X 39 orbit_replay.adb
+7K12 R[40|14] 12r34 14r40 16r40 18r40 21r63 32r14 43r14 60r26 60r56 99r26
+. 99r38
+9i4 Which{positive} 65r12 97m10
+12V13 Ok{40|18R9[7]} 12>17 15s20 17s20 19s20 26s42 27s45 28s20 37s37 38s40
+. 39s20 48s37 49s40 50s40 51s20
+12*17 V{38|9F9} 12r69
+14V13 Conv{40|18R9[7]} 14>19 67s28 69s28 70s28 71s28
+14r19 X{45|11R9[38|11]} 15r10 15r24 15r59
+16V13 Conv{40|18R9[7]} 16>19 73s28 74s28 75s28 76s28 77s28 78s28 79s28
+16r19 X{46|8R9[38|12]} 17r10 17r24 17r59
+18V13 Conv{40|18R9[7]} 18>19 82s28 83s28 84s28 88s32
+18r19 X{47|12R9[38|13]} 19r10 19r24 19r59
+21V13 Rates{40|18R9[7]} 21b13 21>20 21>36 29l8 29t13 66s28
+21a20 Field{string} 26r18 27r21
+21r36 X{45|18R9[38|11]} 23r14 24r38 26r46 27r49 28r24
+31V13 Hohmann{40|18R9[7]} 31b13 31>22 31>38 40l8 40t15 80s28 86s20
+31a22 Field{string} 37r18 38r21
+31r38 X{47|19R9[38|13]} 34r14 35r38 37r41 38r44 39r24
+42V13 Bi{40|18R9[7]} 42b13 42>17 42>33 52l8 52t10 81s28
+42a17 Field{string} 48r18 49r21 50r21
+42r33 X{47|26R9[38|13]} 45r14 46r38 48r41 49r44 50r44 51r24
+54V13 Revs{36|81M9} 54>19 87s30
+54*19 X{38|9F9} 55r10 56r36
+59V13 Call{40|18R9[7]} 59b13 60>7 60>10 60>22 90l8 90t12 99r57
+60a7 O{string} 62r28
+60a10 F{string} 66r35 80r37 81r32 86r29
+60r22 A{8|91R9[40|16[39|7]]} 63r49
+63V16 P{38|9F9} 63>19 66s50 66s57 66s64 66s71 66s78 66s85 68s37 68s44 68s51
+. 68s58 68s65 68s72 69s50 69s57 69s64 69s71 69s78 69s85 70s52 70s59 70s66
+. 70s73 70s80 70s87 72s37 72s44 72s51 72s58 72s65 72s72 73s57 73s64 74s58
+. 74s65 75s62 76s62 77s52 77s59 78s52 78s59 78s66 78s73 78s80 79s50 79s57
+. 79s64 79s71 79s78 80s51 80s58 80s65 81s49 81s56 81s63 81s70 82s50 82s57
+. 83s59 83s66 83s73 84s55 84s62 84s69 87s16 87s23 87s36 87s44 88s64 88s71
+. 88s78
+63i19 I{positive} 63r60
+93i7 Total{natural} 101m13 101r22 133r14
+95U17 Go 95b17 95>21 95>27 95>42 108l11 108t13 114s7 115s7 116s7 117s7 118s7
+. 119s7 120s7 121s7 122s7 123s7 124s7 125s7 126s7 127s7 128s7 129s7 130s7
+. 131s7 132s7
+95a21 File{string} 99r45
+95a27 Name{string} 99r51 104r19
+95i42 N{positive} 97r19
+99r13 Z{40|28R9[7]} 101r30 102r16 104r47 105r21
+110a7 Periods{string} 116r11 117r11 118r11
+111a7 Flight{string} 124r11 125r11
+112a7 Phase{string} 130r11 131r11 132r11
+X 40 replay.ads
+14k9*Replay 39|3w6 7r21 40|38e11
+16K12 Real_Vectors[8|74] 39|60r28[7]
+18R9 Outcome 39|12r36[7] 14r42[7] 16r42[7] 18r42[7] 21r65[7] 32r16[7] 43r16[7]
+. 60r58[7]
+18b18 Ok{boolean} 39|12m48[7] 15m39[7] 17m39[7] 19m39[7] 24m18[7] 35m18[7]
+. 46m18[7]
+20*24 Value{38|9F9} 39|12m60[7]
+21r24 Err{42|24R9} 39|15m52[7] 17m52[7] 19m52[7] 24m31[7] 35m31[7] 46m31[7]
+28R9 Report 39|99r28[7]
+30i7 Failures{natural} 39|101r32[7] 102r18[7] 104r49[7]
+31a7 First_Failure{string} 39|105r23[7]
+34V13 Run{28R9[39|7]} 39|99s40[7]
+X 42 ricemath_orbit.ads
+3K9*Ricemath_Orbit 38|3r6 4r6 5r6 6r6 10r27 11r26 12r26 13r26 42|44e19
+X 45 ricemath_orbit-j2.ads
+9k24*J2 38|3w21 11r41 45|53e22
+11R9 Result 39|14r25[38|11]
+11b17 Ok{boolean} 39|15r12[38|11]
+13*24 Value{38|9F9} 39|15r26[38|11]
+14r24 Err{42|24R9} 39|15r61[38|11]
+18R9 Rates_Result 39|21r42[38|11]
+18b23 Ok{boolean} 39|23r16[38|11]
+20r24 Rates{48|35R9[38|10]} 39|26r48[38|11] 27r51[38|11] 28r26[38|11]
+21r24 Err{42|24R9} 39|24r40[38|11]
+25V13 J2_Rates{18R9[38|11]} 39|66s40[38|11]
+33V13 Sun_Synchronous_Inclination{11R9[38|11]} 39|67s36[38|11]
+39V13 Nodal_Period{11R9[38|11]} 39|69s36[38|11]
+43V13 Apsidal_Period{11R9[38|11]} 39|70s36[38|11]
+47V13 Sun_Synchronous_Semi_Major_Axis{11R9[38|11]} 39|71s36[38|11]
+X 46 ricemath_orbit-kepler.ads
+6k24*Kepler 38|4w21 12r41 46|58e26
+8R9 Result 39|16r25[38|12]
+8b17 Ok{boolean} 39|17r12[38|12]
+10*24 Value{38|9F9} 39|17r26[38|12]
+11r24 Err{42|24R9} 39|17r61[38|12]
+24V13 Eccentric_From_Mean{8R9[38|12]} 39|73s36[38|12]
+29V13 Hyperbolic_From_Mean{8R9[38|12]} 39|74s36[38|12]
+34V13 True_From_Parabolic_Mean{8R9[38|12]} 39|75s36[38|12]
+38V13 Parabolic_Mean_From_True{8R9[38|12]} 39|76s36[38|12]
+42V13 True_From_Mean{8R9[38|12]} 39|77s36[38|12]
+47V13 Time_Of_Flight{8R9[38|12]} 39|78s36[38|12]
+53V13 True_At_Time{8R9[38|12]} 39|79s36[38|12]
+X 47 ricemath_orbit-maneuver.ads
+10k24*Maneuver 38|5w21 13r41 47|71e28
+12R9 Result 39|18r25[38|13]
+12b17 Ok{boolean} 39|19r12[38|13]
+14*24 Value{38|9F9} 39|19r26[38|13]
+15r24 Err{42|24R9} 39|19r61[38|13]
+19R9 Hohmann_Result 39|31r44[38|13]
+19b25 Ok{boolean} 39|34r16[38|13]
+21r24 Transfer{48|27R9[38|10]} 39|37r43[38|13] 38r46[38|13] 39r26[38|13]
+22r24 Err{42|24R9} 39|35r40[38|13]
+26R9 Bi_Elliptic_Result 39|42r39[38|13]
+26b29 Ok{boolean} 39|45r16[38|13]
+28r24 Transfer{48|31R9[38|10]} 39|48r43[38|13] 49r46[38|13] 50r46[38|13]
+. 51r26[38|13]
+29r24 Err{42|24R9} 39|46r40[38|13]
+33V13 Hohmann{19R9[38|13]} 39|80s42[38|13]
+40V13 Bielliptic{26R9[38|13]} 39|81s37[38|13]
+45V13 Plane_Change{12R9[38|13]} 39|82s36[38|13]
+49V13 Combined_Plane_Change{12R9[38|13]} 39|83s36[38|13]
+53V13 Departure_Delta_V{12R9[38|13]} 39|84s36[38|13]
+58V13 Phasing{19R9[38|13]} 39|86s34[38|13]
+66V13 Rendezvous_Phase_Angle{12R9[38|13]} 39|88s40[38|13]
+X 48 ricemath_orbit-types.ads
+5k24*Types 38|6w21 10r42 48|39e25
+27R9 Hohmann
+28*7 Dv1{38|9F9} 39|37r52[38|10]
+28*12 Dv2{38|9F9} 39|38r55[38|10]
+28*17 Tof{38|9F9} 39|39r35[38|10]
+31R9 Bi_Elliptic
+32*7 Dv1{38|9F9} 39|48r52[38|10]
+32*12 Dv2{38|9F9} 39|49r55[38|10]
+32*17 Dv3{38|9F9} 39|50r55[38|10]
+32*22 Tof{38|9F9} 39|51r35[38|10]
+35R9 J2_Rates
+36*7 Raan_Dot{38|9F9} 39|26r54[38|10]
+36*17 Argp_Dot{38|9F9} 39|27r57[38|10]
+36*27 Mean_Anomaly_Dot{38|9F9} 39|28r32[38|10]
+

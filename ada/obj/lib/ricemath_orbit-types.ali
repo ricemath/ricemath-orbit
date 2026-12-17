@@ -1,0 +1,84 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_orbit.types%s  ricemath_orbit-types.ads  ce9936bf NE OO PK GE
+W ricemath_orbit%s	ricemath_orbit.adb	ricemath_orbit.ali
+
+D ricemath_orbit.ads	20261215070117 0f4d6ba2 ricemath_orbit%s
+D ricemath_orbit-types.ads  20261215070117 c1d45d1d ricemath_orbit.types%s
+D system.ads		20250523110204 14286b0f system%s
+G a e
+X 1 ricemath_orbit.ads
+3K9*Ricemath_Orbit 44e19 2|5r9 39r5
+X 2 ricemath_orbit-types.ads
+4F9 Real 7r37 14r33 18r26 28r23 32r28 36r46
+5k24*Types 1|3k9 2|4z9 39l20 39e25
+7A9*Vector(4F9)<integer> 10r14 24r16
+9R9*State 11e14
+10a7 R{7A9}
+10a10 V{7A9}
+13R9*Classical 15e14
+14*7 P{4F9}
+14*10 E{4F9}
+14*13 I{4F9}
+14*16 Raan{4F9}
+14*22 Argp{4F9}
+14*28 Nu{4F9}
+17R9*Equinoctial 19e14
+18*7 P{4F9}
+18*10 F{4F9}
+18*13 G{4F9}
+18*16 H{4F9}
+18*19 K{4F9}
+18*22 L{4F9}
+21E9*Direction 21e44
+21n23*Prograde{21E9}
+21n33*Retrograde{21E9}
+23R9*Lambert 25e14
+24a7 V1{7A9}
+24a11 V2{7A9}
+27R9*Hohmann 29e14
+28*7 Dv1{4F9}
+28*12 Dv2{4F9}
+28*17 Tof{4F9}
+31R9*Bi_Elliptic 33e14
+32*7 Dv1{4F9}
+32*12 Dv2{4F9}
+32*17 Dv3{4F9}
+32*22 Tof{4F9}
+35R9*J2_Rates 37e14
+36*7 Raan_Dot{4F9}
+36*17 Argp_Dot{4F9}
+36*27 Mean_Anomaly_Dot{4F9}
+
