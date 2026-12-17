@@ -16,7 +16,7 @@ typedef XLOPER12 *(__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
 static unsigned registrations;
 static unsigned failures;
-#include "replay.c" // NOLINT(bugprone-suspicious-include): replay.c is one translation unit with the harness to share its tables
+#include "replay.h"
 static const char *const names[] = {
 #define UDF(name, id, shape, help, args, ...) #name,
 #include "udf_list.h"
@@ -28,7 +28,7 @@ static const char *const ids[] = {
 #include "udf_list.h"
 #undef UDF
 };
-#include "docs.c" // NOLINT(bugprone-suspicious-include): docs.c shares the harness registration ids and Windows ABI
+#include "docs.h"
 static void check(int condition) {
     if (condition == 0) { ++failures; }
 }
