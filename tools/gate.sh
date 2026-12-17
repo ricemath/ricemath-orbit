@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -42,7 +42,7 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl \
   perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine \
-  x86_64-w64-mingw32-gcc eslint prettier; do
+  x86_64-w64-mingw32-gcc eslint prettier R Rscript; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -50,6 +50,7 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is not installed"
@@ -517,6 +518,20 @@ RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBI
 
 step "Perl: standalone CPAN tarball smoke test"
 RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" prove -I perl/lib perl/t/21-dist.t
+
+step "R: generated files match the C header (r/)"
+python3 -I r/data-raw/gen_wrappers.py --check
+
+step "R: install the package and run testthat (r/)"
+cargo build --offline --locked $J --release -p ricemath-orbit-capi
+mkdir -p target/r target/r-lib
+cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/r/fixture_results.tsv
+r_build=$(mktemp -d "$PWD/target/r/build.XXXXXX")
+cp -R r/. "$r_build/"
+cp capi/include/ricemath_orbit.h "$r_build/src/"
+RICEMATH_ORBIT_LIBDIR="$PWD/target/release" R CMD INSTALL --no-test-load --library="$PWD/target/r-lib" "$r_build"
+R_LIBS="$PWD/target/r-lib" RICEMATH_ORBIT_RESULTS="$PWD/target/r/fixture_results.tsv" \
+  Rscript -e 'library(testthat); r <- as.data.frame(test_dir("r/tests/testthat", package = "ricemathorbit", load_package = "installed", reporter = "summary", stop_on_failure = FALSE)); if (sum(r$failed) > 0 || any(r$error)) quit(status = 1); if (sum(r$passed) < 100) quit(status = 1)'
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

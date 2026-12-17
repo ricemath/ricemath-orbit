@@ -11,7 +11,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Rust", "README.md"), ("Go", "go/README.md"),
         ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
@@ -143,7 +143,7 @@ def check(root: pathlib.Path) -> list[str]:
     headings = {h for h, _ in sections(text)}
     errors.extend(f"docs/pages/functions.md: missing Rust header: {n}" for n in names - headings)
     paths = [root / p for p in
-             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:
         if path.exists() and path != reference:
