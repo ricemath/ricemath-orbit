@@ -13,7 +13,7 @@ const tools = [
   "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "node", "octave", "perl", "perlcritic", "perltidy", "prove",
   "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
-  "x86_64-w64-mingw32-gcc", "eslint", "prettier",
+  "x86_64-w64-mingw32-gcc", "eslint", "prettier", "R", "Rscript",
 ];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
@@ -467,7 +467,7 @@ const providers = {
   mkoctfile: "octave-dev", octave: "octave", perlcritic: "libperl-critic-perl", perltidy: "perltidy",
   wine: "wine", "FFI::Platypus": "libffi-platypus-perl", "Test2::V0": "libtest2-suite-perl",
   mh_lint: "miss_hit", mh_metric: "miss_hit", mh_style: "miss_hit",
-  tsc: "typescript", "golangci-lint": "golangci-lint",
+  tsc: "typescript", "golangci-lint": "golangci-lint", R: "r-base", Rscript: "r-base",
 };
 
 function checkCoverage(output, workflow) {

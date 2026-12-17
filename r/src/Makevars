@@ -1,0 +1,3 @@
+# The gate builds the C library and sets RICEMATH_ORBIT_LIBDIR to the folder of
+# libricemath_orbit_capi.a. The gate copies the header of capi/include to this folder.
+PKG_LIBS = $(RICEMATH_ORBIT_LIBDIR)/libricemath_orbit_capi.a -ldl -lpthread -lm
