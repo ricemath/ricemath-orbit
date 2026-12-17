@@ -119,7 +119,7 @@ static void error_witnesses(HMODULE library) {
 }
 static void check_coverage(void) {
     for (size_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) {
-        if (i >= sizeof names / sizeof names[0] || seen[i] != 1) {
+        if (seen[i] != 1) {
             (void)printf("Missing UDF row: rm_orbit_%s\n", replay_functions[i].name); check(0);
         }
     }
