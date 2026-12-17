@@ -168,10 +168,10 @@ def r_code(entry: dict, structs: dict) -> str:
     for suffix, flag in (("", "FALSE"), ("_f32", "TRUE")):
         full = entry["name"] + suffix
         text.extend((f"{full} <- function({', '.join(names)}) {{",
-                     f'  .rmo_run("{entry["name"]}", {flag}, list('))
-        text.append("    " + ",\n    ".join(pieces) + "),")
-        text.append(f"    {out_text})")
-        text.append("}\n")
+                     f'  .rmo_run("{entry["name"]}", {flag}, list(',
+                     "    " + ",\n    ".join(pieces) + "),",
+                     f"    {out_text})",
+                     "}\n"))
     return "\n".join(text)
 
 
