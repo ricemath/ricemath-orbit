@@ -2036,3 +2036,24 @@ all doctests ran in 0.72s; merged doctests compilation took 0.71s
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/orbit	3.866s
+ok  	ricemath.com/orbit/cgo	1.372s
+?   	ricemath.com/orbit/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/orbit	0.005s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/orbit/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkUniversalAnomalyGo-88      	       1	     31519 ns/op
+BenchmarkUniversalAnomalyCgo-88     	       1	     38534 ns/op
+BenchmarkTrueFromEccentricGo-88     	       1	      1409 ns/op
+BenchmarkTrueFromEccentricCgo-88    	       1	     13420 ns/op
+PASS
+ok  	ricemath.com/orbit/cgo	0.019s
+?   	ricemath.com/orbit/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
