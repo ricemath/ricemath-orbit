@@ -64,6 +64,8 @@ my @functions = (
     [ 'dot',                             'Vector Vector',           's',           [] ],
     [ 'cross',                           'Vector Vector',           'Vector',      [] ],
     [ 'norm',                            'Vector',                  's',           [] ],
+    [ 'lambert_izzo',                    'Vector Vector s s s',     'Lambert',     [8] ],
+    [ 'lambert_izzo_multi',              'Vector Vector s s s s s', 'Lambert',     [ 8, 9, 10 ] ],
 );
 my %table  = map { $_->[0] => $_ } @functions;
 my %shapes = (
@@ -126,7 +128,6 @@ sub read_replay {
 ## no critic (InputOutput::RequireBriefOpen) -- Parse the reference stream before closing its handle.
     open my $input, '<', $path or croak "Cannot open $path: $!";
     my ( @rows, %cases, $end );
-    my $skipped = 0;
     while ( my $line = <$input> ) {
         chomp $line;
         croak 'END must be last' if defined $end;
@@ -135,18 +136,13 @@ sub read_replay {
             next;
         }
 
-        # The Izzo functions (numbers past the Perl table) are not in Perl: docs/perl.md.
-        if ( $line =~ /\AR\t[^\t]*\t([0-9]+)\t/xms && $1 >= @functions ) {
-            $skipped++;
-            next;
-        }
         my $row = decode_line($line);
         croak 'Duplicate fixture case' if $cases{ $row->{case} }++;
         push @rows, $row;
     }
     close $input or croak "Cannot close $path: $!";
     croak 'One final END <count> is required' if !defined $end;
-    return ( \@rows, $end - $skipped );
+    return ( \@rows, $end );
 }
 
 sub take_argument {

@@ -388,6 +388,22 @@ fn call_4(name: &str, a: &[V]) -> Option<V> {
             num(6) != 0.0,
         )
         .map(lambert_v)),
+        "lambert_izzo" => {
+            un(
+                ro::lambert_izzo::lambert_izzo(vec3(0), vec3(1), num(2), num(3), direction(&a[4]))
+                    .map(lambert_v),
+            )
+        }
+        "lambert_izzo_multi" => un(ro::lambert_izzo::lambert_izzo_multi(
+            vec3(0),
+            vec3(1),
+            num(2),
+            num(3),
+            direction(&a[4]),
+            to_u32(num(5)),
+            num(6) != 0.0,
+        )
+        .map(lambert_v)),
         "lambert_min_energy" => {
             un(
                 ro::lambert::lambert_min_energy(vec3(0), vec3(1), num(2), direction(&a[3]))
