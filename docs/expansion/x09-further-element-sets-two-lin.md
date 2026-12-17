@@ -2,6 +2,8 @@
 
 Status at the head of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-RS: **nothing built in this run.**
 
+C ABI (`capi/`) and wasm/TypeScript part of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-C: **nothing built, so nothing exported.**
+
 ## Search of src/
 
 A search of `src/` for `tle`, `two-line`, `two_line`, `spacetrack`, `brouwer`, `kozai`, `mean_element`
