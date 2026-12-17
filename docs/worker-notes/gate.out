@@ -2252,4 +2252,26 @@ All checks passed!
 ........................................................................ [ 98%]
 ........................................................................ [ 99%]
 ........................................................................ [ 99%]
-....
+.......................                                                  [100%]
+11327 passed, 2 skipped in 19.15s
+
+== Python: maturin wheel (pyo3 module + ctypes layer), install and replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathorbit-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136859-924a1d6c309c47799ae072123f96e7f5/demand-bb538b4e2bed41dfb47467bec05c4106-20261217-011251/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 10.40s
+📦 Including files matching "pyrmathorbit/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathorbit-0.1.1-cp311-abi3-linux_x86_64.whl
+wheel target/wheels/pyrmathorbit-0.1.1-cp311-abi3-linux_x86_64.whl: 16 files, pyo3 module pyrmathorbit/_native_pyo3.abi3.so, C library in pyrmathorbit/_lib/
+pyrmathorbit from /home/kevin/.cache/skybuild-keeper-runs/run-136859-924a1d6c309c47799ae072123f96e7f5/demand-bb538b4e2bed41dfb47467bec05c4106-20261217-011251/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathorbit/__init__.py module in use pyrmathorbit._native_pyo3 /home/kevin/.cache/skybuild-keeper-runs/run-136859-924a1d6c309c47799ae072123f96e7f5/demand-bb538b4e2bed41dfb47467bec05c4106-20261217-011251/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathorbit/_native_pyo3.abi3.so
+.............                                                            [100%]
+13 passed in 0.88s
+
+== Python: pyo3 module pyrmathorbit._native_pyo3 (python/pyo3): fmt, clippy, build, tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
