@@ -362,6 +362,12 @@ export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
+# Home cache directories can exist and still refuse new files. The Go tools
+# write their caches inside this tree, which the gate can always create.
+mkdir -p target/go-build-cache target/staticcheck-cache target/golangci-lint-cache
+export GOCACHE="$PWD/target/go-build-cache"
+export STATICCHECK_CACHE="$PWD/target/staticcheck-cache"
+export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint-cache"
 test ! -e go/go.sum
 ( ! grep -q '^require' go/go.mod )
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)
