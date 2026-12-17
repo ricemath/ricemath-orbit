@@ -7,7 +7,8 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_orbit::{
     Classical, Direction, Equinoctial, Error, Float, Lambert, State as OrbitState, anomaly,
-    classical, equinoctial, j2, kepler, lambert, maneuver, propagate, stumpff, vector,
+    classical, equinoctial, j2, kepler, lambert, lambert_izzo, maneuver, propagate, stumpff,
+    vector,
 };
 use ricemath_orbit_capi::{Fault as CFault, RmOrbitErrorDetail, fault_of};
 
@@ -18,7 +19,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// The function names; the index is the function number.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 55] = [
+pub const FUNCTION_NAMES: [&CStr; 57] = [
     // C export order of `capi/src/lib.rs`.
     c"true_from_eccentric", c"eccentric_from_true", c"mean_from_eccentric",
     c"true_from_hyperbolic", c"hyperbolic_from_true", c"mean_from_hyperbolic",
@@ -36,6 +37,8 @@ pub const FUNCTION_NAMES: [&CStr; 55] = [
     c"lambert_multi", c"lambert_min_energy", c"lambert_parabolic_time", c"departure_delta_v",
     c"phasing", c"rendezvous_phase_angle", c"propagate_j2_secular", c"add", c"sub", c"scale",
     c"dot", c"cross", c"norm",
+    // Izzo Lambert, in module `lambert_izzo`.
+    c"lambert_izzo", c"lambert_izzo_multi",
 ];
 
 /// A failed call.
@@ -351,7 +354,7 @@ fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) ->
             emit_record(out, propagate(state_record([a,b,c,d,e,f]),dt,mu), &REC_STATE, &["dt","mu"], state_fields)
         }
         25 => run!(inputs,out,propagate::universal_anomaly,[r0,rv0,alpha,dt,mu],one),
-        27 | 42..=44 => call_lambert::<T>(function,inputs,out),
+        27 | 42..=44 | 55..=56 => call_lambert::<T>(function,inputs,out),
         30 => run!(inputs,out,classical::flight_path_angle,[e,nu],one),
         31 => run!(inputs,out,classical::radius_at_true,[p,e,nu],one),
         32 => run!(inputs,out,classical::speed_at_true,[p,e,nu,mu],one),
@@ -430,7 +433,7 @@ fn call_lambert<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
             emit(out,lambert::lambert_parabolic_time([a,b,c],[d,e,f],mu,dir),names,|v| [v])
         };
     }
-    let (base, revs, right) = if function == 42 {
+    let (base, revs, right) = if function == 42 || function == 56 {
         let [a,b,c,d,e,f,tof,mu,dir,revs,right] = exact::<11>(args)?;
         ([a,b,c,d,e,f,tof,mu,dir],whole(revs)?,flag(right)?)
     } else { (exact::<9>(args)?,0,false) };
@@ -438,7 +441,11 @@ fn call_lambert<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
     let [a,b,c,d,e,f,tof,mu] = [a,b,c,d,e,f,tof,mu].map(T::arg);
     let names = &["r1","r2","tof","mu","direction","revs","right_branch"];
     let dir = direction(dir,names)?;
-    let result = if function == 42 {
+    let result = if function == 56 {
+        lambert_izzo::lambert_izzo_multi([a,b,c],[d,e,f],tof,mu,dir,revs,right)
+    } else if function == 55 {
+        lambert_izzo::lambert_izzo([a,b,c],[d,e,f],tof,mu,dir)
+    } else if function == 42 {
         lambert::lambert_multi([a,b,c],[d,e,f],tof,mu,dir,revs,right)
     } else { lambert([a,b,c],[d,e,f],tof,mu,dir) };
     emit(out,result,names,velocities)
@@ -820,7 +827,7 @@ mod tests {
 
     #[rustfmt::skip]
     fn remaining_cases<T: Wide>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
-        use ricemath_orbit::{Classical, Direction, Equinoctial, State, classical, equinoctial, lambert, propagate, vector};
+        use ricemath_orbit::{Classical, Direction, Equinoctial, State, classical, equinoctial, lambert, lambert_izzo, propagate, vector};
         let x = T::arg;
         let c = Classical { p: x(1.3), e: x(0.2), i: x(0.4), raan: x(0.3), argp: x(0.6), nu: x(0.7) };
         let q = Equinoctial { p: x(1.3), f: x(0.1), g: x(0.2), h: x(0.3), k: x(0.4), l: x(0.7) };
@@ -867,6 +874,11 @@ mod tests {
             for right in [false,true] {
                 let branch = if right {1.0} else {0.0};
                 case!(42, tail(ab, &[10.0,1.0,flag,1.0,branch]), ls(lambert::lambert_multi(a,b,x(10.0),x(1.0),direction,1,right).unwrap()));
+            }
+            case!(55, tail(ab, &[2.0,1.0,flag]), ls(lambert_izzo::lambert_izzo(a,b,x(2.0),x(1.0),direction).unwrap()));
+            for right in [false,true] {
+                let branch = if right {1.0} else {0.0};
+                case!(56, tail(ab, &[10.0,1.0,flag,1.0,branch]), ls(lambert_izzo::lambert_izzo_multi(a,b,x(10.0),x(1.0),direction,1,right).unwrap()));
             }
             let (axis,time) = lambert::lambert_min_energy(a,b,x(1.0),direction).unwrap();
             case!(43, tail(ab, &[1.0,flag]), [axis,time]);
@@ -1011,10 +1023,10 @@ mod tests {
                 .filter(|l| l.starts_with("lambert_export!(") && l.contains("f64"))
                 .count();
         assert_eq!(exports, 43);
-        assert_eq!(exports + 12, FUNCTION_NAMES.len());
-        assert_eq!(rm_orbit_wasm_function_count(), 55);
-        assert_ne!(rm_orbit_wasm_function_name(54), 0);
-        assert_eq!(rm_orbit_wasm_function_name(55), 0);
+        assert_eq!(exports + 14, FUNCTION_NAMES.len());
+        assert_eq!(rm_orbit_wasm_function_count(), 57);
+        assert_ne!(rm_orbit_wasm_function_name(56), 0);
+        assert_eq!(rm_orbit_wasm_function_name(57), 0);
         assert_eq!(FUNCTION_NAMES[21].to_str().unwrap(), "hohmann");
     }
 }

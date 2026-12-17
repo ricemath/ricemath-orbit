@@ -17,6 +17,7 @@ function test_replay(mode)
     cells = vertcat(rows{:});
     assert(all(strcmp(cells(:, 1), 'R')), 'Expected R lines');
     numbers = str2double(cells(:, 3)) + 1;
+    total = size(cells, 1);
     assert(all(isfinite(numbers) & numbers == fix(numbers) & ...
                numbers >= 1 & numbers <= numel(names)), 'Unknown function number');
     assert(all(ismember(cells(:, 2), {'f64', 'f32'})), 'Unknown precision');
@@ -26,7 +27,7 @@ function test_replay(mode)
     end
     ending = regexp(lines{end}, '^END (\d+)$', 'tokens', 'once');
     assert(~isempty(ending), 'Missing or malformed END');
-    assert(size(cells, 1) == str2double(ending{1}), 'Row count differs from END');
+    assert(total == str2double(ending{1}), 'Row count differs from END');
     assert(numel(unique(cells(:, 4))) == size(cells, 1), 'Duplicate case');
     bound = ricemath_orbit_mex('functions');
     assert(isequal(sort([names, {'version'}]), sort(bound)), 'Bound function coverage');

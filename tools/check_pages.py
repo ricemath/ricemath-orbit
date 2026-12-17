@@ -11,7 +11,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Rust", "README.md"), ("Go", "go/README.md"),
         ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
@@ -24,6 +24,10 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
     )
+)
+ADA_LANGUAGES = LANGUAGES.replace(
+    f"[Ada (under construction)]({BASE}docs/pages/under-construction.md#ada)",
+    f"[Ada]({BASE}docs/ada.md)",
 )
 FOOTER = (
     "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -74,7 +78,7 @@ def public_names(root: pathlib.Path) -> set[str]:
 def page_faults(text: str, *, special: bool) -> list[str]:
     """Check shared links, footer, releases and the final technical section."""
     faults = []
-    if LANGUAGES not in text.splitlines():
+    if not any(line in text.splitlines() for line in (LANGUAGES, ADA_LANGUAGES)):
         faults.append("missing Languages line")
     if not text.rstrip().endswith(FOOTER):
         faults.append("missing exact footer")
@@ -139,7 +143,7 @@ def check(root: pathlib.Path) -> list[str]:
     headings = {h for h, _ in sections(text)}
     errors.extend(f"docs/pages/functions.md: missing Rust header: {n}" for n in names - headings)
     paths = [root / p for p in
-             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:
         if path.exists() and path != reference:
@@ -175,6 +179,8 @@ def self_test() -> int:
     for name in ("go/README.md", "docs/go.md"):
         page = good.replace(body, "Not in this language: NewRafterLength\n")
         assert not check_page(name, page, canonical, set(canonical))
+    assert not check_page("example.md", good.replace(LANGUAGES, ADA_LANGUAGES),
+                          canonical, set(canonical))
     ref = good.replace(body, body + "".join(f"**{f}:** value\n\n" for f in FIELDS[1:]))
     assert not check_page("functions.md", ref, canonical, set(canonical), reference=True)
     for field in FIELDS[1:]:

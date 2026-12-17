@@ -73,6 +73,8 @@ const table = [
   ["dot", "dot", "a:Vector b:Vector", ""],
   ["cross", "cross", "a:Vector b:Vector", "Vector"],
   ["norm", "norm", "a:Vector", ""],
+  ["lambertIzzo", "lambert_izzo", "r1:Vector r2:Vector tof mu direction", "Lambert"],
+  ["lambertIzzoMulti", "lambert_izzo_multi", "r1:Vector r2:Vector tof mu direction revs right_branch", "Lambert"],
 ];
 /** @type {Record<string, string>} */
 const shapes = { State: "r:Vector v:Vector", Classical: "p e i raan argp nu",

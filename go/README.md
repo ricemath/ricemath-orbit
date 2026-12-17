@@ -1,6 +1,6 @@
 # orbit, for Go
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you calculate how a satellite moves around a planet.
 It can tell you where the satellite will be after a given time.
@@ -125,6 +125,8 @@ error: invalid input eccentric_anomaly: must be finite
 - [TrueLongitudeFromMean](#truelongitudefrommean)
 - [NewLambert](#newlambert)
 - [LambertMulti](#lambertmulti)
+- [NewLambertIzzo](#newlambertizzo)
+- [LambertIzzoMulti](#lambertizzomulti)
 - [LambertMinEnergy](#lambertminenergy)
 - [LambertParabolicTime](#lambertparabolictime)
 - [NewHohmann](#newhohmann)
@@ -1671,6 +1673,100 @@ fmt.Printf("%+.10g\n", value)
 
 **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `NewLambert`.
 
+### NewLambertIzzo
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+**Call:** `func NewLambertIzzo[T Float](r1, r2 [3]T, tof, mu T, direction Direction) (Lambert[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[3]T` | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | `[3]T` | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `tof` | `T` | t | travel time in `t` | finite and greater than zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | `Direction` | 1 | `DirectionPrograde` or `DirectionRetrograde` | no physical unit. |
+
+**Result:** `Lambert[T]`. `Lambert.V1` and `Lambert.V2`, each a velocity vector in `L/t`.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `V1` | `[3]T` | L/t | Departure velocity |
+| `V2` | `[3]T` | L/t | Arrival velocity |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): The positions are collinear or a calculation is not finite. Use noncollinear endpoints.
+
+Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.NewLambertIzzo([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 3000.0, 398600.4418, orbit.DirectionPrograde)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{[+3.869512351 +6.15346646 +0] [-5.384283152 -3.100329044 +0]}
+```
+
+**Method:** Solves Izzo's time equation for its free variable by bisection, then forms the radial and transverse velocities.
+
+### LambertIzzoMulti
+
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+**Call:** `func LambertIzzoMulti[T Float](r1, r2 [3]T, tof, mu T, direction Direction, revs uint32, rightBranch bool) (Lambert[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[3]T` | L | starting position vector in `L` | three finite parts and a nonzero vector. |
+| `r2` | `[3]T` | L | ending position vector in `L` | three finite parts and a nonzero vector. |
+| `tof` | `T` | t | travel time in `t` | finite and greater than zero. |
+| `mu` | `T` | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero. |
+| `direction` | `Direction` | 1 | `DirectionPrograde` or `DirectionRetrograde` | no physical unit. |
+| `revs` | `uint32` | 1 | number of full revolutions | integer in `[0, 65535]`, dimensionless. |
+| `rightBranch` | `bool` | 1 | Boolean | `true` selects the larger free variable, which is the low universal-variable solution, so the flag is the opposite of `LambertMulti`; ignored when `revs = 0`. |
+
+**Result:** `Lambert[T]`. `Lambert.V1` and `Lambert.V2`, each a velocity vector in `L/t`.
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `V1` | `[3]T` | L/t | Departure velocity |
+| `V2` | `[3]T` | L/t | Arrival velocity |
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits, or `revs` is above 65535. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): The positions are collinear, the travel time is below the minimum, or a calculation is not finite. Use noncollinear endpoints or a longer travel time.
+
+Causes for this call: An input breaks the limits above, the positions are collinear and do not fix a plane, the travel time is below the minimum for `revs`, or a calculation is not finite.
+
+**Example:**
+
+```go
+value, err := orbit.LambertIzzoMulti([3]float64{7000, 0, 0}, [3]float64{0, 8000, 0}, 12000.0, 398600.4418, orbit.DirectionPrograde, 1, false)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", value)
+```
+
+```text
+{[+5.790535949 +5.410428175 +0] [-4.734124653 -5.114232427 +0]}
+```
+
+**Method:** Finds the minimum travel time by golden-section search, then bisects the selected side; zero revolutions uses `NewLambertIzzo`.
+
 ### LambertMinEnergy
 
 **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
@@ -2555,6 +2651,7 @@ Use `DirectionPrograde` for nonnegative z angular momentum or `DirectionRetrogra
 The Rust float helper methods are not public functions in this Go package. Use Go number operations and the standard `math` package where needed.
 
 Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
+
 
 ## Accuracy
 

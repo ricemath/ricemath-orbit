@@ -70,6 +70,7 @@ static const struct { const char *name; Invoke invoke; const char *signature; si
     {"propagate_j2_secular", invoke_S23, "QQBBBB$", 10, {.S23 = rm_orbit_propagate_j2_secular}}, {"add", invoke_S24, "QQQ$", 6, {.S24 = rm_orbit_add}}, {"sub", invoke_S24, "QQQ$", 6, {.S24 = rm_orbit_sub}},
     {"scale", invoke_S25, "QBQ$", 4, {.S25 = rm_orbit_scale}}, {"dot", invoke_S26, "QQQ$", 6, {.S26 = rm_orbit_dot}}, {"cross", invoke_S24, "QQQ$", 6, {.S24 = rm_orbit_cross}},
     {"norm", invoke_S27, "QQ$", 3, {.S27 = rm_orbit_norm}},
+    {"lambert_izzo", invoke_S15, "QQQBBB$", 9, {.S15 = rm_orbit_lambert_izzo}}, {"lambert_izzo_multi", invoke_S19, "QQQBBBBB$", 11, {.S19 = rm_orbit_lambert_izzo_multi}},
 };
 static int parse_bits(char *text, double values[16], size_t *count) {
     *count = 0;
@@ -103,7 +104,7 @@ static int same_result(const XLOPER12 *actual, int status, const double *want, s
     }
     return 1;
 }
-static int replay_line(HMODULE library, char *line, unsigned seen_valid[55], unsigned *skipped) {
+static int replay_line(HMODULE library, char *line, unsigned seen_valid[57], unsigned *skipped) {
     char *fields[8] = {0}; char *context = NULL; size_t count = 0;
     for (char *cell = strtok_s(line, "\t\r\n", &context); cell != NULL; cell = strtok_s(NULL, "\t\r\n", &context)) {
         if (count == 8) { return 0; } fields[count++] = cell;
@@ -112,7 +113,7 @@ static int replay_line(HMODULE library, char *line, unsigned seen_valid[55], uns
     if (strcmp(fields[1], "f32") == 0) { return 1; }
     if (strcmp(fields[1], "f64") != 0) { return 0; }
     char *end = NULL; const unsigned long id = strtoul(fields[2], &end, 10);
-    if (end == NULL || *end != '\0' || id >= 55) { return 0; }
+    if (end == NULL || *end != '\0' || id >= 57) { return 0; }
     char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_functions[id].name);
     FARPROC address = GetProcAddress(library, procedure);
     if (address == NULL) { ++*skipped; return 1; }
@@ -128,21 +129,24 @@ static int end_line(const char *line, unsigned *count) {
     char *end = NULL; errno = 0; const unsigned long long n = strtoull(line + 4, &end, 10);
     if (errno != 0 || n > UINT_MAX || end == line + 4 || (*end != '\n' && *end != '\r' && *end != '\0')) { return 0; }
     *count = (unsigned)n; return 1; }
-static unsigned missing_valid(const unsigned seen_valid[55]) {
-    unsigned missing = 0; for (size_t i = 0; i < 55; ++i) {
+static unsigned missing_valid(const unsigned seen_valid[57]) {
+    unsigned missing = 0; for (size_t i = 0; i < 57; ++i) {
         if (seen_valid[i] == 0) { (void)printf("XLL missing valid replay: rm_orbit_%s\n", replay_functions[i].name); ++missing; }
     }
     return missing; }
+static int replay_row(HMODULE library, char *line, unsigned *seen_valid, unsigned *skipped, unsigned *f64_rows) {
+    if (strncmp(line, "R\tf64\t", 6) == 0) { ++*f64_rows; }
+    return replay_line(library, line, seen_valid, skipped);
+}
 static int replay(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)puts("XLL replay: missing results file"); return 1; }
     char line[4096]; unsigned rows = 0; unsigned f64_rows = 0; unsigned skipped = 0; unsigned differences = 0;
-    unsigned seen_valid[55] = {0}; unsigned end_count = 0; int ended = 0;
+    unsigned seen_valid[57] = {0}; unsigned end_count = 0; int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { if (ended || !end_line(line, &end_count)) { ++differences; } ended = 1; continue; }
-        if (strncmp(line, "R\tf64\t", 6) == 0) { ++f64_rows; }
         char original[4096]; (void)snprintf(original, sizeof original, "%s", line);
-        if (ended || !replay_line(library, line, seen_valid, &skipped)) {
+        if (ended || !replay_row(library, line, seen_valid, &skipped, &f64_rows)) {
             if (differences < 10) { (void)printf("XLL replay difference: %s", original); } ++differences;
         }
         ++rows;

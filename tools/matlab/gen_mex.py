@@ -23,7 +23,7 @@ NAMES = [
     "mean_longitude_from_true", "eccentric_longitude_from_mean", "true_longitude_from_mean",
     "propagate_j2_secular", "add", "sub", "scale", "dot", "cross", "norm",
     "classical_to_delaunay", "delaunay_to_classical", "lambert_multi", "lambert_min_energy",
-    "lambert_parabolic_time", "lambert",
+    "lambert_parabolic_time", "lambert", "lambert_izzo", "lambert_izzo_multi",
 ]
 
 

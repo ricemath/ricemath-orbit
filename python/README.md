@@ -1,6 +1,6 @@
 # pyrmathorbit
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you calculate how a satellite moves around a planet.
 It can tell you where the satellite will be after a given time.
@@ -140,6 +140,8 @@ Words to know:
 | [`lambert_multi`](#lambert_multi) | Plan travel between two positions |
 | [`lambert_min_energy`](#lambert_min_energy) | Plan travel between two positions |
 | [`lambert_parabolic_time`](#lambert_parabolic_time) | Plan travel between two positions |
+| [`lambert_izzo`](#lambert_izzo) | Plan travel between two positions |
+| [`lambert_izzo_multi`](#lambert_izzo_multi) | Plan travel between two positions |
 | [`hohmann`](#hohmann) | Plan burns |
 | [`bielliptic`](#bielliptic) | Plan burns |
 | [`plane_change`](#plane_change) | Plan burns |
@@ -1345,6 +1347,85 @@ print(round(result, 6))
 
 - **Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
 - **Other form:** `lambert_parabolic_time_f32` is the same function; it rounds each input to `f32` first.
+
+### `lambert_izzo`
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+- **Call:** `def lambert_izzo(r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | sequence of 3 floats `(x, y, z)` | L | Starting position. | Finite; not the zero vector. |
+| `r2` | sequence of 3 floats `(x, y, z)` | L | Ending position. | Finite; not the zero vector. |
+| `tof` | float | t | Travel time. | Finite and greater than zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `direction` | int | none | Travel direction. | `Direction.PROGRADE` (0) or `Direction.RETROGRADE` (1). |
+
+- **Result:** A tuple of 6 floats `(v1x, v1y, v1z, v2x, v2y, v2z)`: the departure velocity `v1` and the arrival velocity `v2`, in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the positions are collinear and do not fix a plane, or a calculation is not finite. Change the inputs.
+  - `ValueError`: a vector does not have 3 numbers.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.lambert_izzo(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 2000.0, 398600.4418, orbit.Direction.PROGRADE
+)
+print([round(x, 6) for x in result])
+```
+
+```text
+[1.832591, 7.08756, 0.0, -6.201615, -0.946646, 0.0]
+```
+
+- **Method:** Izzo (2015): a root search on the Lancaster-Blanchard time equation.
+- **Other form:** `lambert_izzo_f32` is the same function; it rounds each input to `f32` first.
+
+### `lambert_izzo_multi`
+
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:** `def lambert_izzo_multi(r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int, revs: int, right_branch: int) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | sequence of 3 floats `(x, y, z)` | L | Starting position. | Finite; not the zero vector. |
+| `r2` | sequence of 3 floats `(x, y, z)` | L | Ending position. | Finite; not the zero vector. |
+| `tof` | float | t | Travel time. | Finite and greater than zero. |
+| `mu` | float | L^3/t^2 | Gravity strength of the central body. | Finite and greater than zero. |
+| `direction` | int | none | Travel direction. | `Direction.PROGRADE` (0) or `Direction.RETROGRADE` (1). |
+| `revs` | int | none | Number of full revolutions. | Whole number in `[0, 65535]`. |
+| `right_branch` | int | none | Choice of solution when `revs` > 0: 1 is the root with the larger `x`, 0 the other. This is the opposite of `lambert_multi`. | 0 or 1; not used when `revs` = 0. |
+
+- **Result:** A tuple of 6 floats `(v1x, v1y, v1z, v2x, v2y, v2z)`: the departure velocity `v1` and the arrival velocity `v2`, in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the positions are collinear, a calculation is not finite, or the travel time is below the minimum for `revs`. Change the inputs.
+  - `ValueError`: a vector does not have 3 numbers.
+  - `ValueError`: `revs` is outside the `uint32_t` range.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.lambert_izzo_multi(
+    (7000.0, 0.0, 0.0), (0.0, 8000.0, 0.0), 10000.0, 398600.4418, orbit.Direction.PROGRADE, 1, 1
+)
+print([round(x, 6) for x in result])
+```
+
+```text
+[-0.483931, 8.348341, 0.0, -7.304798, 1.527474, 0.0]
+```
+
+- **Method:** Finds the minimum travel time for `revs`, then bisects the selected side; zero revolutions uses `lambert_izzo`.
+- **Other form:** `lambert_izzo_multi_f32` is the same function; it rounds each input to `f32` first.
 
 ### `hohmann`
 

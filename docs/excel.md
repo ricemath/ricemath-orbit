@@ -1,6 +1,6 @@
 # ricemath-orbit, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you calculate how a satellite moves around a planet.
 It can tell you where the satellite will be after a given time.
@@ -11,7 +11,7 @@ Most calculations use gravity from one central body and ignore air resistance.
 Some calculations also estimate the slow effect of a planet's bulge.
 
 In Excel you type a formula such as `=ORBIT.HOHMANN(6678,42164,398600.4418)` in a cell.
-The library has 55 functions. Each one starts with `ORBIT.`. All of them use double precision.
+The library has 57 functions. Each one starts with `ORBIT.`. All of them use double precision.
 There are two ways to add the functions to Excel: the Office add-in and the XLL.
 The text below explains both. Nothing is published to a package registry; you build both from a checkout of the repository.
 
@@ -103,7 +103,7 @@ A formula that gives an error: an eccentricity below 0 is not valid.
 
 ## Functions
 
-Type `=ORBIT.<NAME>(...)` in a cell. All 55 functions use double precision (Rust `f64`).
+Type `=ORBIT.<NAME>(...)` in a cell. All 57 functions use double precision (Rust `f64`).
 Use the same length unit `L` and time unit `t` in all inputs: `mu` is in L³/t², a speed is in L/t, a rate is in radians per `t`.
 Angles are in radians. The library does not convert units.
 Scalar inputs must be finite numbers.
@@ -171,6 +171,8 @@ Index of the functions. Click a name to go to its section.
 | [`ORBIT.TRUE_LONGITUDE_FROM_MEAN`](#true_longitude_from_mean) | `f`: Finite dimensionless component; hypot(f, g) < 1; `g`: Finite dimensionless component; hypot(f, g) < 1; `mean_longitude`: Finite mean longitude in radians. | True longitude in [0, 2 pi) radians. | `true_longitude_from_mean` |
 | [`ORBIT.LAMBERT`](#lambert) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `lambert` |
 | [`ORBIT.LAMBERT_MULTI`](#lambert_multi) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde; `revs`: Dimensionless whole revolution count in [0, 4294967295]; `right_branch`: Dimensionless selector: 0 smaller root, 1 larger root; either for zero revolutions. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `lambert_multi` |
+| [`ORBIT.LAMBERT_IZZO`](#lambert_izzo) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `lambert_izzo` |
+| [`ORBIT.LAMBERT_IZZO_MULTI`](#lambert_izzo_multi) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `tof`: Finite positive flight time in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde; `revs`: Dimensionless whole revolution count in [0, 65535]; `right_branch`: Dimensionless selector: 0 smaller root, 1 larger root; the opposite flag of lambert_multi. | One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t. | `lambert_izzo_multi` |
 | [`ORBIT.LAMBERT_MIN_ENERGY`](#lambert_min_energy) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | One row: semi_major_axis in L, tof in t. | `lambert_min_energy` |
 | [`ORBIT.LAMBERT_PARABOLIC_TIME`](#lambert_parabolic_time) | `r1`: Three finite positions in L, row by row; nonzero; `r2`: Three finite positions in L, row by row; nonzero; `mu`: Finite positive gravitational parameter in L^3/t^2; `direction`: Dimensionless selector: 0 prograde, 1 retrograde. | Flight time in t. | `lambert_parabolic_time` |
 | [`ORBIT.UNIVERSAL_ANOMALY`](#universal_anomaly) | `r0`: Finite positive length in L; `rv0`: Finite position dot velocity in L^2/t; `alpha`: Finite reciprocal semi-major axis in 1/L; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | Universal anomaly in sqrt(L). | `universal_anomaly` |
@@ -1762,6 +1764,82 @@ B1:B3 = -14600, 2500, 7000
 
 - **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
 
+### `LAMBERT_IZZO`
+
+- **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+- **Call:** `=ORBIT.LAMBERT_IZZO(r1, r2, tof, mu, direction)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | range of 3 numbers (one column or one row) | L | starting position vector | three finite parts and a nonzero vector |
+| `r2` | range of 3 numbers (one column or one row) | L | ending position vector | three finite parts and a nonzero vector |
+| `tof` | number | t | travel time | finite and greater than zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `direction` | number | see meaning | `Direction::Prograde` or `Direction::Retrograde` | no physical unit |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+  - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. Use 0 or 1 for a selector.
+
+- **Example:**
+
+```excel
+=ORBIT.LAMBERT_IZZO(A1:A3,B1:B3,2000,398600.4418,0)
+A1:A3 = 7000, 0, 0
+B1:B3 = 0, 8000, 0
+```
+
+```text
+1.83259095985  7.08756024335  0  -6.20161521293  -0.946645929431  0
+```
+
+- **Method:** Izzo's root search on the Lancaster-Blanchard time equation.
+
+### `LAMBERT_IZZO_MULTI`
+
+- **In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+- **Call:** `=ORBIT.LAMBERT_IZZO_MULTI(r1, r2, tof, mu, direction, revs, right_branch)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | range of 3 numbers (one column or one row) | L | starting position vector | three finite parts and a nonzero vector |
+| `r2` | range of 3 numbers (one column or one row) | L | ending position vector | three finite parts and a nonzero vector |
+| `tof` | number | t | travel time | finite and greater than zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+| `direction` | number | see meaning | `Direction::Prograde` or `Direction::Retrograde` | no physical unit |
+| `revs` | number | none | number of full revolutions | integer in `[0, 65535]`, dimensionless |
+| `right_branch` | number | see meaning | Boolean | `1` selects the root with larger `x`, `0` the other; ignored when `revs = 0`. Larger `x` is the low universal-variable branch, so this flag is the opposite of `LAMBERT_MULTI` |
+
+- **Result:** row of 6 numbers (spills across 6 cells). One row: v1x, v1y, v1z, v2x, v2y, v2z in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite. It also fails if travel time is below the minimum. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+  - `#VALUE!`: a selector or count (`direction`, `revs`, `right_branch`) is not a whole number in its range. `revs` above 65535 is out of range. Use 0 or 1 for a selector.
+
+- **Example:**
+
+```excel
+=ORBIT.LAMBERT_IZZO_MULTI(A1:A3,B1:B3,10000,398600.4418,0,1,1)
+A1:A3 = 7000, 0, 0
+B1:B3 = 0, 8000, 0
+```
+
+```text
+-0.48393143916  8.34834079903  0  -7.30479819915  1.52747403904  0
+```
+
+- **Method:** Finds the minimum travel time for `revs`, then bisects the selected side; zero revolutions uses `lambert_izzo`.
+
 ### `LAMBERT_MIN_ENERGY`
 
 - **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
@@ -1952,12 +2030,12 @@ An error shows in the cell as an Excel error. Hover over the cell to read the me
 
 - Every function uses double precision (`f64`, 64-bit floating point). Excel numbers are already double precision.
 - There is no single-precision (`f32`) function in Excel.
-- `revs`, `direction` and `right_branch` are whole numbers in a cell. `direction` and `right_branch` are 0 or 1. `revs` is 0 or more (1 or more for `PHASING`) and at most 4294967295.
+- `revs`, `direction` and `right_branch` are whole numbers in a cell. `direction` and `right_branch` are 0 or 1. `revs` is 0 or more (1 or more for `PHASING`) and at most 4294967295. `LAMBERT_IZZO_MULTI` stops at 65535 revolutions.
 - Angles are in radians. A cell with degrees must be converted first, for example with `RADIANS`.
 
 ## Accuracy
 
-Each function returns the same bits as the Rust function. A test replays all 55 functions and compares them with the native results, including errors and spill shapes.
+Each function returns the same bits as the Rust function. A test replays all 57 functions and compares them with the native results, including errors and spill shapes.
 The [validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json) covers 28 functions of the Rust crate for `f64` and `f32`.
 It has 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
 The reference values come from mpmath at 60 digits.
@@ -1967,7 +2045,7 @@ The largest error divided by `eps * scale` is 49.92 for `f64`. Each row has its 
 
 Excel has no release in a package registry. These notes list what an Excel user can see. The newest is first.
 
-- **Unreleased:** the Office add-in and the XLL give 55 functions with the names `ORBIT.<NAME>`. You build them from a checkout of the repository.
+- **Unreleased:** the Office add-in and the XLL give 57 functions with the names `ORBIT.<NAME>`. You build them from a checkout of the repository. The two added names are `ORBIT.LAMBERT_IZZO` and `ORBIT.LAMBERT_IZZO_MULTI`.
 - **Unreleased:** read the [plain-language function guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/functions.md) for input units, limits, results and error causes.
 - The Rust (0.1.0 and 0.1.1, 2026-12-08), Python (0.1.1, 2026-12-11) and JavaScript (0.1.1, 2026-12-10) releases do not change the Excel files.
 
@@ -1995,7 +2073,7 @@ Do not edit it by hand. It supplies names, argument descriptions and result shap
 Calculations call f64 members of [the wasm wrapper](https://github.com/ricemath/ricemath-orbit/blob/main/docs/wasm.md). The Excel
 boundary reshapes ranges; the wrapper preserves Rust result bits. The core uses
 `libm` and allocates nothing; the boundaries use their own storage. Node replay checks
-all 55 functions against native results, plus errors and spill shapes. Runtime
+all 57 functions against native results, plus errors and spill shapes. Runtime
 dependencies are Office.js and the local wrapper/module assets.
 
 ### Lint and tests

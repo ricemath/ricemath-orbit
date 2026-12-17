@@ -16,7 +16,8 @@ setEngine(orbit);
 function requireBindings(candidate: Record<string, Binding | undefined>): void {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   const tags = [...source.matchAll(/@customfunction ([A-Z_0-9]+)/g)].map((match) => match[1]);
-  for (const member of Object.keys(orbit.f64).filter((name) => name !== "call")) {
+  const members = Object.keys(orbit.f64).filter((name) => name !== "call");
+  for (const member of members) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.equal(typeof candidate[name], "function", `missing custom function for ${member}`);
     assert.equal(tags.filter((id) => id === name.toUpperCase()).length, 1, member);
@@ -171,7 +172,8 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
     if (name.startsWith("lambert")) {
       const [direction, revs, branch] = (variant.split("/")[0] ?? "").split(":");
       values.push(direction === "retrograde" ? 1 : 0);
-      if (name === "lambert_multi") values.push(Number(revs), branch === "right" ? 1 : 0);
+      if (name === "lambert_multi" || name === "lambert_izzo_multi")
+        values.push(Number(revs), branch === "right" ? 1 : 0);
     }
     const fn = bindings[name];
     assert.ok(fn);

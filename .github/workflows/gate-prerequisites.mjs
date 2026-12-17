@@ -13,7 +13,7 @@ const tools = [
   "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "node", "octave", "perl", "perlcritic", "perltidy", "prove",
   "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
-  "x86_64-w64-mingw32-gcc", "eslint", "prettier",
+  "x86_64-w64-mingw32-gcc", "eslint", "prettier", "R", "Rscript",
 ];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
@@ -325,20 +325,19 @@ test("crates.io package: a failing cargo fails", (t) => {
   assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
 });
 
-test("release workflow publishes with the organization token from a version tag only", () => {
-  const workflow = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
-  assert.doesNotMatch(workflow, /never run/);
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
-  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
   const check = workflow.slice(workflow.indexOf("\n  check:\n"), workflow.indexOf("\n  publish-crate:\n"));
-  const publish = workflow.slice(workflow.indexOf("\n  publish-crate:\n"));
+  const publish = workflow.slice(workflow.indexOf("\n  publish-crate:\n") + 1)
+    .split(/\n  (?=[\w-]+:)/)[0];
   assert.ok(check.length > 0 && publish.length > 0);
   assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n    env:$/m);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
   for (const line of workflow.split("\n").filter((text) => /^\s*(-\s*)?uses:/.test(text))) {
     assert.match(line, /uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\S+$/, line);
   }
@@ -359,9 +358,29 @@ test("release workflow publishes with the organization token from a version tag 
   assert.match(publish, /curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-orbit/);
   assert.match(publish, /found=true/);
   assert.match(publish, /found=false/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.match(publish, /^      - if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n/m);
+}
+
+// Given the release workflow, when checked, then only the conditional publish step uses the token.
+test("release workflow publishes with the organization token from a version tag only", () => {
+  checkReleaseWorkflow(readFileSync(join(root, ".github/workflows/release.yml"), "utf8"));
 });
+
+// Given a misplaced token, when the same check runs, then it rejects the workflow.
+for (const location of ["job", "second step"]) {
+  test(`release workflow rejects token at ${location} level`, () => {
+    const workflow = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+    const tokenEnv = "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+    assert.ok(workflow.includes(tokenEnv));
+    const withoutToken = workflow.replace(tokenEnv, "");
+    const changed = location === "job" ? withoutToken.replace(
+      /(    environment: crates-io\n[\s\S]*?    env:\n)/,
+      "$1      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
+    ) : `${withoutToken}      - run: echo misplaced-token\n${tokenEnv}`;
+    assert.throws(() => checkReleaseWorkflow(changed), /CARGO_REGISTRY_TOKEN/);
+  });
+}
+
 
 test("release workflow runs provisioning, prerequisite tests and the gate in order", () => {
   const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
@@ -451,7 +470,7 @@ const providers = {
   mkoctfile: "octave-dev", octave: "octave", perlcritic: "libperl-critic-perl", perltidy: "perltidy",
   wine: "wine", "FFI::Platypus": "libffi-platypus-perl", "Test2::V0": "libtest2-suite-perl",
   mh_lint: "miss_hit", mh_metric: "miss_hit", mh_style: "miss_hit",
-  tsc: "typescript", "golangci-lint": "golangci-lint",
+  tsc: "typescript", "golangci-lint": "golangci-lint", R: "r-base", Rscript: "r-base",
 };
 
 function checkCoverage(output, workflow) {

@@ -205,6 +205,25 @@ static void lambert_multi_branches(void)
     CHECK(rm_orbit_lambert_multi_f32(n1, n2, 20000.0f, 398600.4418f, 0, 1u, 2, &narrow[0], NULL) == 1 + 7 * 256);
 }
 
+/* Given one geometry, Izzo single and multi-revolution calls succeed in f64 and f32, and a bad
+ * branch is invalid input at position 6. */
+static void lambert_izzo_calls(void)
+{
+    const double r1[3] = {7000.0, 0.0, 0.0}; const double r2[3] = {0.0, 8000.0, 0.0};
+    const float n1[3] = {7000.0f, 0.0f, 0.0f}; const float n2[3] = {0.0f, 8000.0f, 0.0f};
+    rm_orbit_lambert_result a = {{0}, {0}};
+    rm_orbit_lambert_result b = {{0}, {0}};
+    rm_orbit_lambert_result_f32 c = {{0}, {0}};
+    int k;
+    CHECK(rm_orbit_lambert_izzo(r1, r2, 3000.0, 398600.4418, 0, &a, NULL) == 0);
+    CHECK(rm_orbit_lambert_izzo_f32(n1, n2, 3000.0f, 398600.4418f, 0, &c, NULL) == 0);
+    for (k = 0; k < 3; ++k) { CHECK(isfinite(a.v1[k]) && fabs((double)c.v1[k] - a.v1[k]) <= 1e-3 * (fabs(a.v1[k]) + 1e-3)); }
+    CHECK(rm_orbit_lambert_izzo_multi(r1, r2, 20000.0, 398600.4418, 0, 1u, 1, &b, NULL) == 0);
+    CHECK(rm_orbit_lambert_izzo_multi_f32(n1, n2, 20000.0f, 398600.4418f, 0, 1u, 1, &c, NULL) == 0);
+    CHECK(isfinite(b.v1[0]));
+    CHECK(rm_orbit_lambert_izzo_multi(r1, r2, 20000.0, 398600.4418, 0, 1u, 2, &b, NULL) == 1 + 7 * 256);
+}
+
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
@@ -212,7 +231,7 @@ int main(void)
     layout(); layout_f32();
     if (!failed) {
         scalars(); scalars_f32(); elements(); elements_f32();
-        transfers(); transfers_f32(); propagation(); propagation_f32(); errors(); errors_f32(); details(); lambert_multi_branches();
+        transfers(); transfers_f32(); propagation(); propagation_f32(); errors(); errors_f32(); details(); lambert_multi_branches(); lambert_izzo_calls();
     }
     CHECK(rm_orbit_error_kind(513) == 1);
     CHECK(strcmp(rm_orbit_error_kind_name(513), "invalid_input") == 0);

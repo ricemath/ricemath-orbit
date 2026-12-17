@@ -64,6 +64,8 @@ my @functions = (
     [ 'dot',                             'Vector Vector',           's',           [] ],
     [ 'cross',                           'Vector Vector',           'Vector',      [] ],
     [ 'norm',                            'Vector',                  's',           [] ],
+    [ 'lambert_izzo',                    'Vector Vector s s s',     'Lambert',     [8] ],
+    [ 'lambert_izzo_multi',              'Vector Vector s s s s s', 'Lambert',     [ 8, 9, 10 ] ],
 );
 my %table  = map { $_->[0] => $_ } @functions;
 my %shapes = (
@@ -133,6 +135,7 @@ sub read_replay {
             $end = 0 + $1;
             next;
         }
+
         my $row = decode_line($line);
         croak 'Duplicate fixture case' if $cases{ $row->{case} }++;
         push @rows, $row;

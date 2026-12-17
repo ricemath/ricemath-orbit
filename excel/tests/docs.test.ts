@@ -75,7 +75,7 @@ await test("document lists every metadata id with its parameters and Rust functi
   );
   assert.ok(metadata && typeof metadata === "object" && "functions" in metadata);
   const functions = metadata.functions as { id: string; parameters: { name: string }[] }[];
-  assert.equal(functions.length, 55);
+  assert.equal(functions.length, 57);
   for (const { id, parameters } of functions) {
     const rows = document
       .split("\n")

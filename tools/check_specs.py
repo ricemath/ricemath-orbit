@@ -23,6 +23,7 @@ MODULES = [
     "classical",
     "equinoctial",
     "lambert",
+    "lambert_izzo",
     "maneuver",
     "j2",
 ]

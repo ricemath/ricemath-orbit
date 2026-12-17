@@ -16,13 +16,13 @@ typedef XLOPER12 *(__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
 static unsigned registrations;
 static unsigned failures;
-static unsigned seen[55];
 #include "replay.c" // NOLINT(bugprone-suspicious-include): replay.c is one translation unit with the harness to share its tables
 static const char *const names[] = {
 #define UDF(name, id, shape, help, args, ...) #name,
 #include "udf_list.h"
 #undef UDF
 };
+static unsigned seen[sizeof names / sizeof names[0]];
 static const char *const ids[] = {
 #define UDF(name, id, shape, help, args, ...) "ORBIT." #id,
 #include "udf_list.h"
@@ -118,8 +118,8 @@ static void error_witnesses(HMODULE library) {
     }
 }
 static void check_coverage(void) {
-    for (size_t i = 0; i < 55; ++i) {
-        if (i >= sizeof names / sizeof names[0] || seen[i] != 1) {
+    for (size_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) {
+        if (seen[i] != 1) {
             (void)printf("Missing UDF row: rm_orbit_%s\n", replay_functions[i].name); check(0);
         }
     }
@@ -134,7 +134,7 @@ int main(int argc, char **argv) {
     Lifecycle open = NULL; memcpy((void *)&open, (const void *)&address, sizeof open);
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == 55);
+    check(registrations == sizeof seen / sizeof seen[0]);
     check_coverage();
     check(docs_check(library) == 0);
     edge_checks(library);

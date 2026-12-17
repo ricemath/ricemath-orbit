@@ -77,6 +77,8 @@ export interface Functions {
   dot(a: Vector, b: Vector): number;
   cross(a: Vector, b: Vector): Vector;
   norm(a: Vector): number;
+  lambertIzzo(r1: Vector, r2: Vector, tof: number, mu: number, direction: number): Lambert;
+  lambertIzzoMulti(r1: Vector, r2: Vector, tof: number, mu: number, direction: number, revs: number, right_branch: number): Lambert;
 }
 /** Raw exports; calls share argument/result storage within this instance. */
 export interface OrbitExports extends WebAssembly.Exports {

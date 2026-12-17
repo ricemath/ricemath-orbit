@@ -51,6 +51,7 @@ pub mod equinoctial;
 pub mod j2;
 pub mod kepler;
 pub mod lambert;
+pub mod lambert_izzo;
 pub mod maneuver;
 pub mod propagate;
 pub mod stumpff;
