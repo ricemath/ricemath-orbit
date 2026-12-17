@@ -2937,3 +2937,40 @@ ricemath_orbit_suite.adb:18:24: warning: use of an anonymous access type allocat
    [Ada]          ricemath_orbit_lambert_tests.adb
 ricemath_orbit_izzo_tests.adb:57:68: warning: useless assignment to "Present", value overwritten at line 58 [-gnatwm]
    [Ada]          ricemath_orbit_part4_tests.adb
+   [Ada]          ricemath_orbit_part5_tests.adb
+   [Ada]          ricemath_orbit_tests.adb
+ricemath_orbit_tests.adb:104:41: warning: useless assignment to "P", value overwritten at line 106 [-gnatwm]
+ricemath_orbit_tests.adb:106:07: warning: possibly useless assignment to "V", value might not be referenced [-gnatwm]
+   [Ada]          ricemath_orbit.adb
+   [Ada]          ricemath_orbit-anomaly.adb
+   [Ada]          ricemath_orbit-float_ops.adb
+   [Ada]          ricemath_orbit-j2.adb
+   [Ada]          ricemath_orbit-kepler.adb
+   [Ada]          ricemath_orbit-maneuver.adb
+   [Ada]          ricemath_orbit-propagate.adb
+   [Ada]          ricemath_orbit-stumpff.adb
+   [Ada]          ricemath_orbit-types.ads
+   [Ada]          ricemath_orbit-vector.adb
+   [Ada]          anomaly_replay.adb
+anomaly_replay.adb:27:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:27:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:29:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:29:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:31:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:31:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:33:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:33:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:35:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:35:20: warning: formal parameter "F" is not referenced [-gnatwf]
+anomaly_replay.adb:37:17: warning: formal parameter "O" is not referenced [-gnatwf]
+anomaly_replay.adb:37:20: warning: formal parameter "F" is not referenced [-gnatwf]
+   [Ada]          fixture_reader.adb
+   [Ada]          replay.adb
+   [Ada]          ricemath_orbit-lambert.adb
+   [Ada]          ricemath_orbit-lambert_izzo.adb
+   [Ada]          orbit_replay.adb
+   [Ada]          equinoctial_checks.adb
+   [Ada]          part5_replay.adb
+   [Ada]          propagate_checks.adb
+   [Ada]          ricemath_orbit-classical.adb
+   [Ada]          ricemath_orbit-equinoctial.adb
