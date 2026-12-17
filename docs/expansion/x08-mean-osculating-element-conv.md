@@ -56,3 +56,7 @@ No mean/osculating conversion is built in `src/` on this head, so no Go port (`g
 ## Ada and Perl status (ORBIT-X08-MEAN-OSCULATING-ELEMENT-CONV-ADAPL)
 
 No mean/osculating conversion is built in `src/` on this head, so no Ada or Perl binding is added for this part; nothing listed as built to expose.
+
+## MATLAB/Octave and Excel status (ORBIT-X08-MEAN-OSCULATING-ELEMENT-CONV-MLXL)
+
+No mean/osculating conversion is built in `src/` on this head, so no MATLAB/Octave, Office.js or XLL binding is added for this part; nothing listed as built to expose.
