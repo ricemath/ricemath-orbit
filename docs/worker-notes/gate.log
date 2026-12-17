@@ -2294,3 +2294,24 @@ All checks passed!
 📦 Including files matching "pyrmathorbit/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathorbit-0.1.1-cp311-abi3-linux_x86_64.whl
 wheel target/wheels/pyrmathorbit-0.1.1-cp311-abi3-linux_x86_64.whl: 16 files, pyo3 module pyrmathorbit/_native_pyo3.abi3.so, C library in pyrmathorbit/_lib/
+pyrmathorbit from /home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathorbit/__init__.py module in use pyrmathorbit._native_pyo3 /home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathorbit/_native_pyo3.abi3.so
+.............                                                            [100%]
+13 passed in 1.46s
+
+== Python: pyo3 module pyrmathorbit._native_pyo3 (python/pyo3): fmt, clippy, build, tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling libc v0.2.191
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-orbit v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathorbit-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136697-df60131593f746f495cdbb5fc2d02b0a/demand-76fd8fec3ad44d2e82a4c549e930c5d9-20261217-001549/work/python/pyo3)
