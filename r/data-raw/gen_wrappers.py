@@ -167,8 +167,8 @@ def r_code(entry: dict, structs: dict) -> str:
     text = []
     for suffix, flag in (("", "FALSE"), ("_f32", "TRUE")):
         full = entry["name"] + suffix
-        text.append(f"{full} <- function({', '.join(names)}) {{")
-        text.append(f'  .rmo_run("{entry["name"]}", {flag}, list(')
+        text.extend((f"{full} <- function({', '.join(names)}) {{",
+                     f'  .rmo_run("{entry["name"]}", {flag}, list('))
         text.append("    " + ",\n    ".join(pieces) + "),")
         text.append(f"    {out_text})")
         text.append("}\n")
@@ -215,24 +215,12 @@ def rd_page(entry: dict, docs: dict) -> str:
         lines.append(f"\\item{{{arg['name']}}}{{{rd_escape(text)}}}")
     lines.append("}")
     result = doc.get("Result", "The result of the calculation.")
-    lines.append(f"\\value{{{rd_escape(result)}}}")
     fails = doc.get("It fails when", "An input breaks its limits.")
-    lines.append(f"\\section{{Errors}}{{It fails when: {rd_escape(fails)} "
-                 "The error has the class \\code{ricemath_orbit_error}.}")
-    lines.append("\\examples{\n# See the README of the package for a complete example.\n}")
+    lines.extend((f"\\value{{{rd_escape(result)}}}",
+                  (f"\\section{{Errors}}{{It fails when: {rd_escape(fails)} "
+                   "The error has the class \\code{ricemath_orbit_error}.}"),
+                  "\\examples{\n# See the README of the package for a complete example.\n}"))
     return "\n".join(lines) + "\n"
-
-
-def readme_section(entry: dict, docs: dict) -> str:
-    """Write the user-page section of one function."""
-    name = entry["name"]
-    doc = docs[name]
-    names = ", ".join(a["name"] for a in entry["args"])
-    parts = [f"### {name}\n", f"**In plain words:** {doc['In plain words']}\n",
-             f"**R call:** `{name}({names})`; the single-precision form is `{name}_f32`.\n",
-             f"**Inputs:**\n\n{doc['Inputs']}\n", f"**Result:** {doc['Result']}\n",
-             f"**It fails when:** {doc['It fails when']}\n"]
-    return "\n".join(parts)
 
 
 def generate() -> dict:
@@ -265,7 +253,16 @@ def generate() -> dict:
     files["r/NAMESPACE"] = "\n".join(ns) + "\n"
     for entry in model:
         files[f"r/man/{entry['name']}.Rd"] = rd_page(entry, docs)
-    files["r/data-raw/readme_functions.md"] = "\n".join(readme_section(e, docs) for e in model)
+    sections = []
+    for entry in model:
+        name, doc = entry["name"], docs[entry["name"]]
+        names = ", ".join(a["name"] for a in entry["args"])
+        sections.append("\n".join([
+            f"### {name}\n", f"**In plain words:** {doc['In plain words']}\n",
+            f"**R call:** `{name}({names})`; the single-precision form is `{name}_f32`.\n",
+            f"**Inputs:**\n\n{doc['Inputs']}\n", f"**Result:** {doc['Result']}\n",
+            f"**It fails when:** {doc['It fails when']}\n"]))
+    files["r/data-raw/readme_functions.md"] = "\n".join(sections)
     return files
 
 
