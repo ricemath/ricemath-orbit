@@ -5,6 +5,20 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+# An earlier R on PATH can be installed and still be unable to load testthat.
+# The prefix ~/.local/rlang ships R and testthat together. Put only those two
+# binaries in front of PATH: the rest of that prefix includes gcc, cc, curl
+# and sed, which must not hide the tools later steps call.
+rlang_root="${HOME}/.local/rlang"
+if [ -x "${rlang_root}/bin/R" ] && [ -x "${rlang_root}/bin/Rscript" ]; then
+  if ! Rscript -e 'library(testthat)' >/dev/null 2>&1; then
+    r_front=$(mktemp -d "${TMPDIR:-/tmp}/ricemath-orbit-r.XXXXXX")
+    ln -s "${rlang_root}/bin/R" "${r_front}/R"
+    ln -s "${rlang_root}/bin/Rscript" "${r_front}/Rscript"
+    PATH="${r_front}:${PATH}"
+    export PATH
+  fi
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
