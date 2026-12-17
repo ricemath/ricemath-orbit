@@ -1714,7 +1714,7 @@ fmt.Printf("%+.10g\n", value)
 ```
 
 ```text
-PLACEHOLDER1
+{[+3.869512351 +6.15346646 +0] [-5.384283152 -3.100329044 +0]}
 ```
 
 **Method:** Solves Izzo's time equation for its free variable by bisection, then forms the radial and transverse velocities.
@@ -1762,7 +1762,7 @@ fmt.Printf("%+.10g\n", value)
 ```
 
 ```text
-PLACEHOLDER2
+{[+5.790535949 +5.410428175 +0] [-4.734124653 -5.114232427 +0]}
 ```
 
 **Method:** Finds the minimum travel time by golden-section search, then bisects the selected side; zero revolutions uses `NewLambertIzzo`.
