@@ -156,7 +156,6 @@ def dispatch(structs: dict, funcs: dict, used_names: set[str]) -> str:
         call = " ".join(parts)
         out.append(f'              CALL STATIC "{name}" USING {call}\n')
         out.append("                   RETURNING ST\n")
-        del ints
     return "".join(out)
 
 
