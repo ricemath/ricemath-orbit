@@ -154,8 +154,10 @@ def dispatch(structs: dict, funcs: dict, used_names: set[str]) -> str:
         if any("int32_t" in a and "direction" not in a and "*" not in a for a in args):
             out.append("              PERFORM LOAD-INTS\n")
         call = " ".join(parts)
-        out.append(f'              CALL STATIC "{name}" USING {call}\n')
-        out.append("                   RETURNING ST\n")
+        out.extend((
+            f'              CALL STATIC "{name}" USING {call}\n',
+            "                   RETURNING ST\n",
+        ))
     return "".join(out)
 
 
