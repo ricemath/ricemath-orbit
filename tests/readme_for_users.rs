@@ -85,6 +85,7 @@ fn each_function_has_a_full_section() -> Result<(), String> {
 #[test]
 fn readme_has_release_notes_footer_and_no_progress_table() {
     // Given the README, when it is searched, then it has dated release notes, the footer and no progress text.
+    assert!(README.contains("**0.1.2 (2026-12-14)**"));
     assert!(README.contains("**0.1.1 (2026-12-08)**"));
     assert!(README.contains("**0.1.0 (2026-12-08)**"));
     assert!(README.contains("justanyone.com"));

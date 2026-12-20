@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## Rust 0.1.2 and Python 0.1.2 — 2026-12-14
 
 - Read the [plain-language function guide](docs/pages/functions.md) for input units,
   limits, results, and error causes for each public Rust function and float method.

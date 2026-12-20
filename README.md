@@ -35,7 +35,7 @@ Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 ricemath-orbit = "0.1"
 ```
 
-- Versions: release 0.1.1 is the newest on crates.io. Use Rust 1.85 or later (edition 2024).
+- Versions: release 0.1.2 is the newest on crates.io. Use Rust 1.85 or later (edition 2024).
 - Platforms: the crate is plain Rust with no system calls. It builds for each target that Rust supports.
 - `no_std`: use `ricemath-orbit = { version = "0.1", default-features = false }`. The crate then needs no standard library and no allocator.
 
@@ -3561,7 +3561,7 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-orbit/blob/main/PROVENA
 
 ## Release notes
 
-**Unreleased**
+**0.1.2 (2026-12-14)**
 
 - Read the [plain-language function guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/functions.md) for input units, limits, results, and error causes for each public Rust function and float method.
 
