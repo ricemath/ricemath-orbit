@@ -13,7 +13,7 @@ require Math::RiceMath::Orbit;
 
 # Given the release, when parsed, then its version uses strict CPAN syntax.
 ok( version::is_strict($Math::RiceMath::Orbit::VERSION), 'strict version' );
-is( $Math::RiceMath::Orbit::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::Orbit::VERSION, 'v0.1.2', 'release version' );
 
 # Given a platform, when filenames are requested, then native suffixes are used.
 for my $case (

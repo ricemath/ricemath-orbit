@@ -41,9 +41,9 @@ for my $step (@steps) {
 
 # Given generated metadata, when validated, then CPAN schema 2 and release fields hold.
 my $archive
-    = Archive::Tar->new( File::Spec->catfile( $copy, 'Math-RiceMath-Orbit-v0.1.1.tar.gz' ) );
+    = Archive::Tar->new( File::Spec->catfile( $copy, 'Math-RiceMath-Orbit-v0.1.2.tar.gz' ) );
 my $meta
-    = CPAN::Meta->load_json_string( $archive->get_content('Math-RiceMath-Orbit-v0.1.1/META.json') );
+    = CPAN::Meta->load_json_string( $archive->get_content('Math-RiceMath-Orbit-v0.1.2/META.json') );
 my $data      = $meta->as_struct();
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid(), 'META.json validates' );
@@ -61,7 +61,7 @@ is( $data->{resources}{bugtracker}{web}, "$url/issues", 'bugtracker' );
 my $unpack = tempdir( 'ricemath-perl-test-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
 chdir $unpack                      or croak "Cannot enter $unpack: $!";
 $archive->extract()                or croak 'Cannot extract distribution';
-chdir 'Math-RiceMath-Orbit-v0.1.1' or croak "Cannot enter distribution: $!";
+chdir 'Math-RiceMath-Orbit-v0.1.2' or croak "Cannot enter distribution: $!";
 local $ENV{RICEMATH_ORBIT_RESULTS} = undef;
 is( system( $^X, 'Makefile.PL' ), 0, 'standalone configuration' );
 is( system('make test'),          0, 'standalone tests' );

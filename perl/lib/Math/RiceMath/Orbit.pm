@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 require Math::RiceMath::Orbit::FFI;
 use Carp           qw(croak);
@@ -178,7 +178,7 @@ Math::RiceMath::Orbit - Orbital mechanics functions from a verified Rust core
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 

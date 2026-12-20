@@ -286,7 +286,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 - **Call:** `ricemath.orbit.version()`.
 
-- **Result:** character vector with the version of the library, for example `0.1.1`.
+- **Result:** character vector with the version of the library, for example `0.1.2`.
 
 - **Errors:** none.
 

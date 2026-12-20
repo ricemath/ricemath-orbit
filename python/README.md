@@ -2154,6 +2154,11 @@ Each row has its own bound `k * eps * scale`. These numbers do not guarantee a g
 
 Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).
 
+### Python 0.1.2, 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### Python 0.1.1, 2026-12-11
 
 - Install `pyrmathorbit` from PyPI to calculate two-body orbits from Python.
