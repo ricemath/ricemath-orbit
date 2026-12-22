@@ -3,6 +3,8 @@
 set -euo pipefail
 out=target/java
 resources=${1:-$out/resources}
+replay=false
+if [ "${1:-}" = --replay ]; then replay=true; fi
 case "$(uname -s)" in
   Linux) os=linux; file=libricemath_orbit_capi.so ;;
   Darwin) os=macos; file=libricemath_orbit_capi.dylib ;;
@@ -15,21 +17,27 @@ case "$(uname -m)" in
   *) echo 'unsupported Java package host architecture' >&2; exit 1 ;;
 esac
 platform=$os-$arch
-mkdir -p "$out/main" "$out/test" "$out/doc" "$resources/native/$platform" "$resources/META-INF"
-if [ "$#" -eq 0 ]; then
-  cp "target/release/$file" "$resources/native/$platform/"
+mkdir -p "$out/main" "$out/test" "$out/doc"
+if [ "$replay" = true ]; then
+  dependency=$2
+else
+  mkdir -p "$resources/native/$platform" "$resources/META-INF"
+  if [ "$#" -eq 0 ]; then
+    cp "target/release/$file" "$resources/native/$platform/"
+  fi
+  test -s "$resources/native/$platform/$file"
+  cp LICENSE-MIT LICENSE-APACHE NOTICE "$resources/META-INF/"
+  javac --release 22 -Xlint:all -Werror -d "$out/main" $(find java/src/main -name '*.java' | sort)
+  dependency=$out/ricemath-orbit.jar
+  jar --create --file "$dependency" -C "$out/main" . -C "$resources" .
 fi
-test -s "$resources/native/$platform/$file"
-cp LICENSE-MIT LICENSE-APACHE NOTICE "$resources/META-INF/"
-javac --release 22 -Xlint:all -Werror -d "$out/main" $(find java/src/main -name '*.java' | sort)
-javac --release 22 -Xlint:all -Werror -cp "$out/main" -d "$out/test" $(find java/src/test -name '*.java' | sort)
-jar --create --file "$out/ricemath-orbit.jar" -C "$out/main" . -C "$resources" .
+javac --release 22 -Xlint:all -Werror -cp "$dependency" -d "$out/test" $(find java/src/test -name '*.java' | sort)
 # The dependency jar is the only source of the public API and the native library.
 # Git Bash needs a semicolon-separated, Windows-compatible Java class path.
 if [ "$os" = windows ]; then
-  classpath="$(cygpath -m "$out/ricemath-orbit.jar");$(cygpath -m "$out/test")"
+  classpath="$(cygpath -m "$dependency");$(cygpath -m "$out/test")"
 else
-  classpath="$out/ricemath-orbit.jar:$out/test"
+  classpath="$dependency:$out/test"
 fi
 unset RICEMATH_ORBIT_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
 for test in ReplayTest CoverageTest ErrorTest ThreadTest ReadmeTest; do
