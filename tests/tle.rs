@@ -94,10 +94,10 @@ fn given_valid_lines_when_parsed_then_units_and_scaling_hold() {
     let t = parse_tle(&l1, &l2).unwrap();
     assert_eq!(t.satnum, 5);
     assert_eq!(t.epoch_year, 2000);
-    assert_eq!(t.eccentricity, 0.1859667);
+    assert_eq!(t.eccentricity, 0.185_966_7);
     assert_eq!(t.bstar, 2.8098e-5);
     assert_eq!(t.nddot, 0.0);
-    assert_eq!(t.mean_motion, 10.82419157);
+    assert_eq!(t.mean_motion, 10.824_191_57);
     // a trailing line end is accepted
     assert!(parse_tle(&format!("{l1}\r\n"), &format!("{l2}\n")).is_ok());
 }
