@@ -23,6 +23,7 @@ public final class Orbit {
      *
      * @return the version text
      */
+    @SuppressWarnings("restricted")
     public static String version() {
         try {
             MemorySegment text = (MemorySegment) Native.handle("rm_orbit_version",
