@@ -98,6 +98,7 @@ or the lint tables.
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
 7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
+8. The Java binding `java/` calls the C library with the Foreign Function and Memory API only (no JNI, no third-party package); Java rows edit only `java/`, `tools/gate.sh`, the user-page files they name and this list, may add up to 30 new files, and keep the Java step of `tools/gate.sh` green (`javac -Xlint:all -Werror`, plain-Java tests, `javadoc -Xdoclint:all`).
 
 8. The Perl dist `perl/` (Math::RiceMath::Orbit) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
 

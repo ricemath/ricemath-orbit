@@ -8,21 +8,36 @@ import java.util.OptionalLong;
  * library. A field that the library did not set is empty.
  */
 public final class OrbitException extends RuntimeException {
+    /** The version of the serial form. */
     private static final long serialVersionUID = 1L;
 
+    /** The value of kind. */
     private final ErrorKind kind;
+    /** The value of argument. */
     private final int argument;
+    /** The value of field. */
     private final String field;
+    /** The value of reason. */
     private final String reason;
+    /** The value of hasExpected. */
     private final boolean hasExpected;
+    /** The value of hasFound. */
     private final boolean hasFound;
+    /** The value of hasIndex. */
     private final boolean hasIndex;
+    /** The value of hasExpectedValue. */
     private final boolean hasExpectedValue;
+    /** The value of hasFoundValue. */
     private final boolean hasFoundValue;
+    /** The value of expected. */
     private final long expected;
+    /** The value of found. */
     private final long found;
+    /** The value of index. */
     private final long index;
+    /** The value of expectedValue. */
     private final double expectedValue;
+    /** The value of foundValue. */
     private final double foundValue;
 
     OrbitException(ErrorKind kind, int argument, String field, String reason, int set,
