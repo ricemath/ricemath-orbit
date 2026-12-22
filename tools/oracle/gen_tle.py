@@ -118,25 +118,26 @@ def make(rng: Rng, fault: str | None = None) -> tuple[str, str, str, list[str]]:
     if fault == "line2.checksum":
         l2 = body2 + str((checksum(body2) + 3) % 10)
     year = 2000 + yy if yy < 57 else 1900 + yy
-    values: list[str] = [
-        str(mp.nstr(mp.mpf(v), 20))
-        for v in (
-            sat,
-            year,
-            mp.mpf(f"{day:.8f}"),
-            ndot_val,
-            (-1 if n2neg else 1) * mp.mpf(n2m) * mp.mpf(10) ** (n2e - 5),
-            (-1 if bneg else 1) * mp.mpf(bm) * mp.mpf(10) ** (be - 5),
-            mp.mpf(ecc) / 10**7,
-            mp.mpf(f"{inc:.4f}"),
-            mp.mpf(f"{raan:.4f}"),
-            mp.mpf(f"{argp:.4f}"),
-            mp.mpf(f"{ma:.4f}"),
-            mp.mpf(f"{mm:.8f}"),
-            rev,
-            elnum,
-        )
-    ]
+    with mp.workdps(DIGITS):
+        values: list[str] = [
+            str(mp.nstr(mp.mpf(v), 20))
+            for v in (
+                sat,
+                year,
+                mp.mpf(f"{day:.8f}"),
+                ndot_val,
+                (-1 if n2neg else 1) * mp.mpf(n2m) * mp.mpf(10) ** (n2e - 5),
+                (-1 if bneg else 1) * mp.mpf(bm) * mp.mpf(10) ** (be - 5),
+                mp.mpf(ecc) / 10**7,
+                mp.mpf(f"{inc:.4f}"),
+                mp.mpf(f"{raan:.4f}"),
+                mp.mpf(f"{argp:.4f}"),
+                mp.mpf(f"{ma:.4f}"),
+                mp.mpf(f"{mm:.8f}"),
+                rev,
+                elnum,
+            )
+        ]
     return l1, l2, fault or "-", values
 
 
