@@ -39,6 +39,7 @@ BANNED = (
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
     "route O", "route X", "not yet published", "names no overlap",
 )
+RUST_ONLY_MODULES = ("tle",)
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -146,10 +147,15 @@ def check(root: pathlib.Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
               "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    # Functions of a Rust-only module have no section on the language pages until a later task.
+    lib = (root / "src/lib.rs").read_text()
+    rust_only = {normalize(n) for m in RUST_ONLY_MODULES if f"pub mod {m};" in lib
+                 for n in re.findall(r"^pub fn (\w+)", (root / f"src/{m}.rs").read_text(),
+                                     re.MULTILINE)}
     for path in paths:
         if path.exists() and path != reference:
             errors.extend(check_page(path.relative_to(root).as_posix(), path.read_text(),
-                                     canonical, required))
+                                     canonical, required - rust_only))
     return errors
 
 

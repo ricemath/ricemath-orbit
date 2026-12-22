@@ -843,6 +843,39 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
 
+## Read two-line element sets
+
+These functions exist in Rust only for now. Language pages do not list them.
+
+### tle_checksum
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+**Inputs:**
+
+- `line`: the first 68 characters of the line, as text.
+
+**Result:** A digit from 0 to 9: the sum of all digits plus one for each minus sign, modulo 10. Letters, spaces, periods and plus signs count zero.
+
+**It fails when:** It never fails.
+
+**Method:** Adds the digits and minus signs of the text.
+
+### parse_tle
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+**Inputs:**
+
+- `line1`: line 1, 69 ASCII characters with a correct check digit.
+- `line2`: line 2, 69 ASCII characters with a correct check digit and the same satellite number.
+
+**Result:** The fields in the units of the file: angles in degrees, mean motion in rev/day, drag term `bstar` in 1/earth radii, and the epoch as a four-digit year and a day of the year with fraction.
+
+**It fails when:** A line has the wrong length, line number or check digit, or a field is not a number or is outside its limits. The error names the first bad field.
+
+**Method:** Splits each line at fixed columns, checks the digit sum, and converts each decimal field.
+
 ## Estimate the effect of a central body bulge
 
 ### j2_rates
