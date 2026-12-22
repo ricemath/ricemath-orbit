@@ -16,7 +16,7 @@ import platform
 import mpmath as mp
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
+DIGITS = 50
 
 
 class Rng:
@@ -118,8 +118,8 @@ def make(rng: Rng, fault: str | None = None) -> tuple[str, str, str, list[str]]:
     if fault == "line2.checksum":
         l2 = body2 + str((checksum(body2) + 3) % 10)
     year = 2000 + yy if yy < 57 else 1900 + yy
-    values = [
-        mp.nstr(mp.mpf(v), 20)
+    values: list[str] = [
+        str(mp.nstr(mp.mpf(v), 20))
         for v in (
             sat,
             year,
