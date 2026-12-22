@@ -2621,73 +2621,6 @@ fmt.Printf("%+.10g\n", value)
 
 **Method:** Scales by the largest part before calculating the square root.
 
-## Errors
-
-Success returns a nil error. Invalid inputs report the first failing argument in check order.
-Use `errors.Is` for a category, including a wrapped error.
-Use `errors.As` for the fields of a concrete error, as shown in the quick start.
-
-| Category | Concrete error type | Fields | Action |
-|---|---|---|---|
-| `ErrInvalidInput` | `*InvalidInputError` | `Name`, `Reason` | Correct the named input. |
-| `ErrNoValue` | `*NoValueError` | `Reason` | Choose a path with a finite answer and a representable scale. |
-| `ErrNoConvergence` | `*NoConvergenceError` | `Reason` | Check the inputs and try a less extreme case. |
-
-Error text has these forms: `invalid input {name}: {reason}`, `no value: {reason}`,
-and `no convergence: {reason}`.
-Vector helpers return values directly and do not report errors.
-
-## Number types
-
-`Float` is the constraint `~float32 | ~float64`. It also accepts defined types with these underlying types.
-`float32` uses single precision. `float64` uses double precision.
-All numeric inputs and numeric fields in one call must use the same type.
-Use double precision when small changes or long travel times need more digits.
-`revs` is `uint32`. `rightBranch` is `bool`. `direction` is `Direction`.
-Use `DirectionPrograde` for nonnegative z angular momentum or `DirectionRetrograde` for nonpositive z angular momentum.
-`Direction.String()` returns `Prograde`, `Retrograde`, or `Direction(?)` for an unknown value.
-`Version` gives the library version; it does not mean a Go package release exists.
-
-The Rust float helper methods are not public functions in this Go package. Use Go number operations and the standard `math` package where needed.
-
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
-
-
-## Accuracy
-
-The Go functions follow the calculation steps of the Rust code.
-Go uses its standard `math` functions. Rust uses `libm`.
-A transcendental function includes functions such as sine, cosine, and logarithm.
-Go calculates these functions for single-precision inputs in double precision, then rounds to single precision.
-Thus Go results can differ from Rust results in the last bits.
-The tests compare both number types with high-precision reference values and available independent double-precision values.
-Input sensitivity measures how much a small input change can change the answer.
-Each comparison has a bound based on input sensitivity and rounding.
-The largest measured scaled errors were 38.6 for double precision and 52.8 for single precision,
-both in multi-revolution Lambert comparisons.
-A scaled error divides the absolute error by the number type's rounding step near one and by the input sensitivity scale.
-The rounding steps are `2^-52` for double precision and `2^-23` for single precision.
-These numbers are not errors in kilometres or a relative-error promise.
-All compared results meet their own bounds. This is a bound for the tested inputs, not for every possible input.
-
-## Release notes
-
-### Checkout — no Go release as of 2026-12-13
-
-- Build the Go port from this repository. There is no Go registry release yet.
-- Use all 55 public calculation functions with `float32` or `float64`.
-- Use typed errors to find invalid inputs, missing answers, and failed searches.
-
-See the [full release notes](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).
-Version v0 makes no stability promise. The intended tag form is `go/vX.Y.Z`.
-
-## Help
-
-Report a problem or ask for help on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
-See the [Go API guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/go.md) for the port map and build checks.
-
-## Two-line element text
-
 [TleChecksum](#tlechecksum) | [ParseTle](#parsetle)
 
 These functions read mean elements. SGP4 propagation to a TEME position and velocity is unavailable because the Rust core does not provide it.
@@ -2771,6 +2704,72 @@ func main() {
 ```
 
 **Method:** A native translation of the Rust fixed-column parser.
+
+
+## Errors
+
+Success returns a nil error. Invalid inputs report the first failing argument in check order.
+Use `errors.Is` for a category, including a wrapped error.
+Use `errors.As` for the fields of a concrete error, as shown in the quick start.
+
+| Category | Concrete error type | Fields | Action |
+|---|---|---|---|
+| `ErrInvalidInput` | `*InvalidInputError` | `Name`, `Reason` | Correct the named input. |
+| `ErrNoValue` | `*NoValueError` | `Reason` | Choose a path with a finite answer and a representable scale. |
+| `ErrNoConvergence` | `*NoConvergenceError` | `Reason` | Check the inputs and try a less extreme case. |
+
+Error text has these forms: `invalid input {name}: {reason}`, `no value: {reason}`,
+and `no convergence: {reason}`.
+Vector helpers return values directly and do not report errors.
+
+## Number types
+
+`Float` is the constraint `~float32 | ~float64`. It also accepts defined types with these underlying types.
+`float32` uses single precision. `float64` uses double precision.
+All numeric inputs and numeric fields in one call must use the same type.
+Use double precision when small changes or long travel times need more digits.
+`revs` is `uint32`. `rightBranch` is `bool`. `direction` is `Direction`.
+Use `DirectionPrograde` for nonnegative z angular momentum or `DirectionRetrograde` for nonpositive z angular momentum.
+`Direction.String()` returns `Prograde`, `Retrograde`, or `Direction(?)` for an unknown value.
+`Version` gives the library version; it does not mean a Go package release exists.
+
+The Rust float helper methods are not public functions in this Go package. Use Go number operations and the standard `math` package where needed.
+
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
+
+
+## Accuracy
+
+The Go functions follow the calculation steps of the Rust code.
+Go uses its standard `math` functions. Rust uses `libm`.
+A transcendental function includes functions such as sine, cosine, and logarithm.
+Go calculates these functions for single-precision inputs in double precision, then rounds to single precision.
+Thus Go results can differ from Rust results in the last bits.
+The tests compare both number types with high-precision reference values and available independent double-precision values.
+Input sensitivity measures how much a small input change can change the answer.
+Each comparison has a bound based on input sensitivity and rounding.
+The largest measured scaled errors were 38.6 for double precision and 52.8 for single precision,
+both in multi-revolution Lambert comparisons.
+A scaled error divides the absolute error by the number type's rounding step near one and by the input sensitivity scale.
+The rounding steps are `2^-52` for double precision and `2^-23` for single precision.
+These numbers are not errors in kilometres or a relative-error promise.
+All compared results meet their own bounds. This is a bound for the tested inputs, not for every possible input.
+
+## Release notes
+
+### Checkout — no Go release as of 2026-12-13
+
+- Build the Go port from this repository. There is no Go registry release yet.
+- Use all 55 public calculation functions with `float32` or `float64`.
+- Use typed errors to find invalid inputs, missing answers, and failed searches.
+
+See the [full release notes](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).
+Version v0 makes no stability promise. The intended tag form is `go/vX.Y.Z`.
+
+## Help
+
+Report a problem or ask for help on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
+See the [Go API guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/go.md) for the port map and build checks.
 
 ## Technical notes
 
