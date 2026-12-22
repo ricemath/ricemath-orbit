@@ -21,6 +21,6 @@ package Ricemath_Orbit.Tle with SPARK_Mode => Off is
    function Tle_Checksum (Line : String) return Natural;
    --  69 ASCII characters per line, optional trailing CR/LF; first bad field
    --  gives Invalid_Input. Degrees, rev/day, inverse Earth radii; no
-        propagation.
+   --  propagation.
    function Parse_Tle (Line1, Line2 : String) return Tle_Result;
 end Ricemath_Orbit.Tle;
