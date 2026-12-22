@@ -1,5 +1,9 @@
 # Release notes
 
+## Rust, not yet released
+
+- Add `tle::parse_tle` and `tle::tle_checksum` for two-line element sets (Rust only; the SGP4 propagator is not built yet).
+
 ## Rust 0.1.2 and Python 0.1.2 — 2026-12-14
 
 - Read the [plain-language function guide](docs/pages/functions.md) for input units,

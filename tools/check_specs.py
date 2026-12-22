@@ -26,6 +26,7 @@ MODULES = [
     "lambert_izzo",
     "maneuver",
     "j2",
+    "tle",
 ]
 KEYS = [
     "name",
@@ -97,7 +98,7 @@ def check_spec(
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = where
-        if f"pub fn {f}<" not in text:
+        if f"pub fn {f}<" not in text and f"pub fn {f}(" not in text:
             errors.append(f"{where}: signatures do not name pub fn {f}")
     errors += check_fixture(where, top["fixture"].split(), listed, fixture_functions)
     errors += check_citations_and_routes(where, text)

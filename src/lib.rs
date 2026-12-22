@@ -55,6 +55,7 @@ pub mod lambert_izzo;
 pub mod maneuver;
 pub mod propagate;
 pub mod stumpff;
+pub mod tle;
 pub mod vector;
 
 pub use error::Error;

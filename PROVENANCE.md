@@ -49,6 +49,9 @@ means that no locator was read.
 | Two-body mathematical relations | none | missing | No source text read. |
 | numpy and scipy | none | reference values only | Reference values of validation route X. Source not read. |
 | mpmath | none | reference values only | Reference values of validation routes O and S. Source not read. |
-| D. A. Vallado, P. J. Crawford, R. Hujsak and T. S. Kelso, *Revisiting Spacetrack Report #3* (AIAA, 2006) | none | missing | Approved by the owner (question c6a8ed98) as the source of the two-line-element mean elements. Text not on the machine of the x09 run; no formula, locator or table read. |
+| D. A. Vallado, P. J. Crawford, R. Hujsak and T. S. Kelso, *Revisiting Spacetrack Report #3* (AIAA, 2006) | direct | Appendix B, Figure 11 and notes 3 and 8 (p. 30-31); section II.E (p. 6) | Approved by the owner (question c6a8ed98). File `docs/sources/aiaa-2006-6753-rev3.pdf` (sha256 in the fetch table below). Terms: the paper itself shows no terms on the pages read (1-6, 23-28, 30-31); the CelesTrak FAQ page of the paper (read by the owner's task text on 2026-12-22, not by this run) says the code has no licence, may be used for any purpose, and asks for a citation. Used: the column layout of a two-line element set, the checksum rule and the two-digit-year remark. No sentence or table copied. The equations of SGP4 are not in this paper (section I.B); no SGP4 constant was taken. |
+| D. A. Vallado et al., Spacetrack Report No. 3 (Hoots and Roehrich, 1980), `docs/sources/spacetrack-report-3.pdf` | none | missing | Fetched on 2026-12-22 (sha256 below). Its distribution statement and its equations were not read in the ORBIT-SGP4-RS run. Nothing is used from it. |
 
 A citation in this table does not claim that its text was read.
+| https://celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf | 2026-12-22 | 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d | docs/sources/aiaa-2006-6753-rev3.pdf |
+| https://celestrak.org/NORAD/documentation/spacetrk.pdf | 2026-12-22 | 0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd | docs/sources/spacetrack-report-3.pdf |

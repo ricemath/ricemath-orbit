@@ -3503,6 +3503,78 @@ true
 
 - **Method:** Uses the primitive float finiteness check.
 
+### `tle_checksum`
+
+- **In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+- **Call:**
+
+```rust
+fn tle_checksum(line: &str) -> u8
+```
+
+- **Inputs:**
+
+- `line` (type `&str`, unit text): the first 68 characters of the line. Limits: No input check is made; non-ASCII bytes count zero.
+
+- **Result:** A digit from 0 to 9: the sum of all digits plus one for each minus sign, modulo 10. The Rust type is `u8`.
+
+- **Errors:** It never fails.
+
+- **Example:**
+
+```rust
+let digit = ricemath_orbit::tle::tle_checksum("1 -5-");
+println!("{digit}");
+```
+
+Printed result:
+
+```text
+8
+```
+
+- **Method:** Adds the digits and minus signs of the text.
+
+### `parse_tle`
+
+- **In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+- **Call:**
+
+```rust
+fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error>
+```
+
+- **Inputs:**
+
+- `line1` (type `&str`, unit text): line 1, 69 ASCII characters with a correct check digit.
+- `line2` (type `&str`, unit text): line 2, 69 ASCII characters with a correct check digit and the same satellite number.
+
+- **Result:** The fields in the units of the file: angles in degrees, mean motion in rev/day, drag term `bstar` in 1/earth radii, and the epoch as a four-digit year and a day of the year with fraction. The Rust type is `Tle`.
+
+- **Errors:** `Error::InvalidInput` naming the first bad field, when a line has the wrong length, line number or check digit, or a field is not a number or is outside its limits.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::tle::{parse_tle, tle_checksum};
+let b1 = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473";
+let b2 = "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130";
+let l1 = format!("{b1}{}", tle_checksum(b1));
+let l2 = format!("{b2}{}", tle_checksum(b2));
+let tle = parse_tle(&l1, &l2).unwrap();
+println!("{} {}", tle.satnum, tle.epoch_year);
+```
+
+Printed result:
+
+```text
+5 2000
+```
+
+- **Method:** Splits each line at fixed columns, checks the digit sum, and converts each decimal field.
+
 ## Errors
 
 All orbital functions return `Result<T, Error>` or a result struct wrapped in `Result`.
