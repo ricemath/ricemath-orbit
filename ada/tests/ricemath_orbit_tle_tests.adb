@@ -66,11 +66,15 @@ package body Ricemath_Orbit_Tle_Tests is
          function Complete (Body_Text : String) return String is
            (Body_Text & Character'Val (Character'Pos ('0') + Tle_Checksum (Body_Text)));
          R : constant Tle_Result := Parse_Tle (Complete (A), Complete (B));
+         Tabbed : String := A;
       begin
          Assert (R.Ok and then R.Value.Satnum = 5 and then R.Value.Epoch_Year = 2000,
                  "page example");
          Assert (Parse_Tle (Complete (A) & ASCII.CR & ASCII.LF,
                            Complete (B) & ASCII.LF).Ok, "line endings");
+         Tabbed (34) := ASCII.HT;
+         Assert (Parse_Tle (Complete (Tabbed), Complete (B)).Ok,
+                 "Rust trims ASCII whitespace in decimal fields");
       end;
    end Reference;
    overriding procedure Register_Tests (T : in out Test_Case) is

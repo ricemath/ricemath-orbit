@@ -1,4 +1,3 @@
-with Ada.Strings, Ada.Strings.Fixed;
 package body Ricemath_Orbit.Tle is
    function Tle_Checksum (Line : String) return Natural is
       Sum : Natural := 0;
@@ -73,8 +72,22 @@ package body Ricemath_Orbit.Tle is
          if not Seen then Fail (Name, "must not be empty"); end if;
          return V;
       end Digits_Value;
+      function Trim_Decimal (S : String) return String is
+         First : Integer := S'First;
+         Last : Integer := S'Last;
+         function Space (C : Character) return Boolean is
+           (C = ' ' or else C in ASCII.HT .. ASCII.CR);
+      begin
+         while First <= Last and then Space (S (First)) loop
+            First := First + 1;
+         end loop;
+         while Last >= First and then Space (S (Last)) loop
+            Last := Last - 1;
+         end loop;
+         return S (First .. Last);
+      end Trim_Decimal;
       function Decimal (S, Name : String) return Long_Float is
-         T : constant String := Ada.Strings.Fixed.Trim (S, Ada.Strings.Both);
+         T : constant String := Trim_Decimal (S);
          Start : Integer := T'First;
          Dot : Boolean := False;
       begin
