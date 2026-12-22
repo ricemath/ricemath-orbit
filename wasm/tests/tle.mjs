@@ -35,6 +35,15 @@ export function replayTle(checksum, parse) {
   }
   assert.deepEqual(counts, [80, 26, 40]);
   assert.equal(checksum('1 -5-'), 8);
+  // The parser example is taken directly from the published page, so edits are checked.
+  const page = readFileSync(new URL('../../docs/wasm.md', import.meta.url), 'utf8');
+  const section = page.split('### parseTle\n')[1];
+  assert.ok(section);
+  const bodies = section.match(/```text\n([^\n]+)\n([^\n]+)\n```/);
+  assert.ok(bodies);
+  const example = parse(bodies[1] + checksum(bodies[1]), bodies[2] + checksum(bodies[2]));
+  assert.equal(example.satnum, 5);
+  assert.equal(example.epoch_year, 2000);
   assert.throws(() => parse('1', '2'));
 }
 

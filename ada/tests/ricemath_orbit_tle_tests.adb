@@ -60,6 +60,18 @@ package body Ricemath_Orbit_Tle_Tests is
       Assert (Ok = 80 and Bad = 26 and Sums = 40, "row counts");
       Assert (Tle_Checksum ("1 -5-") = 8, "example");
       Assert (not Parse_Tle ("1", "2").Ok, "invalid text");
+      declare
+         A : constant String := "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473";
+         B : constant String := "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130";
+         function Complete (Body_Text : String) return String is
+           (Body_Text & Character'Val (Character'Pos ('0') + Tle_Checksum (Body_Text)));
+         R : constant Tle_Result := Parse_Tle (Complete (A), Complete (B));
+      begin
+         Assert (R.Ok and then R.Value.Satnum = 5 and then R.Value.Epoch_Year = 2000,
+                 "page example");
+         Assert (Parse_Tle (Complete (A) & ASCII.CR & ASCII.LF,
+                           Complete (B) & ASCII.LF).Ok, "line endings");
+      end;
    end Reference;
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
