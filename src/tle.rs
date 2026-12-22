@@ -5,7 +5,7 @@
 //! allocates nothing and works on `&str` lines of 69 ASCII characters. Angles in the result are
 //! in degrees, as in the file; the mean motion is in revolutions per day.
 
-use crate::error::{invalid, Error};
+use crate::error::{Error, invalid};
 
 /// The fields of a two-line element set, in the units of the file.
 ///
@@ -116,7 +116,8 @@ fn decimal(line: &[u8], from: usize, to: usize, name: &'static str) -> Result<f6
     if body.is_empty() || !body.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
         return Err(invalid(name, "must be a decimal number"));
     }
-    text.parse::<f64>().map_err(|_| invalid(name, "must be a decimal number"))
+    text.parse::<f64>()
+        .map_err(|_| invalid(name, "must be a decimal number"))
 }
 
 /// A field of the form sign, 5 digits, exponent sign, 1 digit, with an implied `0.` before
@@ -245,7 +246,13 @@ pub fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error> {
     blank(a, 17, "line1")?;
     let yy = digits(a, 18, 20, "epoch_year")?;
     let epoch_year = if yy < 57 { 2000 + yy } else { 1900 + yy };
-    let epoch_day = in_range(decimal(a, 20, 32, "epoch_day")?, 1.0, 367.0, true, "epoch_day")?;
+    let epoch_day = in_range(
+        decimal(a, 20, 32, "epoch_day")?,
+        1.0,
+        367.0,
+        true,
+        "epoch_day",
+    )?;
     blank(a, 32, "line1")?;
     let ndot = decimal(a, 33, 43, "ndot")?;
     blank(a, 43, "line1")?;
@@ -263,7 +270,13 @@ pub fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error> {
         return Err(invalid("line2.satnum", "must equal the number of line 1"));
     }
     blank(b, 7, "line2")?;
-    let inclination = in_range(decimal(b, 8, 16, "inclination")?, 0.0, 180.0, false, "inclination")?;
+    let inclination = in_range(
+        decimal(b, 8, 16, "inclination")?,
+        0.0,
+        180.0,
+        false,
+        "inclination",
+    )?;
     blank(b, 16, "line2")?;
     let raan = in_range(decimal(b, 17, 25, "raan")?, 0.0, 360.0, true, "raan")?;
     blank(b, 25, "line2")?;
@@ -276,13 +289,25 @@ pub fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error> {
         }
         buf[2..9].copy_from_slice(&b[26..33]);
         let text = core::str::from_utf8(&buf).map_err(|_| invalid("eccentricity", "not ASCII"))?;
-        text.parse::<f64>().map_err(|_| invalid("eccentricity", "must be 7 digits"))?
+        text.parse::<f64>()
+            .map_err(|_| invalid("eccentricity", "must be 7 digits"))?
     };
     blank(b, 33, "line2")?;
-    let arg_perigee = in_range(decimal(b, 34, 42, "arg_perigee")?, 0.0, 360.0, true, "arg_perigee")?;
+    let arg_perigee = in_range(
+        decimal(b, 34, 42, "arg_perigee")?,
+        0.0,
+        360.0,
+        true,
+        "arg_perigee",
+    )?;
     blank(b, 42, "line2")?;
-    let mean_anomaly =
-        in_range(decimal(b, 43, 51, "mean_anomaly")?, 0.0, 360.0, true, "mean_anomaly")?;
+    let mean_anomaly = in_range(
+        decimal(b, 43, 51, "mean_anomaly")?,
+        0.0,
+        360.0,
+        true,
+        "mean_anomaly",
+    )?;
     blank(b, 51, "line2")?;
     let mean_motion = decimal(b, 52, 63, "mean_motion")?;
     if !(mean_motion > 0.0) {

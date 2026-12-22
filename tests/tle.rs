@@ -1,8 +1,8 @@
 //! Given two-line element text, when parsed, then the fields agree with the independent
 //! generator (route O), a pure-text cross check (route X) and the limit properties (route P).
 
-use ricemath_orbit::tle::{parse_tle, tle_checksum};
 use ricemath_orbit::Error;
+use ricemath_orbit::tle::{parse_tle, tle_checksum};
 
 const DATA: &str = include_str!("data/tle.tsv");
 
@@ -49,7 +49,11 @@ fn given_generated_lines_when_parsed_then_fields_match_oracle_or_named_error() {
                     t.mean_motion,
                 ];
                 for (i, g) in got.into_iter().enumerate() {
-                    assert!(near(g, want[2 + i]), "{line}: field {i}: {g} vs {}", want[2 + i]);
+                    assert!(
+                        near(g, want[2 + i]),
+                        "{line}: field {i}: {g} vs {}",
+                        want[2 + i]
+                    );
                 }
                 assert_eq!(f64::from(t.rev_number), want[12], "{line}");
                 assert_eq!(f64::from(t.element_number), want[13], "{line}");
@@ -63,10 +67,22 @@ fn given_generated_lines_when_parsed_then_fields_match_oracle_or_named_error() {
 
 fn make(body1: &str, body2: &str) -> (String, String) {
     let sum = |s: &str| {
-        let d: u32 = s.bytes().map(|b| if b == b'-' { 1 } else { u32::from(b.is_ascii_digit()) * u32::from(b.wrapping_sub(b'0')) }).sum();
+        let d: u32 = s
+            .bytes()
+            .map(|b| {
+                if b == b'-' {
+                    1
+                } else {
+                    u32::from(b.is_ascii_digit()) * u32::from(b.wrapping_sub(b'0'))
+                }
+            })
+            .sum();
         char::from_digit(d % 10, 10).unwrap()
     };
-    (format!("{body1}{}", sum(body1)), format!("{body2}{}", sum(body2)))
+    (
+        format!("{body1}{}", sum(body1)),
+        format!("{body2}{}", sum(body2)),
+    )
 }
 
 const B1: &str = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473";
