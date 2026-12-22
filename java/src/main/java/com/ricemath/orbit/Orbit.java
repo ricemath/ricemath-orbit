@@ -1,0 +1,3114 @@
+package com.ricemath.orbit;
+
+import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_DOUBLE;
+import static java.lang.foreign.ValueLayout.JAVA_FLOAT;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
+
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.MemorySegment;
+
+/**
+ * Orbit calculations over the C library. Each method has a {@code double} form and a
+ * {@code float} form. Write literals as {@code 0.0}: a call with only {@code int}
+ * arguments picks the {@code float} form.
+ */
+public final class Orbit {
+    private Orbit() {
+    }
+
+    /**
+     * Gives the version text of the C library.
+     *
+     * @return the version text
+     */
+    public static String version() {
+        try {
+            MemorySegment text = (MemorySegment) Native.handle("rm_orbit_version",
+                    FunctionDescriptor.of(ADDRESS)).invoke();
+            return text.reinterpret(64).getString(0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+
+    /**
+     * Result or input struct rm_orbit_vector.
+     *
+     * @param vx the field vx
+     * @param vy the field vy
+     * @param vz the field vz
+     */
+    public record Vector(double vx, double vy, double vz) {
+        static Vector read(MemorySegment s) {
+            return new Vector(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1), s.getAtIndex(JAVA_DOUBLE, 2));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, vx);
+            s.setAtIndex(JAVA_DOUBLE, 1, vy);
+            s.setAtIndex(JAVA_DOUBLE, 2, vz);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_vector_f32.
+     *
+     * @param vx the field vx
+     * @param vy the field vy
+     * @param vz the field vz
+     */
+    public record VectorF32(float vx, float vy, float vz) {
+        static VectorF32 read(MemorySegment s) {
+            return new VectorF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1), s.getAtIndex(JAVA_FLOAT, 2));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, vx);
+            s.setAtIndex(JAVA_FLOAT, 1, vy);
+            s.setAtIndex(JAVA_FLOAT, 2, vz);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_pair.
+     *
+     * @param axis the field axis
+     * @param time the field time
+     */
+    public record Pair(double axis, double time) {
+        static Pair read(MemorySegment s) {
+            return new Pair(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, axis);
+            s.setAtIndex(JAVA_DOUBLE, 1, time);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_pair_f32.
+     *
+     * @param axis the field axis
+     * @param time the field time
+     */
+    public record PairF32(float axis, float time) {
+        static PairF32 read(MemorySegment s) {
+            return new PairF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, axis);
+            s.setAtIndex(JAVA_FLOAT, 1, time);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_delaunay.
+     *
+     * @param bigL the field bigL
+     * @param bigG the field bigG
+     * @param bigH the field bigH
+     * @param l the field l
+     * @param g the field g
+     * @param h the field h
+     */
+    public record Delaunay(double bigL, double bigG, double bigH, double l, double g, double h) {
+        static Delaunay read(MemorySegment s) {
+            return new Delaunay(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1), s.getAtIndex(JAVA_DOUBLE, 2), s.getAtIndex(JAVA_DOUBLE, 3), s.getAtIndex(JAVA_DOUBLE, 4), s.getAtIndex(JAVA_DOUBLE, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, bigL);
+            s.setAtIndex(JAVA_DOUBLE, 1, bigG);
+            s.setAtIndex(JAVA_DOUBLE, 2, bigH);
+            s.setAtIndex(JAVA_DOUBLE, 3, l);
+            s.setAtIndex(JAVA_DOUBLE, 4, g);
+            s.setAtIndex(JAVA_DOUBLE, 5, h);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_delaunay_f32.
+     *
+     * @param bigL the field bigL
+     * @param bigG the field bigG
+     * @param bigH the field bigH
+     * @param l the field l
+     * @param g the field g
+     * @param h the field h
+     */
+    public record DelaunayF32(float bigL, float bigG, float bigH, float l, float g, float h) {
+        static DelaunayF32 read(MemorySegment s) {
+            return new DelaunayF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1), s.getAtIndex(JAVA_FLOAT, 2), s.getAtIndex(JAVA_FLOAT, 3), s.getAtIndex(JAVA_FLOAT, 4), s.getAtIndex(JAVA_FLOAT, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, bigL);
+            s.setAtIndex(JAVA_FLOAT, 1, bigG);
+            s.setAtIndex(JAVA_FLOAT, 2, bigH);
+            s.setAtIndex(JAVA_FLOAT, 3, l);
+            s.setAtIndex(JAVA_FLOAT, 4, g);
+            s.setAtIndex(JAVA_FLOAT, 5, h);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_state.
+     *
+     * @param rx the field rx
+     * @param ry the field ry
+     * @param rz the field rz
+     * @param vx the field vx
+     * @param vy the field vy
+     * @param vz the field vz
+     */
+    public record State(double rx, double ry, double rz, double vx, double vy, double vz) {
+        static State read(MemorySegment s) {
+            return new State(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1), s.getAtIndex(JAVA_DOUBLE, 2), s.getAtIndex(JAVA_DOUBLE, 3), s.getAtIndex(JAVA_DOUBLE, 4), s.getAtIndex(JAVA_DOUBLE, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, rx);
+            s.setAtIndex(JAVA_DOUBLE, 1, ry);
+            s.setAtIndex(JAVA_DOUBLE, 2, rz);
+            s.setAtIndex(JAVA_DOUBLE, 3, vx);
+            s.setAtIndex(JAVA_DOUBLE, 4, vy);
+            s.setAtIndex(JAVA_DOUBLE, 5, vz);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_state_f32.
+     *
+     * @param rx the field rx
+     * @param ry the field ry
+     * @param rz the field rz
+     * @param vx the field vx
+     * @param vy the field vy
+     * @param vz the field vz
+     */
+    public record StateF32(float rx, float ry, float rz, float vx, float vy, float vz) {
+        static StateF32 read(MemorySegment s) {
+            return new StateF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1), s.getAtIndex(JAVA_FLOAT, 2), s.getAtIndex(JAVA_FLOAT, 3), s.getAtIndex(JAVA_FLOAT, 4), s.getAtIndex(JAVA_FLOAT, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, rx);
+            s.setAtIndex(JAVA_FLOAT, 1, ry);
+            s.setAtIndex(JAVA_FLOAT, 2, rz);
+            s.setAtIndex(JAVA_FLOAT, 3, vx);
+            s.setAtIndex(JAVA_FLOAT, 4, vy);
+            s.setAtIndex(JAVA_FLOAT, 5, vz);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_classical.
+     *
+     * @param p the field p
+     * @param e the field e
+     * @param i the field i
+     * @param raan the field raan
+     * @param argp the field argp
+     * @param nu the field nu
+     */
+    public record Classical(double p, double e, double i, double raan, double argp, double nu) {
+        static Classical read(MemorySegment s) {
+            return new Classical(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1), s.getAtIndex(JAVA_DOUBLE, 2), s.getAtIndex(JAVA_DOUBLE, 3), s.getAtIndex(JAVA_DOUBLE, 4), s.getAtIndex(JAVA_DOUBLE, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, p);
+            s.setAtIndex(JAVA_DOUBLE, 1, e);
+            s.setAtIndex(JAVA_DOUBLE, 2, i);
+            s.setAtIndex(JAVA_DOUBLE, 3, raan);
+            s.setAtIndex(JAVA_DOUBLE, 4, argp);
+            s.setAtIndex(JAVA_DOUBLE, 5, nu);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_classical_f32.
+     *
+     * @param p the field p
+     * @param e the field e
+     * @param i the field i
+     * @param raan the field raan
+     * @param argp the field argp
+     * @param nu the field nu
+     */
+    public record ClassicalF32(float p, float e, float i, float raan, float argp, float nu) {
+        static ClassicalF32 read(MemorySegment s) {
+            return new ClassicalF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1), s.getAtIndex(JAVA_FLOAT, 2), s.getAtIndex(JAVA_FLOAT, 3), s.getAtIndex(JAVA_FLOAT, 4), s.getAtIndex(JAVA_FLOAT, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, p);
+            s.setAtIndex(JAVA_FLOAT, 1, e);
+            s.setAtIndex(JAVA_FLOAT, 2, i);
+            s.setAtIndex(JAVA_FLOAT, 3, raan);
+            s.setAtIndex(JAVA_FLOAT, 4, argp);
+            s.setAtIndex(JAVA_FLOAT, 5, nu);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_equinoctial.
+     *
+     * @param p the field p
+     * @param f the field f
+     * @param g the field g
+     * @param h the field h
+     * @param k the field k
+     * @param l the field l
+     */
+    public record Equinoctial(double p, double f, double g, double h, double k, double l) {
+        static Equinoctial read(MemorySegment s) {
+            return new Equinoctial(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1), s.getAtIndex(JAVA_DOUBLE, 2), s.getAtIndex(JAVA_DOUBLE, 3), s.getAtIndex(JAVA_DOUBLE, 4), s.getAtIndex(JAVA_DOUBLE, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, p);
+            s.setAtIndex(JAVA_DOUBLE, 1, f);
+            s.setAtIndex(JAVA_DOUBLE, 2, g);
+            s.setAtIndex(JAVA_DOUBLE, 3, h);
+            s.setAtIndex(JAVA_DOUBLE, 4, k);
+            s.setAtIndex(JAVA_DOUBLE, 5, l);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_equinoctial_f32.
+     *
+     * @param p the field p
+     * @param f the field f
+     * @param g the field g
+     * @param h the field h
+     * @param k the field k
+     * @param l the field l
+     */
+    public record EquinoctialF32(float p, float f, float g, float h, float k, float l) {
+        static EquinoctialF32 read(MemorySegment s) {
+            return new EquinoctialF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1), s.getAtIndex(JAVA_FLOAT, 2), s.getAtIndex(JAVA_FLOAT, 3), s.getAtIndex(JAVA_FLOAT, 4), s.getAtIndex(JAVA_FLOAT, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, p);
+            s.setAtIndex(JAVA_FLOAT, 1, f);
+            s.setAtIndex(JAVA_FLOAT, 2, g);
+            s.setAtIndex(JAVA_FLOAT, 3, h);
+            s.setAtIndex(JAVA_FLOAT, 4, k);
+            s.setAtIndex(JAVA_FLOAT, 5, l);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_lambert_result.
+     *
+     * @param v1x the field v1x
+     * @param v1y the field v1y
+     * @param v1z the field v1z
+     * @param v2x the field v2x
+     * @param v2y the field v2y
+     * @param v2z the field v2z
+     */
+    public record LambertResult(double v1x, double v1y, double v1z, double v2x, double v2y, double v2z) {
+        static LambertResult read(MemorySegment s) {
+            return new LambertResult(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1), s.getAtIndex(JAVA_DOUBLE, 2), s.getAtIndex(JAVA_DOUBLE, 3), s.getAtIndex(JAVA_DOUBLE, 4), s.getAtIndex(JAVA_DOUBLE, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, v1x);
+            s.setAtIndex(JAVA_DOUBLE, 1, v1y);
+            s.setAtIndex(JAVA_DOUBLE, 2, v1z);
+            s.setAtIndex(JAVA_DOUBLE, 3, v2x);
+            s.setAtIndex(JAVA_DOUBLE, 4, v2y);
+            s.setAtIndex(JAVA_DOUBLE, 5, v2z);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_lambert_result_f32.
+     *
+     * @param v1x the field v1x
+     * @param v1y the field v1y
+     * @param v1z the field v1z
+     * @param v2x the field v2x
+     * @param v2y the field v2y
+     * @param v2z the field v2z
+     */
+    public record LambertResultF32(float v1x, float v1y, float v1z, float v2x, float v2y, float v2z) {
+        static LambertResultF32 read(MemorySegment s) {
+            return new LambertResultF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1), s.getAtIndex(JAVA_FLOAT, 2), s.getAtIndex(JAVA_FLOAT, 3), s.getAtIndex(JAVA_FLOAT, 4), s.getAtIndex(JAVA_FLOAT, 5));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, v1x);
+            s.setAtIndex(JAVA_FLOAT, 1, v1y);
+            s.setAtIndex(JAVA_FLOAT, 2, v1z);
+            s.setAtIndex(JAVA_FLOAT, 3, v2x);
+            s.setAtIndex(JAVA_FLOAT, 4, v2y);
+            s.setAtIndex(JAVA_FLOAT, 5, v2z);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_hohmann_result.
+     *
+     * @param dv1 the field dv1
+     * @param dv2 the field dv2
+     * @param tof the field tof
+     */
+    public record HohmannResult(double dv1, double dv2, double tof) {
+        static HohmannResult read(MemorySegment s) {
+            return new HohmannResult(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1), s.getAtIndex(JAVA_DOUBLE, 2));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, dv1);
+            s.setAtIndex(JAVA_DOUBLE, 1, dv2);
+            s.setAtIndex(JAVA_DOUBLE, 2, tof);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_hohmann_result_f32.
+     *
+     * @param dv1 the field dv1
+     * @param dv2 the field dv2
+     * @param tof the field tof
+     */
+    public record HohmannResultF32(float dv1, float dv2, float tof) {
+        static HohmannResultF32 read(MemorySegment s) {
+            return new HohmannResultF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1), s.getAtIndex(JAVA_FLOAT, 2));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, dv1);
+            s.setAtIndex(JAVA_FLOAT, 1, dv2);
+            s.setAtIndex(JAVA_FLOAT, 2, tof);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_bielliptic_result.
+     *
+     * @param dv1 the field dv1
+     * @param dv2 the field dv2
+     * @param dv3 the field dv3
+     * @param tof the field tof
+     */
+    public record BiellipticResult(double dv1, double dv2, double dv3, double tof) {
+        static BiellipticResult read(MemorySegment s) {
+            return new BiellipticResult(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1), s.getAtIndex(JAVA_DOUBLE, 2), s.getAtIndex(JAVA_DOUBLE, 3));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, dv1);
+            s.setAtIndex(JAVA_DOUBLE, 1, dv2);
+            s.setAtIndex(JAVA_DOUBLE, 2, dv3);
+            s.setAtIndex(JAVA_DOUBLE, 3, tof);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_bielliptic_result_f32.
+     *
+     * @param dv1 the field dv1
+     * @param dv2 the field dv2
+     * @param dv3 the field dv3
+     * @param tof the field tof
+     */
+    public record BiellipticResultF32(float dv1, float dv2, float dv3, float tof) {
+        static BiellipticResultF32 read(MemorySegment s) {
+            return new BiellipticResultF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1), s.getAtIndex(JAVA_FLOAT, 2), s.getAtIndex(JAVA_FLOAT, 3));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, dv1);
+            s.setAtIndex(JAVA_FLOAT, 1, dv2);
+            s.setAtIndex(JAVA_FLOAT, 2, dv3);
+            s.setAtIndex(JAVA_FLOAT, 3, tof);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_j2_rates_result.
+     *
+     * @param raanDot the field raanDot
+     * @param argpDot the field argpDot
+     * @param meanAnomalyDot the field meanAnomalyDot
+     */
+    public record J2RatesResult(double raanDot, double argpDot, double meanAnomalyDot) {
+        static J2RatesResult read(MemorySegment s) {
+            return new J2RatesResult(s.getAtIndex(JAVA_DOUBLE, 0), s.getAtIndex(JAVA_DOUBLE, 1), s.getAtIndex(JAVA_DOUBLE, 2));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_DOUBLE, 0, raanDot);
+            s.setAtIndex(JAVA_DOUBLE, 1, argpDot);
+            s.setAtIndex(JAVA_DOUBLE, 2, meanAnomalyDot);
+        }
+    }
+
+    /**
+     * Result or input struct rm_orbit_j2_rates_result_f32.
+     *
+     * @param raanDot the field raanDot
+     * @param argpDot the field argpDot
+     * @param meanAnomalyDot the field meanAnomalyDot
+     */
+    public record J2RatesResultF32(float raanDot, float argpDot, float meanAnomalyDot) {
+        static J2RatesResultF32 read(MemorySegment s) {
+            return new J2RatesResultF32(s.getAtIndex(JAVA_FLOAT, 0), s.getAtIndex(JAVA_FLOAT, 1), s.getAtIndex(JAVA_FLOAT, 2));
+        }
+
+        void write(MemorySegment s) {
+            s.setAtIndex(JAVA_FLOAT, 0, raanDot);
+            s.setAtIndex(JAVA_FLOAT, 1, argpDot);
+            s.setAtIndex(JAVA_FLOAT, 2, meanAnomalyDot);
+        }
+    }
+
+    /**
+     * Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+     *
+     * @param eccentricAnomaly eccentric anomaly in rad; any finite value
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @return True anomaly in rad, with full turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double trueFromEccentric(double eccentricAnomaly, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_from_eccentric",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(eccentricAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+     *
+     * @param eccentricAnomaly eccentric anomaly in rad; any finite value
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @return True anomaly in rad, with full turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float trueFromEccentric(float eccentricAnomaly, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_from_eccentric_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(eccentricAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+     *
+     * @param trueAnomaly true anomaly in rad; any finite value
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @return Eccentric anomaly in rad, with full turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double eccentricFromTrue(double trueAnomaly, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_eccentric_from_true",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(trueAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+     *
+     * @param trueAnomaly true anomaly in rad; any finite value
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @return Eccentric anomaly in rad, with full turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float eccentricFromTrue(float trueAnomaly, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_eccentric_from_true_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(trueAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Turns an oval path location into a time coordinate. Use it to connect that location to time.
+     *
+     * @param eccentricAnomaly eccentric anomaly in rad; any finite value
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @return Elliptic mean anomaly in rad, with full turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double meanFromEccentric(double eccentricAnomaly, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_mean_from_eccentric",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(eccentricAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Turns an oval path location into a time coordinate. Use it to connect that location to time.
+     *
+     * @param eccentricAnomaly eccentric anomaly in rad; any finite value
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @return Elliptic mean anomaly in rad, with full turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float meanFromEccentric(float eccentricAnomaly, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_mean_from_eccentric_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(eccentricAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+     *
+     * @param hyperbolicAnomaly dimensionless hyperbolic anomaly; any finite value
+     * @param e dimensionless eccentricity; finite and greater than one
+     * @return True anomaly in rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double trueFromHyperbolic(double hyperbolicAnomaly, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_from_hyperbolic",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(hyperbolicAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+     *
+     * @param hyperbolicAnomaly dimensionless hyperbolic anomaly; any finite value
+     * @param e dimensionless eccentricity; finite and greater than one
+     * @return True anomaly in rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float trueFromHyperbolic(float hyperbolicAnomaly, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_from_hyperbolic_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(hyperbolicAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+     *
+     * @param trueAnomaly true anomaly; it must lie strictly between the hyperbola's asymptotes in rad; any finite value
+     * @param e dimensionless eccentricity; finite and greater than one
+     * @return Dimensionless hyperbolic anomaly
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double hyperbolicFromTrue(double trueAnomaly, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hyperbolic_from_true",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(trueAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+     *
+     * @param trueAnomaly true anomaly; it must lie strictly between the hyperbola's asymptotes in rad; any finite value
+     * @param e dimensionless eccentricity; finite and greater than one
+     * @return Dimensionless hyperbolic anomaly
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float hyperbolicFromTrue(float trueAnomaly, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hyperbolic_from_true_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(trueAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+     *
+     * @param hyperbolicAnomaly dimensionless hyperbolic anomaly; any finite value
+     * @param e dimensionless eccentricity; finite and greater than one
+     * @return Dimensionless hyperbolic mean anomaly
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double meanFromHyperbolic(double hyperbolicAnomaly, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_mean_from_hyperbolic",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(hyperbolicAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+     *
+     * @param hyperbolicAnomaly dimensionless hyperbolic anomaly; any finite value
+     * @param e dimensionless eccentricity; finite and greater than one
+     * @return Dimensionless hyperbolic mean anomaly
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float meanFromHyperbolic(float hyperbolicAnomaly, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_mean_from_hyperbolic_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(hyperbolicAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+     *
+     * @param meanAnomaly elliptic mean anomaly in rad; any finite value
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @return Eccentric anomaly in rad, with full turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double eccentricFromMean(double meanAnomaly, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_eccentric_from_mean",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(meanAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+     *
+     * @param meanAnomaly elliptic mean anomaly in rad; any finite value
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @return Eccentric anomaly in rad, with full turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float eccentricFromMean(float meanAnomaly, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_eccentric_from_mean_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(meanAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+     *
+     * @param meanAnomaly dimensionless hyperbolic mean anomaly; any finite value
+     * @param e dimensionless eccentricity; finite and greater than one
+     * @return Dimensionless hyperbolic anomaly
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double hyperbolicFromMean(double meanAnomaly, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hyperbolic_from_mean",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(meanAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+     *
+     * @param meanAnomaly dimensionless hyperbolic mean anomaly; any finite value
+     * @param e dimensionless eccentricity; finite and greater than one
+     * @return Dimensionless hyperbolic anomaly
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float hyperbolicFromMean(float meanAnomaly, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hyperbolic_from_mean_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(meanAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+     *
+     * @param meanAnomaly dimensionless parabolic mean anomaly from Barker's equation; any finite value
+     * @return True anomaly in rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double trueFromParabolicMean(double meanAnomaly) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_from_parabolic_mean",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(meanAnomaly, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+     *
+     * @param meanAnomaly dimensionless parabolic mean anomaly from Barker's equation; any finite value
+     * @return True anomaly in rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float trueFromParabolicMean(float meanAnomaly) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_from_parabolic_mean_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(meanAnomaly, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+     *
+     * @param trueAnomaly true anomaly, with magnitude less than mathematical pi in rad; any finite value
+     * @return Dimensionless parabolic mean anomaly
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double parabolicMeanFromTrue(double trueAnomaly) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_parabolic_mean_from_true",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(trueAnomaly, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+     *
+     * @param trueAnomaly true anomaly, with magnitude less than mathematical pi in rad; any finite value
+     * @return Dimensionless parabolic mean anomaly
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float parabolicMeanFromTrue(float trueAnomaly) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_parabolic_mean_from_true_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(trueAnomaly, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+     *
+     * @param meanAnomaly finite mean anomaly; rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @return True anomaly in rad; full turns are retained for an ellipse
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double trueFromMean(double meanAnomaly, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_from_mean",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(meanAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+     *
+     * @param meanAnomaly finite mean anomaly; rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @return True anomaly in rad; full turns are retained for an ellipse
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float trueFromMean(float meanAnomaly, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_from_mean_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(meanAnomaly, e, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+     *
+     * @param psi dimensionless universal-variable argument `alpha * chi^2`; any finite value
+     * @return Dimensionless helper value; at zero the value is one half
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double stumpffC2(double psi) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_stumpff_c2",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(psi, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+     *
+     * @param psi dimensionless universal-variable argument `alpha * chi^2`; any finite value
+     * @return Dimensionless helper value; at zero the value is one half
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float stumpffC2(float psi) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_stumpff_c2_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(psi, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+     *
+     * @param psi dimensionless universal-variable argument `alpha * chi^2`; any finite value
+     * @return Dimensionless helper value; at zero the value is one sixth
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double stumpffC3(double psi) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_stumpff_c3",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(psi, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+     *
+     * @param psi dimensionless universal-variable argument `alpha * chi^2`; any finite value
+     * @return Dimensionless helper value; at zero the value is one sixth
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float stumpffC3(float psi) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_stumpff_c3_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(psi, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+     *
+     * @param elements classical input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return A state with position in `L` and velocity in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static State classicalToState(Classical elements, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_classical_to_state",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(elementsSeg, mu, out, detail);
+            Native.check(status, detail);
+            return State.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+     *
+     * @param elements classical input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return A state with position in `L` and velocity in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static StateF32 classicalToState(ClassicalF32 elements, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_classical_to_state_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(elementsSeg, mu, out, detail);
+            Native.check(status, detail);
+            return StateF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+     *
+     * @param state state input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Classical elements with the units and principal angle ranges above
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Classical stateToClassical(State state, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_state_to_classical",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(stateSeg, mu, out, detail);
+            Native.check(status, detail);
+            return Classical.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+     *
+     * @param state state input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Classical elements with the units and principal angle ranges above
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static ClassicalF32 stateToClassical(StateF32 state, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_state_to_classical_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(stateSeg, mu, out, detail);
+            Native.check(status, detail);
+            return ClassicalF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+     *
+     * @param elements equinoctial input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return A state with position in `L` and velocity in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static State equinoctialToState(Equinoctial elements, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_equinoctial_to_state",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(elementsSeg, mu, out, detail);
+            Native.check(status, detail);
+            return State.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+     *
+     * @param elements equinoctial input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return A state with position in `L` and velocity in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static StateF32 equinoctialToState(EquinoctialF32 elements, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_equinoctial_to_state_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(elementsSeg, mu, out, detail);
+            Native.check(status, detail);
+            return StateF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+     *
+     * @param state state input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Equinoctial stateToEquinoctial(State state, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_state_to_equinoctial",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(stateSeg, mu, out, detail);
+            Native.check(status, detail);
+            return Equinoctial.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+     *
+     * @param state state input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static EquinoctialF32 stateToEquinoctial(StateF32 state, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_state_to_equinoctial_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(stateSeg, mu, out, detail);
+            Native.check(status, detail);
+            return EquinoctialF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+     *
+     * @param elements classical input, with the fields and limits above
+     * @return Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Equinoctial classicalToEquinoctial(Classical elements) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_classical_to_equinoctial",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS)).invoke(elementsSeg, out, detail);
+            Native.check(status, detail);
+            return Equinoctial.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+     *
+     * @param elements classical input, with the fields and limits above
+     * @return Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static EquinoctialF32 classicalToEquinoctial(ClassicalF32 elements) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_classical_to_equinoctial_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS)).invoke(elementsSeg, out, detail);
+            Native.check(status, detail);
+            return EquinoctialF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+     *
+     * @param elements equinoctial input, with the fields and limits above
+     * @return Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Classical equinoctialToClassical(Equinoctial elements) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_equinoctial_to_classical",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS)).invoke(elementsSeg, out, detail);
+            Native.check(status, detail);
+            return Classical.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+     *
+     * @param elements equinoctial input, with the fields and limits above
+     * @return Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static ClassicalF32 equinoctialToClassical(EquinoctialF32 elements) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_equinoctial_to_classical_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS)).invoke(elementsSeg, out, detail);
+            Native.check(status, detail);
+            return ClassicalF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+     *
+     * @param state state input, with the fields and limits above
+     * @param dt time step in `t`; finite, with either sign or zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return A state with position in `L` and velocity in `L/t`, in the input frame
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static State propagate(State state, double dt, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_propagate",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(stateSeg, dt, mu, out, detail);
+            Native.check(status, detail);
+            return State.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+     *
+     * @param state state input, with the fields and limits above
+     * @param dt time step in `t`; finite, with either sign or zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return A state with position in `L` and velocity in `L/t`, in the input frame
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static StateF32 propagate(StateF32 state, float dt, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_propagate_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(stateSeg, dt, mu, out, detail);
+            Native.check(status, detail);
+            return StateF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+     *
+     * @param a semi-major axis in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param i inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return `J2Rates.raan_dot`, `argp_dot`, and `mean_anomaly_dot` in `rad/t`; the last includes ordinary mean motion
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static J2RatesResult j2Rates(double a, double e, double i, double mu, double j2, double rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(3 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_j2_rates",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(a, e, i, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return J2RatesResult.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+     *
+     * @param a semi-major axis in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param i inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return `J2Rates.raan_dot`, `argp_dot`, and `mean_anomaly_dot` in `rad/t`; the last includes ordinary mean motion
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static J2RatesResultF32 j2Rates(float a, float e, float i, float mu, float j2, float rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(3 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_j2_rates_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(a, e, i, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return J2RatesResultF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+     *
+     * @param r1 starting circular radius in `L`; finite and greater than zero
+     * @param r2 ending circular radius in `L`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return `Hohmann.dv1`, `dv2` in `L/t` and `tof` in `t`; inward-transfer changes are negative
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static HohmannResult hohmann(double r1, double r2, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(3 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hohmann",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(r1, r2, mu, out, detail);
+            Native.check(status, detail);
+            return HohmannResult.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+     *
+     * @param r1 starting circular radius in `L`; finite and greater than zero
+     * @param r2 ending circular radius in `L`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return `Hohmann.dv1`, `dv2` in `L/t` and `tof` in `t`; inward-transfer changes are negative
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static HohmannResultF32 hohmann(float r1, float r2, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(3 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hohmann_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(r1, r2, mu, out, detail);
+            Native.check(status, detail);
+            return HohmannResultF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+     *
+     * @param r1 starting circular radius in `L`; finite and greater than zero
+     * @param rb intermediate apoapsis radius in `L`; finite and greater than zero. It must be at least both `r1` and `r2`
+     * @param r2 ending circular radius in `L`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return `BiElliptic.dv1`, `dv2`, `dv3` in `L/t` and `tof` in `t`; `dv1` is outward, `dv2` follows the radius change, and `dv3` is braking
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static BiellipticResult bielliptic(double r1, double rb, double r2, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_bielliptic",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(r1, rb, r2, mu, out, detail);
+            Native.check(status, detail);
+            return BiellipticResult.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+     *
+     * @param r1 starting circular radius in `L`; finite and greater than zero
+     * @param rb intermediate apoapsis radius in `L`; finite and greater than zero. It must be at least both `r1` and `r2`
+     * @param r2 ending circular radius in `L`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return `BiElliptic.dv1`, `dv2`, `dv3` in `L/t` and `tof` in `t`; `dv1` is outward, `dv2` follows the radius change, and `dv3` is braking
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static BiellipticResultF32 bielliptic(float r1, float rb, float r2, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_bielliptic_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(r1, rb, r2, mu, out, detail);
+            Native.check(status, detail);
+            return BiellipticResultF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+     *
+     * @param v speed before and after the turn in `L/t`; finite and at least zero
+     * @param angle angle between the old and new velocity directions in rad; finite in `[0, pi]`
+     * @return Nonnegative delta-v magnitude in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double planeChange(double v, double angle) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_plane_change",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(v, angle, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+     *
+     * @param v speed before and after the turn in `L/t`; finite and at least zero
+     * @param angle angle between the old and new velocity directions in rad; finite in `[0, pi]`
+     * @return Nonnegative delta-v magnitude in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float planeChange(float v, float angle) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_plane_change_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(v, angle, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+     *
+     * @param v1 speed before the burn in `L/t`; finite and at least zero
+     * @param v2 speed after the burn in `L/t`; finite and at least zero
+     * @param angle angle between the old and new velocity directions in rad; finite in `[0, pi]`
+     * @return Nonnegative delta-v magnitude in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double combinedPlaneChange(double v1, double v2, double angle) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_combined_plane_change",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(v1, v2, angle, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+     *
+     * @param v1 speed before the burn in `L/t`; finite and at least zero
+     * @param v2 speed after the burn in `L/t`; finite and at least zero
+     * @param angle angle between the old and new velocity directions in rad; finite in `[0, pi]`
+     * @return Nonnegative delta-v magnitude in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float combinedPlaneChange(float v1, float v2, float angle) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_combined_plane_change_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(v1, v2, angle, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+     *
+     * @param r0 starting radius in `L`; finite and greater than zero
+     * @param rv0 starting position dot velocity in `L^2/t`; any finite value
+     * @param alpha reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu`; any finite value
+     * @param dt time step in `t`; finite, with either sign or zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Universal anomaly `chi` in `sqrt(L)`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double universalAnomaly(double r0, double rv0, double alpha, double dt, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_universal_anomaly",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(r0, rv0, alpha, dt, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+     *
+     * @param r0 starting radius in `L`; finite and greater than zero
+     * @param rv0 starting position dot velocity in `L^2/t`; any finite value
+     * @param alpha reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu`; any finite value
+     * @param dt time step in `t`; finite, with either sign or zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Universal anomaly `chi` in `sqrt(L)`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float universalAnomaly(float r0, float rv0, float alpha, float dt, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_universal_anomaly_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(r0, rv0, alpha, dt, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+     *
+     * @param a semi-major axis in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param raanDot desired node longitude rate in `rad/t`; any finite value
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return Inclination in `[0, pi]` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double sunSynchronousInclination(double a, double e, double raanDot, double mu, double j2, double rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_sun_synchronous_inclination",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(a, e, raanDot, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+     *
+     * @param a semi-major axis in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param raanDot desired node longitude rate in `rad/t`; any finite value
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return Inclination in `[0, pi]` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float sunSynchronousInclination(float a, float e, float raanDot, float mu, float j2, float rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_sun_synchronous_inclination_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(a, e, raanDot, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param tof travel time in `t`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @return `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResult lambert(double[] r1, double[] r2, double tof, double mu, Direction direction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, tof, mu, direction.code(), out, detail);
+            Native.check(status, detail);
+            return LambertResult.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param tof travel time in `t`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @return `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResultF32 lambert(float[] r1, float[] r2, float tof, float mu, Direction direction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, tof, mu, direction.code(), out, detail);
+            Native.check(status, detail);
+            return LambertResultF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+     *
+     * @param a semi-major axis in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param i inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return Node-to-node period in `t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double nodalPeriod(double a, double e, double i, double mu, double j2, double rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_nodal_period",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(a, e, i, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+     *
+     * @param a semi-major axis in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param i inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return Node-to-node period in `t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float nodalPeriod(float a, float e, float i, float mu, float j2, float rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_nodal_period_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(a, e, i, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+     *
+     * @param a semi-major axis in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param i inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return Periapsis rotation period in `t`, using the magnitude of its rate
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double apsidalPeriod(double a, double e, double i, double mu, double j2, double rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_apsidal_period",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(a, e, i, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+     *
+     * @param a semi-major axis in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param i inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return Periapsis rotation period in `t`, using the magnitude of its rate
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float apsidalPeriod(float a, float e, float i, float mu, float j2, float rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_apsidal_period_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(a, e, i, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+     *
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param i inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound
+     * @param raanDot desired node longitude rate in `rad/t`; any finite value
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return Semi-major axis in `L`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double sunSynchronousSemiMajorAxis(double e, double i, double raanDot, double mu, double j2, double rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_sun_synchronous_semi_major_axis",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(e, i, raanDot, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+     *
+     * @param e dimensionless eccentricity; finite in `[0, 1)`
+     * @param i inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound
+     * @param raanDot desired node longitude rate in `rad/t`; any finite value
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value, including zero and either sign
+     * @param rEq equatorial radius of the central body in `L`; finite and greater than zero
+     * @return Semi-major axis in `L`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float sunSynchronousSemiMajorAxis(float e, float i, float raanDot, float mu, float j2, float rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_sun_synchronous_semi_major_axis_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(e, i, raanDot, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu1 starting true anomaly in rad; any finite value
+     * @param nu2 ending true anomaly in rad; any finite value
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Time in `t`; in `[0, period)` for an ellipse, and signed for an open path
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double timeOfFlight(double p, double e, double nu1, double nu2, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_time_of_flight",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(p, e, nu1, nu2, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu1 starting true anomaly in rad; any finite value
+     * @param nu2 ending true anomaly in rad; any finite value
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Time in `t`; in `[0, period)` for an ellipse, and signed for an open path
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float timeOfFlight(float p, float e, float nu1, float nu2, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_time_of_flight_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(p, e, nu1, nu2, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu0 starting true anomaly in rad; any finite value
+     * @param dt time step in `t`; finite, with either sign or zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return True anomaly in `(-pi, pi]` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double trueAtTime(double p, double e, double nu0, double dt, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_at_time",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(p, e, nu0, dt, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu0 starting true anomaly in rad; any finite value
+     * @param dt time step in `t`; finite, with either sign or zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return True anomaly in `(-pi, pi]` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float trueAtTime(float p, float e, float nu0, float dt, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_at_time_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(p, e, nu0, dt, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+     *
+     * @param r starting circular radius in `L`; finite and greater than zero
+     * @param vInf speed remaining far from the central body in `L/t`; finite and at least zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Departure delta-v magnitude in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double departureDeltaV(double r, double vInf, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_departure_delta_v",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(r, vInf, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+     *
+     * @param r starting circular radius in `L`; finite and greater than zero
+     * @param vInf speed remaining far from the central body in `L/t`; finite and at least zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Departure delta-v magnitude in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float departureDeltaV(float r, float vInf, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_departure_delta_v_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(r, vInf, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+     *
+     * @param r1 starting circular radius in `L`; finite and greater than zero
+     * @param r2 target circular radius in `L`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Target lead angle in rad, without wrapping; a negative value means the target is behind
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double rendezvousPhaseAngle(double r1, double r2, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_rendezvous_phase_angle",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(r1, r2, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+     *
+     * @param r1 starting circular radius in `L`; finite and greater than zero
+     * @param r2 target circular radius in `L`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Target lead angle in rad, without wrapping; a negative value means the target is behind
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float rendezvousPhaseAngle(float r1, float r2, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_rendezvous_phase_angle_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(r1, r2, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+     *
+     * @param r circular radius in `L`; finite and greater than zero
+     * @param phase target angular lead in rad; finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period
+     * @param revs temporary-orbit revolution count; integer in `[1, 4294967295]`, dimensionless
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return `Hohmann.dv1` and `dv2` are equal burn magnitudes in `L/t`; `tof` is total time in `t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static HohmannResult phasing(double r, double phase, int revs, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            Native.unsigned("revs", revs);
+            MemorySegment out = arena.allocate(3 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_phasing",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_INT, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(r, phase, revs, mu, out, detail);
+            Native.check(status, detail);
+            return HohmannResult.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+     *
+     * @param r circular radius in `L`; finite and greater than zero
+     * @param phase target angular lead in rad; finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period
+     * @param revs temporary-orbit revolution count; integer in `[1, 4294967295]`, dimensionless
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return `Hohmann.dv1` and `dv2` are equal burn magnitudes in `L/t`; `tof` is total time in `t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static HohmannResultF32 phasing(float r, float phase, int revs, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            Native.unsigned("revs", revs);
+            MemorySegment out = arena.allocate(3 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_phasing_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_INT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(r, phase, revs, mu, out, detail);
+            Native.check(status, detail);
+            return HohmannResultF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+     *
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu true anomaly in rad; any finite value
+     * @return Flight-path angle in rad; positive for motion away from the centre
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double flightPathAngle(double e, double nu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_flight_path_angle",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(e, nu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+     *
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu true anomaly in rad; any finite value
+     * @return Flight-path angle in rad; positive for motion away from the centre
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float flightPathAngle(float e, float nu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_flight_path_angle_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(e, nu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu true anomaly in rad; any finite value
+     * @return Radius in `L`, measured from the centre rather than the surface
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double radiusAtTrue(double p, double e, double nu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_radius_at_true",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(p, e, nu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu true anomaly in rad; any finite value
+     * @return Radius in `L`, measured from the centre rather than the surface
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float radiusAtTrue(float p, float e, float nu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_radius_at_true_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(p, e, nu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu true anomaly in rad; any finite value
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Speed in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double speedAtTrue(double p, double e, double nu, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_speed_at_true",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(p, e, nu, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param nu true anomaly in rad; any finite value
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Speed in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float speedAtTrue(float p, float e, float nu, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_speed_at_true_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(p, e, nu, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param r required radius in `L`; finite and greater than zero
+     * @return Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double trueAtRadius(double p, double e, double r) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_at_radius",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(p, e, r, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+     *
+     * @param p semi-latus rectum in `L`; finite and greater than zero
+     * @param e dimensionless eccentricity; finite and at least zero
+     * @param r required radius in `L`; finite and greater than zero
+     * @return Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float trueAtRadius(float p, float e, float r) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_at_radius_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(p, e, r, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+     *
+     * @param f the argument f
+     * @param g the argument g
+     * @param trueLongitude true longitude in rad; any finite value
+     * @return Mean longitude in `[0, 2 pi)` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double meanLongitudeFromTrue(double f, double g, double trueLongitude) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_mean_longitude_from_true",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(f, g, trueLongitude, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+     *
+     * @param f the argument f
+     * @param g the argument g
+     * @param trueLongitude true longitude in rad; any finite value
+     * @return Mean longitude in `[0, 2 pi)` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float meanLongitudeFromTrue(float f, float g, float trueLongitude) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_mean_longitude_from_true_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(f, g, trueLongitude, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+     *
+     * @param f the argument f
+     * @param g the argument g
+     * @param meanLongitude mean longitude in rad; any finite value
+     * @return Eccentric longitude in `[0, 2 pi)` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double eccentricLongitudeFromMean(double f, double g, double meanLongitude) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_eccentric_longitude_from_mean",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(f, g, meanLongitude, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+     *
+     * @param f the argument f
+     * @param g the argument g
+     * @param meanLongitude mean longitude in rad; any finite value
+     * @return Eccentric longitude in `[0, 2 pi)` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float eccentricLongitudeFromMean(float f, float g, float meanLongitude) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_eccentric_longitude_from_mean_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(f, g, meanLongitude, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+     *
+     * @param f the argument f
+     * @param g the argument g
+     * @param meanLongitude mean longitude in rad; any finite value
+     * @return True longitude in `[0, 2 pi)` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double trueLongitudeFromMean(double f, double g, double meanLongitude) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_longitude_from_mean",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(f, g, meanLongitude, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+     *
+     * @param f the argument f
+     * @param g the argument g
+     * @param meanLongitude mean longitude in rad; any finite value
+     * @return True longitude in `[0, 2 pi)` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float trueLongitudeFromMean(float f, float g, float meanLongitude) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_true_longitude_from_mean_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(f, g, meanLongitude, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+     *
+     * @param elements elliptic classical input, with the fields and limits above
+     * @param dt time step in `t`; finite, with either sign or zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value
+     * @param rEq central body equatorial radius in `L`; finite and greater than zero
+     * @return Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Classical propagateJ2Secular(Classical elements, double dt, double mu, double j2, double rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_propagate_j2_secular",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(elementsSeg, dt, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return Classical.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+     *
+     * @param elements elliptic classical input, with the fields and limits above
+     * @param dt time step in `t`; finite, with either sign or zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param j2 dimensionless bulge coefficient; any finite value
+     * @param rEq central body equatorial radius in `L`; finite and greater than zero
+     * @return Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static ClassicalF32 propagateJ2Secular(ClassicalF32 elements, float dt, float mu, float j2, float rEq) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_propagate_j2_secular_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(elementsSeg, dt, mu, j2, rEq, out, detail);
+            Native.check(status, detail);
+            return ClassicalF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+     *
+     * @param a the argument a (an array of 3 numbers)
+     * @param b the argument b (an array of 3 numbers)
+     * @return Three-part sum in the input unit
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Vector add(double[] a, double[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment bSeg = Native.vector(arena, "b", b);
+            MemorySegment out = arena.allocate(3 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_add",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, bSeg, out, detail);
+            Native.check(status, detail);
+            return Vector.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+     *
+     * @param a the argument a (an array of 3 numbers)
+     * @param b the argument b (an array of 3 numbers)
+     * @return Three-part sum in the input unit
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static VectorF32 add(float[] a, float[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment bSeg = Native.vector(arena, "b", b);
+            MemorySegment out = arena.allocate(3 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_add_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, bSeg, out, detail);
+            Native.check(status, detail);
+            return VectorF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+     *
+     * @param a the argument a (an array of 3 numbers)
+     * @param b the argument b (an array of 3 numbers)
+     * @return Three-part difference in the input unit
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Vector sub(double[] a, double[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment bSeg = Native.vector(arena, "b", b);
+            MemorySegment out = arena.allocate(3 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_sub",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, bSeg, out, detail);
+            Native.check(status, detail);
+            return Vector.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+     *
+     * @param a the argument a (an array of 3 numbers)
+     * @param b the argument b (an array of 3 numbers)
+     * @return Three-part difference in the input unit
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static VectorF32 sub(float[] a, float[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment bSeg = Native.vector(arena, "b", b);
+            MemorySegment out = arena.allocate(3 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_sub_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, bSeg, out, detail);
+            Native.check(status, detail);
+            return VectorF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+     *
+     * @param s multiplier; any float value, with the unit needed for the calculation
+     * @param a three-part vector; any float parts in a common unit. (an array of 3 numbers)
+     * @return A vector whose unit is the product of the input units
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Vector scale(double s, double[] a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment out = arena.allocate(3 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_scale",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, ADDRESS, ADDRESS, ADDRESS)).invoke(s, aSeg, out, detail);
+            Native.check(status, detail);
+            return Vector.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+     *
+     * @param s multiplier; any float value, with the unit needed for the calculation
+     * @param a three-part vector; any float parts in a common unit. (an array of 3 numbers)
+     * @return A vector whose unit is the product of the input units
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static VectorF32 scale(float s, float[] a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment out = arena.allocate(3 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_scale_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, ADDRESS, ADDRESS, ADDRESS)).invoke(s, aSeg, out, detail);
+            Native.check(status, detail);
+            return VectorF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+     *
+     * @param a the argument a (an array of 3 numbers)
+     * @param b the argument b (an array of 3 numbers)
+     * @return One number with the product of the input units
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double dot(double[] a, double[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment bSeg = Native.vector(arena, "b", b);
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_dot",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, bSeg, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+     *
+     * @param a the argument a (an array of 3 numbers)
+     * @param b the argument b (an array of 3 numbers)
+     * @return One number with the product of the input units
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float dot(float[] a, float[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment bSeg = Native.vector(arena, "b", b);
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_dot_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, bSeg, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+     *
+     * @param a the argument a (an array of 3 numbers)
+     * @param b the argument b (an array of 3 numbers)
+     * @return A perpendicular vector with the product of the input units
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Vector cross(double[] a, double[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment bSeg = Native.vector(arena, "b", b);
+            MemorySegment out = arena.allocate(3 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cross",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, bSeg, out, detail);
+            Native.check(status, detail);
+            return Vector.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+     *
+     * @param a the argument a (an array of 3 numbers)
+     * @param b the argument b (an array of 3 numbers)
+     * @return A perpendicular vector with the product of the input units
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static VectorF32 cross(float[] a, float[] b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment bSeg = Native.vector(arena, "b", b);
+            MemorySegment out = arena.allocate(3 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cross_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, bSeg, out, detail);
+            Native.check(status, detail);
+            return VectorF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+     *
+     * @param a three-part vector with a common unit; no range checks. (an array of 3 numbers)
+     * @return Nonnegative vector length in the input unit for finite inputs
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double norm(double[] a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_norm",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+     *
+     * @param a three-part vector with a common unit; no range checks. (an array of 3 numbers)
+     * @return Nonnegative vector length in the input unit for finite inputs
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float norm(float[] a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aSeg = Native.vector(arena, "a", a);
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_norm_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS)).invoke(aSeg, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+     *
+     * @param elements elliptic classical input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Delaunay actions `big_l`, `big_g`, `big_h` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Delaunay classicalToDelaunay(Classical elements, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_classical_to_delaunay",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(elementsSeg, mu, out, detail);
+            Native.check(status, detail);
+            return Delaunay.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+     *
+     * @param elements elliptic classical input, with the fields and limits above
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Delaunay actions `big_l`, `big_g`, `big_h` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static DelaunayF32 classicalToDelaunay(ClassicalF32 elements, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment elementsSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("elements", elements);
+            elements.write(elementsSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_classical_to_delaunay_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(elementsSeg, mu, out, detail);
+            Native.check(status, detail);
+            return DelaunayF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+     *
+     * @param d the argument d
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Classical delaunayToClassical(Delaunay d, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment dSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("d", d);
+            d.write(dSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_delaunay_to_classical",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(dSeg, mu, out, detail);
+            Native.check(status, detail);
+            return Classical.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+     *
+     * @param d the argument d
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static ClassicalF32 delaunayToClassical(DelaunayF32 d, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment dSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("d", d);
+            d.write(dSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_delaunay_to_classical_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(dSeg, mu, out, detail);
+            Native.check(status, detail);
+            return ClassicalF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param tof travel time in `t`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @param revs number of full revolutions; integer in `[0, 4294967295]`, dimensionless
+     * @param rightBranch true for the right branch, false for the left branch
+     * @return `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResult lambertMulti(double[] r1, double[] r2, double tof, double mu, Direction direction, int revs, boolean rightBranch) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            Native.unsigned("revs", revs);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_multi",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, tof, mu, direction.code(), revs, (rightBranch ? 1 : 0), out, detail);
+            Native.check(status, detail);
+            return LambertResult.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param tof travel time in `t`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @param revs number of full revolutions; integer in `[0, 4294967295]`, dimensionless
+     * @param rightBranch true for the right branch, false for the left branch
+     * @return `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResultF32 lambertMulti(float[] r1, float[] r2, float tof, float mu, Direction direction, int revs, boolean rightBranch) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            Native.unsigned("revs", revs);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_multi_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, tof, mu, direction.code(), revs, (rightBranch ? 1 : 0), out, detail);
+            Native.check(status, detail);
+            return LambertResultF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param tof travel time in `t`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @return `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResult lambertIzzo(double[] r1, double[] r2, double tof, double mu, Direction direction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_izzo",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, tof, mu, direction.code(), out, detail);
+            Native.check(status, detail);
+            return LambertResult.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param tof travel time in `t`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @return `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResultF32 lambertIzzo(float[] r1, float[] r2, float tof, float mu, Direction direction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_izzo_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, tof, mu, direction.code(), out, detail);
+            Native.check(status, detail);
+            return LambertResultF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param tof travel time in `t`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @param revs number of full revolutions; integer in `[0, 65535]`, dimensionless
+     * @param rightBranch true for the right branch, false for the left branch
+     * @return `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResult lambertIzzoMulti(double[] r1, double[] r2, double tof, double mu, Direction direction, int revs, boolean rightBranch) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            Native.unsigned("revs", revs);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_izzo_multi",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, tof, mu, direction.code(), revs, (rightBranch ? 1 : 0), out, detail);
+            Native.check(status, detail);
+            return LambertResult.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param tof travel time in `t`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @param revs number of full revolutions; integer in `[0, 65535]`, dimensionless
+     * @param rightBranch true for the right branch, false for the left branch
+     * @return `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResultF32 lambertIzzoMulti(float[] r1, float[] r2, float tof, float mu, Direction direction, int revs, boolean rightBranch) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            Native.unsigned("revs", revs);
+            MemorySegment out = arena.allocate(6 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_izzo_multi_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, tof, mu, direction.code(), revs, (rightBranch ? 1 : 0), out, detail);
+            Native.check(status, detail);
+            return LambertResultF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @return A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static Pair lambertMinEnergy(double[] r1, double[] r2, double mu, Direction direction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            MemorySegment out = arena.allocate(2 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_min_energy",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, mu, direction.code(), out, detail);
+            Native.check(status, detail);
+            return Pair.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @return A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static PairF32 lambertMinEnergy(float[] r1, float[] r2, float mu, Direction direction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            MemorySegment out = arena.allocate(2 * 4L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_min_energy_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, mu, direction.code(), out, detail);
+            Native.check(status, detail);
+            return PairF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @return Parabolic transfer time in `t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double lambertParabolicTime(double[] r1, double[] r2, double mu, Direction direction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_parabolic_time",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, mu, direction.code(), out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+     *
+     * @param r1 starting position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param r2 ending position vector in `L`; three finite parts and a nonzero vector. (an array of 3 numbers)
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @param direction the direction of travel
+     * @return Parabolic transfer time in `t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float lambertParabolicTime(float[] r1, float[] r2, float mu, Direction direction) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment r1Seg = Native.vector(arena, "r1", r1);
+            MemorySegment r2Seg = Native.vector(arena, "r2", r2);
+            Native.notNull("direction", direction);
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lambert_parabolic_time_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_INT, ADDRESS, ADDRESS)).invoke(r1Seg, r2Seg, mu, direction.code(), out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+}
