@@ -60,3 +60,21 @@ Python part (ctypes and pyo3, task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-PY): n
 
 MATLAB/Octave and Excel (Office.js, XLL) part of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-MLXL: **nothing built, so nothing exported** (no function in `src/` or `capi/` to mirror; see the search above). Nothing added to `matlab/`, `excel/` or `excel-xll/`.
 Ada and Perl part (ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-ADAPL): nothing built, so no Ada port and no Perl binding was written for these functions.
+
+## Source check, ORBIT-SGP4-PROPAGATOR-RS
+
+Both reference PDFs are now present under `docs/sources/`; their hashes are recorded in
+`PROVENANCE.md`. The parser in `src/tle.rs` exists. A propagator is still absent.
+
+AIAA 2006-6753 Rev 3, section I.B (p. 4), says that the complete SGP4/SDP4 equations are
+not repeated and refers to Hoots, Schumacher and Glover (2004), *History of Analytical
+Orbit Modeling in the U. S. Space Surveillance System*, Journal of Guidance, Control,
+and Dynamics 27(2), 174–185. Spacetrack Report No. 3, section 10 (p. 58), likewise omits
+the deep-space perturbation equations and refers to Hujsak (1979) or Hujsak and Hoots
+(1977); the following pages supply a FORTRAN listing.
+
+The task requires a new implementation from equations, including deep-space resonance,
+and forbids copying the paper's source code. The missing mathematical source must be
+obtained before that implementation can be completed. No propagator, propagator spec,
+or propagator reference data was added in this source-check run. The existing parser
+and numerical implementation remain unchanged.
