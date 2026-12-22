@@ -2686,6 +2686,82 @@ Version v0 makes no stability promise. The intended tag form is `go/vX.Y.Z`.
 Report a problem or ask for help on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
 See the [Go API guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/go.md) for the port map and build checks.
 
+## Two-line element text
+
+[TleChecksum](#tlechecksum) | [ParseTle](#parsetle)
+
+These functions read mean elements. SGP4 propagation to a TEME position and velocity is unavailable because the Rust core does not provide it.
+
+### TleChecksum
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+**Call:** `orbit.TleChecksum("1 -5-")`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line` | text | none | Text without the stored check digit | Normally 68 characters |
+
+**Result:** A check digit from 0 to 9.
+
+**Errors:** None for text input.
+
+**Example:**
+
+```go
+package main
+
+import ("fmt"; orbit "ricemath.com/orbit")
+
+func main() { fmt.Println(orbit.TleChecksum("1 -5-")) }
+```
+
+```text
+8
+```
+
+**Method:** Adds decimal digits and minus signs modulo ten.
+
+### ParseTle
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+**Call:** `orbit.ParseTle(line1, line2)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line1`, `line2` | text | none | The two TLE lines | 69 ASCII characters each, with valid check digits and matching satellite numbers |
+
+**Result:** A Tle record with satellite number, classification, eight-character designator (blanks kept), epoch year and day, ndot, nddot, bstar, ephemeris type, element number, inclination, node, eccentricity, argument of perigee, mean anomaly, mean motion and revolution number. Angles use degrees, mean motion uses rev/day, and bstar uses inverse Earth radii. Ndot and nddot retain the file divisions by two and six. The two-digit year cutoff is 57.
+
+**Errors:** Invalid input for bad text. The first bad field is named. Trailing CR and LF are removed; other characters are checked as in Rust.
+
+**Example:**
+
+```go
+package main
+
+import ("fmt"; orbit "ricemath.com/orbit")
+
+func main() {
+ a := "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473"
+ b := "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130"
+ t, err := orbit.ParseTle(fmt.Sprintf("%s%d", a, orbit.TleChecksum(a)), fmt.Sprintf("%s%d", b, orbit.TleChecksum(b)))
+ if err != nil { panic(err) }
+ fmt.Println(t.Satnum, t.EpochYear)
+}
+```
+
+```text
+5 2000
+```
+
+**Method:** A native translation of the Rust fixed-column parser.
+
 ## Technical notes
 
 The pure Go package is a port of the Rust crate. It needs only the standard library.

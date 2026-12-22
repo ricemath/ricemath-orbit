@@ -1,5 +1,14 @@
 # X09: further element sets (two-line-element mean elements)
 
+## Native ports and WebAssembly
+
+Go and Ada now provide native `tle_checksum` and `parse_tle` ports (using each
+language's naming conventions). WebAssembly/JavaScript calls the Rust functions;
+Excel provides `ORBIT.TLE_CHECKSUM` and `ORBIT.PARSE_TLE`, including text fields.
+All four replay `tests/data/tle.tsv` in place at the Rust test tolerance and check
+invalid inputs. The core has no SGP4 propagator, so none is added by these ports.
+The older status notes below describe earlier tasks, before the Rust parser existed.
+
 ## Update, task ORBIT-SGP4-RS (Rust only)
 
 New signatures in `src/tle.rs` (module `ricemath_orbit::tle`, `f64` only, no allocation):

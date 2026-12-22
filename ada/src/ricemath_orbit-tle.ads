@@ -20,6 +20,7 @@ package Ricemath_Orbit.Tle with SPARK_Mode => Off is
    --  Sum digits and minus signs modulo ten; exclude the stored digit.
    function Tle_Checksum (Line : String) return Natural;
    --  69 ASCII characters per line, optional trailing CR/LF; first bad field
-   --  gives Invalid_Input. Degrees, rev/day, inverse Earth radii; no propagation.
+   --  gives Invalid_Input. Degrees, rev/day, inverse Earth radii; no
+        propagation.
    function Parse_Tle (Line1, Line2 : String) return Tle_Result;
 end Ricemath_Orbit.Tle;

@@ -1,5 +1,7 @@
 # Release notes
 
+- Add native TLE checksum/parser ports for Go and Ada, with WebAssembly, JavaScript and Excel access; SGP4 propagation remains unavailable.
+
 ## Rust, not yet released
 
 - Add `tle::parse_tle` and `tle::tle_checksum` for two-line element sets (Rust only; the SGP4 propagator is not built yet).
