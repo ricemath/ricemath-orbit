@@ -1,0 +1,27 @@
+name: tle
+module: tle
+status: implemented
+row: ORBIT-SGP4-RS
+functions: [tle_checksum, parse_tle]
+signatures: |
+  pub fn tle_checksum(line: &str) -> u8
+  pub fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error>
+summary: "Checksum and field parser of a two-line element set (f64, no allocation)"
+fixture: ../data/tle.tsv parse_tle
+formula: "checksum = (sum of digits + number of minus signs) mod 10; implied decimal fields = sign * 0.DDDDD * 10^exponent; eccentricity = DDDDDDD / 10^7; two-digit year < 57 is 20xx, else 19xx"
+range_note: "Each line 69 ASCII characters. Inclination 0 to 180 degrees; node, perigee, anomaly 0 up to 360; eccentricity 0 up to 1; mean motion greater than 0; epoch day 1 up to 367. The error names the first bad field."
+citations:
+  - source: "Vallado, Crawford, Hujsak, Kelso, AIAA 2006-6753 Rev 3, Appendix B, Figure 11 (layout) and note 8 (checksum)"
+    locator: "p. 30-31"
+    read: direct
+validation:
+  - route: O
+    what: "Lines built from chosen fields by tools/oracle/gen_tle.py with mpmath expected values; 1 ulp; error names"
+    test: tests/tle.rs
+  - route: X
+    what: "Own checksum of the generator (pure text, no crate code) agrees on 40 random strings"
+    test: tests/tle.rs
+  - route: P
+    what: "Minus counts one, letters count zero; trailing line end accepted; one invalid input for each limit"
+    test: tests/tle.rs
+types: [f64]

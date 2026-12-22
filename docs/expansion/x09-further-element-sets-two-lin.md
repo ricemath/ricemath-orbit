@@ -1,5 +1,24 @@
 # X09: further element sets (two-line-element mean elements)
 
+## Update, task ORBIT-SGP4-RS (Rust only)
+
+New signatures in `src/tle.rs` (module `ricemath_orbit::tle`, `f64` only, no allocation):
+
+```rust
+pub fn tle_checksum(line: &str) -> u8
+pub fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error>
+```
+
+`Tle` holds the fields in the units of the file (degrees, rev/day, 1/earth radii). Source: Figure 11 and
+Appendix B of AIAA 2006-6753 Rev 3, read directly (`docs/sources/aiaa-2006-6753-rev3.pdf`).
+
+Left out, with the reason:
+
+| Item | Reason |
+|---|---|
+| SGP4 propagator, near-earth and deep-space (position and velocity in TEME) | The paper (Rev 3) says that it does not repeat the equations (section I.B, "the complete equations ... are given in Hoots et al. (2004)") and its code listing is not in the PDF in a form read in this run. The equations and constants are in Spacetrack Report No. 3 (`docs/sources/spacetrack-report-3.pdf`, a scanned report). It was not read with certainty in the 30-turn limit of this run, and the citation rule forbids writing from memory. A later task must read the report (equations, constants set WGS-72 or the other set, deep-space terms) page by page, then write `src/sgp4.rs`, `spec/sgp4.yaml`, `tools/oracle/gen_sgp4.py` and the verification cases of the paper. |
+| Constants set as a parameter | Part of the propagator. |
+
 Status at the head of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-RS: **nothing built in this run.**
 
 C ABI (`capi/`) and wasm/TypeScript part of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-C: **nothing built, so nothing exported.**
