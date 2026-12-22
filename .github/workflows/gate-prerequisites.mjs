@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const gate = readFileSync(join(root, "tools/gate.sh"), "utf8");
 const tools = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
-  "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric", "mh_style",
+  "gofumpt", "goimports", "golangci-lint", "java", "javac", "javadoc", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "node", "octave", "perl", "perlcritic", "perltidy", "prove",
   "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
   "x86_64-w64-mingw32-gcc", "eslint", "prettier", "R", "Rscript",
@@ -467,7 +467,8 @@ const providers = {
   mkoctfile: "octave-dev", octave: "octave", perlcritic: "libperl-critic-perl", perltidy: "perltidy",
   wine: "wine", "FFI::Platypus": "libffi-platypus-perl", "Test2::V0": "libtest2-suite-perl",
   mh_lint: "miss_hit", mh_metric: "miss_hit", mh_style: "miss_hit",
-  tsc: "typescript", "golangci-lint": "golangci-lint", R: "r-base", Rscript: "r-base",
+  tsc: "typescript", "golangci-lint": "golangci-lint", java: "openjdk-25-jdk-headless",
+  javac: "openjdk-25-jdk-headless", javadoc: "openjdk-25-jdk-headless", R: "r-base", Rscript: "r-base",
 };
 
 function checkCoverage(output, workflow) {

@@ -7,7 +7,7 @@ APT_SNAPSHOT=20261214T000000Z
 sudo apt-get --snapshot "$APT_SNAPSHOT" update
 sudo apt-get --snapshot "$APT_SNAPSHOT" install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy wine wine64 python3-dev python3-pip python3-venv r-base r-cran-testthat
+  octave openjdk-25-jdk-headless perltidy wine wine64 python3-dev python3-pip python3-venv r-base r-cran-testthat
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages \
