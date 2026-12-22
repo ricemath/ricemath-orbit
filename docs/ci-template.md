@@ -15,7 +15,7 @@ Each file has one `env` block at the top. Change only these values for another l
 | `LIB_HEADER` | Name of the C header | `c-release.yml` | `ricemath_orbit.h` |
 | `LIB_WASM_PACKAGE` | Cargo package of the wasm crate | `release-ci.yml`, `wheels.yml` | `ricemath-orbit-wasm` |
 | `LIB_PYTHON_PACKAGE` | Name of the Python package | `release-ci.yml`, `wheels.yml` | `pyrmathorbit` |
-| `LIB_REPLAY_EXAMPLE` | Example that writes the fixture replay | `release-ci.yml`, `wheels.yml` | `fixture_results` |
+| `LIB_REPLAY_EXAMPLE` | Example that writes the fixture replay | `wheels.yml` | `fixture_results` |
 
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
