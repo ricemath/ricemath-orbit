@@ -12,7 +12,6 @@ from __future__ import annotations
 import argparse
 import pathlib
 import platform
-import random
 
 import mpmath as mp
 
@@ -20,17 +19,65 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 mp.mp.dps = 50
 
 
+class Rng:
+    """SplitMix64 generator: small, seeded and reproducible (not for security)."""
+
+    def __init__(self, seed: int) -> None:
+        """Start from a seed."""
+        self.state = seed
+
+    def next64(self) -> int:
+        """Return the next 64-bit value."""
+        mask = (1 << 64) - 1
+        self.state = (self.state + 0x9E3779B97F4A7C15) & mask
+        z = self.state
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
+        return z ^ (z >> 31)
+
+    def randrange(self, lo: int, hi: int | None = None) -> int:
+        """Return an integer in [lo, hi), or [0, lo) with one argument."""
+        if hi is None:
+            lo, hi = 0, lo
+        return lo + self.next64() % (hi - lo)
+
+    def random(self) -> float:
+        """Return a float in [0, 1)."""
+        return (self.next64() >> 11) / 2**53
+
+    def choice(self, seq: str) -> str:
+        """Return one item of a sequence."""
+        return seq[self.randrange(len(seq))]
+
+
 def checksum(text: str) -> int:
     """Sum the digits and 1 for each minus sign; modulo 10."""
     return sum(int(c) if c.isdigit() else 1 if c == "-" else 0 for c in text) % 10
 
 
-def implied(mant: int, exp: int, neg: bool) -> str:
+def implied(mant: int, exp: int, *, neg: bool) -> str:
     """Format an implied-decimal field of 8 characters."""
     return f"{'-' if neg else ' '}{mant:05d}{'-' if exp < 0 else '+'}{abs(exp):d}"
 
 
-def make(rng: random.Random, fault: str | None = None) -> tuple[str, str, str, list[str]]:
+def apply_fault(fault: str | None, v: tuple[float, ...]) -> tuple[float, ...]:
+    """Replace one angle or the mean motion by an invalid value for a fault name."""
+    inc, raan, argp, ma, mm = v
+    bad = {"inclination": 181.0, "raan": 360.0, "arg_perigee": 360.5, "mean_anomaly": 400.0}
+    if fault == "inclination":
+        inc = bad[fault]
+    if fault == "raan":
+        raan = bad[fault]
+    if fault == "arg_perigee":
+        argp = bad[fault]
+    if fault == "mean_anomaly":
+        ma = bad[fault]
+    if fault == "mean_motion":
+        mm = 0.0
+    return inc, raan, argp, ma, mm
+
+
+def make(rng: Rng, fault: str | None = None) -> tuple[str, str, str, list[str]]:
     """Build one pair of lines; return lines, expected error name and expected values."""
     sat = rng.randrange(0, 100000)
     yy = rng.randrange(0, 100)
@@ -46,22 +93,13 @@ def make(rng: random.Random, fault: str | None = None) -> tuple[str, str, str, l
     ma = rng.randrange(0, 3600000) / 10**4
     mm = rng.randrange(1, 2000000000) / 10**8 * 1.0
     rev = rng.randrange(0, 100000)
-    if fault == "inclination":
-        inc = 181.0
-    if fault == "raan":
-        raan = 360.0
-    if fault == "arg_perigee":
-        argp = 360.5
-    if fault == "mean_anomaly":
-        ma = 400.0
-    if fault == "mean_motion":
-        mm = 0.0
+    inc, raan, argp, ma, mm = apply_fault(fault, (inc, raan, argp, ma, mm))
     sat_s = f"{sat:05d}"
     ndot_s = f"{'-' if nd_neg else ' '}.{nd:08d}"
     ndot_val = (-1 if nd_neg else 1) * mp.mpf(nd) / mp.mpf(10) ** 8
     body1 = (
         f"1 {sat_s if fault != 'satnum' else 'ABCDE'}U 98067A   {yy:02d}{day:012.8f} {ndot_s} "
-        f"{implied(n2m, n2e, n2neg)} {implied(bm, be, bneg)} 0 {elnum:4d}"
+        f"{implied(n2m, n2e, neg=n2neg)} {implied(bm, be, neg=bneg)} 0 {elnum:4d}"
     )
     body2 = (
         f"2 {sat_s if fault != 'line2.satnum' else '00001'} {inc:8.4f} {raan:8.4f} {ecc:07d} "
@@ -104,7 +142,7 @@ def make(rng: random.Random, fault: str | None = None) -> tuple[str, str, str, l
 
 def rows(seed: int) -> list[str]:
     """Return all fixture rows."""
-    rng = random.Random(seed)
+    rng = Rng(seed)
     out = []
     for _ in range(80):
         l1, l2, err, vals = make(rng)
@@ -144,7 +182,8 @@ def main() -> None:
         f"# Python {platform.python_version()}; mpmath {mp.__version__}",
         "# columns: function, error, line1 or text, line2 or digit, 14 values",
     ]
-    pathlib.Path(args.out).write_text("\n".join([*header, *rows(20261222)]) + "\n", encoding="utf-8")
+    text = "\n".join([*header, *rows(20261222)]) + "\n"
+    pathlib.Path(args.out).write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
