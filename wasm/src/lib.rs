@@ -1085,6 +1085,8 @@ mod tests {
         assert_eq!(exports + 14, FUNCTION_NAMES.len());
         assert_eq!(rm_orbit_wasm_function_count(), 59);
         assert_ne!(rm_orbit_wasm_function_name(56), 0);
+        assert_ne!(rm_orbit_wasm_function_name(57), 0);
+        assert_ne!(rm_orbit_wasm_function_name(58), 0);
         assert_eq!(rm_orbit_wasm_function_name(59), 0);
         assert_eq!(FUNCTION_NAMES[21].to_str().unwrap(), "hohmann");
     }
