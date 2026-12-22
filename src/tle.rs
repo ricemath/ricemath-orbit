@@ -210,14 +210,16 @@ fn in_range(v: f64, lo: f64, hi: f64, hi_open: bool, name: &'static str) -> Resu
 /// # Examples
 ///
 /// ```
-/// use ricemath_orbit::tle::parse_tle;
-/// let tle = parse_tle(
-///     "1 16609U 86017A   93352.53502934  .00007889  00000-0  10529-3 0  3422",
-///     "2 16609  51.6190  13.3340 0005770 102.5680 257.5950 15.59114070447869",
-/// )
-/// .unwrap();
-/// assert_eq!(tle.satnum, 16609);
-/// assert_eq!(tle.epoch_year, 1993);
+/// use ricemath_orbit::tle::{parse_tle, tle_checksum};
+/// // The 68 characters before the checksum digit; the digit is added with `tle_checksum`.
+/// let b1 = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473";
+/// let b2 = "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130";
+/// let l1 = format!("{b1}{}", tle_checksum(b1));
+/// let l2 = format!("{b2}{}", tle_checksum(b2));
+/// let tle = parse_tle(&l1, &l2).unwrap();
+/// assert_eq!(tle.satnum, 5);
+/// assert_eq!(tle.epoch_year, 2000);
+/// assert_eq!(tle.mean_motion, 10.82419157);
 /// assert!(parse_tle("1", "2").is_err());
 /// ```
 ///

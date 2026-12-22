@@ -36,7 +36,8 @@ Adjustments to the plan row ASTRO-2 (2026-12-01, the seed's recommendation; the 
    method needs only the relations already in the crate (`stumpff`). Izzo's method and the multi-revolution
    cases are a later release.
 2. "All element sets" is the classical and the modified equinoctial set in 0.1. Other sets (Delaunay,
-   flight-path angles, the two-line element mean elements) are later.
+   flight-path angles) are later. The two-line element parser (`tle`) is built; the SGP4 propagator
+   that turns the mean elements into a state is still later (see `docs/expansion/x09-further-element-sets-two-lin.md`).
 3. No Cowell propagation with pluggable perturbations and no porkchop grid in 0.1: Cowell needs an ODE
    integrator (the `ricemath-ode` crate is seeded at the same time; this crate may not depend on it), and a
    porkchop grid needs a caller buffer or an allocation. Both are a later release on top of 0.1.
