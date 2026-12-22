@@ -413,15 +413,9 @@ tar -xf "$go_alone/go.tar" -C "$go_alone"
 rm -rf "$go_alone"
 
 step "Java: javac -Xlint:all -Werror, plain-Java tests, javadoc -Xdoclint:all (java/)"
-java_out=target/java
-mkdir -p "$java_out/main" "$java_out/test" "$java_out/doc"
-javac --release 22 -Xlint:all -Werror -d "$java_out/main" $(find java/src/main -name '*.java' | sort)
-javac --release 22 -Xlint:all -Werror -cp "$java_out/main" -d "$java_out/test" $(find java/src/test -name '*.java' | sort)
-for java_test in ReplayTest CoverageTest ErrorTest ThreadTest ReadmeTest; do
-  java --enable-native-access=ALL-UNNAMED -Dricemath.orbit.lib=target/release/libricemath_orbit_capi.so \
-    -cp "$java_out/main:$java_out/test" "$java_test"
-done
-javadoc --release 22 -Xdoclint:all -Werror -quiet -d "$java_out/doc" -sourcepath java/src/main/java com.ricemath.orbit
+require_tool jar
+bash java/package.sh
+node --test java/tests/workflow.mjs
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-orbit-wasm --target wasm32-unknown-unknown

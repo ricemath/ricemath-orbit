@@ -29,32 +29,85 @@ final class Native {
     /** The size in bytes of the C error detail. */
     static final long DETAIL_SIZE = 208;
 
-    private static final Linker LINKER = Linker.nativeLinker();
+    private static final class NativeLinker {
+        private static final Linker INSTANCE = Linker.nativeLinker();
+    }
+
     private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static volatile SymbolLookup lookup;
 
     private Native() {
     }
 
+    private static String os() {
+        String name = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (name.startsWith("windows")) {
+            return "windows";
+        }
+        if (name.startsWith("mac") || name.equals("darwin")) {
+            return "macos";
+        }
+        return name.replace(' ', '-');
+    }
+
+    private static String platform() {
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x64" -> "x86_64";
+            case "arm64" -> "aarch64";
+            default -> arch;
+        };
+        return os() + "-" + arch;
+    }
+
     static String fileName() {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (os.contains("win")) {
-            return "ricemath_orbit_capi.dll";
+        return switch (os()) {
+            case "windows" -> "ricemath_orbit_capi.dll";
+            case "macos" -> "libricemath_orbit_capi.dylib";
+            default -> "libricemath_orbit_capi.so";
+        };
+    }
+
+    private static void cleanup(Arena arena, Path target, Path dir) {
+        try {
+            arena.close();
+        } finally {
+            try {
+                Files.deleteIfExists(target);
+                Files.deleteIfExists(dir);
+            } catch (IOException e) {
+                // A locked file can be retried by the JVM's exit cleanup.
+                dir.toFile().deleteOnExit();
+                target.toFile().deleteOnExit();
+            }
         }
-        if (os.contains("mac")) {
-            return "libricemath_orbit_capi.dylib";
+    }
+
+    private static SymbolLookup bundled(InputStream in, String file) throws IOException {
+        Path dir = Files.createTempDirectory("ricemath-orbit-");
+        Path target = dir.resolve(file);
+        Arena arena = Arena.ofShared();
+        try {
+            Files.copy(in, target);
+            SymbolLookup symbols = SymbolLookup.libraryLookup(target, arena);
+            Runtime.getRuntime().addShutdownHook(new Thread(
+                    () -> cleanup(arena, target, dir), "ricemath-orbit-cleanup"));
+            return symbols;
+        } catch (IOException | RuntimeException | Error e) {
+            cleanup(arena, target, dir);
+            throw e;
         }
-        return "libricemath_orbit_capi.so";
     }
 
     private static SymbolLookup find() {
         String file = fileName();
+        String platform = platform();
         StringBuilder tried = new StringBuilder();
         String property = System.getProperty(PROPERTY);
         if (property != null && !property.isEmpty()) {
             try {
                 return SymbolLookup.libraryLookup(Path.of(property), Arena.global());
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | UnsatisfiedLinkError e) {
                 tried.append("; property ").append(PROPERTY).append('=').append(property)
                         .append(" failed");
             }
@@ -63,32 +116,27 @@ final class Native {
         if (env != null && !env.isEmpty()) {
             try {
                 return SymbolLookup.libraryLookup(Path.of(env), Arena.global());
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | UnsatisfiedLinkError e) {
                 tried.append("; variable ").append(ENVIRONMENT).append('=').append(env)
                         .append(" failed");
             }
         }
-        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(' ', '-');
-        try (InputStream in = Native.class.getResourceAsStream("/native/" + os + "-" + arch
-                + "/" + file)) {
+        String resource = "/native/" + platform + "/" + file;
+        try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in != null) {
-                Path dir = Files.createTempDirectory("ricemath-orbit");
-                Path target = dir.resolve(file);
-                Files.copy(in, target);
-                target.toFile().deleteOnExit();
-                dir.toFile().deleteOnExit();
-                return SymbolLookup.libraryLookup(target, Arena.global());
+                return bundled(in, file);
             }
-        } catch (IOException | RuntimeException e) {
-            tried.append("; the library in the jar failed");
+            tried.append("; jar does not contain ").append(resource);
+        } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
+            tried.append("; jar resource ").append(resource).append(" failed: ")
+                    .append(e.getMessage());
         }
         try {
             return SymbolLookup.libraryLookup(file, Arena.global());
-        } catch (RuntimeException e) {
-            throw new UnsatisfiedLinkError("cannot load the ricemath orbit C library: set the "
-                    + "system property " + PROPERTY + " or the environment variable "
-                    + ENVIRONMENT + " to the file " + file + tried);
+        } catch (RuntimeException | UnsatisfiedLinkError e) {
+            throw new UnsatisfiedLinkError("cannot load the ricemath orbit C library for platform "
+                    + platform + ": set the system property " + PROPERTY
+                    + " or the environment variable " + ENVIRONMENT + " to the file " + file + tried);
         }
     }
 
@@ -108,7 +156,7 @@ final class Native {
         }
         MemorySegment address = symbols.find(name).orElseThrow(
                 () -> new UnsatisfiedLinkError("the library has no function " + name));
-        MethodHandle made = LINKER.downcallHandle(address, descriptor);
+        MethodHandle made = NativeLinker.INSTANCE.downcallHandle(address, descriptor);
         MethodHandle previous = HANDLES.putIfAbsent(name, made);
         return previous == null ? made : previous;
     }
