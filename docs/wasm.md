@@ -399,4 +399,3 @@ Use these line bodies and append the digit from `tleChecksum` to each:
 `orbit.f64.parseTle(line1, line2)` returns satellite number `5` and epoch year `2000`. Read them as `result.satnum` and `result.epoch_year`. Both the f64 and f32 interfaces return the same f64 parsed fields; there is no f32 parser in Rust.
 
 **Method:** Calls the Rust fixed-column parser through WebAssembly.
-

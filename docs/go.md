@@ -318,4 +318,3 @@ func main() {
 ```
 
 **Method:** A native translation of the Rust fixed-column parser.
-
