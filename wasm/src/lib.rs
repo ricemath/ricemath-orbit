@@ -17,9 +17,9 @@ pub const RM_ORBIT_WASM_BAD_CALL: i32 = 100;
 /// The most values in one list.
 pub const MAX_VALUES: usize = 16_777_216;
 
-/// The function names; the index is the function number.
+/// The numeric function names; the index is the function number.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 59] = [
+pub const FUNCTION_NAMES: [&CStr; 57] = [
     // C export order of `capi/src/lib.rs`.
     c"true_from_eccentric", c"eccentric_from_true", c"mean_from_eccentric",
     c"true_from_hyperbolic", c"hyperbolic_from_true", c"mean_from_hyperbolic",
@@ -39,8 +39,11 @@ pub const FUNCTION_NAMES: [&CStr; 59] = [
     c"dot", c"cross", c"norm",
     // Izzo Lambert, in module `lambert_izzo`.
     c"lambert_izzo", c"lambert_izzo_multi",
-    c"tle_checksum", c"parse_tle",
 ];
+
+/// Text functions follow the numeric catalogue in the exported function numbers.
+/// Keep them separate: numeric replay clients share their catalogue with the C API.
+pub const TEXT_FUNCTION_NAMES: [&CStr; 2] = [c"tle_checksum", c"parse_tle"];
 
 /// A failed call.
 #[derive(Clone, Copy, Debug)]
@@ -620,7 +623,7 @@ pub extern "C" fn rm_orbit_wasm_error_ptr() -> u32 {
 /// The number of functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_orbit_wasm_function_count() -> u32 {
-    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(u32::MAX)
+    u32::try_from(FUNCTION_NAMES.len() + TEXT_FUNCTION_NAMES.len()).unwrap_or(u32::MAX)
 }
 
 /// The address of the NUL-terminated name of `function`; 0 for an unknown number.
@@ -628,7 +631,12 @@ pub extern "C" fn rm_orbit_wasm_function_count() -> u32 {
 pub extern "C" fn rm_orbit_wasm_function_name(function: u32) -> u32 {
     usize::try_from(function)
         .ok()
-        .and_then(|n| FUNCTION_NAMES.get(n))
+        .and_then(|n| {
+            FUNCTION_NAMES
+                .iter()
+                .chain(TEXT_FUNCTION_NAMES.iter())
+                .nth(n)
+        })
         .map_or(0, |name| address(name.as_ptr()))
 }
 
@@ -1074,7 +1082,7 @@ mod tests {
                 .filter(|l| l.starts_with("lambert_export!(") && l.contains("f64"))
                 .count();
         assert_eq!(exports, 43);
-        assert_eq!(exports + 16, FUNCTION_NAMES.len());
+        assert_eq!(exports + 14, FUNCTION_NAMES.len());
         assert_eq!(rm_orbit_wasm_function_count(), 59);
         assert_ne!(rm_orbit_wasm_function_name(56), 0);
         assert_eq!(rm_orbit_wasm_function_name(59), 0);
