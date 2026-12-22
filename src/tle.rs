@@ -77,6 +77,7 @@ pub struct Tle {
 /// # See also
 ///
 /// [`parse_tle`] checks the stored digit with this function.
+#[must_use]
 pub fn tle_checksum(line: &str) -> u8 {
     let mut sum = 0_u32;
     for b in line.bytes() {
@@ -89,10 +90,18 @@ pub fn tle_checksum(line: &str) -> u8 {
     (sum % 10) as u8
 }
 
+fn span(line: &[u8], from: usize, to: usize) -> &[u8] {
+    line.get(from..to).unwrap_or(&[])
+}
+
+fn at(line: &[u8], i: usize) -> u8 {
+    line.get(i).copied().unwrap_or(0)
+}
+
 fn digits(line: &[u8], from: usize, to: usize, name: &'static str) -> Result<u32, Error> {
     let mut v = 0_u32;
     let mut seen = false;
-    for &b in &line[from..to] {
+    for &b in span(line, from, to) {
         match b {
             b'0'..=b'9' => {
                 v = v * 10 + u32::from(b - b'0');
@@ -110,7 +119,8 @@ fn digits(line: &[u8], from: usize, to: usize, name: &'static str) -> Result<u32
 }
 
 fn decimal(line: &[u8], from: usize, to: usize, name: &'static str) -> Result<f64, Error> {
-    let text = core::str::from_utf8(&line[from..to]).map_err(|_| invalid(name, "not ASCII"))?;
+    let text =
+        core::str::from_utf8(span(line, from, to)).map_err(|_| invalid(name, "not ASCII"))?;
     let text = text.trim();
     let body = text.trim_start_matches(['+', '-']);
     if body.is_empty() || !body.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
@@ -124,33 +134,42 @@ fn decimal(line: &[u8], from: usize, to: usize, name: &'static str) -> Result<f6
 /// the digits: value = sign * 0.DDDDD * 10^exponent.
 fn implied(line: &[u8], from: usize, name: &'static str) -> Result<f64, Error> {
     let bad = || invalid(name, "must be sign, 5 digits, exponent sign and digit");
-    let f = &line[from..from + 8];
-    let neg = match f[0] {
+    let Ok(&[sign, d1, d2, d3, d4, d5, esign, edigit]) =
+        <&[u8; 8]>::try_from(span(line, from, from + 8))
+    else {
+        return Err(bad());
+    };
+    let neg = match sign {
         b'-' => true,
         b'+' | b' ' => false,
         _ => return Err(bad()),
     };
-    if !f[1..6].iter().all(u8::is_ascii_digit) || !matches!(f[6], b'+' | b'-' | b' ') {
-        return Err(bad());
-    }
-    if !f[7].is_ascii_digit() {
+    if ![d1, d2, d3, d4, d5].iter().all(u8::is_ascii_digit)
+        || !matches!(esign, b'+' | b'-' | b' ')
+        || !edigit.is_ascii_digit()
+    {
         return Err(bad());
     }
     // "-0.DDDDDe-X": built on the stack, parsed exactly.
-    let mut buf = [0_u8; 13];
-    buf[0] = if neg { b'-' } else { b'+' };
-    buf[1] = b'0';
-    buf[2] = b'.';
-    buf[3..8].copy_from_slice(&f[1..6]);
-    buf[8] = b'e';
-    buf[9] = if f[6] == b'-' { b'-' } else { b'+' };
-    buf[10] = f[7];
-    let text = core::str::from_utf8(&buf[..11]).map_err(|_| bad())?;
+    let buf: [u8; 11] = [
+        if neg { b'-' } else { b'+' },
+        b'0',
+        b'.',
+        d1,
+        d2,
+        d3,
+        d4,
+        d5,
+        b'e',
+        if esign == b'-' { b'-' } else { b'+' },
+        edigit,
+    ];
+    let text = core::str::from_utf8(&buf).map_err(|_| bad())?;
     text.parse::<f64>().map_err(|_| bad())
 }
 
-fn blank(line: &[u8], at: usize, name: &'static str) -> Result<(), Error> {
-    if line[at] == b' ' {
+fn blank(line: &[u8], pos: usize, name: &'static str) -> Result<(), Error> {
+    if at(line, pos) == b' ' {
         Ok(())
     } else {
         Err(invalid(name, "must be a blank"))
@@ -167,22 +186,86 @@ fn check_line(
     if !line.is_ascii() || bytes.len() != 69 {
         return Err(invalid(name, "must be 69 ASCII characters"));
     }
-    if bytes[0] != b'0' + number || bytes[1] != b' ' {
+    if at(bytes, 0) != b'0' + number || at(bytes, 1) != b' ' {
         return Err(invalid(name, "must start with its line number and a blank"));
     }
-    let stored = bytes[68];
-    if !stored.is_ascii_digit() || stored - b'0' != tle_checksum(&line[..68]) {
+    let stored = at(bytes, 68);
+    if !stored.is_ascii_digit() || stored - b'0' != tle_checksum(line.get(..68).unwrap_or("")) {
         return Err(invalid(sum_name, "does not match the digits of the line"));
     }
     Ok(())
 }
 
 fn in_range(v: f64, lo: f64, hi: f64, hi_open: bool, name: &'static str) -> Result<f64, Error> {
-    if v >= lo && (v < hi || (!hi_open && v == hi)) {
+    if v >= lo && (v < hi || (!hi_open && v <= hi)) {
         Ok(v)
     } else {
         Err(invalid(name, "is outside its range"))
     }
+}
+
+type Line2 = (f64, f64, f64, f64, f64, f64, u32);
+
+fn eccentricity(row: &[u8]) -> Result<f64, Error> {
+    let Ok(&[e1, e2, e3, e4, e5, e6, e7]) = <&[u8; 7]>::try_from(span(row, 26, 33)) else {
+        return Err(invalid("eccentricity", "must be 7 digits"));
+    };
+    if ![e1, e2, e3, e4, e5, e6, e7].iter().all(u8::is_ascii_digit) {
+        return Err(invalid("eccentricity", "must be 7 digits"));
+    }
+    let buf = [b'0', b'.', e1, e2, e3, e4, e5, e6, e7];
+    let text = core::str::from_utf8(&buf).map_err(|_| invalid("eccentricity", "not ASCII"))?;
+    text.parse::<f64>()
+        .map_err(|_| invalid("eccentricity", "must be 7 digits"))
+}
+
+fn parse_line2(row2: &[u8], satnum: u32) -> Result<Line2, Error> {
+    if digits(row2, 2, 7, "line2.satnum")? != satnum {
+        return Err(invalid("line2.satnum", "must equal the number of line 1"));
+    }
+    blank(row2, 7, "line2")?;
+    let inclination = in_range(
+        decimal(row2, 8, 16, "inclination")?,
+        0.0,
+        180.0,
+        false,
+        "inclination",
+    )?;
+    blank(row2, 16, "line2")?;
+    let raan = in_range(decimal(row2, 17, 25, "raan")?, 0.0, 360.0, true, "raan")?;
+    blank(row2, 25, "line2")?;
+    let eccentricity = eccentricity(row2)?;
+    blank(row2, 33, "line2")?;
+    let arg_perigee = in_range(
+        decimal(row2, 34, 42, "arg_perigee")?,
+        0.0,
+        360.0,
+        true,
+        "arg_perigee",
+    )?;
+    blank(row2, 42, "line2")?;
+    let mean_anomaly = in_range(
+        decimal(row2, 43, 51, "mean_anomaly")?,
+        0.0,
+        360.0,
+        true,
+        "mean_anomaly",
+    )?;
+    blank(row2, 51, "line2")?;
+    let mean_motion = decimal(row2, 52, 63, "mean_motion")?;
+    if mean_motion.is_nan() || mean_motion <= 0.0 {
+        return Err(invalid("mean_motion", "must be greater than 0"));
+    }
+    let rev_number = digits(row2, 63, 68, "rev_number")?;
+    Ok((
+        inclination,
+        raan,
+        eccentricity,
+        arg_perigee,
+        mean_anomaly,
+        mean_motion,
+        rev_number,
+    ))
 }
 
 /// Parse the two lines of a TLE into a [`Tle`].
@@ -232,89 +315,41 @@ pub fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error> {
     let l2 = line2.trim_end_matches(['\r', '\n']);
     check_line(l1, 1, "line1", "line1.checksum")?;
     check_line(l2, 2, "line2", "line2.checksum")?;
-    let a = l1.as_bytes();
-    let b = l2.as_bytes();
+    let row1 = l1.as_bytes();
+    let row2 = l2.as_bytes();
 
-    let satnum = digits(a, 2, 7, "satnum")?;
-    let classification = a[7];
+    let satnum = digits(row1, 2, 7, "satnum")?;
+    let classification = at(row1, 7);
     if !classification.is_ascii_alphabetic() {
         return Err(invalid("classification", "must be a letter"));
     }
-    blank(a, 8, "line1")?;
+    blank(row1, 8, "line1")?;
     let mut designator = [0_u8; 8];
-    designator.copy_from_slice(&a[9..17]);
-    blank(a, 17, "line1")?;
-    let yy = digits(a, 18, 20, "epoch_year")?;
+    designator.copy_from_slice(<&[u8; 8]>::try_from(span(row1, 9, 17)).unwrap_or(&[b' '; 8]));
+    blank(row1, 17, "line1")?;
+    let yy = digits(row1, 18, 20, "epoch_year")?;
     let epoch_year = if yy < 57 { 2000 + yy } else { 1900 + yy };
     let epoch_day = in_range(
-        decimal(a, 20, 32, "epoch_day")?,
+        decimal(row1, 20, 32, "epoch_day")?,
         1.0,
         367.0,
         true,
         "epoch_day",
     )?;
-    blank(a, 32, "line1")?;
-    let ndot = decimal(a, 33, 43, "ndot")?;
-    blank(a, 43, "line1")?;
-    let nddot = implied(a, 44, "nddot")?;
-    blank(a, 52, "line1")?;
-    let bstar = implied(a, 53, "bstar")?;
-    blank(a, 61, "line1")?;
-    if !a[62].is_ascii_digit() {
+    blank(row1, 32, "line1")?;
+    let ndot = decimal(row1, 33, 43, "ndot")?;
+    blank(row1, 43, "line1")?;
+    let ndd = implied(row1, 44, "nddot")?;
+    blank(row1, 52, "line1")?;
+    let bstar = implied(row1, 53, "bstar")?;
+    blank(row1, 61, "line1")?;
+    if !at(row1, 62).is_ascii_digit() {
         return Err(invalid("ephemeris_type", "must be a digit"));
     }
-    blank(a, 63, "line1")?;
-    let element_number = digits(a, 64, 68, "element_number")?;
+    blank(row1, 63, "line1")?;
+    let element_number = digits(row1, 64, 68, "element_number")?;
 
-    if digits(b, 2, 7, "line2.satnum")? != satnum {
-        return Err(invalid("line2.satnum", "must equal the number of line 1"));
-    }
-    blank(b, 7, "line2")?;
-    let inclination = in_range(
-        decimal(b, 8, 16, "inclination")?,
-        0.0,
-        180.0,
-        false,
-        "inclination",
-    )?;
-    blank(b, 16, "line2")?;
-    let raan = in_range(decimal(b, 17, 25, "raan")?, 0.0, 360.0, true, "raan")?;
-    blank(b, 25, "line2")?;
-    let eccentricity = {
-        let mut buf = [b'0'; 9];
-        buf[1] = b'.';
-        let digits_ok = b[26..33].iter().all(u8::is_ascii_digit);
-        if !digits_ok {
-            return Err(invalid("eccentricity", "must be 7 digits"));
-        }
-        buf[2..9].copy_from_slice(&b[26..33]);
-        let text = core::str::from_utf8(&buf).map_err(|_| invalid("eccentricity", "not ASCII"))?;
-        text.parse::<f64>()
-            .map_err(|_| invalid("eccentricity", "must be 7 digits"))?
-    };
-    blank(b, 33, "line2")?;
-    let arg_perigee = in_range(
-        decimal(b, 34, 42, "arg_perigee")?,
-        0.0,
-        360.0,
-        true,
-        "arg_perigee",
-    )?;
-    blank(b, 42, "line2")?;
-    let mean_anomaly = in_range(
-        decimal(b, 43, 51, "mean_anomaly")?,
-        0.0,
-        360.0,
-        true,
-        "mean_anomaly",
-    )?;
-    blank(b, 51, "line2")?;
-    let mean_motion = decimal(b, 52, 63, "mean_motion")?;
-    if !(mean_motion > 0.0) {
-        return Err(invalid("mean_motion", "must be greater than 0"));
-    }
-    let rev_number = digits(b, 63, 68, "rev_number")?;
-
+    let l2f = parse_line2(row2, satnum)?;
     Ok(Tle {
         satnum,
         classification,
@@ -322,16 +357,16 @@ pub fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error> {
         epoch_year,
         epoch_day,
         ndot,
-        nddot,
+        nddot: ndd,
         bstar,
-        ephemeris_type: a[62] - b'0',
+        ephemeris_type: at(row1, 62).wrapping_sub(b'0'),
         element_number,
-        inclination,
-        raan,
-        eccentricity,
-        arg_perigee,
-        mean_anomaly,
-        mean_motion,
-        rev_number,
+        inclination: l2f.0,
+        raan: l2f.1,
+        eccentricity: l2f.2,
+        arg_perigee: l2f.3,
+        mean_anomaly: l2f.4,
+        mean_motion: l2f.5,
+        rev_number: l2f.6,
     })
 }
