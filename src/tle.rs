@@ -71,7 +71,7 @@ pub struct Tle {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_orbit::tle::tle_checksum("1 -5-"), 7);
+/// assert_eq!(ricemath_orbit::tle::tle_checksum("1 -5-"), 8);
 /// ```
 ///
 /// # See also
