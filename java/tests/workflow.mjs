@@ -53,3 +53,104 @@ for (const [name, from, to] of [
     assert.throws(() => check(workflow.replaceAll(from, to)));
   });
 }
+
+// Given synthetic HTTP replies, when Central upload runs, then it waits for publication and rejects failures.
+for (const outcome of ["published", "failed", "timeout", "http-error"]) {
+  test(`Central upload handles ${outcome} without network access`, async () => {
+    const { spawnSync } = await import("node:child_process");
+    const result = spawnSync("python3", ["-I", "-c", `
+import base64
+import io
+import json
+import os
+import pathlib
+import runpy
+import tempfile
+import urllib.error
+import urllib.request
+
+module = runpy.run_path('java/central.py')
+os.environ['CENTRAL_USERNAME'] = 'synthetic-user'
+os.environ['CENTRAL_PASSWORD'] = 'synthetic-password'
+requests = []
+module['time'].sleep = lambda seconds: None
+outcome = ${JSON.stringify(outcome)}
+def fake(request, timeout):
+    requests.append(request)
+    assert request.method == 'POST'
+    assert request.headers['Authorization'] == 'Bearer ' + base64.b64encode(b'synthetic-user:synthetic-password').decode()
+    if len(requests) == 1:
+        assert request.full_url.endswith('/upload?publishingType=AUTOMATIC')
+        assert b'name="bundle"' in request.data and b'archive-bytes' in request.data
+        assert 'multipart/form-data; boundary=' in request.headers['Content-type']
+        if outcome == 'http-error':
+            raise urllib.error.HTTPError(request.full_url, 503, 'unavailable', {}, None)
+        return io.BytesIO(b'deployment-id')
+    assert request.full_url.endswith('/status?id=deployment-id')
+    state = {'published': 'PUBLISHED', 'failed': 'FAILED', 'timeout': 'VALIDATING'}[outcome]
+    if outcome == 'published' and len(requests) == 2:
+        state = 'VALIDATING'
+    return io.BytesIO(json.dumps({'deploymentState': state, 'errors': {'bundle': 'invalid'}}).encode())
+urllib.request.urlopen = fake
+with tempfile.TemporaryDirectory() as folder:
+    bundle = pathlib.Path(folder) / 'bundle.zip'
+    bundle.write_bytes(b'archive-bytes')
+    try:
+        module['publish'](bundle)
+    except SystemExit as error:
+        assert outcome in ('failed', 'timeout'), str(error)
+        assert ('rejected' if outcome == 'failed' else '15 minutes') in str(error)
+    except urllib.error.HTTPError as error:
+        assert outcome == 'http-error' and error.code == 503
+    else:
+        assert outcome == 'published'
+assert len(requests) == {'published': 3, 'failed': 2, 'timeout': 91, 'http-error': 1}[outcome]
+`], { encoding: "utf8", timeout: 3000 });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /synthetic-password/);
+  });
+}
+
+for (const [name, status, tag, expected] of [
+  ["already published", 200, "v0.1.2", "true"],
+  ["not published", 404, "v0.1.2", "false"],
+  ["service unavailable", 503, "v0.1.2", null],
+  ["wrong tag", 200, "v9.9.9", null],
+]) {
+  test(`Central version check handles ${name} without network access`, async () => {
+    const { spawnSync } = await import("node:child_process");
+    const step = workflow.split("      - name: Check the tag and skip")[1].split("      - name: Require publishing secrets")[0];
+    const code = step.split("python3 - <<'PY'\n")[1].split("          PY")[0]
+      .split("\n").map(line => line.slice(10)).join("\n");
+    const result = spawnSync("python3", ["-I", "-c", `
+import io
+import os
+import pathlib
+import tempfile
+import urllib.error
+import urllib.request
+os.environ['TAG'] = ${JSON.stringify(tag)}
+class Reply(io.BytesIO):
+    status = 200
+def fake(url, timeout):
+    assert url == 'https://repo.maven.apache.org/maven2/com/ricemath/ricemath-orbit/0.1.2/ricemath-orbit-0.1.2.pom'
+    if ${status} != 200:
+        raise urllib.error.HTTPError(url, ${status}, 'synthetic', {}, None)
+    return Reply(b'pom')
+urllib.request.urlopen = fake
+with tempfile.TemporaryDirectory() as folder:
+    output = pathlib.Path(folder) / 'output'
+    os.environ['GITHUB_OUTPUT'] = str(output)
+    exec(${JSON.stringify(code)})
+    print(output.read_text())
+`], { encoding: "utf8", timeout: 3000 });
+    assert.equal(result.error, undefined);
+    if (expected === null) {
+      assert.notEqual(result.status, 0);
+    } else {
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.ok(result.stdout.includes(`exists=${expected}`));
+    }
+  });
+}

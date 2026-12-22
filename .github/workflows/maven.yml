@@ -95,10 +95,12 @@ jobs:
           python3 - <<'PY'
           import pathlib
           import zipfile
+          import xml.etree.ElementTree as ET
           resources = pathlib.Path('java/target/native-resources/native')
           libraries = sorted(p for p in resources.rglob('*') if p.is_file())
           assert len(libraries) == 5, 'expected five native libraries'
-          jar = next(pathlib.Path('java/target').glob('ricemath-orbit-[0-9]*.jar'))
+          version = ET.parse('java/pom.xml').getroot().findtext('{http://maven.apache.org/POM/4.0.0}version')
+          jar = pathlib.Path(f'java/target/ricemath-orbit-{version}.jar')
           with zipfile.ZipFile(jar) as archive:
               for path in libraries:
                   assert archive.read(path.relative_to(resources.parent).as_posix()) == path.read_bytes()
