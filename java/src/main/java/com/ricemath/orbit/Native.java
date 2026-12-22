@@ -29,7 +29,10 @@ final class Native {
     /** The size in bytes of the C error detail. */
     static final long DETAIL_SIZE = 208;
 
-    private static final Linker LINKER = Linker.nativeLinker();
+    private static final class NativeLinker {
+        private static final Linker INSTANCE = Linker.nativeLinker();
+    }
+
     private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static volatile SymbolLookup lookup;
 
@@ -153,7 +156,7 @@ final class Native {
         }
         MemorySegment address = symbols.find(name).orElseThrow(
                 () -> new UnsatisfiedLinkError("the library has no function " + name));
-        MethodHandle made = LINKER.downcallHandle(address, descriptor);
+        MethodHandle made = NativeLinker.INSTANCE.downcallHandle(address, descriptor);
         MethodHandle previous = HANDLES.putIfAbsent(name, made);
         return previous == null ? made : previous;
     }

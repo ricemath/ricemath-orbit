@@ -140,10 +140,10 @@ def fake(url, timeout):
     return Reply(b'pom')
 urllib.request.urlopen = fake
 with tempfile.TemporaryDirectory() as folder:
-    output = pathlib.Path(folder) / 'output'
-    os.environ['GITHUB_OUTPUT'] = str(output)
+    output_path = pathlib.Path(folder) / 'output'
+    os.environ['GITHUB_OUTPUT'] = str(output_path)
     exec(${JSON.stringify(code)})
-    print(output.read_text())
+    print(output_path.read_text())
 `], { encoding: "utf8", timeout: 3000 });
     assert.equal(result.error, undefined);
     if (expected === null) {
