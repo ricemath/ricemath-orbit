@@ -107,6 +107,8 @@ or the lint tables.
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. The Java binding `java/` calls the C library with the Foreign Function and Memory API only (no JNI, no third-party package); Java rows edit only `java/`, `tools/gate.sh`, the user-page files they name and this list, may add up to 30 new files, and keep the Java step of `tools/gate.sh` green (`javac -Xlint:all -Werror`, plain-Java tests, `javadoc -Xdoclint:all`).
+
 ## 7. Where things are
 
 | Path | Content |
