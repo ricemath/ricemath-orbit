@@ -14,6 +14,8 @@ permissions:
 env:
   LIB_CAPI_PACKAGE: ricemath-orbit-capi
   LIB_WASM_PACKAGE: ricemath-orbit-wasm
+  LIB_CAPI_FILE: ricemath_orbit_capi
+  LIB_HEADER: ricemath_orbit.h
   LIB_PYTHON_PACKAGE: pyrmathorbit
   LIB_REPLAY_EXAMPLE: fixture_results
   # LF line ends on every runner: git reads these before the checkout step.
@@ -60,6 +62,10 @@ jobs:
           export RUSTUP_TOOLCHAIN=stable
           export RUSTFLAGS="$IMAGE_RUSTFLAGS"
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          # The ctypes layer loads the C library from pyrmathorbit/_lib/.
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          mkdir -p python/$LIB_PYTHON_PACKAGE/_lib
+          cp "target/release/lib${LIB_CAPI_FILE}.so" capi/include/$LIB_HEADER python/$LIB_PYTHON_PACKAGE/_lib/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -71,7 +77,7 @@ jobs:
           "$py/python" -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py ../python/tests/test_import_fallback.py
           SH
           docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
-            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_CAPI_FILE -e LIB_HEADER -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
             "$IMAGE" $PRE bash /wheel-in-image.sh
       # macOS and Windows: build on the runner with the maturin module, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -91,6 +97,11 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
+          # The ctypes layer loads the C library from pyrmathorbit/_lib/.
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          mkdir -p python/$LIB_PYTHON_PACKAGE/_lib
+          if [[ "$RUNNER_OS" == macOS ]]; then lib=lib${LIB_CAPI_FILE}.dylib; else lib=${LIB_CAPI_FILE}.dll; fi
+          cp "target/release/$lib" capi/include/$LIB_HEADER python/$LIB_PYTHON_PACKAGE/_lib/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -112,7 +123,7 @@ jobs:
           path: wheelhouse/*.whl
 
   publish:
-    name: publish to PyPI
+    name: publish pyrmathorbit to PyPI
     needs: wheels
     if: startsWith(github.ref, 'refs/tags/py-v')
     runs-on: ubuntu-24.04
@@ -129,26 +140,30 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
-      - name: Check the version against the tag
+      - name: The version in python/pyproject.toml must equal the tag
         shell: bash
         run: |
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
-          tag="${GITHUB_REF_NAME#py-v}"
-          if [ "$version" != "$tag" ]; then
-            echo "ERROR: python/pyproject.toml version $version does not match tag py-v$tag" >&2
+          tag_version="${GITHUB_REF_NAME#py-v}"
+          file_version=$(grep -m1 '^version' python/pyproject.toml | sed -E 's/^version *= *"([^"]+)".*/\1/')
+          if [ "$file_version" != "$tag_version" ]; then
+            echo "python/pyproject.toml version $file_version does not match tag $GITHUB_REF_NAME" >&2
             exit 1
           fi
-      - name: Check the file names
+      - name: Every file in dist is a pyrmathorbit distribution
         shell: bash
         run: |
-          count=0
-          for f in dist/*; do
+          shopt -s nullglob
+          files=(dist/*)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "dist is empty" >&2
+            exit 1
+          fi
+          for f in "${files[@]}"; do
             case "$(basename "$f")" in
-              pyrmathorbit-*) count=$((count + 1)) ;;
-              *) echo "ERROR: unexpected file in dist: $f" >&2; exit 1 ;;
+              pyrmathorbit-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
             esac
           done
-          [ "$count" -gt 0 ] || { echo "ERROR: no wheels in dist" >&2; exit 1; }
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
