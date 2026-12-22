@@ -19,7 +19,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// The function names; the index is the function number.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 57] = [
+pub const FUNCTION_NAMES: [&CStr; 59] = [
     // C export order of `capi/src/lib.rs`.
     c"true_from_eccentric", c"eccentric_from_true", c"mean_from_eccentric",
     c"true_from_hyperbolic", c"hyperbolic_from_true", c"mean_from_hyperbolic",
@@ -39,6 +39,7 @@ pub const FUNCTION_NAMES: [&CStr; 57] = [
     c"dot", c"cross", c"norm",
     // Izzo Lambert, in module `lambert_izzo`.
     c"lambert_izzo", c"lambert_izzo_multi",
+    c"tle_checksum", c"parse_tle",
 ];
 
 /// A failed call.
@@ -170,6 +171,9 @@ pub fn call<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
     out.clear();
     if args.len() > MAX_VALUES {
         return bad("the list is too long");
+    }
+    if function == 57 || function == 58 {
+        return call_tle(function, args, out);
     }
     let one = |v: T| [v];
     match function {
@@ -468,6 +472,36 @@ fn call_vector<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
         }
     };
     out.extend(values.into_iter().map(Float::to_f64));
+    Ok(())
+}
+
+// Text uses UTF-8 bytes stored as exact f64 integers; parser results retain f64 precision.
+fn tle_text(args: &[f64]) -> Result<String, Fault> {
+    let bytes: Result<Vec<u8>, Fault> = args.iter().map(|&v| {
+        u8::try_from(whole(v)?).map_err(|_| Fault::BadCall("expected a UTF-8 byte"))
+    }).collect();
+    String::from_utf8(bytes?).map_err(|_| Fault::BadCall("expected UTF-8 text"))
+}
+
+fn call_tle(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if function == 57 {
+        out.push(f64::from(ricemath_orbit::tle::tle_checksum(&tle_text(args)?)));
+        return Ok(());
+    }
+    let Some((&length, bytes)) = args.split_first() else {
+        return bad("expected two text lines");
+    };
+    let n = usize::try_from(whole(length)?).map_err(|_| Fault::BadCall("line too long"))?;
+    let Some(a) = bytes.get(..n) else { return bad("line too long"); };
+    let Some(b) = bytes.get(n..) else { return bad("line too long"); };
+    let value = ricemath_orbit::tle::parse_tle(&tle_text(a)?, &tle_text(b)?);
+    let t = value.map_err(|e| Fault::Core(fault_of(&e, &["line1", "line2"])))?;
+    out.extend([f64::from(t.satnum), f64::from(t.classification)]);
+    out.extend(t.designator.map(f64::from));
+    out.extend([f64::from(t.epoch_year), t.epoch_day, t.ndot, t.nddot, t.bstar,
+        f64::from(t.ephemeris_type), f64::from(t.element_number), t.inclination,
+        t.raan, t.eccentricity, t.arg_perigee, t.mean_anomaly, t.mean_motion,
+        f64::from(t.rev_number)]);
     Ok(())
 }
 
@@ -1023,10 +1057,10 @@ mod tests {
                 .filter(|l| l.starts_with("lambert_export!(") && l.contains("f64"))
                 .count();
         assert_eq!(exports, 43);
-        assert_eq!(exports + 14, FUNCTION_NAMES.len());
-        assert_eq!(rm_orbit_wasm_function_count(), 57);
+        assert_eq!(exports + 16, FUNCTION_NAMES.len());
+        assert_eq!(rm_orbit_wasm_function_count(), 59);
         assert_ne!(rm_orbit_wasm_function_name(56), 0);
-        assert_eq!(rm_orbit_wasm_function_name(57), 0);
+        assert_eq!(rm_orbit_wasm_function_name(59), 0);
         assert_eq!(FUNCTION_NAMES[21].to_str().unwrap(), "hohmann");
     }
 }
