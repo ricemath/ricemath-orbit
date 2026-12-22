@@ -8,16 +8,20 @@ public final class LoaderTest {
     /**
      * Requires a failure that identifies the unavailable platform and override.
      *
-     * @param args expected normalized platform
+     * @param args OS name, architecture, and expected normalized platform
+     * @throws ClassNotFoundException if the binding is absent
      */
-    public static void main(String[] args) {
+    public static void main(String[] args) throws ClassNotFoundException {
+        Class.forName("com.ricemath.orbit.Native");
+        System.setProperty("os.name", args[0]);
+        System.setProperty("os.arch", args[1]);
         try {
             Orbit.version();
             throw new AssertionError("unsupported platform loaded a library");
         } catch (UnsatisfiedLinkError e) {
-            Check.that(e.getMessage().contains(args[0]), "missing platform: " + e);
+            Check.that(e.getMessage().contains(args[2]), "missing platform: " + e);
             Check.that(e.getMessage().contains("ricemath.orbit.lib"), "missing override: " + e);
         }
-        System.out.println("LoaderTest OK " + args[0]);
+        System.out.println("LoaderTest OK " + args[2]);
     }
 }
