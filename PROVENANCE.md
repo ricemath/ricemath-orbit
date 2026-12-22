@@ -52,3 +52,4 @@ means that no locator was read.
 | D. A. Vallado, P. J. Crawford, R. Hujsak and T. S. Kelso, *Revisiting Spacetrack Report #3* (AIAA, 2006) | none | missing | Approved by the owner (question c6a8ed98) as the source of the two-line-element mean elements. Text not on the machine of the x09 run; no formula, locator or table read. |
 
 A citation in this table does not claim that its text was read.
+| https://celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf | 2026-12-22 | 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d | docs/sources/aiaa-2006-6753-rev3.pdf |
