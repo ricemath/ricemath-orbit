@@ -1681,3 +1681,34 @@ fn readme_example_quick_start_error() -> Result<(), Box<dyn core::error::Error>>
     );
     Ok(())
 }
+
+#[test]
+fn readme_example_tle_checksum() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    let digit = ricemath_orbit::tle::tle_checksum("1 -5-");
+    println!("{digit}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `tle_checksum`\n")?,
+        "readme_example_tle_checksum"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_parse_tle() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::tle::{parse_tle, tle_checksum};
+    let b1 = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473";
+    let b2 = "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130";
+    let l1 = format!("{b1}{}", tle_checksum(b1));
+    let l2 = format!("{b2}{}", tle_checksum(b2));
+    let tle = parse_tle(&l1, &l2).unwrap();
+    println!("{} {}", tle.satnum, tle.epoch_year);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `parse_tle`\n")?,
+        "readme_example_parse_tle"
+    );
+    Ok(())
+}
