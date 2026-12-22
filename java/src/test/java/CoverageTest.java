@@ -56,7 +56,7 @@ public final class CoverageTest {
                 StandardCharsets.UTF_8);
         String readme = Files.readString(Path.of(Check.root("java/README.md")),
                 StandardCharsets.UTF_8);
-        Matcher m = Pattern.compile("(?m)^(?:int32_t|const char \\*) (rm_orbit_\\w+)\\(")
+        Matcher m = Pattern.compile("(?m)^(?:int32_t|const char \\*) ?(rm_orbit_\\w+)\\(")
                 .matcher(header);
         List<String> missing = new ArrayList<>();
         int count = 0;
