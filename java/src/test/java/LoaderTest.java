@@ -13,7 +13,7 @@ public final class LoaderTest {
      */
     public static void main(String[] args) throws ClassNotFoundException {
         Class.forName("com.ricemath.orbit.Native");
-        System.setProperty("os.name", args[0]);
+        System.setProperty("os.name", args[0].replace('_', ' '));
         System.setProperty("os.arch", args[1]);
         try {
             Orbit.version();

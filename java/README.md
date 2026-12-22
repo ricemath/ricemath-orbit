@@ -12,9 +12,30 @@ Some calculations also estimate the slow effect of a planet's bulge.
 
 ## Install
 
-Java has no release yet. Build from a checkout with Java 22 or newer and Rust.
-The library calls the C library of this project through the Foreign Function and Memory API.
-It needs no other package and no JNI.
+The Java package requires Java 22 or newer. Once this version is published, add one dependency:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-orbit</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+With Gradle:
+
+```groovy
+repositories { mavenCentral() }
+dependencies { implementation 'com.ricemath:ricemath-orbit:0.1.2' }
+```
+
+Run with `--enable-native-access=ALL-UNNAMED`. The jar includes the C library for
+Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64, and Windows x86_64.
+Windows aarch64 is not bundled. No separate C installation, JNI, or other Java dependency is needed.
+The loader extracts the matching library to a private temporary directory for this process,
+then unloads it and removes the extracted file and directory at JVM shutdown.
+
+You can also build from a checkout with Java 22 or newer and Rust:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-orbit
@@ -41,7 +62,8 @@ The library file is found in this order:
 3. A library packed in the jar, under `native/<os>-<arch>/`.
 4. The system library path, by the file name `libricemath_orbit_capi.so` (on macOS `libricemath_orbit_capi.dylib`, on Windows `ricemath_orbit_capi.dll`).
 
-When none works, the error names the property and the file name.
+When none works, the error names the normalized platform (for example `linux-aarch64`),
+the property `ricemath.orbit.lib`, and the expected resource and file name.
 
 ## Quick start
 
