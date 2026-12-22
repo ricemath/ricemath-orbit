@@ -399,3 +399,5 @@ Use these line bodies and append the digit from `tleChecksum` to each:
 `orbit.f64.parseTle(line1, line2)` returns satellite number `5` and epoch year `2000`. Read them as `result.satnum` and `result.epoch_year`. Both the f64 and f32 interfaces return the same f64 parsed fields; there is no f32 parser in Rust.
 
 **Method:** Calls the Rust fixed-column parser through WebAssembly.
+
+The raw module function numbers 57 and 58 accept UTF-8 bytes as exact integer f64 values. For `tle_checksum`, pass the bytes alone. For `parse_tle`, pass the first line byte count, then the first line bytes and the second line bytes. The 24 results are satnum, classification byte, eight designator bytes, epoch_year, epoch_day, ndot, nddot, bstar, ephemeris_type, element_number, inclination, raan, eccentricity, arg_perigee, mean_anomaly, mean_motion, rev_number. Both precision exports retain f64 parser values. The JavaScript methods handle this encoding.

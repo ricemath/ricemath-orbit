@@ -2713,9 +2713,14 @@ These functions read mean elements. SGP4 propagation to a TEME position and velo
 ```go
 package main
 
-import ("fmt"; orbit "ricemath.com/orbit")
+import (
+	"fmt"
+	orbit "ricemath.com/orbit"
+)
 
-func main() { fmt.Println(orbit.TleChecksum("1 -5-")) }
+func main() {
+	fmt.Println(orbit.TleChecksum("1 -5-"))
+}
 ```
 
 ```text
@@ -2745,14 +2750,19 @@ func main() { fmt.Println(orbit.TleChecksum("1 -5-")) }
 ```go
 package main
 
-import ("fmt"; orbit "ricemath.com/orbit")
+import (
+	"fmt"
+	orbit "ricemath.com/orbit"
+)
 
 func main() {
- a := "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473"
- b := "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130"
- t, err := orbit.ParseTle(fmt.Sprintf("%s%d", a, orbit.TleChecksum(a)), fmt.Sprintf("%s%d", b, orbit.TleChecksum(b)))
- if err != nil { panic(err) }
- fmt.Println(t.Satnum, t.EpochYear)
+	a := "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473"
+	b := "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130"
+	t, err := orbit.ParseTle(fmt.Sprintf("%s%d", a, orbit.TleChecksum(a)), fmt.Sprintf("%s%d", b, orbit.TleChecksum(b)))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(t.Satnum, t.EpochYear)
 }
 ```
 
