@@ -172,9 +172,6 @@ pub fn call<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
     if args.len() > MAX_VALUES {
         return bad("the list is too long");
     }
-    if function == 57 || function == 58 {
-        return call_tle(function, args, out);
-    }
     let one = |v: T| [v];
     match function {
         0 => run!(
@@ -350,6 +347,7 @@ fn state_record<T>([a, b, c, d, e, f]: [T; 6]) -> OrbitState<T> {
 
 #[rustfmt::skip]
 fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if function == 57 || function == 58 { return call_tle(function, inputs, out); }
     let one = |v: T| [v];
     match function {
         13..=18 | 28..=29 => call_records::<T>(function, inputs, out),

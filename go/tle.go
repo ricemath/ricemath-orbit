@@ -147,7 +147,9 @@ func ParseTle(line1, line2 string) (Tle, error) {
 	t := Tle{}
 	t.Satnum = p.digits(a[2:7], "satnum")
 	t.Classification = a[7]
-	if !((a[7] >= 'a' && a[7] <= 'z') || (a[7] >= 'A' && a[7] <= 'Z')) {
+	lower := a[7] >= 'a' && a[7] <= 'z'
+	upper := a[7] >= 'A' && a[7] <= 'Z'
+	if !lower && !upper {
 		p.fail("classification", "must be a letter")
 	}
 	p.blank(a, 8, "line1")

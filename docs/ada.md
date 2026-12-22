@@ -659,6 +659,8 @@ These functions read mean elements. SGP4 propagation to a TEME position and velo
 |---|---|---|---|---|
 | `line` | text | none | Text without the stored check digit | Normally 68 characters |
 
+**Units:** Angles in degrees, mean motion in rev/day, bstar in inverse Earth radii.
+
 **Result:** A check digit from 0 to 9.
 
 **Errors:** None for text input.
@@ -680,6 +682,8 @@ These functions read mean elements. SGP4 propagation to a TEME position and velo
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `line1`, `line2` | text | none | The two TLE lines | 69 ASCII characters each, with valid check digits and matching satellite numbers |
+
+**Units:** Angles in degrees, mean motion in rev/day, bstar in inverse Earth radii.
 
 **Result:** A Tle record with satellite number, classification, eight-character designator (blanks kept), epoch year and day, ndot, nddot, bstar, ephemeris type, element number, inclination, node, eccentricity, argument of perigee, mean anomaly, mean motion and revolution number. Angles use degrees, mean motion uses rev/day, and bstar uses inverse Earth radii. Ndot and nddot retain the file divisions by two and six. The two-digit year cutoff is 57.
 

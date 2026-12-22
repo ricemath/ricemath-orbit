@@ -78,8 +78,9 @@ package body Ricemath_Orbit.Tle is
          Start : Integer := T'First;
          Dot : Boolean := False;
       begin
-         if T'Length > 0 and then T (Start) in '+' | '-' then Start :=
-        Start + 1; end if;
+         if T'Length > 0 and then T (Start) in '+' | '-' then
+            Start := Start + 1;
+         end if;
          for J in Start .. T'Last loop
             if T (J) = '.' and then not Dot then Dot := True;
             elsif T (J) not in '0' .. '9' then
@@ -88,8 +89,9 @@ package body Ricemath_Orbit.Tle is
          end loop;
          return Long_Float'Value (T);
       exception
-         when Constraint_Error => Fail (Name, "must be a decimal number");
-        return 0.0;
+         when Constraint_Error =>
+            Fail (Name, "must be a decimal number");
+            return 0.0;
       end Decimal;
       function Implied (S : String; Name : String) return Long_Float is
          T : constant String (1 .. 8) := S;
@@ -109,7 +111,8 @@ package body Ricemath_Orbit.Tle is
          return Long_Float is
       begin
          if not (V >= Lo and then (V < Hi or else (not Open and then V <=
-        Hi))) then
+        Hi)))
+         then
             Fail (Name, "is outside its range");
          end if;
          return V;
@@ -132,8 +135,9 @@ package body Ricemath_Orbit.Tle is
       Blank (A, 44, "line1"); X.Nddot := Implied (A (45 .. 52), "nddot");
       Blank (A, 53, "line1"); X.Bstar := Implied (A (54 .. 61), "bstar");
       Blank (A, 62, "line1");
-      if A (63) not in '0' .. '9' then Fail ("ephemeris_type",
-        "must be a digit"); end if;
+      if A (63) not in '0' .. '9' then
+         Fail ("ephemeris_type", "must be a digit");
+      end if;
       X.Ephemeris_Type := Character'Pos (A (63)) - Character'Pos ('0');
       Blank (A, 64, "line1"); X.Element_Number := Digits_Value (A (65 ..
         68), "element_number");
@@ -159,8 +163,9 @@ package body Ricemath_Orbit.Tle is
         0.0, 360.0, True, "mean_anomaly");
       Blank (B, 52, "line2"); X.Mean_Motion := Decimal (B (53 .. 63),
         "mean_motion");
-      if X.Mean_Motion <= 0.0 then Fail ("mean_motion",
-        "must be greater than 0"); end if;
+      if X.Mean_Motion <= 0.0 then
+         Fail ("mean_motion", "must be greater than 0");
+      end if;
       X.Rev_Number := Digits_Value (B (64 .. 68), "rev_number");
       return (True, X);
    exception
