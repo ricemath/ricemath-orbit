@@ -9,6 +9,9 @@ use std::time::Instant;
 
 fn measure(name: &str, call: impl Fn(f64) -> f64) -> io::Result<()> {
     const CALLS: u32 = 200_000;
+    for index in 0..20_000 {
+        black_box(call(black_box(0.25 + f64::from(index % 1024) / 2048.0)));
+    }
     let mut elapsed = Vec::new();
     for _ in 0..7 {
         let start = Instant::now();
