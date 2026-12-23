@@ -54,6 +54,11 @@ type Prop<T> = Result<Propagated<T, 2>, UncertainError>;
 /// `values` and `std_dev` are in the order of the plain call: `eccentric_anomaly`, `e`.
 /// The gradient holds the partial derivative of each input, also of an exact one.
 ///
+/// # Usage
+///
+/// Use this when the inputs carry a standard deviation and you need the full
+/// gradient. Pass values and standard deviations in the order of [`true_from_eccentric`].
+///
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] for a bad matrix, and
@@ -66,6 +71,10 @@ type Prop<T> = Result<Propagated<T, 2>, UncertainError>;
 /// let p = true_from_eccentric_propagate([0.5_f64, 0.3], [0.01, 0.0], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`true_from_eccentric`] is the plain call; the `_u` form takes [`Measured`] arguments.
 pub fn true_from_eccentric_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -87,6 +96,11 @@ pub fn true_from_eccentric_propagate<T: Float>(
 
 /// [`eccentric_from_true`] with a gradient and a standard deviation.
 ///
+/// # Usage
+///
+/// Use this when the inputs carry a standard deviation and you need the full
+/// gradient. Pass values and standard deviations in the order of [`eccentric_from_true`].
+///
 /// # Errors
 ///
 /// As [`true_from_eccentric_propagate`].
@@ -98,6 +112,10 @@ pub fn true_from_eccentric_propagate<T: Float>(
 /// let p = eccentric_from_true_propagate([0.5_f64, 0.3], [0.01, 0.0], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`eccentric_from_true`] is the plain call; the `_u` form takes [`Measured`] arguments.
 pub fn eccentric_from_true_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -120,6 +138,11 @@ pub fn eccentric_from_true_propagate<T: Float>(
 
 /// [`mean_from_eccentric`] with a gradient and a standard deviation.
 ///
+/// # Usage
+///
+/// Use this when the inputs carry a standard deviation and you need the full
+/// gradient. Pass values and standard deviations in the order of [`mean_from_eccentric`].
+///
 /// # Errors
 ///
 /// As [`true_from_eccentric_propagate`].
@@ -131,6 +154,10 @@ pub fn eccentric_from_true_propagate<T: Float>(
 /// let p = mean_from_eccentric_propagate([0.5_f64, 0.3], [0.01, 0.0], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`mean_from_eccentric`] is the plain call; the `_u` form takes [`Measured`] arguments.
 pub fn mean_from_eccentric_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -151,6 +178,11 @@ pub fn mean_from_eccentric_propagate<T: Float>(
 
 /// [`true_from_hyperbolic`] with a gradient and a standard deviation.
 ///
+/// # Usage
+///
+/// Use this when the inputs carry a standard deviation and you need the full
+/// gradient. Pass values and standard deviations in the order of [`true_from_hyperbolic`].
+///
 /// # Errors
 ///
 /// As [`true_from_eccentric_propagate`].
@@ -162,6 +194,10 @@ pub fn mean_from_eccentric_propagate<T: Float>(
 /// let p = true_from_hyperbolic_propagate([0.5_f64, 1.6], [0.01, 0.0], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`true_from_hyperbolic`] is the plain call; the `_u` form takes [`Measured`] arguments.
 pub fn true_from_hyperbolic_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -186,6 +222,11 @@ pub fn true_from_hyperbolic_propagate<T: Float>(
 /// The slope is infinite at the edge of the domain (the asymptote); a nominal point inside it
 /// gives the result with the near-limit warning for `true_anomaly`.
 ///
+/// # Usage
+///
+/// Use this when the inputs carry a standard deviation and you need the full
+/// gradient. Pass values and standard deviations in the order of [`hyperbolic_from_true`].
+///
 /// # Errors
 ///
 /// As [`true_from_eccentric_propagate`].
@@ -197,6 +238,10 @@ pub fn true_from_hyperbolic_propagate<T: Float>(
 /// let p = hyperbolic_from_true_propagate([0.5_f64, 1.6], [0.01, 0.0], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`hyperbolic_from_true`] is the plain call; the `_u` form takes [`Measured`] arguments.
 pub fn hyperbolic_from_true_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -222,6 +267,11 @@ pub fn hyperbolic_from_true_propagate<T: Float>(
 
 /// [`mean_from_hyperbolic`] with a gradient and a standard deviation.
 ///
+/// # Usage
+///
+/// Use this when the inputs carry a standard deviation and you need the full
+/// gradient. Pass values and standard deviations in the order of [`mean_from_hyperbolic`].
+///
 /// # Errors
 ///
 /// As [`true_from_eccentric_propagate`].
@@ -233,6 +283,10 @@ pub fn hyperbolic_from_true_propagate<T: Float>(
 /// let p = mean_from_hyperbolic_propagate([0.5_f64, 1.6], [0.01, 0.0], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`mean_from_hyperbolic`] is the plain call; the `_u` form takes [`Measured`] arguments.
 pub fn mean_from_hyperbolic_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],

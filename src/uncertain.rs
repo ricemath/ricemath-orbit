@@ -24,9 +24,25 @@ impl<T: Float> Measured<T> {
     ///
     /// The value is not checked here: the function that receives it checks its range.
     ///
+    /// # Usage
+    ///
+    /// Build one `Measured` for each input of a `_u` function.
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or `NaN`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orbit::uncertain::Measured;
+    /// let m = Measured::new(1.0_f64, 0.1).unwrap();
+    /// assert_eq!(m.value(), 1.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`], [`Measured::exact`], [`Measured::value`], [`Measured::std_dev`].
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -36,6 +52,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number (standard deviation 0).
+    ///
+    /// # Usage
+    ///
+    /// Build one `Measured` for each input of a `_u` function.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orbit::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`], [`Measured::exact`], [`Measured::value`], [`Measured::std_dev`].
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -45,12 +76,42 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Build one `Measured` for each input of a `_u` function.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orbit::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`], [`Measured::exact`], [`Measured::value`], [`Measured::std_dev`].
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Build one `Measured` for each input of a `_u` function.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orbit::uncertain::Measured;
+    /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`], [`Measured::exact`], [`Measured::value`], [`Measured::std_dev`].
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
@@ -89,6 +150,21 @@ pub struct Uncertain<T> {
     /// The value; the same bits as the plain result.
     pub value: T,
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Build one `Measured` for each input of a `_u` function.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orbit::uncertain::Measured;
+    /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`], [`Measured::exact`], [`Measured::value`], [`Measured::std_dev`].
     pub std_dev: T,
     /// A warning, when there is one.
     pub warning: Option<Warning>,
