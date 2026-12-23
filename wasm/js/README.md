@@ -211,7 +211,7 @@ The index below links to the section of each function.
 
 The Rust float methods have no counterpart in this package. JavaScript has the `Math` object for them.
 
-Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
+Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, sgp4_init, sgp4_propagate
 
 **Convert positions on a path**
 
