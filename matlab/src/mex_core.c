@@ -155,6 +155,7 @@ static mxArray *run(const Binding *binding, const mxArray *const *args, mxArray 
     }
     return result == NULL ? outputs[0] : result;
 }
+#include "mex_tle.h"
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
@@ -164,12 +165,18 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nlhs == 2) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     if (strcmp(name, "version") == 0 && nrhs == 1) { plhs[0] = mxCreateString(rm_orbit_version()); return; }
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        plhs[0] = mxCreateCellMatrix(1, COUNT(bindings) + 1);
+        plhs[0] = mxCreateCellMatrix(1, COUNT(bindings) + 4);
         for (size_t index = 0; index < COUNT(bindings); ++index) {
             mxSetCell(plhs[0], (mwIndex)index, mxCreateString(bindings[index].name));
         }
-        mxSetCell(plhs[0], COUNT(bindings), mxCreateString("version")); return;
+        mxSetCell(plhs[0], COUNT(bindings), mxCreateString("version"));
+        mxSetCell(plhs[0], COUNT(bindings) + 1, mxCreateString("tle_checksum"));
+        mxSetCell(plhs[0], COUNT(bindings) + 2, mxCreateString("parse_tle"));
+        mxSetCell(plhs[0], COUNT(bindings) + 3, mxCreateString("sgp4_init"));
+        return;
     }
+    plhs[0] = tle_command(name, nrhs - 1, &prhs[1], &error);
+    if (plhs[0] != NULL) { finish_error(error, nlhs, plhs); return; }
     for (size_t index = 0; index < COUNT(bindings); ++index) {
         if (strcmp(name, bindings[index].name) == 0) {
             if (nrhs - 1 != bindings[index].arguments) { invalid("wrong argument count"); return; }

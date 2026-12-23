@@ -279,8 +279,52 @@ Select a function in the index to go to its section.
 | [`lambert`](#lambert) | `ricemath.orbit.lambert(r1, r2, tof, mu, direction)` | `v1`, `v2` |
 | [`lambert_izzo`](#lambert_izzo) | `ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction)` | `v1`, `v2` |
 | [`lambert_izzo_multi`](#lambert_izzo_multi) | `ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, right_branch)` | `v1`, `v2` |
+| [`tle_checksum`](#tle_checksum) | `ricemath.orbit.tle_checksum(line)` | numeric array |
+| [`parse_tle`](#parse_tle) | `ricemath.orbit.parse_tle(line1, line2)` | struct |
+| [`sgp4_init`](#sgp4_init) | `ricemath.orbit.sgp4_init(tle, gravity)` | struct |
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
+
+### `tle_checksum`
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+Computes the check digit of one two-line element line.
+
+- Input: `line`, a char row of text. Digits count their value, a minus sign counts 1, other characters count 0.
+- Result: the sum modulo 10, as a double from 0 to 9.
+- Errors: `ricemath:orbit:invalid_input` for text that is not a char row.
+
+```matlab
+ricemath.orbit.tle_checksum('-0A14.38+9A19B2.41A 4C A 9Ay6A.05')
+% ans = 7
+```
+
+### `parse_tle`
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+Reads the two lines of an element set into a record.
+
+- Inputs: `line1`, `line2`, char rows of the two lines.
+- Result: a struct with the fields of the C record: `satnum`, `classification`, `designator`, `epoch_year`, `epoch_day`, `ndot`, `nddot`, `bstar`, `ephemeris_type`, `element_number`, `inclination`, `raan`, `eccentricity`, `arg_perigee`, `mean_anomaly`, `mean_motion`, `rev_number`. Angles are in degrees. The mean motion is in revolutions per day.
+- Errors: `ricemath:orbit:invalid_input`. The field names the bad part, for example `line1.checksum` or `satnum`.
+
+```matlab
+t = ricemath.orbit.parse_tle(line1, line2);
+```
+
+The test `matlab/tests/test_tle.m` compares every row of `tests/data/tle.tsv` at 2.3e-16 relative.
+
+### `sgp4_init`
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+Builds an SGP4 model record from a parsed element set. SGP4 propagation is not offered in MATLAB or Octave yet.
+
+- Inputs: `tle`, a struct from `parse_tle`; `gravity`, 0 for WGS-72 or 1 for WGS-84.
+- Result: a struct with the field `words`, a 1-by-64 `uint64` array. Treat it as opaque.
+- Errors: `ricemath:orbit:invalid_input`, for example for a gravity code other than 0 or 1.
 
 ### `version`
 
