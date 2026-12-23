@@ -6,7 +6,7 @@ Go and Ada now provide native `tle_checksum` and `parse_tle` ports (using each
 language's naming conventions). WebAssembly/JavaScript calls the Rust functions;
 Excel provides `ORBIT.TLE_CHECKSUM` and `ORBIT.PARSE_TLE`, including text fields.
 All four replay `tests/data/tle.tsv` in place at the Rust test tolerance and check
-invalid inputs. These ports cover the parser only; the SGP4 propagator is Rust only (see below).
+invalid inputs. Go and Ada also have native `sgp4_init` and `sgp4_propagate` ports (`Sgp4Init`/`Sgp4Propagate`, `Sgp4_Init`/`Sgp4_Propagate`), replayed against `tests/data/sgp4.tsv` at the Rust bounds, with named errors. WebAssembly, Excel and the other languages do not have the propagator yet.
 The older status notes below describe earlier tasks, before the Rust parser existed.
 
 ## Update, task ORBIT-SGP4-RS (Rust only)
