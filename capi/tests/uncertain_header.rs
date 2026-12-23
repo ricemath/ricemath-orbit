@@ -12,6 +12,14 @@ fn root() -> PathBuf {
 fn c99_probe_compiles_links_and_runs() {
     let dir = root().join("target/debug");
     let st = dir.join("libricemath_orbit_capi.a");
+    // The static library is not a test dependency: build it here so the test stands alone.
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let built = Command::new(cargo)
+        .args(["build", "--offline", "-p", "ricemath-orbit-capi"])
+        .current_dir(root())
+        .status()
+        .unwrap();
+    assert!(built.success(), "cargo build of the capi crate failed");
     assert!(st.exists(), "build the capi crate first");
     let out = dir.join("uncertain_probe");
     let ok = Command::new("gcc")
