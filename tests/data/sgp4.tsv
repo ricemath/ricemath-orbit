@@ -1,8 +1,8 @@
 # generator: tools/oracle/gen_sgp4.py version 1; Python 3.14.4
-# Published decimal data; no numerical oracle package or crate execution; precision as printed.
+# Published decimal data; no oracle package or crate execution; precision as printed.
 # AIAA sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d
 # STR3 sha256 0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd
-# AIAA: one printed last place, including rounding and evaluation order; STR3: section 13 five-digit accuracy.
+# AIAA: one last printed place (rounding and evaluation order); STR3: section 13 five-digit accuracy.
 # function source sat inclination node eccentricity_digits arg mean motion bstar minutes rx ry rz vx vy vz rtol_km vtol_km_s
 sgp4_init	aiaa	5	34.2682	348.7242	1859667	331.7664	19.3264	10.82419157	0.28098e-4	0.00000000	7022.46529266	-1400.08296755	0.03995155	1.893841015	6.405893759	4.534807250	1e-8	1e-9
 sgp4_propagate	aiaa	5	34.2682	348.7242	1859667	331.7664	19.3264	10.82419157	0.28098e-4	0.00000000	7022.46529266	-1400.08296755	0.03995155	1.893841015	6.405893759	4.534807250	1e-8	1e-9

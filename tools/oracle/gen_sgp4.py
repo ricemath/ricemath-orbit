@@ -1,35 +1,33 @@
 """Extract published SGP4 verification data without calling the crate under test.
 
-Requires pdftotext (Poppler). Only mathematical verification inputs/results are
+First convert both PDFs with pdftotext -layout, then pass their text paths
+with --aiaa-text and --str3-text. Requires pdftotext (Poppler) for conversion. Only mathematical verification inputs/results are
 extracted: Appendix D/E of AIAA 2006-6753 Rev 3 and section 13 of Report 3.
-No program listing is used. Regenerate with python3 tools/oracle/gen_sgp4.py.
+No program listing is used. Regenerate using this script with those two arguments.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import pathlib
 import platform
 import re
-import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def report(name: str) -> tuple[str, str]:
+def report(name: str, text_path: pathlib.Path) -> tuple[str, str]:
     """Return the report text and digest, without executing any report code."""
     path = ROOT / "docs" / "sources" / name
-    result = subprocess.run(
-        ["pdftotext", "-layout", str(path), "-"],
-        check=True, capture_output=True, text=True,
-    )
-    return result.stdout, hashlib.sha256(path.read_bytes()).hexdigest()
+    return text_path.read_text(encoding="utf-8"), hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def inputs(text: str) -> dict[int, list[str]]:
     """Extract numeric elements from Appendix D (independent of Rust parsing)."""
-    section = text.split("Appendix D – Test Case Listing", 1)[1].split(
-        "Appendix E – Test Case Results Listing", 1,
+    section = text.split("Appendix D \u2013 Test Case Listing", 1)[1].split(
+        "Appendix E \u2013 Test Case Results Listing",
+        1,
     )[0]
     lines = section.splitlines()
     elements = {}
@@ -56,8 +54,9 @@ def inputs(text: str) -> dict[int, list[str]]:
 
 def results(text: str, elements: dict[int, list[str]]) -> list[str]:
     """Extract near-Earth output rows, retaining the published decimal strings."""
-    section = text.split("Appendix E – Test Case Results Listing", 1)[1].split(
-        "Appendix F", 1,
+    section = text.split("Appendix E \u2013 Test Case Results Listing", 1)[1].split(
+        "Appendix F",
+        1,
     )[0]
     sat = None
     rows = []
@@ -76,9 +75,10 @@ def results(text: str, elements: dict[int, list[str]]) -> list[str]:
         # The paper prints position to 1e-8 km and velocity to 1e-9 km/s.
         # Use one unit of the last printed place to allow decimal rounding
         # and different floating-point evaluation orders.
-        for function in ("sgp4_init", "sgp4_propagate"):
-            rows.append("\t".join([function, "aiaa", str(sat), *elements[sat],
-                                   *fields[:7], "1e-8", "1e-9"]))
+        rows.extend(
+            "\t".join([function, "aiaa", str(sat), *elements[sat], *fields[:7], "1e-8", "1e-9"])
+            for function in ("sgp4_init", "sgp4_propagate")
+        )
     return rows
 
 
@@ -98,27 +98,35 @@ def legacy(text: str, elements: dict[int, list[str]]) -> list[str]:
         raise ValueError(msg)
     # Section 13 specifies only 5-6 significant digits after a day; its error
     # expression also accounts for epoch mean-motion conversion precision.
-    return ["\t".join(["sgp4_propagate", "str3", "88888", *elements[88888],
-                       *p, *v, "0.1", "0.0001"])
-            for p, v in zip(position, velocity, strict=True)]
+    return [
+        "\t".join(["sgp4_propagate", "str3", "88888", *elements[88888], *p, *v, "0.1", "0.0001"])
+        for p, v in zip(position, velocity, strict=True)
+    ]
 
 
 def main() -> None:
     """Write the independent published-vector replay table."""
-    aiaa, digest_aiaa = report("aiaa-2006-6753-rev3.pdf")
-    str3, digest_str3 = report("spacetrack-report-3.pdf")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--aiaa-text", type=pathlib.Path, required=True)
+    parser.add_argument("--str3-text", type=pathlib.Path, required=True)
+    args = parser.parse_args()
+    aiaa, digest_aiaa = report("aiaa-2006-6753-rev3.pdf", args.aiaa_text)
+    str3, digest_str3 = report("spacetrack-report-3.pdf", args.str3_text)
     elements = inputs(aiaa)
     rows = results(aiaa, elements) + legacy(str3, elements)
     header = [
         "# generator: tools/oracle/gen_sgp4.py version 1; Python " + platform.python_version(),
-        "# Published decimal data; no numerical oracle package or crate execution; precision as printed.",
+        "# Published decimal data; no oracle package or crate execution; precision as printed.",
         "# AIAA sha256 " + digest_aiaa,
         "# STR3 sha256 " + digest_str3,
-        "# AIAA: one printed last place, including rounding and evaluation order; STR3: section 13 five-digit accuracy.",
-        "# function source sat inclination node eccentricity_digits arg mean motion bstar minutes rx ry rz vx vy vz rtol_km vtol_km_s",
+        "# AIAA: one last printed place (rounding and evaluation order); "
+        "STR3: section 13 five-digit accuracy.",
+        "# function source sat inclination node eccentricity_digits arg mean motion bstar "
+        "minutes rx ry rz vx vy vz rtol_km vtol_km_s",
     ]
     (ROOT / "tests" / "data" / "sgp4.tsv").write_text(
-        "\n".join([*header, *rows]) + "\n", encoding="utf-8",
+        "\n".join([*header, *rows]) + "\n",
+        encoding="utf-8",
     )
     print(f"SGP4: extracted {len(rows)} published rows")
 
