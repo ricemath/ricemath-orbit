@@ -77,14 +77,14 @@ static mxArray *tle_command(const char *name, int count, const mxArray *const *a
     mxArray *result = NULL;
     if (strcmp(name, "tle_checksum") == 0) {
         if (count != 1) { invalid("wrong argument count"); }
-        char *line = text_argument(args[0], "expected a char row");
+        const char *line = text_argument(args[0], "expected a char row");
         uint8_t sum = 0;
         status = rm_orbit_tle_checksum(line, strlen(line), &sum, &detail);
         if (status == 0) { result = mxCreateDoubleScalar((double)sum); }
     } else if (strcmp(name, "parse_tle") == 0) {
         if (count != 2) { invalid("wrong argument count"); }
-        char *line1 = text_argument(args[0], "expected a char row");
-        char *line2 = text_argument(args[1], "expected a char row");
+        const char *line1 = text_argument(args[0], "expected a char row");
+        const char *line2 = text_argument(args[1], "expected a char row");
         rm_orbit_tle tle;
         status = rm_orbit_parse_tle(line1, strlen(line1), line2, strlen(line2), &tle, &detail);
         if (status == 0) { result = record_from_tle(&tle); }

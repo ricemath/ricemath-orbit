@@ -9,3 +9,4 @@
 - 2026-12-23T13:27:28Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-dc67462a079b4bf2a5b1dc05da6cfdad.md.
 - 2026-12-23T13:28:28Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-dc67462a079b4bf2a5b1dc05da6cfdad.md.
 - 2026-12-23T13:29:29Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: docs/worker-notes/demand-dc67462a079b4bf2a5b1dc05da6cfdad.md.
+const pointers fixed; check_pages passes; awaiting gate
