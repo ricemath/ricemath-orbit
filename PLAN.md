@@ -36,8 +36,9 @@ Adjustments to the plan row ASTRO-2 (2026-12-01, the seed's recommendation; the 
    method needs only the relations already in the crate (`stumpff`). Izzo's method and the multi-revolution
    cases are a later release.
 2. "All element sets" is the classical and the modified equinoctial set in 0.1. Other sets (Delaunay,
-   flight-path angles) are later. The two-line element parser (`tle`) is built; the SGP4 propagator
-   that turns the mean elements into a state is still later (see `docs/expansion/x09-further-element-sets-two-lin.md`).
+   flight-path angles) are later. The two-line element parser (`tle`) and near-Earth SGP4 propagator (`sgp4`) are built.
+   SGP4 supports only recovered periods below 225 minutes and returns TEME km and km/s;
+   deep-space SDP4 is unsupported (see `docs/expansion/x09-further-element-sets-two-lin.md`).
 3. No Cowell propagation with pluggable perturbations and no porkchop grid in 0.1: Cowell needs an ODE
    integrator (the `ricemath-ode` crate is seeded at the same time; this crate may not depend on it), and a
    porkchop grid needs a caller buffer or an allocation. Both are a later release on top of 0.1.
@@ -143,3 +144,16 @@ function row calls the module of another function row.
 - The MSRV (1.85) is declared and kept by clippy's `incompatible_msrv` lint; no 1.85 toolchain build.
 - No CI workflow file: adding one is an owner step.
 - Speed is not measured.
+
+## Near-Earth SGP4 scope
+
+`sgp4_init` and `sgp4_propagate` provide f64 near-Earth SGP4 for recovered
+periods below 225 minutes. Output is TEME of date, in km and km/s; input time
+is minutes from the TLE epoch. WGS-72 is the default, with WGS-84 selectable.
+Periods of 225 minutes or more return `Sgp4Error::DeepSpaceNotSupported`.
+
+Open work: deep-space SDP4 (period of 225 minutes or more), including lunar-solar
+perturbations and resonance terms, needs the equations in Hoots, Schumacher
+and Glover (2004). That source is not verified or available here. Deep-space
+propagation is not implemented or validated by this row. State-to-TLE fitting
+and language bindings for SGP4 remain separate work.
