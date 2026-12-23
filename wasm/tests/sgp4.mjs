@@ -69,5 +69,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const precision of [m.f64]) {
     replaySgp4(precision);
     invalidSgp4(precision);
+  }
+  console.log('sgp4: reference vectors and invalid inputs passed');
 }
-console.log('sgp4: reference vectors and invalid inputs passed');

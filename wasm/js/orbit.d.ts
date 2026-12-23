@@ -26,12 +26,14 @@ export type Tle = Readonly<{ satnum: number; classification: string; designator:
   eccentricity: number; arg_perigee: number; mean_anomaly: number; mean_motion: number;
   rev_number: number }>;
 /** An initialized SGP4 model: an opaque handle made by sgp4Init and released by sgp4Free. */
+/** Position r (km) and velocity v (km/s) in the TEME frame. */
+export type Sgp4Vectors = Readonly<{ r: readonly number[]; v: readonly number[] }>;
 export type Sgp4Model = Readonly<{ handle: number }>;
 export interface Functions {
   tleChecksum(line: string): number;
   parseTle(line1: string, line2: string): Tle;
   sgp4Init(line1: string, line2: string, gravity?: number): Sgp4Model;
-  sgp4Propagate(model: Sgp4Model, minutes: number): Readonly<{ r: readonly number[]; v: readonly number[] }>;
+  sgp4Propagate(model: Sgp4Model, minutes: number): Sgp4Vectors;
   sgp4Free(model: Sgp4Model): void;
   call(name: string, args: readonly number[]): readonly number[];
   trueFromEccentric(eccentric_anomaly: number, e: number): number;
