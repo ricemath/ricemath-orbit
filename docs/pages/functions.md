@@ -161,6 +161,15 @@ The call returns `dv1` = 2.4257690283068585 km/s, `dv2` = 1.4668387152844524 km/
 - **Alternatives for coordinates:** equinoctial elements avoid the singularity of classical elements for circular or untilted orbits. Use [`classical_to_equinoctial`](#classical_to_equinoctial) to convert.
 - **Alternatives for propagation:** `propagate` uses two-body gravity only. [`propagate_j2_secular`](#propagate_j2_secular) adds the average bulge effect.
 
+
+![Three left-to-right workflows: classical elements through state propagation, mean anomaly through ellipse position, and two-line elements through near-Earth prediction.](../images/function-call-map.svg)
+
+**Drawing in words:** Each row shows values passed between calls, rather than internal calls made by the library. Other required inputs are omitted from the drawing; each function section lists them.
+
+- From classical elements, [`classical_to_state`](#classical_to_state) returns a state. Pass it to [`propagate`](#propagate) with a time step and `mu`, then pass the returned state to [`state_to_classical`](#state_to_classical) with `mu` to recover elements.
+- For an ellipse, [`eccentric_from_mean`](#eccentric_from_mean) converts mean anomaly to eccentric anomaly. [`true_from_eccentric`](#true_from_eccentric) converts that result to true anomaly; [`radius_at_true`](#radius_at_true) uses it with `p` and `e` to find the radius. Use the same eccentricity in these calls.
+- For a near-Earth satellite, [`parse_tle`](#parse_tle) reads the two text lines. Pass its `Tle` to [`sgp4_init`](#sgp4_init) with gravity constants, then pass the model to [`sgp4_propagate`](#sgp4_propagate) with minutes from the element set's epoch. The result is a TEME state, with position in km and velocity in km/s; the model supports recovered periods below 225 minutes.
+
 ## Units and shared input types
 
 Choose one length unit `L` and one time unit `t` for a call.

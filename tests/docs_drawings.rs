@@ -76,7 +76,7 @@ fn given_call_map_when_images_unavailable_then_workflows_remain_in_text() {
     for workflow in [
         ["classical_to_state", "propagate", "state_to_classical"],
         ["eccentric_from_mean", "true_from_eccentric", "radius_at_true"],
-        ["tle_parse", "sgp4_init", "sgp4_propagate"],
+        ["parse_tle", "sgp4_init", "sgp4_propagate"],
     ] {
         let mut previous = 0;
         let explanation = section.split("**Drawing in words:**").nth(1).unwrap();
