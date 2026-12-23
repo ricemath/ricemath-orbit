@@ -22,3 +22,4 @@ The final documentation examples use the parsed published TLE and assert success
 Rustfmt reordered the imports of the two new example tests, which the existing verbatim README checker caught. Synchronized the README examples to the formatted tests; all focused documentation and SGP4 tests now pass.
 The verbatim README examples are synchronized after rustfmt. Waiting for the gate; no new implementation changes are needed, and deep-space remains explicitly unsupported.
 Full Rust workspace tests and all 61 doctests pass, including the SGP4 rustdoc example. The existing validation report matches unchanged output. Gate continues with no_std and language binding checks.
+Gate passes the full no_std suite, warnings-as-errors rustdoc, microcontroller builds and the 319-check C smoke test. It is now validating existing language bindings.
