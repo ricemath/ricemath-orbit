@@ -2144,6 +2144,8 @@ Use these line bodies and append the digit from `tle_checksum` to each:
 
 Put the satellite 5 lines of `tests/data/sgp4.tsv` in A1 and A2. `=ORBIT.SGP4_INIT(A1,A2,0)` returns a whole-number handle; call it twice and you get the same number. Test: `excel/tests/sgp4.test.ts`.
 
+`sgp4_free` is not offered in Excel: a cell cannot call a function to release a handle, so the add-in keeps each model until the workbook closes.
+
 **Method:** Calls the Rust SGP4 initializer and keeps the model for the handle.
 
 ### sgp4_propagate
