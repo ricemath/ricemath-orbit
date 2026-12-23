@@ -1,6 +1,6 @@
 # Release notes
 
-- Add native TLE checksum/parser ports for Go and Ada, with WebAssembly, JavaScript and Excel access; SGP4 propagation remains unavailable.
+- Add native TLE checksum/parser ports for Go and Ada, with WebAssembly, JavaScript and Excel access; SGP4 propagation remains unavailable. The Excel add-in does not offer `sgp4_init` because its model is an opaque struct.
 
 ## Rust, not yet released
 
