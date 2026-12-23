@@ -93,3 +93,106 @@ fn given_published_near_earth_cases_when_propagated_then_teme_vectors_match() {
     assert!(count > 100, "only {count} vectors replayed");
     assert_eq!(satellites.len(), 9);
 }
+
+#[test]
+fn given_period_boundary_when_initialized_then_deep_space_is_rejected() {
+    // The branch uses recovered mean motion, rather than raw rev/day.
+    for gravity in [GravityConstants::Wgs72, GravityConstants::Wgs84] {
+        let mut tle = sample();
+        tle.eccentricity = 0.01;
+        tle.inclination = 0.0;
+        tle.mean_motion = 1440.0 / 225.0;
+        assert_eq!(
+            sgp4_init(&tle, gravity).unwrap_err(),
+            Sgp4Error::DeepSpaceNotSupported
+        );
+        tle.mean_motion *= 1.01;
+        assert!(sgp4_init(&tle, gravity).is_ok());
+        tle.mean_motion *= 0.98;
+        assert_eq!(
+            sgp4_init(&tle, gravity).unwrap_err(),
+            Sgp4Error::DeepSpaceNotSupported
+        );
+    }
+}
+
+#[test]
+fn given_limiting_geometry_when_propagated_then_finite_and_repeatable() {
+    for gravity in [GravityConstants::Wgs72, GravityConstants::Wgs84] {
+        for inclination in [0.0, 1e-9, 90.0, 179.999_999, 180.0] {
+            for eccentricity in [0.0, 1e-6, 1e-4, 0.1] {
+                let mut tle = sample();
+                tle.inclination = inclination;
+                tle.eccentricity = eccentricity;
+                let model = sgp4_init(&tle, gravity).unwrap();
+                let baseline = sgp4_propagate(&model, -120.0).unwrap();
+                for time in [1440.0, -1440.0, 0.0, 120.0, -120.0] {
+                    let state = sgp4_propagate(&model, time).unwrap();
+                    assert!(state.r.iter().chain(state.v.iter()).all(|x| x.is_finite()));
+                }
+                let repeated = sgp4_propagate(&model, -120.0).unwrap();
+                assert_eq!(baseline.r.map(f64::to_bits), repeated.r.map(f64::to_bits));
+                assert_eq!(baseline.v.map(f64::to_bits), repeated.v.map(f64::to_bits));
+            }
+        }
+    }
+    let tle = sample();
+    let w72 = sgp4_init(&tle, GravityConstants::Wgs72).unwrap();
+    let default = sgp4_init(&tle, GravityConstants::default()).unwrap();
+    let w84 = sgp4_init(&tle, GravityConstants::Wgs84).unwrap();
+    let state = sgp4_propagate(&w72, 0.0).unwrap();
+    assert_eq!(
+        state.r.map(f64::to_bits),
+        sgp4_propagate(&default, 0.0).unwrap().r.map(f64::to_bits)
+    );
+    assert_ne!(
+        state.r.map(f64::to_bits),
+        sgp4_propagate(&w84, 0.0).unwrap().r.map(f64::to_bits)
+    );
+}
+
+#[test]
+fn given_nonfinite_inputs_when_used_then_no_state_is_returned() {
+    let model = sgp4_init(&sample(), GravityConstants::default()).unwrap();
+    for time in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_eq!(
+            sgp4_propagate(&model, time).unwrap_err(),
+            Sgp4Error::InvalidInput
+        );
+    }
+    for field in 0..5 {
+        let mut tle = sample();
+        match field {
+            0 => tle.inclination = f64::NAN,
+            1 => tle.raan = f64::INFINITY,
+            2 => tle.arg_perigee = f64::NAN,
+            3 => tle.mean_anomaly = f64::INFINITY,
+            _ => tle.bstar = f64::NAN,
+        }
+        assert_eq!(
+            sgp4_init(&tle, GravityConstants::default()).unwrap_err(),
+            Sgp4Error::InvalidInput
+        );
+    }
+    assert!(sgp4_propagate(&model, f64::MAX).is_err());
+    assert!(sgp4_propagate(&model, -f64::MAX).is_err());
+}
+
+#[test]
+fn given_decaying_published_cases_when_beyond_lifetime_then_named_errors() {
+    let data = include_str!("data/sgp4.tsv");
+    for (satnum, time, error) in [
+        (28872, 55.0, Sgp4Error::DecayedSatellite),
+        (29141, 440.0, Sgp4Error::DecayedSatellite),
+        (28350, 1500.0, Sgp4Error::EccentricityOutOfRange),
+    ] {
+        let fields: Vec<_> = data
+            .lines()
+            .filter(|s| !s.starts_with('#'))
+            .map(|s| s.split('\t').collect::<Vec<_>>())
+            .find(|f| f[2].parse::<u32>().unwrap() == satnum)
+            .unwrap();
+        let model = sgp4_init(&elements(&fields), GravityConstants::default()).unwrap();
+        assert_eq!(sgp4_propagate(&model, time).unwrap_err(), error, "{satnum}");
+    }
+}
