@@ -4,13 +4,14 @@ This helper runs only in the protected tag job. It never prints credentials.
 """
 
 import base64
-import http.client
 import json
 import os
 import pathlib
 import sys
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 import uuid
 
 HOST = "central.sonatype.com"
@@ -24,17 +25,12 @@ USAGE = "usage: central.py publish BUNDLE.zip"
 
 def _post(path: str, body: bytes, headers: dict[str, str], timeout: int) -> bytes:
     """POST over HTTPS to Central and return the body of a 2xx answer."""
-    connection = http.client.HTTPSConnection(HOST, timeout=timeout)
-    try:
-        connection.request("POST", PATH + path, body, headers)
-        response = connection.getresponse()
-        data = response.read()
-        if response.status >= 400:
-            message = f"Central answered HTTP {response.status}"
-            raise SystemExit(message)
-        return data
-    finally:
-        connection.close()
+    request = urllib.request.Request(
+        f"https://{HOST}{PATH}{path}", data=body, headers=headers, method="POST"
+    )
+    open_url = urllib.request.urlopen  # looked up per call so tests can replace it
+    with open_url(request, timeout=timeout) as response:
+        return response.read()
 
 
 def _deployment_id(answer: bytes) -> str:
