@@ -187,3 +187,29 @@ lambert_izzo_multi_f32 = lambert_izzo_multi
 universal_anomaly_f32 = universal_anomaly
 propagate_f32 = propagate
 propagate_j2_secular_f32 = propagate_j2_secular
+
+@dataclass(frozen=True)
+class Tle:
+    satnum: int
+    classification: str
+    designator: str
+    epoch_year: int
+    epoch_day: float
+    ndot: float
+    nddot: float
+    bstar: float
+    ephemeris_type: int
+    element_number: int
+    inclination: float
+    raan: float
+    eccentricity: float
+    arg_perigee: float
+    mean_anomaly: float
+    mean_motion: float
+    rev_number: int
+
+class Sgp4: ...
+
+def tle_checksum(line: str) -> int: ...
+def parse_tle(line1: str, line2: str) -> Tle: ...
+def sgp4_init(tle: Tle, gravity: str = "wgs72") -> Sgp4: ...
