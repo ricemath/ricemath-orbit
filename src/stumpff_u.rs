@@ -151,7 +151,7 @@ pub fn stumpff_c3_propagate<T: Float>(
     core(psi, s, correlation, false, true)
 }
 
-/// [`stumpff_c2`] for a number with an uncertainty.
+/// [`stumpff_c2`] for a number with an uncertainty. Use it with one [`Measured`] input.
 ///
 /// # Usage
 ///
@@ -177,7 +177,7 @@ pub fn stumpff_c2_u<T: Float>(psi: Measured<T>) -> Result<Uncertain<T>, Uncertai
     core(psi.value(), psi.std_dev(), None, true, false).map(|p| p.output)
 }
 
-/// [`stumpff_c3`] for a number with an uncertainty.
+/// [`stumpff_c3`] for a number with an uncertainty. Use it with one [`Measured`] input.
 ///
 /// # Usage
 ///
