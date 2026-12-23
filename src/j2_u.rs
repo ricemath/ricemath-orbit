@@ -178,6 +178,13 @@ fn field<T: Float>(
 
 /// [`j2_rates`] for numbers with an uncertainty: one [`Measured`] for each input.
 ///
+/// # Usage
+///
+/// Use this when each input is a measured number. Order of inputs: as [`j2_rates`]. An output
+/// with no finite slope is an unavailable field.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_orbit::j2::j2_rates_u;
 /// use ricemath_orbit::uncertain::Measured;
@@ -190,6 +197,10 @@ fn field<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] when the plain call fails.
+///
+/// # See also
+///
+/// [`j2_rates`] is the plain call; [`j2_rates_propagate`] gives the gradient too.
 pub fn j2_rates_u<T: Float>(
     a: Measured<T>,
     e: Measured<T>,
