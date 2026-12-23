@@ -55,3 +55,16 @@ means that no locator was read.
 A citation in this table does not claim that its text was read.
 | https://celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf | 2026-12-22 | 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d | docs/sources/aiaa-2006-6753-rev3.pdf |
 | https://celestrak.org/NORAD/documentation/spacetrk.pdf | 2026-12-22 | 0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd | docs/sources/spacetrack-report-3.pdf |
+
+## SGP4 propagator source review
+
+Spacetrack Report No. 3, front matter, states approved public release and unlimited
+distribution (read: direct). Section 10, printed p. 58, explicitly omits the deep-space
+perturbation equations and refers to Hujsak (1979) or Hujsak and Hoots (1977).
+The equations cannot be supplied by treating its FORTRAN listing as a port source.
+
+AIAA 2006-6753 Rev 3, section I.B, printed p. 3, refers to Hoots, Schumacher and
+Glover (2004) for the complete SGP4/SDP4 equations (read: direct). Appendices D
+and E, printed pp. 34 and 36 onward, contain the verification inputs and results
+(read: direct). Those references are available locally; the complete equation
+source is not. No new source licence or missing source text has been verified.

@@ -60,3 +60,20 @@ Python part (ctypes and pyo3, task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-PY): n
 
 MATLAB/Octave and Excel (Office.js, XLL) part of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-MLXL: **nothing built, so nothing exported** (no function in `src/` or `capi/` to mirror; see the search above). Nothing added to `matlab/`, `excel/` or `excel-xll/`.
 Ada and Perl part (ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-ADAPL): nothing built, so no Ada port and no Perl binding was written for these functions.
+
+## Propagator source check (ORBIT-SGP4-PROPAGATOR-RS)
+
+Both requested PDFs are present under `docs/sources/`. The parser remains the
+only implemented TLE API; no SGP4/SDP4 propagator is exported.
+
+AIAA 2006-6753 Rev 3 includes verification inputs in Appendix D and published
+TEME position and velocity results in Appendix E. These results use the AFSPC
+`a` option and WGS-72 (`72`); they must not be replaced with invented values.
+
+The remaining source gap is the deep-space mathematics. Spacetrack Report No. 3,
+section 10 (printed p. 58), explicitly omits the perturbation equations and
+instead supplies a program listing. AIAA 2006-6753 Rev 3, section I.B (printed
+p. 3), points to Hoots, Schumacher and Glover (2004) for complete SGP4/SDP4
+equations. Implementing from either program listing would conflict with the
+repository rule against porting upstream code. An equation source is needed
+before the complete propagator can be written under that rule.
