@@ -32,8 +32,10 @@ for field in "<version>$version</version>" '<license type="expression">MIT OR Ap
   grep -qF "$field" target/csharp/package.nuspec || { echo "package metadata lacks: $field" >&2; exit 1; }
 done
 if grep -q '<dependency ' target/csharp/package.nuspec; then echo "package has a dependency" >&2; exit 1; fi
-unzip -l "$package" | grep -q "runtimes/$rid/native/$file"
-unzip -l "$package" | grep -q 'lib/net10.0/RiceMath.Orbit.xml'
+# The list goes to a file first: "grep -q" can close a pipe before unzip ends, and pipefail then fails the step.
+unzip -l "$package" > target/csharp/package.list
+grep -qF "runtimes/$rid/native/$file" target/csharp/package.list
+grep -qF 'lib/net10.0/RiceMath.Orbit.xml' target/csharp/package.list
 # Replay: the test program, built against the package from the local folder only.
 unset RICEMATH_ORBIT_LIB
 export NUGET_PACKAGES="$PWD/target/csharp/replay-packages"
