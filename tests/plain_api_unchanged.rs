@@ -126,6 +126,13 @@ macro_rules! pin {
 }
 
 fn results(rows: &mut Rows) {
+    scalar_results_0(rows);
+    scalar_results_1(rows);
+    scalar_results_2(rows);
+    float_results(rows);
+}
+
+fn scalar_results_0(rows: &mut Rows) {
     // Three distinct, exactly representable interior inputs in both precisions.
     pin!(
         rows,
@@ -194,6 +201,9 @@ fn results(rows: &mut Rows) {
         x,
         kepler::time_of_flight(2.0, 0.4, 0.1, x, 1.0)
     );
+}
+
+fn scalar_results_1(rows: &mut Rows) {
     pin!(
         rows,
         "true_at_time",
@@ -251,6 +261,9 @@ fn results(rows: &mut Rows) {
         equinoctial::true_longitude_from_mean(0.3, 0.1, x)
     );
     pin!(rows, "plane_change", x, maneuver::plane_change(2.0, x));
+}
+
+fn scalar_results_2(rows: &mut Rows) {
     pin!(
         rows,
         "combined_plane_change",
@@ -316,7 +329,6 @@ fn results(rows: &mut Rows) {
             ricemath_orbit::Direction::Prograde
         )
     );
-    float_results(rows);
 }
 
 fn float_results(rows: &mut Rows) {

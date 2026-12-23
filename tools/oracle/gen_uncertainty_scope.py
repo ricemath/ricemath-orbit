@@ -247,11 +247,11 @@ def seam_row(
     left: Callable,
     right: Callable,
     at: mp.mpf,
-    *,
-    sigma: str = "1e-6",
-    step: mp.mpf | None = None,
+    **options: str | mp.mpf | None,
 ) -> str:
     """Calculate value step and one-sided formula slopes at a named join."""
+    sigma = str(options.get("sigma", "1e-6"))
+    step = options.get("step")
     lv, rv = left(at), right(at)
     delta = rv - lv if step is None else step
     dl, dr = mp.diff(left, at), mp.diff(right, at)
@@ -283,6 +283,23 @@ def residual(x: mp.mpf, eccentricity: mp.mpf, sign: int) -> mp.mpf:
     return ((1 - eccentricity) if sign < 0 else (eccentricity - 1)) * x + eccentricity * tail
 
 
+def stumpff_seams() -> list[str]:
+    """Evaluate both polynomial joins of each Stumpff function."""
+    rows = []
+    for first in [2, 3]:
+        for edge in [-1, 1]:
+
+            def polynomial(x: mp.mpf, first: int=first: int) -> mp.mpf:
+                return series(x, first)
+
+            def closed(x: mp.mpf, first: int=first: int) -> mp.mpf:
+                return stumpff(x, first)
+
+            left, right = (closed, polynomial) if edge < 0 else (polynomial, closed)
+            rows.append(seam_row(f"S c{first}", f"psi={edge}", left, right, mp.mpf(edge)))
+    return rows
+
+
 def seam_rows() -> list[str]:
     """Evaluate fixed formula joins and representative nonsmooth limits."""
     rows = []
@@ -291,31 +308,21 @@ def seam_rows() -> list[str]:
             (lambda x, e=e: x - e * mp.sin(x)) if sign < 0 else (lambda x, e=e: e * mp.sinh(x) - x)
         )
 
-        def polynomial(x, e=e, sign=sign):
+        def polynomial(x: mp.mpf, e: mp.mpf=e: mp.mpf, sign: int=sign: int) -> mp.mpf:
             return residual(x, e, sign)
 
         for edge in [-1, 1]:
             left, right = (closed, polynomial) if edge < 0 else (polynomial, closed)
             rows.append(seam_row("A " + label, f"anomaly={edge}; e={e}", left, right, mp.mpf(edge)))
-    for first in [2, 3]:
-        for edge in [-1, 1]:
-
-            def polynomial(x, first=first):
-                return series(x, first)
-
-            def closed(x, first=first):
-                return stumpff(x, first)
-
-            left, right = (closed, polynomial) if edge < 0 else (polynomial, closed)
-            rows.append(seam_row(f"S c{first}", f"psi={edge}", left, right, mp.mpf(edge)))
+    rows += stumpff_seams()
     for bits, exponent, digits in [(32, 128, 24), (64, 1024, 53)]:
         largest = (2 - mp.mpf(2) ** (1 - digits)) * mp.mpf(2) ** (exponent - 1)
         s = mp.asinh(largest)
 
-        def full(x):
+        def full(x: mp.mpf) -> mp.mpf:
             return (mp.sinh(x) - x) / x**3
 
-        def large(x):
+        def large(x: mp.mpf) -> mp.mpf:
             return mp.exp(x) / (2 * x**3)
 
         omitted = 1 / s**2 + mp.exp(-s) / (2 * s**3)
@@ -436,10 +443,10 @@ def time_seams() -> list[str]:
         edge = 1 + mp.mpf(side) / 64
 
         # Left/right branches as eccentricity increases through the regime edge.
-        def short(e):
+        def short(e: mp.mpf) -> mp.mpf:
             return time_series(e, mp.mpf(1))
 
-        def full(e):
+        def full(e: mp.mpf) -> mp.mpf:
             return physical_time(e, mp.mpf(1))
 
         left, right = (full, short) if side < 0 else (short, full)
@@ -457,10 +464,10 @@ def time_seams() -> list[str]:
         beta = (1 - edge) / (1 + edge)
         nu = 2 * mp.atan(mp.sqrt(1 / (16 * abs(beta))))
 
-        def left(x, e=edge):
+        def left(x: mp.mpf, e: mp.mpf=edge) -> mp.mpf:
             return time_series(e, x)
 
-        def right(x, e=edge):
+        def right(x: mp.mpf, e: mp.mpf=edge) -> mp.mpf:
             return physical_time(e, x)
 
         rows.append(
