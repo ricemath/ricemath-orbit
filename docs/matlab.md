@@ -279,6 +279,9 @@ Select a function in the index to go to its section.
 | [`lambert`](#lambert) | `ricemath.orbit.lambert(r1, r2, tof, mu, direction)` | `v1`, `v2` |
 | [`lambert_izzo`](#lambert_izzo) | `ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction)` | `v1`, `v2` |
 | [`lambert_izzo_multi`](#lambert_izzo_multi) | `ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, right_branch)` | `v1`, `v2` |
+| [`tle_checksum`](#tle_checksum) | `ricemath.orbit.tle_checksum(line)` | numeric array |
+| [`parse_tle`](#parse_tle) | `ricemath.orbit.parse_tle(line1, line2)` | struct |
+| [`sgp4_init`](#sgp4_init) | `ricemath.orbit.sgp4_init(tle, gravity)` | struct |
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 

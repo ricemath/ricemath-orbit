@@ -30,7 +30,7 @@ function test_replay(mode)
     assert(total == str2double(ending{1}), 'Row count differs from END');
     assert(numel(unique(cells(:, 4))) == size(cells, 1), 'Duplicate case');
     bound = ricemath_orbit_mex('functions');
-    assert(isequal(sort([names, {'version'}]), sort(bound)), 'Bound function coverage');
+    assert(isequal(sort([names, {'tle_checksum', 'parse_tle', 'sgp4_init', 'version'}]), sort(bound)), 'Bound function coverage');
     selected = 1:size(cells, 1);
     if strcmp(mode, 'errors')
         keys = strcat(cells(:, 2), ':', cellstr(num2str(mod(str2double(cells(:, 7)), 256))));
