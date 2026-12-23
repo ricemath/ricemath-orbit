@@ -9,11 +9,33 @@ import os
 import pathlib
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 
-API = "https://central.sonatype.com/api/v1/publisher"
+HOST = "central.sonatype.com"
+PATH = "/api/v1/publisher"
+REJECTED = "Central rejected the bundle: "
+TIMEOUT_MESSAGE = (
+    "Central did not finish publication within 15 minutes; check the portal before retrying."
+)
+USAGE = "usage: central.py publish BUNDLE.zip"
+
+
+def _post(path: str, body: bytes, headers: dict[str, str], timeout: int) -> bytes:
+    """POST over HTTPS to Central and return the body of a 2xx answer."""
+    request = urllib.request.Request(
+        f"https://{HOST}{PATH}{path}", data=body, headers=headers, method="POST"
+    )
+    open_url = urllib.request.urlopen  # looked up per call so tests can replace it
+    with open_url(request, timeout=timeout) as response:
+        return response.read()
+
+
+def _deployment_id(answer: bytes) -> str:
+    """Return the deployment id from an upload answer."""
+    return answer.decode().strip().strip('"')
 
 
 def publish(bundle: pathlib.Path) -> None:
@@ -30,32 +52,28 @@ def publish(bundle: pathlib.Path) -> None:
         "Authorization": "Bearer " + token,
         "Content-Type": "multipart/form-data; boundary=" + boundary,
     }
-    request = urllib.request.Request(
-        API + "/upload?publishingType=AUTOMATIC", body, headers, method="POST"
-    )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        deployment = response.read().decode().strip().strip('"')
+    deployment = _deployment_id(_post("/upload?publishingType=AUTOMATIC", body, headers, 120))
     print("Central accepted the signed bundle; waiting for publication.")
     for _ in range(90):
-        request = urllib.request.Request(
-            API + "/status?id=" + urllib.parse.quote(deployment, safe=""),
-            b"",
-            {"Authorization": "Bearer " + token},
-            method="POST",
+        status = json.loads(
+            _post(
+                "/status?id=" + urllib.parse.quote(deployment, safe=""),
+                b"",
+                {"Authorization": "Bearer " + token},
+                60,
+            )
         )
-        with urllib.request.urlopen(request, timeout=60) as response:
-            status = json.load(response)
         state = status.get("deploymentState")
         print("Central deployment state:", state)
         if state == "PUBLISHED":
             return
         if state == "FAILED":
-            raise SystemExit("Central rejected the bundle: " + json.dumps(status.get("errors", {})))
+            raise SystemExit(REJECTED + json.dumps(status.get("errors", {})))
         time.sleep(10)
-    raise SystemExit("Central did not finish publication within 15 minutes; check the portal before retrying.")
+    raise SystemExit(TIMEOUT_MESSAGE)
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] != "publish":
-        raise SystemExit("usage: central.py publish BUNDLE.zip")
+        raise SystemExit(USAGE)
     publish(pathlib.Path(sys.argv[2]))
