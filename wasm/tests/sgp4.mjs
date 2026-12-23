@@ -2,6 +2,7 @@
 // propagated, then each TEME vector meets the tolerance of the Rust test; bad input is named.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { load, OrbitError, STATUS } from '../js/orbit.js';
 
 /** Two-digit exponent form of a drag term, as written in a TLE line: " 28098-4". */
@@ -63,9 +64,10 @@ export function invalidSgp4(p) {
   assert.throws(() => p.call('sgp4_propagate', [9999, 0]), e => e instanceof OrbitError && e.status === STATUS.BAD_CALL);
 }
 
-const m = await load(readFileSync(process.argv[2] ?? 'target/wasm/ricemath_orbit_wasm.wasm'));
-for (const precision of [m.f64]) {
-  replaySgp4(precision);
-  invalidSgp4(precision);
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const m = await load(readFileSync(process.argv[2] ?? "target/wasm/ricemath_orbit_wasm.wasm"));
+  for (const precision of [m.f64]) {
+    replaySgp4(precision);
+    invalidSgp4(precision);
 }
 console.log('sgp4: reference vectors and invalid inputs passed');
