@@ -120,7 +120,7 @@ bits:Float::min:f32:2	3f000000
 bits:Float::min:f64:0	3fd0000000000000
 bits:Float::min:f64:1	3fe0000000000000
 bits:Float::min:f64:2	3fe0000000000000
-bits:Float::round:f32:0	0
+bits:Float::round:f32:0	00000000
 bits:Float::round:f32:1	3f800000
 bits:Float::round:f32:2	3f800000
 bits:Float::round:f64:0	0000000000000000

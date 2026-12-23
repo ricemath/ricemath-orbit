@@ -12,7 +12,8 @@ use std::path::Path;
 type Rows = BTreeMap<String, String>;
 
 fn insert(rows: &mut Rows, key: String, value: String) {
-    assert!(rows.insert(key.clone(), value).is_none(), "duplicate {key}");
+    assert!(!rows.contains_key(&key), "duplicate {key}");
+    rows.insert(key, value);
 }
 
 fn rust_signatures(module: &str, source: &str) -> Rows {
@@ -54,80 +55,79 @@ fn signatures(root: &Path) -> Rows {
     rows
 }
 
-fn results(rows: &mut Rows) {
-    macro_rules! pin {
-        ($name:expr, $x:ident, $call:expr) => {
-            for (point, $x) in [0.25_f64, 0.5, 0.75].into_iter().enumerate() {
-                let result: f64 = $call.unwrap();
-                insert(rows, format!("bits:{}:f64:{point}", $name), format!("{:016x}", result.to_bits()));
-            }
-            for (point, $x) in [0.25_f32, 0.5, 0.75].into_iter().enumerate() {
-                let result: f32 = $call.unwrap();
-                insert(rows, format!("bits:{}:f32:{point}", $name), format!("{:08x}", result.to_bits()));
-            }
-        };
+trait PinValue {
+    fn pin_value(self) -> String;
+}
+
+impl PinValue for f64 {
+    fn pin_value(self) -> String { format!("{:016x}", self.to_bits()) }
+}
+impl PinValue for f32 {
+    fn pin_value(self) -> String { format!("{:08x}", self.to_bits()) }
+}
+impl PinValue for bool {
+    fn pin_value(self) -> String { self.to_string() }
+}
+
+fn sample<T: Copy, R: PinValue>(rows: &mut Rows, name: &str, width: &str,
+    points: [T; 3], call: impl Fn(T) -> Result<R, ricemath_orbit::Error>) {
+    for (point, x) in points.into_iter().enumerate() {
+        let result = call(x).unwrap_or_else(|error| panic!("{name}:{width}:{point}: {error}"));
+        insert(rows, format!("bits:{name}:{width}:{point}"), result.pin_value());
     }
+}
+
+macro_rules! pin {
+    ($rows:ident, $name:expr, $x:ident, $call:expr) => {
+        sample($rows, $name, "f64", [0.25_f64, 0.5, 0.75], |$x| $call);
+        sample($rows, $name, "f32", [0.25_f32, 0.5, 0.75], |$x| $call);
+    };
+}
+
+fn results(rows: &mut Rows) {
     // Three distinct, exactly representable interior inputs in both precisions.
-    pin!("true_from_eccentric", x, ricemath_orbit::true_from_eccentric(x, 0.4));
-    pin!("eccentric_from_true", x, ricemath_orbit::eccentric_from_true(x, 0.4));
-    pin!("mean_from_eccentric", x, ricemath_orbit::mean_from_eccentric(x, 0.4));
-    pin!("true_from_hyperbolic", x, ricemath_orbit::true_from_hyperbolic(x, 1.5));
-    pin!("hyperbolic_from_true", x, ricemath_orbit::hyperbolic_from_true(x, 1.5));
-    pin!("mean_from_hyperbolic", x, ricemath_orbit::mean_from_hyperbolic(x, 1.5));
-    pin!("eccentric_from_mean", x, kepler::eccentric_from_mean(x, 0.4));
-    pin!("hyperbolic_from_mean", x, kepler::hyperbolic_from_mean(x, 1.5));
-    pin!("true_from_parabolic_mean", x, kepler::true_from_parabolic_mean(x));
-    pin!("parabolic_mean_from_true", x, kepler::parabolic_mean_from_true(x));
-    pin!("true_from_mean", x, kepler::true_from_mean(x, 0.4));
-    pin!("time_of_flight", x, kepler::time_of_flight(2.0, 0.4, 0.1, x, 1.0));
-    pin!("true_at_time", x, kepler::true_at_time(2.0, 0.4, 0.1, x, 1.0));
-    pin!("stumpff_c2", x, ricemath_orbit::stumpff_c2(x));
-    pin!("stumpff_c3", x, ricemath_orbit::stumpff_c3(x));
-    pin!("universal_anomaly", x, propagate::universal_anomaly(2.0, 0.1, 0.4, x, 1.0));
-    pin!("flight_path_angle", x, classical::flight_path_angle(0.4, x));
-    pin!("radius_at_true", x, classical::radius_at_true(2.0, 0.4, x));
-    pin!("speed_at_true", x, classical::speed_at_true(2.0, 0.4, x, 1.0));
-    pin!("true_at_radius", x, classical::true_at_radius(2.0, 0.4, 1.5 + x));
-    pin!("mean_longitude_from_true", x, equinoctial::mean_longitude_from_true(0.3, 0.1, x));
-    pin!("eccentric_longitude_from_mean", x, equinoctial::eccentric_longitude_from_mean(0.3, 0.1, x));
-    pin!("true_longitude_from_mean", x, equinoctial::true_longitude_from_mean(0.3, 0.1, x));
-    pin!("plane_change", x, maneuver::plane_change(2.0, x));
-    pin!("combined_plane_change", x, maneuver::combined_plane_change(2.0, 3.0, x));
-    pin!("departure_delta_v", x, maneuver::departure_delta_v(2.0, x, 1.0));
-    pin!("rendezvous_phase_angle", x, maneuver::rendezvous_phase_angle(2.0, 3.0 + x, 1.0));
-    pin!("sun_synchronous_inclination", x, j2::sun_synchronous_inclination(2.0, 0.1, 0.0001 * x, 1.0, 0.01, 1.0));
-    pin!("nodal_period", x, j2::nodal_period(2.0, 0.1, x, 1.0, 0.01, 1.0));
-    pin!("apsidal_period", x, j2::apsidal_period(2.0, 0.1, x, 1.0, 0.01, 1.0));
-    pin!("sun_synchronous_semi_major_axis", x, j2::sun_synchronous_semi_major_axis(0.1, 2.0, 0.0001 * x, 1.0, 0.01, 1.0));
-    pin!("dot", x, Ok::<_, ricemath_orbit::Error>(ricemath_orbit::vector::dot([x, 1.0, 2.0], [3.0, 2.0, 1.0])));
-    pin!("norm", x, Ok::<_, ricemath_orbit::Error>(ricemath_orbit::vector::norm([x, 1.0, 2.0])));
-    pin!("lambert_parabolic_time", x, ricemath_orbit::lambert::lambert_parabolic_time([1.0, 0.0, 0.0], [x, 1.0, 0.0], 1.0, ricemath_orbit::Direction::Prograde));
+    pin!(rows, "true_from_eccentric", x, ricemath_orbit::true_from_eccentric(x, 0.4));
+    pin!(rows, "eccentric_from_true", x, ricemath_orbit::eccentric_from_true(x, 0.4));
+    pin!(rows, "mean_from_eccentric", x, ricemath_orbit::mean_from_eccentric(x, 0.4));
+    pin!(rows, "true_from_hyperbolic", x, ricemath_orbit::true_from_hyperbolic(x, 1.5));
+    pin!(rows, "hyperbolic_from_true", x, ricemath_orbit::hyperbolic_from_true(x, 1.5));
+    pin!(rows, "mean_from_hyperbolic", x, ricemath_orbit::mean_from_hyperbolic(x, 1.5));
+    pin!(rows, "eccentric_from_mean", x, kepler::eccentric_from_mean(x, 0.4));
+    pin!(rows, "hyperbolic_from_mean", x, kepler::hyperbolic_from_mean(x, 1.5));
+    pin!(rows, "true_from_parabolic_mean", x, kepler::true_from_parabolic_mean(x));
+    pin!(rows, "parabolic_mean_from_true", x, kepler::parabolic_mean_from_true(x));
+    pin!(rows, "true_from_mean", x, kepler::true_from_mean(x, 0.4));
+    pin!(rows, "time_of_flight", x, kepler::time_of_flight(2.0, 0.4, 0.1, x, 1.0));
+    pin!(rows, "true_at_time", x, kepler::true_at_time(2.0, 0.4, 0.1, x, 1.0));
+    pin!(rows, "stumpff_c2", x, ricemath_orbit::stumpff_c2(x));
+    pin!(rows, "stumpff_c3", x, ricemath_orbit::stumpff_c3(x));
+    pin!(rows, "universal_anomaly", x, propagate::universal_anomaly(2.0, 0.1, 0.4, x, 1.0));
+    pin!(rows, "flight_path_angle", x, classical::flight_path_angle(0.4, x));
+    pin!(rows, "radius_at_true", x, classical::radius_at_true(2.0, 0.4, x));
+    pin!(rows, "speed_at_true", x, classical::speed_at_true(2.0, 0.4, x, 1.0));
+    pin!(rows, "true_at_radius", x, classical::true_at_radius(2.0, 0.4, 1.5 + x));
+    pin!(rows, "mean_longitude_from_true", x, equinoctial::mean_longitude_from_true(0.3, 0.1, x));
+    pin!(rows, "eccentric_longitude_from_mean", x, equinoctial::eccentric_longitude_from_mean(0.3, 0.1, x));
+    pin!(rows, "true_longitude_from_mean", x, equinoctial::true_longitude_from_mean(0.3, 0.1, x));
+    pin!(rows, "plane_change", x, maneuver::plane_change(2.0, x));
+    pin!(rows, "combined_plane_change", x, maneuver::combined_plane_change(2.0, 3.0, x));
+    pin!(rows, "departure_delta_v", x, maneuver::departure_delta_v(2.0, x, 1.0));
+    pin!(rows, "rendezvous_phase_angle", x, maneuver::rendezvous_phase_angle(2.0, 3.0 + x, 1.0));
+    pin!(rows, "sun_synchronous_inclination", x, j2::sun_synchronous_inclination(2.0, 0.1, 0.0001 * x, 1.0, 0.01, 1.0));
+    pin!(rows, "nodal_period", x, j2::nodal_period(2.0, 0.1, x, 1.0, 0.01, 1.0));
+    pin!(rows, "apsidal_period", x, j2::apsidal_period(2.0, 0.1, x, 1.0, 0.01, 1.0));
+    pin!(rows, "sun_synchronous_semi_major_axis", x, j2::sun_synchronous_semi_major_axis(0.1, 2.0, 0.0001 * x, 1.0, 0.01, 1.0));
+    pin!(rows, "dot", x, Ok::<_, ricemath_orbit::Error>(ricemath_orbit::vector::dot([x, 1.0, 2.0], [3.0, 2.0, 1.0])));
+    pin!(rows, "norm", x, Ok::<_, ricemath_orbit::Error>(ricemath_orbit::vector::norm([x, 1.0, 2.0])));
+    pin!(rows, "lambert_parabolic_time", x, ricemath_orbit::lambert::lambert_parabolic_time([1.0, 0.0, 0.0], [x, 1.0, 0.0], 1.0, ricemath_orbit::Direction::Prograde));
     float_results(rows);
 }
 
 fn float_results(rows: &mut Rows) {
-    macro_rules! pin {
-        ($name:ident $(, $other:expr)?) => {
-            for (point, x) in [0.25_f64, 0.5, 0.75].into_iter().enumerate() {
-                let value = Float::$name(x $(, $other)?);
-                insert(rows, format!("bits:Float::{}:f64:{point}", stringify!($name)), format!("{value:?}"));
-            }
-            for (point, x) in [0.25_f32, 0.5, 0.75].into_iter().enumerate() {
-                let value = Float::$name(x $(, $other)?);
-                insert(rows, format!("bits:Float::{}:f32:{point}", stringify!($name)), format!("{value:?}"));
-            }
-        };
-    }
     macro_rules! number {
         ($name:ident $(, $other:expr)?) => {
-            for (point, x) in [0.25_f64, 0.5, 0.75].into_iter().enumerate() {
-                let value = Float::$name(x $(, $other)?);
-                insert(rows, format!("bits:Float::{}:f64:{point}", stringify!($name)), format!("{:016x}", value.to_bits()));
-            }
-            for (point, x) in [0.25_f32, 0.5, 0.75].into_iter().enumerate() {
-                let value = Float::$name(x $(, $other)?);
-                insert(rows, format!("bits:Float::{}:f32:{point}", stringify!($name)), format!("{:x}", value.to_bits()));
-            }
+            pin!(rows, concat!("Float::", stringify!($name)), x,
+                Ok(Float::$name(x $(, $other)?)));
         };
     }
     // Float helpers are also part of the public Rust API.
@@ -156,8 +156,8 @@ fn float_results(rows: &mut Rows) {
     number!(copysign, 0.5);
     number!(hypot, 0.5);
     number!(atan2, 0.5);
-    pin!(is_nan);
-    pin!(is_finite);
+    number!(is_nan);
+    number!(is_finite);
 }
 
 fn snapshot(root: &Path) -> Rows {
