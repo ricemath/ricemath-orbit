@@ -2,6 +2,7 @@
 
 - Add native TLE checksum/parser ports for Go and Ada, with WebAssembly, JavaScript and Excel access; SGP4 is added in the next line.
 - Add `sgp4_init`, `sgp4_propagate` and `sgp4_free` (model handle) to WebAssembly and JavaScript, and `SGP4_INIT` and `SGP4_PROPAGATE` to Excel.
+- Add `parse_tle`, `tle_checksum` and `sgp4_init` to Python and Perl; `sgp4_propagate` is not in these two languages yet.
 - Add `tle_checksum`, `parse_tle` and `sgp4_init` to MATLAB and Octave; Fortran and COBOL are not written yet.
 - Add native `sgp4_init` and `sgp4_propagate` ports for Go and Ada (near-Earth only, periods below 225 minutes).
 

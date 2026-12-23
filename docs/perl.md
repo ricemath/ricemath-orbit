@@ -2069,6 +2069,46 @@ if ( !$done && ref $@ && $@->isa('Math::RiceMath::Orbit::Error') ) {
 
 The Quick start program shows the output of this call.
 
+### `tle_checksum`
+
+- **In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+- **Call:** `tle_checksum($line)`. There is no single-precision form.
+
+- **Inputs:** `line`: string, no unit, one TLE line in ASCII.
+
+- **Result:** An integer from 0 to 9.
+
+- **Errors:** The library never fails. A reference or undef input raises `Math::RiceMath::Orbit::Error::InvalidInput`.
+
+- **Example:** `tle_checksum('1 05745U 98067A   77356.54280437  .58790894 -53430-6 -15512-6 0 55604')` returns `8`.
+
+### `parse_tle`
+
+- **In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+- **Call:** `parse_tle($line1, $line2)`. There is no single-precision form.
+
+- **Inputs:** `line1` and `line2`: strings of 69 ASCII characters each.
+
+- **Result:** A hash reference with `satnum`, `classification`, `designator`, `epoch_year`, `epoch_day`, `ndot`, `nddot`, `bstar`, `ephemeris_type`, `element_number`, `inclination`, `raan`, `eccentricity`, `arg_perigee`, `mean_anomaly`, `mean_motion` and `rev_number`. Angles are in degrees and `mean_motion` is in revolutions per day.
+
+- **Errors:** `Math::RiceMath::Orbit::Error::InvalidInput`: a field is bad; its `field` names it.
+
+- **Example:** For the first reference pair, `satnum` is `5745`, `inclination` is `105.5573` and `rev_number` is `19816`.
+
+### `sgp4_init`
+
+- **In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+- **Call:** `sgp4_init($tle, $gravity)`. There is no single-precision form.
+
+- **Inputs:** `tle`: the hash reference from `parse_tle`; `gravity`: `'wgs72'` (default) or `'wgs84'`.
+
+- **Result:** An opaque `Math::RiceMath::Orbit::Sgp4` object. `sgp4_propagate` is not in Perl yet.
+
+- **Errors:** `Math::RiceMath::Orbit::Error::InvalidInput`: bad eccentricity, a deep-space orbit (period 225 minutes or more), or another gravity text.
+
 ## Number types
 
 - Double precision (`<name>`): a Perl number is a 64-bit float. The result has about 15 to 16 digits.
