@@ -317,7 +317,7 @@ internal static class Errors
         Check.That(e.Argument == 0, "argument " + e.Argument);
         Check.That(e.Field.Length > 0, "field is empty");
         Check.That(e.Message.Contains(e.Field, StringComparison.Ordinal), "message " + e.Message);
-        OrbitException f = Assert(() => Orbit.HohmannF32(-1f, 2f, 1f));
+        OrbitException f = Assert(() => Orbit.Hohmann(-1f, 2f, 1f));
         Check.That(f.Kind == ErrorKind.InvalidInput, "f32 kind");
         Check.That(Assert(() => Orbit.ParseTle("x", "y")).Kind == ErrorKind.InvalidInput, "tle kind");
         bool short3 = false;
