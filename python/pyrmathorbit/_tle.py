@@ -31,18 +31,18 @@ class Tle:
     classification: str
     designator: str
     epoch_year: int
-    epoch_day: float
-    ndot: float
-    nddot: float
-    bstar: float
+    epoch_day: float  # noqa: V107
+    ndot: float  # noqa: V107
+    nddot: float  # noqa: V107
+    bstar: float  # noqa: V107
     ephemeris_type: int
     element_number: int
-    inclination: float
-    raan: float
-    eccentricity: float
-    arg_perigee: float
-    mean_anomaly: float
-    mean_motion: float
+    inclination: float  # noqa: V107
+    raan: float  # noqa: V107
+    eccentricity: float  # noqa: V107
+    arg_perigee: float  # noqa: V107
+    mean_anomaly: float  # noqa: V107
+    mean_motion: float  # noqa: V107
     rev_number: int
 
 
@@ -53,7 +53,7 @@ class Sgp4:
 
     def __init__(self, words: tuple[int, ...]) -> None:
         """Keep the C words of an initialized model."""
-        self._words = words
+        self._words = words  # noqa: V107
 
 
 def _text(line: str, name: str) -> tuple[bytes, int]:
