@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Orbit</AssemblyName>
+    <RootNamespace>RiceMath.Orbit</RootNamespace>
+  </PropertyGroup>
+</Project>

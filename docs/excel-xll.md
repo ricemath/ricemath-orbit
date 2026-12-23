@@ -102,6 +102,16 @@ C API's argument order. See [C API](c-api.md) and [specs](../spec/) for domains.
 | `ORBIT.UNIVERSAL_ANOMALY` | `r0`: Finite positive length in L; `rv0`: Finite position dot velocity in L^2/t; `alpha`: Finite reciprocal semi-major axis in 1/L; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | Universal anomaly in sqrt(L). | `rm_orbit_universal_anomaly` |
 | `ORBIT.PROPAGATE` | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `rm_orbit_propagate` |
 | `ORBIT.PROPAGATE_J2_SECULAR` | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `j2`: Finite dimensionless J2 of either sign; `r_eq`: Finite positive length in L. | One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. | `rm_orbit_propagate_j2_secular` |
+| `ORBIT.TLE_CHECKSUM` | `line`: Text of one TLE line; digits add their value, each minus adds 1, other characters add 0. | Check digit from 0 to 9, dimensionless. | `rm_orbit_tle_checksum` |
+| `ORBIT.PARSE_TLE` | `line1`: Text, the 69-character TLE line 1; `line2`: Text, the 69-character TLE line 2. | One row of 17 cells: satnum, class (text), designator (text), epoch_year, epoch_day, ndot, nddot, bstar, ephemeris_type, element_number, inclination, raan, eccentricity, arg_perigee, mean_anomaly in degrees, mean_motion in rev/day, rev_number. Bad text gives `#NUM!`. | `rm_orbit_parse_tle` |
+
+## Functions the add-in does not offer
+
+`sgp4_init` is not offered. It returns an initialized model (an opaque
+struct, `rm_orbit_sgp4`), and one Excel cell cannot hold that value. A cell
+function that re-runs the init on each call would be a different function
+(`sgp4_propagate` with TLE text), which is not part of this row.
+`ORBIT.PARSE_TLE` and `ORBIT.TLE_CHECKSUM` are present.
 
 ## Errors
 

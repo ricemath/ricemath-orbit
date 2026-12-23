@@ -53,7 +53,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports \
   golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl \
   perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine \
   x86_64-w64-mingw32-gcc eslint prettier R Rscript; do
@@ -419,6 +419,10 @@ step "Java: javac -Xlint:all -Werror, plain-Java tests, javadoc -Xdoclint:all (j
 require_tool jar
 bash java/package.sh
 node --test java/tests/workflow.mjs
+
+step "C#: dotnet build without a package source, dotnet format --verify-no-changes, console tests (csharp/)"
+require_tool dotnet
+bash csharp/test.sh
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-orbit-wasm --target wasm32-unknown-unknown
