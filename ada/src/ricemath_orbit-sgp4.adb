@@ -16,14 +16,18 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
    function Display (K : Sgp4_Kind) return String is
    begin
       case K is
-         when Eccentricity_Out_Of_Range => return "SGP4 eccentricity out of range";
+         when Eccentricity_Out_Of_Range => return
+            "SGP4 eccentricity out of range";
          when Negative_Mean_Motion =>
             return "SGP4 mean motion must be positive and finite";
          when Decayed_Satellite => return "SGP4 satellite has decayed";
          when Deep_Space_Not_Supported =>
-            return "SGP4 deep-space orbits (period >= 225 minutes) are not supported";
-         when Invalid_Input_Value => return "SGP4 input must be finite and within range";
-         when No_Convergence_Kind => return "SGP4 Kepler equation did not converge";
+            return "SGP4 deep-space orbits (period >= 225 minutes)"
+              & " are not supported";
+         when Invalid_Input_Value => return
+            "SGP4 input must be finite and within range";
+         when No_Convergence_Kind => return
+            "SGP4 Kepler equation did not converge";
       end case;
    end Display;
 
@@ -43,7 +47,8 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
       end if;
       if not Is_Finite (Tle.Bstar) or else not Is_Finite (Tle.Inclination)
         or else Tle.Inclination < 0.0 or else Tle.Inclination > 180.0
-        or else not Is_Finite (Tle.Raan) or else not Is_Finite (Tle.Arg_Perigee)
+        or else not Is_Finite (Tle.Raan) or else not Is_Finite
+           (Tle.Arg_Perigee)
         or else not Is_Finite (Tle.Mean_Anomaly)
       then
          return (Ok => False, Err => Invalid_Input_Value);
@@ -90,15 +95,16 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
       declare
          Perigee : constant Long_Float := (M.A * (1.0 - M.E) - 1.0) * M.Radius;
          S_Height : constant Long_Float :=
-           (if Perigee < 156.0 then Long_Float'Max (Perigee - 78.0, 20.0) else 78.0);
+           (if Perigee < 156.0 then Long_Float'Max (Perigee - 78.0, 20.0) else
+              78.0);
          S : constant Long_Float := 1.0 + S_Height / M.Radius;
-         Q : constant Long_Float := ((120.0 - S_Height) / M.Radius) ** 4.0;
+         Q : constant Long_Float := ((120.0 - S_Height) / M.Radius) ** 4;
          Xi : constant Long_Float := 1.0 / (M.A - S);
          Eta : constant Long_Float := M.A * M.E * Xi;
          Eta2 : constant Long_Float := Eta * Eta;
          Ecc_Eta : constant Long_Float := M.E * Eta;
          Psi2 : constant Long_Float := abs (1.0 - Eta2);
-         Coef : constant Long_Float := Q * Xi ** 4.0 / Psi2 ** 3.5;
+         Coef : constant Long_Float := Q * Xi ** 4 / Psi2 ** 3.5;
          C : constant Long_Float := Cos (M.I);
          Theta2 : constant Long_Float := C * C;
          Beta2 : constant Long_Float := 1.0 - M.E * M.E;
@@ -109,7 +115,7 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
          C1 : constant Long_Float := M.Bstar * C2;
          C3 : constant Long_Float :=
            (if M.E > 1.0E-4
-            then -2.0 * Q * Xi ** 5.0 * M.J3 / M.J2 * M.N * Sin (M.I) / M.E
+            then -2.0 * Q * Xi ** 5 * M.J3 / M.J2 * M.N * Sin (M.I) / M.E
             else 0.0);
          C4 : constant Long_Float :=
            2.0 * M.N * Coef * M.A * Beta2
@@ -124,7 +130,8 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
          D3 : constant Long_Float :=
            4.0 / 3.0 * M.A * Xi * Xi * (17.0 * M.A + S) * C1 * C1 * C1;
          D4 : constant Long_Float :=
-           2.0 / 3.0 * M.A * M.A * Xi ** 3.0 * (221.0 * M.A + 31.0 * S) * C1 ** 4.0;
+           2.0 / 3.0 * M.A * M.A * Xi ** 3 * (221.0 * M.A + 31.0 * S) * C1
+              ** 4;
       begin
          M.C1 := C1; M.C4 := C4;
          M.C5 := 2.0 * Coef * M.A * Beta2
@@ -133,11 +140,12 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
          M.Simple := Perigee < 220.0;
          M.D_Arg := M.Bstar * C3 * Cos (M.Arg);
          M.D_Mean := (if M.E > 1.0E-4
-                      then -2.0 / 3.0 * Q * Xi ** 4.0 * M.Bstar / Ecc_Eta else 0.0);
+                      then -2.0 / 3.0 * Q * Xi ** 4 * M.Bstar / Ecc_Eta else
+                         0.0);
          M.T3 := D2 + 2.0 * C1 * C1;
          M.T4 := (3.0 * D3 + 12.0 * C1 * D2 + 10.0 * C1 * C1 * C1) / 4.0;
          M.T5 := (3.0 * D4 + 12.0 * C1 * D3 + 6.0 * D2 * D2
-                  + 30.0 * C1 * C1 * D2 + 15.0 * C1 ** 4.0) / 5.0;
+                  + 30.0 * C1 * C1 * D2 + 15.0 * C1 ** 4) / 5.0;
       end;
       --  Secular rates.
       declare
@@ -163,7 +171,8 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
       return (Ok => True, Value => M);
    end Sgp4_Init;
 
-   function Sgp4_Propagate (M : Model; Minutes : Long_Float) return State_Result is
+   function Sgp4_Propagate (M : Model; Minutes : Long_Float) return
+      State_Result is
       T : constant Long_Float := Minutes;
       A, E, Mean, Arg, Node, N : Long_Float;
    begin
@@ -182,15 +191,16 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
          if not M.Simple then
             declare
                Shift : constant Long_Float := M.D_Arg * T
-                 + M.D_Mean * ((1.0 + M.Eta * Cos (Mean_Df)) ** 3.0
-                               - (1.0 + M.Eta * Cos (M.Mean)) ** 3.0);
+                 + M.D_Mean * ((1.0 + M.Eta * Cos (Mean_Df)) ** 3
+                               - (1.0 + M.Eta * Cos (M.Mean)) ** 3);
             begin
                Mean := Mean + Shift;
                Arg := Arg - Shift;
             end;
             A_Factor := A_Factor - T * T * (M.D2 + T * (M.D3 + T * M.D4));
             E_Loss := E_Loss + M.Bstar * M.C5 * (Sin (Mean) - Sin (M.Mean));
-            Longitude := Longitude + T * T * T * (M.T3 + T * (M.T4 + T * M.T5));
+            Longitude := Longitude + T * T * T * (M.T3 + T * (M.T4 + T *
+               M.T5));
          end if;
          A := M.A * A_Factor * A_Factor;
          if not Is_Finite (A) or else A_Factor <= 0.0 or else A <= 0.0 then
@@ -213,7 +223,8 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
          Divisor : constant Long_Float :=
            (if abs (1.0 + C) > 1.5E-12 then 1.0 + C else 1.5E-12);
          Ax : constant Long_Float := E * Cos (Arg);
-         Ay : constant Long_Float := E * Sin (Arg) - 0.5 * M.J3 / M.J2 * S * Invp;
+         Ay : constant Long_Float := E * Sin (Arg) - 0.5 * M.J3 / M.J2 * S *
+            Invp;
          U : constant Long_Float :=
            Fmod (Mean + Arg - 0.25 * M.J3 / M.J2 * S * (3.0 + 5.0 * C)
                  / Divisor * Ax * Invp, Tau);
@@ -226,7 +237,8 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
                Cv : constant Long_Float := Cos (Ea);
                D : constant Long_Float :=
                  Long_Float'Min
-                   (Long_Float'Max ((U - Ay * Cv + Ax * Sv - Ea) / (1.0 - Ay * Sv - Ax * Cv),
+                   (Long_Float'Max ((U - Ay * Cv + Ax * Sv - Ea) / (1.0 - Ay *
+                      Sv - Ax * Cv),
                                     -0.95), 0.95);
             begin
                Ea := Ea + D;
@@ -253,8 +265,10 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
             declare
                R : constant Long_Float := A * (1.0 - Ecos);
                Beta : constant Long_Float := Sqrt (Beta2);
-               Cosu : constant Long_Float := A / R * (Ce - Ax + Ay * Esin / (1.0 + Beta));
-               Sinu : constant Long_Float := A / R * (Se - Ay - Ax * Esin / (1.0 + Beta));
+               Cosu : constant Long_Float := A / R * (Ce - Ax + Ay * Esin /
+                  (1.0 + Beta));
+               Sinu : constant Long_Float := A / R * (Se - Ay - Ax * Esin /
+                  (1.0 + Beta));
                Sd : constant Long_Float := 2.0 * Sinu * Cosu;
                Cd : constant Long_Float := 1.0 - 2.0 * Sinu * Sinu;
                K2p : constant Long_Float := 0.5 * M.J2 / P;
@@ -268,14 +282,16 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
                end if;
                declare
                   Uk : constant Long_Float :=
-                    Arctan (Sinu, Cosu) - 0.25 * K2p2 * (7.0 * C * C - 1.0) * Sd;
+                    Arctan (Sinu, Cosu) - 0.25 * K2p2 * (7.0 * C * C - 1.0) *
+                       Sd;
                   Nd : constant Long_Float := Node + 1.5 * K2p2 * C * Sd;
                   Inc : constant Long_Float := M.I + 1.5 * K2p2 * C * S * Cd;
                   Radial : constant Long_Float :=
                     M.Xke * Sqrt (A) * Esin / R - K2p * N * (1.0 - C * C) * Sd;
                   Transverse : constant Long_Float :=
                     M.Xke * Sqrt (P) / R
-                    + K2p * N * ((1.0 - C * C) * Cd + 1.5 * (3.0 * C * C - 1.0));
+                    + K2p * N * ((1.0 - C * C) * Cd + 1.5 * (3.0 * C * C -
+                       1.0));
                   Su : constant Long_Float := Sin (Uk);
                   Cu : constant Long_Float := Cos (Uk);
                   Sn : constant Long_Float := Sin (Nd);
@@ -285,14 +301,18 @@ package body Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
                   Dir : constant Vector :=
                     [Cn * Cu - Sn * Ci * Su, Sn * Cu + Cn * Ci * Su, Si * Su];
                   Tan_V : constant Vector :=
-                    [-Cn * Su - Sn * Ci * Cu, -Sn * Su + Cn * Ci * Cu, Si * Cu];
+                    [-Cn * Su - Sn * Ci * Cu, -Sn * Su + Cn * Ci * Cu, Si *
+                       Cu];
                   Result : State;
                begin
                   for K in 1 .. 3 loop
                      Result.R (K) := Dir (K) * Radius * M.Radius;
-                     Result.V (K) := (Radial * Dir (K) + Transverse * Tan_V (K))
+                     Result.V (K) := (Radial * Dir (K) + Transverse * Tan_V
+                        (K))
                        * (M.Radius / 60.0);
-                     if not Is_Finite (Result.R (K)) or else not Is_Finite (Result.V (K)) then
+                     if not Is_Finite (Result.R (K))
+                       or else not Is_Finite (Result.V (K))
+                     then
                         return (Ok => False, Err => Invalid_Input_Value);
                      end if;
                   end loop;

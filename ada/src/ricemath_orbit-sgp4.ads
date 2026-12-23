@@ -41,14 +41,16 @@ package Ricemath_Orbit.Sgp4 with SPARK_Mode => Off is
    --  Angles in degrees, mean motion in rev/day, as in the TLE. Errors: bad
    --  eccentricity, mean motion, angle or drag term; period >= 225 minutes.
 
-   function Sgp4_Propagate (M : Model; Minutes : Long_Float) return State_Result;
+   function Sgp4_Propagate (M : Model; Minutes : Long_Float) return
+      State_Result;
    --  Minutes from epoch, positive, negative or zero; no model is changed.
    --  Errors: nonfinite time, decay, bad eccentricity, Kepler no convergence.
 private
    type Model is record
       Radius, J2, J3, J4, Xke : Long_Float := 0.0;
       A, N, E, I, Node, Arg, Mean, Bstar : Long_Float := 0.0;
-      C1, C4, C5, D_Arg, D_Mean, Eta, D2, D3, D4, T3, T4, T5 : Long_Float := 0.0;
+      C1, C4, C5, D_Arg, D_Mean, Eta, D2, D3, D4, T3, T4, T5 : Long_Float :=
+         0.0;
       Simple : Boolean := True;
       R_Mean, R_Arg, R_Node, R_Node_Drag : Long_Float := 0.0;
    end record;
