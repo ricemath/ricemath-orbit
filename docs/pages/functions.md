@@ -4,13 +4,42 @@
 
 ## In plain words
 
-This library helps you calculate how a satellite moves around a planet.
-It can tell you where the satellite will be after a given time.
-It can also help you plan a change from one path to another.
-Engineers, scientists, and students can use it in their programs.
-For example, you can estimate where a satellite will be ten minutes after a measured position and speed.
+A satellite moves along a curved path around a planet. This library works out where it is, where it goes next and how to change its path.
+
+**What you can do with it**
+
+- Predict where a satellite will be after a time step: [`propagate`](#propagate).
+- Find the time a trip along an <abbr title="A path that a body follows around another body because of gravity.">orbit</abbr> takes: [`time_of_flight`](#time_of_flight).
+- Plan a path between two points in a set time: [`lambert`](#lambert).
+- Plan the engine burns that raise an orbit: [`hohmann`](#hohmann).
+- Tilt an orbit to a new plane: [`plane_change`](#plane_change).
+- Predict an Earth satellite from a published element set: [`sgp4_init`](#sgp4_init) then [`sgp4_propagate`](#sgp4_propagate).
+- Estimate the slow drift caused by a planet's bulge: [`propagate_j2_secular`](#propagate_j2_secular).
+
+**Who uses it**
+
+- Mission planners choose burns that move a spacecraft to a new height ([`hohmann`](#hohmann), [`bielliptic`](#bielliptic)).
+- Satellite operators predict passes and check that a satellite stays on track ([`propagate`](#propagate)).
+- Astronomy students check their hand calculations of [orbital motion](https://en.wikipedia.org/wiki/Orbit) against a program.
+- Remote-sensing engineers pick an orbit that crosses each place at the same Sun time ([`propagate_j2_secular`](#propagate_j2_secular)).
+
+**Main topics**
+
+- [Orbits](https://en.wikipedia.org/wiki/Orbit): the library models the path of one body around another.
+- [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation): it links time to position along a path.
+- [Orbital elements](https://en.wikipedia.org/wiki/Orbital_elements): six numbers describe a path, and the library converts between sets of them.
+- [Lambert's problem](https://en.wikipedia.org/wiki/Lambert%27s_problem): it finds the path between two points in a set time.
+- [Orbital maneuvers](https://en.wikipedia.org/wiki/Orbital_maneuver): burns change a path, and the library gives their size.
+- [Orbital perturbation](https://en.wikipedia.org/wiki/Perturbation_(astronomy)): the planet's bulge slowly turns the orbit, which `propagate_j2_secular` estimates.
+- [Simplified perturbations models](https://en.wikipedia.org/wiki/Simplified_perturbations_models): SGP4 predicts Earth satellites from [two-line element sets](https://en.wikipedia.org/wiki/Two-line_element_set).
+
 Most calculations use gravity from one central body and ignore air resistance.
-Some calculations also estimate the slow effect of a planet's bulge.
+
+**Worked example**
+
+Move a satellite from a circular orbit of radius 6678 km to one of radius 42164 km around Earth. Use `mu = 398600.4418` km^3/s^2 and call [`hohmann`](#hohmann) with `r1 = 6678.0`, `r2 = 42164.0` and `mu`.
+
+The call returns `dv1` = 2.4257690283068585 km/s, `dv2` = 1.4668387152844524 km/s and `tof` = 18990.051838481286 s. The test `readme_example_hohmann` in `tests/doc_examples.rs` checks this result. The trip takes about 5.3 hours.
 
 ## Words to know
 
@@ -97,6 +126,18 @@ Some calculations also estimate the slow effect of a planet's bulge.
 - **Denominator:** the number below the division line in a fraction.
 - **Reciprocal:** one divided by a number.
 - **Pole:** an input location where a mathematical function grows without bound.
+
+## How the parts fit together
+
+- **Function groups:** the sections below group the calls by job. Convert positions on a path, find a position from time, move a state, change coordinates, read local values, plan transfers and burns, read element sets, and estimate bulge effects.
+- **Usual call order, from a measured state:** give `state` (`r` and `v`) and `mu` to [`propagate`](#propagate). It returns a new `state`.
+- **Usual call order, from orbit shape:** convert with [`classical_to_state`](#classical_to_state) to a `state`. Pass that `state` to `propagate`. Convert back with [`state_to_classical`](#state_to_classical) if you want elements.
+- **Usual call order, from time:** pass mean anomaly to [`true_from_mean`](#true_from_mean). It returns the true anomaly. [`eccentric_from_mean`](#eccentric_from_mean) returns the helper angle instead.
+- **Usual call order, for transfers:** pass two positions, a time and `mu` to [`lambert`](#lambert). Pass the velocities it returns to the burn functions, such as [`departure_delta_v`](#departure_delta_v).
+- **Usual call order, for Earth satellites:** pass a parsed `Tle` to [`sgp4_init`](#sgp4_init). Pass the model and minutes to [`sgp4_propagate`](#sgp4_propagate). It returns a `State<f64>`.
+- **Alternatives for transfers:** [`hohmann`](#hohmann) uses two burns. [`bielliptic`](#bielliptic) uses three and can cost less for a large radius ratio. [`lambert_izzo`](#lambert_izzo) solves the same problem as [`lambert`](#lambert) with another method.
+- **Alternatives for coordinates:** equinoctial elements avoid the singularity of classical elements for circular or untilted orbits. Use [`classical_to_equinoctial`](#classical_to_equinoctial) to convert.
+- **Alternatives for propagation:** `propagate` uses two-body gravity only. [`propagate_j2_secular`](#propagate_j2_secular) adds the average bulge effect.
 
 ## Units and shared input types
 
