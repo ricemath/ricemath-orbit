@@ -15,7 +15,14 @@ fn c99_probe_compiles_links_and_runs() {
     assert!(st.exists(), "build the capi crate first");
     let out = dir.join("uncertain_probe");
     let ok = Command::new("gcc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-I"])
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Wpedantic",
+            "-Werror",
+            "-I",
+        ])
         .arg(root().join("capi/include"))
         .arg(root().join("tests/c_probe/uncertain_abi.c"))
         .arg(&st)
@@ -43,7 +50,14 @@ fn cpp_includes_in_both_orders() {
         let f = dir.join(format!("uncertain_probe_{n}.cpp"));
         fs::write(&f, src).unwrap();
         let ok = Command::new("g++")
-            .args(["-std=c++11", "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "-I"])
+            .args([
+                "-std=c++11",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-fsyntax-only",
+                "-I",
+            ])
             .arg(root().join("capi/include"))
             .arg(&f)
             .status()
