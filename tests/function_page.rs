@@ -147,3 +147,56 @@ fn given_public_rust_functions_when_read_then_openings_explain_use() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires HTTP access; run separately from the offline gate"]
+fn given_wikipedia_links_when_fetched_then_english_articles_resolve() {
+    // HEAD checks link metadata only; Wikipedia is reader help, not a formula source.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut text = PAGE.to_owned();
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "rs") {
+            text.push_str(&std::fs::read_to_string(path).unwrap());
+        }
+    }
+    let links: BTreeSet<_> = text
+        .split("https://en.wikipedia.org/wiki/")
+        .skip(1)
+        .map(|part| {
+            let end = part.find([')', ' ', '\n', '"']).unwrap_or(part.len());
+            format!("https://en.wikipedia.org/wiki/{}", &part[..end])
+        })
+        .collect();
+    assert!(!links.is_empty());
+    let output = std::process::Command::new("node")
+        .args([
+            "--input-type=module",
+            "-e",
+            r"
+const urls = process.argv.slice(1);
+const failures = await Promise.all(urls.map(async url => {
+  try {
+    const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(3000) });
+    if (response.status !== 200 || !response.url.startsWith('https://en.wikipedia.org/wiki/')) {
+      return `${url}: HTTP ${response.status} at ${response.url}`;
+    }
+  } catch (error) { return `${url}: ${error.message}`; }
+  return null;
+}));
+const bad = failures.filter(Boolean);
+console.log(`${urls.length} article links checked; ${bad.length} failed`);
+for (const failure of bad) console.error(failure);
+process.exitCode = Number(bad.length !== 0);
+",
+        ])
+        .args(links)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
