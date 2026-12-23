@@ -37,6 +37,11 @@ def _post(path: str, body: bytes, headers: dict[str, str], timeout: int) -> byte
         connection.close()
 
 
+def _deployment_id(answer: bytes) -> str:
+    """Return the deployment id from an upload answer."""
+    return answer.decode().strip().strip('"')
+
+
 def publish(bundle: pathlib.Path) -> None:
     """Upload a Maven repository zip and wait for automatic publication."""
     credentials = f"{os.environ['CENTRAL_USERNAME']}:{os.environ['CENTRAL_PASSWORD']}"
@@ -51,8 +56,7 @@ def publish(bundle: pathlib.Path) -> None:
         "Authorization": "Bearer " + token,
         "Content-Type": "multipart/form-data; boundary=" + boundary,
     }
-    answer = _post("/upload?publishingType=AUTOMATIC", body, headers, 120)
-    deployment = answer.decode().strip().strip('"')
+    deployment = _deployment_id(_post("/upload?publishingType=AUTOMATIC", body, headers, 120))
     print("Central accepted the signed bundle; waiting for publication.")
     for _ in range(90):
         status = json.loads(
