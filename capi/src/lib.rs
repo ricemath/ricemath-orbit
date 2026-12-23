@@ -1029,9 +1029,18 @@ impl From<RmOrbitTle> for ricemath_orbit::tle::Tle {
 }
 
 // Read `len` bytes at `pointer` as UTF-8 text; the caller guarantees readable memory.
-fn text<'a>(pointer: *const c_char, len: u64, position: i32, field: &'static str) -> Result<&'a str, Fault> {
+fn text<'a>(
+    pointer: *const c_char,
+    len: u64,
+    position: i32,
+    field: &'static str,
+) -> Result<&'a str, Fault> {
     nonnull(pointer, position, field)?;
-    let bad = |reason| Fault { code: RM_ORBIT_INVALID_INPUT + 256 * (position + 1), field, reason };
+    let bad = |reason| Fault {
+        code: RM_ORBIT_INVALID_INPUT + 256 * (position + 1),
+        field,
+        reason,
+    };
     let len = usize::try_from(len).map_err(|_| bad("the length is too large"))?;
     // SAFETY: the exporting caller guarantees `len` readable bytes at the non-null pointer.
     let bytes = unsafe { core::slice::from_raw_parts(pointer.cast::<u8>(), len) };
@@ -1042,15 +1051,35 @@ fn sgp4_fault(e: ricemath_orbit::Sgp4Error, field: &'static str, position: i32) 
     use ricemath_orbit::Sgp4Error as S;
     let (kind, reason) = match e {
         S::EccentricityOutOfRange => (RM_ORBIT_INVALID_INPUT, "the eccentricity is out of range"),
-        S::NegativeMeanMotion => (RM_ORBIT_INVALID_INPUT, "the mean motion must be positive and finite"),
-        S::InvalidInput => (RM_ORBIT_INVALID_INPUT, "the input must be finite and within range"),
-        S::DeepSpaceNotSupported => (RM_ORBIT_INVALID_INPUT, "deep-space orbits (period 225 minutes or more) are not supported"),
+        S::NegativeMeanMotion => (
+            RM_ORBIT_INVALID_INPUT,
+            "the mean motion must be positive and finite",
+        ),
+        S::InvalidInput => (
+            RM_ORBIT_INVALID_INPUT,
+            "the input must be finite and within range",
+        ),
+        S::DeepSpaceNotSupported => (
+            RM_ORBIT_INVALID_INPUT,
+            "deep-space orbits (period 225 minutes or more) are not supported",
+        ),
         S::DecayedSatellite => (RM_ORBIT_NO_VALUE, "the satellite has decayed"),
-        S::NoConvergence => (RM_ORBIT_NO_CONVERGENCE, "the Kepler equation did not converge"),
+        S::NoConvergence => (
+            RM_ORBIT_NO_CONVERGENCE,
+            "the Kepler equation did not converge",
+        ),
         _ => (RM_ORBIT_UNKNOWN_ERROR, "unknown SGP4 error"),
     };
     let named = kind == RM_ORBIT_INVALID_INPUT;
-    Fault { code: if named { kind + 256 * (position + 1) } else { kind }, field: if named { field } else { "" }, reason }
+    Fault {
+        code: if named {
+            kind + 256 * (position + 1)
+        } else {
+            kind
+        },
+        field: if named { field } else { "" },
+        reason,
+    }
 }
 
 const TLE_INPUTS: &[(&str, i32)] = &[("line1", 0), ("line2", 2)];
@@ -1103,7 +1132,6 @@ pub unsafe extern "C" fn rm_orbit_sgp4_propagate(model: *const RmOrbitSgp4, minu
     let core: ricemath_orbit::Sgp4 = unsafe { m.words.as_ptr().cast::<ricemath_orbit::Sgp4>().read() };
     ricemath_orbit::sgp4_propagate(&core, minutes).map(Into::into).map_err(|e| sgp4_fault(e, "minutes", 1))
 }), detail) }
-
 
 #[cfg(test)]
 #[rustfmt::skip]

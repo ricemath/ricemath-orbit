@@ -16,7 +16,14 @@ fn detail() -> RmOrbitErrorDetail {
 fn parse() -> RmOrbitTle {
     let (mut tle, mut d) = (unsafe { core::mem::zeroed::<RmOrbitTle>() }, detail());
     let code = unsafe {
-        rm_orbit_parse_tle(L1.as_ptr().cast(), L1.len() as u64, L2.as_ptr().cast(), L2.len() as u64, &raw mut tle, &raw mut d)
+        rm_orbit_parse_tle(
+            L1.as_ptr().cast(),
+            L1.len() as u64,
+            L2.as_ptr().cast(),
+            L2.len() as u64,
+            &raw mut tle,
+            &raw mut d,
+        )
     };
     assert_eq!(code, RM_ORBIT_OK);
     tle
@@ -28,7 +35,10 @@ fn published_vectors_match() {
     let mut tle = parse();
     assert_eq!((tle.satnum, tle.epoch_year), (5, 2000));
     let mut count = 0;
-    for row in include_str!("../../tests/data/sgp4.tsv").lines().filter(|s| !s.starts_with('#')) {
+    for row in include_str!("../../tests/data/sgp4.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
         let f: Vec<_> = row.split('\t').collect();
         if f[0] != "sgp4_propagate" || f[2] != "5" || f[1] != "aiaa" {
             continue;
@@ -41,15 +51,34 @@ fn published_vectors_match() {
         tle.mean_motion = f[8].parse().unwrap();
         tle.bstar = f[9].parse().unwrap();
         let (mut model, mut d) = (RmOrbitSgp4 { words: [0; 64] }, detail());
-        assert_eq!(unsafe { rm_orbit_sgp4_init(&raw const tle, RM_ORBIT_GRAVITY_WGS72, &raw mut model, &raw mut d) }, RM_ORBIT_OK);
-        let mut state = RmOrbitState { r: [0.0; 3], v: [0.0; 3] };
+        assert_eq!(
+            unsafe {
+                rm_orbit_sgp4_init(
+                    &raw const tle,
+                    RM_ORBIT_GRAVITY_WGS72,
+                    &raw mut model,
+                    &raw mut d,
+                )
+            },
+            RM_ORBIT_OK
+        );
+        let mut state = RmOrbitState {
+            r: [0.0; 3],
+            v: [0.0; 3],
+        };
         let time: f64 = f[10].parse().unwrap();
-        assert_eq!(unsafe { rm_orbit_sgp4_propagate(&raw const model, time, &raw mut state, &raw mut d) }, RM_ORBIT_OK);
+        assert_eq!(
+            unsafe { rm_orbit_sgp4_propagate(&raw const model, time, &raw mut state, &raw mut d) },
+            RM_ORBIT_OK
+        );
         for (offset, got, bound) in [(11, state.r, f[17]), (14, state.v, f[18])] {
             let bound: f64 = bound.parse().unwrap();
             for (k, got) in got.into_iter().enumerate() {
                 let want: f64 = f[offset + k].parse().unwrap();
-                assert!((got - want).abs() <= bound, "t={time} {offset}+{k}: {got} != {want}");
+                assert!(
+                    (got - want).abs() <= bound,
+                    "t={time} {offset}+{k}: {got} != {want}"
+                );
             }
         }
         count += 1;
@@ -64,18 +93,49 @@ fn checksum_and_errors() {
     let code = unsafe { rm_orbit_tle_checksum(L1.as_ptr().cast(), 68, &raw mut sum, &raw mut d) };
     assert_eq!((code, sum), (RM_ORBIT_OK, 3));
     let mut tle = parse();
-    let (mut model, mut state) = (RmOrbitSgp4 { words: [0; 64] }, RmOrbitState { r: [0.0; 3], v: [0.0; 3] });
+    let (mut model, mut state) = (
+        RmOrbitSgp4 { words: [0; 64] },
+        RmOrbitState {
+            r: [0.0; 3],
+            v: [0.0; 3],
+        },
+    );
     tle.eccentricity = 1.0;
     let code = unsafe { rm_orbit_sgp4_init(&raw const tle, 0, &raw mut model, &raw mut d) };
     assert_eq!(code, RM_ORBIT_INVALID_INPUT + 256);
-    assert_eq!(unsafe { rm_orbit_sgp4_init(&raw const tle, 7, &raw mut model, &raw mut d) }, RM_ORBIT_INVALID_INPUT + 256 * 2);
+    assert_eq!(
+        unsafe { rm_orbit_sgp4_init(&raw const tle, 7, &raw mut model, &raw mut d) },
+        RM_ORBIT_INVALID_INPUT + 256 * 2
+    );
     tle.eccentricity = 0.1;
-    assert_eq!(unsafe { rm_orbit_sgp4_init(&raw const tle, 0, &raw mut model, &raw mut d) }, RM_ORBIT_OK);
-    let code = unsafe { rm_orbit_sgp4_propagate(&raw const model, f64::NAN, &raw mut state, &raw mut d) };
+    assert_eq!(
+        unsafe { rm_orbit_sgp4_init(&raw const tle, 0, &raw mut model, &raw mut d) },
+        RM_ORBIT_OK
+    );
+    let code =
+        unsafe { rm_orbit_sgp4_propagate(&raw const model, f64::NAN, &raw mut state, &raw mut d) };
     assert_eq!(code, RM_ORBIT_INVALID_INPUT + 256 * 2);
     let mut bad = unsafe { core::mem::zeroed::<RmOrbitTle>() };
-    let code = unsafe { rm_orbit_parse_tle(L1.as_ptr().cast(), 10, L2.as_ptr().cast(), L2.len() as u64, &raw mut bad, &raw mut d) };
+    let code = unsafe {
+        rm_orbit_parse_tle(
+            L1.as_ptr().cast(),
+            10,
+            L2.as_ptr().cast(),
+            L2.len() as u64,
+            &raw mut bad,
+            &raw mut d,
+        )
+    };
     assert_eq!(code & 255, RM_ORBIT_INVALID_INPUT);
-    let code = unsafe { rm_orbit_parse_tle(core::ptr::null(), 10, L2.as_ptr().cast(), 69, &raw mut bad, &raw mut d) };
+    let code = unsafe {
+        rm_orbit_parse_tle(
+            core::ptr::null(),
+            10,
+            L2.as_ptr().cast(),
+            69,
+            &raw mut bad,
+            &raw mut d,
+        )
+    };
     assert_eq!(code & 255, 4);
 }
