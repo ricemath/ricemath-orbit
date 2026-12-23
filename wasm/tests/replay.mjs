@@ -1,3 +1,4 @@
+import { replayTle } from './tle.mjs';
 // Given native R rows, every precision must reproduce status, detail and all result bits.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -94,6 +95,8 @@ for (const line of readFileSync(process.argv[2] ?? 'target/wasm/fixture_results.
 }
 assert.equal(rows, end, 'row count must equal END');
 for (const type of ['f64', 'f32']) {
+  replayTle(m[type].tleChecksum, m[type].parseTle);
+  for (const name of ['tle_checksum', 'parse_tle']) seen[type].add(m.functionNames.indexOf(name));
   for (const [number, name] of m.functionNames.entries()) {
     assert.ok(seen[type].has(number), `${type}: no fixture row for ${number} ${name}`);
   }

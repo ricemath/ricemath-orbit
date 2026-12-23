@@ -1676,6 +1676,46 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "TLE_CHECKSUM",
+      "name": "TLE_CHECKSUM",
+      "description": "Sum the digits and minus signs of TLE text, modulo ten.",
+      "parameters": [
+        {
+          "name": "line",
+          "description": "Text without the stored check digit, normally 68 characters.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARSE_TLE",
+      "name": "PARSE_TLE",
+      "description": "Read two TLE lines into a row of fields in the order of the Tle record.",
+      "parameters": [
+        {
+          "name": "line1",
+          "description": "First line, 69 ASCII characters with a valid check digit.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "line2",
+          "description": "Second line, 69 ASCII characters with a valid check digit.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

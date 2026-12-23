@@ -179,7 +179,7 @@ Index of the functions. Click a name to go to its section.
 | [`ORBIT.PROPAGATE`](#propagate) | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `propagate` |
 | [`ORBIT.PROPAGATE_J2_SECULAR`](#propagate_j2_secular) | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `j2`: Finite dimensionless J2 of either sign; `r_eq`: Finite positive length in L. | One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. | `propagate_j2_secular` |
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, sgp4_init, sgp4_propagate
 
 ### `TRUE_FROM_ECCENTRIC`
 
@@ -2054,6 +2054,70 @@ The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-orbit/b
 ## Help
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
+
+## Two-line element text
+
+[tle_checksum](#tle_checksum) | [parse_tle](#parse_tle)
+
+These functions read mean elements. SGP4 propagation to a TEME position and velocity is unavailable because the Rust core does not provide it.
+
+### tle_checksum
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+**Call:** `=ORBIT.TLE_CHECKSUM("1 -5-")`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line` | text | none | Text without the stored check digit | Normally 68 characters |
+
+**Result:** A check digit from 0 to 9.
+
+**Errors:** None for text input.
+
+**Example:**
+
+`=ORBIT.TLE_CHECKSUM("1 -5-")` returns `8`.
+
+**Method:** Adds decimal digits and minus signs modulo ten.
+
+### parse_tle
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+**Call:** `=ORBIT.PARSE_TLE(A1,A2)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line1`, `line2` | text | none | The two TLE lines | 69 ASCII characters each, with valid check digits and matching satellite numbers |
+
+**Result:** A Tle record with satellite number, classification, eight-character designator (blanks kept), epoch year and day, ndot, nddot, bstar, ephemeris type, element number, inclination, node, eccentricity, argument of perigee, mean anomaly, mean motion and revolution number. Angles use degrees, mean motion uses rev/day, and bstar uses inverse Earth radii. Ndot and nddot retain the file divisions by two and six. The two-digit year cutoff is 57.
+
+The result spills one row: satnum, classification, designator, epoch_year, epoch_day, ndot, nddot, bstar, ephemeris_type, element_number, inclination, raan, eccentricity, arg_perigee, mean_anomaly, mean_motion, rev_number.
+
+**Errors:** `#NUM!` for bad text. The first bad field is named. Trailing CR and LF are removed; other characters are checked as in Rust.
+
+**Example:**
+
+Use these line bodies and append the digit from `tle_checksum` to each:
+
+```text
+1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473
+2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130
+```
+
+`=ORBIT.PARSE_TLE(A1,A2)` returns satellite number `5` and epoch year `2000`. Put the completed lines in A1 and A2; the first and fourth output cells hold those numbers.
+
+**Method:** Calls the Rust fixed-column parser through WebAssembly.
+
+| Function | Parameters | Rust function |
+|---|---|---|
+| [`ORBIT.TLE_CHECKSUM`](#tle_checksum) | `line` | `tle_checksum` |
+| [`ORBIT.PARSE_TLE`](#parse_tle) | `line1`, `line2` | `parse_tle` |
 
 ## Technical notes
 

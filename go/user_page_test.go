@@ -98,15 +98,15 @@ func TestUserPageFunctionSections(t *testing.T) {
 		}
 		for _, decl := range file.Decls {
 			fn, ok := decl.(*ast.FuncDecl)
-			if !ok || fn.Type.TypeParams == nil || !fn.Name.IsExported() {
+			if !ok || (fn.Type.TypeParams == nil && fn.Name.Name != "TleChecksum" && fn.Name.Name != "ParseTle") || !fn.Name.IsExported() {
 				continue
 			}
 			count++
 			checkUserFunction(t, document, fn.Name.Name)
 		}
 	}
-	if count != 57 {
-		t.Fatalf("want 57 documented functions, got %d", count)
+	if count != 59 {
+		t.Fatalf("want 59 documented functions, got %d", count)
 	}
 }
 

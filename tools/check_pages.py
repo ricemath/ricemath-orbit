@@ -147,7 +147,7 @@ def check(root: pathlib.Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
               "java/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
-    # Functions of a Rust-only module have no section on the language pages until a later task.
+    # Bindings of these modules are checked where they are implemented.
     lib = (root / "src/lib.rs").read_text()
     rust_only = {normalize(n) for m in RUST_ONLY_MODULES if f"pub mod {m};" in lib
                  for n in re.findall(r"^pub fn (\w+)", (root / f"src/{m}.rs").read_text(),
@@ -155,7 +155,10 @@ def check(root: pathlib.Path) -> list[str]:
     for path in paths:
         if path.exists() and path != reference:
             errors.extend(check_page(path.relative_to(root).as_posix(), path.read_text(),
-                                     canonical, required - rust_only))
+                                     canonical, required if path.relative_to(root).as_posix() in {
+                                         "go/README.md", "docs/go.md", "docs/ada.md",
+                                         "wasm/js/README.md", "docs/wasm.md", "docs/excel.md"
+                                     } else required - rust_only))
     return errors
 
 
