@@ -3505,27 +3505,76 @@ true
 
 - **Method:** Uses the primitive float finiteness check.
 
-### sgp4_init
+### `sgp4_init`
 
 **In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Call:**
+
+```rust
+pub fn sgp4_init(tle: &Tle, constants: GravityConstants) -> Result<Sgp4, Sgp4Error>
+```
 
 **Inputs:** A parsed `Tle` with angles in degrees and mean motion in rev/day, and `GravityConstants::Wgs72` (the default) or `Wgs84`.
 
 **Result:** An immutable `Sgp4` model for TEME position in km and velocity in km/s.
 
-**It fails when:** Eccentricity is outside [0, 1), mean motion is not positive and finite, another used input is invalid, or the recovered period is 225 minutes or more. Deep-space orbits return `Sgp4Error::DeepSpaceNotSupported`.
+**Errors:** Eccentricity is outside [0, 1), mean motion is not positive and finite, another used input is invalid, or the recovered period is 225 minutes or more. Deep-space orbits return `Sgp4Error::DeepSpaceNotSupported`.
+
+**Example:**
+
+```rust
+use ricemath_orbit::{sgp4_init, GravityConstants, tle::parse_tle};
+let tle = parse_tle(
+    "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753",
+    "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667",
+)?;
+let result = sgp4_init(&tle, GravityConstants::default());
+println!("{}", result.is_ok());
+```
+
+Printed result:
+
+```text
+true
+```
 
 **Method:** Recovers mean motion and initializes the near-Earth secular gravity, drag and periodic coefficients of SGP4. SDP4 is not supported.
 
-### sgp4_propagate
+### `sgp4_propagate`
 
 **In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Call:**
+
+```rust
+pub fn sgp4_propagate(model: &Sgp4, minutes: f64) -> Result<State<f64>, Sgp4Error>
+```
 
 **Inputs:** An initialized `Sgp4` model and a finite time in minutes from the TLE epoch.
 
 **Result:** `State<f64>` in the TEME frame of date, with position in km and velocity in km/s. The supported recovered period is below 225 minutes.
 
-**It fails when:** The time is nonfinite, the propagated eccentricity is invalid, the satellite has decayed, or the numerical solution fails. Errors return no state vector.
+**Errors:** The time is nonfinite, the propagated eccentricity is invalid, the satellite has decayed, or the numerical solution fails. Errors return no state vector.
+
+**Example:**
+
+```rust
+use ricemath_orbit::{sgp4_init, GravityConstants, tle::parse_tle};
+let tle = parse_tle(
+    "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753",
+    "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667",
+)?;
+let model = sgp4_init(&tle, GravityConstants::default())?;
+let state = ricemath_orbit::sgp4_propagate(&model, 360.0)?;
+println!("{}", state.r.iter().chain(state.v.iter()).all(|x| x.is_finite()));
+```
+
+Printed result:
+
+```text
+true
+```
 
 **Method:** Applies secular gravity and drag, long-period corrections, a bounded Kepler solve and short-period corrections. Calls are independent of time order. No deep-space/SDP4 propagation is provided.
 
