@@ -284,6 +284,8 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 ### `tle_checksum`
 
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
 Computes the check digit of one two-line element line.
 
 - Input: `line`, a char row of text. Digits count their value, a minus sign counts 1, other characters count 0.
@@ -296,6 +298,8 @@ ricemath.orbit.tle_checksum('-0A14.38+9A19B2.41A 4C A 9Ay6A.05')
 ```
 
 ### `parse_tle`
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
 
 Reads the two lines of an element set into a record.
 
@@ -310,6 +314,8 @@ t = ricemath.orbit.parse_tle(line1, line2);
 The test `matlab/tests/test_tle.m` compares every row of `tests/data/tle.tsv` at 2.3e-16 relative.
 
 ### `sgp4_init`
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
 
 Builds an SGP4 model record from a parsed element set. SGP4 propagation is not offered in MATLAB or Octave yet.
 
