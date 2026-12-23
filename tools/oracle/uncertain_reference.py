@@ -13,7 +13,22 @@ from collections.abc import Callable
 from typing import Any
 
 from mpmath import (
-    acos, atan, atanh, cos, diff, findroot, mp, mpf, nstr, pi, re, sin, sinh, sqrt, tan, tanh
+    acos,
+    atan,
+    atanh,
+    cos,
+    diff,
+    findroot,
+    mp,
+    mpf,
+    nstr,
+    pi,
+    re,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
 )
 
 mp.dps = 50
@@ -230,7 +245,7 @@ MANEUVER_CASES: list[tuple[str, Formula, list[list[str]]]] = [
     ("phasing:tof", lambda r, p, m: _phasing(r, p, m)[1], PH),
     (
         "rendezvous_phase_angle",
-        lambda a, b, m: pi * (1 - ((a + b) / (2 * b)) ** (mpf(3) / 2)),
+        lambda a, b, _m: pi * (1 - ((a + b) / (2 * b)) ** (mpf(3) / 2)),
         [["1.0", "2.0", "1.0"], ["5.0", "3.0", "1.0"]],
     ),
     ("stumpff_c2", _c2, PSI),
