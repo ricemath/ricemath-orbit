@@ -14,7 +14,9 @@ fn detail() -> RmOrbitErrorDetail {
 }
 
 fn parse() -> RmOrbitTle {
+    // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
     let (mut tle, mut d) = (unsafe { core::mem::zeroed::<RmOrbitTle>() }, detail());
+    // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
     let code = unsafe {
         rm_orbit_parse_tle(
             L1.as_ptr().cast(),
@@ -52,6 +54,7 @@ fn published_vectors_match() {
         tle.bstar = f[9].parse().unwrap();
         let (mut model, mut d) = (RmOrbitSgp4 { words: [0; 64] }, detail());
         assert_eq!(
+            // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
             unsafe {
                 rm_orbit_sgp4_init(
                     &raw const tle,
@@ -68,6 +71,7 @@ fn published_vectors_match() {
         };
         let time: f64 = f[10].parse().unwrap();
         assert_eq!(
+            // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
             unsafe { rm_orbit_sgp4_propagate(&raw const model, time, &raw mut state, &raw mut d) },
             RM_ORBIT_OK
         );
@@ -90,6 +94,7 @@ fn published_vectors_match() {
 #[test]
 fn checksum_and_errors() {
     let (mut sum, mut d) = (0_u8, detail());
+    // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
     let code = unsafe { rm_orbit_tle_checksum(L1.as_ptr().cast(), 68, &raw mut sum, &raw mut d) };
     assert_eq!((code, sum), (RM_ORBIT_OK, 3));
     let mut tle = parse();
@@ -101,21 +106,27 @@ fn checksum_and_errors() {
         },
     );
     tle.eccentricity = 1.0;
+    // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
     let code = unsafe { rm_orbit_sgp4_init(&raw const tle, 0, &raw mut model, &raw mut d) };
     assert_eq!(code, RM_ORBIT_INVALID_INPUT + 256);
     assert_eq!(
+        // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
         unsafe { rm_orbit_sgp4_init(&raw const tle, 7, &raw mut model, &raw mut d) },
         RM_ORBIT_INVALID_INPUT + 256 * 2
     );
     tle.eccentricity = 0.1;
     assert_eq!(
+        // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
         unsafe { rm_orbit_sgp4_init(&raw const tle, 0, &raw mut model, &raw mut d) },
         RM_ORBIT_OK
     );
     let code =
+        // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
         unsafe { rm_orbit_sgp4_propagate(&raw const model, f64::NAN, &raw mut state, &raw mut d) };
     assert_eq!(code, RM_ORBIT_INVALID_INPUT + 256 * 2);
+    // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
     let mut bad = unsafe { core::mem::zeroed::<RmOrbitTle>() };
+    // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
     let code = unsafe {
         rm_orbit_parse_tle(
             L1.as_ptr().cast(),
@@ -127,6 +138,7 @@ fn checksum_and_errors() {
         )
     };
     assert_eq!(code & 255, RM_ORBIT_INVALID_INPUT);
+    // SAFETY: pointers refer to live, aligned locals or valid buffers of the stated length.
     let code = unsafe {
         rm_orbit_parse_tle(
             core::ptr::null(),

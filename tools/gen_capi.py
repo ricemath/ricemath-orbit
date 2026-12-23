@@ -8,12 +8,24 @@ from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = pathlib.Path("capi/include/ricemath_orbit.h")
-NAMES = {"State": "state", "Classical": "classical", "Equinoctial": "equinoctial",
-         "Lambert": "lambert_result", "Hohmann": "hohmann_result", "J2Rates": "j2_rates_result",
-         "BiElliptic": "bielliptic_result", "ErrorDetail": "error_detail",
-         "Vector": "vector", "VectorF32": "vector_f32", "Pair": "pair", "PairF32": "pair_f32",
-         "Delaunay": "delaunay", "DelaunayF32": "delaunay_f32",
-         "Tle": "tle", "Sgp4": "sgp4"}
+NAMES = {
+    "State": "state",
+    "Classical": "classical",
+    "Equinoctial": "equinoctial",
+    "Lambert": "lambert_result",
+    "Hohmann": "hohmann_result",
+    "J2Rates": "j2_rates_result",
+    "BiElliptic": "bielliptic_result",
+    "ErrorDetail": "error_detail",
+    "Vector": "vector",
+    "VectorF32": "vector_f32",
+    "Pair": "pair",
+    "PairF32": "pair_f32",
+    "Delaunay": "delaunay",
+    "DelaunayF32": "delaunay_f32",
+    "Tle": "tle",
+    "Sgp4": "sgp4",
+}
 GROUPS = {
     "status": {"error_kind", "error_kind_name", "version"},
     "stumpff (dimensionless)": {"stumpff_c2", "stumpff_c3"},
