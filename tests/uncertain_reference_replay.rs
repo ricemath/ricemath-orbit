@@ -16,7 +16,7 @@ fn run(name: &str, v: &[f64]) -> (f64, Vec<f64>) {
         |p: ricemath_orbit::uncertain::Propagated<f64, 6>| (p.output.value, p.gradient.to_vec());
     let s2 = [0.01, 0.01];
     let w2 = [v[0], *v.get(1).unwrap_or(&0.0)];
-    let w6 = |_: ()| <[f64; 6]>::try_from(v).unwrap();
+    let w6 = |()| <[f64; 6]>::try_from(v).unwrap();
     let s6 = [1e-9; 6];
     match name {
         "true_from_eccentric" => two(true_from_eccentric_propagate(w2, s2, None).unwrap()),

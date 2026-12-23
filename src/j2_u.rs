@@ -108,10 +108,16 @@ fn rates_gradients<T: Float>(v: &[T; 6]) -> ([T; 6], [T; 6], [T; 6]) {
     let mut raan = [T::ZERO; 6];
     let mut argp = [T::ZERO; 6];
     let mut mean = [T::ZERO; 6];
-    for idx in 0..6 {
-        raan[idx] = -c * dk[idx];
-        argp[idx] = dk[idx] * b5;
-        mean[idx] = dn[idx] + dk[idx] * eta * b3;
+    for ((((r, a), m), d), n) in raan
+        .iter_mut()
+        .zip(argp.iter_mut())
+        .zip(mean.iter_mut())
+        .zip(dk.iter())
+        .zip(dn.iter())
+    {
+        *r = -c * *d;
+        *a = *d * b5;
+        *m = *n + *d * eta * b3;
     }
     mean[1] = mean[1] - k * (e / eta) * b3;
     raan[2] = k * s;
@@ -373,12 +379,8 @@ pub fn sun_synchronous_inclination_propagate<T: Float>(
     let dk = k_gradient(a, e, mu, j2, r);
     let sin_i = ((T::ONE - c) * (T::ONE + c)).sqrt();
     let mut dc = [T::ZERO; 6];
-    for idx in 0..6 {
-        dc[idx] = if idx == 2 {
-            -T::ONE / k
-        } else {
-            -c * dk[idx] / k
-        };
+    for (idx, (x, d)) in dc.iter_mut().zip(dk.iter()).enumerate() {
+        *x = if idx == 2 { -T::ONE / k } else { -c * *d / k };
     }
     let g = dc.map(|x| -x / sin_i);
     let mut w = first([
