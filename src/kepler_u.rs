@@ -424,7 +424,7 @@ pub fn true_from_mean_propagate<T: Float>(
     true_from_mean_core(values, std_dev, correlation, true)
 }
 
-/// [`true_from_mean`] for numbers with an uncertainty.
+/// [`true_from_mean`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
@@ -529,7 +529,7 @@ pub fn time_of_flight_propagate<T: Float>(
     time_of_flight_core(values, std_dev, correlation, true)
 }
 
-/// [`time_of_flight`] for numbers with an uncertainty.
+/// [`time_of_flight`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
@@ -624,7 +624,7 @@ pub fn true_at_time_propagate<T: Float>(
     true_at_time_core(values, std_dev, correlation, true)
 }
 
-/// [`true_at_time`] for numbers with an uncertainty.
+/// [`true_at_time`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///

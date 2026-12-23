@@ -165,7 +165,7 @@ pub fn hohmann_propagate<T: Float>(
     hohmann_core(values, std_dev, correlation, false)
 }
 
-/// [`hohmann`] for numbers with an uncertainty.
+/// [`hohmann`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
@@ -294,7 +294,7 @@ pub fn bielliptic_propagate<T: Float>(
     bielliptic_core(values, std_dev, correlation, false)
 }
 
-/// [`bielliptic`] for numbers with an uncertainty.
+/// [`bielliptic`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
@@ -392,7 +392,7 @@ pub fn plane_change_propagate<T: Float>(
     plane_change_core(values, std_dev, correlation, false)
 }
 
-/// [`plane_change`] for numbers with an uncertainty.
+/// [`plane_change`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
@@ -491,7 +491,7 @@ pub fn combined_plane_change_propagate<T: Float>(
     combined_core(values, std_dev, correlation, false)
 }
 
-/// [`combined_plane_change`] for numbers with an uncertainty.
+/// [`combined_plane_change`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
@@ -580,7 +580,7 @@ pub fn departure_delta_v_propagate<T: Float>(
     departure_core(values, std_dev, correlation, false)
 }
 
-/// [`departure_delta_v`] for numbers with an uncertainty.
+/// [`departure_delta_v`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
@@ -688,7 +688,7 @@ pub fn phasing_propagate<T: Float>(
     phasing_core(values, revs, std_dev, correlation, false)
 }
 
-/// [`phasing`] for numbers with an uncertainty.
+/// [`phasing`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
@@ -781,7 +781,7 @@ pub fn rendezvous_phase_angle_propagate<T: Float>(
     rendezvous_core(values, std_dev, correlation, false)
 }
 
-/// [`rendezvous_phase_angle`] for numbers with an uncertainty.
+/// [`rendezvous_phase_angle`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
