@@ -55,4 +55,4 @@ python3 tools/oracle/gen_sgp4.py --aiaa-text /tmp/orbit-aiaa.txt --str3-text /tm
 
 ## Update, task ORBIT-LANG-REST-WASM-EXCEL
 
-`sgp4_init` is checked for WebAssembly/JavaScript and Excel. Neither offers it: the model is opaque, there is no handle to keep it between calls, and `sgp4_propagate` is not offered. The reason is on `docs/wasm.md`, `wasm/js/README.md` and `docs/excel.md`. Go and Ada were closed by earlier rows. Only the parser is in those four languages.
+`sgp4_init` and `sgp4_propagate` are now in WebAssembly/JavaScript (`sgp4_init`, `sgp4_propagate`, `sgp4_free`, with a model handle) and in Excel (`SGP4_INIT`, `SGP4_PROPAGATE`). Go and Ada have native ports.
