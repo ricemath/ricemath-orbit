@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Derivatives at 50 digits for the `_u` functions of the anomaly, j2 and kepler modules.
 
 The formulas come from the specifications in spec/ (not from the Rust derivatives). Each
