@@ -5,6 +5,8 @@
 use ricemath_orbit::anomaly::*;
 use ricemath_orbit::j2::*;
 use ricemath_orbit::kepler::*;
+use ricemath_orbit::maneuver::*;
+use ricemath_orbit::stumpff::*;
 
 /// Value and gradient of the function `name` at `v`.
 fn run(name: &str, v: &[f64]) -> (f64, Vec<f64>) {
@@ -14,6 +16,8 @@ fn run(name: &str, v: &[f64]) -> (f64, Vec<f64>) {
         |p: ricemath_orbit::uncertain::Propagated<f64, 2>| (p.output.value, p.gradient.to_vec());
     let six =
         |p: ricemath_orbit::uncertain::Propagated<f64, 6>| (p.output.value, p.gradient.to_vec());
+    let a3 = |v: &[f64]| <[f64; 3]>::try_from(v).unwrap();
+    let n3 = |p: ricemath_orbit::uncertain::Propagated<f64, 3>| (p.output.value, p.gradient.to_vec());
     let s2 = [0.01, 0.01];
     let w2 = [v[0], *v.get(1).unwrap_or(&0.0)];
     let w6 = |()| <[f64; 6]>::try_from(v).unwrap();
@@ -46,6 +50,40 @@ fn run(name: &str, v: &[f64]) -> (f64, Vec<f64>) {
         "sun_synchronous_semi_major_axis" => {
             six(sun_synchronous_semi_major_axis_propagate(w6(()), s6, None).unwrap())
         }
+        "hohmann:dv1" | "hohmann:dv2" | "hohmann:tof" => {
+            let p = hohmann_propagate(a3(v), [0.01; 3], None).unwrap();
+            let f = match name {
+                "hohmann:dv1" => p.dv1,
+                "hohmann:dv2" => p.dv2,
+                _ => p.tof,
+            };
+            n3(f.unwrap())
+        }
+        "bielliptic:dv1" | "bielliptic:dv2" | "bielliptic:dv3" | "bielliptic:tof" => {
+            let p = bielliptic_propagate(<[f64; 4]>::try_from(v).unwrap(), [0.01; 4], None).unwrap();
+            let f = match name {
+                "bielliptic:dv1" => p.dv1,
+                "bielliptic:dv2" => p.dv2,
+                "bielliptic:dv3" => p.dv3,
+                _ => p.tof,
+            };
+            let q = f.unwrap();
+            (q.output.value, q.gradient.to_vec())
+        }
+        "phasing:dv" | "phasing:tof" => {
+            let p = phasing_propagate(a3(v), 2, [0.01; 3], None).unwrap();
+            n3(if name == "phasing:dv" { p.dv1 } else { p.tof }.unwrap())
+        }
+        "plane_change" => {
+            two(plane_change_propagate([v[0], v[1]], s2, None).unwrap())
+        }
+        "combined_plane_change" => n3(combined_plane_change_propagate(a3(v), [0.01; 3], None).unwrap()),
+        "departure_delta_v" => n3(departure_delta_v_propagate(a3(v), [0.01; 3], None).unwrap()),
+        "rendezvous_phase_angle" => {
+            n3(rendezvous_phase_angle_propagate(a3(v), [0.01; 3], None).unwrap())
+        }
+        "stumpff_c2" => one(stumpff_c2_propagate([v[0]], [0.01], None).unwrap()),
+        "stumpff_c3" => one(stumpff_c3_propagate([v[0]], [0.01], None).unwrap()),
         other => panic!("unknown function {other}"),
     }
 }
