@@ -8,12 +8,12 @@ A satellite moves along a curved path around a planet. This library works out wh
 
 **What you can do with it**
 
-- Predict where a satellite will be after a time step: [`propagate`](#propagate).
+- Predict where a satellite will be after a <abbr title="The time interval by which a state is advanced or moved back.">time step</abbr>: [`propagate`](#propagate).
 - Find the time a trip along an <abbr title="A path that a body follows around another body because of gravity.">orbit</abbr> takes: [`time_of_flight`](#time_of_flight).
 - Plan a path between two points in a set time: [`lambert`](#lambert).
-- Plan the engine burns that raise an orbit: [`hohmann`](#hohmann).
+- Plan the engine <abbr title="Short engine actions treated as instant changes in velocity.">burns</abbr> that raise an orbit: [`hohmann`](#hohmann).
 - Tilt an orbit to a new plane: [`plane_change`](#plane_change).
-- Predict an Earth satellite from a published element set: [`sgp4_init`](#sgp4_init) then [`sgp4_propagate`](#sgp4_propagate).
+- Predict an Earth satellite from a published <abbr title="Numbers that describe an orbit at a reference time.">element set</abbr>: [`sgp4_init`](#sgp4_init) then [`sgp4_propagate`](#sgp4_propagate).
 - Estimate the slow drift caused by a planet's bulge: [`propagate_j2_secular`](#propagate_j2_secular).
 
 **Who uses it**
@@ -37,7 +37,7 @@ Most calculations use gravity from one central body and ignore air resistance.
 
 **Worked example**
 
-Move a satellite from a circular orbit of radius 6678 km to one of radius 42164 km around Earth. Use `mu = 398600.4418` km^3/s^2 and call [`hohmann`](#hohmann) with `r1 = 6678.0`, `r2 = 42164.0` and `mu`.
+Move a satellite from a circular orbit of <abbr title="The distance from the centre of the central body.">radius</abbr> 6678 km to one of radius 42164 km around Earth. Use `mu = 398600.4418` km^3/s^2 and call [`hohmann`](#hohmann) with `r1 = 6678.0`, `r2 = 42164.0` and `mu`.
 
 The call returns `dv1` = 2.4257690283068585 km/s, `dv2` = 1.4668387152844524 km/s and `tof` = 18990.051838481286 s. The test `readme_example_hohmann` in `tests/doc_examples.rs` checks this result. The trip takes about 5.3 hours.
 
@@ -160,6 +160,15 @@ The call returns `dv1` = 2.4257690283068585 km/s, `dv2` = 1.4668387152844524 km/
 - **Alternatives for transfers:** [`hohmann`](#hohmann) uses two burns. [`bielliptic`](#bielliptic) uses three and can cost less for a large radius ratio. [`lambert_izzo`](#lambert_izzo) solves the same problem as [`lambert`](#lambert) with another method.
 - **Alternatives for coordinates:** equinoctial elements avoid the singularity of classical elements for circular or untilted orbits. Use [`classical_to_equinoctial`](#classical_to_equinoctial) to convert.
 - **Alternatives for propagation:** `propagate` uses two-body gravity only. [`propagate_j2_secular`](#propagate_j2_secular) adds the average bulge effect.
+
+
+![Three left-to-right workflows: classical elements through state propagation, mean anomaly through ellipse position, and two-line elements through near-Earth prediction.](../images/function-call-map.svg)
+
+**Drawing in words:** Each row shows values passed between calls, rather than internal calls made by the library. Other required inputs are omitted from the drawing; each function section lists them.
+
+- From classical elements, [`classical_to_state`](#classical_to_state) returns a state. Pass it to [`propagate`](#propagate) with a time step and `mu`, then pass the returned state to [`state_to_classical`](#state_to_classical) with `mu` to recover elements.
+- For an ellipse, [`eccentric_from_mean`](#eccentric_from_mean) converts mean anomaly to eccentric anomaly. [`true_from_eccentric`](#true_from_eccentric) converts that result to true anomaly; [`radius_at_true`](#radius_at_true) uses it with `p` and `e` to find the radius. Use the same eccentricity in these calls.
+- For a near-Earth satellite, [`parse_tle`](#parse_tle) reads the two text lines. Pass its `Tle` to [`sgp4_init`](#sgp4_init) with gravity constants, then pass the model to [`sgp4_propagate`](#sgp4_propagate) with minutes from the element set's epoch. The result is a TEME state, with position in km and velocity in km/s; the model supports recovered periods below 225 minutes.
 
 ## Units and shared input types
 

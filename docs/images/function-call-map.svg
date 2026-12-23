@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" role="img" aria-labelledby="map-title map-desc">
+  <title id="map-title">Three ways to connect orbit functions</title>
+  <desc id="map-desc">Read each row from left to right. Classical elements become a state with classical_to_state, propagate advances the state, and state_to_classical recovers elements. For an ellipse, eccentric_from_mean gives an eccentric anomaly, true_from_eccentric gives a true anomaly, and radius_at_true gives a radius. For a near-Earth satellite, parse_tle gives a Tle, sgp4_init gives a model, and sgp4_propagate gives a TEME state. Arrows show a result passed to the next call; other required inputs are omitted. Illustration, not to scale.</desc>
+  <!-- The opaque canvas keeps the same contrast on light and dark pages. -->
+  <rect x="2" y="2" width="956" height="656" rx="16" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <g font-family="sans-serif" fill="#172b4d">
+    <text x="30" y="44" font-size="25" font-weight="bold">Choose a starting point, then follow the values</text>
+    <text x="30" y="75" font-size="16">Arrows pass a result to the next call. Other required inputs are omitted.</text>
+
+    <text x="30" y="119" font-size="19" font-weight="bold">Start with classical elements: move a state through time</text>
+    <g fill="#edf4ff" stroke="#244a78" stroke-width="2">
+      <rect x="30" y="138" width="270" height="90" rx="8"/>
+      <rect x="345" y="138" width="270" height="90" rx="8"/>
+      <rect x="660" y="138" width="270" height="90" rx="8"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="165" y="173" font-family="monospace" font-size="19">classical_to_state</text>
+      <text x="165" y="204" font-size="16">elements → state</text>
+      <text x="480" y="173" font-family="monospace" font-size="19">propagate</text>
+      <text x="480" y="204" font-size="16">state + time step → state</text>
+      <text x="795" y="173" font-family="monospace" font-size="19">state_to_classical</text>
+      <text x="795" y="204" font-size="16">state → elements</text>
+    </g>
+    <g fill="none" stroke="#244a78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 305 183 H 335 M 327 175 L 335 183 L 327 191"/>
+      <path d="M 620 183 H 650 M 642 175 L 650 183 L 642 191"/>
+    </g>
+
+    <text x="30" y="278" font-size="19" font-weight="bold">Start with mean anomaly: locate a point on an ellipse</text>
+    <g fill="#edf4ff" stroke="#244a78" stroke-width="2">
+      <rect x="30" y="297" width="270" height="90" rx="8"/>
+      <rect x="345" y="297" width="270" height="90" rx="8"/>
+      <rect x="660" y="297" width="270" height="90" rx="8"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="165" y="332" font-family="monospace" font-size="19">eccentric_from_mean</text>
+      <text x="165" y="363" font-size="16">mean → eccentric anomaly</text>
+      <text x="480" y="332" font-family="monospace" font-size="19">true_from_eccentric</text>
+      <text x="480" y="363" font-size="16">eccentric → true anomaly</text>
+      <text x="795" y="332" font-family="monospace" font-size="19">radius_at_true</text>
+      <text x="795" y="363" font-size="16">true anomaly → radius</text>
+    </g>
+    <g fill="none" stroke="#244a78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 305 342 H 335 M 327 334 L 335 342 L 327 350"/>
+      <path d="M 620 342 H 650 M 642 334 L 650 342 L 642 350"/>
+    </g>
+
+    <text x="30" y="437" font-size="19" font-weight="bold">Start with a two-line element set: predict a near-Earth satellite</text>
+    <g fill="#edf4ff" stroke="#244a78" stroke-width="2">
+      <rect x="30" y="456" width="270" height="90" rx="8"/>
+      <rect x="345" y="456" width="270" height="90" rx="8"/>
+      <rect x="660" y="456" width="270" height="90" rx="8"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="165" y="491" font-family="monospace" font-size="19">parse_tle</text>
+      <text x="165" y="522" font-size="16">two text lines → Tle</text>
+      <text x="480" y="491" font-family="monospace" font-size="19">sgp4_init</text>
+      <text x="480" y="522" font-size="16">Tle → model</text>
+      <text x="795" y="491" font-family="monospace" font-size="19">sgp4_propagate</text>
+      <text x="795" y="522" font-size="16">model + minutes → TEME state</text>
+    </g>
+    <g fill="none" stroke="#244a78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 305 501 H 335 M 327 493 L 335 501 L 327 509"/>
+      <path d="M 620 501 H 650 M 642 493 L 650 501 L 642 509"/>
+    </g>
+    <text x="30" y="586" font-size="16">The rows are separate workflows; choose the one that matches your inputs.</text>
+    <text x="30" y="619" font-size="16">illustration, not to scale</text>
+  </g>
+</svg>
