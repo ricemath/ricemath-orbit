@@ -42,6 +42,8 @@
 #![forbid(unsafe_code)]
 
 mod anomaly_u;
+mod j2_u;
+mod kepler_u;
 mod error;
 mod float;
 mod types;
