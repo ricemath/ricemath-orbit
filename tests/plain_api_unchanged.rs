@@ -130,6 +130,7 @@ fn results(rows: &mut Rows) {
     scalar_results_1(rows);
     scalar_results_2(rows);
     float_results(rows);
+    record_results(rows);
 }
 
 fn scalar_results_0(rows: &mut Rows) {
@@ -328,6 +329,44 @@ fn scalar_results_2(rows: &mut Rows) {
             1.0,
             ricemath_orbit::Direction::Prograde
         )
+    );
+}
+
+fn record_results(rows: &mut Rows) {
+    macro_rules! record {
+        ($name:ident, $call:expr, $($field:ident),+) => {
+            $(pin!(rows, concat!(stringify!($name), ".", stringify!($field)), x,
+                $call(x).map(|record| record.$field));)+
+        };
+    }
+    record!(
+        hohmann,
+        |x| maneuver::hohmann(2.0, 3.0 + x, 1.0),
+        dv1,
+        dv2,
+        tof
+    );
+    record!(
+        bielliptic,
+        |x| maneuver::bielliptic(2.0, 5.0, 3.0 + x, 1.0),
+        dv1,
+        dv2,
+        dv3,
+        tof
+    );
+    record!(
+        phasing,
+        |x| maneuver::phasing(2.0, x, 2, 1.0),
+        dv1,
+        dv2,
+        tof
+    );
+    record!(
+        j2_rates,
+        |x| j2::j2_rates(2.0, 0.1, x, 1.0, 0.01, 1.0),
+        raan_dot,
+        argp_dot,
+        mean_anomaly_dot
     );
 }
 
