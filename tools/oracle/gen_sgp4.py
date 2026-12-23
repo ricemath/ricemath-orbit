@@ -117,6 +117,7 @@ def main() -> None:
     rows = results(aiaa, elements) + legacy(str3, elements)
     header = [
         "# generator: tools/oracle/gen_sgp4.py version 1; Python " + platform.python_version(),
+        "# generation date: 2026-12-22; mpmath/numpy/scipy: not used; precision: as printed",
         "# Published decimal data; no oracle package or crate execution; precision as printed.",
         "# AIAA sha256 " + digest_aiaa,
         "# STR3 sha256 " + digest_str3,

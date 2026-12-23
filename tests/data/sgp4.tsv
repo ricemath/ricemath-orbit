@@ -1,4 +1,5 @@
 # generator: tools/oracle/gen_sgp4.py version 1; Python 3.14.4
+# generation date: 2026-12-22; mpmath/numpy/scipy: not used; precision: as printed
 # Published decimal data; no oracle package or crate execution; precision as printed.
 # AIAA sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d
 # STR3 sha256 0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd

@@ -27,3 +27,11 @@ lunar-solar and resonance terms, needs the equations of Hoots, Schumacher
 and Glover (2004), a source that remains unavailable and unverified.
 State-to-TLE fitting is also open. C, wasm, Python, Go, MATLAB, Excel, Ada,
 Perl and Java SGP4 bindings are not supplied by this Rust row.
+
+To regenerate the table offline:
+
+```sh
+pdftotext -layout docs/sources/aiaa-2006-6753-rev3.pdf /tmp/orbit-aiaa.txt
+pdftotext -layout docs/sources/spacetrack-report-3.pdf /tmp/orbit-report3.txt
+python3 tools/oracle/gen_sgp4.py --aiaa-text /tmp/orbit-aiaa.txt --str3-text /tmp/orbit-report3.txt
+```
