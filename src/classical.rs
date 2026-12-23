@@ -38,6 +38,7 @@ use crate::types::{Classical, State};
 use crate::vector::{add, cross, dot, norm, scale, sub};
 
 /// Converts classical elements to a Cartesian state for any conic.
+/// Use it when your orbit data describes the size, shape, tilt, and current angle.
 ///
 /// # Usage
 ///
@@ -121,6 +122,7 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
 }
 
 /// Converts a Cartesian state to classical elements using angular momentum.
+/// Use it to interpret a measured state.
 ///
 /// # Usage
 ///
@@ -263,6 +265,7 @@ pub struct Delaunay<T> {
 }
 
 /// Converts classical elliptic elements to Delaunay actions and angles.
+/// Use it when a calculation needs Delaunay coordinates.
 ///
 /// Angular coordinates are retained even for circular or equatorial orbits.
 ///
@@ -332,6 +335,7 @@ pub fn classical_to_delaunay<T: Float>(
 }
 
 /// Converts Delaunay actions and angles to classical elliptic elements.
+/// Use it to get size, shape, and orientation for other orbit calculations.
 ///
 /// Uses `e = sqrt((L-G)/L) sqrt(1+G/L)` and the angular momentum
 /// triangle for inclination. Angles retain their supplied turns.
@@ -414,6 +418,7 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
 }
 
 /// Returns the flight-path angle in radians at a true anomaly.
+/// Use it to compare the motion direction with a direction across the radius.
 ///
 /// # Usage
 /// Supply dimensionless eccentricity `e >= 0` and finite anomaly `nu` in radians.
@@ -442,6 +447,7 @@ pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error> {
 }
 
 /// Returns the radius at a true anomaly, in the length units of `p`.
+/// Use it to check height or clearance.
 ///
 /// # Usage
 /// Supply finite `p > 0`, dimensionless `e >= 0`, and `nu` in radians.
@@ -470,6 +476,7 @@ pub fn radius_at_true<T: Float>(p: T, e: T, nu: T) -> Result<T, Error> {
 }
 
 /// Returns the speed at a true anomaly, in length units per time unit.
+/// Use it to estimate speed near or far from the central body.
 ///
 /// # Usage
 /// Supply finite `p, mu > 0`, `e >= 0`, and `nu` in radians.
@@ -499,6 +506,7 @@ pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error> {
 }
 
 /// Returns the true anomaly in `[0, pi]` at a radius.
+/// Use it to locate an outward crossing of that distance.
 ///
 /// # Usage
 /// Supply finite `p, r > 0` in the same length units and dimensionless `e >= 0`.

@@ -188,6 +188,7 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
 /// `(rv0 / sqrt(mu)) chi^2 c2 + (1 - alpha r0) chi^3 c3 + r0 chi = sqrt(mu) dt`
 /// with `psi = alpha chi^2` (module doc). `r0` and `mu` are finite and greater than 0;
 /// `rv0`, `alpha` and `dt` are finite. `dt = 0` gives 0.
+/// Use it when you build a position calculation that must handle every path shape.
 ///
 /// # Usage
 ///
@@ -285,6 +286,7 @@ fn new_state<T: Float>(state: State<T>, r0: T, mu: T, dt: T) -> Result<State<T>,
 /// / sqrt(mu)`, `fdot = sqrt(mu) chi (psi c3 - 1) / (r0 |r1|)`, `gdot = 1 - chi^2 c2 / |r1|`.
 /// `state.r` is finite and not zero, `state.v` and `dt` are finite, `mu > 0`.
 /// `dt = 0` returns the same bits.
+/// Use it to predict a satellite location from a measured position and velocity.
 ///
 /// # Usage
 ///
@@ -339,6 +341,7 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 }
 
 /// Propagates elliptic mean elements with the first-order J2 secular rates.
+/// Use it for slow changes over many orbits.
 ///
 /// # Usage
 ///

@@ -69,6 +69,7 @@ fn bisect<T: Float>(
 }
 
 /// Velocities by the Izzo method for a transfer with no complete revolution.
+/// Use it to plan travel with less than one full revolution.
 ///
 /// # Usage
 /// Positions in `L`, `tof` in `t`, `mu` in `L^3/t^2`; velocities in `L/t`. `tof` and `mu` must be
@@ -105,6 +106,7 @@ pub fn lambert_izzo<T: Float>(
 }
 
 /// Velocities by the Izzo method for `revs` complete revolutions and one of the two roots.
+/// Use it to compare longer travel options.
 ///
 /// `right_branch` selects the root with larger `x`. That root is the low universal-variable
 /// branch, so the flag is the opposite of

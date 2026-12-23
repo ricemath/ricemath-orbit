@@ -65,6 +65,7 @@ fn half_period<T: Float>(a: T, mu: T) -> T {
 }
 
 /// The Hohmann transfer between two circular orbits of radii `r1` and `r2`.
+/// Use it to plan a direct change of orbit height.
 ///
 /// `dv1` is the burn on the first orbit and `dv2` the burn on the second (negative when the
 /// transfer is downward). `tof` is half the period of the transfer ellipse. With
@@ -128,6 +129,7 @@ pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
 }
 
 /// The bi-elliptic transfer from radius `r1` through apoapsis `rb` to radius `r2`.
+/// Use it to compare this route with a direct two-burn transfer.
 ///
 /// `dv1` is the Hohmann departure burn from `r1` to `rb`. At `rb`,
 /// `dv2 = sqrt(2 mu / rb) (x - y) / (sqrt(x) + sqrt(y))` with `x = r2 / (r2 + rb)`,
@@ -203,6 +205,7 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
 }
 
 /// The speed change of a plane change by `angle` at speed `v`: `2 v sin(angle / 2)`.
+/// Use it to estimate the cost of a change of orbit plane.
 ///
 /// `v` is finite and at least 0. `angle` is finite, at least 0, and at most the `f64` value
 /// of pi (radians). `f32::PI` is above that value and is rejected.
@@ -246,6 +249,7 @@ pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
 }
 
 /// The speed change of a burn that changes the speed from `v1` to `v2` and the plane by `angle`.
+/// Use it to compare one combined burn with separate burns.
 ///
 /// `hypot(v1 - v2, 2 sqrt(v1 v2) sin(angle / 2))`. The law of cosines cancels when the angle is
 /// small and the two speeds are close (module doc). `v1` and `v2` are finite and at least 0.
@@ -293,6 +297,7 @@ pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Erro
 }
 
 /// The burn from a circular orbit of radius `r` to hyperbolic excess speed `v_inf`.
+/// Use it to estimate a departure burn.
 ///
 /// Returns `sqrt(v_inf^2 + 2 mu/r) - sqrt(mu/r)` as a rationalized
 /// difference, with scaled products to avoid squaring the excess speed.
@@ -336,6 +341,7 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
 }
 
 /// Two equal burn magnitudes and the elapsed time for a phasing maneuver.
+/// Use it to close an angular gap to another body.
 ///
 /// The target leads by `phase` radians, with `abs(phase) < 2 pi`. The chaser
 /// completes `revs` ellipses of period `(2 pi revs - phase) / (revs n)`, where
@@ -406,6 +412,7 @@ pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>,
 }
 
 /// Initial target lead angle for a Hohmann rendezvous from `r1` to `r2`.
+/// Use it to time a meeting between circular paths in the same plane.
 ///
 /// Returns `pi (1 - ((r1 + r2)/(2 r2))^(3/2))` in radians, without wrapping.
 /// The logarithmic form preserves the angle when the radii are nearly equal.

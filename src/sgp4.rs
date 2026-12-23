@@ -130,6 +130,7 @@ struct Drag {
 }
 
 /// Initialize an f64 near-Earth SGP4 model from parsed TLE fields.
+/// Use it for orbits whose recovered period is below 225 minutes.
 ///
 /// # Usage
 /// Angles in the TLE are degrees; mean motion is rev/day. The recovered period
@@ -310,6 +311,7 @@ impl Drag {
 }
 
 /// Propagate an initialized near-Earth SGP4 model to minutes from epoch.
+/// Use positive or negative minutes from the element set's epoch.
 ///
 /// # Usage
 /// `minutes` may be positive, negative or zero. Returns position in km and

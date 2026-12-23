@@ -246,6 +246,7 @@ impl<T: Float> TimeEquation<T> {
 }
 
 /// Velocities at the ends of a transfer without a full revolution.
+/// Use it to plan travel with less than one full revolution.
 ///
 /// Returns `v1=(r2-f r1)/g`, `v2=(gdot r2-r1)/g`; method in the module doc.
 /// Direction selects angular momentum about z. Positions must be finite and
@@ -298,6 +299,7 @@ pub fn lambert<T: Float>(
 }
 
 /// Velocities for a transfer with `revs` complete revolutions.
+/// Use it to compare longer travel options.
 ///
 /// For zero revolutions this returns exactly [`lambert`], on either branch.
 /// Otherwise the time minimum is found by bisection on the analytic slope in
@@ -467,6 +469,7 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
 }
 
 /// Semi-major axis and time of the minimum-energy zero-revolution transfer.
+/// Use its size and travel time as a reference when you compare transfers.
 ///
 /// # Usage
 /// Returns `(a_m, t_m)` in `L, t` for positions in `L`, positive `mu` in `L^3/t^2`.
@@ -512,6 +515,7 @@ pub fn lambert_min_energy<T: Float>(
 }
 
 /// Flight time at the parabolic (zero-energy) transfer threshold.
+/// Use it to compare a proposed transfer time with that boundary.
 ///
 /// # Usage
 /// Returns time in `t` for positions in `L`, positive `mu` in `L^3/t^2`.

@@ -52,6 +52,7 @@ pub struct Tle {
 }
 
 /// Checksum digit of one line: the sum of its digits plus 1 for each minus sign, modulo 10.
+/// Use it to test a line or to add the last digit to a line you build.
 ///
 /// Letters, spaces, periods and plus signs count 0. The last character (the stored checksum)
 /// is not part of `line`; pass the first 68 characters.
@@ -269,6 +270,7 @@ fn parse_line2(row2: &[u8], satnum: u32) -> Result<Line2, Error> {
 }
 
 /// Parse the two lines of a TLE into a [`Tle`].
+/// Use it before you propagate a satellite with its mean elements.
 ///
 /// # Usage
 ///

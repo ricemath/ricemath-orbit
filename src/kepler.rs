@@ -98,6 +98,7 @@ fn newton<T: Float>(lo: T, hi: T, f: impl Fn(T) -> T, df: impl Fn(T) -> T) -> Re
 
 /// The eccentric anomaly `E` of an ellipse from the mean anomaly: the root of
 /// `E - e sin E = M` with the same number of turns as `M`.
+/// Use it to solve for position from a time coordinate.
 ///
 /// `mean_anomaly` is any finite `M`, `e` is finite, at least 0 and less than 1. The method is
 /// safeguarded Newton steps on the stable residual of `crate::anomaly::mean_from_eccentric`.
@@ -167,6 +168,7 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
 }
 
 /// The hyperbolic anomaly `H` from the mean anomaly: the root of `e sinh H - H = M`.
+/// Use it to solve for position from time.
 ///
 /// `mean_anomaly` is any finite `M`, `e` is finite and greater than 1. The result is odd in
 /// `M`. The method is safeguarded Newton steps on the stable residual of
@@ -226,6 +228,7 @@ pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
 
 /// The true anomaly of a parabola from the parabolic mean anomaly `M = D + D^3 / 3`,
 /// `D = tan(nu / 2)` (Barker's equation).
+/// Use it when you know the parabolic time coordinate.
 ///
 /// `mean_anomaly` is any finite `M`. The real root of the cubic is
 /// `D = 2 sinh(asinh(3 M / 2) / 3)`, and the result is `2 atan(D)`.
@@ -265,6 +268,7 @@ pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error> {
 }
 
 /// The parabolic mean anomaly `M = D (1 + D^2 / 3)`, `D = tan(nu / 2)`, from the true anomaly.
+/// Use it to connect a location to time.
 ///
 /// `true_anomaly` is finite with `|nu| < pi` for the real pi. Thus `f64::PI` is inside the
 /// domain, while `f32::PI` is outside it.
@@ -317,6 +321,7 @@ pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error> {
 }
 
 /// The true anomaly from the mean anomaly for any conic, chosen by `e`.
+/// Use it when the path can be closed or open.
 ///
 /// `e < 1` uses [`eccentric_from_mean`], `e == 1` uses [`true_from_parabolic_mean`] (`M` is the
 /// parabolic mean anomaly), `e > 1` uses [`hyperbolic_from_mean`]. `e` is finite and at least 0.
@@ -442,6 +447,7 @@ fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
 }
 
 /// The time of flight on a conic from the true anomaly `nu1` to the true anomaly `nu2`.
+/// Use it to schedule arrival at a chosen location.
 ///
 /// `p` is the semi-latus rectum and `mu` the gravitational parameter, both positive; `e` is the
 /// eccentricity, finite and at least 0. Angles are in radians. The mean anomaly of each end
@@ -501,6 +507,7 @@ pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, 
 }
 
 /// The true anomaly after the time `dt` on a conic that starts at the true anomaly `nu0`.
+/// Use it when you know its path and starting direction.
 ///
 /// `p`, `e`, `mu` and the angle are as for [`time_of_flight`]; `dt` is finite and may be
 /// negative. The mean anomaly `M0 + n dt` goes to [`true_from_mean`]. The result is in radians,

@@ -58,6 +58,7 @@ fn odd_tail<T: Float>(x: T, sign: T) -> T {
 }
 
 /// The true anomaly of an ellipse from the eccentric anomaly.
+/// Use it to turn that angle into a direction from the central body.
 ///
 /// # Usage
 ///
@@ -102,6 +103,7 @@ pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 }
 
 /// The eccentric anomaly of an ellipse from the true anomaly.
+/// Use it before you calculate elapsed time.
 ///
 /// # Usage
 ///
@@ -145,6 +147,7 @@ pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> 
 }
 
 /// The mean anomaly of an ellipse from the eccentric anomaly (Kepler's equation).
+/// Use it to connect that location to time.
 ///
 /// # Usage
 ///
@@ -191,6 +194,7 @@ pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 }
 
 /// The true anomaly of a hyperbola from the hyperbolic anomaly.
+/// Use it when its location is given by the hyperbolic helper coordinate.
 ///
 /// # Usage
 ///
@@ -234,6 +238,7 @@ pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, 
 }
 
 /// The hyperbolic anomaly of a hyperbola from the true anomaly.
+/// Use it before you calculate the time at that location.
 ///
 /// # Usage
 ///
@@ -286,6 +291,7 @@ pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
 
 /// The mean anomaly of a hyperbola from the hyperbolic anomaly (Kepler's equation of the
 /// hyperbola).
+/// Use it to connect that location to time.
 ///
 /// # Usage
 ///
