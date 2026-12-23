@@ -31,18 +31,18 @@ class Tle:
     classification: str
     designator: str
     epoch_year: int
-    epoch_day: float  # noqa: V107
-    ndot: float  # noqa: V107
-    nddot: float  # noqa: V107
-    bstar: float  # noqa: V107
+    epoch_day: float
+    ndot: float
+    nddot: float
+    bstar: float
     ephemeris_type: int
     element_number: int
-    inclination: float  # noqa: V107
-    raan: float  # noqa: V107
-    eccentricity: float  # noqa: V107
-    arg_perigee: float  # noqa: V107
-    mean_anomaly: float  # noqa: V107
-    mean_motion: float  # noqa: V107
+    inclination: float
+    raan: float
+    eccentricity: float
+    arg_perigee: float
+    mean_anomaly: float
+    mean_motion: float
     rev_number: int
 
 
