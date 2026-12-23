@@ -1,4 +1,4 @@
-//! The Stumpff functions `c2` and `c3` of the universal-variable formulation of two-body motion.
+//! The [Stumpff functions](https://en.wikipedia.org/wiki/Stumpff_function) `c2` and `c3` of the universal-variable formulation of two-body motion.
 //!
 //! Row: seed. Spec: `spec/stumpff.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
 //! `_f32` twin), functions `stumpff_c2` and `stumpff_c3`.
@@ -38,8 +38,9 @@ fn series<T: Float>(psi: T, first: u16) -> T {
     sum
 }
 
-/// The Stumpff function `c2(psi) = (1 - cos(sqrt(psi))) / psi`, continued to `psi <= 0`
+/// The [Stumpff function](https://en.wikipedia.org/wiki/Stumpff_function) `c2(psi) = (1 - cos(sqrt(psi))) / psi`, continued to `psi <= 0`
 /// (`c2(0) = 1 / 2`, `(cosh(sqrt(-psi)) - 1) / (-psi)` for `psi < 0`).
+/// Use it when you implement a universal-variable calculation.
 ///
 /// `psi` is any finite value. Method in the module doc.
 ///
@@ -89,8 +90,9 @@ pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error> {
     value(T::TWO * h * h)
 }
 
-/// The Stumpff function `c3(psi) = (sqrt(psi) - sin(sqrt(psi))) / sqrt(psi)^3`, continued to
+/// The [Stumpff function](https://en.wikipedia.org/wiki/Stumpff_function) `c3(psi) = (sqrt(psi) - sin(sqrt(psi))) / sqrt(psi)^3`, continued to
 /// `psi <= 0` (`c3(0) = 1 / 6`, `(sinh(s) - s) / s^3` with `s = sqrt(-psi)` for `psi < 0`).
+/// Use it when you implement a universal-variable calculation.
 ///
 /// `psi` is any finite value. Method in the module doc.
 ///

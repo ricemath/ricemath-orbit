@@ -83,6 +83,7 @@ fn wrap_signed<T: Float>(x: T) -> T {
 
 /// Converts elements using `r = p / (1 + f cos(l) + g sin(l))` and the frame above.
 /// All fields must be finite, with `p > 0` and finite `mu > 0`.
+/// Use it when your data uses modified equinoctial elements.
 ///
 /// # Usage
 ///
@@ -143,6 +144,7 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
 
 /// Converts a state by `p = |r x v|^2 / mu` and eccentricity projections on the frame above.
 /// Longitude is in `[0, 2 pi)`. Components must be finite, `r` nonzero, and `mu > 0` finite.
+/// Use it to avoid poorly defined classical orientation angles.
 ///
 /// # Usage
 ///
@@ -227,6 +229,7 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
 /// Converts with `f = e cos(argp + raan)`, `g = e sin(argp + raan)`,
 /// `h = tan(i/2) cos(raan)` and `k = tan(i/2) sin(raan)`; `l` keeps its turns.
 /// Fields must be finite, `p > 0`, `e >= 0` and `i` in `[0, pi]`.
+/// Use it before calculations that need those coordinates.
 ///
 /// # Usage
 ///
@@ -299,6 +302,7 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
 /// Converts by `e = hypot(f, g)`, `i = 2 atan(hypot(h, k))` and the longitudes above.
 /// Fields must be finite with `p > 0`. Node and periapsis argument are in `[0, 2 pi)`,
 /// true anomaly in `(-pi, pi]`; zero node/eccentricity uses zero node/periapsis longitude.
+/// Use it to display or exchange orbit data.
 ///
 /// # Usage
 ///
@@ -368,6 +372,7 @@ fn longitude_e<T: Float>(f: T, g: T, name: &'static str, angle: T) -> Result<T, 
 /// # Usage
 /// Pass `f = e cos(lp)`, `g = e sin(lp)`, `lp = argp + raan`; output is in `[0, 2 pi)`.
 /// # Precision and provenance
+/// Use it to connect an equinoctial position to time.
 ///
 /// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
 /// read: none (`spec/equinoctial_longitude.yaml`; no text source read); locator: missing.
@@ -397,8 +402,9 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 /// Solves `lambda = F - f sin(F) + g cos(F)` for eccentric longitude.
 /// # Usage
 /// Uses the inputs and units of [`mean_longitude_from_true`]; output is in `[0, 2 pi)`.
-/// Safeguarded Newton takes at most 100 steps in `[lambda - e, lambda + e]`.
+/// Safeguarded [Newton](https://en.wikipedia.org/wiki/Newton%27s_method) takes at most 100 steps in `[lambda - e, lambda + e]`.
 /// # Precision and provenance
+/// Use it as an intermediate step in an equinoctial position calculation.
 ///
 /// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
 /// read: none (`spec/equinoctial_longitude.yaml`; no text source read); locator: missing.
@@ -453,6 +459,7 @@ pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) ->
 /// # Usage
 /// Uses the inputs and units of [`eccentric_longitude_from_mean`]; output is in `[0, 2 pi)`.
 /// # Precision and provenance
+/// Use it to recover position in an equinoctial orbit calculation.
 ///
 /// `f32` rule: arithmetic runs in `T`; only an input range check may use an exact `f64` copy.
 /// read: none (`spec/equinoctial_longitude.yaml`; no text source read); locator: missing.

@@ -55,82 +55,217 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value as `f64` (exact).
+    /// Use it when you need an exact wider copy.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::is_finite`] for a related operation.
     fn to_f64(self) -> f64;
     /// The absolute value (libm).
+    /// Use it when the sign does not matter.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::copysign`] for a related operation.
     #[must_use]
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is `NaN`).
+    /// Use it to apply an upper limit.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::max`] for a related operation.
     #[must_use]
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is `NaN`).
+    /// Use it to apply a lower limit.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::min`] for a related operation.
     #[must_use]
     fn max(self, other: Self) -> Self;
     /// `self` with the sign of `sign` (libm).
+    /// Use it to retain a direction after a size calculation.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::abs`] for a related operation.
     #[must_use]
     fn copysign(self, sign: Self) -> Self;
     /// The nearest integer value, halfway cases away from 0 (libm).
+    /// Use it to count full turns in an angle calculation.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::sin`] for a related operation.
     #[must_use]
     fn round(self) -> Self;
     /// The square root (libm).
+    /// Use it to recover a length from a squared length.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::hypot`] for a related operation.
     #[must_use]
     fn sqrt(self) -> Self;
     /// The cube root (libm).
+    /// Use it to recover a length from a volume.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::sqrt`] for a related operation.
     #[must_use]
     fn cbrt(self) -> Self;
     /// `sqrt(self^2 + other^2)` without overflow or underflow of the squares (libm).
+    /// Use it to combine two components without first squaring large numbers.
+    ///
+    /// # See also
+    ///
+    /// See [`crate::vector::norm`] for a related operation.
     #[must_use]
     fn hypot(self, other: Self) -> Self;
     /// `e` raised to the power `self` (libm).
+    /// Use it for a mathematical growth factor.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::ln`] for a related operation.
     #[must_use]
     fn exp(self) -> Self;
-    /// `exp(self) - 1`, exact also for small `self` (libm).
+    /// `exp(self) - 1`, accurate also for small `self` (libm).
+    /// Use it when the change is small.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::ln_1p`] for a related operation.
     #[must_use]
     fn exp_m1(self) -> Self;
     /// The natural logarithm (libm).
+    /// Use it to undo an exponential.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::exp`] for a related operation.
     #[must_use]
     fn ln(self) -> Self;
-    /// `ln(1 + self)`, exact also for small `self` (libm).
+    /// `ln(1 + self)`, accurate also for small `self` (libm).
+    /// Use it when that change is small.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::exp_m1`] for a related operation.
     #[must_use]
     fn ln_1p(self) -> Self;
     /// The sine (libm).
+    /// Use it to find a sideways part of a direction.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::asin`] for a related operation.
     #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
+    /// Use it to find the part of a direction along a reference axis.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::acos`] for a related operation.
     #[must_use]
     fn cos(self) -> Self;
     /// The tangent (libm).
+    /// Use it to connect a slope to an angle.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::atan`] for a related operation.
     #[must_use]
     fn tan(self) -> Self;
     /// The arc sine (libm).
+    /// Use it when a known component ratio gives the direction.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::sin`] for a related operation.
     #[must_use]
     fn asin(self) -> Self;
     /// The arc cosine (libm).
+    /// Use it to recover a direction from a known ratio.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::cos`] for a related operation.
     #[must_use]
     fn acos(self) -> Self;
     /// The arc tangent (libm).
+    /// Use it when you only need a direction within half a turn.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::tan`] for a related operation.
     #[must_use]
     fn atan(self) -> Self;
     /// The arc tangent of `self / other` in the quadrant of the point `(other, self)` (libm).
+    /// Use it to keep the correct quadrant of an angle.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::atan`] for a related operation.
     #[must_use]
     fn atan2(self, other: Self) -> Self;
     /// The hyperbolic sine (libm).
+    /// Use it in an open-path calculation.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::asinh`] for a related operation.
     #[must_use]
     fn sinh(self) -> Self;
     /// The hyperbolic cosine (libm).
+    /// Use it in an open-path calculation.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::sinh`] for a related operation.
     #[must_use]
     fn cosh(self) -> Self;
     /// The hyperbolic tangent (libm).
+    /// Use it to connect an open-path coordinate to an angle.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::atanh`] for a related operation.
     #[must_use]
     fn tanh(self) -> Self;
     /// The inverse hyperbolic sine (libm).
+    /// Use it to undo an open-path relation.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::sinh`] for a related operation.
     #[must_use]
     fn asinh(self) -> Self;
     /// The inverse hyperbolic tangent (libm).
+    /// Use it to undo a bounded open-path relation.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::tanh`] for a related operation.
     #[must_use]
     fn atanh(self) -> Self;
     /// True for `NaN`.
+    /// Use it to detect NaN.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::is_finite`] for a related operation.
     fn is_nan(self) -> bool;
     /// True when the value is neither infinite nor `NaN`.
+    /// Use it to reject infinity and NaN.
+    ///
+    /// # See also
+    ///
+    /// See [`Self::is_nan`] for a related operation.
     fn is_finite(self) -> bool;
 }
 

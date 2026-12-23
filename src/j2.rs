@@ -60,6 +60,7 @@ fn factors<T: Float>(a: T, e: T, mu: T, j2: T, r_eq: T) -> (T, T, T) {
 }
 
 /// The first-order secular rates of the node, the periapsis and the mean anomaly from `J2`.
+/// Use it to estimate average changes rather than changes within one orbit.
 ///
 /// # Usage
 ///
@@ -119,6 +120,7 @@ pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2R
 }
 
 /// The inclination of a sun-synchronous orbit for a required nodal rate.
+/// Use it to design a path that follows the Sun's apparent motion.
 ///
 /// # Usage
 ///
@@ -182,6 +184,7 @@ pub fn sun_synchronous_inclination<T: Float>(
 }
 
 /// The period of the node-to-node passage, `2 pi / (mean_anomaly_dot + argp_dot)`.
+/// Use it when the central body's bulge changes the crossing time.
 ///
 /// # Usage
 ///
@@ -225,6 +228,7 @@ pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result
 }
 
 /// The period of the periapsis rotation, `2 pi / |argp_dot|`.
+/// Use it to compare slow changes caused by a planet's bulge.
 ///
 /// # Usage
 ///
@@ -264,6 +268,7 @@ pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Resu
 }
 
 /// The semi-major axis of an orbit with a required nodal rate (sun-synchronous design).
+/// Use it when you have already chosen the shape and tilt.
 ///
 /// # Usage
 ///

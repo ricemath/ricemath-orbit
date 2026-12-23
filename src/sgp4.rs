@@ -29,7 +29,7 @@ pub enum Sgp4Error {
     DeepSpaceNotSupported,
     /// A used angle, drag coefficient, or time is invalid or nonfinite.
     InvalidInput,
-    /// The generalized Kepler equation did not converge.
+    /// The generalized [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) did not converge.
     NoConvergence,
 }
 
@@ -129,7 +129,8 @@ struct Drag {
     simple: bool,
 }
 
-/// Initialize an f64 near-Earth SGP4 model from parsed TLE fields.
+/// Initialize an f64 near-Earth [SGP4 model](https://en.wikipedia.org/wiki/Simplified_perturbations_models) from parsed TLE fields.
+/// Use it for orbits whose recovered period is below 225 minutes.
 ///
 /// # Usage
 /// Angles in the TLE are degrees; mean motion is rev/day. The recovered period
@@ -309,7 +310,8 @@ impl Drag {
     }
 }
 
-/// Propagate an initialized near-Earth SGP4 model to minutes from epoch.
+/// Propagate an initialized near-Earth [SGP4 model](https://en.wikipedia.org/wiki/Simplified_perturbations_models) to minutes from epoch.
+/// Use positive or negative minutes from the element set's epoch.
 ///
 /// # Usage
 /// `minutes` may be positive, negative or zero. Returns position in km and

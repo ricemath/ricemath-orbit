@@ -12,7 +12,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SKIP = {"rm_orbit_error_kind", "rm_orbit_error_kind_name", "rm_orbit_version"}
 INT_RANGE = {"uint32_t": (0, 4294967295), "int32_t": (-2147483648, 2147483647)}
-FIELD_RE = re.compile(r"\*\*(In plain words|Inputs|Result|It fails when|Method):\*\*")
+FIELD_RE = re.compile(r"\*\*(In plain words|Inputs|Result|It fails when|Method|More detail|How it fits):\*\*")
 
 
 def read_header() -> tuple[dict, dict]:
