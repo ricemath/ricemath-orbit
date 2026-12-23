@@ -5,3 +5,4 @@ I will record missing inputs or validation limits without inventing reference va
 The base contains both approved reports and only the TLE parser; Report 3 section 6 supplies the near-Earth equations. I will generate reference rows by extracting the published Appendix D/E data independently of the crate.
 - 2026-12-23T02:14:09Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-db78e41e03b94aee814a3fbc60bdf089.md, java/central.py, tests/sgp4.rs.
 - 2026-12-23T02:15:09Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-db78e41e03b94aee814a3fbc60bdf089.md, java/central.py, tests/sgp4.rs.
+Added the near-Earth equations with WGS-72/WGS-84 selection, immutable initialization, named errors, and a failing-first Rust test. The focused error test now passes; published-vector extraction and numerical replay are next.

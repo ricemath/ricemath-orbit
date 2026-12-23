@@ -1,0 +1,125 @@
+"""Extract published SGP4 verification data without calling the crate under test.
+
+Requires pdftotext (Poppler). Only mathematical verification inputs/results are
+extracted: Appendix D/E of AIAA 2006-6753 Rev 3 and section 13 of Report 3.
+No program listing is used. Regenerate with python3 tools/oracle/gen_sgp4.py.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import pathlib
+import platform
+import re
+import subprocess
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+def report(name: str) -> tuple[str, str]:
+    """Return the report text and digest, without executing any report code."""
+    path = ROOT / "docs" / "sources" / name
+    result = subprocess.run(
+        ["pdftotext", "-layout", str(path), "-"],
+        check=True, capture_output=True, text=True,
+    )
+    return result.stdout, hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def inputs(text: str) -> dict[int, list[str]]:
+    """Extract numeric elements from Appendix D (independent of Rust parsing)."""
+    section = text.split("Appendix D – Test Case Listing", 1)[1].split(
+        "Appendix E – Test Case Results Listing", 1,
+    )[0]
+    lines = section.splitlines()
+    elements = {}
+    bstar = ""
+    for line in lines:
+        if line.startswith("1 "):
+            match = re.search(r" ([+-]?\d{5})([+-]\d)\s+\d", line)
+            if match is None:
+                msg = f"Cannot extract Bstar: {line}"
+                raise ValueError(msg)
+            bstar = f"{int(match[1]) / 1e5}e{int(match[2])}"
+        if not line.startswith("2 "):
+            continue
+        fields = line.split()
+        sat = int(fields[1])
+        motion = re.match(r"\d+\.\d{8}", fields[7])
+        if motion is None:
+            msg = f"Cannot extract mean motion: {line}"
+            raise ValueError(msg)
+        elements[sat] = [*fields[2:7], motion[0], bstar]
+    return elements
+
+
+def results(text: str, elements: dict[int, list[str]]) -> list[str]:
+    """Extract near-Earth output rows, retaining the published decimal strings."""
+    section = text.split("Appendix E – Test Case Results Listing", 1)[1].split(
+        "Appendix F", 1,
+    )[0]
+    sat = None
+    rows = []
+    for line in section.splitlines():
+        header = re.fullmatch(r"\s*(\d+) xx\s*", line)
+        if header:
+            sat = int(header[1])
+            continue
+        fields = line.split()
+        if sat not in elements or len(fields) < 7:
+            continue
+        if float(elements[sat][5]) <= 1440 / 225:
+            continue
+        if not all(re.fullmatch(r"[+-]?\d+\.\d+", f) for f in fields[:7]):
+            continue
+        # The paper prints position to 1e-8 km and velocity to 1e-9 km/s.
+        # Half the last printed place plus 1e-9 km / 1e-12 km/s rounding slack.
+        for function in ("sgp4_init", "sgp4_propagate"):
+            rows.append("\t".join([function, "aiaa", str(sat), *elements[sat],
+                                   *fields[:7], "6e-9", "5.01e-10"]))
+    return rows
+
+
+def legacy(text: str, elements: dict[int, list[str]]) -> list[str]:
+    """Extract the low precision original Report 3 SGP4 test, section 13."""
+    section = text.split("SGP4 TSINCE", 1)[1].split("SDP4 TSINCE", 1)[0]
+    position = []
+    velocity = []
+    for line in section.splitlines():
+        fields = line.split()
+        if len(fields) == 4 and all(re.fullmatch(r"[+-]?\d+\.(?:\d+)?", f) for f in fields):
+            position.append(fields)
+        if len(fields) == 3 and all(re.fullmatch(r"[+-]?\d+\.\d+", f) for f in fields):
+            velocity.append(fields)
+    if len(position) != 5 or len(velocity) != 5:
+        msg = "Report 3 must contain five SGP4 vectors"
+        raise ValueError(msg)
+    # Section 13 specifies only 5-6 significant digits after a day; its error
+    # expression also accounts for epoch mean-motion conversion precision.
+    return ["\t".join(["sgp4_propagate", "str3", "88888", *elements[88888],
+                       *p, *v, "0.1", "0.0001"])
+            for p, v in zip(position, velocity, strict=True)]
+
+
+def main() -> None:
+    """Write the independent published-vector replay table."""
+    aiaa, digest_aiaa = report("aiaa-2006-6753-rev3.pdf")
+    str3, digest_str3 = report("spacetrack-report-3.pdf")
+    elements = inputs(aiaa)
+    rows = results(aiaa, elements) + legacy(str3, elements)
+    header = [
+        "# generator: tools/oracle/gen_sgp4.py version 1; Python " + platform.python_version(),
+        "# Published decimal data; no numerical oracle package or crate execution; precision as printed.",
+        "# AIAA sha256 " + digest_aiaa,
+        "# STR3 sha256 " + digest_str3,
+        "# AIAA: half printed last place plus arithmetic slack; STR3: section 13 five-digit accuracy.",
+        "# function source sat inclination node eccentricity_digits arg mean motion bstar minutes rx ry rz vx vy vz rtol_km vtol_km_s",
+    ]
+    (ROOT / "tests" / "data" / "sgp4.tsv").write_text(
+        "\n".join([*header, *rows]) + "\n", encoding="utf-8",
+    )
+    print(f"SGP4: extracted {len(rows)} published rows")
+
+
+if __name__ == "__main__":
+    main()
