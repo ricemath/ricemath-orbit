@@ -389,7 +389,7 @@ internal static class Sgp4Check
 
     internal static void Run()
     {
-        Check.That(Orbit.TleChecksum(Line1) == 7, "checksum 1");
+        Check.That(Orbit.TleChecksum(Line1) == 7, "checksum 1 " + Orbit.TleChecksum(Line1));
         Check.That(Orbit.TleChecksum(Line2) == 7, "checksum 2");
         Tle tle = Orbit.ParseTle(Line1, Line2);
         Check.That(tle.Satnum == 25544, "satnum");
