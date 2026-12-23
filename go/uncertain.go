@@ -6,7 +6,6 @@ package orbit
 // Plain calls do not use this file.
 
 import (
-	"errors"
 	"fmt"
 	"math"
 )
@@ -101,9 +100,9 @@ type Range[T Float] struct {
 // branch-deciding quantity from the seam, StdDev its propagated deviation and
 // Step the size of the output step across the seam. Side is the nominal side, -1 or +1.
 type Seam[T Float] struct {
-	Name                 string
+	Name                   string
 	Distance, StdDev, Step T
-	Side                 int
+	Side                   int
 }
 
 // Output is one output of a propagate call. Gradient returns the gradient for
@@ -310,5 +309,3 @@ func propagateOne[T Float](o Output[T], stdDev []T, correlation [][]T, warn *War
 	}
 	return Propagated[T]{Output: Uncertain[T]{Value: o.Plain, StdDev: u, Warning: warn}, Gradient: best}, nil
 }
-
-var _ = errors.New
