@@ -1,5 +1,5 @@
 import { OrbitError, STATUS } from "../../wasm/js/orbit.js";
-import type { Vector, Classical, Equinoctial, Delaunay, State } from "../../wasm/js/orbit.js";
+import type { Vector, Classical, Equinoctial, Delaunay, State, Sgp4Model } from "../../wasm/js/orbit.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -561,4 +561,40 @@ export type TleRange = (string | number)[][];
  * @returns One row: satnum, classification, designator, epoch_year, epoch_day, ndot, nddot, bstar, ephemeris_type, element_number, inclination, raan, eccentricity, arg_perigee, mean_anomaly, mean_motion, rev_number. */
 export function parse_tle(line1: string, line2: string): TleRange {
   return call(() => [Object.values(engine().f64.parseTle(line1, line2))]);
+}
+
+const models = new Map<string, number>();
+const handles = new Map<number, Sgp4Model>();
+
+/** Prepare an SGP4 model from two TLE lines and give its handle.
+ * The same lines and gravity give the same handle, so a recalculation does not make a new model.
+ * @customfunction SGP4_INIT
+ * @param line1 First line, 69 ASCII characters with a valid check digit.
+ * @param line2 Second line, 69 ASCII characters with a valid check digit.
+ * @param gravity 0 for WGS-72 (the default for published TLEs) or 1 for WGS-84.
+ * @returns The model handle, a whole number, for SGP4_PROPAGATE. */
+export function sgp4_init(line1: string, line2: string, gravity: number): number {
+  return call(() => {
+    const key = [gravity, line1, line2].join("\n");
+    const known = models.get(key);
+    if (known !== undefined) return known;
+    const model = engine().f64.sgp4Init(line1, line2, gravity);
+    models.set(key, model.handle);
+    handles.set(model.handle, model);
+    return model.handle;
+  });
+}
+
+/** Position and velocity in TEME at a time from the TLE epoch.
+ * @customfunction SGP4_PROPAGATE
+ * @param model The handle from SGP4_INIT.
+ * @param minutes Finite time from the TLE epoch in minutes, of either sign.
+ * @returns One row: x, y, z in km, then vx, vy, vz in km/s. */
+export function sgp4_propagate(model: number, minutes: number): Range {
+  return call(() => {
+    const found = handles.get(model);
+    if (found === undefined) throw new Error("#VALUE!: unknown SGP4 model handle");
+    const state = engine().f64.sgp4Propagate(found, minutes);
+    return [[...state.r, ...state.v]];
+  });
 }
