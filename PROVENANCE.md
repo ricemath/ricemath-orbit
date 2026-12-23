@@ -68,3 +68,11 @@ Glover (2004) for the complete SGP4/SDP4 equations (read: direct). Appendices D
 and E, printed pp. 34 and 36 onward, contain the verification inputs and results
 (read: direct). Those references are available locally; the complete equation
 source is not. No new source licence or missing source text has been verified.
+
+Near-Earth propagator review: Report 3 section 6, printed pp. 10-15, was read
+for its equations only; no program listing was read or translated. Section 13,
+printed pp. 79 and 81, supplies the original verification and precision note.
+AIAA 2006-6753 Rev 3 sections IV.A/B/E, Tables 1-3 and Appendices D/E were read
+for safeguards, constants, verification inputs and TEME results. The independent
+extractor `tools/oracle/gen_sgp4.py` reads only the published inputs/results;
+it never calls Rust or another SGP4 implementation. No new outside source was used.

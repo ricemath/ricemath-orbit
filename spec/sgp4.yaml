@@ -1,0 +1,30 @@
+name: sgp4
+module: sgp4
+status: implemented
+row: ORBIT-SGP4-PROPAGATOR-RS
+functions: [sgp4_init, sgp4_propagate]
+signatures: |
+  pub fn sgp4_init(tle: &Tle, constants: GravityConstants) -> Result<Sgp4, Sgp4Error>
+  pub fn sgp4_propagate(model: &Sgp4, minutes: f64) -> Result<State<f64>, Sgp4Error>
+summary: "Near-Earth SGP4; immutable f64 model, TEME of date, km and km/s"
+fixture: ../data/sgp4.tsv sgp4_propagate
+formula: "Recover un-Kozai mean motion; secular gravity and drag; long-period J3 terms; generalized Kepler equation; short-period J2 terms; TEME orientation."
+range_note: "Recovered period strictly below 225 minutes. Deep-space/SDP4 is unsupported. Minutes from epoch, positive or negative. WGS-72 default or WGS-84. Named errors return no state. ndot and nddot are unused."
+citations:
+  - source: "Hoots and Roehrich, Spacetrack Report No. 3"
+    locator: "section 6, printed pp. 10-15 (equations); section 13, pp. 79 and 81 (verification and precision)"
+    read: direct
+  - source: "Vallado, Crawford, Hujsak and Kelso, AIAA 2006-6753 Rev 3"
+    locator: "sections IV.A/B/E; Table 1; Appendices D/E"
+    read: direct
+validation:
+  - route: O
+    what: "Independent extraction of all nine near-Earth published Appendix D/E cases by tools/oracle/gen_sgp4.py; one last printed place (1e-8 km, 1e-9 km/s), including decimal rounding and evaluation-order differences. This is printed resolution, not an asserted paper tolerance."
+    test: tests/sgp4.rs
+  - route: X
+    what: "Original Report 3 section 13 five-vector check; its stated 5-6 significant digit accuracy after one day uses conservative 0.1 km and 1e-4 km/s bounds. Published values only, no library under test called by generator."
+    test: tests/sgp4.rs
+  - route: P
+    what: "Named errors, strict recovered-period boundary, both gravity sets, limiting geometries, nonfinite inputs, decay and repeatable arbitrary time order."
+    test: tests/sgp4.rs
+types: [f64]

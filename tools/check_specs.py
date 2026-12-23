@@ -27,6 +27,7 @@ MODULES = [
     "maneuver",
     "j2",
     "tle",
+    "sgp4",
 ]
 KEYS = [
     "name",

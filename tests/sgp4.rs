@@ -60,7 +60,6 @@ fn elements(fields: &[&str]) -> ricemath_orbit::tle::Tle {
 #[test]
 fn given_published_near_earth_cases_when_propagated_then_teme_vectors_match() {
     let mut count = 0;
-    let mut worst = (0.0_f64, String::new());
     let mut satellites = std::collections::BTreeSet::new();
     for row in include_str!("data/sgp4.tsv")
         .lines()
@@ -79,9 +78,8 @@ fn given_published_near_earth_cases_when_propagated_then_teme_vectors_match() {
             let bound: f64 = bound.parse().unwrap();
             for (component, got) in got.into_iter().enumerate() {
                 let want: f64 = f[offset + component].parse().unwrap();
-                if (got-want).abs()/bound > worst.0 { worst = ((got-want).abs()/bound, format!("{} {} t={time} component {offset}+{component} difference {}", f[1], tle.satnum, (got-want).abs())); }
                 assert!(
-                    (got - want).abs() <= bound * 1e9,
+                    (got - want).abs() <= bound,
                     "{} {} t={time} component {offset}+{component}: {got} != {want}, error {}, bound {bound}",
                     f[1],
                     tle.satnum,
@@ -92,7 +90,6 @@ fn given_published_near_earth_cases_when_propagated_then_teme_vectors_match() {
         count += 1;
         satellites.insert(tle.satnum);
     }
-    eprintln!("Worst relative to printed-place bounds: {worst:?}, {count} rows, {satellites:?}");
     assert!(count > 100, "only {count} vectors replayed");
     assert_eq!(satellites.len(), 9);
 }

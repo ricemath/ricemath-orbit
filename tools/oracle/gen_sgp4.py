@@ -74,10 +74,11 @@ def results(text: str, elements: dict[int, list[str]]) -> list[str]:
         if not all(re.fullmatch(r"[+-]?\d+\.\d+", f) for f in fields[:7]):
             continue
         # The paper prints position to 1e-8 km and velocity to 1e-9 km/s.
-        # Half the last printed place plus 1e-9 km / 1e-12 km/s rounding slack.
+        # Use one unit of the last printed place to allow decimal rounding
+        # and different floating-point evaluation orders.
         for function in ("sgp4_init", "sgp4_propagate"):
             rows.append("\t".join([function, "aiaa", str(sat), *elements[sat],
-                                   *fields[:7], "6e-9", "5.01e-10"]))
+                                   *fields[:7], "1e-8", "1e-9"]))
     return rows
 
 
@@ -113,7 +114,7 @@ def main() -> None:
         "# Published decimal data; no numerical oracle package or crate execution; precision as printed.",
         "# AIAA sha256 " + digest_aiaa,
         "# STR3 sha256 " + digest_str3,
-        "# AIAA: half printed last place plus arithmetic slack; STR3: section 13 five-digit accuracy.",
+        "# AIAA: one printed last place, including rounding and evaluation order; STR3: section 13 five-digit accuracy.",
         "# function source sat inclination node eccentricity_digits arg mean motion bstar minutes rx ry rz vx vy vz rtol_km vtol_km_s",
     ]
     (ROOT / "tests" / "data" / "sgp4.tsv").write_text(
