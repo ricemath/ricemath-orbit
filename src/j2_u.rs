@@ -182,7 +182,7 @@ fn field<T: Float>(
     }
 }
 
-/// [`j2_rates`] for numbers with an uncertainty: one [`Measured`] for each input.
+/// [`j2_rates`] for numbers with an uncertainty. Use it with one [`Measured`] for each input.
 ///
 /// # Usage
 ///
