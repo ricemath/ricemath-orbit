@@ -67,12 +67,14 @@ func newSgp4Gravity(m GravityConstants) sgp4Gravity {
 	return sgp4Gravity{radius, j2, j3, j4, 60.0 / math.Sqrt(radius*radius*radius/mu)}
 }
 
-type sgp4Elements struct{ a, n, e, i, node, arg, mean, bstar float64 }
-type sgp4Rates struct{ mean, arg, node, nodeDrag float64 }
-type sgp4Drag struct {
-	c1, c4, c5, arg, mean, eta, d2, d3, d4, t3, t4, t5 float64
-	simple                                             bool
-}
+type (
+	sgp4Elements struct{ a, n, e, i, node, arg, mean, bstar float64 }
+	sgp4Rates    struct{ mean, arg, node, nodeDrag float64 }
+	sgp4Drag     struct {
+		c1, c4, c5, arg, mean, eta, d2, d3, d4, t3, t4, t5 float64
+		simple                                             bool
+	}
+)
 
 // Sgp4 is an initialized near-Earth model. It is immutable: calls may use any
 // time order. Make it with Sgp4Init.
@@ -120,8 +122,10 @@ func Sgp4Init(tle Tle, constants GravityConstants) (*Sgp4, error) {
 	if 2*math.Pi/n >= 225 {
 		return nil, sgp4Err(Sgp4DeepSpaceNotSupported)
 	}
-	el := sgp4Elements{a: math.Pow(g.xke/n, 2.0/3.0), n: n, e: e, i: i, node: tle.Raan * deg,
-		arg: tle.ArgPerigee * deg, mean: tle.MeanAnomaly * deg, bstar: tle.Bstar}
+	el := sgp4Elements{
+		a: math.Pow(g.xke/n, 2.0/3.0), n: n, e: e, i: i, node: tle.Raan * deg,
+		arg: tle.ArgPerigee * deg, mean: tle.MeanAnomaly * deg, bstar: tle.Bstar,
+	}
 	d := newSgp4Drag(el, g)
 	return &Sgp4{gravity: g, elements: el, drag: d, rates: newSgp4Rates(el, g, d.c1)}, nil
 }
@@ -175,11 +179,13 @@ func newSgp4Drag(el sgp4Elements, g sgp4Gravity) sgp4Drag {
 	d2 := 4 * el.a * xi * c1 * c1
 	d3 := 4.0 / 3.0 * el.a * xi * xi * (17*el.a + s) * c1 * c1 * c1
 	d4 := 2.0 / 3.0 * el.a * el.a * math.Pow(xi, 3) * (221*el.a + 31*s) * math.Pow(c1, 4)
-	d := sgp4Drag{c1: c1, c4: c4, c5: c5, eta: eta, d2: d2, d3: d3, d4: d4,
+	d := sgp4Drag{
+		c1: c1, c4: c4, c5: c5, eta: eta, d2: d2, d3: d3, d4: d4,
 		simple: perigee < 220, arg: el.bstar * c3 * math.Cos(el.arg),
 		t3: d2 + 2*c1*c1,
 		t4: (3*d3 + 12*c1*d2 + 10*c1*c1*c1) / 4,
-		t5: (3*d4 + 12*c1*d3 + 6*d2*d2 + 30*c1*c1*d2 + 15*math.Pow(c1, 4)) / 5}
+		t5: (3*d4 + 12*c1*d3 + 6*d2*d2 + 30*c1*c1*d2 + 15*math.Pow(c1, 4)) / 5,
+	}
 	if el.e > 1e-4 {
 		d.mean = -2.0 / 3.0 * q * math.Pow(xi, 4) * el.bstar / eccEta
 	}
