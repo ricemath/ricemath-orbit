@@ -135,6 +135,10 @@ pub fn classical_to_state_propagate<T: Float>(
 
 /// [`classical_to_state`] for numbers with an uncertainty. Use it to carry the uncertainty of the elements to the state.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`classical_to_state`].
+///
 /// # Errors
 ///
 /// As [`classical_to_state_propagate`].
@@ -150,6 +154,10 @@ pub fn classical_to_state_propagate<T: Float>(
 /// ).unwrap();
 /// assert!(s.r[0].unwrap().std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`classical_to_state`] is the plain call.
 pub fn classical_to_state_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
