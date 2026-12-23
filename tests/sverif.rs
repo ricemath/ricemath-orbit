@@ -358,9 +358,11 @@ fn anomaly_round_trip_elliptic() {
 fn audited_rust_source(path: &std::path::Path) -> bool {
     path.extension().is_some_and(|ext| ext == "rs")
         && path.file_name().is_some_and(|name| {
-            !["lambert_izzo.rs", "tle.rs", "sgp4.rs"]
+            // The uncertain forms have their own tests (tests/uncertain_*.rs).
+            !["lambert_izzo.rs", "tle.rs", "sgp4.rs", "uncertain.rs"]
                 .iter()
                 .any(|n| name == *n)
+                && !name.to_string_lossy().ends_with("_u.rs")
         })
 }
 
