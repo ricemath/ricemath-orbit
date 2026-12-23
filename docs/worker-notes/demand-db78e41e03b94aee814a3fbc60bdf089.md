@@ -30,3 +30,4 @@ Wheel smoke tests and all 267 pyo3-specific tests pass. The gate reached Perl; i
 The Perl path diagnostic was nonfatal: lint, formatting and initial prove tests pass. Continuing the unmodified gate through Perl packaging and the remaining language checks.
 Perl passes all 887 tests and the standalone distribution smoke test. R installs successfully and is replaying the existing suite. Awaiting final MATLAB/Excel/XLL/Ada checks.
 R passes. MATLAB style/lint/metrics pass, and Octave error replay reports zero differences for 13,441 rows; remaining Octave and Excel checks continue.
+Octave full replay passes all 13,441 rows with zero differences. Excel metadata, strict TypeScript, ESLint, Prettier and manifest checks pass; Node tests are in progress.
