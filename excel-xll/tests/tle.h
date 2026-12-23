@@ -30,11 +30,9 @@ static int tle_parse_row(TleTwo parse, char *const *f, unsigned *ok, unsigned *b
 }
 static int tle_row(TleOne sum, TleTwo parse, char *line, unsigned *ok, unsigned *bad, unsigned *sums) {
     char *f[18] = {0}; size_t n = 0;
+    char *newline = strpbrk(line, "\r\n"); if (newline != NULL) { *newline = '\0'; }
     for (char *p = line; n < 18; ++n) { f[n] = p; char *tab = strchr(p, '\t'); if (tab == NULL) { ++n; break; } *tab = '\0'; p = tab + 1; }
     if (n == 0 || n > 18) { return 0; }
-    size_t last = n - 1; size_t cut = strcspn(f[last], "\r\n");
-    if (cut >= strlen(f[last]) + 1) { return 0; }
-    char *end = f[last] + cut; *end = '\0';
     if (strcmp(f[0], "tle_checksum") == 0 && n == 4) {
         XCHAR buffer[256] = {0}; XLOPER12 text = tle_text(f[2], buffer); const XLOPER12 *got = sum(&text); ++*sums;
         return got != NULL && got->xltype == xltypeNum && got->val.num == strtod(f[3], NULL);
