@@ -197,9 +197,14 @@ my @tle_numbers = qw(epoch_day ndot nddot bstar inclination raan eccentricity ar
     mean_anomaly mean_motion);
 my @tle_integers = qw(satnum epoch_year ephemeris_type element_number rev_number);
 
+sub invalid_input {
+    my (@args) = @_;
+    return Math::RiceMath::Orbit::Error::InvalidInput->new(@args);
+}
+
 sub text_bytes {
     my ( $line, $name ) = @_;
-    croak Math::RiceMath::Orbit::Error::InvalidInput->new( message => "$name must be a string" )
+    croak invalid_input( message => "$name must be a string" )
         if !defined $line || ref $line;
     my $bytes = "$line";
     utf8::encode($bytes);
@@ -249,14 +254,14 @@ sub sgp4_init {
     my ( $tle, $gravity ) = @_;
     $gravity //= 'wgs72';
     my %codes = ( wgs72 => 0, wgs84 => 1 );
-    croak Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Expected a TLE hash' )
+    croak invalid_input( message => 'Expected a TLE hash' )
         if ref $tle ne 'HASH';
-    croak Math::RiceMath::Orbit::Error::InvalidInput->new(
+    croak invalid_input(
         message => 'gravity must be wgs72 or wgs84' )
         if ref $gravity || !exists $codes{$gravity};
     my @missing = grep { !defined $tle->{$_} } @tle_integers, @tle_numbers, 'classification',
         'designator';
-    croak Math::RiceMath::Orbit::Error::InvalidInput->new(
+    croak invalid_input(
         message => 'Incomplete TLE hash: ' . join q{,},
         @missing
     ) if @missing;

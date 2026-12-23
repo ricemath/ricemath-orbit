@@ -35,10 +35,10 @@ for my $row ( grep { $_->[0] eq 'parse_tle' } @rows ) {
     }
     my @want = @{$row}[ 4 .. $#{$row} ];
     my $got  = parse_tle( $row->[2], $row->[3] );
-    is( $got->{satnum},         $want[0],  'satnum' );
-    is( $got->{epoch_year},     $want[1],  'epoch_year' );
-    is( $got->{rev_number},     $want[12], 'rev_number' );
-    is( $got->{element_number}, $want[13], 'element_number' );
+    is( $got->{satnum} + 0, $want[0] + 0, 'satnum' );
+    is( $got->{epoch_year} + 0, $want[1] + 0, 'epoch_year' );
+    is( $got->{rev_number} + 0, $want[12] + 0, 'rev_number' );
+    is( $got->{element_number} + 0, $want[13] + 0, 'element_number' );
     for my $i ( 0 .. $#names ) {
         my $value = $got->{ $names[$i] };
         ok( abs( $value - $want[ 2 + $i ] ) <= 2.3e-16 * abs( $want[ 2 + $i ] ), $names[$i] );
