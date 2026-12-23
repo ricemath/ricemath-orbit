@@ -36,7 +36,7 @@ def inputs(text: str) -> dict[int, list[str]]:
     bstar = ""
     for line in lines:
         if line.startswith("1 "):
-            match = re.search(r" ([+-]?\d{5})([+-]\d)\s+\d", line)
+            match = re.search(r" ([+-]?\d{5})([+-]\d)(?=\s+\d(?:\s|$))", line)
             if match is None:
                 msg = f"Cannot extract Bstar: {line}"
                 raise ValueError(msg)

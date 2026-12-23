@@ -167,27 +167,27 @@ impl Drag {
         let xi = 1.0 / (el.a - s);
         let eta = el.a * el.e * xi;
         let eta2 = eta * eta;
-        let eeta = el.e * eta;
+        let ecc_eta = el.e * eta;
         let psi2 = libm::fabs(1.0 - eta2);
         let coef = q * libm::pow(xi, 4.0) / libm::pow(psi2, 3.5);
         let c = libm::cos(el.i);
         let theta2 = c * c;
         let beta2 = 1.0 - el.e * el.e;
-        let c2 = coef * el.n * (el.a * (1.0 + 1.5 * eta2 + eeta * (4.0 + eta2))
+        let c2 = coef * el.n * (el.a * (1.0 + 1.5 * eta2 + ecc_eta * (4.0 + eta2))
             + 0.375 * g.j2 * xi / psi2 * (3.0 * theta2 - 1.0) * (8.0 + 3.0 * eta2 * (8.0 + eta2)));
         let c1 = el.bstar * c2;
         let c3 = if el.e > 1.0e-4 { -2.0 * q * libm::pow(xi, 5.0) * g.j3 / g.j2 * el.n * libm::sin(el.i) / el.e } else { 0.0 };
         let c4 = 2.0 * el.n * coef * el.a * beta2 * (eta * (2.0 + 0.5 * eta2)
             + el.e * (0.5 + 2.0 * eta2) - g.j2 * xi / (el.a * psi2)
-            * (-3.0 * (3.0 * theta2 - 1.0) * (1.0 + 1.5 * eta2 - eeta * (2.0 + 0.5 * eta2))
-            + 0.75 * (1.0 - theta2) * (2.0 * eta2 - eeta * (1.0 + eta2)) * libm::cos(2.0 * el.arg)));
-        let c5 = 2.0 * coef * el.a * beta2 * (1.0 + 2.75 * (eta2 + eeta) + eeta * eta2);
+            * (-3.0 * (3.0 * theta2 - 1.0) * (1.0 + 1.5 * eta2 - ecc_eta * (2.0 + 0.5 * eta2))
+            + 0.75 * (1.0 - theta2) * (2.0 * eta2 - ecc_eta * (1.0 + eta2)) * libm::cos(2.0 * el.arg)));
+        let c5 = 2.0 * coef * el.a * beta2 * (1.0 + 2.75 * (eta2 + ecc_eta) + ecc_eta * eta2);
         let d2 = 4.0 * el.a * xi * c1 * c1;
         let d3 = 4.0 / 3.0 * el.a * xi * xi * (17.0 * el.a + s) * c1 * c1 * c1;
         let d4 = 2.0 / 3.0 * el.a * el.a * libm::pow(xi, 3.0) * (221.0 * el.a + 31.0 * s) * libm::pow(c1, 4.0);
         Self { c1, c4, c5, eta, d2, d3, d4, simple: perigee < 220.0,
             arg: el.bstar * c3 * libm::cos(el.arg),
-            mean: if el.e > 1.0e-4 { -2.0 / 3.0 * q * libm::pow(xi, 4.0) * el.bstar / eeta } else { 0.0 },
+            mean: if el.e > 1.0e-4 { -2.0 / 3.0 * q * libm::pow(xi, 4.0) * el.bstar / ecc_eta } else { 0.0 },
             t3: d2 + 2.0 * c1 * c1,
             t4: (3.0 * d3 + 12.0 * c1 * d2 + 10.0 * c1 * c1 * c1) / 4.0,
             t5: (3.0 * d4 + 12.0 * c1 * d3 + 6.0 * d2 * d2 + 30.0 * c1 * c1 * d2 + 15.0 * libm::pow(c1, 4.0)) / 5.0 }
@@ -263,19 +263,19 @@ impl Sgp4 {
         let beta = libm::sqrt(beta2);
         let cosu = el.a / r * (ce - ax + ay * esin / (1.0 + beta));
         let sinu = el.a / r * (se - ay - ax * esin / (1.0 + beta));
-        let sin2u = 2.0 * sinu * cosu;
-        let cos2u = 1.0 - 2.0 * sinu * sinu;
+        let sine_double = 2.0 * sinu * cosu;
+        let cosine_double = 1.0 - 2.0 * sinu * sinu;
         let k2p = 0.5 * g.j2 / p;
         let k2p2 = k2p / p;
         let radius = r * (1.0 - 1.5 * k2p2 * beta * (3.0 * c * c - 1.0))
-            + 0.5 * k2p * (1.0 - c * c) * cos2u;
+            + 0.5 * k2p * (1.0 - c * c) * cosine_double;
         if !radius.is_finite() || radius < 1.0 { return Err(Sgp4Error::DecayedSatellite); }
-        let uk = libm::atan2(sinu, cosu) - 0.25 * k2p2 * (7.0 * c * c - 1.0) * sin2u;
-        let node = el.node + 1.5 * k2p2 * c * sin2u;
-        let inclination = el.i + 1.5 * k2p2 * c * s * cos2u;
-        let radial = g.xke * libm::sqrt(el.a) * esin / r - k2p * el.n * (1.0 - c * c) * sin2u;
+        let uk = libm::atan2(sinu, cosu) - 0.25 * k2p2 * (7.0 * c * c - 1.0) * sine_double;
+        let node = el.node + 1.5 * k2p2 * c * sine_double;
+        let inclination = el.i + 1.5 * k2p2 * c * s * cosine_double;
+        let radial = g.xke * libm::sqrt(el.a) * esin / r - k2p * el.n * (1.0 - c * c) * sine_double;
         let transverse = g.xke * libm::sqrt(p) / r + k2p * el.n
-            * ((1.0 - c * c) * cos2u + 1.5 * (3.0 * c * c - 1.0));
+            * ((1.0 - c * c) * cosine_double + 1.5 * (3.0 * c * c - 1.0));
         let (direction, tangent) = orientation(uk, node, inclination);
         let result = State { r: direction.map(|x| x * radius * g.radius),
             v: core::array::from_fn(|index| {
