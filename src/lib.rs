@@ -45,6 +45,7 @@ mod anomaly_u;
 mod classical_u;
 mod conic_u;
 mod dual;
+mod equinoctial_u;
 mod error;
 mod float;
 mod j2_u;
