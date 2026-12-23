@@ -153,7 +153,7 @@ def main() -> int:
     parser.add_argument("--list", action="store_true")
     options = parser.parse_args()
     if options.list:
-        print("\n".join([*NAMES, "version"]))
+        print("\n".join([*NAMES, *(row[0] for row in HAND_WRITTEN), "version"]))
         return 0
     files = generate()
     present = {str(path.relative_to(DEST)) for path in DEST.rglob("*") if path.is_file()}
