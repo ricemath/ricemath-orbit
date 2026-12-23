@@ -10,7 +10,16 @@ The assembly `RiceMath.Orbit` calls the C library `ricemath_orbit_capi`, so the 
 
 ## Install
 
-Add `RiceMath.Orbit.dll` to your project, for example with a project reference to `csharp/src/RiceMath.Orbit.csproj`. It targets `net10.0` and needs no other package.
+Add the NuGet package. It targets `net10.0`, has no package dependency and holds the C library, so you install no C library:
+
+```
+dotnet add package RiceMath.Orbit
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The platform win-arm64 is not built (the C release workflow has no runner for it), so the package has no library for win-arm64. On that platform, build the C library yourself and set `RICEMATH_ORBIT_LIB`.
+
+You can also add a project reference to `csharp/src/RiceMath.Orbit.csproj`.
 The assembly needs the C library. It looks for the library in this order:
 
 1. The file named by the environment variable `RICEMATH_ORBIT_LIB`.

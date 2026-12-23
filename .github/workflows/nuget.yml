@@ -1,0 +1,147 @@
+name: NuGet package
+
+# A v* tag builds, tests and publishes. A manual start builds and tests only.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            file: libricemath_orbit_capi.so
+          - rid: linux-arm64
+            target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            file: libricemath_orbit_capi.so
+          - rid: osx-x64
+            target: x86_64-apple-darwin
+            os: macos-15-intel
+            file: libricemath_orbit_capi.dylib
+          - rid: osx-arm64
+            target: aarch64-apple-darwin
+            os: macos-15
+            file: libricemath_orbit_capi.dylib
+          - rid: win-x64
+            target: x86_64-pc-windows-msvc
+            os: windows-2025
+            file: ricemath_orbit_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - name: Build the C library
+        run: |
+          cargo fetch --locked --target "${{ matrix.target }}"
+          cargo build --offline --locked --release --target "${{ matrix.target }}" -p ricemath-orbit-capi
+      - name: Stage the library for its runtime folder
+        run: |
+          mkdir -p "stage/runtimes/${{ matrix.rid }}/native"
+          cp "target/${{ matrix.target }}/release/${{ matrix.file }}" "stage/runtimes/${{ matrix.rid }}/native/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.rid }}
+          path: stage
+          if-no-files-found: error
+
+  pack:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          path: stage
+          merge-multiple: true
+      - name: Pack the package from all platforms and check its metadata
+        env:
+          NATIVE_STAGE: ${{ github.workspace }}/stage
+        run: |
+          find stage -type f
+          bash csharp/pack.sh
+      - name: Check that the tag equals the version of Cargo.toml
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          test "${GITHUB_REF_NAME}" = "v${version}" || { echo "tag ${GITHUB_REF_NAME} is not v${version}" >&2; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nupkg
+          path: target/nuget/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: target/nuget
+      - name: Run the C# replay against the package only
+        run: |
+          unset RICEMATH_ORBIT_LIB
+          export NUGET_PACKAGES="$PWD/target/csharp/replay-packages"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          dotnet build csharp/replay/Replay.csproj --nologo -v quiet -p:PackageVersion="$version" --source "$PWD/target/nuget"
+          dotnet target/csharp/bin/Replay/Debug/net10.0/RiceMath.Orbit.Replay.dll
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: replay
+    runs-on: ubuntu-24.04
+    environment: nuget
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: target/nuget
+      - name: Publish when the secret is set and the version is new
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [[ -z "$NUGET_API_KEY" ]]; then
+            echo "The secret NUGET_API_KEY is not set in the environment nuget. Nothing was published." >&2
+            exit 1
+          fi
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          index=$(curl -fsS "https://api.nuget.org/v3-flatcontainer/ricemath.orbit/index.json" || true)
+          if printf '%s' "$index" | grep -q "\"$version\""; then
+            echo "RiceMath.Orbit $version is already on NuGet. Nothing to do."
+            exit 0
+          fi
+          dotnet nuget push "target/nuget/RiceMath.Orbit.$version.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
