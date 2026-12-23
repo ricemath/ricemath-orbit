@@ -2,5 +2,24 @@
   <PropertyGroup>
     <AssemblyName>RiceMath.Orbit</AssemblyName>
     <RootNamespace>RiceMath.Orbit</RootNamespace>
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value)</Version>
+    <PackageId>RiceMath.Orbit</PackageId>
+    <Authors>Kevin J. Rice</Authors>
+    <Description>Orbit mechanics for .NET: Kepler anomalies, element conversions, Lambert transfers and maneuvers. The package holds the C library for each platform, so nothing else is needed.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-orbit</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)../../target/nuget/</PackageOutputPath>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- NativeStage: a folder with runtimes/<rid>/native/<library> files, made by the gate or by nuget.yml. -->
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
 </Project>
