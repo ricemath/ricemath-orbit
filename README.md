@@ -126,6 +126,8 @@ The table is the index of the 28 functions that [the crate root](https://github.
 - [`combined_plane_change`](#combined_plane_change): returns Delta-v magnitude (`L/t`); inputs Speeds `v1`, `v2` (`L/t`), `angle` (rad). Changes speed and plane together.
 - [`universal_anomaly`](#universal_anomaly): returns `chi` (`sqrt(L)`); inputs `r0` (`L`), `rv0 = r·v` (`L^2/t`), `alpha` (`1/L`), `dt` (`t`), `mu` (`L^3/t^2`). `alpha = 2/r0 - v^2/mu`; all conics.
 - [`propagate`](#propagate): returns `State` (`L`, `L/t`); inputs `State` (`L`, `L/t`), `dt` (`t`), `mu` (`L^3/t^2`). Universal-variable f and g propagation; negative steps allowed.
+- [`sgp4_init`](#sgp4_init): prepares a near-Earth satellite model from a `Tle`; recovered period below 225 minutes; WGS-72 default or WGS-84.
+- [`sgp4_propagate`](#sgp4_propagate): returns TEME position (km) and velocity (km/s) at minutes from the TLE epoch. Deep-space SDP4 is unsupported.
 - [`stumpff_c2`](#stumpff_c2): returns `c2` (dimensionless); inputs `psi = alpha chi^2` (dimensionless). Series near zero; `c2(0) = 1/2`.
 - [`stumpff_c3`](#stumpff_c3): returns `c3` (dimensionless); inputs `psi = alpha chi^2` (dimensionless). Series near zero; `c3(0) = 1/6`.
 

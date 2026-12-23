@@ -61,6 +61,7 @@ pub mod vector;
 
 pub use error::Error;
 pub use float::Float;
+pub use sgp4::{GravityConstants, Sgp4, Sgp4Error};
 pub use types::{BiElliptic, Classical, Direction, Equinoctial, Hohmann, J2Rates, Lambert, State};
 
 // Root-level re-exports of the orbital functions.
@@ -80,7 +81,7 @@ pub use kepler::{
 pub use lambert::lambert;
 pub use maneuver::{bielliptic, combined_plane_change, hohmann, plane_change};
 pub use propagate::{propagate, universal_anomaly};
-pub use sgp4::{GravityConstants, Sgp4, Sgp4Error, sgp4_init, sgp4_propagate};
+pub use sgp4::{sgp4_init, sgp4_propagate};
 pub use stumpff::{stumpff_c2, stumpff_c3};
 
 /// The crate version, from `Cargo.toml`.
