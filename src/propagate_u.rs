@@ -317,10 +317,7 @@ pub fn propagate_j2_secular_propagate<T: Float>(
 /// # See also
 ///
 /// [`propagate_j2_secular`] is the plain call.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one Measured for each real input of the plain call, in its order"
-)]
+#[expect(clippy::too_many_arguments, reason = "one Measured for each real input, in order")]
 pub fn propagate_j2_secular_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
