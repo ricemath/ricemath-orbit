@@ -1,6 +1,7 @@
 # Release notes
 
 - Add native TLE checksum/parser ports for Go and Ada, with WebAssembly, JavaScript and Excel access; SGP4 propagation remains unavailable.
+- Add native `sgp4_init` and `sgp4_propagate` ports for Go and Ada (near-Earth only, periods below 225 minutes).
 
 ## Rust, not yet released
 

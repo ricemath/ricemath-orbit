@@ -150,7 +150,7 @@ Result type names are qualified by the package in the call.
 
 Use `Ops.Abs_Of`, `Ops.F_Max` and `Ops.F_Min` for absolute value, maximum and minimum.
 Use an Ada type conversion to change precision. The Rust names below have no Ada declaration.
-Not in this language: abs, max, min, to_f64, sgp4_init, sgp4_propagate
+Not in this language: abs, max, min, to_f64
 
 ### True_From_Eccentric
 
@@ -643,9 +643,9 @@ Use this library under either MIT or Apache-2.0, at your option.
 
 ## Two-line element text
 
-[Tle_Checksum](#tle_checksum) | [Parse_Tle](#parse_tle)
+[Tle_Checksum](#tle_checksum) | [Parse_Tle](#parse_tle) | [Sgp4_Init](#sgp4_init) | [Sgp4_Propagate](#sgp4_propagate)
 
-These functions read mean elements. SGP4 propagation to a TEME position and velocity is unavailable because the Rust core does not provide it.
+The first two functions read mean elements. The last two propagate a near-Earth satellite with SGP4 to a TEME position and velocity. Orbits with a period of 225 minutes or more are refused.
 
 ### Tle_Checksum
 
@@ -701,6 +701,56 @@ Use these line bodies and append the digit from `Tle_Checksum` to each:
 `Ricemath_Orbit.Tle.Parse_Tle (Line1, Line2)` returns satellite number `5` and epoch year `2000`. Read them as `Result.Value.Satnum` and `Result.Value.Epoch_Year` after checking `Result.Ok`.
 
 **Method:** A native translation of the Rust fixed-column parser.
+
+### Sgp4_Init
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Call:** `Ricemath_Orbit.Sgp4.Sgp4_Init (Tle, Constants)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `Tle` | Element_Set | file units | The parsed element set | Eccentricity 0 up to but not 1, mean motion above 0, inclination 0 to 180 degrees, all other numbers finite |
+| `Constants` | Gravity_Constants | none | `Wgs72` (default) or `Wgs84` | Use `Wgs72` for most published element sets |
+
+**Units:** Angles in degrees, mean motion in rev/day, bstar in inverse Earth radii.
+
+**Result:** An `Init_Result`. When `Ok` is true, `Value` is the model.
+
+**Errors:** `Ok` is false and `Err` names the kind: `Eccentricity_Out_Of_Range`, `Negative_Mean_Motion`, `Invalid_Input_Value` or `Deep_Space_Not_Supported` (period of 225 minutes or more).
+
+**Example:**
+
+With the element set of satellite 5 (`Parse_Tle` of the lines `1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753` and `2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667`), `Sgp4_Init (Tle)` returns `Ok = True`. The same set with mean motion `1.0` gives `Deep_Space_Not_Supported`.
+
+**Method:** Spacetrack Report No. 3 section 6 with the safeguards of AIAA 2006-6753 Rev 3. A native port of the Rust function.
+
+### Sgp4_Propagate
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Call:** `Ricemath_Orbit.Sgp4.Sgp4_Propagate (Model, Minutes)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `Model` | Model | none | The result of `Sgp4_Init` | None |
+| `Minutes` | Long_Float | minutes | Time from the epoch | Finite |
+
+**Units:** Position in km, velocity in km/s, TEME frame of date.
+
+**Result:** A `State_Result`. When `Ok` is true, `Value.R` is the position and `Value.V` is the velocity.
+
+**Errors:** `Ok` is false and `Err` is `Invalid_Input_Value` (time not finite), `Decayed_Satellite`, `Eccentricity_Out_Of_Range` or `No_Convergence_Kind`.
+
+**Example:**
+
+For the model of satellite 5, `Sgp4_Propagate (Model, 360.0)` returns `R = (-7154.031202, -3783.176825, -3536.194123)` km and `V = (4.741887, -4.151818, -2.093935)` km/s. This agrees with the published vector to 1e-8 km.
+
+**Method:** Secular and drag terms, a Kepler solve, then short-period terms. A native port of the Rust function.
 
 ## Technical notes
 
