@@ -580,8 +580,25 @@ fn call_sgp4(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Faul
         };
         let mut v = Vec::new();
         call_tle(58, rest, &mut v)?;
-        let [satnum, class, d @ .., year, day, ndot, nddot, bstar, eph, elnum, inc, raan, ecc, argp, ma, mm, rev] =
-            v.as_slice()
+        let [
+            satnum,
+            class,
+            d @ ..,
+            year,
+            day,
+            ndot,
+            nddot,
+            bstar,
+            eph,
+            elnum,
+            inc,
+            raan,
+            ecc,
+            argp,
+            ma,
+            mm,
+            rev,
+        ] = v.as_slice()
         else {
             return bad("expected a parsed TLE");
         };
