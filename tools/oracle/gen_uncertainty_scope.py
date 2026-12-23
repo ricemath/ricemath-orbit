@@ -12,7 +12,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import mpmath as mp
-from mpmath import mpf
+from mpmath.ctx_mp_python import mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -347,7 +347,8 @@ def seam_rows() -> list[str]:
     )
     # phase derivative at zero of circular*abs(gap)/(sqrt(1-gap)+1).
     slope = 1 / (6 * mp.pi)
-    rows.append(
+    rows.extend(
+        (
         seam_row(
             "P phasing burn",
             "r=mu=revs=1; phase=0",
@@ -355,13 +356,11 @@ def seam_rows() -> list[str]:
             lambda x: slope * x,
             mp.mpf(0),
         )
-    )
-    rows.append(
+        ,
         seam_row(
             "W signed angle", "unwrapped angle=pi", lambda x: x, lambda x: x - 2 * mp.pi, mp.pi
         )
-    )
-    rows.append(
+        ,
         seam_row(
             "W positive angle",
             "unwrapped angle=2pi",
@@ -370,48 +369,47 @@ def seam_rows() -> list[str]:
             2 * mp.pi,
         )
     )
+        )
     # Exact limiting values on either side of e=1 at a fixed nonzero conic mean.
     nu = 2 * mp.atan(2 * mp.sinh(mp.asinh(mp.mpf("0.75")) / 3))
-    rows.append(
+    rows.extend(
+        (
         f"| E fixed M | e=1, M=0.5: left / point / right | {number(mp.pi)} | "
         f"{number(nu)} / {number(mp.pi)} | point excursion {number(nu - mp.pi)} | "
         "+infinity | -infinity | 1e-6 | jump at point |"
-    )
+        ,
     # Undefined circular inverse: all nu have radius p at e=0.
-    rows.append(
         "| R circular inverse | p=r=2, e=0; vary r at fixed e=0 | error | 0 "
         "only at r=p | undefined | undefined | undefined | 1e-6 | singular "
         "domain |"
-    )
+        ,
     # Common root identities at the special solver branches.
-    rows.append(
         seam_row(
             "I elliptic root",
             "M=0, e=0.4",
             lambda x: x / mp.mpf("0.6"),
             lambda x: x / mp.mpf("0.6"),
             mp.mpf(0),
-        )
-    )
-    rows.append(
+            ,
+        ,
         seam_row("I hyperbolic root", "M=0, e=1.5", lambda x: 2 * x, lambda x: 2 * x, mp.mpf(0))
-    )
-    rows.append(
+        ,
         seam_row(
             "U universal root",
             "dt=0; r0=2, mu=1, rv0=0.1, alpha=0.4",
             lambda x: x / 2,
             lambda x: x / 2,
             mp.mpf(0),
-        )
-    )
-    rows.append(
+            ,
+        ,
         seam_row(
             "Q circular longitude",
             "f=g=0, longitude=1; vary longitude",
             lambda x: x,
             lambda x: x,
             mp.mpf(1),
+            ,
+        ,
         )
     )
     return rows + time_seams() + huge_angle_seams()
@@ -632,12 +630,6 @@ def c_inventory() -> list[str]:
 
 def main() -> None:
     """Generate the complete inventory and the computed seam appendix."""
-    with mp.workdps(50):
-        write_scope()
-
-
-def write_scope() -> None:
-    """Write the inventory at the caller-selected working precision."""
     text = [
         "# Uncertainty scope for orbit",
         "",
@@ -710,4 +702,5 @@ def write_scope() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
