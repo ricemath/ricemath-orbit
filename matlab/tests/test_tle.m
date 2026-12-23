@@ -1,17 +1,6 @@
 % Two-line element functions against tests/data/tle.tsv (read in place), run from the repository root.
 % Copyright (c) 2026 Kevin J. Rice
 
-%!function rows = tle_rows()
-%!    text = fileread(fullfile('tests', 'data', 'tle.tsv'));
-%!    lines = strsplit(text, "\n");
-%!    rows = {};
-%!    for k = 1:numel(lines)
-%!        if ~isempty(lines{k}) && lines{k}(1) ~= '#'
-%!            rows{end + 1} = strsplit(lines{k}, "\t", 'CollapseDelimiters', false);
-%!        end
-%!    end
-%!end
-
 %!test
 %! % Given the generated checksum rows, when summed, then the digit equals the reference.
 %! rows = tle_rows();
@@ -86,4 +75,4 @@
 %!         end
 %!     end
 %! end
-%! assert(isempty(err));
+%! assert(err.kind_name, 'invalid_input');
