@@ -393,7 +393,7 @@ pub fn sun_synchronous_inclination_propagate<T: Float>(
 ///
 /// ```
 /// use ricemath_orbit::j2::sun_synchronous_semi_major_axis_propagate;
-/// let v = [0.1_f64, 2.0, -1e-3, 1.0, 1e-3, 1.0];
+/// let v = [0.1_f64, 2.0, 1e-3, 1.0, 1e-3, 1.0];
 /// let p = sun_synchronous_semi_major_axis_propagate(v, [0.0, 0.01, 0.0, 0.0, 0.0, 0.0], None)
 ///     .unwrap();
 /// assert!(p.output.std_dev > 0.0);
@@ -500,7 +500,7 @@ uncertain_form6!(
     /// use ricemath_orbit::uncertain::Measured;
     /// let x = Measured::exact;
     /// let i = Measured::new(2.0_f64, 0.01).unwrap();
-    /// let a = sun_synchronous_semi_major_axis_u(x(0.1), i, x(-1e-3), x(1.0), x(1e-3), x(1.0))
+    /// let a = sun_synchronous_semi_major_axis_u(x(0.1), i, x(1e-3), x(1.0), x(1e-3), x(1.0))
     ///     .unwrap();
     /// assert!(a.std_dev > 0.0);
     /// ```

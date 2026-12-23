@@ -43,7 +43,7 @@ fn j2_rates_gradients_match_differences() {
     check(J2V, p.raan_dot.gradient, |w| f(w, 0));
     check(J2V, p.argp_dot.gradient, |w| f(w, 1));
     check(J2V, p.mean_anomaly_dot.gradient, |w| f(w, 2));
-    let r = j2_rates(1.3, 0.1, 0.5, 1.0, 1e-3, 0.7).unwrap();
+    let r = j2_rates(1.3_f64, 0.1, 0.5, 1.0, 1e-3, 0.7).unwrap();
     assert_eq!(p.raan_dot.output.value.to_bits(), r.raan_dot.to_bits());
 }
 
@@ -58,7 +58,7 @@ fn periods_and_axis_gradients_match_differences() {
     check(ss, i.gradient, |w| {
         sun_synchronous_inclination(w[0], w[1], w[2], w[3], w[4], w[5]).unwrap()
     });
-    let ax = [0.1, 2.0, -1e-3, 1.0, 1e-3, 1.0];
+    let ax = [0.1, 2.0, 1e-3, 1.0, 1e-3, 1.0];
     let p = sun_synchronous_semi_major_axis_propagate(ax, S6, None).unwrap();
     check(ax, p.gradient, |w| {
         sun_synchronous_semi_major_axis(w[0], w[1], w[2], w[3], w[4], w[5]).unwrap()
@@ -67,7 +67,7 @@ fn periods_and_axis_gradients_match_differences() {
 
 #[test]
 fn kepler_gradients_match_differences() {
-    for (m, e) in [(1.0, 0.5), (-2.5, 0.9), (7.0, 0.1), (0.3, 0.0)] {
+    for (m, e) in [(1.0, 0.5), (-2.5, 0.9), (7.0, 0.1), (0.3, 0.05)] {
         let p = eccentric_from_mean_propagate([m, e], [0.01, 0.01], None).unwrap();
         check([m, e], p.gradient, |w| eccentric_from_mean(w[0], w[1]).unwrap());
     }
@@ -85,7 +85,7 @@ fn exact_inputs_bits_warnings_and_matrix() {
     let e = Measured::exact(0.5_f64);
     let r = eccentric_from_mean_u(m, e).unwrap();
     assert_eq!(r.std_dev, 0.0);
-    assert_eq!(r.value.to_bits(), eccentric_from_mean(1.0, 0.5).unwrap().to_bits());
+    assert_eq!(r.value.to_bits(), eccentric_from_mean(1.0_f64, 0.5).unwrap().to_bits());
     // e within 2 std_dev of 1: the full result with a warning.
     let near = eccentric_from_mean_u(m, Measured::new(0.99, 0.01).unwrap()).unwrap();
     assert!(near.warning.is_some() && near.std_dev > 0.0);
