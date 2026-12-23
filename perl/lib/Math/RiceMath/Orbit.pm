@@ -156,6 +156,14 @@ my @functions = (
     ],
 );
 
+# Text and record functions are written by hand in the FFI loader.
+for my $name (qw(tle_checksum parse_tle sgp4_init)) {
+    push @EXPORT_OK, $name;
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the fixed public function table.
+    no strict 'refs';
+    *{$name} = \&{ 'Math::RiceMath::Orbit::FFI::' . $name };
+}
+
 for my $row (@functions) {
     my ( $name, $cname, @args ) = @{$row};
     my ( $layout, @fields ) = @{ $layouts{$name} // [] };
