@@ -211,7 +211,13 @@ pub fn hyperbolic_from_true_propagate<T: Float>(
     let edge = (-T::ONE / e).acos();
     let warning =
         warn_if(nu.abs() + T::TWO * snu >= edge, "true_anomaly").or_else(|| hyp_warning(e, se));
-    assemble(v, [k / q, v.sinh() / (q * q)], &std_dev, correlation, warning)
+    assemble(
+        v,
+        [k / q, v.sinh() / (q * q)],
+        &std_dev,
+        correlation,
+        warning,
+    )
 }
 
 /// [`mean_from_hyperbolic`] with a gradient and a standard deviation.
