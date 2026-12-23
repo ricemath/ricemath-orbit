@@ -1,0 +1,1 @@
+Plan: add _u/_propagate for part-3 functions in src/classical_u.rs, src/equinoctial_u.rs, src/propagate_u.rs (new, private mods re-exported via plain modules), commit per group. Reuse dual.rs D type. Order: simple classical, delaunay, equinoctial, propagate; then tests/uncertain_part3.rs.
