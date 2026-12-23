@@ -651,7 +651,7 @@ fn delaunay_inverse_core<T: Float>(
 /// ```
 /// use ricemath_orbit::classical::delaunay_to_classical_propagate;
 /// let v = [1.0_f64, 0.9, 0.5, 0.4, 0.2, 0.3, 1.0];
-/// let s = [0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+/// let s = [0.0, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0];
 /// let c = delaunay_to_classical_propagate(v, s, None).unwrap();
 /// assert!(c.p.unwrap().output.std_dev > 0.0);
 /// ```
