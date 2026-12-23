@@ -562,92 +562,110 @@ fn byte(v: f64) -> Result<u8, Fault> {
     u8::try_from(whole(v)?).or(bad("expected a byte"))
 }
 
+fn gravity_of(g: f64) -> Result<ricemath_orbit::GravityConstants, Fault> {
+    use ricemath_orbit::GravityConstants;
+    match whole(g) {
+        Ok(0) => Ok(GravityConstants::Wgs72),
+        Ok(1) => Ok(GravityConstants::Wgs84),
+        _ => Err(Fault::Sgp4(1 + 256 * 2, "must be 0 (WGS-72) or 1 (WGS-84)")),
+    }
+}
+
+fn tle_of(v: &[f64]) -> Result<ricemath_orbit::tle::Tle, Fault> {
+    let [
+        satnum,
+        class,
+        d @ ..,
+        year,
+        day,
+        ndot,
+        ddot,
+        bstar,
+        eph,
+        elnum,
+        inc,
+        raan,
+        ecc,
+        argp,
+        ma,
+        mm,
+        rev,
+    ] = v
+    else {
+        return bad("expected a parsed TLE");
+    };
+    let mut designator = [0_u8; 8];
+    for (dest, x) in designator.iter_mut().zip(d) {
+        *dest = byte(*x)?;
+    }
+    Ok(ricemath_orbit::tle::Tle {
+        satnum: whole(*satnum)?,
+        classification: byte(*class)?,
+        designator,
+        epoch_year: whole(*year)?,
+        epoch_day: *day,
+        ndot: *ndot,
+        nddot: *ddot,
+        bstar: *bstar,
+        ephemeris_type: byte(*eph)?,
+        element_number: whole(*elnum)?,
+        inclination: *inc,
+        raan: *raan,
+        eccentricity: *ecc,
+        arg_perigee: *argp,
+        mean_anomaly: *ma,
+        mean_motion: *mm,
+        rev_number: whole(*rev)?,
+    })
+}
+
+fn store_model(model: ricemath_orbit::Sgp4, out: &mut Vec<f64>) -> Result<(), Fault> {
+    MODELS.with(|cell| {
+        let mut models = cell.borrow_mut();
+        let slot = match models.iter().position(Option::is_none) {
+            Some(i) => i,
+            None if models.len() < MAX_MODELS => {
+                models.push(None);
+                models.len().saturating_sub(1)
+            }
+            None => return bad("too many SGP4 models; free one with sgp4_free"),
+        };
+        let Some(place) = models.get_mut(slot) else {
+            return bad("too many SGP4 models; free one with sgp4_free");
+        };
+        *place = Some(model);
+        out.push(f64::from(u32::try_from(slot).unwrap_or(0)));
+        Ok(())
+    })
+}
+
+fn handle_of(v: f64) -> Result<usize, Fault> {
+    usize::try_from(whole(v)?).or(bad("unknown SGP4 model"))
+}
+
+fn sgp4_init_call(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let [g, rest @ ..] = args else {
+        return bad("expected gravity and two text lines");
+    };
+    let gravity = gravity_of(*g)?;
+    let mut parsed = Vec::new();
+    call_tle(58, rest, &mut parsed)?;
+    let tle = tle_of(&parsed)?;
+    let model = ricemath_orbit::sgp4_init(&tle, gravity).map_err(|e| sgp4_fault(e, 0))?;
+    store_model(model, out)
+}
+
 // 59 sgp4_init(gravity, len1, line1 bytes, line2 bytes) -> [handle]
 // 60 sgp4_propagate(handle, minutes) -> r, v (TEME km, km/s)
 // 61 sgp4_free(handle) -> []
 fn call_sgp4(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    use ricemath_orbit::GravityConstants;
     if function == 59 {
-        let [g, rest @ ..] = args else {
-            return bad("expected gravity and two text lines");
-        };
-        let gravity = if *g == 0.0 {
-            GravityConstants::Wgs72
-        } else if *g == 1.0 {
-            GravityConstants::Wgs84
-        } else {
-            return Err(Fault::Sgp4(1 + 256 * 2, "must be 0 (WGS-72) or 1 (WGS-84)"));
-        };
-        let mut v = Vec::new();
-        call_tle(58, rest, &mut v)?;
-        let [
-            satnum,
-            class,
-            d @ ..,
-            year,
-            day,
-            ndot,
-            nddot,
-            bstar,
-            eph,
-            elnum,
-            inc,
-            raan,
-            ecc,
-            argp,
-            ma,
-            mm,
-            rev,
-        ] = v.as_slice()
-        else {
-            return bad("expected a parsed TLE");
-        };
-        let mut designator = [0_u8; 8];
-        for (dest, x) in designator.iter_mut().zip(d) {
-            *dest = byte(*x)?;
-        }
-        let tle = ricemath_orbit::tle::Tle {
-            satnum: whole(*satnum)?,
-            classification: byte(*class)?,
-            designator,
-            epoch_year: whole(*year)?,
-            epoch_day: *day,
-            ndot: *ndot,
-            nddot: *nddot,
-            bstar: *bstar,
-            ephemeris_type: byte(*eph)?,
-            element_number: whole(*elnum)?,
-            inclination: *inc,
-            raan: *raan,
-            eccentricity: *ecc,
-            arg_perigee: *argp,
-            mean_anomaly: *ma,
-            mean_motion: *mm,
-            rev_number: whole(*rev)?,
-        };
-        let model = ricemath_orbit::sgp4_init(&tle, gravity).map_err(|e| sgp4_fault(e, 0))?;
-        return MODELS.with(|m| {
-            let mut m = m.borrow_mut();
-            let slot = match m.iter().position(Option::is_none) {
-                Some(i) => i,
-                None if m.len() < MAX_MODELS => {
-                    m.push(None);
-                    m.len() - 1
-                }
-                None => return bad("too many SGP4 models; free one with sgp4_free"),
-            };
-            m[slot] = Some(model);
-            out.push(f64::from(u32::try_from(slot).unwrap_or(0)));
-            Ok(())
-        });
+        return sgp4_init_call(args, out);
     }
-    let handle = |v: f64| -> Result<usize, Fault> {
-        usize::try_from(whole(v)?).or(bad("unknown SGP4 model"))
-    };
     if function == 61 {
         let [h] = exact::<1>(args)?;
-        let h = handle(h)?;
-        return MODELS.with(|m| match m.borrow_mut().get_mut(h) {
+        let index = handle_of(h)?;
+        return MODELS.with(|cell| match cell.borrow_mut().get_mut(index) {
             Some(slot @ Some(_)) => {
                 *slot = None;
                 Ok(())
@@ -656,9 +674,9 @@ fn call_sgp4(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Faul
         });
     }
     let [h, minutes] = exact::<2>(args)?;
-    let h = handle(h)?;
-    let model = MODELS.with(|m| m.borrow().get(h).copied().flatten());
-    let Some(model) = model else {
+    let index = handle_of(h)?;
+    let found = MODELS.with(|cell| cell.borrow().get(index).copied().flatten());
+    let Some(model) = found else {
         return bad("unknown SGP4 model");
     };
     let s = ricemath_orbit::sgp4_propagate(&model, minutes).map_err(|e| sgp4_fault(e, 1))?;
