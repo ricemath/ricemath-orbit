@@ -75,7 +75,11 @@ fn given_call_map_when_images_unavailable_then_workflows_remain_in_text() {
         .unwrap();
     for workflow in [
         ["classical_to_state", "propagate", "state_to_classical"],
-        ["eccentric_from_mean", "true_from_eccentric", "radius_at_true"],
+        [
+            "eccentric_from_mean",
+            "true_from_eccentric",
+            "radius_at_true",
+        ],
         ["parse_tle", "sgp4_init", "sgp4_propagate"],
     ] {
         let mut previous = 0;
