@@ -21,10 +21,17 @@ fn rust_signatures(module: &str, source: &str) -> Rows {
     for (offset, _) in source.match_indices("\npub fn ") {
         let rest = source.get(offset + 1..).unwrap();
         let signature = rest.split('{').next().unwrap();
-        let name = signature.strip_prefix("pub fn ").unwrap()
-            .split(['<', '(']).next().unwrap();
-        insert(&mut rows, format!("rust:{module}::{name}"),
-            signature.split_whitespace().collect::<Vec<_>>().join(" "));
+        let name = signature
+            .strip_prefix("pub fn ")
+            .unwrap()
+            .split(['<', '('])
+            .next()
+            .unwrap();
+        insert(
+            &mut rows,
+            format!("rust:{module}::{name}"),
+            signature.split_whitespace().collect::<Vec<_>>().join(" "),
+        );
     }
     rows
 }
@@ -42,15 +49,34 @@ fn signatures(root: &Path) -> Rows {
     for line in source.split("macro_rules!").next().unwrap().lines() {
         if let Some(signature) = line.trim().strip_prefix("fn ") {
             let name = signature.split('(').next().unwrap();
-            insert(&mut rows, format!("rust:Float::{name}"),
-                format!("fn {}", signature.split_whitespace().collect::<Vec<_>>().join(" ")));
+            insert(
+                &mut rows,
+                format!("rust:Float::{name}"),
+                format!(
+                    "fn {}",
+                    signature.split_whitespace().collect::<Vec<_>>().join(" ")
+                ),
+            );
         }
     }
     let header = fs::read_to_string(root.join("capi/include/ricemath_orbit.h")).unwrap();
-    for line in header.lines().filter(|s| s.contains("rm_orbit_") && s.ends_with(");")) {
-        let name = line.split('(').next().unwrap().split_whitespace().last().unwrap()
+    for line in header
+        .lines()
+        .filter(|s| s.contains("rm_orbit_") && s.ends_with(");"))
+    {
+        let name = line
+            .split('(')
+            .next()
+            .unwrap()
+            .split_whitespace()
+            .last()
+            .unwrap()
             .trim_start_matches('*');
-        insert(&mut rows, format!("c:{name}"), line.split_whitespace().collect::<Vec<_>>().join(" "));
+        insert(
+            &mut rows,
+            format!("c:{name}"),
+            line.split_whitespace().collect::<Vec<_>>().join(" "),
+        );
     }
     rows
 }
@@ -60,20 +86,35 @@ trait PinValue {
 }
 
 impl PinValue for f64 {
-    fn pin_value(self) -> String { format!("{:016x}", self.to_bits()) }
+    fn pin_value(self) -> String {
+        format!("{:016x}", self.to_bits())
+    }
 }
 impl PinValue for f32 {
-    fn pin_value(self) -> String { format!("{:08x}", self.to_bits()) }
+    fn pin_value(self) -> String {
+        format!("{:08x}", self.to_bits())
+    }
 }
 impl PinValue for bool {
-    fn pin_value(self) -> String { self.to_string() }
+    fn pin_value(self) -> String {
+        self.to_string()
+    }
 }
 
-fn sample<T: Copy, R: PinValue>(rows: &mut Rows, name: &str, width: &str,
-    points: [T; 3], call: impl Fn(T) -> Result<R, ricemath_orbit::Error>) {
+fn sample<T: Copy, R: PinValue>(
+    rows: &mut Rows,
+    name: &str,
+    width: &str,
+    points: [T; 3],
+    call: impl Fn(T) -> Result<R, ricemath_orbit::Error>,
+) {
     for (point, x) in points.into_iter().enumerate() {
         let result = call(x).unwrap_or_else(|error| panic!("{name}:{width}:{point}: {error}"));
-        insert(rows, format!("bits:{name}:{width}:{point}"), result.pin_value());
+        insert(
+            rows,
+            format!("bits:{name}:{width}:{point}"),
+            result.pin_value(),
+        );
     }
 }
 
@@ -86,40 +127,195 @@ macro_rules! pin {
 
 fn results(rows: &mut Rows) {
     // Three distinct, exactly representable interior inputs in both precisions.
-    pin!(rows, "true_from_eccentric", x, ricemath_orbit::true_from_eccentric(x, 0.4));
-    pin!(rows, "eccentric_from_true", x, ricemath_orbit::eccentric_from_true(x, 0.4));
-    pin!(rows, "mean_from_eccentric", x, ricemath_orbit::mean_from_eccentric(x, 0.4));
-    pin!(rows, "true_from_hyperbolic", x, ricemath_orbit::true_from_hyperbolic(x, 1.5));
-    pin!(rows, "hyperbolic_from_true", x, ricemath_orbit::hyperbolic_from_true(x, 1.5));
-    pin!(rows, "mean_from_hyperbolic", x, ricemath_orbit::mean_from_hyperbolic(x, 1.5));
-    pin!(rows, "eccentric_from_mean", x, kepler::eccentric_from_mean(x, 0.4));
-    pin!(rows, "hyperbolic_from_mean", x, kepler::hyperbolic_from_mean(x, 1.5));
-    pin!(rows, "true_from_parabolic_mean", x, kepler::true_from_parabolic_mean(x));
-    pin!(rows, "parabolic_mean_from_true", x, kepler::parabolic_mean_from_true(x));
+    pin!(
+        rows,
+        "true_from_eccentric",
+        x,
+        ricemath_orbit::true_from_eccentric(x, 0.4)
+    );
+    pin!(
+        rows,
+        "eccentric_from_true",
+        x,
+        ricemath_orbit::eccentric_from_true(x, 0.4)
+    );
+    pin!(
+        rows,
+        "mean_from_eccentric",
+        x,
+        ricemath_orbit::mean_from_eccentric(x, 0.4)
+    );
+    pin!(
+        rows,
+        "true_from_hyperbolic",
+        x,
+        ricemath_orbit::true_from_hyperbolic(x, 1.5)
+    );
+    pin!(
+        rows,
+        "hyperbolic_from_true",
+        x,
+        ricemath_orbit::hyperbolic_from_true(x, 1.5)
+    );
+    pin!(
+        rows,
+        "mean_from_hyperbolic",
+        x,
+        ricemath_orbit::mean_from_hyperbolic(x, 1.5)
+    );
+    pin!(
+        rows,
+        "eccentric_from_mean",
+        x,
+        kepler::eccentric_from_mean(x, 0.4)
+    );
+    pin!(
+        rows,
+        "hyperbolic_from_mean",
+        x,
+        kepler::hyperbolic_from_mean(x, 1.5)
+    );
+    pin!(
+        rows,
+        "true_from_parabolic_mean",
+        x,
+        kepler::true_from_parabolic_mean(x)
+    );
+    pin!(
+        rows,
+        "parabolic_mean_from_true",
+        x,
+        kepler::parabolic_mean_from_true(x)
+    );
     pin!(rows, "true_from_mean", x, kepler::true_from_mean(x, 0.4));
-    pin!(rows, "time_of_flight", x, kepler::time_of_flight(2.0, 0.4, 0.1, x, 1.0));
-    pin!(rows, "true_at_time", x, kepler::true_at_time(2.0, 0.4, 0.1, x, 1.0));
+    pin!(
+        rows,
+        "time_of_flight",
+        x,
+        kepler::time_of_flight(2.0, 0.4, 0.1, x, 1.0)
+    );
+    pin!(
+        rows,
+        "true_at_time",
+        x,
+        kepler::true_at_time(2.0, 0.4, 0.1, x, 1.0)
+    );
     pin!(rows, "stumpff_c2", x, ricemath_orbit::stumpff_c2(x));
     pin!(rows, "stumpff_c3", x, ricemath_orbit::stumpff_c3(x));
-    pin!(rows, "universal_anomaly", x, propagate::universal_anomaly(2.0, 0.1, 0.4, x, 1.0));
-    pin!(rows, "flight_path_angle", x, classical::flight_path_angle(0.4, x));
-    pin!(rows, "radius_at_true", x, classical::radius_at_true(2.0, 0.4, x));
-    pin!(rows, "speed_at_true", x, classical::speed_at_true(2.0, 0.4, x, 1.0));
-    pin!(rows, "true_at_radius", x, classical::true_at_radius(2.0, 0.4, 1.5 + x));
-    pin!(rows, "mean_longitude_from_true", x, equinoctial::mean_longitude_from_true(0.3, 0.1, x));
-    pin!(rows, "eccentric_longitude_from_mean", x, equinoctial::eccentric_longitude_from_mean(0.3, 0.1, x));
-    pin!(rows, "true_longitude_from_mean", x, equinoctial::true_longitude_from_mean(0.3, 0.1, x));
+    pin!(
+        rows,
+        "universal_anomaly",
+        x,
+        propagate::universal_anomaly(2.0, 0.1, 0.4, x, 1.0)
+    );
+    pin!(
+        rows,
+        "flight_path_angle",
+        x,
+        classical::flight_path_angle(0.4, x)
+    );
+    pin!(
+        rows,
+        "radius_at_true",
+        x,
+        classical::radius_at_true(2.0, 0.4, x)
+    );
+    pin!(
+        rows,
+        "speed_at_true",
+        x,
+        classical::speed_at_true(2.0, 0.4, x, 1.0)
+    );
+    pin!(
+        rows,
+        "true_at_radius",
+        x,
+        classical::true_at_radius(2.0, 0.4, 1.5 + x)
+    );
+    pin!(
+        rows,
+        "mean_longitude_from_true",
+        x,
+        equinoctial::mean_longitude_from_true(0.3, 0.1, x)
+    );
+    pin!(
+        rows,
+        "eccentric_longitude_from_mean",
+        x,
+        equinoctial::eccentric_longitude_from_mean(0.3, 0.1, x)
+    );
+    pin!(
+        rows,
+        "true_longitude_from_mean",
+        x,
+        equinoctial::true_longitude_from_mean(0.3, 0.1, x)
+    );
     pin!(rows, "plane_change", x, maneuver::plane_change(2.0, x));
-    pin!(rows, "combined_plane_change", x, maneuver::combined_plane_change(2.0, 3.0, x));
-    pin!(rows, "departure_delta_v", x, maneuver::departure_delta_v(2.0, x, 1.0));
-    pin!(rows, "rendezvous_phase_angle", x, maneuver::rendezvous_phase_angle(2.0, 3.0 + x, 1.0));
-    pin!(rows, "sun_synchronous_inclination", x, j2::sun_synchronous_inclination(2.0, 0.1, 0.0001 * x, 1.0, 0.01, 1.0));
-    pin!(rows, "nodal_period", x, j2::nodal_period(2.0, 0.1, x, 1.0, 0.01, 1.0));
-    pin!(rows, "apsidal_period", x, j2::apsidal_period(2.0, 0.1, x, 1.0, 0.01, 1.0));
-    pin!(rows, "sun_synchronous_semi_major_axis", x, j2::sun_synchronous_semi_major_axis(0.1, 2.0, 0.0001 * x, 1.0, 0.01, 1.0));
-    pin!(rows, "dot", x, Ok::<_, ricemath_orbit::Error>(ricemath_orbit::vector::dot([x, 1.0, 2.0], [3.0, 2.0, 1.0])));
-    pin!(rows, "norm", x, Ok::<_, ricemath_orbit::Error>(ricemath_orbit::vector::norm([x, 1.0, 2.0])));
-    pin!(rows, "lambert_parabolic_time", x, ricemath_orbit::lambert::lambert_parabolic_time([1.0, 0.0, 0.0], [x, 1.0, 0.0], 1.0, ricemath_orbit::Direction::Prograde));
+    pin!(
+        rows,
+        "combined_plane_change",
+        x,
+        maneuver::combined_plane_change(2.0, 3.0, x)
+    );
+    pin!(
+        rows,
+        "departure_delta_v",
+        x,
+        maneuver::departure_delta_v(2.0, x, 1.0)
+    );
+    pin!(
+        rows,
+        "rendezvous_phase_angle",
+        x,
+        maneuver::rendezvous_phase_angle(2.0, 3.0 + x, 1.0)
+    );
+    pin!(
+        rows,
+        "sun_synchronous_inclination",
+        x,
+        j2::sun_synchronous_inclination(2.0, 0.1, 0.0001 * x, 1.0, 0.01, 1.0)
+    );
+    pin!(
+        rows,
+        "nodal_period",
+        x,
+        j2::nodal_period(2.0, 0.1, x, 1.0, 0.01, 1.0)
+    );
+    pin!(
+        rows,
+        "apsidal_period",
+        x,
+        j2::apsidal_period(2.0, 0.1, x, 1.0, 0.01, 1.0)
+    );
+    pin!(
+        rows,
+        "sun_synchronous_semi_major_axis",
+        x,
+        j2::sun_synchronous_semi_major_axis(0.1, 2.0, 0.0001 * x, 1.0, 0.01, 1.0)
+    );
+    pin!(
+        rows,
+        "dot",
+        x,
+        Ok::<_, ricemath_orbit::Error>(ricemath_orbit::vector::dot([x, 1.0, 2.0], [3.0, 2.0, 1.0]))
+    );
+    pin!(
+        rows,
+        "norm",
+        x,
+        Ok::<_, ricemath_orbit::Error>(ricemath_orbit::vector::norm([x, 1.0, 2.0]))
+    );
+    pin!(
+        rows,
+        "lambert_parabolic_time",
+        x,
+        ricemath_orbit::lambert::lambert_parabolic_time(
+            [1.0, 0.0, 0.0],
+            [x, 1.0, 0.0],
+            1.0,
+            ricemath_orbit::Direction::Prograde
+        )
+    );
     float_results(rows);
 }
 
@@ -171,8 +367,14 @@ fn main() -> std::io::Result<()> {
     use std::io::Write;
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
-    writeln!(out, "# Generated by python3 -I tools/oracle/gen_plain_api.py; do not edit.")?;
-    writeln!(out, "# Characterization only: libm-backed f32/f64, x = 0.25, 0.5, 0.75.")?;
+    writeln!(
+        out,
+        "# Generated by python3 -I tools/oracle/gen_plain_api.py; do not edit."
+    )?;
+    writeln!(
+        out,
+        "# Characterization only: libm-backed f32/f64, x = 0.25, 0.5, 0.75."
+    )?;
     for (key, value) in snapshot(root) {
         writeln!(out, "{key}\t{value}")?;
     }
@@ -185,14 +387,22 @@ mod tests {
 
     fn compare(pinned: &str, current: &Rows) -> Result<(), String> {
         let mut count = 0;
-        for line in pinned.lines().filter(|s| !s.starts_with('#') && !s.is_empty()) {
+        for line in pinned
+            .lines()
+            .filter(|s| !s.starts_with('#') && !s.is_empty())
+        {
             let (key, want) = line.split_once('\t').ok_or("invalid pin row")?;
             if current.get(key).map(String::as_str) != Some(want) {
-                return Err(format!("{key}: plain API changed or missing; expected {want}, got {:?}", current.get(key)));
+                return Err(format!(
+                    "{key}: plain API changed or missing; expected {want}, got {:?}",
+                    current.get(key)
+                ));
             }
             count += 1;
         }
-        if count == 0 { return Err("empty plain API snapshot".into()); }
+        if count == 0 {
+            return Err("empty plain API snapshot".into());
+        }
         Ok(())
     }
 
@@ -228,15 +438,29 @@ mod tests {
     fn given_scope_table_when_compared_then_every_public_function_is_classified() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let table = fs::read_to_string(root.join("docs/uncertainty-scope.md")).unwrap();
-        for key in signatures(root).keys().filter_map(|s| s.strip_prefix("rust:")) {
+        for key in signatures(root)
+            .keys()
+            .filter_map(|s| s.strip_prefix("rust:"))
+        {
             let marker = format!("| `{key}` |");
-            let row = table.lines().find(|s| s.starts_with(&marker))
+            let row = table
+                .lines()
+                .find(|s| s.starts_with(&marker))
                 .unwrap_or_else(|| panic!("missing scope row for {key}"));
             let fields: Vec<_> = row.split('|').map(str::trim).collect();
             let classification = fields.get(2).unwrap();
-            assert!(*classification == "in scope" || classification.starts_with("out: "), "{key}: missing scope or reason");
-            assert!(fields.get(3).is_some_and(|s| !s.is_empty()), "{key}: missing limits/reason");
-            assert!(fields.get(4).is_some_and(|s| !s.is_empty()), "{key}: missing seams/reason");
+            assert!(
+                *classification == "in scope" || classification.starts_with("out: "),
+                "{key}: missing scope or reason"
+            );
+            assert!(
+                fields.get(3).is_some_and(|s| !s.is_empty()),
+                "{key}: missing limits/reason"
+            );
+            assert!(
+                fields.get(4).is_some_and(|s| !s.is_empty()),
+                "{key}: missing seams/reason"
+            );
         }
     }
 }

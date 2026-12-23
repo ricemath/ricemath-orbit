@@ -7,17 +7,18 @@ writes tests/data/plain_api.txt. No oracle fixture or library source is changed.
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
 
-def main():
+def main() -> None:
     """Build the current library, emit its signatures/results and write the snapshot."""
     root = Path(__file__).resolve().parents[2]
     build = subprocess.check_output(
-        [
-            "nice",
+        args=[
+            shutil.which("nice") or "/usr/bin/nice",
             "-n",
             "10",
             "cargo",
@@ -44,7 +45,7 @@ def main():
     library = next(path for path in libraries if path.name.startswith("libricemath_orbit"))
     metadata = json.loads(
         subprocess.check_output(
-            ["cargo", "metadata", "--offline", "--locked", "--no-deps", "--format-version=1"],
+            args=[shutil.which("cargo") or "/usr/bin/cargo", "metadata", "--offline", "--locked", "--no-deps", "--format-version=1"],
             cwd=root,
             text=True,
         )
@@ -53,8 +54,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="plain-api-", dir=target) as work:
         binary = Path(work) / "snapshot"
         subprocess.run(
-            [
-                "nice",
+            args=[
+                shutil.which("nice") or "/usr/bin/nice",
                 "-n",
                 "10",
                 "rustc",
@@ -70,7 +71,7 @@ def main():
             env={**os.environ, "CARGO_MANIFEST_DIR": str(root)},
             check=True,
         )
-        data = subprocess.check_output([str(binary)], cwd=root)
+        data = subprocess.check_output(args=[str(binary)], cwd=root)
     destination = root / "tests/data/plain_api.txt"
     destination.parent.mkdir(exist_ok=True)
     destination.write_bytes(data)

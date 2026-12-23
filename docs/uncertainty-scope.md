@@ -26,7 +26,7 @@ phasing revolutions stay exact even when the real arguments are in scope.
 | `classical::true_at_radius` | in scope | p,r > 0; e >= 0; abs((p/r-1)/e) <= 1 when e > 0; e=0 requires r=p | R: e=0 circular convention; acos endpoints are domain edges | [src/classical.rs:529](../src/classical.rs#L529) |
 | `equinoctial::equinoctial_to_state` | in scope | finite fields; p,mu > 0; 1+f*cos(l)+g*sin(l)>0 | No internal branch; D: zero radial denominator | [src/equinoctial.rs:124](../src/equinoctial.rs#L124) |
 | `equinoctial::state_to_equinoctial` | out: array fields in State input | array fields in State input | not applicable | [src/equinoctial.rs:185](../src/equinoctial.rs#L185) |
-| `equinoctial::classical_to_equinoctial` | in scope | finite fields; p > 0; e >= 0; 0 <= i < pi (pi rejected); conic point valid | W: true longitude [0,2pi); D: retrograde i=pi singularity | [src/equinoctial.rs:270](../src/equinoctial.rs#L270) |
+| `equinoctial::classical_to_equinoctial` | in scope | finite fields; p > 0; e >= 0; 0 <= i <= f64 pi; finite converted fields | W: true longitude [0,2pi); D: retrograde i=pi singularity | [src/equinoctial.rs:270](../src/equinoctial.rs#L270) |
 | `equinoctial::equinoctial_to_classical` | in scope | finite fields; p > 0; finite hypot(f,g),hypot(h,k) | V: e=0 sets periapsis longitude=0; h=k=0 sets raan=0; W: angles wrap; no unique derivative at circular/equatorial origin | [src/equinoctial.rs:341](../src/equinoctial.rs#L341) |
 | `equinoctial::mean_longitude_from_true` | in scope | finite f,g,longitude; hypot(f,g) < 1 | Q: circular e=0 shortcut, W: [0,2pi) input/output wraps | [src/equinoctial.rs:390](../src/equinoctial.rs#L390) |
 | `equinoctial::eccentric_longitude_from_mean` | in scope | finite f,g,longitude; hypot(f,g) < 1 | Q: circular shortcut; W: [0,2pi) wraps; I: safeguarded Newton with 2-epsilon step and 100 iterations | [src/equinoctial.rs:422](../src/equinoctial.rs#L422) |
@@ -34,7 +34,7 @@ phasing revolutions stay exact even when the real arguments are in scope.
 | `j2::j2_rates` | in scope | a,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi; finite j2 | No internal branch; critical inclinations and j2=0 are smooth | [src/j2.rs:102](../src/j2.rs#L102) |
 | `j2::sun_synchronous_inclination` | in scope | a,mu,r_eq > 0; 0 <= e < 1; finite rate,j2; K != 0; abs(-rate/K) <= 1 | D: K=0, acos endpoints; no clamp | [src/j2.rs:161](../src/j2.rs#L161) |
 | `j2::nodal_period` | in scope | j2_rates limits; mean_anomaly_dot+argp_dot > 0 | D: rate=0 pole, nonpositive rate returns error | [src/j2.rs:218](../src/j2.rs#L218) |
-| `j2::apsidal_period` | in scope | j2_rates limits; mean_anomaly_dot > 0 | D: rate=0 pole, nonpositive rate returns error | [src/j2.rs:261](../src/j2.rs#L261) |
+| `j2::apsidal_period` | in scope | j2_rates limits; abs(argp_dot) > 0 | D: argp_dot=0 pole (including critical inclinations) and absolute-value regimes | [src/j2.rs:261](../src/j2.rs#L261) |
 | `j2::sun_synchronous_semi_major_axis` | in scope | 0 <= e < 1; 0 <= i <= f64 pi; mu,r_eq > 0; finite rate,j2; rate != 0; -j2*cos(i)/rate > 0 | D: rate=0 or base<=0; no clamp | [src/j2.rs:304](../src/j2.rs#L304) |
 | `kepler::eccentric_from_mean` | in scope | finite M; 0 <= e < 1; finite output | I: e=0, reduced M=0 and ±pi, turn reduction, cubic bracket and safeguarded Newton; inherits A | [src/kepler.rs:137](../src/kepler.rs#L137) |
 | `kepler::hyperbolic_from_mean` | in scope | finite M; e > 1; finite output | I: M=0, minimum of linear/cubic/asinh brackets and safeguarded Newton; inherits A | [src/kepler.rs:208](../src/kepler.rs#L208) |
@@ -131,12 +131,19 @@ failures are domain boundaries, not a numeric value on the rejected side.
 | P phasing burn | r=mu=revs=1; phase=0 | 0.0 | 0.0 | 0.0 | -0.0530516476972984 | 0.0530516476972984 | 1e-6 | corner |
 | W signed angle | unwrapped angle=pi | 3.14159265358979 | -3.14159265358979 | -6.28318530717959 | 1.0 | 1.0 | 1e-6 | jump |
 | W positive angle | unwrapped angle=2pi | 6.28318530717959 | 0.0 | -6.28318530717959 | 1.0 | 1.0 | 1e-6 | jump |
-| E fixed M | e=1, M=0.5: left / point / right | 3.14159265358979 | 0.872521478163151 / 3.14159265358979 | point excursion -2.26907117542664 | -infinity | +infinity | 1e-6 | jump at point |
+| E fixed M | e=1, M=0.5: left / point / right | 3.14159265358979 | 0.872521478163151 / 3.14159265358979 | point excursion -2.26907117542664 | +infinity | -infinity | 1e-6 | jump at point |
 | R circular inverse | p=r=2, e=0; vary r at fixed e=0 | error | 0 only at r=p | undefined | undefined | undefined | 1e-6 | singular domain |
 | I elliptic root | M=0, e=0.4 | 0.0 | 0.0 | 0.0 | 1.66666666666667 | 1.66666666666667 | 1e-6 | corner |
 | I hyperbolic root | M=0, e=1.5 | 0.0 | 0.0 | 0.0 | 2.0 | 2.0 | 1e-6 | corner |
 | U universal root | dt=0; r0=2, mu=1, rv0=0.1, alpha=0.4 | 0.0 | 0.0 | 0.0 | 0.5 | 0.5 | 1e-6 | corner |
 | Q circular longitude | f=g=0, longitude=1; vary longitude | 1.0 | 1.0 | 0.0 | 1.0 | 1.0 | 1e-6 | corner |
+| T eccentricity switch | e=0.984375; nu=1; p=mu=1 | 0.304561635914489 | 0.304561635914489 | -2.30157413036743e-264 | -0.274042457782496 | -0.274042457782496 | 1e-6 | corner |
+| T series ratio switch | nu=2.45945020140255; e=0.984375; p=mu=1 | 4.89444916825438 | 4.89444916825438 | 2.3217787907483e-120 | 17.9691170731822 | 17.9691170731822 | 1e-6 | corner |
+| T eccentricity switch | e=1.015625; nu=1; p=mu=1 | 0.296176878106305 | 0.296176878106305 | 4.697635369932e-265 | -0.262689791996617 | -0.262689791996617 | 1e-6 | corner |
+| T series ratio switch | nu=2.46436082596915; e=1.015625; p=mu=1 | 5.51803450624037 | 5.51803450624037 | 2.6063147397076e-120 | 23.0003271705093 | 23.0003271705093 | 1e-6 | corner |
+| T parabolic limit | e=1; nu=1; p=mu=1 | 0.300324914437173 | 0.300324914437173 | 0.0 | -0.268285314447202 | -0.268285314447202 | 1e-6 | corner |
+| H angle reduction | angle=2^23 (f32) | 2.5 | 2.69460822024969 | 0.194608220249695 | 1.0 | 1.0 | 1e-6 | jump |
+| H angle reduction | angle=2^52 (f64) | 2.5 | 2.07777121530127 | -0.42222878469873 | 1.0 | 1.0 | 1e-6 | jump |
 
 ## Inherited and parameterized seams
 
@@ -160,7 +167,7 @@ when their inherited truncation step is below the caller's 1% threshold.
 T uses a near-parabolic time series when 0<abs(1-e)<=1/64 and
 abs((1-e)/(1+e))*tan(nu/2)^2<=1/16. The series stops at unchanged sum or 100 terms.
 The series and conic expression are the same time integral in the infinite-sum limit;
-the finite truncation step, slopes and representative boundary values are below.
+the finite 100-term truncation step and representative slopes are in the T rows.
 
 W has step -2*pi for increasing angle across each wrap (repeat at every full turn).
 For a composed angular map both slopes multiply by its local derivative. For time
@@ -187,7 +194,9 @@ do not exist and the corner/jump rule does not apply. At acos endpoints the vali
 side slope diverges; at conic radius and period poles the value diverges too.
 
 H switches secular angle reduction at 1/epsilon: 2^23 for f32 and 2^52 for f64.
-The ideal reduction formulas agree modulo a full turn (step 0, slopes 1, corner).
+The H rows include represented tau and rounded multiply/subtract on the left;
+the right uses high-precision trigonometric reduction. Both slopes are 1 away
+from wraps, but the finite constant error makes a measurable step here.
 At these enormous angles finite-precision subtraction is no longer a small-angle
 uncertainty model; retain turns separately. Wraps remain W jumps.
 
