@@ -181,6 +181,8 @@ Index of the functions. Click a name to go to its section.
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, sgp4_init, sgp4_propagate
 
+**Why `sgp4_init` is not offered:** it returns an opaque SGP4 model (`rm_orbit_sgp4`, 64 machine words) that has no public fields and only `sgp4_propagate` can read. This language has no way to keep a model between calls, and `sgp4_propagate` is not offered here either, so an init-only call would give the user no result. Use Rust or the C API for SGP4. Both functions remain open for a later row that adds a model handle.
+
 ### `TRUE_FROM_ECCENTRIC`
 
 - **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
