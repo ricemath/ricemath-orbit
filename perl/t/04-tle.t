@@ -13,9 +13,12 @@ Math::RiceMath::Orbit->import(qw(tle_checksum parse_tle sgp4_init));
 # The reference file is read in place from tests/data/.
 my $path = "$Bin/../../tests/data/tle.tsv";
 open my $handle, '<', $path or croak "Cannot open $path: $!";
-my @rows = map { [ split /\t/xms, $_, -1 ] } grep { !/^\#/xms } map { chomp; $_ } <$handle>;
+my @lines = <$handle>;
+chomp @lines;
+my @rows = map { [ split /\t/xms, $_, -1 ] } grep { !/^\#/xms } @lines;
 close $handle or croak "Cannot close $path: $!";
-my @names = qw(epoch_day ndot nddot bstar eccentricity inclination raan arg_perigee mean_anomaly mean_motion);
+my @names
+    = qw(epoch_day ndot nddot bstar eccentricity inclination raan arg_perigee mean_anomaly mean_motion);
 
 # Given the reference lines, when summed, then each checksum equals the reference.
 for my $row ( grep { $_->[0] eq 'tle_checksum' } @rows ) {
@@ -45,9 +48,20 @@ for my $row ( grep { $_->[0] eq 'parse_tle' } @rows ) {
 
 # Given a near-Earth set, when started, then a model returns; bad input raises the error class.
 isa_ok( sgp4_init( $near_earth, 'wgs84' ), ['Math::RiceMath::Orbit::Sgp4'], 'model' );
-isa_ok( dies( sub { sgp4_init( { %{$near_earth}, eccentricity => 1.5 } ) } ),
-    ['Math::RiceMath::Orbit::Error::InvalidInput'], 'bad eccentricity' );
-isa_ok( dies( sub { sgp4_init( $near_earth, 'mars' ) } ),
-    ['Math::RiceMath::Orbit::Error::InvalidInput'], 'bad gravity' );
-isa_ok( dies( sub { parse_tle( '1 x', '2 y' ) } ), ['Math::RiceMath::Orbit::Error::InvalidInput'], 'short lines' );
+isa_ok(
+    dies( sub { sgp4_init( { %{$near_earth}, eccentricity => 1.5 } ) } ),
+    ['Math::RiceMath::Orbit::Error::InvalidInput'],
+    'bad eccentricity'
+);
+isa_ok(
+    dies( sub { sgp4_init( $near_earth, 'mars' ) } ),
+    ['Math::RiceMath::Orbit::Error::InvalidInput'],
+    'bad gravity'
+);
+isa_ok(
+    dies( sub { parse_tle( '1 x', '2 y' ) } ),
+    ['Math::RiceMath::Orbit::Error::InvalidInput'],
+    'short lines'
+);
 done_testing();
+1;

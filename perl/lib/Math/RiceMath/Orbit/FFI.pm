@@ -208,9 +208,11 @@ sub text_bytes {
 
 sub tle_checksum {
     my ($line) = @_;
-    my $bytes  = text_bytes( $line, 'line' );
-    my $call   = instance()->function(
-        rm_orbit_tle_checksum => [ 'string', 'uint64', 'uint8*', 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
+    my $bytes = text_bytes( $line, 'line' );
+    my $call
+        = instance()
+        ->function( rm_orbit_tle_checksum =>
+            [ 'string', 'uint64', 'uint8*', 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
             'sint32' );
     my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
     my $out    = 0;
@@ -221,9 +223,9 @@ sub tle_checksum {
 
 sub parse_tle {
     my ( $line1, $line2 ) = @_;
-    my $first  = text_bytes( $line1, 'line1' );
-    my $second = text_bytes( $line2, 'line2' );
-    my $call   = instance()->function(
+    my $line_one = text_bytes( $line1, 'line1' );
+    my $line_two = text_bytes( $line2, 'line2' );
+    my $call     = instance()->function(
         rm_orbit_parse_tle => [
             'string', 'uint64', 'string', 'uint64',
             'record(Math::RiceMath::Orbit::FFI::Tle)*',
@@ -232,11 +234,12 @@ sub parse_tle {
     );
     my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
     my $out    = Math::RiceMath::Orbit::FFI::Tle->new;
-    my $status = $call->call( $first, length $first, $second, length $second, $out, $detail );
+    my $status
+        = $call->call( $line_one, length $line_one, $line_two, length $line_two, $out, $detail );
     Math::RiceMath::Orbit::Error->throw($detail) if $status;
     my %tle = map { $_ => $out->$_() } @tle_integers, @tle_numbers;
     $tle{classification} = chr $out->classification;
-    my $designator = join q{}, map { chr } @{ $out->designator };
+    my $designator = join q{}, map {chr} @{ $out->designator };
     $designator =~ s/\s+\z//xms;
     $tle{designator} = $designator;
     return \%tle;
@@ -254,23 +257,25 @@ sub sgp4_init {
     my @missing = grep { !defined $tle->{$_} } @tle_integers, @tle_numbers, 'classification',
         'designator';
     croak Math::RiceMath::Orbit::Error::InvalidInput->new(
-        message => 'Incomplete TLE hash: ' . join q{,}, @missing )
-        if @missing;
-    my $record = Math::RiceMath::Orbit::FFI::Tle->new(
+        message => 'Incomplete TLE hash: ' . join q{,},
+        @missing
+    ) if @missing;
+    my $input = Math::RiceMath::Orbit::FFI::Tle->new(
         ( map { $_ => $tle->{$_} } @tle_integers, @tle_numbers ),
         classification => ord $tle->{classification},
         designator     => [ unpack 'C8', sprintf '%-8.8s', $tle->{designator} ],
     );
     my $call = instance()->function(
         rm_orbit_sgp4_init => [
-            'record(Math::RiceMath::Orbit::FFI::Tle)*', 'sint32',
+            'record(Math::RiceMath::Orbit::FFI::Tle)*',
+            'sint32',
             'record(Math::RiceMath::Orbit::FFI::Sgp4)*',
             'record(Math::RiceMath::Orbit::FFI::Detail)*'
         ] => 'sint32'
     );
     my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
     my $out    = Math::RiceMath::Orbit::FFI::Sgp4->new;
-    my $status = $call->call( $record, $codes{$gravity}, $out, $detail );
+    my $status = $call->call( $input, $codes{$gravity}, $out, $detail );
     Math::RiceMath::Orbit::Error->throw($detail) if $status;
     return bless { words => [ @{ $out->words } ] }, 'Math::RiceMath::Orbit::Sgp4';
 }
