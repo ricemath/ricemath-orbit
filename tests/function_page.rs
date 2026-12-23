@@ -148,6 +148,44 @@ fn given_public_rust_functions_when_read_then_openings_explain_use() {
     }
 }
 
+fn article_links(text: &str) -> BTreeSet<String> {
+    text.split("https://en.wikipedia.org/wiki/")
+        .skip(1)
+        .map(|part| {
+            let mut depth = 0;
+            let end = part
+                .find(|character| match character {
+                    '(' => {
+                        depth += 1;
+                        false
+                    }
+                    ')' if depth > 0 => {
+                        depth -= 1;
+                        false
+                    }
+                    ')' | ' ' | '\n' | '"' => true,
+                    _ => false,
+                })
+                .unwrap_or(part.len());
+            format!("https://en.wikipedia.org/wiki/{}", &part[..end])
+        })
+        .collect()
+}
+
+#[test]
+fn given_article_titles_with_parentheses_when_extracted_then_urls_stay_complete() {
+    let links = article_links("[Epoch](https://en.wikipedia.org/wiki/Epoch_(astronomy)).");
+    assert_eq!(
+        links,
+        BTreeSet::from(["https://en.wikipedia.org/wiki/Epoch_(astronomy)".to_owned()])
+    );
+    let links = article_links(
+        "[Orbit](https://en.wikipedia.org/wiki/Orbit#Types). [Orbit](https://en.wikipedia.org/wiki/Orbit#Types)",
+    );
+    assert_eq!(links.len(), 1);
+    assert!(links.contains("https://en.wikipedia.org/wiki/Orbit#Types"));
+}
+
 #[test]
 #[ignore = "requires HTTP access; run separately from the offline gate"]
 fn given_wikipedia_links_when_fetched_then_english_articles_resolve() {
@@ -160,14 +198,7 @@ fn given_wikipedia_links_when_fetched_then_english_articles_resolve() {
             text.push_str(&std::fs::read_to_string(path).unwrap());
         }
     }
-    let links: BTreeSet<_> = text
-        .split("https://en.wikipedia.org/wiki/")
-        .skip(1)
-        .map(|part| {
-            let end = part.find([')', ' ', '\n', '"']).unwrap_or(part.len());
-            format!("https://en.wikipedia.org/wiki/{}", &part[..end])
-        })
-        .collect();
+    let links = article_links(&text);
     assert!(!links.is_empty());
     let output = std::process::Command::new("node")
         .args([
