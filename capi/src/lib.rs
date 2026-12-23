@@ -199,7 +199,7 @@ pub extern "C" fn rm_orbit_error_kind_name(code: i32) -> *const c_char {
     .as_ptr()
 }
 
-/// Return a static NUL-terminated text of an uncertainty note: 0 none, kind 1 near_limit, kind 2 unavailable.
+/// Return a static NUL-terminated text of an uncertainty note: 0 none, kind 1 `near_limit`, kind 2 unavailable.
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_orbit_note_text(note: i32) -> *const c_char {
