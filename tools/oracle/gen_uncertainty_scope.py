@@ -10,14 +10,16 @@ from __future__ import annotations
 import operator
 import re
 import struct
-from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 import mpmath as mp
 
 if TYPE_CHECKING:
-    from mpmath.ctx_mp_python import _mpf as MPFloat
+    from collections.abc import Callable, Iterator
+
+# mpmath constructs its real-number class dynamically; it has no static type export.
+MPFloat: TypeAlias = Any
 
 ROOT = Path(__file__).resolve().parents[2]
 
