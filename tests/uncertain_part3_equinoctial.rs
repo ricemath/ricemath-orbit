@@ -48,7 +48,12 @@ fn longitudes_match_plain_and_differences() {
     let u = mean_longitude_from_true_u(m[0], m[1], m[2]).unwrap();
     assert!(u.std_dev > 0.0);
     let z = x.map(Measured::exact);
-    assert_eq!(eccentric_longitude_from_mean_u(z[0], z[1], z[2]).unwrap().std_dev, 0.0);
+    assert_eq!(
+        eccentric_longitude_from_mean_u(z[0], z[1], z[2])
+            .unwrap()
+            .std_dev,
+        0.0
+    );
     // The circular case has a smooth slope.
     let c = [0.0_f64, 0.0, 1.0];
     let p = true_longitude_from_mean_propagate(c, s, None).unwrap();
@@ -75,7 +80,14 @@ fn state_matches_plain_and_differences() {
     let s = [0.01; 7];
     let plain = |v: [f64; 7]| {
         equinoctial_to_state(
-            Equinoctial { p: v[0], f: v[1], g: v[2], h: v[3], k: v[4], l: v[5] },
+            Equinoctial {
+                p: v[0],
+                f: v[1],
+                g: v[2],
+                h: v[3],
+                k: v[4],
+                l: v[5],
+            },
             v[6],
         )
         .unwrap()
@@ -92,5 +104,8 @@ fn state_matches_plain_and_differences() {
     }
     let m = x.map(|v| Measured::new(v, 0.01).unwrap());
     let u = equinoctial_to_state_u(m[0], m[1], m[2], m[3], m[4], m[5], m[6]).unwrap();
-    assert_eq!(u.v[2].unwrap().std_dev.to_bits(), p.v[2].unwrap().output.std_dev.to_bits());
+    assert_eq!(
+        u.v[2].unwrap().std_dev.to_bits(),
+        p.v[2].unwrap().output.std_dev.to_bits()
+    );
 }

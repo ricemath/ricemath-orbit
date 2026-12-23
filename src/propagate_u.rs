@@ -72,8 +72,13 @@ fn universal_core<T: Float>(
         v: chi,
         g: f.g.map(|x| -x / fp),
     };
-    let warning = near("r0", r0, std_dev[0], Some(T::ZERO), None)
-        .or(near("mu", mu, std_dev[4], Some(T::ZERO), None));
+    let warning = near("r0", r0, std_dev[0], Some(T::ZERO), None).or(near(
+        "mu",
+        mu,
+        std_dev[4],
+        Some(T::ZERO),
+        None,
+    ));
     finish(chi, out.g, &std_dev, &names, correlation, mask, warning)
         .map_err(UncertainError::Unavailable)
 }
@@ -230,17 +235,40 @@ fn j2_core<T: Float>(
         .or(near("p", p, std_dev[0], Some(T::ZERO), None))
         .or(near("mu", mu, std_dev[7], Some(T::ZERO), None))
         .or(near("r_eq", r_eq, std_dev[9], Some(T::ZERO), None));
-    let plain_field = |x: T, d: D<T, 10>| {
-        finish(x, d.g, &std_dev, &J2_NAMES, correlation, mask, warning)
-    };
+    let plain_field =
+        |x: T, d: D<T, 10>| finish(x, d.g, &std_dev, &J2_NAMES, correlation, mask, warning);
     let positive = |x: T| x.min(T::TAU - x);
     Ok(ClassicalPropagated {
         p: plain_field(plain.p, dp),
         e: plain_field(plain.e, de),
         i: plain_field(plain.i, di),
-        raan: wrap_field(plain.raan, raan1, positive(plain.raan), &std_dev, correlation, mask, warning),
-        argp: wrap_field(plain.argp, argp1, positive(plain.argp), &std_dev, correlation, mask, warning),
-        nu: wrap_field(plain.nu, nu1, T::PI - plain.nu.abs(), &std_dev, correlation, mask, warning),
+        raan: wrap_field(
+            plain.raan,
+            raan1,
+            positive(plain.raan),
+            &std_dev,
+            correlation,
+            mask,
+            warning,
+        ),
+        argp: wrap_field(
+            plain.argp,
+            argp1,
+            positive(plain.argp),
+            &std_dev,
+            correlation,
+            mask,
+            warning,
+        ),
+        nu: wrap_field(
+            plain.nu,
+            nu1,
+            T::PI - plain.nu.abs(),
+            &std_dev,
+            correlation,
+            mask,
+            warning,
+        ),
     })
 }
 

@@ -1,6 +1,8 @@
 //! Tests of the `_u` and `_propagate` forms of part 3 (classical conic functions, Delaunay,
 //! equinoctial and propagate). A central difference of the plain function checks each gradient.
 
+use ricemath_orbit::Classical;
+use ricemath_orbit::classical::Delaunay;
 use ricemath_orbit::classical::{
     classical_to_delaunay, classical_to_delaunay_propagate, classical_to_delaunay_u,
     delaunay_to_classical, delaunay_to_classical_propagate, delaunay_to_classical_u,
@@ -8,8 +10,6 @@ use ricemath_orbit::classical::{
     radius_at_true_propagate, radius_at_true_u, speed_at_true, speed_at_true_propagate,
     speed_at_true_u, true_at_radius, true_at_radius_propagate, true_at_radius_u,
 };
-use ricemath_orbit::classical::Delaunay;
-use ricemath_orbit::Classical;
 use ricemath_orbit::uncertain::Measured;
 
 fn central<const N: usize>(f: &dyn Fn([f64; N]) -> f64, x: [f64; N], k: usize) -> f64 {
@@ -47,7 +47,12 @@ fn simple_conic_functions_match_plain_and_differences() {
     let p = radius_at_true_propagate(x3, [0.01, 0.0, 0.0], None).unwrap();
     assert_eq!(p.output.value.to_bits(), f(x3).to_bits());
     check_gradient(&f, x3, p.gradient);
-    let u = radius_at_true_u(Measured::new(1.2_f64, 0.01).unwrap(), Measured::exact(0.3), Measured::exact(0.4)).unwrap();
+    let u = radius_at_true_u(
+        Measured::new(1.2_f64, 0.01).unwrap(),
+        Measured::exact(0.3),
+        Measured::exact(0.4),
+    )
+    .unwrap();
     assert_eq!(u.std_dev.to_bits(), p.output.std_dev.to_bits());
 
     let x4 = [1.2_f64, 0.3, 0.4, 2.0];
@@ -70,19 +75,41 @@ fn simple_conic_functions_match_plain_and_differences() {
     assert_eq!(p.output.value.to_bits(), f(r3).to_bits());
     check_gradient(&f, r3, p.gradient);
     assert!(p.output.warning.is_none());
-    let u = true_at_radius_u(Measured::exact(1.0), Measured::exact(0.5), Measured::exact(1.2)).unwrap();
+    let u = true_at_radius_u(
+        Measured::exact(1.0),
+        Measured::exact(0.5),
+        Measured::exact(1.2),
+    )
+    .unwrap();
     assert_eq!(u.std_dev, 0.0);
 }
 
 #[test]
 fn conic_limits_warn_and_edges_are_unavailable() {
     // Near the asymptote 1 + e cos(nu) = 0.
-    let w = radius_at_true_u(Measured::exact(1.0), Measured::exact(2.0), Measured::new(2.0, 0.05).unwrap()).unwrap();
+    let w = radius_at_true_u(
+        Measured::exact(1.0),
+        Measured::exact(2.0),
+        Measured::new(2.0, 0.05).unwrap(),
+    )
+    .unwrap();
     assert_eq!(w.warning.map(|w| w.input), Some("nu"));
     // Edge of the reachable radii: the true anomaly is 0 at r = p / (1 + e).
-    let edge = true_at_radius_u(Measured::exact(1.0), Measured::exact(0.5), Measured::new(1.0 / 1.5, 0.01).unwrap());
-    assert!(matches!(edge, Err(ricemath_orbit::uncertain::UncertainError::Unavailable(_))));
-    let near = true_at_radius_u(Measured::exact(1.0), Measured::exact(0.5), Measured::new(0.67, 0.01).unwrap()).unwrap();
+    let edge = true_at_radius_u(
+        Measured::exact(1.0),
+        Measured::exact(0.5),
+        Measured::new(1.0 / 1.5, 0.01).unwrap(),
+    );
+    assert!(matches!(
+        edge,
+        Err(ricemath_orbit::uncertain::UncertainError::Unavailable(_))
+    ));
+    let near = true_at_radius_u(
+        Measured::exact(1.0),
+        Measured::exact(0.5),
+        Measured::new(0.67, 0.01).unwrap(),
+    )
+    .unwrap();
     assert_eq!(near.warning.map(|w| w.input), Some("r"));
     // A bad std_dev names the input.
     let bad = flight_path_angle_propagate([0.3, 0.4], [0.0, -1.0], None);
@@ -95,7 +122,14 @@ fn delaunay_forms_match_plain_and_differences() {
     let s = [0.01; 7];
     let plain = |v: [f64; 7]| {
         classical_to_delaunay(
-            Classical { p: v[0], e: v[1], i: v[2], raan: v[3], argp: v[4], nu: v[5] },
+            Classical {
+                p: v[0],
+                e: v[1],
+                i: v[2],
+                raan: v[3],
+                argp: v[4],
+                nu: v[5],
+            },
             v[6],
         )
         .unwrap()
@@ -121,7 +155,10 @@ fn delaunay_forms_match_plain_and_differences() {
     }
     let m = x.map(|v| Measured::new(v, 0.01).unwrap());
     let u = classical_to_delaunay_u(m[0], m[1], m[2], m[3], m[4], m[5], m[6]).unwrap();
-    assert_eq!(u.l.unwrap().std_dev.to_bits(), d.l.unwrap().output.std_dev.to_bits());
+    assert_eq!(
+        u.l.unwrap().std_dev.to_bits(),
+        d.l.unwrap().output.std_dev.to_bits()
+    );
     let z = x.map(Measured::exact);
     let u = classical_to_delaunay_u(z[0], z[1], z[2], z[3], z[4], z[5], z[6]).unwrap();
     assert_eq!(u.big_l.unwrap().std_dev, 0.0);
@@ -130,7 +167,14 @@ fn delaunay_forms_match_plain_and_differences() {
     let y = [1.4, 1.2, 0.5, 0.8, 0.3, 0.6, 1.0];
     let inv = |v: [f64; 7]| {
         delaunay_to_classical(
-            Delaunay { big_l: v[0], big_g: v[1], big_h: v[2], l: v[3], g: v[4], h: v[5] },
+            Delaunay {
+                big_l: v[0],
+                big_g: v[1],
+                big_h: v[2],
+                l: v[3],
+                g: v[4],
+                h: v[5],
+            },
             v[6],
         )
         .unwrap()
@@ -156,19 +200,49 @@ fn delaunay_forms_match_plain_and_differences() {
     }
     let m = y.map(|v| Measured::new(v, 0.01).unwrap());
     let u = delaunay_to_classical_u(m[0], m[1], m[2], m[3], m[4], m[5], m[6]).unwrap();
-    assert_eq!(u.nu.unwrap().std_dev.to_bits(), c.nu.unwrap().output.std_dev.to_bits());
+    assert_eq!(
+        u.nu.unwrap().std_dev.to_bits(),
+        c.nu.unwrap().output.std_dev.to_bits()
+    );
 }
 
 #[test]
 fn delaunay_circular_edge_is_unavailable_only_for_uncertain_inputs() {
     // G = L: e = 0, a square root at 0.
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-    let r = delaunay_to_classical_u(m(1.0, 0.01), m(1.0, 0.0), m(0.5, 0.0), m(0.1, 0.0), m(0.2, 0.0), m(0.3, 0.0), m(1.0, 0.0)).unwrap();
+    let r = delaunay_to_classical_u(
+        m(1.0, 0.01),
+        m(1.0, 0.0),
+        m(0.5, 0.0),
+        m(0.1, 0.0),
+        m(0.2, 0.0),
+        m(0.3, 0.0),
+        m(1.0, 0.0),
+    )
+    .unwrap();
     assert!(r.e.is_err());
     assert!(r.raan.is_ok());
-    let r = delaunay_to_classical_u(m(1.0, 0.0), m(1.0, 0.0), m(0.5, 0.0), m(0.1, 0.0), m(0.2, 0.0), m(0.3, 0.0), m(1.0, 0.0)).unwrap();
+    let r = delaunay_to_classical_u(
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(0.5, 0.0),
+        m(0.1, 0.0),
+        m(0.2, 0.0),
+        m(0.3, 0.0),
+        m(1.0, 0.0),
+    )
+    .unwrap();
     assert_eq!(r.e.unwrap().std_dev, 0.0);
     // Inside the range near the edge: normal result with the warning.
-    let r = delaunay_to_classical_u(m(1.0, 0.01), m(0.999, 0.0), m(0.5, 0.0), m(0.1, 0.0), m(0.2, 0.0), m(0.3, 0.0), m(1.0, 0.0)).unwrap();
+    let r = delaunay_to_classical_u(
+        m(1.0, 0.01),
+        m(0.999, 0.0),
+        m(0.5, 0.0),
+        m(0.1, 0.0),
+        m(0.2, 0.0),
+        m(0.3, 0.0),
+        m(1.0, 0.0),
+    )
+    .unwrap();
     assert!(r.e.unwrap().warning.is_some());
 }

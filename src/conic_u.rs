@@ -5,18 +5,18 @@
 //! rule through the formulas of the plain code; the anomaly conversions use the implicit
 //! derivative of the Kepler equation).
 
+use crate::classical::Delaunay;
 use crate::classical::{
-    classical_to_delaunay, delaunay_to_classical, flight_path_angle, radius_at_true,
-    speed_at_true, true_at_radius,
+    classical_to_delaunay, delaunay_to_classical, flight_path_angle, radius_at_true, speed_at_true,
+    true_at_radius,
 };
 use crate::dual::{D, PropField, finish};
 use crate::float::Float;
 use crate::kepler_u::{mean_slopes, true_slopes};
-use crate::classical::Delaunay;
 use crate::types::Classical;
 use crate::uncertain::{
-    Field, Measured, Propagated, Uncertain, UncertainError, Warning,
-    check_correlation, check_std_devs, near, std_dev_of, warn_if,
+    Field, Measured, Propagated, Uncertain, UncertainError, Warning, check_correlation,
+    check_std_devs, near, std_dev_of, warn_if,
 };
 
 fn prep<T: Float, const N: usize>(
@@ -183,9 +183,13 @@ pub fn flight_path_angle_propagate<T: Float>(
 /// # See also
 ///
 /// [`flight_path_angle`] is the plain call.
-pub fn flight_path_angle_u<T: Float>(e: Measured<T>, nu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn flight_path_angle_u<T: Float>(
+    e: Measured<T>,
+    nu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let m = [e, nu];
-    flight_path_angle_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true).map(|p| p.output)
+    flight_path_angle_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true)
+        .map(|p| p.output)
 }
 
 /// [`radius_at_true`] with a gradient and a standard deviation. Use it when you need the gradient too.
@@ -241,7 +245,11 @@ pub fn radius_at_true_propagate<T: Float>(
 /// # See also
 ///
 /// [`radius_at_true`] is the plain call.
-pub fn radius_at_true_u<T: Float>(p: Measured<T>, e: Measured<T>, nu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn radius_at_true_u<T: Float>(
+    p: Measured<T>,
+    e: Measured<T>,
+    nu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let m = [p, e, nu];
     radius_at_true_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true).map(|p| p.output)
 }
@@ -299,7 +307,12 @@ pub fn speed_at_true_propagate<T: Float>(
 /// # See also
 ///
 /// [`speed_at_true`] is the plain call.
-pub fn speed_at_true_u<T: Float>(p: Measured<T>, e: Measured<T>, nu: Measured<T>, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn speed_at_true_u<T: Float>(
+    p: Measured<T>,
+    e: Measured<T>,
+    nu: Measured<T>,
+    mu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let m = [p, e, nu, mu];
     speed_at_true_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true).map(|p| p.output)
 }
@@ -357,7 +370,11 @@ pub fn true_at_radius_propagate<T: Float>(
 /// # See also
 ///
 /// [`true_at_radius`] is the plain call.
-pub fn true_at_radius_u<T: Float>(p: Measured<T>, e: Measured<T>, r: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn true_at_radius_u<T: Float>(
+    p: Measured<T>,
+    e: Measured<T>,
+    r: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let m = [p, e, r];
     true_at_radius_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true).map(|p| p.output)
 }

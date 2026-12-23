@@ -192,7 +192,11 @@ pub fn mean_longitude_from_true_propagate<T: Float>(
 /// # See also
 ///
 /// [`mean_longitude_from_true`] is the plain call.
-pub fn mean_longitude_from_true_u<T: Float>(f: Measured<T>, g: Measured<T>, true_longitude: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn mean_longitude_from_true_u<T: Float>(
+    f: Measured<T>,
+    g: Measured<T>,
+    true_longitude: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let m = [f, g, true_longitude];
     mean_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true).map(|p| p.output)
 }
@@ -251,7 +255,11 @@ pub fn eccentric_longitude_from_mean_propagate<T: Float>(
 /// # See also
 ///
 /// [`eccentric_longitude_from_mean`] is the plain call.
-pub fn eccentric_longitude_from_mean_u<T: Float>(f: Measured<T>, g: Measured<T>, mean_longitude: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn eccentric_longitude_from_mean_u<T: Float>(
+    f: Measured<T>,
+    g: Measured<T>,
+    mean_longitude: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let m = [f, g, mean_longitude];
     eccentric_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true).map(|p| p.output)
 }
@@ -310,7 +318,11 @@ pub fn true_longitude_from_mean_propagate<T: Float>(
 /// # See also
 ///
 /// [`true_longitude_from_mean`] is the plain call.
-pub fn true_longitude_from_mean_u<T: Float>(f: Measured<T>, g: Measured<T>, mean_longitude: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn true_longitude_from_mean_u<T: Float>(
+    f: Measured<T>,
+    g: Measured<T>,
+    mean_longitude: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let m = [f, g, mean_longitude];
     true_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true).map(|p| p.output)
 }
@@ -343,8 +355,13 @@ fn state_core<T: Float>(
     let fhat = [one - dk * dk + dh * dh, two * dh * dk, -(two * dk)];
     let ghat = [two * dh * dk, one + dk * dk - dh * dh, two * dh];
     let sd_w = std_dev_of(&w.g, &std_dev, correlation);
-    let warning = warn_if(w.v - T::TWO * sd_w <= T::ZERO, "l")
-        .or(near("p", p, std_dev[0], Some(T::ZERO), None));
+    let warning = warn_if(w.v - T::TWO * sd_w <= T::ZERO, "l").or(near(
+        "p",
+        p,
+        std_dev[0],
+        Some(T::ZERO),
+        None,
+    ));
     let a = dp / w;
     let b = (dm / dp).sqrt();
     let out = |v: T, d: D<T, 7>| finish(v, d.g, &std_dev, &STATE_NAMES, correlation, mask, warning);

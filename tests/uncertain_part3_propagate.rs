@@ -39,18 +39,34 @@ fn universal_anomaly_uses_the_implicit_derivative() {
     let p = universal_anomaly_propagate([1.0_f64, 0.3, 1.0, 0.7, 1.0], [0.01; 5], None).unwrap();
     assert_eq!(u.std_dev.to_bits(), p.output.std_dev.to_bits());
     // dt = 0 is the plain early return; the slope is sqrt(mu) / r0.
-    let p = universal_anomaly_propagate([2.0_f64, 0.3, 1.0, 0.0, 4.0], [0.0, 0.0, 0.0, 0.1, 0.0], None).unwrap();
+    let p = universal_anomaly_propagate(
+        [2.0_f64, 0.3, 1.0, 0.0, 4.0],
+        [0.0, 0.0, 0.0, 0.1, 0.0],
+        None,
+    )
+    .unwrap();
     assert_eq!(p.output.value, 0.0);
     assert!((p.gradient[3] - 1.0).abs() < 1e-12);
     let exact = [1.0_f64, 0.3, 1.0, 0.7, 1.0].map(Measured::exact);
-    assert_eq!(universal_anomaly_u(exact[0], exact[1], exact[2], exact[3], exact[4]).unwrap().std_dev, 0.0);
-    let bad = universal_anomaly_propagate([1.0_f64, 0.3, 1.0, 0.7, 1.0], [0.0, 0.0, 0.0, -1.0, 0.0], None);
+    assert_eq!(
+        universal_anomaly_u(exact[0], exact[1], exact[2], exact[3], exact[4])
+            .unwrap()
+            .std_dev,
+        0.0
+    );
+    let bad = universal_anomaly_propagate(
+        [1.0_f64, 0.3, 1.0, 0.7, 1.0],
+        [0.0, 0.0, 0.0, -1.0, 0.0],
+        None,
+    );
     assert!(bad.unwrap_err().to_string().contains("dt"));
 }
 
 #[test]
 fn j2_secular_matches_plain_and_differences() {
-    let x = [1.2e7_f64, 0.1, 0.9, 0.5, 0.3, 0.4, 3600.0, 3.986e14, 1.08e-3, 6.378e6];
+    let x = [
+        1.2e7_f64, 0.1, 0.9, 0.5, 0.3, 0.4, 3600.0, 3.986e14, 1.08e-3, 6.378e6,
+    ];
     let mut s = [0.0; 10];
     s[0] = 1.0e3;
     s[1] = 1e-3;
@@ -58,7 +74,14 @@ fn j2_secular_matches_plain_and_differences() {
     s[6] = 1.0;
     let plain = |v: [f64; 10]| {
         propagate_j2_secular(
-            Classical { p: v[0], e: v[1], i: v[2], raan: v[3], argp: v[4], nu: v[5] },
+            Classical {
+                p: v[0],
+                e: v[1],
+                i: v[2],
+                raan: v[3],
+                argp: v[4],
+                nu: v[5],
+            },
             v[6],
             v[7],
             v[8],
@@ -87,7 +110,8 @@ fn j2_secular_matches_plain_and_differences() {
         check_gradient(&f, x, o.gradient, 1e-4);
     }
     let m = x.map(Measured::exact);
-    let u = propagate_j2_secular_u(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9]).unwrap();
+    let u =
+        propagate_j2_secular_u(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9]).unwrap();
     assert_eq!(u.nu.unwrap().std_dev, 0.0);
 }
 
@@ -96,19 +120,39 @@ fn j2_secular_wrap_is_a_jump_for_that_output_only() {
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
     // raan = 0.0 after a zero step sits on the wrap: only raan is unavailable.
     let r = propagate_j2_secular_u(
-        m(1.2e7, 0.0), m(0.1, 0.0), m(0.9, 0.0), m(0.001, 0.01), m(0.3, 0.0), m(0.4, 0.0),
-        m(0.0, 0.0), m(3.986e14, 0.0), m(1.08e-3, 0.0), m(6.378e6, 0.0),
+        m(1.2e7, 0.0),
+        m(0.1, 0.0),
+        m(0.9, 0.0),
+        m(0.001, 0.01),
+        m(0.3, 0.0),
+        m(0.4, 0.0),
+        m(0.0, 0.0),
+        m(3.986e14, 0.0),
+        m(1.08e-3, 0.0),
+        m(6.378e6, 0.0),
     )
     .unwrap();
     assert!(r.raan.is_err());
     assert!(r.argp.is_ok() && r.nu.is_ok());
     // e near 1: warning, not a failure.
     let r = propagate_j2_secular_u(
-        m(1.2e7, 0.0), m(0.99, 0.01), m(0.9, 0.0), m(0.5, 0.0), m(0.3, 0.0), m(0.4, 0.0),
-        m(3600.0, 0.0), m(3.986e14, 0.0), m(1.08e-3, 0.0), m(6.378e6, 0.0),
+        m(1.2e7, 0.0),
+        m(0.99, 0.01),
+        m(0.9, 0.0),
+        m(0.5, 0.0),
+        m(0.3, 0.0),
+        m(0.4, 0.0),
+        m(3600.0, 0.0),
+        m(3.986e14, 0.0),
+        m(1.08e-3, 0.0),
+        m(6.378e6, 0.0),
     )
     .unwrap();
     assert!(r.nu.unwrap().warning.is_some());
-    let bad = universal_anomaly_propagate([1.0_f64, 0.0, 1.0, 0.5, 1.0], [0.0, 0.0, 0.0, f64::NAN, 0.0], None);
+    let bad = universal_anomaly_propagate(
+        [1.0_f64, 0.0, 1.0, 0.5, 1.0],
+        [0.0, 0.0, 0.0, f64::NAN, 0.0],
+        None,
+    );
     assert!(matches!(bad, Err(UncertainError::BadStdDev { .. })));
 }
