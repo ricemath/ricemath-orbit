@@ -6,7 +6,7 @@ Go and Ada now provide native `tle_checksum` and `parse_tle` ports (using each
 language's naming conventions). WebAssembly/JavaScript calls the Rust functions;
 Excel provides `ORBIT.TLE_CHECKSUM` and `ORBIT.PARSE_TLE`, including text fields.
 All four replay `tests/data/tle.tsv` in place at the Rust test tolerance and check
-invalid inputs. These ports cover the parser only; the SGP4 propagator is Rust only (see below).
+invalid inputs. Go and Ada also have native `sgp4_init` and `sgp4_propagate` ports (`Sgp4Init`/`Sgp4Propagate`, `Sgp4_Init`/`Sgp4_Propagate`), replayed against `tests/data/sgp4.tsv` at the Rust bounds, with named errors. WebAssembly, Excel and the other languages do not have the propagator yet.
 The older status notes below describe earlier tasks, before the Rust parser existed.
 
 ## Update, task ORBIT-SGP4-RS (Rust only)
@@ -49,5 +49,9 @@ python3 tools/oracle/gen_sgp4.py --aiaa-text /tmp/orbit-aiaa.txt --str3-text /tm
 
 ## Languages with the TLE functions
 
-`parse_tle`, `tle_checksum` and `sgp4_init` are now in Python and Perl (as well as Rust, C, Go, Ada,
-WebAssembly, JavaScript and Excel where the pages say so). `sgp4_propagate` is not in Python or Perl yet.
+`parse_tle`, `tle_checksum` and `sgp4_init` are now in Python and Perl (as well as Rust, C, Go and Ada; the WebAssembly, JavaScript and Excel pages give the exceptions, see below).
+`sgp4_propagate` is not in Python or Perl yet.
+
+## Update, task ORBIT-LANG-REST-WASM-EXCEL
+
+`sgp4_init` is checked for WebAssembly/JavaScript and Excel. Neither offers it: the model is opaque, there is no handle to keep it between calls, and `sgp4_propagate` is not offered. The reason is on `docs/wasm.md`, `wasm/js/README.md` and `docs/excel.md`. Go and Ada were closed by earlier rows. Only the parser is in those four languages.
