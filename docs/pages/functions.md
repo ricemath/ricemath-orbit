@@ -8,12 +8,12 @@ A satellite moves along a curved path around a planet. This library works out wh
 
 **What you can do with it**
 
-- Predict where a satellite will be after a time step: [`propagate`](#propagate).
+- Predict where a satellite will be after a <abbr title="The time interval by which a state is advanced or moved back.">time step</abbr>: [`propagate`](#propagate).
 - Find the time a trip along an <abbr title="A path that a body follows around another body because of gravity.">orbit</abbr> takes: [`time_of_flight`](#time_of_flight).
 - Plan a path between two points in a set time: [`lambert`](#lambert).
-- Plan the engine burns that raise an orbit: [`hohmann`](#hohmann).
+- Plan the engine <abbr title="Short engine actions treated as instant changes in velocity.">burns</abbr> that raise an orbit: [`hohmann`](#hohmann).
 - Tilt an orbit to a new plane: [`plane_change`](#plane_change).
-- Predict an Earth satellite from a published element set: [`sgp4_init`](#sgp4_init) then [`sgp4_propagate`](#sgp4_propagate).
+- Predict an Earth satellite from a published <abbr title="Numbers that describe an orbit at a reference time.">element set</abbr>: [`sgp4_init`](#sgp4_init) then [`sgp4_propagate`](#sgp4_propagate).
 - Estimate the slow drift caused by a planet's bulge: [`propagate_j2_secular`](#propagate_j2_secular).
 
 **Who uses it**
@@ -37,7 +37,7 @@ Most calculations use gravity from one central body and ignore air resistance.
 
 **Worked example**
 
-Move a satellite from a circular orbit of radius 6678 km to one of radius 42164 km around Earth. Use `mu = 398600.4418` km^3/s^2 and call [`hohmann`](#hohmann) with `r1 = 6678.0`, `r2 = 42164.0` and `mu`.
+Move a satellite from a circular orbit of <abbr title="The distance from the centre of the central body.">radius</abbr> 6678 km to one of radius 42164 km around Earth. Use `mu = 398600.4418` km^3/s^2 and call [`hohmann`](#hohmann) with `r1 = 6678.0`, `r2 = 42164.0` and `mu`.
 
 The call returns `dv1` = 2.4257690283068585 km/s, `dv2` = 1.4668387152844524 km/s and `tof` = 18990.051838481286 s. The test `readme_example_hohmann` in `tests/doc_examples.rs` checks this result. The trip takes about 5.3 hours.
 
