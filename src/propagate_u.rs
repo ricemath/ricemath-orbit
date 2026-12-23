@@ -205,17 +205,21 @@ fn j2_core<T: Float>(
     let a = dp / ((one - de) * (one + de));
     let vars = [a, de, di, dm, dj2, dreq];
     let (gr, ga, gm) = rates_gradients(&[a_val, e, i, mu, j2, r_eq]);
-    let lin = |g: [T; 6]| {
-        let mut s = D::c(T::ZERO);
+    let rates = crate::j2::j2_rates(a_val, e, i, mu, j2, r_eq)?;
+    // A rate with its value and its gradient with respect to the ten inputs.
+    let lin = |g: [T; 6], rate: T| {
+        let mut s = D::c(rate);
         for (c, x) in g.iter().zip(vars.iter()) {
-            s = s + D::c(*c) * *x;
+            for (o, q) in s.g.iter_mut().zip(x.g.iter()) {
+                *o = *o + *c * *q;
+            }
         }
         s
     };
-    let raan1 = draan + lin(gr) * ddt;
-    let argp1 = dargp + lin(ga) * ddt;
+    let raan1 = draan + lin(gr, rates.raan_dot) * ddt;
+    let argp1 = dargp + lin(ga, rates.argp_dot) * ddt;
     let (_, gn, ge) = mean_slopes(nu, e)?;
-    let mean1 = D::c(gn) * dnu + D::c(ge) * de + lin(gm) * ddt;
+    let mean1 = D::c(gn) * dnu + D::c(ge) * de + lin(gm, rates.mean_anomaly_dot) * ddt;
     // The wrapped mean anomaly after the step, found from the plain true anomaly.
     let m1 = mean_slopes(plain.nu, e)?.0;
     let (gl, ge2) = true_slopes(m1, e)?;

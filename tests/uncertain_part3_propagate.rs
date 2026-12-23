@@ -109,6 +109,6 @@ fn j2_secular_wrap_is_a_jump_for_that_output_only() {
     )
     .unwrap();
     assert!(r.nu.unwrap().warning.is_some());
-    let bad = universal_anomaly_u(m(1.0, 0.0), m(0.0, 0.0), m(1.0, 0.0), m(0.5, f64::NAN), m(1.0, 0.0));
+    let bad = universal_anomaly_propagate([1.0_f64, 0.0, 1.0, 0.5, 1.0], [0.0, 0.0, 0.0, f64::NAN, 0.0], None);
     assert!(matches!(bad, Err(UncertainError::BadStdDev { .. })));
 }
