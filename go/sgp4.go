@@ -44,7 +44,6 @@ func (e *Sgp4Error) Is(target error) bool {
 	case Sgp4NoConvergence:
 		return target == ErrNoConvergence
 	case Sgp4DecayedSatellite:
-		return target == ErrNoValue
 	}
 	case Sgp4InvalidInput, Sgp4EccentricityOutOfRange, Sgp4NegativeMeanMotion, Sgp4DeepSpaceNotSupported:
 		return target == ErrInvalidInput
