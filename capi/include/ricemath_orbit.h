@@ -28,6 +28,8 @@ extern "C" {
 #define RM_ORBIT_DETAIL_INDEX 4u /* Validity bit for `index`. */
 #define RM_ORBIT_DETAIL_EXPECTED_VALUE 8u /* Validity bit for `expected_value`. */
 #define RM_ORBIT_DETAIL_FOUND_VALUE 16u /* Validity bit for `found_value`. */
+#define RM_ORBIT_GRAVITY_WGS72 0 /* WGS-72 gravity constants (the default of the published test cases). */
+#define RM_ORBIT_GRAVITY_WGS84 1 /* WGS-84 gravity constants. */
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_orbit_error_detail;
 typedef struct { double v[3]; } rm_orbit_vector;
 typedef struct { float v[3]; } rm_orbit_vector_f32;
@@ -35,6 +37,8 @@ typedef struct { double axis; double time; } rm_orbit_pair;
 typedef struct { float axis; float time; } rm_orbit_pair_f32;
 typedef struct { double big_l; double big_g; double big_h; double l; double g; double h; } rm_orbit_delaunay;
 typedef struct { float big_l; float big_g; float big_h; float l; float g; float h; } rm_orbit_delaunay_f32;
+typedef struct { uint32_t satnum; uint8_t classification; uint8_t designator[8]; uint32_t epoch_year; double epoch_day; double ndot; double nddot; double bstar; uint8_t ephemeris_type; uint32_t element_number; double inclination; double raan; double eccentricity; double arg_perigee; double mean_anomaly; double mean_motion; uint32_t rev_number; } rm_orbit_tle;
+typedef struct { uint64_t words[64]; } rm_orbit_sgp4;
 typedef struct { double r[3]; double v[3]; } rm_orbit_state;
 typedef struct { float r[3]; float v[3]; } rm_orbit_state_f32;
 typedef struct { double p; double e; double i; double raan; double argp; double nu; } rm_orbit_classical;
@@ -177,6 +181,11 @@ int32_t rm_orbit_lambert_min_energy(const double *r1, const double *r2, double m
 int32_t rm_orbit_lambert_min_energy_f32(const float *r1, const float *r2, float mu, int32_t direction, rm_orbit_pair_f32 *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_parabolic_time(const double *r1, const double *r2, double mu, int32_t direction, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_parabolic_time_f32(const float *r1, const float *r2, float mu, int32_t direction, float *out, rm_orbit_error_detail *detail);
+/* sgp4 (km, km/s, minutes; TLE angles degrees): L, t, velocities L/t; angles radians; rates radians/t. */
+int32_t rm_orbit_tle_checksum(const char *line, uint64_t len, uint8_t *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_parse_tle(const char *line1, uint64_t len1, const char *line2, uint64_t len2, rm_orbit_tle *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_sgp4_init(const rm_orbit_tle *tle, int32_t gravity, rm_orbit_sgp4 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_sgp4_propagate(const rm_orbit_sgp4 *model, double minutes, rm_orbit_state *out, rm_orbit_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
