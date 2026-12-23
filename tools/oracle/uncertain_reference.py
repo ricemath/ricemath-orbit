@@ -254,6 +254,101 @@ MANEUVER_CASES: list[tuple[str, Formula, list[list[str]]]] = [
 CASES += MANEUVER_CASES
 
 
+# ---- classical, equinoctial and propagate (part 3) --------------------------------------------
+
+
+def _fpa(e: Num, nu: Num) -> Num:
+    return mp.atan2(e * sin(nu), 1 + e * cos(nu))
+
+
+def _speed(p: Num, e: Num, nu: Num, mu: Num) -> Num:
+    return sqrt(mu / p) * sqrt((1 + e * cos(nu)) ** 2 + (e * sin(nu)) ** 2)
+
+
+def _mean_long(f: Num, g: Num, lt: Num) -> Num:
+    """Mean longitude from the true longitude: varpi + M(E(nu)), nu = lt - varpi."""
+    e, w = sqrt(f * f + g * g), mp.atan2(g, f)
+    return w + mean_from_eccentric(eccentric_from_true(lt - w, e), e)
+
+
+def _ecc_long(f: Num, g: Num, lm: Num) -> Num:
+    """Eccentric longitude F: F - f sin F + g cos F = lm."""
+    return findroot(lambda x: x - f * sin(x) + g * cos(x) - lm, lm)
+
+
+def _true_long(f: Num, g: Num, lm: Num) -> Num:
+    e, w = sqrt(f * f + g * g), mp.atan2(g, f)
+    return w + true_from_eccentric(_ecc_long(f, g, lm) - w, e)
+
+
+def _universal(r0: Num, rv0: Num, alpha: Num, dt: Num, mu: Num) -> Num:
+    """Universal anomaly: the root of the universal Kepler equation."""
+
+    def kepler(x: Num) -> Num:
+        psi = alpha * x * x
+        return (
+            rv0 / sqrt(mu) * x * x * _c2(psi)
+            + (1 - alpha * r0) * x**3 * _c3(psi)
+            + r0 * x
+            - sqrt(mu) * dt
+        )
+
+    return findroot(kepler, sqrt(mu) * dt / r0)
+
+
+def _delaunay(p: Num, e: Num, i: Num, nu: Num, mu: Num) -> tuple[Num, Num, Num, Num]:
+    big_g = sqrt(mu * p)
+    return (
+        big_g / sqrt(1 - e * e),
+        big_g,
+        big_g * cos(i),
+        mean_from_eccentric(eccentric_from_true(nu, e), e),
+    )
+
+
+def _dela_inv(ll: Num, g: Num, h: Num, m: Num, mu: Num) -> tuple[Num, Num, Num, Num]:
+    e = sqrt(1 - (g / ll) ** 2)
+    return (
+        (g / sqrt(mu)) ** 2,
+        e,
+        acos(h / g),
+        true_from_eccentric(eccentric_from_mean(m, e), e),
+    )
+
+
+def _dela(k: int) -> Formula:
+    return lambda p, e, i, _r, _w, nu, mu: _delaunay(p, e, i, nu, mu)[k]
+
+
+def _inv(k: int) -> Formula:
+    return lambda ll, g, h, m, _a, _b, mu: _dela_inv(ll, g, h, m, mu)[k]
+
+
+DEL = [["1.3", "0.2", "0.7", "0.5", "0.9", "1.1", "1.0"]]
+INV = [["1.4", "1.2", "0.5", "0.8", "0.3", "0.6", "1.0"]]
+LON = [["0.1", "0.2", "1.0"], ["0.3", "-0.2", "2.5"]]
+UNI = [["1.0", "0.3", "1.0", "0.7", "1.0"], ["1.0", "0.3", "-0.4", "0.7", "1.0"]]
+PART3_CASES: list[tuple[str, Formula, list[list[str]]]] = [
+    ("flight_path_angle", _fpa, [["0.3", "0.4"], ["0.8", "2.0"]]),
+    ("radius_at_true", lambda p, e, nu: p / (1 + e * cos(nu)), [["1.2", "0.3", "0.4"]]),
+    ("speed_at_true", _speed, [["1.2", "0.3", "0.4", "2.0"]]),
+    ("true_at_radius", lambda p, e, r: acos((p / r - 1) / e), [["1.0", "0.5", "1.2"]]),
+    ("mean_longitude_from_true", _mean_long, LON),
+    ("eccentric_longitude_from_mean", _ecc_long, LON),
+    ("true_longitude_from_mean", _true_long, LON),
+    ("universal_anomaly", _universal, UNI),
+    ("delaunay:big_l", _dela(0), DEL),
+    ("delaunay:big_g", _dela(1), DEL),
+    ("delaunay:big_h", _dela(2), DEL),
+    ("delaunay:l", _dela(3), DEL),
+    ("delaunay_inverse:p", _inv(0), INV),
+    ("delaunay_inverse:e", _inv(1), INV),
+    ("delaunay_inverse:i", _inv(2), INV),
+    ("delaunay_inverse:nu", _inv(3), INV),
+]
+CASES += PART3_CASES
+
+
 def main() -> None:
     """Write the table to standard output."""
     out = sys.stdout

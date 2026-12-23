@@ -43,12 +43,15 @@
 
 mod anomaly_u;
 mod classical_u;
+mod conic_u;
 mod dual;
+mod equinoctial_u;
 mod error;
 mod float;
 mod j2_u;
 mod kepler_u;
 mod maneuver_u;
+mod propagate_u;
 mod stumpff_u;
 mod types;
 

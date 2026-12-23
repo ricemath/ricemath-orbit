@@ -3,22 +3,84 @@
 //! derivative agree with the mpmath number at relative 1e-9.
 
 use ricemath_orbit::anomaly::*;
+use ricemath_orbit::classical::*;
+use ricemath_orbit::equinoctial::*;
 use ricemath_orbit::j2::*;
 use ricemath_orbit::kepler::*;
 use ricemath_orbit::maneuver::*;
+use ricemath_orbit::propagate::*;
 use ricemath_orbit::stumpff::*;
+
+fn flat<const N: usize>(p: ricemath_orbit::uncertain::Propagated<f64, N>) -> (f64, Vec<f64>) {
+    (p.output.value, p.gradient.to_vec())
+}
+
+// The same helper under the names that `run` uses for the number of inputs.
+use self::flat as n3;
+use self::flat as one;
+use self::flat as six;
+use self::flat as two;
+
+fn arr<const N: usize>(v: &[f64]) -> [f64; N] {
+    <[f64; N]>::try_from(v).unwrap()
+}
+
+/// Value and gradient of the functions of part 3 (classical, equinoctial, propagate).
+fn run_part3(name: &str, v: &[f64]) -> Option<(f64, Vec<f64>)> {
+    let kind = name.split(':').next().unwrap_or(name);
+    Some(match name {
+        "flight_path_angle" => {
+            flat(flight_path_angle_propagate(arr::<2>(v), [0.01; 2], None).unwrap())
+        }
+        "radius_at_true" => flat(radius_at_true_propagate(arr::<3>(v), [0.01; 3], None).unwrap()),
+        "speed_at_true" => flat(speed_at_true_propagate(arr::<4>(v), [0.01; 4], None).unwrap()),
+        "true_at_radius" => flat(true_at_radius_propagate(arr::<3>(v), [0.01; 3], None).unwrap()),
+        "mean_longitude_from_true" => {
+            flat(mean_longitude_from_true_propagate(arr::<3>(v), [0.01; 3], None).unwrap())
+        }
+        "eccentric_longitude_from_mean" => {
+            flat(eccentric_longitude_from_mean_propagate(arr::<3>(v), [0.01; 3], None).unwrap())
+        }
+        "true_longitude_from_mean" => {
+            flat(true_longitude_from_mean_propagate(arr::<3>(v), [0.01; 3], None).unwrap())
+        }
+        "universal_anomaly" => {
+            flat(universal_anomaly_propagate(arr::<5>(v), [0.01; 5], None).unwrap())
+        }
+        _ if kind == "delaunay" => {
+            let d = classical_to_delaunay_propagate(arr::<7>(v), [0.01; 7], None).unwrap();
+            flat(
+                match name {
+                    "delaunay:big_l" => d.big_l,
+                    "delaunay:big_g" => d.big_g,
+                    "delaunay:big_h" => d.big_h,
+                    _ => d.l,
+                }
+                .unwrap(),
+            )
+        }
+        _ if kind == "delaunay_inverse" => {
+            let d = delaunay_to_classical_propagate(arr::<7>(v), [0.01; 7], None).unwrap();
+            flat(
+                match name {
+                    "delaunay_inverse:p" => d.p,
+                    "delaunay_inverse:e" => d.e,
+                    "delaunay_inverse:i" => d.i,
+                    _ => d.nu,
+                }
+                .unwrap(),
+            )
+        }
+        _ => return None,
+    })
+}
 
 /// Value and gradient of the function `name` at `v`.
 fn run(name: &str, v: &[f64]) -> (f64, Vec<f64>) {
-    let one =
-        |p: ricemath_orbit::uncertain::Propagated<f64, 1>| (p.output.value, p.gradient.to_vec());
-    let two =
-        |p: ricemath_orbit::uncertain::Propagated<f64, 2>| (p.output.value, p.gradient.to_vec());
-    let six =
-        |p: ricemath_orbit::uncertain::Propagated<f64, 6>| (p.output.value, p.gradient.to_vec());
+    if let Some(r) = run_part3(name, v) {
+        return r;
+    }
     let a3 = |v: &[f64]| <[f64; 3]>::try_from(v).unwrap();
-    let n3 =
-        |p: ricemath_orbit::uncertain::Propagated<f64, 3>| (p.output.value, p.gradient.to_vec());
     let s2 = [0.01, 0.01];
     let w2 = [v[0], *v.get(1).unwrap_or(&0.0)];
     let w6 = |()| <[f64; 6]>::try_from(v).unwrap();
@@ -92,7 +154,8 @@ fn run(name: &str, v: &[f64]) -> (f64, Vec<f64>) {
 
 fn close(a: f64, b: f64, what: &str) {
     assert!(
-        (a - b).abs() <= 1e-9 * b.abs().max(1e-300),
+        // Relative 1e-9; an exact zero of the mpmath derivative also allows 1e-13 of absolute error.
+        (a - b).abs() <= if b == 0.0 { 1e-13 } else { 1e-9 * b.abs() },
         "{what}: {a} vs {b}"
     );
 }
@@ -117,5 +180,5 @@ fn every_reference_row_agrees_at_1e_9() {
         );
         rows += 1;
     }
-    assert!(rows >= 80, "rows replayed: {rows}");
+    assert!(rows >= 200, "rows replayed: {rows}");
 }

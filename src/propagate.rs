@@ -31,6 +31,11 @@ use crate::stumpff::{stumpff_c2, stumpff_c3};
 use crate::types::{Classical, State};
 use crate::vector::{add, dot, norm, scale};
 
+pub use crate::propagate_u::{
+    propagate_j2_secular_propagate, propagate_j2_secular_u, universal_anomaly_propagate,
+    universal_anomaly_u,
+};
+
 /// Doublings of the bracket before [`Error::NoValue`].
 const BRACKET_DOUBLINGS: u16 = 2000;
 
