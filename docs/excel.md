@@ -179,9 +179,9 @@ Index of the functions. Click a name to go to its section.
 | [`ORBIT.PROPAGATE`](#propagate) | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `propagate` |
 | [`ORBIT.PROPAGATE_J2_SECULAR`](#propagate_j2_secular) | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `j2`: Finite dimensionless J2 of either sign; `r_eq`: Finite positive length in L. | One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. | `propagate_j2_secular` |
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, sgp4_init, sgp4_propagate
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
-**Why `sgp4_init` is not offered:** it returns an opaque SGP4 model (`rm_orbit_sgp4`, 64 machine words) that has no public fields and only `sgp4_propagate` can read. This language has no way to keep a model between calls, and `sgp4_propagate` is not offered here either, so an init-only call would give the user no result. Use Rust or the C API for SGP4. Both functions remain open for a later row that adds a model handle.
+**SGP4:** `SGP4_INIT(line1, line2, gravity)` returns a whole-number model handle; the same lines and gravity return the same handle. `SGP4_PROPAGATE(model, minutes)` returns one row: x, y, z in km, vx, vy, vz in km/s (TEME). An unknown handle gives #VALUE!; a bad gravity gives #NUM!. Tests: `excel/tests/sgp4.test.ts`.
 
 ### `TRUE_FROM_ECCENTRIC`
 

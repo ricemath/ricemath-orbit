@@ -402,6 +402,12 @@ Use these line bodies and append the digit from `tleChecksum` to each:
 
 The raw module function numbers 57 and 58 accept UTF-8 bytes as exact integer f64 values. For `tle_checksum`, pass the bytes alone. For `parse_tle`, pass the first line byte count, then the first line bytes and the second line bytes. The 24 results are satnum, classification byte, eight designator bytes, epoch_year, epoch_day, ndot, nddot, bstar, ephemeris_type, element_number, inclination, raan, eccentricity, arg_perigee, mean_anomaly, mean_motion, rev_number. Both precision exports retain f64 parser values. The JavaScript methods handle this encoding.
 
-## Functions not offered
+## SGP4 model handle
 
-`sgp4_init` is not offered in WebAssembly or JavaScript. It returns an opaque model (`rm_orbit_sgp4`) that only `sgp4_propagate` can read, and the module keeps no state between calls. `sgp4_propagate` is not offered either, so an init-only call would give no result. Use Rust or the C API.
+`sgp4_init(gravity, line1 length, line1 bytes, line2 bytes)` makes a model that the module keeps. It returns a whole-number handle. `sgp4_propagate(handle, minutes)` gives x, y, z in km and vx, vy, vz in km/s (TEME) at that time from the TLE epoch. `sgp4_free(handle)` frees the model.
+
+**Inputs:** gravity 0 is WGS-72 and 1 is WGS-84. Each line is 69 ASCII characters with a valid check digit. Minutes is finite and may be negative.
+
+**Errors:** a bad line, a bad gravity value or an unknown handle throws `OrbitError`. No error crosses the module call as a trap.
+
+**JavaScript:** `sgp4Init(line1, line2, gravity = 0)` returns a frozen object with the handle. Use `sgp4Propagate(model, minutes)` (fields `r` and `v`) and `sgp4Free(model)`. The test `wasm/tests/sgp4.mjs` replays `tests/data/sgp4.tsv`.

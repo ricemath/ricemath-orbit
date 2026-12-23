@@ -211,9 +211,9 @@ The index below links to the section of each function.
 
 The Rust float methods have no counterpart in this package. JavaScript has the `Math` object for them.
 
-Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, sgp4_init, sgp4_propagate
+Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
 
-**Why `sgp4_init` is not offered:** it returns an opaque SGP4 model (`rm_orbit_sgp4`, 64 machine words) that has no public fields and only `sgp4_propagate` can read. This language has no way to keep a model between calls, and `sgp4_propagate` is not offered here either, so an init-only call would give the user no result. Use Rust or the C API for SGP4. Both functions remain open for a later row that adds a model handle.
+**SGP4:** `sgp4Init(line1, line2, gravity = 0)` returns a model handle. `sgp4Propagate(model, minutes)` returns `r` (km) and `v` (km/s) in TEME. `sgp4Free(model)` frees it. See `docs/wasm.md`.
 
 **Convert positions on a path**
 
