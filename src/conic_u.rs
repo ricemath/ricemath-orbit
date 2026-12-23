@@ -685,7 +685,7 @@ pub fn delaunay_to_classical_propagate<T: Float>(
 /// use ricemath_orbit::uncertain::Measured;
 /// let x = Measured::exact;
 /// let c = delaunay_to_classical_u(
-///     Measured::new(1.0_f64, 0.01).unwrap(), x(0.9), x(0.5), x(0.4), x(0.2), x(0.3), x(1.0),
+///     x(1.0_f64), Measured::new(0.9, 0.01).unwrap(), x(0.5), x(0.4), x(0.2), x(0.3), x(1.0),
 /// ).unwrap();
 /// assert!(c.p.unwrap().std_dev > 0.0);
 /// ```
