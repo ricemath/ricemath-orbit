@@ -976,8 +976,8 @@ pub struct RmOrbitSgp4 {
 }
 
 const _: () = {
-    assert!(core::mem::size_of::<ricemath_orbit::Sgp4>() <= core::mem::size_of::<RmOrbitSgp4>());
-    assert!(core::mem::align_of::<ricemath_orbit::Sgp4>() <= core::mem::align_of::<RmOrbitSgp4>());
+    assert!(size_of::<ricemath_orbit::Sgp4>() <= size_of::<RmOrbitSgp4>());
+    assert!(align_of::<ricemath_orbit::Sgp4>() <= align_of::<RmOrbitSgp4>());
 };
 
 impl From<ricemath_orbit::tle::Tle> for RmOrbitTle {
@@ -1393,8 +1393,8 @@ mod tests {
     }
     macro_rules! layout {
         ($t:ty, $ty:ident, $count:expr, $field:ident, $offset:expr) => {
-            assert_eq!(core::mem::size_of::<$ty<$t>>(), $count * core::mem::size_of::<$t>());
-            assert_eq!(core::mem::offset_of!($ty<$t>, $field), $offset * core::mem::size_of::<$t>());
+            assert_eq!(size_of::<$ty<$t>>(), $count * size_of::<$t>());
+            assert_eq!(core::mem::offset_of!($ty<$t>, $field), $offset * size_of::<$t>());
         };
     }
     macro_rules! struct_tests {
