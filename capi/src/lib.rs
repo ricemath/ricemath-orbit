@@ -922,6 +922,217 @@ pub unsafe extern "C" fn rm_orbit_lambert_parabolic_time(r1: *const [f64; 3], r2
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_lambert_parabolic_time_f32(r1: *const [f32; 3], r2: *const [f32; 3], mu: f32, direction: i32, out: *mut f32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 4, || { let (a, b) = (read3(r1, 0, "r1")?, read3(r2, 1, "r2")?); let f = |x: Error| mapped_fault(&x, LAMBERT_BOUND_INPUTS); let dir = crate::direction(direction).map_err(f)?; ricemath_orbit::lambert::lambert_parabolic_time(a, b, mu, dir).map_err(f) }), detail) }
 
+/// WGS-72 gravity constants (the default of the published test cases).
+pub const RM_ORBIT_GRAVITY_WGS72: i32 = 0;
+/// WGS-84 gravity constants.
+pub const RM_ORBIT_GRAVITY_WGS84: i32 = 1;
+
+/// The fields of a two-line element set, in the units of the file (angles in degrees).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmOrbitTle {
+    /// Catalog number.
+    pub satnum: u32,
+    /// Classification character.
+    pub classification: u8,
+    /// Launch designator, 8 ASCII characters.
+    pub designator: [u8; 8],
+    /// Epoch year, 4 digits.
+    pub epoch_year: u32,
+    /// Epoch day of the year with fraction.
+    pub epoch_day: f64,
+    /// Mean motion first derivative over 2, rev/day^2.
+    pub ndot: f64,
+    /// Mean motion second derivative over 6, rev/day^3.
+    pub nddot: f64,
+    /// Drag term, 1/earth radii.
+    pub bstar: f64,
+    /// Ephemeris type digit.
+    pub ephemeris_type: u8,
+    /// Element set number.
+    pub element_number: u32,
+    /// Inclination, degrees.
+    pub inclination: f64,
+    /// Right ascension of the ascending node, degrees.
+    pub raan: f64,
+    /// Eccentricity.
+    pub eccentricity: f64,
+    /// Argument of perigee, degrees.
+    pub arg_perigee: f64,
+    /// Mean anomaly, degrees.
+    pub mean_anomaly: f64,
+    /// Mean motion, revolutions per day.
+    pub mean_motion: f64,
+    /// Revolution number at epoch.
+    pub rev_number: u32,
+}
+
+/// An initialized SGP4 model. The words are opaque: fill them only with `rm_orbit_sgp4_init`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmOrbitSgp4 {
+    /// Opaque storage.
+    pub words: [u64; 64],
+}
+
+const _: () = {
+    assert!(size_of::<ricemath_orbit::Sgp4>() <= size_of::<RmOrbitSgp4>());
+    assert!(align_of::<ricemath_orbit::Sgp4>() <= align_of::<RmOrbitSgp4>());
+};
+
+impl From<ricemath_orbit::tle::Tle> for RmOrbitTle {
+    fn from(t: ricemath_orbit::tle::Tle) -> Self {
+        Self {
+            satnum: t.satnum,
+            classification: t.classification,
+            designator: t.designator,
+            epoch_year: t.epoch_year,
+            epoch_day: t.epoch_day,
+            ndot: t.ndot,
+            nddot: t.nddot,
+            bstar: t.bstar,
+            ephemeris_type: t.ephemeris_type,
+            element_number: t.element_number,
+            inclination: t.inclination,
+            raan: t.raan,
+            eccentricity: t.eccentricity,
+            arg_perigee: t.arg_perigee,
+            mean_anomaly: t.mean_anomaly,
+            mean_motion: t.mean_motion,
+            rev_number: t.rev_number,
+        }
+    }
+}
+
+impl From<RmOrbitTle> for ricemath_orbit::tle::Tle {
+    fn from(t: RmOrbitTle) -> Self {
+        Self {
+            satnum: t.satnum,
+            classification: t.classification,
+            designator: t.designator,
+            epoch_year: t.epoch_year,
+            epoch_day: t.epoch_day,
+            ndot: t.ndot,
+            nddot: t.nddot,
+            bstar: t.bstar,
+            ephemeris_type: t.ephemeris_type,
+            element_number: t.element_number,
+            inclination: t.inclination,
+            raan: t.raan,
+            eccentricity: t.eccentricity,
+            arg_perigee: t.arg_perigee,
+            mean_anomaly: t.mean_anomaly,
+            mean_motion: t.mean_motion,
+            rev_number: t.rev_number,
+        }
+    }
+}
+
+// Read `len` bytes at `pointer` as UTF-8 text; the caller guarantees readable memory.
+fn text<'a>(
+    pointer: *const c_char,
+    len: u64,
+    position: i32,
+    field: &'static str,
+) -> Result<&'a str, Fault> {
+    nonnull(pointer, position, field)?;
+    let bad = |reason| Fault {
+        code: RM_ORBIT_INVALID_INPUT + 256 * (position + 1),
+        field,
+        reason,
+    };
+    let len = usize::try_from(len).map_err(|_| bad("the length is too large"))?;
+    // SAFETY: the exporting caller guarantees `len` readable bytes at the non-null pointer.
+    let bytes = unsafe { core::slice::from_raw_parts(pointer.cast::<u8>(), len) };
+    core::str::from_utf8(bytes).map_err(|_| bad("the text must be UTF-8"))
+}
+
+fn sgp4_fault(e: ricemath_orbit::Sgp4Error, field: &'static str, position: i32) -> Fault {
+    use ricemath_orbit::Sgp4Error as S;
+    let (kind, reason) = match e {
+        S::EccentricityOutOfRange => (RM_ORBIT_INVALID_INPUT, "the eccentricity is out of range"),
+        S::NegativeMeanMotion => (
+            RM_ORBIT_INVALID_INPUT,
+            "the mean motion must be positive and finite",
+        ),
+        S::InvalidInput => (
+            RM_ORBIT_INVALID_INPUT,
+            "the input must be finite and within range",
+        ),
+        S::DeepSpaceNotSupported => (
+            RM_ORBIT_INVALID_INPUT,
+            "deep-space orbits (period 225 minutes or more) are not supported",
+        ),
+        S::DecayedSatellite => (RM_ORBIT_NO_VALUE, "the satellite has decayed"),
+        S::NoConvergence => (
+            RM_ORBIT_NO_CONVERGENCE,
+            "the Kepler equation did not converge",
+        ),
+        _ => (RM_ORBIT_UNKNOWN_ERROR, "unknown SGP4 error"),
+    };
+    let named = kind == RM_ORBIT_INVALID_INPUT;
+    Fault {
+        code: if named {
+            kind + 256 * (position + 1)
+        } else {
+            kind
+        },
+        field: if named { field } else { "" },
+        reason,
+    }
+}
+
+const TLE_INPUTS: &[(&str, i32)] = &[("line1", 0), ("line2", 2)];
+
+/// Check digit of the first 68 characters of a TLE line, 0 to 9. `line` has `len` bytes, no NUL needed.
+///
+/// # Safety
+/// `line` is null or readable for `len` bytes; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_tle_checksum(line: *const c_char, len: u64, out: *mut u8, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || Ok(ricemath_orbit::tle::tle_checksum(text(line, len, 0, "line")?))), detail) }
+
+/// Parse two TLE lines (69 ASCII characters each) into the fields of the file; angles in degrees.
+///
+/// # Safety
+/// Line pointers are null or readable for their lengths; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_parse_tle(line1: *const c_char, len1: u64, line2: *const c_char, len2: u64, out: *mut RmOrbitTle, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 4, || { let (a, b) = (text(line1, len1, 0, "line1")?, text(line2, len2, 2, "line2")?); ricemath_orbit::tle::parse_tle(a, b).map(Into::into).map_err(|x| mapped_fault(&x, TLE_INPUTS)) }), detail) }
+
+/// Prepare an SGP4 model from the parsed TLE; `gravity` is 0 (WGS-72, the default) or 1 (WGS-84).
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_sgp4_init(tle: *const RmOrbitTle, gravity: i32, out: *mut RmOrbitSgp4, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || {
+    let t = read_one(tle, 0, "tle")?;
+    let g = match gravity { RM_ORBIT_GRAVITY_WGS72 => ricemath_orbit::GravityConstants::Wgs72, RM_ORBIT_GRAVITY_WGS84 => ricemath_orbit::GravityConstants::Wgs84, _ => return Err(Fault { code: RM_ORBIT_INVALID_INPUT + 256 * 2, field: "gravity", reason: "must be 0 (WGS-72) or 1 (WGS-84)" }) };
+    let model = ricemath_orbit::sgp4_init(&t.into(), g).map_err(|e| sgp4_fault(e, "tle", 0))?;
+    let mut words = [0_u64; 64];
+    // SAFETY: `words` is 8-aligned and at least as large as `Sgp4`, checked at compile time.
+    unsafe { words.as_mut_ptr().cast::<ricemath_orbit::Sgp4>().write(model) };
+    Ok(RmOrbitSgp4 { words })
+}), detail) }
+
+/// Position (km) and velocity (km/s) in TEME at `minutes` from the TLE epoch (any sign).
+///
+/// # Safety
+/// `model` is null or readable and made by `rm_orbit_sgp4_init`; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_sgp4_propagate(model: *const RmOrbitSgp4, minutes: f64, out: *mut RmOrbitState<f64>, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 2, || {
+    let m = read_one(model, 0, "model")?;
+    // SAFETY: the words came from `rm_orbit_sgp4_init`, so they hold a valid `Sgp4` (floats only).
+    let core: ricemath_orbit::Sgp4 = unsafe { m.words.as_ptr().cast::<ricemath_orbit::Sgp4>().read() };
+    ricemath_orbit::sgp4_propagate(&core, minutes).map(Into::into).map_err(|e| sgp4_fault(e, "minutes", 1))
+}), detail) }
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -1210,8 +1421,8 @@ mod tests {
     }
     macro_rules! layout {
         ($t:ty, $ty:ident, $count:expr, $field:ident, $offset:expr) => {
-            assert_eq!(core::mem::size_of::<$ty<$t>>(), $count * core::mem::size_of::<$t>());
-            assert_eq!(core::mem::offset_of!($ty<$t>, $field), $offset * core::mem::size_of::<$t>());
+            assert_eq!(size_of::<$ty<$t>>(), $count * size_of::<$t>());
+            assert_eq!(core::mem::offset_of!($ty<$t>, $field), $offset * size_of::<$t>());
         };
     }
     macro_rules! struct_tests {

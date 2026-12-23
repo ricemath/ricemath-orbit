@@ -1,5 +1,16 @@
 # X09: two-line element sets and near-Earth SGP4
 
+## Native ports and WebAssembly
+
+Go and Ada now provide native `tle_checksum` and `parse_tle` ports (using each
+language's naming conventions). WebAssembly/JavaScript calls the Rust functions;
+Excel provides `ORBIT.TLE_CHECKSUM` and `ORBIT.PARSE_TLE`, including text fields.
+All four replay `tests/data/tle.tsv` in place at the Rust test tolerance and check
+invalid inputs. These ports cover the parser only; the SGP4 propagator is Rust only (see below).
+The older status notes below describe earlier tasks, before the Rust parser existed.
+
+## Update, task ORBIT-SGP4-RS (Rust only)
+
 Rust now provides `tle::tle_checksum`, `tle::parse_tle`, `sgp4_init` and
 `sgp4_propagate`. The propagator is exported at the crate root with `Sgp4`,
 `Sgp4Error` and `GravityConstants`. It is f64 only, allocation-free and no_std.

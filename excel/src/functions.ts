@@ -543,3 +543,22 @@ export function propagate_j2_secular(
 ): Range {
   return call(() => row(engine().f64.propagateJ2Secular(classical(elements), dt, mu, j2, r_eq)));
 }
+
+/** Sum the digits and minus signs of TLE text, modulo ten.
+ * @customfunction TLE_CHECKSUM
+ * @param line Text without the stored check digit, normally 68 characters.
+ * @returns Check digit from 0 to 9. */
+export function tle_checksum(line: string): number {
+  return call(() => engine().f64.tleChecksum(line));
+}
+
+export type TleRange = (string | number)[][];
+
+/** Read two TLE lines into a row of fields in the order of the Tle record.
+ * @customfunction PARSE_TLE
+ * @param line1 First line, 69 ASCII characters with a valid check digit.
+ * @param line2 Second line, 69 ASCII characters with a valid check digit.
+ * @returns One row: satnum, classification, designator, epoch_year, epoch_day, ndot, nddot, bstar, ephemeris_type, element_number, inclination, raan, eccentricity, arg_perigee, mean_anomaly, mean_motion, rev_number. */
+export function parse_tle(line1: string, line2: string): TleRange {
+  return call(() => [Object.values(engine().f64.parseTle(line1, line2))]);
+}

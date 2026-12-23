@@ -17,7 +17,7 @@ pub const RM_ORBIT_WASM_BAD_CALL: i32 = 100;
 /// The most values in one list.
 pub const MAX_VALUES: usize = 16_777_216;
 
-/// The function names; the index is the function number.
+/// The numeric function names; the index is the function number.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 57] = [
     // C export order of `capi/src/lib.rs`.
@@ -40,6 +40,10 @@ pub const FUNCTION_NAMES: [&CStr; 57] = [
     // Izzo Lambert, in module `lambert_izzo`.
     c"lambert_izzo", c"lambert_izzo_multi",
 ];
+
+/// Text functions follow the numeric catalogue in the exported function numbers.
+/// Keep them separate: numeric replay clients share their catalogue with the C API.
+pub const TEXT_FUNCTION_NAMES: [&CStr; 2] = [c"tle_checksum", c"parse_tle"];
 
 /// A failed call.
 #[derive(Clone, Copy, Debug)]
@@ -346,6 +350,7 @@ fn state_record<T>([a, b, c, d, e, f]: [T; 6]) -> OrbitState<T> {
 
 #[rustfmt::skip]
 fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if function == 57 || function == 58 { return call_tle(function, inputs, out); }
     let one = |v: T| [v];
     match function {
         13..=18 | 28..=29 => call_records::<T>(function, inputs, out),
@@ -471,6 +476,55 @@ fn call_vector<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
     Ok(())
 }
 
+// Text uses UTF-8 bytes stored as exact f64 integers; parser results retain f64 precision.
+fn tle_text(args: &[f64]) -> Result<String, Fault> {
+    let bytes: Result<Vec<u8>, Fault> = args
+        .iter()
+        .map(|&v| u8::try_from(whole(v)?).map_err(|_| Fault::BadCall("expected a UTF-8 byte")))
+        .collect();
+    String::from_utf8(bytes?).map_err(|_| Fault::BadCall("expected UTF-8 text"))
+}
+
+fn call_tle(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if function == 57 {
+        out.push(f64::from(ricemath_orbit::tle::tle_checksum(&tle_text(
+            args,
+        )?)));
+        return Ok(());
+    }
+    let Some((&length, bytes)) = args.split_first() else {
+        return bad("expected two text lines");
+    };
+    let n = usize::try_from(whole(length)?).map_err(|_| Fault::BadCall("line too long"))?;
+    let Some(a) = bytes.get(..n) else {
+        return bad("line too long");
+    };
+    let Some(b) = bytes.get(n..) else {
+        return bad("line too long");
+    };
+    let value = ricemath_orbit::tle::parse_tle(&tle_text(a)?, &tle_text(b)?);
+    let t = value.map_err(|e| Fault::Core(fault_of(&e, &["line1", "line2"])))?;
+    out.extend([f64::from(t.satnum), f64::from(t.classification)]);
+    out.extend(t.designator.map(f64::from));
+    out.extend([
+        f64::from(t.epoch_year),
+        t.epoch_day,
+        t.ndot,
+        t.nddot,
+        t.bstar,
+        f64::from(t.ephemeris_type),
+        f64::from(t.element_number),
+        t.inclination,
+        t.raan,
+        t.eccentricity,
+        t.arg_perigee,
+        t.mean_anomaly,
+        t.mean_motion,
+        f64::from(t.rev_number),
+    ]);
+    Ok(())
+}
+
 struct State {
     args: Vec<f64>,
     result: Vec<f64>,
@@ -569,7 +623,7 @@ pub extern "C" fn rm_orbit_wasm_error_ptr() -> u32 {
 /// The number of functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_orbit_wasm_function_count() -> u32 {
-    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(u32::MAX)
+    u32::try_from(FUNCTION_NAMES.len() + TEXT_FUNCTION_NAMES.len()).unwrap_or(u32::MAX)
 }
 
 /// The address of the NUL-terminated name of `function`; 0 for an unknown number.
@@ -577,7 +631,12 @@ pub extern "C" fn rm_orbit_wasm_function_count() -> u32 {
 pub extern "C" fn rm_orbit_wasm_function_name(function: u32) -> u32 {
     usize::try_from(function)
         .ok()
-        .and_then(|n| FUNCTION_NAMES.get(n))
+        .and_then(|n| {
+            FUNCTION_NAMES
+                .iter()
+                .chain(TEXT_FUNCTION_NAMES.iter())
+                .nth(n)
+        })
         .map_or(0, |name| address(name.as_ptr()))
 }
 
@@ -1024,9 +1083,11 @@ mod tests {
                 .count();
         assert_eq!(exports, 43);
         assert_eq!(exports + 14, FUNCTION_NAMES.len());
-        assert_eq!(rm_orbit_wasm_function_count(), 57);
+        assert_eq!(rm_orbit_wasm_function_count(), 59);
         assert_ne!(rm_orbit_wasm_function_name(56), 0);
-        assert_eq!(rm_orbit_wasm_function_name(57), 0);
+        assert_ne!(rm_orbit_wasm_function_name(57), 0);
+        assert_ne!(rm_orbit_wasm_function_name(58), 0);
+        assert_eq!(rm_orbit_wasm_function_name(59), 0);
         assert_eq!(FUNCTION_NAMES[21].to_str().unwrap(), "hohmann");
     }
 }

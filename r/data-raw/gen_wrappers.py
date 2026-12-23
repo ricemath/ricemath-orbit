@@ -10,7 +10,11 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-SKIP = {"rm_orbit_error_kind", "rm_orbit_error_kind_name", "rm_orbit_version"}
+SKIP = {
+    "rm_orbit_error_kind", "rm_orbit_error_kind_name", "rm_orbit_version",
+    # Text and opaque-model arguments do not fit the flat numeric R wrappers.
+    "rm_orbit_tle_checksum", "rm_orbit_parse_tle", "rm_orbit_sgp4_init", "rm_orbit_sgp4_propagate",
+}
 INT_RANGE = {"uint32_t": (0, 4294967295), "int32_t": (-2147483648, 2147483647)}
 FIELD_RE = re.compile(r"\*\*(In plain words|Inputs|Result|It fails when|Method|More detail|How it fits):\*\*")
 

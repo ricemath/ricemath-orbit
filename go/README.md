@@ -2621,6 +2621,91 @@ fmt.Printf("%+.10g\n", value)
 
 **Method:** Scales by the largest part before calculating the square root.
 
+[TleChecksum](#tlechecksum) | [ParseTle](#parsetle)
+
+These functions read mean elements. SGP4 propagation to a TEME position and velocity is unavailable because the Rust core does not provide it.
+
+### TleChecksum
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+**Call:** `orbit.TleChecksum("1 -5-")`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line` | text | none | Text without the stored check digit | Normally 68 characters |
+
+**Result:** A check digit from 0 to 9.
+
+**Errors:** None for text input.
+
+**Example:**
+
+```go
+package main
+
+import (
+	"fmt"
+	orbit "ricemath.com/orbit"
+)
+
+func main() {
+	fmt.Println(orbit.TleChecksum("1 -5-"))
+}
+```
+
+```text
+8
+```
+
+**Method:** Adds decimal digits and minus signs modulo ten.
+
+### ParseTle
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+**Call:** `orbit.ParseTle(line1, line2)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line1`, `line2` | text | none | The two TLE lines | 69 ASCII characters each, with valid check digits and matching satellite numbers |
+
+**Result:** A Tle record with satellite number, classification, eight-character designator (blanks kept), epoch year and day, ndot, nddot, bstar, ephemeris type, element number, inclination, node, eccentricity, argument of perigee, mean anomaly, mean motion and revolution number. Angles use degrees, mean motion uses rev/day, and bstar uses inverse Earth radii. Ndot and nddot retain the file divisions by two and six. The two-digit year cutoff is 57.
+
+**Errors:** Invalid input for bad text. The first bad field is named. Trailing CR and LF are removed; other characters are checked as in Rust.
+
+**Example:**
+
+```go
+package main
+
+import (
+	"fmt"
+	orbit "ricemath.com/orbit"
+)
+
+func main() {
+	a := "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473"
+	b := "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130"
+	t, err := orbit.ParseTle(fmt.Sprintf("%s%d", a, orbit.TleChecksum(a)), fmt.Sprintf("%s%d", b, orbit.TleChecksum(b)))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(t.Satnum, t.EpochYear)
+}
+```
+
+```text
+5 2000
+```
+
+**Method:** A native translation of the Rust fixed-column parser.
+
+
 ## Errors
 
 Success returns a nil error. Invalid inputs report the first failing argument in check order.
@@ -2650,7 +2735,7 @@ Use `DirectionPrograde` for nonnegative z angular momentum or `DirectionRetrogra
 
 The Rust float helper methods are not public functions in this Go package. Use Go number operations and the standard `math` package where needed.
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `sgp4_init`, `sgp4_propagate`
 
 
 ## Accuracy

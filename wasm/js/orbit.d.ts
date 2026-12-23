@@ -20,7 +20,14 @@ export class OrbitError extends Error {
   reason: string;
 }
 /** Numerical inputs and direction/count/branch selectors have the module ABI semantics. */
+export type Tle = Readonly<{ satnum: number; classification: string; designator: string;
+  epoch_year: number; epoch_day: number; ndot: number; nddot: number; bstar: number;
+  ephemeris_type: number; element_number: number; inclination: number; raan: number;
+  eccentricity: number; arg_perigee: number; mean_anomaly: number; mean_motion: number;
+  rev_number: number }>;
 export interface Functions {
+  tleChecksum(line: string): number;
+  parseTle(line1: string, line2: string): Tle;
   call(name: string, args: readonly number[]): readonly number[];
   trueFromEccentric(eccentric_anomaly: number, e: number): number;
   eccentricFromTrue(true_anomaly: number, e: number): number;

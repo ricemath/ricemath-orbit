@@ -211,7 +211,7 @@ The index below links to the section of each function.
 
 The Rust float methods have no counterpart in this package. JavaScript has the `Math` object for them.
 
-Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
+Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, sgp4_init, sgp4_propagate
 
 **Convert positions on a path**
 
@@ -2103,6 +2103,62 @@ console.log(JSON.stringify(f64.lambertIzzoMulti(r1, r2, 20000, 398600.4418, 0, 1
 **Method:** Izzo 2015 formulation, with the root found by bisection on the selected side of the minimum travel time.
 
 **Single precision:** `f32.lambertIzzoMulti` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns a JavaScript number. The same example with `f32` gives `{"v1":[-1.8422590494155884,9.188187599182129,0],"v2":[-8.039664268493652,2.9907824993133545,0]}`.
+
+[tleChecksum](#tlechecksum) | [parseTle](#parsetle)
+
+These functions read mean elements. SGP4 propagation to a TEME position and velocity is unavailable because the Rust core does not provide it.
+
+### tleChecksum
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+**Call:** `orbit.f64.tleChecksum("1 -5-")`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line` | text | none | Text without the stored check digit | Normally 68 characters |
+
+**Result:** A check digit from 0 to 9.
+
+**Errors:** None for text input.
+
+**Example:**
+
+`orbit.f64.tleChecksum("1 -5-")` returns `8`.
+
+**Method:** Adds decimal digits and minus signs modulo ten.
+
+### parseTle
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+**Call:** `orbit.f64.parseTle(line1, line2)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line1`, `line2` | text | none | The two TLE lines | 69 ASCII characters each, with valid check digits and matching satellite numbers |
+
+**Result:** A Tle record with satellite number, classification, eight-character designator (blanks kept), epoch year and day, ndot, nddot, bstar, ephemeris type, element number, inclination, node, eccentricity, argument of perigee, mean anomaly, mean motion and revolution number. Angles use degrees, mean motion uses rev/day, and bstar uses inverse Earth radii. Ndot and nddot retain the file divisions by two and six. The two-digit year cutoff is 57.
+
+**Errors:** Invalid input for bad text. The first bad field is named. Trailing CR and LF are removed; other characters are checked as in Rust.
+
+**Example:**
+
+Use these line bodies and append the digit from `tleChecksum` to each:
+
+```text
+1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473
+2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130
+```
+
+`orbit.f64.parseTle(line1, line2)` returns satellite number `5` and epoch year `2000`. Read them as `result.satnum` and `result.epoch_year`. Both the f64 and f32 interfaces return the same f64 parsed fields; there is no f32 parser in Rust.
+
+**Method:** Calls the Rust fixed-column parser through WebAssembly.
+
 
 ## Errors
 

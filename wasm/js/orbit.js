@@ -193,6 +193,20 @@ export async function load(given) {
         const flat = fields.flatMap((field, n) => flatten(args[n], field.split(":")[1]));
         return result([...call(name, flat)], shape);
       }]));
+    const bytes = (/** @type {unknown} */ value) => {
+      if (typeof value !== "string") throw bad("expected text");
+      return Array.from(new TextEncoder().encode(value));
+    };
+    members.tleChecksum = (/** @type {unknown} */ line) => call("tle_checksum", bytes(line))[0];
+    members.parseTle = (/** @type {unknown} */ line1, /** @type {unknown} */ line2) => {
+      const a = bytes(line1), b = bytes(line2);
+      const v = call("parse_tle", [a.length, ...a, ...b]);
+      return Object.freeze({ satnum: v[0], classification: String.fromCharCode(v[1]),
+        designator: String.fromCharCode(...v.slice(2, 10)), epoch_year: v[10],
+        epoch_day: v[11], ndot: v[12], nddot: v[13], bstar: v[14], ephemeris_type: v[15],
+        element_number: v[16], inclination: v[17], raan: v[18], eccentricity: v[19],
+        arg_perigee: v[20], mean_anomaly: v[21], mean_motion: v[22], rev_number: v[23] });
+    };
     return /** @type {import('./orbit.js').Functions} */ (Object.freeze({ call, ...members }));
   };
   return { version, exports, functionNames, f64: precision(exports.rm_orbit_wasm_call),

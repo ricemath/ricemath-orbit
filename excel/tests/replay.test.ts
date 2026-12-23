@@ -1,3 +1,4 @@
+import { replayTle } from "../../wasm/tests/tle.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -88,6 +89,13 @@ await test("every f64 R line matches native bits or its Excel error", (context):
     replayed++;
   }
   assert.ok(replayed > 0);
+  replayTle(functions.tle_checksum, (a: string, b: string) => {
+    const expected = orbit.f64.parseTle(a, b);
+    assert.deepEqual(functions.parse_tle(a, b), [Object.values(expected)]);
+    return expected;
+  });
+  seen.add("tle_checksum");
+  seen.add("parse_tle");
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), name);
   context.diagnostic(`Replayed ${String(replayed)} f64 R lines; no unbound members`);
 });
