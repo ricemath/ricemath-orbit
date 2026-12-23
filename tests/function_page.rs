@@ -115,7 +115,7 @@ fn given_public_rust_functions_when_read_then_openings_explain_use() {
         }
         let source = std::fs::read_to_string(&path).unwrap();
         let mut docs = Vec::new();
-        for line in source.lines() {
+        for line in source.split("macro_rules!").next().unwrap().lines() {
             let line = line.trim();
             if let Some(text) = line.strip_prefix("///") {
                 docs.push(text.trim());

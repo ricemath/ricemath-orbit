@@ -117,7 +117,7 @@ The call returns `dv1` = 2.4257690283068585 km/s, `dv2` = 1.4668387152844524 km/
 - **Equatorial:** in the central body's equator plane, here the reference plane. [Read more](https://en.wikipedia.org/wiki/Equatorial_orbit).
 - **Mean elements:** orbit coordinates that describe average motion rather than changes within an orbit. [Read more](https://en.wikipedia.org/wiki/Orbital_elements).
 - **Energy:** a measure of motion and gravity that helps distinguish a bound path from escape. [Read more](https://en.wikipedia.org/wiki/Specific_orbital_energy).
-- **Lagrange coefficients:** helper numbers that combine the initial position and velocity into a later state. [Read more](https://en.wikipedia.org/wiki/Orbit_determination).
+- **Lagrange coefficients:** helper numbers that combine the initial position and velocity into a later state. [Read more](https://en.wikipedia.org/wiki/Universal_variable_formulation).
 - **Trigonometric functions:** functions such as sine and cosine that connect angles to direction components. [Read more](https://en.wikipedia.org/wiki/Trigonometric_functions).
 - **Hypotenuse:** the longest side of a right triangle, calculated here from its two perpendicular sides. [Read more](https://en.wikipedia.org/wiki/Hypotenuse).
 - **Quadrant:** one of four parts of a plane separated by its two axes. [Read more](https://en.wikipedia.org/wiki/Quadrant_(plane_geometry)).
@@ -143,6 +143,7 @@ The call returns `dv1` = 2.4257690283068585 km/s, `dv2` = 1.4668387152844524 km/
 - **Golden-section search:** an interval search that locates a minimum by retaining the more promising subinterval. [Read more](https://en.wikipedia.org/wiki/Golden-section_search).
 - **Izzo method and Lancaster-Blanchard time equation:** a formulation of Lambert's transfer problem that solves for a dimensionless path variable. [Read more](https://en.wikipedia.org/wiki/Lambert%27s_problem).
 - **Rationalized difference:** an equivalent quotient used here to avoid subtracting nearly equal square roots. [Read more](https://en.wikipedia.org/wiki/Rationalisation_(mathematics)).
+- **Inverse trigonometric functions:** operations that recover an angle from a sine, cosine, or tangent value, using a specified output interval. [Read more](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions).
 - **Period:** the time for one complete orbit. [Read more](https://en.wikipedia.org/wiki/Orbital_period).
 - **Subnormal value:** a float smaller in magnitude than the smallest normal positive value, with reduced relative precision. [Read more](https://en.wikipedia.org/wiki/Subnormal_number).
 - **ASCII:** the character encoding used for the fixed-column satellite element text. [Read more](https://en.wikipedia.org/wiki/ASCII).
@@ -468,7 +469,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
 
-**More detail:** The result combines the initial position and velocity with [Lagrange coefficients](https://en.wikipedia.org/wiki/Orbit_determination#Lagrange_coefficients) from the universal anomaly. This two-body calculation handles every conic and signed time steps; a zero step preserves the input bits, and the stable time coefficient avoids a subtractive loss of accuracy.
+**More detail:** The result combines the initial position and velocity with [Lagrange coefficients](https://en.wikipedia.org/wiki/Universal_variable_formulation) from the universal anomaly. This two-body calculation handles every conic and signed time steps; a zero step preserves the input bits, and the stable time coefficient avoids a subtractive loss of accuracy.
 
 **How it fits:** Use [`classical_to_state`](#classical_to_state) first when starting from elements, then [`state_to_classical`](#state_to_classical) to interpret the result; [`propagate_j2_secular`](#propagate_j2_secular) estimates average bulge effects.
 
