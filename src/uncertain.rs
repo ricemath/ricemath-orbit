@@ -315,8 +315,8 @@ pub(crate) fn assemble<T: Float, const N: usize>(
     })
 }
 
-/// A near-limit warning for `input` when `value +/- 2 std_dev` reaches the end `lo` or `hi`
-/// of its range (an open end counts as reached).
+/// A near-limit warning for `input` when `value +/- 2 std_dev` leaves the range: it goes
+/// below the closed end `lo` or reaches the open end `hi`.
 pub(crate) fn near<T: Float>(
     input: &'static str,
     value: T,
@@ -325,7 +325,7 @@ pub(crate) fn near<T: Float>(
     hi: Option<T>,
 ) -> Option<Warning> {
     let w = T::TWO * std_dev;
-    let low = lo.is_some_and(|l| value - w <= l);
+    let low = lo.is_some_and(|l| value - w < l);
     let high = hi.is_some_and(|h| value + w >= h);
     if low || high {
         Some(Warning {
@@ -335,6 +335,14 @@ pub(crate) fn near<T: Float>(
     } else {
         None
     }
+}
+
+/// A near-limit warning for `input` when `cond` holds.
+pub(crate) fn warn_if(cond: bool, input: &'static str) -> Option<Warning> {
+    cond.then_some(Warning {
+        kind: WarningKind::NearLimit,
+        input,
+    })
 }
 
 #[cfg(test)]
