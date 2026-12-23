@@ -282,6 +282,41 @@ Select a function in the index to go to its section.
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
+### `tle_checksum`
+
+Computes the check digit of one two-line element line.
+
+- Input: `line`, a char row of text. Digits count their value, a minus sign counts 1, other characters count 0.
+- Result: the sum modulo 10, as a double from 0 to 9.
+- Errors: `ricemath:orbit:invalid_input` for text that is not a char row.
+
+```matlab
+ricemath.orbit.tle_checksum('-0A14.38+9A19B2.41A 4C A 9Ay6A.05')
+% ans = 7
+```
+
+### `parse_tle`
+
+Reads the two lines of an element set into a record.
+
+- Inputs: `line1`, `line2`, char rows of the two lines.
+- Result: a struct with the fields of the C record: `satnum`, `classification`, `designator`, `epoch_year`, `epoch_day`, `ndot`, `nddot`, `bstar`, `ephemeris_type`, `element_number`, `inclination`, `raan`, `eccentricity`, `arg_perigee`, `mean_anomaly`, `mean_motion`, `rev_number`. Angles are in degrees. The mean motion is in revolutions per day.
+- Errors: `ricemath:orbit:invalid_input`. The field names the bad part, for example `line1.checksum` or `satnum`.
+
+```matlab
+t = ricemath.orbit.parse_tle(line1, line2);
+```
+
+The test `matlab/tests/test_tle.m` compares every row of `tests/data/tle.tsv` at 2.3e-16 relative.
+
+### `sgp4_init`
+
+Builds an SGP4 model record from a parsed element set. SGP4 propagation is not offered in MATLAB or Octave yet.
+
+- Inputs: `tle`, a struct from `parse_tle`; `gravity`, 0 for WGS-72 or 1 for WGS-84.
+- Result: a struct with the field `words`, a 1-by-64 `uint64` array. Treat it as opaque.
+- Errors: `ricemath:orbit:invalid_input`, for example for a gravity code other than 0 or 1.
+
 ### `version`
 
 - **Call:** `ricemath.orbit.version()`.
