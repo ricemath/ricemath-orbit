@@ -118,7 +118,44 @@ fn float_results(rows: &mut Rows) {
             }
         };
     }
+    macro_rules! number {
+        ($name:ident $(, $other:expr)?) => {
+            for (point, x) in [0.25_f64, 0.5, 0.75].into_iter().enumerate() {
+                let value = Float::$name(x $(, $other)?);
+                insert(rows, format!("bits:Float::{}:f64:{point}", stringify!($name)), format!("{:016x}", value.to_bits()));
+            }
+            for (point, x) in [0.25_f32, 0.5, 0.75].into_iter().enumerate() {
+                let value = Float::$name(x $(, $other)?);
+                insert(rows, format!("bits:Float::{}:f32:{point}", stringify!($name)), format!("{:x}", value.to_bits()));
+            }
+        };
+    }
     // Float helpers are also part of the public Rust API.
+    number!(to_f64);
+    number!(abs);
+    number!(round);
+    number!(sqrt);
+    number!(cbrt);
+    number!(exp);
+    number!(exp_m1);
+    number!(ln);
+    number!(ln_1p);
+    number!(sin);
+    number!(cos);
+    number!(tan);
+    number!(asin);
+    number!(acos);
+    number!(atan);
+    number!(sinh);
+    number!(cosh);
+    number!(tanh);
+    number!(asinh);
+    number!(atanh);
+    number!(min, 0.5);
+    number!(max, 0.5);
+    number!(copysign, 0.5);
+    number!(hypot, 0.5);
+    number!(atan2, 0.5);
     pin!(is_nan);
     pin!(is_finite);
 }
