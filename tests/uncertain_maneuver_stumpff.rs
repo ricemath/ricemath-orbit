@@ -1,6 +1,6 @@
 //! Given the `_u` forms of the maneuver and stumpff functions, when they run, then the value has the
-//! bits of the plain result, exact inputs give std_dev 0, limits give near_limit, a slope that
-//! depends on the direction is unavailable, and the std_dev agrees with a fixed-seed Monte Carlo run.
+//! bits of the plain result, exact inputs give `std_dev` 0, limits give `near_limit`, a slope that
+//! depends on the direction is unavailable, and the `std_dev` agrees with a fixed-seed Monte Carlo run.
 
 use ricemath_orbit::maneuver::*;
 use ricemath_orbit::stumpff::*;
@@ -22,7 +22,7 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
 
     fn next(&mut self) -> f64 {
@@ -32,7 +32,7 @@ impl Normal {
 }
 
 fn spread(values: &[f64]) -> f64 {
-    let n = values.len() as f64;
+    let n = f64::from(u32::try_from(values.len()).unwrap_or(1));
     let mean = values.iter().sum::<f64>() / n;
     (values.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / (n - 1.0)).sqrt()
 }

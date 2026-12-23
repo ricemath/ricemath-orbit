@@ -1,7 +1,7 @@
 //! Given the `_u` forms of `true_from_mean`, `time_of_flight`, `true_at_time` and
 //! `classical_to_state`, when they run at ordinary points, then the value has the bits of the
 //! plain result, the gradient agrees with a central difference of the plain call, an exact
-//! input gives std_dev 0, and a jump is unavailable.
+//! input gives `std_dev` 0, and a jump is unavailable.
 
 use ricemath_orbit::classical::{classical_to_state_propagate, classical_to_state_u};
 use ricemath_orbit::kepler::{
@@ -30,8 +30,8 @@ fn close(got: f64, want: f64) {
 
 #[test]
 fn true_from_mean_gradient_and_bits() {
-    for x in [[1.0, 0.5], [2.0, 1.5], [0.7, 0.01], [1.0, 1.0]] {
-        let strict = x[1] != 1.0;
+    for x in [[1.0_f64, 0.5], [2.0, 1.5], [0.7, 0.01], [1.0, 1.0]] {
+        let strict = x[1].to_bits() != 1.0_f64.to_bits();
         let f = |v: [f64; 2]| true_from_mean(v[0], v[1]).unwrap();
         let plain = f(x);
         let r =
@@ -59,19 +59,19 @@ fn time_of_flight_gradient_and_bits() {
     ] {
         let f = |v: [f64; 5]| time_of_flight(v[0], v[1], v[2], v[3], v[4]).unwrap();
         let m = x.map(|v| Measured::new(v, 0.001).unwrap());
-        let m = if x[1] == 1.0 {
+        let m = if x[1].to_bits() == 1.0_f64.to_bits() {
             [m[0], Measured::exact(1.0), m[2], m[3], m[4]]
         } else {
             m
         };
         let r = time_of_flight_u(m[0], m[1], m[2], m[3], m[4]).unwrap();
         assert_eq!(r.value.to_bits(), f(x).to_bits());
-        if x[1] != 1.0 {
+        if x[1].to_bits() != 1.0_f64.to_bits() {
             let g = time_of_flight_propagate(x, [0.0; 5], None)
                 .unwrap()
                 .gradient;
-            for i in 0..5 {
-                close(g[i], diff(f, x, i));
+            for (i, gi) in g.iter().enumerate() {
+                close(*gi, diff(f, x, i));
             }
         }
     }
@@ -89,8 +89,8 @@ fn true_at_time_gradient_and_bits() {
         let r = true_at_time_u(m[0], m[1], m[2], m[3], m[4]).unwrap();
         assert_eq!(r.value.to_bits(), f(x).to_bits());
         let g = true_at_time_propagate(x, [0.0; 5], None).unwrap().gradient;
-        for i in 0..5 {
-            close(g[i], diff(f, x, i));
+        for (i, gi) in g.iter().enumerate() {
+            close(*gi, diff(f, x, i));
         }
     }
 }

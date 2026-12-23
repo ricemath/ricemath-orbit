@@ -8,7 +8,8 @@ use crate::dual::{D, PropField, finish};
 use crate::float::Float;
 use crate::types::Classical;
 use crate::uncertain::{
-    Field, Measured, Uncertain, UncertainError, check_correlation, check_std_devs, near, warn_if,
+    Field, Measured, Unavailable, Uncertain, UncertainError, check_correlation, check_std_devs,
+    near, warn_if,
 };
 
 const NAMES: [&str; 7] = ["p", "e", "i", "raan", "argp", "nu", "mu"];
@@ -87,8 +88,16 @@ fn core<T: Float>(
         .or(near("i", i, std_dev[2], Some(T::ZERO), None))
         .or(warn_if(i + T::TWO * std_dev[2] > T::PI, "i"));
     let f = |v: T, g: [T; 7]| finish(v, g, &std_dev, &NAMES, correlation, mask, warning);
-    let r = [0, 1, 2].map(|j| f(plain.r[j], (a * radial[j]).g));
-    let v = [0, 1, 2].map(|j| f(plain.v[j], (b * radial[j] + w * transverse[j]).g));
+    let mut r = [Err(Unavailable { reason: "" }); 3];
+    let mut v = r;
+    for (j, (x, y)) in radial.iter().zip(&transverse).enumerate() {
+        if let (Some(pr), Some(pv), Some(sr), Some(sv)) =
+            (plain.r.get(j), plain.v.get(j), r.get_mut(j), v.get_mut(j))
+        {
+            *sr = f(*pr, (a * *x).g);
+            *sv = f(*pv, (b * *x + w * *y).g);
+        }
+    }
     Ok(StatePropagated { r, v })
 }
 
