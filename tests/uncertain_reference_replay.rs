@@ -15,6 +15,12 @@ fn flat<const N: usize>(p: ricemath_orbit::uncertain::Propagated<f64, N>) -> (f6
     (p.output.value, p.gradient.to_vec())
 }
 
+// The same helper under the names that `run` uses for the number of inputs.
+use self::flat as n3;
+use self::flat as one;
+use self::flat as six;
+use self::flat as two;
+
 fn arr<const N: usize>(v: &[f64]) -> [f64; N] {
     <[f64; N]>::try_from(v).unwrap()
 }
@@ -74,15 +80,7 @@ fn run(name: &str, v: &[f64]) -> (f64, Vec<f64>) {
     if let Some(r) = run_part3(name, v) {
         return r;
     }
-    let one =
-        |p: ricemath_orbit::uncertain::Propagated<f64, 1>| (p.output.value, p.gradient.to_vec());
-    let two =
-        |p: ricemath_orbit::uncertain::Propagated<f64, 2>| (p.output.value, p.gradient.to_vec());
-    let six =
-        |p: ricemath_orbit::uncertain::Propagated<f64, 6>| (p.output.value, p.gradient.to_vec());
     let a3 = |v: &[f64]| <[f64; 3]>::try_from(v).unwrap();
-    let n3 =
-        |p: ricemath_orbit::uncertain::Propagated<f64, 3>| (p.output.value, p.gradient.to_vec());
     let s2 = [0.01, 0.01];
     let w2 = [v[0], *v.get(1).unwrap_or(&0.0)];
     let w6 = |()| <[f64; 6]>::try_from(v).unwrap();
