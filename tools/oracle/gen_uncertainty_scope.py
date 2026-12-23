@@ -5,12 +5,14 @@ Uses mpmath at 50 decimal digits, never the Rust library. Existing accuracy
 fixtures and their manifest are not changed. All formulas are derived from src/.
 """
 
+import operator
 import re
 import struct
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import mpmath as mp
+from mpmath import mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -236,9 +238,9 @@ def public_functions() -> Iterator[tuple[str, str, int]]:
         yield "Float", match[1], source.count("\n", 0, match.start()) + 1
 
 
-def number(value: mp.mpf) -> str:
+def number(value: mpf) -> str:
     """Show reproducible values; computation retains 50 digits."""
-    return mp.nstr(value, 15)
+    return str(mp.nstr(value, 15))
 
 
 def seam_row(
@@ -246,12 +248,12 @@ def seam_row(
     coordinate: str,
     left: Callable,
     right: Callable,
-    at: mp.mpf,
-    **options: str | mp.mpf | None,
+    at: mpf,
+    *,
+    sigma: str = "1e-6",
+    step: mpf | None = None,
 ) -> str:
     """Calculate value step and one-sided formula slopes at a named join."""
-    sigma = str(options.get("sigma", "1e-6"))
-    step = options.get("step")
     lv, rv = left(at), right(at)
     delta = rv - lv if step is None else step
     dl, dr = mp.diff(left, at), mp.diff(right, at)
@@ -262,12 +264,12 @@ def seam_row(
     )
 
 
-def series(x: mp.mpf, first: int) -> mp.mpf:
+def series(x: mpf, first: int) -> mpf:
     """Exactly the degree-12 polynomial in src/stumpff.rs, in high precision."""
     return mp.fsum((-x) ** k / mp.factorial(2 * k + first) for k in range(13))
 
 
-def stumpff(x: mp.mpf, first: int) -> mp.mpf:
+def stumpff(x: mpf, first: int) -> mpf:
     """Analytic continuation of the two Stumpff functions at nonzero x."""
     s = mp.sqrt(abs(x))
     if first == 2:
@@ -275,7 +277,7 @@ def stumpff(x: mp.mpf, first: int) -> mp.mpf:
     return (s - mp.sin(s)) / (x * s) if x > 0 else (mp.sinh(s) - s) / (-x * s)
 
 
-def residual(x: mp.mpf, eccentricity: mp.mpf, sign: int) -> mp.mpf:
+def residual(x: mpf, eccentricity: mpf, sign: int) -> mpf:
     """Exactly ten odd-tail terms used by src/anomaly.rs."""
     tail = mp.fsum(
         sign ** (k - 1) * x ** (2 * k + 1) / mp.factorial(2 * k + 1) for k in range(1, 11)
@@ -286,13 +288,13 @@ def residual(x: mp.mpf, eccentricity: mp.mpf, sign: int) -> mp.mpf:
 def stumpff_seams() -> list[str]:
     """Evaluate both polynomial joins of each Stumpff function."""
     rows = []
-    for first in [2, 3]:
-        for edge in [-1, 1]:
+    for first in (2, 3):
+        for edge in (-1, 1):
 
-            def polynomial(x: mp.mpf, first: int = first) -> mp.mpf:
+            def polynomial(x: mpf, first: int = first) -> mpf:
                 return series(x, first)
 
-            def closed(x: mp.mpf, first: int = first) -> mp.mpf:
+            def closed(x: mpf, first: int = first) -> mpf:
                 return stumpff(x, first)
 
             left, right = (closed, polynomial) if edge < 0 else (polynomial, closed)
@@ -303,26 +305,26 @@ def stumpff_seams() -> list[str]:
 def seam_rows() -> list[str]:
     """Evaluate fixed formula joins and representative nonsmooth limits."""
     rows = []
-    for sign, e, label in [(-1, mp.mpf("0.4"), "elliptic"), (1, mp.mpf("1.5"), "hyperbolic")]:
+    for sign, e, label in ((-1, mp.mpf("0.4"), "elliptic"), (1, mp.mpf("1.5"), "hyperbolic")):
         closed = (
             (lambda x, e=e: x - e * mp.sin(x)) if sign < 0 else (lambda x, e=e: e * mp.sinh(x) - x)
         )
 
-        def polynomial(x: mp.mpf, e: mp.mpf = e, sign: int = sign) -> mp.mpf:
+        def polynomial(x: mpf, e: mpf = e, sign: int = sign) -> mpf:
             return residual(x, e, sign)
 
-        for edge in [-1, 1]:
+        for edge in (-1, 1):
             left, right = (closed, polynomial) if edge < 0 else (polynomial, closed)
             rows.append(seam_row("A " + label, f"anomaly={edge}; e={e}", left, right, mp.mpf(edge)))
     rows += stumpff_seams()
-    for bits, exponent, digits in [(32, 128, 24), (64, 1024, 53)]:
+    for bits, exponent, digits in ((32, 128, 24), (64, 1024, 53)):
         largest = (2 - mp.mpf(2) ** (1 - digits)) * mp.mpf(2) ** (exponent - 1)
         s = mp.asinh(largest)
 
-        def full(x: mp.mpf) -> mp.mpf:
+        def full(x: mpf) -> mpf:
             return (mp.sinh(x) - x) / x**3
 
-        def large(x: mp.mpf) -> mp.mpf:
+        def large(x: mpf) -> mpf:
             return mp.exp(x) / (2 * x**3)
 
         omitted = 1 / s**2 + mp.exp(-s) / (2 * s**3)
@@ -340,7 +342,7 @@ def seam_rows() -> list[str]:
         )
     rows.append(
         seam_row(
-            "C combined burn", "v1=2, v2=2+x, angle=0; x=0", lambda x: -x, lambda x: x, mp.mpf(0)
+            "C combined burn", "v1=2, v2=2+x, angle=0; x=0", operator.neg, lambda x: x, mp.mpf(0)
         )
     )
     # phase derivative at zero of circular*abs(gap)/(sqrt(1-gap)+1).
@@ -415,13 +417,13 @@ def seam_rows() -> list[str]:
     return rows + time_seams() + huge_angle_seams()
 
 
-def time_series(e: mp.mpf, nu: mp.mpf, start: int = 0) -> mp.mpf:
+def time_series(e: mpf, nu: mpf, start: int = 0) -> mpf:
     """Evaluate the source time series (p=mu=1), or its tail from term 100."""
     a, b = 1 + e, 1 - e
     d = mp.tan(nu / 2)
     beta = b / a
 
-    def term(k: int) -> mp.mpf:
+    def term(k: int) -> mpf:
         return (
             (k + 1)
             * (-beta) ** k
@@ -433,7 +435,7 @@ def time_series(e: mp.mpf, nu: mp.mpf, start: int = 0) -> mp.mpf:
     return 2 / a**2 * mp.fsum(term(k) for k in range(100))
 
 
-def physical_time(e: mp.mpf, nu: mp.mpf) -> mp.mpf:
+def physical_time(e: mpf, nu: mpf) -> mpf:
     """Independent time integral, p=mu=1, shared by all three conics."""
     return mp.quad(lambda x: 1 / (1 + e * mp.cos(x)) ** 2, [0, nu])
 
@@ -441,24 +443,24 @@ def physical_time(e: mp.mpf, nu: mp.mpf) -> mp.mpf:
 def time_seams() -> list[str]:
     """Calculate both fixed switches of the near-parabolic series."""
     rows = []
-    for side in [-1, 1]:
+    for side in (-1, 1):
         edge = 1 + mp.mpf(side) / 64
 
         # Left/right branches as eccentricity increases through the regime edge.
-        def short(e: mp.mpf) -> mp.mpf:
+        def short(e: mpf) -> mpf:
             return time_series(e, mp.mpf(1))
 
-        def full(e: mp.mpf) -> mp.mpf:
+        def full(e: mpf) -> mpf:
             return physical_time(e, mp.mpf(1))
 
-        left, right = (full, short) if side < 0 else (short, full)
+        before, after = (full, short) if side < 0 else (short, full)
         tail = time_series(edge, mp.mpf(1), 100)
         rows.append(
             seam_row(
                 "T eccentricity switch",
                 f"e={edge}; nu=1; p=mu=1",
-                left,
-                right,
+                before,
+                after,
                 edge,
                 step=-tail if side < 0 else tail,
             )
@@ -466,10 +468,10 @@ def time_seams() -> list[str]:
         beta = (1 - edge) / (1 + edge)
         nu = 2 * mp.atan(mp.sqrt(1 / (16 * abs(beta))))
 
-        def left(x: mp.mpf, e: mp.mpf = edge) -> mp.mpf:
+        def left(x: mpf, e: mpf = edge) -> mpf:
             return time_series(e, x)
 
-        def right(x: mp.mpf, e: mp.mpf = edge) -> mp.mpf:
+        def right(x: mpf, e: mpf = edge) -> mpf:
             return physical_time(e, x)
 
         rows.append(
@@ -497,9 +499,9 @@ def time_seams() -> list[str]:
 def huge_angle_seams() -> list[str]:
     """Measure the represented-tau reduction versus high-precision trig reduction."""
     rows = []
-    for bits, digits, encoding in [(32, 23, "f"), (64, 52, "d")]:
+    for bits, digits, encoding in ((32, 23, "f"), (64, 52, "d")):
 
-        def rounded(x: mp.mpf, encoding: str = encoding) -> mp.mpf:
+        def rounded(x: mpf, encoding: str = encoding) -> mpf:
             return mp.mpf(struct.unpack(encoding, struct.pack(encoding, float(x)))[0])
 
         at = mp.mpf(2) ** digits
@@ -630,7 +632,12 @@ def c_inventory() -> list[str]:
 
 def main() -> None:
     """Generate the complete inventory and the computed seam appendix."""
-    mp.mp.dps = 50
+    with mp.workdps(50):
+        write_scope()
+
+
+def write_scope() -> None:
+    """Write the inventory at the caller-selected working precision."""
     text = [
         "# Uncertainty scope for orbit",
         "",
