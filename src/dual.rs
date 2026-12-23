@@ -8,7 +8,7 @@ use crate::uncertain::{Propagated, Unavailable, UncertainError, Warning, assembl
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 /// Result of one output of a `_propagate` form.
-pub type PropField<T, const N: usize> = Result<Propagated<T, N>, Unavailable>;
+pub(crate) type PropField<T, const N: usize> = Result<Propagated<T, N>, Unavailable>;
 
 /// A value and its gradient with respect to the `N` inputs.
 #[derive(Clone, Copy)]
@@ -19,12 +19,12 @@ pub(crate) struct D<T: Float, const N: usize> {
 
 impl<T: Float, const N: usize> D<T, N> {
     /// A constant.
-    pub fn c(v: T) -> Self {
+    pub(crate) fn c(v: T) -> Self {
         Self { v, g: [T::ZERO; N] }
     }
 
     /// Input number `i`.
-    pub fn var(v: T, i: usize) -> Self {
+    pub(crate) fn var(v: T, i: usize) -> Self {
         let mut g = [T::ZERO; N];
         if let Some(s) = g.get_mut(i) {
             *s = T::ONE;
@@ -40,25 +40,25 @@ impl<T: Float, const N: usize> D<T, N> {
         Self { v, g }
     }
 
-    pub fn sqrt(self) -> Self {
+    pub(crate) fn sqrt(self) -> Self {
         let r = self.v.sqrt();
         self.chain(r, T::HALF / r)
     }
 
-    pub fn sin(self) -> Self {
+    pub(crate) fn sin(self) -> Self {
         self.chain(self.v.sin(), self.v.cos())
     }
 
-    pub fn ln_1p(self) -> Self {
+    pub(crate) fn ln_1p(self) -> Self {
         self.chain(self.v.ln_1p(), T::ONE / (T::ONE + self.v))
     }
 
-    pub fn exp_m1(self) -> Self {
+    pub(crate) fn exp_m1(self) -> Self {
         self.chain(self.v.exp_m1(), self.v.exp())
     }
 
     /// Absolute value; the slope at 0 is taken as +1 (the two sides differ only in sign).
-    pub fn abs(self) -> Self {
+    pub(crate) fn abs(self) -> Self {
         if self.v < T::ZERO {
             -self
         } else {
@@ -66,7 +66,7 @@ impl<T: Float, const N: usize> D<T, N> {
         }
     }
 
-    pub fn hypot(self, o: Self) -> Self {
+    pub(crate) fn hypot(self, o: Self) -> Self {
         let h = self.v.hypot(o.v);
         let mut g = self.g;
         for ((x, a), b) in g.iter_mut().zip(self.g.iter()).zip(o.g.iter()) {

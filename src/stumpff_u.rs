@@ -13,7 +13,7 @@ use crate::uncertain::{
 };
 
 /// Derivative of the series `sum_k (-psi)^k / (n + 2k)!` through `k = 12`, for `n` = 2 or 3.
-fn series_derivative<T: Float>(psi: T, n: u8) -> T {
+fn series_derivative<T: Float>(psi: T, n: u16) -> T {
     let mut fact = if n == 2 { T::TWO } else { T::from(6) };
     let mut m = T::from(n);
     let mut power = T::ONE;
@@ -39,7 +39,7 @@ fn c1<T: Float>(psi: T) -> T {
     if psi > T::ZERO { s.sin() / s } else { s.sinh() / s }
 }
 
-fn slope<T: Float>(psi: T, n: u8, plain: T, lower: T) -> T {
+fn slope<T: Float>(psi: T, n: u16, plain: T, lower: T) -> T {
     if psi.abs() <= T::ONE {
         series_derivative(psi, n)
     } else {
@@ -50,10 +50,10 @@ fn slope<T: Float>(psi: T, n: u8, plain: T, lower: T) -> T {
 fn limit<T: Float>(c3: bool) -> T {
     let f32_like = T::MANTISSA_DIGITS < 30;
     match (f32_like, c3) {
-        (true, false) => T::from(-9700),
-        (true, true) => T::from(-10700),
-        (false, false) => T::from(-524_000),
-        (false, true) => T::from(-533_000),
+        (true, false) => -T::from(9700),
+        (true, true) => -T::from(10700),
+        (false, false) => -(T::from(5240) * T::from(100)),
+        (false, true) => -(T::from(5330) * T::from(100)),
     }
 }
 
