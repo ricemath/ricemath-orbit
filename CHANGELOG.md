@@ -1,5 +1,6 @@
 # Release notes
 
+- Add `parse_tle`, `tle_checksum` and `sgp4_init` to Python and Perl; `sgp4_propagate` is not in these two languages yet.
 - Add `tle_checksum`, `parse_tle` and `sgp4_init` to MATLAB and Octave; Fortran and COBOL are not written yet.
 - Add native TLE checksum/parser ports for Go and Ada, with WebAssembly, JavaScript and Excel access; SGP4 propagation remains unavailable.
 - Document why `sgp4_init` is not offered in WebAssembly, JavaScript and Excel (opaque model, no handle).
