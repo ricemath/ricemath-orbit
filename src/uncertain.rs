@@ -20,7 +20,7 @@ pub struct Measured<T> {
 }
 
 impl<T: Float> Measured<T> {
-    /// A measured number.
+    /// A measured number. Use it as one input of a `_u` function.
     ///
     /// The value is not checked here: the function that receives it checks its range.
     ///
@@ -51,7 +51,7 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// An exact number (standard deviation 0).
+    /// An exact number (standard deviation 0). Use it for an input without uncertainty.
     ///
     /// # Usage
     ///
@@ -75,7 +75,7 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// The value.
+    /// The value. Use it to read the nominal number back.
     ///
     /// # Usage
     ///
@@ -96,7 +96,7 @@ impl<T: Float> Measured<T> {
         self.value
     }
 
-    /// The standard deviation.
+    /// The standard deviation. Use it to read the uncertainty back.
     ///
     /// # Usage
     ///
