@@ -29,6 +29,7 @@ static const char *const ids[] = {
 #undef UDF
 };
 #include "docs.h"
+#include "tle.h"
 static void check(int condition) {
     if (condition == 0) { ++failures; }
 }
@@ -139,6 +140,7 @@ int main(int argc, char **argv) {
     check(docs_check(library) == 0);
     edge_checks(library);
     error_witnesses(library);
+    check(tle_check(library, "tests/data/tle.tsv") == 0);
     check(argc >= 3 && replay(library, argv[2]) == 0);
     typedef int32_t (*Core)(double, double, double *, rm_orbit_error_detail *);
     const Core cores[] = {rm_orbit_true_from_eccentric, rm_orbit_eccentric_from_true,
