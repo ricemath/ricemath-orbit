@@ -10,12 +10,9 @@ fn root() -> PathBuf {
 
 #[test]
 fn c99_probe_compiles_links_and_runs() {
-    let exe = std::env::current_exe().unwrap();
-    let dir = exe.parent().unwrap().parent().unwrap().to_path_buf();
+    let dir = root().join("target/debug");
     let st = dir.join("libricemath_orbit_capi.a");
-    if !st.exists() {
-        return;
-    }
+    assert!(st.exists(), "build the capi crate first");
     let out = dir.join("uncertain_probe");
     let ok = Command::new("gcc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-I"])
@@ -32,7 +29,7 @@ fn c99_probe_compiles_links_and_runs() {
 
 #[test]
 fn cpp_includes_in_both_orders() {
-    let dir = std::env::current_exe().unwrap().parent().unwrap().to_path_buf();
+    let dir = root().join("target");
     for (n, order) in [
         "#include \"ricemath_orbit.h\"\n#include \"ricemath_orbit_uncertain.h\"\n",
         "#include \"ricemath_orbit_uncertain.h\"\n#include \"ricemath_orbit.h\"\n",
