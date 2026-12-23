@@ -8,9 +8,10 @@ use ricemath_orbit::j2::{
     sun_synchronous_semi_major_axis_propagate,
 };
 use ricemath_orbit::kepler::{
-    eccentric_from_mean, eccentric_from_mean_propagate, eccentric_from_mean_u, hyperbolic_from_mean,
-    hyperbolic_from_mean_propagate, parabolic_mean_from_true, parabolic_mean_from_true_propagate,
-    true_from_parabolic_mean, true_from_parabolic_mean_propagate,
+    eccentric_from_mean, eccentric_from_mean_propagate, eccentric_from_mean_u,
+    hyperbolic_from_mean, hyperbolic_from_mean_propagate, parabolic_mean_from_true,
+    parabolic_mean_from_true_propagate, true_from_parabolic_mean,
+    true_from_parabolic_mean_propagate,
 };
 use ricemath_orbit::uncertain::Measured;
 
@@ -50,9 +51,13 @@ fn j2_rates_gradients_match_differences() {
 #[test]
 fn periods_and_axis_gradients_match_differences() {
     let n = nodal_period_propagate(J2V, S6, None).unwrap();
-    check(J2V, n.gradient, |w| nodal_period(w[0], w[1], w[2], w[3], w[4], w[5]).unwrap());
+    check(J2V, n.gradient, |w| {
+        nodal_period(w[0], w[1], w[2], w[3], w[4], w[5]).unwrap()
+    });
     let a = apsidal_period_propagate(J2V, S6, None).unwrap();
-    check(J2V, a.gradient, |w| apsidal_period(w[0], w[1], w[2], w[3], w[4], w[5]).unwrap());
+    check(J2V, a.gradient, |w| {
+        apsidal_period(w[0], w[1], w[2], w[3], w[4], w[5]).unwrap()
+    });
     let ss = [1.3, 0.1, -1e-4, 1.0, 1e-3, 0.7];
     let i = sun_synchronous_inclination_propagate(ss, S6, None).unwrap();
     check(ss, i.gradient, |w| {
@@ -69,14 +74,22 @@ fn periods_and_axis_gradients_match_differences() {
 fn kepler_gradients_match_differences() {
     for (m, e) in [(1.0, 0.5), (-2.5, 0.9), (7.0, 0.1), (0.3, 0.05)] {
         let p = eccentric_from_mean_propagate([m, e], [0.01, 0.01], None).unwrap();
-        check([m, e], p.gradient, |w| eccentric_from_mean(w[0], w[1]).unwrap());
+        check([m, e], p.gradient, |w| {
+            eccentric_from_mean(w[0], w[1]).unwrap()
+        });
     }
     let p = hyperbolic_from_mean_propagate([1.0, 2.0], [0.01, 0.01], None).unwrap();
-    check([1.0, 2.0], p.gradient, |w| hyperbolic_from_mean(w[0], w[1]).unwrap());
+    check([1.0, 2.0], p.gradient, |w| {
+        hyperbolic_from_mean(w[0], w[1]).unwrap()
+    });
     let p = true_from_parabolic_mean_propagate([1.0], [0.01], None).unwrap();
-    check([1.0], p.gradient, |w| true_from_parabolic_mean(w[0]).unwrap());
+    check([1.0], p.gradient, |w| {
+        true_from_parabolic_mean(w[0]).unwrap()
+    });
     let p = parabolic_mean_from_true_propagate([1.0], [0.01], None).unwrap();
-    check([1.0], p.gradient, |w| parabolic_mean_from_true(w[0]).unwrap());
+    check([1.0], p.gradient, |w| {
+        parabolic_mean_from_true(w[0]).unwrap()
+    });
 }
 
 #[test]
@@ -85,7 +98,10 @@ fn exact_inputs_bits_warnings_and_matrix() {
     let e = Measured::exact(0.5_f64);
     let r = eccentric_from_mean_u(m, e).unwrap();
     assert_eq!(r.std_dev, 0.0);
-    assert_eq!(r.value.to_bits(), eccentric_from_mean(1.0_f64, 0.5).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        eccentric_from_mean(1.0_f64, 0.5).unwrap().to_bits()
+    );
     // e within 2 std_dev of 1: the full result with a warning.
     let near = eccentric_from_mean_u(m, Measured::new(0.99, 0.01).unwrap()).unwrap();
     assert!(near.warning.is_some() && near.std_dev > 0.0);

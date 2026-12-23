@@ -104,7 +104,13 @@ pub fn hyperbolic_from_mean_propagate<T: Float>(
     let v = hyperbolic_from_mean(m, e)?;
     let k = e * v.cosh() - T::ONE;
     let warning = warn_if(e - T::TWO * std_dev[1] <= T::ONE, "e");
-    assemble(v, [T::ONE / k, -v.sinh() / k], &std_dev, correlation, warning)
+    assemble(
+        v,
+        [T::ONE / k, -v.sinh() / k],
+        &std_dev,
+        correlation,
+        warning,
+    )
 }
 
 /// [`true_from_parabolic_mean`] with a gradient and a standard deviation. Use it when you need the gradient too.

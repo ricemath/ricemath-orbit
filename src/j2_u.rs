@@ -10,7 +10,7 @@ use crate::j2::{
     sun_synchronous_semi_major_axis,
 };
 use crate::uncertain::{
-    Field, Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, assemble,
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, assemble,
     check_correlation, check_std_devs, near, std_dev_of, warn_if,
 };
 
@@ -271,7 +271,14 @@ pub fn nodal_period_propagate<T: Float>(
         *x = *x + y;
     }
     let w = input_warning(&values, &std_dev);
-    period(v, rates.mean_anomaly_dot + rates.argp_dot, g, &std_dev, correlation, w)
+    period(
+        v,
+        rates.mean_anomaly_dot + rates.argp_dot,
+        g,
+        &std_dev,
+        correlation,
+        w,
+    )
 }
 
 /// [`apsidal_period`] with a gradient and a standard deviation. Use it when you need the gradient too.
@@ -356,7 +363,11 @@ pub fn sun_synchronous_inclination_propagate<T: Float>(
     let sin_i = ((T::ONE - c) * (T::ONE + c)).sqrt();
     let mut dc = [T::ZERO; 6];
     for idx in 0..6 {
-        dc[idx] = if idx == 2 { -T::ONE / k } else { -c * dk[idx] / k };
+        dc[idx] = if idx == 2 {
+            -T::ONE / k
+        } else {
+            -c * dk[idx] / k
+        };
     }
     let g = dc.map(|x| -x / sin_i);
     let mut w = first([
@@ -463,7 +474,14 @@ uncertain_form6!(
     /// let t = nodal_period_u(a, x(0.1), x(0.5), x(1.0), x(1e-3), x(0.5)).unwrap();
     /// assert!(t.std_dev > 0.0);
     /// ```
-    nodal_period_u, nodal_period_propagate, a, e, i, mu, j2, r_eq
+    nodal_period_u,
+    nodal_period_propagate,
+    a,
+    e,
+    i,
+    mu,
+    j2,
+    r_eq
 );
 uncertain_form6!(
     /// [`apsidal_period`] for numbers with an uncertainty.
@@ -476,7 +494,14 @@ uncertain_form6!(
     /// let t = apsidal_period_u(a, x(0.1), x(0.5), x(1.0), x(1e-3), x(0.5)).unwrap();
     /// assert!(t.std_dev > 0.0);
     /// ```
-    apsidal_period_u, apsidal_period_propagate, a, e, i, mu, j2, r_eq
+    apsidal_period_u,
+    apsidal_period_propagate,
+    a,
+    e,
+    i,
+    mu,
+    j2,
+    r_eq
 );
 uncertain_form6!(
     /// [`sun_synchronous_inclination`] for numbers with an uncertainty.
@@ -490,7 +515,14 @@ uncertain_form6!(
     ///     .unwrap();
     /// assert!(i.std_dev > 0.0);
     /// ```
-    sun_synchronous_inclination_u, sun_synchronous_inclination_propagate, a, e, raan_dot, mu, j2, r_eq
+    sun_synchronous_inclination_u,
+    sun_synchronous_inclination_propagate,
+    a,
+    e,
+    raan_dot,
+    mu,
+    j2,
+    r_eq
 );
 uncertain_form6!(
     /// [`sun_synchronous_semi_major_axis`] for numbers with an uncertainty.
@@ -504,5 +536,12 @@ uncertain_form6!(
     ///     .unwrap();
     /// assert!(a.std_dev > 0.0);
     /// ```
-    sun_synchronous_semi_major_axis_u, sun_synchronous_semi_major_axis_propagate, e, i, raan_dot, mu, j2, r_eq
+    sun_synchronous_semi_major_axis_u,
+    sun_synchronous_semi_major_axis_propagate,
+    e,
+    i,
+    raan_dot,
+    mu,
+    j2,
+    r_eq
 );
