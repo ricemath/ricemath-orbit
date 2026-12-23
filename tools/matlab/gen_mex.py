@@ -25,6 +25,14 @@ NAMES = [
     "classical_to_delaunay", "delaunay_to_classical", "lambert_multi", "lambert_min_energy",
     "lambert_parabolic_time", "lambert", "lambert_izzo", "lambert_izzo_multi",
 ]
+HAND_WRITTEN = [
+    ("tle_checksum", "line",
+     "Input: one TLE line, a char row. Output: the checksum digit 0 to 9 (modulo 10 sum), a double."),
+    ("parse_tle", "line1, line2",
+     "Inputs: the two TLE lines, char rows. Output: scalar struct of the C field names; angles degrees."),
+    ("sgp4_init", "tle, gravity",
+     "Inputs: a parse_tle struct; gravity 0 (WGS-72) or 1 (WGS-84). Output: struct with uint64 words."),
+]
 
 
 def fields(kind: str, structs: dict) -> list:
@@ -121,6 +129,14 @@ def generate() -> dict:
                      f'out_{name}, COUNT(out_{name}), call_{name}, call_{name}_f32}},')
     table.append("};\n")
     files["ricemath_orbit_mex_table.h"] = "\n".join(table)
+    # Text and record functions: the C code of matlab/src/mex_tle.h is written by hand.
+    for name, params, note in HAND_WRITTEN:
+        files[f"+ricemath/+orbit/{name}.m"] = (
+            f"function [result, err] = {name}({params})\n    % {name.upper()} C library {name}.\n"
+            f"    % Usage: result = ricemath.orbit.{name}({params})\n    % {note}\n"
+            "    % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.\n"
+            f"    % {COPYRIGHT}\n"
+            f"    [result, err] = ricemath_orbit_call(nargout, '{name}', {params});\nend\n")
     files["+ricemath/+orbit/version.m"] = (
         "function [result, err] = version()\n    % VERSION Return the C library version.\n"
         f"    % {COPYRIGHT}\n    [result, err] = ricemath_orbit_call(nargout, 'version');\nend\n")
