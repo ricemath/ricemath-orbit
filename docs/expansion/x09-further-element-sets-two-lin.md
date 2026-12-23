@@ -48,6 +48,11 @@ pdftotext -layout docs/sources/spacetrack-report-3.pdf /tmp/orbit-report3.txt
 python3 tools/oracle/gen_sgp4.py --aiaa-text /tmp/orbit-aiaa.txt --str3-text /tmp/orbit-report3.txt
 ```
 
+## Languages with the TLE functions
+
+`parse_tle`, `tle_checksum` and `sgp4_init` are now in Python and Perl (as well as Rust, C, Go and Ada; the WebAssembly, JavaScript and Excel pages give the exceptions, see below).
+`sgp4_propagate` is not in Python or Perl yet.
+
 ## Update, task ORBIT-LANG-REST-WASM-EXCEL
 
 `sgp4_init` is checked for WebAssembly/JavaScript and Excel. Neither offers it: the model is opaque, there is no handle to keep it between calls, and `sgp4_propagate` is not offered. The reason is on `docs/wasm.md`, `wasm/js/README.md` and `docs/excel.md`. Go and Ada were closed by earlier rows. Only the parser is in those four languages.

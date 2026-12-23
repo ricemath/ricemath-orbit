@@ -156,6 +156,14 @@ my @functions = (
     ],
 );
 
+# Text and record functions are written by hand in the FFI loader.
+for my $name (qw(tle_checksum parse_tle sgp4_init)) {
+    push @EXPORT_OK, $name;
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the fixed public function table.
+    no strict 'refs';
+    *{$name} = \&{ 'Math::RiceMath::Orbit::FFI::' . $name };
+}
+
 for my $row (@functions) {
     my ( $name, $cname, @args ) = @{$row};
     my ( $layout, @fields ) = @{ $layouts{$name} // [] };
@@ -2298,6 +2306,33 @@ The arguments pass as 32-bit floats. The result has about 7 digits. Print it wit
 
 Errors: the same classes as L</lambert_multi>.
 
+
+=head2 tle_checksum
+
+Finds the check digit of one two-line element line. Call form: C<<< tle_checksum($line) >>>.
+
+Input: C<<< line >>>: string; unit none; one TLE line in ASCII. Returns: integer, 0 to 9.
+Errors: none from the library (it never fails); a reference or undef input raises C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>.
+Example: C<<< tle_checksum('1 05745U 98067A   77356.54280437  .58790894 -53430-6 -15512-6 0 55604') >>> returns C<<< 8 >>>.
+
+=head2 parse_tle
+
+Reads the two lines of a two-line element set. Call form: C<<< parse_tle($line1, $line2) >>>.
+
+Inputs: C<<< line1 >>> and C<<< line2 >>>: strings of 69 ASCII characters each.
+Returns: hash reference with C<<< satnum classification designator epoch_year epoch_day ndot nddot bstar
+ephemeris_type element_number inclination raan eccentricity arg_perigee mean_anomaly mean_motion
+rev_number >>>. Angles are in degrees and C<<< mean_motion >>> is in revolutions per day.
+Errors: C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: a field is bad; its C<<< field >>> names it.
+Example: for the first reference pair, C<<< satnum >>> is C<<< 5745 >>>, C<<< inclination >>> is C<<< 105.5573 >>> and C<<< rev_number >>> is C<<< 19816 >>>.
+
+=head2 sgp4_init
+
+Starts the SGP4 model of a parsed element set. Call form: C<<< sgp4_init($tle, $gravity) >>>.
+
+Inputs: C<<< tle >>>: the hash reference from C<<< parse_tle >>>; C<<< gravity >>>: C<<< 'wgs72' >>> (default) or C<<< 'wgs84' >>>.
+Returns: an opaque C<<< Math::RiceMath::Orbit::Sgp4 >>> object. C<<< sgp4_propagate >>> is not in Perl yet.
+Errors: C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: bad eccentricity, a deep-space orbit (period 225 minutes or more), or another gravity text.
 
 =head2 lambert_izzo
 

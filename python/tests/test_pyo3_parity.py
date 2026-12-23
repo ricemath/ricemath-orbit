@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "lambert lambert_multi lambert_min_energy lambert_parabolic_time propagate_j2_secular "
 BASE += "classical_to_delaunay delaunay_to_classical"
 PENDING = {name + suffix for name in BASE.split() for suffix in ("", "_f32")}
+# The TLE names are written by hand in pyrmathorbit/_tle.py; the pyo3 module has none of them.
+PENDING |= {"parse_tle", "sgp4_init", "tle_checksum", "Tle", "Sgp4"}
 FUNCTIONS = [n for n in pyrmathorbit.__all__ if n not in PENDING and n.islower()]
 MU, S, Z = 398600.0, (7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), (0.0, 0.0, 0.0, 0.1, 7.5, 0.2)
 CL, EQ = (7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), (7000.0, 0.05, 0.02, 0.1, 0.2, 0.7)
