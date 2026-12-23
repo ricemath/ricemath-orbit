@@ -32,6 +32,8 @@ func (e *Sgp4Error) Error() string {
 		return "SGP4 deep-space orbits (period >= 225 minutes) are not supported"
 	case Sgp4NoConvergence:
 		return "SGP4 Kepler equation did not converge"
+	case Sgp4InvalidInput:
+		return "SGP4 input must be finite and within range"
 	}
 	return "SGP4 input must be finite and within range"
 }
@@ -43,6 +45,9 @@ func (e *Sgp4Error) Is(target error) bool {
 		return target == ErrNoConvergence
 	case Sgp4DecayedSatellite:
 		return target == ErrNoValue
+	}
+	case Sgp4InvalidInput, Sgp4EccentricityOutOfRange, Sgp4NegativeMeanMotion, Sgp4DeepSpaceNotSupported:
+		return target == ErrInvalidInput
 	}
 	return target == ErrInvalidInput
 }
@@ -178,7 +183,7 @@ func newSgp4Drag(el sgp4Elements, g sgp4Gravity) sgp4Drag {
 	c5 := 2 * coef * el.a * beta2 * (1 + 2.75*(eta2+eccEta) + eccEta*eta2)
 	d2 := 4 * el.a * xi * c1 * c1
 	d3 := 4.0 / 3.0 * el.a * xi * xi * (17*el.a + s) * c1 * c1 * c1
-	d4 := 2.0 / 3.0 * el.a * el.a * math.Pow(xi, 3) * (221*el.a + 31*s) * math.Pow(c1, 4)
+	d4 := 2.0 / 3.0 * el.a * el.a * xi * xi * xi * (221*el.a + 31*s) * c1 * c1 * c1 * c1
 	d := sgp4Drag{
 		c1: c1, c4: c4, c5: c5, eta: eta, d2: d2, d3: d3, d4: d4,
 		simple: perigee < 220, arg: el.bstar * c3 * math.Cos(el.arg),
@@ -280,6 +285,10 @@ func (m *Sgp4) osculating(el sgp4Elements) (State[float64], error) {
 	incl := el.i + 1.5*k2p2*c*s*cd
 	radial := g.xke*math.Sqrt(el.a)*esin/r - k2p*el.n*(1-c*c)*sd
 	transverse := g.xke*math.Sqrt(p)/r + k2p*el.n*((1-c*c)*cd+1.5*(3*c*c-1))
+	return sgp4Rotate(g, uk, node, incl, radius, radial, transverse)
+}
+
+func sgp4Rotate(g sgp4Gravity, uk, node, incl, radius, radial, transverse float64) (State[float64], error) {
 	su, cu := math.Sin(uk), math.Cos(uk)
 	sn, cn := math.Sin(node), math.Cos(node)
 	si, ci := math.Sin(incl), math.Cos(incl)
