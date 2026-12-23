@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -153,7 +152,6 @@ internal static class Loader
         : OperatingSystem.IsMacOS() ? "libricemath_orbit_capi.dylib"
         : "libricemath_orbit_capi.so";
 
-    [ModuleInitializer]
     internal static void Init()
     {
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
@@ -293,5 +291,13 @@ public static unsafe partial class Orbit
         }
 
         return Conv.From(rmOut);
+    }
+}
+
+internal static unsafe partial class Native
+{
+    static Native()
+    {
+        Loader.Init();
     }
 }
