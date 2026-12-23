@@ -691,6 +691,13 @@ def main() -> None:
     ]
     text += seam_rows()
     text += inherited_notes()
+    text += [
+        "",
+        "For time_of_flight with nu2<nu1, the ellipse selects a forward full-turn arrival.",
+        "As e approaches 1 from below that time diverges with the period, while the",
+        "parabolic/hyperbolic signed time is finite and negative: an unbounded regime jump.",
+        "The finite T rows describe forward nonwrapping arcs from nu1=0 to nu2>0.",
+    ]
     text += c_inventory()
     (ROOT / "docs/uncertainty-scope.md").write_text("\n".join(text))
 

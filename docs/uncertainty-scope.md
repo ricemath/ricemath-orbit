@@ -208,6 +208,11 @@ The generator never calls the crate. `tests/plain_api_unchanged.rs` checks the t
 against public modules and the re-exported Float trait.
 
 
+For time_of_flight with nu2<nu1, the ellipse selects a forward full-turn arrival.
+As e approaches 1 from below that time diverges with the period, while the
+parabolic/hyperbolic signed time is finite and negative: an unbounded regime jump.
+The finite T rows describe forward nonwrapping arcs from nu1=0 to nu2>0.
+
 ## C entry points
 
 The C status return is exact. Scope applies to the numeric output and
