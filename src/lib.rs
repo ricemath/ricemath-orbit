@@ -42,10 +42,13 @@
 #![forbid(unsafe_code)]
 
 mod anomaly_u;
+mod dual;
 mod error;
 mod float;
 mod j2_u;
 mod kepler_u;
+mod maneuver_u;
+mod stumpff_u;
 mod types;
 
 pub mod anomaly;

@@ -30,6 +30,14 @@ use crate::error::{Error, invalid, value};
 use crate::float::Float;
 use crate::types::{BiElliptic, Hohmann};
 
+pub use crate::maneuver_u::{
+    BiEllipticPropagated, BiEllipticU, HohmannPropagated, HohmannU, bielliptic_propagate,
+    bielliptic_u, combined_plane_change_propagate, combined_plane_change_u,
+    departure_delta_v_propagate, departure_delta_v_u, hohmann_propagate, hohmann_u,
+    phasing_propagate, phasing_u, plane_change_propagate, plane_change_u,
+    rendezvous_phase_angle_propagate, rendezvous_phase_angle_u,
+};
+
 /// Finite and strictly positive (`r1`, `rb`, `r2`, `mu`).
 fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v > T::ZERO {
