@@ -427,6 +427,23 @@ bash csharp/test.sh
 step "C#: dotnet pack into target/nuget and replay against the package"
 bash csharp/pack.sh
 
+step "nuget.yml: publish only from a v* tag, full commit ids, no reusable workflow of another repository"
+python3 -I - <<'PYCODE'
+import pathlib
+import re
+
+text = pathlib.Path(".github/workflows/nuget.yml").read_text()
+uses = re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, re.M)
+assert uses, "no uses line"
+for ref in uses:
+    assert re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref), ref
+    assert not ref.startswith("ricemath/"), ref
+assert "tags:\n      - 'v*'" in text and "workflow_dispatch:" in text
+assert text.count("startsWith(github.ref, 'refs/tags/v')") >= 1
+assert "environment: nuget" in text
+assert "NUGET_API_KEY is not set" in text and "already on NuGet" in text
+PYCODE
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-orbit-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
