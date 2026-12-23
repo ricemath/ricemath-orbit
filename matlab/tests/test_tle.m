@@ -1,4 +1,5 @@
-% Two-line element functions against tests/data/tle.tsv (read in place), run from the repository root.
+% Two-line element functions against tests/data/tle.tsv (read in place),
+% run from the repository root.
 % Copyright (c) 2026 Kevin J. Rice
 
 %!test
@@ -15,7 +16,8 @@
 %! assert(count, 40);
 
 %!test
-%! % Given the generated line pairs, when parsed, then fields match at 2.3e-16 relative or the error names the field.
+%! % Given the generated line pairs, when parsed,
+%! % then fields match at 2.3e-16 relative or the error names the field.
 %! rows = tle_rows();
 %! ok = 0;
 %! bad = 0;
@@ -59,7 +61,8 @@
 %! assert(caught);
 
 %!test
-%! % Given a parsed element set, when sgp4_init runs, then the model has 64 words; a bad gravity code fails.
+%! % Given a parsed element set, when sgp4_init runs,
+%! % then the model has 64 words; a bad gravity code fails.
 %! rows = tle_rows();
 %! for k = 1:numel(rows)
 %!     if strcmp(rows{k}{1}, 'parse_tle') && strcmp(rows{k}{2}, '-')
