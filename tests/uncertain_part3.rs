@@ -9,7 +9,7 @@ use ricemath_orbit::classical::{
     speed_at_true_u, true_at_radius, true_at_radius_propagate, true_at_radius_u,
 };
 use ricemath_orbit::classical::Delaunay;
-use ricemath_orbit::types::Classical;
+use ricemath_orbit::Classical;
 use ricemath_orbit::uncertain::Measured;
 
 fn central<const N: usize>(f: &dyn Fn([f64; N]) -> f64, x: [f64; N], k: usize) -> f64 {
@@ -33,28 +33,30 @@ fn check_gradient<const N: usize>(f: &dyn Fn([f64; N]) -> f64, x: [f64; N], g: [
 
 #[test]
 fn simple_conic_functions_match_plain_and_differences() {
-    let x2 = [0.3, 0.4];
+    let x2 = [0.3_f64, 0.4];
     let f = |v: [f64; 2]| flight_path_angle(v[0], v[1]).unwrap();
     let p = flight_path_angle_propagate(x2, [0.0; 2], None).unwrap();
     assert_eq!(p.output.value.to_bits(), f(x2).to_bits());
     assert_eq!(p.output.std_dev, 0.0);
     check_gradient(&f, x2, p.gradient);
+    let u = flight_path_angle_u(Measured::exact(0.3_f64), Measured::exact(0.4)).unwrap();
+    assert_eq!(u.std_dev, 0.0);
 
-    let x3 = [1.2, 0.3, 0.4];
+    let x3 = [1.2_f64, 0.3, 0.4];
     let f = |v: [f64; 3]| radius_at_true(v[0], v[1], v[2]).unwrap();
     let p = radius_at_true_propagate(x3, [0.01, 0.0, 0.0], None).unwrap();
     assert_eq!(p.output.value.to_bits(), f(x3).to_bits());
     check_gradient(&f, x3, p.gradient);
-    let u = radius_at_true_u(Measured::new(1.2, 0.01).unwrap(), Measured::exact(0.3), Measured::exact(0.4)).unwrap();
+    let u = radius_at_true_u(Measured::new(1.2_f64, 0.01).unwrap(), Measured::exact(0.3), Measured::exact(0.4)).unwrap();
     assert_eq!(u.std_dev.to_bits(), p.output.std_dev.to_bits());
 
-    let x4 = [1.2, 0.3, 0.4, 2.0];
+    let x4 = [1.2_f64, 0.3, 0.4, 2.0];
     let f = |v: [f64; 4]| speed_at_true(v[0], v[1], v[2], v[3]).unwrap();
     let p = speed_at_true_propagate(x4, [0.01, 0.01, 0.01, 0.01], None).unwrap();
     assert_eq!(p.output.value.to_bits(), f(x4).to_bits());
     check_gradient(&f, x4, p.gradient);
     let u = speed_at_true_u(
-        Measured::new(1.2, 0.01).unwrap(),
+        Measured::new(1.2_f64, 0.01).unwrap(),
         Measured::new(0.3, 0.01).unwrap(),
         Measured::new(0.4, 0.01).unwrap(),
         Measured::new(2.0, 0.01).unwrap(),
@@ -62,7 +64,7 @@ fn simple_conic_functions_match_plain_and_differences() {
     .unwrap();
     assert_eq!(u.std_dev.to_bits(), p.output.std_dev.to_bits());
 
-    let r3 = [1.0, 0.5, 1.2];
+    let r3 = [1.0_f64, 0.5, 1.2];
     let f = |v: [f64; 3]| true_at_radius(v[0], v[1], v[2]).unwrap();
     let p = true_at_radius_propagate(r3, [0.01, 0.01, 0.01], None).unwrap();
     assert_eq!(p.output.value.to_bits(), f(r3).to_bits());
