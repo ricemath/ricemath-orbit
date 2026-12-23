@@ -46,3 +46,7 @@ pdftotext -layout docs/sources/aiaa-2006-6753-rev3.pdf /tmp/orbit-aiaa.txt
 pdftotext -layout docs/sources/spacetrack-report-3.pdf /tmp/orbit-report3.txt
 python3 tools/oracle/gen_sgp4.py --aiaa-text /tmp/orbit-aiaa.txt --str3-text /tmp/orbit-report3.txt
 ```
+
+## Update, task ORBIT-LANG-REST-WASM-EXCEL
+
+`sgp4_init` is checked for WebAssembly/JavaScript and Excel. Neither offers it: the model is opaque, there is no handle to keep it between calls, and `sgp4_propagate` is not offered. The reason is on `docs/wasm.md`, `wasm/js/README.md` and `docs/excel.md`. Go and Ada were closed by earlier rows. Only the parser is in those four languages.
