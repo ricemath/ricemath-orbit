@@ -1,13 +1,16 @@
 package com.ricemath.orbit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 import static java.lang.foreign.ValueLayout.JAVA_DOUBLE;
 import static java.lang.foreign.ValueLayout.JAVA_FLOAT;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
+import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Orbit calculations over the C library. Each method has a {@code double} form and a
@@ -3112,4 +3115,192 @@ public final class Orbit {
             throw Native.rethrow(t);
         }
     }
+
+    /** Gravity model code for WGS-72, the default of the published SGP4 cases. */
+    public static final int GRAVITY_WGS72 = 0;
+
+    /** Gravity model code for WGS-84. */
+    public static final int GRAVITY_WGS84 = 1;
+
+    /**
+     * The fields of a two-line element set, in the units of the file.
+     *
+     * @param satnum catalog number
+     * @param classification classification character code
+     * @param designator launch designator, 8 ASCII characters
+     * @param epochYear epoch year with 4 digits
+     * @param epochDay epoch day of the year with fraction
+     * @param ndot first derivative of the mean motion over 2, in rev/day^2
+     * @param nddot second derivative of the mean motion over 6, in rev/day^3
+     * @param bstar drag term in 1/earth radii
+     * @param ephemerisType ephemeris type digit
+     * @param elementNumber element set number
+     * @param inclination inclination in degrees
+     * @param raan right ascension of the ascending node in degrees
+     * @param eccentricity eccentricity
+     * @param argPerigee argument of perigee in degrees
+     * @param meanAnomaly mean anomaly in degrees
+     * @param meanMotion mean motion in revolutions per day
+     * @param revNumber revolution number at epoch
+     */
+    public record Tle(int satnum, int classification, String designator, int epochYear,
+            double epochDay, double ndot, double nddot, double bstar, int ephemerisType,
+            int elementNumber, double inclination, double raan, double eccentricity,
+            double argPerigee, double meanAnomaly, double meanMotion, int revNumber) {
+        static final long SIZE = 120;
+
+        static Tle read(MemorySegment s) {
+            byte[] d = new byte[8];
+            MemorySegment.copy(s, JAVA_BYTE, 5, d, 0, 8);
+            return new Tle(s.get(JAVA_INT, 0), s.get(JAVA_BYTE, 4) & 255,
+                    new String(d, StandardCharsets.US_ASCII), s.get(JAVA_INT, 16),
+                    s.get(JAVA_DOUBLE, 24), s.get(JAVA_DOUBLE, 32), s.get(JAVA_DOUBLE, 40),
+                    s.get(JAVA_DOUBLE, 48), s.get(JAVA_BYTE, 56) & 255, s.get(JAVA_INT, 60),
+                    s.get(JAVA_DOUBLE, 64), s.get(JAVA_DOUBLE, 72), s.get(JAVA_DOUBLE, 80),
+                    s.get(JAVA_DOUBLE, 88), s.get(JAVA_DOUBLE, 96), s.get(JAVA_DOUBLE, 104),
+                    s.get(JAVA_INT, 112));
+        }
+
+        void write(MemorySegment s) {
+            byte[] d = designator == null ? new byte[0] : designator.getBytes(StandardCharsets.US_ASCII);
+            for (int i = 0; i < 8; i++) {
+                s.set(JAVA_BYTE, 5 + i, i < d.length ? d[i] : (byte) ' ');
+            }
+            s.set(JAVA_INT, 0, satnum);
+            s.set(JAVA_BYTE, 4, (byte) classification);
+            s.set(JAVA_INT, 16, epochYear);
+            s.set(JAVA_DOUBLE, 24, epochDay);
+            s.set(JAVA_DOUBLE, 32, ndot);
+            s.set(JAVA_DOUBLE, 40, nddot);
+            s.set(JAVA_DOUBLE, 48, bstar);
+            s.set(JAVA_BYTE, 56, (byte) ephemerisType);
+            s.set(JAVA_INT, 60, elementNumber);
+            s.set(JAVA_DOUBLE, 64, inclination);
+            s.set(JAVA_DOUBLE, 72, raan);
+            s.set(JAVA_DOUBLE, 80, eccentricity);
+            s.set(JAVA_DOUBLE, 88, argPerigee);
+            s.set(JAVA_DOUBLE, 96, meanAnomaly);
+            s.set(JAVA_DOUBLE, 104, meanMotion);
+            s.set(JAVA_INT, 112, revNumber);
+        }
+    }
+
+    /** An initialized SGP4 model. Make it with {@link #sgp4Init}; it holds opaque words. */
+    public static final class Sgp4Model {
+        private final long[] words;
+
+        Sgp4Model(long[] words) {
+            this.words = words;
+        }
+
+        long[] words() {
+            return words.clone();
+        }
+    }
+
+    private static MemorySegment text(Arena arena, String name, String line) {
+        Native.notNull(name, line);
+        byte[] b = line.getBytes(StandardCharsets.UTF_8);
+        MemorySegment seg = arena.allocate(Math.max(1, b.length), 1);
+        MemorySegment.copy(b, 0, seg, JAVA_BYTE, 0, b.length);
+        return seg;
+    }
+
+    /**
+     * Gives the check digit of a two-line element line. Use it to test a line or to finish one you build.
+     *
+     * @param line the first 68 characters of the line; no end mark needed
+     * @return the digit, 0 to 9
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static int tleChecksum(String line) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment seg = text(arena, "line", line);
+            long length = line.getBytes(StandardCharsets.UTF_8).length;
+            MemorySegment out = arena.allocate(1, 1);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_tle_checksum",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS)).invoke(seg, length, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_BYTE, 0) & 255;
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Reads the two lines of a two-line element set. Angles stay in degrees and the mean motion in revolutions per day.
+     *
+     * @param line1 first line, 69 ASCII characters
+     * @param line2 second line, 69 ASCII characters
+     * @return the fields of the element set
+     * @throws OrbitException when a line is not a valid element line
+     */
+    public static Tle parseTle(String line1, String line2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment a = text(arena, "line1", line1);
+            MemorySegment b = text(arena, "line2", line2);
+            long n1 = line1.getBytes(StandardCharsets.UTF_8).length;
+            long n2 = line2.getBytes(StandardCharsets.UTF_8).length;
+            MemorySegment out = arena.allocate(Tle.SIZE, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_parse_tle",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS)).invoke(a, n1, b, n2, out, detail);
+            Native.check(status, detail);
+            return Tle.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Prepares a near-Earth SGP4 model from an element set. Use it once, then propagate at many times.
+     *
+     * @param tle the element set; angles in degrees
+     * @param gravity {@link #GRAVITY_WGS72} (default) or {@link #GRAVITY_WGS84}
+     * @return the model
+     * @throws OrbitException when an element is out of range or the period is 225 minutes or more
+     */
+    public static Sgp4Model sgp4Init(Tle tle, int gravity) {
+        try (Arena arena = Arena.ofConfined()) {
+            Native.notNull("tle", tle);
+            MemorySegment in = arena.allocate(Tle.SIZE, 8);
+            tle.write(in);
+            MemorySegment out = arena.allocate(64 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_sgp4_init",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS)).invoke(in, gravity, out, detail);
+            Native.check(status, detail);
+            long[] words = new long[64];
+            MemorySegment.copy(out, JAVA_LONG, 0, words, 0, 64);
+            return new Sgp4Model(words);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives the position and velocity of the satellite in the TEME frame at a time from the element epoch.
+     *
+     * @param model a model from {@link #sgp4Init}
+     * @param minutes minutes from the epoch; any finite value, also negative
+     * @return position in km and velocity in km/s
+     * @throws OrbitException when the satellite has decayed or the time is not valid
+     */
+    public static State sgp4Propagate(Sgp4Model model, double minutes) {
+        try (Arena arena = Arena.ofConfined()) {
+            Native.notNull("model", model);
+            MemorySegment in = arena.allocate(64 * 8L, 8);
+            MemorySegment.copy(model.words(), 0, in, JAVA_LONG, 0, 64);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_sgp4_propagate",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(in, minutes, out, detail);
+            Native.check(status, detail);
+            return State.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
 }
+
