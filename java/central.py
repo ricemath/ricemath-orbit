@@ -4,16 +4,37 @@ This helper runs only in the protected tag job. It never prints credentials.
 """
 
 import base64
+import http.client
 import json
 import os
 import pathlib
 import sys
 import time
 import urllib.parse
-import urllib.request
 import uuid
 
-API = "https://central.sonatype.com/api/v1/publisher"
+HOST = "central.sonatype.com"
+PATH = "/api/v1/publisher"
+REJECTED = "Central rejected the bundle: "
+TIMEOUT_MESSAGE = (
+    "Central did not finish publication within 15 minutes; check the portal before retrying."
+)
+USAGE = "usage: central.py publish BUNDLE.zip"
+
+
+def _post(path: str, body: bytes, headers: dict[str, str], timeout: int) -> bytes:
+    """POST over HTTPS to Central and return the body of a 2xx answer."""
+    connection = http.client.HTTPSConnection(HOST, timeout=timeout)
+    try:
+        connection.request("POST", PATH + path, body, headers)
+        response = connection.getresponse()
+        data = response.read()
+        if response.status >= 400:
+            message = f"Central answered HTTP {response.status}"
+            raise SystemExit(message)
+        return data
+    finally:
+        connection.close()
 
 
 def publish(bundle: pathlib.Path) -> None:
@@ -30,32 +51,29 @@ def publish(bundle: pathlib.Path) -> None:
         "Authorization": "Bearer " + token,
         "Content-Type": "multipart/form-data; boundary=" + boundary,
     }
-    request = urllib.request.Request(
-        API + "/upload?publishingType=AUTOMATIC", body, headers, method="POST"
-    )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        deployment = response.read().decode().strip().strip('"')
+    answer = _post("/upload?publishingType=AUTOMATIC", body, headers, 120)
+    deployment = answer.decode().strip().strip('"')
     print("Central accepted the signed bundle; waiting for publication.")
     for _ in range(90):
-        request = urllib.request.Request(
-            API + "/status?id=" + urllib.parse.quote(deployment, safe=""),
-            b"",
-            {"Authorization": "Bearer " + token},
-            method="POST",
+        status = json.loads(
+            _post(
+                "/status?id=" + urllib.parse.quote(deployment, safe=""),
+                b"",
+                {"Authorization": "Bearer " + token},
+                60,
+            )
         )
-        with urllib.request.urlopen(request, timeout=60) as response:
-            status = json.load(response)
         state = status.get("deploymentState")
         print("Central deployment state:", state)
         if state == "PUBLISHED":
             return
         if state == "FAILED":
-            raise SystemExit("Central rejected the bundle: " + json.dumps(status.get("errors", {})))
+            raise SystemExit(REJECTED + json.dumps(status.get("errors", {})))
         time.sleep(10)
-    raise SystemExit("Central did not finish publication within 15 minutes; check the portal before retrying.")
+    raise SystemExit(TIMEOUT_MESSAGE)
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] != "publish":
-        raise SystemExit("usage: central.py publish BUNDLE.zip")
+        raise SystemExit(USAGE)
     publish(pathlib.Path(sys.argv[2]))
