@@ -24,3 +24,4 @@ The verbatim README examples are synchronized after rustfmt. Waiting for the gat
 Full Rust workspace tests and all 61 doctests pass, including the SGP4 rustdoc example. The existing validation report matches unchanged output. Gate continues with no_std and language binding checks.
 Gate passes the full no_std suite, warnings-as-errors rustdoc, microcontroller builds and the 319-check C smoke test. It is now validating existing language bindings.
 Go formatting, static analysis, race tests and benchmark smoke runs pass. Waiting for cross builds and the remaining unchanged bindings before reporting gate completion.
+Go cross builds and standalone-module tests pass. Java replay (2791 + 2776 rows), coverage, errors, threads, README and loader checks pass so far. No implementation edits remain.
