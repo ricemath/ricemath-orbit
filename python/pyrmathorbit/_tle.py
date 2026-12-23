@@ -1,7 +1,7 @@
 """Two-line element functions: text in, immutable records out, one fresh C output per call."""
 
 import ctypes as c
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 
 from ._errors import check
 from ._native import LIB, TYPES, ErrorDetail
@@ -20,27 +20,17 @@ _TEXTUAL = {
 }
 
 
-@dataclass(frozen=True)
-class Tle:
-    """Parsed two-line element set; angles in degrees, mean motion in revolutions per day."""
-
-    satnum: int
-    classification: str
-    designator: str
-    epoch_year: int
-    epoch_day: float
-    ndot: float
-    nddot: float
-    bstar: float
-    ephemeris_type: int
-    element_number: int
-    inclination: float
-    raan: float
-    eccentricity: float
-    arg_perigee: float
-    mean_anomaly: float
-    mean_motion: float
-    rev_number: int
+_KINDS = {
+    **dict.fromkeys(_TEXTUAL - {"classification", "designator"}, int),
+    **dict.fromkeys(("classification", "designator"), str),
+}
+Tle = make_dataclass(
+    "Tle",
+    [(name, _KINDS.get(name, float)) for name, _ in _TLE._fields_],
+    frozen=True,
+    module=__name__,
+)
+Tle.__doc__ = "Parsed two-line element set; angles in degrees, mean motion in revolutions per day."
 
 
 class Sgp4:
