@@ -9,9 +9,18 @@ from ._native import LIB, TYPES, ErrorDetail
 GRAVITY = {"wgs72": 0, "wgs84": 1}
 _TLE = TYPES["rm_orbit_tle"]
 _SGP4 = TYPES["rm_orbit_sgp4"]
-_NUMBERS = (
-    "epoch_day ndot nddot bstar inclination raan eccentricity arg_perigee mean_anomaly mean_motion"
-).split()
+_NUMBERS = [
+    "epoch_day",
+    "ndot",
+    "nddot",
+    "bstar",
+    "inclination",
+    "raan",
+    "eccentricity",
+    "arg_perigee",
+    "mean_anomaly",
+    "mean_motion",
+]
 
 
 @dataclass(frozen=True)
@@ -75,7 +84,10 @@ def parse_tle(line1: str, line2: str) -> Tle:
     first, n1 = _text(line1, "line1")
     second, n2 = _text(line2, "line2")
     out, detail = _TLE(), ErrorDetail()
-    check(LIB.rm_orbit_parse_tle(first, n1, second, n2, c.byref(out), c.byref(detail)), detail)
+    check(
+        LIB.rm_orbit_parse_tle(first, n1, second, n2, c.byref(out), c.byref(detail)),
+        detail,
+    )
     fields = {name: getattr(out, name) for name in _NUMBERS}
     return Tle(
         satnum=out.satnum,

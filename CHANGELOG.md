@@ -1,5 +1,7 @@
 # Release notes
 
+- Add `parse_tle`, `tle_checksum` and `sgp4_init` to Python and Perl; `sgp4_propagate` is not in these two languages yet.
+
 - Add native TLE checksum/parser ports for Go and Ada, with WebAssembly, JavaScript and Excel access; SGP4 propagation remains unavailable.
 
 ## Rust, not yet released

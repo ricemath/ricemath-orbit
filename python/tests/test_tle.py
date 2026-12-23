@@ -8,9 +8,18 @@ import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data/tle.tsv"
 ROWS = [r.split("\t") for r in DATA.read_text().splitlines() if not r.startswith("#")]
-FIELDS = (
-    "epoch_day ndot nddot bstar eccentricity inclination raan arg_perigee mean_anomaly mean_motion"
-).split()
+FIELDS = [
+    "epoch_day",
+    "ndot",
+    "nddot",
+    "bstar",
+    "eccentricity",
+    "inclination",
+    "raan",
+    "arg_perigee",
+    "mean_anomaly",
+    "mean_motion",
+]
 
 
 def test_checksum_matches_reference():
@@ -34,7 +43,10 @@ def test_parse_matches_reference_or_names_field():
         assert t.satnum == want[0]
         assert t.epoch_year == want[1]
         for i, name in enumerate(FIELDS):
-            assert abs(getattr(t, name) - want[2 + i]) <= 2.3e-16 * abs(want[2 + i]), (r, name)
+            assert abs(getattr(t, name) - want[2 + i]) <= 2.3e-16 * abs(want[2 + i]), (
+                r,
+                name,
+            )
         assert t.rev_number == want[12]
         assert t.element_number == want[13]
         good += 1
@@ -49,7 +61,9 @@ def test_invalid_input_gives_error():
 
 
 def test_sgp4_init_accepts_parsed_and_rejects_bad_eccentricity():
-    near_earth = [r for r in ROWS if r[0] == "parse_tle" and r[1] == "-" and float(r[-3]) >= 11.0]
+    near_earth = [
+        r for r in ROWS if r[0] == "parse_tle" and r[1] == "-" and float(r[-3]) >= 11.0
+    ]
     t = orbit.parse_tle(near_earth[0][2], near_earth[0][3])
     assert isinstance(orbit.sgp4_init(t, "wgs84"), orbit.Sgp4)
     with pytest.raises(orbit.InvalidInputError):

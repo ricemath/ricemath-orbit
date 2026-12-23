@@ -150,6 +150,31 @@ An error has the fields `status`, `kind`, `kind_name`, `position` (the zero-base
 (each `None` when the C detail does not set it). Each error copies its details, so later calls do not
 change it.
 
+## Two-line element sets
+
+These three functions take text and records, so they are written by hand in `pyrmathorbit/_tle.py`.
+They have no `_f32` form. SGP4 propagation (`sgp4_propagate`) is not in Python yet.
+
+- `tle_checksum(line)`: input one TLE line as `str`. Result: the checksum digit as `int`, 0 to 9.
+  Error: none from the library (it never fails); `TypeError` if the input is not a `str`.
+  Pass the first 68 characters of the line; the digit sum covers them.
+- `parse_tle(line1, line2)`: input the two lines, 69 ASCII characters each. Result: a frozen `Tle`
+  (angles in degrees, `mean_motion` in revolutions per day, `bstar` in 1/Earth radius).
+  Error: `InvalidInputError`; its `name` is the bad field (for example `line1`).
+- `sgp4_init(tle, gravity="wgs72")`: input a `Tle` and `"wgs72"` or `"wgs84"`. Result: an opaque `Sgp4`
+  object. Error: `InvalidInputError` for a bad eccentricity or a deep-space orbit (period 225 minutes or more);
+  `ValueError` for another `gravity` text.
+
+```python
+>>> orbit.tle_checksum("1 05745U 98067A   77356.54280437  .58790894 -53430-6 -15512-6 0 55604")
+8
+>>> orbit.parse_tle("1 x", "2 y")
+InvalidInputError: invalid_input: line1: must be 69 ASCII characters
+```
+
+`parse_tle` of the first reference pair gives `Tle(satnum=5745, classification='U', designator='98067A',
+epoch_year=1977, epoch_day=356.54280437, ..., inclination=105.5573, ..., rev_number=19816)`.
+
 ## Threads
 
 Calls may run from many threads at once. The C library has no state, each call makes its own output

@@ -46,3 +46,8 @@ pdftotext -layout docs/sources/aiaa-2006-6753-rev3.pdf /tmp/orbit-aiaa.txt
 pdftotext -layout docs/sources/spacetrack-report-3.pdf /tmp/orbit-report3.txt
 python3 tools/oracle/gen_sgp4.py --aiaa-text /tmp/orbit-aiaa.txt --str3-text /tmp/orbit-report3.txt
 ```
+
+## Languages with the TLE functions
+
+`parse_tle`, `tle_checksum` and `sgp4_init` are now in Python and Perl (as well as Rust, C, Go, Ada,
+WebAssembly, JavaScript and Excel where the pages say so). `sgp4_propagate` is not in Python or Perl yet.
