@@ -9,17 +9,17 @@ use ricemath_orbit::propagate::{
 use ricemath_orbit::uncertain::{Measured, UncertainError};
 
 fn check_gradient<const N: usize>(f: &dyn Fn([f64; N]) -> f64, x: [f64; N], g: [f64; N], rel: f64) {
-    for k in 0..N {
+    for (k, gk) in g.iter().enumerate() {
         let h = 1e-6 * (1.0 + x[k].abs());
         let (mut a, mut b) = (x, x);
         a[k] += h;
         b[k] -= h;
         let d = (f(a) - f(b)) / (2.0 * h);
-        let scale = d.abs().max(g[k].abs()).max(1e-300);
+        let scale = d.abs().max(gk.abs()).max(1e-300);
         assert!(
-            (d - g[k]).abs() <= rel * scale + 1e-9 * (d - g[k]).abs().min(1.0) * 0.0 + 1e-12,
+            (d - *gk).abs() <= rel * scale + 1e-9 * (d - *gk).abs().min(1.0) * 0.0 + 1e-12,
             "input {k}: finite difference {d}, gradient {}",
-            g[k]
+            *gk
         );
     }
 }

@@ -12,16 +12,16 @@ use ricemath_orbit::equinoctial::{
 use ricemath_orbit::uncertain::{Measured, UncertainError};
 
 fn check_gradient<const N: usize>(f: &dyn Fn([f64; N]) -> f64, x: [f64; N], g: [f64; N]) {
-    for k in 0..N {
+    for (k, gk) in g.iter().enumerate() {
         let h = 1e-6 * (1.0 + x[k].abs());
         let (mut a, mut b) = (x, x);
         a[k] += h;
         b[k] -= h;
         let d = (f(a) - f(b)) / (2.0 * h);
         assert!(
-            (d - g[k]).abs() <= 1e-6 * (1.0 + d.abs()),
+            (d - *gk).abs() <= 1e-6 * (1.0 + d.abs()),
             "input {k}: finite difference {d}, gradient {}",
-            g[k]
+            *gk
         );
     }
 }
@@ -66,7 +66,7 @@ fn wrap_is_a_jump_and_eccentricity_limit_warns() {
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
     let r = true_longitude_from_mean_u(m(0.0, 0.0), m(0.0, 0.0), m(0.005, 0.01));
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
-    let r = mean_longitude_from_true_u(m(0.0, 0.0), m(0.0, 0.0), m(6.28, 0.01));
+    let r = mean_longitude_from_true_u(m(0.0, 0.0), m(0.0, 0.0), m(6.27, 0.01));
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
     let r = mean_longitude_from_true_u(m(0.9, 0.04), m(0.2, 0.0), m(1.0, 0.0)).unwrap();
     assert_eq!(r.warning.map(|w| w.input), Some("f"));

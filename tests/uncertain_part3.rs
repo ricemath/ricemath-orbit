@@ -21,12 +21,12 @@ fn central<const N: usize>(f: &dyn Fn([f64; N]) -> f64, x: [f64; N], k: usize) -
 }
 
 fn check_gradient<const N: usize>(f: &dyn Fn([f64; N]) -> f64, x: [f64; N], g: [f64; N]) {
-    for k in 0..N {
+    for (k, gk) in g.iter().enumerate() {
         let d = central(f, x, k);
         assert!(
-            (d - g[k]).abs() <= 1e-6 * (1.0 + d.abs()),
+            (d - *gk).abs() <= 1e-6 * (1.0 + d.abs()),
             "input {k}: finite difference {d}, gradient {}",
-            g[k]
+            *gk
         );
     }
 }
@@ -162,8 +162,11 @@ fn delaunay_forms_match_plain_and_differences() {
     let z = x.map(Measured::exact);
     let u = classical_to_delaunay_u(z[0], z[1], z[2], z[3], z[4], z[5], z[6]).unwrap();
     assert_eq!(u.big_l.unwrap().std_dev, 0.0);
+}
 
-    // The inverse.
+#[test]
+fn delaunay_inverse_matches_plain_and_differences() {
+    let s = [0.01; 7];
     let y = [1.4, 1.2, 0.5, 0.8, 0.3, 0.6, 1.0];
     let inv = |v: [f64; 7]| {
         delaunay_to_classical(

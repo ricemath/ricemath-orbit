@@ -173,6 +173,17 @@ fn wrap_field<T: Float>(
     finish(plain, d.g, std_dev, &J2_NAMES, correlation, mask, warning)
 }
 
+/// The near-limit warning of the inputs of `propagate_j2_secular`.
+fn j2_warning<T: Float>(v: &[T; 10], s: &[T; 10]) -> Option<Warning> {
+    let [p, e, i, _, _, _, _, mu, _, r_eq] = *v;
+    near("e", e, s[1], Some(T::ZERO), Some(T::ONE))
+        .or(near("i", i, s[2], Some(T::ZERO), None))
+        .or(warn_if(i + T::TWO * s[2] > T::PI, "i"))
+        .or(near("p", p, s[0], Some(T::ZERO), None))
+        .or(near("mu", mu, s[7], Some(T::ZERO), None))
+        .or(near("r_eq", r_eq, s[9], Some(T::ZERO), None))
+}
+
 fn j2_core<T: Float>(
     values: [T; 10],
     std_dev: [T; 10],
@@ -229,46 +240,19 @@ fn j2_core<T: Float>(
     let m1 = mean_slopes(plain.nu, e)?.0;
     let (gl, ge2) = true_slopes(m1, e)?;
     let nu1 = D::c(gl) * mean1 + D::c(ge2) * de;
-    let warning = near("e", e, std_dev[1], Some(T::ZERO), Some(T::ONE))
-        .or(near("i", i, std_dev[2], Some(T::ZERO), None))
-        .or(warn_if(i + T::TWO * std_dev[2] > T::PI, "i"))
-        .or(near("p", p, std_dev[0], Some(T::ZERO), None))
-        .or(near("mu", mu, std_dev[7], Some(T::ZERO), None))
-        .or(near("r_eq", r_eq, std_dev[9], Some(T::ZERO), None));
+    let warning = j2_warning(&values, &std_dev);
     let plain_field =
         |x: T, d: D<T, 10>| finish(x, d.g, &std_dev, &J2_NAMES, correlation, mask, warning);
     let positive = |x: T| x.min(T::TAU - x);
+    let wrap =
+        |x: T, d: D<T, 10>, dist: T| wrap_field(x, d, dist, &std_dev, correlation, mask, warning);
     Ok(ClassicalPropagated {
         p: plain_field(plain.p, dp),
         e: plain_field(plain.e, de),
         i: plain_field(plain.i, di),
-        raan: wrap_field(
-            plain.raan,
-            raan1,
-            positive(plain.raan),
-            &std_dev,
-            correlation,
-            mask,
-            warning,
-        ),
-        argp: wrap_field(
-            plain.argp,
-            argp1,
-            positive(plain.argp),
-            &std_dev,
-            correlation,
-            mask,
-            warning,
-        ),
-        nu: wrap_field(
-            plain.nu,
-            nu1,
-            T::PI - plain.nu.abs(),
-            &std_dev,
-            correlation,
-            mask,
-            warning,
-        ),
+        raan: wrap(plain.raan, raan1, positive(plain.raan)),
+        argp: wrap(plain.argp, argp1, positive(plain.argp)),
+        nu: wrap(plain.nu, nu1, T::PI - plain.nu.abs()),
     })
 }
 
@@ -333,6 +317,10 @@ pub fn propagate_j2_secular_propagate<T: Float>(
 /// # See also
 ///
 /// [`propagate_j2_secular`] is the plain call.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one Measured for each real input of the plain call, in its order"
+)]
 pub fn propagate_j2_secular_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
