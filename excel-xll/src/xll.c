@@ -116,6 +116,55 @@ static XLOPER12 *adapt_S26(int32_t (*function)(const double *, const double *, d
 static XLOPER12 *adapt_S27(int32_t (*function)(const double *, double *, rm_orbit_error_detail *), XLOPER12 *a0) { double v0[3]; if (!read_range(a0, v0, 3)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } double output = {0}; const int32_t status = function(v0, &output, NULL); return finish_result(status, &output, sizeof output); }
 #define DEFINE_S27(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0) { return adapt_S27(rm_orbit_##name, a0); }
 #define TYPE_S27 "QQ$"
+/* Text arguments: Excel gives counted UTF-16; the core takes ASCII bytes. Returns 1 for text, 0 when Excel cannot give text, 2 for text that is long or not ASCII. */
+static int read_text(XLOPER12 *input, char text[256], uint64_t *length) {
+    if (excel == NULL || input == NULL) { return 0; }
+    XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeStr, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
+    if (excel(xlCoerce, 2, args, &coerced) != xlretSuccess) { return 0; }
+    int state = coerced.xltype == xltypeStr && coerced.val.str != NULL ? 1 : 0;
+    if (state == 1) {
+        const size_t count = coerced.val.str[0];
+        if (count > 255) { state = 2; }
+        for (size_t i = 0; state == 1 && i < count; ++i) {
+            const XCHAR unit = coerced.val.str[i + 1];
+            if (unit > 127) { state = 2; } else { text[i] = (char)unit; }
+        }
+        *length = count;
+    }
+    XLOPER12 *release[] = {&coerced};
+    if (excel(xlFree, 1, release, NULL) != xlretSuccess) { state = 0; }
+    return state;
+}
+static XLOPER12 *text_error(int state) { return finish_result(state == 2 ? RM_ORBIT_INVALID_INPUT : RM_ORBIT_NULL_POINTER, NULL, 0); }
+static XLOPER12 *adapt_T0(int32_t (*function)(const char *, uint64_t, uint8_t *, rm_orbit_error_detail *), XLOPER12 *a0) {
+    char text[256] = {0}; uint64_t length = 0; const int state = read_text(a0, text, &length);
+    if (state != 1) { return text_error(state); }
+    uint8_t digit = 0; const int32_t status = function(text, length, &digit, NULL);
+    const double output = digit; return finish_result(status, &output, sizeof output);
+}
+#define DEFINE_T0(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0) { return adapt_T0(rm_orbit_##name, a0); }
+#define TYPE_T0 "QQ$"
+/* One row of 17 cells in the order of rm_orbit_tle; the class letter and the designator are text cells. */
+static XLOPER12 *adapt_T1(int32_t (*function)(const char *, uint64_t, const char *, uint64_t, rm_orbit_tle *, rm_orbit_error_detail *), XLOPER12 *a0, XLOPER12 *a1) {
+    static _Thread_local XLOPER12 result; static _Thread_local XLOPER12 cells[17]; static _Thread_local XCHAR letter[2]; static _Thread_local XCHAR designator[9];
+    char first[256] = {0}; char second[256] = {0}; uint64_t first_length = 0; uint64_t second_length = 0;
+    int state = read_text(a0, first, &first_length); if (state != 1) { return text_error(state); }
+    state = read_text(a1, second, &second_length); if (state != 1) { return text_error(state); }
+    rm_orbit_tle tle = {0}; const int32_t status = function(first, first_length, second, second_length, &tle, NULL);
+    if (rm_orbit_error_kind(status) != RM_ORBIT_OK) { return finish_result(status, NULL, 0); }
+    const double numbers[17] = {tle.satnum, 0, 0, tle.epoch_year, tle.epoch_day, tle.ndot, tle.nddot, tle.bstar, tle.ephemeris_type, tle.element_number,
+        tle.inclination, tle.raan, tle.eccentricity, tle.arg_perigee, tle.mean_anomaly, tle.mean_motion, tle.rev_number};
+    for (size_t i = 0; i < 17; ++i) { cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = numbers[i]}; }
+    letter[0] = 1; letter[1] = tle.classification; cells[1] = (XLOPER12){.xltype = xltypeStr, .val.str = letter};
+    size_t used = 0; while (used < 8 && tle.designator[used] != 0) { ++used; }
+    while (used > 0 && tle.designator[used - 1] == ' ') { --used; }
+    designator[0] = (XCHAR)used; for (size_t i = 0; i < used; ++i) { designator[i + 1] = tle.designator[i]; }
+    cells[2] = (XLOPER12){.xltype = xltypeStr, .val.str = designator};
+    result = (XLOPER12){.xltype = xltypeMulti}; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = 17;
+    return &result;
+}
+#define DEFINE_T1(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1) { return adapt_T1(rm_orbit_##name, a0, a1); }
+#define TYPE_T1 "QQQ$"
 #define UDF(name, id, shape, help, args, ...) DEFINE_##shape(name)
 #include "udf_list.h"
 #undef UDF
