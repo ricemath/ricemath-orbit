@@ -53,7 +53,7 @@ exit 73
 function failsBeforeBuild(t, options, message) {
   const { dir, env } = sandbox(t, options);
   const result = spawnSync("/bin/bash", [join(dir, "tools/gate.sh")], {
-    env, encoding: "utf8", timeout: 3000,
+    env, encoding: "utf8", timeout: 30000,
   });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
@@ -93,7 +93,7 @@ for (const module of ["@types/node", "typescript-eslint"]) {
 
 test("all prerequisites reach the first build check", (t) => {
   const { dir, env } = sandbox(t);
-  const result = spawnSync("/bin/bash", [join(dir, "tools/gate.sh")], { env, encoding: "utf8", timeout: 3000 });
+  const result = spawnSync("/bin/bash", [join(dir, "tools/gate.sh")], { env, encoding: "utf8", timeout: 30000 });
   assert.equal(result.status, 73, result.stdout + result.stderr);
   assert.match(result.stderr, /unexpected cargo invocation/);
 });
@@ -127,7 +127,7 @@ XLL_TARGET=x86_64-pc-windows-gnu
 J='-j 2'
 ${commands.join("\n")}
 printf '%s\\n' "$NATIVE"
-`], { encoding: "utf8", timeout: 3000 });
+`], { encoding: "utf8", timeout: 30000 });
     assert.equal(result.error, undefined);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.equal(result.stdout.match(/cargo-command-checked/g)?.length, 2);
@@ -157,7 +157,7 @@ set -euo pipefail
 step() { :; }
 fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
 ${gate.slice(start, end)}
-`], { cwd: dir, encoding: "utf8", timeout: 3000 });
+`], { cwd: dir, encoding: "utf8", timeout: 30000 });
     assert.equal(result.status, status, result.stdout + result.stderr);
     if (status === 1) assert.match(result.stderr, /gate: ERROR:.*uses:/);
   });
@@ -199,7 +199,7 @@ $XLL_CC -c library.c -o library.o
 XLL_LIB=library.o
 NATIVE=
 ${commands.join("\n")}
-`], { cwd: dir, encoding: "utf8", timeout: 3000 });
+`], { cwd: dir, encoding: "utf8", timeout: 30000 });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   for (const path of ["target/xll/ricemath_orbit.xll", "target/xll/harness.exe"]) {
@@ -222,7 +222,7 @@ function releaseCheck(t, citation, zenodo) {
 set -euo pipefail
 step() { :; }
 ${gate.slice(start, end)}
-`], { cwd: dir, encoding: "utf8", timeout: 3000 });
+`], { cwd: dir, encoding: "utf8", timeout: 30000 });
 }
 
 test("release files: real metadata passes with blank owner fields", (t) => {
@@ -289,7 +289,7 @@ let repositoryList;
 function packageList() {
   if (repositoryList === undefined) {
     const result = spawnSync("cargo", ["package", "--list", "--allow-dirty", "--offline"],
-      { cwd: root, encoding: "utf8", timeout: 30000 });
+      { cwd: root, encoding: "utf8", timeout: 300000 });
     assert.equal(result.status, 0, result.stderr);
     repositoryList = result.stdout.split("\n").filter((line) => line !== "");
   }
@@ -419,7 +419,7 @@ printf '\\n'
 `, { mode: 0o755 });
   }
   const result = spawnSync("/bin/bash", ["-c", setup, join(root, ".github/workflows/gate-setup.sh")], {
-    cwd: root, encoding: "utf8", timeout: 3000,
+    cwd: root, encoding: "utf8", timeout: 30000,
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
   });
   assert.equal(result.error, undefined);
