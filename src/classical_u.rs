@@ -6,7 +6,7 @@
 use crate::classical::classical_to_state;
 use crate::dual::{D, PropField, finish};
 use crate::float::Float;
-use crate::types::{Classical, State};
+use crate::types::Classical;
 use crate::uncertain::{
     Field, Measured, Uncertain, UncertainError, check_correlation, check_std_devs, near, warn_if,
 };
