@@ -43,6 +43,7 @@
 
 mod anomaly_u;
 mod classical_u;
+mod conic_u;
 mod dual;
 mod error;
 mod float;

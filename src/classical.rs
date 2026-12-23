@@ -40,6 +40,12 @@ use crate::vector::{add, cross, dot, norm, scale, sub};
 pub use crate::classical_u::{
     StatePropagated, StateU, classical_to_state_propagate, classical_to_state_u,
 };
+pub use crate::conic_u::{
+    ClassicalPropagated, ClassicalU, DelaunayPropagated, DelaunayU, classical_to_delaunay_propagate,
+    classical_to_delaunay_u, delaunay_to_classical_propagate, delaunay_to_classical_u,
+    flight_path_angle_propagate, flight_path_angle_u, radius_at_true_propagate, radius_at_true_u,
+    speed_at_true_propagate, speed_at_true_u, true_at_radius_propagate, true_at_radius_u,
+};
 
 /// Converts classical elements to a Cartesian state for any conic.
 /// Use it when your orbit data describes the size, shape, tilt, and current angle.
