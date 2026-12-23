@@ -27,11 +27,14 @@ NAMES = [
 ]
 HAND_WRITTEN = [
     ("tle_checksum", "line",
-     "Input: one TLE line, a char row. Output: the checksum digit 0 to 9 (modulo 10 sum), a double."),
+     ("Input: one TLE line, a char row. "
+     "Output: the checksum digit 0 to 9 (modulo 10 sum), a double.")),
     ("parse_tle", "line1, line2",
-     "Inputs: the two TLE lines, char rows. Output: scalar struct of the C field names; angles degrees."),
+     ("Inputs: the two TLE lines, char rows. "
+     "Output: scalar struct of the C field names; angles degrees.")),
     ("sgp4_init", "tle, gravity",
-     "Inputs: a parse_tle struct; gravity 0 (WGS-72) or 1 (WGS-84). Output: struct with uint64 words."),
+     ("Inputs: a parse_tle struct; gravity 0 (WGS-72) or 1 (WGS-84). "
+     "Output: struct with uint64 words.")),
 ]
 
 
