@@ -32,3 +32,4 @@ Perl passes all 887 tests and the standalone distribution smoke test. R installs
 R passes. MATLAB style/lint/metrics pass, and Octave error replay reports zero differences for 13,441 rows; remaining Octave and Excel checks continue.
 Octave full replay passes all 13,441 rows with zero differences. Excel metadata, strict TypeScript, ESLint, Prettier and manifest checks pass; Node tests are in progress.
 Excel's 72 tests and add-in build pass. XLL passes cross-build/lint and 13,441-row replay with zero differences and zero registration failures. The final Ada checks are running.
+Finished: tools/gate.sh completed successfully with final line GATE GREEN, including all 36 Ada tests. Near-Earth SGP4, generated published-vector references, named-error/boundary tests, exports, spec and documentation are complete. Deep-space SDP4 and resonance terms remain open and were not claimed as implemented.
