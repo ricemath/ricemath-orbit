@@ -51,6 +51,7 @@ mod float;
 mod j2_u;
 mod kepler_u;
 mod maneuver_u;
+mod propagate_u;
 mod stumpff_u;
 mod types;
 

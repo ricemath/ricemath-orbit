@@ -90,7 +90,7 @@ fn k_gradient<T: Float>(a: T, e: T, mu: T, j2: T, r: T) -> [T; 6] {
 }
 
 /// The rates' gradients for the inputs `[a, e, i, mu, j2, r_eq]`.
-fn rates_gradients<T: Float>(v: &[T; 6]) -> ([T; 6], [T; 6], [T; 6]) {
+pub(crate) fn rates_gradients<T: Float>(v: &[T; 6]) -> ([T; 6], [T; 6], [T; 6]) {
     let [a, e, i, mu, j2, r] = *v;
     let (n, k, eta) = factors(a, e, mu, j2, r);
     let (c, s) = (i.cos(), i.sin());

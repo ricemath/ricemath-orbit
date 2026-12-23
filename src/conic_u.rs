@@ -430,7 +430,7 @@ pub struct ClassicalPropagated<T, const N: usize> {
     pub nu: PropField<T, N>,
 }
 
-fn to_field<T: Float>(x: PropField<T, 7>) -> Field<T> {
+pub(crate) fn to_field<T: Float, const N: usize>(x: PropField<T, N>) -> Field<T> {
     x.map(|q| Uncertain { ..q.output })
 }
 
