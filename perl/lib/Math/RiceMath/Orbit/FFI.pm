@@ -256,8 +256,7 @@ sub sgp4_init {
     my %codes = ( wgs72 => 0, wgs84 => 1 );
     croak invalid_input( message => 'Expected a TLE hash' )
         if ref $tle ne 'HASH';
-    croak invalid_input(
-        message => 'gravity must be wgs72 or wgs84' )
+    croak invalid_input( message => 'gravity must be wgs72 or wgs84' )
         if ref $gravity || !exists $codes{$gravity};
     my @missing = grep { !defined $tle->{$_} } @tle_integers, @tle_numbers, 'classification',
         'designator';
