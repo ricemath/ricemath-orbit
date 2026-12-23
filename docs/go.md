@@ -245,9 +245,9 @@ its call overhead can be offset by longer calculations such as the universal ano
 
 ## Two-line element text
 
-[TleChecksum](#tlechecksum) | [ParseTle](#parsetle)
+[TleChecksum](#tlechecksum) | [ParseTle](#parsetle) | [Sgp4Init](#sgp4init) | [Sgp4Propagate](#sgp4propagate)
 
-These functions read mean elements. SGP4 propagation to a TEME position and velocity is unavailable because the Rust core does not provide it.
+The first two functions read mean elements. The last two propagate a near-Earth satellite with SGP4 to a TEME position and velocity. Orbits with a period of 225 minutes or more are refused.
 
 ### TleChecksum
 
@@ -328,3 +328,73 @@ func main() {
 ```
 
 **Method:** A native translation of the Rust fixed-column parser.
+
+### Sgp4Init
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Call:** `orbit.Sgp4Init(tle, orbit.Wgs72)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tle` | `Tle` | file units | The parsed element set | Eccentricity 0 up to but not 1, mean motion above 0, inclination 0 to 180 degrees, all other numbers finite |
+| `constants` | `GravityConstants` | none | `orbit.Wgs72` (the usual choice) or `orbit.Wgs84` | None |
+
+**Units:** Angles in degrees, mean motion in rev/day, bstar in inverse Earth radii.
+
+**Result:** A pointer to an immutable `Sgp4` model.
+
+**Errors:** An `*Sgp4Error` with `Kind` `Sgp4EccentricityOutOfRange`, `Sgp4NegativeMeanMotion`, `Sgp4InvalidInput` or `Sgp4DeepSpaceNotSupported` (period of 225 minutes or more). It matches `ErrInvalidInput` with `errors.Is`.
+
+**Example:**
+
+```go
+package main
+
+import (
+	"fmt"
+	orbit "ricemath.com/orbit"
+)
+
+func main() {
+	a := "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473"
+	b := "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 4130"
+	t, _ := orbit.ParseTle(fmt.Sprintf("%s%d", a, orbit.TleChecksum(a)), fmt.Sprintf("%s%d", b, orbit.TleChecksum(b)))
+	t.MeanMotion = 1
+	_, err := orbit.Sgp4Init(t, orbit.Wgs72)
+	fmt.Println(err)
+}
+```
+
+```text
+SGP4 deep-space orbits (period >= 225 minutes) are not supported
+```
+
+**Method:** Spacetrack Report No. 3 section 6 with the safeguards of AIAA 2006-6753 Rev 3. A native port of the Rust function.
+
+### Sgp4Propagate
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Call:** `orbit.Sgp4Propagate(model, minutes)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | `*Sgp4` | none | The result of `Sgp4Init` | None |
+| `minutes` | `float64` | minutes | Time from the epoch | Finite |
+
+**Units:** Position in km, velocity in km/s, TEME frame of date.
+
+**Result:** A `State[float64]` with `R` in km and `V` in km/s.
+
+**Errors:** An `*Sgp4Error` with `Kind` `Sgp4InvalidInput` (time not finite), `Sgp4DecayedSatellite` (matches `ErrNoValue`), `Sgp4EccentricityOutOfRange` or `Sgp4NoConvergence` (matches `ErrNoConvergence`).
+
+**Example:**
+
+For satellite 5 and `Sgp4Propagate(model, 360)`, `R` is `-7154.031202, -3783.176825, -3536.194123` km and `V` is `4.741887, -4.151818, -2.093935` km/s. This agrees with the published vector to 1e-8 km.
+
+**Method:** Secular and drag terms, a Kepler solve, then short-period terms. A native port of the Rust function.
