@@ -299,7 +299,7 @@ fn e_warning<T: Float>(e: T, se: T) -> Option<Warning> {
 }
 
 /// The true anomaly of the mean anomaly `m`: `d nu / d m` and `d nu / d e`.
-fn true_slopes<T: Float>(m: T, e: T) -> Result<(T, T), UncertainError> {
+pub(crate) fn true_slopes<T: Float>(m: T, e: T) -> Result<(T, T), UncertainError> {
     let zero2 = [T::ZERO; 2];
     if e < T::ONE {
         let x = eccentric_from_mean(m, e)?;
@@ -318,7 +318,7 @@ fn true_slopes<T: Float>(m: T, e: T) -> Result<(T, T), UncertainError> {
 }
 
 /// The mean anomaly of the true anomaly `nu` with `d M / d nu` and `d M / d e`.
-fn mean_slopes<T: Float>(nu: T, e: T) -> Result<(T, T, T), UncertainError> {
+pub(crate) fn mean_slopes<T: Float>(nu: T, e: T) -> Result<(T, T, T), UncertainError> {
     let zero2 = [T::ZERO; 2];
     if e < T::ONE {
         let x = eccentric_from_true(nu, e)?;

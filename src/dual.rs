@@ -35,7 +35,10 @@ impl<T: Float, const N: usize> D<T, N> {
     fn chain(self, v: T, slope: T) -> Self {
         let mut g = self.g;
         for x in &mut g {
-            *x = *x * slope;
+            // A zero partial stays zero when the slope is infinite.
+            if *x != T::ZERO {
+                *x = *x * slope;
+            }
         }
         Self { v, g }
     }
@@ -67,6 +70,24 @@ impl<T: Float, const N: usize> D<T, N> {
             -self
         } else {
             self.chain(self.v.abs(), T::ONE)
+        }
+    }
+
+    pub(crate) fn acos(self) -> Self {
+        let s = (T::ONE - self.v * self.v).sqrt();
+        self.chain(self.v.acos(), -T::ONE / s)
+    }
+
+    /// `atan2(self, x)`: `self` is the `y` argument.
+    pub(crate) fn atan2(self, x: Self) -> Self {
+        let n = x.v * x.v + self.v * self.v;
+        let mut g = self.g;
+        for ((o, a), b) in g.iter_mut().zip(self.g.iter()).zip(x.g.iter()) {
+            *o = (x.v * *a - self.v * *b) / n;
+        }
+        Self {
+            v: self.v.atan2(x.v),
+            g,
         }
     }
 
