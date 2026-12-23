@@ -181,7 +181,6 @@ Index of the functions. Click a name to go to its section.
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
-**SGP4:** `SGP4_INIT(line1, line2, gravity)` returns a whole-number model handle; the same lines and gravity return the same handle. `SGP4_PROPAGATE(model, minutes)` returns one row: x, y, z in km, vx, vy, vz in km/s (TEME). An unknown handle gives #VALUE!; a bad gravity gives #NUM!. Tests: `excel/tests/sgp4.test.ts`.
 
 ### `TRUE_FROM_ECCENTRIC`
 
@@ -2059,9 +2058,9 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 ## Two-line element text
 
-[tle_checksum](#tle_checksum) | [parse_tle](#parse_tle)
+[tle_checksum](#tle_checksum) | [parse_tle](#parse_tle) | [sgp4_init](#sgp4_init) | [sgp4_propagate](#sgp4_propagate)
 
-These functions read mean elements. SGP4 propagation to a TEME position and velocity is unavailable because the Rust core does not provide it.
+These functions read mean elements. `SGP4_INIT` and `SGP4_PROPAGATE` give a TEME position and velocity.
 
 ### tle_checksum
 
@@ -2118,8 +2117,57 @@ Use these line bodies and append the digit from `tle_checksum` to each:
 
 | Function | Parameters | Rust function |
 |---|---|---|
+| [`ORBIT.SGP4_INIT`](#sgp4_init) | `line1`, `line2`, `gravity` | `sgp4_init` |
+| [`ORBIT.SGP4_PROPAGATE`](#sgp4_propagate) | `model`, `minutes` | `sgp4_propagate` |
 | [`ORBIT.TLE_CHECKSUM`](#tle_checksum) | `line` | `tle_checksum` |
 | [`ORBIT.PARSE_TLE`](#parse_tle) | `line1`, `line2` | `parse_tle` |
+
+### sgp4_init
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Call:** `=ORBIT.SGP4_INIT(A1,A2,0)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line1` | text | none | First line of the element set | 69 ASCII characters, valid check digit |
+| `line2` | text | none | Second line of the element set | 69 ASCII characters, valid check digit |
+| `gravity` | number | none | 0 for WGS-72, 1 for WGS-84 | 0 or 1 |
+
+**Result:** A whole-number model handle for `sgp4_propagate`. The same lines and gravity give the same handle.
+
+**It fails when:** A line is not valid, the recovered period is 225 minutes or more, or gravity is not 0 or 1.
+
+**Example:**
+
+Put the satellite 5 lines of `tests/data/sgp4.tsv` in A1 and A2. `=ORBIT.SGP4_INIT(A1,A2,0)` returns a whole-number handle; call it twice and you get the same number. Test: `excel/tests/sgp4.test.ts`.
+
+**Method:** Calls the Rust SGP4 initializer and keeps the model for the handle.
+
+### sgp4_propagate
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Call:** `=ORBIT.SGP4_PROPAGATE(B1,0)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | number | none | Handle from `sgp4_init` | A handle that exists |
+| `minutes` | number | min | Time from the element set epoch | Finite, either sign |
+
+**Result:** x, y, z in km, then vx, vy, vz in km/s, in the TEME frame.
+
+**It fails when:** The handle is unknown or minutes is not finite.
+
+**Example:**
+
+With the handle in B1, `=ORBIT.SGP4_PROPAGATE(B1,0)` returns x 7022.46529266, y -1400.08296755, z 0.03995155 km; vx 1.893841015, vy 6.405893759, vz 4.534807250 km/s (reference row of tests/data/sgp4.tsv, satellite 5, minute 0).
+
+**Method:** Calls the Rust SGP4 propagator with the stored model.
 
 ## Technical notes
 
