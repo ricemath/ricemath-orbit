@@ -49,6 +49,10 @@ impl<T: Float, const N: usize> D<T, N> {
         self.chain(self.v.sin(), self.v.cos())
     }
 
+    pub(crate) fn cos(self) -> Self {
+        self.chain(self.v.cos(), -self.v.sin())
+    }
+
     pub(crate) fn ln_1p(self) -> Self {
         self.chain(self.v.ln_1p(), T::ONE / (T::ONE + self.v))
     }
