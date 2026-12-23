@@ -22,6 +22,10 @@
 use crate::error::{Error, check_finite, value};
 use crate::float::Float;
 
+pub use crate::stumpff_u::{
+    stumpff_c2_propagate, stumpff_c2_u, stumpff_c3_propagate, stumpff_c3_u,
+};
+
 /// `sum_{k=0..12} (-psi)^k / (2k + first)!` for `first` 2 or 3.
 fn series<T: Float>(psi: T, first: u16) -> T {
     let mut fact = T::ONE;

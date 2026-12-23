@@ -242,7 +242,9 @@ def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]
     k = {}
     paths = [ROOT / "tests" / "fixtures" / name
              for name in ("values.tsv", "values_f32.tsv")]
-    paths.extend(sorted((ROOT / "tests" / "data").glob("*.tsv")))
+    # tests/uncertain.rs replays uncertain_reference.tsv (derivative rows, not plain results).
+    paths.extend(p for p in sorted((ROOT / "tests" / "data").glob("*.tsv"))
+                 if p.name != "uncertain_reference.tsv")
     for path in paths:
         cols = None
         for line in path.read_text().splitlines():

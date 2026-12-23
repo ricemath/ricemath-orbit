@@ -37,6 +37,10 @@ use crate::float::Float;
 use crate::types::{Classical, State};
 use crate::vector::{add, cross, dot, norm, scale, sub};
 
+pub use crate::classical_u::{
+    StatePropagated, StateU, classical_to_state_propagate, classical_to_state_u,
+};
+
 /// Converts classical elements to a Cartesian state for any conic.
 /// Use it when your orbit data describes the size, shape, tilt, and current angle.
 ///

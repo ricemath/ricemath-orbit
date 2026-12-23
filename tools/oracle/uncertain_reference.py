@@ -12,7 +12,24 @@ import sys
 from collections.abc import Callable
 from typing import Any
 
-from mpmath import acos, atan, atanh, cos, diff, findroot, mp, mpf, nstr, sin, sinh, sqrt, tan, tanh
+from mpmath import (
+    acos,
+    atan,
+    atanh,
+    cos,
+    diff,
+    findroot,
+    mp,
+    mpf,
+    nstr,
+    pi,
+    re,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
 
 mp.dps = 50
 
@@ -156,6 +173,85 @@ CASES: list[tuple[str, Formula, list[list[str]]]] = [
     ("sun_synchronous_inclination", sun_synchronous_inclination, [SS]),
     ("sun_synchronous_semi_major_axis", sun_synchronous_semi_major_axis, [AX]),
 ]
+
+
+# ---- maneuver and stumpff (part 2): closed forms of the orbit mechanics ----------------------
+
+
+def _hoh_burns(r1: Num, r2: Num, mu: Num) -> tuple[Num, Num]:
+    """Burns of a Hohmann transfer: vis-viva speeds on the transfer ellipse."""
+    a = (r1 + r2) / 2
+    dv1 = sqrt(mu * (2 / r1 - 1 / a)) - sqrt(mu / r1)
+    dv2 = sqrt(mu / r2) - sqrt(mu * (2 / r2 - 1 / a))
+    return dv1, dv2
+
+
+def _tof(a: Num, mu: Num) -> Num:
+    return pi * sqrt(a**3 / mu)
+
+
+def _bi_burns(r1: Num, rb: Num, r2: Num, mu: Num) -> tuple[Num, Num, Num, Num]:
+    a1, a2 = (r1 + rb) / 2, (r2 + rb) / 2
+    dv1 = sqrt(mu * (2 / r1 - 1 / a1)) - sqrt(mu / r1)
+    dv2 = sqrt(mu * (2 / rb - 1 / a2)) - sqrt(mu * (2 / rb - 1 / a1))
+    dv3 = sqrt(mu * (2 / r2 - 1 / a2)) - sqrt(mu / r2)
+    return dv1, dv2, -dv3, _tof(a1, mu) + _tof(a2, mu)
+
+
+def _phasing(r: Num, phase: Num, mu: Num) -> tuple[Num, Num]:
+    revs = 2
+    fraction = -phase / (2 * pi * revs)
+    gap = (1 + fraction) ** (-mpf(2) / 3) - 1
+    vc = sqrt(mu / r)
+    dv = vc * abs(gap) / (sqrt(1 - gap) + 1)
+    return dv, (2 * pi * revs - phase) * r / vc
+
+
+def _c2(psi: Num) -> Num:
+    return re((1 - mp.cos(sqrt(mp.mpc(psi)))) / psi)
+
+
+def _c3(psi: Num) -> Num:
+    s = sqrt(mp.mpc(psi))
+    return re((s - mp.sin(s)) / (psi * s))
+
+
+def _departure(r: Num, vinf: Num, mu: Num) -> Num:
+    vc = sqrt(mu / r)
+    return sqrt(vinf**2 + 2 * vc**2) - vc
+
+
+HOH = [["1.0", "2.0", "1.0"], ["7.0", "3.0", "2.0"]]
+BI = [["1.0", "5.0", "3.0", "1.0"], ["2.0", "9.0", "4.0", "1.5"]]
+PH = [["1.0", "0.5", "1.0"], ["2.0", "-1.2", "1.5"]]
+PSI = [["0.5"], ["-0.7"], ["2.5"], ["-3.0"], ["30.0"]]
+
+MANEUVER_CASES: list[tuple[str, Formula, list[list[str]]]] = [
+    ("hohmann:dv1", lambda a, b, m: _hoh_burns(a, b, m)[0], HOH),
+    ("hohmann:dv2", lambda a, b, m: _hoh_burns(a, b, m)[1], HOH),
+    ("hohmann:tof", lambda a, b, m: _tof((a + b) / 2, m), HOH),
+    ("bielliptic:dv1", lambda *v: _bi_burns(*v)[0], BI),
+    ("bielliptic:dv2", lambda *v: _bi_burns(*v)[1], BI),
+    ("bielliptic:dv3", lambda *v: _bi_burns(*v)[2], BI),
+    ("bielliptic:tof", lambda *v: _bi_burns(*v)[3], BI),
+    ("plane_change", lambda v, a: 2 * v * sin(a / 2), [["7.0", "0.5"], ["3.0", "2.5"]]),
+    (
+        "combined_plane_change",
+        lambda a, b, t: sqrt(a**2 + b**2 - 2 * a * b * cos(t)),
+        [["7.0", "5.0", "0.5"], ["3.0", "4.0", "2.0"]],
+    ),
+    ("departure_delta_v", _departure, [["1.0", "0.5", "1.0"], ["3.0", "2.0", "1.5"]]),
+    ("phasing:dv", lambda r, p, m: _phasing(r, p, m)[0], PH),
+    ("phasing:tof", lambda r, p, m: _phasing(r, p, m)[1], PH),
+    (
+        "rendezvous_phase_angle",
+        lambda a, b, _m: pi * (1 - ((a + b) / (2 * b)) ** (mpf(3) / 2)),
+        [["1.0", "2.0", "1.0"], ["5.0", "3.0", "1.0"]],
+    ),
+    ("stumpff_c2", _c2, PSI),
+    ("stumpff_c3", _c3, PSI),
+]
+CASES += MANEUVER_CASES
 
 
 def main() -> None:
