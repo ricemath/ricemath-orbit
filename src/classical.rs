@@ -244,7 +244,7 @@ fn positive_angle<T: Float>(angle: T) -> T {
     }
 }
 
-/// Canonical Delaunay actions and angles of an elliptic orbit.
+/// Canonical [Delaunay actions and angles](https://en.wikipedia.org/wiki/Orbital_elements#Delaunay_variables) of an elliptic orbit.
 ///
 /// Actions have units of specific angular momentum. Angles are in radians;
 /// the mean anomaly retains the turns of the supplied true anomaly.
@@ -264,8 +264,8 @@ pub struct Delaunay<T> {
     pub h: T,
 }
 
-/// Converts classical elliptic elements to Delaunay actions and angles.
-/// Use it when a calculation needs Delaunay coordinates.
+/// Converts classical elliptic elements to [Delaunay actions and angles](https://en.wikipedia.org/wiki/Orbital_elements#Delaunay_variables).
+/// Use it when a calculation needs [Delaunay coordinates](https://en.wikipedia.org/wiki/Orbital_elements#Delaunay_variables).
 ///
 /// Angular coordinates are retained even for circular or equatorial orbits.
 ///
@@ -334,7 +334,7 @@ pub fn classical_to_delaunay<T: Float>(
     })
 }
 
-/// Converts Delaunay actions and angles to classical elliptic elements.
+/// Converts [Delaunay actions and angles](https://en.wikipedia.org/wiki/Orbital_elements#Delaunay_variables) to classical elliptic elements.
 /// Use it to get size, shape, and orientation for other orbit calculations.
 ///
 /// Uses `e = sqrt((L-G)/L) sqrt(1+G/L)` and the angular momentum
@@ -342,7 +342,7 @@ pub fn classical_to_delaunay<T: Float>(
 ///
 /// # Usage
 ///
-/// Supply Delaunay actions in length squared per unit time and angles in radians.
+/// Supply [Delaunay actions](https://en.wikipedia.org/wiki/Orbital_elements#Delaunay_variables) in length squared per unit time and angles in radians.
 /// Use a positive `mu` in the matching length and time units. The result describes
 /// an elliptic orbit with semi-latus rectum `p` in those length units.
 ///
@@ -357,7 +357,7 @@ pub fn classical_to_delaunay<T: Float>(
 /// `big_g`, `big_h`, `l`, `g`, `h`, then `mu`. Requires finite inputs,
 /// `L > 0`, `0 < G <= L`, `|H| <= G` and `mu > 0`.
 /// Returns [`Error::NoValue`] for overflow or an unrepresentable ellipse,
-/// or [`Error::NoConvergence`] if Kepler's equation does not converge.
+/// or [`Error::NoConvergence`] if [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) does not converge.
 ///
 /// # Examples
 ///

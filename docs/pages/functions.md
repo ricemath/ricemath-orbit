@@ -43,89 +43,110 @@ The call returns `dv1` = 2.4257690283068585 km/s, `dv2` = 1.4668387152844524 km/
 
 ## Words to know
 
-- **Orbit:** the path of one body under the pull of another body.
-- **Two-body model:** a calculation that includes the gravity between two bodies only.
-- **Central body:** the planet, star, or other body that supplies the gravity in the calculation.
-- **Frame:** the coordinate axes from which you measure position and motion.
-- **Inertial frame:** a frame whose axes do not turn with the central body.
-- **Vector:** three numbers that give an amount and a direction along the frame's axes.
-- **Position:** the vector from the centre of the central body to the moving body.
-- **Velocity:** the vector that gives speed and direction of motion.
-- **State:** a position vector `r` and a velocity vector `v` in the same inertial frame.
-- **Radius:** the distance from the centre of the central body.
-- **Radian (rad):** an angle unit in which one full turn is `2 pi`.
-- **Pi:** the circle constant, about 3.14159.
-- **Dimensionless:** a number with no physical unit.
-- **Finite:** a number that is neither infinite nor the special value `NaN` (not a number).
-- **Float:** a computer number with limited precision, here Rust `f32` or `f64`.
-- **Overflow:** a calculation whose size exceeds what the selected number type can hold.
-- **Conic:** a circle, ellipse, parabola, or hyperbola that can describe a two-body path.
-- **Ellipse:** a closed, oval path, which includes a circle as a special case.
-- **Parabola:** the open path at the boundary between a bound orbit and escape.
-- **Hyperbola:** an open escape or approach path with more energy than a parabola.
-- **Eccentricity (`e`):** the shape number, with `0` for a circle, less than `1` for an ellipse, `1` for a parabola, and greater than `1` for a hyperbola.
-- **Periapsis:** the point on a path nearest the central body.
-- **Apoapsis:** the point on a closed path farthest from the central body.
-- **Asymptote:** a limiting direction that an open path approaches but does not reach at a finite distance.
-- **True anomaly (`nu`):** the angle from periapsis to the body's position in the orbit plane.
-- **Eccentric anomaly (`E`):** an angle on a helper circle used to locate a point on an ellipse.
-- **Hyperbolic anomaly (`H`):** a dimensionless coordinate used to locate a point on a hyperbola.
-- **Mean anomaly (`M`):** a coordinate that advances at a constant rate with time in two-body motion.
-- **Parabolic mean anomaly:** Barker's dimensionless time coordinate for a parabola.
-- **Kepler's equation:** the relation between mean anomaly and eccentric or hyperbolic anomaly.
-- **Barker's equation:** the relation between parabolic mean anomaly and true anomaly.
-- **Mean motion:** the constant rate of the mean anomaly in two-body motion.
-- **Semi-major axis (`a`):** half the longest width of an ellipse.
-- **Semi-latus rectum (`p`):** an orbit size measured as the radius at a right angle from periapsis.
-- **Inclination (`i`):** the tilt of the orbit plane from the reference plane.
-- **Ascending node:** the point where the body crosses the reference plane toward positive `z`.
-- **Node longitude (`raan`):** the angle in the reference plane from positive `x` to the ascending node.
-- **Periapsis argument (`argp`):** the angle in the orbit plane from the ascending node to periapsis.
-- **Classical elements:** the six orbit coordinates `p`, `e`, `i`, `raan`, `argp`, and `nu`.
-- **Modified equinoctial elements:** the six orbit coordinates `p`, `f`, `g`, `h`, `k`, and `l`, which work smoothly for circular or untilted orbits.
-- **True longitude (`l`):** the sum of node longitude, periapsis argument, and true anomaly.
-- **Mean longitude:** the sum of node longitude, periapsis argument, and mean anomaly.
-- **Eccentric longitude:** the sum of node longitude, periapsis argument, and eccentric anomaly.
-- **Delaunay coordinates:** three orbit size and tilt coordinates called actions, plus three angles, for an ellipse.
-- **Gravitational parameter (`mu`):** the gravity strength used for the central body in the two-body model.
-- **Angular momentum:** the vector that describes the size and direction of orbital motion about the centre.
-- **Universal anomaly (`chi`):** a helper coordinate that lets one time calculation handle every conic.
-- **Stumpff functions:** two helper functions, `c2` and `c3`, used in universal-anomaly calculations.
-- **Propagation:** calculation of a later or earlier state from a known state.
-- **Lambert transfer:** a path between two positions with a specified travel time.
-- **Prograde / retrograde:** Lambert motion with respectively nonnegative / nonpositive `z` angular momentum.
-- **Revolution:** one full trip around the central body.
-- **Burn:** a short engine action treated as an instant change in velocity.
-- **Delta-v:** the change in velocity needed for a burn.
-- **Hohmann transfer:** a two-burn path between two circular orbits in the same plane.
-- **Bi-elliptic transfer:** a three-burn path through two ellipses and an intermediate high point.
-- **Phasing:** a temporary change of orbit period to change where a body meets another body.
-- **J2:** a dimensionless gravity coefficient that describes the main effect of the central body's bulge.
-- **Secular rate:** an average change per unit time, without the changes within each orbit.
-- **Sun-synchronous orbit:** an orbit whose plane turns at a rate chosen to follow the Sun's apparent motion.
-- **Singularity:** a case where a chosen set of coordinates cannot describe a unique orientation.
-- **Newton steps:** repeated corrections used to solve an equation, with bounds here to keep the search safe.
-- **Bisection:** a search that repeatedly divides an interval to keep the part that contains the answer.
-- **Series:** a sum of terms used to calculate a function near a point.
-- **Dot product:** multiplication of matching vector parts followed by their sum.
-- **Cross product:** a vector product that is perpendicular to both input vectors.
-- **Hyperbolic sine, cosine, and tangent:** mathematical functions used for open paths, with inverse functions that recover their arguments.
-- **Natural logarithm:** the inverse of the exponential function with base about 2.71828.
+- **Orbit:** the path of one body under the pull of another body. [Read more](https://en.wikipedia.org/wiki/Orbit).
+- **Two-body model:** a calculation that includes the gravity between two bodies only. [Read more](https://en.wikipedia.org/wiki/Two-body_problem).
+- **Central body:** the planet, star, or other body that supplies the gravity in the calculation. [Read more](https://en.wikipedia.org/wiki/Primary_(astronomy)).
+- **Frame:** the coordinate axes from which you measure position and motion. [Read more](https://en.wikipedia.org/wiki/Frame_of_reference).
+- **Inertial frame:** a frame whose axes do not turn with the central body. [Read more](https://en.wikipedia.org/wiki/Inertial_frame_of_reference).
+- **Vector:** three numbers that give an amount and a direction along the frame's axes. [Read more](https://en.wikipedia.org/wiki/Euclidean_vector).
+- **Position:** the vector from the centre of the central body to the moving body. [Read more](https://en.wikipedia.org/wiki/Position_(geometry)).
+- **Velocity:** the vector that gives speed and direction of motion. [Read more](https://en.wikipedia.org/wiki/Velocity).
+- **State:** a position vector `r` and a velocity vector `v` in the same inertial frame. [Read more](https://en.wikipedia.org/wiki/Orbital_state_vectors).
+- **Radius:** the distance from the centre of the central body. [Read more](https://en.wikipedia.org/wiki/Radius).
+- **Radian (rad):** an angle unit in which one full turn is `2 pi`. [Read more](https://en.wikipedia.org/wiki/Radian).
+- **Pi:** the circle constant, about 3.14159. [Read more](https://en.wikipedia.org/wiki/Pi).
+- **Dimensionless:** a number with no physical unit. [Read more](https://en.wikipedia.org/wiki/Dimensionless_quantity).
+- **Finite:** a number that is neither infinite nor the special value `NaN` (not a number). [Read more](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+- **Float:** a computer number with limited precision, here Rust `f32` or `f64`. [Read more](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+- **Overflow:** a calculation whose size exceeds what the selected number type can hold. [Read more](https://en.wikipedia.org/wiki/Arithmetic_overflow).
+- **Conic:** a circle, ellipse, parabola, or hyperbola that can describe a two-body path. [Read more](https://en.wikipedia.org/wiki/Conic_section).
+- **Ellipse:** a closed, oval path, which includes a circle as a special case. [Read more](https://en.wikipedia.org/wiki/Ellipse).
+- **Parabola:** the open path at the boundary between a bound orbit and escape. [Read more](https://en.wikipedia.org/wiki/Parabolic_trajectory).
+- **Hyperbola:** an open escape or approach path with more energy than a parabola. [Read more](https://en.wikipedia.org/wiki/Hyperbolic_trajectory).
+- **Eccentricity (`e`):** the shape number, with `0` for a circle, less than `1` for an ellipse, `1` for a parabola, and greater than `1` for a hyperbola. [Read more](https://en.wikipedia.org/wiki/Orbital_eccentricity).
+- **Periapsis:** the point on a path nearest the central body. [Read more](https://en.wikipedia.org/wiki/Apsis).
+- **Apoapsis:** the point on a closed path farthest from the central body. [Read more](https://en.wikipedia.org/wiki/Apsis).
+- **Asymptote:** a limiting direction that an open path approaches but does not reach at a finite distance. [Read more](https://en.wikipedia.org/wiki/Asymptote).
+- **True anomaly (`nu`):** the angle from periapsis to the body's position in the orbit plane. [Read more](https://en.wikipedia.org/wiki/True_anomaly).
+- **Eccentric anomaly (`E`):** an angle on a helper circle used to locate a point on an ellipse. [Read more](https://en.wikipedia.org/wiki/Eccentric_anomaly).
+- **Hyperbolic anomaly (`H`):** a dimensionless coordinate used to locate a point on a hyperbola. [Read more](https://en.wikipedia.org/wiki/Hyperbolic_trajectory).
+- **Mean anomaly (`M`):** a coordinate that advances at a constant rate with time in two-body motion. [Read more](https://en.wikipedia.org/wiki/Mean_anomaly).
+- **Parabolic mean anomaly:** Barker's dimensionless time coordinate for a parabola. [Read more](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation).
+- **Kepler's equation:** the relation between mean anomaly and eccentric or hyperbolic anomaly. [Read more](https://en.wikipedia.org/wiki/Kepler%27s_equation).
+- **Barker's equation:** the relation between parabolic mean anomaly and true anomaly. [Read more](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation).
+- **Mean motion:** the constant rate of the mean anomaly in two-body motion. [Read more](https://en.wikipedia.org/wiki/Mean_motion).
+- **Semi-major axis (`a`):** half the longest width of an ellipse. [Read more](https://en.wikipedia.org/wiki/Semi-major_and_semi-minor_axes).
+- **Semi-latus rectum (`p`):** an orbit size measured as the radius at a right angle from periapsis. [Read more](https://en.wikipedia.org/wiki/Conic_section#Conic_parameters).
+- **Inclination (`i`):** the tilt of the orbit plane from the reference plane. [Read more](https://en.wikipedia.org/wiki/Orbital_inclination).
+- **Ascending node:** the point where the body crosses the reference plane toward positive `z`. [Read more](https://en.wikipedia.org/wiki/Orbital_node).
+- **Node longitude (`raan`):** the angle in the reference plane from positive `x` to the ascending node. [Read more](https://en.wikipedia.org/wiki/Longitude_of_the_ascending_node).
+- **Periapsis argument (`argp`):** the angle in the orbit plane from the ascending node to periapsis. [Read more](https://en.wikipedia.org/wiki/Argument_of_periapsis).
+- **Classical elements:** the six orbit coordinates `p`, `e`, `i`, `raan`, `argp`, and `nu`. [Read more](https://en.wikipedia.org/wiki/Orbital_elements).
+- **Modified equinoctial elements:** the six orbit coordinates `p`, `f`, `g`, `h`, `k`, and `l`, which work smoothly for circular or untilted orbits. [Read more](https://en.wikipedia.org/wiki/Orbital_elements#Equinoctial_elements).
+- **True longitude (`l`):** the sum of node longitude, periapsis argument, and true anomaly. [Read more](https://en.wikipedia.org/wiki/True_longitude).
+- **Mean longitude:** the sum of node longitude, periapsis argument, and mean anomaly. [Read more](https://en.wikipedia.org/wiki/Mean_longitude).
+- **Eccentric longitude:** the sum of node longitude, periapsis argument, and eccentric anomaly. [Read more](https://en.wikipedia.org/wiki/Eccentric_anomaly).
+- **Delaunay coordinates:** three orbit size and tilt coordinates called actions, plus three angles, for an ellipse. [Read more](https://en.wikipedia.org/wiki/Orbital_elements#Delaunay_variables).
+- **Gravitational parameter (`mu`):** the gravity strength used for the central body in the two-body model. [Read more](https://en.wikipedia.org/wiki/Standard_gravitational_parameter).
+- **Angular momentum:** the vector that describes the size and direction of orbital motion about the centre. [Read more](https://en.wikipedia.org/wiki/Specific_relative_angular_momentum).
+- **Universal anomaly (`chi`):** a helper coordinate that lets one time calculation handle every conic. [Read more](https://en.wikipedia.org/wiki/Universal_variable_formulation).
+- **Stumpff functions:** two helper functions, `c2` and `c3`, used in universal-anomaly calculations. [Read more](https://en.wikipedia.org/wiki/Stumpff_function).
+- **Propagation:** calculation of a later or earlier state from a known state. [Read more](https://en.wikipedia.org/wiki/Orbit_modeling).
+- **Lambert transfer:** a path between two positions with a specified travel time. [Read more](https://en.wikipedia.org/wiki/Lambert%27s_problem).
+- **Prograde / retrograde:** Lambert motion with respectively nonnegative / nonpositive `z` angular momentum. [Read more](https://en.wikipedia.org/wiki/Retrograde_and_prograde_motion).
+- **Revolution:** one full trip around the central body. [Read more](https://en.wikipedia.org/wiki/Orbital_period).
+- **Burn:** a short engine action treated as an instant change in velocity. [Read more](https://en.wikipedia.org/wiki/Orbital_maneuver).
+- **Delta-v:** the change in velocity needed for a burn. [Read more](https://en.wikipedia.org/wiki/Delta-v).
+- **Hohmann transfer:** a two-burn path between two circular orbits in the same plane. [Read more](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit).
+- **Bi-elliptic transfer:** a three-burn path through two ellipses and an intermediate high point. [Read more](https://en.wikipedia.org/wiki/Bi-elliptic_transfer).
+- **Phasing:** a temporary change of orbit period to change where a body meets another body. [Read more](https://en.wikipedia.org/wiki/Orbit_phasing).
+- **J2:** a dimensionless gravity coefficient that describes the main effect of the central body's bulge. [Read more](https://en.wikipedia.org/wiki/Nodal_precession).
+- **Secular rate:** an average change per unit time, without the changes within each orbit. [Read more](https://en.wikipedia.org/wiki/Secular_variation).
+- **Sun-synchronous orbit:** an orbit whose plane turns at a rate chosen to follow the Sun's apparent motion. [Read more](https://en.wikipedia.org/wiki/Sun-synchronous_orbit).
+- **Singularity:** a case where a chosen set of coordinates cannot describe a unique orientation. [Read more](https://en.wikipedia.org/wiki/Coordinate_singularity).
+- **Newton steps:** repeated corrections used to solve an equation, with bounds here to keep the search safe. [Read more](https://en.wikipedia.org/wiki/Newton%27s_method).
+- **Bisection:** a search that repeatedly divides an interval to keep the part that contains the answer. [Read more](https://en.wikipedia.org/wiki/Bisection_method).
+- **Series:** a sum of terms used to calculate a function near a point. [Read more](https://en.wikipedia.org/wiki/Power_series).
+- **Dot product:** multiplication of matching vector parts followed by their sum. [Read more](https://en.wikipedia.org/wiki/Dot_product).
+- **Cross product:** a vector product that is perpendicular to both input vectors. [Read more](https://en.wikipedia.org/wiki/Cross_product).
+- **Hyperbolic sine, cosine, and tangent:** mathematical functions used for open paths, with inverse functions that recover their arguments. [Read more](https://en.wikipedia.org/wiki/Hyperbolic_functions).
+- **Natural logarithm:** the inverse of the exponential function with base about 2.71828. [Read more](https://en.wikipedia.org/wiki/Natural_logarithm).
 
-- **Coordinate:** a number that describes a location, direction, or path property.
-- **Reference plane:** the plane from which orbit tilt and crossing angles are measured.
-- **Equatorial:** in the central body's equator plane, here the reference plane.
-- **Mean elements:** orbit coordinates that describe average motion rather than changes within an orbit.
-- **Energy:** a measure of motion and gravity that helps distinguish a bound path from escape.
-- **Lagrange coefficients:** helper numbers that combine the initial position and velocity into a later state.
-- **Trigonometric functions:** functions such as sine and cosine that connect angles to direction components.
-- **Hypotenuse:** the longest side of a right triangle, calculated here from its two perpendicular sides.
-- **Quadrant:** one of four parts of a plane separated by its two axes.
-- **Scalar:** a single number rather than a vector.
-- **Boolean:** a value that is either `true` or `false`.
-- **Denominator:** the number below the division line in a fraction.
-- **Reciprocal:** one divided by a number.
-- **Pole:** an input location where a mathematical function grows without bound.
+- **Coordinate:** a number that describes a location, direction, or path property. [Read more](https://en.wikipedia.org/wiki/Coordinate_system).
+- **Reference plane:** the plane from which orbit tilt and crossing angles are measured. [Read more](https://en.wikipedia.org/wiki/Plane_of_reference).
+- **Equatorial:** in the central body's equator plane, here the reference plane. [Read more](https://en.wikipedia.org/wiki/Equatorial_orbit).
+- **Mean elements:** orbit coordinates that describe average motion rather than changes within an orbit. [Read more](https://en.wikipedia.org/wiki/Orbital_elements).
+- **Energy:** a measure of motion and gravity that helps distinguish a bound path from escape. [Read more](https://en.wikipedia.org/wiki/Specific_orbital_energy).
+- **Lagrange coefficients:** helper numbers that combine the initial position and velocity into a later state. [Read more](https://en.wikipedia.org/wiki/Orbit_determination).
+- **Trigonometric functions:** functions such as sine and cosine that connect angles to direction components. [Read more](https://en.wikipedia.org/wiki/Trigonometric_functions).
+- **Hypotenuse:** the longest side of a right triangle, calculated here from its two perpendicular sides. [Read more](https://en.wikipedia.org/wiki/Hypotenuse).
+- **Quadrant:** one of four parts of a plane separated by its two axes. [Read more](https://en.wikipedia.org/wiki/Quadrant_(plane_geometry)).
+- **Scalar:** a single number rather than a vector. [Read more](https://en.wikipedia.org/wiki/Scalar_(mathematics)).
+- **Boolean:** a value that is either `true` or `false`. [Read more](https://en.wikipedia.org/wiki/Boolean_data_type).
+- **Denominator:** the number below the division line in a fraction. [Read more](https://en.wikipedia.org/wiki/Fraction).
+- **Reciprocal:** one divided by a number. [Read more](https://en.wikipedia.org/wiki/Multiplicative_inverse).
+- **Pole:** an input location where a mathematical function grows without bound. [Read more](https://en.wikipedia.org/wiki/Pole_(complex_analysis)).
+
+- **Cancellation:** loss of significant digits when nearly equal rounded values are subtracted. [Read more](https://en.wikipedia.org/wiki/Catastrophic_cancellation).
+- **Underflow:** rounding of a very small result toward a subnormal value or zero. [Read more](https://en.wikipedia.org/wiki/Arithmetic_underflow).
+- **Residual:** the difference between the two sides of the equation at a trial answer. [Read more](https://en.wikipedia.org/wiki/Errors_and_residuals).
+- **Bracket:** an interval that contains a root, usually identified by opposite residual signs at its ends. [Read more](https://en.wikipedia.org/wiki/Root-finding_algorithms).
+- **Root:** an input that makes an equation's residual zero. [Read more](https://en.wikipedia.org/wiki/Zero_of_a_function).
+- **Epoch:** the reference time to which an element set belongs. [Read more](https://en.wikipedia.org/wiki/Epoch_(astronomy)).
+- **TEME:** the true equator, mean equinox coordinate frame used for SGP4 position and velocity. [Read more](https://en.wikipedia.org/wiki/Earth-centered_inertial).
+- **SGP4:** the simplified general perturbations model used here for near-Earth satellite predictions. [Read more](https://en.wikipedia.org/wiki/Simplified_perturbations_models).
+- **SDP4:** the deep-space simplified perturbations model, which these calls do not implement. [Read more](https://en.wikipedia.org/wiki/Simplified_perturbations_models).
+- **TLE:** a two-line element set containing satellite mean elements and their reference epoch. [Read more](https://en.wikipedia.org/wiki/Two-line_element_set).
+- **Drag:** the slowing force associated with motion through the atmosphere. [Read more](https://en.wikipedia.org/wiki/Atmospheric_drag).
+- **Chord:** the straight line between two positions on a path. [Read more](https://en.wikipedia.org/wiki/Chord_(geometry)).
+- **Vis-viva relation:** the two-body equation connecting speed, radius, and semi-major axis. [Read more](https://en.wikipedia.org/wiki/Vis-viva_equation).
+- **Golden-section search:** an interval search that locates a minimum by retaining the more promising subinterval. [Read more](https://en.wikipedia.org/wiki/Golden-section_search).
+- **Izzo method and Lancaster-Blanchard time equation:** a formulation of Lambert's transfer problem that solves for a dimensionless path variable. [Read more](https://en.wikipedia.org/wiki/Lambert%27s_problem).
+- **Rationalized difference:** an equivalent quotient used here to avoid subtracting nearly equal square roots. [Read more](https://en.wikipedia.org/wiki/Rationalisation_(mathematics)).
+- **Period:** the time for one complete orbit. [Read more](https://en.wikipedia.org/wiki/Orbital_period).
+- **Subnormal value:** a float smaller in magnitude than the smallest normal positive value, with reduced relative precision. [Read more](https://en.wikipedia.org/wiki/Subnormal_number).
+- **ASCII:** the character encoding used for the fixed-column satellite element text. [Read more](https://en.wikipedia.org/wiki/ASCII).
+- **Checksum:** a short calculated value used to detect some text errors. [Read more](https://en.wikipedia.org/wiki/Checksum).
 
 ## How the parts fit together
 
@@ -221,7 +242,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
-**Method:** Evaluates Kepler's equation with a series near zero.
+**Method:** Evaluates [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with a series near zero.
 
 ### true_from_hyperbolic
 
@@ -299,7 +320,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
 
-**Method:** Solves Kepler's equation with bounded Newton steps.
+**Method:** Solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
 ### hyperbolic_from_mean
 
@@ -318,7 +339,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
 
-**Method:** Solves the hyperbolic Kepler equation with bounded Newton steps.
+**Method:** Solves the hyperbolic [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
 ### true_from_parabolic_mean
 
@@ -336,7 +357,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
-**Method:** Solves Barker's cubic relation with inverse hyperbolic functions.
+**Method:** Solves [Barker](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)'s cubic relation with inverse hyperbolic functions.
 
 ### parabolic_mean_from_true
 
@@ -354,7 +375,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** The angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `f32::PI` lies outside.
 
-**Method:** Evaluates Barker's equation from the tangent of half the angle.
+**Method:** Evaluates [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation) from the tangent of half the angle.
 
 ### true_from_mean
 
@@ -441,7 +462,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
 
-**Method:** Solves the universal Kepler equation with a widening interval and bounded Newton steps.
+**Method:** Solves the universal [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with a widening interval and bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
 ### propagate
 
@@ -461,7 +482,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails.
 
-**Method:** Uses the universal anomaly and Lagrange position and velocity coefficients.
+**Method:** Uses the universal anomaly and [Lagrange position and velocity coefficients](https://en.wikipedia.org/wiki/Orbit_determination).
 
 ### propagate_j2_secular
 
@@ -483,7 +504,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
 
-**Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
+**Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 
 ## Describe the same path in other coordinates
 
@@ -638,7 +659,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails.
 
-**Method:** Recovers eccentricity and inclination from action ratios, then solves Kepler's equation.
+**Method:** Recovers eccentricity and inclination from action ratios, then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 
 ## Find local distance, speed, and direction
 
@@ -741,7 +762,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** A shape coordinate or longitude is not finite, or the shape is not elliptic.
 
-**Method:** Converts true to eccentric longitude and evaluates the longitude form of Kepler's equation.
+**Method:** Converts true to eccentric longitude and evaluates the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 
 ### eccentric_longitude_from_mean
 
@@ -760,7 +781,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
 
-**Method:** Solves the longitude form of Kepler's equation with bounded Newton steps.
+**Method:** Solves the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
 ### true_longitude_from_mean
 
@@ -849,7 +870,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite.
 
-**Method:** Izzo's root search on the Lancaster-Blanchard time equation.
+**Method:** Izzo's root search on the [Lancaster-Blanchard](https://en.wikipedia.org/wiki/Lambert%27s_problem) time equation.
 
 ### lambert_izzo_multi
 
@@ -1058,7 +1079,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
-**Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
+**Method:** Compares the target's circular motion during a [Hohmann transfer](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) with half a turn.
 
 ## Read two-line element sets
 
@@ -1094,7 +1115,7 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **It fails when:** The time is nonfinite, the propagated eccentricity is invalid, the satellite has decayed, or the numerical solution fails. Errors return no state vector.
 
-**Method:** Applies secular gravity and drag, long-period corrections, a bounded Kepler solve and short-period corrections. Calls are independent of time order. No deep-space/SDP4 propagation is provided.
+**Method:** Applies secular gravity and drag, long-period corrections, a bounded [Kepler solve](https://en.wikipedia.org/wiki/Kepler%27s_equation) and short-period corrections. Calls are independent of time order. No deep-space/SDP4 propagation is provided.
 
 ### tle_checksum
 

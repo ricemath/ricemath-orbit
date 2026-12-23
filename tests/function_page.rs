@@ -28,7 +28,13 @@ fn field<'a>(body: &'a str, label: &str) -> &'a str {
 #[test]
 fn given_function_sections_when_revised_then_contracts_remain() {
     for (name, body) in sections() {
-        for label in ["In plain words", "Inputs", "Result", "It fails when", "Method"] {
+        for label in [
+            "In plain words",
+            "Inputs",
+            "Result",
+            "It fails when",
+            "Method",
+        ] {
             assert!(body.contains(&format!("**{label}:**")), "{name}: {label}");
         }
     }
@@ -37,16 +43,16 @@ fn given_function_sections_when_revised_then_contracts_remain() {
 #[test]
 fn given_each_function_when_read_then_details_follow_plain_words() {
     for (name, body) in sections() {
-        let labels: Vec<_> = body
-            .lines()
-            .filter(|line| line.starts_with("**"))
-            .collect();
+        let labels: Vec<_> = body.lines().filter(|line| line.starts_with("**")).collect();
         assert!(labels[0].starts_with("**In plain words:**"), "{name}");
         assert!(labels[1].starts_with("**More detail:**"), "{name}");
         assert!(labels[2].starts_with("**How it fits:**"), "{name}");
         let detail = field(body, "More detail");
         let sentences = detail.matches(". ").count() + usize::from(detail.ends_with('.'));
-        assert!((2..=6).contains(&sentences), "{name}: {sentences} sentences");
+        assert!(
+            (2..=6).contains(&sentences),
+            "{name}: {sentences} sentences"
+        );
     }
 }
 
@@ -57,14 +63,20 @@ fn given_each_function_when_connected_then_links_reach_other_functions() {
     for (name, body) in all {
         let fits = field(body, "How it fits");
         let sentences = fits.matches(". ").count() + usize::from(fits.ends_with('.'));
-        assert!((1..=3).contains(&sentences), "{name}: {sentences} sentences");
+        assert!(
+            (1..=3).contains(&sentences),
+            "{name}: {sentences} sentences"
+        );
         let targets: Vec<_> = fits
             .split("](#")
             .skip(1)
             .map(|part| part.split(')').next().unwrap())
             .collect();
         assert!(targets.iter().any(|target| *target != name), "{name}");
-        assert!(targets.iter().all(|target| names.contains(target)), "{name}");
+        assert!(
+            targets.iter().all(|target| names.contains(target)),
+            "{name}"
+        );
     }
 }
 
@@ -81,7 +93,14 @@ fn given_glossary_when_read_then_terms_have_explanations_and_article_links() {
         assert!(line.contains("https://en.wikipedia.org/wiki/"), "{line}");
         assert!(line.contains(":** "), "{line}");
     }
-    for term in ["Cancellation", "Underflow", "Residual", "Bracket", "TEME", "SDP4"] {
+    for term in [
+        "Cancellation",
+        "Underflow",
+        "Residual",
+        "Bracket",
+        "TEME",
+        "SDP4",
+    ] {
         assert!(glossary.contains(&format!("**{term}")), "{term}");
     }
 }
@@ -103,12 +122,23 @@ fn given_public_rust_functions_when_read_then_openings_explain_use() {
             } else if line.starts_with("pub fn ")
                 || (path.ends_with("float.rs") && line.starts_with("fn "))
             {
-                let opening = docs.iter().take_while(|line| !line.is_empty()).copied()
-                    .collect::<Vec<_>>().join(" ");
-                assert!(opening.contains("Use "), "{}: {line}: {opening}", path.display());
+                let opening = docs
+                    .iter()
+                    .take_while(|line| !line.is_empty())
+                    .copied()
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                assert!(
+                    opening.contains("Use "),
+                    "{}: {line}: {opening}",
+                    path.display()
+                );
                 let full = docs.join("\n");
-                assert!(full.contains("# See also") || full.contains("# How it fits"),
-                        "{}: {line}", path.display());
+                assert!(
+                    full.contains("# See also") || full.contains("# How it fits"),
+                    "{}: {line}",
+                    path.display()
+                );
                 assert!(full.contains("[`"), "{}: {line}", path.display());
                 docs.clear();
             } else if !line.starts_with("#[") {

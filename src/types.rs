@@ -78,7 +78,7 @@ pub struct Lambert<T> {
     pub v2: [T; 3],
 }
 
-/// A Hohmann transfer between two coplanar circular orbits.
+/// A [Hohmann transfer](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) between two coplanar circular orbits.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Hohmann<T> {
     /// The velocity change at the first orbit, in `L / t`; less than 0 for a transfer down.
@@ -89,7 +89,7 @@ pub struct Hohmann<T> {
     pub tof: T,
 }
 
-/// A bi-elliptic transfer between two coplanar circular orbits through an intermediate apoapsis
+/// A [bi-elliptic transfer](https://en.wikipedia.org/wiki/Bi-elliptic_transfer) between two coplanar circular orbits through an intermediate apoapsis
 /// radius `rb`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BiElliptic<T> {

@@ -1,4 +1,4 @@
-//! The solutions of Kepler's equation: the eccentric, hyperbolic and true anomaly from the mean
+//! The solutions of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation): the eccentric, hyperbolic and true anomaly from the mean
 //! anomaly, for the ellipse, the parabola and the hyperbola.
 //!
 //! ```text
@@ -24,7 +24,7 @@
 //!    `e == 0`: `E = M`. Else `n = round(M / (2 pi))`, `m = M - n 2 pi` (in `[-pi, pi]`),
 //!    solve for `|m|` and give the sign of `m`, then `E = E_m + n 2 pi`. For `0 < x <= pi` the
 //!    function `f(x) = mean_from_eccentric(x, e) - |m|` (the stable form of
-//!    `crate::anomaly::mean_from_eccentric`) rises and is convex, so Newton steps from a point
+//!    `crate::anomaly::mean_from_eccentric`) rises and is convex, so [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) from a point
 //!    with `f >= 0` fall to the root without overshoot. Start: `hi = min(|m| + e, pi)`,
 //!    `lo = |m|`; `c = cbrt(6 |m|)`: when `c < hi` and `f(c) >= 0`, `hi = c`, else when
 //!    `c > lo`, `lo = c`. Iterate from `x = hi`: `x' = x - f(x) / f'(x)` with
@@ -34,7 +34,7 @@
 //! 2. `hyperbolic_from_mean`: the root `H` of `e sinh H - H = M`; odd in `M` (solve for `|M|`).
 //!    `M == 0` gives 0. `f(x) = mean_from_hyperbolic(x, e) - |M|` rises and is convex for
 //!    `x >= 0`. Bounds: `lo = asinh(|M| / e)`, `hi = min(|M| / (e - 1), cbrt(6 |M| / e))`; when
-//!    `b = asinh(2 |M| / e) < hi` and `f(b) >= 0`, `hi = b`. Newton steps from `x = hi` as in 1,
+//!    `b = asinh(2 |M| / e) < hi` and `f(b) >= 0`, `hi = b`. [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) from `x = hi` as in 1,
 //!    with `f'(x) = (e - 1) + 2 e sinh^2(x / 2)` (the stable form of `e cosh x - 1`); at most
 //!    100 steps.
 //! 3. `true_from_parabolic_mean`: the parabolic mean anomaly is `M = D + D^3 / 3` with
@@ -60,14 +60,14 @@ use crate::anomaly::{
 use crate::error::{Error, check_elliptic_e, check_finite, check_hyperbolic_e, invalid, value};
 use crate::float::Float;
 
-/// The step limit of the Newton solvers.
+/// The step limit of the [Newton](https://en.wikipedia.org/wiki/Newton%27s_method) solvers.
 const MAX_STEPS: u32 = 100;
 
 fn small<T: Float>(n: u16) -> T {
     T::from(n)
 }
 
-/// Newton steps from `hi` (where `f >= 0`) on a rising convex `f` with derivative `df`; `lo`
+/// [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) from `hi` (where `f >= 0`) on a rising convex `f` with derivative `df`; `lo`
 /// is a lower bound of the root. A step outside `[lo, x]` becomes the midpoint.
 fn newton<T: Float>(lo: T, hi: T, f: impl Fn(T) -> T, df: impl Fn(T) -> T) -> Result<T, Error> {
     let (mut lo, mut hi) = (lo, hi);
@@ -101,7 +101,7 @@ fn newton<T: Float>(lo: T, hi: T, f: impl Fn(T) -> T, df: impl Fn(T) -> T) -> Re
 /// Use it to solve for position from a time coordinate.
 ///
 /// `mean_anomaly` is any finite `M`, `e` is finite, at least 0 and less than 1. The method is
-/// safeguarded Newton steps on the stable residual of `crate::anomaly::mean_from_eccentric`.
+/// safeguarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) on the stable residual of `crate::anomaly::mean_from_eccentric`.
 ///
 /// # Usage
 ///
@@ -171,7 +171,7 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
 /// Use it to solve for position from time.
 ///
 /// `mean_anomaly` is any finite `M`, `e` is finite and greater than 1. The result is odd in
-/// `M`. The method is safeguarded Newton steps on the stable residual of
+/// `M`. The method is safeguarded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) on the stable residual of
 /// `crate::anomaly::mean_from_hyperbolic`.
 ///
 /// # Usage
@@ -227,7 +227,7 @@ pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
 }
 
 /// The true anomaly of a parabola from the parabolic mean anomaly `M = D + D^3 / 3`,
-/// `D = tan(nu / 2)` (Barker's equation).
+/// `D = tan(nu / 2)` ([Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)).
 /// Use it when you know the parabolic time coordinate.
 ///
 /// `mean_anomaly` is any finite `M`. The real root of the cubic is
@@ -235,11 +235,11 @@ pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error>
 ///
 /// # Usage
 ///
-/// Solve Barker's equation for a parabolic orbit; use [`true_from_mean`]
+/// Solve [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation) for a parabolic orbit; use [`true_from_mean`]
 /// when the eccentricity may describe another conic.
 /// `mean_anomaly` is finite and dimensionless: `M = sqrt(mu / (2 q^3)) (t - tp)`,
 /// where `q` is periapsis radius, `tp` is periapsis time, and `mu` has units `L^3/t^2`.
-/// The result is in radians. Do not substitute an elliptic mean angle for Barker's `M`.
+/// The result is in radians. Do not substitute an elliptic mean angle for [Barker](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)'s `M`.
 ///
 /// # Precision and provenance
 ///
@@ -275,7 +275,7 @@ pub fn true_from_parabolic_mean<T: Float>(mean_anomaly: T) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Convert a parabolic orbital angle to Barker's dimensionless mean anomaly;
+/// Convert a parabolic orbital angle to [Barker](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)'s dimensionless mean anomaly;
 /// use [`true_from_parabolic_mean`] for the inverse conversion.
 /// `true_anomaly` is finite, in radians, with `|nu| < pi` for the real pi.
 /// `f64::consts::PI` is inside that bound; `f32::consts::PI` is outside it.
@@ -333,7 +333,7 @@ pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error> {
 /// `mean_anomaly` is finite; `e` is finite, dimensionless and at least 0.
 /// For `e < 1`, `M` is in radians and complete turns are preserved; for `e > 1`,
 /// `M` is the dimensionless hyperbolic mean anomaly. The output is in radians.
-/// At `e = 1`, supply Barker's `M = D + D^3 / 3`, not an elliptic mean angle.
+/// At `e = 1`, supply [Barker](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)'s `M = D + D^3 / 3`, not an elliptic mean angle.
 ///
 /// # Precision and provenance
 ///
@@ -359,7 +359,7 @@ pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error> {
 ///
 /// [`eccentric_from_mean`] returns elliptic eccentric anomaly;
 /// [`hyperbolic_from_mean`] returns hyperbolic anomaly;
-/// [`true_from_parabolic_mean`] accepts Barker's mean anomaly.
+/// [`true_from_parabolic_mean`] accepts [Barker](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)'s mean anomaly.
 pub fn true_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("mean_anomaly", mean_anomaly)?;
     if !(e.is_finite() && e >= T::ZERO) {
@@ -412,7 +412,7 @@ fn mean_and_motion<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<(T, T), Error> 
 /// `dt/dD = sqrt(p^3 / mu) 2 (1 + D^2) / (a + b D^2)^2`. With `beta = b / a` and the
 /// binomial series of `(1 + beta D^2)^-2` the integral from 0 to `D` is
 /// `sqrt(p^3 / mu) (2 / a^2) sum_k (k + 1) (-beta)^k (D^(2k+1) / (2k+1) + D^(2k+3) / (2k+3))`.
-/// The `k = 0` term is Barker's equation. The series has no cancellation of the kind in
+/// The `k = 0` term is [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation). The series has no cancellation of the kind in
 /// `(E - e sin E) / n` with a small `n`; it is used when `0 < |b| <= 1/64` and
 /// `|beta| D^2 <= 1/16`, else `None`. For an ellipse the result is the time modulo the period.
 fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
@@ -452,7 +452,7 @@ fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
 /// `p` is the semi-latus rectum and `mu` the gravitational parameter, both positive; `e` is the
 /// eccentricity, finite and at least 0. Angles are in radians. The mean anomaly of each end
 /// comes from the anomaly conversions, and the time is the difference over the mean motion
-/// `n`: `sqrt(mu (1 - e^2)^3 / p^3)` (ellipse), `2 sqrt(mu / p^3)` (parabola, Barker's mean
+/// `n`: `sqrt(mu (1 - e^2)^3 / p^3)` (ellipse), `2 sqrt(mu / p^3)` (parabola, [Barker](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)'s mean
 /// anomaly) or `sqrt(mu (e^2 - 1)^3 / p^3)` (hyperbola).
 ///
 /// # Usage
@@ -483,7 +483,7 @@ fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
 ///
 /// # See also
 ///
-/// [`true_at_time`] is the inverse; [`true_from_mean`] solves Kepler's equation.
+/// [`true_at_time`] is the inverse; [`true_from_mean`] solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, Error> {
     check_conic(p, e, mu)?;
     check_finite("nu1", nu1)?;

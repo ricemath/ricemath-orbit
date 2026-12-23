@@ -402,7 +402,7 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 /// Solves `lambda = F - f sin(F) + g cos(F)` for eccentric longitude.
 /// # Usage
 /// Uses the inputs and units of [`mean_longitude_from_true`]; output is in `[0, 2 pi)`.
-/// Safeguarded Newton takes at most 100 steps in `[lambda - e, lambda + e]`.
+/// Safeguarded [Newton](https://en.wikipedia.org/wiki/Newton%27s_method) takes at most 100 steps in `[lambda - e, lambda + e]`.
 /// # Precision and provenance
 /// Use it as an intermediate step in an equinoctial position calculation.
 ///

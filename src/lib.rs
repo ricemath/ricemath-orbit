@@ -1,9 +1,9 @@
 //! Two-body orbital mechanics for `f32` and `f64`.
 //!
-//! Anomaly conversions and the Stumpff functions; the solutions of Kepler's equation for the
+//! Anomaly conversions and the [Stumpff functions](https://en.wikipedia.org/wiki/Stumpff_function); the solutions of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) for the
 //! ellipse, the parabola and the hyperbola; propagation of a state by the universal variable;
 //! conversions between a state and the classical or the modified equinoctial elements; the
-//! Lambert problem; Hohmann and bi-elliptic transfers and plane changes; and the secular rates
+//! Lambert problem; [Hohmann](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) and [bi-elliptic transfer](https://en.wikipedia.org/wiki/Bi-elliptic_transfer)s and plane changes; and the secular rates
 //! of the `J2` term. Every function returns a value or an [`Error`]. The functions are generic
 //! over the sealed trait [`Float`].
 //!

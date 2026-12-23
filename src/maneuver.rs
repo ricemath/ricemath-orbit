@@ -1,4 +1,4 @@
-//! Impulsive transfers between circular orbits (Hohmann and bi-elliptic) and plane changes.
+//! Impulsive transfers between circular orbits ([Hohmann](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) and [bi-elliptic](https://en.wikipedia.org/wiki/Bi-elliptic_transfer)) and plane changes.
 //!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
 //! names; variant: the field (`dv1`, `dv2`, `dv3`, `tof`) or `-`.
@@ -64,7 +64,7 @@ fn half_period<T: Float>(a: T, mu: T) -> T {
     T::PI * a * (a / mu).sqrt()
 }
 
-/// The Hohmann transfer between two circular orbits of radii `r1` and `r2`.
+/// The [Hohmann transfer](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) between two circular orbits of radii `r1` and `r2`.
 /// Use it to plan a direct change of orbit height.
 ///
 /// `dv1` is the burn on the first orbit and `dv2` the burn on the second (negative when the
@@ -128,10 +128,10 @@ pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
     })
 }
 
-/// The bi-elliptic transfer from radius `r1` through apoapsis `rb` to radius `r2`.
+/// The [bi-elliptic transfer](https://en.wikipedia.org/wiki/Bi-elliptic_transfer) from radius `r1` through apoapsis `rb` to radius `r2`.
 /// Use it to compare this route with a direct two-burn transfer.
 ///
-/// `dv1` is the Hohmann departure burn from `r1` to `rb`. At `rb`,
+/// `dv1` is the [Hohmann](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) departure burn from `r1` to `rb`. At `rb`,
 /// `dv2 = sqrt(2 mu / rb) (x - y) / (sqrt(x) + sqrt(y))` with `x = r2 / (r2 + rb)`,
 /// `y = r1 / (r1 + rb)` and `x - y = rb (r2 - r1) / ((r2 + rb) (r1 + rb))` (negative when
 /// `r2 < r1`). The arrival burn is
@@ -346,7 +346,7 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
 /// The target leads by `phase` radians, with `abs(phase) < 2 pi`. The chaser
 /// completes `revs` ellipses of period `(2 pi revs - phase) / (revs n)`, where
 /// `n = sqrt(mu/r^3)`. The ellipse passes through radius `r`; both burns are
-/// the absolute difference between its vis-viva speed and circular speed.
+/// the absolute difference between its [vis-viva](https://en.wikipedia.org/wiki/Vis-viva_equation) speed and circular speed.
 /// Logarithmic forms retain small phase angles without subtracting near speeds.
 ///
 /// # Usage
@@ -378,7 +378,7 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`rendezvous_phase_angle`] gives the lead for a Hohmann rendezvous;
+/// [`rendezvous_phase_angle`] gives the lead for a [Hohmann](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) rendezvous;
 /// [`Hohmann`] describes the returned burn magnitudes and time.
 pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>, Error> {
     check_positive("r", r)?;
@@ -411,12 +411,12 @@ pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>,
     })
 }
 
-/// Initial target lead angle for a Hohmann rendezvous from `r1` to `r2`.
+/// Initial target lead angle for a [Hohmann](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) rendezvous from `r1` to `r2`.
 /// Use it to time a meeting between circular paths in the same plane.
 ///
 /// Returns `pi (1 - ((r1 + r2)/(2 r2))^(3/2))` in radians, without wrapping.
 /// The logarithmic form preserves the angle when the radii are nearly equal.
-/// `mu` is checked for consistency with the Hohmann inputs; the angle is independent of it.
+/// `mu` is checked for consistency with the [Hohmann](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) inputs; the angle is independent of it.
 ///
 /// # Usage
 ///

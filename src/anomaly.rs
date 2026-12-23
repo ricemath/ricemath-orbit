@@ -146,12 +146,12 @@ pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> 
     value(true_anomaly - T::TWO * (b * true_anomaly.sin()).atan2(den))
 }
 
-/// The mean anomaly of an ellipse from the eccentric anomaly (Kepler's equation).
+/// The mean anomaly of an ellipse from the eccentric anomaly ([Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation)).
 /// Use it to connect that location to time.
 ///
 /// # Usage
 ///
-/// Use this to evaluate elliptic Kepler's equation `M = E - e sin(E)`;
+/// Use this to evaluate elliptic [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) `M = E - e sin(E)`;
 /// [`crate::eccentric_from_mean`] solves the inverse problem.
 /// `eccentric_anomaly` is any finite angle in radians; dimensionless `e` must be
 /// finite in `[0, 1)`. The result is in radians, without turn reduction.
@@ -181,7 +181,7 @@ pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> 
 /// # See also
 ///
 /// [`crate::eccentric_from_mean`] is the inverse; [`true_from_eccentric`] gives
-/// true anomaly; [`mean_from_hyperbolic`] evaluates hyperbolic Kepler's equation.
+/// true anomaly; [`mean_from_hyperbolic`] evaluates hyperbolic [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("eccentric_anomaly", eccentric_anomaly)?;
     check_elliptic_e(e)?;
@@ -289,13 +289,13 @@ pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
     value(T::TWO * x.atanh())
 }
 
-/// The mean anomaly of a hyperbola from the hyperbolic anomaly (Kepler's equation of the
+/// The mean anomaly of a hyperbola from the hyperbolic anomaly ([Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) of the
 /// hyperbola).
 /// Use it to connect that location to time.
 ///
 /// # Usage
 ///
-/// Use this to evaluate hyperbolic Kepler's equation `M = e sinh(H) - H`;
+/// Use this to evaluate hyperbolic [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) `M = e sinh(H) - H`;
 /// [`crate::hyperbolic_from_mean`] solves the inverse problem.
 /// `hyperbolic_anomaly` is any finite, dimensionless `H`; dimensionless `e` must be
 /// finite and greater than 1. The returned mean anomaly is dimensionless.
@@ -327,7 +327,7 @@ pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
 /// # See also
 ///
 /// [`crate::hyperbolic_from_mean`] is the inverse; [`true_from_hyperbolic`] gives
-/// true anomaly; [`mean_from_eccentric`] evaluates elliptic Kepler's equation.
+/// true anomaly; [`mean_from_eccentric`] evaluates elliptic [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 pub fn mean_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("hyperbolic_anomaly", hyperbolic_anomaly)?;
     check_hyperbolic_e(e)?;

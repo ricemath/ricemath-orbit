@@ -1,11 +1,11 @@
-//! Izzo Lambert transfers with zero or more full revolutions (PLAN "Later": Izzo method).
+//! Izzo Lambert transfers with zero or more full revolutions (PLAN "Later": [Izzo method](https://en.wikipedia.org/wiki/Lambert%27s_problem)).
 //!
 //! Method (Izzo, 2015, Celestial Mechanics and Dynamical Astronomy 121, 1-15): with chord
 //! `c=|r2-r1|`, `s=(n1+n2+c)/2`, `lambda=sqrt(1-c/s)` (negative for a transfer angle above pi)
 //! and `T=sqrt(2 mu/s^3) tof`, the Lagrange time equation is solved for the free variable `x`
 //! in `(-1, inf)`. Zero revolutions: one root, bracketed and bisected. `N` revolutions: two
-//! roots on either side of the time minimum (`x` in `(-1, 1)`), found by a golden-section
-//! search for the minimum and then bisection. Velocities are the radial and transverse parts
+//! roots on either side of the time minimum (`x` in `(-1, 1)`), found by a [golden-section](https://en.wikipedia.org/wiki/Golden-section_search)
+//! search for the minimum and then [bisection](https://en.wikipedia.org/wiki/Bisection_method). Velocities are the radial and transverse parts
 //! of the paper. Near `x=1` the elliptic time terms cancel, so accuracy there is reduced.
 //! No source text was read here; the method is written from the mathematics only.
 
@@ -68,7 +68,7 @@ fn bisect<T: Float>(
     }
 }
 
-/// Velocities by the Izzo method for a transfer with no complete revolution.
+/// Velocities by the [Izzo method](https://en.wikipedia.org/wiki/Lambert%27s_problem) for a transfer with no complete revolution.
 /// Use it to plan travel with less than one full revolution.
 ///
 /// # Usage
@@ -105,7 +105,7 @@ pub fn lambert_izzo<T: Float>(
     izzo(r1, r2, tof, mu, direction, 0, false)
 }
 
-/// Velocities by the Izzo method for `revs` complete revolutions and one of the two roots.
+/// Velocities by the [Izzo method](https://en.wikipedia.org/wiki/Lambert%27s_problem) for `revs` complete revolutions and one of the two roots.
 /// Use it to compare longer travel options.
 ///
 /// `right_branch` selects the root with larger `x`. That root is the low universal-variable
