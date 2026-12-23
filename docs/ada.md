@@ -150,7 +150,7 @@ Result type names are qualified by the package in the call.
 
 Use `Ops.Abs_Of`, `Ops.F_Max` and `Ops.F_Min` for absolute value, maximum and minimum.
 Use an Ada type conversion to change precision. The Rust names below have no Ada declaration.
-Not in this language: abs, max, min, to_f64, sgp4_init, sgp4_propagate
+Not in this language: abs, max, min, to_f64
 
 ### True_From_Eccentric
 
@@ -704,7 +704,7 @@ Use these line bodies and append the digit from `Tle_Checksum` to each:
 
 ### Sgp4_Init
 
-**In plain words:** Prepares an SGP4 model from a parsed element set. Use it once, then call `Sgp4_Propagate` for each time.
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
 
 **Call:** `Ricemath_Orbit.Sgp4.Sgp4_Init (Tle, Constants)`.
 
@@ -729,7 +729,7 @@ With the element set of satellite 5 (`Parse_Tle` of the lines `1 00005U 58002B  
 
 ### Sgp4_Propagate
 
-**In plain words:** Gives the position and velocity of the satellite at a time counted in minutes from the epoch of the element set. The time can be negative.
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
 
 **Call:** `Ricemath_Orbit.Sgp4.Sgp4_Propagate (Model, Minutes)`.
 
