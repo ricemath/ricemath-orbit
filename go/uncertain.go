@@ -193,7 +193,7 @@ func checkCorrelation[T Float](r [][]T, n int) error {
 	return nil
 }
 
-// Propagate propagates the standard deviations of the inputs through the outputs.
+// PropagateUncertain propagates the standard deviations of the inputs through the outputs.
 //
 // names, values, stdDev and ranges have one entry per input (ranges may be nil).
 // A *BadStdDevError names the first bad standard deviation, a
@@ -204,7 +204,7 @@ func checkCorrelation[T Float](r [][]T, n int) error {
 // deviation u: the maximizing gradient over all side combinations is used, the
 // deviation is u+s and the result carries near_limit. Otherwise the output is
 // NaN with an Err. The call returns an error when no output remains.
-func Propagate[T Float](names []string, values, stdDev []T, ranges []Range[T], correlation [][]T, outputs []Output[T]) ([]Propagated[T], error) {
+func PropagateUncertain[T Float](names []string, values, stdDev []T, ranges []Range[T], correlation [][]T, outputs []Output[T]) ([]Propagated[T], error) {
 	n := len(values)
 	if len(names) != n || len(stdDev) != n || (ranges != nil && len(ranges) != n) {
 		return nil, &InvalidInputError{Name: "inputs", Reason: "lengths differ"}
