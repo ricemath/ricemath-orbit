@@ -42,7 +42,8 @@ static int tle_check(HMODULE library, const char *path) {
     FARPROC address = GetProcAddress(library, "xll_tle_checksum"); TleOne sum = NULL; memcpy((void *)&sum, (const void *)&address, sizeof sum);
     address = GetProcAddress(library, "xll_parse_tle"); TleTwo parse = NULL; memcpy((void *)&parse, (const void *)&address, sizeof parse);
     FILE *file = fopen(path, "r");
-    if (sum == NULL || parse == NULL || file == NULL) { (void)puts("XLL TLE: missing export or data"); return 1; }
+    if (file == NULL) { (void)puts("XLL TLE: missing data"); return 1; }
+    if (sum == NULL || parse == NULL) { (void)fclose(file); (void)puts("XLL TLE: missing export"); return 1; }
     char line[1024]; unsigned ok = 0; unsigned bad = 0; unsigned sums = 0; unsigned differences = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#') { continue; }
