@@ -49,7 +49,7 @@ fn prepare<T: Float>(
 /// Result type of the `_propagate` forms of this module.
 type Prop<T> = Result<Propagated<T, 2>, UncertainError>;
 
-/// [`true_from_eccentric`] with a gradient and a standard deviation.
+/// [`true_from_eccentric`] with a gradient and a standard deviation. Use it when you need the gradient too.
 ///
 /// `values` and `std_dev` are in the order of the plain call: `eccentric_anomaly`, `e`.
 /// The gradient holds the partial derivative of each input, also of an exact one.
@@ -94,7 +94,7 @@ pub fn true_from_eccentric_propagate<T: Float>(
     )
 }
 
-/// [`eccentric_from_true`] with a gradient and a standard deviation.
+/// [`eccentric_from_true`] with a gradient and a standard deviation. Use it when you need the gradient too.
 ///
 /// # Usage
 ///
@@ -136,7 +136,7 @@ pub fn eccentric_from_true_propagate<T: Float>(
     )
 }
 
-/// [`mean_from_eccentric`] with a gradient and a standard deviation.
+/// [`mean_from_eccentric`] with a gradient and a standard deviation. Use it when you need the gradient too.
 ///
 /// # Usage
 ///
@@ -176,7 +176,7 @@ pub fn mean_from_eccentric_propagate<T: Float>(
     )
 }
 
-/// [`true_from_hyperbolic`] with a gradient and a standard deviation.
+/// [`true_from_hyperbolic`] with a gradient and a standard deviation. Use it when you need the gradient too.
 ///
 /// # Usage
 ///
@@ -217,7 +217,7 @@ pub fn true_from_hyperbolic_propagate<T: Float>(
     )
 }
 
-/// [`hyperbolic_from_true`] with a gradient and a standard deviation.
+/// [`hyperbolic_from_true`] with a gradient and a standard deviation. Use it when you need the gradient too.
 ///
 /// The slope is infinite at the edge of the domain (the asymptote); a nominal point inside it
 /// gives the result with the near-limit warning for `true_anomaly`.
@@ -265,7 +265,7 @@ pub fn hyperbolic_from_true_propagate<T: Float>(
     )
 }
 
-/// [`mean_from_hyperbolic`] with a gradient and a standard deviation.
+/// [`mean_from_hyperbolic`] with a gradient and a standard deviation. Use it when you need the gradient too.
 ///
 /// # Usage
 ///
