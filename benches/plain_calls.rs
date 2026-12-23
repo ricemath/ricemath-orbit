@@ -4,7 +4,8 @@
 use core::hint::black_box;
 use ricemath_orbit::{eccentric_from_mean, stumpff_c2, true_from_mean};
 use std::io::{self, Write};
-use std::time::{Duration, Instant};
+use core::time::Duration;
+use std::time::Instant;
 
 fn measure(name: &str, call: impl Fn(f64) -> f64) -> io::Result<()> {
     const CALLS: u32 = 200_000;

@@ -7,9 +7,9 @@ writes tests/data/plain_api.txt. No oracle fixture or library source is changed.
 
 import json
 import os
-from pathlib import Path
 import subprocess
 import tempfile
+from pathlib import Path
 
 
 def main():
