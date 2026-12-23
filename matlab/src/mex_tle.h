@@ -48,7 +48,7 @@ static void tle_from_record(const mxArray *record, rm_orbit_tle *tle) {
 }
 static mxArray *record_from_tle(const rm_orbit_tle *tle) {
     mxArray *record = mxCreateStructMatrix(1, 1, 0, NULL);
-    char one[2] = {(char)tle->classification, '\0'};
+    const char one[2] = {(char)tle->classification, '\0'};
     char design[9] = {0};
     memcpy(design, tle->designator, 8);
     set_number(record, "satnum", (double)tle->satnum);
