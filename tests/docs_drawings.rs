@@ -11,7 +11,7 @@ fn given_drawings_when_parsed_then_safe_accessible_and_connected() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import pathlib
 import re
 import sys
@@ -50,7 +50,7 @@ for image in images:
     assert reference and len(reference.group(1).split()) >= 8, image
     assert '<image' not in image.read_text(), image
 print(f'{len(images)} SVG: safe XML, accessible labels, text >= 12 px, working Markdown reference')
-"#,
+",
         ])
         .arg(root)
         .output()
@@ -90,6 +90,39 @@ fn given_call_map_when_images_unavailable_then_workflows_remain_in_text() {
             assert!(position >= previous, "{function}: workflow order");
             previous = position;
             assert!(page.contains(&format!("\n### {function}\n")));
+        }
+    }
+}
+
+#[test]
+fn given_plain_words_when_read_then_intro_and_topic_links_are_approachable() {
+    let page = include_str!("../docs/pages/functions.md");
+    let section = page
+        .split_once("## In plain words\n")
+        .unwrap()
+        .1
+        .split("\n## ")
+        .next()
+        .unwrap();
+    let intro = section.trim_start().split("\n\n").next().unwrap();
+    let sentences = intro.matches(". ").count() + usize::from(intro.ends_with('.'));
+    assert!((1..=2).contains(&sentences));
+    for label in ["What you can do with it", "Who uses it", "Main topics"] {
+        let body = section
+            .split_once(&format!("**{label}**"))
+            .unwrap()
+            .1
+            .trim_start()
+            .split("\n\n")
+            .next()
+            .unwrap();
+        let bullets: Vec<_> = body.lines().collect();
+        assert!(!bullets.is_empty());
+        for bullet in bullets {
+            assert!(bullet.starts_with("- "), "{label}: {bullet}");
+            if label == "Main topics" {
+                assert!(bullet.contains("https://en.wikipedia.org/wiki/"));
+            }
         }
     }
 }
