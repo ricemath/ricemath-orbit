@@ -11,8 +11,8 @@ use crate::maneuver::{
     rendezvous_phase_angle,
 };
 use crate::uncertain::{
-    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, check_correlation,
-    check_std_devs, near, std_dev_of, warn_if,
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
+    check_correlation, check_std_devs, near, std_dev_of, warn_if,
 };
 
 /// The three outputs of [`hohmann_u`] and [`phasing_u`]: each is available or has a reason.
@@ -201,12 +201,7 @@ pub fn hohmann_u<T: Float>(
 
 const BIELLIPTIC_NAMES: [&str; 4] = ["r1", "rb", "r2", "mu"];
 
-fn bielliptic_d<T: Float>(
-    r1: D<T, 4>,
-    rb: D<T, 4>,
-    r2: D<T, 4>,
-    mu: D<T, 4>,
-) -> [D<T, 4>; 4] {
+fn bielliptic_d<T: Float>(r1: D<T, 4>, rb: D<T, 4>, r2: D<T, 4>, mu: D<T, 4>) -> [D<T, 4>; 4] {
     let c = D::c;
     let s = r1 + rb;
     let d = (rb - r1) / s;
@@ -244,7 +239,15 @@ fn bielliptic_core<T: Float>(
         .or(warn_if(r1 + T::TWO * s1 >= rb, "r1"))
         .or(warn_if(r2 + T::TWO * s2 >= rb, "r2"));
     let f = |v: T, d: D<T, 4>| {
-        finish(v, d.g, &std_dev, &["r1", "rb", "r2", "mu"], correlation, mask, w)
+        finish(
+            v,
+            d.g,
+            &std_dev,
+            &["r1", "rb", "r2", "mu"],
+            correlation,
+            mask,
+            w,
+        )
     };
     Ok(BiEllipticPropagated {
         dv1: f(p.dv1, a),
@@ -331,14 +334,17 @@ fn plane_change_core<T: Float>(
     let plain = plane_change(v, angle)?;
     let (dv, da) = (D::<T, 2>::var(v, 0), D::<T, 2>::var(angle, 1));
     let d = D::c(T::TWO) * dv * (da * D::c(T::HALF)).sin();
-    let w = lo0("v", v, std_dev[0]).or(near(
-        "angle",
-        angle,
-        std_dev[1],
-        Some(T::ZERO),
-        Some(T::PI),
-    ));
-    single(finish(plain, d.g, &std_dev, &["v", "angle"], correlation, mask, w))
+    let w =
+        lo0("v", v, std_dev[0]).or(near("angle", angle, std_dev[1], Some(T::ZERO), Some(T::PI)));
+    single(finish(
+        plain,
+        d.g,
+        &std_dev,
+        &["v", "angle"],
+        correlation,
+        mask,
+        w,
+    ))
 }
 
 /// [`plane_change`] with a gradient and a standard deviation. Use it when you need the gradient too.
@@ -417,7 +423,8 @@ fn combined_core<T: Float>(
     let h = diff.hypot(lateral);
     // Corner at v1 = v2 and angle = 0: the slope depends on the direction. Unavailable within
     // 2 standard deviations of that point (the norm of the pair has no single slope there).
-    let sd = std_dev_of(&diff.g, &std_dev, correlation) + std_dev_of(&lateral.g, &std_dev, correlation);
+    let sd =
+        std_dev_of(&diff.g, &std_dev, correlation) + std_dev_of(&lateral.g, &std_dev, correlation);
     if sd > T::ZERO && plain <= T::TWO * sd {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "the slope depends on the direction near v1 = v2 and angle = 0",
@@ -597,7 +604,10 @@ fn phasing_core<T: Float>(
     let sp = std_dev[1];
     let w = lo0("r", r, std_dev[0])
         .or(lo0("mu", mu, std_dev[2]))
-        .or(warn_if(phase.abs() <= T::TWO * sp || phase.abs() + T::TWO * sp >= T::TAU, "phase"));
+        .or(warn_if(
+            phase.abs() <= T::TWO * sp || phase.abs() + T::TWO * sp >= T::TAU,
+            "phase",
+        ));
     let f = |v: T, d: D<T, 3>| finish(v, d.g, &std_dev, &names, correlation, mask, w);
     Ok(HohmannPropagated {
         dv1: f(p.dv1, dv),

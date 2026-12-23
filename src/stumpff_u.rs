@@ -36,7 +36,11 @@ fn series_derivative<T: Float>(psi: T, n: u16) -> T {
 /// `c1 = sin(s)/s` or `sinh(s)/s`.
 fn c1<T: Float>(psi: T) -> T {
     let s = psi.abs().sqrt();
-    if psi > T::ZERO { s.sin() / s } else { s.sinh() / s }
+    if psi > T::ZERO {
+        s.sin() / s
+    } else {
+        s.sinh() / s
+    }
 }
 
 fn slope<T: Float>(psi: T, n: u16, plain: T, lower: T) -> T {
@@ -68,7 +72,11 @@ fn core<T: Float>(
     if let Some(r) = correlation {
         check_correlation(r)?;
     }
-    let plain = if c3 { stumpff_c3(psi)? } else { stumpff_c2(psi)? };
+    let plain = if c3 {
+        stumpff_c3(psi)?
+    } else {
+        stumpff_c2(psi)?
+    };
     let g = if c3 {
         slope(psi, 3, plain, stumpff_c2(psi)?)
     } else {

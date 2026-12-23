@@ -63,9 +63,9 @@ use crate::float::Float;
 pub use crate::kepler_u::{
     eccentric_from_mean_propagate, eccentric_from_mean_u, hyperbolic_from_mean_propagate,
     hyperbolic_from_mean_u, parabolic_mean_from_true_propagate, parabolic_mean_from_true_u,
-    true_from_parabolic_mean_propagate, true_from_parabolic_mean_u, time_of_flight_propagate,
-    time_of_flight_u, true_at_time_propagate, true_at_time_u, true_from_mean_propagate,
-    true_from_mean_u,
+    time_of_flight_propagate, time_of_flight_u, true_at_time_propagate, true_at_time_u,
+    true_from_mean_propagate, true_from_mean_u, true_from_parabolic_mean_propagate,
+    true_from_parabolic_mean_u,
 };
 
 /// The step limit of the [Newton](https://en.wikipedia.org/wiki/Newton%27s_method) solvers.

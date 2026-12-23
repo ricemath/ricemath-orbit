@@ -544,8 +544,7 @@ pub fn time_of_flight_u<T: Float>(
     mu: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [p, e, nu1, nu2, mu];
-    time_of_flight_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, false)
-        .map(|q| q.output)
+    time_of_flight_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, false).map(|q| q.output)
 }
 
 fn true_at_time_core<T: Float>(
@@ -561,13 +560,7 @@ fn true_at_time_core<T: Float>(
     let (m0, d0n, d0e) = mean_slopes(nu0, e)?;
     let (n, dl) = motion(p, e, mu);
     let (gm, ge) = true_slopes(m0 + n * dt, e)?;
-    let dm = [
-        n * dl[0] * dt,
-        d0e + n * dl[1] * dt,
-        d0n,
-        n,
-        n * dl[2] * dt,
-    ];
+    let dm = [n * dl[0] * dt, d0e + n * dl[1] * dt, d0n, n, n * dl[2] * dt];
     let mut g = dm.map(|x| gm * x);
     g[1] = g[1] + ge;
     let warning = near("p", p, std_dev[0], Some(T::ZERO), None)
@@ -638,6 +631,5 @@ pub fn true_at_time_u<T: Float>(
     mu: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [p, e, nu0, dt, mu];
-    true_at_time_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, false)
-        .map(|q| q.output)
+    true_at_time_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, false).map(|q| q.output)
 }

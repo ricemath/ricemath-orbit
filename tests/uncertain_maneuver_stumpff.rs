@@ -53,13 +53,25 @@ fn value_bits_equal_plain_and_exact_gives_zero() {
     assert_eq!(b.dv3.unwrap().value.to_bits(), q.dv3.to_bits());
     assert_eq!(b.tof.unwrap().value.to_bits(), q.tof.to_bits());
     let c = combined_plane_change_u(m(7.0, 0.01), x(5.0), x(0.5)).unwrap();
-    assert_eq!(c.value.to_bits(), combined_plane_change(7.0_f64, 5.0, 0.5).unwrap().to_bits());
+    assert_eq!(
+        c.value.to_bits(),
+        combined_plane_change(7.0_f64, 5.0, 0.5).unwrap().to_bits()
+    );
     let d = departure_delta_v_u(m(1.0, 0.01), x(0.5), x(1.0)).unwrap();
-    assert_eq!(d.value.to_bits(), departure_delta_v(1.0_f64, 0.5, 1.0).unwrap().to_bits());
+    assert_eq!(
+        d.value.to_bits(),
+        departure_delta_v(1.0_f64, 0.5, 1.0).unwrap().to_bits()
+    );
     let r = rendezvous_phase_angle_u(m(1.0, 0.01), x(2.0), x(1.0)).unwrap();
-    assert_eq!(r.value.to_bits(), rendezvous_phase_angle(1.0_f64, 2.0, 1.0).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        rendezvous_phase_angle(1.0_f64, 2.0, 1.0).unwrap().to_bits()
+    );
     let ph = phasing_u(m(1.0, 0.01), x(0.5), 2, x(1.0)).unwrap();
-    assert_eq!(ph.tof.unwrap().value.to_bits(), phasing(1.0_f64, 0.5, 2, 1.0).unwrap().tof.to_bits());
+    assert_eq!(
+        ph.tof.unwrap().value.to_bits(),
+        phasing(1.0_f64, 0.5, 2, 1.0).unwrap().tof.to_bits()
+    );
     for psi in [0.5_f64, -0.7, 2.5, -3.0, 30.0] {
         let c2 = stumpff_c2_u(m(psi, 0.01)).unwrap();
         let c3 = stumpff_c3_u(m(psi, 0.01)).unwrap();
@@ -108,27 +120,59 @@ fn std_dev_matches_monte_carlo_for_four_more_functions() {
         s_c3.push(stumpff_c3(2.5 + 0.05 * a).unwrap());
     }
     let near = |a: f64, b: f64| assert!((a - b).abs() <= 0.03 * b, "{a} vs {b}");
-    near(plane_change_u(m(7.0, 0.02), m(0.5, 0.01)).unwrap().std_dev, spread(&s_plane));
-    near(departure_delta_v_u(m(1.0, 0.01), m(0.5, 0.01), x(1.0)).unwrap().std_dev, spread(&s_dep));
-    near(rendezvous_phase_angle_u(m(1.0, 0.01), m(2.0, 0.01), x(1.0)).unwrap().std_dev, spread(&s_rdv));
+    near(
+        plane_change_u(m(7.0, 0.02), m(0.5, 0.01)).unwrap().std_dev,
+        spread(&s_plane),
+    );
+    near(
+        departure_delta_v_u(m(1.0, 0.01), m(0.5, 0.01), x(1.0))
+            .unwrap()
+            .std_dev,
+        spread(&s_dep),
+    );
+    near(
+        rendezvous_phase_angle_u(m(1.0, 0.01), m(2.0, 0.01), x(1.0))
+            .unwrap()
+            .std_dev,
+        spread(&s_rdv),
+    );
     near(stumpff_c3_u(m(2.5, 0.05)).unwrap().std_dev, spread(&s_c3));
 }
 
 #[test]
 fn limits_give_near_limit_and_names_the_input() {
-    let w = hohmann_u(m(0.015, 0.01), x(2.0), x(1.0)).unwrap().dv1.unwrap().warning.unwrap();
+    let w = hohmann_u(m(0.015, 0.01), x(2.0), x(1.0))
+        .unwrap()
+        .dv1
+        .unwrap()
+        .warning
+        .unwrap();
     assert_eq!(w.kind, WarningKind::NearLimit);
     assert_eq!(w.input, "r1");
-    let w = plane_change_u(x(7.0), m(3.13, 0.01)).unwrap().warning.unwrap();
+    let w = plane_change_u(x(7.0), m(3.13, 0.01))
+        .unwrap()
+        .warning
+        .unwrap();
     assert_eq!(w.input, "angle");
-    let w = bielliptic_u(x(1.0), m(3.01, 0.01), x(3.0), x(1.0)).unwrap().dv1.unwrap().warning.unwrap();
+    let w = bielliptic_u(x(1.0), m(3.01, 0.01), x(3.0), x(1.0))
+        .unwrap()
+        .dv1
+        .unwrap()
+        .warning
+        .unwrap();
     assert_eq!(w.input, "rb");
     // A phasing corner at phase = 0 warns and keeps the std_dev of the full gradient.
-    let w = phasing_u(x(1.0), m(0.005, 0.01), 1, x(1.0)).unwrap().dv1.unwrap();
+    let w = phasing_u(x(1.0), m(0.005, 0.01), 1, x(1.0))
+        .unwrap()
+        .dv1
+        .unwrap();
     assert_eq!(w.warning.unwrap().input, "phase");
     assert!(w.std_dev > 0.0);
     // The seam of the stumpff series at psi = 1.
-    assert_eq!(stumpff_c2_u(m(1.01, 0.01)).unwrap().warning.unwrap().input, "psi");
+    assert_eq!(
+        stumpff_c2_u(m(1.01, 0.01)).unwrap().warning.unwrap().input,
+        "psi"
+    );
     assert!(stumpff_c2_u(m(0.5, 0.01)).unwrap().warning.is_none());
     // Nominal value outside the range is an error as in the plain call.
     assert!(plane_change_u(x(7.0), m(4.0, 0.01)).is_err());

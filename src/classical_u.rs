@@ -68,11 +68,7 @@ fn core<T: Float>(
     let (co, so) = (dr.cos(), dr.sin());
     let (cu, su) = (u.cos(), u.sin());
     let (ci, si) = (di.cos(), di.sin());
-    let radial = [
-        co * cu - so * su * ci,
-        so * cu + co * su * ci,
-        su * si,
-    ];
+    let radial = [co * cu - so * su * ci, so * cu + co * su * ci, su * si];
     let transverse = [
         -(co * su) - so * cu * ci,
         -(so * su) + co * cu * ci,
