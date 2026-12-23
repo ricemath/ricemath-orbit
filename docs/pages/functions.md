@@ -6,7 +6,7 @@
 
 A satellite moves along a curved path around a planet. This library works out where it is, where it goes next and how to change its path.
 
-### What you can do with it
+**What you can do with it**
 
 - Predict where a satellite will be after a time step: [`propagate`](#propagate).
 - Find the time a trip along an <abbr title="A path that a body follows around another body because of gravity.">orbit</abbr> takes: [`time_of_flight`](#time_of_flight).
@@ -16,14 +16,14 @@ A satellite moves along a curved path around a planet. This library works out wh
 - Predict an Earth satellite from a published element set: [`sgp4_init`](#sgp4_init) then [`sgp4_propagate`](#sgp4_propagate).
 - Estimate the slow drift caused by a planet's bulge: [`propagate_j2_secular`](#propagate_j2_secular).
 
-### Who uses it
+**Who uses it**
 
 - Mission planners choose burns that move a spacecraft to a new height ([`hohmann`](#hohmann), [`bielliptic`](#bielliptic)).
 - Satellite operators predict passes and check that a satellite stays on track ([`propagate`](#propagate)).
 - Astronomy students check their hand calculations of [orbital motion](https://en.wikipedia.org/wiki/Orbit) against a program.
 - Remote-sensing engineers pick an orbit that crosses each place at the same Sun time ([`propagate_j2_secular`](#propagate_j2_secular)).
 
-### Main topics
+**Main topics**
 
 - [Orbits](https://en.wikipedia.org/wiki/Orbit): the library models the path of one body around another.
 - [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation): it links time to position along a path.
@@ -35,7 +35,7 @@ A satellite moves along a curved path around a planet. This library works out wh
 
 Most calculations use gravity from one central body and ignore air resistance.
 
-### Worked example
+**Worked example**
 
 Move a satellite from a circular orbit of radius 6678 km to one of radius 42164 km around Earth. Use `mu = 398600.4418` km^3/s^2 and call [`hohmann`](#hohmann) with `r1 = 6678.0`, `r2 = 42164.0` and `mu`.
 
