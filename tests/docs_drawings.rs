@@ -116,9 +116,8 @@ fn given_plain_words_when_read_then_intro_and_topic_links_are_approachable() {
             .split("\n\n")
             .next()
             .unwrap();
-        let bullets: Vec<_> = body.lines().collect();
-        assert!(!bullets.is_empty());
-        for bullet in bullets {
+        assert!(body.starts_with("- "), "{label}: missing bullets");
+        for bullet in body.lines() {
             assert!(bullet.starts_with("- "), "{label}: {bullet}");
             if label == "Main topics" {
                 assert!(bullet.contains("https://en.wikipedia.org/wiki/"));
