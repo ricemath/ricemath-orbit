@@ -92,10 +92,7 @@ fn given_call_map_when_images_unavailable_then_workflows_remain_in_text() {
             assert!(page.contains(&format!("\n### {function}\n")));
         }
     }
-}
 
-#[test]
-fn given_plain_words_when_read_then_intro_and_topic_links_are_approachable() {
     let page = include_str!("../docs/pages/functions.md");
     let section = page
         .split_once("## In plain words\n")
