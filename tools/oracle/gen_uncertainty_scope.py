@@ -12,7 +12,6 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import mpmath as mp
-from mpmath.ctx_mp_python import mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -26,7 +25,10 @@ LIMITS = {
         "finite angle; 0 <= e < 1; turns retained",
         "No internal branch; smooth including e=0",
     ),
-    "mean_from_eccentric": ("finite E; 0 <= e < 1", "A: E=±1, ten-term residual series"),
+    "mean_from_eccentric": (
+        "finite E; 0 <= e < 1",
+        "A: E=±1, ten-term residual series",
+    ),
     "true_from_hyperbolic": (
         "finite H; e > 1",
         "No internal branch; asymptote approached only at infinite H",
@@ -53,7 +55,9 @@ LIMITS = {
     ),
     "hyperbolic_from_mean": (
         "finite M; e > 1; finite output",
-        ("I: M=0, minimum of linear/cubic/asinh brackets and safeguarded Newton; inherits A"),
+        (
+            "I: M=0, minimum of linear/cubic/asinh brackets and safeguarded Newton; inherits A"
+        ),
     ),
     "true_from_parabolic_mean": (
         "finite M; finite intermediate 3*M/2 and output",
@@ -167,7 +171,9 @@ LIMITS = {
     ),
     "apsidal_period": (
         "j2_rates limits; abs(argp_dot) > 0",
-        ("D: argp_dot=0 pole (including critical inclinations) and absolute-value regimes"),
+        (
+            "D: argp_dot=0 pole (including critical inclinations) and absolute-value regimes"
+        ),
     ),
     "sun_synchronous_semi_major_axis": (
         (
@@ -238,7 +244,7 @@ def public_functions() -> Iterator[tuple[str, str, int]]:
         yield "Float", match[1], source.count("\n", 0, match.start()) + 1
 
 
-def number(value: mpf) -> str:
+def number(value) -> str:
     """Show reproducible values; computation retains 50 digits."""
     return str(mp.nstr(value, 15))
 
@@ -248,10 +254,10 @@ def seam_row(
     coordinate: str,
     left: Callable,
     right: Callable,
-    at: mpf,
+    at,
     *,
     sigma: str = "1e-6",
-    step: mpf | None = None,
+    step=None,
 ) -> str:
     """Calculate value step and one-sided formula slopes at a named join."""
     lv, rv = left(at), right(at)
@@ -264,12 +270,12 @@ def seam_row(
     )
 
 
-def series(x: mpf, first: int) -> mpf:
+def series(x, first: int):
     """Exactly the degree-12 polynomial in src/stumpff.rs, in high precision."""
     return mp.fsum((-x) ** k / mp.factorial(2 * k + first) for k in range(13))
 
 
-def stumpff(x: mpf, first: int) -> mpf:
+def stumpff(x, first: int):
     """Analytic continuation of the two Stumpff functions at nonzero x."""
     s = mp.sqrt(abs(x))
     if first == 2:
@@ -277,12 +283,15 @@ def stumpff(x: mpf, first: int) -> mpf:
     return (s - mp.sin(s)) / (x * s) if x > 0 else (mp.sinh(s) - s) / (-x * s)
 
 
-def residual(x: mpf, eccentricity: mpf, sign: int) -> mpf:
+def residual(x, eccentricity, sign: int):
     """Exactly ten odd-tail terms used by src/anomaly.rs."""
     tail = mp.fsum(
-        sign ** (k - 1) * x ** (2 * k + 1) / mp.factorial(2 * k + 1) for k in range(1, 11)
+        sign ** (k - 1) * x ** (2 * k + 1) / mp.factorial(2 * k + 1)
+        for k in range(1, 11)
     )
-    return ((1 - eccentricity) if sign < 0 else (eccentricity - 1)) * x + eccentricity * tail
+    return (
+        (1 - eccentricity) if sign < 0 else (eccentricity - 1)
+    ) * x + eccentricity * tail
 
 
 def stumpff_seams() -> list[str]:
@@ -291,40 +300,51 @@ def stumpff_seams() -> list[str]:
     for first in (2, 3):
         for edge in (-1, 1):
 
-            def polynomial(x: mpf, first: int = first) -> mpf:
+            def polynomial(x, first: int = first):
                 return series(x, first)
 
-            def closed(x: mpf, first: int = first) -> mpf:
+            def closed(x, first: int = first):
                 return stumpff(x, first)
 
             left, right = (closed, polynomial) if edge < 0 else (polynomial, closed)
-            rows.append(seam_row(f"S c{first}", f"psi={edge}", left, right, mp.mpf(edge)))
+            rows.append(
+                seam_row(f"S c{first}", f"psi={edge}", left, right, mp.mpf(edge))
+            )
     return rows
 
 
 def seam_rows() -> list[str]:
     """Evaluate fixed formula joins and representative nonsmooth limits."""
     rows = []
-    for sign, e, label in ((-1, mp.mpf("0.4"), "elliptic"), (1, mp.mpf("1.5"), "hyperbolic")):
+    for sign, e, label in (
+        (-1, mp.mpf("0.4"), "elliptic"),
+        (1, mp.mpf("1.5"), "hyperbolic"),
+    ):
         closed = (
-            (lambda x, e=e: x - e * mp.sin(x)) if sign < 0 else (lambda x, e=e: e * mp.sinh(x) - x)
+            (lambda x, e=e: x - e * mp.sin(x))
+            if sign < 0
+            else (lambda x, e=e: e * mp.sinh(x) - x)
         )
 
-        def polynomial(x: mpf, e: mpf = e, sign: int = sign) -> mpf:
+        def polynomial(x, e=e, sign: int = sign):
             return residual(x, e, sign)
 
         for edge in (-1, 1):
             left, right = (closed, polynomial) if edge < 0 else (polynomial, closed)
-            rows.append(seam_row("A " + label, f"anomaly={edge}; e={e}", left, right, mp.mpf(edge)))
+            rows.append(
+                seam_row(
+                    "A " + label, f"anomaly={edge}; e={e}", left, right, mp.mpf(edge)
+                )
+            )
     rows += stumpff_seams()
     for bits, exponent, digits in ((32, 128, 24), (64, 1024, 53)):
         largest = (2 - mp.mpf(2) ** (1 - digits)) * mp.mpf(2) ** (exponent - 1)
         s = mp.asinh(largest)
 
-        def full(x: mpf) -> mpf:
+        def full(x):
             return (mp.sinh(x) - x) / x**3
 
-        def large(x: mpf) -> mpf:
+        def large(x):
             return mp.exp(x) / (2 * x**3)
 
         omitted = 1 / s**2 + mp.exp(-s) / (2 * s**3)
@@ -342,86 +362,92 @@ def seam_rows() -> list[str]:
         )
     rows.append(
         seam_row(
-            "C combined burn", "v1=2, v2=2+x, angle=0; x=0", operator.neg, lambda x: x, mp.mpf(0)
+            "C combined burn",
+            "v1=2, v2=2+x, angle=0; x=0",
+            operator.neg,
+            lambda x: x,
+            mp.mpf(0),
         )
     )
     # phase derivative at zero of circular*abs(gap)/(sqrt(1-gap)+1).
     slope = 1 / (6 * mp.pi)
     rows.extend(
         (
-        seam_row(
-            "P phasing burn",
-            "r=mu=revs=1; phase=0",
-            lambda x: -slope * x,
-            lambda x: slope * x,
-            mp.mpf(0),
-        )
-        ,
-        seam_row(
-            "W signed angle", "unwrapped angle=pi", lambda x: x, lambda x: x - 2 * mp.pi, mp.pi
-        )
-        ,
-        seam_row(
-            "W positive angle",
-            "unwrapped angle=2pi",
-            lambda x: x,
-            lambda x: x - 2 * mp.pi,
-            2 * mp.pi,
+            seam_row(
+                "P phasing burn",
+                "r=mu=revs=1; phase=0",
+                lambda x: -slope * x,
+                lambda x: slope * x,
+                mp.mpf(0),
+            ),
+            seam_row(
+                "W signed angle",
+                "unwrapped angle=pi",
+                lambda x: x,
+                lambda x: x - 2 * mp.pi,
+                mp.pi,
+            ),
+            seam_row(
+                "W positive angle",
+                "unwrapped angle=2pi",
+                lambda x: x,
+                lambda x: x - 2 * mp.pi,
+                2 * mp.pi,
+            ),
         )
     )
-        )
     # Exact limiting values on either side of e=1 at a fixed nonzero conic mean.
     nu = 2 * mp.atan(2 * mp.sinh(mp.asinh(mp.mpf("0.75")) / 3))
     rows.extend(
         (
-        f"| E fixed M | e=1, M=0.5: left / point / right | {number(mp.pi)} | "
-        f"{number(nu)} / {number(mp.pi)} | point excursion {number(nu - mp.pi)} | "
-        "+infinity | -infinity | 1e-6 | jump at point |"
-        ,
-    # Undefined circular inverse: all nu have radius p at e=0.
-        "| R circular inverse | p=r=2, e=0; vary r at fixed e=0 | error | 0 "
-        "only at r=p | undefined | undefined | undefined | 1e-6 | singular "
-        "domain |"
-        ,
-    # Common root identities at the special solver branches.
-        seam_row(
-            "I elliptic root",
-            "M=0, e=0.4",
-            lambda x: x / mp.mpf("0.6"),
-            lambda x: x / mp.mpf("0.6"),
-            mp.mpf(0),
-            ,
-        ,
-        seam_row("I hyperbolic root", "M=0, e=1.5", lambda x: 2 * x, lambda x: 2 * x, mp.mpf(0))
-        ,
-        seam_row(
-            "U universal root",
-            "dt=0; r0=2, mu=1, rv0=0.1, alpha=0.4",
-            lambda x: x / 2,
-            lambda x: x / 2,
-            mp.mpf(0),
-            ,
-        ,
-        seam_row(
-            "Q circular longitude",
-            "f=g=0, longitude=1; vary longitude",
-            lambda x: x,
-            lambda x: x,
-            mp.mpf(1),
-            ,
-        ,
+            f"| E fixed M | e=1, M=0.5: left / point / right | {number(mp.pi)} | "
+            f"{number(nu)} / {number(mp.pi)} | point excursion {number(nu - mp.pi)} | "
+            "+infinity | -infinity | 1e-6 | jump at point |",
+            # Undefined circular inverse: all nu have radius p at e=0.
+            "| R circular inverse | p=r=2, e=0; vary r at fixed e=0 | error | 0 "
+            "only at r=p | undefined | undefined | undefined | 1e-6 | singular "
+            "domain |",
+            # Common root identities at the special solver branches.
+            seam_row(
+                "I elliptic root",
+                "M=0, e=0.4",
+                lambda x: x / mp.mpf("0.6"),
+                lambda x: x / mp.mpf("0.6"),
+                mp.mpf(0),
+            ),
+            seam_row(
+                "I hyperbolic root",
+                "M=0, e=1.5",
+                lambda x: 2 * x,
+                lambda x: 2 * x,
+                mp.mpf(0),
+            ),
+            seam_row(
+                "U universal root",
+                "dt=0; r0=2, mu=1, rv0=0.1, alpha=0.4",
+                lambda x: x / 2,
+                lambda x: x / 2,
+                mp.mpf(0),
+            ),
+            seam_row(
+                "Q circular longitude",
+                "f=g=0, longitude=1; vary longitude",
+                lambda x: x,
+                lambda x: x,
+                mp.mpf(1),
+            ),
         )
     )
     return rows + time_seams() + huge_angle_seams()
 
 
-def time_series(e: mpf, nu: mpf, start: int = 0) -> mpf:
+def time_series(e, nu, start: int = 0):
     """Evaluate the source time series (p=mu=1), or its tail from term 100."""
     a, b = 1 + e, 1 - e
     d = mp.tan(nu / 2)
     beta = b / a
 
-    def term(k: int) -> mpf:
+    def term(k: int):
         return (
             (k + 1)
             * (-beta) ** k
@@ -433,7 +459,7 @@ def time_series(e: mpf, nu: mpf, start: int = 0) -> mpf:
     return 2 / a**2 * mp.fsum(term(k) for k in range(100))
 
 
-def physical_time(e: mpf, nu: mpf) -> mpf:
+def physical_time(e, nu):
     """Independent time integral, p=mu=1, shared by all three conics."""
     return mp.quad(lambda x: 1 / (1 + e * mp.cos(x)) ** 2, [0, nu])
 
@@ -445,10 +471,10 @@ def time_seams() -> list[str]:
         edge = 1 + mp.mpf(side) / 64
 
         # Left/right branches as eccentricity increases through the regime edge.
-        def short(e: mpf) -> mpf:
+        def short(e):
             return time_series(e, mp.mpf(1))
 
-        def full(e: mpf) -> mpf:
+        def full(e):
             return physical_time(e, mp.mpf(1))
 
         before, after = (full, short) if side < 0 else (short, full)
@@ -466,10 +492,10 @@ def time_seams() -> list[str]:
         beta = (1 - edge) / (1 + edge)
         nu = 2 * mp.atan(mp.sqrt(1 / (16 * abs(beta))))
 
-        def left(x: mpf, e: mpf = edge) -> mpf:
+        def left(x, e=edge):
             return time_series(e, x)
 
-        def right(x: mpf, e: mpf = edge) -> mpf:
+        def right(x, e=edge):
             return physical_time(e, x)
 
         rows.append(
@@ -499,7 +525,7 @@ def huge_angle_seams() -> list[str]:
     rows = []
     for bits, digits, encoding in ((32, 23, "f"), (64, 52, "d")):
 
-        def rounded(x: mpf, encoding: str = encoding) -> mpf:
+        def rounded(x, encoding: str = encoding):
             return mp.mpf(struct.unpack(encoding, struct.pack(encoding, float(x)))[0])
 
         at = mp.mpf(2) ** digits
@@ -531,69 +557,145 @@ def inherited_notes() -> list[str]:
         "## Inherited and parameterized seams",
         "",
         "A uses exactly the ten terms through anomaly power 21 in src/anomaly.rs.",
-        ("S uses exactly the 13 terms through psi power 12 in src/stumpff.rs. Their tiny"),
+        (
+            "S uses exactly the 13 terms through psi power 12 in src/stumpff.rs. Their tiny"
+        ),
         (
             "nonzero steps are truncation effects, not a discontinuity of the full "
             "defining functions."
         ),
-        ("An inverse solver inherits A: its root step is approximately minus the residual step"),
-        ("divided by dM/dE=1-e*cos(E) or dM/dH=e*cosh(H)-1; its slopes are the reciprocals."),
+        (
+            "An inverse solver inherits A: its root step is approximately minus the residual step"
+        ),
+        (
+            "divided by dM/dE=1-e*cos(E) or dM/dH=e*cosh(H)-1; its slopes are the reciprocals."
+        ),
         "At the representative e values above the denominators at anomaly=1 are",
         f"{number(1 - mp.mpf('0.4') * mp.cos(1))} and {number(mp.mpf('1.5') * mp.cosh(1) - 1)}.",
         "",
-        ("I bracket minima, cubic starting guesses, midpoint/Newton selection and convergence"),
-        ("stops change the route to the same unique root. In exact arithmetic their step is zero"),
-        ("and both slopes equal the implicit derivative. At reduced M=±pi the elliptic derivative"),
-        ("is 1/(1+e); at e=0 it is 1. Complete turns retain the value, so turn reduction itself"),
-        ("has zero step. A solver can instead return NoConvergence at its iteration limit."),
-        ("U has dchi/ddt=sqrt(mu)/r at the solution, hence 0.5 in the row above. S and L"),
-        ("are inherited through psi=alpha*chi^2. These roots are corners by the stated rule"),
+        (
+            "I bracket minima, cubic starting guesses, midpoint/Newton selection and convergence"
+        ),
+        (
+            "stops change the route to the same unique root. In exact arithmetic their step is zero"
+        ),
+        (
+            "and both slopes equal the implicit derivative. At reduced M=±pi the elliptic derivative"
+        ),
+        (
+            "is 1/(1+e); at e=0 it is 1. Complete turns retain the value, so turn reduction itself"
+        ),
+        (
+            "has zero step. A solver can instead return NoConvergence at its iteration limit."
+        ),
+        (
+            "U has dchi/ddt=sqrt(mu)/r at the solution, hence 0.5 in the row above. S and L"
+        ),
+        (
+            "are inherited through psi=alpha*chi^2. These roots are corners by the stated rule"
+        ),
         "when their inherited truncation step is below the caller's 1% threshold.",
         "",
         "T uses a near-parabolic time series when 0<abs(1-e)<=1/64 and",
-        ("abs((1-e)/(1+e))*tan(nu/2)^2<=1/16. The series stops at unchanged sum or 100 terms."),
-        ("The series and conic expression are the same time integral in the infinite-sum limit;"),
-        ("the finite 100-term truncation step and representative slopes are in the T rows."),
+        (
+            "abs((1-e)/(1+e))*tan(nu/2)^2<=1/16. The series stops at unchanged sum or 100 terms."
+        ),
+        (
+            "The series and conic expression are the same time integral in the infinite-sum limit;"
+        ),
+        (
+            "the finite 100-term truncation step and representative slopes are in the T rows."
+        ),
         "",
-        ("W has step -2*pi for increasing angle across each wrap (repeat at every full turn)."),
-        ("For a composed angular map both slopes multiply by its local derivative. For time"),
-        ("of flight, replace 2*pi with the orbital period: at nu2=nu1 the left time is one"),
-        ("period and the right time is zero. With p=mu=1,e=0 the step is -2*pi and both"),
-        ("slopes dt/dnu2 are 1, exactly the W row. Unwrap before linear uncertainty propagation."),
+        (
+            "W has step -2*pi for increasing angle across each wrap (repeat at every full turn)."
+        ),
+        (
+            "For a composed angular map both slopes multiply by its local derivative. For time"
+        ),
+        (
+            "of flight, replace 2*pi with the orbital period: at nu2=nu1 the left time is one"
+        ),
+        (
+            "period and the right time is zero. With p=mu=1,e=0 the step is -2*pi and both"
+        ),
+        (
+            "slopes dt/dnu2 are 1, exactly the W row. Unwrap before linear uncertainty propagation."
+        ),
         "",
-        ("E is a special hazard: the point e=1 uses Barker mean anomaly, whereas the adjacent"),
-        ("regimes use elliptic/hyperbolic means. At fixed M=0.5 both neighboring limits are pi"),
-        ("but the point value differs. No single continuous uncertainty model crosses this input"),
-        ("convention. At fixed physical time with fixed p, e=1 is continuous instead (T)."),
+        (
+            "E is a special hazard: the point e=1 uses Barker mean anomaly, whereas the adjacent"
+        ),
+        (
+            "regimes use elliptic/hyperbolic means. At fixed M=0.5 both neighboring limits are pi"
+        ),
+        (
+            "but the point value differs. No single continuous uncertainty model crosses this input"
+        ),
+        (
+            "convention. At fixed physical time with fixed p, e=1 is continuous instead (T)."
+        ),
         "",
-        ("V has path-dependent coordinate limits at e=hypot(f,g)=0 and at h=k=0. For example,"),
-        ("approach (f,g)=(0,0) along positive f: periapsis longitude is 0; along positive g:"),
-        ("it is pi/2. Along either ray its radial slope is 0; between paths the angle step is"),
+        (
+            "V has path-dependent coordinate limits at e=hypot(f,g)=0 and at h=k=0. For example,"
+        ),
+        (
+            "approach (f,g)=(0,0) along positive f: periapsis longitude is 0; along positive g:"
+        ),
+        (
+            "it is pi/2. Along either ray its radial slope is 0; between paths the angle step is"
+        ),
         "pi/2, a jump for std_dev=1e-6 rad. No unique gradient exists at the origin.",
-        ("At h=k=0 the same two rays give raan 0 and pi/2 with radial slopes 0. Wrapped"),
-        ("argp and nu inherit these convention changes. Physical Cartesian states stay regular."),
+        (
+            "At h=k=0 the same two rays give raan 0 and pi/2 with radial slopes 0. Wrapped"
+        ),
+        (
+            "argp and nu inherit these convention changes. Physical Cartesian states stay regular."
+        ),
         "",
-        ("D is a domain edge: nonpositive dimensions, e outside its conic interval, unreachable"),
-        ("radius, retrograde equinoctial pole, hyperbolic/parabolic asymptote, zero secular"),
-        ("rate or nonfinite output. One side has an error, so a numeric step and two slopes"),
-        ("do not exist and the corner/jump rule does not apply. At acos endpoints the valid"),
-        ("side slope diverges; at conic radius and period poles the value diverges too."),
+        (
+            "D is a domain edge: nonpositive dimensions, e outside its conic interval, unreachable"
+        ),
+        (
+            "radius, retrograde equinoctial pole, hyperbolic/parabolic asymptote, zero secular"
+        ),
+        (
+            "rate or nonfinite output. One side has an error, so a numeric step and two slopes"
+        ),
+        (
+            "do not exist and the corner/jump rule does not apply. At acos endpoints the valid"
+        ),
+        (
+            "side slope diverges; at conic radius and period poles the value diverges too."
+        ),
         "",
-        ("H switches secular angle reduction at 1/epsilon: 2^23 for f32 and 2^52 for f64."),
-        ("The H rows include represented tau and rounded multiply/subtract on the left;"),
-        ("the right uses high-precision trigonometric reduction. Both slopes are 1 away"),
+        (
+            "H switches secular angle reduction at 1/epsilon: 2^23 for f32 and 2^52 for f64."
+        ),
+        (
+            "The H rows include represented tau and rounded multiply/subtract on the left;"
+        ),
+        (
+            "the right uses high-precision trigonometric reduction. Both slopes are 1 away"
+        ),
         "from wraps, but the finite constant error makes a measurable step here.",
-        ("At these enormous angles finite-precision subtraction is no longer a small-angle"),
+        (
+            "At these enormous angles finite-precision subtraction is no longer a small-angle"
+        ),
         "uncertainty model; retain turns separately. Wraps remain W jumps.",
         "",
         "## Reproduction",
         "",
-        ("Generated by `python3 -I tools/oracle/gen_uncertainty_scope.py` using only local"),
+        (
+            "Generated by `python3 -I tools/oracle/gen_uncertainty_scope.py` using only local"
+        ),
         (
             f"source formulas and mpmath {mp.__version__}, 50 digits. "
             "No external source text was read."
         ),
-        ("The generator never calls the crate. `tests/plain_api_unchanged.rs` checks the table"),
+        (
+            "The generator never calls the crate. `tests/plain_api_unchanged.rs` checks the table"
+        ),
         "against public modules and the re-exported Float trait.",
         "",
     ]
@@ -623,7 +725,9 @@ def c_inventory() -> list[str]:
         if match and line.endswith(");"):
             name = match[1]
             short = name.removeprefix("rm_orbit_").removesuffix("_f32")
-            scope, operation = scopes.get(short, ("out: exact helper", "status or version helper"))
+            scope, operation = scopes.get(
+                short, ("out: exact helper", "status or version helper")
+            )
             rows.append(f"| `{name}` | {scope} | {operation} |")
     return rows
 
@@ -633,18 +737,26 @@ def main() -> None:
     text = [
         "# Uncertainty scope for orbit",
         "",
-        ("Plain calls retain their signatures and results. This inventory defines the proposed"),
+        (
+            "Plain calls retain their signatures and results. This inventory defines the proposed"
+        ),
         "uncertainty surface; it adds no uncertainty type or library behavior.",
         "",
         (
             "All real inputs must be finite. Units follow the caller's consistent "
             "length/time system;"
         ),
-        ("angles are radians. Real fields of small records count as real inputs. Array inputs,"),
-        ("text/model helpers and Float helpers are outside this pilot. Integer selectors such as"),
+        (
+            "angles are radians. Real fields of small records count as real inputs. Array inputs,"
+        ),
+        (
+            "text/model helpers and Float helpers are outside this pilot. Integer selectors such as"
+        ),
         "phasing revolutions stay exact even when the real arguments are in scope.",
         "",
-        ("| Public function | Scope | Input limits or exclusion | Seams or exclusion | Source |"),
+        (
+            "| Public function | Scope | Input limits or exclusion | Seams or exclusion | Source |"
+        ),
         "|---|---|---|---|---|",
     ]
     for module, name, line in public_functions():
@@ -663,23 +775,41 @@ def main() -> None:
             )
         else:
             limits, seams = LIMITS[name]
-            text.append(f"| `{module}::{name}` | in scope | {limits} | {seams} | {source} |")
+            text.append(
+                f"| `{module}::{name}` | in scope | {limits} | {seams} | {source} |"
+            )
     text += [
         "",
         "## How to read a seam",
         "",
-        ("A step is right-hand value minus left-hand value at the same boundary; slopes"),
-        ("are with respect to the coordinate in the second column, holding other inputs fixed."),
+        (
+            "A step is right-hand value minus left-hand value at the same boundary; slopes"
+        ),
+        (
+            "are with respect to the coordinate in the second column, holding other inputs fixed."
+        ),
         "Calculations use mpmath at 50 decimal digits and show 15 significant digits.",
-        ("The typical caller standard deviation is 1e-6 in output units (radians for angles)."),
-        ("For the very large L rows it is 1e-6 relative to the output, shown explicitly."),
-        ("Following the owner's rule, `corner` means abs(step) <= 0.01*std_dev, including"),
-        ("smooth joins; it does not assert that the two slopes differ. `jump` exceeds that"),
+        (
+            "The typical caller standard deviation is 1e-6 in output units (radians for angles)."
+        ),
+        (
+            "For the very large L rows it is 1e-6 relative to the output, shown explicitly."
+        ),
+        (
+            "Following the owner's rule, `corner` means abs(step) <= 0.01*std_dev, including"
+        ),
+        (
+            "smooth joins; it does not assert that the two slopes differ. `jump` exceeds that"
+        ),
         "threshold. A caller with a different standard deviation must classify again.",
         "",
         "The numbers are mathematical formula limits, before rounding in f32 or f64.",
-        ("Rounding of every arithmetic operation is not itself an additional physical seam."),
-        ("No lookup tables or result clamps occur in the in-scope functions. Validation"),
+        (
+            "Rounding of every arithmetic operation is not itself an additional physical seam."
+        ),
+        (
+            "No lookup tables or result clamps occur in the in-scope functions. Validation"
+        ),
         "failures are domain boundaries, not a numeric value on the rejected side.",
         "",
         (
