@@ -424,6 +424,9 @@ step "C#: dotnet build without a package source, dotnet format --verify-no-chang
 require_tool dotnet
 bash csharp/test.sh
 
+step "C#: dotnet pack into target/nuget and replay against the package"
+bash csharp/pack.sh
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-orbit-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
