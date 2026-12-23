@@ -54,6 +54,7 @@ pub mod lambert;
 pub mod lambert_izzo;
 pub mod maneuver;
 pub mod propagate;
+pub mod sgp4;
 pub mod stumpff;
 pub mod tle;
 pub mod vector;
@@ -79,6 +80,7 @@ pub use kepler::{
 pub use lambert::lambert;
 pub use maneuver::{bielliptic, combined_plane_change, hohmann, plane_change};
 pub use propagate::{propagate, universal_anomaly};
+pub use sgp4::{GravityConstants, Sgp4, Sgp4Error, sgp4_init, sgp4_propagate};
 pub use stumpff::{stumpff_c2, stumpff_c3};
 
 /// The crate version, from `Cargo.toml`.
