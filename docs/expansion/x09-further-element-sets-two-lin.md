@@ -38,6 +38,7 @@ lunar-solar and resonance terms, needs the equations of Hoots, Schumacher
 and Glover (2004), a source that remains unavailable and unverified.
 State-to-TLE fitting is also open. C, wasm, Python, Go, MATLAB, Excel, Ada,
 Perl and Java SGP4 bindings are not supplied by this Rust row.
+Excel has `ORBIT.PARSE_TLE` and `ORBIT.TLE_CHECKSUM`. It does not offer `sgp4_init`: the model is an opaque struct that a cell cannot hold (see `docs/excel-xll.md`).
 
 To regenerate the table offline:
 
