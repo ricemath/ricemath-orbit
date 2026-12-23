@@ -192,7 +192,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
 
-**More detail:** The helper-circle angle and true anomaly locate the same point on an ellipse, but measure it from different centres. A half-angle correction converts between them without losing full turns or subtracting nearly equal terms near a parabola.
+**More detail:** The helper-circle angle and true anomaly locate the same point on an ellipse, but measure it from different centres. A [half-angle correction](https://en.wikipedia.org/wiki/Trigonometric_identities#Half-angle_formulae) converts between them without losing full turns or subtracting nearly equal terms near a parabola.
 
 **How it fits:** Use [`eccentric_from_mean`](#eccentric_from_mean) first when the starting information is time, or [`eccentric_from_true`](#eccentric_from_true) to reverse this conversion.
 
@@ -211,7 +211,7 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 **In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
 
-**More detail:** The result locates the same point on the helper circle used to describe an ellipse. The inverse half-angle correction keeps full turns and avoids cancellation as eccentricity approaches the parabolic boundary.
+**More detail:** The result locates the same point on the helper circle used to describe an ellipse. The inverse [half-angle correction](https://en.wikipedia.org/wiki/Trigonometric_identities#Half-angle_formulae) keeps full turns and avoids cancellation as eccentricity approaches the parabolic boundary.
 
 **How it fits:** Pass the result to [`mean_from_eccentric`](#mean_from_eccentric) for a time coordinate, or use [`true_from_eccentric`](#true_from_eccentric) to reverse the conversion.
 
@@ -1526,7 +1526,7 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **More detail:** The result is the nearest integer-valued float, with exact halfway cases rounded away from zero. It stays in the same float type rather than converting to an integer type.
 
-**How it fits:** Use [`sin`](#sin) or [`cos`](#cos) after an angle calculation, or [`abs`](#abs) when only the number of turns matters.
+**How it fits:** Use [`abs`](#abs) for the magnitude of a rounded turn count, or [`to_f64`](#to_f64) to widen the result exactly.
 
 **Inputs:**
 

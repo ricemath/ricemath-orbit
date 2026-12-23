@@ -94,7 +94,7 @@ fn bisect<T: Float>(
 ///
 /// # See also
 /// [`lambert_izzo_multi`] adds complete revolutions; [`lambert`](fn@crate::lambert) is the
-/// universal-variable solver.
+/// [universal-variable solver](https://en.wikipedia.org/wiki/Universal_variable_formulation).
 pub fn lambert_izzo<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
