@@ -207,6 +207,26 @@ export async function load(given) {
         element_number: v[16], inclination: v[17], raan: v[18], eccentricity: v[19],
         arg_perigee: v[20], mean_anomaly: v[21], mean_motion: v[22], rev_number: v[23] });
     };
+    // An SGP4 model is a handle to a model kept in the module; free it with sgp4Free.
+    const live = new WeakSet();
+    const handleOf = (/** @type {unknown} */ model) => {
+      if (!live.has(/** @type {object} */ (model))) throw bad("expected a live SGP4 model");
+      return /** @type {{ handle: number }} */ (model).handle;
+    };
+    members.sgp4Init = (/** @type {unknown} */ line1, /** @type {unknown} */ line2, gravity = 0) => {
+      const a = bytes(line1), b = bytes(line2);
+      const model = Object.freeze({ handle: call("sgp4_init", [gravity, a.length, ...a, ...b])[0] });
+      live.add(model);
+      return model;
+    };
+    members.sgp4Propagate = (/** @type {unknown} */ model, /** @type {number} */ minutes) => {
+      const v = call("sgp4_propagate", [handleOf(model), minutes]);
+      return Object.freeze({ r: Object.freeze(v.slice(0, 3)), v: Object.freeze(v.slice(3, 6)) });
+    };
+    members.sgp4Free = (/** @type {unknown} */ model) => {
+      call("sgp4_free", [handleOf(model)]);
+      live.delete(/** @type {object} */ (model));
+    };
     return /** @type {import('./orbit.js').Functions} */ (Object.freeze({ call, ...members }));
   };
   return { version, exports, functionNames, f64: precision(exports.rm_orbit_wasm_call),

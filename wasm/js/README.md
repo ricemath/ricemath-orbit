@@ -211,9 +211,9 @@ The index below links to the section of each function.
 
 The Rust float methods have no counterpart in this package. JavaScript has the `Math` object for them.
 
-Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, sgp4_init, sgp4_propagate
+Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
 
-**Why `sgp4_init` is not offered:** it returns an opaque SGP4 model (`rm_orbit_sgp4`, 64 machine words) that has no public fields and only `sgp4_propagate` can read. This language has no way to keep a model between calls, and `sgp4_propagate` is not offered here either, so an init-only call would give the user no result. Use Rust or the C API for SGP4. Both functions remain open for a later row that adds a model handle.
+**SGP4:** `sgp4Init(line1, line2, gravity = 0)` returns a model handle. `sgp4Propagate(model, minutes)` returns `r` (km) and `v` (km/s) in TEME. `sgp4Free(model)` frees it. See `docs/wasm.md`.
 
 **Convert positions on a path**
 
@@ -2109,6 +2109,53 @@ console.log(JSON.stringify(f64.lambertIzzoMulti(r1, r2, 20000, 398600.4418, 0, 1
 [tleChecksum](#tlechecksum) | [parseTle](#parsetle)
 
 These functions read mean elements. SGP4 propagation to a TEME position and velocity is unavailable because the Rust core does not provide it.
+
+### sgp4Init
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Call:** `orbit.f64.sgp4Init(line1, line2, 0)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line1` | text | none | First line of the element set | 69 ASCII characters, valid check digit |
+| `line2` | text | none | Second line of the element set | 69 ASCII characters, valid check digit |
+| `gravity` | number | none | 0 for WGS-72, 1 for WGS-84 | 0 or 1 |
+
+**Result:** A whole-number model handle for `sgp4Propagate`. The same lines and gravity give the same handle.
+
+**It fails when:** A line is not valid, the recovered period is 225 minutes or more, or gravity is not 0 or 1.
+
+**Example:**
+
+With the satellite 5 lines of `tests/data/sgp4.tsv`, `orbit.f64.sgp4Init(line1, line2, 0)` returns a model object that holds a whole-number handle. Free it with `orbit.f64.sgp4Free(model)`. Test: `wasm/tests/sgp4.mjs`.
+
+**Method:** Calls the Rust SGP4 initializer and keeps the model for the handle.
+
+### sgp4Propagate
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Call:** `orbit.f64.sgp4Propagate(model, 0)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | number | none | Handle from `sgp4Init` | A handle that exists |
+| `minutes` | number | min | Time from the element set epoch | Finite, either sign |
+
+**Result:** x, y, z in km, then vx, vy, vz in km/s, in the TEME frame.
+
+**It fails when:** The handle is unknown or minutes is not finite.
+
+**Example:**
+
+`orbit.f64.sgp4Propagate(model, 0)` returns `r` and `v`: x 7022.46529266, y -1400.08296755, z 0.03995155 km; vx 1.893841015, vy 6.405893759, vz 4.534807250 km/s (reference row of tests/data/sgp4.tsv, satellite 5, minute 0).
+
+**Method:** Calls the Rust SGP4 propagator with the stored model.
 
 ### tleChecksum
 
