@@ -108,14 +108,12 @@ fn sample<T: Copy, R: PinValue>(
     points: [T; 3],
     call: impl Fn(T) -> Result<R, ricemath_orbit::Error>,
 ) {
-    for (point, x) in points.into_iter().enumerate() {
-        let result = call(x).unwrap_or_else(|error| panic!("{name}:{width}:{point}: {error}"));
-        insert(
-            rows,
-            format!("bits:{name}:{width}:{point}"),
-            result.pin_value(),
-        );
-    }
+    let values = points.map(|x| {
+        call(x)
+            .unwrap_or_else(|error| panic!("{name}:{width}: {error}"))
+            .pin_value()
+    });
+    insert(rows, format!("bits:{name}:{width}"), values.join(","));
 }
 
 macro_rules! pin {
