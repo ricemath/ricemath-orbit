@@ -150,18 +150,18 @@ An error has the fields `status`, `kind`, `kind_name`, `position` (the zero-base
 (each `None` when the C detail does not set it). Each error copies its details, so later calls do not
 change it.
 
-## Two-line element sets
+### Two-line element sets
 
 These three functions take text and records, so they are written by hand in `pyrmathorbit/_tle.py`.
 They have no `_f32` form. SGP4 propagation (`sgp4_propagate`) is not in Python yet.
 
-- `tle_checksum(line)`: input one TLE line as `str`. Result: the checksum digit as `int`, 0 to 9.
+- `tle_checksum` (`tle_checksum(line)`): input one TLE line as `str`. Result: the checksum digit as `int`, 0 to 9.
   Error: none from the library (it never fails); `TypeError` if the input is not a `str`.
   Pass the first 68 characters of the line; the digit sum covers them.
-- `parse_tle(line1, line2)`: input the two lines, 69 ASCII characters each. Result: a frozen `Tle`
+- `parse_tle` (`parse_tle(line1, line2)`): input the two lines, 69 ASCII characters each. Result: a frozen `Tle`
   (angles in degrees, `mean_motion` in revolutions per day, `bstar` in 1/Earth radius).
   Error: `InvalidInputError`; its `name` is the bad field (for example `line1`).
-- `sgp4_init(tle, gravity="wgs72")`: input a `Tle` and `"wgs72"` or `"wgs84"`. Result: an opaque `Sgp4`
+- `sgp4_init` (`sgp4_init(tle, gravity="wgs72")`): input a `Tle` and `"wgs72"` or `"wgs84"`. Result: an opaque `Sgp4`
   object. Error: `InvalidInputError` for a bad eccentricity or a deep-space orbit (period 225 minutes or more);
   `ValueError` for another `gravity` text.
 
