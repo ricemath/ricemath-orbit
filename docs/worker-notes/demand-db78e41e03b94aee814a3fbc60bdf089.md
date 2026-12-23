@@ -2,3 +2,4 @@ I will inspect the repository plan, merged propagator work, and available source
 I will complete the authorized near-Earth implementation and verification where the stored equations permit.
 I will preserve the 225-minute deep-space rejection and run focused tests followed by the project gate.
 I will record missing inputs or validation limits without inventing reference values.
+The base contains both approved reports and only the TLE parser; Report 3 section 6 supplies the near-Earth equations. I will generate reference rows by extracting the published Appendix D/E data independently of the crate.
