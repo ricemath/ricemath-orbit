@@ -63,12 +63,12 @@ func TestPropagateRangeWarning(t *testing.T) {
 }
 
 // seamOut has two seams; the gradient depends on both sides, so only the full maximizing gradient is right.
-func seamOut(step, dist float64) Output[float64] {
+func seamOut(step float64) Output[float64] {
 	return Output[float64]{
 		Plain: 1,
 		Seams: []Seam[float64]{
-			{Name: "s1", Distance: dist, StdDev: 1, Step: step, Side: 1},
-			{Name: "s2", Distance: dist, StdDev: 1, Step: 0, Side: 1},
+			{Name: "s1", Distance: 1, StdDev: 1, Step: step, Side: 1},
+			{Name: "s2", Distance: 1, StdDev: 1, Step: 0, Side: 1},
 		},
 		Gradient: func(s []int) ([]float64, error) {
 			return []float64{float64(2 + s[0]), float64(2 + s[1])}, nil
@@ -77,7 +77,7 @@ func seamOut(step, dist float64) Output[float64] {
 }
 
 func TestPropagateCorners(t *testing.T) {
-	r, err := run([]string{"a", "b"}, []float64{0, 0}, []float64{0.1, 0.1}, nil, nil, []Output[float64]{seamOut(0.001, 1)})
+	r, err := run([]string{"a", "b"}, []float64{0, 0}, []float64{0.1, 0.1}, nil, nil, []Output[float64]{seamOut(0.001)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,18 +89,18 @@ func TestPropagateCorners(t *testing.T) {
 	if got := (Inputs[float64]{StdDev: []float64{0.1, 0.1}}).StdDevOf(o.Gradient); math.Abs(got-o.Output.StdDev) > 1e-15 {
 		t.Fatal(got)
 	}
-	r, err = run([]string{"a", "b"}, []float64{0, 0}, []float64{0, 0}, nil, nil, []Output[float64]{seamOut(0, 1)})
+	r, err = run([]string{"a", "b"}, []float64{0, 0}, []float64{0, 0}, nil, nil, []Output[float64]{seamOut(0)})
 	if err != nil || r[0].Output.StdDev != 0 || r[0].Output.Warning == nil || math.IsNaN(r[0].Gradient[0]) {
 		t.Fatal(r, err)
 	}
 }
 
 func TestPropagateJumpAvailability(t *testing.T) {
-	r, err := run([]string{"a", "b"}, []float64{0, 0}, []float64{0.1, 0.1}, nil, nil, []Output[float64]{seamOut(1, 1), lin(1, 1)})
+	r, err := run([]string{"a", "b"}, []float64{0, 0}, []float64{0.1, 0.1}, nil, nil, []Output[float64]{seamOut(1), lin(1, 1)})
 	if err != nil || !math.IsNaN(r[0].Output.Value) || r[0].Output.Err == nil || r[1].Output.Err != nil || r[1].Output.StdDev == 0 {
 		t.Fatal(r, err)
 	}
-	_, err = run([]string{"a", "b"}, []float64{0, 0}, []float64{0.1, 0.1}, nil, nil, []Output[float64]{seamOut(1, 1)})
+	_, err = run([]string{"a", "b"}, []float64{0, 0}, []float64{0.1, 0.1}, nil, nil, []Output[float64]{seamOut(1)})
 	var e *UnavailableError
 	if !errors.As(err, &e) {
 		t.Fatal(err)

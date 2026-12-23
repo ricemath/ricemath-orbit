@@ -211,6 +211,34 @@ func checkCorrelation[T Float](r [][]T, n int) error {
 // deviation is u+s and the result carries near_limit. Otherwise the output is
 // NaN with an Err. The call returns an error when no output remains.
 func (in Inputs[T]) Propagate(outputs []Output[T]) ([]Propagated[T], error) {
+	warn, err := in.check()
+	if err != nil {
+		return nil, err
+	}
+	res := make([]Propagated[T], 0, len(outputs))
+	usable := 0
+	for _, o := range outputs {
+		p, err := in.propagateOne(o, warn)
+		if err != nil {
+			nan := T(math.NaN())
+			p = Propagated[T]{Output: Uncertain[T]{Value: nan, StdDev: nan, Err: err}}
+		} else {
+			usable++
+		}
+		res = append(res, p)
+	}
+	if usable == 0 {
+		err := error(&UnavailableError{"no output has a correct standard deviation"})
+		if len(res) > 0 {
+			err = res[0].Output.Err
+		}
+		return res, err
+	}
+	return res, nil
+}
+
+// check validates the inputs and returns the near_limit warning, if any.
+func (in Inputs[T]) check() (*Warning, error) {
 	names, values, stdDev, ranges, correlation := in.Names, in.Values, in.StdDev, in.Ranges, in.Correlation
 	n := len(values)
 	if len(names) != n || len(stdDev) != n || (ranges != nil && len(ranges) != n) {
@@ -237,26 +265,7 @@ func (in Inputs[T]) Propagate(outputs []Output[T]) ([]Propagated[T], error) {
 			warn = &Warning{Kind: WarningNearLimit, Input: names[i]}
 		}
 	}
-	res := make([]Propagated[T], 0, len(outputs))
-	usable := 0
-	for _, o := range outputs {
-		p, err := in.propagateOne(o, warn)
-		if err != nil {
-			nan := T(math.NaN())
-			p = Propagated[T]{Output: Uncertain[T]{Value: nan, StdDev: nan, Err: err}}
-		} else {
-			usable++
-		}
-		res = append(res, p)
-	}
-	if usable == 0 {
-		err := error(&UnavailableError{"no output has a correct standard deviation"})
-		if len(res) > 0 {
-			err = res[0].Output.Err
-		}
-		return res, err
-	}
-	return res, nil
+	return warn, nil
 }
 
 func (in Inputs[T]) propagateOne(o Output[T], warn *Warning) (Propagated[T], error) {
@@ -286,7 +295,7 @@ func (in Inputs[T]) propagateOne(o Output[T], warn *Warning) (Propagated[T], err
 				return Propagated[T]{}, &UnavailableError{"the derivative is not finite"}
 			}
 		}
-		if u := in.StdDevOf(g); !(u <= bestU) {
+		if u := in.StdDevOf(g); u > bestU || math.IsNaN(float64(u)) || math.IsNaN(float64(bestU)) {
 			best, bestU = g, u
 		}
 	}
