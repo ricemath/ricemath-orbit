@@ -39,7 +39,9 @@ impl core::fmt::Display for Sgp4Error {
             Self::EccentricityOutOfRange => "SGP4 eccentricity out of range",
             Self::NegativeMeanMotion => "SGP4 mean motion must be positive and finite",
             Self::DecayedSatellite => "SGP4 satellite has decayed",
-            Self::DeepSpaceNotSupported => "SGP4 deep-space orbits (period >= 225 minutes) are not supported",
+            Self::DeepSpaceNotSupported => {
+                "SGP4 deep-space orbits (period >= 225 minutes) are not supported"
+            }
             Self::InvalidInput => "SGP4 input must be finite and within range",
             Self::NoConvergence => "SGP4 Kepler equation did not converge",
         })
@@ -48,14 +50,38 @@ impl core::fmt::Display for Sgp4Error {
 impl core::error::Error for Sgp4Error {}
 
 #[derive(Clone, Copy, Debug)]
-struct Gravity { radius: f64, j2: f64, j3: f64, j4: f64, xke: f64 }
+struct Gravity {
+    radius: f64,
+    j2: f64,
+    j3: f64,
+    j4: f64,
+    xke: f64,
+}
 impl Gravity {
     fn new(model: GravityConstants) -> Self {
         let (radius, mu, j2, j3, j4) = match model {
-            GravityConstants::Wgs72 => (6378.135, 398_600.8, 0.001_082_616, -0.000_002_538_81, -0.000_001_655_97),
-            GravityConstants::Wgs84 => (6378.137, 398_600.441_8, 0.001_082_629_989_05, -0.000_002_532_153_06, -0.000_001_610_987_61),
+            GravityConstants::Wgs72 => (
+                6378.135,
+                398_600.8,
+                0.001_082_616,
+                -0.000_002_538_81,
+                -0.000_001_655_97,
+            ),
+            GravityConstants::Wgs84 => (
+                6378.137,
+                398_600.441_8,
+                0.001_082_629_989_05,
+                -0.000_002_532_153_06,
+                -0.000_001_610_987_61,
+            ),
         };
-        Self { radius, j2, j3, j4, xke: 60.0 / libm::sqrt(radius * radius * radius / mu) }
+        Self {
+            radius,
+            j2,
+            j3,
+            j4,
+            xke: 60.0 / libm::sqrt(radius * radius * radius / mu),
+        }
     }
 }
 
@@ -70,14 +96,37 @@ pub struct Sgp4 {
 }
 #[derive(Clone, Copy, Debug)]
 struct Elements {
-    a: f64, n: f64, e: f64, i: f64, node: f64, arg: f64, mean: f64, bstar: f64,
+    a: f64,
+    n: f64,
+    e: f64,
+    i: f64,
+    node: f64,
+    arg: f64,
+    mean: f64,
+    bstar: f64,
 }
 #[derive(Clone, Copy, Debug)]
-struct Rates { mean: f64, arg: f64, node: f64, node_drag: f64 }
+struct Rates {
+    mean: f64,
+    arg: f64,
+    node: f64,
+    node_drag: f64,
+}
 #[derive(Clone, Copy, Debug)]
 struct Drag {
-    c1: f64, c4: f64, c5: f64, arg: f64, mean: f64, eta: f64,
-    d2: f64, d3: f64, d4: f64, t3: f64, t4: f64, t5: f64, simple: bool,
+    c1: f64,
+    c4: f64,
+    c5: f64,
+    arg: f64,
+    mean: f64,
+    eta: f64,
+    d2: f64,
+    d3: f64,
+    d4: f64,
+    t3: f64,
+    t4: f64,
+    t5: f64,
+    simple: bool,
 }
 
 /// Initialize an f64 near-Earth SGP4 model from parsed TLE fields.
@@ -110,9 +159,13 @@ pub fn sgp4_init(tle: &Tle, constants: GravityConstants) -> Result<Sgp4, Sgp4Err
     if !tle.mean_motion.is_finite() || tle.mean_motion <= 0.0 {
         return Err(Sgp4Error::NegativeMeanMotion);
     }
-    if !tle.bstar.is_finite() || !tle.inclination.is_finite()
+    if !tle.bstar.is_finite()
+        || !tle.inclination.is_finite()
         || !(0.0..=180.0).contains(&tle.inclination)
-        || [tle.raan, tle.arg_perigee, tle.mean_anomaly].iter().any(|x| !x.is_finite()) {
+        || [tle.raan, tle.arg_perigee, tle.mean_anomaly]
+            .iter()
+            .any(|x| !x.is_finite())
+    {
         return Err(Sgp4Error::InvalidInput);
     }
     let gravity = Gravity::new(constants);
@@ -126,14 +179,30 @@ pub fn sgp4_init(tle: &Tle, constants: GravityConstants) -> Result<Sgp4, Sgp4Err
     let delta1 = correction / (a1 * a1);
     let a0 = a1 * (1.0 - delta1 * (1.0 / 3.0 + delta1 * (1.0 + 134.0 * delta1 / 81.0)));
     let n = n0 / (1.0 + correction / (a0 * a0));
-    if !n.is_finite() || n <= 0.0 { return Err(Sgp4Error::NegativeMeanMotion); }
-    if TAU / n >= 225.0 { return Err(Sgp4Error::DeepSpaceNotSupported); }
-    let elements = Elements { a: libm::pow(gravity.xke / n, 2.0 / 3.0), n, e, i,
-        node: tle.raan * (PI / 180.0), arg: tle.arg_perigee * (PI / 180.0),
-        mean: tle.mean_anomaly * (PI / 180.0), bstar: tle.bstar };
+    if !n.is_finite() || n <= 0.0 {
+        return Err(Sgp4Error::NegativeMeanMotion);
+    }
+    if TAU / n >= 225.0 {
+        return Err(Sgp4Error::DeepSpaceNotSupported);
+    }
+    let elements = Elements {
+        a: libm::pow(gravity.xke / n, 2.0 / 3.0),
+        n,
+        e,
+        i,
+        node: tle.raan * (PI / 180.0),
+        arg: tle.arg_perigee * (PI / 180.0),
+        mean: tle.mean_anomaly * (PI / 180.0),
+        bstar: tle.bstar,
+    };
     let drag = Drag::new(elements, gravity);
     let rates = Rates::new(elements, gravity, drag.c1);
-    Ok(Sgp4 { gravity, elements, drag, rates })
+    Ok(Sgp4 {
+        gravity,
+        elements,
+        drag,
+        rates,
+    })
 }
 
 impl Rates {
@@ -147,7 +216,8 @@ impl Rates {
         let t2 = 0.5 * t1 * g.j2 * invp2;
         let t3 = -0.46875 * g.j4 * invp2 * invp2 * el.n;
         Self {
-            mean: el.n + 0.5 * t1 * libm::sqrt(beta2) * (3.0 * c2 - 1.0)
+            mean: el.n
+                + 0.5 * t1 * libm::sqrt(beta2) * (3.0 * c2 - 1.0)
                 + 0.0625 * t2 * libm::sqrt(beta2) * (13.0 - 78.0 * c2 + 137.0 * c4),
             arg: -0.5 * t1 * (1.0 - 5.0 * c2)
                 + 0.0625 * t2 * (7.0 - 114.0 * c2 + 395.0 * c4)
@@ -161,7 +231,11 @@ impl Rates {
 impl Drag {
     fn new(el: Elements, g: Gravity) -> Self {
         let perigee = (el.a * (1.0 - el.e) - 1.0) * g.radius;
-        let s_height = if perigee < 156.0 { (perigee - 78.0).max(20.0) } else { 78.0 };
+        let s_height = if perigee < 156.0 {
+            (perigee - 78.0).max(20.0)
+        } else {
+            78.0
+        };
         let s = 1.0 + s_height / g.radius;
         let q = libm::pow((120.0 - s_height) / g.radius, 4.0);
         let xi = 1.0 / (el.a - s);
@@ -173,24 +247,65 @@ impl Drag {
         let c = libm::cos(el.i);
         let theta2 = c * c;
         let beta2 = 1.0 - el.e * el.e;
-        let c2 = coef * el.n * (el.a * (1.0 + 1.5 * eta2 + ecc_eta * (4.0 + eta2))
-            + 0.375 * g.j2 * xi / psi2 * (3.0 * theta2 - 1.0) * (8.0 + 3.0 * eta2 * (8.0 + eta2)));
+        let c2 = coef
+            * el.n
+            * (el.a * (1.0 + 1.5 * eta2 + ecc_eta * (4.0 + eta2))
+                + 0.375 * g.j2 * xi / psi2
+                    * (3.0 * theta2 - 1.0)
+                    * (8.0 + 3.0 * eta2 * (8.0 + eta2)));
         let c1 = el.bstar * c2;
-        let c3 = if el.e > 1.0e-4 { -2.0 * q * libm::pow(xi, 5.0) * g.j3 / g.j2 * el.n * libm::sin(el.i) / el.e } else { 0.0 };
-        let c4 = 2.0 * el.n * coef * el.a * beta2 * (eta * (2.0 + 0.5 * eta2)
-            + el.e * (0.5 + 2.0 * eta2) - g.j2 * xi / (el.a * psi2)
-            * (-3.0 * (3.0 * theta2 - 1.0) * (1.0 + 1.5 * eta2 - ecc_eta * (2.0 + 0.5 * eta2))
-            + 0.75 * (1.0 - theta2) * (2.0 * eta2 - ecc_eta * (1.0 + eta2)) * libm::cos(2.0 * el.arg)));
+        let c3 = if el.e > 1.0e-4 {
+            -2.0 * q * libm::pow(xi, 5.0) * g.j3 / g.j2 * el.n * libm::sin(el.i) / el.e
+        } else {
+            0.0
+        };
+        let c4 = 2.0
+            * el.n
+            * coef
+            * el.a
+            * beta2
+            * (eta * (2.0 + 0.5 * eta2) + el.e * (0.5 + 2.0 * eta2)
+                - g.j2 * xi / (el.a * psi2)
+                    * (-3.0
+                        * (3.0 * theta2 - 1.0)
+                        * (1.0 + 1.5 * eta2 - ecc_eta * (2.0 + 0.5 * eta2))
+                        + 0.75
+                            * (1.0 - theta2)
+                            * (2.0 * eta2 - ecc_eta * (1.0 + eta2))
+                            * libm::cos(2.0 * el.arg)));
         let c5 = 2.0 * coef * el.a * beta2 * (1.0 + 2.75 * (eta2 + ecc_eta) + ecc_eta * eta2);
         let d2 = 4.0 * el.a * xi * c1 * c1;
         let d3 = 4.0 / 3.0 * el.a * xi * xi * (17.0 * el.a + s) * c1 * c1 * c1;
-        let d4 = 2.0 / 3.0 * el.a * el.a * libm::pow(xi, 3.0) * (221.0 * el.a + 31.0 * s) * libm::pow(c1, 4.0);
-        Self { c1, c4, c5, eta, d2, d3, d4, simple: perigee < 220.0,
+        let d4 = 2.0 / 3.0
+            * el.a
+            * el.a
+            * libm::pow(xi, 3.0)
+            * (221.0 * el.a + 31.0 * s)
+            * libm::pow(c1, 4.0);
+        Self {
+            c1,
+            c4,
+            c5,
+            eta,
+            d2,
+            d3,
+            d4,
+            simple: perigee < 220.0,
             arg: el.bstar * c3 * libm::cos(el.arg),
-            mean: if el.e > 1.0e-4 { -2.0 / 3.0 * q * libm::pow(xi, 4.0) * el.bstar / ecc_eta } else { 0.0 },
+            mean: if el.e > 1.0e-4 {
+                -2.0 / 3.0 * q * libm::pow(xi, 4.0) * el.bstar / ecc_eta
+            } else {
+                0.0
+            },
             t3: d2 + 2.0 * c1 * c1,
             t4: (3.0 * d3 + 12.0 * c1 * d2 + 10.0 * c1 * c1 * c1) / 4.0,
-            t5: (3.0 * d4 + 12.0 * c1 * d3 + 6.0 * d2 * d2 + 30.0 * c1 * c1 * d2 + 15.0 * libm::pow(c1, 4.0)) / 5.0 }
+            t5: (3.0 * d4
+                + 12.0 * c1 * d3
+                + 6.0 * d2 * d2
+                + 30.0 * c1 * c1 * d2
+                + 15.0 * libm::pow(c1, 4.0))
+                / 5.0,
+        }
     }
 }
 
@@ -209,7 +324,9 @@ impl Drag {
 /// # See also
 /// [`sgp4_init`], [`crate::tle::Tle`].
 pub fn sgp4_propagate(model: &Sgp4, minutes: f64) -> Result<State<f64>, Sgp4Error> {
-    if !minutes.is_finite() { return Err(Sgp4Error::InvalidInput); }
+    if !minutes.is_finite() {
+        return Err(Sgp4Error::InvalidInput);
+    }
     let el = model.secular(minutes)?;
     model.osculating(el)
 }
@@ -226,8 +343,10 @@ impl Sgp4 {
         let mut e_loss = el.bstar * d.c4 * t;
         let mut longitude = 1.5 * d.c1 * t * t;
         if !d.simple {
-            let shift = d.arg * t + d.mean * (libm::pow(1.0 + d.eta * libm::cos(mean_df), 3.0)
-                - libm::pow(1.0 + d.eta * libm::cos(el.mean), 3.0));
+            let shift = d.arg * t
+                + d.mean
+                    * (libm::pow(1.0 + d.eta * libm::cos(mean_df), 3.0)
+                        - libm::pow(1.0 + d.eta * libm::cos(el.mean), 3.0));
             mean += shift;
             arg -= shift;
             a_factor -= t * t * (d.d2 + t * (d.d3 + t * d.d4));
@@ -235,11 +354,22 @@ impl Sgp4 {
             longitude += t * t * t * (d.t3 + t * (d.t4 + t * d.t5));
         }
         let a = el.a * a_factor * a_factor;
-        if !a.is_finite() || a_factor <= 0.0 || a <= 0.0 { return Err(Sgp4Error::DecayedSatellite); }
+        if !a.is_finite() || a_factor <= 0.0 || a <= 0.0 {
+            return Err(Sgp4Error::DecayedSatellite);
+        }
         let e = el.e - e_loss;
-        if !e.is_finite() || !(-0.001..1.0).contains(&e) { return Err(Sgp4Error::EccentricityOutOfRange); }
-        Ok(Elements { a, e: e.max(1.0e-6), mean: (mean + el.n * longitude) % TAU,
-            arg: arg % TAU, node: node % TAU, n: self.gravity.xke / libm::pow(a, 1.5), ..el })
+        if !e.is_finite() || !(-0.001..1.0).contains(&e) {
+            return Err(Sgp4Error::EccentricityOutOfRange);
+        }
+        Ok(Elements {
+            a,
+            e: e.max(1.0e-6),
+            mean: (mean + el.n * longitude) % TAU,
+            arg: arg % TAU,
+            node: node % TAU,
+            n: self.gravity.xke / libm::pow(a, 1.5),
+            ..el
+        })
     }
 
     fn osculating(&self, el: Elements) -> Result<State<f64>, Sgp4Error> {
@@ -248,17 +378,24 @@ impl Sgp4 {
         let s = libm::sin(el.i);
         let invp = 1.0 / (el.a * (1.0 - el.e * el.e));
         // The 180-degree singularity safeguard is described in AIAA IV.A.
-        let divisor = if libm::fabs(1.0 + c) > 1.5e-12 { 1.0 + c } else { 1.5e-12 };
+        let divisor = if libm::fabs(1.0 + c) > 1.5e-12 {
+            1.0 + c
+        } else {
+            1.5e-12
+        };
         let ax = el.e * libm::cos(el.arg);
         let ay = el.e * libm::sin(el.arg) - 0.5 * g.j3 / g.j2 * s * invp;
-        let u = (el.mean + el.arg - 0.25 * g.j3 / g.j2 * s * (3.0 + 5.0 * c) / divisor * ax * invp) % TAU;
+        let u = (el.mean + el.arg - 0.25 * g.j3 / g.j2 * s * (3.0 + 5.0 * c) / divisor * ax * invp)
+            % TAU;
         let ecc_arg = solve_kepler(u, ax, ay)?;
         let (se, ce) = (libm::sin(ecc_arg), libm::cos(ecc_arg));
         let ecos = ax * ce + ay * se;
         let esin = ax * se - ay * ce;
         let beta2 = 1.0 - ax * ax - ay * ay;
         let p = el.a * beta2;
-        if !p.is_finite() || p <= 0.0 { return Err(Sgp4Error::EccentricityOutOfRange); }
+        if !p.is_finite() || p <= 0.0 {
+            return Err(Sgp4Error::EccentricityOutOfRange);
+        }
         let r = el.a * (1.0 - ecos);
         let beta = libm::sqrt(beta2);
         let cosu = el.a / r * (ce - ax + ay * esin / (1.0 + beta));
@@ -269,21 +406,32 @@ impl Sgp4 {
         let k2p2 = k2p / p;
         let radius = r * (1.0 - 1.5 * k2p2 * beta * (3.0 * c * c - 1.0))
             + 0.5 * k2p * (1.0 - c * c) * cosine_double;
-        if !radius.is_finite() || radius < 1.0 { return Err(Sgp4Error::DecayedSatellite); }
+        if !radius.is_finite() || radius < 1.0 {
+            return Err(Sgp4Error::DecayedSatellite);
+        }
         let uk = libm::atan2(sinu, cosu) - 0.25 * k2p2 * (7.0 * c * c - 1.0) * sine_double;
         let node = el.node + 1.5 * k2p2 * c * sine_double;
         let inclination = el.i + 1.5 * k2p2 * c * s * cosine_double;
         let radial = g.xke * libm::sqrt(el.a) * esin / r - k2p * el.n * (1.0 - c * c) * sine_double;
-        let transverse = g.xke * libm::sqrt(p) / r + k2p * el.n
-            * ((1.0 - c * c) * cosine_double + 1.5 * (3.0 * c * c - 1.0));
+        let transverse = g.xke * libm::sqrt(p) / r
+            + k2p * el.n * ((1.0 - c * c) * cosine_double + 1.5 * (3.0 * c * c - 1.0));
         let (direction, tangent) = orientation(uk, node, inclination);
-        let result = State { r: direction.map(|x| x * radius * g.radius),
+        let result = State {
+            r: direction.map(|x| x * radius * g.radius),
             v: core::array::from_fn(|index| {
                 let x = direction.get(index).copied().unwrap_or(0.0);
                 let y = tangent.get(index).copied().unwrap_or(0.0);
                 (radial * x + transverse * y) * (g.radius / 60.0)
-            }) };
-        if result.r.iter().chain(result.v.iter()).any(|x| !x.is_finite()) { return Err(Sgp4Error::InvalidInput); }
+            }),
+        };
+        if result
+            .r
+            .iter()
+            .chain(result.v.iter())
+            .any(|x| !x.is_finite())
+        {
+            return Err(Sgp4Error::InvalidInput);
+        }
         Ok(result)
     }
 }
@@ -294,7 +442,9 @@ fn solve_kepler(u: f64, ax: f64, ay: f64) -> Result<f64, Sgp4Error> {
         let (s, c) = (libm::sin(value), libm::cos(value));
         let delta = ((u - ay * c + ax * s - value) / (1.0 - ay * s - ax * c)).clamp(-0.95, 0.95);
         value += delta;
-        if libm::fabs(delta) <= 1.0e-12 { return Ok(value); }
+        if libm::fabs(delta) <= 1.0e-12 {
+            return Ok(value);
+        }
     }
     Err(Sgp4Error::NoConvergence)
 }
@@ -303,6 +453,8 @@ fn orientation(u: f64, node: f64, i: f64) -> ([f64; 3], [f64; 3]) {
     let (su, cu) = (libm::sin(u), libm::cos(u));
     let (sn, cn) = (libm::sin(node), libm::cos(node));
     let (si, ci) = (libm::sin(i), libm::cos(i));
-    ([cn * cu - sn * ci * su, sn * cu + cn * ci * su, si * su],
-     [-cn * su - sn * ci * cu, -sn * su + cn * ci * cu, si * cu])
+    (
+        [cn * cu - sn * ci * su, sn * cu + cn * ci * su, si * su],
+        [-cn * su - sn * ci * cu, -sn * su + cn * ci * cu, si * cu],
+    )
 }

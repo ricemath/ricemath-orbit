@@ -36,11 +36,12 @@ def inputs(text: str) -> dict[int, list[str]]:
     bstar = ""
     for line in lines:
         if line.startswith("1 "):
-            match = re.search(r" ([+-]?\d{5})([+-]\d)(?=\s+\d(?:\s|$))", line)
+            matches = re.findall(r" ([+-]?\d{5})([+-]\d)(?=\s)", line)
+            match = matches[-1] if matches else None
             if match is None:
                 msg = f"Cannot extract Bstar: {line}"
                 raise ValueError(msg)
-            bstar = f"{int(match[1]) / 1e5}e{int(match[2])}"
+            bstar = f"{int(match[0]) / 1e5}e{int(match[1])}"
         if not line.startswith("2 "):
             continue
         fields = line.split()
