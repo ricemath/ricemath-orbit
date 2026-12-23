@@ -36,6 +36,13 @@
 use crate::error::{Error, check_elliptic_e, check_finite, check_hyperbolic_e, no_value, value};
 use crate::float::Float;
 
+pub use crate::anomaly_u::{
+    eccentric_from_true_propagate, eccentric_from_true_u, hyperbolic_from_true_propagate,
+    hyperbolic_from_true_u, mean_from_eccentric_propagate, mean_from_eccentric_u,
+    mean_from_hyperbolic_propagate, mean_from_hyperbolic_u, true_from_eccentric_propagate,
+    true_from_eccentric_u, true_from_hyperbolic_propagate, true_from_hyperbolic_u,
+};
+
 /// `(beta, 1 - beta)` with `beta = e / (1 + sqrt(1 - e^2))`, for `0 <= e < 1`.
 fn beta<T: Float>(e: T) -> (T, T) {
     let one_minus_e = T::ONE - e;

@@ -26,6 +26,13 @@ use crate::error::{Error, check_elliptic_e, check_finite, invalid, no_value, val
 use crate::float::Float;
 use crate::types::J2Rates;
 
+pub use crate::j2_u::{
+    J2RatesPropagated, J2RatesU, apsidal_period_propagate, apsidal_period_u, j2_rates_propagate,
+    j2_rates_u, nodal_period_propagate, nodal_period_u, sun_synchronous_inclination_propagate,
+    sun_synchronous_inclination_u, sun_synchronous_semi_major_axis_propagate,
+    sun_synchronous_semi_major_axis_u,
+};
+
 /// `v` finite and greater than 0, or [`Error::InvalidInput`] named `name`.
 fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v > T::ZERO {
@@ -48,7 +55,7 @@ fn check_inclination<T: Float>(i: T) -> Result<(), Error> {
 }
 
 /// `n`, `K` and `eta` of the module doc. The caller has checked `a`, `e`, `mu`, `j2` and `r_eq`.
-fn factors<T: Float>(a: T, e: T, mu: T, j2: T, r_eq: T) -> (T, T, T) {
+pub(crate) fn factors<T: Float>(a: T, e: T, mu: T, j2: T, r_eq: T) -> (T, T, T) {
     let n = Float::sqrt(mu / a) / a;
     let gap = T::ONE - e;
     let sum = T::ONE + e;

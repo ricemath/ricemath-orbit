@@ -60,6 +60,12 @@ use crate::anomaly::{
 use crate::error::{Error, check_elliptic_e, check_finite, check_hyperbolic_e, invalid, value};
 use crate::float::Float;
 
+pub use crate::kepler_u::{
+    eccentric_from_mean_propagate, eccentric_from_mean_u, hyperbolic_from_mean_propagate,
+    hyperbolic_from_mean_u, parabolic_mean_from_true_propagate, parabolic_mean_from_true_u,
+    true_from_parabolic_mean_propagate, true_from_parabolic_mean_u,
+};
+
 /// The step limit of the [Newton](https://en.wikipedia.org/wiki/Newton%27s_method) solvers.
 const MAX_STEPS: u32 = 100;
 

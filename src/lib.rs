@@ -41,8 +41,11 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+mod anomaly_u;
 mod error;
 mod float;
+mod j2_u;
+mod kepler_u;
 mod types;
 
 pub mod anomaly;
@@ -57,6 +60,7 @@ pub mod propagate;
 pub mod sgp4;
 pub mod stumpff;
 pub mod tle;
+pub mod uncertain;
 pub mod vector;
 
 pub use error::Error;
