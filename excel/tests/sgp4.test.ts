@@ -16,7 +16,7 @@ const cells = {
   tleChecksum: tle_checksum,
   sgp4Init: (a: string, b: string, g = 0): number => sgp4_init(a, b, g),
   sgp4Propagate: (handle: number, minutes: number): { r: number[]; v: number[] } => {
-    const row = sgp4_propagate(handle, minutes)[0];
+    const row = sgp4_propagate(handle, minutes)[0] ?? [];
     return { r: row.slice(0, 3), v: row.slice(3) };
   },
   sgp4Free: (): void => undefined,
