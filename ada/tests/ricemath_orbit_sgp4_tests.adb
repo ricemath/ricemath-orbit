@@ -68,8 +68,9 @@ package body Ricemath_Orbit_Sgp4_Tests is
    procedure Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       X : Ricemath_Orbit.Tle.Element_Set := Sample;
+      Bad_E : constant array (1 .. 2) of Long_Float := [-0.1, 1.0];
    begin
-      for E of [-0.1, 1.0] loop
+      for E of Bad_E loop
          X.Eccentricity := E;
          Assert (not Sgp4_Init (X).Ok and then Sgp4_Init (X).Err = Eccentricity_Out_Of_Range,
                  "eccentricity");
@@ -84,8 +85,9 @@ package body Ricemath_Orbit_Sgp4_Tests is
       Assert (Sgp4_Init (X).Err = Invalid_Input_Value, "inclination");
       declare
          Good : constant Init_Result := Sgp4_Init (Sample);
-         Zero : constant Long_Float := 0.0;
-         Bad : constant State_Result := Sgp4_Propagate (Good.Value, Long_Float'Last * 2.0 + Zero);
+         Present : Boolean;
+         Inf : constant Long_Float := Parse ("inf", Present);
+         Bad : constant State_Result := Sgp4_Propagate (Good.Value, Inf);
       begin
          Assert (Good.Ok and then not Bad.Ok and then Bad.Err = Invalid_Input_Value, "time");
       end;
