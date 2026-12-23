@@ -9,7 +9,15 @@ from ._native import LIB, TYPES, ErrorDetail
 GRAVITY = {"wgs72": 0, "wgs84": 1}
 _TLE = TYPES["rm_orbit_tle"]
 _SGP4 = TYPES["rm_orbit_sgp4"]
-_TEXTUAL = {"satnum", "classification", "designator", "epoch_year", "ephemeris_type", "element_number", "rev_number"}
+_TEXTUAL = {
+    "satnum",
+    "classification",
+    "designator",
+    "epoch_year",
+    "ephemeris_type",
+    "element_number",
+    "rev_number",
+}
 
 
 @dataclass(frozen=True)
