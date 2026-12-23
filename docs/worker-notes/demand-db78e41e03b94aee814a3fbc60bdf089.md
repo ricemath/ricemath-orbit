@@ -19,3 +19,4 @@ The documentation export/index correction is in place. Waiting for the full gate
 The restarted gate passes the README index/examples and existing fixture, element-conversion and documentation-lint regressions. It continues through the remaining existing tests and bindings.
 The next README contract requires backticked headings and Call/Inputs/Result/Errors/Example/Method subsections for every public function. I will extend both SGP4 entries to match that contract and provide runnable examples, without changing the tests' expectations.
 The final documentation examples use the parsed published TLE and assert successful initialization and finite TEME output. The original README contracts remain intact; the full project gate is active.
+Rustfmt reordered the imports of the two new example tests, which the existing verbatim README checker caught. Synchronized the README examples to the formatted tests; all focused documentation and SGP4 tests now pass.
