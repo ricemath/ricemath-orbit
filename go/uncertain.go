@@ -13,16 +13,13 @@ import (
 // Measured is a value with its standard deviation.
 type Measured[T Float] struct{ Value, StdDev T }
 
-// NewMeasured returns a Measured, or a *BadStdDevError for a negative, infinite or NaN standard deviation.
-func NewMeasured[T Float](value, stdDev T) (Measured[T], error) {
-	if !validStdDev(stdDev) {
-		return Measured[T]{}, &BadStdDevError{}
+// Validate returns a *BadStdDevError for a negative, infinite or NaN standard deviation.
+func (m Measured[T]) Validate() error {
+	if !validStdDev(m.StdDev) {
+		return &BadStdDevError{}
 	}
-	return Measured[T]{Value: value, StdDev: stdDev}, nil
+	return nil
 }
-
-// Exact returns a Measured with standard deviation 0.
-func Exact[T Float](value T) Measured[T] { return Measured[T]{Value: value} }
 
 func validStdDev[T Float](s T) bool { return isFinite(s) && s >= 0 }
 
@@ -113,20 +110,29 @@ type Output[T Float] struct {
 	Gradient func(sides []int) ([]T, error)
 }
 
-// StdDevOf returns sqrt of the sum g[i] g[j] u[i] u[j] r[i][j]. A nil
-// correlation is the identity. It checks neither argument.
-func StdDevOf[T Float](gradient, stdDev []T, correlation [][]T) T {
+// Inputs is the set of inputs of a propagate call. Names, Values and StdDev
+// have one entry per input; Ranges may be nil; a nil Correlation is the identity.
+type Inputs[T Float] struct {
+	Names       []string
+	Values      []T
+	StdDev      []T
+	Ranges      []Range[T]
+	Correlation [][]T
+}
+
+// StdDevOf returns sqrt of the sum g[i] g[j] u[i] u[j] r[i][j]. It checks no argument.
+func (in Inputs[T]) StdDevOf(gradient []T) T {
 	var variance float64
 	for i := range gradient {
 		for j := range gradient {
 			r := 0.0
 			switch {
-			case correlation != nil:
-				r = float64(correlation[i][j])
+			case in.Correlation != nil:
+				r = float64(in.Correlation[i][j])
 			case i == j:
 				r = 1
 			}
-			variance += float64(gradient[i]) * float64(stdDev[i]) * float64(gradient[j]) * float64(stdDev[j]) * r
+			variance += float64(gradient[i]) * float64(in.StdDev[i]) * float64(gradient[j]) * float64(in.StdDev[j]) * r
 		}
 	}
 	if variance > 0 {
@@ -193,7 +199,7 @@ func checkCorrelation[T Float](r [][]T, n int) error {
 	return nil
 }
 
-// PropagateUncertain propagates the standard deviations of the inputs through the outputs.
+// Propagate propagates the standard deviations of the inputs through the outputs.
 //
 // names, values, stdDev and ranges have one entry per input (ranges may be nil).
 // A *BadStdDevError names the first bad standard deviation, a
@@ -204,7 +210,8 @@ func checkCorrelation[T Float](r [][]T, n int) error {
 // deviation u: the maximizing gradient over all side combinations is used, the
 // deviation is u+s and the result carries near_limit. Otherwise the output is
 // NaN with an Err. The call returns an error when no output remains.
-func PropagateUncertain[T Float](names []string, values, stdDev []T, ranges []Range[T], correlation [][]T, outputs []Output[T]) ([]Propagated[T], error) {
+func (in Inputs[T]) Propagate(outputs []Output[T]) ([]Propagated[T], error) {
+	names, values, stdDev, ranges, correlation := in.Names, in.Values, in.StdDev, in.Ranges, in.Correlation
 	n := len(values)
 	if len(names) != n || len(stdDev) != n || (ranges != nil && len(ranges) != n) {
 		return nil, &InvalidInputError{Name: "inputs", Reason: "lengths differ"}
@@ -233,7 +240,7 @@ func PropagateUncertain[T Float](names []string, values, stdDev []T, ranges []Ra
 	res := make([]Propagated[T], 0, len(outputs))
 	usable := 0
 	for _, o := range outputs {
-		p, err := propagateOne(o, stdDev, correlation, warn)
+		p, err := in.propagateOne(o, warn)
 		if err != nil {
 			nan := T(math.NaN())
 			p = Propagated[T]{Output: Uncertain[T]{Value: nan, StdDev: nan, Err: err}}
@@ -252,7 +259,7 @@ func PropagateUncertain[T Float](names []string, values, stdDev []T, ranges []Ra
 	return res, nil
 }
 
-func propagateOne[T Float](o Output[T], stdDev []T, correlation [][]T, warn *Warning) (Propagated[T], error) {
+func (in Inputs[T]) propagateOne(o Output[T], warn *Warning) (Propagated[T], error) {
 	sides := make([]int, len(o.Seams))
 	var near []int
 	for i, s := range o.Seams {
@@ -279,7 +286,7 @@ func propagateOne[T Float](o Output[T], stdDev []T, correlation [][]T, warn *War
 				return Propagated[T]{}, &UnavailableError{"the derivative is not finite"}
 			}
 		}
-		if u := StdDevOf(g, stdDev, correlation); !(u <= bestU) {
+		if u := in.StdDevOf(g); !(u <= bestU) {
 			best, bestU = g, u
 		}
 	}
