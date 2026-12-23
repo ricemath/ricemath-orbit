@@ -28,3 +28,4 @@ Go cross builds and standalone-module tests pass. Java replay (2791 + 2776 rows)
 Java and WebAssembly checks pass. Python ctypes regression suite passes 11,327 tests with two skips. The gate is building and checking the pyo3 wheel next.
 Wheel smoke tests and all 267 pyo3-specific tests pass. The gate reached Perl; investigating a newline-containing module-path diagnostic before determining whether it is fatal.
 The Perl path diagnostic was nonfatal: lint, formatting and initial prove tests pass. Continuing the unmodified gate through Perl packaging and the remaining language checks.
+Perl passes all 887 tests and the standalone distribution smoke test. R installs successfully and is replaying the existing suite. Awaiting final MATLAB/Excel/XLL/Ada checks.
