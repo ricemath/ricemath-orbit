@@ -847,6 +847,30 @@ The orbit functions return `Ok(value)` on success or an `Error` on failure.
 
 These functions exist in Rust only for now. Language pages do not list them.
 
+### sgp4_init
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Inputs:** A parsed `Tle` with angles in degrees and mean motion in rev/day, and `GravityConstants::Wgs72` (the default) or `Wgs84`.
+
+**Result:** An immutable `Sgp4` model for TEME position in km and velocity in km/s.
+
+**It fails when:** Eccentricity is outside [0, 1), mean motion is not positive and finite, another used input is invalid, or the recovered period is 225 minutes or more. Deep-space orbits return `Sgp4Error::DeepSpaceNotSupported`.
+
+**Method:** Recovers mean motion and initializes the near-Earth secular gravity, drag and periodic coefficients of SGP4. SDP4 is not supported.
+
+### sgp4_propagate
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Inputs:** An initialized `Sgp4` model and a finite time in minutes from the TLE epoch.
+
+**Result:** `State<f64>` in the TEME frame of date, with position in km and velocity in km/s. The supported recovered period is below 225 minutes.
+
+**It fails when:** The time is nonfinite, the propagated eccentricity is invalid, the satellite has decayed, or the numerical solution fails. Errors return no state vector.
+
+**Method:** Applies secular gravity and drag, long-period corrections, a bounded Kepler solve and short-period corrections. Calls are independent of time order. No deep-space/SDP4 propagation is provided.
+
 ### tle_checksum
 
 **In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.

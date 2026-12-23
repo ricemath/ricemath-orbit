@@ -1,79 +1,29 @@
-# X09: further element sets (two-line-element mean elements)
+# X09: two-line element sets and near-Earth SGP4
 
-## Update, task ORBIT-SGP4-RS (Rust only)
+Rust now provides `tle::tle_checksum`, `tle::parse_tle`, `sgp4_init` and
+`sgp4_propagate`. The propagator is exported at the crate root with `Sgp4`,
+`Sgp4Error` and `GravityConstants`. It is f64 only, allocation-free and no_std.
 
-New signatures in `src/tle.rs` (module `ricemath_orbit::tle`, `f64` only, no allocation):
+`sgp4_init(&Tle, GravityConstants)` prepares an immutable model.
+`sgp4_propagate(&Sgp4, minutes)` returns TEME of date position in km and
+velocity in km/s. WGS-72 is the default; WGS-84 is selectable. The recovered
+period must be below 225 minutes; periods of 225 minutes or more return
+`DeepSpaceNotSupported`, never a near-Earth result.
 
-```rust
-pub fn tle_checksum(line: &str) -> u8
-pub fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error>
-```
+Named errors cover eccentricity out of range, negative/nonfinite mean motion,
+decayed satellites, unsupported deep-space orbits and invalid numerical input.
+Calls may use positive, negative or zero minutes in any order.
 
-`Tle` holds the fields in the units of the file (degrees, rev/day, 1/earth radii). Source: Figure 11 and
-Appendix B of AIAA 2006-6753 Rev 3, read directly (`docs/sources/aiaa-2006-6753-rev3.pdf`).
+The implementation uses the equations of Spacetrack Report No. 3 section 6
+and the safeguards and constants of AIAA 2006-6753 Rev 3 sections IV.A/B/E.
+No program listing was ported or translated. `tests/sgp4.rs` replays all nine
+near-Earth cases from Appendix D/E (158 vectors), plus five original Report 3
+vectors, extracted by `tools/oracle/gen_sgp4.py` into `tests/data/sgp4.tsv`.
+The modern results match within one last printed decimal place; the original
+results use their section 13 precision note. See `spec/sgp4.yaml`.
 
-Left out, with the reason:
-
-| Item | Reason |
-|---|---|
-| SGP4 propagator, near-earth and deep-space (position and velocity in TEME) | The paper (Rev 3) says that it does not repeat the equations (section I.B, "the complete equations ... are given in Hoots et al. (2004)") and its code listing is not in the PDF in a form read in this run. The equations and constants are in Spacetrack Report No. 3 (`docs/sources/spacetrack-report-3.pdf`, a scanned report). It was not read with certainty in the 30-turn limit of this run, and the citation rule forbids writing from memory. A later task must read the report (equations, constants set WGS-72 or the other set, deep-space terms) page by page, then write `src/sgp4.rs`, `spec/sgp4.yaml`, `tools/oracle/gen_sgp4.py` and the verification cases of the paper. |
-| Constants set as a parameter | Part of the propagator. |
-
-Status at the head of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-RS: **nothing built in this run.**
-
-C ABI (`capi/`) and wasm/TypeScript part of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-C: **nothing built, so nothing exported.**
-
-## Search of src/
-
-A search of `src/` for `tle`, `two-line`, `two_line`, `spacetrack`, `brouwer`, `kozai`, `mean_element`
-found no function. The modules present are `anomaly`, `classical`, `equinoctial`, `j2`, `kepler`,
-`lambert`, `lambert_izzo`, `maneuver`, `propagate`, `stumpff`, `vector`, `types`, `float`, `error`.
-
-## Functions named by the task
-
-| Function | Status | Reason |
-|---|---|---|
-| Two-line-element mean elements to state (`tle_mean_to_state` or similar, SGP4-type) | left out | The source approved by the owner (Vallado et al. 2006, Revisiting Spacetrack Report #3, AIAA) is not on the machine of this run. The citation rule forbids a formula, equation number or locator that was not read, and the offline rule forbids inventing the data. Needs the paper text (see below). |
-| State to two-line-element mean elements | left out | Same reason. |
-| Other method variant (the task asks for both where two published methods differ) | left out | Cannot tell which methods the paper gives without reading it. |
-
-## What was done
-
-- `PROVENANCE.md`: a row for Vallado, Crawford, Hujsak and Kelso, *Revisiting Spacetrack Report #3*
-  (AIAA, 2006), with `Read: none` and locator `missing`.
-- This document.
-
-No code, test, fixture or spec was added. Nothing in `src/`, `tests/`, `tools/` or `Cargo.toml` changed.
-
-## What is needed to finish
-
-The paper text (or a copy whose sha256 is known) placed under `docs/sources/` with its licence recorded
-in `PROVENANCE.md`. With that, the functions can be written from the paper, with independent reference
-values from mpmath (route S) and a read locator for each formula.
-
-Also, the plan (`PLAN.md`, "Adjustments" item 2) lists two-line-element mean elements as a later
-element set. That scope decision stands unless the owner says otherwise.
-
-- Go (go/): nothing built for this part, so no Go port was written; the Rust functions it would mirror are not built either (see above).
-
-Python part (ctypes and pyo3, task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-PY): nothing built, so no Python function is exported and no Python support was added.
-
-MATLAB/Octave and Excel (Office.js, XLL) part of task ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-MLXL: **nothing built, so nothing exported** (no function in `src/` or `capi/` to mirror; see the search above). Nothing added to `matlab/`, `excel/` or `excel-xll/`.
-Ada and Perl part (ORBIT-X09-FURTHER-ELEMENT-SETS-TWO-LIN-ADAPL): nothing built, so no Ada port and no Perl binding was written for these functions.
-
-## Propagator source check (ORBIT-SGP4-PROPAGATOR-RS)
-
-Both requested PDFs are present under `docs/sources/`. The parser remains the
-only implemented TLE API; no SGP4/SDP4 propagator is exported.
-
-AIAA 2006-6753 Rev 3 includes verification inputs in Appendix D and published
-TEME position and velocity results in Appendix E. These results use the AFSPC
-`a` option and WGS-72 (`72`); they must not be replaced with invented values.
-
-The remaining source gap is the deep-space mathematics. Spacetrack Report No. 3,
-section 10 (printed p. 58), explicitly omits the perturbation equations and
-instead supplies a program listing. AIAA 2006-6753 Rev 3, section I.B (printed
-p. 3), points to Hoots, Schumacher and Glover (2004) for complete SGP4/SDP4
-equations. Implementing from either program listing would conflict with the
-repository rule against porting upstream code. An equation source is needed
-before the complete propagator can be written under that rule.
+Open work: deep-space SDP4, for periods of 225 minutes or more, including
+lunar-solar and resonance terms, needs the equations of Hoots, Schumacher
+and Glover (2004), a source that remains unavailable and unverified.
+State-to-TLE fitting is also open. C, wasm, Python, Go, MATLAB, Excel, Ada,
+Perl and Java SGP4 bindings are not supplied by this Rust row.
