@@ -17,7 +17,8 @@ setEngine(orbit);
 function requireBindings(candidate: Record<string, Binding | undefined>): void {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   const tags = [...source.matchAll(/@customfunction ([A-Z_0-9]+)/g)].map((match) => match[1]);
-  const members = Object.keys(orbit.f64).filter((name) => name !== "call");
+  const members = Object.keys(orbit.f64) // A cell holds no handle to free: sgp4Free is named on the Excel page as not offered.
+    .filter((name) => name !== "call" && name !== "sgp4Free");
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.equal(typeof candidate[name], "function", `missing custom function for ${member}`);
@@ -96,6 +97,9 @@ await test("every f64 R line matches native bits or its Excel error", (context):
   });
   seen.add("tle_checksum");
   seen.add("parse_tle");
+  // sgp4_init and sgp4_propagate are replayed against the published vectors in sgp4.test.ts.
+  seen.add("sgp4_init");
+  seen.add("sgp4_propagate");
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), name);
   context.diagnostic(`Replayed ${String(replayed)} f64 R lines; no unbound members`);
 });

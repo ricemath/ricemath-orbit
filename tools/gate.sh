@@ -434,6 +434,7 @@ node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 node wasm/tests/izzo.mjs target/wasm/ricemath_orbit_wasm.wasm
 node wasm/tests/tle.mjs target/wasm/ricemath_orbit_wasm.wasm
+node wasm/tests/sgp4.mjs target/wasm/ricemath_orbit_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm > target/wasm/example.actual

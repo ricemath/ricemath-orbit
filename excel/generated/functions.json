@@ -1716,6 +1716,58 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "SGP4_INIT",
+      "name": "SGP4_INIT",
+      "description": "Prepare an SGP4 model from two TLE lines and give its handle. The same lines and gravity give the same handle, so a recalculation does not make a new model.",
+      "parameters": [
+        {
+          "name": "line1",
+          "description": "First line, 69 ASCII characters with a valid check digit.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "line2",
+          "description": "Second line, 69 ASCII characters with a valid check digit.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gravity",
+          "description": "0 for WGS-72 (the default for published TLEs) or 1 for WGS-84.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SGP4_PROPAGATE",
+      "name": "SGP4_PROPAGATE",
+      "description": "Position and velocity in TEME at a time from the TLE epoch.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "The handle from SGP4_INIT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "minutes",
+          "description": "Finite time from the TLE epoch in minutes, of either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
