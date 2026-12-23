@@ -53,7 +53,15 @@ class Sgp4:
 
     def __init__(self, words: tuple[int, ...]) -> None:
         """Keep the C words of an initialized model."""
-        self._words = words  # noqa: V107
+        self._words = words
+
+    def __eq__(self, other: object) -> bool:
+        """Two models are equal when their C words are equal."""
+        return isinstance(other, Sgp4) and self._words == other._words
+
+    def __hash__(self) -> int:
+        """Hash the C words."""
+        return hash(self._words)
 
 
 def _text(line: str, name: str) -> tuple[bytes, int]:
