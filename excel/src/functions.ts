@@ -1,5 +1,12 @@
 import { OrbitError, STATUS } from "../../wasm/js/orbit.js";
-import type { Vector, Classical, Equinoctial, Delaunay, State, Sgp4Model } from "../../wasm/js/orbit.js";
+import type {
+  Vector,
+  Classical,
+  Equinoctial,
+  Delaunay,
+  State,
+  Sgp4Model,
+} from "../../wasm/js/orbit.js";
 import { call, engine } from "./engine.ts";
 
 /**
