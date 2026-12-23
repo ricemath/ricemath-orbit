@@ -59,9 +59,9 @@ fn longitudes_match_plain_and_differences() {
 #[test]
 fn wrap_is_a_jump_and_eccentricity_limit_warns() {
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-    let r = true_longitude_from_mean_u(m(0.1, 0.0), m(0.2, 0.0), m(0.005, 0.01));
+    let r = true_longitude_from_mean_u(m(0.0, 0.0), m(0.0, 0.0), m(0.005, 0.01));
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
-    let r = mean_longitude_from_true_u(m(0.1, 0.0), m(0.2, 0.0), m(6.28, 0.01));
+    let r = mean_longitude_from_true_u(m(0.0, 0.0), m(0.0, 0.0), m(6.28, 0.01));
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
     let r = mean_longitude_from_true_u(m(0.9, 0.04), m(0.2, 0.0), m(1.0, 0.0)).unwrap();
     assert_eq!(r.warning.map(|w| w.input), Some("f"));

@@ -76,7 +76,9 @@ fn root<T: Float>(df: D<T, 3>, dg: D<T, 3>) -> D<T, 3> {
 fn eccentric_d<T: Float>(f: T, g: T, big_f: T, l: D<T, 3>, df: D<T, 3>, dg: D<T, 3>) -> D<T, 3> {
     let den = T::ONE - f * big_f.cos() - g * big_f.sin();
     let sum = l + D::c(big_f.sin()) * df - D::c(big_f.cos()) * dg;
-    D::c(T::ONE / den) * sum
+    let d = D::c(T::ONE / den) * sum;
+    // The value part is the solved longitude itself.
+    D { v: big_f, g: d.g }
 }
 
 fn mean_core<T: Float>(
