@@ -196,3 +196,18 @@ fn given_decaying_published_cases_when_beyond_lifetime_then_named_errors() {
         assert_eq!(sgp4_propagate(&model, time).unwrap_err(), error, "{satnum}");
     }
 }
+
+#[test]
+fn given_exported_propagator_when_documentation_checked_then_scope_and_units_are_explicit() {
+    for text in [
+        include_str!("../README.md"),
+        include_str!("../src/sgp4.rs"),
+        include_str!("../spec/sgp4.yaml"),
+    ] {
+        for required in ["sgp4_init", "sgp4_propagate", "TEME", "km/s", "225 minutes"] {
+            assert!(text.contains(required), "missing {required}");
+        }
+    }
+    let error: &dyn core::error::Error = &Sgp4Error::DeepSpaceNotSupported;
+    assert!(error.to_string().contains("deep-space"));
+}

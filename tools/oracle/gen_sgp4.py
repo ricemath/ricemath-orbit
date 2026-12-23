@@ -1,7 +1,8 @@
 """Extract published SGP4 verification data without calling the crate under test.
 
 First convert both PDFs with pdftotext -layout, then pass their text paths
-with --aiaa-text and --str3-text. Requires pdftotext (Poppler) for conversion. Only mathematical verification inputs/results are
+with --aiaa-text and --str3-text. Requires pdftotext (Poppler) for conversion.
+Only mathematical verification inputs/results are
 extracted: Appendix D/E of AIAA 2006-6753 Rev 3 and section 13 of Report 3.
 No program listing is used. Regenerate using this script with those two arguments.
 """
@@ -119,10 +120,14 @@ def main() -> None:
         "# Published decimal data; no oracle package or crate execution; precision as printed.",
         "# AIAA sha256 " + digest_aiaa,
         "# STR3 sha256 " + digest_str3,
-        "# AIAA: one last printed place (rounding and evaluation order); "
-        "STR3: section 13 five-digit accuracy.",
-        "# function source sat inclination node eccentricity_digits arg mean motion bstar "
-        "minutes rx ry rz vx vy vz rtol_km vtol_km_s",
+        (
+            "# AIAA: one last printed place (rounding and evaluation order); "
+            "STR3: section 13 five-digit accuracy."
+        ),
+        (
+            "# function source sat inclination node eccentricity_digits arg mean motion bstar "
+            "minutes rx ry rz vx vy vz rtol_km vtol_km_s"
+        ),
     ]
     (ROOT / "tests" / "data" / "sgp4.tsv").write_text(
         "\n".join([*header, *rows]) + "\n",
