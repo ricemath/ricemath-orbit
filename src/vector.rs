@@ -7,6 +7,7 @@
 use crate::float::Float;
 
 /// The sum `a + b`.
+/// Use it to combine two position changes or two velocity changes.
 ///
 /// # Usage
 ///
@@ -43,6 +44,7 @@ pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 }
 
 /// The difference `a - b`.
+/// Use the new vector first and the old vector second.
 ///
 /// # Usage
 ///
@@ -79,6 +81,7 @@ pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 }
 
 /// The product `s a`.
+/// Use it to turn a velocity into a position change by multiplying by time.
 ///
 /// # Usage
 ///
@@ -114,6 +117,7 @@ pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3] {
 }
 
 /// The dot product `ax bx + ay by + az bz`, summed in this order.
+/// Use it to find the part of one vector along another.
 ///
 /// # Usage
 ///
@@ -150,6 +154,7 @@ pub fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
 }
 
 /// The cross product `a x b`.
+/// Use it to find the plane of orbital motion from position and velocity.
 ///
 /// # Usage
 ///
@@ -186,6 +191,7 @@ pub fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 }
 
 /// The Euclidean norm `sqrt(ax^2 + ay^2 + az^2)`.
+/// Use it to get distance from a position vector or speed from a velocity vector.
 ///
 /// Method: `m` is the largest absolute part; the result is `m sqrt((ax/m)^2 + (ay/m)^2 +
 /// (az/m)^2)`, and 0 when `m` is 0. `NaN` when a part is `NaN`; infinite when a part is

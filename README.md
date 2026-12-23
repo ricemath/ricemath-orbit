@@ -126,6 +126,8 @@ The table is the index of the 28 functions that [the crate root](https://github.
 - [`combined_plane_change`](#combined_plane_change): returns Delta-v magnitude (`L/t`); inputs Speeds `v1`, `v2` (`L/t`), `angle` (rad). Changes speed and plane together.
 - [`universal_anomaly`](#universal_anomaly): returns `chi` (`sqrt(L)`); inputs `r0` (`L`), `rv0 = r·v` (`L^2/t`), `alpha` (`1/L`), `dt` (`t`), `mu` (`L^3/t^2`). `alpha = 2/r0 - v^2/mu`; all conics.
 - [`propagate`](#propagate): returns `State` (`L`, `L/t`); inputs `State` (`L`, `L/t`), `dt` (`t`), `mu` (`L^3/t^2`). Universal-variable f and g propagation; negative steps allowed.
+- [`sgp4_init`](#sgp4_init): prepares a near-Earth satellite model from a `Tle`; recovered period below 225 minutes; WGS-72 default or WGS-84.
+- [`sgp4_propagate`](#sgp4_propagate): returns TEME position (km) and velocity (km/s) at minutes from the TLE epoch. Deep-space SDP4 is unsupported.
 - [`stumpff_c2`](#stumpff_c2): returns `c2` (dimensionless); inputs `psi = alpha chi^2` (dimensionless). Series near zero; `c2(0) = 1/2`.
 - [`stumpff_c3`](#stumpff_c3): returns `c3` (dimensionless); inputs `psi = alpha chi^2` (dimensionless). Series near zero; `c3(0) = 1/6`.
 
@@ -3502,6 +3504,82 @@ true
 ```
 
 - **Method:** Uses the primitive float finiteness check.
+
+### `sgp4_init`
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Call:**
+
+```rust
+pub fn sgp4_init(tle: &Tle, constants: GravityConstants) -> Result<Sgp4, Sgp4Error>
+```
+
+**Inputs:** A parsed `Tle` with angles in degrees and mean motion in rev/day, and `GravityConstants::Wgs72` (the default) or `Wgs84`.
+
+**Result:** An immutable `Sgp4` model for TEME position in km and velocity in km/s.
+
+**Errors:** Eccentricity is outside [0, 1), mean motion is not positive and finite, another used input is invalid, or the recovered period is 225 minutes or more. Deep-space orbits return `Sgp4Error::DeepSpaceNotSupported`.
+
+**Example:**
+
+```rust
+use ricemath_orbit::{GravityConstants, sgp4_init, tle::parse_tle};
+let tle = parse_tle(
+    "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753",
+    "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667",
+)?;
+let result = sgp4_init(&tle, GravityConstants::default());
+println!("{}", result.is_ok());
+```
+
+Printed result:
+
+```text
+true
+```
+
+**Method:** Recovers mean motion and initializes the near-Earth secular gravity, drag and periodic coefficients of SGP4. SDP4 is not supported.
+
+### `sgp4_propagate`
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Call:**
+
+```rust
+pub fn sgp4_propagate(model: &Sgp4, minutes: f64) -> Result<State<f64>, Sgp4Error>
+```
+
+**Inputs:** An initialized `Sgp4` model and a finite time in minutes from the TLE epoch.
+
+**Result:** `State<f64>` in the TEME frame of date, with position in km and velocity in km/s. The supported recovered period is below 225 minutes.
+
+**Errors:** The time is nonfinite, the propagated eccentricity is invalid, the satellite has decayed, or the numerical solution fails. Errors return no state vector.
+
+**Example:**
+
+```rust
+use ricemath_orbit::{GravityConstants, sgp4_init, tle::parse_tle};
+let tle = parse_tle(
+    "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753",
+    "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667",
+)?;
+let model = sgp4_init(&tle, GravityConstants::default())?;
+let state = ricemath_orbit::sgp4_propagate(&model, 360.0)?;
+println!(
+    "{}",
+    state.r.iter().chain(state.v.iter()).all(|x| x.is_finite())
+);
+```
+
+Printed result:
+
+```text
+true
+```
+
+**Method:** Applies secular gravity and drag, long-period corrections, a bounded Kepler solve and short-period corrections. Calls are independent of time order. No deep-space/SDP4 propagation is provided.
 
 ### `tle_checksum`
 

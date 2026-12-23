@@ -39,7 +39,7 @@ BANNED = (
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
     "route O", "route X", "not yet published", "names no overlap",
 )
-RUST_ONLY_MODULES = ("tle",)
+RUST_ONLY_MODULES = ("tle", "sgp4")
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 

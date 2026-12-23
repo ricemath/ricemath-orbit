@@ -50,8 +50,29 @@ means that no locator was read.
 | numpy and scipy | none | reference values only | Reference values of validation route X. Source not read. |
 | mpmath | none | reference values only | Reference values of validation routes O and S. Source not read. |
 | D. A. Vallado, P. J. Crawford, R. Hujsak and T. S. Kelso, *Revisiting Spacetrack Report #3* (AIAA, 2006) | direct | Appendix B, Figure 11 and notes 3 and 8 (p. 30-31); section II.E (p. 6) | Approved by the owner (question c6a8ed98). File `docs/sources/aiaa-2006-6753-rev3.pdf` (sha256 in the fetch table below). Terms: the paper itself shows no terms on the pages read (1-6, 23-28, 30-31); the CelesTrak FAQ page of the paper (read by the owner's task text on 2026-12-22, not by this run) says the code has no licence, may be used for any purpose, and asks for a citation. Used: the column layout of a two-line element set, the checksum rule and the two-digit-year remark. No sentence or table copied. The equations of SGP4 are not in this paper (section I.B); no SGP4 constant was taken. |
-| D. A. Vallado et al., Spacetrack Report No. 3 (Hoots and Roehrich, 1980), `docs/sources/spacetrack-report-3.pdf` | none | missing | Fetched on 2026-12-22 (sha256 below). Its distribution statement and its equations were not read in the ORBIT-SGP4-RS run. Nothing is used from it. |
+| F. R. Hoots and R. L. Roehrich, Spacetrack Report No. 3 (1980), `docs/sources/spacetrack-report-3.pdf` | direct | distribution statement (front matter); section 10, p. 58 | Public release approved, distribution unlimited. Section 10 explicitly omits the deep-space perturbation equations. Source review only; no code ported. |
 
 A citation in this table does not claim that its text was read.
 | https://celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf | 2026-12-22 | 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d | docs/sources/aiaa-2006-6753-rev3.pdf |
 | https://celestrak.org/NORAD/documentation/spacetrk.pdf | 2026-12-22 | 0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd | docs/sources/spacetrack-report-3.pdf |
+
+## SGP4 propagator source review
+
+Spacetrack Report No. 3, front matter, states approved public release and unlimited
+distribution (read: direct). Section 10, printed p. 58, explicitly omits the deep-space
+perturbation equations and refers to Hujsak (1979) or Hujsak and Hoots (1977).
+The equations cannot be supplied by treating its FORTRAN listing as a port source.
+
+AIAA 2006-6753 Rev 3, section I.B, printed p. 3, refers to Hoots, Schumacher and
+Glover (2004) for the complete SGP4/SDP4 equations (read: direct). Appendices D
+and E, printed pp. 34 and 36 onward, contain the verification inputs and results
+(read: direct). Those references are available locally; the complete equation
+source is not. No new source licence or missing source text has been verified.
+
+Near-Earth propagator review: Report 3 section 6, printed pp. 10-15, was read
+for its equations only; no program listing was read or translated. Section 13,
+printed pp. 79 and 81, supplies the original verification and precision note.
+AIAA 2006-6753 Rev 3 sections IV.A/B/E, Tables 1-3 and Appendices D/E were read
+for safeguards, constants, verification inputs and TEME results. The independent
+extractor `tools/oracle/gen_sgp4.py` reads only the published inputs/results;
+it never calls Rust or another SGP4 implementation. No new outside source was used.

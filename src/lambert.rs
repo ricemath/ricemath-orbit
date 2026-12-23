@@ -5,10 +5,10 @@
 //! Check finite nonzero r1, then r2, then finite positive tof and mu; reject collinearity.
 //! With `n1=|r1|`, `n2=|r2|`, `cr=r1 x r2`, `theta=atan2(|cr|,r1.r2)`, set
 //! `tm=1` when `(cr_z>=0)==(direction==Prograde)`, else -1; `A=tm sqrt(2 n1 n2) cos(theta/2)`.
-//! Seed Stumpff functions give `y=n1+n2+A(psi c3-1)/sqrt(c2)`, `chi=sqrt(y/c2)`,
+//! Seed [Stumpff functions](https://en.wikipedia.org/wiki/Stumpff_function) give `y=n1+n2+A(psi c3-1)/sqrt(c2)`, `chi=sqrt(y/c2)`,
 //! `t=(chi^3 c3+A sqrt(y))/sqrt(mu)`. Negative y counts as below the target time.
 //! Bracket with `hi=4 pi^2(1-EPSILON)`, `lo=-4 pi^2`, doubling lo until below tof
-//! (2000 attempts; errors or exhaustion give `NoValue`). Safeguarded Illinois bisection
+//! (2000 attempts; errors or exhaustion give `NoValue`). Safeguarded [Illinois bisection](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm)
 //! takes at most 300 steps (else `NoConvergence`), resolving the bracket to
 //! `2 EPSILON max(|lo|,|hi|,MIN_POSITIVE)` and selecting the end with smaller residual.
 //!
@@ -246,6 +246,7 @@ impl<T: Float> TimeEquation<T> {
 }
 
 /// Velocities at the ends of a transfer without a full revolution.
+/// Use it to plan travel with less than one full revolution.
 ///
 /// Returns `v1=(r2-f r1)/g`, `v2=(gdot r2-r1)/g`; method in the module doc.
 /// Direction selects angular momentum about z. Positions must be finite and
@@ -298,9 +299,10 @@ pub fn lambert<T: Float>(
 }
 
 /// Velocities for a transfer with `revs` complete revolutions.
+/// Use it to compare longer travel options.
 ///
 /// For zero revolutions this returns exactly [`lambert`], on either branch.
-/// Otherwise the time minimum is found by bisection on the analytic slope in
+/// Otherwise the time minimum is found by [bisection](https://en.wikipedia.org/wiki/Bisection_method) on the analytic slope in
 /// `(4 pi² N², 4 pi² (N+1)²)`. `right_branch` selects the larger universal
 /// variable root; false selects the smaller root. Both roots merge at the minimum.
 /// Units and direction conventions are the same as [`lambert`].
@@ -321,7 +323,7 @@ pub fn lambert<T: Float>(
 ///
 /// [`Error::InvalidInput`] for invalid positions, time, or mu, in argument order.
 /// [`Error::NoValue`] for collinearity, time below the minimum, or an
-/// unrepresentable bracket or result. [`Error::NoConvergence`] if bisection fails.
+/// unrepresentable bracket or result. [`Error::NoConvergence`] if [bisection](https://en.wikipedia.org/wiki/Bisection_method) fails.
 ///
 /// # Examples
 ///
@@ -467,6 +469,7 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
 }
 
 /// Semi-major axis and time of the minimum-energy zero-revolution transfer.
+/// Use its size and travel time as a reference when you compare transfers.
 ///
 /// # Usage
 /// Returns `(a_m, t_m)` in `L, t` for positions in `L`, positive `mu` in `L^3/t^2`.
@@ -512,6 +515,7 @@ pub fn lambert_min_energy<T: Float>(
 }
 
 /// Flight time at the parabolic (zero-energy) transfer threshold.
+/// Use it to compare a proposed transfer time with that boundary.
 ///
 /// # Usage
 /// Returns time in `t` for positions in `L`, positive `mu` in `L^3/t^2`.

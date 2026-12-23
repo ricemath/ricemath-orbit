@@ -1712,3 +1712,35 @@ fn readme_example_parse_tle() -> Result<(), Box<dyn core::error::Error>> {
     );
     Ok(())
 }
+
+#[test]
+fn readme_example_sgp4_init() -> Result<(), Box<dyn core::error::Error>> {
+    // Given a parsed TLE, when SGP4 is used, then the documented example succeeds.
+    use ricemath_orbit::{GravityConstants, sgp4_init, tle::parse_tle};
+    let tle = parse_tle(
+        "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753",
+        "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667",
+    )?;
+    let result = sgp4_init(&tle, GravityConstants::default());
+    println!("{}", result.is_ok());
+    assert_eq!(take_out(), "true\n");
+    Ok(())
+}
+
+#[test]
+fn readme_example_sgp4_propagate() -> Result<(), Box<dyn core::error::Error>> {
+    // Given a parsed TLE, when SGP4 is used, then the documented example succeeds.
+    use ricemath_orbit::{GravityConstants, sgp4_init, tle::parse_tle};
+    let tle = parse_tle(
+        "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753",
+        "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667",
+    )?;
+    let model = sgp4_init(&tle, GravityConstants::default())?;
+    let state = ricemath_orbit::sgp4_propagate(&model, 360.0)?;
+    println!(
+        "{}",
+        state.r.iter().chain(state.v.iter()).all(|x| x.is_finite())
+    );
+    assert_eq!(take_out(), "true\n");
+    Ok(())
+}

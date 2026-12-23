@@ -13,8 +13,8 @@
 //! 2. Bracket: `lo = 0`, `hi = sqrt(mu) dt / r0`, halved until `F(hi)` is finite, then doubled
 //!    while `F(hi)` has the sign of `-dt` (at most 2000 times, then `Error::NoValue`). A Stumpff
 //!    error passes through as `Error::NoValue`.
-//! 3. Newton steps from `hi`, guarded by the bracket (a step outside takes the middle; a step
-//!    that keeps most of the bracket is followed by a bisection). Stop when `F == 0`, the step
+//! 3. [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) from `hi`, guarded by the bracket (a step outside takes the middle; a step
+//!    that keeps most of the bracket is followed by a [bisection](https://en.wikipedia.org/wiki/Bisection_method)). Stop when `F == 0`, the step
 //!    or bracket is at most `2 EPSILON` relative, or the step repeats the previous point within
 //!    `256 EPSILON` (`F` at rounding). At most 200 steps, then `Error::NoConvergence`.
 //! 4. `propagate`: `f = 1 - chi^2 c2 / r0`, the stable
@@ -34,10 +34,10 @@ use crate::vector::{add, dot, norm, scale};
 /// Doublings of the bracket before [`Error::NoValue`].
 const BRACKET_DOUBLINGS: u16 = 2000;
 
-/// Newton steps before [`Error::NoConvergence`].
+/// [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) before [`Error::NoConvergence`].
 const NEWTON_STEPS: u16 = 200;
 
-/// Ulps inside which a repeated Newton point is the root (`F` is at rounding).
+/// Ulps inside which a repeated [Newton](https://en.wikipedia.org/wiki/Newton%27s_method) point is the root (`F` is at rounding).
 const CYCLE_ULPS: u16 = 256;
 
 #[derive(Clone, Copy)]
@@ -90,7 +90,7 @@ fn stumpff_pair<T: Float>(psi: T) -> Result<(T, T), Error> {
     ))
 }
 
-/// `F(chi)` and `F'(chi)` of the universal Kepler equation.
+/// `F(chi)` and `F'(chi)` of the universal [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 fn residual<T: Float>(c: &Coeff<T>, chi: T) -> Result<(T, T), Error> {
     let psi = c.alpha * chi * chi;
     let (c2, c3) = stumpff_pair(psi)?;
@@ -142,7 +142,7 @@ fn within_ulps<T: Float>(step: T, chi: T, next: T, lo: T, hi: T, factor: u16) ->
     step <= scale * reach || (hi - lo).abs() <= scale * width
 }
 
-/// Safeguarded Newton from `hi`. `lo` stays where `F` has the sign of `-dt`.
+/// Safeguarded [Newton](https://en.wikipedia.org/wiki/Newton%27s_method) from `hi`. `lo` stays where `F` has the sign of `-dt`.
 fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> {
     let mut chi = hi;
     let mut older = hi;
@@ -188,6 +188,7 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
 /// `(rv0 / sqrt(mu)) chi^2 c2 + (1 - alpha r0) chi^3 c3 + r0 chi = sqrt(mu) dt`
 /// with `psi = alpha chi^2` (module doc). `r0` and `mu` are finite and greater than 0;
 /// `rv0`, `alpha` and `dt` are finite. `dt = 0` gives 0.
+/// Use it when you build a position calculation that must handle every path shape.
 ///
 /// # Usage
 ///
@@ -208,7 +209,7 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
 ///
 /// [`Error::InvalidInput`] for the first bad argument (order `r0`, `rv0`, `alpha`, `dt`,
 /// `mu`). [`Error::NoValue`] when the bracket does not close or a value is not finite.
-/// [`Error::NoConvergence`] when the Newton steps do not meet the stop rule.
+/// [`Error::NoConvergence`] when the [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) do not meet the stop rule.
 ///
 /// # Examples
 ///
@@ -222,7 +223,7 @@ fn newton_chi<T: Float>(c: &Coeff<T>, mut lo: T, mut hi: T) -> Result<T, Error> 
 /// # See also
 ///
 /// [`propagate`] returns the propagated state; [`stumpff_c2`] and [`stumpff_c3`]
-/// evaluate the coefficients used in the universal Kepler equation.
+/// evaluate the coefficients used in the universal [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 pub fn universal_anomaly<T: Float>(r0: T, rv0: T, alpha: T, dt: T, mu: T) -> Result<T, Error> {
     check_positive("r0", r0)?;
     check_finite("rv0", rv0)?;
@@ -285,6 +286,7 @@ fn new_state<T: Float>(state: State<T>, r0: T, mu: T, dt: T) -> Result<State<T>,
 /// / sqrt(mu)`, `fdot = sqrt(mu) chi (psi c3 - 1) / (r0 |r1|)`, `gdot = 1 - chi^2 c2 / |r1|`.
 /// `state.r` is finite and not zero, `state.v` and `dt` are finite, `mu > 0`.
 /// `dt = 0` returns the same bits.
+/// Use it to predict a satellite location from a measured position and velocity.
 ///
 /// # Usage
 ///
@@ -338,7 +340,8 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
     new_state(state, r0, mu, dt)
 }
 
-/// Propagates elliptic mean elements with the first-order J2 secular rates.
+/// Propagates elliptic mean elements with the first-order [J2 secular rates](https://en.wikipedia.org/wiki/Nodal_precession).
+/// Use it for slow changes over many orbits.
 ///
 /// # Usage
 ///
@@ -356,7 +359,7 @@ pub fn propagate<T: Float>(state: State<T>, dt: T, mu: T) -> Result<State<T>, Er
 ///
 /// [`Error::InvalidInput`]: first bad input in `p,e,i,raan,argp,nu,dt,mu,j2,r_eq` order.
 /// [`Error::NoValue`] reports nonfinite derived axes, rates, or angles.
-/// [`Error::NoConvergence`] reports failure of the elliptic Kepler solver.
+/// [`Error::NoConvergence`] reports failure of the elliptic [Kepler solve](https://en.wikipedia.org/wiki/Kepler%27s_equation)r.
 ///
 /// # Examples
 ///
