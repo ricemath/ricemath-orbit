@@ -2071,7 +2071,7 @@ The Quick start program shows the output of this call.
 
 ### `tle_checksum`
 
-- **In plain words:** Finds the check digit of one two-line element line.
+- **In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
 
 - **Call:** `tle_checksum($line)`. There is no single-precision form.
 
@@ -2085,7 +2085,7 @@ The Quick start program shows the output of this call.
 
 ### `parse_tle`
 
-- **In plain words:** Reads the two lines of a two-line element set.
+- **In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
 
 - **Call:** `parse_tle($line1, $line2)`. There is no single-precision form.
 
@@ -2099,7 +2099,7 @@ The Quick start program shows the output of this call.
 
 ### `sgp4_init`
 
-- **In plain words:** Starts the SGP4 model of a parsed element set.
+- **In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
 
 - **Call:** `sgp4_init($tle, $gravity)`. There is no single-precision form.
 
