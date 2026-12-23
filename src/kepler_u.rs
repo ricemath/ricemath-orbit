@@ -426,6 +426,10 @@ pub fn true_from_mean_propagate<T: Float>(
 
 /// [`true_from_mean`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`true_from_mean`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`true_from_mean_propagate`].
@@ -438,6 +442,10 @@ pub fn true_from_mean_propagate<T: Float>(
 /// let r = true_from_mean_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::exact(0.5)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`true_from_mean`] is the plain call; [`true_from_mean_propagate`] also gives the gradient.
 pub fn true_from_mean_u<T: Float>(
     mean_anomaly: Measured<T>,
     e: Measured<T>,
@@ -523,6 +531,10 @@ pub fn time_of_flight_propagate<T: Float>(
 
 /// [`time_of_flight`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`time_of_flight`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`time_of_flight_propagate`].
@@ -536,6 +548,10 @@ pub fn time_of_flight_propagate<T: Float>(
 /// let r = time_of_flight_u(Measured::new(1.0_f64, 0.01).unwrap(), x(0.3), x(0.2), x(1.0), x(1.0)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`time_of_flight`] is the plain call; [`time_of_flight_propagate`] also gives the gradient.
 pub fn time_of_flight_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -610,6 +626,10 @@ pub fn true_at_time_propagate<T: Float>(
 
 /// [`true_at_time`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`true_at_time`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`true_at_time_propagate`].
@@ -623,6 +643,10 @@ pub fn true_at_time_propagate<T: Float>(
 /// let r = true_at_time_u(Measured::new(1.0_f64, 0.01).unwrap(), x(0.3), x(0.2), x(0.5), x(1.0)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`true_at_time`] is the plain call; [`true_at_time_propagate`] also gives the gradient.
 pub fn true_at_time_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,

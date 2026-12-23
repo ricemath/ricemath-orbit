@@ -153,6 +153,10 @@ pub fn stumpff_c3_propagate<T: Float>(
 
 /// [`stumpff_c2`] for a number with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`stumpff_c2`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`stumpff_c2_propagate`].
@@ -165,11 +169,19 @@ pub fn stumpff_c3_propagate<T: Float>(
 /// let r = stumpff_c2_u(Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`stumpff_c2`] is the plain call; [`stumpff_c2_propagate`] also gives the gradient.
 pub fn stumpff_c2_u<T: Float>(psi: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     core(psi.value(), psi.std_dev(), None, true, false).map(|p| p.output)
 }
 
 /// [`stumpff_c3`] for a number with an uncertainty.
+///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`stumpff_c3`]. Use `Measured::exact` for an exact input.
 ///
 /// # Errors
 ///
@@ -183,6 +195,10 @@ pub fn stumpff_c2_u<T: Float>(psi: Measured<T>) -> Result<Uncertain<T>, Uncertai
 /// let r = stumpff_c3_u(Measured::new(2.5_f64, 0.01).unwrap()).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`stumpff_c3`] is the plain call; [`stumpff_c3_propagate`] also gives the gradient.
 pub fn stumpff_c3_u<T: Float>(psi: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     core(psi.value(), psi.std_dev(), None, true, true).map(|p| p.output)
 }

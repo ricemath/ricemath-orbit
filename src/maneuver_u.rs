@@ -167,6 +167,10 @@ pub fn hohmann_propagate<T: Float>(
 
 /// [`hohmann`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`hohmann`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`hohmann_propagate`].
@@ -179,6 +183,10 @@ pub fn hohmann_propagate<T: Float>(
 /// let r = hohmann_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::exact(2.0), Measured::exact(1.0)).unwrap();
 /// assert!(r.dv1.unwrap().std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`hohmann`] is the plain call; [`hohmann_propagate`] also gives the gradient.
 pub fn hohmann_u<T: Float>(
     r1: Measured<T>,
     r2: Measured<T>,
@@ -288,6 +296,10 @@ pub fn bielliptic_propagate<T: Float>(
 
 /// [`bielliptic`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`bielliptic`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`bielliptic_propagate`].
@@ -301,6 +313,10 @@ pub fn bielliptic_propagate<T: Float>(
 /// let r = bielliptic_u(Measured::new(1.0_f64, 0.01).unwrap(), m(5.0), m(3.0), m(1.0)).unwrap();
 /// assert!(r.dv1.unwrap().std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`bielliptic`] is the plain call; [`bielliptic_propagate`] also gives the gradient.
 pub fn bielliptic_u<T: Float>(
     r1: Measured<T>,
     rb: Measured<T>,
@@ -378,6 +394,10 @@ pub fn plane_change_propagate<T: Float>(
 
 /// [`plane_change`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`plane_change`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`plane_change_propagate`].
@@ -390,6 +410,10 @@ pub fn plane_change_propagate<T: Float>(
 /// let r = plane_change_u(Measured::new(7.0_f64, 0.01).unwrap(), Measured::exact(0.5)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`plane_change`] is the plain call; [`plane_change_propagate`] also gives the gradient.
 pub fn plane_change_u<T: Float>(
     v: Measured<T>,
     angle: Measured<T>,
@@ -469,6 +493,10 @@ pub fn combined_plane_change_propagate<T: Float>(
 
 /// [`combined_plane_change`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`combined_plane_change`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`combined_plane_change_propagate`].
@@ -481,6 +509,10 @@ pub fn combined_plane_change_propagate<T: Float>(
 /// let r = combined_plane_change_u(Measured::new(7.0_f64, 0.01).unwrap(), Measured::exact(5.0), Measured::exact(0.5)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`combined_plane_change`] is the plain call; [`combined_plane_change_propagate`] also gives the gradient.
 pub fn combined_plane_change_u<T: Float>(
     v1: Measured<T>,
     v2: Measured<T>,
@@ -550,6 +582,10 @@ pub fn departure_delta_v_propagate<T: Float>(
 
 /// [`departure_delta_v`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`departure_delta_v`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`departure_delta_v_propagate`].
@@ -562,6 +598,10 @@ pub fn departure_delta_v_propagate<T: Float>(
 /// let r = departure_delta_v_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::exact(0.5), Measured::exact(1.0)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`departure_delta_v`] is the plain call; [`departure_delta_v_propagate`] also gives the gradient.
 pub fn departure_delta_v_u<T: Float>(
     r: Measured<T>,
     v_inf: Measured<T>,
@@ -650,6 +690,10 @@ pub fn phasing_propagate<T: Float>(
 
 /// [`phasing`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`phasing`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`phasing_propagate`].
@@ -662,6 +706,10 @@ pub fn phasing_propagate<T: Float>(
 /// let r = phasing_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::exact(0.5), 1, Measured::exact(1.0)).unwrap();
 /// assert!(r.tof.unwrap().std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`phasing`] is the plain call; [`phasing_propagate`] also gives the gradient.
 pub fn phasing_u<T: Float>(
     r: Measured<T>,
     phase: Measured<T>,
@@ -735,6 +783,10 @@ pub fn rendezvous_phase_angle_propagate<T: Float>(
 
 /// [`rendezvous_phase_angle`] for numbers with an uncertainty.
 ///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of [`rendezvous_phase_angle`]. Use `Measured::exact` for an exact input.
+///
 /// # Errors
 ///
 /// As [`rendezvous_phase_angle_propagate`].
@@ -747,6 +799,10 @@ pub fn rendezvous_phase_angle_propagate<T: Float>(
 /// let r = rendezvous_phase_angle_u(Measured::new(1.0_f64, 0.01).unwrap(), Measured::exact(2.0), Measured::exact(1.0)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`rendezvous_phase_angle`] is the plain call; [`rendezvous_phase_angle_propagate`] also gives the gradient.
 pub fn rendezvous_phase_angle_u<T: Float>(
     r1: Measured<T>,
     r2: Measured<T>,
