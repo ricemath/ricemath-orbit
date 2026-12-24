@@ -3080,16 +3080,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/bl
 
 Ask a question or report a problem on [the issues page](https://github.com/ricemath/ricemath-orbit/issues).
 
-## Technical notes
-
-This section is for people who maintain the C library.
-
-- `capi/` is a thin layer over the Rust crate. Unsafe code is only at its C boundary. The core crate forbids unsafe code.
-- Generate the header from the Rust C declarations with `python3 -I tools/gen_capi.py`. The gate checks that the committed header equals the generated header.
-- The status codes and kind names are stable for bindings, including .NET, Java, Perl and Ada.
-- The gate builds the C smoke test, compiles `capi/examples/example.c` against both libraries, and runs `capi/tests/doc_examples.rs`. That test compiles and runs each C block of this page and compares its output with the block after it.
-- Tests in `capi/tests/` compare every exported function with the core on all test rows and on invalid inputs.
-
 ## Numbers with an uncertainty
 
 Include `ricemath_orbit_uncertain.h` after `ricemath_orbit.h` to give each input a standard deviation. The plain functions above do not change. Every function of this page has two more forms: `rm_orbit_<name>_u` for `double` and `rm_orbit_<name>_f32_u` for `float`. They keep the order of the plain parameters. Inputs are independent of each other.
@@ -3150,6 +3140,16 @@ A negative, infinite or NaN `std_dev` gives status 1 with the field `std_dev`. O
 ### Lower-level form
 
 Each function also has a `_propagate` form (and `_propagate_f32`) for inputs that are linked. It takes flat `value` and `std_dev` arrays, an optional row-major correlation matrix `corr` (NULL for independent inputs), and writes `out_value`, `out_std_dev`, `out_note` and, when not NULL, `out_grad`, one row of partial derivatives for each output. The measured `_u` calls give the same values as this form with `corr` set to NULL.
+
+## Technical notes
+
+This section is for people who maintain the C library.
+
+- `capi/` is a thin layer over the Rust crate. Unsafe code is only at its C boundary. The core crate forbids unsafe code.
+- Generate the header from the Rust C declarations with `python3 -I tools/gen_capi.py`. The gate checks that the committed header equals the generated header.
+- The status codes and kind names are stable for bindings, including .NET, Java, Perl and Ada.
+- The gate builds the C smoke test, compiles `capi/examples/example.c` against both libraries, and runs `capi/tests/doc_examples.rs`. That test compiles and runs each C block of this page and compares its output with the block after it.
+- Tests in `capi/tests/` compare every exported function with the core on all test rows and on invalid inputs.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

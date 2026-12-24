@@ -129,17 +129,27 @@ macro_rules! ity {
     (delaunay, $t:ty) => { *const [Mz<$t>; 6] };
 }
 macro_rules! feed {
-    (m, $x:ident, $v:ident, $s:ident, $k:ident, $t:ty) => { push(&mut $v, &mut $s, &mut $k, $x) };
-    (revs, $x:ident, $v:ident, $s:ident, $k:ident, $t:ty) => { let _ = $x; };
+    (m, $x:ident, $v:ident, $s:ident, $k:ident, $t:ty) => {
+        push(&mut $v, &mut $s, &mut $k, $x)
+    };
+    (revs, $x:ident, $v:ident, $s:ident, $k:ident, $t:ty) => {
+        let _ = $x;
+    };
     ($other:ident, $x:ident, $v:ident, $s:ident, $k:ident, $t:ty) => {
         // SAFETY: the pointer is not null (checked) and valid for six measured fields.
         unsafe { push_all::<$t, 6>(&mut $v, &mut $s, &mut $k, $x) }
     };
 }
 macro_rules! check {
-    (m, $x:ident, $pos:expr) => { Ok::<(), Fault>(()) };
-    (revs, $x:ident, $pos:expr) => { Ok::<(), Fault>(()) };
-    ($other:ident, $x:ident, $pos:expr) => { nonnull($x, $pos, stringify!($x)) };
+    (m, $x:ident, $pos:expr) => {
+        Ok::<(), Fault>(())
+    };
+    (revs, $x:ident, $pos:expr) => {
+        Ok::<(), Fault>(())
+    };
+    ($other:ident, $x:ident, $pos:expr) => {
+        nonnull($x, $pos, stringify!($x))
+    };
 }
 
 macro_rules! mexp {

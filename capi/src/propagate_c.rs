@@ -177,7 +177,9 @@ pub(crate) unsafe fn run<T: Float, const N: usize, const M: usize>(
     finish(result, p.detail)
 }
 
-pub(crate) fn one<T: Float, const N: usize>(r: Result<Propagated<T, N>, UncertainError>) -> Rows<T, N, 1> {
+pub(crate) fn one<T: Float, const N: usize>(
+    r: Result<Propagated<T, N>, UncertainError>,
+) -> Rows<T, N, 1> {
     r.map(|p| [Ok(p)])
 }
 
@@ -215,7 +217,9 @@ pub(crate) fn classical_n<T: Float, const N: usize>(
     r.map(|p| [p.p, p.e, p.i, p.raan, p.argp, p.nu])
 }
 
-pub(crate) fn rates6<T: Float>(r: Result<j2::J2RatesPropagated<T>, UncertainError>) -> Rows<T, 6, 3> {
+pub(crate) fn rates6<T: Float>(
+    r: Result<j2::J2RatesPropagated<T>, UncertainError>,
+) -> Rows<T, 6, 3> {
     r.map(|p| [Ok(p.raan_dot), Ok(p.argp_dot), Ok(p.mean_anomaly_dot)])
 }
 

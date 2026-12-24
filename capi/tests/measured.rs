@@ -12,13 +12,17 @@ mod tests {
     fn header_declares_every_measured_export() {
         let src = std::fs::read_to_string(root().join("capi/src/measured_c.rs")).unwrap();
         let header =
-            std::fs::read_to_string(root().join("capi/include/ricemath_orbit_uncertain.h")).unwrap();
+            std::fs::read_to_string(root().join("capi/include/ricemath_orbit_uncertain.h"))
+                .unwrap();
         let mut count = 0;
         for name in src
             .split(|c: char| !(c.is_alphanumeric() || c == '_'))
             .filter(|w| w.starts_with("rm_orbit_") && w.ends_with("_u"))
         {
-            assert!(header.contains(&format!("int32_t {name}(")), "{name} is not declared");
+            assert!(
+                header.contains(&format!("int32_t {name}(")),
+                "{name} is not declared"
+            );
             count += 1;
         }
         assert_eq!(count, 80);
@@ -45,7 +49,14 @@ mod tests {
         assert!(built.success());
         let out = root.join("target/debug/measured_probe");
         let ok = std::process::Command::new("gcc")
-            .args(["-std=c99", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-I"])
+            .args([
+                "-std=c99",
+                "-Wall",
+                "-Wextra",
+                "-Wpedantic",
+                "-Werror",
+                "-I",
+            ])
             .arg(root.join("capi/include"))
             .arg(root.join("tests/c_probe/measured_abi.c"))
             .arg(root.join("target/debug/libricemath_orbit_capi.a"))
@@ -54,7 +65,10 @@ mod tests {
             .status()
             .unwrap();
         assert!(ok.success());
-        assert_eq!(std::process::Command::new(&out).status().unwrap().code(), Some(0));
+        assert_eq!(
+            std::process::Command::new(&out).status().unwrap().code(),
+            Some(0)
+        );
     }
 }
 
@@ -73,7 +87,14 @@ mod doc {
         assert!(page.rfind("### Lower-level form").unwrap() > measured);
         let out = root.join("target/debug/measured_example");
         let ok = std::process::Command::new("gcc")
-            .args(["-std=c99", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-I"])
+            .args([
+                "-std=c99",
+                "-Wall",
+                "-Wextra",
+                "-Wpedantic",
+                "-Werror",
+                "-I",
+            ])
             .arg(root.join("capi/include"))
             .arg(root.join("capi/examples/measured.c"))
             .arg(root.join("target/debug/libricemath_orbit_capi.a"))
