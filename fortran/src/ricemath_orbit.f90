@@ -104,8 +104,7 @@ module ricemath_orbit
     function c_strlen(p) bind(C, name="strlen") result(n)
       import; type(c_ptr), value :: p; integer(c_size_t) :: n
     end function c_strlen
-    function c_true_from_eccentric(eccentric_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_true_from_eccentric") result(code)
+    function c_true_from_eccentric(eccentric_anomaly, e, out, detail) bind(C, name="rm_orbit_true_from_eccentric") result(code)
       import; real(c_double), value :: eccentric_anomaly; real(c_double), value :: e; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_true_from_eccentric
@@ -114,18 +113,15 @@ module ricemath_orbit
       import; real(c_float), value :: eccentric_anomaly; real(c_float), value :: e; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_true_from_eccentric_f32
-    function c_eccentric_from_true(true_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_eccentric_from_true") result(code)
+    function c_eccentric_from_true(true_anomaly, e, out, detail) bind(C, name="rm_orbit_eccentric_from_true") result(code)
       import; real(c_double), value :: true_anomaly; real(c_double), value :: e; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_eccentric_from_true
-    function c_eccentric_from_true_f32(true_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_eccentric_from_true_f32") result(code)
+    function c_eccentric_from_true_f32(true_anomaly, e, out, detail) bind(C, name="rm_orbit_eccentric_from_true_f32") result(code)
       import; real(c_float), value :: true_anomaly; real(c_float), value :: e; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_eccentric_from_true_f32
-    function c_mean_from_eccentric(eccentric_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_mean_from_eccentric") result(code)
+    function c_mean_from_eccentric(eccentric_anomaly, e, out, detail) bind(C, name="rm_orbit_mean_from_eccentric") result(code)
       import; real(c_double), value :: eccentric_anomaly; real(c_double), value :: e; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_mean_from_eccentric
@@ -134,8 +130,7 @@ module ricemath_orbit
       import; real(c_float), value :: eccentric_anomaly; real(c_float), value :: e; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_mean_from_eccentric_f32
-    function c_true_from_hyperbolic(hyperbolic_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_true_from_hyperbolic") result(code)
+    function c_true_from_hyperbolic(hyperbolic_anomaly, e, out, detail) bind(C, name="rm_orbit_true_from_hyperbolic") result(code)
       import; real(c_double), value :: hyperbolic_anomaly; real(c_double), value :: e; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_true_from_hyperbolic
@@ -144,18 +139,15 @@ module ricemath_orbit
       import; real(c_float), value :: hyperbolic_anomaly; real(c_float), value :: e; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_true_from_hyperbolic_f32
-    function c_hyperbolic_from_true(true_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_hyperbolic_from_true") result(code)
+    function c_hyperbolic_from_true(true_anomaly, e, out, detail) bind(C, name="rm_orbit_hyperbolic_from_true") result(code)
       import; real(c_double), value :: true_anomaly; real(c_double), value :: e; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_hyperbolic_from_true
-    function c_hyperbolic_from_true_f32(true_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_hyperbolic_from_true_f32") result(code)
+    function c_hyperbolic_from_true_f32(true_anomaly, e, out, detail) bind(C, name="rm_orbit_hyperbolic_from_true_f32") result(code)
       import; real(c_float), value :: true_anomaly; real(c_float), value :: e; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_hyperbolic_from_true_f32
-    function c_mean_from_hyperbolic(hyperbolic_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_mean_from_hyperbolic") result(code)
+    function c_mean_from_hyperbolic(hyperbolic_anomaly, e, out, detail) bind(C, name="rm_orbit_mean_from_hyperbolic") result(code)
       import; real(c_double), value :: hyperbolic_anomaly; real(c_double), value :: e; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_mean_from_hyperbolic
@@ -164,28 +156,23 @@ module ricemath_orbit
       import; real(c_float), value :: hyperbolic_anomaly; real(c_float), value :: e; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_mean_from_hyperbolic_f32
-    function c_eccentric_from_mean(mean_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_eccentric_from_mean") result(code)
+    function c_eccentric_from_mean(mean_anomaly, e, out, detail) bind(C, name="rm_orbit_eccentric_from_mean") result(code)
       import; real(c_double), value :: mean_anomaly; real(c_double), value :: e; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_eccentric_from_mean
-    function c_eccentric_from_mean_f32(mean_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_eccentric_from_mean_f32") result(code)
+    function c_eccentric_from_mean_f32(mean_anomaly, e, out, detail) bind(C, name="rm_orbit_eccentric_from_mean_f32") result(code)
       import; real(c_float), value :: mean_anomaly; real(c_float), value :: e; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_eccentric_from_mean_f32
-    function c_hyperbolic_from_mean(mean_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_hyperbolic_from_mean") result(code)
+    function c_hyperbolic_from_mean(mean_anomaly, e, out, detail) bind(C, name="rm_orbit_hyperbolic_from_mean") result(code)
       import; real(c_double), value :: mean_anomaly; real(c_double), value :: e; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_hyperbolic_from_mean
-    function c_hyperbolic_from_mean_f32(mean_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_hyperbolic_from_mean_f32") result(code)
+    function c_hyperbolic_from_mean_f32(mean_anomaly, e, out, detail) bind(C, name="rm_orbit_hyperbolic_from_mean_f32") result(code)
       import; real(c_float), value :: mean_anomaly; real(c_float), value :: e; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_hyperbolic_from_mean_f32
-    function c_true_from_parabolic_mean(mean_anomaly, out, detail) &
-      bind(C, name="rm_orbit_true_from_parabolic_mean") result(code)
+    function c_true_from_parabolic_mean(mean_anomaly, out, detail) bind(C, name="rm_orbit_true_from_parabolic_mean") result(code)
       import; real(c_double), value :: mean_anomaly; real(c_double), intent(out) :: out;
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
@@ -196,8 +183,7 @@ module ricemath_orbit
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_true_from_parabolic_mean_f32
-    function c_parabolic_mean_from_true(true_anomaly, out, detail) &
-      bind(C, name="rm_orbit_parabolic_mean_from_true") result(code)
+    function c_parabolic_mean_from_true(true_anomaly, out, detail) bind(C, name="rm_orbit_parabolic_mean_from_true") result(code)
       import; real(c_double), value :: true_anomaly; real(c_double), intent(out) :: out;
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
@@ -208,85 +194,70 @@ module ricemath_orbit
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_parabolic_mean_from_true_f32
-    function c_true_from_mean(mean_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_true_from_mean") result(code)
+    function c_true_from_mean(mean_anomaly, e, out, detail) bind(C, name="rm_orbit_true_from_mean") result(code)
       import; real(c_double), value :: mean_anomaly; real(c_double), value :: e; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_true_from_mean
-    function c_true_from_mean_f32(mean_anomaly, e, out, detail) &
-      bind(C, name="rm_orbit_true_from_mean_f32") result(code)
+    function c_true_from_mean_f32(mean_anomaly, e, out, detail) bind(C, name="rm_orbit_true_from_mean_f32") result(code)
       import; real(c_float), value :: mean_anomaly; real(c_float), value :: e; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_true_from_mean_f32
-    function c_stumpff_c2(psi, out, detail) &
-      bind(C, name="rm_orbit_stumpff_c2") result(code)
+    function c_stumpff_c2(psi, out, detail) bind(C, name="rm_orbit_stumpff_c2") result(code)
       import; real(c_double), value :: psi; real(c_double), intent(out) :: out;
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_stumpff_c2
-    function c_stumpff_c2_f32(psi, out, detail) &
-      bind(C, name="rm_orbit_stumpff_c2_f32") result(code)
+    function c_stumpff_c2_f32(psi, out, detail) bind(C, name="rm_orbit_stumpff_c2_f32") result(code)
       import; real(c_float), value :: psi; real(c_float), intent(out) :: out;
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_stumpff_c2_f32
-    function c_stumpff_c3(psi, out, detail) &
-      bind(C, name="rm_orbit_stumpff_c3") result(code)
+    function c_stumpff_c3(psi, out, detail) bind(C, name="rm_orbit_stumpff_c3") result(code)
       import; real(c_double), value :: psi; real(c_double), intent(out) :: out;
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_stumpff_c3
-    function c_stumpff_c3_f32(psi, out, detail) &
-      bind(C, name="rm_orbit_stumpff_c3_f32") result(code)
+    function c_stumpff_c3_f32(psi, out, detail) bind(C, name="rm_orbit_stumpff_c3_f32") result(code)
       import; real(c_float), value :: psi; real(c_float), intent(out) :: out;
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_stumpff_c3_f32
-    function c_classical_to_state(elements, mu, out, detail) &
-      bind(C, name="rm_orbit_classical_to_state") result(code)
+    function c_classical_to_state(elements, mu, out, detail) bind(C, name="rm_orbit_classical_to_state") result(code)
       import; type(orbit_classical), intent(in) :: elements; real(c_double), value :: mu; type(orbit_state), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_classical_to_state
-    function c_classical_to_state_f32(elements, mu, out, detail) &
-      bind(C, name="rm_orbit_classical_to_state_f32") result(code)
+    function c_classical_to_state_f32(elements, mu, out, detail) bind(C, name="rm_orbit_classical_to_state_f32") result(code)
       import; type(orbit_classical_f32), intent(in) :: elements; real(c_float), value :: mu;
       type(orbit_state_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_classical_to_state_f32
-    function c_state_to_classical(state, mu, out, detail) &
-      bind(C, name="rm_orbit_state_to_classical") result(code)
+    function c_state_to_classical(state, mu, out, detail) bind(C, name="rm_orbit_state_to_classical") result(code)
       import; type(orbit_state), intent(in) :: state; real(c_double), value :: mu; type(orbit_classical), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_state_to_classical
-    function c_state_to_classical_f32(state, mu, out, detail) &
-      bind(C, name="rm_orbit_state_to_classical_f32") result(code)
+    function c_state_to_classical_f32(state, mu, out, detail) bind(C, name="rm_orbit_state_to_classical_f32") result(code)
       import; type(orbit_state_f32), intent(in) :: state; real(c_float), value :: mu; type(orbit_classical_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_state_to_classical_f32
-    function c_equinoctial_to_state(elements, mu, out, detail) &
-      bind(C, name="rm_orbit_equinoctial_to_state") result(code)
+    function c_equinoctial_to_state(elements, mu, out, detail) bind(C, name="rm_orbit_equinoctial_to_state") result(code)
       import; type(orbit_equinoctial), intent(in) :: elements; real(c_double), value :: mu; type(orbit_state), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_equinoctial_to_state
-    function c_equinoctial_to_state_f32(elements, mu, out, detail) &
-      bind(C, name="rm_orbit_equinoctial_to_state_f32") result(code)
+    function c_equinoctial_to_state_f32(elements, mu, out, detail) bind(C, name="rm_orbit_equinoctial_to_state_f32") result(code)
       import; type(orbit_equinoctial_f32), intent(in) :: elements; real(c_float), value :: mu;
       type(orbit_state_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_equinoctial_to_state_f32
-    function c_state_to_equinoctial(state, mu, out, detail) &
-      bind(C, name="rm_orbit_state_to_equinoctial") result(code)
+    function c_state_to_equinoctial(state, mu, out, detail) bind(C, name="rm_orbit_state_to_equinoctial") result(code)
       import; type(orbit_state), intent(in) :: state; real(c_double), value :: mu; type(orbit_equinoctial), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_state_to_equinoctial
-    function c_state_to_equinoctial_f32(state, mu, out, detail) &
-      bind(C, name="rm_orbit_state_to_equinoctial_f32") result(code)
+    function c_state_to_equinoctial_f32(state, mu, out, detail) bind(C, name="rm_orbit_state_to_equinoctial_f32") result(code)
       import; type(orbit_state_f32), intent(in) :: state; real(c_float), value :: mu;
       type(orbit_equinoctial_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_state_to_equinoctial_f32
-    function c_classical_to_equinoctial(elements, out, detail) &
-      bind(C, name="rm_orbit_classical_to_equinoctial") result(code)
+    function c_classical_to_equinoctial(elements, out, detail) bind(C, name="rm_orbit_classical_to_equinoctial") result(code)
       import; type(orbit_classical), intent(in) :: elements; type(orbit_equinoctial), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_classical_to_equinoctial
@@ -295,8 +266,7 @@ module ricemath_orbit
       import; type(orbit_classical_f32), intent(in) :: elements; type(orbit_equinoctial_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_classical_to_equinoctial_f32
-    function c_equinoctial_to_classical(elements, out, detail) &
-      bind(C, name="rm_orbit_equinoctial_to_classical") result(code)
+    function c_equinoctial_to_classical(elements, out, detail) bind(C, name="rm_orbit_equinoctial_to_classical") result(code)
       import; type(orbit_equinoctial), intent(in) :: elements; type(orbit_classical), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_equinoctial_to_classical
@@ -305,76 +275,63 @@ module ricemath_orbit
       import; type(orbit_equinoctial_f32), intent(in) :: elements; type(orbit_classical_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_equinoctial_to_classical_f32
-    function c_propagate(state, dt, mu, out, detail) &
-      bind(C, name="rm_orbit_propagate") result(code)
+    function c_propagate(state, dt, mu, out, detail) bind(C, name="rm_orbit_propagate") result(code)
       import; type(orbit_state), intent(in) :: state; real(c_double), value :: dt; real(c_double), value :: mu
       type(orbit_state), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_propagate
-    function c_propagate_f32(state, dt, mu, out, detail) &
-      bind(C, name="rm_orbit_propagate_f32") result(code)
+    function c_propagate_f32(state, dt, mu, out, detail) bind(C, name="rm_orbit_propagate_f32") result(code)
       import; type(orbit_state_f32), intent(in) :: state; real(c_float), value :: dt; real(c_float), value :: mu
       type(orbit_state_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail;
       integer(c_int32_t) :: code
     end function c_propagate_f32
-    function c_j2_rates(a, e, i, mu, j2, r_eq, out, detail) &
-      bind(C, name="rm_orbit_j2_rates") result(code)
+    function c_j2_rates(a, e, i, mu, j2, r_eq, out, detail) bind(C, name="rm_orbit_j2_rates") result(code)
       import; real(c_double), value :: a; real(c_double), value :: e; real(c_double), value :: i; real(c_double), value :: mu
       real(c_double), value :: j2; real(c_double), value :: r_eq; type(orbit_j2_rates_result), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_j2_rates
-    function c_j2_rates_f32(a, e, i, mu, j2, r_eq, out, detail) &
-      bind(C, name="rm_orbit_j2_rates_f32") result(code)
+    function c_j2_rates_f32(a, e, i, mu, j2, r_eq, out, detail) bind(C, name="rm_orbit_j2_rates_f32") result(code)
       import; real(c_float), value :: a; real(c_float), value :: e; real(c_float), value :: i; real(c_float), value :: mu
       real(c_float), value :: j2; real(c_float), value :: r_eq; type(orbit_j2_rates_result_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_j2_rates_f32
-    function c_hohmann(r1, r2, mu, out, detail) &
-      bind(C, name="rm_orbit_hohmann") result(code)
+    function c_hohmann(r1, r2, mu, out, detail) bind(C, name="rm_orbit_hohmann") result(code)
       import; real(c_double), value :: r1; real(c_double), value :: r2; real(c_double), value :: mu
       type(orbit_hohmann_result), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_hohmann
-    function c_hohmann_f32(r1, r2, mu, out, detail) &
-      bind(C, name="rm_orbit_hohmann_f32") result(code)
+    function c_hohmann_f32(r1, r2, mu, out, detail) bind(C, name="rm_orbit_hohmann_f32") result(code)
       import; real(c_float), value :: r1; real(c_float), value :: r2; real(c_float), value :: mu
       type(orbit_hohmann_result_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_hohmann_f32
-    function c_bielliptic(r1, rb, r2, mu, out, detail) &
-      bind(C, name="rm_orbit_bielliptic") result(code)
+    function c_bielliptic(r1, rb, r2, mu, out, detail) bind(C, name="rm_orbit_bielliptic") result(code)
       import; real(c_double), value :: r1; real(c_double), value :: rb; real(c_double), value :: r2; real(c_double), value :: mu
       type(orbit_bielliptic_result), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_bielliptic
-    function c_bielliptic_f32(r1, rb, r2, mu, out, detail) &
-      bind(C, name="rm_orbit_bielliptic_f32") result(code)
+    function c_bielliptic_f32(r1, rb, r2, mu, out, detail) bind(C, name="rm_orbit_bielliptic_f32") result(code)
       import; real(c_float), value :: r1; real(c_float), value :: rb; real(c_float), value :: r2; real(c_float), value :: mu
       type(orbit_bielliptic_result_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_bielliptic_f32
-    function c_plane_change(v, angle, out, detail) &
-      bind(C, name="rm_orbit_plane_change") result(code)
+    function c_plane_change(v, angle, out, detail) bind(C, name="rm_orbit_plane_change") result(code)
       import; real(c_double), value :: v; real(c_double), value :: angle; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_plane_change
-    function c_plane_change_f32(v, angle, out, detail) &
-      bind(C, name="rm_orbit_plane_change_f32") result(code)
+    function c_plane_change_f32(v, angle, out, detail) bind(C, name="rm_orbit_plane_change_f32") result(code)
       import; real(c_float), value :: v; real(c_float), value :: angle; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_plane_change_f32
-    function c_combined_plane_change(v1, v2, angle, out, detail) &
-      bind(C, name="rm_orbit_combined_plane_change") result(code)
+    function c_combined_plane_change(v1, v2, angle, out, detail) bind(C, name="rm_orbit_combined_plane_change") result(code)
       import; real(c_double), value :: v1; real(c_double), value :: v2; real(c_double), value :: angle
       real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_combined_plane_change
-    function c_combined_plane_change_f32(v1, v2, angle, out, detail) &
-      bind(C, name="rm_orbit_combined_plane_change_f32") result(code)
+    function c_combined_plane_change_f32(v1, v2, angle, out, detail) bind(C, name="rm_orbit_combined_plane_change_f32") result(code)
       import; real(c_float), value :: v1; real(c_float), value :: v2; real(c_float), value :: angle;
       real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_combined_plane_change_f32
-    function c_universal_anomaly(r0, rv0, alpha, dt, mu, out, detail) &
-      bind(C, name="rm_orbit_universal_anomaly") result(code)
+    function c_universal_anomaly(r0, rv0, alpha, dt, mu, out, detail) bind(C, name="rm_orbit_universal_anomaly") result(code)
       import; real(c_double), value :: r0; real(c_double), value :: rv0; real(c_double), value :: alpha; real(c_double), value :: dt
       real(c_double), value :: mu; real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
@@ -397,38 +354,32 @@ module ricemath_orbit
       real(c_float), value :: j2; real(c_float), value :: r_eq; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_sun_synchronous_inclination_f32
-    function c_lambert(r1, r2, tof, mu, direction, out, detail) &
-      bind(C, name="rm_orbit_lambert") result(code)
+    function c_lambert(r1, r2, tof, mu, direction, out, detail) bind(C, name="rm_orbit_lambert") result(code)
       import; real(c_double), intent(in) :: r1(3); real(c_double), intent(in) :: r2(3); real(c_double), value :: tof
       real(c_double), value :: mu; integer(c_int32_t), value :: direction; type(orbit_lambert_result), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_lambert
-    function c_lambert_f32(r1, r2, tof, mu, direction, out, detail) &
-      bind(C, name="rm_orbit_lambert_f32") result(code)
+    function c_lambert_f32(r1, r2, tof, mu, direction, out, detail) bind(C, name="rm_orbit_lambert_f32") result(code)
       import; real(c_float), intent(in) :: r1(3); real(c_float), intent(in) :: r2(3); real(c_float), value :: tof
       real(c_float), value :: mu; integer(c_int32_t), value :: direction; type(orbit_lambert_result_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_lambert_f32
-    function c_nodal_period(a, e, i, mu, j2, r_eq, out, detail) &
-      bind(C, name="rm_orbit_nodal_period") result(code)
+    function c_nodal_period(a, e, i, mu, j2, r_eq, out, detail) bind(C, name="rm_orbit_nodal_period") result(code)
       import; real(c_double), value :: a; real(c_double), value :: e; real(c_double), value :: i; real(c_double), value :: mu
       real(c_double), value :: j2; real(c_double), value :: r_eq; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_nodal_period
-    function c_nodal_period_f32(a, e, i, mu, j2, r_eq, out, detail) &
-      bind(C, name="rm_orbit_nodal_period_f32") result(code)
+    function c_nodal_period_f32(a, e, i, mu, j2, r_eq, out, detail) bind(C, name="rm_orbit_nodal_period_f32") result(code)
       import; real(c_float), value :: a; real(c_float), value :: e; real(c_float), value :: i; real(c_float), value :: mu
       real(c_float), value :: j2; real(c_float), value :: r_eq; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_nodal_period_f32
-    function c_apsidal_period(a, e, i, mu, j2, r_eq, out, detail) &
-      bind(C, name="rm_orbit_apsidal_period") result(code)
+    function c_apsidal_period(a, e, i, mu, j2, r_eq, out, detail) bind(C, name="rm_orbit_apsidal_period") result(code)
       import; real(c_double), value :: a; real(c_double), value :: e; real(c_double), value :: i; real(c_double), value :: mu
       real(c_double), value :: j2; real(c_double), value :: r_eq; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_apsidal_period
-    function c_apsidal_period_f32(a, e, i, mu, j2, r_eq, out, detail) &
-      bind(C, name="rm_orbit_apsidal_period_f32") result(code)
+    function c_apsidal_period_f32(a, e, i, mu, j2, r_eq, out, detail) bind(C, name="rm_orbit_apsidal_period_f32") result(code)
       import; real(c_float), value :: a; real(c_float), value :: e; real(c_float), value :: i; real(c_float), value :: mu
       real(c_float), value :: j2; real(c_float), value :: r_eq; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
@@ -445,104 +396,86 @@ module ricemath_orbit
       real(c_float), value :: j2; real(c_float), value :: r_eq; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_sun_synchronous_semi_major_axis_f32
-    function c_time_of_flight(p, e, nu1, nu2, mu, out, detail) &
-      bind(C, name="rm_orbit_time_of_flight") result(code)
+    function c_time_of_flight(p, e, nu1, nu2, mu, out, detail) bind(C, name="rm_orbit_time_of_flight") result(code)
       import; real(c_double), value :: p; real(c_double), value :: e; real(c_double), value :: nu1; real(c_double), value :: nu2
       real(c_double), value :: mu; real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_time_of_flight
-    function c_time_of_flight_f32(p, e, nu1, nu2, mu, out, detail) &
-      bind(C, name="rm_orbit_time_of_flight_f32") result(code)
+    function c_time_of_flight_f32(p, e, nu1, nu2, mu, out, detail) bind(C, name="rm_orbit_time_of_flight_f32") result(code)
       import; real(c_float), value :: p; real(c_float), value :: e; real(c_float), value :: nu1; real(c_float), value :: nu2
       real(c_float), value :: mu; real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_time_of_flight_f32
-    function c_true_at_time(p, e, nu0, dt, mu, out, detail) &
-      bind(C, name="rm_orbit_true_at_time") result(code)
+    function c_true_at_time(p, e, nu0, dt, mu, out, detail) bind(C, name="rm_orbit_true_at_time") result(code)
       import; real(c_double), value :: p; real(c_double), value :: e; real(c_double), value :: nu0; real(c_double), value :: dt
       real(c_double), value :: mu; real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_true_at_time
-    function c_true_at_time_f32(p, e, nu0, dt, mu, out, detail) &
-      bind(C, name="rm_orbit_true_at_time_f32") result(code)
+    function c_true_at_time_f32(p, e, nu0, dt, mu, out, detail) bind(C, name="rm_orbit_true_at_time_f32") result(code)
       import; real(c_float), value :: p; real(c_float), value :: e; real(c_float), value :: nu0; real(c_float), value :: dt
       real(c_float), value :: mu; real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_true_at_time_f32
-    function c_departure_delta_v(r, v_inf, mu, out, detail) &
-      bind(C, name="rm_orbit_departure_delta_v") result(code)
+    function c_departure_delta_v(r, v_inf, mu, out, detail) bind(C, name="rm_orbit_departure_delta_v") result(code)
       import; real(c_double), value :: r; real(c_double), value :: v_inf; real(c_double), value :: mu
       real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_departure_delta_v
-    function c_departure_delta_v_f32(r, v_inf, mu, out, detail) &
-      bind(C, name="rm_orbit_departure_delta_v_f32") result(code)
+    function c_departure_delta_v_f32(r, v_inf, mu, out, detail) bind(C, name="rm_orbit_departure_delta_v_f32") result(code)
       import; real(c_float), value :: r; real(c_float), value :: v_inf; real(c_float), value :: mu;
       real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_departure_delta_v_f32
-    function c_rendezvous_phase_angle(r1, r2, mu, out, detail) &
-      bind(C, name="rm_orbit_rendezvous_phase_angle") result(code)
+    function c_rendezvous_phase_angle(r1, r2, mu, out, detail) bind(C, name="rm_orbit_rendezvous_phase_angle") result(code)
       import; real(c_double), value :: r1; real(c_double), value :: r2; real(c_double), value :: mu;
       real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_rendezvous_phase_angle
-    function c_rendezvous_phase_angle_f32(r1, r2, mu, out, detail) &
-      bind(C, name="rm_orbit_rendezvous_phase_angle_f32") result(code)
+    function c_rendezvous_phase_angle_f32(r1, r2, mu, out, detail) bind(C, name="rm_orbit_rendezvous_phase_angle_f32") result(code)
       import; real(c_float), value :: r1; real(c_float), value :: r2; real(c_float), value :: mu; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_rendezvous_phase_angle_f32
-    function c_phasing(r, phase, revs, mu, out, detail) &
-      bind(C, name="rm_orbit_phasing") result(code)
+    function c_phasing(r, phase, revs, mu, out, detail) bind(C, name="rm_orbit_phasing") result(code)
       import; real(c_double), value :: r; real(c_double), value :: phase; integer(c_int32_t), value :: revs;
       real(c_double), value :: mu
       type(orbit_hohmann_result), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_phasing
-    function c_phasing_f32(r, phase, revs, mu, out, detail) &
-      bind(C, name="rm_orbit_phasing_f32") result(code)
+    function c_phasing_f32(r, phase, revs, mu, out, detail) bind(C, name="rm_orbit_phasing_f32") result(code)
       import; real(c_float), value :: r; real(c_float), value :: phase; integer(c_int32_t), value :: revs;
       real(c_float), value :: mu
       type(orbit_hohmann_result_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_phasing_f32
-    function c_flight_path_angle(e, nu, out, detail) &
-      bind(C, name="rm_orbit_flight_path_angle") result(code)
+    function c_flight_path_angle(e, nu, out, detail) bind(C, name="rm_orbit_flight_path_angle") result(code)
       import; real(c_double), value :: e; real(c_double), value :: nu; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_flight_path_angle
-    function c_flight_path_angle_f32(e, nu, out, detail) &
-      bind(C, name="rm_orbit_flight_path_angle_f32") result(code)
+    function c_flight_path_angle_f32(e, nu, out, detail) bind(C, name="rm_orbit_flight_path_angle_f32") result(code)
       import; real(c_float), value :: e; real(c_float), value :: nu; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_flight_path_angle_f32
-    function c_radius_at_true(p, e, nu, out, detail) &
-      bind(C, name="rm_orbit_radius_at_true") result(code)
+    function c_radius_at_true(p, e, nu, out, detail) bind(C, name="rm_orbit_radius_at_true") result(code)
       import; real(c_double), value :: p; real(c_double), value :: e; real(c_double), value :: nu;
       real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_radius_at_true
-    function c_radius_at_true_f32(p, e, nu, out, detail) &
-      bind(C, name="rm_orbit_radius_at_true_f32") result(code)
+    function c_radius_at_true_f32(p, e, nu, out, detail) bind(C, name="rm_orbit_radius_at_true_f32") result(code)
       import; real(c_float), value :: p; real(c_float), value :: e; real(c_float), value :: nu; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_radius_at_true_f32
-    function c_speed_at_true(p, e, nu, mu, out, detail) &
-      bind(C, name="rm_orbit_speed_at_true") result(code)
+    function c_speed_at_true(p, e, nu, mu, out, detail) bind(C, name="rm_orbit_speed_at_true") result(code)
       import; real(c_double), value :: p; real(c_double), value :: e; real(c_double), value :: nu; real(c_double), value :: mu
       real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_speed_at_true
-    function c_speed_at_true_f32(p, e, nu, mu, out, detail) &
-      bind(C, name="rm_orbit_speed_at_true_f32") result(code)
+    function c_speed_at_true_f32(p, e, nu, mu, out, detail) bind(C, name="rm_orbit_speed_at_true_f32") result(code)
       import; real(c_float), value :: p; real(c_float), value :: e; real(c_float), value :: nu; real(c_float), value :: mu
       real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_speed_at_true_f32
-    function c_true_at_radius(p, e, r, out, detail) &
-      bind(C, name="rm_orbit_true_at_radius") result(code)
+    function c_true_at_radius(p, e, r, out, detail) bind(C, name="rm_orbit_true_at_radius") result(code)
       import; real(c_double), value :: p; real(c_double), value :: e; real(c_double), value :: r; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_true_at_radius
-    function c_true_at_radius_f32(p, e, r, out, detail) &
-      bind(C, name="rm_orbit_true_at_radius_f32") result(code)
+    function c_true_at_radius_f32(p, e, r, out, detail) bind(C, name="rm_orbit_true_at_radius_f32") result(code)
       import; real(c_float), value :: p; real(c_float), value :: e; real(c_float), value :: r; real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_true_at_radius_f32
@@ -588,86 +521,70 @@ module ricemath_orbit
       real(c_float), value :: j2; real(c_float), value :: r_eq; type(orbit_classical_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_propagate_j2_secular_f32
-    function c_add(a, b, out, detail) &
-      bind(C, name="rm_orbit_add") result(code)
+    function c_add(a, b, out, detail) bind(C, name="rm_orbit_add") result(code)
       import; real(c_double), intent(in) :: a(3); real(c_double), intent(in) :: b(3); type(orbit_vector), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_add
-    function c_add_f32(a, b, out, detail) &
-      bind(C, name="rm_orbit_add_f32") result(code)
+    function c_add_f32(a, b, out, detail) bind(C, name="rm_orbit_add_f32") result(code)
       import; real(c_float), intent(in) :: a(3); real(c_float), intent(in) :: b(3); type(orbit_vector_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_add_f32
-    function c_sub(a, b, out, detail) &
-      bind(C, name="rm_orbit_sub") result(code)
+    function c_sub(a, b, out, detail) bind(C, name="rm_orbit_sub") result(code)
       import; real(c_double), intent(in) :: a(3); real(c_double), intent(in) :: b(3); type(orbit_vector), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_sub
-    function c_sub_f32(a, b, out, detail) &
-      bind(C, name="rm_orbit_sub_f32") result(code)
+    function c_sub_f32(a, b, out, detail) bind(C, name="rm_orbit_sub_f32") result(code)
       import; real(c_float), intent(in) :: a(3); real(c_float), intent(in) :: b(3); type(orbit_vector_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_sub_f32
-    function c_scale(s, a, out, detail) &
-      bind(C, name="rm_orbit_scale") result(code)
+    function c_scale(s, a, out, detail) bind(C, name="rm_orbit_scale") result(code)
       import; real(c_double), value :: s; real(c_double), intent(in) :: a(3); type(orbit_vector), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_scale
-    function c_scale_f32(s, a, out, detail) &
-      bind(C, name="rm_orbit_scale_f32") result(code)
+    function c_scale_f32(s, a, out, detail) bind(C, name="rm_orbit_scale_f32") result(code)
       import; real(c_float), value :: s; real(c_float), intent(in) :: a(3); type(orbit_vector_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_scale_f32
-    function c_dot(a, b, out, detail) &
-      bind(C, name="rm_orbit_dot") result(code)
+    function c_dot(a, b, out, detail) bind(C, name="rm_orbit_dot") result(code)
       import; real(c_double), intent(in) :: a(3); real(c_double), intent(in) :: b(3); real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_dot
-    function c_dot_f32(a, b, out, detail) &
-      bind(C, name="rm_orbit_dot_f32") result(code)
+    function c_dot_f32(a, b, out, detail) bind(C, name="rm_orbit_dot_f32") result(code)
       import; real(c_float), intent(in) :: a(3); real(c_float), intent(in) :: b(3); real(c_float), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_dot_f32
-    function c_cross(a, b, out, detail) &
-      bind(C, name="rm_orbit_cross") result(code)
+    function c_cross(a, b, out, detail) bind(C, name="rm_orbit_cross") result(code)
       import; real(c_double), intent(in) :: a(3); real(c_double), intent(in) :: b(3); type(orbit_vector), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_cross
-    function c_cross_f32(a, b, out, detail) &
-      bind(C, name="rm_orbit_cross_f32") result(code)
+    function c_cross_f32(a, b, out, detail) bind(C, name="rm_orbit_cross_f32") result(code)
       import; real(c_float), intent(in) :: a(3); real(c_float), intent(in) :: b(3); type(orbit_vector_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_cross_f32
-    function c_norm(a, out, detail) &
-      bind(C, name="rm_orbit_norm") result(code)
+    function c_norm(a, out, detail) bind(C, name="rm_orbit_norm") result(code)
       import; real(c_double), intent(in) :: a(3); real(c_double), intent(out) :: out;
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_norm
-    function c_norm_f32(a, out, detail) &
-      bind(C, name="rm_orbit_norm_f32") result(code)
+    function c_norm_f32(a, out, detail) bind(C, name="rm_orbit_norm_f32") result(code)
       import; real(c_float), intent(in) :: a(3); real(c_float), intent(out) :: out;
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_norm_f32
-    function c_classical_to_delaunay(elements, mu, out, detail) &
-      bind(C, name="rm_orbit_classical_to_delaunay") result(code)
+    function c_classical_to_delaunay(elements, mu, out, detail) bind(C, name="rm_orbit_classical_to_delaunay") result(code)
       import; type(orbit_classical), intent(in) :: elements; real(c_double), value :: mu; type(orbit_delaunay), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_classical_to_delaunay
-    function c_classical_to_delaunay_f32(elements, mu, out, detail) &
-      bind(C, name="rm_orbit_classical_to_delaunay_f32") result(code)
+    function c_classical_to_delaunay_f32(elements, mu, out, detail) bind(C, name="rm_orbit_classical_to_delaunay_f32") result(code)
       import; type(orbit_classical_f32), intent(in) :: elements; real(c_float), value :: mu
       type(orbit_delaunay_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail;
       integer(c_int32_t) :: code
     end function c_classical_to_delaunay_f32
-    function c_delaunay_to_classical(d, mu, out, detail) &
-      bind(C, name="rm_orbit_delaunay_to_classical") result(code)
+    function c_delaunay_to_classical(d, mu, out, detail) bind(C, name="rm_orbit_delaunay_to_classical") result(code)
       import; type(orbit_delaunay), intent(in) :: d; real(c_double), value :: mu; type(orbit_classical), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_delaunay_to_classical
-    function c_delaunay_to_classical_f32(d, mu, out, detail) &
-      bind(C, name="rm_orbit_delaunay_to_classical_f32") result(code)
+    function c_delaunay_to_classical_f32(d, mu, out, detail) bind(C, name="rm_orbit_delaunay_to_classical_f32") result(code)
       import; type(orbit_delaunay_f32), intent(in) :: d; real(c_float), value :: mu; type(orbit_classical_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_delaunay_to_classical_f32
@@ -685,14 +602,12 @@ module ricemath_orbit
       integer(c_int32_t), value :: right_branch; type(orbit_lambert_result_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_lambert_multi_f32
-    function c_lambert_izzo(r1, r2, tof, mu, direction, out, detail) &
-      bind(C, name="rm_orbit_lambert_izzo") result(code)
+    function c_lambert_izzo(r1, r2, tof, mu, direction, out, detail) bind(C, name="rm_orbit_lambert_izzo") result(code)
       import; real(c_double), intent(in) :: r1(3); real(c_double), intent(in) :: r2(3); real(c_double), value :: tof
       real(c_double), value :: mu; integer(c_int32_t), value :: direction; type(orbit_lambert_result), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_lambert_izzo
-    function c_lambert_izzo_f32(r1, r2, tof, mu, direction, out, detail) &
-      bind(C, name="rm_orbit_lambert_izzo_f32") result(code)
+    function c_lambert_izzo_f32(r1, r2, tof, mu, direction, out, detail) bind(C, name="rm_orbit_lambert_izzo_f32") result(code)
       import; real(c_float), intent(in) :: r1(3); real(c_float), intent(in) :: r2(3); real(c_float), value :: tof
       real(c_float), value :: mu; integer(c_int32_t), value :: direction; type(orbit_lambert_result_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
@@ -705,15 +620,13 @@ module ricemath_orbit
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_lambert_izzo_multi
     function c_lambert_izzo_multi_f32(r1, r2, tof, mu, direction, revs, right_branch, out, &
-      & detail) &
-      bind(C, name="rm_orbit_lambert_izzo_multi_f32") result(code)
+      & detail) bind(C, name="rm_orbit_lambert_izzo_multi_f32") result(code)
       import; real(c_float), intent(in) :: r1(3); real(c_float), intent(in) :: r2(3); real(c_float), value :: tof
       real(c_float), value :: mu; integer(c_int32_t), value :: direction; integer(c_int32_t), value :: revs
       integer(c_int32_t), value :: right_branch; type(orbit_lambert_result_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_lambert_izzo_multi_f32
-    function c_lambert_min_energy(r1, r2, mu, direction, out, detail) &
-      bind(C, name="rm_orbit_lambert_min_energy") result(code)
+    function c_lambert_min_energy(r1, r2, mu, direction, out, detail) bind(C, name="rm_orbit_lambert_min_energy") result(code)
       import; real(c_double), intent(in) :: r1(3); real(c_double), intent(in) :: r2(3); real(c_double), value :: mu
       integer(c_int32_t), value :: direction; type(orbit_pair), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
@@ -737,24 +650,20 @@ module ricemath_orbit
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_lambert_parabolic_time_f32
-    function c_tle_checksum(line, len, out, detail) &
-      bind(C, name="rm_orbit_tle_checksum") result(code)
+    function c_tle_checksum(line, len, out, detail) bind(C, name="rm_orbit_tle_checksum") result(code)
       import; character(kind=c_char), intent(in) :: line(*); integer(c_int64_t), value :: len; integer(c_int8_t), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_tle_checksum
-    function c_parse_tle(line1, len1, line2, len2, out, detail) &
-      bind(C, name="rm_orbit_parse_tle") result(code)
+    function c_parse_tle(line1, len1, line2, len2, out, detail) bind(C, name="rm_orbit_parse_tle") result(code)
       import; character(kind=c_char), intent(in) :: line1(*); integer(c_int64_t), value :: len1
       character(kind=c_char), intent(in) :: line2(*); integer(c_int64_t), value :: len2; type(orbit_tle), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_parse_tle
-    function c_sgp4_init(tle, gravity, out, detail) &
-      bind(C, name="rm_orbit_sgp4_init") result(code)
+    function c_sgp4_init(tle, gravity, out, detail) bind(C, name="rm_orbit_sgp4_init") result(code)
       import; type(orbit_tle), intent(in) :: tle; integer(c_int32_t), value :: gravity; type(orbit_sgp4), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_sgp4_init
-    function c_sgp4_propagate(model, minutes, out, detail) &
-      bind(C, name="rm_orbit_sgp4_propagate") result(code)
+    function c_sgp4_propagate(model, minutes, out, detail) bind(C, name="rm_orbit_sgp4_propagate") result(code)
       import; type(orbit_sgp4), intent(in) :: model; real(c_double), value :: minutes; type(orbit_state), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_sgp4_propagate
