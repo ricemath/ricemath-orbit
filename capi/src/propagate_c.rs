@@ -114,7 +114,9 @@ pub(crate) unsafe fn run<T: Float, const N: usize, const M: usize>(
         // SAFETY: the caller guarantees N readable elements; null was checked.
         load(&mut v, unsafe { core::slice::from_raw_parts(p.value, N) });
         // SAFETY: the caller guarantees N readable elements; null was checked.
-        load(&mut sd, unsafe { core::slice::from_raw_parts(p.std_dev, N) });
+        load(&mut sd, unsafe {
+            core::slice::from_raw_parts(p.std_dev, N)
+        });
         let has_corr = !p.corr.is_null();
         if has_corr {
             // SAFETY: the caller guarantees N*N readable elements when `corr` is not null.
@@ -123,8 +125,8 @@ pub(crate) unsafe fn run<T: Float, const N: usize, const M: usize>(
                 load(row, chunk);
             }
         }
-        let rows = guarded(|| call(v, sd, has_corr.then_some(&m)))?
-            .map_err(|e| fault_of_u(&e, plain))?;
+        let rows =
+            guarded(|| call(v, sd, has_corr.then_some(&m)))?.map_err(|e| fault_of_u(&e, plain))?;
         if rows.iter().all(Result::is_err) {
             let reason = rows
                 .iter()
@@ -146,7 +148,12 @@ pub(crate) unsafe fn run<T: Float, const N: usize, const M: usize>(
         let mut grad = [[T::NAN; N]; M];
         for (k, f) in rows.iter().enumerate() {
             let (val, dev, g, note) = match f {
-                Ok(q) => (q.output.value, q.output.std_dev, q.gradient, note_of(q, names)),
+                Ok(q) => (
+                    q.output.value,
+                    q.output.std_dev,
+                    q.gradient,
+                    note_of(q, names),
+                ),
                 Err(_) => (T::NAN, T::NAN, [T::NAN; N], 2),
             };
             if let (Some(a), Some(b), Some(c), Some(d)) =
@@ -208,9 +215,7 @@ fn classical_n<T: Float, const N: usize>(
     r.map(|p| [p.p, p.e, p.i, p.raan, p.argp, p.nu])
 }
 
-fn rates6<T: Float>(
-    r: Result<j2::J2RatesPropagated<T>, UncertainError>,
-) -> Rows<T, 6, 3> {
+fn rates6<T: Float>(r: Result<j2::J2RatesPropagated<T>, UncertainError>) -> Rows<T, 6, 3> {
     r.map(|p| [Ok(p.raan_dot), Ok(p.argp_dot), Ok(p.mean_anomaly_dot)])
 }
 
@@ -237,7 +242,17 @@ macro_rules! export {
             out_grad: *mut $t,
             detail: *mut RmOrbitErrorDetail,
         ) -> i32 {
-            let p = Ptrs { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail, shift: 0 };
+            let p = Ptrs {
+                value,
+                std_dev,
+                corr,
+                out_value,
+                out_std_dev,
+                out_note,
+                out_grad,
+                detail,
+                shift: 0,
+            };
             let names: [&str; $n] = $names;
             // SAFETY: the contract of this export is the contract of `run`.
             unsafe { run::<$t, $n, $m>(&p, &names, &names, |v, s, c| $adapt($f(v, s, c))) }
@@ -251,12 +266,15 @@ macro_rules! both {
     };
 }
 
-use ricemath_orbit::{anomaly as an, classical as cl, equinoctial as eq, j2, kepler as ke, maneuver as ma, propagate as pr, stumpff as st};
+use ricemath_orbit::{
+    anomaly as an, classical as cl, equinoctial as eq, j2, kepler as ke, maneuver as ma,
+    propagate as pr, stumpff as st,
+};
 
 #[rustfmt::skip]
 /// The `_propagate` exports of the in-scope functions.
 pub mod exports {
-    use super::*;
+    use super::{Ptrs, RmOrbitErrorDetail, bielliptic4, classical_n, cl, an, delaunay7, eq, hohmann_n, j2, ke, ma, one, pr, rates6, run, st, state7};
     both!("Propagate `true_from_eccentric`.", rm_orbit_true_from_eccentric_propagate, rm_orbit_true_from_eccentric_propagate_f32, 2, 1, ["eccentric_anomaly", "e"], one, an::true_from_eccentric_propagate);
     both!("Propagate `eccentric_from_true`.", rm_orbit_eccentric_from_true_propagate, rm_orbit_eccentric_from_true_propagate_f32, 2, 1, ["true_anomaly", "e"], one, an::eccentric_from_true_propagate);
     both!("Propagate `mean_from_eccentric`.", rm_orbit_mean_from_eccentric_propagate, rm_orbit_mean_from_eccentric_propagate_f32, 2, 1, ["eccentric_anomaly", "e"], one, an::mean_from_eccentric_propagate);
@@ -276,31 +294,31 @@ pub mod exports {
     both!("Propagate `radius_at_true`.", rm_orbit_radius_at_true_propagate, rm_orbit_radius_at_true_propagate_f32, 3, 1, ["p", "e", "nu"], one, cl::radius_at_true_propagate);
     both!("Propagate `speed_at_true`.", rm_orbit_speed_at_true_propagate, rm_orbit_speed_at_true_propagate_f32, 4, 1, ["p", "e", "nu", "mu"], one, cl::speed_at_true_propagate);
     both!("Propagate `true_at_radius`.", rm_orbit_true_at_radius_propagate, rm_orbit_true_at_radius_propagate_f32, 3, 1, ["p", "e", "r"], one, cl::true_at_radius_propagate);
-    both!("Propagate `classical_to_state`; outputs r[3], v[3].", rm_orbit_classical_to_state_propagate, rm_orbit_classical_to_state_propagate_f32, 7, 6, ["p", "e", "i", "raan", "argp", "nu", "mu"], state7, cl::classical_to_state_propagate);
-    both!("Propagate `equinoctial_to_state`; outputs r[3], v[3].", rm_orbit_equinoctial_to_state_propagate, rm_orbit_equinoctial_to_state_propagate_f32, 7, 6, ["p", "f", "g", "h", "k", "l", "mu"], state7, eq::equinoctial_to_state_propagate);
-    both!("Propagate `classical_to_delaunay`; outputs big_l, big_g, big_h, l, g, h.", rm_orbit_classical_to_delaunay_propagate, rm_orbit_classical_to_delaunay_propagate_f32, 7, 6, ["p", "e", "i", "raan", "argp", "nu", "mu"], delaunay7, cl::classical_to_delaunay_propagate);
-    both!("Propagate `delaunay_to_classical`; outputs p, e, i, raan, argp, nu.", rm_orbit_delaunay_to_classical_propagate, rm_orbit_delaunay_to_classical_propagate_f32, 7, 6, ["big_l", "big_g", "big_h", "l", "g", "h", "mu"], classical_n, cl::delaunay_to_classical_propagate);
+    both!("Propagate `classical_to_state`; outputs `r[3]`, `v[3]`.", rm_orbit_classical_to_state_propagate, rm_orbit_classical_to_state_propagate_f32, 7, 6, ["p", "e", "i", "raan", "argp", "nu", "mu"], state7, cl::classical_to_state_propagate);
+    both!("Propagate `equinoctial_to_state`; outputs `r[3]`, `v[3]`.", rm_orbit_equinoctial_to_state_propagate, rm_orbit_equinoctial_to_state_propagate_f32, 7, 6, ["p", "f", "g", "h", "k", "l", "mu"], state7, eq::equinoctial_to_state_propagate);
+    both!("Propagate `classical_to_delaunay`; outputs `big_l`, `big_g`, `big_h`, `l`, `g`, `h`.", rm_orbit_classical_to_delaunay_propagate, rm_orbit_classical_to_delaunay_propagate_f32, 7, 6, ["p", "e", "i", "raan", "argp", "nu", "mu"], delaunay7, cl::classical_to_delaunay_propagate);
+    both!("Propagate `delaunay_to_classical`; outputs `p`, `e`, `i`, `raan`, `argp`, `nu`.", rm_orbit_delaunay_to_classical_propagate, rm_orbit_delaunay_to_classical_propagate_f32, 7, 6, ["big_l", "big_g", "big_h", "l", "g", "h", "mu"], classical_n, cl::delaunay_to_classical_propagate);
     both!("Propagate `mean_longitude_from_true`.", rm_orbit_mean_longitude_from_true_propagate, rm_orbit_mean_longitude_from_true_propagate_f32, 3, 1, ["f", "g", "true_longitude"], one, eq::mean_longitude_from_true_propagate);
     both!("Propagate `eccentric_longitude_from_mean`.", rm_orbit_eccentric_longitude_from_mean_propagate, rm_orbit_eccentric_longitude_from_mean_propagate_f32, 3, 1, ["f", "g", "mean_longitude"], one, eq::eccentric_longitude_from_mean_propagate);
     both!("Propagate `true_longitude_from_mean`.", rm_orbit_true_longitude_from_mean_propagate, rm_orbit_true_longitude_from_mean_propagate_f32, 3, 1, ["f", "g", "mean_longitude"], one, eq::true_longitude_from_mean_propagate);
-    both!("Propagate `j2_rates`; outputs raan_dot, argp_dot, mean_anomaly_dot.", rm_orbit_j2_rates_propagate, rm_orbit_j2_rates_propagate_f32, 6, 3, ["a", "e", "i", "mu", "j2", "r_eq"], rates6, j2::j2_rates_propagate);
+    both!("Propagate `j2_rates`; outputs `raan_dot`, `argp_dot`, `mean_anomaly_dot`.", rm_orbit_j2_rates_propagate, rm_orbit_j2_rates_propagate_f32, 6, 3, ["a", "e", "i", "mu", "j2", "r_eq"], rates6, j2::j2_rates_propagate);
     both!("Propagate `nodal_period`.", rm_orbit_nodal_period_propagate, rm_orbit_nodal_period_propagate_f32, 6, 1, ["a", "e", "i", "mu", "j2", "r_eq"], one, j2::nodal_period_propagate);
     both!("Propagate `apsidal_period`.", rm_orbit_apsidal_period_propagate, rm_orbit_apsidal_period_propagate_f32, 6, 1, ["a", "e", "i", "mu", "j2", "r_eq"], one, j2::apsidal_period_propagate);
     both!("Propagate `sun_synchronous_inclination`.", rm_orbit_sun_synchronous_inclination_propagate, rm_orbit_sun_synchronous_inclination_propagate_f32, 6, 1, ["a", "e", "raan_dot", "mu", "j2", "r_eq"], one, j2::sun_synchronous_inclination_propagate);
     both!("Propagate `sun_synchronous_semi_major_axis`.", rm_orbit_sun_synchronous_semi_major_axis_propagate, rm_orbit_sun_synchronous_semi_major_axis_propagate_f32, 6, 1, ["e", "i", "raan_dot", "mu", "j2", "r_eq"], one, j2::sun_synchronous_semi_major_axis_propagate);
-    both!("Propagate `hohmann`; outputs dv1, dv2, tof.", rm_orbit_hohmann_propagate, rm_orbit_hohmann_propagate_f32, 3, 3, ["r1", "r2", "mu"], hohmann_n, ma::hohmann_propagate);
-    both!("Propagate `bielliptic`; outputs dv1, dv2, dv3, tof.", rm_orbit_bielliptic_propagate, rm_orbit_bielliptic_propagate_f32, 4, 4, ["r1", "rb", "r2", "mu"], bielliptic4, ma::bielliptic_propagate);
+    both!("Propagate `hohmann`; outputs `dv1`, `dv2`, `tof`.", rm_orbit_hohmann_propagate, rm_orbit_hohmann_propagate_f32, 3, 3, ["r1", "r2", "mu"], hohmann_n, ma::hohmann_propagate);
+    both!("Propagate `bielliptic`; outputs `dv1`, `dv2`, `dv3`, `tof`.", rm_orbit_bielliptic_propagate, rm_orbit_bielliptic_propagate_f32, 4, 4, ["r1", "rb", "r2", "mu"], bielliptic4, ma::bielliptic_propagate);
     both!("Propagate `plane_change`.", rm_orbit_plane_change_propagate, rm_orbit_plane_change_propagate_f32, 2, 1, ["v", "angle"], one, ma::plane_change_propagate);
     both!("Propagate `combined_plane_change`.", rm_orbit_combined_plane_change_propagate, rm_orbit_combined_plane_change_propagate_f32, 3, 1, ["v1", "v2", "angle"], one, ma::combined_plane_change_propagate);
     both!("Propagate `departure_delta_v`.", rm_orbit_departure_delta_v_propagate, rm_orbit_departure_delta_v_propagate_f32, 3, 1, ["r", "v_inf", "mu"], one, ma::departure_delta_v_propagate);
     both!("Propagate `rendezvous_phase_angle`.", rm_orbit_rendezvous_phase_angle_propagate, rm_orbit_rendezvous_phase_angle_propagate_f32, 3, 1, ["r1", "r2", "mu"], one, ma::rendezvous_phase_angle_propagate);
     both!("Propagate `universal_anomaly`.", rm_orbit_universal_anomaly_propagate, rm_orbit_universal_anomaly_propagate_f32, 5, 1, ["r0", "rv0", "alpha", "dt", "mu"], one, pr::universal_anomaly_propagate);
-    both!("Propagate `propagate_j2_secular`; outputs p, e, i, raan, argp, nu.", rm_orbit_propagate_j2_secular_propagate, rm_orbit_propagate_j2_secular_propagate_f32, 10, 6, ["p", "e", "i", "raan", "argp", "nu", "dt", "mu", "j2", "r_eq"], classical_n, pr::propagate_j2_secular_propagate);
+    both!("Propagate `propagate_j2_secular`; outputs `p`, `e`, `i`, `raan`, `argp`, `nu`.", rm_orbit_propagate_j2_secular_propagate, rm_orbit_propagate_j2_secular_propagate_f32, 10, 6, ["p", "e", "i", "raan", "argp", "nu", "dt", "mu", "j2", "r_eq"], classical_n, pr::propagate_j2_secular_propagate);
 }
 
 macro_rules! phasing_export {
     ($name:ident, $t:ty) => {
-        /// Propagate `phasing`; inputs `r, phase, mu` in `value`; `revs` is exact. Outputs dv1, dv2, tof.
+        /// Propagate `phasing`; inputs `r, phase, mu` in `value`; `revs` is exact. Outputs `dv1`, `dv2`, `tof`.
         ///
         /// # Safety
         /// As the other `_propagate` exports; `value` and `std_dev` hold 3 elements.
@@ -317,12 +335,25 @@ macro_rules! phasing_export {
             out_grad: *mut $t,
             detail: *mut RmOrbitErrorDetail,
         ) -> i32 {
-            let p = Ptrs { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail, shift: 1 };
+            let p = Ptrs {
+                value,
+                std_dev,
+                corr,
+                out_value,
+                out_std_dev,
+                out_note,
+                out_grad,
+                detail,
+                shift: 1,
+            };
             // SAFETY: the contract of this export is the contract of `run`.
             unsafe {
-                run::<$t, 3, 3>(&p, &["r", "phase", "revs", "mu"], &["r", "phase", "mu"], |v, s, c| {
-                    hohmann_n(ma::phasing_propagate(v, revs, s, c))
-                })
+                run::<$t, 3, 3>(
+                    &p,
+                    &["r", "phase", "revs", "mu"],
+                    &["r", "phase", "mu"],
+                    |v, s, c| hohmann_n(ma::phasing_propagate(v, revs, s, c)),
+                )
             }
         }
     };

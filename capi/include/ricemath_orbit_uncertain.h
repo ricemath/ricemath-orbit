@@ -99,16 +99,16 @@ int32_t rm_orbit_speed_at_true_propagate_f32(const float *value, const float *st
 /* Propagate `true_at_radius`. N=3 inputs, 1 outputs. */
 int32_t rm_orbit_true_at_radius_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_true_at_radius_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
-/* Propagate `classical_to_state`; outputs r[3], v[3]. N=7 inputs, 6 outputs. */
+/* Propagate `classical_to_state`; outputs `r[3]`, `v[3]`. N=7 inputs, 6 outputs. */
 int32_t rm_orbit_classical_to_state_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_classical_to_state_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
-/* Propagate `equinoctial_to_state`; outputs r[3], v[3]. N=7 inputs, 6 outputs. */
+/* Propagate `equinoctial_to_state`; outputs `r[3]`, `v[3]`. N=7 inputs, 6 outputs. */
 int32_t rm_orbit_equinoctial_to_state_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_equinoctial_to_state_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
-/* Propagate `classical_to_delaunay`; outputs big_l, big_g, big_h, l, g, h. N=7 inputs, 6 outputs. */
+/* Propagate `classical_to_delaunay`; outputs `big_l`, `big_g`, `big_h`, `l`, `g`, `h`. N=7 inputs, 6 outputs. */
 int32_t rm_orbit_classical_to_delaunay_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_classical_to_delaunay_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
-/* Propagate `delaunay_to_classical`; outputs p, e, i, raan, argp, nu. N=7 inputs, 6 outputs. */
+/* Propagate `delaunay_to_classical`; outputs `p`, `e`, `i`, `raan`, `argp`, `nu`. N=7 inputs, 6 outputs. */
 int32_t rm_orbit_delaunay_to_classical_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_delaunay_to_classical_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
 /* Propagate `mean_longitude_from_true`. N=3 inputs, 1 outputs. */
@@ -120,7 +120,7 @@ int32_t rm_orbit_eccentric_longitude_from_mean_propagate_f32(const float *value,
 /* Propagate `true_longitude_from_mean`. N=3 inputs, 1 outputs. */
 int32_t rm_orbit_true_longitude_from_mean_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_true_longitude_from_mean_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
-/* Propagate `j2_rates`; outputs raan_dot, argp_dot, mean_anomaly_dot. N=6 inputs, 3 outputs. */
+/* Propagate `j2_rates`; outputs `raan_dot`, `argp_dot`, `mean_anomaly_dot`. N=6 inputs, 3 outputs. */
 int32_t rm_orbit_j2_rates_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_j2_rates_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
 /* Propagate `nodal_period`. N=6 inputs, 1 outputs. */
@@ -135,10 +135,10 @@ int32_t rm_orbit_sun_synchronous_inclination_propagate_f32(const float *value, c
 /* Propagate `sun_synchronous_semi_major_axis`. N=6 inputs, 1 outputs. */
 int32_t rm_orbit_sun_synchronous_semi_major_axis_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_sun_synchronous_semi_major_axis_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
-/* Propagate `hohmann`; outputs dv1, dv2, tof. N=3 inputs, 3 outputs. */
+/* Propagate `hohmann`; outputs `dv1`, `dv2`, `tof`. N=3 inputs, 3 outputs. */
 int32_t rm_orbit_hohmann_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_hohmann_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
-/* Propagate `bielliptic`; outputs dv1, dv2, dv3, tof. N=4 inputs, 4 outputs. */
+/* Propagate `bielliptic`; outputs `dv1`, `dv2`, `dv3`, `tof`. N=4 inputs, 4 outputs. */
 int32_t rm_orbit_bielliptic_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_bielliptic_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
 /* Propagate `plane_change`. N=2 inputs, 1 outputs. */
@@ -156,7 +156,7 @@ int32_t rm_orbit_rendezvous_phase_angle_propagate_f32(const float *value, const 
 /* Propagate `universal_anomaly`. N=5 inputs, 1 outputs. */
 int32_t rm_orbit_universal_anomaly_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_universal_anomaly_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
-/* Propagate `propagate_j2_secular`; outputs p, e, i, raan, argp, nu. N=10 inputs, 6 outputs. */
+/* Propagate `propagate_j2_secular`; outputs `p`, `e`, `i`, `raan`, `argp`, `nu`. N=10 inputs, 6 outputs. */
 int32_t rm_orbit_propagate_j2_secular_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_propagate_j2_secular_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
 /* Propagate phasing: value is r, phase, mu; revs is exact. N=3 inputs, 3 outputs. */
