@@ -34,8 +34,6 @@ func p1(f func([]float64, []float64, [][]float64) (P, error)) func(v, s []float6
 	return func(v, s []float64) (U, error) { r, err := f(v, s, nil); return r.Output, err }
 }
 
-func u1(f func([]M) (U, error)) func(m []M) (U, error) { return f }
-
 func main() {
 	z := []float64{0, 0, 0, 0, 0, 0}
 	j2v := []float64{1.3, 0.1, 0.5, 1.0, 0.001, 0.7}
