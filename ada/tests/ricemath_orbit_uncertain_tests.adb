@@ -167,8 +167,10 @@ package body Ricemath_Orbit_Uncertain_Tests is
       Inf : constant Long_Float := Ops.Infinity;
       R   : U64.Propagated;
       W   : U64.Propagated;
+      Bads : constant array (1 .. 3) of Long_Float :=
+        [-1.0, Inf, Ops.NaN];
    begin
-      for Bad of [-1.0, Inf, Ops.NaN] loop
+      for Bad of Bads loop
          R := M64.True_From_Eccentric ((0.5, Bad), (0.3, 0.0));
          Assert (not R.Ok and then R.Err.Kind = Invalid_Input
                  and then Image (R.Err.Name) = "std_dev", "std_dev named");
