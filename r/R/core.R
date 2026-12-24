@@ -206,6 +206,10 @@
   if (linked) as.numeric(corr) else NULL
 }
 
+.rmo_native_propagate <- function(name, single, nominals, sds, corr, revs) {
+  .Call(C_rmo_propagate, name, single, nominals, sds, corr, revs)
+}
+
 .rmo_condition <- function(text, classes) {
   structure(class = c(classes, "condition"), list(message = text, call = NULL))
 }
@@ -224,7 +228,7 @@
                  numeric(2L))
   nominals <- read[1L, ]
   sds <- read[2L, ]
-  reply <- .Call(C_rmo_propagate, name, single, nominals, sds, .rmo_corr(items, sds), flat$revs)
+  reply <- .rmo_native_propagate(name, single, nominals, sds, .rmo_corr(items, sds), flat$revs)
   if (reply$status != 0L) {
     .rmo_raise(full, reply)
   }
