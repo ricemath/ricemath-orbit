@@ -25,6 +25,22 @@ return status;
 }
 static const ChannelSpec in_true_from_eccentric[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_true_from_eccentric[] = {{0, "", 1}};
+static const char *const mlab_true_from_eccentric[] = {"eccentric_anomaly", "e"};
+static int32_t mcall_true_from_eccentric(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_true_from_eccentric_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_true_from_eccentric_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_true_from_eccentric_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_eccentric_from_true(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -51,6 +67,22 @@ return status;
 }
 static const ChannelSpec in_eccentric_from_true[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_eccentric_from_true[] = {{0, "", 1}};
+static const char *const mlab_eccentric_from_true[] = {"true_anomaly", "e"};
+static int32_t mcall_eccentric_from_true(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_eccentric_from_true_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_eccentric_from_true_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_eccentric_from_true_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_mean_from_eccentric(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -77,6 +109,22 @@ return status;
 }
 static const ChannelSpec in_mean_from_eccentric[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_mean_from_eccentric[] = {{0, "", 1}};
+static const char *const mlab_mean_from_eccentric[] = {"eccentric_anomaly", "e"};
+static int32_t mcall_mean_from_eccentric(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_mean_from_eccentric_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_mean_from_eccentric_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_mean_from_eccentric_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_true_from_hyperbolic(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -103,6 +151,22 @@ return status;
 }
 static const ChannelSpec in_true_from_hyperbolic[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_true_from_hyperbolic[] = {{0, "", 1}};
+static const char *const mlab_true_from_hyperbolic[] = {"hyperbolic_anomaly", "e"};
+static int32_t mcall_true_from_hyperbolic(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_true_from_hyperbolic_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_true_from_hyperbolic_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_true_from_hyperbolic_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_hyperbolic_from_true(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -129,6 +193,22 @@ return status;
 }
 static const ChannelSpec in_hyperbolic_from_true[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_hyperbolic_from_true[] = {{0, "", 1}};
+static const char *const mlab_hyperbolic_from_true[] = {"true_anomaly", "e"};
+static int32_t mcall_hyperbolic_from_true(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_hyperbolic_from_true_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_hyperbolic_from_true_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_hyperbolic_from_true_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_mean_from_hyperbolic(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -155,6 +235,22 @@ return status;
 }
 static const ChannelSpec in_mean_from_hyperbolic[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_mean_from_hyperbolic[] = {{0, "", 1}};
+static const char *const mlab_mean_from_hyperbolic[] = {"hyperbolic_anomaly", "e"};
+static int32_t mcall_mean_from_hyperbolic(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_mean_from_hyperbolic_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_mean_from_hyperbolic_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_mean_from_hyperbolic_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_eccentric_from_mean(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -181,6 +277,22 @@ return status;
 }
 static const ChannelSpec in_eccentric_from_mean[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_eccentric_from_mean[] = {{0, "", 1}};
+static const char *const mlab_eccentric_from_mean[] = {"mean_anomaly", "e"};
+static int32_t mcall_eccentric_from_mean(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_eccentric_from_mean_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_eccentric_from_mean_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_eccentric_from_mean_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_hyperbolic_from_mean(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -207,6 +319,22 @@ return status;
 }
 static const ChannelSpec in_hyperbolic_from_mean[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_hyperbolic_from_mean[] = {{0, "", 1}};
+static const char *const mlab_hyperbolic_from_mean[] = {"mean_anomaly", "e"};
+static int32_t mcall_hyperbolic_from_mean(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_hyperbolic_from_mean_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_hyperbolic_from_mean_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_hyperbolic_from_mean_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_true_from_parabolic_mean(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -229,6 +357,22 @@ return status;
 }
 static const ChannelSpec in_true_from_parabolic_mean[] = {{0, "", 1}};
 static const ChannelSpec out_true_from_parabolic_mean[] = {{0, "", 1}};
+static const char *const mlab_true_from_parabolic_mean[] = {"mean_anomaly"};
+static int32_t mcall_true_from_parabolic_mean(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_true_from_parabolic_mean_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_true_from_parabolic_mean_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 1; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_true_from_parabolic_mean_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_parabolic_mean_from_true(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -251,6 +395,22 @@ return status;
 }
 static const ChannelSpec in_parabolic_mean_from_true[] = {{0, "", 1}};
 static const ChannelSpec out_parabolic_mean_from_true[] = {{0, "", 1}};
+static const char *const mlab_parabolic_mean_from_true[] = {"true_anomaly"};
+static int32_t mcall_parabolic_mean_from_true(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_parabolic_mean_from_true_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_parabolic_mean_from_true_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 1; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_parabolic_mean_from_true_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_true_from_mean(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -277,6 +437,22 @@ return status;
 }
 static const ChannelSpec in_true_from_mean[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_true_from_mean[] = {{0, "", 1}};
+static const char *const mlab_true_from_mean[] = {"mean_anomaly", "e"};
+static int32_t mcall_true_from_mean(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_true_from_mean_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_true_from_mean_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_true_from_mean_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_stumpff_c2(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -299,6 +475,22 @@ return status;
 }
 static const ChannelSpec in_stumpff_c2[] = {{0, "", 1}};
 static const ChannelSpec out_stumpff_c2[] = {{0, "", 1}};
+static const char *const mlab_stumpff_c2[] = {"psi"};
+static int32_t mcall_stumpff_c2(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_stumpff_c2_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_stumpff_c2_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 1; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_stumpff_c2_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_stumpff_c3(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -321,6 +513,22 @@ return status;
 }
 static const ChannelSpec in_stumpff_c3[] = {{0, "", 1}};
 static const ChannelSpec out_stumpff_c3[] = {{0, "", 1}};
+static const char *const mlab_stumpff_c3[] = {"psi"};
+static int32_t mcall_stumpff_c3(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_stumpff_c3_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_stumpff_c3_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 1; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_stumpff_c3_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_classical_to_state(const double *in, double *out, rm_orbit_error_detail *detail) {
 rm_orbit_classical a0;
 a0.p = in[0];
@@ -367,6 +575,22 @@ return status;
 }
 static const ChannelSpec in_classical_to_state[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}, {1, "", 1}};
 static const ChannelSpec out_classical_to_state[] = {{0, "r", 3}, {0, "v", 3}};
+static const char *const mlab_classical_to_state[] = {"elements.p", "elements.e", "elements.i", "elements.raan", "elements.argp", "elements.nu", "mu"};
+static int32_t mcall_classical_to_state(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_classical_to_state_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_classical_to_state_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 7; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_classical_to_state_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_state_to_classical(const double *in, double *out, rm_orbit_error_detail *detail) {
 rm_orbit_state a0;
 a0.r[0] = in[0];
@@ -459,6 +683,22 @@ return status;
 }
 static const ChannelSpec in_equinoctial_to_state[] = {{0, "p", 1}, {0, "f", 1}, {0, "g", 1}, {0, "h", 1}, {0, "k", 1}, {0, "l", 1}, {1, "", 1}};
 static const ChannelSpec out_equinoctial_to_state[] = {{0, "r", 3}, {0, "v", 3}};
+static const char *const mlab_equinoctial_to_state[] = {"elements.p", "elements.f", "elements.g", "elements.h", "elements.k", "elements.l", "mu"};
+static int32_t mcall_equinoctial_to_state(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_equinoctial_to_state_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_equinoctial_to_state_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 7; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_equinoctial_to_state_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_state_to_equinoctial(const double *in, double *out, rm_orbit_error_detail *detail) {
 rm_orbit_state a0;
 a0.r[0] = in[0];
@@ -685,6 +925,22 @@ return status;
 }
 static const ChannelSpec in_j2_rates[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
 static const ChannelSpec out_j2_rates[] = {{0, "raan_dot", 1}, {0, "argp_dot", 1}, {0, "mean_anomaly_dot", 1}};
+static const char *const mlab_j2_rates[] = {"a", "e", "i", "mu", "j2", "r_eq"};
+static int32_t mcall_j2_rates(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_j2_rates_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_j2_rates_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 6; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_j2_rates_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_hohmann(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -719,6 +975,22 @@ return status;
 }
 static const ChannelSpec in_hohmann[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
 static const ChannelSpec out_hohmann[] = {{0, "dv1", 1}, {0, "dv2", 1}, {0, "tof", 1}};
+static const char *const mlab_hohmann[] = {"r1", "r2", "mu"};
+static int32_t mcall_hohmann(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_hohmann_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_hohmann_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_hohmann_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_bielliptic(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -759,6 +1031,22 @@ return status;
 }
 static const ChannelSpec in_bielliptic[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}};
 static const ChannelSpec out_bielliptic[] = {{0, "dv1", 1}, {0, "dv2", 1}, {0, "dv3", 1}, {0, "tof", 1}};
+static const char *const mlab_bielliptic[] = {"r1", "rb", "r2", "mu"};
+static int32_t mcall_bielliptic(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_bielliptic_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_bielliptic_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 4; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_bielliptic_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_plane_change(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -785,6 +1073,22 @@ return status;
 }
 static const ChannelSpec in_plane_change[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_plane_change[] = {{0, "", 1}};
+static const char *const mlab_plane_change[] = {"v", "angle"};
+static int32_t mcall_plane_change(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_plane_change_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_plane_change_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_plane_change_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_combined_plane_change(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -815,6 +1119,22 @@ return status;
 }
 static const ChannelSpec in_combined_plane_change[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
 static const ChannelSpec out_combined_plane_change[] = {{0, "", 1}};
+static const char *const mlab_combined_plane_change[] = {"v1", "v2", "angle"};
+static int32_t mcall_combined_plane_change(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_combined_plane_change_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_combined_plane_change_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_combined_plane_change_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_universal_anomaly(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -853,6 +1173,22 @@ return status;
 }
 static const ChannelSpec in_universal_anomaly[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
 static const ChannelSpec out_universal_anomaly[] = {{0, "", 1}};
+static const char *const mlab_universal_anomaly[] = {"r0", "rv0", "alpha", "dt", "mu"};
+static int32_t mcall_universal_anomaly(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_universal_anomaly_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_universal_anomaly_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 5; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_universal_anomaly_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_sun_synchronous_inclination(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -895,6 +1231,22 @@ return status;
 }
 static const ChannelSpec in_sun_synchronous_inclination[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
 static const ChannelSpec out_sun_synchronous_inclination[] = {{0, "", 1}};
+static const char *const mlab_sun_synchronous_inclination[] = {"a", "e", "raan_dot", "mu", "j2", "r_eq"};
+static int32_t mcall_sun_synchronous_inclination(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_sun_synchronous_inclination_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_sun_synchronous_inclination_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 6; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_sun_synchronous_inclination_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_nodal_period(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -937,6 +1289,22 @@ return status;
 }
 static const ChannelSpec in_nodal_period[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
 static const ChannelSpec out_nodal_period[] = {{0, "", 1}};
+static const char *const mlab_nodal_period[] = {"a", "e", "i", "mu", "j2", "r_eq"};
+static int32_t mcall_nodal_period(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_nodal_period_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_nodal_period_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 6; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_nodal_period_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_apsidal_period(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -979,6 +1347,22 @@ return status;
 }
 static const ChannelSpec in_apsidal_period[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
 static const ChannelSpec out_apsidal_period[] = {{0, "", 1}};
+static const char *const mlab_apsidal_period[] = {"a", "e", "i", "mu", "j2", "r_eq"};
+static int32_t mcall_apsidal_period(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_apsidal_period_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_apsidal_period_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 6; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_apsidal_period_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_sun_synchronous_semi_major_axis(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1021,6 +1405,22 @@ return status;
 }
 static const ChannelSpec in_sun_synchronous_semi_major_axis[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}};
 static const ChannelSpec out_sun_synchronous_semi_major_axis[] = {{0, "", 1}};
+static const char *const mlab_sun_synchronous_semi_major_axis[] = {"e", "i", "raan_dot", "mu", "j2", "r_eq"};
+static int32_t mcall_sun_synchronous_semi_major_axis(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_sun_synchronous_semi_major_axis_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_sun_synchronous_semi_major_axis_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 6; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_sun_synchronous_semi_major_axis_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_time_of_flight(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1059,6 +1459,22 @@ return status;
 }
 static const ChannelSpec in_time_of_flight[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
 static const ChannelSpec out_time_of_flight[] = {{0, "", 1}};
+static const char *const mlab_time_of_flight[] = {"p", "e", "nu1", "nu2", "mu"};
+static int32_t mcall_time_of_flight(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_time_of_flight_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_time_of_flight_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 5; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_time_of_flight_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_true_at_time(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1097,6 +1513,22 @@ return status;
 }
 static const ChannelSpec in_true_at_time[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
 static const ChannelSpec out_true_at_time[] = {{0, "", 1}};
+static const char *const mlab_true_at_time[] = {"p", "e", "nu0", "dt", "mu"};
+static int32_t mcall_true_at_time(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_true_at_time_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_true_at_time_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 5; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_true_at_time_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_departure_delta_v(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1127,6 +1559,22 @@ return status;
 }
 static const ChannelSpec in_departure_delta_v[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
 static const ChannelSpec out_departure_delta_v[] = {{0, "", 1}};
+static const char *const mlab_departure_delta_v[] = {"r", "v_inf", "mu"};
+static int32_t mcall_departure_delta_v(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_departure_delta_v_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_departure_delta_v_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_departure_delta_v_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_rendezvous_phase_angle(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1157,6 +1605,22 @@ return status;
 }
 static const ChannelSpec in_rendezvous_phase_angle[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
 static const ChannelSpec out_rendezvous_phase_angle[] = {{0, "", 1}};
+static const char *const mlab_rendezvous_phase_angle[] = {"r1", "r2", "mu"};
+static int32_t mcall_rendezvous_phase_angle(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_rendezvous_phase_angle_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_rendezvous_phase_angle_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_rendezvous_phase_angle_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_phasing(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1195,6 +1659,22 @@ return status;
 }
 static const ChannelSpec in_phasing[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}};
 static const ChannelSpec out_phasing[] = {{0, "dv1", 1}, {0, "dv2", 1}, {0, "tof", 1}};
+static const char *const mlab_phasing[] = {"r", "phase", "mu"};
+static int32_t mcall_phasing(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_phasing_propagate(v, u, NULL, (uint32_t)revs, ov, ou, note, grad, detail);
+}
+static int32_t mcall_phasing_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_phasing_propagate_f32(fv, fu, NULL, (uint32_t)revs, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_flight_path_angle(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1221,6 +1701,22 @@ return status;
 }
 static const ChannelSpec in_flight_path_angle[] = {{0, "", 1}, {1, "", 1}};
 static const ChannelSpec out_flight_path_angle[] = {{0, "", 1}};
+static const char *const mlab_flight_path_angle[] = {"e", "nu"};
+static int32_t mcall_flight_path_angle(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_flight_path_angle_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_flight_path_angle_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 2; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_flight_path_angle_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_radius_at_true(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1251,6 +1747,22 @@ return status;
 }
 static const ChannelSpec in_radius_at_true[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
 static const ChannelSpec out_radius_at_true[] = {{0, "", 1}};
+static const char *const mlab_radius_at_true[] = {"p", "e", "nu"};
+static int32_t mcall_radius_at_true(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_radius_at_true_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_radius_at_true_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_radius_at_true_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_speed_at_true(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1285,6 +1797,22 @@ return status;
 }
 static const ChannelSpec in_speed_at_true[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}};
 static const ChannelSpec out_speed_at_true[] = {{0, "", 1}};
+static const char *const mlab_speed_at_true[] = {"p", "e", "nu", "mu"};
+static int32_t mcall_speed_at_true(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_speed_at_true_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_speed_at_true_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 4; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_speed_at_true_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_true_at_radius(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1315,6 +1843,22 @@ return status;
 }
 static const ChannelSpec in_true_at_radius[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
 static const ChannelSpec out_true_at_radius[] = {{0, "", 1}};
+static const char *const mlab_true_at_radius[] = {"p", "e", "r"};
+static int32_t mcall_true_at_radius(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_true_at_radius_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_true_at_radius_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_true_at_radius_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_mean_longitude_from_true(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1345,6 +1889,22 @@ return status;
 }
 static const ChannelSpec in_mean_longitude_from_true[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
 static const ChannelSpec out_mean_longitude_from_true[] = {{0, "", 1}};
+static const char *const mlab_mean_longitude_from_true[] = {"f", "g", "true_longitude"};
+static int32_t mcall_mean_longitude_from_true(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_mean_longitude_from_true_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_mean_longitude_from_true_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_mean_longitude_from_true_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_eccentric_longitude_from_mean(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1375,6 +1935,22 @@ return status;
 }
 static const ChannelSpec in_eccentric_longitude_from_mean[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
 static const ChannelSpec out_eccentric_longitude_from_mean[] = {{0, "", 1}};
+static const char *const mlab_eccentric_longitude_from_mean[] = {"f", "g", "mean_longitude"};
+static int32_t mcall_eccentric_longitude_from_mean(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_eccentric_longitude_from_mean_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_eccentric_longitude_from_mean_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_eccentric_longitude_from_mean_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_true_longitude_from_mean(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0;
 a0 = in[0];
@@ -1405,6 +1981,22 @@ return status;
 }
 static const ChannelSpec in_true_longitude_from_mean[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
 static const ChannelSpec out_true_longitude_from_mean[] = {{0, "", 1}};
+static const char *const mlab_true_longitude_from_mean[] = {"f", "g", "mean_longitude"};
+static int32_t mcall_true_longitude_from_mean(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_true_longitude_from_mean_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_true_longitude_from_mean_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 3; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_true_longitude_from_mean_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_propagate_j2_secular(const double *in, double *out, rm_orbit_error_detail *detail) {
 rm_orbit_classical a0;
 a0.p = in[0];
@@ -1463,6 +2055,22 @@ return status;
 }
 static const ChannelSpec in_propagate_j2_secular[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}, {4, "", 1}};
 static const ChannelSpec out_propagate_j2_secular[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}};
+static const char *const mlab_propagate_j2_secular[] = {"elements.p", "elements.e", "elements.i", "elements.raan", "elements.argp", "elements.nu", "dt", "mu", "j2", "r_eq"};
+static int32_t mcall_propagate_j2_secular(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_propagate_j2_secular_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_propagate_j2_secular_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 10; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_propagate_j2_secular_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_add(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0[3];
 a0[0] = in[0];
@@ -1717,6 +2325,22 @@ return status;
 }
 static const ChannelSpec in_classical_to_delaunay[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}, {1, "", 1}};
 static const ChannelSpec out_classical_to_delaunay[] = {{0, "big_l", 1}, {0, "big_g", 1}, {0, "big_h", 1}, {0, "l", 1}, {0, "g", 1}, {0, "h", 1}};
+static const char *const mlab_classical_to_delaunay[] = {"elements.p", "elements.e", "elements.i", "elements.raan", "elements.argp", "elements.nu", "mu"};
+static int32_t mcall_classical_to_delaunay(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_classical_to_delaunay_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_classical_to_delaunay_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 7; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_classical_to_delaunay_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_delaunay_to_classical(const double *in, double *out, rm_orbit_error_detail *detail) {
 rm_orbit_delaunay a0;
 a0.big_l = in[0];
@@ -1763,6 +2387,22 @@ return status;
 }
 static const ChannelSpec in_delaunay_to_classical[] = {{0, "big_l", 1}, {0, "big_g", 1}, {0, "big_h", 1}, {0, "l", 1}, {0, "g", 1}, {0, "h", 1}, {1, "", 1}};
 static const ChannelSpec out_delaunay_to_classical[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}};
+static const char *const mlab_delaunay_to_classical[] = {"d.big_l", "d.big_g", "d.big_h", "d.l", "d.g", "d.h", "mu"};
+static int32_t mcall_delaunay_to_classical(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_delaunay_to_classical_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_delaunay_to_classical_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 7; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_delaunay_to_classical_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_lambert_multi(const double *in, double *out, rm_orbit_error_detail *detail) {
 double a0[3];
 a0[0] = in[0];
@@ -2090,61 +2730,61 @@ return status;
 static const ChannelSpec in_lambert_izzo_multi[] = {{0, "", 3}, {1, "", 3}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}, {6, "", 1}};
 static const ChannelSpec out_lambert_izzo_multi[] = {{0, "v1", 3}, {0, "v2", 3}};
 static const Binding bindings[] = {
-{"true_from_eccentric", 2, in_true_from_eccentric, COUNT(in_true_from_eccentric), out_true_from_eccentric, COUNT(out_true_from_eccentric), call_true_from_eccentric, call_true_from_eccentric_f32},
-{"eccentric_from_true", 2, in_eccentric_from_true, COUNT(in_eccentric_from_true), out_eccentric_from_true, COUNT(out_eccentric_from_true), call_eccentric_from_true, call_eccentric_from_true_f32},
-{"mean_from_eccentric", 2, in_mean_from_eccentric, COUNT(in_mean_from_eccentric), out_mean_from_eccentric, COUNT(out_mean_from_eccentric), call_mean_from_eccentric, call_mean_from_eccentric_f32},
-{"true_from_hyperbolic", 2, in_true_from_hyperbolic, COUNT(in_true_from_hyperbolic), out_true_from_hyperbolic, COUNT(out_true_from_hyperbolic), call_true_from_hyperbolic, call_true_from_hyperbolic_f32},
-{"hyperbolic_from_true", 2, in_hyperbolic_from_true, COUNT(in_hyperbolic_from_true), out_hyperbolic_from_true, COUNT(out_hyperbolic_from_true), call_hyperbolic_from_true, call_hyperbolic_from_true_f32},
-{"mean_from_hyperbolic", 2, in_mean_from_hyperbolic, COUNT(in_mean_from_hyperbolic), out_mean_from_hyperbolic, COUNT(out_mean_from_hyperbolic), call_mean_from_hyperbolic, call_mean_from_hyperbolic_f32},
-{"eccentric_from_mean", 2, in_eccentric_from_mean, COUNT(in_eccentric_from_mean), out_eccentric_from_mean, COUNT(out_eccentric_from_mean), call_eccentric_from_mean, call_eccentric_from_mean_f32},
-{"hyperbolic_from_mean", 2, in_hyperbolic_from_mean, COUNT(in_hyperbolic_from_mean), out_hyperbolic_from_mean, COUNT(out_hyperbolic_from_mean), call_hyperbolic_from_mean, call_hyperbolic_from_mean_f32},
-{"true_from_parabolic_mean", 1, in_true_from_parabolic_mean, COUNT(in_true_from_parabolic_mean), out_true_from_parabolic_mean, COUNT(out_true_from_parabolic_mean), call_true_from_parabolic_mean, call_true_from_parabolic_mean_f32},
-{"parabolic_mean_from_true", 1, in_parabolic_mean_from_true, COUNT(in_parabolic_mean_from_true), out_parabolic_mean_from_true, COUNT(out_parabolic_mean_from_true), call_parabolic_mean_from_true, call_parabolic_mean_from_true_f32},
-{"true_from_mean", 2, in_true_from_mean, COUNT(in_true_from_mean), out_true_from_mean, COUNT(out_true_from_mean), call_true_from_mean, call_true_from_mean_f32},
-{"stumpff_c2", 1, in_stumpff_c2, COUNT(in_stumpff_c2), out_stumpff_c2, COUNT(out_stumpff_c2), call_stumpff_c2, call_stumpff_c2_f32},
-{"stumpff_c3", 1, in_stumpff_c3, COUNT(in_stumpff_c3), out_stumpff_c3, COUNT(out_stumpff_c3), call_stumpff_c3, call_stumpff_c3_f32},
-{"classical_to_state", 2, in_classical_to_state, COUNT(in_classical_to_state), out_classical_to_state, COUNT(out_classical_to_state), call_classical_to_state, call_classical_to_state_f32},
-{"state_to_classical", 2, in_state_to_classical, COUNT(in_state_to_classical), out_state_to_classical, COUNT(out_state_to_classical), call_state_to_classical, call_state_to_classical_f32},
-{"equinoctial_to_state", 2, in_equinoctial_to_state, COUNT(in_equinoctial_to_state), out_equinoctial_to_state, COUNT(out_equinoctial_to_state), call_equinoctial_to_state, call_equinoctial_to_state_f32},
-{"state_to_equinoctial", 2, in_state_to_equinoctial, COUNT(in_state_to_equinoctial), out_state_to_equinoctial, COUNT(out_state_to_equinoctial), call_state_to_equinoctial, call_state_to_equinoctial_f32},
-{"classical_to_equinoctial", 1, in_classical_to_equinoctial, COUNT(in_classical_to_equinoctial), out_classical_to_equinoctial, COUNT(out_classical_to_equinoctial), call_classical_to_equinoctial, call_classical_to_equinoctial_f32},
-{"equinoctial_to_classical", 1, in_equinoctial_to_classical, COUNT(in_equinoctial_to_classical), out_equinoctial_to_classical, COUNT(out_equinoctial_to_classical), call_equinoctial_to_classical, call_equinoctial_to_classical_f32},
-{"propagate", 3, in_propagate, COUNT(in_propagate), out_propagate, COUNT(out_propagate), call_propagate, call_propagate_f32},
-{"j2_rates", 6, in_j2_rates, COUNT(in_j2_rates), out_j2_rates, COUNT(out_j2_rates), call_j2_rates, call_j2_rates_f32},
-{"hohmann", 3, in_hohmann, COUNT(in_hohmann), out_hohmann, COUNT(out_hohmann), call_hohmann, call_hohmann_f32},
-{"bielliptic", 4, in_bielliptic, COUNT(in_bielliptic), out_bielliptic, COUNT(out_bielliptic), call_bielliptic, call_bielliptic_f32},
-{"plane_change", 2, in_plane_change, COUNT(in_plane_change), out_plane_change, COUNT(out_plane_change), call_plane_change, call_plane_change_f32},
-{"combined_plane_change", 3, in_combined_plane_change, COUNT(in_combined_plane_change), out_combined_plane_change, COUNT(out_combined_plane_change), call_combined_plane_change, call_combined_plane_change_f32},
-{"universal_anomaly", 5, in_universal_anomaly, COUNT(in_universal_anomaly), out_universal_anomaly, COUNT(out_universal_anomaly), call_universal_anomaly, call_universal_anomaly_f32},
-{"sun_synchronous_inclination", 6, in_sun_synchronous_inclination, COUNT(in_sun_synchronous_inclination), out_sun_synchronous_inclination, COUNT(out_sun_synchronous_inclination), call_sun_synchronous_inclination, call_sun_synchronous_inclination_f32},
-{"nodal_period", 6, in_nodal_period, COUNT(in_nodal_period), out_nodal_period, COUNT(out_nodal_period), call_nodal_period, call_nodal_period_f32},
-{"apsidal_period", 6, in_apsidal_period, COUNT(in_apsidal_period), out_apsidal_period, COUNT(out_apsidal_period), call_apsidal_period, call_apsidal_period_f32},
-{"sun_synchronous_semi_major_axis", 6, in_sun_synchronous_semi_major_axis, COUNT(in_sun_synchronous_semi_major_axis), out_sun_synchronous_semi_major_axis, COUNT(out_sun_synchronous_semi_major_axis), call_sun_synchronous_semi_major_axis, call_sun_synchronous_semi_major_axis_f32},
-{"time_of_flight", 5, in_time_of_flight, COUNT(in_time_of_flight), out_time_of_flight, COUNT(out_time_of_flight), call_time_of_flight, call_time_of_flight_f32},
-{"true_at_time", 5, in_true_at_time, COUNT(in_true_at_time), out_true_at_time, COUNT(out_true_at_time), call_true_at_time, call_true_at_time_f32},
-{"departure_delta_v", 3, in_departure_delta_v, COUNT(in_departure_delta_v), out_departure_delta_v, COUNT(out_departure_delta_v), call_departure_delta_v, call_departure_delta_v_f32},
-{"rendezvous_phase_angle", 3, in_rendezvous_phase_angle, COUNT(in_rendezvous_phase_angle), out_rendezvous_phase_angle, COUNT(out_rendezvous_phase_angle), call_rendezvous_phase_angle, call_rendezvous_phase_angle_f32},
-{"phasing", 4, in_phasing, COUNT(in_phasing), out_phasing, COUNT(out_phasing), call_phasing, call_phasing_f32},
-{"flight_path_angle", 2, in_flight_path_angle, COUNT(in_flight_path_angle), out_flight_path_angle, COUNT(out_flight_path_angle), call_flight_path_angle, call_flight_path_angle_f32},
-{"radius_at_true", 3, in_radius_at_true, COUNT(in_radius_at_true), out_radius_at_true, COUNT(out_radius_at_true), call_radius_at_true, call_radius_at_true_f32},
-{"speed_at_true", 4, in_speed_at_true, COUNT(in_speed_at_true), out_speed_at_true, COUNT(out_speed_at_true), call_speed_at_true, call_speed_at_true_f32},
-{"true_at_radius", 3, in_true_at_radius, COUNT(in_true_at_radius), out_true_at_radius, COUNT(out_true_at_radius), call_true_at_radius, call_true_at_radius_f32},
-{"mean_longitude_from_true", 3, in_mean_longitude_from_true, COUNT(in_mean_longitude_from_true), out_mean_longitude_from_true, COUNT(out_mean_longitude_from_true), call_mean_longitude_from_true, call_mean_longitude_from_true_f32},
-{"eccentric_longitude_from_mean", 3, in_eccentric_longitude_from_mean, COUNT(in_eccentric_longitude_from_mean), out_eccentric_longitude_from_mean, COUNT(out_eccentric_longitude_from_mean), call_eccentric_longitude_from_mean, call_eccentric_longitude_from_mean_f32},
-{"true_longitude_from_mean", 3, in_true_longitude_from_mean, COUNT(in_true_longitude_from_mean), out_true_longitude_from_mean, COUNT(out_true_longitude_from_mean), call_true_longitude_from_mean, call_true_longitude_from_mean_f32},
-{"propagate_j2_secular", 5, in_propagate_j2_secular, COUNT(in_propagate_j2_secular), out_propagate_j2_secular, COUNT(out_propagate_j2_secular), call_propagate_j2_secular, call_propagate_j2_secular_f32},
-{"add", 2, in_add, COUNT(in_add), out_add, COUNT(out_add), call_add, call_add_f32},
-{"sub", 2, in_sub, COUNT(in_sub), out_sub, COUNT(out_sub), call_sub, call_sub_f32},
-{"scale", 2, in_scale, COUNT(in_scale), out_scale, COUNT(out_scale), call_scale, call_scale_f32},
-{"dot", 2, in_dot, COUNT(in_dot), out_dot, COUNT(out_dot), call_dot, call_dot_f32},
-{"cross", 2, in_cross, COUNT(in_cross), out_cross, COUNT(out_cross), call_cross, call_cross_f32},
-{"norm", 1, in_norm, COUNT(in_norm), out_norm, COUNT(out_norm), call_norm, call_norm_f32},
-{"classical_to_delaunay", 2, in_classical_to_delaunay, COUNT(in_classical_to_delaunay), out_classical_to_delaunay, COUNT(out_classical_to_delaunay), call_classical_to_delaunay, call_classical_to_delaunay_f32},
-{"delaunay_to_classical", 2, in_delaunay_to_classical, COUNT(in_delaunay_to_classical), out_delaunay_to_classical, COUNT(out_delaunay_to_classical), call_delaunay_to_classical, call_delaunay_to_classical_f32},
-{"lambert_multi", 7, in_lambert_multi, COUNT(in_lambert_multi), out_lambert_multi, COUNT(out_lambert_multi), call_lambert_multi, call_lambert_multi_f32},
-{"lambert_min_energy", 4, in_lambert_min_energy, COUNT(in_lambert_min_energy), out_lambert_min_energy, COUNT(out_lambert_min_energy), call_lambert_min_energy, call_lambert_min_energy_f32},
-{"lambert_parabolic_time", 4, in_lambert_parabolic_time, COUNT(in_lambert_parabolic_time), out_lambert_parabolic_time, COUNT(out_lambert_parabolic_time), call_lambert_parabolic_time, call_lambert_parabolic_time_f32},
-{"lambert", 5, in_lambert, COUNT(in_lambert), out_lambert, COUNT(out_lambert), call_lambert, call_lambert_f32},
-{"lambert_izzo", 5, in_lambert_izzo, COUNT(in_lambert_izzo), out_lambert_izzo, COUNT(out_lambert_izzo), call_lambert_izzo, call_lambert_izzo_f32},
-{"lambert_izzo_multi", 7, in_lambert_izzo_multi, COUNT(in_lambert_izzo_multi), out_lambert_izzo_multi, COUNT(out_lambert_izzo_multi), call_lambert_izzo_multi, call_lambert_izzo_multi_f32},
+{"true_from_eccentric", 2, in_true_from_eccentric, COUNT(in_true_from_eccentric), out_true_from_eccentric, COUNT(out_true_from_eccentric), call_true_from_eccentric, call_true_from_eccentric_f32, mcall_true_from_eccentric, mcall_true_from_eccentric_f32, 0, mlab_true_from_eccentric},
+{"eccentric_from_true", 2, in_eccentric_from_true, COUNT(in_eccentric_from_true), out_eccentric_from_true, COUNT(out_eccentric_from_true), call_eccentric_from_true, call_eccentric_from_true_f32, mcall_eccentric_from_true, mcall_eccentric_from_true_f32, 0, mlab_eccentric_from_true},
+{"mean_from_eccentric", 2, in_mean_from_eccentric, COUNT(in_mean_from_eccentric), out_mean_from_eccentric, COUNT(out_mean_from_eccentric), call_mean_from_eccentric, call_mean_from_eccentric_f32, mcall_mean_from_eccentric, mcall_mean_from_eccentric_f32, 0, mlab_mean_from_eccentric},
+{"true_from_hyperbolic", 2, in_true_from_hyperbolic, COUNT(in_true_from_hyperbolic), out_true_from_hyperbolic, COUNT(out_true_from_hyperbolic), call_true_from_hyperbolic, call_true_from_hyperbolic_f32, mcall_true_from_hyperbolic, mcall_true_from_hyperbolic_f32, 0, mlab_true_from_hyperbolic},
+{"hyperbolic_from_true", 2, in_hyperbolic_from_true, COUNT(in_hyperbolic_from_true), out_hyperbolic_from_true, COUNT(out_hyperbolic_from_true), call_hyperbolic_from_true, call_hyperbolic_from_true_f32, mcall_hyperbolic_from_true, mcall_hyperbolic_from_true_f32, 0, mlab_hyperbolic_from_true},
+{"mean_from_hyperbolic", 2, in_mean_from_hyperbolic, COUNT(in_mean_from_hyperbolic), out_mean_from_hyperbolic, COUNT(out_mean_from_hyperbolic), call_mean_from_hyperbolic, call_mean_from_hyperbolic_f32, mcall_mean_from_hyperbolic, mcall_mean_from_hyperbolic_f32, 0, mlab_mean_from_hyperbolic},
+{"eccentric_from_mean", 2, in_eccentric_from_mean, COUNT(in_eccentric_from_mean), out_eccentric_from_mean, COUNT(out_eccentric_from_mean), call_eccentric_from_mean, call_eccentric_from_mean_f32, mcall_eccentric_from_mean, mcall_eccentric_from_mean_f32, 0, mlab_eccentric_from_mean},
+{"hyperbolic_from_mean", 2, in_hyperbolic_from_mean, COUNT(in_hyperbolic_from_mean), out_hyperbolic_from_mean, COUNT(out_hyperbolic_from_mean), call_hyperbolic_from_mean, call_hyperbolic_from_mean_f32, mcall_hyperbolic_from_mean, mcall_hyperbolic_from_mean_f32, 0, mlab_hyperbolic_from_mean},
+{"true_from_parabolic_mean", 1, in_true_from_parabolic_mean, COUNT(in_true_from_parabolic_mean), out_true_from_parabolic_mean, COUNT(out_true_from_parabolic_mean), call_true_from_parabolic_mean, call_true_from_parabolic_mean_f32, mcall_true_from_parabolic_mean, mcall_true_from_parabolic_mean_f32, 0, mlab_true_from_parabolic_mean},
+{"parabolic_mean_from_true", 1, in_parabolic_mean_from_true, COUNT(in_parabolic_mean_from_true), out_parabolic_mean_from_true, COUNT(out_parabolic_mean_from_true), call_parabolic_mean_from_true, call_parabolic_mean_from_true_f32, mcall_parabolic_mean_from_true, mcall_parabolic_mean_from_true_f32, 0, mlab_parabolic_mean_from_true},
+{"true_from_mean", 2, in_true_from_mean, COUNT(in_true_from_mean), out_true_from_mean, COUNT(out_true_from_mean), call_true_from_mean, call_true_from_mean_f32, mcall_true_from_mean, mcall_true_from_mean_f32, 0, mlab_true_from_mean},
+{"stumpff_c2", 1, in_stumpff_c2, COUNT(in_stumpff_c2), out_stumpff_c2, COUNT(out_stumpff_c2), call_stumpff_c2, call_stumpff_c2_f32, mcall_stumpff_c2, mcall_stumpff_c2_f32, 0, mlab_stumpff_c2},
+{"stumpff_c3", 1, in_stumpff_c3, COUNT(in_stumpff_c3), out_stumpff_c3, COUNT(out_stumpff_c3), call_stumpff_c3, call_stumpff_c3_f32, mcall_stumpff_c3, mcall_stumpff_c3_f32, 0, mlab_stumpff_c3},
+{"classical_to_state", 2, in_classical_to_state, COUNT(in_classical_to_state), out_classical_to_state, COUNT(out_classical_to_state), call_classical_to_state, call_classical_to_state_f32, mcall_classical_to_state, mcall_classical_to_state_f32, 0, mlab_classical_to_state},
+{"state_to_classical", 2, in_state_to_classical, COUNT(in_state_to_classical), out_state_to_classical, COUNT(out_state_to_classical), call_state_to_classical, call_state_to_classical_f32, NULL, NULL, 0, NULL},
+{"equinoctial_to_state", 2, in_equinoctial_to_state, COUNT(in_equinoctial_to_state), out_equinoctial_to_state, COUNT(out_equinoctial_to_state), call_equinoctial_to_state, call_equinoctial_to_state_f32, mcall_equinoctial_to_state, mcall_equinoctial_to_state_f32, 0, mlab_equinoctial_to_state},
+{"state_to_equinoctial", 2, in_state_to_equinoctial, COUNT(in_state_to_equinoctial), out_state_to_equinoctial, COUNT(out_state_to_equinoctial), call_state_to_equinoctial, call_state_to_equinoctial_f32, NULL, NULL, 0, NULL},
+{"classical_to_equinoctial", 1, in_classical_to_equinoctial, COUNT(in_classical_to_equinoctial), out_classical_to_equinoctial, COUNT(out_classical_to_equinoctial), call_classical_to_equinoctial, call_classical_to_equinoctial_f32, NULL, NULL, 0, NULL},
+{"equinoctial_to_classical", 1, in_equinoctial_to_classical, COUNT(in_equinoctial_to_classical), out_equinoctial_to_classical, COUNT(out_equinoctial_to_classical), call_equinoctial_to_classical, call_equinoctial_to_classical_f32, NULL, NULL, 0, NULL},
+{"propagate", 3, in_propagate, COUNT(in_propagate), out_propagate, COUNT(out_propagate), call_propagate, call_propagate_f32, NULL, NULL, 0, NULL},
+{"j2_rates", 6, in_j2_rates, COUNT(in_j2_rates), out_j2_rates, COUNT(out_j2_rates), call_j2_rates, call_j2_rates_f32, mcall_j2_rates, mcall_j2_rates_f32, 0, mlab_j2_rates},
+{"hohmann", 3, in_hohmann, COUNT(in_hohmann), out_hohmann, COUNT(out_hohmann), call_hohmann, call_hohmann_f32, mcall_hohmann, mcall_hohmann_f32, 0, mlab_hohmann},
+{"bielliptic", 4, in_bielliptic, COUNT(in_bielliptic), out_bielliptic, COUNT(out_bielliptic), call_bielliptic, call_bielliptic_f32, mcall_bielliptic, mcall_bielliptic_f32, 0, mlab_bielliptic},
+{"plane_change", 2, in_plane_change, COUNT(in_plane_change), out_plane_change, COUNT(out_plane_change), call_plane_change, call_plane_change_f32, mcall_plane_change, mcall_plane_change_f32, 0, mlab_plane_change},
+{"combined_plane_change", 3, in_combined_plane_change, COUNT(in_combined_plane_change), out_combined_plane_change, COUNT(out_combined_plane_change), call_combined_plane_change, call_combined_plane_change_f32, mcall_combined_plane_change, mcall_combined_plane_change_f32, 0, mlab_combined_plane_change},
+{"universal_anomaly", 5, in_universal_anomaly, COUNT(in_universal_anomaly), out_universal_anomaly, COUNT(out_universal_anomaly), call_universal_anomaly, call_universal_anomaly_f32, mcall_universal_anomaly, mcall_universal_anomaly_f32, 0, mlab_universal_anomaly},
+{"sun_synchronous_inclination", 6, in_sun_synchronous_inclination, COUNT(in_sun_synchronous_inclination), out_sun_synchronous_inclination, COUNT(out_sun_synchronous_inclination), call_sun_synchronous_inclination, call_sun_synchronous_inclination_f32, mcall_sun_synchronous_inclination, mcall_sun_synchronous_inclination_f32, 0, mlab_sun_synchronous_inclination},
+{"nodal_period", 6, in_nodal_period, COUNT(in_nodal_period), out_nodal_period, COUNT(out_nodal_period), call_nodal_period, call_nodal_period_f32, mcall_nodal_period, mcall_nodal_period_f32, 0, mlab_nodal_period},
+{"apsidal_period", 6, in_apsidal_period, COUNT(in_apsidal_period), out_apsidal_period, COUNT(out_apsidal_period), call_apsidal_period, call_apsidal_period_f32, mcall_apsidal_period, mcall_apsidal_period_f32, 0, mlab_apsidal_period},
+{"sun_synchronous_semi_major_axis", 6, in_sun_synchronous_semi_major_axis, COUNT(in_sun_synchronous_semi_major_axis), out_sun_synchronous_semi_major_axis, COUNT(out_sun_synchronous_semi_major_axis), call_sun_synchronous_semi_major_axis, call_sun_synchronous_semi_major_axis_f32, mcall_sun_synchronous_semi_major_axis, mcall_sun_synchronous_semi_major_axis_f32, 0, mlab_sun_synchronous_semi_major_axis},
+{"time_of_flight", 5, in_time_of_flight, COUNT(in_time_of_flight), out_time_of_flight, COUNT(out_time_of_flight), call_time_of_flight, call_time_of_flight_f32, mcall_time_of_flight, mcall_time_of_flight_f32, 0, mlab_time_of_flight},
+{"true_at_time", 5, in_true_at_time, COUNT(in_true_at_time), out_true_at_time, COUNT(out_true_at_time), call_true_at_time, call_true_at_time_f32, mcall_true_at_time, mcall_true_at_time_f32, 0, mlab_true_at_time},
+{"departure_delta_v", 3, in_departure_delta_v, COUNT(in_departure_delta_v), out_departure_delta_v, COUNT(out_departure_delta_v), call_departure_delta_v, call_departure_delta_v_f32, mcall_departure_delta_v, mcall_departure_delta_v_f32, 0, mlab_departure_delta_v},
+{"rendezvous_phase_angle", 3, in_rendezvous_phase_angle, COUNT(in_rendezvous_phase_angle), out_rendezvous_phase_angle, COUNT(out_rendezvous_phase_angle), call_rendezvous_phase_angle, call_rendezvous_phase_angle_f32, mcall_rendezvous_phase_angle, mcall_rendezvous_phase_angle_f32, 0, mlab_rendezvous_phase_angle},
+{"phasing", 4, in_phasing, COUNT(in_phasing), out_phasing, COUNT(out_phasing), call_phasing, call_phasing_f32, mcall_phasing, mcall_phasing_f32, 3, mlab_phasing},
+{"flight_path_angle", 2, in_flight_path_angle, COUNT(in_flight_path_angle), out_flight_path_angle, COUNT(out_flight_path_angle), call_flight_path_angle, call_flight_path_angle_f32, mcall_flight_path_angle, mcall_flight_path_angle_f32, 0, mlab_flight_path_angle},
+{"radius_at_true", 3, in_radius_at_true, COUNT(in_radius_at_true), out_radius_at_true, COUNT(out_radius_at_true), call_radius_at_true, call_radius_at_true_f32, mcall_radius_at_true, mcall_radius_at_true_f32, 0, mlab_radius_at_true},
+{"speed_at_true", 4, in_speed_at_true, COUNT(in_speed_at_true), out_speed_at_true, COUNT(out_speed_at_true), call_speed_at_true, call_speed_at_true_f32, mcall_speed_at_true, mcall_speed_at_true_f32, 0, mlab_speed_at_true},
+{"true_at_radius", 3, in_true_at_radius, COUNT(in_true_at_radius), out_true_at_radius, COUNT(out_true_at_radius), call_true_at_radius, call_true_at_radius_f32, mcall_true_at_radius, mcall_true_at_radius_f32, 0, mlab_true_at_radius},
+{"mean_longitude_from_true", 3, in_mean_longitude_from_true, COUNT(in_mean_longitude_from_true), out_mean_longitude_from_true, COUNT(out_mean_longitude_from_true), call_mean_longitude_from_true, call_mean_longitude_from_true_f32, mcall_mean_longitude_from_true, mcall_mean_longitude_from_true_f32, 0, mlab_mean_longitude_from_true},
+{"eccentric_longitude_from_mean", 3, in_eccentric_longitude_from_mean, COUNT(in_eccentric_longitude_from_mean), out_eccentric_longitude_from_mean, COUNT(out_eccentric_longitude_from_mean), call_eccentric_longitude_from_mean, call_eccentric_longitude_from_mean_f32, mcall_eccentric_longitude_from_mean, mcall_eccentric_longitude_from_mean_f32, 0, mlab_eccentric_longitude_from_mean},
+{"true_longitude_from_mean", 3, in_true_longitude_from_mean, COUNT(in_true_longitude_from_mean), out_true_longitude_from_mean, COUNT(out_true_longitude_from_mean), call_true_longitude_from_mean, call_true_longitude_from_mean_f32, mcall_true_longitude_from_mean, mcall_true_longitude_from_mean_f32, 0, mlab_true_longitude_from_mean},
+{"propagate_j2_secular", 5, in_propagate_j2_secular, COUNT(in_propagate_j2_secular), out_propagate_j2_secular, COUNT(out_propagate_j2_secular), call_propagate_j2_secular, call_propagate_j2_secular_f32, mcall_propagate_j2_secular, mcall_propagate_j2_secular_f32, 0, mlab_propagate_j2_secular},
+{"add", 2, in_add, COUNT(in_add), out_add, COUNT(out_add), call_add, call_add_f32, NULL, NULL, 0, NULL},
+{"sub", 2, in_sub, COUNT(in_sub), out_sub, COUNT(out_sub), call_sub, call_sub_f32, NULL, NULL, 0, NULL},
+{"scale", 2, in_scale, COUNT(in_scale), out_scale, COUNT(out_scale), call_scale, call_scale_f32, NULL, NULL, 0, NULL},
+{"dot", 2, in_dot, COUNT(in_dot), out_dot, COUNT(out_dot), call_dot, call_dot_f32, NULL, NULL, 0, NULL},
+{"cross", 2, in_cross, COUNT(in_cross), out_cross, COUNT(out_cross), call_cross, call_cross_f32, NULL, NULL, 0, NULL},
+{"norm", 1, in_norm, COUNT(in_norm), out_norm, COUNT(out_norm), call_norm, call_norm_f32, NULL, NULL, 0, NULL},
+{"classical_to_delaunay", 2, in_classical_to_delaunay, COUNT(in_classical_to_delaunay), out_classical_to_delaunay, COUNT(out_classical_to_delaunay), call_classical_to_delaunay, call_classical_to_delaunay_f32, mcall_classical_to_delaunay, mcall_classical_to_delaunay_f32, 0, mlab_classical_to_delaunay},
+{"delaunay_to_classical", 2, in_delaunay_to_classical, COUNT(in_delaunay_to_classical), out_delaunay_to_classical, COUNT(out_delaunay_to_classical), call_delaunay_to_classical, call_delaunay_to_classical_f32, mcall_delaunay_to_classical, mcall_delaunay_to_classical_f32, 0, mlab_delaunay_to_classical},
+{"lambert_multi", 7, in_lambert_multi, COUNT(in_lambert_multi), out_lambert_multi, COUNT(out_lambert_multi), call_lambert_multi, call_lambert_multi_f32, NULL, NULL, 0, NULL},
+{"lambert_min_energy", 4, in_lambert_min_energy, COUNT(in_lambert_min_energy), out_lambert_min_energy, COUNT(out_lambert_min_energy), call_lambert_min_energy, call_lambert_min_energy_f32, NULL, NULL, 0, NULL},
+{"lambert_parabolic_time", 4, in_lambert_parabolic_time, COUNT(in_lambert_parabolic_time), out_lambert_parabolic_time, COUNT(out_lambert_parabolic_time), call_lambert_parabolic_time, call_lambert_parabolic_time_f32, NULL, NULL, 0, NULL},
+{"lambert", 5, in_lambert, COUNT(in_lambert), out_lambert, COUNT(out_lambert), call_lambert, call_lambert_f32, NULL, NULL, 0, NULL},
+{"lambert_izzo", 5, in_lambert_izzo, COUNT(in_lambert_izzo), out_lambert_izzo, COUNT(out_lambert_izzo), call_lambert_izzo, call_lambert_izzo_f32, NULL, NULL, 0, NULL},
+{"lambert_izzo_multi", 7, in_lambert_izzo_multi, COUNT(in_lambert_izzo_multi), out_lambert_izzo_multi, COUNT(out_lambert_izzo_multi), call_lambert_izzo_multi, call_lambert_izzo_multi_f32, NULL, NULL, 0, NULL},
 };
