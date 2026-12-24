@@ -108,6 +108,23 @@ static int note_case(void) {
     return 0;
 }
 
+/* Warnings and partial results: near_limit with status 0; only the unavailable field has kind 2. */
+static int partial_case(void) {
+    rm_measured a = {0.5, 0.01}, e = {0.99, 0.01};
+    rm_measured_out o;
+    rm_orbit_delaunay_u dl = {{1.0, 0.01}, {1.0, 0.0}, {0.5, 0.0}, {0.1, 0.0}, {0.2, 0.0}, {0.3, 0.0}};
+    rm_orbit_classical_out_u c;
+    rm_orbit_error_detail d;
+    rm_measured mu = {1.0, 0.0};
+    if (rm_orbit_true_from_eccentric_u(a, e, &o, &d) != 0) return 1;
+    if (o.note != RM_ORBIT_NOTE_NEAR_LIMIT + 256 * 2) return 2;
+    if (strcmp(rm_orbit_note_text(o.note % 256), "near_limit") != 0) return 3;
+    if (rm_orbit_delaunay_to_classical_u(&dl, mu, &c, &d) != 0) return 4;
+    if (c.e.note != RM_ORBIT_NOTE_UNAVAILABLE || !isnan(c.e.value) || !isnan(c.e.std_dev)) return 5;
+    if (c.raan.note == RM_ORBIT_NOTE_UNAVAILABLE || isnan(c.raan.value)) return 6;
+    return 0;
+}
+
 static void *work(void *arg) {
     int *r = (int *)arg;
     int k;
@@ -115,6 +132,7 @@ static void *work(void *arg) {
     for (k = 0; k < 200 && *r == 0; k++) *r = hohmann_case(1.0 + 0.01 * k + 0.1 * (double)(*r), 2.0 + 0.01 * k, 1.0);
     if (*r == 0) *r = error_case();
     if (*r == 0) *r = note_case();
+    if (*r == 0) *r = partial_case();
     return NULL;
 }
 
@@ -129,6 +147,8 @@ int main(void) {
     if (k) return 50 + k;
     k = note_case();
     if (k) return 70 + k;
+    k = partial_case();
+    if (k) return 80 + k;
     for (i = 0; i < 4; i++) pthread_create(&t[i], NULL, work, &res[i]);
     for (i = 0; i < 4; i++) pthread_join(t[i], NULL);
     for (i = 0; i < 4; i++) if (res[i]) return 90 + res[i];
