@@ -120,7 +120,7 @@ fn go<T: Wide, const N: usize, const M: usize>(
                 q.output.value.to_f64(),
                 q.output.std_dev.to_f64(),
                 note_of(q, names),
-                q.gradient.map(|x| x.to_f64()),
+                q.gradient.map(ricemath_orbit::Float::to_f64),
                 "",
             ),
             Err(u) => (f64::NAN, f64::NAN, 2.0, [f64::NAN; N], u.reason),
@@ -169,9 +169,14 @@ pub(crate) fn call_u<T: Wide>(function: u32, args: &[f64], s: &mut State) -> Res
             .copied()
             .map_or_else(|| bad("wrong argument count"), whole)?;
         let names = ["r", "phase", "mu"];
-        return go::<T, 3, 3>(args, 1, &["r", "phase", "revs", "mu"], &names, s, |v, sd, c| {
-            hohmann_n(ma::phasing_propagate(v, revs, sd, c))
-        });
+        return go::<T, 3, 3>(
+            args,
+            1,
+            &["r", "phase", "revs", "mu"],
+            &names,
+            s,
+            |v, sd, c| hohmann_n(ma::phasing_propagate(v, revs, sd, c)),
+        );
     }
     table! { s, args, name;
         "true_from_eccentric", 2, ["eccentric_anomaly", "e"], ["eccentric_anomaly", "e"], |v, sd, c| one(an::true_from_eccentric_propagate(v, sd, c));
