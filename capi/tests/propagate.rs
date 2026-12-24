@@ -401,28 +401,38 @@ mod tests {
         assert!(count >= 76);
     }
 
-/// Scenario: Verify propagation integration: a C99 program with both headers.
-#[test]
-fn c99_program_uses_both_headers() {
-    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
-    let built = std::process::Command::new(cargo)
-        .args(["build", "--offline", "-p", "ricemath-orbit-capi"])
-        .current_dir(&root)
-        .status()
-        .unwrap();
-    assert!(built.success());
-    let out = root.join("target/debug/propagate_probe");
-    let ok = std::process::Command::new("gcc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-I"])
-        .arg(root.join("capi/include"))
-        .arg(root.join("tests/c_probe/propagate_abi.c"))
-        .arg(root.join("target/debug/libricemath_orbit_capi.a"))
-        .args(["-ldl", "-lpthread", "-lm", "-o"])
-        .arg(&out)
-        .status()
-        .unwrap();
-    assert!(ok.success());
-    assert_eq!(std::process::Command::new(&out).status().unwrap().code(), Some(0));
-}
+    /// Scenario: Verify propagation integration: a C99 program with both headers.
+    #[test]
+    fn c99_program_uses_both_headers() {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+        let built = std::process::Command::new(cargo)
+            .args(["build", "--offline", "-p", "ricemath-orbit-capi"])
+            .current_dir(&root)
+            .status()
+            .unwrap();
+        assert!(built.success());
+        let out = root.join("target/debug/propagate_probe");
+        let ok = std::process::Command::new("gcc")
+            .args([
+                "-std=c99",
+                "-Wall",
+                "-Wextra",
+                "-Wpedantic",
+                "-Werror",
+                "-I",
+            ])
+            .arg(root.join("capi/include"))
+            .arg(root.join("tests/c_probe/propagate_abi.c"))
+            .arg(root.join("target/debug/libricemath_orbit_capi.a"))
+            .args(["-ldl", "-lpthread", "-lm", "-o"])
+            .arg(&out)
+            .status()
+            .unwrap();
+        assert!(ok.success());
+        assert_eq!(
+            std::process::Command::new(&out).status().unwrap().code(),
+            Some(0)
+        );
+    }
 }
