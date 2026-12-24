@@ -165,7 +165,7 @@ contains
       if (k > 0) then
         fn = key(1:k - 1); outname = key(k + 1:)
       end if
-      call eval(trim(fn), x(1:nv), 0.01_dp, n, names, val, gr, st)
+      call eval(trim(fn), x(1:nv), 1.0e-9_dp, n, names, val, gr, st)
       if (n < 0) cycle
       if (st /= 0) then
         call fail('status for '//trim(key)); cycle
