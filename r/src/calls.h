@@ -1404,6 +1404,1370 @@ static int32_t c32_lambert_parabolic_time(const double *a, double *o, rm_orbit_e
     return st;
 }
 
+static int32_t p64_true_from_eccentric(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_true_from_eccentric_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_true_from_eccentric(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_true_from_eccentric_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_eccentric_from_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_eccentric_from_true_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_eccentric_from_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_eccentric_from_true_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_mean_from_eccentric(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_mean_from_eccentric_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_mean_from_eccentric(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_mean_from_eccentric_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_true_from_hyperbolic(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_true_from_hyperbolic_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_true_from_hyperbolic(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_true_from_hyperbolic_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_hyperbolic_from_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_hyperbolic_from_true_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_hyperbolic_from_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_hyperbolic_from_true_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_mean_from_hyperbolic(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_mean_from_hyperbolic_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_mean_from_hyperbolic(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_mean_from_hyperbolic_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_eccentric_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_eccentric_from_mean_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_eccentric_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_eccentric_from_mean_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_hyperbolic_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_hyperbolic_from_mean_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_hyperbolic_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_hyperbolic_from_mean_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_true_from_parabolic_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_true_from_parabolic_mean_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_true_from_parabolic_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[1], fs[1], fc[1], fov[1], fos[1], fog[1];
+    int32_t st;
+    for (int k = 0; k < 1; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 1; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_true_from_parabolic_mean_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 1; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_parabolic_mean_from_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_parabolic_mean_from_true_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_parabolic_mean_from_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[1], fs[1], fc[1], fov[1], fos[1], fog[1];
+    int32_t st;
+    for (int k = 0; k < 1; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 1; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_parabolic_mean_from_true_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 1; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_true_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_true_from_mean_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_true_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_true_from_mean_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_stumpff_c2(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_stumpff_c2_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_stumpff_c2(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[1], fs[1], fc[1], fov[1], fos[1], fog[1];
+    int32_t st;
+    for (int k = 0; k < 1; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 1; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_stumpff_c2_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 1; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_stumpff_c3(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_stumpff_c3_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_stumpff_c3(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[1], fs[1], fc[1], fov[1], fos[1], fog[1];
+    int32_t st;
+    for (int k = 0; k < 1; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 1; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_stumpff_c3_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 1; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_classical_to_state(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_classical_to_state_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_classical_to_state(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[7], fs[7], fc[49], fov[6], fos[6], fog[42];
+    int32_t st;
+    for (int k = 0; k < 7; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 49; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_classical_to_state_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 6; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 42; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_equinoctial_to_state(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_equinoctial_to_state_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_equinoctial_to_state(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[7], fs[7], fc[49], fov[6], fos[6], fog[42];
+    int32_t st;
+    for (int k = 0; k < 7; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 49; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_equinoctial_to_state_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 6; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 42; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_j2_rates(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_j2_rates_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_j2_rates(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[6], fs[6], fc[36], fov[3], fos[3], fog[18];
+    int32_t st;
+    for (int k = 0; k < 6; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 36; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_j2_rates_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 3; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 18; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_hohmann(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_hohmann_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_hohmann(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[3], fos[3], fog[9];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_hohmann_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 3; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 9; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_bielliptic(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_bielliptic_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_bielliptic(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[4], fs[4], fc[16], fov[4], fos[4], fog[16];
+    int32_t st;
+    for (int k = 0; k < 4; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 16; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_bielliptic_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 4; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 16; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_plane_change(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_plane_change_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_plane_change(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_plane_change_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_combined_plane_change(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_combined_plane_change_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_combined_plane_change(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[1], fos[1], fog[3];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_combined_plane_change_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 3; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_universal_anomaly(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_universal_anomaly_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_universal_anomaly(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[5], fs[5], fc[25], fov[1], fos[1], fog[5];
+    int32_t st;
+    for (int k = 0; k < 5; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 25; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_universal_anomaly_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 5; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_sun_synchronous_inclination(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_sun_synchronous_inclination_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_sun_synchronous_inclination(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[6], fs[6], fc[36], fov[1], fos[1], fog[6];
+    int32_t st;
+    for (int k = 0; k < 6; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 36; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_sun_synchronous_inclination_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 6; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_nodal_period(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_nodal_period_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_nodal_period(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[6], fs[6], fc[36], fov[1], fos[1], fog[6];
+    int32_t st;
+    for (int k = 0; k < 6; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 36; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_nodal_period_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 6; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_apsidal_period(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_apsidal_period_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_apsidal_period(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[6], fs[6], fc[36], fov[1], fos[1], fog[6];
+    int32_t st;
+    for (int k = 0; k < 6; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 36; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_apsidal_period_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 6; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_sun_synchronous_semi_major_axis(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_sun_synchronous_semi_major_axis_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_sun_synchronous_semi_major_axis(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[6], fs[6], fc[36], fov[1], fos[1], fog[6];
+    int32_t st;
+    for (int k = 0; k < 6; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 36; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_sun_synchronous_semi_major_axis_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 6; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_time_of_flight(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_time_of_flight_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_time_of_flight(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[5], fs[5], fc[25], fov[1], fos[1], fog[5];
+    int32_t st;
+    for (int k = 0; k < 5; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 25; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_time_of_flight_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 5; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_true_at_time(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_true_at_time_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_true_at_time(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[5], fs[5], fc[25], fov[1], fos[1], fog[5];
+    int32_t st;
+    for (int k = 0; k < 5; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 25; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_true_at_time_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 5; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_departure_delta_v(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_departure_delta_v_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_departure_delta_v(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[1], fos[1], fog[3];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_departure_delta_v_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 3; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_rendezvous_phase_angle(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_rendezvous_phase_angle_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_rendezvous_phase_angle(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[1], fos[1], fog[3];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_rendezvous_phase_angle_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 3; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_phasing(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_phasing_propagate(v, s, c, revs, ov, os, on, og, d);
+}
+
+static int32_t p32_phasing(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[3], fos[3], fog[9];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_phasing_propagate_f32(fv, fs, c != NULL ? fc : NULL, revs, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 3; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 9; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_flight_path_angle(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_flight_path_angle_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_flight_path_angle(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[2], fs[2], fc[4], fov[1], fos[1], fog[2];
+    int32_t st;
+    for (int k = 0; k < 2; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 4; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_flight_path_angle_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 2; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_radius_at_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_radius_at_true_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_radius_at_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[1], fos[1], fog[3];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_radius_at_true_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 3; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_speed_at_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_speed_at_true_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_speed_at_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[4], fs[4], fc[16], fov[1], fos[1], fog[4];
+    int32_t st;
+    for (int k = 0; k < 4; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 16; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_speed_at_true_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 4; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_true_at_radius(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_true_at_radius_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_true_at_radius(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[1], fos[1], fog[3];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_true_at_radius_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 3; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_mean_longitude_from_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_mean_longitude_from_true_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_mean_longitude_from_true(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[1], fos[1], fog[3];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_mean_longitude_from_true_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 3; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_eccentric_longitude_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_eccentric_longitude_from_mean_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_eccentric_longitude_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[1], fos[1], fog[3];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_eccentric_longitude_from_mean_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 3; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_true_longitude_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_true_longitude_from_mean_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_true_longitude_from_mean(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[3], fs[3], fc[9], fov[1], fos[1], fog[3];
+    int32_t st;
+    for (int k = 0; k < 3; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 9; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_true_longitude_from_mean_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 1; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 3; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_propagate_j2_secular(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_propagate_j2_secular_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_propagate_j2_secular(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[10], fs[10], fc[100], fov[6], fos[6], fog[60];
+    int32_t st;
+    for (int k = 0; k < 10; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 100; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_propagate_j2_secular_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 6; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 60; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_classical_to_delaunay(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_classical_to_delaunay_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_classical_to_delaunay(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[7], fs[7], fc[49], fov[6], fos[6], fog[42];
+    int32_t st;
+    for (int k = 0; k < 7; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 49; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_classical_to_delaunay_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 6; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 42; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_delaunay_to_classical(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_delaunay_to_classical_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_delaunay_to_classical(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[7], fs[7], fc[49], fov[6], fos[6], fog[42];
+    int32_t st;
+    for (int k = 0; k < 7; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 49; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_delaunay_to_classical_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 6; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 42; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static const rmo_pentry rmo_ptable[] = {
+    {"true_from_eccentric", 2, 1, p64_true_from_eccentric, p32_true_from_eccentric},
+    {"eccentric_from_true", 2, 1, p64_eccentric_from_true, p32_eccentric_from_true},
+    {"mean_from_eccentric", 2, 1, p64_mean_from_eccentric, p32_mean_from_eccentric},
+    {"true_from_hyperbolic", 2, 1, p64_true_from_hyperbolic, p32_true_from_hyperbolic},
+    {"hyperbolic_from_true", 2, 1, p64_hyperbolic_from_true, p32_hyperbolic_from_true},
+    {"mean_from_hyperbolic", 2, 1, p64_mean_from_hyperbolic, p32_mean_from_hyperbolic},
+    {"eccentric_from_mean", 2, 1, p64_eccentric_from_mean, p32_eccentric_from_mean},
+    {"hyperbolic_from_mean", 2, 1, p64_hyperbolic_from_mean, p32_hyperbolic_from_mean},
+    {"true_from_parabolic_mean", 1, 1, p64_true_from_parabolic_mean, p32_true_from_parabolic_mean},
+    {"parabolic_mean_from_true", 1, 1, p64_parabolic_mean_from_true, p32_parabolic_mean_from_true},
+    {"true_from_mean", 2, 1, p64_true_from_mean, p32_true_from_mean},
+    {"stumpff_c2", 1, 1, p64_stumpff_c2, p32_stumpff_c2},
+    {"stumpff_c3", 1, 1, p64_stumpff_c3, p32_stumpff_c3},
+    {"classical_to_state", 7, 6, p64_classical_to_state, p32_classical_to_state},
+    {"equinoctial_to_state", 7, 6, p64_equinoctial_to_state, p32_equinoctial_to_state},
+    {"j2_rates", 6, 3, p64_j2_rates, p32_j2_rates},
+    {"hohmann", 3, 3, p64_hohmann, p32_hohmann},
+    {"bielliptic", 4, 4, p64_bielliptic, p32_bielliptic},
+    {"plane_change", 2, 1, p64_plane_change, p32_plane_change},
+    {"combined_plane_change", 3, 1, p64_combined_plane_change, p32_combined_plane_change},
+    {"universal_anomaly", 5, 1, p64_universal_anomaly, p32_universal_anomaly},
+    {"sun_synchronous_inclination", 6, 1, p64_sun_synchronous_inclination, p32_sun_synchronous_inclination},
+    {"nodal_period", 6, 1, p64_nodal_period, p32_nodal_period},
+    {"apsidal_period", 6, 1, p64_apsidal_period, p32_apsidal_period},
+    {"sun_synchronous_semi_major_axis", 6, 1, p64_sun_synchronous_semi_major_axis, p32_sun_synchronous_semi_major_axis},
+    {"time_of_flight", 5, 1, p64_time_of_flight, p32_time_of_flight},
+    {"true_at_time", 5, 1, p64_true_at_time, p32_true_at_time},
+    {"departure_delta_v", 3, 1, p64_departure_delta_v, p32_departure_delta_v},
+    {"rendezvous_phase_angle", 3, 1, p64_rendezvous_phase_angle, p32_rendezvous_phase_angle},
+    {"phasing", 3, 3, p64_phasing, p32_phasing},
+    {"flight_path_angle", 2, 1, p64_flight_path_angle, p32_flight_path_angle},
+    {"radius_at_true", 3, 1, p64_radius_at_true, p32_radius_at_true},
+    {"speed_at_true", 4, 1, p64_speed_at_true, p32_speed_at_true},
+    {"true_at_radius", 3, 1, p64_true_at_radius, p32_true_at_radius},
+    {"mean_longitude_from_true", 3, 1, p64_mean_longitude_from_true, p32_mean_longitude_from_true},
+    {"eccentric_longitude_from_mean", 3, 1, p64_eccentric_longitude_from_mean, p32_eccentric_longitude_from_mean},
+    {"true_longitude_from_mean", 3, 1, p64_true_longitude_from_mean, p32_true_longitude_from_mean},
+    {"propagate_j2_secular", 10, 6, p64_propagate_j2_secular, p32_propagate_j2_secular},
+    {"classical_to_delaunay", 7, 6, p64_classical_to_delaunay, p32_classical_to_delaunay},
+    {"delaunay_to_classical", 7, 6, p64_delaunay_to_classical, p32_delaunay_to_classical},
+    {NULL, 0, 0, NULL, NULL}
+};
+
 static const rmo_entry rmo_table[] = {
     {"true_from_eccentric", 2, 1, c64_true_from_eccentric, c32_true_from_eccentric},
     {"eccentric_from_true", 2, 1, c64_eccentric_from_true, c32_eccentric_from_true},

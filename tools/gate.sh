@@ -583,7 +583,7 @@ mkdir -p target/r target/r-lib
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/r/fixture_results.tsv
 r_build=$(mktemp -d "$PWD/target/r/build.XXXXXX")
 cp -R r/. "$r_build/"
-cp capi/include/ricemath_orbit.h "$r_build/src/"
+cp capi/include/ricemath_orbit.h capi/include/ricemath_orbit_uncertain.h "$r_build/src/"
 RICEMATH_ORBIT_LIBDIR="$PWD/target/release" R CMD INSTALL --no-test-load --library="$PWD/target/r-lib" "$r_build"
 R_LIBS="$PWD/target/r-lib" RICEMATH_ORBIT_RESULTS="$PWD/target/r/fixture_results.tsv" \
   Rscript -e 'library(testthat); r <- as.data.frame(test_dir("r/tests/testthat", package = "ricemathorbit", load_package = "installed", reporter = "summary", stop_on_failure = FALSE)); if (sum(r$failed) > 0 || any(r$error)) quit(status = 1); if (sum(r$passed) < 100) quit(status = 1)'
