@@ -112,12 +112,12 @@ public final class UncertainTest {
         UncertainResult r = Orbit.radiusAtTrue(new Measured(7000, 1), new Measured(0.1, 0.001),
                 new Measured(0.5, 0.01));
         Check.that(Double.doubleToLongBits(r.value())
-                == Double.doubleToLongBits(Orbit.radiusAtTrue(7000, 0.1, 0.5)), "plain bits");
+                == Double.doubleToLongBits(Orbit.radiusAtTrue(7000.0, 0.1, 0.5)), "plain bits");
         UncertainResult h = Orbit.hohmann(Measured.exact(7000), Measured.exact(9000),
                 Measured.exact(398600))[1];
         Check.that(h.stdDev() == 0.0, "exact stdDev");
         Check.that(Double.doubleToLongBits(h.value())
-                == Double.doubleToLongBits(Orbit.hohmann(7000, 9000, 398600).dv2()), "hohmann bits");
+                == Double.doubleToLongBits(Orbit.hohmann(7000.0, 9000.0, 398600.0).dv2()), "hohmann bits");
     }
 
     private static void correlation() {
