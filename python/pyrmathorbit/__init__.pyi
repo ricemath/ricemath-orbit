@@ -1,7 +1,7 @@
 from collections.abc import Sequence
-from typing import Any, Protocol, overload
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import Any, Protocol, overload
 
 from ._errors import OrbitError as OrbitError
 from ._functions import __all__ as __all__

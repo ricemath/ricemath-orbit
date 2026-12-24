@@ -32,24 +32,37 @@ RECORDS = {
     "j2_rates": "J2Rates",
 }
 # Functions that take arrays or records of arrays: they never accept a measured number.
-REJECTED = (
-    "state_to_classical state_to_equinoctial classical_to_equinoctial equinoctial_to_classical "
-    "propagate lambert lambert_multi lambert_izzo lambert_izzo_multi lambert_min_energy "
-    "lambert_parabolic_time add sub scale dot cross norm"
-).split(" ")
+REJECTED = [
+    "state_to_classical",
+    "state_to_equinoctial",
+    "classical_to_equinoctial",
+    "equinoctial_to_classical",
+    "propagate",
+    "lambert",
+    "lambert_multi",
+    "lambert_izzo",
+    "lambert_izzo_multi",
+    "lambert_min_energy",
+    "lambert_parabolic_time",
+    "add",
+    "sub",
+    "scale",
+    "dot",
+    "cross",
+    "norm",
+]
 
 
 class NearLimitWarning(UserWarning):
     """An input is within two standard deviations of a limit; the result is still valid."""
 
 
-class MeasuredTuple(tuple):
+class MeasuredTuple(tuple):  # noqa: SLOT001
     """Flat results of a measured call; `unavailable` maps a lost field name to its reason."""
 
-    __slots__ = ("unavailable",)
     unavailable: dict[str, str]
 
-    def __new__(cls, values: Sequence[object], unavailable: Mapping[str, str]) -> Self:  # noqa: PYI034
+    def __new__(cls, values: Sequence[object], unavailable: Mapping[str, str]) -> Self:
         """Hold the values and the reasons together."""
         self = super().__new__(cls, values)
         self.unavailable = dict(unavailable)
