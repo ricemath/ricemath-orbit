@@ -93,7 +93,7 @@ test_that("R measured arguments: zero deviation, all measured, structs", {
   state <- classical_to_state(list(p = var_u(1.2, 1e-3), e = 0.1, i = 0.5, raan = 0.2, argp = 0.3, nu = 0.4), 1)
   expect_identical(state$r[[1L]]$nominal,
                    classical_to_state(list(p = 1.2, e = 0.1, i = 0.5, raan = 0.2, argp = 0.3, nu = 0.4), 1)$r[1L])
-  expect_s3_class(phasing(var_u(7000, 1), 8000, 2, 398600.4418)$dv1, "uncertain")
+  expect_s3_class(phasing(var_u(7000, 1), 0.5, 2, 398600.4418)$dv1, "uncertain")
 })
 
 test_that("R retained correlations: one input used twice has no spread in a difference", {
@@ -115,9 +115,9 @@ test_that("R retained correlations: one input used twice has no spread in a diff
   mean_from_eccentric(x, x)
   expect_equal(seen[[2L]][[1L]], c(1, 1, 1, 1))
   a <- structure(list(nominal = 0.5, terms = c(p = 1e-3, q = 0)), class = "uncertain")
-  b <- structure(list(nominal = 0.3, terms = c(p = 5e-4, q = 0)), class = "uncertain")
+  b <- structure(list(nominal = 0.3, terms = c(p = 5e-4, q = 5e-4)), class = "uncertain")
   true_from_eccentric(a, b)
-  expect_equal(seen[[3L]][[1L]], c(1, 0.5, 0.5, 1), tolerance = 1e-12)
+  expect_equal(seen[[3L]][[1L]], c(1, sqrt(0.5), sqrt(0.5), 1), tolerance = 1e-12)
   expect_gt(std_dev(true_from_eccentric(a, b)), 0)
   expect_s3_class(y, "uncertain")
 })

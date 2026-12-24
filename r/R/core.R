@@ -155,7 +155,7 @@
       if (length(x) != 3L) {
         stop(sprintf("'%s' must be a number vector of length 3", arg), call. = FALSE)
       }
-      items <- c(items, as.list(x))
+      items <- c(items, if (inherits(x, "uncertain")) list(x) else as.list(x))
       labels <- c(labels, sprintf("%s[%d]", arg, 1:3))
     } else {
       for (k in seq_along(kinds[[i]]$fields)) {
@@ -164,7 +164,7 @@
         if (!(is.list(x) || is.numeric(x)) || !(field %in% names(x))) {
           stop(sprintf("'%s' has no field '%s'", arg, field), call. = FALSE)
         }
-        part <- as.list(x[[field]])
+        part <- if (inherits(x[[field]], "uncertain")) list(x[[field]]) else as.list(x[[field]])
         if (length(part) != size) {
           stop(sprintf("'%s$%s' must have length %d", arg, field, size), call. = FALSE)
         }
