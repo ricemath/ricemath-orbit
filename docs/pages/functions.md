@@ -211,7 +211,7 @@ call orbit_true_from_eccentric(1.0_dp, 0.1_dp, nu, status)
 
 The full example is `fortran/example/orbit_example.f90`. The page `fortran/README.md` explains how to build it.
 
-### Fortran calls with a standard deviation for each input
+**Fortran calls with a standard deviation for each input.**
 
 The module `ricemath_orbit_measured` adds calls with the same names. Pass an `orbit_measured` value (a `value` and a `std_dev`, in the unit of the input; for a temperature, a difference) in place of each plain number, in the same order. The result is an `orbit_measured_out` with `value`, `std_dev` and a `note`. The optional `corr` is a correlation matrix (identity when you omit it). The optional `grad` receives the gradient of each output with respect to each input.
 
