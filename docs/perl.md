@@ -2194,7 +2194,7 @@ it gives the same values. The test `perl/t/10-replay.t` compares the Perl result
 
 ## Release notes
 
-The Perl module has no release in a package registry. These notes show what a user of the Perl module can see,
+Install the Perl module from MetaCPAN with `cpanm Math::RiceMath::Orbit`. These notes show what a user of the Perl module can see,
 newest first. See the [full CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).
 
 - **Unreleased:** The [function guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/functions.md) gives units, limits, results and error
