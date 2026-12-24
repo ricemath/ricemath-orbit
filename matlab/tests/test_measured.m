@@ -1,3 +1,6 @@
+% Measured scalar structs through the public namespace wrappers.
+% Copyright (c) 2026 Kevin J. Rice
+
 %!test
 %! % Given plain numbers, when a scoped function runs, then the result is plain.
 %! r = ricemath.orbit.hohmann(7000, 42000, 398600);
