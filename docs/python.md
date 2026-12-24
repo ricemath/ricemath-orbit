@@ -140,7 +140,8 @@ the same order. `revs` and `right_branch` are integers. `direction` is `Directio
 | `propagate_j2_secular`, `propagate_j2_secular_f32` | `rm_orbit_propagate_j2_secular` | tuple of 6 floats |
 
 Result types: the frozen dataclasses `Hohmann` (`dv1`, `dv2`, `tof`), `BiElliptic` (`dv1`, `dv2`,
-`dv3`, `tof`) and `J2Rates` (`raan_dot`, `argp_dot`, `mean_anomaly_dot`); the enum `Direction`.
+`dv3`, `tof`) and `J2Rates` (`raan_dot`, `argp_dot`, `mean_anomaly_dot`); the enum `Direction`. A measured call (see the section below) gives `MeasuredTuple` for tuple
+results and warns with `NearLimitWarning`.
 
 Errors: a nonzero C status raises a subclass of `OrbitError`: `InvalidInputError` and
 `NullPointerError` (also `ValueError`), `NoValueError`, `NoConvergenceError`, `PanicError` and
@@ -174,6 +175,28 @@ InvalidInputError: invalid_input: line1: must be 69 ASCII characters
 
 `parse_tle` of the first reference pair gives `Tle(satnum=5745, classification='U', designator='98067A',
 epoch_year=1977, epoch_day=356.54280437, ..., inclination=105.5573, ..., rev_number=19816)`.
+
+## Numbers with an uncertainty
+
+Plain calls do not change: the signatures, the errors, the result types and the bits stay as above.
+Pass a number object of your own, with the attributes `nominal` and `std_dev`, in place of a plain
+number, and the function gives your own number type back. It uses your operators and the `_propagate`
+form of the C library (see `c-api.md`), so the package needs no other library. The package does not
+import a number library.
+
+Plain call and measured call, side by side:
+
+```python
+r1 = Number(6778.0, {"r1": 1.0})   # your class: nominal, std_dev, +, - and *
+plain = orbit.hohmann(6778.0, 42164.0, 398600.4418)
+measured = orbit.hohmann(r1, 42164.0, 398600.4418)
+```
+
+Each output is `value + sum(g[i] * (x[i] - x[i].nominal))`. `g` comes from C. A field with no
+standard deviation is `None`, and `unavailable` names the reason. `NearLimitWarning` (a `UserWarning`)
+names an input near a limit. An error uses the binding error class and names the input, the output or
+`std_dev`. The array functions raise `TypeError` for a measured number. `classical_to_equinoctial` and
+`equinoctial_to_classical` have no measured form yet. The tests are in `python/tests/test_uncertain.py`.
 
 ## Threads
 
