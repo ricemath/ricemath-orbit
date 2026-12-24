@@ -45,7 +45,7 @@ is( $l, [qw(elements.p elements.e)], 'record field labels' );
 # Given bad records, when flattened, then InvalidInput names the problem.
 my $inf = 9**9**9;
 for my $case ( [ -1, 'std_dev' ], [ $inf, 'std_dev' ], [ $inf - $inf, 'std_dev' ], [ undef, 'std_dev' ] ) {
-    my $err = dies { $m->can('flatten')->( [ { value => 1, std_dev => $case->[0] } ], ['x'], [undef], [undef] ) };
+    my $err = dies( sub { $m->can('flatten')->( [ { value => 1, std_dev => $case->[0] } ], ['x'], [undef], [undef] ) } );
     isa_ok( $err, ['Math::RiceMath::Orbit::Error::InvalidInput'] );
     like( "$err", qr/$case->[1]/xms, 'names std_dev' );
 }
@@ -54,7 +54,7 @@ for my $case ( [ -1, 'std_dev' ], [ $inf, 'std_dev' ], [ $inf - $inf, 'std_dev' 
     package Math::RiceMath::Uncertain;
     sub new { return bless {}, shift }
 }
-my $err = dies { $m->can('flatten')->( [ Math::RiceMath::Uncertain->new ], ['x'], [undef], [undef] ) };
+my $err = dies( sub { $m->can('flatten')->( [ Math::RiceMath::Uncertain->new ], ['x'], [undef], [undef] ) } );
 isa_ok( $err, ['Math::RiceMath::Orbit::Error::InvalidInput'] );
 like( "$err", qr/correlation/xms, 'explains the correlation loss' );
 
@@ -82,13 +82,13 @@ is( $out->{near_limit}, { a => 'y' }, 'near_limit names the input' );
 like( $warnings[0], qr/near_limit.*\by\b/xms, 'carp warning names the input' );
 
 %raw = ( %raw, note => [ 2, 2 ] );
-isa_ok( dies { $m->can('result')->( 'f', \%raw, [qw(x y)], [qw(a b)], $group ) },
+isa_ok( dies( sub { $m->can('result')->( 'f', \%raw, [qw(x y)], [qw(a b)], $group ) } ),
     ['Math::RiceMath::Orbit::Error::NoValue'], 'no output left' );
 
 # Given the page, when read, then the plain part omits uncertainty and the later section follows it.
 my $doc = abs_path("$Bin/../../docs/perl.md");
 SKIP: {
-    skip 'repository checkout required', 4 if !defined $doc || !-f $doc;
+    skip( 'repository checkout required', 4 ) if !defined $doc || !-f $doc;
     open my $fh, '<', $doc or die "Cannot open $doc: $!";
     my $text = do { local $/ = undef; <$fh> };
     close $fh or die "Cannot close $doc: $!";
@@ -98,4 +98,4 @@ SKIP: {
     like( substr( $text, $at ), qr/independent/ixms, 'independence stated' );
     like( substr( $text, $at ), qr/g\[i\]\s*\*\s*g\[j\]/xms, 'correlated gradient usage' );
 }
-done_testing;
+done_testing();
