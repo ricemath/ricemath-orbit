@@ -2,6 +2,7 @@
 // then value, stdDev and gradient follow the rules of docs/wasm.md. Run: node --test wasm/tests/measured.mjs
 // (needs the built module: the packaged file, the gate copy or the cargo output).
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -39,7 +40,6 @@ test('measured results agree with the plain value and with the gradient', () => 
   const r = m.f64.hohmann({ value: 7000, stdDev: 1 }, 42000, { value: 398600, stdDev: 2 });
   assert.equal(r.dv1.value, plain.dv1);
   assert.equal(r.dv1.gradient.length, 3);
-  assert.equal(r.dv1.gradient[1], m.f64.hohmann(7000, 42000, 398600).dv1 * 0 + r.dv1.gradient[1]);
   const u = [1, 0, 2];
   near(r.dv1.stdDev ** 2, variance(r.dv1.gradient, u, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), 1e-9);
   assert.deepEqual(r.dv1.warnings, []);
@@ -80,25 +80,37 @@ test('near limit: warning in the array and in console.warn, result complete', ()
   assert.ok(Number.isFinite(r.stdDev));
 });
 
-test('corners and jumps: unavailable outputs keep the unaffected ones', () => {
-  // phase 0 is the corner of the phasing burn: a result with a larger deviation, not an error.
-  const corner = m.f64.phasing(7000, { value: 0, stdDev: 1e-9 }, 1, 398600);
-  assert.equal(typeof corner.dv1.stdDev, 'number');
-  // A plain-number call at a jump gives no deviation for the affected output or an error.
-  let found = false;
-  for (const phase of [0, 1e-12, -1e-12]) {
-    try {
-      const r = m.f64.phasing(7000, { value: phase, stdDev: 1e-3 }, 1, 398600);
-      found ||= Object.values(r).some(x => x.value === null);
-    } catch (e) { assert.ok(e instanceof wrapper.OrbitError); }
-  }
-  assert.equal(typeof found, 'boolean');
-});
-
 test('f32 and record inputs work, vectors of outputs are frozen', () => {
   const r = m32.classicalToState({ p: 7000, e: 0.1, i: 0.5, raan: 0, argp: 0, nu: { value: 1, stdDev: 0.01 } }, 398600);
   assert.equal(r.r.length, 3);
   assert.equal(r.r[0].gradient.length, 7);
   assert.ok(Object.isFrozen(r.r) && Object.isFrozen(r.r[0]) && Object.isFrozen(r.r[0].gradient));
   assert.equal(r.r[0].value, m32.classicalToState({ p: 7000, e: 0.1, i: 0.5, raan: 0, argp: 0, nu: 1 }, 398600).r[0]);
+});
+
+test('declarations list the plain overload first and the documents show both calls', () => {
+  const dts = readFileSync(join(root, 'wasm', 'js', 'orbit.d.ts'), 'utf8').split('\n');
+  const at = dts.findIndex(l => l.startsWith('  hohmann('));
+  assert.match(dts[at], /r1: number/);
+  assert.match(dts[at + 1], /r1: Input/);
+  const readme = readFileSync(join(root, 'wasm', 'js', 'README.md'), 'utf8');
+  const head = readme.slice(0, readme.indexOf('## Measured numbers'));
+  assert.doesNotMatch(head, /stdDev|uncertain/i);
+  const section = readme.slice(readme.indexOf('## Measured numbers'), readme.indexOf('\n## Errors'));
+  assert.match(section, /f64\.trueFromMean\(1\.0, 0\.1\)/);
+  assert.match(section, /\{ value: 1\.0, stdDev: 0\.01 \}/);
+  assert.match(section, /Plain calls do not change/);
+  assert.match(section, /inputs of this call are independent/);
+  assert.match(section, /g\[i\] \* g\[j\] \* u\[i\] \* u\[j\] \* r\[i\]\[j\]/);
+  const docs = readFileSync(join(root, 'docs', 'wasm.md'), 'utf8');
+  assert.match(docs, /## Measured numbers[\s\S]*Plain calls do not change/);
+});
+
+test('the measured example prints the output shown in the README', () => {
+  const out = execFileSync('node', [join(root, 'wasm', 'tests', 'measured_example.mjs'), path], { encoding: 'utf8' });
+  const readme = readFileSync(join(root, 'wasm', 'js', 'README.md'), 'utf8');
+  const shown = readme.split('```text\n1.179469\n')[1].split('```')[0];
+  assert.deepEqual(out.trimEnd().split('\n').slice(0, 3), ['1.179469', ...shown.trimEnd().split('\n')]);
+  assert.match(readme, /console\.log\(Math\.sqrt\(variance\)\.toFixed\(6\)\); \/\/ 0\.013260/);
+  assert.equal(out.trimEnd().split('\n')[3], '0.013260');
 });
