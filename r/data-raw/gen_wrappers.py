@@ -15,6 +15,7 @@ SKIP = {
     # Text and opaque-model arguments do not fit the flat numeric R wrappers.
     "rm_orbit_tle_checksum", "rm_orbit_parse_tle", "rm_orbit_sgp4_init", "rm_orbit_sgp4_propagate",
 }
+PROPAGATE: set = set()
 INT_RANGE = {"uint32_t": (0, 4294967295), "int32_t": (-2147483648, 2147483647)}
 FIELD_RE = re.compile(r"\*\*(In plain words|Inputs|Result|It fails when|Method|More detail|How it fits):\*\*")
 
@@ -33,6 +34,51 @@ def read_header() -> tuple[dict, dict]:
         if name not in SKIP:
             functions[name] = [a.strip() for a in args.split(",")]
     return structs, functions
+
+
+def read_propagate() -> set:
+    """Return the base names that have a `_propagate` export in the uncertainty header."""
+    text = (ROOT / "capi/include/ricemath_orbit_uncertain.h").read_text()
+    return set(re.findall(r"^int32_t rm_orbit_(\w+)_propagate\(", text, re.MULTILINE))
+
+
+def p_adapter(name: str, prec: str, n_in: int, n_out: int, has_revs: bool) -> str:
+    """Write one C adapter for a `_propagate` export; the f32 form converts the buffers."""
+    revs = "revs, " if has_revs else ""
+    head = (f"static int32_t p{prec[1:]}_{name}(const double *v, const double *s, const double *c, "
+            "uint32_t revs, double *ov, double *os, int32_t *on, double *og, "
+            "rm_orbit_error_detail *d)\n{")
+    if prec == "f64":
+        return "\n".join([head, "    (void)revs;",
+                           f"    return rm_orbit_{name}_propagate(v, s, c, {revs}ov, os, on, og, d);",
+                           "}", ""])
+    return "\n".join([
+        head, "    (void)revs;",
+        (f"    float fv[{n_in}], fs[{n_in}], fc[{n_in * n_in}], fov[{n_out}], fos[{n_out}], "
+         f"fog[{n_out * n_in}];"),
+        "    int32_t st;",
+        f"    for (int k = 0; k < {n_in}; k++) {{",
+        "        fv[k] = (float)v[k];",
+        "        fs[k] = (float)s[k];",
+        "    }",
+        "    if (c != NULL) {",
+        f"        for (int k = 0; k < {n_in * n_in}; k++) {{",
+        "            fc[k] = (float)c[k];",
+        "        }",
+        "    }",
+        (f"    st = rm_orbit_{name}_propagate_f32(fv, fs, c != NULL ? fc : NULL, {revs}fov, fos, on, "
+         "fog, d);"),
+        "    if (st == 0) {",
+        f"        for (int k = 0; k < {n_out}; k++) {{",
+        "            ov[k] = (double)fov[k];",
+        "            os[k] = (double)fos[k];",
+        "        }",
+        f"        for (int k = 0; k < {n_out * n_in}; k++) {{",
+        "            og[k] = (double)fog[k];",
+        "        }",
+        "    }",
+        "    return st;",
+        "}", ""])
 
 
 def parse_args(raw: list, structs: dict) -> tuple[list, dict]:
@@ -169,9 +215,31 @@ def r_code(entry: dict, structs: dict) -> str:
     osizes = ", ".join(str(s) for s in out["sizes"]) or "integer()"
     out_text = f'"{out["shape"]}", c({onames}), c({osizes})'
     text = []
+    kinds = []
+    for arg in entry["args"]:
+        if arg["kind"] == "struct":
+            fields, sizes = arg_fields(arg, structs)
+            kinds.append('list(kind = "struct", fields = c(' + ", ".join(f'"{f}"' for f in fields)
+                         + "), sizes = c(" + ", ".join(str(z) for z in sizes) + "))")
+        elif arg["kind"] in INT_RANGE or arg["name"] == "direction":
+            kinds.append('list(kind = "int")')
+        elif arg["kind"] == "vector":
+            kinds.append('list(kind = "vector")')
+        else:
+            kinds.append('list(kind = "scalar")')
+    quick = " || ".join(f"is.object({n}) || is.list({n})" if a["kind"] in ("vector", "struct")
+                        else f"is.object({n})" for n, a in zip(names, entry["args"], strict=True))
+    given = ", ".join(f"{n} = {n}" for n in names)
+    mode = "TRUE" if entry["name"] in PROPAGATE else "FALSE"
     for suffix, flag in (("", "FALSE"), ("_f32", "TRUE")):
         full = entry["name"] + suffix
-        text.extend((f"{full} <- function({', '.join(names)}) {{",
+        guard = [f"  if ({quick}) {{",
+                 f"    if (.rmo_any_u(list({', '.join(names)}))) {{",
+                 f'      return(.rmo_measured("{entry["name"]}", {flag}, list({given}),',
+                 f"        list({', '.join(kinds)}), {mode},",
+                 f"        {out_text}))",
+                 "    }", "  }"]
+        text.extend((f"{full} <- function({', '.join(names)}) {{", *guard,
                      f'  .rmo_run("{entry["name"]}", {flag}, list(',
                      "    " + ",\n    ".join(pieces) + "),",
                      f"    {out_text})",
@@ -229,6 +297,8 @@ def rd_page(entry: dict, docs: dict) -> str:
 
 def generate() -> dict:
     """Return a map from path to text for every generated file."""
+    global PROPAGATE
+    PROPAGATE = read_propagate()
     model, structs = build_model()
     docs = read_docs()
     files = {}
@@ -241,6 +311,18 @@ def generate() -> dict:
         n_in = sum(a["size"] for a in entry["args"])
         table.append(f'    {{"{entry["name"]}", {n_in}, {entry["out"]["size"]}, '
                      f'c64_{entry["name"]}, c32_{entry["name"]}}},')
+    ptable = []
+    for entry in model:
+        if entry["name"] in PROPAGATE:
+            n_in = sum(a["size"] for a in entry["args"] if a["kind"] not in INT_RANGE)
+            revs = any(a["kind"] in INT_RANGE for a in entry["args"])
+            n_out = entry["out"]["size"]
+            for prec in ("f64", "f32"):
+                c_text.append(p_adapter(entry["name"], prec, n_in, n_out, revs))
+            ptable.append(f'    {{"{entry["name"]}", {n_in}, {n_out}, p64_{entry["name"]}, '
+                          f'p32_{entry["name"]}}},')
+    c_text.append("static const rmo_pentry rmo_ptable[] = {")
+    c_text += [*ptable, "    {NULL, 0, 0, NULL, NULL}", "};", ""]
     c_text.append("static const rmo_entry rmo_table[] = {")
     c_text += [*table, "    {NULL, 0, 0, NULL, NULL}", "};", ""]
     files["r/src/calls.h"] = "\n".join(c_text)

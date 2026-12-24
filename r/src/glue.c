@@ -9,8 +9,10 @@
 #include <string.h>
 
 #include "ricemath_orbit.h"
+#include "ricemath_orbit_uncertain.h"
 
 #define RMO_MAX_OUT 8
+#define RMO_MAX_IN 16
 
 typedef int32_t (*rmo_fn)(const double *, double *, rm_orbit_error_detail *);
 typedef struct {
@@ -20,6 +22,16 @@ typedef struct {
     rmo_fn f64;
     rmo_fn f32;
 } rmo_entry;
+
+typedef int32_t (*rmo_pfn)(const double *, const double *, const double *, uint32_t, double *,
+                           double *, int32_t *, double *, rm_orbit_error_detail *);
+typedef struct {
+    const char *name;
+    int n_in;
+    int n_out;
+    rmo_pfn f64;
+    rmo_pfn f32;
+} rmo_pentry;
 
 #define RMO_LOAD(T, dst, src, n)                  \
     do {                                          \
@@ -131,6 +143,92 @@ SEXP rmo_call(SEXP name, SEXP single, SEXP args)
     return result;
 }
 
+/* .Call entry: run the propagate export of the named function; return values, deviations,
+ * notes, gradient rows (output-major) and note texts, or the error fields. */
+SEXP rmo_propagate(SEXP name, SEXP single, SEXP value, SEXP sd, SEXP corr, SEXP revs)
+{
+    if (!Rf_isString(name) || XLENGTH(name) != 1 || !Rf_isLogical(single) ||
+        XLENGTH(single) != 1 || !Rf_isReal(value) || !Rf_isReal(sd) || XLENGTH(sd) != XLENGTH(value) ||
+        !Rf_isReal(revs) || XLENGTH(revs) != 1 || !(Rf_isNull(corr) || Rf_isReal(corr))) {
+        Rf_error("invalid arguments for the native layer");
+    }
+    const char *wanted = CHAR(STRING_ELT(name, 0));
+    const rmo_pentry *entry = NULL;
+    for (const rmo_pentry *e = rmo_ptable; e->name != NULL; e++) {
+        if (strcmp(e->name, wanted) == 0) {
+            entry = e;
+            break;
+        }
+    }
+    int n = entry == NULL ? 0 : entry->n_in;
+    if (entry == NULL || XLENGTH(value) != n ||
+        (!Rf_isNull(corr) && XLENGTH(corr) != (R_xlen_t)n * n)) {
+        Rf_error("unknown function or wrong number of values");
+    }
+    double r = REAL(revs)[0];
+    uint32_t count = (r >= 0.0 && r <= 4294967295.0 && r == floor(r)) ? (uint32_t)r : 0U;
+    int m = entry->n_out;
+    double ov[RMO_MAX_OUT] = {0.0}, os[RMO_MAX_OUT] = {0.0}, og[RMO_MAX_OUT * RMO_MAX_IN] = {0.0};
+    int32_t on[RMO_MAX_OUT] = {0};
+    rm_orbit_error_detail detail;
+    memset(&detail, 0, sizeof(detail));
+    rmo_pfn f = LOGICAL(single)[0] ? entry->f32 : entry->f64;
+    int32_t status = f(REAL(value), REAL(sd), Rf_isNull(corr) ? NULL : REAL(corr), count, ov, os,
+                       on, og, &detail);
+    detail.field[sizeof(detail.field) - 1] = '\0';
+    detail.reason[sizeof(detail.reason) - 1] = '\0';
+    const char *names[] = {"status", "value", "kind", "kind_name", "position", "field", "reason",
+                           "expected", "found", "index", "expected_value", "found_value",
+                           "std_dev", "note", "grad", "text"};
+    int total = (int)(sizeof(names) / sizeof(names[0]));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, total));
+    SEXP labels = PROTECT(Rf_allocVector(STRSXP, total));
+    for (int i = 0; i < total; i++) {
+        SET_STRING_ELT(labels, i, Rf_mkChar(names[i]));
+    }
+    Rf_setAttrib(result, R_NamesSymbol, labels);
+    SET_VECTOR_ELT(result, 0, Rf_ScalarInteger((int)status));
+    if (status == 0) {
+        SEXP vv = PROTECT(Rf_allocVector(REALSXP, m));
+        SEXP vs = PROTECT(Rf_allocVector(REALSXP, m));
+        SEXP vn = PROTECT(Rf_allocVector(INTSXP, m));
+        SEXP vg = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)m * n));
+        SEXP vt = PROTECT(Rf_allocVector(STRSXP, m));
+        memcpy(REAL(vv), ov, (size_t)m * sizeof(double));
+        memcpy(REAL(vs), os, (size_t)m * sizeof(double));
+        memcpy(REAL(vg), og, (size_t)m * (size_t)n * sizeof(double));
+        for (int k = 0; k < m; k++) {
+            INTEGER(vn)[k] = (int)on[k];
+            SET_STRING_ELT(vt, k, Rf_mkChar(rm_orbit_note_text(on[k])));
+        }
+        SET_VECTOR_ELT(result, 1, vv);
+        SET_VECTOR_ELT(result, 12, vs);
+        SET_VECTOR_ELT(result, 13, vn);
+        SET_VECTOR_ELT(result, 14, vg);
+        SET_VECTOR_ELT(result, 15, vt);
+        UNPROTECT(5);
+    } else {
+        SET_VECTOR_ELT(result, 2, Rf_ScalarInteger((int)rm_orbit_error_kind(status)));
+        SET_VECTOR_ELT(result, 3, rmo_text(rm_orbit_error_kind_name(status)));
+        SET_VECTOR_ELT(result, 4,
+                       Rf_ScalarInteger(status >= 256 ? (int)(status / 256 - 1) : NA_INTEGER));
+        SET_VECTOR_ELT(result, 5, rmo_text(detail.field));
+        SET_VECTOR_ELT(result, 6, rmo_text(detail.reason));
+        SET_VECTOR_ELT(result, 7, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_EXPECTED,
+                                                         (double)detail.expected)));
+        SET_VECTOR_ELT(result, 8, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_FOUND,
+                                                         (double)detail.found)));
+        SET_VECTOR_ELT(result, 9, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_INDEX,
+                                                         (double)detail.index)));
+        SET_VECTOR_ELT(result, 10, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_EXPECTED_VALUE,
+                                                          detail.expected_value)));
+        SET_VECTOR_ELT(result, 11, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_FOUND_VALUE,
+                                                          detail.found_value)));
+    }
+    UNPROTECT(2);
+    return result;
+}
+
 /* .Call entry: the version text of the C library. */
 SEXP rmo_version(void)
 {
@@ -153,6 +251,7 @@ SEXP rmo_kind(SEXP code, SEXP want_name)
 
 static const R_CallMethodDef call_methods[] = {
     {"rmo_call", (DL_FUNC)&rmo_call, 3},
+    {"rmo_propagate", (DL_FUNC)&rmo_propagate, 6},
     {"rmo_version", (DL_FUNC)&rmo_version, 0},
     {"rmo_kind", (DL_FUNC)&rmo_kind, 2},
     {NULL, NULL, 0}};
