@@ -55,8 +55,8 @@ static int u_check_line(HMODULE library, char *line) {
     const size_t row = reference != NULL ? reference->row : 0;
     UdfU udf = u_find(library, reference != NULL ? reference->function : fields[0]);
     if (udf == NULL) { return -1; }
-    double v[12]; size_t n = 0;
-    for (char *part = strtok(fields[2], ","); part != NULL && n < 6; part = strtok(NULL, ",")) { v[n++] = strtod(part, NULL); }
+    double v[12] = {0}; size_t n = 0;
+    for (const char *part = strtok(fields[2], ","); part != NULL && n < 6; part = strtok(NULL, ",")) { v[n++] = strtod(part, NULL); }
     const size_t slot = (size_t)strtoul(fields[1], NULL, 10);
     const XLOPER12 *result = u_call(udf, v, n, slot, 1e-6);
     const int good = result != NULL && result->xltype == xltypeMulti && result->val.array.columns == 3 && (size_t)result->val.array.rows > row

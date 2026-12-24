@@ -22,7 +22,7 @@ static int cell_number(const XLOPER12 *cell, double *out, int zero_empty) {
     return 0;
 }
 /* Coerce a range to an array of count numbers. */
-static int read_range(XLOPER12 *input, double *values, size_t count, int zero_empty) {
+static int read_coerced(XLOPER12 *input, double *values, size_t count, int zero_empty) {
     if (excel == NULL) { return 0; }
     XLOPER12 coerced = {0}; XLOPER12 want = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &want};
     if (excel(xlCoerce, 2, args, &coerced) != xlretSuccess) { return 0; }
@@ -46,7 +46,7 @@ static int read_cells(XLOPER12 *input, double *values, size_t count, int zero_em
         values[0] = type == xltypeNum ? input->val.num : (double)input->val.w;
         return 1;
     }
-    return read_range(input, values, count, zero_empty);
+    return read_coerced(input, values, count, zero_empty);
 }
 /* A counted UTF-16 text from "prefix" and the name number n of the comma list names. */
 static XCHAR *note_text(XCHAR buffer[96], const char *prefix, const char *names, size_t n) {
