@@ -7,6 +7,10 @@
 #include "ricemath_orbit_uncertain.h"
 
 static int same(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
+/* Compare fields: the struct has padding bytes that memcmp must not read. */
+static int same_out(const rm_measured_out *a, const rm_measured_out *b) {
+    return same(a->value, b->value) && same(a->std_dev, b->std_dev) && a->note == b->note;
+}
 
 /* Hohmann: plain bits, propagation deviations, exact inputs, both precisions. */
 static int hohmann_case(double r1, double r2, double mu) {
@@ -74,12 +78,12 @@ static int error_case(void) {
     for (i = 0; i < 3; i++) {
         if (rm_orbit_true_from_eccentric_u(bad[i], e, &o, &d) != 1 + 256 * 2) return 1;
         if (strcmp(d.field, "std_dev") != 0) return 2;
-        if (memcmp(&o, &keep, sizeof o) != 0) return 3;
+        if (!same_out(&o, &keep)) return 3;
     }
     {
         rm_measured big = {0.5, 0.0}, ebad = {1.5, 0.0};
         if (rm_orbit_true_from_eccentric_u(big, ebad, &o, &d) == 0) return 4;
-        if (memcmp(&o, &keep, sizeof o) != 0) return 5;
+        if (!same_out(&o, &keep)) return 5;
     }
     if (rm_orbit_true_from_eccentric_u(good, e, NULL, &d) != 4 + 256 * 3) return 6;
     if (rm_orbit_true_from_eccentric_u(good, e, &o, NULL) != 0) return 7;
