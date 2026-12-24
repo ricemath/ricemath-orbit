@@ -510,7 +510,7 @@ python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "${WHEELS[0]}"
 GATE_ROOT="$PWD"
 (cd target/wheel-venv && env -u RICEMATH_ORBIT_LIB -u PYTHONPATH bin/python -I -c \
-  'import pathlib, sys, pyrmathorbit; p = pathlib.Path(pyrmathorbit.__file__).resolve(); assert "site-packages" in p.parts, p; m = sys.modules["pyrmathorbit._native_pyo3"]; assert pyrmathorbit.BACKEND == m.__name__ and pyrmathorbit.stumpff_c2 is m.stumpff_c2, pyrmathorbit.BACKEND; print("pyrmathorbit from", p, "module in use", m.__name__, m.__file__)')
+  'import pathlib, sys, pyrmathorbit; p = pathlib.Path(pyrmathorbit.__file__).resolve(); assert "site-packages" in p.parts, p; m = sys.modules["pyrmathorbit._native_pyo3"]; assert pyrmathorbit.BACKEND == m.__name__ and pyrmathorbit.stumpff_c2.__wrapped__ is m.stumpff_c2, pyrmathorbit.BACKEND; print("pyrmathorbit from", p, "module in use", m.__name__, m.__file__)')
 (cd target/wheel-venv && env -u RICEMATH_ORBIT_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_PYO3=1 \
   RICEMATH_ORBIT_RESULTS="$GATE_ROOT/target/python/fixture_results.tsv" \
   bin/python -m pytest -q -p no:cacheprovider "$GATE_ROOT/python/tests/test_replay.py" \

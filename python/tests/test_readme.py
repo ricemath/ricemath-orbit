@@ -17,6 +17,7 @@ SECTIONS = [
     "Functions",
     "Errors",
     "Number types",
+    "Numbers with an uncertainty",
     "Accuracy",
     "Release notes",
     "Help",

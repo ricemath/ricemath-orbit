@@ -138,3 +138,12 @@ So `RICEMATH_ORBIT_LIB` applies to both.
 - A Rust `Error` is an exception class of the table above.
 - The Rust `Direction` enum is the Python `Direction` `IntEnum`.
 - The package does no unit conversion. Use one length unit and one time unit. Angles are in radians.
+
+## Measured inputs
+
+`python/pyrmathorbit/_uncertain.py` wraps each function that has a C `_propagate` export. The wrapper
+runs the plain call first and looks for `nominal` and `std_dev` only after a `TypeError` or
+`ctypes.ArgumentError`, so the plain path adds no attribute probing. The C library gives the value,
+the gradient and the notes; the caller's operators build each output. The two functions
+`classical_to_equinoctial` and `equinoctial_to_classical` are in the scope list but have no C
+`_propagate` export yet, so they reject measured numbers.
