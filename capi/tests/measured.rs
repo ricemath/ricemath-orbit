@@ -2,6 +2,7 @@
 //! then values equal the plain calls, deviations equal the propagation calls, notes and errors
 //! follow the contract and four threads agree. Feature: `tests/features/orbit_uncertain_calls.feature`.
 /// Build the static library once for every test in this file (tests run in parallel threads).
+#[cfg(test)]
 fn build_lib() {
     static BUILD: std::sync::Once = std::sync::Once::new();
     BUILD.call_once(|| {
