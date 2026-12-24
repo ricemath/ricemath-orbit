@@ -33,41 +33,60 @@ static const XLOPER12 *u_call(UdfU udf, const double *v, size_t n, size_t slot, 
     }
     return udf(args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11]);
 }
+/* Split a reference line into its five tab fields. */
+static void u_split(char *line, char *fields[5]) {
+    char *save = line;
+    for (size_t i = 0; i < 5; ++i) { fields[i] = save; char *tab = strchr(save, '\t'); if (tab == NULL) { break; } *tab = 0; save = tab + 1; }
+    fields[4] = save;
+}
+/* Find the label in u_references; returns NULL when there is none. */
+static const UReference *u_lookup(const char *label) {
+    for (size_t i = 0; i < sizeof u_references / sizeof u_references[0]; ++i) {
+        if (strcmp(label, u_references[i].label) == 0) { return &u_references[i]; }
+    }
+    return NULL;
+}
+/* Check one table line. Returns -1 when skipped, 0 when it agrees, 1 when it differs. */
+static int u_check_line(HMODULE library, char *line) {
+    char *fields[5] = {0};
+    u_split(line, fields);
+    const UReference *reference = u_lookup(fields[0]);
+    if (strchr(fields[0], ':') != NULL && reference == NULL) { return -1; }
+    const size_t row = reference != NULL ? reference->row : 0;
+    UdfU udf = u_find(library, reference != NULL ? reference->function : fields[0]);
+    if (udf == NULL) { return -1; }
+    double v[12]; size_t n = 0;
+    for (char *part = strtok(fields[2], ","); part != NULL && n < 6; part = strtok(NULL, ",")) { v[n++] = strtod(part, NULL); }
+    const size_t slot = (size_t)strtoul(fields[1], NULL, 10);
+    const XLOPER12 *result = u_call(udf, v, n, slot, 1e-6);
+    const int good = result != NULL && result->xltype == xltypeMulti && result->val.array.columns == 3 && (size_t)result->val.array.rows > row
+        && u_close(result->val.array.lparray[row * 3].val.num, strtod(fields[3], NULL), 1e-9, 1e-12)
+        && u_close(result->val.array.lparray[row * 3 + 1].val.num, fabs(strtod(fields[4], NULL)) * 1e-6, 1e-6, 1e-13);
+    if (!good) { (void)printf("U reference differs: %s slot %s\n", fields[0], fields[1]); }
+    return good ? 0 : 1;
+}
+/* A negative std_dev is an error; a zero std_dev gives std_dev 0. */
+static int u_check_edges(HMODULE library) {
+    UdfU udf = u_find(library, "hohmann");
+    if (udf == NULL) { return 1; }
+    const double inputs[3] = {7000, 42000, 398600};
+    const XLOPER12 *result = u_call(udf, inputs, 3, 0, -1.0);
+    int failed = !(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum);
+    result = u_call(udf, inputs, 3, 0, 0.0);
+    if (!(result != NULL && result->xltype == xltypeMulti && result->val.array.lparray[1].val.num == 0.0)) { failed = 1; }
+    return failed;
+}
 static int u_check(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)puts("uncertain_reference.tsv not found"); return 1; }
     char line[512]; unsigned rows = 0; int failed = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || line[0] == '\n') { continue; }
-        char *fields[5] = {0}; char *save = line;
-        for (size_t i = 0; i < 5; ++i) { fields[i] = save; char *tab = strchr(save, '\t'); if (tab == NULL) { break; } *tab = 0; save = tab + 1; }
-        fields[4] = save;
-        const UReference *reference = NULL; const char *function = fields[0]; size_t row = 0;
-        for (size_t i = 0; i < sizeof u_references / sizeof u_references[0]; ++i) {
-            if (strcmp(fields[0], u_references[i].label) == 0) { reference = &u_references[i]; function = reference->function; row = reference->row; }
-        }
-        if (strchr(fields[0], ':') != NULL && reference == NULL) { continue; }
-        UdfU udf = u_find(library, function);
-        if (udf == NULL) { continue; }
-        double v[12]; size_t n = 0; char *rest = fields[2];
-        for (char *part = strtok(rest, ","); part != NULL && n < 6; part = strtok(NULL, ",")) { v[n++] = strtod(part, NULL); }
-        const size_t slot = (size_t)strtoul(fields[1], NULL, 10);
-        const XLOPER12 *result = u_call(udf, v, n, slot, 1e-6);
-        const int good = result != NULL && result->xltype == xltypeMulti && result->val.array.columns == 3 && (size_t)result->val.array.rows > row
-            && u_close(result->val.array.lparray[row * 3].val.num, strtod(fields[3], NULL), 1e-9, 1e-12)
-            && u_close(result->val.array.lparray[row * 3 + 1].val.num, fabs(strtod(fields[4], NULL)) * 1e-6, 1e-6, 1e-13);
-        if (!good) { (void)printf("U reference differs: %s slot %s\n", fields[0], fields[1]); failed = 1; }
-        ++rows;
+        const int outcome = u_check_line(library, line);
+        if (outcome == 1) { failed = 1; }
+        if (outcome >= 0) { ++rows; }
     }
     (void)fclose(file);
     if (rows < 20) { (void)puts("too few _U reference rows"); failed = 1; }
-    UdfU udf = u_find(library, "hohmann");
-    const double inputs[3] = {7000, 42000, 398600};
-    if (udf != NULL) {
-        const XLOPER12 *result = u_call(udf, inputs, 3, 0, -1.0);
-        failed |= !(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum);
-        result = u_call(udf, inputs, 3, 0, 0.0);
-        failed |= !(result != NULL && result->xltype == xltypeMulti && result->val.array.lparray[1].val.num == 0.0);
-    } else { failed = 1; }
-    return failed;
+    return u_check_edges(library) != 0 ? 1 : failed;
 }
