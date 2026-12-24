@@ -56,7 +56,7 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports \
   golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl \
   perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine \
-  x86_64-w64-mingw32-gcc eslint prettier R Rscript; do
+  x86_64-w64-mingw32-gcc eslint prettier R Rscript gfortran fpm; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -723,5 +723,13 @@ require_tool gprbuild
 mkdir -p target/ada
 RICEMATH_ORBIT_BUILD_DIR="$PWD/target/ada" gprbuild -p -j2 -P ada/tests/ricemath_orbit_tests.gpr
 timeout 60 target/ada/tests/test_runner
+
+step "Fortran: fpm tests (fixture replay, TLE and SGP4 tables, plain API) and example over the C library"
+test -s target/release/libricemath_orbit_capi.a || cargo build --offline --locked $J --release -p ricemath-orbit-capi
+mkdir -p target/fortran/lib
+cp -f target/release/libricemath_orbit_capi.a target/fortran/lib/
+(cd fortran && timeout 300 fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$PWD/../target/fortran/lib")
+(cd fortran && timeout 120 fpm run --example orbit_example --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$PWD/../target/fortran/lib" > ../target/fortran/example.actual)
+grep -q '^true anomaly (rad):  1.086653$' target/fortran/example.actual
 
 printf '\nGATE GREEN\n'
