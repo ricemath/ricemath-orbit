@@ -2014,6 +2014,23 @@ A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
 
 - **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
 
+## Uncertainty
+
+Existing formulas do not change. A formula that you wrote before keeps its name, arguments and result.
+
+To carry the standard deviation of each measured input, use the function with `_U` at the end. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. The same name cannot work, because a cell holds one number and the uncertain result is a row of cells.
+
+Plain formula and uncertain formula, side by side:
+
+```excel
+=ORBIT.TRUE_FROM_ECCENTRIC(0.25,0.5)
+=ORBIT.TRUE_FROM_ECCENTRIC_U(0.25,0.5,0.01,0.02)
+```
+
+The `_U` formula spills a row of three cells: the value (the same number as the plain formula), the standard deviation, and a note. The note is empty, or it holds the text of the near_limit warning that names the input. A function with more than one output gives one row for each output. An output that is not available shows `#N/A` in the first two cells and the reason in the note cell. An empty standard deviation cell counts as 0, which means an exact input. A standard deviation that is negative, infinite or not a number gives the error of bad input, and the text names `std_dev`.
+
+Every function of [docs/uncertainty-scope.md](uncertainty-scope.md) that is in scope is already in Excel today, so no in-scope function is left out of this list.
+
 ## Errors
 
 An error shows in the cell as an Excel error. Hover over the cell to read the message. It names the input and the reason.
@@ -2025,7 +2042,7 @@ An error shows in the cell as an Excel error. Hover over the cell to read the me
 
 - The Office add-in gives `#NUM!` for invalid input and for a valid input with no value, and `#VALUE!` for no convergence, a bad call, a bad range or a bad selector.
 - The XLL gives `#NUM!` for a bad selector, branch or revolution count. It gives `#VALUE!` for a malformed range, no convergence or a C failure. It shows no hover message.
-- The add-in never gives `#N/A`.
+- The plain functions never give `#N/A`. A `_U` function shows `#N/A` only for an output that is not available, with the reason in the note cell.
 
 ## Number types
 
