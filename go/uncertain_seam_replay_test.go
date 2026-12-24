@@ -43,5 +43,18 @@ func seamRunners() map[string]replayRunner {
 		pl, perr := Phasing(v[0], v[1], 2, v[2])
 		return []Propagated[float64]{h.Dv1, h.Tof}, []float64{pl.Dv1, pl.Tof}, errors.Join(perr, err)
 	})
+	add("nodal_period", 6, NodalPeriodPropagate[float64], func(v []float64) (float64, error) { return NodalPeriod(v[0], v[1], v[2], v[3], v[4], v[5]) })
+	add("apsidal_period", 6, ApsidalPeriodPropagate[float64], func(v []float64) (float64, error) { return ApsidalPeriod(v[0], v[1], v[2], v[3], v[4], v[5]) })
+	add("sun_synchronous_inclination", 6, SunSynchronousInclinationPropagate[float64], func(v []float64) (float64, error) {
+		return SunSynchronousInclination(v[0], v[1], v[2], v[3], v[4], v[5])
+	})
+	add("sun_synchronous_semi_major_axis", 6, SunSynchronousSemiMajorAxisPropagate[float64], func(v []float64) (float64, error) {
+		return SunSynchronousSemiMajorAxis(v[0], v[1], v[2], v[3], v[4], v[5])
+	})
+	multi([]string{"j2_rates:raan_dot", "j2_rates:argp_dot", "j2_rates:mean_anomaly_dot"}, 6, func(v []float64) ([]Propagated[float64], []float64, error) {
+		r, err := NewJ2RatesPropagate(v, std(6), nil)
+		pl, perr := NewJ2Rates(v[0], v[1], v[2], v[3], v[4], v[5])
+		return []Propagated[float64]{r.RaanDot, r.ArgpDot, r.MeanAnomalyDot}, []float64{pl.RaanDot, pl.ArgpDot, pl.MeanAnomalyDot}, errors.Join(perr, err)
+	})
 	return m
 }
