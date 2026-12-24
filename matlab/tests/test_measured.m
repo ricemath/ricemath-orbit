@@ -13,7 +13,8 @@
 %!test
 %! % Given the reference table, when scoped functions run with measured structs, then value and gradient agree.
 %! warning('off', 'ricemath:orbit:near_limit');
-%! path = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data', 'uncertain_reference.tsv');
+%! here = fileparts(which('test_measured'));
+%! path = fullfile(here, '..', '..', 'tests', 'data', 'uncertain_reference.tsv');
 %! lines = strsplit(strtrim(fileread(path)), '\n');
 %! rows = 0;
 %! for index = 1:numel(lines)
@@ -29,7 +30,7 @@
 %!     v = str2double(strsplit(f{3}, ','));
 %!     args = cell(1, numel(v));
 %!     for k = 1:numel(v)
-%!         args{k} = struct('value', v(k), 'std_dev', 0.01);
+%!         args{k} = struct('value', v(k), 'std_dev', 1e-9);
 %!     end
 %!     if strcmp(parts{1}, 'phasing')
 %!         args = [args(1:2), {2}, args(3)];
