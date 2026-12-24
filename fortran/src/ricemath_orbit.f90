@@ -1643,9 +1643,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_from_eccentric(eccentric_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_from_eccentric(eccentric_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_from_eccentric_f64
 
   subroutine orbit_true_from_eccentric_f32(eccentric_anomaly, e, out, status, detail)
@@ -1655,9 +1655,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_from_eccentric_f32(eccentric_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_from_eccentric_f32(eccentric_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_from_eccentric_f32
 
   subroutine orbit_eccentric_from_true_f64(true_anomaly, e, out, status, detail)
@@ -1667,9 +1667,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_eccentric_from_true(true_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_eccentric_from_true(true_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_eccentric_from_true_f64
 
   subroutine orbit_eccentric_from_true_f32(true_anomaly, e, out, status, detail)
@@ -1679,9 +1679,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_eccentric_from_true_f32(true_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_eccentric_from_true_f32(true_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_eccentric_from_true_f32
 
   subroutine orbit_mean_from_eccentric_f64(eccentric_anomaly, e, out, status, detail)
@@ -1691,9 +1691,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_mean_from_eccentric(eccentric_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_mean_from_eccentric(eccentric_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_mean_from_eccentric_f64
 
   subroutine orbit_mean_from_eccentric_f32(eccentric_anomaly, e, out, status, detail)
@@ -1703,9 +1703,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_mean_from_eccentric_f32(eccentric_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_mean_from_eccentric_f32(eccentric_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_mean_from_eccentric_f32
 
   subroutine orbit_true_from_hyperbolic_f64(hyperbolic_anomaly, e, out, status, detail)
@@ -1715,9 +1715,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_from_hyperbolic(hyperbolic_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_from_hyperbolic(hyperbolic_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_from_hyperbolic_f64
 
   subroutine orbit_true_from_hyperbolic_f32(hyperbolic_anomaly, e, out, status, detail)
@@ -1727,9 +1727,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_from_hyperbolic_f32(hyperbolic_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_from_hyperbolic_f32(hyperbolic_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_from_hyperbolic_f32
 
   subroutine orbit_hyperbolic_from_true_f64(true_anomaly, e, out, status, detail)
@@ -1739,9 +1739,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_hyperbolic_from_true(true_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_hyperbolic_from_true(true_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_hyperbolic_from_true_f64
 
   subroutine orbit_hyperbolic_from_true_f32(true_anomaly, e, out, status, detail)
@@ -1751,9 +1751,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_hyperbolic_from_true_f32(true_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_hyperbolic_from_true_f32(true_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_hyperbolic_from_true_f32
 
   subroutine orbit_mean_from_hyperbolic_f64(hyperbolic_anomaly, e, out, status, detail)
@@ -1763,9 +1763,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_mean_from_hyperbolic(hyperbolic_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_mean_from_hyperbolic(hyperbolic_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_mean_from_hyperbolic_f64
 
   subroutine orbit_mean_from_hyperbolic_f32(hyperbolic_anomaly, e, out, status, detail)
@@ -1775,9 +1775,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_mean_from_hyperbolic_f32(hyperbolic_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_mean_from_hyperbolic_f32(hyperbolic_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_mean_from_hyperbolic_f32
 
   subroutine orbit_eccentric_from_mean_f64(mean_anomaly, e, out, status, detail)
@@ -1787,9 +1787,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_eccentric_from_mean(mean_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_eccentric_from_mean(mean_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_eccentric_from_mean_f64
 
   subroutine orbit_eccentric_from_mean_f32(mean_anomaly, e, out, status, detail)
@@ -1799,9 +1799,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_eccentric_from_mean_f32(mean_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_eccentric_from_mean_f32(mean_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_eccentric_from_mean_f32
 
   subroutine orbit_hyperbolic_from_mean_f64(mean_anomaly, e, out, status, detail)
@@ -1811,9 +1811,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_hyperbolic_from_mean(mean_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_hyperbolic_from_mean(mean_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_hyperbolic_from_mean_f64
 
   subroutine orbit_hyperbolic_from_mean_f32(mean_anomaly, e, out, status, detail)
@@ -1823,9 +1823,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_hyperbolic_from_mean_f32(mean_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_hyperbolic_from_mean_f32(mean_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_hyperbolic_from_mean_f32
 
   subroutine orbit_true_from_parabolic_mean_f64(mean_anomaly, out, status, detail)
@@ -1834,9 +1834,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_from_parabolic_mean(mean_anomaly, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_from_parabolic_mean(mean_anomaly, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_from_parabolic_mean_f64
 
   subroutine orbit_true_from_parabolic_mean_f32(mean_anomaly, out, status, detail)
@@ -1845,9 +1845,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_from_parabolic_mean_f32(mean_anomaly, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_from_parabolic_mean_f32(mean_anomaly, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_from_parabolic_mean_f32
 
   subroutine orbit_parabolic_mean_from_true_f64(true_anomaly, out, status, detail)
@@ -1856,9 +1856,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_parabolic_mean_from_true(true_anomaly, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_parabolic_mean_from_true(true_anomaly, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_parabolic_mean_from_true_f64
 
   subroutine orbit_parabolic_mean_from_true_f32(true_anomaly, out, status, detail)
@@ -1867,9 +1867,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_parabolic_mean_from_true_f32(true_anomaly, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_parabolic_mean_from_true_f32(true_anomaly, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_parabolic_mean_from_true_f32
 
   subroutine orbit_true_from_mean_f64(mean_anomaly, e, out, status, detail)
@@ -1879,9 +1879,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_from_mean(mean_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_from_mean(mean_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_from_mean_f64
 
   subroutine orbit_true_from_mean_f32(mean_anomaly, e, out, status, detail)
@@ -1891,9 +1891,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_from_mean_f32(mean_anomaly, e, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_from_mean_f32(mean_anomaly, e, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_from_mean_f32
 
   subroutine orbit_stumpff_c2_f64(psi, out, status, detail)
@@ -1902,9 +1902,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_stumpff_c2(psi, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_stumpff_c2(psi, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_stumpff_c2_f64
 
   subroutine orbit_stumpff_c2_f32(psi, out, status, detail)
@@ -1913,9 +1913,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_stumpff_c2_f32(psi, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_stumpff_c2_f32(psi, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_stumpff_c2_f32
 
   subroutine orbit_stumpff_c3_f64(psi, out, status, detail)
@@ -1924,9 +1924,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_stumpff_c3(psi, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_stumpff_c3(psi, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_stumpff_c3_f64
 
   subroutine orbit_stumpff_c3_f32(psi, out, status, detail)
@@ -1935,9 +1935,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_stumpff_c3_f32(psi, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_stumpff_c3_f32(psi, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_stumpff_c3_f32
 
   subroutine orbit_classical_to_state_f64(elements, mu, out, status, detail)
@@ -1947,9 +1947,9 @@ contains
     type(orbit_state), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_classical_to_state(elements, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_classical_to_state(elements, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_classical_to_state_f64
 
   subroutine orbit_classical_to_state_f32(elements, mu, out, status, detail)
@@ -1959,9 +1959,9 @@ contains
     type(orbit_state_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_classical_to_state_f32(elements, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_classical_to_state_f32(elements, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_classical_to_state_f32
 
   subroutine orbit_state_to_classical_f64(state, mu, out, status, detail)
@@ -1971,9 +1971,9 @@ contains
     type(orbit_classical), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_state_to_classical(state, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_state_to_classical(state, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_state_to_classical_f64
 
   subroutine orbit_state_to_classical_f32(state, mu, out, status, detail)
@@ -1983,9 +1983,9 @@ contains
     type(orbit_classical_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_state_to_classical_f32(state, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_state_to_classical_f32(state, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_state_to_classical_f32
 
   subroutine orbit_equinoctial_to_state_f64(elements, mu, out, status, detail)
@@ -1995,9 +1995,9 @@ contains
     type(orbit_state), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_equinoctial_to_state(elements, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_equinoctial_to_state(elements, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_equinoctial_to_state_f64
 
   subroutine orbit_equinoctial_to_state_f32(elements, mu, out, status, detail)
@@ -2007,9 +2007,9 @@ contains
     type(orbit_state_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_equinoctial_to_state_f32(elements, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_equinoctial_to_state_f32(elements, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_equinoctial_to_state_f32
 
   subroutine orbit_state_to_equinoctial_f64(state, mu, out, status, detail)
@@ -2019,9 +2019,9 @@ contains
     type(orbit_equinoctial), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_state_to_equinoctial(state, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_state_to_equinoctial(state, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_state_to_equinoctial_f64
 
   subroutine orbit_state_to_equinoctial_f32(state, mu, out, status, detail)
@@ -2031,9 +2031,9 @@ contains
     type(orbit_equinoctial_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_state_to_equinoctial_f32(state, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_state_to_equinoctial_f32(state, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_state_to_equinoctial_f32
 
   subroutine orbit_classical_to_equinoctial_f64(elements, out, status, detail)
@@ -2042,9 +2042,9 @@ contains
     type(orbit_equinoctial), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_classical_to_equinoctial(elements, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_classical_to_equinoctial(elements, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_classical_to_equinoctial_f64
 
   subroutine orbit_classical_to_equinoctial_f32(elements, out, status, detail)
@@ -2053,9 +2053,9 @@ contains
     type(orbit_equinoctial_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_classical_to_equinoctial_f32(elements, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_classical_to_equinoctial_f32(elements, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_classical_to_equinoctial_f32
 
   subroutine orbit_equinoctial_to_classical_f64(elements, out, status, detail)
@@ -2064,9 +2064,9 @@ contains
     type(orbit_classical), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_equinoctial_to_classical(elements, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_equinoctial_to_classical(elements, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_equinoctial_to_classical_f64
 
   subroutine orbit_equinoctial_to_classical_f32(elements, out, status, detail)
@@ -2075,9 +2075,9 @@ contains
     type(orbit_classical_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_equinoctial_to_classical_f32(elements, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_equinoctial_to_classical_f32(elements, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_equinoctial_to_classical_f32
 
   subroutine orbit_propagate_f64(state, dt, mu, out, status, detail)
@@ -2088,9 +2088,9 @@ contains
     type(orbit_state), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_propagate(state, dt, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_propagate(state, dt, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_propagate_f64
 
   subroutine orbit_propagate_f32(state, dt, mu, out, status, detail)
@@ -2101,9 +2101,9 @@ contains
     type(orbit_state_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_propagate_f32(state, dt, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_propagate_f32(state, dt, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_propagate_f32
 
   subroutine orbit_j2_rates_f64(a, e, i, mu, j2, r_eq, out, status, detail)
@@ -2117,9 +2117,9 @@ contains
     type(orbit_j2_rates_result), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_j2_rates(a, e, i, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_j2_rates(a, e, i, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_j2_rates_f64
 
   subroutine orbit_j2_rates_f32(a, e, i, mu, j2, r_eq, out, status, detail)
@@ -2133,9 +2133,9 @@ contains
     type(orbit_j2_rates_result_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_j2_rates_f32(a, e, i, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_j2_rates_f32(a, e, i, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_j2_rates_f32
 
   subroutine orbit_hohmann_f64(r1, r2, mu, out, status, detail)
@@ -2146,9 +2146,9 @@ contains
     type(orbit_hohmann_result), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_hohmann(r1, r2, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_hohmann(r1, r2, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_hohmann_f64
 
   subroutine orbit_hohmann_f32(r1, r2, mu, out, status, detail)
@@ -2159,9 +2159,9 @@ contains
     type(orbit_hohmann_result_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_hohmann_f32(r1, r2, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_hohmann_f32(r1, r2, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_hohmann_f32
 
   subroutine orbit_bielliptic_f64(r1, rb, r2, mu, out, status, detail)
@@ -2173,9 +2173,9 @@ contains
     type(orbit_bielliptic_result), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_bielliptic(r1, rb, r2, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_bielliptic(r1, rb, r2, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_bielliptic_f64
 
   subroutine orbit_bielliptic_f32(r1, rb, r2, mu, out, status, detail)
@@ -2187,9 +2187,9 @@ contains
     type(orbit_bielliptic_result_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_bielliptic_f32(r1, rb, r2, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_bielliptic_f32(r1, rb, r2, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_bielliptic_f32
 
   subroutine orbit_plane_change_f64(v, angle, out, status, detail)
@@ -2199,9 +2199,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_plane_change(v, angle, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_plane_change(v, angle, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_plane_change_f64
 
   subroutine orbit_plane_change_f32(v, angle, out, status, detail)
@@ -2211,9 +2211,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_plane_change_f32(v, angle, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_plane_change_f32(v, angle, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_plane_change_f32
 
   subroutine orbit_combined_plane_change_f64(v1, v2, angle, out, status, detail)
@@ -2224,9 +2224,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_combined_plane_change(v1, v2, angle, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_combined_plane_change(v1, v2, angle, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_combined_plane_change_f64
 
   subroutine orbit_combined_plane_change_f32(v1, v2, angle, out, status, detail)
@@ -2237,9 +2237,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_combined_plane_change_f32(v1, v2, angle, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_combined_plane_change_f32(v1, v2, angle, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_combined_plane_change_f32
 
   subroutine orbit_universal_anomaly_f64(r0, rv0, alpha, dt, mu, out, status, detail)
@@ -2252,9 +2252,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_universal_anomaly(r0, rv0, alpha, dt, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_universal_anomaly(r0, rv0, alpha, dt, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_universal_anomaly_f64
 
   subroutine orbit_universal_anomaly_f32(r0, rv0, alpha, dt, mu, out, status, detail)
@@ -2267,9 +2267,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_universal_anomaly_f32(r0, rv0, alpha, dt, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_universal_anomaly_f32(r0, rv0, alpha, dt, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_universal_anomaly_f32
 
   subroutine orbit_sun_synchronous_inclination_f64(a, e, raan_dot, mu, j2, r_eq, out, status, &
@@ -2284,9 +2284,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_sun_synchronous_inclination(a, e, raan_dot, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_sun_synchronous_inclination_f64
 
   subroutine orbit_sun_synchronous_inclination_f32(a, e, raan_dot, mu, j2, r_eq, out, status, &
@@ -2301,9 +2301,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_sun_synchronous_inclination_f32(a, e, raan_dot, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_sun_synchronous_inclination_f32(a, e, raan_dot, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_sun_synchronous_inclination_f32
 
   subroutine orbit_lambert_f64(r1, r2, tof, mu, direction, out, status, detail)
@@ -2316,9 +2316,9 @@ contains
     type(orbit_lambert_result), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert(r1, r2, tof, mu, direction, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert(r1, r2, tof, mu, direction, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_f64
 
   subroutine orbit_lambert_f32(r1, r2, tof, mu, direction, out, status, detail)
@@ -2331,9 +2331,9 @@ contains
     type(orbit_lambert_result_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_f32(r1, r2, tof, mu, direction, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_f32(r1, r2, tof, mu, direction, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_f32
 
   subroutine orbit_nodal_period_f64(a, e, i, mu, j2, r_eq, out, status, detail)
@@ -2347,9 +2347,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_nodal_period(a, e, i, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_nodal_period(a, e, i, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_nodal_period_f64
 
   subroutine orbit_nodal_period_f32(a, e, i, mu, j2, r_eq, out, status, detail)
@@ -2363,9 +2363,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_nodal_period_f32(a, e, i, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_nodal_period_f32(a, e, i, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_nodal_period_f32
 
   subroutine orbit_apsidal_period_f64(a, e, i, mu, j2, r_eq, out, status, detail)
@@ -2379,9 +2379,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_apsidal_period(a, e, i, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_apsidal_period(a, e, i, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_apsidal_period_f64
 
   subroutine orbit_apsidal_period_f32(a, e, i, mu, j2, r_eq, out, status, detail)
@@ -2395,9 +2395,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_apsidal_period_f32(a, e, i, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_apsidal_period_f32(a, e, i, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_apsidal_period_f32
 
   subroutine orbit_sun_synchronous_semi_major_axis_f64(e, i, raan_dot, mu, j2, r_eq, out, &
@@ -2412,9 +2412,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_sun_synchronous_semi_major_axis(e, i, raan_dot, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_sun_synchronous_semi_major_axis(e, i, raan_dot, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_sun_synchronous_semi_major_axis_f64
 
   subroutine orbit_sun_synchronous_semi_major_axis_f32(e, i, raan_dot, mu, j2, r_eq, out, &
@@ -2429,9 +2429,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_sun_synchronous_semi_major_axis_f32(e, i, raan_dot, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_sun_synchronous_semi_major_axis_f32(e, i, raan_dot, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_sun_synchronous_semi_major_axis_f32
 
   subroutine orbit_time_of_flight_f64(p, e, nu1, nu2, mu, out, status, detail)
@@ -2444,9 +2444,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_time_of_flight(p, e, nu1, nu2, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_time_of_flight(p, e, nu1, nu2, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_time_of_flight_f64
 
   subroutine orbit_time_of_flight_f32(p, e, nu1, nu2, mu, out, status, detail)
@@ -2459,9 +2459,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_time_of_flight_f32(p, e, nu1, nu2, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_time_of_flight_f32(p, e, nu1, nu2, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_time_of_flight_f32
 
   subroutine orbit_true_at_time_f64(p, e, nu0, dt, mu, out, status, detail)
@@ -2474,9 +2474,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_at_time(p, e, nu0, dt, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_at_time(p, e, nu0, dt, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_at_time_f64
 
   subroutine orbit_true_at_time_f32(p, e, nu0, dt, mu, out, status, detail)
@@ -2489,9 +2489,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_at_time_f32(p, e, nu0, dt, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_at_time_f32(p, e, nu0, dt, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_at_time_f32
 
   subroutine orbit_departure_delta_v_f64(r, v_inf, mu, out, status, detail)
@@ -2502,9 +2502,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_departure_delta_v(r, v_inf, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_departure_delta_v(r, v_inf, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_departure_delta_v_f64
 
   subroutine orbit_departure_delta_v_f32(r, v_inf, mu, out, status, detail)
@@ -2515,9 +2515,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_departure_delta_v_f32(r, v_inf, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_departure_delta_v_f32(r, v_inf, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_departure_delta_v_f32
 
   subroutine orbit_rendezvous_phase_angle_f64(r1, r2, mu, out, status, detail)
@@ -2528,9 +2528,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_rendezvous_phase_angle(r1, r2, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_rendezvous_phase_angle(r1, r2, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_rendezvous_phase_angle_f64
 
   subroutine orbit_rendezvous_phase_angle_f32(r1, r2, mu, out, status, detail)
@@ -2541,9 +2541,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_rendezvous_phase_angle_f32(r1, r2, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_rendezvous_phase_angle_f32(r1, r2, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_rendezvous_phase_angle_f32
 
   subroutine orbit_phasing_f64(r, phase, revs, mu, out, status, detail)
@@ -2555,9 +2555,9 @@ contains
     type(orbit_hohmann_result), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_phasing(r, phase, revs, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_phasing(r, phase, revs, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_phasing_f64
 
   subroutine orbit_phasing_f32(r, phase, revs, mu, out, status, detail)
@@ -2569,9 +2569,9 @@ contains
     type(orbit_hohmann_result_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_phasing_f32(r, phase, revs, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_phasing_f32(r, phase, revs, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_phasing_f32
 
   subroutine orbit_flight_path_angle_f64(e, nu, out, status, detail)
@@ -2581,9 +2581,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_flight_path_angle(e, nu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_flight_path_angle(e, nu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_flight_path_angle_f64
 
   subroutine orbit_flight_path_angle_f32(e, nu, out, status, detail)
@@ -2593,9 +2593,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_flight_path_angle_f32(e, nu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_flight_path_angle_f32(e, nu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_flight_path_angle_f32
 
   subroutine orbit_radius_at_true_f64(p, e, nu, out, status, detail)
@@ -2606,9 +2606,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_radius_at_true(p, e, nu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_radius_at_true(p, e, nu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_radius_at_true_f64
 
   subroutine orbit_radius_at_true_f32(p, e, nu, out, status, detail)
@@ -2619,9 +2619,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_radius_at_true_f32(p, e, nu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_radius_at_true_f32(p, e, nu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_radius_at_true_f32
 
   subroutine orbit_speed_at_true_f64(p, e, nu, mu, out, status, detail)
@@ -2633,9 +2633,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_speed_at_true(p, e, nu, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_speed_at_true(p, e, nu, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_speed_at_true_f64
 
   subroutine orbit_speed_at_true_f32(p, e, nu, mu, out, status, detail)
@@ -2647,9 +2647,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_speed_at_true_f32(p, e, nu, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_speed_at_true_f32(p, e, nu, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_speed_at_true_f32
 
   subroutine orbit_true_at_radius_f64(p, e, r, out, status, detail)
@@ -2660,9 +2660,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_at_radius(p, e, r, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_at_radius(p, e, r, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_at_radius_f64
 
   subroutine orbit_true_at_radius_f32(p, e, r, out, status, detail)
@@ -2673,9 +2673,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_at_radius_f32(p, e, r, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_at_radius_f32(p, e, r, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_at_radius_f32
 
   subroutine orbit_mean_longitude_from_true_f64(f, g, true_longitude, out, status, detail)
@@ -2686,9 +2686,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_mean_longitude_from_true(f, g, true_longitude, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_mean_longitude_from_true(f, g, true_longitude, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_mean_longitude_from_true_f64
 
   subroutine orbit_mean_longitude_from_true_f32(f, g, true_longitude, out, status, detail)
@@ -2699,9 +2699,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_mean_longitude_from_true_f32(f, g, true_longitude, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_mean_longitude_from_true_f32(f, g, true_longitude, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_mean_longitude_from_true_f32
 
   subroutine orbit_eccentric_longitude_from_mean_f64(f, g, mean_longitude, out, status, detail)
@@ -2712,9 +2712,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_eccentric_longitude_from_mean(f, g, mean_longitude, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_eccentric_longitude_from_mean(f, g, mean_longitude, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_eccentric_longitude_from_mean_f64
 
   subroutine orbit_eccentric_longitude_from_mean_f32(f, g, mean_longitude, out, status, detail)
@@ -2725,9 +2725,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_eccentric_longitude_from_mean_f32(f, g, mean_longitude, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_eccentric_longitude_from_mean_f32(f, g, mean_longitude, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_eccentric_longitude_from_mean_f32
 
   subroutine orbit_true_longitude_from_mean_f64(f, g, mean_longitude, out, status, detail)
@@ -2738,9 +2738,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_longitude_from_mean(f, g, mean_longitude, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_longitude_from_mean(f, g, mean_longitude, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_longitude_from_mean_f64
 
   subroutine orbit_true_longitude_from_mean_f32(f, g, mean_longitude, out, status, detail)
@@ -2751,9 +2751,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_true_longitude_from_mean_f32(f, g, mean_longitude, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_true_longitude_from_mean_f32(f, g, mean_longitude, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_true_longitude_from_mean_f32
 
   subroutine orbit_propagate_j2_secular_f64(elements, dt, mu, j2, r_eq, out, status, detail)
@@ -2766,9 +2766,9 @@ contains
     type(orbit_classical), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_propagate_j2_secular(elements, dt, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_propagate_j2_secular(elements, dt, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_propagate_j2_secular_f64
 
   subroutine orbit_propagate_j2_secular_f32(elements, dt, mu, j2, r_eq, out, status, detail)
@@ -2781,9 +2781,9 @@ contains
     type(orbit_classical_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_propagate_j2_secular_f32(elements, dt, mu, j2, r_eq, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_propagate_j2_secular_f32(elements, dt, mu, j2, r_eq, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_propagate_j2_secular_f32
 
   subroutine orbit_add_f64(a, b, out, status, detail)
@@ -2793,9 +2793,9 @@ contains
     type(orbit_vector), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_add(a, b, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_add(a, b, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_add_f64
 
   subroutine orbit_add_f32(a, b, out, status, detail)
@@ -2805,9 +2805,9 @@ contains
     type(orbit_vector_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_add_f32(a, b, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_add_f32(a, b, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_add_f32
 
   subroutine orbit_sub_f64(a, b, out, status, detail)
@@ -2817,9 +2817,9 @@ contains
     type(orbit_vector), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_sub(a, b, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_sub(a, b, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_sub_f64
 
   subroutine orbit_sub_f32(a, b, out, status, detail)
@@ -2829,9 +2829,9 @@ contains
     type(orbit_vector_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_sub_f32(a, b, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_sub_f32(a, b, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_sub_f32
 
   subroutine orbit_scale_f64(s, a, out, status, detail)
@@ -2841,9 +2841,9 @@ contains
     type(orbit_vector), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_scale(s, a, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_scale(s, a, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_scale_f64
 
   subroutine orbit_scale_f32(s, a, out, status, detail)
@@ -2853,9 +2853,9 @@ contains
     type(orbit_vector_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_scale_f32(s, a, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_scale_f32(s, a, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_scale_f32
 
   subroutine orbit_dot_f64(a, b, out, status, detail)
@@ -2865,9 +2865,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_dot(a, b, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_dot(a, b, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_dot_f64
 
   subroutine orbit_dot_f32(a, b, out, status, detail)
@@ -2877,9 +2877,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_dot_f32(a, b, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_dot_f32(a, b, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_dot_f32
 
   subroutine orbit_cross_f64(a, b, out, status, detail)
@@ -2889,9 +2889,9 @@ contains
     type(orbit_vector), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_cross(a, b, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_cross(a, b, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_cross_f64
 
   subroutine orbit_cross_f32(a, b, out, status, detail)
@@ -2901,9 +2901,9 @@ contains
     type(orbit_vector_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_cross_f32(a, b, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_cross_f32(a, b, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_cross_f32
 
   subroutine orbit_norm_f64(a, out, status, detail)
@@ -2912,9 +2912,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_norm(a, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_norm(a, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_norm_f64
 
   subroutine orbit_norm_f32(a, out, status, detail)
@@ -2923,9 +2923,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_norm_f32(a, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_norm_f32(a, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_norm_f32
 
   subroutine orbit_classical_to_delaunay_f64(elements, mu, out, status, detail)
@@ -2935,9 +2935,9 @@ contains
     type(orbit_delaunay), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_classical_to_delaunay(elements, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_classical_to_delaunay(elements, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_classical_to_delaunay_f64
 
   subroutine orbit_classical_to_delaunay_f32(elements, mu, out, status, detail)
@@ -2947,9 +2947,9 @@ contains
     type(orbit_delaunay_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_classical_to_delaunay_f32(elements, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_classical_to_delaunay_f32(elements, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_classical_to_delaunay_f32
 
   subroutine orbit_delaunay_to_classical_f64(d, mu, out, status, detail)
@@ -2959,9 +2959,9 @@ contains
     type(orbit_classical), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_delaunay_to_classical(d, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_delaunay_to_classical(d, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_delaunay_to_classical_f64
 
   subroutine orbit_delaunay_to_classical_f32(d, mu, out, status, detail)
@@ -2971,9 +2971,9 @@ contains
     type(orbit_classical_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_delaunay_to_classical_f32(d, mu, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_delaunay_to_classical_f32(d, mu, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_delaunay_to_classical_f32
 
   subroutine orbit_lambert_multi_f64(r1, r2, tof, mu, direction, revs, right_branch, out, &
@@ -2989,9 +2989,9 @@ contains
     type(orbit_lambert_result), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_multi(r1, r2, tof, mu, direction, revs, right_branch, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_multi(r1, r2, tof, mu, direction, revs, right_branch, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_multi_f64
 
   subroutine orbit_lambert_multi_f32(r1, r2, tof, mu, direction, revs, right_branch, out, &
@@ -3007,9 +3007,9 @@ contains
     type(orbit_lambert_result_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_multi_f32(r1, r2, tof, mu, direction, revs, right_branch, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_multi_f32(r1, r2, tof, mu, direction, revs, right_branch, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_multi_f32
 
   subroutine orbit_lambert_izzo_f64(r1, r2, tof, mu, direction, out, status, detail)
@@ -3022,9 +3022,9 @@ contains
     type(orbit_lambert_result), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_izzo(r1, r2, tof, mu, direction, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_izzo(r1, r2, tof, mu, direction, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_izzo_f64
 
   subroutine orbit_lambert_izzo_f32(r1, r2, tof, mu, direction, out, status, detail)
@@ -3037,9 +3037,9 @@ contains
     type(orbit_lambert_result_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_izzo_f32(r1, r2, tof, mu, direction, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_izzo_f32(r1, r2, tof, mu, direction, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_izzo_f32
 
   subroutine orbit_lambert_izzo_multi_f64(r1, r2, tof, mu, direction, revs, right_branch, out, &
@@ -3055,9 +3055,9 @@ contains
     type(orbit_lambert_result), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_izzo_multi(r1, r2, tof, mu, direction, revs, right_branch, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_izzo_multi(r1, r2, tof, mu, direction, revs, right_branch, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_izzo_multi_f64
 
   subroutine orbit_lambert_izzo_multi_f32(r1, r2, tof, mu, direction, revs, right_branch, out, &
@@ -3073,9 +3073,9 @@ contains
     type(orbit_lambert_result_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_izzo_multi_f32(r1, r2, tof, mu, direction, revs, right_branch, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_izzo_multi_f32(r1, r2, tof, mu, direction, revs, right_branch, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_izzo_multi_f32
 
   subroutine orbit_lambert_min_energy_f64(r1, r2, mu, direction, out, status, detail)
@@ -3087,9 +3087,9 @@ contains
     type(orbit_pair), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_min_energy(r1, r2, mu, direction, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_min_energy(r1, r2, mu, direction, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_min_energy_f64
 
   subroutine orbit_lambert_min_energy_f32(r1, r2, mu, direction, out, status, detail)
@@ -3101,9 +3101,9 @@ contains
     type(orbit_pair_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_min_energy_f32(r1, r2, mu, direction, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_min_energy_f32(r1, r2, mu, direction, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_min_energy_f32
 
   subroutine orbit_lambert_parabolic_time_f64(r1, r2, mu, direction, out, status, detail)
@@ -3115,9 +3115,9 @@ contains
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_parabolic_time(r1, r2, mu, direction, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_parabolic_time(r1, r2, mu, direction, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_parabolic_time_f64
 
   subroutine orbit_lambert_parabolic_time_f32(r1, r2, mu, direction, out, status, detail)
@@ -3129,9 +3129,9 @@ contains
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_lambert_parabolic_time_f32(r1, r2, mu, direction, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_lambert_parabolic_time_f32(r1, r2, mu, direction, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_lambert_parabolic_time_f32
 
   subroutine orbit_tle_checksum(line, out, status, detail)
@@ -3140,11 +3140,11 @@ contains
     integer, intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
+    type(orbit_error_detail) :: det_
     integer(c_int8_t) :: o8
-    status = c_tle_checksum(line, int(len(line), c_int64_t), o8, d)
+    status = c_tle_checksum(line, int(len(line), c_int64_t), o8, det_)
     if (status == 0) out = int(o8)
-    if (present(detail)) detail = d
+    if (present(detail)) detail = det_
   end subroutine orbit_tle_checksum
 
   subroutine orbit_parse_tle(line1, line2, out, status, detail)
@@ -3154,10 +3154,10 @@ contains
     type(orbit_tle), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
+    type(orbit_error_detail) :: det_
     status = c_parse_tle(line1, int(len(line1), c_int64_t), line2, int(len(line2), c_int64_t), &
-      & out, d)
-    if (present(detail)) detail = d
+      & out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_parse_tle
 
   subroutine orbit_sgp4_init(tle, gravity, out, status, detail)
@@ -3167,9 +3167,9 @@ contains
     type(orbit_sgp4), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_sgp4_init(tle, gravity, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_sgp4_init(tle, gravity, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_sgp4_init
 
   subroutine orbit_sgp4_propagate(model, minutes, out, status, detail)
@@ -3179,9 +3179,9 @@ contains
     type(orbit_state), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(orbit_error_detail), intent(out), optional :: detail
-    type(orbit_error_detail) :: d
-    status = c_sgp4_propagate(model, minutes, out, d)
-    if (present(detail)) detail = d
+    type(orbit_error_detail) :: det_
+    status = c_sgp4_propagate(model, minutes, out, det_)
+    if (present(detail)) detail = det_
   end subroutine orbit_sgp4_propagate
 
 end module ricemath_orbit
