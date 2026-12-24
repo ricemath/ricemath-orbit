@@ -100,7 +100,8 @@ package Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
    type Seam_Array is array (Positive range <>) of Seam;
    type Side_Array is array (Positive range <>) of Integer;
 
-   type Gradient_Function is access function (Sides : Side_Array) return Gradient;
+   type Gradient_Function is access function
+     (Sides : Side_Array) return Gradient;
 
    function Make_With_Seams
      (Plain : Real; Seams : Seam_Array; Grad_Of : not null Gradient_Function;

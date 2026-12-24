@@ -4,6 +4,9 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
 
    package Ops is new Ricemath_Orbit.Float_Ops (Real);
 
+   Bad_Deriv : constant String := "the derivative is not finite";
+   Bad_Dev   : constant String := "the deviation is not finite";
+
    function Valid_Std_Dev (S : Real) return Boolean is
      (Ops.Is_Finite (S) and then S >= 0.0);
 
@@ -36,7 +39,8 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
 
    function Image (O : Output) return String is
      (if not Is_Available (O) then "NaN (" & Image (O.Info) & ")"
-      elsif O.Info.Kind = None then Real'Image (O.Val) & " +/-" & Real'Image (O.Dev)
+      elsif O.Info.Kind = None
+      then Real'Image (O.Val) & " +/-" & Real'Image (O.Dev)
       else Real'Image (O.Val) & " +/-" & Real'Image (O.Dev)
            & " (" & Image (O.Info) & ")");
 
@@ -46,7 +50,8 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
               Dev  => Ops.NaN,
               Info => (Kind => Unavailable,
                        Info => To_Text (Reason (Reason'First ..
-                         Reason'First + Natural'Min (Reason'Length, Max_Text) - 1))));
+                         Reason'First
+                         + Natural'Min (Reason'Length, Max_Text) - 1))));
    end Unavailable_Output;
 
    function Variance_Std_Dev (S : Input_Set; G : Gradient) return Real is
@@ -65,7 +70,8 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
       return 0.0;
    end Variance_Std_Dev;
 
-   function Bad_Correlation (S : Input_Set; Reason : out Text) return Boolean is
+   function Bad_Correlation
+     (S : Input_Set; Reason : out Text) return Boolean is
       Tol : constant Long_Long_Float := 1000.0 * Long_Long_Float (Ops.Epsilon);
       N   : constant Natural := S.Count;
       L   : array (1 .. Max_Inputs, 1 .. Max_Inputs) of Long_Long_Float :=
@@ -96,7 +102,8 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
          if D < -Tol then
             return True;
          end if;
-         Piv := (if D > Tol then Long_Long_Float (Ops.Sqrt (Real (D))) else 0.0);
+         Piv := (if D > Tol
+                 then Long_Long_Float (Ops.Sqrt (Real (D))) else 0.0);
          for I in J + 1 .. N loop
             Sum := Long_Long_Float (S.Corr (I, J));
             for K in 1 .. J - 1 loop
@@ -166,13 +173,13 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
       for I in 1 .. S.Count loop
          if not Ops.Is_Finite (G (I)) then
             return (Ok => True,
-                    Item => Unavailable_Output ("the derivative is not finite"),
+                    Item => Unavailable_Output (Bad_Deriv),
                     Grad => [others => 0.0], Count => S.Count);
          end if;
       end loop;
       if not Ops.Is_Finite (U) then
          return (Ok => True,
-                 Item => Unavailable_Output ("the standard deviation is not finite"),
+                 Item => Unavailable_Output (Bad_Dev),
                  Grad => [others => 0.0], Count => S.Count);
       end if;
       for I in S.Count + 1 .. Max_Inputs loop
@@ -227,7 +234,7 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
          for I in 1 .. S.Count loop
             if not Ops.Is_Finite (G (I)) then
                return (Ok => True,
-                       Item => Unavailable_Output ("the derivative is not finite"),
+                       Item => Unavailable_Output (Bad_Deriv),
                        Grad => [others => 0.0], Count => S.Count);
             end if;
          end loop;
@@ -241,7 +248,7 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
       U := Best_U;
       if not Ops.Is_Finite (U) then
          return (Ok => True,
-                 Item => Unavailable_Output ("the standard deviation is not finite"),
+                 Item => Unavailable_Output (Bad_Dev),
                  Grad => [others => 0.0], Count => S.Count);
       end if;
       if N_Near > 0 then
