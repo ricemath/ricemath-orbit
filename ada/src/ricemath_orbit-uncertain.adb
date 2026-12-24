@@ -96,7 +96,7 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
          if D < -Tol then
             return True;
          end if;
-         Piv := (if D > Tol then Long_Long_Float'Sqrt (D) else 0.0);
+         Piv := (if D > Tol then Long_Long_Float (Ops.Sqrt (Real (D))) else 0.0);
          for I in J + 1 .. N loop
             Sum := Long_Long_Float (S.Corr (I, J));
             for K in 1 .. J - 1 loop
@@ -104,7 +104,7 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
             end loop;
             if Piv > 0.0 then
                L (I, J) := Sum / Piv;
-            elsif abs Sum > Long_Long_Float'Sqrt (Tol) then
+            elsif abs Sum > Long_Long_Float (Ops.Sqrt (Real (Tol))) then
                return True;
             end if;
          end loop;
