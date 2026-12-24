@@ -37,7 +37,7 @@ def declarations(source: str) -> str:
     """Return the declaration lines for every export named in the Rust source."""
     lines = []
     pat = re.compile(
-        r'    mboth!\("([^"]*)", (\w+), (\w+), (\d+), (\d+), .*?\(([^()]*)\), (\w+)\);\n'
+        r'    mboth!\("([^"]*)", (\w+), (\w+), (\d+), (\d+), .*?, \(((?:\w+: \w+(?:, )?)+)\), (\w+)\);\n'
     )
     for doc, f64, f32, n, m, params, ok in pat.findall(source + "\n"):
         lines.append(f"/* {doc} N={n} measured inputs, {m} measured outputs. */")
@@ -47,8 +47,7 @@ def declarations(source: str) -> str:
                 pn, pk = (x.strip() for x in part.split(":"))
                 t = ctype(pk, f)
                 args.append(f"{t}{pn}" if t.endswith("*") else f"{t} {pn}")
-            out = OUT[ok] + ("_f32" if f and ok != "scalar" else "") + ("_f32" if f and ok == "scalar" else "")
-            args.append(f"{out} *out")
+            args.append(f"{OUT[ok]}{'_f32' if f else ''} *out")
             lines.append(f"int32_t {name}({', '.join(args)}, {DETAIL}")
     return "\n".join(lines)
 
