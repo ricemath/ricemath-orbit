@@ -1,0 +1,13 @@
+import { readFileSync } from 'node:fs';
+import * as o from '../js/orbit.js';
+const m = await o.load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm'));
+const t = (label, f) => { try { console.log(label, JSON.stringify(f())); } catch (e) { console.log(label, 'ERR', e.message); } };
+t('pi seam trueAtTime', () => m.f64.trueAtTime(1, 0, {value: 3.14159, stdDev: 1e-3}, 0, 1));
+t('mlft 2pi', () => m.f64.meanLongitudeFromTrue(0, 0, {value: 6.283185, stdDev: 1e-3}));
+t('tfm e=1', () => m.f64.trueFromMean(0.5, {value: 1, stdDev: 1e-3}));
+t('tfm e=1 tiny', () => m.f64.trueFromMean(0.5, {value: 1, stdDev: 1e-12}));
+t('combined corner', () => m.f64.combinedPlaneChange({value: 2, stdDev: 1e-6}, 2, 0));
+t('combined corner2', () => m.f64.combinedPlaneChange({value: 2, stdDev: 1e-6}, {value:2, stdDev:1e-6}, {value:0, stdDev:1e-6}));
+t('phasing 0', () => m.f64.phasing(1, {value:0, stdDev:1e-6}, 1, 1));
+t('phasing 0 b', () => m.f64.phasing(1, {value:1e-9, stdDev:1e-6}, 1, 1));
+t('tfm jump', () => m.f64.trueFromMean({value:0.5,stdDev:1e-6}, {value:1, stdDev:1e-6}));
