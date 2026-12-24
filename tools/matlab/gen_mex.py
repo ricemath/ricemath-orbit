@@ -122,7 +122,7 @@ def measured_wrappers(name: str, args: list, structs: dict) -> str:
     chunks.append(f"static int32_t mcall_{name}_f32(const double *v, const double *u, double revs, "
                   "double *ov, double *ou, int32_t *note, double *grad, "
                   "rm_orbit_error_detail *detail) {\n(void)revs;\n"
-                  "float fv[16], fu[16], fo[8], fs[8], fg[128];\n"
+                  "float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};\n"
                   f"for (size_t k = 0; k < {len(labels)}; ++k) {{ fv[k] = (float)v[k]; fu[k] = (float)u[k]; }}\n"
                   f"int32_t status = rm_orbit_{name}_propagate_f32(fv, fu, NULL, {extra}fo, fs, note, fg, detail);\n"
                   "if (status == 0) {\n"
@@ -169,7 +169,7 @@ def generate() -> dict:
     table.append("static const Binding bindings[] = {")
     for name, args in functions.items():
         tail = (f", mcall_{name}, mcall_{name}_f32, {revs_of[name] + 1}, mlab_{name}"
-                if name in measured else "")
+                if name in measured else ", NULL, NULL, 0, NULL")
         table.append(f'{{"{name}", {len(args)-2}, in_{name}, COUNT(in_{name}), '
                      f'out_{name}, COUNT(out_{name}), call_{name}, call_{name}_f32{tail}}},')
     table.append("};\n")
