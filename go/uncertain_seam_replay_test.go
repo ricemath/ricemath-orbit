@@ -51,6 +51,9 @@ func seamRunners() map[string]replayRunner {
 		pl, perr := Phasing(v[0], v[1], 2, v[2])
 		return []Propagated[float64]{h.Dv1, h.Tof}, []float64{pl.Dv1, pl.Tof}, errors.Join(perr, err)
 	})
+	add("eccentric_from_mean", 2, EccentricFromMeanPropagate[float64], func(v []float64) (float64, error) { return EccentricFromMean(v[0], v[1]) })
+	add("hyperbolic_from_mean", 2, HyperbolicFromMeanPropagate[float64], func(v []float64) (float64, error) { return HyperbolicFromMean(v[0], v[1]) })
+	add("parabolic_mean_from_true", 1, ParabolicMeanFromTruePropagate[float64], func(v []float64) (float64, error) { return ParabolicMeanFromTrue(v[0]) })
 	add("nodal_period", 6, NodalPeriodPropagate[float64], func(v []float64) (float64, error) { return NodalPeriod(v[0], v[1], v[2], v[3], v[4], v[5]) })
 	add("apsidal_period", 6, ApsidalPeriodPropagate[float64], func(v []float64) (float64, error) { return ApsidalPeriod(v[0], v[1], v[2], v[3], v[4], v[5]) })
 	add("sun_synchronous_inclination", 6, SunSynchronousInclinationPropagate[float64], func(v []float64) (float64, error) {
