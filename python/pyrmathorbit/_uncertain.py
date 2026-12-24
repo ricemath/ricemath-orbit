@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from functools import wraps
 from inspect import Signature, signature
-from typing import Any, Self
+from typing import Any
 
 from ._errors import ERRORS, OrbitError, check
 from ._native import LIB, ErrorDetail
@@ -57,20 +57,30 @@ class NearLimitWarning(UserWarning):
     """An input is within two standard deviations of a limit; the result is still valid."""
 
 
-class MeasuredTuple(tuple):  # noqa: SLOT001
+class MeasuredTuple(Sequence):
     """Flat results of a measured call; `unavailable` maps a lost field name to its reason."""
 
-    unavailable: dict[str, str]
-
-    def __new__(cls, values: Sequence[object], unavailable: Mapping[str, str]) -> Self:
+    def __init__(self, values: Sequence[object], unavailable: Mapping[str, str]) -> None:
         """Hold the values and the reasons together."""
-        self = super().__new__(cls, values)
-        self.unavailable = dict(unavailable)
-        return self
+        self.values, self.unavailable = tuple(values), dict(unavailable)
+
+    def __getitem__(self, index: int | slice) -> object:
+        """Give one value or a slice, as a tuple does."""
+        return self.values[index]
+
+    def __len__(self) -> int:
+        """Count the values."""
+        return len(self.values)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare with a tuple or another result by value."""
+        return self.values == (other.values if isinstance(other, MeasuredTuple) else other)
+
+    __hash__ = None  # type: ignore[assignment]
 
     def __repr__(self) -> str:
         """Show the reasons when a field is lost."""
-        text = super().__repr__()
+        text = repr(self.values)
         return f"{text} unavailable={self.unavailable}" if self.unavailable else text
 
 

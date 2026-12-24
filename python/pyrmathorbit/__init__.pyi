@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Any, Protocol, overload
+from typing import Protocol, overload
 
 from ._errors import OrbitError as OrbitError
 from ._functions import __all__ as __all__
@@ -17,7 +17,7 @@ class Measured(Protocol):
 
 class NearLimitWarning(UserWarning): ...
 
-class MeasuredTuple(tuple[Any, ...]):
+class MeasuredTuple(Sequence[object]):
     unavailable: dict[str, str]
 
 @dataclass(frozen=True)

@@ -8,7 +8,7 @@ import math
 import warnings
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Self
+from typing import Self
 
 import pyrmathorbit as orbit
 import pytest
@@ -135,7 +135,7 @@ def spy(seen: list) -> Callable:
     def native(name: str, *, single: bool) -> Callable:
         export = real(name, single=single)
 
-        def call(value: Any, sd: Any, corr: Any, *rest: Any) -> int:  # noqa: ANN401
+        def call(value: object, sd: object, corr: object, *rest: object) -> int:
             seen.append(None if corr is None else list(corr))
             return export(value, sd, corr, *rest)
 
@@ -183,7 +183,7 @@ def test_unavailable_fields(monkeypatch: pytest.MonkeyPatch) -> None:
     def native(_name: str, *, single: bool) -> Callable:
         assert single
 
-        def call(*args: Any) -> int:  # noqa: ANN401
+        def call(*args: object) -> int:
             _value, _sd, _corr, out_value, _out_sd, out_note, _out_grad, _detail = args
             for k in range(3):
                 out_value[k] = float(k + 1)
