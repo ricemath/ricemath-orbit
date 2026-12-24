@@ -313,7 +313,8 @@ module ricemath_orbit
     function c_propagate_f32(state, dt, mu, out, detail) &
       bind(C, name="rm_orbit_propagate_f32") result(code)
       import; type(orbit_state_f32), intent(in) :: state; real(c_float), value :: dt; real(c_float), value :: mu
-      type(orbit_state_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
+      type(orbit_state_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail;
+      integer(c_int32_t) :: code
     end function c_propagate_f32
     function c_j2_rates(a, e, i, mu, j2, r_eq, out, detail) &
       bind(C, name="rm_orbit_j2_rates") result(code)
@@ -657,7 +658,8 @@ module ricemath_orbit
     function c_classical_to_delaunay_f32(elements, mu, out, detail) &
       bind(C, name="rm_orbit_classical_to_delaunay_f32") result(code)
       import; type(orbit_classical_f32), intent(in) :: elements; real(c_float), value :: mu
-      type(orbit_delaunay_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
+      type(orbit_delaunay_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail;
+      integer(c_int32_t) :: code
     end function c_classical_to_delaunay_f32
     function c_delaunay_to_classical(d, mu, out, detail) &
       bind(C, name="rm_orbit_delaunay_to_classical") result(code)
@@ -731,7 +733,8 @@ module ricemath_orbit
     function c_lambert_parabolic_time_f32(r1, r2, mu, direction, out, detail) &
       bind(C, name="rm_orbit_lambert_parabolic_time_f32") result(code)
       import; real(c_float), intent(in) :: r1(3); real(c_float), intent(in) :: r2(3); real(c_float), value :: mu
-      integer(c_int32_t), value :: direction; real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t), value :: direction; real(c_float), intent(out) :: out;
+      type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_lambert_parabolic_time_f32
     function c_tle_checksum(line, len, out, detail) &
@@ -756,63 +759,111 @@ module ricemath_orbit
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_sgp4_propagate
   end interface
-  interface orbit_true_from_eccentric; module procedure orbit_true_from_eccentric_f64, orbit_true_from_eccentric_f32; end interface orbit_true_from_eccentric
-  interface orbit_eccentric_from_true; module procedure orbit_eccentric_from_true_f64, orbit_eccentric_from_true_f32; end interface orbit_eccentric_from_true
-  interface orbit_mean_from_eccentric; module procedure orbit_mean_from_eccentric_f64, orbit_mean_from_eccentric_f32; end interface orbit_mean_from_eccentric
-  interface orbit_true_from_hyperbolic; module procedure orbit_true_from_hyperbolic_f64, orbit_true_from_hyperbolic_f32; end interface orbit_true_from_hyperbolic
-  interface orbit_hyperbolic_from_true; module procedure orbit_hyperbolic_from_true_f64, orbit_hyperbolic_from_true_f32; end interface orbit_hyperbolic_from_true
-  interface orbit_mean_from_hyperbolic; module procedure orbit_mean_from_hyperbolic_f64, orbit_mean_from_hyperbolic_f32; end interface orbit_mean_from_hyperbolic
-  interface orbit_eccentric_from_mean; module procedure orbit_eccentric_from_mean_f64, orbit_eccentric_from_mean_f32; end interface orbit_eccentric_from_mean
-  interface orbit_hyperbolic_from_mean; module procedure orbit_hyperbolic_from_mean_f64, orbit_hyperbolic_from_mean_f32; end interface orbit_hyperbolic_from_mean
-  interface orbit_true_from_parabolic_mean; module procedure orbit_true_from_parabolic_mean_f64, orbit_true_from_parabolic_mean_f32; end interface orbit_true_from_parabolic_mean
-  interface orbit_parabolic_mean_from_true; module procedure orbit_parabolic_mean_from_true_f64, orbit_parabolic_mean_from_true_f32; end interface orbit_parabolic_mean_from_true
-  interface orbit_true_from_mean; module procedure orbit_true_from_mean_f64, orbit_true_from_mean_f32; end interface orbit_true_from_mean
+  interface orbit_true_from_eccentric; module procedure orbit_true_from_eccentric_f64, orbit_true_from_eccentric_f32;
+  end interface orbit_true_from_eccentric
+  interface orbit_eccentric_from_true; module procedure orbit_eccentric_from_true_f64, orbit_eccentric_from_true_f32;
+  end interface orbit_eccentric_from_true
+  interface orbit_mean_from_eccentric; module procedure orbit_mean_from_eccentric_f64, orbit_mean_from_eccentric_f32;
+  end interface orbit_mean_from_eccentric
+  interface orbit_true_from_hyperbolic; module procedure orbit_true_from_hyperbolic_f64, orbit_true_from_hyperbolic_f32;
+  end interface orbit_true_from_hyperbolic
+  interface orbit_hyperbolic_from_true; module procedure orbit_hyperbolic_from_true_f64, orbit_hyperbolic_from_true_f32;
+  end interface orbit_hyperbolic_from_true
+  interface orbit_mean_from_hyperbolic; module procedure orbit_mean_from_hyperbolic_f64, orbit_mean_from_hyperbolic_f32;
+  end interface orbit_mean_from_hyperbolic
+  interface orbit_eccentric_from_mean; module procedure orbit_eccentric_from_mean_f64, orbit_eccentric_from_mean_f32;
+  end interface orbit_eccentric_from_mean
+  interface orbit_hyperbolic_from_mean; module procedure orbit_hyperbolic_from_mean_f64, orbit_hyperbolic_from_mean_f32;
+  end interface orbit_hyperbolic_from_mean
+  interface orbit_true_from_parabolic_mean;
+  module procedure orbit_true_from_parabolic_mean_f64, orbit_true_from_parabolic_mean_f32;
+  end interface orbit_true_from_parabolic_mean
+  interface orbit_parabolic_mean_from_true;
+  module procedure orbit_parabolic_mean_from_true_f64, orbit_parabolic_mean_from_true_f32;
+  end interface orbit_parabolic_mean_from_true
+  interface orbit_true_from_mean; module procedure orbit_true_from_mean_f64, orbit_true_from_mean_f32;
+  end interface orbit_true_from_mean
   interface orbit_stumpff_c2; module procedure orbit_stumpff_c2_f64, orbit_stumpff_c2_f32; end interface orbit_stumpff_c2
   interface orbit_stumpff_c3; module procedure orbit_stumpff_c3_f64, orbit_stumpff_c3_f32; end interface orbit_stumpff_c3
-  interface orbit_classical_to_state; module procedure orbit_classical_to_state_f64, orbit_classical_to_state_f32; end interface orbit_classical_to_state
-  interface orbit_state_to_classical; module procedure orbit_state_to_classical_f64, orbit_state_to_classical_f32; end interface orbit_state_to_classical
-  interface orbit_equinoctial_to_state; module procedure orbit_equinoctial_to_state_f64, orbit_equinoctial_to_state_f32; end interface orbit_equinoctial_to_state
-  interface orbit_state_to_equinoctial; module procedure orbit_state_to_equinoctial_f64, orbit_state_to_equinoctial_f32; end interface orbit_state_to_equinoctial
-  interface orbit_classical_to_equinoctial; module procedure orbit_classical_to_equinoctial_f64, orbit_classical_to_equinoctial_f32; end interface orbit_classical_to_equinoctial
-  interface orbit_equinoctial_to_classical; module procedure orbit_equinoctial_to_classical_f64, orbit_equinoctial_to_classical_f32; end interface orbit_equinoctial_to_classical
+  interface orbit_classical_to_state; module procedure orbit_classical_to_state_f64, orbit_classical_to_state_f32;
+  end interface orbit_classical_to_state
+  interface orbit_state_to_classical; module procedure orbit_state_to_classical_f64, orbit_state_to_classical_f32;
+  end interface orbit_state_to_classical
+  interface orbit_equinoctial_to_state; module procedure orbit_equinoctial_to_state_f64, orbit_equinoctial_to_state_f32;
+  end interface orbit_equinoctial_to_state
+  interface orbit_state_to_equinoctial; module procedure orbit_state_to_equinoctial_f64, orbit_state_to_equinoctial_f32;
+  end interface orbit_state_to_equinoctial
+  interface orbit_classical_to_equinoctial;
+  module procedure orbit_classical_to_equinoctial_f64, orbit_classical_to_equinoctial_f32;
+  end interface orbit_classical_to_equinoctial
+  interface orbit_equinoctial_to_classical;
+  module procedure orbit_equinoctial_to_classical_f64, orbit_equinoctial_to_classical_f32;
+  end interface orbit_equinoctial_to_classical
   interface orbit_propagate; module procedure orbit_propagate_f64, orbit_propagate_f32; end interface orbit_propagate
   interface orbit_j2_rates; module procedure orbit_j2_rates_f64, orbit_j2_rates_f32; end interface orbit_j2_rates
   interface orbit_hohmann; module procedure orbit_hohmann_f64, orbit_hohmann_f32; end interface orbit_hohmann
   interface orbit_bielliptic; module procedure orbit_bielliptic_f64, orbit_bielliptic_f32; end interface orbit_bielliptic
   interface orbit_plane_change; module procedure orbit_plane_change_f64, orbit_plane_change_f32; end interface orbit_plane_change
-  interface orbit_combined_plane_change; module procedure orbit_combined_plane_change_f64, orbit_combined_plane_change_f32; end interface orbit_combined_plane_change
-  interface orbit_universal_anomaly; module procedure orbit_universal_anomaly_f64, orbit_universal_anomaly_f32; end interface orbit_universal_anomaly
-  interface orbit_sun_synchronous_inclination; module procedure orbit_sun_synchronous_inclination_f64, orbit_sun_synchronous_inclination_f32; end interface orbit_sun_synchronous_inclination
+  interface orbit_combined_plane_change; module procedure orbit_combined_plane_change_f64, orbit_combined_plane_change_f32;
+  end interface orbit_combined_plane_change
+  interface orbit_universal_anomaly; module procedure orbit_universal_anomaly_f64, orbit_universal_anomaly_f32;
+  end interface orbit_universal_anomaly
+  interface orbit_sun_synchronous_inclination;
+  module procedure orbit_sun_synchronous_inclination_f64, orbit_sun_synchronous_inclination_f32;
+  end interface orbit_sun_synchronous_inclination
   interface orbit_lambert; module procedure orbit_lambert_f64, orbit_lambert_f32; end interface orbit_lambert
   interface orbit_nodal_period; module procedure orbit_nodal_period_f64, orbit_nodal_period_f32; end interface orbit_nodal_period
-  interface orbit_apsidal_period; module procedure orbit_apsidal_period_f64, orbit_apsidal_period_f32; end interface orbit_apsidal_period
-  interface orbit_sun_synchronous_semi_major_axis; module procedure orbit_sun_synchronous_semi_major_axis_f64, orbit_sun_synchronous_semi_major_axis_f32; end interface orbit_sun_synchronous_semi_major_axis
-  interface orbit_time_of_flight; module procedure orbit_time_of_flight_f64, orbit_time_of_flight_f32; end interface orbit_time_of_flight
+  interface orbit_apsidal_period; module procedure orbit_apsidal_period_f64, orbit_apsidal_period_f32;
+  end interface orbit_apsidal_period
+  interface orbit_sun_synchronous_semi_major_axis;
+  module procedure orbit_sun_synchronous_semi_major_axis_f64, orbit_sun_synchronous_semi_major_axis_f32;
+  end interface orbit_sun_synchronous_semi_major_axis
+  interface orbit_time_of_flight; module procedure orbit_time_of_flight_f64, orbit_time_of_flight_f32;
+  end interface orbit_time_of_flight
   interface orbit_true_at_time; module procedure orbit_true_at_time_f64, orbit_true_at_time_f32; end interface orbit_true_at_time
-  interface orbit_departure_delta_v; module procedure orbit_departure_delta_v_f64, orbit_departure_delta_v_f32; end interface orbit_departure_delta_v
-  interface orbit_rendezvous_phase_angle; module procedure orbit_rendezvous_phase_angle_f64, orbit_rendezvous_phase_angle_f32; end interface orbit_rendezvous_phase_angle
+  interface orbit_departure_delta_v; module procedure orbit_departure_delta_v_f64, orbit_departure_delta_v_f32;
+  end interface orbit_departure_delta_v
+  interface orbit_rendezvous_phase_angle; module procedure orbit_rendezvous_phase_angle_f64, orbit_rendezvous_phase_angle_f32;
+  end interface orbit_rendezvous_phase_angle
   interface orbit_phasing; module procedure orbit_phasing_f64, orbit_phasing_f32; end interface orbit_phasing
-  interface orbit_flight_path_angle; module procedure orbit_flight_path_angle_f64, orbit_flight_path_angle_f32; end interface orbit_flight_path_angle
-  interface orbit_radius_at_true; module procedure orbit_radius_at_true_f64, orbit_radius_at_true_f32; end interface orbit_radius_at_true
-  interface orbit_speed_at_true; module procedure orbit_speed_at_true_f64, orbit_speed_at_true_f32; end interface orbit_speed_at_true
-  interface orbit_true_at_radius; module procedure orbit_true_at_radius_f64, orbit_true_at_radius_f32; end interface orbit_true_at_radius
-  interface orbit_mean_longitude_from_true; module procedure orbit_mean_longitude_from_true_f64, orbit_mean_longitude_from_true_f32; end interface orbit_mean_longitude_from_true
-  interface orbit_eccentric_longitude_from_mean; module procedure orbit_eccentric_longitude_from_mean_f64, orbit_eccentric_longitude_from_mean_f32; end interface orbit_eccentric_longitude_from_mean
-  interface orbit_true_longitude_from_mean; module procedure orbit_true_longitude_from_mean_f64, orbit_true_longitude_from_mean_f32; end interface orbit_true_longitude_from_mean
-  interface orbit_propagate_j2_secular; module procedure orbit_propagate_j2_secular_f64, orbit_propagate_j2_secular_f32; end interface orbit_propagate_j2_secular
+  interface orbit_flight_path_angle; module procedure orbit_flight_path_angle_f64, orbit_flight_path_angle_f32;
+  end interface orbit_flight_path_angle
+  interface orbit_radius_at_true; module procedure orbit_radius_at_true_f64, orbit_radius_at_true_f32;
+  end interface orbit_radius_at_true
+  interface orbit_speed_at_true; module procedure orbit_speed_at_true_f64, orbit_speed_at_true_f32;
+  end interface orbit_speed_at_true
+  interface orbit_true_at_radius; module procedure orbit_true_at_radius_f64, orbit_true_at_radius_f32;
+  end interface orbit_true_at_radius
+  interface orbit_mean_longitude_from_true;
+  module procedure orbit_mean_longitude_from_true_f64, orbit_mean_longitude_from_true_f32;
+  end interface orbit_mean_longitude_from_true
+  interface orbit_eccentric_longitude_from_mean;
+  module procedure orbit_eccentric_longitude_from_mean_f64, orbit_eccentric_longitude_from_mean_f32;
+  end interface orbit_eccentric_longitude_from_mean
+  interface orbit_true_longitude_from_mean;
+  module procedure orbit_true_longitude_from_mean_f64, orbit_true_longitude_from_mean_f32;
+  end interface orbit_true_longitude_from_mean
+  interface orbit_propagate_j2_secular; module procedure orbit_propagate_j2_secular_f64, orbit_propagate_j2_secular_f32;
+  end interface orbit_propagate_j2_secular
   interface orbit_add; module procedure orbit_add_f64, orbit_add_f32; end interface orbit_add
   interface orbit_sub; module procedure orbit_sub_f64, orbit_sub_f32; end interface orbit_sub
   interface orbit_scale; module procedure orbit_scale_f64, orbit_scale_f32; end interface orbit_scale
   interface orbit_dot; module procedure orbit_dot_f64, orbit_dot_f32; end interface orbit_dot
   interface orbit_cross; module procedure orbit_cross_f64, orbit_cross_f32; end interface orbit_cross
   interface orbit_norm; module procedure orbit_norm_f64, orbit_norm_f32; end interface orbit_norm
-  interface orbit_classical_to_delaunay; module procedure orbit_classical_to_delaunay_f64, orbit_classical_to_delaunay_f32; end interface orbit_classical_to_delaunay
-  interface orbit_delaunay_to_classical; module procedure orbit_delaunay_to_classical_f64, orbit_delaunay_to_classical_f32; end interface orbit_delaunay_to_classical
-  interface orbit_lambert_multi; module procedure orbit_lambert_multi_f64, orbit_lambert_multi_f32; end interface orbit_lambert_multi
+  interface orbit_classical_to_delaunay; module procedure orbit_classical_to_delaunay_f64, orbit_classical_to_delaunay_f32;
+  end interface orbit_classical_to_delaunay
+  interface orbit_delaunay_to_classical; module procedure orbit_delaunay_to_classical_f64, orbit_delaunay_to_classical_f32;
+  end interface orbit_delaunay_to_classical
+  interface orbit_lambert_multi; module procedure orbit_lambert_multi_f64, orbit_lambert_multi_f32;
+  end interface orbit_lambert_multi
   interface orbit_lambert_izzo; module procedure orbit_lambert_izzo_f64, orbit_lambert_izzo_f32; end interface orbit_lambert_izzo
-  interface orbit_lambert_izzo_multi; module procedure orbit_lambert_izzo_multi_f64, orbit_lambert_izzo_multi_f32; end interface orbit_lambert_izzo_multi
-  interface orbit_lambert_min_energy; module procedure orbit_lambert_min_energy_f64, orbit_lambert_min_energy_f32; end interface orbit_lambert_min_energy
-  interface orbit_lambert_parabolic_time; module procedure orbit_lambert_parabolic_time_f64, orbit_lambert_parabolic_time_f32; end interface orbit_lambert_parabolic_time
+  interface orbit_lambert_izzo_multi; module procedure orbit_lambert_izzo_multi_f64, orbit_lambert_izzo_multi_f32;
+  end interface orbit_lambert_izzo_multi
+  interface orbit_lambert_min_energy; module procedure orbit_lambert_min_energy_f64, orbit_lambert_min_energy_f32;
+  end interface orbit_lambert_min_energy
+  interface orbit_lambert_parabolic_time; module procedure orbit_lambert_parabolic_time_f64, orbit_lambert_parabolic_time_f32;
+  end interface orbit_lambert_parabolic_time
   public :: orbit_error_kind, orbit_error_kind_name, orbit_version
   public :: orbit_detail_reason, orbit_tle_checksum, orbit_parse_tle
   public :: orbit_sgp4_init, orbit_sgp4_propagate, orbit_true_from_eccentric
