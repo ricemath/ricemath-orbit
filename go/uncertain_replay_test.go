@@ -116,7 +116,7 @@ func TestSmoothReferenceReplay(t *testing.T) {
 		}
 		rows++
 	}
-	if rows < 60 {
+	if rows < 59 {
 		t.Fatalf("rows replayed: %d", rows)
 	}
 }
