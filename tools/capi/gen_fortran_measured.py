@@ -264,19 +264,18 @@ def build() -> str:
     for sfx in ("", "_f32"):
         out.append(kind_text(ABSTRACT, sfx).rstrip("\n"))
     out.append("  end interface")
-    out[-1] = "  end interface"
-    out[-2:] = [out[-2], out[-1]]
-    text = "\n".join(out).replace("  abstract interface\n", "  abstract interface\n", 1)
-    text = text.replace("  end interface\n", "  end interface\n", 1)
-    body = [text]
+    body = ["\n".join(out)]
     for name in ARGS:
         assert f"interface orbit_{name};" in plain or f"interface orbit_{name}\n" in plain, name
         for sfx in ("", "_f32"):
-            body.append(f"  procedure(c_prop{'_rev' if name == 'phasing' else ''}{sfx}), bind(C, name=\"rm_orbit_{name}_propagate{sfx}\") :: p_{name}{sfx}")
+            iface = "c_prop_rev" if name == "phasing" else "c_prop"
+            body.append(
+                f"  procedure({iface}{sfx}), &\n    bind(C, name=\"rm_orbit_{name}_propagate{sfx}\") :: p_{name}{sfx}"
+            )
     for name in ARGS:
         body.append(
-            f"  interface orbit_{name}; module procedure orbit_{name}_measured, "
-            f"orbit_{name}_measured_f32; end interface orbit_{name}"
+            f"  interface orbit_{name}\n    module procedure orbit_{name}_measured, &\n"
+            f"      orbit_{name}_measured_f32\n  end interface orbit_{name}"
         )
         body.append(f"  public :: orbit_{name}")
     body.append("contains")

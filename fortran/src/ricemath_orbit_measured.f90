@@ -67,165 +67,365 @@ module ricemath_orbit_measured
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
     end function c_prop_rev_f32
   end interface
-  procedure(c_prop), bind(C, name="rm_orbit_true_from_eccentric_propagate") :: p_true_from_eccentric
-  procedure(c_prop_f32), bind(C, name="rm_orbit_true_from_eccentric_propagate_f32") :: p_true_from_eccentric_f32
-  procedure(c_prop), bind(C, name="rm_orbit_eccentric_from_true_propagate") :: p_eccentric_from_true
-  procedure(c_prop_f32), bind(C, name="rm_orbit_eccentric_from_true_propagate_f32") :: p_eccentric_from_true_f32
-  procedure(c_prop), bind(C, name="rm_orbit_mean_from_eccentric_propagate") :: p_mean_from_eccentric
-  procedure(c_prop_f32), bind(C, name="rm_orbit_mean_from_eccentric_propagate_f32") :: p_mean_from_eccentric_f32
-  procedure(c_prop), bind(C, name="rm_orbit_true_from_hyperbolic_propagate") :: p_true_from_hyperbolic
-  procedure(c_prop_f32), bind(C, name="rm_orbit_true_from_hyperbolic_propagate_f32") :: p_true_from_hyperbolic_f32
-  procedure(c_prop), bind(C, name="rm_orbit_hyperbolic_from_true_propagate") :: p_hyperbolic_from_true
-  procedure(c_prop_f32), bind(C, name="rm_orbit_hyperbolic_from_true_propagate_f32") :: p_hyperbolic_from_true_f32
-  procedure(c_prop), bind(C, name="rm_orbit_mean_from_hyperbolic_propagate") :: p_mean_from_hyperbolic
-  procedure(c_prop_f32), bind(C, name="rm_orbit_mean_from_hyperbolic_propagate_f32") :: p_mean_from_hyperbolic_f32
-  procedure(c_prop), bind(C, name="rm_orbit_eccentric_from_mean_propagate") :: p_eccentric_from_mean
-  procedure(c_prop_f32), bind(C, name="rm_orbit_eccentric_from_mean_propagate_f32") :: p_eccentric_from_mean_f32
-  procedure(c_prop), bind(C, name="rm_orbit_hyperbolic_from_mean_propagate") :: p_hyperbolic_from_mean
-  procedure(c_prop_f32), bind(C, name="rm_orbit_hyperbolic_from_mean_propagate_f32") :: p_hyperbolic_from_mean_f32
-  procedure(c_prop), bind(C, name="rm_orbit_true_from_parabolic_mean_propagate") :: p_true_from_parabolic_mean
-  procedure(c_prop_f32), bind(C, name="rm_orbit_true_from_parabolic_mean_propagate_f32") :: p_true_from_parabolic_mean_f32
-  procedure(c_prop), bind(C, name="rm_orbit_parabolic_mean_from_true_propagate") :: p_parabolic_mean_from_true
-  procedure(c_prop_f32), bind(C, name="rm_orbit_parabolic_mean_from_true_propagate_f32") :: p_parabolic_mean_from_true_f32
-  procedure(c_prop), bind(C, name="rm_orbit_true_from_mean_propagate") :: p_true_from_mean
-  procedure(c_prop_f32), bind(C, name="rm_orbit_true_from_mean_propagate_f32") :: p_true_from_mean_f32
-  procedure(c_prop), bind(C, name="rm_orbit_time_of_flight_propagate") :: p_time_of_flight
-  procedure(c_prop_f32), bind(C, name="rm_orbit_time_of_flight_propagate_f32") :: p_time_of_flight_f32
-  procedure(c_prop), bind(C, name="rm_orbit_true_at_time_propagate") :: p_true_at_time
-  procedure(c_prop_f32), bind(C, name="rm_orbit_true_at_time_propagate_f32") :: p_true_at_time_f32
-  procedure(c_prop), bind(C, name="rm_orbit_stumpff_c2_propagate") :: p_stumpff_c2
-  procedure(c_prop_f32), bind(C, name="rm_orbit_stumpff_c2_propagate_f32") :: p_stumpff_c2_f32
-  procedure(c_prop), bind(C, name="rm_orbit_stumpff_c3_propagate") :: p_stumpff_c3
-  procedure(c_prop_f32), bind(C, name="rm_orbit_stumpff_c3_propagate_f32") :: p_stumpff_c3_f32
-  procedure(c_prop), bind(C, name="rm_orbit_flight_path_angle_propagate") :: p_flight_path_angle
-  procedure(c_prop_f32), bind(C, name="rm_orbit_flight_path_angle_propagate_f32") :: p_flight_path_angle_f32
-  procedure(c_prop), bind(C, name="rm_orbit_radius_at_true_propagate") :: p_radius_at_true
-  procedure(c_prop_f32), bind(C, name="rm_orbit_radius_at_true_propagate_f32") :: p_radius_at_true_f32
-  procedure(c_prop), bind(C, name="rm_orbit_speed_at_true_propagate") :: p_speed_at_true
-  procedure(c_prop_f32), bind(C, name="rm_orbit_speed_at_true_propagate_f32") :: p_speed_at_true_f32
-  procedure(c_prop), bind(C, name="rm_orbit_true_at_radius_propagate") :: p_true_at_radius
-  procedure(c_prop_f32), bind(C, name="rm_orbit_true_at_radius_propagate_f32") :: p_true_at_radius_f32
-  procedure(c_prop), bind(C, name="rm_orbit_classical_to_state_propagate") :: p_classical_to_state
-  procedure(c_prop_f32), bind(C, name="rm_orbit_classical_to_state_propagate_f32") :: p_classical_to_state_f32
-  procedure(c_prop), bind(C, name="rm_orbit_equinoctial_to_state_propagate") :: p_equinoctial_to_state
-  procedure(c_prop_f32), bind(C, name="rm_orbit_equinoctial_to_state_propagate_f32") :: p_equinoctial_to_state_f32
-  procedure(c_prop), bind(C, name="rm_orbit_classical_to_delaunay_propagate") :: p_classical_to_delaunay
-  procedure(c_prop_f32), bind(C, name="rm_orbit_classical_to_delaunay_propagate_f32") :: p_classical_to_delaunay_f32
-  procedure(c_prop), bind(C, name="rm_orbit_delaunay_to_classical_propagate") :: p_delaunay_to_classical
-  procedure(c_prop_f32), bind(C, name="rm_orbit_delaunay_to_classical_propagate_f32") :: p_delaunay_to_classical_f32
-  procedure(c_prop), bind(C, name="rm_orbit_mean_longitude_from_true_propagate") :: p_mean_longitude_from_true
-  procedure(c_prop_f32), bind(C, name="rm_orbit_mean_longitude_from_true_propagate_f32") :: p_mean_longitude_from_true_f32
-  procedure(c_prop), bind(C, name="rm_orbit_eccentric_longitude_from_mean_propagate") :: p_eccentric_longitude_from_mean
-  procedure(c_prop_f32), bind(C, name="rm_orbit_eccentric_longitude_from_mean_propagate_f32") :: p_eccentric_longitude_from_mean_f32
-  procedure(c_prop), bind(C, name="rm_orbit_true_longitude_from_mean_propagate") :: p_true_longitude_from_mean
-  procedure(c_prop_f32), bind(C, name="rm_orbit_true_longitude_from_mean_propagate_f32") :: p_true_longitude_from_mean_f32
-  procedure(c_prop), bind(C, name="rm_orbit_j2_rates_propagate") :: p_j2_rates
-  procedure(c_prop_f32), bind(C, name="rm_orbit_j2_rates_propagate_f32") :: p_j2_rates_f32
-  procedure(c_prop), bind(C, name="rm_orbit_nodal_period_propagate") :: p_nodal_period
-  procedure(c_prop_f32), bind(C, name="rm_orbit_nodal_period_propagate_f32") :: p_nodal_period_f32
-  procedure(c_prop), bind(C, name="rm_orbit_apsidal_period_propagate") :: p_apsidal_period
-  procedure(c_prop_f32), bind(C, name="rm_orbit_apsidal_period_propagate_f32") :: p_apsidal_period_f32
-  procedure(c_prop), bind(C, name="rm_orbit_sun_synchronous_inclination_propagate") :: p_sun_synchronous_inclination
-  procedure(c_prop_f32), bind(C, name="rm_orbit_sun_synchronous_inclination_propagate_f32") :: p_sun_synchronous_inclination_f32
-  procedure(c_prop), bind(C, name="rm_orbit_sun_synchronous_semi_major_axis_propagate") :: p_sun_synchronous_semi_major_axis
-  procedure(c_prop_f32), bind(C, name="rm_orbit_sun_synchronous_semi_major_axis_propagate_f32") :: p_sun_synchronous_semi_major_axis_f32
-  procedure(c_prop), bind(C, name="rm_orbit_hohmann_propagate") :: p_hohmann
-  procedure(c_prop_f32), bind(C, name="rm_orbit_hohmann_propagate_f32") :: p_hohmann_f32
-  procedure(c_prop), bind(C, name="rm_orbit_bielliptic_propagate") :: p_bielliptic
-  procedure(c_prop_f32), bind(C, name="rm_orbit_bielliptic_propagate_f32") :: p_bielliptic_f32
-  procedure(c_prop), bind(C, name="rm_orbit_plane_change_propagate") :: p_plane_change
-  procedure(c_prop_f32), bind(C, name="rm_orbit_plane_change_propagate_f32") :: p_plane_change_f32
-  procedure(c_prop), bind(C, name="rm_orbit_combined_plane_change_propagate") :: p_combined_plane_change
-  procedure(c_prop_f32), bind(C, name="rm_orbit_combined_plane_change_propagate_f32") :: p_combined_plane_change_f32
-  procedure(c_prop), bind(C, name="rm_orbit_departure_delta_v_propagate") :: p_departure_delta_v
-  procedure(c_prop_f32), bind(C, name="rm_orbit_departure_delta_v_propagate_f32") :: p_departure_delta_v_f32
-  procedure(c_prop), bind(C, name="rm_orbit_rendezvous_phase_angle_propagate") :: p_rendezvous_phase_angle
-  procedure(c_prop_f32), bind(C, name="rm_orbit_rendezvous_phase_angle_propagate_f32") :: p_rendezvous_phase_angle_f32
-  procedure(c_prop), bind(C, name="rm_orbit_universal_anomaly_propagate") :: p_universal_anomaly
-  procedure(c_prop_f32), bind(C, name="rm_orbit_universal_anomaly_propagate_f32") :: p_universal_anomaly_f32
-  procedure(c_prop), bind(C, name="rm_orbit_propagate_j2_secular_propagate") :: p_propagate_j2_secular
-  procedure(c_prop_f32), bind(C, name="rm_orbit_propagate_j2_secular_propagate_f32") :: p_propagate_j2_secular_f32
-  procedure(c_prop_rev), bind(C, name="rm_orbit_phasing_propagate") :: p_phasing
-  procedure(c_prop_rev_f32), bind(C, name="rm_orbit_phasing_propagate_f32") :: p_phasing_f32
-  interface orbit_true_from_eccentric; module procedure orbit_true_from_eccentric_measured, orbit_true_from_eccentric_measured_f32; end interface orbit_true_from_eccentric
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_true_from_eccentric_propagate") :: p_true_from_eccentric
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_true_from_eccentric_propagate_f32") :: p_true_from_eccentric_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_eccentric_from_true_propagate") :: p_eccentric_from_true
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_eccentric_from_true_propagate_f32") :: p_eccentric_from_true_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_mean_from_eccentric_propagate") :: p_mean_from_eccentric
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_mean_from_eccentric_propagate_f32") :: p_mean_from_eccentric_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_true_from_hyperbolic_propagate") :: p_true_from_hyperbolic
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_true_from_hyperbolic_propagate_f32") :: p_true_from_hyperbolic_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_hyperbolic_from_true_propagate") :: p_hyperbolic_from_true
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_hyperbolic_from_true_propagate_f32") :: p_hyperbolic_from_true_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_mean_from_hyperbolic_propagate") :: p_mean_from_hyperbolic
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_mean_from_hyperbolic_propagate_f32") :: p_mean_from_hyperbolic_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_eccentric_from_mean_propagate") :: p_eccentric_from_mean
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_eccentric_from_mean_propagate_f32") :: p_eccentric_from_mean_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_hyperbolic_from_mean_propagate") :: p_hyperbolic_from_mean
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_hyperbolic_from_mean_propagate_f32") :: p_hyperbolic_from_mean_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_true_from_parabolic_mean_propagate") :: p_true_from_parabolic_mean
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_true_from_parabolic_mean_propagate_f32") :: p_true_from_parabolic_mean_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_parabolic_mean_from_true_propagate") :: p_parabolic_mean_from_true
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_parabolic_mean_from_true_propagate_f32") :: p_parabolic_mean_from_true_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_true_from_mean_propagate") :: p_true_from_mean
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_true_from_mean_propagate_f32") :: p_true_from_mean_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_time_of_flight_propagate") :: p_time_of_flight
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_time_of_flight_propagate_f32") :: p_time_of_flight_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_true_at_time_propagate") :: p_true_at_time
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_true_at_time_propagate_f32") :: p_true_at_time_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_stumpff_c2_propagate") :: p_stumpff_c2
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_stumpff_c2_propagate_f32") :: p_stumpff_c2_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_stumpff_c3_propagate") :: p_stumpff_c3
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_stumpff_c3_propagate_f32") :: p_stumpff_c3_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_flight_path_angle_propagate") :: p_flight_path_angle
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_flight_path_angle_propagate_f32") :: p_flight_path_angle_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_radius_at_true_propagate") :: p_radius_at_true
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_radius_at_true_propagate_f32") :: p_radius_at_true_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_speed_at_true_propagate") :: p_speed_at_true
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_speed_at_true_propagate_f32") :: p_speed_at_true_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_true_at_radius_propagate") :: p_true_at_radius
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_true_at_radius_propagate_f32") :: p_true_at_radius_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_classical_to_state_propagate") :: p_classical_to_state
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_classical_to_state_propagate_f32") :: p_classical_to_state_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_equinoctial_to_state_propagate") :: p_equinoctial_to_state
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_equinoctial_to_state_propagate_f32") :: p_equinoctial_to_state_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_classical_to_delaunay_propagate") :: p_classical_to_delaunay
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_classical_to_delaunay_propagate_f32") :: p_classical_to_delaunay_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_delaunay_to_classical_propagate") :: p_delaunay_to_classical
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_delaunay_to_classical_propagate_f32") :: p_delaunay_to_classical_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_mean_longitude_from_true_propagate") :: p_mean_longitude_from_true
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_mean_longitude_from_true_propagate_f32") :: p_mean_longitude_from_true_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_eccentric_longitude_from_mean_propagate") :: p_eccentric_longitude_from_mean
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_eccentric_longitude_from_mean_propagate_f32") :: p_eccentric_longitude_from_mean_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_true_longitude_from_mean_propagate") :: p_true_longitude_from_mean
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_true_longitude_from_mean_propagate_f32") :: p_true_longitude_from_mean_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_j2_rates_propagate") :: p_j2_rates
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_j2_rates_propagate_f32") :: p_j2_rates_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_nodal_period_propagate") :: p_nodal_period
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_nodal_period_propagate_f32") :: p_nodal_period_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_apsidal_period_propagate") :: p_apsidal_period
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_apsidal_period_propagate_f32") :: p_apsidal_period_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_sun_synchronous_inclination_propagate") :: p_sun_synchronous_inclination
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_sun_synchronous_inclination_propagate_f32") :: p_sun_synchronous_inclination_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_sun_synchronous_semi_major_axis_propagate") :: p_sun_synchronous_semi_major_axis
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_sun_synchronous_semi_major_axis_propagate_f32") :: p_sun_synchronous_semi_major_axis_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_hohmann_propagate") :: p_hohmann
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_hohmann_propagate_f32") :: p_hohmann_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_bielliptic_propagate") :: p_bielliptic
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_bielliptic_propagate_f32") :: p_bielliptic_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_plane_change_propagate") :: p_plane_change
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_plane_change_propagate_f32") :: p_plane_change_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_combined_plane_change_propagate") :: p_combined_plane_change
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_combined_plane_change_propagate_f32") :: p_combined_plane_change_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_departure_delta_v_propagate") :: p_departure_delta_v
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_departure_delta_v_propagate_f32") :: p_departure_delta_v_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_rendezvous_phase_angle_propagate") :: p_rendezvous_phase_angle
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_rendezvous_phase_angle_propagate_f32") :: p_rendezvous_phase_angle_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_universal_anomaly_propagate") :: p_universal_anomaly
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_universal_anomaly_propagate_f32") :: p_universal_anomaly_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_propagate_j2_secular_propagate") :: p_propagate_j2_secular
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_propagate_j2_secular_propagate_f32") :: p_propagate_j2_secular_f32
+  procedure(c_prop_rev), &
+    bind(C, name="rm_orbit_phasing_propagate") :: p_phasing
+  procedure(c_prop_rev_f32), &
+    bind(C, name="rm_orbit_phasing_propagate_f32") :: p_phasing_f32
+  interface orbit_true_from_eccentric
+    module procedure orbit_true_from_eccentric_measured, &
+      orbit_true_from_eccentric_measured_f32
+  end interface orbit_true_from_eccentric
   public :: orbit_true_from_eccentric
-  interface orbit_eccentric_from_true; module procedure orbit_eccentric_from_true_measured, orbit_eccentric_from_true_measured_f32; end interface orbit_eccentric_from_true
+  interface orbit_eccentric_from_true
+    module procedure orbit_eccentric_from_true_measured, &
+      orbit_eccentric_from_true_measured_f32
+  end interface orbit_eccentric_from_true
   public :: orbit_eccentric_from_true
-  interface orbit_mean_from_eccentric; module procedure orbit_mean_from_eccentric_measured, orbit_mean_from_eccentric_measured_f32; end interface orbit_mean_from_eccentric
+  interface orbit_mean_from_eccentric
+    module procedure orbit_mean_from_eccentric_measured, &
+      orbit_mean_from_eccentric_measured_f32
+  end interface orbit_mean_from_eccentric
   public :: orbit_mean_from_eccentric
-  interface orbit_true_from_hyperbolic; module procedure orbit_true_from_hyperbolic_measured, orbit_true_from_hyperbolic_measured_f32; end interface orbit_true_from_hyperbolic
+  interface orbit_true_from_hyperbolic
+    module procedure orbit_true_from_hyperbolic_measured, &
+      orbit_true_from_hyperbolic_measured_f32
+  end interface orbit_true_from_hyperbolic
   public :: orbit_true_from_hyperbolic
-  interface orbit_hyperbolic_from_true; module procedure orbit_hyperbolic_from_true_measured, orbit_hyperbolic_from_true_measured_f32; end interface orbit_hyperbolic_from_true
+  interface orbit_hyperbolic_from_true
+    module procedure orbit_hyperbolic_from_true_measured, &
+      orbit_hyperbolic_from_true_measured_f32
+  end interface orbit_hyperbolic_from_true
   public :: orbit_hyperbolic_from_true
-  interface orbit_mean_from_hyperbolic; module procedure orbit_mean_from_hyperbolic_measured, orbit_mean_from_hyperbolic_measured_f32; end interface orbit_mean_from_hyperbolic
+  interface orbit_mean_from_hyperbolic
+    module procedure orbit_mean_from_hyperbolic_measured, &
+      orbit_mean_from_hyperbolic_measured_f32
+  end interface orbit_mean_from_hyperbolic
   public :: orbit_mean_from_hyperbolic
-  interface orbit_eccentric_from_mean; module procedure orbit_eccentric_from_mean_measured, orbit_eccentric_from_mean_measured_f32; end interface orbit_eccentric_from_mean
+  interface orbit_eccentric_from_mean
+    module procedure orbit_eccentric_from_mean_measured, &
+      orbit_eccentric_from_mean_measured_f32
+  end interface orbit_eccentric_from_mean
   public :: orbit_eccentric_from_mean
-  interface orbit_hyperbolic_from_mean; module procedure orbit_hyperbolic_from_mean_measured, orbit_hyperbolic_from_mean_measured_f32; end interface orbit_hyperbolic_from_mean
+  interface orbit_hyperbolic_from_mean
+    module procedure orbit_hyperbolic_from_mean_measured, &
+      orbit_hyperbolic_from_mean_measured_f32
+  end interface orbit_hyperbolic_from_mean
   public :: orbit_hyperbolic_from_mean
-  interface orbit_true_from_parabolic_mean; module procedure orbit_true_from_parabolic_mean_measured, orbit_true_from_parabolic_mean_measured_f32; end interface orbit_true_from_parabolic_mean
+  interface orbit_true_from_parabolic_mean
+    module procedure orbit_true_from_parabolic_mean_measured, &
+      orbit_true_from_parabolic_mean_measured_f32
+  end interface orbit_true_from_parabolic_mean
   public :: orbit_true_from_parabolic_mean
-  interface orbit_parabolic_mean_from_true; module procedure orbit_parabolic_mean_from_true_measured, orbit_parabolic_mean_from_true_measured_f32; end interface orbit_parabolic_mean_from_true
+  interface orbit_parabolic_mean_from_true
+    module procedure orbit_parabolic_mean_from_true_measured, &
+      orbit_parabolic_mean_from_true_measured_f32
+  end interface orbit_parabolic_mean_from_true
   public :: orbit_parabolic_mean_from_true
-  interface orbit_true_from_mean; module procedure orbit_true_from_mean_measured, orbit_true_from_mean_measured_f32; end interface orbit_true_from_mean
+  interface orbit_true_from_mean
+    module procedure orbit_true_from_mean_measured, &
+      orbit_true_from_mean_measured_f32
+  end interface orbit_true_from_mean
   public :: orbit_true_from_mean
-  interface orbit_time_of_flight; module procedure orbit_time_of_flight_measured, orbit_time_of_flight_measured_f32; end interface orbit_time_of_flight
+  interface orbit_time_of_flight
+    module procedure orbit_time_of_flight_measured, &
+      orbit_time_of_flight_measured_f32
+  end interface orbit_time_of_flight
   public :: orbit_time_of_flight
-  interface orbit_true_at_time; module procedure orbit_true_at_time_measured, orbit_true_at_time_measured_f32; end interface orbit_true_at_time
+  interface orbit_true_at_time
+    module procedure orbit_true_at_time_measured, &
+      orbit_true_at_time_measured_f32
+  end interface orbit_true_at_time
   public :: orbit_true_at_time
-  interface orbit_stumpff_c2; module procedure orbit_stumpff_c2_measured, orbit_stumpff_c2_measured_f32; end interface orbit_stumpff_c2
+  interface orbit_stumpff_c2
+    module procedure orbit_stumpff_c2_measured, &
+      orbit_stumpff_c2_measured_f32
+  end interface orbit_stumpff_c2
   public :: orbit_stumpff_c2
-  interface orbit_stumpff_c3; module procedure orbit_stumpff_c3_measured, orbit_stumpff_c3_measured_f32; end interface orbit_stumpff_c3
+  interface orbit_stumpff_c3
+    module procedure orbit_stumpff_c3_measured, &
+      orbit_stumpff_c3_measured_f32
+  end interface orbit_stumpff_c3
   public :: orbit_stumpff_c3
-  interface orbit_flight_path_angle; module procedure orbit_flight_path_angle_measured, orbit_flight_path_angle_measured_f32; end interface orbit_flight_path_angle
+  interface orbit_flight_path_angle
+    module procedure orbit_flight_path_angle_measured, &
+      orbit_flight_path_angle_measured_f32
+  end interface orbit_flight_path_angle
   public :: orbit_flight_path_angle
-  interface orbit_radius_at_true; module procedure orbit_radius_at_true_measured, orbit_radius_at_true_measured_f32; end interface orbit_radius_at_true
+  interface orbit_radius_at_true
+    module procedure orbit_radius_at_true_measured, &
+      orbit_radius_at_true_measured_f32
+  end interface orbit_radius_at_true
   public :: orbit_radius_at_true
-  interface orbit_speed_at_true; module procedure orbit_speed_at_true_measured, orbit_speed_at_true_measured_f32; end interface orbit_speed_at_true
+  interface orbit_speed_at_true
+    module procedure orbit_speed_at_true_measured, &
+      orbit_speed_at_true_measured_f32
+  end interface orbit_speed_at_true
   public :: orbit_speed_at_true
-  interface orbit_true_at_radius; module procedure orbit_true_at_radius_measured, orbit_true_at_radius_measured_f32; end interface orbit_true_at_radius
+  interface orbit_true_at_radius
+    module procedure orbit_true_at_radius_measured, &
+      orbit_true_at_radius_measured_f32
+  end interface orbit_true_at_radius
   public :: orbit_true_at_radius
-  interface orbit_classical_to_state; module procedure orbit_classical_to_state_measured, orbit_classical_to_state_measured_f32; end interface orbit_classical_to_state
+  interface orbit_classical_to_state
+    module procedure orbit_classical_to_state_measured, &
+      orbit_classical_to_state_measured_f32
+  end interface orbit_classical_to_state
   public :: orbit_classical_to_state
-  interface orbit_equinoctial_to_state; module procedure orbit_equinoctial_to_state_measured, orbit_equinoctial_to_state_measured_f32; end interface orbit_equinoctial_to_state
+  interface orbit_equinoctial_to_state
+    module procedure orbit_equinoctial_to_state_measured, &
+      orbit_equinoctial_to_state_measured_f32
+  end interface orbit_equinoctial_to_state
   public :: orbit_equinoctial_to_state
-  interface orbit_classical_to_delaunay; module procedure orbit_classical_to_delaunay_measured, orbit_classical_to_delaunay_measured_f32; end interface orbit_classical_to_delaunay
+  interface orbit_classical_to_delaunay
+    module procedure orbit_classical_to_delaunay_measured, &
+      orbit_classical_to_delaunay_measured_f32
+  end interface orbit_classical_to_delaunay
   public :: orbit_classical_to_delaunay
-  interface orbit_delaunay_to_classical; module procedure orbit_delaunay_to_classical_measured, orbit_delaunay_to_classical_measured_f32; end interface orbit_delaunay_to_classical
+  interface orbit_delaunay_to_classical
+    module procedure orbit_delaunay_to_classical_measured, &
+      orbit_delaunay_to_classical_measured_f32
+  end interface orbit_delaunay_to_classical
   public :: orbit_delaunay_to_classical
-  interface orbit_mean_longitude_from_true; module procedure orbit_mean_longitude_from_true_measured, orbit_mean_longitude_from_true_measured_f32; end interface orbit_mean_longitude_from_true
+  interface orbit_mean_longitude_from_true
+    module procedure orbit_mean_longitude_from_true_measured, &
+      orbit_mean_longitude_from_true_measured_f32
+  end interface orbit_mean_longitude_from_true
   public :: orbit_mean_longitude_from_true
-  interface orbit_eccentric_longitude_from_mean; module procedure orbit_eccentric_longitude_from_mean_measured, orbit_eccentric_longitude_from_mean_measured_f32; end interface orbit_eccentric_longitude_from_mean
+  interface orbit_eccentric_longitude_from_mean
+    module procedure orbit_eccentric_longitude_from_mean_measured, &
+      orbit_eccentric_longitude_from_mean_measured_f32
+  end interface orbit_eccentric_longitude_from_mean
   public :: orbit_eccentric_longitude_from_mean
-  interface orbit_true_longitude_from_mean; module procedure orbit_true_longitude_from_mean_measured, orbit_true_longitude_from_mean_measured_f32; end interface orbit_true_longitude_from_mean
+  interface orbit_true_longitude_from_mean
+    module procedure orbit_true_longitude_from_mean_measured, &
+      orbit_true_longitude_from_mean_measured_f32
+  end interface orbit_true_longitude_from_mean
   public :: orbit_true_longitude_from_mean
-  interface orbit_j2_rates; module procedure orbit_j2_rates_measured, orbit_j2_rates_measured_f32; end interface orbit_j2_rates
+  interface orbit_j2_rates
+    module procedure orbit_j2_rates_measured, &
+      orbit_j2_rates_measured_f32
+  end interface orbit_j2_rates
   public :: orbit_j2_rates
-  interface orbit_nodal_period; module procedure orbit_nodal_period_measured, orbit_nodal_period_measured_f32; end interface orbit_nodal_period
+  interface orbit_nodal_period
+    module procedure orbit_nodal_period_measured, &
+      orbit_nodal_period_measured_f32
+  end interface orbit_nodal_period
   public :: orbit_nodal_period
-  interface orbit_apsidal_period; module procedure orbit_apsidal_period_measured, orbit_apsidal_period_measured_f32; end interface orbit_apsidal_period
+  interface orbit_apsidal_period
+    module procedure orbit_apsidal_period_measured, &
+      orbit_apsidal_period_measured_f32
+  end interface orbit_apsidal_period
   public :: orbit_apsidal_period
-  interface orbit_sun_synchronous_inclination; module procedure orbit_sun_synchronous_inclination_measured, orbit_sun_synchronous_inclination_measured_f32; end interface orbit_sun_synchronous_inclination
+  interface orbit_sun_synchronous_inclination
+    module procedure orbit_sun_synchronous_inclination_measured, &
+      orbit_sun_synchronous_inclination_measured_f32
+  end interface orbit_sun_synchronous_inclination
   public :: orbit_sun_synchronous_inclination
-  interface orbit_sun_synchronous_semi_major_axis; module procedure orbit_sun_synchronous_semi_major_axis_measured, orbit_sun_synchronous_semi_major_axis_measured_f32; end interface orbit_sun_synchronous_semi_major_axis
+  interface orbit_sun_synchronous_semi_major_axis
+    module procedure orbit_sun_synchronous_semi_major_axis_measured, &
+      orbit_sun_synchronous_semi_major_axis_measured_f32
+  end interface orbit_sun_synchronous_semi_major_axis
   public :: orbit_sun_synchronous_semi_major_axis
-  interface orbit_hohmann; module procedure orbit_hohmann_measured, orbit_hohmann_measured_f32; end interface orbit_hohmann
+  interface orbit_hohmann
+    module procedure orbit_hohmann_measured, &
+      orbit_hohmann_measured_f32
+  end interface orbit_hohmann
   public :: orbit_hohmann
-  interface orbit_bielliptic; module procedure orbit_bielliptic_measured, orbit_bielliptic_measured_f32; end interface orbit_bielliptic
+  interface orbit_bielliptic
+    module procedure orbit_bielliptic_measured, &
+      orbit_bielliptic_measured_f32
+  end interface orbit_bielliptic
   public :: orbit_bielliptic
-  interface orbit_plane_change; module procedure orbit_plane_change_measured, orbit_plane_change_measured_f32; end interface orbit_plane_change
+  interface orbit_plane_change
+    module procedure orbit_plane_change_measured, &
+      orbit_plane_change_measured_f32
+  end interface orbit_plane_change
   public :: orbit_plane_change
-  interface orbit_combined_plane_change; module procedure orbit_combined_plane_change_measured, orbit_combined_plane_change_measured_f32; end interface orbit_combined_plane_change
+  interface orbit_combined_plane_change
+    module procedure orbit_combined_plane_change_measured, &
+      orbit_combined_plane_change_measured_f32
+  end interface orbit_combined_plane_change
   public :: orbit_combined_plane_change
-  interface orbit_departure_delta_v; module procedure orbit_departure_delta_v_measured, orbit_departure_delta_v_measured_f32; end interface orbit_departure_delta_v
+  interface orbit_departure_delta_v
+    module procedure orbit_departure_delta_v_measured, &
+      orbit_departure_delta_v_measured_f32
+  end interface orbit_departure_delta_v
   public :: orbit_departure_delta_v
-  interface orbit_rendezvous_phase_angle; module procedure orbit_rendezvous_phase_angle_measured, orbit_rendezvous_phase_angle_measured_f32; end interface orbit_rendezvous_phase_angle
+  interface orbit_rendezvous_phase_angle
+    module procedure orbit_rendezvous_phase_angle_measured, &
+      orbit_rendezvous_phase_angle_measured_f32
+  end interface orbit_rendezvous_phase_angle
   public :: orbit_rendezvous_phase_angle
-  interface orbit_universal_anomaly; module procedure orbit_universal_anomaly_measured, orbit_universal_anomaly_measured_f32; end interface orbit_universal_anomaly
+  interface orbit_universal_anomaly
+    module procedure orbit_universal_anomaly_measured, &
+      orbit_universal_anomaly_measured_f32
+  end interface orbit_universal_anomaly
   public :: orbit_universal_anomaly
-  interface orbit_propagate_j2_secular; module procedure orbit_propagate_j2_secular_measured, orbit_propagate_j2_secular_measured_f32; end interface orbit_propagate_j2_secular
+  interface orbit_propagate_j2_secular
+    module procedure orbit_propagate_j2_secular_measured, &
+      orbit_propagate_j2_secular_measured_f32
+  end interface orbit_propagate_j2_secular
   public :: orbit_propagate_j2_secular
-  interface orbit_phasing; module procedure orbit_phasing_measured, orbit_phasing_measured_f32; end interface orbit_phasing
+  interface orbit_phasing
+    module procedure orbit_phasing_measured, &
+      orbit_phasing_measured_f32
+  end interface orbit_phasing
   public :: orbit_phasing
 contains
   pure function orbit_note_kind(note) result(kind)
