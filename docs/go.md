@@ -212,6 +212,30 @@ field: eccentric_anomaly; reason: must be finite
 error: invalid input eccentric_anomaly: must be finite
 ```
 
+## Uncertainty
+
+Plain calls do not change. Each function that has an uncertain form has two more calls, named `<Function>U` and `<Function>Propagate`. Use the plain call when you have only values. Use these when the inputs carry a standard deviation.
+
+```go
+// Plain call: one value.
+nu, err := orbit.MeanFromEccentric(0.5, 0.3)
+
+// U call: one Measured per plain input, in the same order.
+mu, err := orbit.MeanFromEccentricU(
+	orbit.Measured[float64]{Value: 0.5, StdDev: 0.01},
+	orbit.Measured[float64]{Value: 0.3},
+)
+// mu.Value equals nu bit for bit; mu.StdDev is the propagated deviation.
+
+// Propagate call: slices and an optional correlation matrix (nil is independent).
+p, err := orbit.MeanFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil)
+// p.Output is the same Uncertain value; p.Gradient has one entry per input.
+```
+
+The nominal result of a `U` or `Propagate` call has the same bits as the plain result. A warning is in `Output.Warning` and `Warning.String` gives `near_limit: <input>`. A bad deviation gives `*BadStdDevError`, a bad matrix `*BadCorrelationError`, and a result with no correct deviation gives `*UnavailableError` (use `errors.As`). The forms with several outputs (`NewHohmannU`, `BiellipticU`, `PhasingU`, `NewJ2RatesU`) carry the error of an unavailable output in that output only.
+
+The Go forms follow `docs/uncertainty-scope.md` for these groups: the smooth functions, the Stumpff functions, the anomaly functions, the maneuver functions, the J2 functions and the Kepler solvers. The equinoctial functions, the classical-element conversions with a seam, `UniversalAnomaly` and `PropagateJ2Secular` have no uncertain form in Go yet.
+
 ## cgo package
 
 The optional package `orbitcgo` has import path `ricemath.com/orbit/cgo`.
