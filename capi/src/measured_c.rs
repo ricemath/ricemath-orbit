@@ -69,17 +69,14 @@ unsafe fn store<T: Copy, const M: usize>(
     os: &[T; M],
     on: &[i32; M],
 ) {
-    for k in 0..M {
-        if let (Some(a), Some(b), Some(c)) = (ov.get(k), os.get(k), on.get(k)) {
-            // SAFETY: the caller guarantees `M` writable outputs; null was checked.
-            unsafe {
-                (*out)[k] = Mo {
-                    value: *a,
-                    std_dev: *b,
-                    note: *c,
-                };
-            }
-        }
+    // SAFETY: the caller guarantees `M` writable outputs; null was checked.
+    let slots = unsafe { &mut *out };
+    for (((slot, a), b), c) in slots.iter_mut().zip(ov).zip(os).zip(on) {
+        *slot = Mo {
+            value: *a,
+            std_dev: *b,
+            note: *c,
+        };
     }
 }
 
@@ -87,7 +84,6 @@ unsafe fn store<T: Copy, const M: usize>(
 ///
 /// # Safety
 /// `out` is valid for `M` writable measured outputs or null; `detail` is null or writable.
-#[allow(clippy::too_many_arguments)]
 pub(crate) unsafe fn measured<T: Float, const N: usize, const M: usize>(
     v: [T; N],
     sd: [T; N],
@@ -199,7 +195,7 @@ macro_rules! mboth {
 #[rustfmt::skip]
 /// The measured exports of the in-scope functions.
 pub mod exports {
-    use super::*;
+    use super::{Fault, Float, Mo, Mz, RmOrbitErrorDetail, an, cl, classical_n, delaunay7, eq, finish, hohmann_n, j2, ke, ma, measured, nonnull, one, pr, push, push_all, rates6, st, state7, bielliptic4};
     mboth!("Measured `true_from_eccentric`.", rm_orbit_true_from_eccentric_u, rm_orbit_true_from_eccentric_f32_u, 2, 1, ["eccentric_anomaly", "e"], ["eccentric_anomaly", "e"], |v, s, c| one(an::true_from_eccentric_propagate(v, s, c)), (eccentric_anomaly: m, e: m), scalar);
     mboth!("Measured `eccentric_from_true`.", rm_orbit_eccentric_from_true_u, rm_orbit_eccentric_from_true_f32_u, 2, 1, ["true_anomaly", "e"], ["true_anomaly", "e"], |v, s, c| one(an::eccentric_from_true_propagate(v, s, c)), (true_anomaly: m, e: m), scalar);
     mboth!("Measured `mean_from_eccentric`.", rm_orbit_mean_from_eccentric_u, rm_orbit_mean_from_eccentric_f32_u, 2, 1, ["eccentric_anomaly", "e"], ["eccentric_anomaly", "e"], |v, s, c| one(an::mean_from_eccentric_propagate(v, s, c)), (eccentric_anomaly: m, e: m), scalar);
