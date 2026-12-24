@@ -35,7 +35,6 @@ func p1(f func([]float64, []float64, [][]float64) (P, error)) func(v, s []float6
 }
 
 func main() {
-	z := []float64{0, 0, 0, 0, 0, 0}
 	j2v := []float64{1.3, 0.1, 0.5, 1.0, 0.001, 0.7}
 	j2s := []float64{1e-6, 0, 0, 0, 0, 0}
 	j2p := []string{"a", "e", "i", "mu", "j2", "rEq"}
@@ -170,7 +169,6 @@ func main() {
 				return r.Dv1, err
 			}},
 	}
-	_ = z
 	raw, err := os.ReadFile("README.md")
 	if err != nil {
 		panic(err)
