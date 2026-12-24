@@ -21,7 +21,9 @@ func hypFromMeanSpec[T Float](m, e T) smoothSpec[T] {
 func parabolicMeanFromTrueSpec[T Float](nu T) smoothSpec[T] {
 	return spec1([]string{"true_anomaly"}, func() (T, error) { return ParabolicMeanFromTrue(nu) },
 		func(T) []T { d := tan(abs(nu) * 0.5); k := 1 + d*d; return []T{k * k * 0.5} },
-		func(_ T, _ []T, in Inputs[T]) *Warning { return warnWhen(abs(nu)+2*in.StdDev[0] >= T(math.Pi), "true_anomaly") })
+		func(_ T, _ []T, in Inputs[T]) *Warning {
+			return warnWhen(abs(nu)+2*in.StdDev[0] >= T(math.Pi), "true_anomaly")
+		})
 }
 
 // EccentricFromMeanPropagate is EccentricFromMean with a gradient and a standard deviation.

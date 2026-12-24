@@ -11,9 +11,11 @@ import (
 	orbit "ricemath.com/orbit"
 )
 
-type U = orbit.Uncertain[float64]
-type P = orbit.Propagated[float64]
-type M = orbit.Measured[float64]
+type (
+	U = orbit.Uncertain[float64]
+	P = orbit.Propagated[float64]
+	M = orbit.Measured[float64]
+)
 
 type spec struct {
 	name   string
@@ -40,58 +42,105 @@ func main() {
 	j2s := []float64{1e-6, 0, 0, 0, 0, 0}
 	j2p := []string{"a", "e", "i", "mu", "j2", "rEq"}
 	specs := []spec{
-		{name: "StumpffC2", params: []string{"psi"}, vals: []float64{0.5}, std: []float64{0.01},
-			prop: p1(orbit.StumpffC2Propagate[float64]), u: func(m []M) (U, error) { return orbit.StumpffC2U(m[0]) }},
-		{name: "StumpffC3", params: []string{"psi"}, vals: []float64{2.5}, std: []float64{0.01},
-			prop: p1(orbit.StumpffC3Propagate[float64]), u: func(m []M) (U, error) { return orbit.StumpffC3U(m[0]) }},
-		{name: "MeanFromEccentric", params: []string{"eccentricAnomaly", "e"}, vals: []float64{0.5, 0.3}, std: []float64{0.01, 0},
-			prop: p1(orbit.MeanFromEccentricPropagate[float64]), u: func(m []M) (U, error) { return orbit.MeanFromEccentricU(m[0], m[1]) }},
-		{name: "MeanFromHyperbolic", params: []string{"hyperbolicAnomaly", "e"}, vals: []float64{0.5, 1.6}, std: []float64{0.01, 0},
-			prop: p1(orbit.MeanFromHyperbolicPropagate[float64]), u: func(m []M) (U, error) { return orbit.MeanFromHyperbolicU(m[0], m[1]) }},
-		{name: "HyperbolicFromTrue", params: []string{"trueAnomaly", "e"}, vals: []float64{0.5, 1.6}, std: []float64{0.01, 0},
-			prop: p1(orbit.HyperbolicFromTruePropagate[float64]), u: func(m []M) (U, error) { return orbit.HyperbolicFromTrueU(m[0], m[1]) }},
-		{name: "CombinedPlaneChange", params: []string{"v1", "v2", "angle"}, vals: []float64{7, 5, 0.5}, std: []float64{0.01, 0, 0},
-			prop: p1(orbit.CombinedPlaneChangePropagate[float64]), u: func(m []M) (U, error) { return orbit.CombinedPlaneChangeU(m[0], m[1], m[2]) }},
-		{name: "Bielliptic", params: []string{"r1", "rb", "r2", "mu"}, vals: []float64{1, 5, 3, 1}, std: []float64{0.01, 0, 0, 0},
+		{
+			name: "StumpffC2", params: []string{"psi"}, vals: []float64{0.5}, std: []float64{0.01},
+			prop: p1(orbit.StumpffC2Propagate[float64]), u: func(m []M) (U, error) { return orbit.StumpffC2U(m[0]) },
+		},
+		{
+			name: "StumpffC3", params: []string{"psi"}, vals: []float64{2.5}, std: []float64{0.01},
+			prop: p1(orbit.StumpffC3Propagate[float64]), u: func(m []M) (U, error) { return orbit.StumpffC3U(m[0]) },
+		},
+		{
+			name: "MeanFromEccentric", params: []string{"eccentricAnomaly", "e"}, vals: []float64{0.5, 0.3}, std: []float64{0.01, 0},
+			prop: p1(orbit.MeanFromEccentricPropagate[float64]), u: func(m []M) (U, error) { return orbit.MeanFromEccentricU(m[0], m[1]) },
+		},
+		{
+			name: "MeanFromHyperbolic", params: []string{"hyperbolicAnomaly", "e"}, vals: []float64{0.5, 1.6}, std: []float64{0.01, 0},
+			prop: p1(orbit.MeanFromHyperbolicPropagate[float64]), u: func(m []M) (U, error) { return orbit.MeanFromHyperbolicU(m[0], m[1]) },
+		},
+		{
+			name: "HyperbolicFromTrue", params: []string{"trueAnomaly", "e"}, vals: []float64{0.5, 1.6}, std: []float64{0.01, 0},
+			prop: p1(orbit.HyperbolicFromTruePropagate[float64]), u: func(m []M) (U, error) { return orbit.HyperbolicFromTrueU(m[0], m[1]) },
+		},
+		{
+			name: "CombinedPlaneChange", params: []string{"v1", "v2", "angle"}, vals: []float64{7, 5, 0.5}, std: []float64{0.01, 0, 0},
+			prop: p1(orbit.CombinedPlaneChangePropagate[float64]), u: func(m []M) (U, error) { return orbit.CombinedPlaneChangeU(m[0], m[1], m[2]) },
+		},
+		{
+			name: "Bielliptic", params: []string{"r1", "rb", "r2", "mu"}, vals: []float64{1, 5, 3, 1}, std: []float64{0.01, 0, 0, 0},
 			multi: "Dv1", retP: "BiEllipticPropagated[T]", retU: "BiEllipticU[T]",
-			prop: func(v, s []float64) (U, error) { r, err := orbit.BiellipticPropagate(v, s, nil); return r.Dv1.Output, err },
-			u:    func(m []M) (U, error) { r, err := orbit.BiellipticU(m[0], m[1], m[2], m[3]); return r.Dv1, err }},
-		{name: "Phasing", params: []string{"r", "phase", "mu"}, vals: []float64{1, 0.5, 1}, std: []float64{0.01, 0, 0}, revs: true,
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.BiellipticPropagate(v, s, nil)
+				return r.Dv1.Output, err
+			},
+			u: func(m []M) (U, error) { r, err := orbit.BiellipticU(m[0], m[1], m[2], m[3]); return r.Dv1, err },
+		},
+		{
+			name: "Phasing", params: []string{"r", "phase", "mu"}, vals: []float64{1, 0.5, 1}, std: []float64{0.01, 0, 0}, revs: true,
 			multi: "Dv1", retP: "HohmannPropagated[T]", retU: "HohmannU[T]",
-			prop: func(v, s []float64) (U, error) { r, err := orbit.PhasingPropagate(v, 2, s, nil); return r.Dv1.Output, err },
-			u:    func(m []M) (U, error) { r, err := orbit.PhasingU(m[0], m[1], 2, m[2]); return r.Dv1, err }},
-		{name: "NewJ2Rates", params: j2p, vals: j2v, std: j2s, multi: "RaanDot", retP: "J2RatesPropagated[T]", retU: "J2RatesU[T]",
-			prop: func(v, s []float64) (U, error) { r, err := orbit.NewJ2RatesPropagate(v, s, nil); return r.RaanDot.Output, err },
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.PhasingPropagate(v, 2, s, nil)
+				return r.Dv1.Output, err
+			},
+			u: func(m []M) (U, error) { r, err := orbit.PhasingU(m[0], m[1], 2, m[2]); return r.Dv1, err },
+		},
+		{
+			name: "NewJ2Rates", params: j2p, vals: j2v, std: j2s, multi: "RaanDot", retP: "J2RatesPropagated[T]", retU: "J2RatesU[T]",
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.NewJ2RatesPropagate(v, s, nil)
+				return r.RaanDot.Output, err
+			},
 			u: func(m []M) (U, error) {
 				r, err := orbit.NewJ2RatesU(m[0], m[1], m[2], m[3], m[4], m[5])
 				return r.RaanDot, err
-			}},
-		{name: "NodalPeriod", params: j2p, vals: j2v, std: j2s,
-			prop: p1(orbit.NodalPeriodPropagate[float64]), u: func(m []M) (U, error) { return orbit.NodalPeriodU(m[0], m[1], m[2], m[3], m[4], m[5]) }},
-		{name: "ApsidalPeriod", params: j2p, vals: j2v, std: j2s,
-			prop: p1(orbit.ApsidalPeriodPropagate[float64]), u: func(m []M) (U, error) { return orbit.ApsidalPeriodU(m[0], m[1], m[2], m[3], m[4], m[5]) }},
-		{name: "SunSynchronousInclination", params: []string{"a", "e", "raanDot", "mu", "j2", "rEq"}, vals: []float64{1.3, 0.1, -0.0001, 1.0, 0.001, 0.7}, std: j2s,
+			},
+		},
+		{
+			name: "NodalPeriod", params: j2p, vals: j2v, std: j2s,
+			prop: p1(orbit.NodalPeriodPropagate[float64]), u: func(m []M) (U, error) { return orbit.NodalPeriodU(m[0], m[1], m[2], m[3], m[4], m[5]) },
+		},
+		{
+			name: "ApsidalPeriod", params: j2p, vals: j2v, std: j2s,
+			prop: p1(orbit.ApsidalPeriodPropagate[float64]), u: func(m []M) (U, error) { return orbit.ApsidalPeriodU(m[0], m[1], m[2], m[3], m[4], m[5]) },
+		},
+		{
+			name: "SunSynchronousInclination", params: []string{"a", "e", "raanDot", "mu", "j2", "rEq"}, vals: []float64{1.3, 0.1, -0.0001, 1.0, 0.001, 0.7}, std: j2s,
 			prop: p1(orbit.SunSynchronousInclinationPropagate[float64]),
 			u: func(m []M) (U, error) {
 				return orbit.SunSynchronousInclinationU(m[0], m[1], m[2], m[3], m[4], m[5])
-			}},
-		{name: "SunSynchronousSemiMajorAxis", params: []string{"e", "i", "raanDot", "mu", "j2", "rEq"}, vals: []float64{0.1, 2.0, 0.001, 1.0, 0.001, 1.0}, std: []float64{0, 0, 1e-6, 0, 0, 0},
+			},
+		},
+		{
+			name: "SunSynchronousSemiMajorAxis", params: []string{"e", "i", "raanDot", "mu", "j2", "rEq"}, vals: []float64{0.1, 2.0, 0.001, 1.0, 0.001, 1.0}, std: []float64{0, 0, 1e-6, 0, 0, 0},
 			prop: p1(orbit.SunSynchronousSemiMajorAxisPropagate[float64]),
 			u: func(m []M) (U, error) {
 				return orbit.SunSynchronousSemiMajorAxisU(m[0], m[1], m[2], m[3], m[4], m[5])
-			}},
-		{name: "EccentricFromMean", params: []string{"meanAnomaly", "e"}, vals: []float64{0.5, 0.3}, std: []float64{0.01, 0},
-			prop: p1(orbit.EccentricFromMeanPropagate[float64]), u: func(m []M) (U, error) { return orbit.EccentricFromMeanU(m[0], m[1]) }},
-		{name: "HyperbolicFromMean", params: []string{"meanAnomaly", "e"}, vals: []float64{0.5, 1.6}, std: []float64{0.01, 0},
-			prop: p1(orbit.HyperbolicFromMeanPropagate[float64]), u: func(m []M) (U, error) { return orbit.HyperbolicFromMeanU(m[0], m[1]) }},
-		{name: "ParabolicMeanFromTrue", params: []string{"trueAnomaly"}, vals: []float64{1.0}, std: []float64{0.01},
-			prop: p1(orbit.ParabolicMeanFromTruePropagate[float64]), u: func(m []M) (U, error) { return orbit.ParabolicMeanFromTrueU(m[0]) }},
-		{name: "TrueFromMean", params: []string{"meanAnomaly", "e"}, vals: []float64{0.5, 0.3}, std: []float64{0.01, 0},
-			prop: p1(orbit.TrueFromMeanPropagate[float64]), u: func(m []M) (U, error) { return orbit.TrueFromMeanU(m[0], m[1]) }},
-		{name: "TimeOfFlight", params: []string{"p", "e", "nu1", "nu2", "mu"}, vals: []float64{1, 0.3, 0.2, 1.0, 1}, std: []float64{0.001, 0, 0, 0, 0},
-			prop: p1(orbit.TimeOfFlightPropagate[float64]), u: func(m []M) (U, error) { return orbit.TimeOfFlightU(m[0], m[1], m[2], m[3], m[4]) }},
-		{name: "TrueAtTime", params: []string{"p", "e", "nu0", "dt", "mu"}, vals: []float64{1, 0.3, 0.2, 0.5, 1}, std: []float64{0.001, 0, 0, 0, 0},
-			prop: p1(orbit.TrueAtTimePropagate[float64]), u: func(m []M) (U, error) { return orbit.TrueAtTimeU(m[0], m[1], m[2], m[3], m[4]) }},
+			},
+		},
+		{
+			name: "EccentricFromMean", params: []string{"meanAnomaly", "e"}, vals: []float64{0.5, 0.3}, std: []float64{0.01, 0},
+			prop: p1(orbit.EccentricFromMeanPropagate[float64]), u: func(m []M) (U, error) { return orbit.EccentricFromMeanU(m[0], m[1]) },
+		},
+		{
+			name: "HyperbolicFromMean", params: []string{"meanAnomaly", "e"}, vals: []float64{0.5, 1.6}, std: []float64{0.01, 0},
+			prop: p1(orbit.HyperbolicFromMeanPropagate[float64]), u: func(m []M) (U, error) { return orbit.HyperbolicFromMeanU(m[0], m[1]) },
+		},
+		{
+			name: "ParabolicMeanFromTrue", params: []string{"trueAnomaly"}, vals: []float64{1.0}, std: []float64{0.01},
+			prop: p1(orbit.ParabolicMeanFromTruePropagate[float64]), u: func(m []M) (U, error) { return orbit.ParabolicMeanFromTrueU(m[0]) },
+		},
+		{
+			name: "TrueFromMean", params: []string{"meanAnomaly", "e"}, vals: []float64{0.5, 0.3}, std: []float64{0.01, 0},
+			prop: p1(orbit.TrueFromMeanPropagate[float64]), u: func(m []M) (U, error) { return orbit.TrueFromMeanU(m[0], m[1]) },
+		},
+		{
+			name: "TimeOfFlight", params: []string{"p", "e", "nu1", "nu2", "mu"}, vals: []float64{1, 0.3, 0.2, 1.0, 1}, std: []float64{0.001, 0, 0, 0, 0},
+			prop: p1(orbit.TimeOfFlightPropagate[float64]), u: func(m []M) (U, error) { return orbit.TimeOfFlightU(m[0], m[1], m[2], m[3], m[4]) },
+		},
+		{
+			name: "TrueAtTime", params: []string{"p", "e", "nu0", "dt", "mu"}, vals: []float64{1, 0.3, 0.2, 0.5, 1}, std: []float64{0.001, 0, 0, 0, 0},
+			prop: p1(orbit.TrueAtTimePropagate[float64]), u: func(m []M) (U, error) { return orbit.TrueAtTimeU(m[0], m[1], m[2], m[3], m[4]) },
+		},
 	}
 	_ = z
 	raw, err := os.ReadFile("README.md")

@@ -54,7 +54,7 @@ func j2RatesSpec[T Float](v []T) smoothSpec[T] {
 			r, err := NewJ2Rates(v[0], v[1], v[2], v[3], v[4], v[5])
 			return []T{r.RaanDot, r.ArgpDot, r.MeanAnomalyDot}, err
 		},
-		grads: func([]T) [][]T { a, b, c := j2RatesGradients(v); return [][]T{a, b, c} },
+		grads:   func([]T) [][]T { a, b, c := j2RatesGradients(v); return [][]T{a, b, c} },
 		warning: func(_ []T, _ [][]T, in Inputs[T]) *Warning { return j2InputWarning(v, in) },
 	}
 }
