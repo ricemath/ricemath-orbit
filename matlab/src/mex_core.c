@@ -166,7 +166,7 @@ static mxArray *shaped(const double *flat, const Binding *binding, size_t *curso
 static void output_label(const Binding *binding, size_t flat, char *label, size_t size) {
     size_t seen = 0;
     for (size_t ch = 0; ch < binding->nout; ++ch) {
-        mwSize width = binding->outputs[ch].width;
+        size_t width = (size_t)binding->outputs[ch].width;
         if (flat < seen + width) {
             const char *field = binding->outputs[ch].field[0] != '\0' ? binding->outputs[ch].field : "value";
             if (width == 1) { (void)snprintf(label, size, "%s", field); }
@@ -218,7 +218,7 @@ static mxArray *run_measured(const Binding *binding, const mxArray *const *args,
         value, dev, revs, out_value, out_dev, note, grad, &detail);
     if (status != 0) { *error = error_detail(status, &detail); return mxCreateDoubleMatrix(0, 0, mxREAL); }
     size_t outputs = 0;
-    for (size_t ch = 0; ch < binding->nout; ++ch) { outputs += binding->outputs[ch].width; }
+    for (size_t ch = 0; ch < binding->nout; ++ch) { outputs += (size_t)binding->outputs[ch].width; }
     mxArray *limits = mxCreateStructMatrix(1, 1, 0, NULL);
     mxArray *reasons = mxCreateStructMatrix(1, 1, 0, NULL);
     size_t lost = 0;
