@@ -237,19 +237,30 @@ sub wrapper {
     ( my $plain_name = $cname ) =~ s/\Arm_orbit_|_f32\z//gxms;
     my @arg_names = map { ( split /:/xms, $_ )[0] } @{$args};
     my $meta = [ $plain_name, \@arg_names, \@input_shapes, $single, $layout, $fields ];
+    my $plain = plain_caller( $cname, \@types, $out_type, $args, $single, $layout, $fields );
     return sub {
         return measured_call( $meta, @_ )
             if @_ == @{$args} && Math::RiceMath::Orbit::Measured::any_measured( \@_, \@input_shapes );
+        return $plain->( \@input_shapes, @_ );
+    };
+}
+
+## no critic (Subroutines::ProhibitManyArgs) -- Internal factory matches the function table metadata.
+sub plain_caller {
+    my ( $cname, $types, $out_type, $args, $single, $layout, $fields ) = @_;
+    my $array  = $layout && exists $shapes{$layout};
+    my $result = $layout ? __PACKAGE__ . '::' . $layout . ( $single ? 'F32' : q{} ) : undef;
+    return sub {
+        my ( $input_shapes, @values ) = @_;
         my $call
             = instance()
             ->function(
-            $cname => [ @types, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
+            $cname => [ @{$types}, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
                 'sint32' );
         croak(
             Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' ) )
-            if @_ != @{$args};
-        my @values  = @_;
-        my @buffers = marshal( \@values, \@input_shapes, $single );
+            if @values != @{$args};
+        my @buffers = marshal( \@values, $input_shapes, $single );
         my $detail  = Math::RiceMath::Orbit::FFI::Detail->new;
         my $out     = $array ? [ (0) x width($layout) ] : $layout ? $result->new : 0;
         my $status  = $call->call( @values, $layout ? $out : \$out, $detail );

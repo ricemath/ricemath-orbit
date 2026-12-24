@@ -2,7 +2,7 @@ package Math::RiceMath::Orbit::Measured;
 use 5.020;
 use strict;
 use warnings;
-use Carp         qw(carp);
+use Carp         qw(carp croak);
 use Scalar::Util qw(blessed looks_like_number);
 use Math::RiceMath::Orbit::Error;
 
@@ -22,7 +22,7 @@ my %in_scope = map { $_ => 1 } @in_scope;
 
 sub bad {
     my ($message) = @_;
-    die Math::RiceMath::Orbit::Error::InvalidInput->new( message => $message );
+    croak( Math::RiceMath::Orbit::Error::InvalidInput->new( message => $message ) );
 }
 
 sub supported {
@@ -153,8 +153,11 @@ sub result {
         }
     }
     if ( $count == keys %reason ) {
-        die Math::RiceMath::Orbit::Error::NoValue->new(
-            message => "$name: no output is available (" . join( q{, }, sort keys %reason ) . ')' );
+        croak(
+            Math::RiceMath::Orbit::Error::NoValue->new(
+                message => "$name: no output is available (" . join( q{, }, sort keys %reason ) . ')'
+            )
+        );
     }
     for my $out ( sort keys %near_limit ) {
         carp "near_limit: $name input $near_limit{$out} is within two standard deviations "

@@ -2,6 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Cwd  qw(abs_path);
 use FindBin qw($Bin);
 use lib "$Bin/../lib";
@@ -49,12 +50,7 @@ for my $case ( [ -1, 'std_dev' ], [ $inf, 'std_dev' ], [ $inf - $inf, 'std_dev' 
     isa_ok( $err, ['Math::RiceMath::Orbit::Error::InvalidInput'] );
     like( "$err", qr/$case->[1]/xms, 'names std_dev' );
 }
-{
-
-    package Math::RiceMath::Uncertain;
-    sub new { return bless {}, shift }
-}
-my $err = dies( sub { $m->can('flatten')->( [ Math::RiceMath::Uncertain->new ], ['x'], [undef], [undef] ) } );
+my $err = dies( sub { $m->can('flatten')->( [ bless {}, 'Math::RiceMath::Uncertain' ], ['x'], [undef], [undef] ) } );
 isa_ok( $err, ['Math::RiceMath::Orbit::Error::InvalidInput'] );
 like( "$err", qr/correlation/xms, 'explains the correlation loss' );
 
@@ -89,9 +85,9 @@ isa_ok( dies( sub { $m->can('result')->( 'f', \%raw, [qw(x y)], [qw(a b)], $grou
 my $doc = abs_path("$Bin/../../docs/perl.md");
 SKIP: {
     skip( 'repository checkout required', 4 ) if !defined $doc || !-f $doc;
-    open my $fh, '<', $doc or die "Cannot open $doc: $!";
+    open my $fh, '<', $doc or croak "Cannot open $doc: $!";
     my $text = do { local $/ = undef; <$fh> };
-    close $fh or die "Cannot close $doc: $!";
+    close $fh or croak "Cannot close $doc: $!";
     my $at = index $text, "\n## Measured inputs\n";
     ok( $at > 0, 'measured section exists' );
     unlike( substr( $text, 0, $at ), qr/std_dev|uncertain/ixms, 'plain part omits uncertainty' );
@@ -99,3 +95,4 @@ SKIP: {
     like( substr( $text, $at ), qr/g\[i\]\s*\*\s*g\[j\]/xms, 'correlated gradient usage' );
 }
 done_testing();
+1;
