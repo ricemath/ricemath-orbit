@@ -2049,6 +2049,72 @@ norm( [3.0, 4.0, 0.0] )
 
 - **Method:** Scales by the largest part before calculating the square root.
 
+## Measured inputs
+
+Plain calls are the same as before: the same arguments, the same results (to the last bit), the same errors.
+This section is only for a caller who has a measured number. The rest of the page does not need it.
+
+Replace any real number by a hash reference `{ value => ..., std_dev => ... }`. Keep the argument order.
+Numbers and records can be mixed. A record inside a hash argument, such as the `p` of a Classical hash,
+works the same way. Integer arguments such as `revs` stay exact numbers. The functions in scope are listed in
+[uncertainty-scope.md](uncertainty-scope.md); functions with array inputs and the text functions do not take
+records.
+
+The two calls side by side:
+
+```perl
+my $plain    = hohmann( 7000.0, 42164.0, 398600.4418 );
+my $measured = hohmann(
+    { value => 7000.0,  std_dev => 1.0 },
+    { value => 42164.0, std_dev => 2.0 },
+    398600.4418
+);
+```
+
+The plain call returns the hash `dv1 dv2 tof`. The measured call returns a hash with these keys:
+
+- `value`: the same structure as the plain result. Each nominal value is bit for bit the plain result.
+- `std_dev`: the standard deviation of each output, in the unit of that output.
+- `gradient`: for each output, the array of partial derivatives with respect to the inputs, in the plain
+  argument order. A hash argument gives its fields in the order of its Inputs list, and a vector takes three
+  places.
+
+An input with `std_dev => 0` adds no variance. When every input is exact, every `std_dev` is 0.
+
+**Independent inputs.** The call treats the inputs as independent: the correlation matrix is the identity.
+For correlated inputs, use the returned gradient. For one output, the variance is the sum over all input pairs
+of `g[i] * g[j] * u[i] * u[j] * r[i][j]`, where `g` is the gradient row, `u` holds the input standard
+deviations (in the units of the inputs) and `r` is your correlation matrix:
+
+```perl
+my $g   = $measured->{gradient}{dv1};
+my @u   = ( 1.0, 2.0, 0.0 );
+my $r   = [ [ 1, 0.5, 0 ], [ 0.5, 1, 0 ], [ 0, 0, 1 ] ];
+my $var = 0;
+for my $i ( 0 .. 2 ) {
+    for my $j ( 0 .. 2 ) {
+        $var += $g->[$i] * $g->[$j] * $u[$i] * $u[$j] * $r->[$i][$j];
+    }
+}
+```
+
+**Warnings and unavailable outputs.**
+
+- If the interval of plus or minus two standard deviations leaves the range of an input, the call returns the
+  full result and `carp` prints a `near_limit` warning that names the input. The result has a `near_limit`
+  hash from output name to input name.
+- Near a seam, a corner within 0.01 of the largest deviation returns `near_limit`, a larger deviation and the
+  gradient scaled with it. A larger jump gives `undef` for each affected output in `value`, `std_dev` and
+  `gradient`, and a reason in the `unavailable` hash. Other outputs stay. If no output is left, the call dies
+  with `Math::RiceMath::Orbit::Error::NoValue`.
+
+**Errors.** The call dies with `Math::RiceMath::Orbit::Error::InvalidInput` for:
+
+- an object of a RiceMath `Uncertain` class: its correlations would be lost. Pass records and use the
+  gradient;
+- a `std_dev` that is missing, negative, infinite or NaN (the message names `std_dev`);
+- a nominal value that the plain function rejects. The reason is the plain reason.
+
 ## Errors
 
 A nonzero C status throws an object of a subclass of `Math::RiceMath::Orbit::Error`: `InvalidInput`,
