@@ -1,0 +1,136 @@
+/* Probe: measured _u and _f32_u calls against plain and propagate calls, in C99 with four threads. */
+#define _POSIX_C_SOURCE 200809L
+#include <math.h>
+#include <pthread.h>
+#include <string.h>
+#include "ricemath_orbit.h"
+#include "ricemath_orbit_uncertain.h"
+
+static int same(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
+
+/* Hohmann: plain bits, propagation deviations, exact inputs, both precisions. */
+static int hohmann_case(double r1, double r2, double mu) {
+    const double x[3] = {r1, r2, mu}, sd[3] = {0.01, 0.02, 0.0};
+    double v[3], s[3], g[9];
+    int32_t n[3];
+    rm_orbit_error_detail d;
+    rm_orbit_hohmann_result plain;
+    rm_orbit_hohmann_result_u m;
+    rm_measured a = {r1, 0.01}, b = {r2, 0.02}, c = {mu, 0.0};
+    if (rm_orbit_hohmann_propagate(x, sd, NULL, v, s, n, g, &d) != 0) return 1;
+    if (rm_orbit_hohmann(r1, r2, mu, &plain, &d) != 0) return 2;
+    if (rm_orbit_hohmann_u(a, b, c, &m, &d) != 0) return 3;
+    if (!same(m.dv1.value, plain.dv1) || !same(m.dv2.value, plain.dv2) || !same(m.tof.value, plain.tof)) return 4;
+    if (!same(m.dv1.std_dev, s[0]) || !same(m.dv2.std_dev, s[1]) || !same(m.tof.std_dev, s[2])) return 5;
+    if (m.dv1.note != n[0] || m.tof.note != n[2]) return 6;
+    rm_measured e1 = {r1, 0.0}, e2 = {r2, 0.0};
+    if (rm_orbit_hohmann_u(e1, e2, c, &m, &d) != 0) return 7;
+    if (m.dv1.std_dev != 0.0 || m.dv2.std_dev != 0.0 || m.tof.std_dev != 0.0) return 8;
+    {
+        rm_orbit_hohmann_result_f32 pf;
+        rm_orbit_hohmann_result_u_f32 mf;
+        rm_measured_f32 fa = {(float)r1, 0.01f}, fb = {(float)r2, 0.02f}, fc = {(float)mu, 0.0f};
+        if (rm_orbit_hohmann_f32((float)r1, (float)r2, (float)mu, &pf, &d) != 0) return 9;
+        if (rm_orbit_hohmann_f32_u(fa, fb, fc, &mf, &d) != 0) return 10;
+        if (memcmp(&mf.dv1.value, &pf.dv1, sizeof pf.dv1) != 0 || memcmp(&mf.tof.value, &pf.tof, sizeof pf.tof) != 0) return 11;
+        if (!(mf.dv1.std_dev >= 0.0f)) return 12;
+    }
+    return 0;
+}
+
+/* Structs: classical_to_state against the plain call and the propagation call. */
+static int struct_case(void) {
+    const rm_orbit_classical el = {7000.0, 0.1, 0.5, 0.3, 0.2, 0.4};
+    const rm_orbit_classical_u mel = {{7000.0, 1.0}, {0.1, 0.001}, {0.5, 0.0}, {0.3, 0.0}, {0.2, 0.0}, {0.4, 0.0}, };
+    const double x[7] = {7000.0, 0.1, 0.5, 0.3, 0.2, 0.4, 398600.0};
+    const double sd[7] = {1.0, 0.001, 0, 0, 0, 0, 0};
+    double v[6], s[6];
+    int32_t n[6];
+    rm_orbit_state plain;
+    rm_orbit_state_out_u m;
+    rm_orbit_error_detail d;
+    rm_measured mu = {398600.0, 0.0};
+    int k;
+    if (rm_orbit_classical_to_state_propagate(x, sd, NULL, v, s, n, NULL, &d) != 0) return 1;
+    if (rm_orbit_classical_to_state(&el, 398600.0, &plain, &d) != 0) return 2;
+    if (rm_orbit_classical_to_state_u(&mel, mu, &m, &d) != 0) return 3;
+    for (k = 0; k < 3; k++) {
+        if (!same(m.r[k].value, plain.r[k]) || !same(m.v[k].value, plain.v[k])) return 4;
+        if (!same(m.r[k].std_dev, s[k]) || !same(m.v[k].std_dev, s[3 + k])) return 5;
+    }
+    return 0;
+}
+
+/* Errors: bad deviations, invalid input, NULL pointers; result memory stays as it was. */
+static int error_case(void) {
+    rm_measured_out o = {1.5, 2.5, 77}, keep = {1.5, 2.5, 77};
+    rm_measured good = {0.5, 0.01}, e = {0.3, 0.0};
+    rm_measured bad[3];
+    rm_orbit_error_detail d;
+    int i;
+    bad[0].value = 0.5; bad[0].std_dev = -1.0;
+    bad[1].value = 0.5; bad[1].std_dev = INFINITY;
+    bad[2].value = 0.5; bad[2].std_dev = NAN;
+    for (i = 0; i < 3; i++) {
+        if (rm_orbit_true_from_eccentric_u(bad[i], e, &o, &d) != 1 + 256 * 2) return 1;
+        if (strcmp(d.field, "std_dev") != 0) return 2;
+        if (memcmp(&o, &keep, sizeof o) != 0) return 3;
+    }
+    {
+        rm_measured big = {0.5, 0.0}, ebad = {1.5, 0.0};
+        if (rm_orbit_true_from_eccentric_u(big, ebad, &o, &d) == 0) return 4;
+        if (memcmp(&o, &keep, sizeof o) != 0) return 5;
+    }
+    if (rm_orbit_true_from_eccentric_u(good, e, NULL, &d) != 4 + 256 * 3) return 6;
+    if (rm_orbit_true_from_eccentric_u(good, e, &o, NULL) != 0) return 7;
+    {
+        rm_orbit_state_out_u so;
+        rm_measured mu = {398600.0, 0.0};
+        memset(&so, 0x5a, sizeof so);
+        if (rm_orbit_classical_to_state_u(NULL, mu, &so, &d) != 4 + 256) return 8;
+        if (so.r[0].note != 0x5a5a5a5a) return 9;
+    }
+    return 0;
+}
+
+/* Notes: the measured note equals the propagation note; no note means 0. */
+static int note_case(void) {
+    const double x[2] = {0.2, 0.95}, sd[2] = {0.01, 0.01};
+    double v[1], s[1];
+    int32_t n[1];
+    rm_orbit_error_detail d;
+    rm_measured_out o;
+    rm_measured a = {0.2, 0.01}, b = {0.95, 0.01};
+    if (rm_orbit_true_from_eccentric_propagate(x, sd, NULL, v, s, n, NULL, &d) != 0) return 1;
+    if (rm_orbit_true_from_eccentric_u(a, b, &o, &d) != 0) return 2;
+    if (o.note != n[0] || !same(o.value, v[0]) || !same(o.std_dev, s[0])) return 3;
+    if (strcmp(rm_orbit_note_text(o.note), n[0] ? "near_limit" : "none") != 0) return 4;
+    return 0;
+}
+
+static void *work(void *arg) {
+    int *r = (int *)arg;
+    int k;
+    *r = 0;
+    for (k = 0; k < 200 && *r == 0; k++) *r = hohmann_case(1.0 + 0.01 * k + 0.1 * (double)(*r), 2.0 + 0.01 * k, 1.0);
+    if (*r == 0) *r = error_case();
+    if (*r == 0) *r = note_case();
+    return NULL;
+}
+
+int main(void) {
+    pthread_t t[4];
+    int res[4], i, k;
+    k = hohmann_case(1.0, 2.0, 1.0);
+    if (k) return 10 + k;
+    k = struct_case();
+    if (k) return 30 + k;
+    k = error_case();
+    if (k) return 50 + k;
+    k = note_case();
+    if (k) return 70 + k;
+    for (i = 0; i < 4; i++) pthread_create(&t[i], NULL, work, &res[i]);
+    for (i = 0; i < 4; i++) pthread_join(t[i], NULL);
+    for (i = 0; i < 4; i++) if (res[i]) return 90 + res[i];
+    return 0;
+}
