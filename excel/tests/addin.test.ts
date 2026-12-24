@@ -74,7 +74,7 @@ await test("registration map matches all 61 metadata ids and function names", as
   );
   assert.ok(metadata && typeof metadata === "object" && "functions" in metadata);
   const rows = metadata.functions as { id: string; name: string }[];
-  assert.equal(rows.length, 61);
+  assert.equal(rows.length, 101);
   assert.deepEqual(Object.keys(registrations).sort(), rows.map((row) => row.id).sort());
   for (const { id, name } of rows) assert.equal(registrations[id]?.name.toUpperCase(), name);
   assert.ok(ready);
