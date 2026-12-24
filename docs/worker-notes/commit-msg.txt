@@ -1,3 +1,0 @@
-ORBIT-UNCERTAIN-07-GO-3: fix lint in the README generator
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
