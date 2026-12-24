@@ -37,11 +37,14 @@ function close(a: number, b: number, relative: number, absolute: number, what: s
 }
 const SD = 1e-6;
 await test("each row of the reference table agrees in value and std_dev", (): void => {
-  const text = readFileSync(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8");
+  const table = new URL("../../tests/data/uncertain_reference.tsv", import.meta.url);
+  const text = readFileSync(table, "utf8");
   let rows = 0;
   for (const line of text.split("\n")) {
     if (line === "" || line.startsWith("#")) continue;
-    const [label = "", slotText = "", inputs = "", valueText = "", derivativeText = ""] = line.split("\t");
+    const columns = line.split("\t");
+    const [label = "", slotText = "", inputs = ""] = columns;
+    const [valueText = "", derivativeText = ""] = columns.slice(3);
     const [base = "", output] = label.split(":");
     const [fn, ranged, outputs] = named[base] ?? [`${base}_u`, false, [""]];
     const slot = Number(slotText);
@@ -63,7 +66,8 @@ await test("each row of the reference table agrees in value and std_dev", (): vo
     assert.ok(row, label);
     assert.equal(typeof row[0], "number", `${label}: value`);
     close(Number(row[0]), Number(valueText), 1e-9, 1e-12, `${label} value`);
-    close(Number(row[1]), Math.abs(Number(derivativeText)) * SD, 1e-6, 1e-13, `${label} slot ${slotText}`);
+    const expected = Math.abs(Number(derivativeText)) * SD;
+    close(Number(row[1]), expected, 1e-6, 1e-13, `${label} slot ${slotText}`);
     rows += 1;
   }
   assert.ok(rows >= 200, `rows replayed: ${String(rows)}`);
@@ -92,7 +96,8 @@ await test("near the limit the result is complete and the note names the input",
   assert.match(String(cells[0]?.[2]), /near_limit: e/);
 });
 await test("a function with several outputs gives one row per output", (): void => {
-  const cells = udf("classical_to_state_u")([[7000, 0.1, 0.5, 0.3, 0.2, 0.4]], 398600, [[1, 0, 0, 0, 0, 0]], 0);
+  const elements = [[7000, 0.1, 0.5, 0.3, 0.2, 0.4]];
+  const cells = udf("classical_to_state_u")(elements, 398600, [[1, 0, 0, 0, 0, 0]], 0);
   assert.equal(cells.length, 6);
   assert.ok(cells.every((r) => r.length === 3));
 });

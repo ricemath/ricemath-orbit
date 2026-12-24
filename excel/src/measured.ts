@@ -31,7 +31,9 @@ function isLeaf(x: unknown): x is Leaf {
 function collect(x: unknown, out: Leaf[]): void {
   if (Array.isArray(x)) for (const part of x) collect(part, out);
   else if (isLeaf(x)) out.push(x);
-  else if (typeof x === "object" && x !== null) for (const part of Object.values(x)) collect(part, out);
+  else if (typeof x === "object" && x !== null) {
+    for (const part of Object.values(x)) collect(part, out);
+  }
 }
 /**
  * Call the measured form of a plain function. `kinds` has one letter per plain argument: n number,
@@ -60,7 +62,8 @@ export function measured(
     collect(f64[method]?.(...args), leaves);
     return leaves.map((leaf): (number | string | Error)[] => {
       if (leaf.unavailable !== undefined) {
-        return [errorCell("#N/A", leaf.unavailable), errorCell("#N/A", leaf.unavailable), leaf.unavailable];
+        const missing = errorCell("#N/A", leaf.unavailable);
+        return [missing, missing, leaf.unavailable];
       }
       const note = leaf.warnings.map((w) => `${w.kind}: ${w.input}`).join("; ");
       return [leaf.value ?? Number.NaN, leaf.stdDev ?? Number.NaN, note];
