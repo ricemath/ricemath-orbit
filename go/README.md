@@ -171,6 +171,44 @@ error: invalid input eccentric_anomaly: must be finite
 - [RendezvousPhaseAnglePropagate](#rendezvousphaseanglepropagate)
 - [NewHohmannU](#newhohmannu)
 - [NewHohmannPropagate](#newhohmannpropagate)
+- [StumpffC2U](#stumpffc2u)
+- [StumpffC2Propagate](#stumpffc2propagate)
+- [StumpffC3U](#stumpffc3u)
+- [StumpffC3Propagate](#stumpffc3propagate)
+- [MeanFromEccentricU](#meanfromeccentricu)
+- [MeanFromEccentricPropagate](#meanfromeccentricpropagate)
+- [MeanFromHyperbolicU](#meanfromhyperbolicu)
+- [MeanFromHyperbolicPropagate](#meanfromhyperbolicpropagate)
+- [HyperbolicFromTrueU](#hyperbolicfromtrueu)
+- [HyperbolicFromTruePropagate](#hyperbolicfromtruepropagate)
+- [CombinedPlaneChangeU](#combinedplanechangeu)
+- [CombinedPlaneChangePropagate](#combinedplanechangepropagate)
+- [BiellipticU](#biellipticu)
+- [BiellipticPropagate](#biellipticpropagate)
+- [PhasingU](#phasingu)
+- [PhasingPropagate](#phasingpropagate)
+- [NewJ2RatesU](#newj2ratesu)
+- [NewJ2RatesPropagate](#newj2ratespropagate)
+- [NodalPeriodU](#nodalperiodu)
+- [NodalPeriodPropagate](#nodalperiodpropagate)
+- [ApsidalPeriodU](#apsidalperiodu)
+- [ApsidalPeriodPropagate](#apsidalperiodpropagate)
+- [SunSynchronousInclinationU](#sunsynchronousinclinationu)
+- [SunSynchronousInclinationPropagate](#sunsynchronousinclinationpropagate)
+- [SunSynchronousSemiMajorAxisU](#sunsynchronoussemimajoraxisu)
+- [SunSynchronousSemiMajorAxisPropagate](#sunsynchronoussemimajoraxispropagate)
+- [EccentricFromMeanU](#eccentricfrommeanu)
+- [EccentricFromMeanPropagate](#eccentricfrommeanpropagate)
+- [HyperbolicFromMeanU](#hyperbolicfrommeanu)
+- [HyperbolicFromMeanPropagate](#hyperbolicfrommeanpropagate)
+- [ParabolicMeanFromTrueU](#parabolicmeanfromtrueu)
+- [ParabolicMeanFromTruePropagate](#parabolicmeanfromtruepropagate)
+- [TrueFromMeanU](#truefrommeanu)
+- [TrueFromMeanPropagate](#truefrommeanpropagate)
+- [TimeOfFlightU](#timeofflightu)
+- [TimeOfFlightPropagate](#timeofflightpropagate)
+- [TrueAtTimeU](#trueattimeu)
+- [TrueAtTimePropagate](#trueattimepropagate)
 
 All calls below use `T` for one number type: `float32`, `float64`, or a defined type with either underlying type.
 Use `float32` inputs or an explicit type argument such as `TrueFromMean[float32]` for single precision.
@@ -3676,6 +3714,1574 @@ These numbers are not errors in kilometres or a relative-error promise.
 All compared results meet their own bounds. This is a bound for the tested inputs, not for every possible input.
 
 ## Release notes
+
+### StumpffC2U
+
+**In plain words:** Gives the result of `StumpffC2` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func StumpffC2U[T Float](psi Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | `Measured[T]` | as the plain call | value and standard deviation of the input `psi` of `StumpffC2` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.StumpffC2U(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.4795108058487397 +/- 0.00040296241831910953
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### StumpffC2Propagate
+
+**In plain words:** Gives the result of `StumpffC2`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func StumpffC2Propagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 1 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 1 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.StumpffC2Propagate([]float64{0.5}, []float64{0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.4795108058487397 +/- 0.00040296241831910953
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### StumpffC3U
+
+**In plain words:** Gives the result of `StumpffC3` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func StumpffC3U[T Float](psi Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `psi` | `Measured[T]` | as the plain call | value and standard deviation of the input `psi` of `StumpffC3` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.StumpffC3U(orbit.Measured[float64]{Value: 2.5, StdDev: 0.01})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.14703131748744389 +/- 7.39140498004961e-05
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### StumpffC3Propagate
+
+**In plain words:** Gives the result of `StumpffC3`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func StumpffC3Propagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 1 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 1 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.StumpffC3Propagate([]float64{2.5}, []float64{0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.14703131748744389 +/- 7.39140498004961e-05
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### MeanFromEccentricU
+
+**In plain words:** Gives the result of `MeanFromEccentric` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func MeanFromEccentricU[T Float](eccentricAnomaly, e Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentricAnomaly` | `Measured[T]` | as the plain call | value and standard deviation of the input `eccentricAnomaly` of `MeanFromEccentric` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `MeanFromEccentric` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.MeanFromEccentricU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.3561723384187391 +/- 0.007367252314328883
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### MeanFromEccentricPropagate
+
+**In plain words:** Gives the result of `MeanFromEccentric`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func MeanFromEccentricPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.MeanFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.3561723384187391 +/- 0.007367252314328883
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### MeanFromHyperbolicU
+
+**In plain words:** Gives the result of `MeanFromHyperbolic` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func MeanFromHyperbolicU[T Float](hyperbolicAnomaly, e Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolicAnomaly` | `Measured[T]` | as the plain call | value and standard deviation of the input `hyperbolicAnomaly` of `MeanFromHyperbolic` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `MeanFromHyperbolic` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.MeanFromHyperbolicU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.3337524887899958 +/- 0.008042015443302093
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### MeanFromHyperbolicPropagate
+
+**In plain words:** Gives the result of `MeanFromHyperbolic`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func MeanFromHyperbolicPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.MeanFromHyperbolicPropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.3337524887899958 +/- 0.008042015443302093
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### HyperbolicFromTrueU
+
+**In plain words:** Gives the result of `HyperbolicFromTrue` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func HyperbolicFromTrueU[T Float](trueAnomaly, e Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `trueAnomaly` | `Measured[T]` | as the plain call | value and standard deviation of the input `trueAnomaly` of `HyperbolicFromTrue` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `HyperbolicFromTrue` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.HyperbolicFromTrueU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.24656619850877792 +/- 0.0051952203466125
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### HyperbolicFromTruePropagate
+
+**In plain words:** Gives the result of `HyperbolicFromTrue`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func HyperbolicFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.HyperbolicFromTruePropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.24656619850877792 +/- 0.0051952203466125
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### CombinedPlaneChangeU
+
+**In plain words:** Gives the result of `CombinedPlaneChange` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func CombinedPlaneChangeU[T Float](v1, v2, angle Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v1` | `Measured[T]` | as the plain call | value and standard deviation of the input `v1` of `CombinedPlaneChange` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `v2` | `Measured[T]` | as the plain call | value and standard deviation of the input `v2` of `CombinedPlaneChange` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `angle` | `Measured[T]` | as the plain call | value and standard deviation of the input `angle` of `CombinedPlaneChange` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.CombinedPlaneChangeU(orbit.Measured[float64]{Value: 7, StdDev: 0.01}, orbit.Measured[float64]{Value: 5, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+3.5453096716188153 +/- 0.007367726468180246
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### CombinedPlaneChangePropagate
+
+**In plain words:** Gives the result of `CombinedPlaneChange`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func CombinedPlaneChangePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 3 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 3 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.CombinedPlaneChangePropagate([]float64{7, 5, 0.5}, []float64{0.01, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+3.5453096716188153 +/- 0.007367726468180246
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### BiellipticU
+
+**In plain words:** Gives the result of `Bielliptic` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func BiellipticU[T Float](r1, rb, r2, mu Measured[T]) (BiEllipticU[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `Measured[T]` | as the plain call | value and standard deviation of the input `r1` of `Bielliptic` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `rb` | `Measured[T]` | as the plain call | value and standard deviation of the input `rb` of `Bielliptic` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `r2` | `Measured[T]` | as the plain call | value and standard deviation of the input `r2` of `Bielliptic` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | as the plain call | value and standard deviation of the input `mu` of `Bielliptic` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `BiEllipticU[T]`. Each output holds the value, the standard deviation and the warning. The value is the plain result bit for bit. An output without a correct deviation has `Err` set and NaN values.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.BiellipticU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 5, StdDev: 0}, orbit.Measured[float64]{Value: 3, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Dv1)
+```
+
+```text
+0.29099444873580566 +/- 0.002530800950958867
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### BiellipticPropagate
+
+**In plain words:** Gives the result of `Bielliptic`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func BiellipticPropagate[T Float](values, stdDev []T, correlation [][]T) (BiEllipticPropagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 4 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 4 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `BiEllipticPropagated[T]`. Each output is a `Propagated[T]` with the value, the standard deviation, the warning and the gradient for each input. An output without a correct deviation has `Err` set.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.BiellipticPropagate([]float64{1, 5, 3, 1}, []float64{0.01, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Dv1.Output)
+```
+
+```text
+0.29099444873580566 +/- 0.002530800950958867
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### PhasingU
+
+**In plain words:** Gives the result of `Phasing` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func PhasingU[T Float](r, phase Measured[T], revs uint32, mu Measured[T]) (HohmannU[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `Measured[T]` | as the plain call | value and standard deviation of the input `r` of `Phasing` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `phase` | `Measured[T]` | as the plain call | value and standard deviation of the input `phase` of `Phasing` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | as the plain call | value and standard deviation of the input `mu` of `Phasing` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `revs` | `uint32` | 1 | whole number of orbits, never differentiated | greater than 0. |
+
+**Result:** `HohmannU[T]`. Each output holds the value, the standard deviation and the warning. The value is the plain result bit for bit. An output without a correct deviation has `Err` set and NaN values.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.PhasingU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, 2, orbit.Measured[float64]{Value: 1, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Dv1)
+```
+
+```text
+0.013814233094886965 +/- 6.907116547443483e-05
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### PhasingPropagate
+
+**In plain words:** Gives the result of `Phasing`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func PhasingPropagate[T Float](values []T, revs uint32, stdDev []T, correlation [][]T) (HohmannPropagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 3 entries, each as the plain call needs. |
+| `revs` | `uint32` | 1 | whole number of orbits, never differentiated | greater than 0. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 3 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `HohmannPropagated[T]`. Each output is a `Propagated[T]` with the value, the standard deviation, the warning and the gradient for each input. An output without a correct deviation has `Err` set.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.PhasingPropagate([]float64{1, 0.5, 1}, 2, []float64{0.01, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Dv1.Output)
+```
+
+```text
+0.013814233094886965 +/- 6.907116547443483e-05
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### NewJ2RatesU
+
+**In plain words:** Gives the result of `NewJ2Rates` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func NewJ2RatesU[T Float](a, e, i, mu, j2, rEq Measured[T]) (J2RatesU[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Measured[T]` | as the plain call | value and standard deviation of the input `a` of `NewJ2Rates` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `NewJ2Rates` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `i` | `Measured[T]` | as the plain call | value and standard deviation of the input `i` of `NewJ2Rates` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | as the plain call | value and standard deviation of the input `mu` of `NewJ2Rates` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `j2` | `Measured[T]` | as the plain call | value and standard deviation of the input `j2` of `NewJ2Rates` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `rEq` | `Measured[T]` | as the plain call | value and standard deviation of the input `rEq` of `NewJ2Rates` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `J2RatesU[T]`. Each output holds the value, the standard deviation and the warning. The value is the plain result bit for bit. An output without a correct deviation has `Err` set and NaN values.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.NewJ2RatesU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.RaanDot)
+```
+
+```text
+-0.0002627260895460164 +/- 7.073394718546594e-10
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### NewJ2RatesPropagate
+
+**In plain words:** Gives the result of `NewJ2Rates`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func NewJ2RatesPropagate[T Float](values, stdDev []T, correlation [][]T) (J2RatesPropagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 6 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 6 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `J2RatesPropagated[T]`. Each output is a `Propagated[T]` with the value, the standard deviation, the warning and the gradient for each input. An output without a correct deviation has `Err` set.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.NewJ2RatesPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.RaanDot.Output)
+```
+
+```text
+-0.0002627260895460164 +/- 7.073394718546594e-10
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### NodalPeriodU
+
+**In plain words:** Gives the result of `NodalPeriod` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func NodalPeriodU[T Float](a, e, i, mu, j2, rEq Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Measured[T]` | as the plain call | value and standard deviation of the input `a` of `NodalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `NodalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `i` | `Measured[T]` | as the plain call | value and standard deviation of the input `i` of `NodalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | as the plain call | value and standard deviation of the input `mu` of `NodalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `j2` | `Measured[T]` | as the plain call | value and standard deviation of the input `j2` of `NodalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `rEq` | `Measured[T]` | as the plain call | value and standard deviation of the input `rEq` of `NodalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.NodalPeriodU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+9.304536659611205 +/- 1.0749186859151158e-05
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### NodalPeriodPropagate
+
+**In plain words:** Gives the result of `NodalPeriod`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func NodalPeriodPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 6 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 6 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.NodalPeriodPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+9.304536659611205 +/- 1.0749186859151158e-05
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### ApsidalPeriodU
+
+**In plain words:** Gives the result of `ApsidalPeriod` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func ApsidalPeriodU[T Float](a, e, i, mu, j2, rEq Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Measured[T]` | as the plain call | value and standard deviation of the input `a` of `ApsidalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `ApsidalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `i` | `Measured[T]` | as the plain call | value and standard deviation of the input `i` of `ApsidalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | as the plain call | value and standard deviation of the input `mu` of `ApsidalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `j2` | `Measured[T]` | as the plain call | value and standard deviation of the input `j2` of `ApsidalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `rEq` | `Measured[T]` | as the plain call | value and standard deviation of the input `rEq` of `ApsidalPeriod` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.ApsidalPeriodU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+14724.299274798545 +/- 0.0396423442013807
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### ApsidalPeriodPropagate
+
+**In plain words:** Gives the result of `ApsidalPeriod`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func ApsidalPeriodPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 6 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 6 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.ApsidalPeriodPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+14724.299274798545 +/- 0.0396423442013807
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### SunSynchronousInclinationU
+
+**In plain words:** Gives the result of `SunSynchronousInclination` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func SunSynchronousInclinationU[T Float](a, e, raanDot, mu, j2, rEq Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `Measured[T]` | as the plain call | value and standard deviation of the input `a` of `SunSynchronousInclination` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `SunSynchronousInclination` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `raanDot` | `Measured[T]` | as the plain call | value and standard deviation of the input `raanDot` of `SunSynchronousInclination` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | as the plain call | value and standard deviation of the input `mu` of `SunSynchronousInclination` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `j2` | `Measured[T]` | as the plain call | value and standard deviation of the input `j2` of `SunSynchronousInclination` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `rEq` | `Measured[T]` | as the plain call | value and standard deviation of the input `rEq` of `SunSynchronousInclination` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.SunSynchronousInclinationU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: -0.0001, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+1.2302209574751353 +/- 9.541117789827556e-07
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### SunSynchronousInclinationPropagate
+
+**In plain words:** Gives the result of `SunSynchronousInclination`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func SunSynchronousInclinationPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 6 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 6 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.SunSynchronousInclinationPropagate([]float64{1.3, 0.1, -0.0001, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+1.2302209574751353 +/- 9.541117789827556e-07
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### SunSynchronousSemiMajorAxisU
+
+**In plain words:** Gives the result of `SunSynchronousSemiMajorAxis` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func SunSynchronousSemiMajorAxisU[T Float](e, i, raanDot, mu, j2, rEq Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `SunSynchronousSemiMajorAxis` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `i` | `Measured[T]` | as the plain call | value and standard deviation of the input `i` of `SunSynchronousSemiMajorAxis` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `raanDot` | `Measured[T]` | as the plain call | value and standard deviation of the input `raanDot` of `SunSynchronousSemiMajorAxis` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | as the plain call | value and standard deviation of the input `mu` of `SunSynchronousSemiMajorAxis` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `j2` | `Measured[T]` | as the plain call | value and standard deviation of the input `j2` of `SunSynchronousSemiMajorAxis` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `rEq` | `Measured[T]` | as the plain call | value and standard deviation of the input `rEq` of `SunSynchronousSemiMajorAxis` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.SunSynchronousSemiMajorAxisU(orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 2, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 1e-06}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.8790615336160117 +/- 0.00025116043817600335
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### SunSynchronousSemiMajorAxisPropagate
+
+**In plain words:** Gives the result of `SunSynchronousSemiMajorAxis`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func SunSynchronousSemiMajorAxisPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 6 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 6 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.SunSynchronousSemiMajorAxisPropagate([]float64{0.1, 2, 0.001, 1, 0.001, 1}, []float64{0, 0, 1e-06, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.8790615336160117 +/- 0.00025116043817600335
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### EccentricFromMeanU
+
+**In plain words:** Gives the result of `EccentricFromMean` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func EccentricFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `meanAnomaly` | `Measured[T]` | as the plain call | value and standard deviation of the input `meanAnomaly` of `EccentricFromMean` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `EccentricFromMean` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.EccentricFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.6912502895937312 +/- 0.013006182190394688
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### EccentricFromMeanPropagate
+
+**In plain words:** Gives the result of `EccentricFromMean`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func EccentricFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.EccentricFromMeanPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.6912502895937312 +/- 0.013006182190394688
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### HyperbolicFromMeanU
+
+**In plain words:** Gives the result of `HyperbolicFromMean` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func HyperbolicFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `meanAnomaly` | `Measured[T]` | as the plain call | value and standard deviation of the input `meanAnomaly` of `HyperbolicFromMean` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `HyperbolicFromMean` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.HyperbolicFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.6862660597202612 +/- 0.010082780232296314
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### HyperbolicFromMeanPropagate
+
+**In plain words:** Gives the result of `HyperbolicFromMean`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func HyperbolicFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.HyperbolicFromMeanPropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.6862660597202612 +/- 0.010082780232296314
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### ParabolicMeanFromTrueU
+
+**In plain words:** Gives the result of `ParabolicMeanFromTrue` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func ParabolicMeanFromTrueU[T Float](trueAnomaly Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `trueAnomaly` | `Measured[T]` | as the plain call | value and standard deviation of the input `trueAnomaly` of `ParabolicMeanFromTrue` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.ParabolicMeanFromTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0.01})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.6006498288743455 +/- 0.0084298154035269
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### ParabolicMeanFromTruePropagate
+
+**In plain words:** Gives the result of `ParabolicMeanFromTrue`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func ParabolicMeanFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 1 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 1 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.ParabolicMeanFromTruePropagate([]float64{1}, []float64{0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.6006498288743455 +/- 0.0084298154035269
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### TrueFromMeanU
+
+**In plain words:** Gives the result of `TrueFromMean` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func TrueFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `meanAnomaly` | `Measured[T]` | as the plain call | value and standard deviation of the input `meanAnomaly` of `TrueFromMean` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `TrueFromMean` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.9123670153609078 +/- 0.01613690947764932
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### TrueFromMeanPropagate
+
+**In plain words:** Gives the result of `TrueFromMean`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func TrueFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueFromMeanPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.9123670153609078 +/- 0.01613690947764932
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### TimeOfFlightU
+
+**In plain words:** Gives the result of `TimeOfFlight` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func TimeOfFlightU[T Float](p, e, nu1, nu2, mu Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `Measured[T]` | as the plain call | value and standard deviation of the input `p` of `TimeOfFlight` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `TimeOfFlight` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `nu1` | `Measured[T]` | as the plain call | value and standard deviation of the input `nu1` of `TimeOfFlight` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `nu2` | `Measured[T]` | as the plain call | value and standard deviation of the input `nu2` of `TimeOfFlight` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | as the plain call | value and standard deviation of the input `mu` of `TimeOfFlight` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TimeOfFlightU(orbit.Measured[float64]{Value: 1, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.5209747615727163 +/- 0.0007814621423590744
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### TimeOfFlightPropagate
+
+**In plain words:** Gives the result of `TimeOfFlight`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func TimeOfFlightPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 5 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 5 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TimeOfFlightPropagate([]float64{1, 0.3, 0.2, 1, 1}, []float64{0.001, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.5209747615727163 +/- 0.0007814621423590744
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### TrueAtTimeU
+
+**In plain words:** Gives the result of `TrueAtTime` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func TrueAtTimeU[T Float](p, e, nu0, dt, mu Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `Measured[T]` | as the plain call | value and standard deviation of the input `p` of `TrueAtTime` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | as the plain call | value and standard deviation of the input `e` of `TrueAtTime` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `nu0` | `Measured[T]` | as the plain call | value and standard deviation of the input `nu0` of `TrueAtTime` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `dt` | `Measured[T]` | as the plain call | value and standard deviation of the input `dt` of `TrueAtTime` | as the plain call needs. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | as the plain call | value and standard deviation of the input `mu` of `TrueAtTime` | as the plain call needs. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueAtTimeU(orbit.Measured[float64]{Value: 1, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.9715002496864995 +/- 0.001025303764687628
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
+
+### TrueAtTimePropagate
+
+**In plain words:** Gives the result of `TrueAtTime`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func TrueAtTimePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 5 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 5 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueAtTimePropagate([]float64{1, 0.3, 0.2, 0.5, 1}, []float64{0.001, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r.Output)
+```
+
+```text
+0.9715002496864995 +/- 0.001025303764687628
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.
 
 ### Checkout — no Go release as of 2026-12-13
 
