@@ -75,7 +75,8 @@ def same(name: str, *args: object) -> None:
 def test_public_names() -> None:
     """Given both layers, then each public name of the ctypes layer exists in pyo3."""
     missing = {name for name in pyrmathorbit.__all__ if not hasattr(native, name)}
-    assert missing - {"Direction", "LibraryNotFoundError"} == PENDING
+    python_only = {"Direction", "LibraryNotFoundError", "NearLimitWarning", "MeasuredTuple"}
+    assert missing - python_only == PENDING
 
 
 @pytest.mark.parametrize("name", FUNCTIONS)

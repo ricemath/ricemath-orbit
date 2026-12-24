@@ -2140,6 +2140,77 @@ A sequence with the wrong length also raises `ValueError`.
 `hohmann` and `phasing` return a `Hohmann`. `bielliptic` returns a `BiElliptic`.
 `j2_rates` returns a `J2Rates`. Other results are a `float` or a tuple of floats.
 
+## Numbers with an uncertainty
+
+The calls above take plain numbers, and plain calls do not change. A function with a standard
+deviation on an input has a second form of the same call: pass your own number object in place of a
+plain number. The object needs the attributes `nominal` and `std_dev`, and the operators `-`, `+` and `*`
+with a plain number. The package never imports a number library; it looks at `nominal` and `std_dev`
+only when the plain call finds a value that is not a number.
+
+Plain call and measured call, side by side:
+
+```python
+import math
+
+import pyrmathorbit as orbit
+
+
+class Number:
+    """A value with a standard deviation, kept as a sum of independent parts."""
+
+    def __init__(self, nominal, parts):
+        self.nominal, self.parts = nominal, parts
+
+    @property
+    def std_dev(self):
+        return math.sqrt(sum(part * part for part in self.parts.values()))
+
+    def __add__(self, other):
+        parts = dict(self.parts)
+        if isinstance(other, Number):
+            for key, part in other.parts.items():
+                parts[key] = parts.get(key, 0.0) + part
+            return Number(self.nominal + other.nominal, parts)
+        return Number(self.nominal + other, parts)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        return self + (other * -1.0 if isinstance(other, Number) else -other)
+
+    def __mul__(self, factor):
+        return Number(self.nominal * factor, {k: v * factor for k, v in self.parts.items()})
+
+    __rmul__ = __mul__
+
+
+r1 = Number(6778.0, {"r1": 1.0})
+plain = orbit.hohmann(6778.0, 42164.0, 398600.4418)
+measured = orbit.hohmann(r1, 42164.0, 398600.4418)
+print(f"plain dv1 {plain.dv1:.6f}")
+print(f"measured dv1 {measured.dv1.nominal:.6f} +- {measured.dv1.std_dev:.6f}")
+```
+
+```text
+plain dv1 2.397509
+measured dv1 2.397509 +- 0.000280
+```
+
+- Each output is `value + sum(g[i] * (x[i] - x[i].nominal))`, worked out with your operators; `g` is the
+  derivative of that output with respect to input `i`. `value` has the bits of the plain result.
+- A function with several outputs gives `Hohmann`, `BiElliptic`, `J2Rates` or a tuple whose fields
+  hold your numbers. A field with no standard deviation is `None`, and `unavailable` maps its name to the
+  reason. If every output is lost, `NoValueError` names the output.
+- If your objects have a `covariance(other)` method, or the same object is passed twice, the package
+  passes the correlation to the C library.
+- An input within 2 standard deviations of a limit gives a `NearLimitWarning` (a `UserWarning`) that
+  names the input; the result is complete. A negative, infinite or `NaN` standard deviation, or a bad
+  nominal value, raises `InvalidInputError` with the field name.
+- The array functions (`lambert*`, `add`, `sub`, `scale`, `dot`, `cross`, `norm` and the functions that
+  take a state) raise `TypeError` for a measured number.
+- `classical_to_equinoctial` and `equinoctial_to_classical` have no measured form yet.
+
 ## Accuracy
 
 Each function returns the same bits as the Rust function.
