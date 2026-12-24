@@ -121,7 +121,7 @@ func TestSmoothReferenceReplay(t *testing.T) {
 	}
 }
 
-// Scenarios: Smooth input uncertainties and Smooth diagnostic parity.
+// Scenario: Smooth input uncertainties.
 func TestSmoothUAndDiagnostics(t *testing.T) {
 	m := func(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
 	// Exact inputs contribute no variance, and all-exact results have zero deviation.
@@ -141,7 +141,11 @@ func TestSmoothUAndDiagnostics(t *testing.T) {
 	if err != nil || lk.Output.StdDev == ind.Output.StdDev {
 		t.Fatal(lk, ind, err)
 	}
-	// Warning, error and plain-error parity.
+}
+
+// Scenario: Smooth diagnostic parity.
+func TestSmoothDiagnostics(t *testing.T) {
+	m := func(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
 	w, _ := TrueFromEccentricU(m(0.5, 0), m(0.01, 0.01))
 	if w.Warning == nil || w.Warning.String() != "near_limit: e" || w.Err != nil {
 		t.Fatal(w)

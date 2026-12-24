@@ -120,7 +120,7 @@ func spec1[T Float](names []string, plain func() (T, error), grad func(v T) []T,
 
 // eccSpec builds the spec of true_from_eccentric (kind 0), eccentric_from_true (1)
 // or true_from_hyperbolic (2); v holds the anomaly and e.
-func eccSpec[T Float](kind int, names []string, v []T, std []T) smoothSpec[T] {
+func eccSpec[T Float](kind int, names []string, v []T) smoothSpec[T] {
 	x, e := v[0], v[1]
 	z, one := T(0), T(1)
 	ell := func(_ T, _ []T, in Inputs[T]) *Warning { return nearWarning("e", e, in.StdDev[1], &z, &one) }
@@ -150,11 +150,11 @@ func eccProp[T Float](kind int, values, stdDev []T, corr [][]T) (Propagated[T], 
 	if len(values) != 2 || len(stdDev) != 2 {
 		return Propagated[T]{}, invalid("inputs", "lengths differ")
 	}
-	return one1(eccSpec(kind, eccNames(kind), values, stdDev), values, stdDev, corr)
+	return one1(eccSpec(kind, eccNames(kind), values), values, stdDev, corr)
 }
 
 func eccU[T Float](kind int, a, e Measured[T]) (Uncertain[T], error) {
-	return oneU(eccSpec(kind, eccNames(kind), []T{a.Value, e.Value}, nil), a, e)
+	return oneU(eccSpec(kind, eccNames(kind), []T{a.Value, e.Value}), a, e)
 }
 
 // TrueFromEccentricPropagate is TrueFromEccentric with a gradient and a standard deviation.
