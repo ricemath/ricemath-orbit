@@ -82,6 +82,9 @@ fn validate(
 ) -> Result<(i32, String), String> {
     match outcome {
         Err(Fault::Sgp4(code, reason)) => Err(format!("{case}: Sgp4 {code}: {reason}")),
+        Err(Fault::Named(code, field, reason)) => {
+            Err(format!("{case}: Named {code} {field}: {reason}"))
+        }
         Ok(()) if expected == "-" => Ok((0, "-".to_owned())),
         Ok(()) => Err(format!("{case}: expected {expected}, got Ok")),
         Err(Fault::BadCall(reason)) => Err(format!("{case}: BadCall: {reason}")),
