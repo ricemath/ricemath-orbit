@@ -192,64 +192,38 @@ func section(s spec, kind string) string {
 	}
 	fmt.Fprintf(&b, "### %s\n\n", fn)
 	if kind == "U" {
-		fmt.Fprintf(&b, "**In plain words:** Gives the result of `%s` with its standard deviation. Use it when each input is a measured number with a standard deviation.\n\n", s.name)
+		fmt.Fprintf(&b, "**In plain words:** Gives the result of `%s` with its standard deviation, for measured inputs.\n\n", s.name)
 	} else {
-		fmt.Fprintf(&b, "**In plain words:** Gives the result of `%s`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.\n\n", s.name)
+		fmt.Fprintf(&b, "**In plain words:** Gives the result of `%s`, its standard deviation and its gradient.\n\n", s.name)
 	}
-	var call string
+	call := fmt.Sprintf("func %s[T Float](values, stdDev []T, correlation [][]T) (%s, error)", fn, ret)
 	if kind == "U" {
-		ps := make([]string, 0, n+1)
-		for i, p := range s.params {
-			if s.revs && i == 2 {
-				ps = append(ps, "revs uint32")
-			}
-			ps = append(ps, p)
-		}
-		sig := strings.Join(ps, ", ")
-		sig = strings.Replace(sig, ", revs uint32, ", " Measured[T], revs uint32, ", 1)
-		call = fmt.Sprintf("func %s[T Float](%s Measured[T]) (%s, error)", fn, strings.Replace(sig, "revs uint32", "revs uint32", 1), ret)
+		call = fmt.Sprintf("func %s[T Float](%s Measured[T]) (%s, error)", fn, strings.Join(s.params, ", "), ret)
 		if s.revs {
 			call = fmt.Sprintf("func %s[T Float](r, phase Measured[T], revs uint32, mu Measured[T]) (%s, error)", fn, ret)
-		} else if n > 1 {
-			call = fmt.Sprintf("func %s[T Float](%s Measured[T]) (%s, error)", fn, strings.Join(s.params, ", "), ret)
 		}
 	} else if s.revs {
 		call = fmt.Sprintf("func %s[T Float](values []T, revs uint32, stdDev []T, correlation [][]T) (%s, error)", fn, ret)
-	} else {
-		call = fmt.Sprintf("func %s[T Float](values, stdDev []T, correlation [][]T) (%s, error)", fn, ret)
 	}
 	fmt.Fprintf(&b, "**Call:** `%s`\n\n**Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n", call)
 	if kind == "U" {
-		for _, p := range s.params {
-			fmt.Fprintf(&b, "| `%s` | `Measured[T]` | as the plain call | value and standard deviation of the input `%s` of `%s` | as the plain call needs. The standard deviation is finite and at least 0. |\n", p, p, s.name)
-		}
-		if s.revs {
-			b.WriteString("| `revs` | `uint32` | 1 | whole number of orbits, never differentiated | greater than 0. |\n")
-		}
+		fmt.Fprintf(&b, "| `%s` | `Measured[T]` | as the plain call | value and standard deviation of each input, in plain order | as the plain call; deviation finite, at least 0. |\n", strings.Join(s.params, "`, `"))
 	} else {
-		fmt.Fprintf(&b, "| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | %d entries, each as the plain call needs. |\n", n)
-		if s.revs {
-			b.WriteString("| `revs` | `uint32` | 1 | whole number of orbits, never differentiated | greater than 0. |\n")
-		}
-		fmt.Fprintf(&b, "| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | %d entries, finite and at least 0. |\n", n)
-		b.WriteString("| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |\n")
+		fmt.Fprintf(&b, "| `values`, `stdDev` | `[]T` | as the plain call | %d values and %d standard deviations, in plain order | finite, deviations at least 0. |\n", n, n)
+		b.WriteString("| `correlation` | `[][]T` | 1 | `nil` for independent inputs | square, symmetric, unit diagonal. |\n")
 	}
-	b.WriteString("\n")
-	switch {
-	case s.multi != "" && kind == "U":
-		b.WriteString("**Result:** `" + ret + "`. Each output holds the value, the standard deviation and the warning. The value is the plain result bit for bit. An output without a correct deviation has `Err` set and NaN values.\n\n")
-	case s.multi != "":
-		b.WriteString("**Result:** `" + ret + "`. Each output is a `Propagated[T]` with the value, the standard deviation, the warning and the gradient for each input. An output without a correct deviation has `Err` set.\n\n")
-	case kind == "U":
-		b.WriteString("**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value. A warning is set when an input is close to the edge of its limits.\n\n")
-	default:
-		b.WriteString("**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.\n\n")
+	if s.revs {
+		b.WriteString("| `revs` | `uint32` | 1 | whole number of orbits, never differentiated | greater than 0. |\n")
 	}
-	b.WriteString("**Errors:**\n\n- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.\n- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.\n- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.\n- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation, for example when it jumps within 2 standard deviations of the nominal point.\n\nCauses for this call: An input breaks the limits above, or a slope is not finite.\n\n")
-	// Example: run the same call that the page shows.
+	b.WriteString("\n**Result:** `" + ret + "`. The value is the plain result bit for bit. A warning marks an input near a seam; an output without a correct deviation has `Err` set.\n\n")
+	b.WriteString("**Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (all `ErrInvalidInput`) and `*UnavailableError` (`ErrNoValue`).\n\n")
 	var out U
 	var err error
 	b.WriteString("**Example:**\n\n```go\n")
+	field := ""
+	if s.multi != "" {
+		field = "." + s.multi
+	}
 	if kind == "U" {
 		ms := make([]M, n)
 		args := make([]string, 0, n+1)
@@ -261,22 +235,16 @@ func section(s spec, kind string) string {
 			}
 		}
 		out, err = s.u(ms)
-		fmt.Fprintf(&b, "r, err := orbit.%s(%s)\nif err != nil {\n\tpanic(err)\n}\n", fn, strings.Join(args, ", "))
-		if s.multi != "" {
-			fmt.Fprintf(&b, "fmt.Printf(\"%%v\\n\", r.%s)\n", s.multi)
-		} else {
-			b.WriteString("fmt.Printf(\"%v\\n\", r)\n")
-		}
+		fmt.Fprintf(&b, "r, _ := orbit.%s(%s)\nfmt.Printf(\"%%v\\n\", r%s)\n", fn, strings.Join(args, ", "), field)
 	} else {
 		out, err = s.prop(s.vals, s.std)
+		revs := ""
 		if s.revs {
-			fmt.Fprintf(&b, "r, err := orbit.%s(%s, 2, %s, nil)\n", fn, floats(s.vals), floats(s.std))
-		} else {
-			fmt.Fprintf(&b, "r, err := orbit.%s(%s, %s, nil)\n", fn, floats(s.vals), floats(s.std))
+			revs = ", 2"
 		}
-		b.WriteString("if err != nil {\n\tpanic(err)\n}\n")
+		fmt.Fprintf(&b, "r, _ := orbit.%s(%s%s, %s, nil)\n", fn, floats(s.vals), revs, floats(s.std))
 		if s.multi != "" {
-			fmt.Fprintf(&b, "fmt.Printf(\"%%v\\n\", r.%s.Output)\n", s.multi)
+			fmt.Fprintf(&b, "fmt.Printf(\"%%v\\n\", r%s.Output)\n", field)
 		} else {
 			b.WriteString("fmt.Printf(\"%v\\n\", r.Output)\n")
 		}
@@ -285,6 +253,6 @@ func section(s spec, kind string) string {
 		panic(fn + ": " + err.Error())
 	}
 	fmt.Fprintf(&b, "```\n\n```text\n%v\n```\n\n", out)
-	b.WriteString("**Method:** Uses the exact derivative of the plain relation, with the result of the plain call. A seam inside 2 standard deviations gives the near_limit warning, or an unavailable output when the result jumps.\n\n")
+	b.WriteString("**Method:** Exact derivative of the plain relation; a seam within 2 standard deviations gives near_limit or an unavailable output.\n\n")
 	return b.String()
 }
