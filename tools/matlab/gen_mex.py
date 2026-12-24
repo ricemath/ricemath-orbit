@@ -118,16 +118,21 @@ def measured_wrappers(name: str, args: list, structs: dict) -> str:
     chunks.append(f"static int32_t mcall_{name}(const double *v, const double *u, double revs, "
                   "double *ov, double *ou, int32_t *note, double *grad, "
                   "rm_orbit_error_detail *detail) {\n(void)revs;\n"
-                  f"return rm_orbit_{name}_propagate(v, u, NULL, {extra}ov, ou, note, grad, detail);\n}}")
+                  f"return rm_orbit_{name}_propagate(v, u, NULL, "
+                  f"{extra}ov, ou, note, grad, detail);\n}}")
     chunks.append(f"static int32_t mcall_{name}_f32(const double *v, const double *u, double revs, "
                   "double *ov, double *ou, int32_t *note, double *grad, "
                   "rm_orbit_error_detail *detail) {\n(void)revs;\n"
                   "float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};\n"
-                  f"for (size_t k = 0; k < {len(labels)}; ++k) {{ fv[k] = (float)v[k]; fu[k] = (float)u[k]; }}\n"
-                  f"int32_t status = rm_orbit_{name}_propagate_f32(fv, fu, NULL, {extra}fo, fs, note, fg, detail);\n"
+                  f"for (size_t k = 0; k < {len(labels)}; ++k) {{ "
+                  f"fv[k] = (float)v[k]; fu[k] = (float)u[k]; }}\n"
+                  f"int32_t status = rm_orbit_{name}_propagate_f32(fv, fu, NULL, "
+                  f"{extra}fo, fs, note, fg, detail);\n"
                   "if (status == 0) {\n"
-                  "for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }\n"
-                  "for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }\n}\nreturn status;\n}")
+                  "for (size_t k = 0; k < 8; ++k) { "
+                  "ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }\n"
+                  "for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }\n"
+                  "}\nreturn status;\n}")
     return "\n".join(chunks), revs
 
 
@@ -160,7 +165,8 @@ def generate() -> dict:
             "    % Units: lengths L, times t, mu L^3/t^2, angles radians, rates radians/t.\n"
             "    % Vectors: 3-by-... arrays. Struct inputs: scalar structs of arrays.\n"
             "    % Output: numeric array or struct retaining the C field names and input shape.\n"
-            + ("    % Measured: scalar structs with value and std_dev may replace numbers; the result\n"
+            + ("    % Measured: scalar structs with value and std_dev may replace numbers; "
+               "the result\n"
                "    % is a struct with value, std_dev and gradient (see docs/matlab.md).\n"
                if name in measured else "") +
             "    % Errors: ricemath:orbit:<C kind name>, with C detail field and reason.\n"
