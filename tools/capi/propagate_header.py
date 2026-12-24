@@ -6,6 +6,7 @@ Standard library only.
 
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,8 +26,13 @@ def declarations(source: str) -> str:
                 f"int32_t {name}(const {c} *value, const {c} *std_dev, const {c} *corr, "
                 f"{c} *out_value, {c} *out_std_dev, int32_t *out_note, {c} *out_grad, {DETAIL}"
             )
-    lines.append("/* Propagate phasing: value is r, phase, mu; revs is exact. N=3, 3 outputs. */")
-    pair = (("rm_orbit_phasing_propagate", "double"), ("rm_orbit_phasing_propagate_f32", "float"))
+    lines.append(
+        "/* Propagate phasing: value is r, phase, mu; revs is exact. N=3, 3 outputs. */"
+    )
+    pair = (
+        ("rm_orbit_phasing_propagate", "double"),
+        ("rm_orbit_phasing_propagate_f32", "float"),
+    )
     for name, c in pair:
         lines.append(
             f"int32_t {name}(const {c} *value, const {c} *std_dev, const {c} *corr, "
@@ -36,7 +42,9 @@ def declarations(source: str) -> str:
     return "\n".join(lines)
 
 
-def write_block(source_name: str, begin: str, end: str, anchor: str, build) -> int:
+def write_block(
+    source_name: str, begin: str, end: str, anchor: str, build: Callable[[str], str]
+) -> int:
     """Replace (or insert after anchor) the marked block of the header with build(source)."""
     src = (ROOT / source_name).read_text()
     path = ROOT / "capi/include/ricemath_orbit_uncertain.h"

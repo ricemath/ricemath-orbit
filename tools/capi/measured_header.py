@@ -25,7 +25,7 @@ OUT = {
 }
 
 
-def ctype(kind: str, f32: bool) -> str:
+def ctype(kind: str, *, f32: bool) -> str:
     """Return the C type of one parameter kind."""
     sfx = "_f32" if f32 else ""
     if kind == "m":
@@ -39,7 +39,8 @@ def declarations(source: str) -> str:
     """Return the declaration lines for every export named in the Rust source."""
     lines = []
     pat = re.compile(
-        r'    mboth!\("([^"]*)", (\w+), (\w+), (\d+), (\d+), .*?, \(((?:\w+: \w+(?:, )?)+)\), (\w+)\);\n'
+        r'    mboth!\("([^"]*)", (\w+), (\w+), (\d+), (\d+), .*?, '
+        r"\(((?:\w+: \w+(?:, )?)+)\), (\w+)\);\n"
     )
     for doc, f64, f32, n, m, params, ok in pat.findall(source + "\n"):
         lines.append(f"/* {doc} N={n} measured inputs, {m} measured outputs. */")
@@ -47,7 +48,7 @@ def declarations(source: str) -> str:
             args = []
             for part in params.split(","):
                 pn, pk = (x.strip() for x in part.split(":"))
-                t = ctype(pk, f)
+                t = ctype(pk, f32=f)
                 args.append(f"{t}{pn}" if t.endswith("*") else f"{t} {pn}")
             args.append(f"{OUT[ok]}{'_f32' if f else ''} *out")
             lines.append(f"int32_t {name}({', '.join(args)}, {DETAIL}")
