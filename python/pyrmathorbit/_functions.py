@@ -12,6 +12,7 @@ from typing import Any
 from ._errors import ERRORS, OrbitError, check
 from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
 from ._tle import CUSTOM, Sgp4, Tle
+from ._uncertain import MeasuredTuple, NearLimitWarning
 
 Direction = IntEnum("Direction", {"PROGRADE": 0, "RETROGRADE": 1})
 
@@ -113,6 +114,7 @@ EXPORTS = {
     if name.removesuffix("_f32") in PUBLIC and name not in CUSTOM
 }
 EXPORTS.update(CUSTOM)
+EXPORTS.update(MeasuredTuple=MeasuredTuple, NearLimitWarning=NearLimitWarning)
 EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values(), Tle, Sgp4))
 EXPORTS.update(
     Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
