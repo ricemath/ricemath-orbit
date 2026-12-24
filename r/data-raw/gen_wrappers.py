@@ -227,7 +227,7 @@ def r_code(entry: dict, structs: dict) -> str:
             kinds.append('list(kind = "vector")')
         else:
             kinds.append('list(kind = "scalar")')
-    quick = " || ".join(f"is.object({n}) || is.list({n})" if a["kind"] != "scalar"
+    quick = " || ".join(f"is.object({n}) || is.list({n})" if a["kind"] in ("vector", "struct")
                         else f"is.object({n})" for n, a in zip(names, entry["args"], strict=True))
     given = ", ".join(f"{n} = {n}" for n in names)
     mode = "TRUE" if entry["name"] in PROPAGATE else "FALSE"

@@ -777,7 +777,7 @@ sun_synchronous_inclination_f32 <- function(a, e, raan_dot, mu, j2, r_eq) {
 }
 
 lambert <- function(r1, r2, tof, mu, direction) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.list(direction)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction)) {
     if (.rmo_any_u(list(r1, r2, tof, mu, direction))) {
       return(.rmo_measured("lambert", FALSE, list(r1 = r1, r2 = r2, tof = tof, mu = mu, direction = direction),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "int")), FALSE,
@@ -794,7 +794,7 @@ lambert <- function(r1, r2, tof, mu, direction) {
 }
 
 lambert_f32 <- function(r1, r2, tof, mu, direction) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.list(direction)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction)) {
     if (.rmo_any_u(list(r1, r2, tof, mu, direction))) {
       return(.rmo_measured("lambert", TRUE, list(r1 = r1, r2 = r2, tof = tof, mu = mu, direction = direction),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "int")), FALSE,
@@ -1047,7 +1047,7 @@ rendezvous_phase_angle_f32 <- function(r1, r2, mu) {
 }
 
 phasing <- function(r, phase, revs, mu) {
-  if (is.object(r) || is.object(phase) || is.object(revs) || is.list(revs) || is.object(mu)) {
+  if (is.object(r) || is.object(phase) || is.object(revs) || is.object(mu)) {
     if (.rmo_any_u(list(r, phase, revs, mu))) {
       return(.rmo_measured("phasing", FALSE, list(r = r, phase = phase, revs = revs, mu = mu),
         list(list(kind = "scalar"), list(kind = "scalar"), list(kind = "int"), list(kind = "scalar")), TRUE,
@@ -1063,7 +1063,7 @@ phasing <- function(r, phase, revs, mu) {
 }
 
 phasing_f32 <- function(r, phase, revs, mu) {
-  if (is.object(r) || is.object(phase) || is.object(revs) || is.list(revs) || is.object(mu)) {
+  if (is.object(r) || is.object(phase) || is.object(revs) || is.object(mu)) {
     if (.rmo_any_u(list(r, phase, revs, mu))) {
       return(.rmo_measured("phasing", TRUE, list(r = r, phase = phase, revs = revs, mu = mu),
         list(list(kind = "scalar"), list(kind = "scalar"), list(kind = "int"), list(kind = "scalar")), TRUE,
@@ -1545,7 +1545,7 @@ delaunay_to_classical_f32 <- function(d, mu) {
 }
 
 lambert_multi <- function(r1, r2, tof, mu, direction, revs, right_branch) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.list(direction) || is.object(revs) || is.list(revs) || is.object(right_branch) || is.list(right_branch)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.object(revs) || is.object(right_branch)) {
     if (.rmo_any_u(list(r1, r2, tof, mu, direction, revs, right_branch))) {
       return(.rmo_measured("lambert_multi", FALSE, list(r1 = r1, r2 = r2, tof = tof, mu = mu, direction = direction, revs = revs, right_branch = right_branch),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "int"), list(kind = "int"), list(kind = "int")), FALSE,
@@ -1564,7 +1564,7 @@ lambert_multi <- function(r1, r2, tof, mu, direction, revs, right_branch) {
 }
 
 lambert_multi_f32 <- function(r1, r2, tof, mu, direction, revs, right_branch) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.list(direction) || is.object(revs) || is.list(revs) || is.object(right_branch) || is.list(right_branch)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.object(revs) || is.object(right_branch)) {
     if (.rmo_any_u(list(r1, r2, tof, mu, direction, revs, right_branch))) {
       return(.rmo_measured("lambert_multi", TRUE, list(r1 = r1, r2 = r2, tof = tof, mu = mu, direction = direction, revs = revs, right_branch = right_branch),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "int"), list(kind = "int"), list(kind = "int")), FALSE,
@@ -1583,7 +1583,7 @@ lambert_multi_f32 <- function(r1, r2, tof, mu, direction, revs, right_branch) {
 }
 
 lambert_izzo <- function(r1, r2, tof, mu, direction) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.list(direction)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction)) {
     if (.rmo_any_u(list(r1, r2, tof, mu, direction))) {
       return(.rmo_measured("lambert_izzo", FALSE, list(r1 = r1, r2 = r2, tof = tof, mu = mu, direction = direction),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "int")), FALSE,
@@ -1600,7 +1600,7 @@ lambert_izzo <- function(r1, r2, tof, mu, direction) {
 }
 
 lambert_izzo_f32 <- function(r1, r2, tof, mu, direction) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.list(direction)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction)) {
     if (.rmo_any_u(list(r1, r2, tof, mu, direction))) {
       return(.rmo_measured("lambert_izzo", TRUE, list(r1 = r1, r2 = r2, tof = tof, mu = mu, direction = direction),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "int")), FALSE,
@@ -1617,7 +1617,7 @@ lambert_izzo_f32 <- function(r1, r2, tof, mu, direction) {
 }
 
 lambert_izzo_multi <- function(r1, r2, tof, mu, direction, revs, right_branch) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.list(direction) || is.object(revs) || is.list(revs) || is.object(right_branch) || is.list(right_branch)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.object(revs) || is.object(right_branch)) {
     if (.rmo_any_u(list(r1, r2, tof, mu, direction, revs, right_branch))) {
       return(.rmo_measured("lambert_izzo_multi", FALSE, list(r1 = r1, r2 = r2, tof = tof, mu = mu, direction = direction, revs = revs, right_branch = right_branch),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "int"), list(kind = "int"), list(kind = "int")), FALSE,
@@ -1636,7 +1636,7 @@ lambert_izzo_multi <- function(r1, r2, tof, mu, direction, revs, right_branch) {
 }
 
 lambert_izzo_multi_f32 <- function(r1, r2, tof, mu, direction, revs, right_branch) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.list(direction) || is.object(revs) || is.list(revs) || is.object(right_branch) || is.list(right_branch)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction) || is.object(revs) || is.object(right_branch)) {
     if (.rmo_any_u(list(r1, r2, tof, mu, direction, revs, right_branch))) {
       return(.rmo_measured("lambert_izzo_multi", TRUE, list(r1 = r1, r2 = r2, tof = tof, mu = mu, direction = direction, revs = revs, right_branch = right_branch),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "int"), list(kind = "int"), list(kind = "int")), FALSE,
@@ -1655,7 +1655,7 @@ lambert_izzo_multi_f32 <- function(r1, r2, tof, mu, direction, revs, right_branc
 }
 
 lambert_min_energy <- function(r1, r2, mu, direction) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(mu) || is.object(direction) || is.list(direction)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(mu) || is.object(direction)) {
     if (.rmo_any_u(list(r1, r2, mu, direction))) {
       return(.rmo_measured("lambert_min_energy", FALSE, list(r1 = r1, r2 = r2, mu = mu, direction = direction),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "int")), FALSE,
@@ -1671,7 +1671,7 @@ lambert_min_energy <- function(r1, r2, mu, direction) {
 }
 
 lambert_min_energy_f32 <- function(r1, r2, mu, direction) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(mu) || is.object(direction) || is.list(direction)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(mu) || is.object(direction)) {
     if (.rmo_any_u(list(r1, r2, mu, direction))) {
       return(.rmo_measured("lambert_min_energy", TRUE, list(r1 = r1, r2 = r2, mu = mu, direction = direction),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "int")), FALSE,
@@ -1687,7 +1687,7 @@ lambert_min_energy_f32 <- function(r1, r2, mu, direction) {
 }
 
 lambert_parabolic_time <- function(r1, r2, mu, direction) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(mu) || is.object(direction) || is.list(direction)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(mu) || is.object(direction)) {
     if (.rmo_any_u(list(r1, r2, mu, direction))) {
       return(.rmo_measured("lambert_parabolic_time", FALSE, list(r1 = r1, r2 = r2, mu = mu, direction = direction),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "int")), FALSE,
@@ -1703,7 +1703,7 @@ lambert_parabolic_time <- function(r1, r2, mu, direction) {
 }
 
 lambert_parabolic_time_f32 <- function(r1, r2, mu, direction) {
-  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(mu) || is.object(direction) || is.list(direction)) {
+  if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(mu) || is.object(direction)) {
     if (.rmo_any_u(list(r1, r2, mu, direction))) {
       return(.rmo_measured("lambert_parabolic_time", TRUE, list(r1 = r1, r2 = r2, mu = mu, direction = direction),
         list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "int")), FALSE,
