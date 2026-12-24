@@ -56,7 +56,7 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports \
   golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl \
   perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine \
-  x86_64-w64-mingw32-gcc eslint prettier R Rscript gfortran fpm; do
+  x86_64-w64-mingw32-gcc eslint prettier R Rscript; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -725,6 +725,8 @@ RICEMATH_ORBIT_BUILD_DIR="$PWD/target/ada" gprbuild -p -j2 -P ada/tests/ricemath
 timeout 60 target/ada/tests/test_runner
 
 step "Fortran: fpm tests (fixture replay, TLE and SGP4 tables, plain API) and example over the C library"
+require_tool gfortran
+require_tool fpm
 test -s target/release/libricemath_orbit_capi.a || cargo build --offline --locked $J --release -p ricemath-orbit-capi
 mkdir -p target/fortran/lib
 cp -f target/release/libricemath_orbit_capi.a target/fortran/lib/
