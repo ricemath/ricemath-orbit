@@ -752,13 +752,6 @@ For the model of satellite 5, `Sgp4_Propagate (Model, 360.0)` returns `R = (-715
 
 **Method:** Secular and drag terms, a Kepler solve, then short-period terms. A native port of the Rust function.
 
-## Technical notes
-
-Ada uses Ada.Numerics.Generic_Elementary_Functions. Its last result bits can differ from Rust libm.
-Floating-point units are not proved by SPARK. The root text and error package has SPARK_Mode On.
-The tests replay the shared generated reference values at each row's tolerance.
-
----
 ## Numbers with an uncertainty
 
 Each anomaly function also accepts a `Measured` record (`Value`, `Std_Dev`) for each input, in the
@@ -836,6 +829,13 @@ signatures, results and errors stay as they were.
 **In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
 **Call:** `U.Unavailable_Output (Reason : String) return Output`. **Inputs:** `reason`: a short text. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Output`. An output with NaN value and the unavailable note. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `O : constant U.Output := U.Unavailable_Output ("jump");`
 
+## Technical notes
+
+Ada uses Ada.Numerics.Generic_Elementary_Functions. Its last result bits can differ from Rust libm.
+Floating-point units are not proved by SPARK. The root text and error package has SPARK_Mode On.
+The tests replay the shared generated reference values at each row's tolerance.
+
+---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
