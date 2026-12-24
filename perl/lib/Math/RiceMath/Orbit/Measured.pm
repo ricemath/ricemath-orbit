@@ -132,8 +132,8 @@ sub flatten {
 # Build the result from the flat C output. $group->(list, is_rows) groups a flat list into the
 # output structure of the function.
 sub result {
-    my ( $name, $raw, $labels, $outputs, $group ) = @_;
-    my ( $values, $devs, $notes, $grad ) = @{$raw}{qw(value std_dev note gradient)};
+    my ( $name,   $raw,  $labels, $outputs, $group ) = @_;
+    my ( $values, $devs, $notes,  $grad ) = @{$raw}{qw(value std_dev note gradient)};
     my ( %reason, %near_limit );
     my $count = @{$values};
     my $width = @{$labels};
@@ -155,7 +155,8 @@ sub result {
     if ( $count == keys %reason ) {
         croak(
             Math::RiceMath::Orbit::Error::NoValue->new(
-                message => "$name: no output is available (" . join( q{, }, sort keys %reason ) . ')'
+                message => "$name: no output is available ("
+                    . join( q{, }, sort keys %reason ) . ')'
             )
         );
     }
