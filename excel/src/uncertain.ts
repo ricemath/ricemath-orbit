@@ -8,8 +8,19 @@ type Range = number[][];
  * @param eccentric_anomaly_sd Standard deviation of eccentric_anomaly, in its unit; an empty cell counts as 0.
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function true_from_eccentric_u(eccentric_anomaly: number, e: number, eccentric_anomaly_sd: number, e_sd: number): Cells {
-  return measured("trueFromEccentric", "nn", "", [eccentric_anomaly, e], [eccentric_anomaly_sd, e_sd]);
+export function true_from_eccentric_u(
+  eccentric_anomaly: number,
+  e: number,
+  eccentric_anomaly_sd: number,
+  e_sd: number,
+): Cells {
+  return measured(
+    "trueFromEccentric",
+    "nn",
+    "",
+    [eccentric_anomaly, e],
+    [eccentric_anomaly_sd, e_sd],
+  );
 }
 /** The eccentric anomaly of an ellipse from the true anomaly, preserving turns, with standard deviations of the inputs. @customfunction ECCENTRIC_FROM_TRUE_U
  * @param true_anomaly True anomaly in radians; any finite angle.
@@ -17,7 +28,12 @@ export function true_from_eccentric_u(eccentric_anomaly: number, e: number, ecce
  * @param true_anomaly_sd Standard deviation of true_anomaly, in its unit; an empty cell counts as 0.
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function eccentric_from_true_u(true_anomaly: number, e: number, true_anomaly_sd: number, e_sd: number): Cells {
+export function eccentric_from_true_u(
+  true_anomaly: number,
+  e: number,
+  true_anomaly_sd: number,
+  e_sd: number,
+): Cells {
   return measured("eccentricFromTrue", "nn", "", [true_anomaly, e], [true_anomaly_sd, e_sd]);
 }
 /** The mean anomaly of an ellipse from the eccentric anomaly, with standard deviations of the inputs. @customfunction MEAN_FROM_ECCENTRIC_U
@@ -26,8 +42,19 @@ export function eccentric_from_true_u(true_anomaly: number, e: number, true_anom
  * @param eccentric_anomaly_sd Standard deviation of eccentric_anomaly, in its unit; an empty cell counts as 0.
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function mean_from_eccentric_u(eccentric_anomaly: number, e: number, eccentric_anomaly_sd: number, e_sd: number): Cells {
-  return measured("meanFromEccentric", "nn", "", [eccentric_anomaly, e], [eccentric_anomaly_sd, e_sd]);
+export function mean_from_eccentric_u(
+  eccentric_anomaly: number,
+  e: number,
+  eccentric_anomaly_sd: number,
+  e_sd: number,
+): Cells {
+  return measured(
+    "meanFromEccentric",
+    "nn",
+    "",
+    [eccentric_anomaly, e],
+    [eccentric_anomaly_sd, e_sd],
+  );
 }
 /** The true anomaly of a hyperbola from the hyperbolic anomaly, with standard deviations of the inputs. @customfunction TRUE_FROM_HYPERBOLIC_U
  * @param hyperbolic_anomaly Dimensionless hyperbolic anomaly; any finite value.
@@ -35,8 +62,19 @@ export function mean_from_eccentric_u(eccentric_anomaly: number, e: number, ecce
  * @param hyperbolic_anomaly_sd Standard deviation of hyperbolic_anomaly, in its unit; an empty cell counts as 0.
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function true_from_hyperbolic_u(hyperbolic_anomaly: number, e: number, hyperbolic_anomaly_sd: number, e_sd: number): Cells {
-  return measured("trueFromHyperbolic", "nn", "", [hyperbolic_anomaly, e], [hyperbolic_anomaly_sd, e_sd]);
+export function true_from_hyperbolic_u(
+  hyperbolic_anomaly: number,
+  e: number,
+  hyperbolic_anomaly_sd: number,
+  e_sd: number,
+): Cells {
+  return measured(
+    "trueFromHyperbolic",
+    "nn",
+    "",
+    [hyperbolic_anomaly, e],
+    [hyperbolic_anomaly_sd, e_sd],
+  );
 }
 /** Recover hyperbolic anomaly from true anomaly, with standard deviations of the inputs. @customfunction HYPERBOLIC_FROM_TRUE_U
  * @param true_anomaly Finite radians strictly between -acos(-1/e) and acos(-1/e).
@@ -44,7 +82,12 @@ export function true_from_hyperbolic_u(hyperbolic_anomaly: number, e: number, hy
  * @param true_anomaly_sd Standard deviation of true_anomaly, in its unit; an empty cell counts as 0.
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function hyperbolic_from_true_u(true_anomaly: number, e: number, true_anomaly_sd: number, e_sd: number): Cells {
+export function hyperbolic_from_true_u(
+  true_anomaly: number,
+  e: number,
+  true_anomaly_sd: number,
+  e_sd: number,
+): Cells {
   return measured("hyperbolicFromTrue", "nn", "", [true_anomaly, e], [true_anomaly_sd, e_sd]);
 }
 /** Evaluate hyperbolic Kepler mean anomaly, with standard deviations of the inputs. @customfunction MEAN_FROM_HYPERBOLIC_U
@@ -53,8 +96,19 @@ export function hyperbolic_from_true_u(true_anomaly: number, e: number, true_ano
  * @param hyperbolic_anomaly_sd Standard deviation of hyperbolic_anomaly, in its unit; an empty cell counts as 0.
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function mean_from_hyperbolic_u(hyperbolic_anomaly: number, e: number, hyperbolic_anomaly_sd: number, e_sd: number): Cells {
-  return measured("meanFromHyperbolic", "nn", "", [hyperbolic_anomaly, e], [hyperbolic_anomaly_sd, e_sd]);
+export function mean_from_hyperbolic_u(
+  hyperbolic_anomaly: number,
+  e: number,
+  hyperbolic_anomaly_sd: number,
+  e_sd: number,
+): Cells {
+  return measured(
+    "meanFromHyperbolic",
+    "nn",
+    "",
+    [hyperbolic_anomaly, e],
+    [hyperbolic_anomaly_sd, e_sd],
+  );
 }
 /** Solve elliptic Kepler motion, preserving turns, with standard deviations of the inputs. @customfunction ECCENTRIC_FROM_MEAN_U
  * @param mean_anomaly Any finite mean anomaly in radians.
@@ -62,7 +116,12 @@ export function mean_from_hyperbolic_u(hyperbolic_anomaly: number, e: number, hy
  * @param mean_anomaly_sd Standard deviation of mean_anomaly, in its unit; an empty cell counts as 0.
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function eccentric_from_mean_u(mean_anomaly: number, e: number, mean_anomaly_sd: number, e_sd: number): Cells {
+export function eccentric_from_mean_u(
+  mean_anomaly: number,
+  e: number,
+  mean_anomaly_sd: number,
+  e_sd: number,
+): Cells {
   return measured("eccentricFromMean", "nn", "", [mean_anomaly, e], [mean_anomaly_sd, e_sd]);
 }
 /** Solve hyperbolic Kepler motion, with standard deviations of the inputs. @customfunction HYPERBOLIC_FROM_MEAN_U
@@ -71,7 +130,12 @@ export function eccentric_from_mean_u(mean_anomaly: number, e: number, mean_anom
  * @param mean_anomaly_sd Standard deviation of mean_anomaly, in its unit; an empty cell counts as 0.
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function hyperbolic_from_mean_u(mean_anomaly: number, e: number, mean_anomaly_sd: number, e_sd: number): Cells {
+export function hyperbolic_from_mean_u(
+  mean_anomaly: number,
+  e: number,
+  mean_anomaly_sd: number,
+  e_sd: number,
+): Cells {
   return measured("hyperbolicFromMean", "nn", "", [mean_anomaly, e], [mean_anomaly_sd, e_sd]);
 }
 /** Solve Barker's equation for a parabola, with standard deviations of the inputs. @customfunction TRUE_FROM_PARABOLIC_MEAN_U
@@ -94,7 +158,12 @@ export function parabolic_mean_from_true_u(true_anomaly: number, true_anomaly_sd
  * @param mean_anomaly_sd Standard deviation of mean_anomaly, in its unit; an empty cell counts as 0.
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function true_from_mean_u(mean_anomaly: number, e: number, mean_anomaly_sd: number, e_sd: number): Cells {
+export function true_from_mean_u(
+  mean_anomaly: number,
+  e: number,
+  mean_anomaly_sd: number,
+  e_sd: number,
+): Cells {
   return measured("trueFromMean", "nn", "", [mean_anomaly, e], [mean_anomaly_sd, e_sd]);
 }
 /** Find forward elliptic or signed open-conic flight time, with standard deviations of the inputs. @customfunction TIME_OF_FLIGHT_U
@@ -109,8 +178,25 @@ export function true_from_mean_u(mean_anomaly: number, e: number, mean_anomaly_s
  * @param nu2_sd Standard deviation of nu2, in its unit; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function time_of_flight_u(p: number, e: number, nu1: number, nu2: number, mu: number, p_sd: number, e_sd: number, nu1_sd: number, nu2_sd: number, mu_sd: number): Cells {
-  return measured("timeOfFlight", "nnnnn", "", [p, e, nu1, nu2, mu], [p_sd, e_sd, nu1_sd, nu2_sd, mu_sd]);
+export function time_of_flight_u(
+  p: number,
+  e: number,
+  nu1: number,
+  nu2: number,
+  mu: number,
+  p_sd: number,
+  e_sd: number,
+  nu1_sd: number,
+  nu2_sd: number,
+  mu_sd: number,
+): Cells {
+  return measured(
+    "timeOfFlight",
+    "nnnnn",
+    "",
+    [p, e, nu1, nu2, mu],
+    [p_sd, e_sd, nu1_sd, nu2_sd, mu_sd],
+  );
 }
 /** Advance true anomaly by a signed time on any conic, with standard deviations of the inputs. @customfunction TRUE_AT_TIME_U
  * @param p Finite positive semi-latus rectum in L.
@@ -124,8 +210,25 @@ export function time_of_flight_u(p: number, e: number, nu1: number, nu2: number,
  * @param dt_sd Standard deviation of dt, in its unit; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function true_at_time_u(p: number, e: number, nu0: number, dt: number, mu: number, p_sd: number, e_sd: number, nu0_sd: number, dt_sd: number, mu_sd: number): Cells {
-  return measured("trueAtTime", "nnnnn", "", [p, e, nu0, dt, mu], [p_sd, e_sd, nu0_sd, dt_sd, mu_sd]);
+export function true_at_time_u(
+  p: number,
+  e: number,
+  nu0: number,
+  dt: number,
+  mu: number,
+  p_sd: number,
+  e_sd: number,
+  nu0_sd: number,
+  dt_sd: number,
+  mu_sd: number,
+): Cells {
+  return measured(
+    "trueAtTime",
+    "nnnnn",
+    "",
+    [p, e, nu0, dt, mu],
+    [p_sd, e_sd, nu0_sd, dt_sd, mu_sd],
+  );
 }
 /** Evaluate the dimensionless Stumpff c2 coefficient, with standard deviations of the inputs. @customfunction STUMPFF_C2_U
  * @param psi Any finite dimensionless value, including zero.
@@ -158,7 +261,14 @@ export function flight_path_angle_u(e: number, nu: number, e_sd: number, nu_sd: 
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @param nu_sd Standard deviation of nu, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function radius_at_true_u(p: number, e: number, nu: number, p_sd: number, e_sd: number, nu_sd: number): Cells {
+export function radius_at_true_u(
+  p: number,
+  e: number,
+  nu: number,
+  p_sd: number,
+  e_sd: number,
+  nu_sd: number,
+): Cells {
   return measured("radiusAtTrue", "nnn", "", [p, e, nu], [p_sd, e_sd, nu_sd]);
 }
 /** Find speed at a true anomaly, with standard deviations of the inputs. @customfunction SPEED_AT_TRUE_U
@@ -171,7 +281,16 @@ export function radius_at_true_u(p: number, e: number, nu: number, p_sd: number,
  * @param nu_sd Standard deviation of nu, in its unit; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function speed_at_true_u(p: number, e: number, nu: number, mu: number, p_sd: number, e_sd: number, nu_sd: number, mu_sd: number): Cells {
+export function speed_at_true_u(
+  p: number,
+  e: number,
+  nu: number,
+  mu: number,
+  p_sd: number,
+  e_sd: number,
+  nu_sd: number,
+  mu_sd: number,
+): Cells {
   return measured("speedAtTrue", "nnnn", "", [p, e, nu, mu], [p_sd, e_sd, nu_sd, mu_sd]);
 }
 /** Find the nonnegative true anomaly at a radius, with standard deviations of the inputs. @customfunction TRUE_AT_RADIUS_U
@@ -182,7 +301,14 @@ export function speed_at_true_u(p: number, e: number, nu: number, mu: number, p_
  * @param e_sd Standard deviation of e, in its unit; an empty cell counts as 0.
  * @param r_sd Standard deviation of r, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function true_at_radius_u(p: number, e: number, r: number, p_sd: number, e_sd: number, r_sd: number): Cells {
+export function true_at_radius_u(
+  p: number,
+  e: number,
+  r: number,
+  p_sd: number,
+  e_sd: number,
+  r_sd: number,
+): Cells {
   return measured("trueAtRadius", "nnn", "", [p, e, r], [p_sd, e_sd, r_sd]);
 }
 /** Convert classical elements to a Cartesian state, with standard deviations of the inputs. @customfunction CLASSICAL_TO_STATE_U
@@ -191,7 +317,12 @@ export function true_at_radius_u(p: number, e: number, r: number, p_sd: number, 
  * @param elements_sd Standard deviation of elements, in its unit, six cells in the same order; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns 6 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function classical_to_state_u(elements: Range, mu: number, elements_sd: Range, mu_sd: number): Cells {
+export function classical_to_state_u(
+  elements: Range,
+  mu: number,
+  elements_sd: Range,
+  mu_sd: number,
+): Cells {
   return measured("classicalToState", "cn", "classical", [elements, mu], [elements_sd, mu_sd]);
 }
 /** Convert modified equinoctial elements to a state, with standard deviations of the inputs. @customfunction EQUINOCTIAL_TO_STATE_U
@@ -200,7 +331,12 @@ export function classical_to_state_u(elements: Range, mu: number, elements_sd: R
  * @param elements_sd Standard deviation of elements, in its unit, six cells in the same order; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns 6 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function equinoctial_to_state_u(elements: Range, mu: number, elements_sd: Range, mu_sd: number): Cells {
+export function equinoctial_to_state_u(
+  elements: Range,
+  mu: number,
+  elements_sd: Range,
+  mu_sd: number,
+): Cells {
   return measured("equinoctialToState", "cn", "equinoctial", [elements, mu], [elements_sd, mu_sd]);
 }
 /** Convert elliptic elements to Delaunay coordinates, with standard deviations of the inputs. @customfunction CLASSICAL_TO_DELAUNAY_U
@@ -209,7 +345,12 @@ export function equinoctial_to_state_u(elements: Range, mu: number, elements_sd:
  * @param elements_sd Standard deviation of elements, in its unit, six cells in the same order; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns 6 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function classical_to_delaunay_u(elements: Range, mu: number, elements_sd: Range, mu_sd: number): Cells {
+export function classical_to_delaunay_u(
+  elements: Range,
+  mu: number,
+  elements_sd: Range,
+  mu_sd: number,
+): Cells {
   return measured("classicalToDelaunay", "cn", "classical", [elements, mu], [elements_sd, mu_sd]);
 }
 /** Recover classical elliptic elements from Delaunay coordinates, with standard deviations of the inputs. @customfunction DELAUNAY_TO_CLASSICAL_U
@@ -229,8 +370,21 @@ export function delaunay_to_classical_u(d: Range, mu: number, d_sd: Range, mu_sd
  * @param g_sd Standard deviation of g, in its unit; an empty cell counts as 0.
  * @param true_longitude_sd Standard deviation of true_longitude, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function mean_longitude_from_true_u(f: number, g: number, true_longitude: number, f_sd: number, g_sd: number, true_longitude_sd: number): Cells {
-  return measured("meanLongitudeFromTrue", "nnn", "", [f, g, true_longitude], [f_sd, g_sd, true_longitude_sd]);
+export function mean_longitude_from_true_u(
+  f: number,
+  g: number,
+  true_longitude: number,
+  f_sd: number,
+  g_sd: number,
+  true_longitude_sd: number,
+): Cells {
+  return measured(
+    "meanLongitudeFromTrue",
+    "nnn",
+    "",
+    [f, g, true_longitude],
+    [f_sd, g_sd, true_longitude_sd],
+  );
 }
 /** Solve for eccentric longitude, with standard deviations of the inputs. @customfunction ECCENTRIC_LONGITUDE_FROM_MEAN_U
  * @param f Finite dimensionless component; hypot(f, g) < 1.
@@ -240,8 +394,21 @@ export function mean_longitude_from_true_u(f: number, g: number, true_longitude:
  * @param g_sd Standard deviation of g, in its unit; an empty cell counts as 0.
  * @param mean_longitude_sd Standard deviation of mean_longitude, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function eccentric_longitude_from_mean_u(f: number, g: number, mean_longitude: number, f_sd: number, g_sd: number, mean_longitude_sd: number): Cells {
-  return measured("eccentricLongitudeFromMean", "nnn", "", [f, g, mean_longitude], [f_sd, g_sd, mean_longitude_sd]);
+export function eccentric_longitude_from_mean_u(
+  f: number,
+  g: number,
+  mean_longitude: number,
+  f_sd: number,
+  g_sd: number,
+  mean_longitude_sd: number,
+): Cells {
+  return measured(
+    "eccentricLongitudeFromMean",
+    "nnn",
+    "",
+    [f, g, mean_longitude],
+    [f_sd, g_sd, mean_longitude_sd],
+  );
 }
 /** Solve for true longitude, with standard deviations of the inputs. @customfunction TRUE_LONGITUDE_FROM_MEAN_U
  * @param f Finite dimensionless component; hypot(f, g) < 1.
@@ -251,8 +418,21 @@ export function eccentric_longitude_from_mean_u(f: number, g: number, mean_longi
  * @param g_sd Standard deviation of g, in its unit; an empty cell counts as 0.
  * @param mean_longitude_sd Standard deviation of mean_longitude, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function true_longitude_from_mean_u(f: number, g: number, mean_longitude: number, f_sd: number, g_sd: number, mean_longitude_sd: number): Cells {
-  return measured("trueLongitudeFromMean", "nnn", "", [f, g, mean_longitude], [f_sd, g_sd, mean_longitude_sd]);
+export function true_longitude_from_mean_u(
+  f: number,
+  g: number,
+  mean_longitude: number,
+  f_sd: number,
+  g_sd: number,
+  mean_longitude_sd: number,
+): Cells {
+  return measured(
+    "trueLongitudeFromMean",
+    "nnn",
+    "",
+    [f, g, mean_longitude],
+    [f_sd, g_sd, mean_longitude_sd],
+  );
 }
 /** Compute first-order J2 secular rates, including mean motion, with standard deviations of the inputs. @customfunction J2_RATES_U
  * @param a Finite and positive, in L.
@@ -268,8 +448,27 @@ export function true_longitude_from_mean_u(f: number, g: number, mean_longitude:
  * @param j2_sd Standard deviation of j2, in its unit; an empty cell counts as 0.
  * @param r_eq_sd Standard deviation of r_eq, in its unit; an empty cell counts as 0.
  * @returns 3 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function j2_rates_u(a: number, e: number, i: number, mu: number, j2: number, r_eq: number, a_sd: number, e_sd: number, i_sd: number, mu_sd: number, j2_sd: number, r_eq_sd: number): Cells {
-  return measured("j2Rates", "nnnnnn", "", [a, e, i, mu, j2, r_eq], [a_sd, e_sd, i_sd, mu_sd, j2_sd, r_eq_sd]);
+export function j2_rates_u(
+  a: number,
+  e: number,
+  i: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+  a_sd: number,
+  e_sd: number,
+  i_sd: number,
+  mu_sd: number,
+  j2_sd: number,
+  r_eq_sd: number,
+): Cells {
+  return measured(
+    "j2Rates",
+    "nnnnnn",
+    "",
+    [a, e, i, mu, j2, r_eq],
+    [a_sd, e_sd, i_sd, mu_sd, j2_sd, r_eq_sd],
+  );
 }
 /** Find the first-order J2 node-to-node period, with standard deviations of the inputs. @customfunction NODAL_PERIOD_U
  * @param a Finite and positive, in L.
@@ -285,8 +484,27 @@ export function j2_rates_u(a: number, e: number, i: number, mu: number, j2: numb
  * @param j2_sd Standard deviation of j2, in its unit; an empty cell counts as 0.
  * @param r_eq_sd Standard deviation of r_eq, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function nodal_period_u(a: number, e: number, i: number, mu: number, j2: number, r_eq: number, a_sd: number, e_sd: number, i_sd: number, mu_sd: number, j2_sd: number, r_eq_sd: number): Cells {
-  return measured("nodalPeriod", "nnnnnn", "", [a, e, i, mu, j2, r_eq], [a_sd, e_sd, i_sd, mu_sd, j2_sd, r_eq_sd]);
+export function nodal_period_u(
+  a: number,
+  e: number,
+  i: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+  a_sd: number,
+  e_sd: number,
+  i_sd: number,
+  mu_sd: number,
+  j2_sd: number,
+  r_eq_sd: number,
+): Cells {
+  return measured(
+    "nodalPeriod",
+    "nnnnnn",
+    "",
+    [a, e, i, mu, j2, r_eq],
+    [a_sd, e_sd, i_sd, mu_sd, j2_sd, r_eq_sd],
+  );
 }
 /** Find the first-order J2 periapsis rotation period, with standard deviations of the inputs. @customfunction APSIDAL_PERIOD_U
  * @param a Finite and positive, in L.
@@ -302,8 +520,27 @@ export function nodal_period_u(a: number, e: number, i: number, mu: number, j2: 
  * @param j2_sd Standard deviation of j2, in its unit; an empty cell counts as 0.
  * @param r_eq_sd Standard deviation of r_eq, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function apsidal_period_u(a: number, e: number, i: number, mu: number, j2: number, r_eq: number, a_sd: number, e_sd: number, i_sd: number, mu_sd: number, j2_sd: number, r_eq_sd: number): Cells {
-  return measured("apsidalPeriod", "nnnnnn", "", [a, e, i, mu, j2, r_eq], [a_sd, e_sd, i_sd, mu_sd, j2_sd, r_eq_sd]);
+export function apsidal_period_u(
+  a: number,
+  e: number,
+  i: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+  a_sd: number,
+  e_sd: number,
+  i_sd: number,
+  mu_sd: number,
+  j2_sd: number,
+  r_eq_sd: number,
+): Cells {
+  return measured(
+    "apsidalPeriod",
+    "nnnnnn",
+    "",
+    [a, e, i, mu, j2, r_eq],
+    [a_sd, e_sd, i_sd, mu_sd, j2_sd, r_eq_sd],
+  );
 }
 /** Find inclination for a required nodal rate, with standard deviations of the inputs. @customfunction SUN_SYNCHRONOUS_INCLINATION_U
  * @param a Finite and positive, in L.
@@ -319,8 +556,27 @@ export function apsidal_period_u(a: number, e: number, i: number, mu: number, j2
  * @param j2_sd Standard deviation of j2, in its unit; an empty cell counts as 0.
  * @param r_eq_sd Standard deviation of r_eq, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function sun_synchronous_inclination_u(a: number, e: number, raan_dot: number, mu: number, j2: number, r_eq: number, a_sd: number, e_sd: number, raan_dot_sd: number, mu_sd: number, j2_sd: number, r_eq_sd: number): Cells {
-  return measured("sunSynchronousInclination", "nnnnnn", "", [a, e, raan_dot, mu, j2, r_eq], [a_sd, e_sd, raan_dot_sd, mu_sd, j2_sd, r_eq_sd]);
+export function sun_synchronous_inclination_u(
+  a: number,
+  e: number,
+  raan_dot: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+  a_sd: number,
+  e_sd: number,
+  raan_dot_sd: number,
+  mu_sd: number,
+  j2_sd: number,
+  r_eq_sd: number,
+): Cells {
+  return measured(
+    "sunSynchronousInclination",
+    "nnnnnn",
+    "",
+    [a, e, raan_dot, mu, j2, r_eq],
+    [a_sd, e_sd, raan_dot_sd, mu_sd, j2_sd, r_eq_sd],
+  );
 }
 /** Find semi-major axis for a required nodal rate, with standard deviations of the inputs. @customfunction SUN_SYNCHRONOUS_SEMI_MAJOR_AXIS_U
  * @param e Finite dimensionless eccentricity in [0, 1).
@@ -336,8 +592,27 @@ export function sun_synchronous_inclination_u(a: number, e: number, raan_dot: nu
  * @param j2_sd Standard deviation of j2, in its unit; an empty cell counts as 0.
  * @param r_eq_sd Standard deviation of r_eq, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function sun_synchronous_semi_major_axis_u(e: number, i: number, raan_dot: number, mu: number, j2: number, r_eq: number, e_sd: number, i_sd: number, raan_dot_sd: number, mu_sd: number, j2_sd: number, r_eq_sd: number): Cells {
-  return measured("sunSynchronousSemiMajorAxis", "nnnnnn", "", [e, i, raan_dot, mu, j2, r_eq], [e_sd, i_sd, raan_dot_sd, mu_sd, j2_sd, r_eq_sd]);
+export function sun_synchronous_semi_major_axis_u(
+  e: number,
+  i: number,
+  raan_dot: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+  e_sd: number,
+  i_sd: number,
+  raan_dot_sd: number,
+  mu_sd: number,
+  j2_sd: number,
+  r_eq_sd: number,
+): Cells {
+  return measured(
+    "sunSynchronousSemiMajorAxis",
+    "nnnnnn",
+    "",
+    [e, i, raan_dot, mu, j2, r_eq],
+    [e_sd, i_sd, raan_dot_sd, mu_sd, j2_sd, r_eq_sd],
+  );
 }
 /** Plan a Hohmann transfer between circular orbits, with standard deviations of the inputs. @customfunction HOHMANN_U
  * @param r1 Finite and positive, in L.
@@ -347,7 +622,14 @@ export function sun_synchronous_semi_major_axis_u(e: number, i: number, raan_dot
  * @param r2_sd Standard deviation of r2, in its unit; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns 3 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function hohmann_u(r1: number, r2: number, mu: number, r1_sd: number, r2_sd: number, mu_sd: number): Cells {
+export function hohmann_u(
+  r1: number,
+  r2: number,
+  mu: number,
+  r1_sd: number,
+  r2_sd: number,
+  mu_sd: number,
+): Cells {
   return measured("hohmann", "nnn", "", [r1, r2, mu], [r1_sd, r2_sd, mu_sd]);
 }
 /** Plan a bi-elliptic transfer through an intermediate apoapsis, with standard deviations of the inputs. @customfunction BIELLIPTIC_U
@@ -360,7 +642,16 @@ export function hohmann_u(r1: number, r2: number, mu: number, r1_sd: number, r2_
  * @param r2_sd Standard deviation of r2, in its unit; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns 4 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function bielliptic_u(r1: number, rb: number, r2: number, mu: number, r1_sd: number, rb_sd: number, r2_sd: number, mu_sd: number): Cells {
+export function bielliptic_u(
+  r1: number,
+  rb: number,
+  r2: number,
+  mu: number,
+  r1_sd: number,
+  rb_sd: number,
+  r2_sd: number,
+  mu_sd: number,
+): Cells {
   return measured("bielliptic", "nnnn", "", [r1, rb, r2, mu], [r1_sd, rb_sd, r2_sd, mu_sd]);
 }
 /** Find impulse magnitude for a plane change, with standard deviations of the inputs. @customfunction PLANE_CHANGE_U
@@ -380,7 +671,14 @@ export function plane_change_u(v: number, angle: number, v_sd: number, angle_sd:
  * @param v2_sd Standard deviation of v2, in its unit; an empty cell counts as 0.
  * @param angle_sd Standard deviation of angle, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function combined_plane_change_u(v1: number, v2: number, angle: number, v1_sd: number, v2_sd: number, angle_sd: number): Cells {
+export function combined_plane_change_u(
+  v1: number,
+  v2: number,
+  angle: number,
+  v1_sd: number,
+  v2_sd: number,
+  angle_sd: number,
+): Cells {
   return measured("combinedPlaneChange", "nnn", "", [v1, v2, angle], [v1_sd, v2_sd, angle_sd]);
 }
 /** Find a circular-orbit departure burn for hyperbolic excess speed, with standard deviations of the inputs. @customfunction DEPARTURE_DELTA_V_U
@@ -391,7 +689,14 @@ export function combined_plane_change_u(v1: number, v2: number, angle: number, v
  * @param v_inf_sd Standard deviation of v_inf, in its unit; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function departure_delta_v_u(r: number, v_inf: number, mu: number, r_sd: number, v_inf_sd: number, mu_sd: number): Cells {
+export function departure_delta_v_u(
+  r: number,
+  v_inf: number,
+  mu: number,
+  r_sd: number,
+  v_inf_sd: number,
+  mu_sd: number,
+): Cells {
   return measured("departureDeltaV", "nnn", "", [r, v_inf, mu], [r_sd, v_inf_sd, mu_sd]);
 }
 /** Find initial target lead for a Hohmann rendezvous, with standard deviations of the inputs. @customfunction RENDEZVOUS_PHASE_ANGLE_U
@@ -402,7 +707,14 @@ export function departure_delta_v_u(r: number, v_inf: number, mu: number, r_sd: 
  * @param r2_sd Standard deviation of r2, in its unit; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function rendezvous_phase_angle_u(r1: number, r2: number, mu: number, r1_sd: number, r2_sd: number, mu_sd: number): Cells {
+export function rendezvous_phase_angle_u(
+  r1: number,
+  r2: number,
+  mu: number,
+  r1_sd: number,
+  r2_sd: number,
+  mu_sd: number,
+): Cells {
   return measured("rendezvousPhaseAngle", "nnn", "", [r1, r2, mu], [r1_sd, r2_sd, mu_sd]);
 }
 /** Solve the universal Kepler equation, with standard deviations of the inputs. @customfunction UNIVERSAL_ANOMALY_U
@@ -417,8 +729,25 @@ export function rendezvous_phase_angle_u(r1: number, r2: number, mu: number, r1_
  * @param dt_sd Standard deviation of dt, in its unit; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function universal_anomaly_u(r0: number, rv0: number, alpha: number, dt: number, mu: number, r0_sd: number, rv0_sd: number, alpha_sd: number, dt_sd: number, mu_sd: number): Cells {
-  return measured("universalAnomaly", "nnnnn", "", [r0, rv0, alpha, dt, mu], [r0_sd, rv0_sd, alpha_sd, dt_sd, mu_sd]);
+export function universal_anomaly_u(
+  r0: number,
+  rv0: number,
+  alpha: number,
+  dt: number,
+  mu: number,
+  r0_sd: number,
+  rv0_sd: number,
+  alpha_sd: number,
+  dt_sd: number,
+  mu_sd: number,
+): Cells {
+  return measured(
+    "universalAnomaly",
+    "nnnnn",
+    "",
+    [r0, rv0, alpha, dt, mu],
+    [r0_sd, rv0_sd, alpha_sd, dt_sd, mu_sd],
+  );
 }
 /** Advance elliptic mean elements with secular J2 rates, with standard deviations of the inputs. @customfunction PROPAGATE_J2_SECULAR_U
  * @param elements Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.
@@ -432,8 +761,25 @@ export function universal_anomaly_u(r0: number, rv0: number, alpha: number, dt: 
  * @param j2_sd Standard deviation of j2, in its unit; an empty cell counts as 0.
  * @param r_eq_sd Standard deviation of r_eq, in its unit; an empty cell counts as 0.
  * @returns 6 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function propagate_j2_secular_u(elements: Range, dt: number, mu: number, j2: number, r_eq: number, elements_sd: Range, dt_sd: number, mu_sd: number, j2_sd: number, r_eq_sd: number): Cells {
-  return measured("propagateJ2Secular", "cnnnn", "classical", [elements, dt, mu, j2, r_eq], [elements_sd, dt_sd, mu_sd, j2_sd, r_eq_sd]);
+export function propagate_j2_secular_u(
+  elements: Range,
+  dt: number,
+  mu: number,
+  j2: number,
+  r_eq: number,
+  elements_sd: Range,
+  dt_sd: number,
+  mu_sd: number,
+  j2_sd: number,
+  r_eq_sd: number,
+): Cells {
+  return measured(
+    "propagateJ2Secular",
+    "cnnnn",
+    "classical",
+    [elements, dt, mu, j2, r_eq],
+    [elements_sd, dt_sd, mu_sd, j2_sd, r_eq_sd],
+  );
 }
 /** Plan two equal burn magnitudes for a circular-orbit phasing maneuver, with standard deviations of the inputs. @customfunction PHASING_U
  * @param r Finite and positive, in L.
@@ -444,6 +790,14 @@ export function propagate_j2_secular_u(elements: Range, dt: number, mu: number, 
  * @param phase_sd Standard deviation of phase, in its unit; an empty cell counts as 0.
  * @param mu_sd Standard deviation of mu, in its unit; an empty cell counts as 0.
  * @returns 3 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
-export function phasing_u(r: number, phase: number, revs: number, mu: number, r_sd: number, phase_sd: number, mu_sd: number): Cells {
+export function phasing_u(
+  r: number,
+  phase: number,
+  revs: number,
+  mu: number,
+  r_sd: number,
+  phase_sd: number,
+  mu_sd: number,
+): Cells {
   return measured("phasing", "nnrn", "", [r, phase, revs, mu], [r_sd, phase_sd, mu_sd]);
 }
