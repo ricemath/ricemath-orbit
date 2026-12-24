@@ -54,9 +54,7 @@ package Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
    --  of exact inputs. A failed call has no output with a correct deviation.
 
    type Correlation is array (1 .. Max_Inputs, 1 .. Max_Inputs) of Real;
-   Identity : constant Correlation :=
-     [for I in 1 .. Max_Inputs => [for J in 1 .. Max_Inputs =>
-        (if I = J then 1.0 else 0.0)]];
+   function Identity return Correlation;
    --  The matrix used when a call omits the correlation.
 
    type Range_Limit is record

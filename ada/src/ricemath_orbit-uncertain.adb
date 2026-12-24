@@ -7,6 +7,15 @@ package body Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
    Bad_Deriv : constant String := "the derivative is not finite";
    Bad_Dev   : constant String := "the deviation is not finite";
 
+   function Identity return Correlation is
+      R : Correlation := [others => [others => 0.0]];
+   begin
+      for I in 1 .. Max_Inputs loop
+         R (I, I) := 1.0;
+      end loop;
+      return R;
+   end Identity;
+
    function Valid_Std_Dev (S : Real) return Boolean is
      (Ops.Is_Finite (S) and then S >= 0.0);
 
