@@ -241,10 +241,10 @@ func section(s spec, kind string) string {
 	} else {
 		fmt.Fprintf(&b, "| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | %d values, %d deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |\n", n, n)
 	}
-	b.WriteString("**Result:** `" + ret + "`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.\n")
+	b.WriteString("**Result:** `" + ret + "`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**\n")
 	var out U
 	var err error
-	b.WriteString("**Example:**\n```go\n")
+	b.WriteString("```go\n")
 	field := ""
 	if s.multi != "" {
 		field = "." + s.multi
@@ -267,12 +267,7 @@ func section(s spec, kind string) string {
 		if s.revs {
 			revs = ", 2"
 		}
-		fmt.Fprintf(&b, "r, _ := orbit.%s(%s%s, %s, nil)\n", fn, floats(s.vals), revs, floats(s.std))
-		if s.multi != "" {
-			fmt.Fprintf(&b, "fmt.Printf(\"%%v\\n\", r%s.Output)\n", field)
-		} else {
-			b.WriteString("fmt.Printf(\"%v\\n\", r.Output)\n")
-		}
+		fmt.Fprintf(&b, "r, _ := orbit.%s(%s%s, %s, nil); fmt.Printf(\"%%v\\n\", r%s.Output)\n", fn, floats(s.vals), revs, floats(s.std), field)
 	}
 	if err != nil {
 		panic(fn + ": " + err.Error())

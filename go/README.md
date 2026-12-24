@@ -2827,8 +2827,7 @@ All compared results meet their own bounds. This is a bound for the tested input
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.StumpffC2U(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01})
-fmt.Printf("%v\n", r)
+r, _ := orbit.StumpffC2U(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.4795108058487397 +/- 0.00040296241831910953
@@ -2843,8 +2842,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.StumpffC2Propagate([]float64{0.5}, []float64{0.01}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.StumpffC2Propagate([]float64{0.5}, []float64{0.01}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.4795108058487397 +/- 0.00040296241831910953
@@ -2859,8 +2857,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.StumpffC3U(orbit.Measured[float64]{Value: 2.5, StdDev: 0.01})
-fmt.Printf("%v\n", r)
+r, _ := orbit.StumpffC3U(orbit.Measured[float64]{Value: 2.5, StdDev: 0.01}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.14703131748744389 +/- 7.39140498004961e-05
@@ -2875,8 +2872,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.StumpffC3Propagate([]float64{2.5}, []float64{0.01}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.StumpffC3Propagate([]float64{2.5}, []float64{0.01}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.14703131748744389 +/- 7.39140498004961e-05
@@ -2891,8 +2887,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.MeanFromEccentricU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.MeanFromEccentricU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.3561723384187391 +/- 0.007367252314328883
@@ -2907,8 +2902,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.MeanFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.MeanFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.3561723384187391 +/- 0.007367252314328883
@@ -2923,8 +2917,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.MeanFromHyperbolicU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.MeanFromHyperbolicU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.3337524887899958 +/- 0.008042015443302093
@@ -2939,8 +2932,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.MeanFromHyperbolicPropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.MeanFromHyperbolicPropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.3337524887899958 +/- 0.008042015443302093
@@ -2955,8 +2947,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.HyperbolicFromTrueU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.HyperbolicFromTrueU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.24656619850877792 +/- 0.0051952203466125
@@ -2971,8 +2962,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.HyperbolicFromTruePropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.HyperbolicFromTruePropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.24656619850877792 +/- 0.0051952203466125
@@ -2987,8 +2977,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.CombinedPlaneChangeU(orbit.Measured[float64]{Value: 7, StdDev: 0.01}, orbit.Measured[float64]{Value: 5, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.CombinedPlaneChangeU(orbit.Measured[float64]{Value: 7, StdDev: 0.01}, orbit.Measured[float64]{Value: 5, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 3.5453096716188153 +/- 0.007367726468180246
@@ -3003,8 +2992,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.CombinedPlaneChangePropagate([]float64{7, 5, 0.5}, []float64{0.01, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.CombinedPlaneChangePropagate([]float64{7, 5, 0.5}, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 3.5453096716188153 +/- 0.007367726468180246
@@ -3019,8 +3007,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `BiEllipticU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.BiellipticU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 5, StdDev: 0}, orbit.Measured[float64]{Value: 3, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
-fmt.Printf("%v\n", r.Dv1)
+r, _ := orbit.BiellipticU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 5, StdDev: 0}, orbit.Measured[float64]{Value: 3, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r.Dv1)
 ```
 ```text
 0.29099444873580566 +/- 0.002530800950958867
@@ -3035,8 +3022,7 @@ fmt.Printf("%v\n", r.Dv1)
 **Result:** `BiEllipticPropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.BiellipticPropagate([]float64{1, 5, 3, 1}, []float64{0.01, 0, 0, 0}, nil)
-fmt.Printf("%v\n", r.Dv1.Output)
+r, _ := orbit.BiellipticPropagate([]float64{1, 5, 3, 1}, []float64{0.01, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Dv1.Output)
 ```
 ```text
 0.29099444873580566 +/- 0.002530800950958867
@@ -3051,8 +3037,7 @@ fmt.Printf("%v\n", r.Dv1.Output)
 **Result:** `HohmannU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.PhasingU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, 2, orbit.Measured[float64]{Value: 1, StdDev: 0})
-fmt.Printf("%v\n", r.Dv1)
+r, _ := orbit.PhasingU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, 2, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r.Dv1)
 ```
 ```text
 0.013814233094886965 +/- 6.907116547443483e-05
@@ -3067,8 +3052,7 @@ fmt.Printf("%v\n", r.Dv1)
 **Result:** `HohmannPropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.PhasingPropagate([]float64{1, 0.5, 1}, 2, []float64{0.01, 0, 0}, nil)
-fmt.Printf("%v\n", r.Dv1.Output)
+r, _ := orbit.PhasingPropagate([]float64{1, 0.5, 1}, 2, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Dv1.Output)
 ```
 ```text
 0.013814233094886965 +/- 6.907116547443483e-05
@@ -3083,8 +3067,7 @@ fmt.Printf("%v\n", r.Dv1.Output)
 **Result:** `J2RatesU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.NewJ2RatesU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0})
-fmt.Printf("%v\n", r.RaanDot)
+r, _ := orbit.NewJ2RatesU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0}); fmt.Printf("%v\n", r.RaanDot)
 ```
 ```text
 -0.0002627260895460164 +/- 7.073394718546594e-10
@@ -3099,8 +3082,7 @@ fmt.Printf("%v\n", r.RaanDot)
 **Result:** `J2RatesPropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.NewJ2RatesPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil)
-fmt.Printf("%v\n", r.RaanDot.Output)
+r, _ := orbit.NewJ2RatesPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.RaanDot.Output)
 ```
 ```text
 -0.0002627260895460164 +/- 7.073394718546594e-10
@@ -3115,8 +3097,7 @@ fmt.Printf("%v\n", r.RaanDot.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.NodalPeriodU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.NodalPeriodU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 9.304536659611205 +/- 1.0749186859151158e-05
@@ -3131,8 +3112,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.NodalPeriodPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.NodalPeriodPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 9.304536659611205 +/- 1.0749186859151158e-05
@@ -3147,8 +3127,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.ApsidalPeriodU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.ApsidalPeriodU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 14724.299274798545 +/- 0.0396423442013807
@@ -3163,8 +3142,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.ApsidalPeriodPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.ApsidalPeriodPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 14724.299274798545 +/- 0.0396423442013807
@@ -3179,8 +3157,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.SunSynchronousInclinationU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: -0.0001, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.SunSynchronousInclinationU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: -0.0001, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 1.2302209574751353 +/- 9.541117789827556e-07
@@ -3195,8 +3172,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.SunSynchronousInclinationPropagate([]float64{1.3, 0.1, -0.0001, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.SunSynchronousInclinationPropagate([]float64{1.3, 0.1, -0.0001, 1, 0.001, 0.7}, []float64{1e-06, 0, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 1.2302209574751353 +/- 9.541117789827556e-07
@@ -3211,8 +3187,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.SunSynchronousSemiMajorAxisU(orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 2, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 1e-06}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.SunSynchronousSemiMajorAxisU(orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 2, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 1e-06}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.001, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.8790615336160117 +/- 0.00025116043817600335
@@ -3227,8 +3202,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.SunSynchronousSemiMajorAxisPropagate([]float64{0.1, 2, 0.001, 1, 0.001, 1}, []float64{0, 0, 1e-06, 0, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.SunSynchronousSemiMajorAxisPropagate([]float64{0.1, 2, 0.001, 1, 0.001, 1}, []float64{0, 0, 1e-06, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.8790615336160117 +/- 0.00025116043817600335
@@ -3243,8 +3217,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.EccentricFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.EccentricFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.6912502895937312 +/- 0.013006182190394688
@@ -3259,8 +3232,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.EccentricFromMeanPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.EccentricFromMeanPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.6912502895937312 +/- 0.013006182190394688
@@ -3275,8 +3247,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.HyperbolicFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.HyperbolicFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.6862660597202612 +/- 0.010082780232296314
@@ -3291,8 +3262,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.HyperbolicFromMeanPropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.HyperbolicFromMeanPropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.6862660597202612 +/- 0.010082780232296314
@@ -3307,8 +3277,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.ParabolicMeanFromTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0.01})
-fmt.Printf("%v\n", r)
+r, _ := orbit.ParabolicMeanFromTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.6006498288743455 +/- 0.0084298154035269
@@ -3323,8 +3292,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.ParabolicMeanFromTruePropagate([]float64{1}, []float64{0.01}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.ParabolicMeanFromTruePropagate([]float64{1}, []float64{0.01}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.6006498288743455 +/- 0.0084298154035269
@@ -3339,8 +3307,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.TrueFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.9123670153609078 +/- 0.01613690947764932
@@ -3355,8 +3322,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueFromMeanPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.TrueFromMeanPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.9123670153609078 +/- 0.01613690947764932
@@ -3371,8 +3337,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TimeOfFlightU(orbit.Measured[float64]{Value: 1, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.TimeOfFlightU(orbit.Measured[float64]{Value: 1, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.5209747615727163 +/- 0.0007814621423590744
@@ -3387,8 +3352,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TimeOfFlightPropagate([]float64{1, 0.3, 0.2, 1, 1}, []float64{0.001, 0, 0, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.TimeOfFlightPropagate([]float64{1, 0.3, 0.2, 1, 1}, []float64{0.001, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.5209747615727163 +/- 0.0007814621423590744
@@ -3403,8 +3367,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueAtTimeU(orbit.Measured[float64]{Value: 1, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.TrueAtTimeU(orbit.Measured[float64]{Value: 1, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.9715002496864995 +/- 0.001025303764687628
@@ -3419,8 +3382,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueAtTimePropagate([]float64{1, 0.3, 0.2, 0.5, 1}, []float64{0.001, 0, 0, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.TrueAtTimePropagate([]float64{1, 0.3, 0.2, 0.5, 1}, []float64{0.001, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.9715002496864995 +/- 0.001025303764687628
@@ -3435,8 +3397,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueFromEccentricU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.TrueFromEccentricU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.6697346774459925 +/- 0.012948371532784194
@@ -3451,8 +3412,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.TrueFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.6697346774459925 +/- 0.012948371532784194
@@ -3467,8 +3427,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.EccentricFromTrueU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.EccentricFromTrueU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.3704442314423711 +/- 0.007551319991128814
@@ -3483,8 +3442,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.EccentricFromTruePropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.EccentricFromTruePropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.3704442314423711 +/- 0.007551319991128814
@@ -3499,8 +3457,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueFromHyperbolicU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.TrueFromHyperbolicU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.6, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.9429753491211194 +/- 0.01553092764476008
@@ -3515,8 +3472,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueFromHyperbolicPropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.TrueFromHyperbolicPropagate([]float64{0.5, 1.6}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.9429753491211194 +/- 0.01553092764476008
@@ -3531,8 +3487,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueFromParabolicMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01})
-fmt.Printf("%v\n", r)
+r, _ := orbit.TrueFromParabolicMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.8725214781631504 +/- 0.013495557046130036
@@ -3547,8 +3502,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.TrueFromParabolicMeanPropagate([]float64{0.5}, []float64{0.01}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.TrueFromParabolicMeanPropagate([]float64{0.5}, []float64{0.01}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.8725214781631504 +/- 0.013495557046130036
@@ -3563,8 +3517,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.FlightPathAngleU(orbit.Measured[float64]{Value: 0.3, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.FlightPathAngleU(orbit.Measured[float64]{Value: 0.3, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.11336488169812205 +/- 0.002965733666622527
@@ -3579,8 +3532,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.FlightPathAnglePropagate([]float64{0.3, 0.5}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.FlightPathAnglePropagate([]float64{0.3, 0.5}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.11336488169812205 +/- 0.002965733666622527
@@ -3595,8 +3547,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.RadiusAtTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.RadiusAtTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.7915934243935426 +/- 0.007915934243935427
@@ -3611,8 +3562,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.RadiusAtTruePropagate([]float64{1, 0.3, 0.5}, []float64{0.01, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.RadiusAtTruePropagate([]float64{1, 0.3, 0.5}, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.7915934243935426 +/- 0.007915934243935427
@@ -3627,8 +3577,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.SpeedAtTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.SpeedAtTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 1.271436013778996 +/- 0.00635718006889498
@@ -3643,8 +3592,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.SpeedAtTruePropagate([]float64{1, 0.3, 0.5, 1}, []float64{0.01, 0, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.SpeedAtTruePropagate([]float64{1, 0.3, 0.5, 1}, []float64{0.01, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 1.271436013778996 +/- 0.00635718006889498
@@ -3659,8 +3607,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.PlaneChangeU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.PlaneChangeU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.4948079185090459 +/- 0.004948079185090459
@@ -3675,8 +3622,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.PlaneChangePropagate([]float64{1, 0.5}, []float64{0.01, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.PlaneChangePropagate([]float64{1, 0.5}, []float64{0.01, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.4948079185090459 +/- 0.004948079185090459
@@ -3691,8 +3637,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.DepartureDeltaVU(orbit.Measured[float64]{Value: 2, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.DepartureDeltaVU(orbit.Measured[float64]{Value: 2, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 0.4109272075633473 +/- 0.00046830102453342083
@@ -3707,8 +3652,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.DepartureDeltaVPropagate([]float64{2, 0.5, 1}, []float64{0.01, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.DepartureDeltaVPropagate([]float64{2, 0.5, 1}, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 0.4109272075633473 +/- 0.00046830102453342083
@@ -3723,8 +3667,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.RendezvousPhaseAngleU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
-fmt.Printf("%v\n", r)
+r, _ := orbit.RendezvousPhaseAngleU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
 ```
 ```text
 1.101068368826298 +/- 0.010202621423817474
@@ -3739,8 +3682,7 @@ fmt.Printf("%v\n", r)
 **Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.RendezvousPhaseAnglePropagate([]float64{1, 2, 1}, []float64{0.01, 0, 0}, nil)
-fmt.Printf("%v\n", r.Output)
+r, _ := orbit.RendezvousPhaseAnglePropagate([]float64{1, 2, 1}, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
 ```
 ```text
 1.101068368826298 +/- 0.010202621423817474
@@ -3755,8 +3697,7 @@ fmt.Printf("%v\n", r.Output)
 **Result:** `HohmannU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.NewHohmannU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0})
-fmt.Printf("%v\n", r.Dv1)
+r, _ := orbit.NewHohmannU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r.Dv1)
 ```
 ```text
 0.15470053837925152 +/- 0.0026980035891950105
@@ -3771,8 +3712,7 @@ fmt.Printf("%v\n", r.Dv1)
 **Result:** `HohmannPropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.
 **Example:**
 ```go
-r, _ := orbit.NewHohmannPropagate([]float64{1, 2, 1}, []float64{0.01, 0, 0}, nil)
-fmt.Printf("%v\n", r.Dv1.Output)
+r, _ := orbit.NewHohmannPropagate([]float64{1, 2, 1}, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Dv1.Output)
 ```
 ```text
 0.15470053837925152 +/- 0.0026980035891950105
