@@ -19,7 +19,7 @@ The pure Go package `orbit` ports every public Rust function, and uses only the 
 ## Use
 
 Use Go 1.24 or newer. The module path is `ricemath.com/orbit`; its package name is `orbit`.
-Go has no release as of 2026-12-13. `go get` does not work yet. Build from a checkout:
+Install the released module (v0.1.2) with `go get ricemath.com/orbit@v0.1.2`. To build from a checkout instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-orbit

@@ -15,7 +15,8 @@ Some calculations also estimate the slow effect of a planet's bulge.
 
 ## Install
 
-Go has no release as of 2026-12-13. `go get` does not work yet.
+Install the released module (v0.1.2) with `go get ricemath.com/orbit@v0.1.2`.
+Or build from a checkout with Go 1.24 or newer:
 Build from a checkout with Go 1.24 or newer:
 
 ```sh
