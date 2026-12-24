@@ -37,14 +37,12 @@ Ops.uncertain <- function(e1, e2) {
   }, numeric(1L))
   structure(list(nominal = nom_of(e1) + sign * nom_of(e2), terms = out), class = "uncertain")
 }
+# S3 dispatch from inside the package looks in the registry, so register the caller operators.
+registerS3method("Ops", "uncertain", Ops.uncertain)
 coefficient <- function(x, v) x$terms[[names(v$terms)]] / v$terms[[1L]]
 
 table <- function() {
-  path <- Sys.getenv("RICEMATH_ORBIT_REFERENCE", unset = "")
-  if (!nzchar(path)) {
-    path <- file.path(dirname(dirname(dirname(dirname(normalizePath(
-      testthat::test_path("test-uncertain.R"), mustWork = FALSE)))), "tests/data/uncertain_reference.tsv")
-  }
+  path <- file.path("..", "..", "..", "tests", "data", "uncertain_reference.tsv")
   if (!file.exists(path)) {
     return(NULL)
   }
@@ -89,7 +87,7 @@ test_that("R measured arguments: result matches the reference derivatives", {
 test_that("R measured arguments: zero deviation, all measured, structs", {
   out <- hohmann(var_u(6778, 0, "a"), var_u(42164, 5, "b"), var_u(398600.4418, 0, "c"))
   plain <- hohmann(6778, 42164, 398600.4418)
-  expect_identical(out$dv1$nominal, plain$dv1)
+  expect_identical(out$dv1$nominal, plain[["dv1"]])
   expect_null(attr(out, "unavailable"))
   expect_equal(std_dev(true_from_eccentric(var_u(0.5, 0), 0.3)), 0)
   state <- classical_to_state(list(p = var_u(1.2, 1e-3), e = 0.1, i = 0.5, raan = 0.2, argp = 0.3, nu = 0.4), 1)
@@ -107,19 +105,19 @@ test_that("R retained correlations: one input used twice has no spread in a diff
   real <- get(".rmo_native_propagate", envir = ns)
   unlockBinding(".rmo_native_propagate", ns)
   assign(".rmo_native_propagate", function(name, single, nominals, sds, corr, revs) {
-    seen[[length(seen) + 1L]] <<- corr
+    seen[[length(seen) + 1L]] <<- list(corr)
     real(name, single, nominals, sds, corr, revs)
   }, envir = ns)
   on.exit(assign(".rmo_native_propagate", real, envir = ns))
   true_from_eccentric(x, 0.3)
-  expect_null(seen[[1L]])
+  expect_null(seen[[1L]][[1L]])
   y <- var_u(0.3, 1e-3, "y")
   mean_from_eccentric(x, x)
-  expect_equal(seen[[2L]], c(1, 1, 1, 1))
+  expect_equal(seen[[2L]][[1L]], c(1, 1, 1, 1))
   a <- structure(list(nominal = 0.5, terms = c(p = 1e-3, q = 0)), class = "uncertain")
   b <- structure(list(nominal = 0.3, terms = c(p = 5e-4, q = 0)), class = "uncertain")
   true_from_eccentric(a, b)
-  expect_equal(seen[[3L]], c(1, 0.5, 0.5, 1), tolerance = 1e-12)
+  expect_equal(seen[[3L]][[1L]], c(1, 0.5, 0.5, 1), tolerance = 1e-12)
   expect_gt(std_dev(true_from_eccentric(a, b)), 0)
   expect_s3_class(y, "uncertain")
 })
