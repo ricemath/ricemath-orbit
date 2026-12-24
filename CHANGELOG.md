@@ -1,5 +1,6 @@
 # Release notes
 
+- Add a Fortran section to the function reference page and a test that checks every in-scope function has a plain Fortran procedure over the C library.
 - Add measured Java overloads (one `Measured` for each input, same method name, `UncertainResult` results) and `...Propagate` methods (arrays and a correlation matrix) for the in-scope orbit functions; plain Java calls do not change.
 - Add measured inputs to the Perl functions: pass `{ value => ..., std_dev => ... }` in place of a number, under the same name, and get `value`, `std_dev` and `gradient`. Plain calls do not change.
 - Add measured Ada calls (`Measured` inputs, `Propagated` results with notes) for the six anomaly functions; plain Ada calls are not changed.
