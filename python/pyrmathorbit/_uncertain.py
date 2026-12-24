@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from functools import wraps
 from inspect import Signature, signature
-from typing import Any
+from typing import Any, Self
 
 from ._errors import ERRORS, OrbitError, check
 from ._native import LIB, ErrorDetail
@@ -36,7 +36,7 @@ REJECTED = (
     "state_to_classical state_to_equinoctial classical_to_equinoctial equinoctial_to_classical "
     "propagate lambert lambert_multi lambert_izzo lambert_izzo_multi lambert_min_energy "
     "lambert_parabolic_time add sub scale dot cross norm"
-).split()
+).split(" ")
 
 
 class NearLimitWarning(UserWarning):
@@ -46,9 +46,10 @@ class NearLimitWarning(UserWarning):
 class MeasuredTuple(tuple):
     """Flat results of a measured call; `unavailable` maps a lost field name to its reason."""
 
+    __slots__ = ("unavailable",)
     unavailable: dict[str, str]
 
-    def __new__(cls, values: Sequence[object], unavailable: Mapping[str, str]) -> "MeasuredTuple":
+    def __new__(cls, values: Sequence[object], unavailable: Mapping[str, str]) -> Self:  # noqa: PYI034
         """Hold the values and the reasons together."""
         self = super().__new__(cls, values)
         self.unavailable = dict(unavailable)
@@ -60,22 +61,25 @@ class MeasuredTuple(tuple):
         return f"{text} unavailable={self.unavailable}" if self.unavailable else text
 
 
-def _is_number(value: object) -> bool:
+def is_number(value: object) -> bool:
+    """Tell whether a value is a plain number."""
     return isinstance(value, int | float)
 
 
-def _is_measured(value: object) -> bool:
-    return not _is_number(value) and hasattr(value, "nominal") and hasattr(value, "std_dev")
+def is_measured(value: object) -> bool:
+    """Tell whether a value carries `nominal` and `std_dev` (looked at only after a failure)."""
+    return not is_number(value) and hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def _fault(position: int, name: str, reason: str, kind: int = 1) -> OrbitError:
-    """Make the binding's error for a caller object that cannot be used."""
+def fault(position: int, name: str, reason: str) -> OrbitError:
+    """Make the binding's invalid-input error for a caller object that cannot be used."""
     detail = ErrorDetail()
     detail.field, detail.reason = name.encode()[:63], reason.encode()[:127]
-    return ERRORS[kind](kind + 256 * (position + 1), detail)
+    return ERRORS[1](1 + 256 * (position + 1), detail)
 
 
-def _flatten(bound: Mapping[str, Any]) -> tuple[list[object], list[str]]:
+def flatten(bound: Mapping[str, Any]) -> tuple[list[object], list[str]]:
+    """List scalar arguments in C order, with a name for each; `revs` stays out."""
     values: list[object] = []
     names: list[str] = []
     for key, value in bound.items():
@@ -90,7 +94,7 @@ def _flatten(bound: Mapping[str, Any]) -> tuple[list[object], list[str]]:
     return values, names
 
 
-def _correlation(items: list[object], sds: list[float]) -> list[float] | None:
+def correlation(items: list[object], sds: list[float]) -> list[float] | None:
     """Row-major correlation of the inputs, or None when they are independent."""
     n = len(items)
     matrix = [1.0 if i == j else 0.0 for i in range(n) for j in range(n)]
@@ -98,12 +102,10 @@ def _correlation(items: list[object], sds: list[float]) -> list[float] | None:
     for i in range(n):
         for j in range(i + 1, n):
             a, b = items[i], items[j]
-            if not (_is_measured(a) and _is_measured(b)):
+            if not (is_measured(a) and is_measured(b) and sds[i] > 0 and sds[j] > 0):
                 continue
-            rho = 0.0
-            if a is b:
-                rho = 1.0 if sds[i] > 0 else 0.0
-            elif callable(getattr(a, "covariance", None)) and sds[i] > 0 and sds[j] > 0:
+            rho = 1.0 if a is b else 0.0
+            if a is not b and callable(getattr(a, "covariance", None)):
                 rho = float(a.covariance(b) or 0.0) / (sds[i] * sds[j])
             if rho != 0.0:
                 matrix[i * n + j] = matrix[j * n + i] = rho
@@ -111,109 +113,113 @@ def _correlation(items: list[object], sds: list[float]) -> list[float] | None:
     return matrix if linked else None
 
 
-def native_propagate(name: str, single: bool) -> Callable:
-    """The C `_propagate` export for a function name, with its argument types set."""
+def native_propagate(name: str, *, single: bool) -> Callable:
+    """Find the C `_propagate` export of a function and set its argument types."""
     base = name.removesuffix("_f32")
     export = getattr(LIB, f"rm_orbit_{base}_propagate{'' if single else '_f32'}")
-    kind = c.c_double if single else c.c_float
-    pointer = c.POINTER(kind)
+    pointer = c.POINTER(c.c_double if single else c.c_float)
     revs = [c.c_uint32] if base == "phasing" else []
     export.argtypes = [
-        pointer, pointer, pointer, *revs, pointer, pointer, c.POINTER(c.c_int32), pointer,
-        c.POINTER(ErrorDetail),
-    ]  # fmt: skip
+        *(pointer, pointer, pointer),
+        *revs,
+        *(pointer, pointer, c.POINTER(c.c_int32), pointer, c.POINTER(ErrorDetail)),
+    ]
     export.restype = c.c_int32
     return export
 
 
+def numbers_of(
+    name: str,
+    items: list[object],
+    names: list[str],
+    translate: Callable[[OrbitError], BaseException],
+) -> tuple[list[float], list[float]]:
+    """Read the nominal value and deviation of each input."""
+    nominals, sds = [], []
+    for position, (item, label) in enumerate(zip(items, names, strict=True)):
+        try:
+            nominals.append(float(item.nominal if is_measured(item) else item))  # type: ignore[attr-defined]
+            sds.append(float(item.std_dev) if is_measured(item) else 0.0)  # type: ignore[attr-defined]
+        except (TypeError, ValueError):
+            message = f"{name}: input {label} is not a number or a measured number"
+            raise translate(fault(position, label, message)) from None
+    return nominals, sds
+
+
+def run_native(
+    name: str,
+    bound: Mapping[str, Any],
+    sizes: tuple[int, int],
+    data: tuple[list[float], list[float], list[float] | None],
+    translate: Callable[[OrbitError], BaseException],
+) -> tuple[Any, Any, Any]:
+    """Call C once; return the values, notes and gradient rows."""
+    single = not name.endswith("_f32")
+    kind = c.c_double if single else c.c_float
+    n, outputs = sizes
+    nominals, sds, corr = data
+    out_value, out_sd = (kind * outputs)(), (kind * outputs)()
+    out_note, out_grad = (c.c_int32 * outputs)(), (kind * (outputs * n))()
+    detail = ErrorDetail()
+    args = [(kind * n)(*nominals), (kind * n)(*sds), (kind * (n * n))(*corr) if corr else None]
+    if name.removesuffix("_f32") == "phasing":
+        args.append(bound["revs"])
+    export = native_propagate(name, single=single)
+    try:
+        check(export(*args, out_value, out_sd, out_note, out_grad, c.byref(detail)), detail)
+    except OrbitError as error:
+        raise translate(error) from None
+    return out_value, out_note, out_grad
+
+
 def measured_call(
     name: str,
-    sig: Signature,
     bound: Mapping[str, Any],
     record: type | None,
     translate: Callable[[OrbitError], BaseException],
 ) -> object:
     """Evaluate one measured call: C gives value and gradient, caller operators carry the rest."""
-    single = not name.endswith("_f32")
     base = name.removesuffix("_f32")
-    items, names = _flatten(bound)
-    nominals, sds = [], []
-    for position, (item, label) in enumerate(zip(items, names, strict=True)):
-        try:
-            if _is_number(item):
-                nominals.append(float(item))
-                sds.append(0.0)
-            elif _is_measured(item):
-                nominals.append(float(item.nominal))
-                sds.append(float(item.std_dev))
-            else:
-                raise TypeError
-        except (TypeError, ValueError):
-            message = f"{name}: input {label} is not a number or a measured number"
-            raise translate(_fault(position, label, message)) from None
+    items, names = flatten(bound)
+    nominals, sds = numbers_of(name, items, names, translate)
     n = len(items)
-    outputs = len(fields(record)) - 1 if record else 6 if base in TUPLES else 1
-    kind = c.c_double if single else c.c_float
-    corr = _correlation(items, sds)
-    export = native_propagate(name, single)
-    out_value, out_sd = (kind * outputs)(), (kind * outputs)()
-    out_note, out_grad = (c.c_int32 * outputs)(), (kind * (outputs * n))()
-    detail = ErrorDetail()
-    args = [
-        (kind * n)(*nominals), (kind * n)(*sds), (kind * (n * n))(*corr) if corr else None,
-    ]  # fmt: skip
-    if base == "phasing":
-        args.append(bound["revs"])
-    try:
-        check(
-            export(*args, out_value, out_sd, out_note, out_grad, c.byref(detail)),
-            detail,
-        )
-    except OrbitError as error:
-        raise translate(error) from None
     labels = (
         [f.name for f in fields(record) if f.name != "unavailable"]
         if record
-        else TUPLES.get(base, (base,))
+        else list(TUPLES.get(base, (base,)))
     )
+    corr = correlation(items, sds)
+    value, notes, grad = run_native(name, bound, (n, len(labels)), (nominals, sds, corr), translate)
     result, lost, positions = [], {}, set()
-    for k in range(outputs):
-        note = out_note[k]
-        if note % 256 == NOTE_NEAR_LIMIT:
-            positions.add(note // 256 - 1)
-        if note % 256 == NOTE_UNAVAILABLE:
-            lost[labels[k]] = LIB.rm_orbit_note_text(note).decode()
+    for k, label in enumerate(labels):
+        kind = notes[k] % 256
+        if kind == NOTE_NEAR_LIMIT:
+            positions.add(notes[k] // 256 - 1)
+        if kind == NOTE_UNAVAILABLE:
+            lost[label] = LIB.rm_orbit_note_text(notes[k]).decode()
             result.append(None)
             continue
-        total: Any = out_value[k]
+        total: Any = value[k]
         for i, item in enumerate(items):
-            if _is_measured(item):
-                total = total + out_grad[k * n + i] * (item - item.nominal)
+            if is_measured(item):
+                total = total + grad[k * n + i] * (item - item.nominal)  # type: ignore[attr-defined]
         result.append(total)
     for position in sorted(positions):
         message = f"{name}: input {names[position]} is within 2 standard deviations of a limit"
         warnings.warn(message, NearLimitWarning, stacklevel=4)
     if record:
         return record(**dict(zip(labels, result, strict=True)), unavailable=lost)
-    if base in TUPLES:
-        return MeasuredTuple(result, lost)
-    return result[0]
+    return MeasuredTuple(result, lost) if base in TUPLES else result[0]
 
 
 def with_unavailable(plain: type) -> type:
-    """A result class like the plain one, with a field `unavailable`."""
-    extra = dataclass(frozen=True)(
-        type(
-            plain.__name__,
-            (plain,),
-            {
-                "__annotations__": {"unavailable": dict},
-                "unavailable": field(default_factory=dict, compare=False),
-                "__module__": plain.__module__,
-            },
-        )  # fmt: skip
-    )
-    return extra
+    """Make a result class like the plain one, with a field `unavailable`."""
+    body = {
+        "__annotations__": {"unavailable": dict},
+        "unavailable": field(default_factory=dict, compare=False),
+        "__module__": plain.__module__,
+    }
+    return dataclass(frozen=True)(type(plain.__name__, (plain,), body))
 
 
 def wrap(
@@ -224,11 +230,8 @@ def wrap(
 ) -> Callable:
     """Add the measured path behind a plain function; the plain call itself is unchanged."""
     base = name.removesuffix("_f32")
-    sig = signature(plain)
-    rejects = base in REJECTED
-    record = None
-    if base in RECORDS:
-        record = with_unavailable(records[RECORDS[base]])
+    sig: Signature = signature(plain)
+    record = with_unavailable(records[RECORDS[base]]) if base in RECORDS else None
 
     @wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
@@ -239,14 +242,14 @@ def wrap(
                 bound = sig.bind(*args, **kwargs).arguments
             except TypeError:
                 raise failure from None
-            items, names = _flatten(bound)
-            hits = [label for item, label in zip(items, names, strict=True) if _is_measured(item)]
+            items, names = flatten(bound)
+            hits = [label for item, label in zip(items, names, strict=True) if is_measured(item)]
             if not hits:
                 raise failure from None
-            if rejects:
+            if base in REJECTED:
                 message = f"{name} takes plain numbers only; {hits[0]} is a measured number"
                 raise TypeError(message) from None
-            return measured_call(name, sig, bound, record, translate)
+            return measured_call(name, bound, record, translate)
 
     return call
 

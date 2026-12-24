@@ -40,7 +40,7 @@ def _translated(function: Callable) -> Callable:
 
 
 def _translate(error: _errors.OrbitError) -> BaseException:
-    """The error as the active backend's class."""
+    """Give the error as the class of the active backend."""
     if _pyo3 is None:
         return error
     kind = getattr(_pyo3, type(error).__name__)
