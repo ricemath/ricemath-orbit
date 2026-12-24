@@ -39,8 +39,8 @@ func seamRunners() map[string]replayRunner {
 		return []Propagated[float64]{b.Dv1, b.Dv2, b.Dv3, b.Tof}, []float64{pl.Dv1, pl.Dv2, pl.Dv3, pl.Tof}, errors.Join(perr, err)
 	})
 	multi([]string{"phasing:dv", "phasing:tof"}, 3, func(v []float64) ([]Propagated[float64], []float64, error) {
-		h, err := PhasingPropagate(v, 1, std(3), nil)
-		pl, perr := Phasing(v[0], v[1], 1, v[2])
+		h, err := PhasingPropagate(v, 2, std(3), nil)
+		pl, perr := Phasing(v[0], v[1], 2, v[2])
 		return []Propagated[float64]{h.Dv1, h.Tof}, []float64{pl.Dv1, pl.Tof}, errors.Join(perr, err)
 	})
 	return m
