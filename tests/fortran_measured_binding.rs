@@ -7,6 +7,9 @@ const MEASURED: &str = include_str!("../fortran/src/ricemath_orbit_measured.f90"
 const TEST: &str = include_str!("../fortran/test/test_measured.f90");
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
+const HEADER: &str = include_str!("../capi/include/ricemath_orbit_uncertain.h");
+const NO_PROPAGATE_EXPORT: &[&str] = &["classical_to_equinoctial", "equinoctial_to_classical"];
+
 fn in_scope() -> Vec<String> {
     SCOPE
         .lines()
@@ -22,11 +25,18 @@ fn in_scope() -> Vec<String> {
 fn given_scope_when_read_then_each_function_has_both_measured_kinds_calling_propagate() {
     let names = in_scope();
     assert_eq!(names.len(), 42);
+    let mut no_export = Vec::new();
     for n in &names {
+        if !HEADER.contains(&format!("rm_orbit_{n}_propagate(")) {
+            no_export.push(n.as_str());
+            continue;
+        }
         assert!(MEASURED.contains(&format!("interface orbit_{n}\n")), "{n}: generic");
         assert!(MEASURED.contains(&format!("rm_orbit_{n}_propagate\"")), "{n}: f64 C call");
         assert!(MEASURED.contains(&format!("rm_orbit_{n}_propagate_f32\"")), "{n}: f32 C call");
     }
+    // In-scope functions with no C `_propagate` export cannot be bound; the list must not change.
+    assert_eq!(no_export, NO_PROPAGATE_EXPORT);
 }
 
 #[test]
