@@ -8,6 +8,8 @@ import re
 import sys
 from pathlib import Path
 
+from propagate_header import write_block
+
 ROOT = Path(__file__).resolve().parents[2]
 BEGIN = "/* BEGIN measured exports (tools/capi/measured_header.py) */"
 END = "/* END measured exports */"
@@ -54,18 +56,8 @@ def declarations(source: str) -> str:
 
 def main() -> int:
     """Rewrite the marked block of the header."""
-    src = (ROOT / "capi/src/measured_c.rs").read_text()
-    path = ROOT / "capi/include/ricemath_orbit_uncertain.h"
-    text = path.read_text()
-    block = f"{BEGIN}\n{declarations(src)}\n{END}"
-    if BEGIN in text:
-        pattern = re.escape(BEGIN) + ".*?" + re.escape(END)
-        text = re.sub(pattern, lambda _: block, text, flags=re.DOTALL)
-    else:
-        anchor = "/* END propagate exports */\n"
-        text = text.replace(anchor, anchor + block + "\n")
-    path.write_text(text)
-    return 0
+    anchor = "/* END propagate exports */\n"
+    return write_block("capi/src/measured_c.rs", BEGIN, END, anchor, declarations)
 
 
 if __name__ == "__main__":

@@ -36,20 +36,25 @@ def declarations(source: str) -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
-    """Rewrite the marked block of the header."""
-    src = (ROOT / "capi/src/propagate_c.rs").read_text()
+def write_block(source_name: str, begin: str, end: str, anchor: str, build) -> int:
+    """Replace (or insert after anchor) the marked block of the header with build(source)."""
+    src = (ROOT / source_name).read_text()
     path = ROOT / "capi/include/ricemath_orbit_uncertain.h"
     text = path.read_text()
-    block = f"{BEGIN}\n{declarations(src)}\n{END}"
-    if BEGIN in text:
-        pattern = re.escape(BEGIN) + ".*?" + re.escape(END)
+    block = f"{begin}\n{build(src)}\n{end}"
+    if begin in text:
+        pattern = re.escape(begin) + ".*?" + re.escape(end)
         text = re.sub(pattern, lambda _: block, text, flags=re.DOTALL)
     else:
-        anchor = "const char *rm_orbit_note_text(int32_t note);\n"
         text = text.replace(anchor, anchor + block + "\n")
     path.write_text(text)
     return 0
+
+
+def main() -> int:
+    """Rewrite the marked block of the header."""
+    anchor = "const char *rm_orbit_note_text(int32_t note);\n"
+    return write_block("capi/src/propagate_c.rs", BEGIN, END, anchor, declarations)
 
 
 if __name__ == "__main__":
