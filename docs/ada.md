@@ -759,6 +759,83 @@ Floating-point units are not proved by SPARK. The root text and error package ha
 The tests replay the shared generated reference values at each row's tolerance.
 
 ---
+## Numbers with an uncertainty
+
+Each anomaly function also accepts a `Measured` record (`Value`, `Std_Dev`) for each input, in the
+same argument order. Instantiate `Ricemath_Orbit.Uncertain (Long_Float)` as `U`, then
+`Ricemath_Orbit.Measured_Anomaly (Long_Float, A, U)` as `M`. The plain call and the measured call
+look like this:
+
+```ada
+Plain    : constant A.Result := A.True_From_Eccentric (1.0, 0.1);
+Measured : constant U.Propagated := M.True_From_Eccentric ((1.0, 0.01), (0.1, 0.0));
+```
+
+The measured call returns the same nominal value and a standard deviation, with the gradient in
+`Grad`. A `Std_Dev` of `0.0` marks an exact input. A third argument is the correlation matrix of the
+inputs in argument order; when you omit it, the inputs are independent. Each output carries a note.
+`U.Image (U.Note_Of (Measured.Item))` shows `near_limit: e` when an interval of two standard
+deviations leaves the valid range of an input, and `unavailable: <reason>` when an output has no
+correct standard deviation. Reading `Value` or `Std_Dev` of an unavailable output raises
+`U.Unavailable_Error`. A negative, infinite or NaN `Std_Dev` gives `Invalid_Input` named `std_dev`;
+an invalid nominal value gives the same error as the plain call. Plain calls do not change: their
+signatures, results and errors stay as they were.
+
+### Image
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Image (O : Output) return String`. **Inputs:** `o`: a measured output or note. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `String`. Text such as `near_limit: e`. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `Text : constant String := U.Image (U.Note_Of (R.Item));`
+
+### Value
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Value (O : Output) return Real`. **Inputs:** `o`: a measured output. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The nominal value. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `V : constant Long_Float := U.Value (R.Item);`
+
+### Std_Dev
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Std_Dev (O : Output) return Real`. **Inputs:** `o`: a measured output. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The standard deviation. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `S : constant Long_Float := U.Std_Dev (R.Item);`
+
+### Note_Of
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Note_Of (O : Output) return Note`. **Inputs:** `o`: a measured output. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Note`. The kind and the input name or reason. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `N : constant U.Note := U.Note_Of (R.Item);`
+
+### Is_Available
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Is_Available (O : Output) return Boolean`. **Inputs:** `o`: a measured output. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Boolean`. False for an unavailable output. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `Ok : constant Boolean := U.Is_Available (R.Item);`
+
+### Identity
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Identity return Correlation`. **Inputs:** No parameters. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Correlation`. The identity matrix, used when a call omits the correlation. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `C : U.Correlation := U.Identity;`
+
+### Variance_Std_Dev
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Variance_Std_Dev (S : Input_Set; G : Gradient) return Real`. **Inputs:** `s`: the inputs with deviations and correlation; `g`: a gradient. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Real`. The square root of the double sum of gradient, deviation and correlation products. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `D : constant Long_Float := U.Variance_Std_Dev (S, G);`
+
+### Check
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Check (S : Input_Set) return Propagated`. **Inputs:** `s`: the inputs, deviations, ranges and correlation. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Propagated`. An error or a result that holds the range note. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `C : constant U.Propagated := U.Check (S);`
+
+### Make
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Make (Plain : Real; G : Gradient; S : Input_Set; Warn : Note) return Propagated`. **Inputs:** `plain`: the nominal output; `g`: its gradient; `s`: the inputs; `warn`: a note. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Propagated`. The output with its deviation. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `R : constant U.Propagated := U.Make (V, G, S, (others => <>));`
+
+### Make_With_Seams
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Make_With_Seams (Plain : Real; Seams : Seam_Array; Grad_Of : not null Gradient_Function; S : Input_Set; Warn : Note) return Propagated`. **Inputs:** `seams`: nearby branch seams; `grad_of`: the gradient for a choice of sides. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Propagated`. A corner gives near_limit and a larger deviation; a jump gives an unavailable output. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `R : constant U.Propagated := U.Make_With_Seams (V, Seams, F'Access, S, (others => <>));`
+
+### Unavailable_Output
+
+**In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
+**Call:** `U.Unavailable_Output (Reason : String) return Output`. **Inputs:** `reason`: a short text. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Output`. An output with NaN value and the unavailable note. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `O : constant U.Output := U.Unavailable_Output ("jump");`
+
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
