@@ -34,11 +34,8 @@ func p1(f func([]float64, []float64, [][]float64) (P, error)) func(v, s []float6
 	return func(v, s []float64) (U, error) { r, err := f(v, s, nil); return r.Output, err }
 }
 
-func main() {
-	j2v := []float64{1.3, 0.1, 0.5, 1.0, 0.001, 0.7}
-	j2s := []float64{1e-6, 0, 0, 0, 0, 0}
-	j2p := []string{"a", "e", "i", "mu", "j2", "rEq"}
-	specs := []spec{
+func seamSpecs() []spec {
+	return []spec{
 		{
 			name: "StumpffC2", params: []string{"psi"}, vals: []float64{0.5}, std: []float64{0.01},
 			prop: p1(orbit.StumpffC2Propagate[float64]), u: func(m []M) (U, error) { return orbit.StumpffC2U(m[0]) },
@@ -81,6 +78,14 @@ func main() {
 			},
 			u: func(m []M) (U, error) { r, err := orbit.PhasingU(m[0], m[1], 2, m[2]); return r.Dv1, err },
 		},
+	}
+}
+
+func j2Specs() []spec {
+	j2v := []float64{1.3, 0.1, 0.5, 1.0, 0.001, 0.7}
+	j2s := []float64{1e-6, 0, 0, 0, 0, 0}
+	j2p := []string{"a", "e", "i", "mu", "j2", "rEq"}
+	return []spec{
 		{
 			name: "NewJ2Rates", params: j2p, vals: j2v, std: j2s, multi: "RaanDot", retP: "J2RatesPropagated[T]", retU: "J2RatesU[T]",
 			prop: func(v, s []float64) (U, error) {
@@ -138,6 +143,11 @@ func main() {
 			name: "TrueAtTime", params: []string{"p", "e", "nu0", "dt", "mu"}, vals: []float64{1, 0.3, 0.2, 0.5, 1}, std: []float64{0.001, 0, 0, 0, 0},
 			prop: p1(orbit.TrueAtTimePropagate[float64]), u: func(m []M) (U, error) { return orbit.TrueAtTimeU(m[0], m[1], m[2], m[3], m[4]) },
 		},
+	}
+}
+
+func smoothSpecs() []spec {
+	return []spec{
 		{
 			name: "TrueFromEccentric", params: []string{"eccentricAnomaly", "e"}, vals: []float64{0.5, 0.3}, std: []float64{0.01, 0},
 			prop: p1(orbit.TrueFromEccentricPropagate[float64]), u: func(m []M) (U, error) { return orbit.TrueFromEccentricU(m[0], m[1]) },
@@ -191,6 +201,10 @@ func main() {
 			},
 		},
 	}
+}
+
+func main() {
+	specs := append(append(seamSpecs(), j2Specs()...), smoothSpecs()...)
 	raw, err := os.ReadFile("README.md")
 	if err != nil {
 		panic(err)
@@ -202,7 +216,7 @@ func main() {
 	var index, body strings.Builder
 	for _, s := range specs {
 		for _, kind := range []string{"U", "Propagate"} {
-			index.WriteString(fmt.Sprintf("- [%s%s](#%s)\n", s.name, kind, strings.ToLower(s.name+kind)))
+			fmt.Fprintf(&index, "- [%s%s](#%s)\n", s.name, kind, strings.ToLower(s.name+kind))
 			body.WriteString(section(s, kind))
 		}
 	}
@@ -214,7 +228,7 @@ func main() {
 		panic("marker")
 	}
 	doc = doc[:i] + body.String() + doc[i:]
-	if err := os.WriteFile("README.md", []byte(doc), 0o644); err != nil {
+	if err := os.WriteFile("README.md", []byte(doc), 0o600); err != nil {
 		panic(err)
 	}
 }
