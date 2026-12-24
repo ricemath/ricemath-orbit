@@ -17,18 +17,23 @@ use ricemath_orbit::{
 
 /// A measured real input: `rm_measured` or `rm_measured_f32`.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct Mz<T> {
+    /// The nominal value.
     pub value: T,
+    /// The standard deviation.
     pub std_dev: T,
 }
 
 /// A measured output: `rm_measured_out` or `rm_measured_out_f32`.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct Mo<T> {
+    /// The nominal value.
     pub value: T,
+    /// The standard deviation.
     pub std_dev: T,
+    /// The note: 0, or kind + 256 * (input position + 1).
     pub note: i32,
 }
 
