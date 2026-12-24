@@ -85,8 +85,10 @@ await test("the value of a _U result has the bits of the plain result", (): void
 });
 await test("an empty standard deviation counts as 0 and gives std_dev 0", (): void => {
   const cells = udf("true_from_mean_u")(1, 0.5, "" as unknown as number, 0);
-  assert.equal(cells[0]?.[1], 0);
-  assert.equal(cells[0]?.[2], "");
+  const first = cells[0];
+  assert.ok(first);
+  assert.equal(first[1], 0);
+  assert.equal(first[2], "");
 });
 await test("a bad standard deviation names std_dev", (): void => {
   for (const bad of [-1, Infinity, NaN]) {
