@@ -20,10 +20,7 @@ program test_tle_sgp4
 contains
 
   subroutine replay_tle(file)
-    character(len=*), intent(in) :: file
-    character(len=8192) :: line
-    character(len=512) :: f(24)
-    type(orbit_tle) :: t
+    character(len=*), intent(in) :: file; character(len=8192) :: line; character(len=512) :: f(24); type(orbit_tle) :: t
     integer :: unit, st, nparse, nerr, nsum, digit, i
     integer :: sum8
     real(dp) :: want(14), got(14)
@@ -69,12 +66,8 @@ contains
   end subroutine replay_tle
 
   subroutine replay_sgp4(file)
-    character(len=*), intent(in) :: file
-    character(len=8192) :: line
-    character(len=512) :: f(24)
-    type(orbit_tle) :: t
-    type(orbit_sgp4) :: model
-    type(orbit_state) :: s
+    character(len=*), intent(in) :: file; character(len=8192) :: line; character(len=512) :: f(24); type(orbit_tle) :: t
+    type(orbit_sgp4) :: model; type(orbit_state) :: s
     integer :: unit, st, n, i
     real(dp) :: v(16)
     open (newunit=unit, file=file, status='old', action='read', iostat=ios)
@@ -122,8 +115,7 @@ contains
   end subroutine fail
 
   subroutine split(text, parts)
-    character(len=*), intent(in) :: text
-    character(len=*), intent(out) :: parts(:)
+    character(len=*), intent(in) :: text; character(len=*), intent(out) :: parts(:)
     integer :: p, q, n
     parts = ''
     p = 1

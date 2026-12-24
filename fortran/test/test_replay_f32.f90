@@ -79,8 +79,7 @@ program test_replay_f32
 contains
 
   function num(v) result(s)
-    real(dp), intent(in) :: v
-    character(len=32) :: s
+    real(dp), intent(in) :: v; character(len=32) :: s
     write (s, '(es24.16)') v
   end function num
 
@@ -105,8 +104,7 @@ contains
   end subroutine fail
 
   subroutine split(text, parts)
-    character(len=*), intent(in) :: text
-    character(len=*), intent(out) :: parts(:)
+    character(len=*), intent(in) :: text; character(len=*), intent(out) :: parts(:)
     integer :: p, q, n
     parts = ''
     p = 1
@@ -124,9 +122,7 @@ contains
   end subroutine split
 
   function pick_state(s, v) result(r)
-    type(orbit_state_f32), intent(in) :: s
-    character(len=*), intent(in) :: v
-    real(wp) :: r
+    type(orbit_state_f32), intent(in) :: s; character(len=*), intent(in) :: v; real(wp) :: r
     select case (v)
     case ('r_x'); r = s%r(1)
     case ('r_y'); r = s%r(2)
@@ -138,9 +134,7 @@ contains
   end function pick_state
 
   function pick_classical(c, v) result(r)
-    type(orbit_classical_f32), intent(in) :: c
-    character(len=*), intent(in) :: v
-    real(wp) :: r
+    type(orbit_classical_f32), intent(in) :: c; character(len=*), intent(in) :: v; real(wp) :: r
     select case (v)
     case ('p'); r = c%p
     case ('e'); r = c%e
@@ -152,9 +146,7 @@ contains
   end function pick_classical
 
   function pick_equinoctial(c, v) result(r)
-    type(orbit_equinoctial_f32), intent(in) :: c
-    character(len=*), intent(in) :: v
-    real(wp) :: r
+    type(orbit_equinoctial_f32), intent(in) :: c; character(len=*), intent(in) :: v; real(wp) :: r
     select case (v)
     case ('p'); r = c%p
     case ('f'); r = c%f
@@ -166,19 +158,12 @@ contains
   end function pick_equinoctial
 
   subroutine compute(fn, v, a, y, st, found)
-    character(len=*), intent(in) :: fn, v
-    real(wp), intent(in) :: a(8)
-    real(wp), intent(out) :: y
+    character(len=*), intent(in) :: fn, v; real(wp), intent(in) :: a(8); real(wp), intent(out) :: y
     integer, intent(out) :: st
     logical, intent(out) :: found
-    type(orbit_state_f32) :: s, s2
-    type(orbit_classical_f32) :: c
-    type(orbit_equinoctial_f32) :: q
-    type(orbit_j2_rates_result_f32) :: j
-    type(orbit_hohmann_result_f32) :: h
-    type(orbit_bielliptic_result_f32) :: b
-    type(orbit_lambert_result_f32) :: l
-    integer(c_int32_t) :: status
+    type(orbit_state_f32) :: s, s2; type(orbit_classical_f32) :: c; type(orbit_equinoctial_f32) :: q
+    type(orbit_j2_rates_result_f32) :: j; type(orbit_hohmann_result_f32) :: h; type(orbit_bielliptic_result_f32) :: b
+    type(orbit_lambert_result_f32) :: l; integer(c_int32_t) :: status
     integer :: dir
     found = .true.
     y = 0
