@@ -90,6 +90,9 @@ func TestSmoothReferenceReplay(t *testing.T) {
 		t.Fatal("go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv")
 	}
 	runners, rows := smoothRunners(), 0
+	for k, r := range seamRunners() {
+		runners[k] = r
+	}
 	for _, line := range strings.Split(string(raw), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
