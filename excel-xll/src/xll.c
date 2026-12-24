@@ -165,8 +165,10 @@ static XLOPER12 *adapt_T1(int32_t (*function)(const char *, uint64_t, const char
 }
 #define DEFINE_T1(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1) { return adapt_T1(rm_orbit_##name, a0, a1); }
 #define TYPE_T1 "QQQ$"
+#include "udf_u_run.h"
 #define UDF(name, id, shape, help, args, ...) DEFINE_##shape(name)
 #include "udf_list.h"
+#include "udf_list_u.h"
 #undef UDF
 static XLOPER12 string_operand(const char *text, XCHAR buffer[256]) {
     const size_t length = strlen(text);
@@ -199,6 +201,7 @@ int __stdcall xlAutoOpen(void) {
 #define UDF(name, id, shape, help, args, ...) \
     success &= register_udf(&module, "xll_" #name, "ORBIT." #id, TYPE_##shape, help, args, (const char *const[]){__VA_ARGS__}, sizeof((const char *const[]){__VA_ARGS__}) / sizeof(const char *));
 #include "udf_list.h"
+#include "udf_list_u.h"
 #undef UDF
     XLOPER12 *release[] = {&module};
     if (excel(xlFree, 1, release, NULL) != xlretSuccess) { success = 0; }
