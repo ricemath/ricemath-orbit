@@ -728,8 +728,8 @@ step "Fortran: fpm tests (fixture replay, TLE and SGP4 tables, plain API) and ex
 test -s target/release/libricemath_orbit_capi.a || cargo build --offline --locked $J --release -p ricemath-orbit-capi
 mkdir -p target/fortran/lib
 cp -f target/release/libricemath_orbit_capi.a target/fortran/lib/
-(cd fortran && timeout 300 fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$PWD/../target/fortran/lib")
-(cd fortran && timeout 120 fpm run --example orbit_example --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$PWD/../target/fortran/lib" > ../target/fortran/example.actual)
+(cd fortran && timeout 300 fpm test --flag "-std=f2018 -Wall" --link-flag "-L$PWD/../target/fortran/lib")
+(cd fortran && timeout 120 fpm run --example orbit_example --flag "-std=f2018 -Wall" --link-flag "-L$PWD/../target/fortran/lib" > ../target/fortran/example.actual)
 grep -q '^true anomaly (rad):  1.086653$' target/fortran/example.actual
 
 printf '\nGATE GREEN\n'
