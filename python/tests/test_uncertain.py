@@ -81,6 +81,19 @@ class Lin:
         return self.terms.get(variable, 0.0) / (variable.terms[variable] or 1.0)
 
 
+class Fixed(Lin):
+    """A number whose deviation is given, however odd."""
+
+    def __init__(self, nominal: float, sd: float) -> None:
+        super().__init__(nominal, {})
+        self.terms, self.fixed = {self: 1.0}, sd
+
+    @property
+    def std_dev(self) -> float:  # type: ignore[override]
+        """The given deviation."""
+        return self.fixed
+
+
 def table() -> list[tuple[str, int, list[float], float, float]]:
     rows = []
     for line in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines():
@@ -97,7 +110,7 @@ SINGLE = [r for r in table() if ":" not in r[0] and hasattr(orbit, r[0])]
 @pytest.mark.parametrize(("name", "slot", "inputs", "value", "derivative"), SINGLE)
 def test_measured_argument_matches_reference(name, slot, inputs, value, derivative):
     """Scenario Python measured arguments."""
-    var = Lin.var(inputs[slot], 1e-3)
+    var = Lin.var(inputs[slot], abs(inputs[slot]) * 1e-4 or 1e-6)
     args = [var if i == slot else x for i, x in enumerate(inputs)]
     plain = getattr(orbit, name)(*inputs)
     with warnings.catch_warnings():
@@ -122,9 +135,9 @@ def test_plain_path_unchanged():
     assert type(orbit.hohmann(6778.0, 42164.0, 398600.4418)) is orbit.Hohmann
     with pytest.raises(orbit.InvalidInputError):
         orbit.true_from_eccentric(0.5, -1.0)
-    with pytest.raises(TypeError):
-        orbit.true_from_eccentric("x", 0.3)
     with pytest.raises((TypeError, c.ArgumentError)):
+        orbit.true_from_eccentric("x", 0.3)
+    with pytest.raises(TypeError):
         orbit.true_from_eccentric(0.5)
 
 
@@ -163,23 +176,41 @@ def test_warnings_and_errors():
         out = orbit.true_from_eccentric(0.5, Lin.var(0.999999, 1e-3))
     assert math.isfinite(out.nominal)
     with pytest.raises(orbit.InvalidInputError, match="std_dev"):
-        orbit.true_from_eccentric(0.5, Lin.var(0.3, -1.0))
+        orbit.true_from_eccentric(0.5, Fixed(0.3, -1.0))
     for bad in (math.inf, math.nan):
         with pytest.raises(orbit.InvalidInputError, match="std_dev"):
-            orbit.true_from_eccentric(0.5, Lin.var(0.3, bad))
+            orbit.true_from_eccentric(0.5, Fixed(0.3, bad))
     with pytest.raises(orbit.InvalidInputError):
-        orbit.true_from_eccentric(0.5, Lin.var(2.0, 1e-3))
+        orbit.true_from_eccentric(0.5, Fixed(2.0, 1e-3))
     with pytest.raises(orbit.InvalidInputError, match="e"):
-        orbit.true_from_eccentric(0.5, Lin.var(math.nan, 1e-3))
+        orbit.true_from_eccentric(0.5, Fixed(math.nan, 1e-3))
 
 
-def test_unavailable_fields():
+def test_unavailable_fields(monkeypatch):
     """Scenario Python unavailable fields."""
+    inputs = [1.3, 0.1, 0.5, 1.0, 0.001, 0.7]
     with pytest.raises(orbit.NoValueError):
-        orbit.hyperbolic_from_true(Lin.var(1.0, 1e-3), 1.6)
-    out = _uncertain.MeasuredTuple([1.0, None], {"b": "jump"})
-    assert out.unavailable == {"b": "jump"}
-    assert "jump" in repr(out)
+        orbit.apsidal_period(*inputs[:4], Lin.var(0.001, 1e-3), 0.7)
+
+    def lose(*, second):
+        def native(name, single):
+            def call(value, sd, corr, out_value, out_sd, out_note, out_grad, detail):
+                for k in range(3):
+                    out_value[k], out_note[k] = float(k + 1), 0
+                    out_note[k] = 2 if k == 1 and second else 0
+                return 0
+
+            return call
+
+        return native
+
+    monkeypatch.setattr(_uncertain, "native_propagate", lose(second=True))
+    out = orbit.hohmann(Lin.var(1.0, 0.1), 2.0, 1.0)
+    assert out.dv2 is None
+    assert out.dv1.nominal == 1.0
+    assert set(out.unavailable) == {"dv2"}
+    assert out.unavailable["dv2"]
+    assert "dv2" in repr(out)
 
 
 def test_batch_rejection():
@@ -195,6 +226,5 @@ def test_package_does_not_import_the_caller_library():
     source = "".join(p.read_text() for p in (ROOT / "python/pyrmathorbit").glob("*.py*"))
     assert "pyrmathuncertain" not in source
     stub = (ROOT / "python/pyrmathorbit/__init__.pyi").read_text()
-    assert stub.index("def true_from_eccentric(eccentric_anomaly: float, e: float) -> float") < stub.index(
-        "Measured"
-    )
+    plain = "def true_from_eccentric(eccentric_anomaly: float, e: float) -> float: ..."
+    assert stub.index(plain) < stub.index("eccentric_anomaly: Measured | float")
