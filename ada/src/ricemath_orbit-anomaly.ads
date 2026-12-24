@@ -1,9 +1,14 @@
 --  Anomaly conversions of an ellipse (0 <= e < 1) and a hyperbola (e > 1),
 --  the port of src/anomaly.rs. An error is a value, not an exception.
 --  SPARK_Mode is Off: float arithmetic and math functions are not proved.
+with Ricemath_Orbit.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Orbit.Anomaly with SPARK_Mode => Off is
+
+   package U is new Ricemath_Orbit.Uncertain (Real);
+   subtype Measured is U.Measured;
 
    type Result (Ok : Boolean := True) is record
       case Ok is
@@ -42,6 +47,32 @@ package Ricemath_Orbit.Anomaly with SPARK_Mode => Off is
    --  M = e sinh H - H; for |H| <= 1: M = (e - 1) H + e (sinh H - H) (series).
    --  Radians, e > 1. Errors: Invalid_Input "hyperbolic_anomaly", "e";
    --  No_Value when the result is not finite.
+
+
+   --  Measured overloads: the same names, inputs in plain argument order.
+   --  Corr is the correlation of the inputs in that order (omitted: identity).
+   --  Errors of the plain call are returned unchanged; a bad std_dev is an
+   --  Invalid_Input error named "std_dev". The outputs carry the note
+   --  near_limit when an input interval of 2 std_dev leaves its range.
+
+   function True_From_Eccentric
+     (Eccentric_Anomaly, E : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Eccentric_From_True
+     (True_Anomaly, E : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Mean_From_Eccentric
+     (Eccentric_Anomaly, E : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function True_From_Hyperbolic
+     (Hyperbolic_Anomaly, E : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Hyperbolic_From_True
+     (True_Anomaly, E : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Mean_From_Hyperbolic
+     (Hyperbolic_Anomaly, E : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
 
    function Odd_Tail (X, Sign : Real) return Real;
    --  The series sum k = 1 .. 10 of Sign^(k+1) ... X^(2k+1) / (2k+1)!,
