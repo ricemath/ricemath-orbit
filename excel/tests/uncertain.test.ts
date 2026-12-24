@@ -6,7 +6,9 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import * as uncertain from "../src/uncertain.ts";
 
-const wasm = process.env.RICEMATH_ORBIT_WASM;
+const wasm =
+  process.env.RICEMATH_ORBIT_WASM ??
+  new URL("../../target/wasm/ricemath_orbit_wasm.wasm", import.meta.url).pathname;
 assert.ok(wasm);
 setEngine(await load(readFileSync(wasm)));
 
