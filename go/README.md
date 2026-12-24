@@ -2819,8 +2819,7 @@ All compared results meet their own bounds. This is a bound for the tested input
 
 ### StumpffC2U
 **In plain words:** Gives the result of `StumpffC2` with its standard deviation, for measured inputs.
-**Call:** `func StumpffC2U[T Float](psi Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func StumpffC2U[T Float](psi Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `psi` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -2833,8 +2832,7 @@ r, _ := orbit.StumpffC2U(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}); fmt
 ```
 ### StumpffC2Propagate
 **In plain words:** Gives the result of `StumpffC2`, its standard deviation and its gradient.
-**Call:** `func StumpffC2Propagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func StumpffC2Propagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 1 values, 1 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -2847,8 +2845,7 @@ r, _ := orbit.StumpffC2Propagate([]float64{0.5}, []float64{0.01}, nil); fmt.Prin
 ```
 ### StumpffC3U
 **In plain words:** Gives the result of `StumpffC3` with its standard deviation, for measured inputs.
-**Call:** `func StumpffC3U[T Float](psi Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func StumpffC3U[T Float](psi Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `psi` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -2861,8 +2858,7 @@ r, _ := orbit.StumpffC3U(orbit.Measured[float64]{Value: 2.5, StdDev: 0.01}); fmt
 ```
 ### StumpffC3Propagate
 **In plain words:** Gives the result of `StumpffC3`, its standard deviation and its gradient.
-**Call:** `func StumpffC3Propagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func StumpffC3Propagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 1 values, 1 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -2875,8 +2871,7 @@ r, _ := orbit.StumpffC3Propagate([]float64{2.5}, []float64{0.01}, nil); fmt.Prin
 ```
 ### MeanFromEccentricU
 **In plain words:** Gives the result of `MeanFromEccentric` with its standard deviation, for measured inputs.
-**Call:** `func MeanFromEccentricU[T Float](eccentricAnomaly, e Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func MeanFromEccentricU[T Float](eccentricAnomaly, e Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `eccentricAnomaly`, `e` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -2889,8 +2884,7 @@ r, _ := orbit.MeanFromEccentricU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.0
 ```
 ### MeanFromEccentricPropagate
 **In plain words:** Gives the result of `MeanFromEccentric`, its standard deviation and its gradient.
-**Call:** `func MeanFromEccentricPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func MeanFromEccentricPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -2903,8 +2897,7 @@ r, _ := orbit.MeanFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}
 ```
 ### MeanFromHyperbolicU
 **In plain words:** Gives the result of `MeanFromHyperbolic` with its standard deviation, for measured inputs.
-**Call:** `func MeanFromHyperbolicU[T Float](hyperbolicAnomaly, e Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func MeanFromHyperbolicU[T Float](hyperbolicAnomaly, e Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `hyperbolicAnomaly`, `e` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -2917,8 +2910,7 @@ r, _ := orbit.MeanFromHyperbolicU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.
 ```
 ### MeanFromHyperbolicPropagate
 **In plain words:** Gives the result of `MeanFromHyperbolic`, its standard deviation and its gradient.
-**Call:** `func MeanFromHyperbolicPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func MeanFromHyperbolicPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -2931,8 +2923,7 @@ r, _ := orbit.MeanFromHyperbolicPropagate([]float64{0.5, 1.6}, []float64{0.01, 0
 ```
 ### HyperbolicFromTrueU
 **In plain words:** Gives the result of `HyperbolicFromTrue` with its standard deviation, for measured inputs.
-**Call:** `func HyperbolicFromTrueU[T Float](trueAnomaly, e Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func HyperbolicFromTrueU[T Float](trueAnomaly, e Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `trueAnomaly`, `e` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -2945,8 +2936,7 @@ r, _ := orbit.HyperbolicFromTrueU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.
 ```
 ### HyperbolicFromTruePropagate
 **In plain words:** Gives the result of `HyperbolicFromTrue`, its standard deviation and its gradient.
-**Call:** `func HyperbolicFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func HyperbolicFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -2959,8 +2949,7 @@ r, _ := orbit.HyperbolicFromTruePropagate([]float64{0.5, 1.6}, []float64{0.01, 0
 ```
 ### CombinedPlaneChangeU
 **In plain words:** Gives the result of `CombinedPlaneChange` with its standard deviation, for measured inputs.
-**Call:** `func CombinedPlaneChangeU[T Float](v1, v2, angle Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func CombinedPlaneChangeU[T Float](v1, v2, angle Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `v1`, `v2`, `angle` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -2973,8 +2962,7 @@ r, _ := orbit.CombinedPlaneChangeU(orbit.Measured[float64]{Value: 7, StdDev: 0.0
 ```
 ### CombinedPlaneChangePropagate
 **In plain words:** Gives the result of `CombinedPlaneChange`, its standard deviation and its gradient.
-**Call:** `func CombinedPlaneChangePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func CombinedPlaneChangePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -2987,8 +2975,7 @@ r, _ := orbit.CombinedPlaneChangePropagate([]float64{7, 5, 0.5}, []float64{0.01,
 ```
 ### BiellipticU
 **In plain words:** Gives the result of `Bielliptic` with its standard deviation, for measured inputs.
-**Call:** `func BiellipticU[T Float](r1, rb, r2, mu Measured[T]) (BiEllipticU[T], error)`
-**Inputs:**
+**Call:** `func BiellipticU[T Float](r1, rb, r2, mu Measured[T]) (BiEllipticU[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `r1`, `rb`, `r2`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3001,8 +2988,7 @@ r, _ := orbit.BiellipticU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit
 ```
 ### BiellipticPropagate
 **In plain words:** Gives the result of `Bielliptic`, its standard deviation and its gradient.
-**Call:** `func BiellipticPropagate[T Float](values, stdDev []T, correlation [][]T) (BiEllipticPropagated[T], error)`
-**Inputs:**
+**Call:** `func BiellipticPropagate[T Float](values, stdDev []T, correlation [][]T) (BiEllipticPropagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 4 values, 4 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3015,8 +3001,7 @@ r, _ := orbit.BiellipticPropagate([]float64{1, 5, 3, 1}, []float64{0.01, 0, 0, 0
 ```
 ### PhasingU
 **In plain words:** Gives the result of `Phasing` with its standard deviation, for measured inputs.
-**Call:** `func PhasingU[T Float](r, phase Measured[T], revs uint32, mu Measured[T]) (HohmannU[T], error)`
-**Inputs:**
+**Call:** `func PhasingU[T Float](r, phase Measured[T], revs uint32, mu Measured[T]) (HohmannU[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `r`, `phase`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3029,8 +3014,7 @@ r, _ := orbit.PhasingU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Me
 ```
 ### PhasingPropagate
 **In plain words:** Gives the result of `Phasing`, its standard deviation and its gradient.
-**Call:** `func PhasingPropagate[T Float](values []T, revs uint32, stdDev []T, correlation [][]T) (HohmannPropagated[T], error)`
-**Inputs:**
+**Call:** `func PhasingPropagate[T Float](values []T, revs uint32, stdDev []T, correlation [][]T) (HohmannPropagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3043,8 +3027,7 @@ r, _ := orbit.PhasingPropagate([]float64{1, 0.5, 1}, 2, []float64{0.01, 0, 0}, n
 ```
 ### NewJ2RatesU
 **In plain words:** Gives the result of `NewJ2Rates` with its standard deviation, for measured inputs.
-**Call:** `func NewJ2RatesU[T Float](a, e, i, mu, j2, rEq Measured[T]) (J2RatesU[T], error)`
-**Inputs:**
+**Call:** `func NewJ2RatesU[T Float](a, e, i, mu, j2, rEq Measured[T]) (J2RatesU[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a`, `e`, `i`, `mu`, `j2`, `rEq` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3057,8 +3040,7 @@ r, _ := orbit.NewJ2RatesU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, or
 ```
 ### NewJ2RatesPropagate
 **In plain words:** Gives the result of `NewJ2Rates`, its standard deviation and its gradient.
-**Call:** `func NewJ2RatesPropagate[T Float](values, stdDev []T, correlation [][]T) (J2RatesPropagated[T], error)`
-**Inputs:**
+**Call:** `func NewJ2RatesPropagate[T Float](values, stdDev []T, correlation [][]T) (J2RatesPropagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 6 values, 6 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3071,8 +3053,7 @@ r, _ := orbit.NewJ2RatesPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []flo
 ```
 ### NodalPeriodU
 **In plain words:** Gives the result of `NodalPeriod` with its standard deviation, for measured inputs.
-**Call:** `func NodalPeriodU[T Float](a, e, i, mu, j2, rEq Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func NodalPeriodU[T Float](a, e, i, mu, j2, rEq Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a`, `e`, `i`, `mu`, `j2`, `rEq` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3085,8 +3066,7 @@ r, _ := orbit.NodalPeriodU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06}, o
 ```
 ### NodalPeriodPropagate
 **In plain words:** Gives the result of `NodalPeriod`, its standard deviation and its gradient.
-**Call:** `func NodalPeriodPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func NodalPeriodPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 6 values, 6 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3099,8 +3079,7 @@ r, _ := orbit.NodalPeriodPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []fl
 ```
 ### ApsidalPeriodU
 **In plain words:** Gives the result of `ApsidalPeriod` with its standard deviation, for measured inputs.
-**Call:** `func ApsidalPeriodU[T Float](a, e, i, mu, j2, rEq Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func ApsidalPeriodU[T Float](a, e, i, mu, j2, rEq Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a`, `e`, `i`, `mu`, `j2`, `rEq` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3113,8 +3092,7 @@ r, _ := orbit.ApsidalPeriodU(orbit.Measured[float64]{Value: 1.3, StdDev: 1e-06},
 ```
 ### ApsidalPeriodPropagate
 **In plain words:** Gives the result of `ApsidalPeriod`, its standard deviation and its gradient.
-**Call:** `func ApsidalPeriodPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func ApsidalPeriodPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 6 values, 6 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3127,8 +3105,7 @@ r, _ := orbit.ApsidalPeriodPropagate([]float64{1.3, 0.1, 0.5, 1, 0.001, 0.7}, []
 ```
 ### SunSynchronousInclinationU
 **In plain words:** Gives the result of `SunSynchronousInclination` with its standard deviation, for measured inputs.
-**Call:** `func SunSynchronousInclinationU[T Float](a, e, raanDot, mu, j2, rEq Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func SunSynchronousInclinationU[T Float](a, e, raanDot, mu, j2, rEq Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a`, `e`, `raanDot`, `mu`, `j2`, `rEq` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3141,8 +3118,7 @@ r, _ := orbit.SunSynchronousInclinationU(orbit.Measured[float64]{Value: 1.3, Std
 ```
 ### SunSynchronousInclinationPropagate
 **In plain words:** Gives the result of `SunSynchronousInclination`, its standard deviation and its gradient.
-**Call:** `func SunSynchronousInclinationPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func SunSynchronousInclinationPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 6 values, 6 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3155,8 +3131,7 @@ r, _ := orbit.SunSynchronousInclinationPropagate([]float64{1.3, 0.1, -0.0001, 1,
 ```
 ### SunSynchronousSemiMajorAxisU
 **In plain words:** Gives the result of `SunSynchronousSemiMajorAxis` with its standard deviation, for measured inputs.
-**Call:** `func SunSynchronousSemiMajorAxisU[T Float](e, i, raanDot, mu, j2, rEq Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func SunSynchronousSemiMajorAxisU[T Float](e, i, raanDot, mu, j2, rEq Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `e`, `i`, `raanDot`, `mu`, `j2`, `rEq` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3169,8 +3144,7 @@ r, _ := orbit.SunSynchronousSemiMajorAxisU(orbit.Measured[float64]{Value: 0.1, S
 ```
 ### SunSynchronousSemiMajorAxisPropagate
 **In plain words:** Gives the result of `SunSynchronousSemiMajorAxis`, its standard deviation and its gradient.
-**Call:** `func SunSynchronousSemiMajorAxisPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func SunSynchronousSemiMajorAxisPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 6 values, 6 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3183,8 +3157,7 @@ r, _ := orbit.SunSynchronousSemiMajorAxisPropagate([]float64{0.1, 2, 0.001, 1, 0
 ```
 ### EccentricFromMeanU
 **In plain words:** Gives the result of `EccentricFromMean` with its standard deviation, for measured inputs.
-**Call:** `func EccentricFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func EccentricFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `meanAnomaly`, `e` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3197,8 +3170,7 @@ r, _ := orbit.EccentricFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.0
 ```
 ### EccentricFromMeanPropagate
 **In plain words:** Gives the result of `EccentricFromMean`, its standard deviation and its gradient.
-**Call:** `func EccentricFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func EccentricFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3211,8 +3183,7 @@ r, _ := orbit.EccentricFromMeanPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}
 ```
 ### HyperbolicFromMeanU
 **In plain words:** Gives the result of `HyperbolicFromMean` with its standard deviation, for measured inputs.
-**Call:** `func HyperbolicFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func HyperbolicFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `meanAnomaly`, `e` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3225,8 +3196,7 @@ r, _ := orbit.HyperbolicFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.
 ```
 ### HyperbolicFromMeanPropagate
 **In plain words:** Gives the result of `HyperbolicFromMean`, its standard deviation and its gradient.
-**Call:** `func HyperbolicFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func HyperbolicFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3239,8 +3209,7 @@ r, _ := orbit.HyperbolicFromMeanPropagate([]float64{0.5, 1.6}, []float64{0.01, 0
 ```
 ### ParabolicMeanFromTrueU
 **In plain words:** Gives the result of `ParabolicMeanFromTrue` with its standard deviation, for measured inputs.
-**Call:** `func ParabolicMeanFromTrueU[T Float](trueAnomaly Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func ParabolicMeanFromTrueU[T Float](trueAnomaly Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `trueAnomaly` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3253,8 +3222,7 @@ r, _ := orbit.ParabolicMeanFromTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0
 ```
 ### ParabolicMeanFromTruePropagate
 **In plain words:** Gives the result of `ParabolicMeanFromTrue`, its standard deviation and its gradient.
-**Call:** `func ParabolicMeanFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func ParabolicMeanFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 1 values, 1 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3267,8 +3235,7 @@ r, _ := orbit.ParabolicMeanFromTruePropagate([]float64{1}, []float64{0.01}, nil)
 ```
 ### TrueFromMeanU
 **In plain words:** Gives the result of `TrueFromMean` with its standard deviation, for measured inputs.
-**Call:** `func TrueFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func TrueFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `meanAnomaly`, `e` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3281,8 +3248,7 @@ r, _ := orbit.TrueFromMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.01}, o
 ```
 ### TrueFromMeanPropagate
 **In plain words:** Gives the result of `TrueFromMean`, its standard deviation and its gradient.
-**Call:** `func TrueFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func TrueFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3295,8 +3261,7 @@ r, _ := orbit.TrueFromMeanPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}, nil
 ```
 ### TimeOfFlightU
 **In plain words:** Gives the result of `TimeOfFlight` with its standard deviation, for measured inputs.
-**Call:** `func TimeOfFlightU[T Float](p, e, nu1, nu2, mu Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func TimeOfFlightU[T Float](p, e, nu1, nu2, mu Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `p`, `e`, `nu1`, `nu2`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3309,8 +3274,7 @@ r, _ := orbit.TimeOfFlightU(orbit.Measured[float64]{Value: 1, StdDev: 0.001}, or
 ```
 ### TimeOfFlightPropagate
 **In plain words:** Gives the result of `TimeOfFlight`, its standard deviation and its gradient.
-**Call:** `func TimeOfFlightPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func TimeOfFlightPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 5 values, 5 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3323,8 +3287,7 @@ r, _ := orbit.TimeOfFlightPropagate([]float64{1, 0.3, 0.2, 1, 1}, []float64{0.00
 ```
 ### TrueAtTimeU
 **In plain words:** Gives the result of `TrueAtTime` with its standard deviation, for measured inputs.
-**Call:** `func TrueAtTimeU[T Float](p, e, nu0, dt, mu Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func TrueAtTimeU[T Float](p, e, nu0, dt, mu Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `p`, `e`, `nu0`, `dt`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3337,8 +3300,7 @@ r, _ := orbit.TrueAtTimeU(orbit.Measured[float64]{Value: 1, StdDev: 0.001}, orbi
 ```
 ### TrueAtTimePropagate
 **In plain words:** Gives the result of `TrueAtTime`, its standard deviation and its gradient.
-**Call:** `func TrueAtTimePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func TrueAtTimePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 5 values, 5 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3351,8 +3313,7 @@ r, _ := orbit.TrueAtTimePropagate([]float64{1, 0.3, 0.2, 0.5, 1}, []float64{0.00
 ```
 ### TrueFromEccentricU
 **In plain words:** Gives the result of `TrueFromEccentric` with its standard deviation, for measured inputs.
-**Call:** `func TrueFromEccentricU[T Float](eccentricAnomaly, e Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func TrueFromEccentricU[T Float](eccentricAnomaly, e Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `eccentricAnomaly`, `e` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3365,8 +3326,7 @@ r, _ := orbit.TrueFromEccentricU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.0
 ```
 ### TrueFromEccentricPropagate
 **In plain words:** Gives the result of `TrueFromEccentric`, its standard deviation and its gradient.
-**Call:** `func TrueFromEccentricPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func TrueFromEccentricPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3379,8 +3339,7 @@ r, _ := orbit.TrueFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.01, 0}
 ```
 ### EccentricFromTrueU
 **In plain words:** Gives the result of `EccentricFromTrue` with its standard deviation, for measured inputs.
-**Call:** `func EccentricFromTrueU[T Float](trueAnomaly, e Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func EccentricFromTrueU[T Float](trueAnomaly, e Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `trueAnomaly`, `e` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3393,8 +3352,7 @@ r, _ := orbit.EccentricFromTrueU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.0
 ```
 ### EccentricFromTruePropagate
 **In plain words:** Gives the result of `EccentricFromTrue`, its standard deviation and its gradient.
-**Call:** `func EccentricFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func EccentricFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3407,8 +3365,7 @@ r, _ := orbit.EccentricFromTruePropagate([]float64{0.5, 0.3}, []float64{0.01, 0}
 ```
 ### TrueFromHyperbolicU
 **In plain words:** Gives the result of `TrueFromHyperbolic` with its standard deviation, for measured inputs.
-**Call:** `func TrueFromHyperbolicU[T Float](hyperbolicAnomaly, e Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func TrueFromHyperbolicU[T Float](hyperbolicAnomaly, e Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `hyperbolicAnomaly`, `e` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3421,8 +3378,7 @@ r, _ := orbit.TrueFromHyperbolicU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.
 ```
 ### TrueFromHyperbolicPropagate
 **In plain words:** Gives the result of `TrueFromHyperbolic`, its standard deviation and its gradient.
-**Call:** `func TrueFromHyperbolicPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func TrueFromHyperbolicPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3435,8 +3391,7 @@ r, _ := orbit.TrueFromHyperbolicPropagate([]float64{0.5, 1.6}, []float64{0.01, 0
 ```
 ### TrueFromParabolicMeanU
 **In plain words:** Gives the result of `TrueFromParabolicMean` with its standard deviation, for measured inputs.
-**Call:** `func TrueFromParabolicMeanU[T Float](meanAnomaly Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func TrueFromParabolicMeanU[T Float](meanAnomaly Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `meanAnomaly` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3449,8 +3404,7 @@ r, _ := orbit.TrueFromParabolicMeanU(orbit.Measured[float64]{Value: 0.5, StdDev:
 ```
 ### TrueFromParabolicMeanPropagate
 **In plain words:** Gives the result of `TrueFromParabolicMean`, its standard deviation and its gradient.
-**Call:** `func TrueFromParabolicMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func TrueFromParabolicMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 1 values, 1 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3463,8 +3417,7 @@ r, _ := orbit.TrueFromParabolicMeanPropagate([]float64{0.5}, []float64{0.01}, ni
 ```
 ### FlightPathAngleU
 **In plain words:** Gives the result of `FlightPathAngle` with its standard deviation, for measured inputs.
-**Call:** `func FlightPathAngleU[T Float](e, nu Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func FlightPathAngleU[T Float](e, nu Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `e`, `nu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3477,8 +3430,7 @@ r, _ := orbit.FlightPathAngleU(orbit.Measured[float64]{Value: 0.3, StdDev: 0.01}
 ```
 ### FlightPathAnglePropagate
 **In plain words:** Gives the result of `FlightPathAngle`, its standard deviation and its gradient.
-**Call:** `func FlightPathAnglePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func FlightPathAnglePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3491,8 +3443,7 @@ r, _ := orbit.FlightPathAnglePropagate([]float64{0.3, 0.5}, []float64{0.01, 0}, 
 ```
 ### RadiusAtTrueU
 **In plain words:** Gives the result of `RadiusAtTrue` with its standard deviation, for measured inputs.
-**Call:** `func RadiusAtTrueU[T Float](p, e, nu Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func RadiusAtTrueU[T Float](p, e, nu Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `p`, `e`, `nu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3505,8 +3456,7 @@ r, _ := orbit.RadiusAtTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orb
 ```
 ### RadiusAtTruePropagate
 **In plain words:** Gives the result of `RadiusAtTrue`, its standard deviation and its gradient.
-**Call:** `func RadiusAtTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func RadiusAtTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3519,8 +3469,7 @@ r, _ := orbit.RadiusAtTruePropagate([]float64{1, 0.3, 0.5}, []float64{0.01, 0, 0
 ```
 ### SpeedAtTrueU
 **In plain words:** Gives the result of `SpeedAtTrue` with its standard deviation, for measured inputs.
-**Call:** `func SpeedAtTrueU[T Float](p, e, nu, mu Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func SpeedAtTrueU[T Float](p, e, nu, mu Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `p`, `e`, `nu`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3533,8 +3482,7 @@ r, _ := orbit.SpeedAtTrueU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbi
 ```
 ### SpeedAtTruePropagate
 **In plain words:** Gives the result of `SpeedAtTrue`, its standard deviation and its gradient.
-**Call:** `func SpeedAtTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func SpeedAtTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 4 values, 4 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3547,8 +3495,7 @@ r, _ := orbit.SpeedAtTruePropagate([]float64{1, 0.3, 0.5, 1}, []float64{0.01, 0,
 ```
 ### PlaneChangeU
 **In plain words:** Gives the result of `PlaneChange` with its standard deviation, for measured inputs.
-**Call:** `func PlaneChangeU[T Float](v, angle Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func PlaneChangeU[T Float](v, angle Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `v`, `angle` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3561,8 +3508,7 @@ r, _ := orbit.PlaneChangeU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbi
 ```
 ### PlaneChangePropagate
 **In plain words:** Gives the result of `PlaneChange`, its standard deviation and its gradient.
-**Call:** `func PlaneChangePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func PlaneChangePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 2 values, 2 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3575,8 +3521,7 @@ r, _ := orbit.PlaneChangePropagate([]float64{1, 0.5}, []float64{0.01, 0}, nil); 
 ```
 ### DepartureDeltaVU
 **In plain words:** Gives the result of `DepartureDeltaV` with its standard deviation, for measured inputs.
-**Call:** `func DepartureDeltaVU[T Float](r, vInf, mu Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func DepartureDeltaVU[T Float](r, vInf, mu Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `r`, `vInf`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3589,8 +3534,7 @@ r, _ := orbit.DepartureDeltaVU(orbit.Measured[float64]{Value: 2, StdDev: 0.01}, 
 ```
 ### DepartureDeltaVPropagate
 **In plain words:** Gives the result of `DepartureDeltaV`, its standard deviation and its gradient.
-**Call:** `func DepartureDeltaVPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func DepartureDeltaVPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3603,8 +3547,7 @@ r, _ := orbit.DepartureDeltaVPropagate([]float64{2, 0.5, 1}, []float64{0.01, 0, 
 ```
 ### RendezvousPhaseAngleU
 **In plain words:** Gives the result of `RendezvousPhaseAngle` with its standard deviation, for measured inputs.
-**Call:** `func RendezvousPhaseAngleU[T Float](r1, r2, mu Measured[T]) (Uncertain[T], error)`
-**Inputs:**
+**Call:** `func RendezvousPhaseAngleU[T Float](r1, r2, mu Measured[T]) (Uncertain[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `r1`, `r2`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3617,8 +3560,7 @@ r, _ := orbit.RendezvousPhaseAngleU(orbit.Measured[float64]{Value: 1, StdDev: 0.
 ```
 ### RendezvousPhaseAnglePropagate
 **In plain words:** Gives the result of `RendezvousPhaseAngle`, its standard deviation and its gradient.
-**Call:** `func RendezvousPhaseAnglePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
-**Inputs:**
+**Call:** `func RendezvousPhaseAnglePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
@@ -3631,8 +3573,7 @@ r, _ := orbit.RendezvousPhaseAnglePropagate([]float64{1, 2, 1}, []float64{0.01, 
 ```
 ### NewHohmannU
 **In plain words:** Gives the result of `NewHohmann` with its standard deviation, for measured inputs.
-**Call:** `func NewHohmannU[T Float](r1, r2, mu Measured[T]) (HohmannU[T], error)`
-**Inputs:**
+**Call:** `func NewHohmannU[T Float](r1, r2, mu Measured[T]) (HohmannU[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `r1`, `r2`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
@@ -3645,8 +3586,7 @@ r, _ := orbit.NewHohmannU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit
 ```
 ### NewHohmannPropagate
 **In plain words:** Gives the result of `NewHohmann`, its standard deviation and its gradient.
-**Call:** `func NewHohmannPropagate[T Float](values, stdDev []T, correlation [][]T) (HohmannPropagated[T], error)`
-**Inputs:**
+**Call:** `func NewHohmannPropagate[T Float](values, stdDev []T, correlation [][]T) (HohmannPropagated[T], error)` **Inputs:**
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
