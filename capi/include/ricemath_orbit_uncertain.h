@@ -300,6 +300,9 @@ int32_t rm_orbit_universal_anomaly_f32_u(rm_measured_f32 r0, rm_measured_f32 rv0
 /* Measured `propagate_j2_secular`. N=10 measured inputs, 6 measured outputs. */
 int32_t rm_orbit_propagate_j2_secular_u(const rm_orbit_classical_u *elements, rm_measured dt, rm_measured mu, rm_measured j2, rm_measured r_eq, rm_orbit_classical_out_u *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_propagate_j2_secular_f32_u(const rm_orbit_classical_u_f32 *elements, rm_measured_f32 dt, rm_measured_f32 mu, rm_measured_f32 j2, rm_measured_f32 r_eq, rm_orbit_classical_out_u_f32 *out, rm_orbit_error_detail *detail);
+/* Measured `phasing`; `revs` is exact. N=3 measured inputs, 3 measured outputs. */
+int32_t rm_orbit_phasing_u(rm_measured r, rm_measured phase, uint32_t revs, rm_measured mu, rm_orbit_hohmann_result_u *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_phasing_f32_u(rm_measured_f32 r, rm_measured_f32 phase, uint32_t revs, rm_measured_f32 mu, rm_orbit_hohmann_result_u_f32 *out, rm_orbit_error_detail *detail);
 /* END measured exports */
 #ifdef __cplusplus
 }
