@@ -4,6 +4,8 @@ with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Orbit.Anomaly;
 with Ricemath_Orbit.Float_Ops;
+with Ricemath_Orbit.Measured_Anomaly;
+with Ricemath_Orbit.Uncertain;
 
 package body Ricemath_Orbit_Uncertain_Tests is
 
@@ -11,7 +13,9 @@ package body Ricemath_Orbit_Uncertain_Tests is
 
    package A64 is new Ricemath_Orbit.Anomaly (Long_Float);
    package A32 is new Ricemath_Orbit.Anomaly (Float);
-   package U64 renames A64.U;
+   package U64 is new Ricemath_Orbit.Uncertain (Long_Float);
+   package M64 is new Ricemath_Orbit.Measured_Anomaly (Long_Float, A64, U64);
+   subtype Measured is U64.Measured;
    package Ops is new Ricemath_Orbit.Float_Ops (Long_Float);
    use type U64.Note_Kind;
 
@@ -43,21 +47,21 @@ package body Ricemath_Orbit_Uncertain_Tests is
      (Name : String; A, E : Long_Float; Std_A, Std_E : Long_Float)
       return U64.Propagated
    is
-      X  : constant A64.Measured := (A, Std_A);
-      Ec : constant A64.Measured := (E, Std_E);
+      X  : constant Measured := (A, Std_A);
+      Ec : constant Measured := (E, Std_E);
    begin
       if Name = "true_from_eccentric" then
-         return A64.True_From_Eccentric (X, Ec);
+         return M64.True_From_Eccentric (X, Ec);
       elsif Name = "eccentric_from_true" then
-         return A64.Eccentric_From_True (X, Ec);
+         return M64.Eccentric_From_True (X, Ec);
       elsif Name = "mean_from_eccentric" then
-         return A64.Mean_From_Eccentric (X, Ec);
+         return M64.Mean_From_Eccentric (X, Ec);
       elsif Name = "true_from_hyperbolic" then
-         return A64.True_From_Hyperbolic (X, Ec);
+         return M64.True_From_Hyperbolic (X, Ec);
       elsif Name = "hyperbolic_from_true" then
-         return A64.Hyperbolic_From_True (X, Ec);
+         return M64.Hyperbolic_From_True (X, Ec);
       end if;
-      return A64.Mean_From_Hyperbolic (X, Ec);
+      return M64.Mean_From_Hyperbolic (X, Ec);
    end Call;
 
    function Is_Anomaly (Name : String) return Boolean is
@@ -119,7 +123,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
       pragma Unreferenced (T);
       P   : constant A64.Result := A64.True_From_Eccentric (0.5, 0.3);
       M   : constant U64.Propagated :=
-        A64.True_From_Eccentric ((0.5, 0.01), (0.3, 0.0));
+        M64.True_From_Eccentric ((0.5, 0.01), (0.3, 0.0));
       P32 : constant A32.Result := A32.Mean_From_Eccentric (0.5, 0.3);
    begin
       Assert (P.Ok and then P32.Ok and then M.Ok, "ok");
@@ -132,11 +136,11 @@ package body Ricemath_Orbit_Uncertain_Tests is
       pragma Unreferenced (T);
       Corr : U64.Correlation := U64.Identity;
       Ind, Cor, Half, Exact : U64.Propagated;
-      X  : constant A64.Measured := (0.5, 0.01);
-      E  : constant A64.Measured := (0.3, 0.02);
+      X  : constant Measured := (0.5, 0.01);
+      E  : constant Measured := (0.3, 0.02);
       Gx, Ge : Long_Float;
    begin
-      Ind := A64.Mean_From_Eccentric (X, E);
+      Ind := M64.Mean_From_Eccentric (X, E);
       Gx := Ind.Grad (1);
       Ge := Ind.Grad (2);
       Assert (Close (U64.Std_Dev (Ind.Item),
@@ -144,18 +148,18 @@ package body Ricemath_Orbit_Uncertain_Tests is
               "independent");
       Corr (1, 2) := 0.6;
       Corr (2, 1) := 0.6;
-      Cor := A64.Mean_From_Eccentric (X, E, Corr);
+      Cor := M64.Mean_From_Eccentric (X, E, Corr);
       Assert (Close (U64.Std_Dev (Cor.Item),
                      Ops.Sqrt ((Gx * 0.01) ** 2 + (Ge * 0.02) ** 2
                                + 2.0 * 0.6 * Gx * 0.01 * Ge * 0.02)),
               "correlated");
-      Half := A64.Mean_From_Eccentric (X, (0.3, 0.0));
+      Half := M64.Mean_From_Eccentric (X, (0.3, 0.0));
       Assert (Close (U64.Std_Dev (Half.Item), abs (Gx * 0.01)),
               "partly exact");
-      Exact := A64.Mean_From_Eccentric ((0.5, 0.0), (0.3, 0.0));
+      Exact := M64.Mean_From_Eccentric ((0.5, 0.0), (0.3, 0.0));
       Assert (U64.Std_Dev (Exact.Item) = 0.0, "all exact");
       Corr (2, 1) := 0.5;
-      Assert (not A64.Mean_From_Eccentric (X, E, Corr).Ok, "asymmetric");
+      Assert (not M64.Mean_From_Eccentric (X, E, Corr).Ok, "asymmetric");
    end Test_Covariance;
 
    procedure Test_Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -165,17 +169,17 @@ package body Ricemath_Orbit_Uncertain_Tests is
       W   : U64.Propagated;
    begin
       for Bad of [-1.0, Inf, Ops.NaN] loop
-         R := A64.True_From_Eccentric ((0.5, Bad), (0.3, 0.0));
+         R := M64.True_From_Eccentric ((0.5, Bad), (0.3, 0.0));
          Assert (not R.Ok and then R.Err.Kind = Invalid_Input
                  and then Image (R.Err.Name) = "std_dev", "std_dev named");
       end loop;
-      R := A64.True_From_Eccentric ((0.5, 0.0), (1.5, 0.0));
+      R := M64.True_From_Eccentric ((0.5, 0.0), (1.5, 0.0));
       Assert (not R.Ok and then Image (R.Err.Name) = "e", "nominal reason");
-      W := A64.True_From_Eccentric ((0.5, 0.0), (0.99, 0.01));
+      W := M64.True_From_Eccentric ((0.5, 0.0), (0.99, 0.01));
       Assert (W.Ok, "range warning is no error");
       Assert (U64.Image (U64.Note_Of (W.Item)) = "near_limit: e",
               "note image");
-      W := A64.Mean_From_Hyperbolic ((1.0, 0.0), (1.01, 0.01));
+      W := M64.Mean_From_Hyperbolic ((1.0, 0.0), (1.01, 0.01));
       Assert (U64.Image (U64.Note_Of (W.Item)) = "near_limit: e",
               "hyperbola");
    end Test_Errors;
