@@ -1,5 +1,5 @@
 %!test
-%! % Given plain numbers, when a scoped function runs, then the result is a plain value with the same bits.
+%! % Given plain numbers, when a scoped function runs, then the result is plain.
 %! r = ricemath.orbit.hohmann(7000, 42000, 398600);
 %! assert(isstruct(r) && isequal(fieldnames(r), {'dv1'; 'dv2'; 'tof'}));
 %! x = ricemath.orbit.true_from_mean(1, 0.5);
@@ -11,7 +11,7 @@
 %! assert(isa(y, 'single'));
 
 %!test
-%! % Given the reference table, when scoped functions run with measured structs, then value and gradient agree.
+%! % Given the reference table, when measured structs run, then value and gradient agree.
 %! warning('off', 'ricemath:orbit:near_limit');
 %! here = fileparts(which('test_measured'));
 %! path = fullfile(here, '..', '..', 'tests', 'data', 'uncertain_reference.tsv');
@@ -58,7 +58,8 @@
 
 %!test
 %! % Given exact inputs, then deviations are zero; variance follows the gradient.
-%! r = ricemath.orbit.true_from_mean(struct('value', 1, 'std_dev', 0.01), struct('value', 0.5, 'std_dev', 0.02));
+%! a = struct('value', 1, 'std_dev', 0.01); b = struct('value', 0.5, 'std_dev', 0.02);
+%! r = ricemath.orbit.true_from_mean(a, b);
 %! g = r.gradient; u = [0.01, 0.02];
 %! rho = [1, 0.5; 0.5, 1];
 %! variance = 0;
@@ -102,9 +103,10 @@
 %! end
 
 %!test
-%! % Given an input within two deviations of its limit, then the result is full and a warning is issued.
+%! % Given an input near its limit, then the result is full and a warning is issued.
 %! lastwarn('');
-%! r = ricemath.orbit.true_from_eccentric(struct('value', 1, 'std_dev', 0.01), struct('value', 0.99, 'std_dev', 0.02));
+%! a = struct('value', 1, 'std_dev', 0.01); b = struct('value', 0.99, 'std_dev', 0.02);
+%! r = ricemath.orbit.true_from_eccentric(a, b);
 %! [msg, id] = lastwarn();
 %! assert(id, 'ricemath:orbit:near_limit');
 %! assert(~isempty(strfind(msg, 'e')));
