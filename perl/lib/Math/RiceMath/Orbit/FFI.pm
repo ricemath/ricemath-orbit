@@ -190,20 +190,29 @@ sub measured_call {
         = Math::RiceMath::Orbit::Measured::flatten( \@arguments, $names, $input_shapes,
         \@field_lists );
     my ( $outputs, $group ) = measured_output_plan( $layout, $fields );
-    my ( $n, $m ) = ( scalar @{$values}, scalar @{$outputs} );
-    my $pack  = $single ? 'f*' : 'd*';
-    my $size  = $single ? 4    : 8;
-    my $type  = $single ? 'float' : 'double';
-    my @in    = ( pack( $pack, @{$values} ), pack( $pack, @{$devs} ) );
-    my @out   = ( "\0" x ( $size * $m ), "\0" x ( $size * $m ), "\0" x ( 4 * $m ), "\0" x ( $size * $m * $n ) );
+    my ( $n,       $m )     = ( scalar @{$values}, scalar @{$outputs} );
+    my $pack = $single ? 'f*'    : 'd*';
+    my $size = $single ? 4       : 8;
+    my $type = $single ? 'float' : 'double';
+    my @in   = ( pack( $pack, @{$values} ), pack( $pack, @{$devs} ) );
+    my @out  = (
+        "\0" x ( $size * $m ),
+        "\0" x ( $size * $m ),
+        "\0" x ( 4 * $m ),
+        "\0" x ( $size * $m * $n )
+    );
     my @ptrs  = map { ( scalar_to_buffer($_) )[0] } @in, @out;
     my $cname = 'rm_orbit_' . $name . '_propagate' . ( $single ? '_f32' : q{} );
-    my @types = ( 'opaque', 'opaque', 'opaque', defined $revs ? 'uint32' : (), ('opaque') x 4,
-        'record(Math::RiceMath::Orbit::FFI::Detail)*' );
+    my @types = (
+        'opaque', 'opaque', 'opaque',
+        defined $revs ? 'uint32' : (),
+        ('opaque') x 4,
+        'record(Math::RiceMath::Orbit::FFI::Detail)*'
+    );
     my $call   = instance()->function( $cname => \@types => 'sint32' );
     my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
-    my $status = $call->call( @ptrs[ 0, 1 ], undef, defined $revs ? $revs : (),
-        @ptrs[ 2 .. 5 ], $detail );
+    my $status
+        = $call->call( @ptrs[ 0, 1 ], undef, defined $revs ? $revs : (), @ptrs[ 2 .. 5 ], $detail );
     Math::RiceMath::Orbit::Error->throw($detail) if $status;
     my %raw = (
         value    => [ unpack $pack, $out[0] ],
@@ -236,11 +245,12 @@ sub wrapper {
         :           "$type*";
     ( my $plain_name = $cname ) =~ s/\Arm_orbit_|_f32\z//gxms;
     my @arg_names = map { ( split /:/xms, $_ )[0] } @{$args};
-    my $meta = [ $plain_name, \@arg_names, \@input_shapes, $single, $layout, $fields ];
-    my $plain = plain_caller( $cname, \@types, $out_type, $args, $single, $layout, $fields );
+    my $meta      = [ $plain_name, \@arg_names, \@input_shapes, $single, $layout, $fields ];
+    my $plain     = plain_caller( $cname, \@types, $out_type, $args, $single, $layout, $fields );
     return sub {
         return measured_call( $meta, @_ )
-            if @_ == @{$args} && Math::RiceMath::Orbit::Measured::any_measured( \@_, \@input_shapes );
+            if @_ == @{$args}
+            && Math::RiceMath::Orbit::Measured::any_measured( \@_, \@input_shapes );
         return $plain->( \@input_shapes, @_ );
     };
 }
