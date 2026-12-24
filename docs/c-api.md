@@ -60,15 +60,24 @@ The header is [capi/include/ricemath_orbit.h](https://github.com/ricemath/ricema
 
 Prebuilt C archives are on GitHub Releases: https://github.com/ricemath/ricemath-orbit/releases
 
-Each archive is named `ricemath-orbit-capi-<version>-<target>.tar.gz`. On Windows, the archive is `ricemath-orbit-capi-<version>-<target>.zip`.
+Each archive is named `ricemath-orbit-capi-<version>-<target>.tar.gz`. On Windows, the archive is `ricemath-orbit-capi-<version>-<target>.zip`. An archive for a fixed processor level has the level at the end of the name: `ricemath-orbit-capi-<version>-<target>-<level>`.
 
-These targets are supported:
+| Archive | Processor | Use |
+| --- | --- | --- |
+| `ricemath-orbit-capi-<version>-x86_64-unknown-linux-gnu` | any x86-64 | Normal, recommended |
+| `ricemath-orbit-capi-<version>-aarch64-unknown-linux-gnu` | ARM64 | Normal, recommended |
+| `ricemath-orbit-capi-<version>-x86_64-apple-darwin` | any x86-64 | Normal, recommended |
+| `ricemath-orbit-capi-<version>-aarch64-apple-darwin` | ARM64 | Normal, recommended |
+| `ricemath-orbit-capi-<version>-x86_64-pc-windows-msvc` | any x86-64 | Normal, recommended |
+| `ricemath-orbit-capi-<version>-aarch64-pc-windows-msvc` | ARM64 | Normal, recommended |
+| `ricemath-orbit-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | x86-64-v3 | Fixed level |
+| `ricemath-orbit-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | x86-64-v4 | Fixed level |
+| `ricemath-orbit-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | Fixed level |
+| `ricemath-orbit-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | Fixed level |
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+Use the normal archive unless you need a fixed level. Every level build turns off fused multiply-add, so the results have the same bits as the normal archive. The release text says `built and not run` for a level archive that the build machine could not run.
+
+A program that uses a level archive stops on a processor below that level. To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`: it lists `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for the levels that the processor has.
 
 Each archive has `include/ricemath_orbit.h`, the shared and static libraries in `lib/`, and the license files.
 

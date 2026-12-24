@@ -97,3 +97,36 @@ fn docs_list_prebuilt_archives() -> std::io::Result<()> {
     assert!(doc.contains("sha256sum -c SHA256SUMS.txt"));
     Ok(())
 }
+
+#[test]
+fn workflow_has_ten_archives_with_level_flags() -> std::io::Result<()> {
+    let text = read(".github/workflows/c-release.yml")?;
+    let matrix = text.split("    runs-on:").next().unwrap_or("");
+    assert_eq!(matrix.matches("- target:").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    assert_eq!(matrix.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(matrix.matches("level: x86-64-v4").count(), 2);
+    assert!(matrix.contains("- target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+    assert!(text.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("test_replay.py"));
+    Ok(())
+}
+
+#[test]
+fn docs_table_lists_normal_archive_first() -> std::io::Result<()> {
+    let doc = read("docs/c-api.md")?;
+    let first = doc
+        .find("-x86_64-unknown-linux-gnu` |")
+        .ok_or(std::io::ErrorKind::NotFound)?;
+    let level = doc
+        .find("-x86-64-v3` |")
+        .ok_or(std::io::ErrorKind::NotFound)?;
+    assert!(first < level);
+    assert!(doc.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(doc.contains("aarch64-pc-windows-msvc"));
+    Ok(())
+}
