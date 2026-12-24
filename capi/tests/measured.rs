@@ -57,3 +57,33 @@ mod tests {
         assert_eq!(std::process::Command::new(&out).status().unwrap().code(), Some(0));
     }
 }
+
+#[cfg(test)]
+mod doc {
+    /// Scenario: Explain optional uncertainty to C callers: the page shows the compiled example.
+    #[test]
+    fn page_shows_the_example_and_ends_with_the_lower_level_form() {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let page = std::fs::read_to_string(root.join("docs/c-api.md")).unwrap();
+        let example = std::fs::read_to_string(root.join("capi/examples/measured.c")).unwrap();
+        assert!(page.contains(&example));
+        let plain = page.find("## Quick start").unwrap();
+        let measured = page.find("## Numbers with an uncertainty").unwrap();
+        assert!(plain < measured);
+        assert!(page.rfind("### Lower-level form").unwrap() > measured);
+        let out = root.join("target/debug/measured_example");
+        let ok = std::process::Command::new("gcc")
+            .args(["-std=c99", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-I"])
+            .arg(root.join("capi/include"))
+            .arg(root.join("capi/examples/measured.c"))
+            .arg(root.join("target/debug/libricemath_orbit_capi.a"))
+            .args(["-ldl", "-lpthread", "-lm", "-o"])
+            .arg(&out)
+            .status()
+            .unwrap();
+        assert!(ok.success());
+        let run = std::process::Command::new(&out).output().unwrap();
+        let text = String::from_utf8(run.stdout).unwrap();
+        assert!(page.contains(text.trim_end()));
+    }
+}

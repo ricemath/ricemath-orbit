@@ -3090,6 +3090,67 @@ This section is for people who maintain the C library.
 - The gate builds the C smoke test, compiles `capi/examples/example.c` against both libraries, and runs `capi/tests/doc_examples.rs`. That test compiles and runs each C block of this page and compares its output with the block after it.
 - Tests in `capi/tests/` compare every exported function with the core on all test rows and on invalid inputs.
 
+## Numbers with an uncertainty
+
+Include `ricemath_orbit_uncertain.h` after `ricemath_orbit.h` to give each input a standard deviation. The plain functions above do not change. Every function of this page has two more forms: `rm_orbit_<name>_u` for `double` and `rm_orbit_<name>_f32_u` for `float`. They keep the order of the plain parameters. Inputs are independent of each other.
+
+- A real input becomes an `rm_measured` (`rm_measured_f32`): `{value, std_dev}`, passed by value.
+- A struct of reals becomes a struct of measured fields: `rm_orbit_classical_u`, `rm_orbit_equinoctial_u`, `rm_orbit_delaunay_u` (add `_f32` for `float`).
+- A result becomes an `rm_measured_out` (value, `std_dev`, `note`) or a struct of them: `rm_orbit_state_out_u`, `rm_orbit_classical_out_u`, `rm_orbit_delaunay_out_u`, `rm_orbit_hohmann_result_u`, `rm_orbit_bielliptic_result_u`, `rm_orbit_j2_rates_result_u`.
+- Integer and direction arguments, such as `revs` of `phasing`, stay exact and keep their place.
+- The error detail is last, as in the plain call.
+
+```c
+#include <stdio.h>
+#include "ricemath_orbit.h"
+#include "ricemath_orbit_uncertain.h"
+
+int main(void) {
+    rm_orbit_error_detail detail;
+
+    /* Plain call and measured call, side by side. */
+    rm_orbit_hohmann_result plain;
+    if (rm_orbit_hohmann(6778.0, 42164.0, 398600.4418, &plain, &detail) != 0) return 1;
+
+    rm_measured r1 = {6778.0, 1.0}, r2 = {42164.0, 5.0}, mu = {398600.4418, 0.0};
+    rm_orbit_hohmann_result_u m;
+    if (rm_orbit_hohmann_u(r1, r2, mu, &m, &detail) != 0) return 2;
+    printf("plain dv1 %.6f\n", plain.dv1);
+    printf("measured dv1 %.6f +- %.6f note %d (%s)\n", m.dv1.value, m.dv1.std_dev, m.dv1.note,
+           rm_orbit_note_text(m.dv1.note));
+
+    /* A bad standard deviation is an error; the result memory is not changed. */
+    rm_measured bad = {6778.0, -1.0};
+    int32_t status = rm_orbit_hohmann_u(bad, r2, mu, &m, &detail);
+    printf("bad std_dev: code=%d field=%s\n", status, detail.field);
+    return 0;
+}
+```
+
+Output:
+
+```text
+plain dv1 2.397509
+measured dv1 2.397509 +- 0.000292 note 0 (none)
+bad std_dev: code=513 field=std_dev
+```
+
+### Units
+
+`std_dev` has the unit of its value: length, time, speed or radians as in the plain call. For a difference of two temperatures or two angles, give the deviation of the difference in the unit of the difference. Use `0` for an exact input. When all inputs are exact, every `std_dev` is `0`.
+
+### Notes
+
+Read `note` even when the status is 0. A note of 0 means nothing to report. Else `kind = note % 256` and the input position is `note / 256 - 1`. Kind 1 (`RM_ORBIT_NOTE_NEAR_LIMIT`) says that the input is within 2 standard deviations of a limit; the value is valid. Kind 2 (`RM_ORBIT_NOTE_UNAVAILABLE`) says that this one field has no uncertainty value: its `value` and `std_dev` are NaN, while the other fields of the result are valid. `rm_orbit_note_text(note)` gives a static text; never free it.
+
+### Failures
+
+A negative, infinite or NaN `std_dev` gives status 1 with the field `std_dev`. Other errors have the codes of the plain call; a NULL pointer gives kind 4. When every output is unavailable the status is 2. On any error the result memory is not changed. Calls are safe on several threads when each call has its own result and detail.
+
+### Lower-level form
+
+Each function also has a `_propagate` form (and `_propagate_f32`) for inputs that are linked. It takes flat `value` and `std_dev` arrays, an optional row-major correlation matrix `corr` (NULL for independent inputs), and writes `out_value`, `out_std_dev`, `out_note` and, when not NULL, `out_grad`, one row of partial derivatives for each output. The measured `_u` calls give the same values as this form with `corr` set to NULL.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
