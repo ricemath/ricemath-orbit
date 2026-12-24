@@ -1,5 +1,6 @@
 # Release notes
 
+- Add measured inputs to the JavaScript functions: pass `{ value, stdDev }` in place of a number, under the same name, and get `value`, `stdDev`, `gradient` and `warnings`. Plain calls do not change.
 - Add measured `rm_orbit_<name>_u` and `_f32_u` C calls (a standard deviation for each input) in `ricemath_orbit_uncertain.h`; the plain C header is not changed.
 - Add native TLE checksum/parser ports for Go and Ada, with WebAssembly, JavaScript and Excel access; SGP4 is added in the next line.
 - Add `sgp4_init`, `sgp4_propagate` and `sgp4_free` (model handle) to WebAssembly and JavaScript, and `SGP4_INIT` and `SGP4_PROPAGATE` to Excel.
