@@ -174,15 +174,6 @@ fn one<T: Float, const N: usize>(r: Result<Propagated<T, N>, UncertainError>) ->
     r.map(|p| [Ok(p)])
 }
 
-macro_rules! adapt {
-    ($name:ident, $m:literal, $ty:ident, $n:literal; $($f:ident),+) => {
-        fn $name<T: Float>(r: Result<ricemath_orbit::$ty<T, $n>, UncertainError>) -> Rows<T, $n, $m> {
-            r.map(|p| [$(p.$f),+])
-        }
-    };
-}
-adapt!(hohmann3, 3, maneuver_hohmann, 3; dv1, dv2, tof);
-
 fn state7<T: Float>(
     r: Result<ricemath_orbit::classical::StatePropagated<T, 7>, UncertainError>,
 ) -> Rows<T, 7, 6> {
@@ -218,7 +209,7 @@ fn classical_n<T: Float, const N: usize>(
 }
 
 fn rates6<T: Float>(
-    r: Result<ricemath_orbit::j2::J2RatesPropagated<T>, UncertainError>,
+    r: Result<j2::J2RatesPropagated<T>, UncertainError>,
 ) -> Rows<T, 6, 3> {
     r.map(|p| [Ok(p.raan_dot), Ok(p.argp_dot), Ok(p.mean_anomaly_dot)])
 }
@@ -263,7 +254,8 @@ macro_rules! both {
 use ricemath_orbit::{anomaly as an, classical as cl, equinoctial as eq, j2, kepler as ke, maneuver as ma, propagate as pr, stumpff as st};
 
 #[rustfmt::skip]
-mod exports {
+/// The `_propagate` exports of the in-scope functions.
+pub mod exports {
     use super::*;
     both!("Propagate `true_from_eccentric`.", rm_orbit_true_from_eccentric_propagate, rm_orbit_true_from_eccentric_propagate_f32, 2, 1, ["eccentric_anomaly", "e"], one, an::true_from_eccentric_propagate);
     both!("Propagate `eccentric_from_true`.", rm_orbit_eccentric_from_true_propagate, rm_orbit_eccentric_from_true_propagate_f32, 2, 1, ["true_anomaly", "e"], one, an::eccentric_from_true_propagate);
