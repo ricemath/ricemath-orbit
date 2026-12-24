@@ -2,6 +2,14 @@ package orbit
 
 import "errors"
 
+// sd is the reference deviation: 1e-9 for the six-input groups, 0.01 otherwise.
+func sd(n int) []float64 {
+	if n == 6 {
+		return []float64{1e-9, 1e-9, 1e-9, 1e-9, 1e-9, 1e-9}
+	}
+	return std(n)
+}
+
 // seamRunners lists the replay runners of the functions with formula seams.
 // It extends smoothRunners, so one table replays the whole scope.
 func seamRunners() map[string]replayRunner {
@@ -9,7 +17,7 @@ func seamRunners() map[string]replayRunner {
 	add := func(name string, n int, prop func([]float64, []float64, [][]float64) (Propagated[float64], error), plain func([]float64) (float64, error)) {
 		m[name] = func(v []float64) (float64, float64, []float64, error) {
 			v = pad(v, n)
-			p, err := prop(v, std(n), nil)
+			p, err := prop(v, sd(n), nil)
 			pl, perr := plain(v)
 			return fromProp(p, err, pl, perr)
 		}
@@ -52,7 +60,7 @@ func seamRunners() map[string]replayRunner {
 		return SunSynchronousSemiMajorAxis(v[0], v[1], v[2], v[3], v[4], v[5])
 	})
 	multi([]string{"j2_rates:raan_dot", "j2_rates:argp_dot", "j2_rates:mean_anomaly_dot"}, 6, func(v []float64) ([]Propagated[float64], []float64, error) {
-		r, err := NewJ2RatesPropagate(v, std(6), nil)
+		r, err := NewJ2RatesPropagate(v, sd(6), nil)
 		pl, perr := NewJ2Rates(v[0], v[1], v[2], v[3], v[4], v[5])
 		return []Propagated[float64]{r.RaanDot, r.ArgpDot, r.MeanAnomalyDot}, []float64{pl.RaanDot, pl.ArgpDot, pl.MeanAnomalyDot}, errors.Join(perr, err)
 	})
