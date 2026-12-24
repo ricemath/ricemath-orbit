@@ -147,7 +147,7 @@ def measured_call(
             message = f"{name}: input {label} is not a number or a measured number"
             raise translate(_fault(position, label, message)) from None
     n = len(items)
-    outputs = len(fields(record)) if record else 6 if base in TUPLES else 1
+    outputs = len(fields(record)) - 1 if record else 6 if base in TUPLES else 1
     kind = c.c_double if single else c.c_float
     corr = _correlation(items, sds)
     export = native_propagate(name, single)
@@ -166,7 +166,7 @@ def measured_call(
         )
     except OrbitError as error:
         raise translate(error) from None
-    labels = [f.name for f in fields(record)] if record else TUPLES.get(base, (base,))
+    labels = [f.name for f in fields(record) if f.name != "unavailable"] if record else TUPLES.get(base, (base,))
     result, lost, positions = [], {}, set()
     for k in range(outputs):
         note = out_note[k]
