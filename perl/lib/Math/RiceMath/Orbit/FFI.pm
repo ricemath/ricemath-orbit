@@ -11,6 +11,7 @@ require FFI::Platypus::Record;
 require FFI::Platypus::Buffer;
 FFI::Platypus::Buffer->import(qw(scalar_to_buffer));
 use Math::RiceMath::Orbit::Error;
+use Math::RiceMath::Orbit::Measured;
 ## no critic (Modules::ProhibitMultiplePackages) -- C record classes belong to this internal loader.
 package Math::RiceMath::Orbit::FFI::Detail {
     FFI::Platypus::Record::record_layout_1(
@@ -153,6 +154,75 @@ sub instance {
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     return $ffi;
 }
+
+# Measured call: flat inputs go to the C propagate export; see Math::RiceMath::Orbit::Measured.
+sub measured_output_plan {
+    my ( $layout, $fields ) = @_;
+    return ( ['value'], sub { return $_[0]->[0] } ) if !$layout;
+    if ( exists $shapes{$layout} ) {
+        my @labels;
+        for ( @{ $shapes{$layout} } ) {
+            my ( $field, $size ) = split /:/xms, $_;
+            push @labels, $size ? ( map {"$field\[$_]"} 0 .. $size - 1 ) : $field;
+        }
+        return ( \@labels, sub { return array_result( [ @{ $_[0] } ], $layout ) } );
+    }
+    return (
+        $fields,
+        sub {
+            my ($list) = @_;
+            my %hash;
+            @hash{ @{$fields} } = @{$list};
+            return \%hash;
+        }
+    );
+}
+
+## no critic (Subroutines::ProhibitManyArgs) -- Internal helper matches the function table metadata.
+sub measured_call {
+    my ( $meta, @arguments ) = @_;
+    my ( $name, $names, $input_shapes, $single, $layout, $fields ) = @{$meta};
+    croak Math::RiceMath::Orbit::Error::InvalidInput->new(
+        message => "$name does not take measured inputs" )
+        if !Math::RiceMath::Orbit::Measured::supported($name);
+    my @field_lists = map { $_ ? $shapes{$_} : undef } @{$input_shapes};
+    my ( $values, $devs, $labels, $revs )
+        = Math::RiceMath::Orbit::Measured::flatten( \@arguments, $names, $input_shapes,
+        \@field_lists );
+    my ( $outputs, $group ) = measured_output_plan( $layout, $fields );
+    my ( $n,       $m )     = ( scalar @{$values}, scalar @{$outputs} );
+    my $pack = $single ? 'f*'    : 'd*';
+    my $size = $single ? 4       : 8;
+    my $type = $single ? 'float' : 'double';
+    my @in   = ( pack( $pack, @{$values} ), pack( $pack, @{$devs} ) );
+    my @out  = (
+        "\0" x ( $size * $m ),
+        "\0" x ( $size * $m ),
+        "\0" x ( 4 * $m ),
+        "\0" x ( $size * $m * $n )
+    );
+    my @ptrs  = map { ( scalar_to_buffer($_) )[0] } @in, @out;
+    my $cname = 'rm_orbit_' . $name . '_propagate' . ( $single ? '_f32' : q{} );
+    my @types = (
+        'opaque', 'opaque', 'opaque',
+        defined $revs ? 'uint32' : (),
+        ('opaque') x 4,
+        'record(Math::RiceMath::Orbit::FFI::Detail)*'
+    );
+    my $call   = instance()->function( $cname => \@types => 'sint32' );
+    my $detail = Math::RiceMath::Orbit::FFI::Detail->new;
+    my $status
+        = $call->call( @ptrs[ 0, 1 ], undef, defined $revs ? $revs : (), @ptrs[ 2 .. 5 ], $detail );
+    Math::RiceMath::Orbit::Error->throw($detail) if $status;
+    my %raw = (
+        value    => [ unpack $pack, $out[0] ],
+        std_dev  => [ unpack $pack, $out[1] ],
+        note     => [ unpack 'l*',  $out[2] ],
+        gradient => [ unpack $pack, $out[3] ],
+    );
+    return Math::RiceMath::Orbit::Measured::result( $name, \%raw, $labels, $outputs, $group );
+}
+
 ## no critic (Subroutines::ProhibitManyArgs) -- Internal factory matches the function table metadata.
 sub wrapper {
     my ( $class, $cname, $args, $single, $layout, $fields ) = @_;
@@ -173,17 +243,34 @@ sub wrapper {
         = $array  ? $type . '[' . width($layout) . ']'
         : $layout ? "record($result)*"
         :           "$type*";
+    ( my $plain_name = $cname ) =~ s/\Arm_orbit_|_f32\z//gxms;
+    my @arg_names = map { ( split /:/xms, $_ )[0] } @{$args};
+    my $meta      = [ $plain_name, \@arg_names, \@input_shapes, $single, $layout, $fields ];
+    my $plain     = plain_caller( $cname, \@types, $out_type, $args, $single, $layout, $fields );
     return sub {
+        return measured_call( $meta, @_ )
+            if @_ == @{$args}
+            && Math::RiceMath::Orbit::Measured::any_measured( \@_, \@input_shapes );
+        return $plain->( \@input_shapes, @_ );
+    };
+}
+
+## no critic (Subroutines::ProhibitManyArgs) -- Internal factory matches the function table metadata.
+sub plain_caller {
+    my ( $cname, $types, $out_type, $args, $single, $layout, $fields ) = @_;
+    my $array  = $layout && exists $shapes{$layout};
+    my $result = $layout ? __PACKAGE__ . '::' . $layout . ( $single ? 'F32' : q{} ) : undef;
+    return sub {
+        my ( $input_shapes, @values ) = @_;
         my $call
             = instance()
             ->function(
-            $cname => [ @types, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
+            $cname => [ @{$types}, $out_type, 'record(Math::RiceMath::Orbit::FFI::Detail)*' ] =>
                 'sint32' );
         croak(
             Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Wrong argument count' ) )
-            if @_ != @{$args};
-        my @values  = @_;
-        my @buffers = marshal( \@values, \@input_shapes, $single );
+            if @values != @{$args};
+        my @buffers = marshal( \@values, $input_shapes, $single );
         my $detail  = Math::RiceMath::Orbit::FFI::Detail->new;
         my $out     = $array ? [ (0) x width($layout) ] : $layout ? $result->new : 0;
         my $status  = $call->call( @values, $layout ? $out : \$out, $detail );
