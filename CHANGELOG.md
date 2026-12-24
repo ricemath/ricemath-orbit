@@ -67,4 +67,4 @@ These interfaces are available in this repository rather than a package registry
   [XLL add-in](docs/excel-xll.md).
 
 The [Go page](docs/go.md) explains how to build the Go port from a checkout.
-Go has no release yet, so `go get` does not work yet.
+Install the Go module with `go get ricemath.com/orbit@v0.1.2`, or build it from a checkout.
