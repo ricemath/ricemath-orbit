@@ -34,6 +34,16 @@ public final class ReadmeTest {
         Check.that(readme.contains("```text\n" + output + "```"),
                 "README does not hold the example output:\n" + output);
         Check.that(output.contains("error kind: INVALID_INPUT"), "error example output");
+        int quick = readme.indexOf("## Quick start");
+        int later = readme.indexOf("## Inputs with uncertainty");
+        Check.that(quick > 0 && later > quick, "uncertainty section comes after the quick start");
+        String head = readme.substring(quick, later).toLowerCase(java.util.Locale.ROOT);
+        Check.that(!head.contains("uncertain") && !head.contains("measured.exact"),
+                "plain part mentions uncertainty");
+        Check.that(readme.contains("Plain calls do not change."), "plain calls statement");
+        Check.that(readme.contains("Measured.exact(x)") && readme.contains("standard deviation")
+                && readme.contains("near_limit") && readme.contains("UNAVAILABLE_OUTPUT"),
+                "uncertainty topics");
         Check.that(readme.contains("<!-- user-page -->"), "user-page mark");
         Check.that(readme.contains("https://github.com/ricemath/ricemath-orbit/tree/main/java"),
                 "link");

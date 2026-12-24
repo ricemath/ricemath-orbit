@@ -1,5 +1,6 @@
 # Release notes
 
+- Add measured Java overloads (one `Measured` for each input, same method name, `UncertainResult` results) and `...Propagate` methods (arrays and a correlation matrix) for the in-scope orbit functions; plain Java calls do not change.
 - Add measured inputs to the Perl functions: pass `{ value => ..., std_dev => ... }` in place of a number, under the same name, and get `value`, `std_dev` and `gradient`. Plain calls do not change.
 - Add measured Ada calls (`Measured` inputs, `Propagated` results with notes) for the six anomaly functions; plain Ada calls are not changed.
 - Add measured inputs to the JavaScript functions: pass `{ value, stdDev }` in place of a number, under the same name, and get `value`, `stdDev`, `gradient` and `warnings`. Plain calls do not change.
@@ -66,4 +67,4 @@ These interfaces are available in this repository rather than a package registry
   [XLL add-in](docs/excel-xll.md).
 
 The [Go page](docs/go.md) explains how to build the Go port from a checkout.
-Go has no release yet, so `go get` does not work yet.
+Install the Go module with `go get ricemath.com/orbit@v0.1.2`, or build it from a checkout.
