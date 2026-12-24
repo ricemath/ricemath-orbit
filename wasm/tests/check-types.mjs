@@ -14,7 +14,7 @@ assert.deepEqual(names(declarations, /^export\s+(?:const|class|function)\s+(\w+)
 const body = declarations.match(/export interface Functions\s*\{([^}]+)\}/)?.[1];
 assert.ok(body, 'Functions declaration exists');
 const m = await wrapper.load(readFileSync(process.argv[2] ?? 'target/wasm/ricemath_orbit_wasm.wasm'));
-const members = names(body, /^\s*(\w+)\(/gm);
+const members = [...new Set(names(body, /^\s*(\w+)\(/gm))];
 assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions and f64 members');
 assert.deepEqual(members, Object.keys(m.f32).sort(), 'Functions and f32 members');
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
