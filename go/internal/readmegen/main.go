@@ -228,7 +228,18 @@ func main() {
 		panic("marker")
 	}
 	doc = doc[:i] + body.String() + doc[i:]
-	if err := os.WriteFile("README.md", []byte(doc), 0o600); err != nil {
+	root, err := os.OpenRoot(".")
+	if err != nil {
+		panic(err)
+	}
+	out, err := root.Create("README.md")
+	if err != nil {
+		panic(err)
+	}
+	if _, err := out.WriteString(doc); err != nil {
+		panic(err)
+	}
+	if err := out.Close(); err != nil {
 		panic(err)
 	}
 }
