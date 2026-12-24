@@ -33,7 +33,10 @@ const named: Record<string, [string, boolean, string[]]> = {
   phasing: ["phasing_u", false, ["dv", "dv2", "tof"]],
 };
 function close(a: number, b: number, relative: number, absolute: number, what: string): void {
-  assert.ok(Math.abs(a - b) <= Math.max(relative * Math.abs(b), absolute), `${what}: ${String(a)} vs ${String(b)}`);
+  assert.ok(
+    Math.abs(a - b) <= Math.max(relative * Math.abs(b), absolute),
+    `${what}: ${String(a)} vs ${String(b)}`,
+  );
 }
 const SD = 1e-6;
 await test("each row of the reference table agrees in value and std_dev", (): void => {
