@@ -13,7 +13,11 @@ public enum ErrorKind {
     /** A core call panicked. */
     PANIC,
     /** The core reported an error that this version does not know. */
-    UNKNOWN_ERROR;
+    UNKNOWN_ERROR,
+    /** A standard deviation is negative, infinite or not a number. */
+    INVALID_STD_DEV,
+    /** An uncertainty output has no value, with a native reason. */
+    UNAVAILABLE_OUTPUT;
 
     static ErrorKind ofCode(int code) {
         return switch (code) {
