@@ -12,7 +12,7 @@ use ricemath_orbit::{
 };
 use ricemath_orbit_capi::{Fault as CFault, RmOrbitErrorDetail, fault_of};
 
-mod measured;
+pub mod measured;
 
 /// Status of a call with a wrong argument count, an unknown function number or a list too long.
 pub const RM_ORBIT_WASM_BAD_CALL: i32 = 100;
