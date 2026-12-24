@@ -69,7 +69,7 @@ sub any_measured {
     my ( $args, $shapes_of ) = @_;
     for my $index ( 0 .. $#{$args} ) {
         my $item = $args->[$index];
-        next if plain_number($item);
+        next     if plain_number($item);
         return 1 if blessed $item;
         my $reftype = ref $item;
         next if !$reftype;
@@ -95,7 +95,7 @@ sub flatten {
     my ( @values, @devs, @labels, $revs );
     my $add = sub {
         my ( $item, $label ) = @_;
-        my ( $v, $d ) = measured_pair( $item, $label );
+        my ( $v,    $d )     = measured_pair( $item, $label );
         push @values, $v;
         push @devs,   $d;
         push @labels, $label;
