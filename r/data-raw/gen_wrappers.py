@@ -54,8 +54,8 @@ def p_adapter(name: str, prec: str, n_in: int, n_out: int, has_revs: bool) -> st
                            "}", ""])
     return "\n".join([
         head, "    (void)revs;",
-        f"    float fv[{n_in}], fs[{n_in}], fc[{n_in * n_in}], fov[{n_out}], fos[{n_out}], "
-        f"fog[{n_out * n_in}];",
+        (f"    float fv[{n_in}], fs[{n_in}], fc[{n_in * n_in}], fov[{n_out}], fos[{n_out}], "
+         f"fog[{n_out * n_in}];"),
         "    int32_t st;",
         f"    for (int k = 0; k < {n_in}; k++) {{",
         "        fv[k] = (float)v[k];",
@@ -66,8 +66,8 @@ def p_adapter(name: str, prec: str, n_in: int, n_out: int, has_revs: bool) -> st
         "            fc[k] = (float)c[k];",
         "        }",
         "    }",
-        f"    st = rm_orbit_{name}_propagate_f32(fv, fs, c != NULL ? fc : NULL, {revs}fov, fos, on, "
-        "fog, d);",
+        (f"    st = rm_orbit_{name}_propagate_f32(fv, fs, c != NULL ? fc : NULL, {revs}fov, fos, on, "
+         "fog, d);"),
         "    if (st == 0) {",
         f"        for (int k = 0; k < {n_out}; k++) {{",
         "            ov[k] = (double)fov[k];",
