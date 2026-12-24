@@ -13,3 +13,4 @@ source-dir = "src"
 auto-executables = false
 auto-tests = true
 auto-examples = true
+link = ["ricemath_orbit_capi", "dl", "pthread", "m"]
