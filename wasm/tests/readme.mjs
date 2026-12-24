@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readme = readFileSync(join(root, 'wasm', 'js', 'README.md'), 'utf8');
 const lines = readme.split('\n');
 const sections = ['# @ricemath/orbit, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Measured numbers', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 /** Find the built module: the packaged file, the gate copy or the cargo output; else build it. */
 function wasmPath() {

@@ -297,6 +297,22 @@ for (const run of [() => m.f64.eccentricFromMean(0, -1), () => m.f64.call('unkno
 
 For declaration parity, compare the sorted `Functions` member names with `Object.keys(m.f64).sort()`: both have 56 members (55 functions plus `call`). The same interface describes `f32`. The gate checks both precision interfaces automatically.
 
+## Measured numbers
+
+Plain calls do not change: numbers in, numbers out, the same bits, the same errors. This section is for inputs that come from measurements.
+
+The module has three more exports for this: `rm_orbit_wasm_call_u(function)`, `rm_orbit_wasm_call_f32_u(function)` and `rm_orbit_wasm_reason_ptr(k)`. The argument list holds the real inputs in plain order (for `phasing` the whole number `revs` first, then the real inputs), then their standard deviations. The result list holds, for each output, `value`, `std_dev`, a note and one gradient entry for each real input. The note is 0, `1 + 256 * (input + 1)` for a `near_limit` warning, or 2 when the output has no deviation; `rm_orbit_wasm_reason_ptr(k)` then gives the reason of output `k` as NUL-terminated text.
+
+In the wrapper, give `{ value, stdDev }` in place of a number, under the same function name. The wrapper first tries the plain call; it looks at records only when that check fails.
+
+```js
+const plain = f64.trueFromMean(1.0, 0.1);
+const r = f64.trueFromMean({ value: 1.0, stdDev: 0.01 }, { value: 0.1, stdDev: 0.002 });
+// plain: 1.179469; r.value 1.179469, r.stdDev 0.011584, r.gradient [1.094108, 1.903097]
+```
+
+The inputs of this call are independent. For correlated inputs, keep the whole gradient `g`: the variance of the output is the sum of `g[i] * g[j] * u[i] * u[j] * r[i][j]` over all input pairs, with the identity matrix as the default. See `wasm/js/README.md` for the full example. A result of an earlier measured call is refused as an input, because its correlation with the other inputs would be lost.
+
 ## Tests and proof of equal bits
 
 `tools/gate.sh` builds the release module for `wasm32-unknown-unknown` and copies it to

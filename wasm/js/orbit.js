@@ -99,6 +99,89 @@ function flatten(/** @type {unknown} */ value, /** @type {string} */ shape = "")
   throw bad("expected a number, vector, or record of the declared shape");
 }
 
+/** Module names that also take measured inputs ({ value, stdDev } records). */
+const measuredNames = new Set([
+  "true_from_eccentric", "eccentric_from_true", "mean_from_eccentric", "true_from_hyperbolic",
+  "hyperbolic_from_true", "mean_from_hyperbolic", "eccentric_from_mean", "hyperbolic_from_mean",
+  "true_from_parabolic_mean", "parabolic_mean_from_true", "true_from_mean", "time_of_flight",
+  "true_at_time", "stumpff_c2", "stumpff_c3", "flight_path_angle",
+  "radius_at_true", "speed_at_true", "true_at_radius", "classical_to_state",
+  "equinoctial_to_state", "classical_to_delaunay", "delaunay_to_classical", "mean_longitude_from_true",
+  "eccentric_longitude_from_mean", "true_longitude_from_mean", "j2_rates", "nodal_period",
+  "apsidal_period", "sun_synchronous_inclination", "sun_synchronous_semi_major_axis", "hohmann",
+  "bielliptic", "plane_change", "combined_plane_change", "departure_delta_v",
+  "rendezvous_phase_angle", "universal_anomaly", "propagate_j2_secular", "phasing",
+]);
+/** Every result of a measured call, so that it is not accepted again as an input. */
+const produced = new WeakSet();
+const invalid = (/** @type {string} */ input, /** @type {string} */ reason) =>
+  new OrbitError(STATUS.INVALID_INPUT, "invalid_input", input, reason);
+
+/** True when a value holds a measured record or an earlier measured result. */
+function containsMeasured(/** @type {unknown} */ value) {
+  if (value === null || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some(containsMeasured);
+  return "value" in value || "gradient" in value || Object.values(value).some(containsMeasured);
+}
+
+/** One real input: a number, or { value, stdDev }. @returns {[number, number]} */
+function measuredReal(/** @type {unknown} */ x, /** @type {string} */ name) {
+  if (typeof x === "number") return [x, 0];
+  if (x !== null && typeof x === "object" && (produced.has(x) || "gradient" in x)) {
+    throw invalid(name, "a result of an uncertain call cannot be an input: its correlation with " +
+      "the other inputs is lost; pass { value, stdDev } and use the returned gradient");
+  }
+  if (x === null || typeof x !== "object" || Array.isArray(x)) {
+    throw bad("expected a number or { value, stdDev }");
+  }
+  const record = /** @type {Record<string, unknown>} */ (x);
+  const unknown = Object.keys(record).find(k => k !== "value" && k !== "stdDev");
+  if (unknown !== undefined || typeof record.value !== "number" || typeof record.stdDev !== "number") {
+    throw bad("a measured input has exactly the numbers value and stdDev");
+  }
+  return [record.value, record.stdDev];
+}
+
+/** Split the arguments into exact counts, real values and deviations, and the real names.
+ * @returns {{ exact: number[], values: number[], devs: number[], names: string[] }} */
+function measuredArguments(/** @type {string} */ spec, /** @type {unknown[]} */ args) {
+  /** @type {{ exact: number[], values: number[], devs: number[], names: string[] }} */
+  const out = { exact: [], values: [], devs: [], names: [] };
+  spec.split(" ").forEach((field, n) => {
+    const [key, kind] = field.split(":");
+    if (key === "revs") {
+      if (typeof args[n] !== "number") throw bad("expected a number for revs");
+      out.exact.push(args[n]);
+      return;
+    }
+    const parts = kind ? shapes[kind].split(" ") : [key];
+    const record = /** @type {Record<string, unknown>} */ (kind ? args[n] : { [key]: args[n] });
+    if (kind && (record === null || typeof record !== "object")) throw bad("expected a record");
+    for (const part of parts) {
+      const [v, d] = measuredReal(record[part], part);
+      out.values.push(v); out.devs.push(d); out.names.push(part);
+    }
+  });
+  return out;
+}
+
+/** One output of a measured call, from `value stdDev note gradient...`.
+ * @param {number[]} row @param {string} reason @param {string[]} names */
+function measuredLeaf(row, reason, names) {
+  const [value, stdDev, note, ...gradient] = row;
+  if (note === 2) {
+    return Object.freeze({ value: null, stdDev: null, gradient: null, warnings: Object.freeze([]),
+      unavailable: reason });
+  }
+  const input = note > 1 ? names[Math.floor(note / 256) - 1] ?? "" : "";
+  const warnings = note ? [Object.freeze({ kind: "near_limit", input })] : [];
+  for (const w of warnings) console.warn(`${w.kind}: ${w.input}`);
+  const leaf = Object.freeze({ value, stdDev, gradient: Object.freeze(gradient),
+    warnings: Object.freeze(warnings) });
+  produced.add(leaf);
+  return leaf;
+}
+
 /** Copy a result into immutable JavaScript values. @returns {unknown} */
 function result(/** @type {number[]} */ values, /** @type {string} */ shape) {
   if (!shape) return values.shift();
@@ -165,9 +248,10 @@ export async function load(given) {
   const functionNames = Object.freeze(Array.from({ length: count }, (_, n) =>
     text(exports.rm_orbit_wasm_function_name(n))));
   const version = text(exports.rm_orbit_wasm_version());
-  const precision = (/** @type {(n: number) => number} */ invoke) => {
-    /** @param {string} name @param {readonly number[]} args */
-    const call = (name, args) => {
+  const precision = (/** @type {(n: number) => number} */ invoke,
+    /** @type {(n: number) => number} */ invokeMeasured) => {
+    /** @param {string} name @param {readonly number[]} args @param {(n: number) => number} [run] */
+    const call = (name, args, run = invoke) => {
       const number = functionNames.indexOf(name);
       if (number < 0) throw bad(`unknown function: ${name}`);
       if (args.length > 16777216 || !Array.from(args).every(v => typeof v === "number")) {
@@ -176,7 +260,7 @@ export async function load(given) {
       const ptr = exports.rm_orbit_wasm_args(args.length);
       if (!ptr) throw bad("argument allocation failed");
       new Float64Array(memory.buffer, ptr, args.length).set(args);
-      const status = invoke(number);
+      const status = run(number);
       if (status !== STATUS.OK) {
         const detail = exports.rm_orbit_wasm_error_ptr();
         const input = text(detail + 48, 32), reason = text(detail + 80, 128);
@@ -190,7 +274,21 @@ export async function load(given) {
       [member, (/** @type {unknown[]} */ ...args) => {
         const fields = arguments_.split(" ");
         if (args.length !== fields.length) throw bad("wrong argument count");
-        const flat = fields.flatMap((field, n) => flatten(args[n], field.split(":")[1]));
+        /** @type {number[]} */
+        let flat;
+        try {
+          flat = fields.flatMap((field, n) => flatten(args[n], field.split(":")[1]));
+        } catch (error) {
+          // Records are inspected only after numeric validation fails.
+          if (!measuredNames.has(name) || !args.some(containsMeasured)) throw error;
+          const m = measuredArguments(arguments_, args);
+          const row = call(name, [...m.exact, ...m.values, ...m.devs], invokeMeasured);
+          const width = 3 + m.names.length;
+          const leaves = Array.from({ length: row.length / width }, (_, k) =>
+            measuredLeaf(row.slice(k * width, (k + 1) * width),
+              text(exports.rm_orbit_wasm_reason_ptr(k)), m.names));
+          return result(/** @type {any} */ (leaves), shape);
+        }
         return result([...call(name, flat)], shape);
       }]));
     const bytes = (/** @type {unknown} */ value) => {
@@ -229,6 +327,7 @@ export async function load(given) {
     };
     return /** @type {import('./orbit.js').Functions} */ (Object.freeze({ call, ...members }));
   };
-  return { version, exports, functionNames, f64: precision(exports.rm_orbit_wasm_call),
-    f32: precision(exports.rm_orbit_wasm_call_f32) };
+  return { version, exports, functionNames,
+    f64: precision(exports.rm_orbit_wasm_call, exports.rm_orbit_wasm_call_u),
+    f32: precision(exports.rm_orbit_wasm_call_f32, exports.rm_orbit_wasm_call_f32_u) };
 }
