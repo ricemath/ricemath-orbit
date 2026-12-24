@@ -280,7 +280,7 @@ func section(s spec, kind string) string {
 	} else if s.revs {
 		call = fmt.Sprintf("func %s[T Float](values []T, revs uint32, stdDev []T, correlation [][]T) (%s, error)", fn, ret)
 	}
-	fmt.Fprintf(&b, "**Call:** `%s`\n**Inputs:**\n| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n", call)
+	fmt.Fprintf(&b, "**Call:** `%s` **Inputs:**\n| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n", call)
 	if kind == "U" {
 		fmt.Fprintf(&b, "| `%s` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |\n", strings.Join(s.params, "`, `"))
 	} else {
