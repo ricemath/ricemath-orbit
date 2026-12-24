@@ -3,8 +3,7 @@ import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
 import * as uncertain from "./uncertain.ts";
 type Binding =
-  | (typeof functions)[keyof typeof functions]
-  | (typeof uncertain)[keyof typeof uncertain];
+  (typeof functions)[keyof typeof functions] | (typeof uncertain)[keyof typeof uncertain];
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: Binding): void;

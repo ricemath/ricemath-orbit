@@ -13,8 +13,7 @@ interface Leaf {
   warnings: readonly { kind: string; input: string }[];
   unavailable?: string;
 }
-const bad = (reason: string): OrbitError =>
-  new OrbitError(STATUS.BAD_CALL, "bad_call", "", reason);
+const bad = (reason: string): OrbitError => new OrbitError(STATUS.BAD_CALL, "bad_call", "", reason);
 /** A standard deviation cell: an empty cell is 0, text is NaN (which the core refuses). */
 function deviation(cell: unknown): number {
   if (typeof cell === "number") return cell;
