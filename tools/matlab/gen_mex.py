@@ -100,7 +100,7 @@ def binding(name: str, declarations: list, structs: dict) -> str:
     return "\n".join(chunks)
 
 
-def measured_wrappers(name: str, args: list, structs: dict) -> str:
+def measured_wrappers(name: str, args: list, structs: dict) -> tuple[str, int]:
     """Emit the flat measured calls (both precisions) and the input labels of one function."""
     inputs = args[:-2]
     revs = next((i for i, (_, arg) in enumerate(inputs) if arg == "revs"), -1)
@@ -114,12 +114,12 @@ def measured_wrappers(name: str, args: list, structs: dict) -> str:
         else:
             labels.append(f'"{arg}"')
     extra = "(uint32_t)revs, " if revs >= 0 else ""
-    chunks = [f"static const char *const mlab_{name}[] = {{{', '.join(labels)}}};"]
-    chunks.append(f"static int32_t mcall_{name}(const double *v, const double *u, double revs, "
-                  "double *ov, double *ou, int32_t *note, double *grad, "
-                  "rm_orbit_error_detail *detail) {\n(void)revs;\n"
-                  f"return rm_orbit_{name}_propagate(v, u, NULL, "
-                  f"{extra}ov, ou, note, grad, detail);\n}}")
+    chunks = [f"static const char *const mlab_{name}[] = {{{', '.join(labels)}}};",
+              f"static int32_t mcall_{name}(const double *v, const double *u, double revs, "
+              "double *ov, double *ou, int32_t *note, double *grad, "
+              "rm_orbit_error_detail *detail) {\n(void)revs;\n"
+              f"return rm_orbit_{name}_propagate(v, u, NULL, "
+              f"{extra}ov, ou, note, grad, detail);\n}}"]
     chunks.append(f"static int32_t mcall_{name}_f32(const double *v, const double *u, double revs, "
                   "double *ov, double *ou, int32_t *note, double *grad, "
                   "rm_orbit_error_detail *detail) {\n(void)revs;\n"
