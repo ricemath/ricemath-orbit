@@ -11,10 +11,10 @@ typedef int32_t (*Invoke)(const double *, double *, rm_orbit_error_detail *);
 typedef int32_t (*MeasuredInvoke)(const double *, const double *, double, double *, double *,
                                   int32_t *, double *, rm_orbit_error_detail *);
 typedef struct {
-    const char *name; int arguments; const ChannelSpec *inputs; size_t nin;
+    const char *name; long arguments; const ChannelSpec *inputs; size_t nin;
     const ChannelSpec *outputs; size_t nout; Invoke wide; Invoke narrow;
     MeasuredInvoke measured_wide; MeasuredInvoke measured_narrow;
-    int exact_argument_plus_one; const char *const *labels;
+    long exact_argument_plus_one; const char *const *labels;
 } Binding;
 static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:orbit:invalid_input", "%s", reason);
@@ -189,132 +189,167 @@ static int has_measured_struct(const Binding *binding, const mxArray *const *arg
     }
     return 0;
 }
-static mxArray *run_measured(const Binding *binding, const mxArray *const *args, mxArray **error) {
-    double value[16] = {0}, dev[16] = {0}, revs = 0.0;
-    size_t count = 0;
-    int narrow = 0;
+typedef struct { double value[16]; double dev[16]; double revs; size_t count; int narrow; } Measured;
+static const mxArray *slot_item(const ChannelSpec *spec, const mxArray *arg) {
+    if (spec->field[0] == '\0') { return arg; }
+    if (!mxIsStruct(arg) || mxGetNumberOfElements(arg) != 1) { invalid("expected scalar struct"); }
+    return mxGetField(arg, 0, spec->field);
+}
+static void read_measured(const Binding *binding, const mxArray *const *args, Measured *m) {
     for (size_t ch = 0; ch < binding->nin; ++ch) {
         const ChannelSpec *spec = &binding->inputs[ch];
-        const mxArray *item = args[spec->argument];
-        char label[96];
-        if (spec->field[0] != '\0') {
-            if (!mxIsStruct(item) || mxGetNumberOfElements(item) != 1) { invalid("expected scalar struct"); }
-            item = mxGetField(item, 0, spec->field);
-        }
+        const mxArray *item = slot_item(spec, args[spec->argument]);
         if (spec->width != 1) { invalid("measured inputs take scalar fields only"); }
         if (binding->exact_argument_plus_one == spec->argument + 1) {
             if (!real_scalar(item)) { invalid("integer argument must be an exact number, not a measured struct"); }
-            revs = integer_value(scalar_of(item), 1);
+            m->revs = integer_value(scalar_of(item), 1);
             continue;
         }
-        (void)snprintf(label, sizeof(label), "%s", binding->labels[count]);
-        measured_slot(item, label, &value[count], &dev[count], &narrow);
-        ++count;
+        measured_slot(item, binding->labels[m->count], &m->value[m->count], &m->dev[m->count], &m->narrow);
+        ++m->count;
     }
-    double out_value[8] = {0}, out_dev[8] = {0}, grad[128] = {0};
-    int32_t note[8] = {0};
-    rm_orbit_error_detail detail = {0};
-    int32_t status = (narrow ? binding->measured_narrow : binding->measured_wide)(
-        value, dev, revs, out_value, out_dev, note, grad, &detail);
-    if (status != 0) { *error = error_detail(status, &detail); return mxCreateDoubleMatrix(0, 0, mxREAL); }
+}
+static size_t total_width(const Binding *binding) {
     size_t outputs = 0;
     for (size_t ch = 0; ch < binding->nout; ++ch) { outputs += (size_t)binding->outputs[ch].width; }
-    mxArray *limits = mxCreateStructMatrix(1, 1, 0, NULL);
-    mxArray *reasons = mxCreateStructMatrix(1, 1, 0, NULL);
+    return outputs;
+}
+static const char *limit_label(const Binding *binding, size_t count, int32_t note) {
+    int at = note / 256 - 1;
+    return at >= 0 && (size_t)at < count ? binding->labels[at] : "input";
+}
+typedef struct { double *value; double *dev; double *grad; const int32_t *note; } Results;
+/* Marks unavailable outputs with NaN and records reasons; returns how many were lost. */
+static size_t mark_notes(const Binding *binding, size_t count, const Results *r, mxArray *limits, mxArray *reasons) {
     size_t lost = 0;
+    size_t outputs = total_width(binding);
     for (size_t k = 0; k < outputs; ++k) {
-        int kind = note[k] % 256;
-        char label[96], key[96];
-        output_label(binding, k, label, sizeof(label)); sanitized(label, key, sizeof(key));
+        int kind = r->note[k] % 256;
+        char label[96];
+        char key[96];
+        output_label(binding, k, label, sizeof(label));
+        sanitized(label, key, sizeof(key));
         if (kind == RM_ORBIT_NOTE_UNAVAILABLE) {
             ++lost;
-            out_value[k] = NAN; out_dev[k] = NAN;
-            for (size_t j = 0; j < count; ++j) { grad[k * count + j] = NAN; }
+            r->value[k] = NAN;
+            r->dev[k] = NAN;
+            for (size_t j = 0; j < count; ++j) { r->grad[k * count + j] = NAN; }
             set_text(reasons, key, "unavailable: a jump at a seam is larger than the safe step");
         } else if (kind == RM_ORBIT_NOTE_NEAR_LIMIT) {
-            int at = note[k] / 256 - 1;
-            set_text(limits, key, at >= 0 && (size_t)at < count ? binding->labels[at] : "input");
+            set_text(limits, key, limit_label(binding, count, r->note[k]));
         }
     }
-    if (lost == outputs) {
-        mxDestroyArray(limits); mxDestroyArray(reasons);
-        mexErrMsgIdAndTxt("ricemath:orbit:no_value", "no value: %s: no output is available", binding->name);
-    }
+    return lost;
+}
+static void warn_limits(const Binding *binding, size_t count, const int32_t *note) {
+    size_t outputs = total_width(binding);
     for (size_t k = 0; k < outputs; ++k) {
-        if (note[k] % 256 == RM_ORBIT_NOTE_NEAR_LIMIT) {
-            int at = note[k] / 256 - 1;
-            char label[96];
-            output_label(binding, k, label, sizeof(label));
-            mexWarnMsgIdAndTxt("ricemath:orbit:near_limit",
-                "near_limit: %s input %s is within two standard deviations of a limit (output %s)",
-                binding->name, at >= 0 && (size_t)at < count ? binding->labels[at] : "input", label);
-        }
+        if (note[k] % 256 != RM_ORBIT_NOTE_NEAR_LIMIT) { continue; }
+        char label[96];
+        output_label(binding, k, label, sizeof(label));
+        mexWarnMsgIdAndTxt("ricemath:orbit:near_limit",
+            "near_limit: %s input %s is within two standard deviations of a limit (output %s)",
+            binding->name, limit_label(binding, count, note[k]), label);
     }
-    mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
-    size_t cursor = 0;
-    mxSetFieldByNumber(result, 0, mxAddField(result, "value"), shaped(out_value, binding, &cursor));
-    cursor = 0;
-    mxSetFieldByNumber(result, 0, mxAddField(result, "std_dev"), shaped(out_dev, binding, &cursor));
+}
+static mxArray *gradient_matrix(const double *grad, size_t outputs, size_t count) {
     mxArray *matrix = mxCreateDoubleMatrix((mwSize)outputs, (mwSize)count, mxREAL);
     for (size_t k = 0; k < outputs; ++k) {
         for (size_t j = 0; j < count; ++j) { mxGetPr(matrix)[j * outputs + k] = grad[k * count + j]; }
     }
-    mxSetFieldByNumber(result, 0, mxAddField(result, "gradient"), matrix);
-    if (mxGetNumberOfFields(limits) > 0) { mxSetFieldByNumber(result, 0, mxAddField(result, "near_limit"), limits); }
-    else { mxDestroyArray(limits); }
-    if (mxGetNumberOfFields(reasons) > 0) { mxSetFieldByNumber(result, 0, mxAddField(result, "unavailable"), reasons); }
-    else { mxDestroyArray(reasons); }
+    return matrix;
+}
+static void add_or_drop(mxArray *result, const char *name, mxArray *extra) {
+    if (mxGetNumberOfFields(extra) > 0) { mxSetFieldByNumber(result, 0, mxAddField(result, name), extra); }
+    else { mxDestroyArray(extra); }
+}
+static mxArray *measured_result(const Binding *binding, size_t count, const Results *r) {
+    mxArray *limits = mxCreateStructMatrix(1, 1, 0, NULL);
+    mxArray *reasons = mxCreateStructMatrix(1, 1, 0, NULL);
+    size_t outputs = total_width(binding);
+    if (mark_notes(binding, count, r, limits, reasons) == outputs) {
+        mxDestroyArray(limits);
+        mxDestroyArray(reasons);
+        mexErrMsgIdAndTxt("ricemath:orbit:no_value", "no value: %s: no output is available", binding->name);
+    }
+    warn_limits(binding, count, r->note);
+    mxArray *result = mxCreateStructMatrix(1, 1, 0, NULL);
+    size_t cursor = 0;
+    mxSetFieldByNumber(result, 0, mxAddField(result, "value"), shaped(r->value, binding, &cursor));
+    cursor = 0;
+    mxSetFieldByNumber(result, 0, mxAddField(result, "std_dev"), shaped(r->dev, binding, &cursor));
+    mxSetFieldByNumber(result, 0, mxAddField(result, "gradient"), gradient_matrix(r->grad, outputs, count));
+    add_or_drop(result, "near_limit", limits);
+    add_or_drop(result, "unavailable", reasons);
     return result;
 }
-static mxArray *run(const Binding *binding, const mxArray *const *args, mxArray **error) {
-    const mxArray *inputs[32];
-    mxArray *outputs[8] = {NULL};
-    mwSize shape[32];
-    mwSize rank = 2;
-    mwSize total = 1;
-    int narrow = 0;
-    for (size_t dim = 0; dim < COUNT(shape); ++dim) { shape[dim] = 1; }
+static mxArray *run_measured(const Binding *binding, const mxArray *const *args, mxArray **error) {
+    Measured m = {{0}, {0}, 0.0, 0, 0};
+    read_measured(binding, args, &m);
+    double out_value[8] = {0};
+    double out_dev[8] = {0};
+    double grad[128] = {0};
+    int32_t note[8] = {0};
+    rm_orbit_error_detail detail = {0};
+    int32_t status = (m.narrow ? binding->measured_narrow : binding->measured_wide)(
+        m.value, m.dev, m.revs, out_value, out_dev, note, grad, &detail);
+    if (status != 0) { *error = error_detail(status, &detail); return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    const Results results = {out_value, out_dev, grad, note};
+    return measured_result(binding, m.count, &results);
+}
+typedef struct { const mxArray *inputs[32]; mwSize shape[32]; mwSize rank; mwSize total; int narrow; } Plain;
+/* Plain numeric check of every slot; returns 0 (with the reason) when one fails. */
+static int plain_inputs(const Binding *binding, const mxArray *const *args, Plain *p, const char **why) {
     for (size_t ch = 0; ch < binding->nin; ++ch) {
         const ChannelSpec *spec = &binding->inputs[ch];
-        const char *why = "";
-        inputs[ch] = channel_try(args[spec->argument], spec, &why);
-        if (inputs[ch] == NULL) {
-            if (binding->measured_wide != NULL && has_measured_struct(binding, args)) { return run_measured(binding, args, error); }
-            invalid(why);
-        }
-        if (spec->width == 3 && mxGetDimensions(inputs[ch])[0] != 3) { invalid("expected 3-by-... vector"); }
-        narrow |= mxIsSingle(inputs[ch]); merge_shape(inputs[ch], spec->width, shape, &rank);
+        p->inputs[ch] = channel_try(args[spec->argument], spec, why);
+        if (p->inputs[ch] == NULL) { return 0; }
+        if (spec->width == 3 && mxGetDimensions(p->inputs[ch])[0] != 3) { invalid("expected 3-by-... vector"); }
+        p->narrow |= mxIsSingle(p->inputs[ch]);
+        merge_shape(p->inputs[ch], spec->width, p->shape, &p->rank);
     }
-    for (mwSize dim = 0; dim < rank; ++dim) { total *= shape[dim]; }
-    mxArray *result = binding->outputs[0].field[0] == '\0' ? NULL : mxCreateStructMatrix(1, 1, 0, NULL);
-    for (size_t ch = 0; ch < binding->nout; ++ch) {
-        outputs[ch] = make_output(&binding->outputs[ch], shape, rank, narrow);
-        if (result != NULL) {
-            int field = mxAddField(result, binding->outputs[ch].field);
-            mxSetFieldByNumber(result, 0, field, outputs[ch]);
-        }
-    }
-    for (mwSize index = 0; index < total; ++index) {
+    for (mwSize dim = 0; dim < p->rank; ++dim) { p->total *= p->shape[dim]; }
+    return 1;
+}
+/* Evaluates every element; returns the C status (0 on success). */
+static int32_t evaluate(const Binding *binding, const Plain *p, mxArray *const *outputs, mxArray **error) {
+    for (mwSize index = 0; index < p->total; ++index) {
         double in[64] = {0};
         double out[32] = {0};
         mwSize offset = 0;
         for (size_t ch = 0; ch < binding->nin; ++ch) {
             for (mwSize part = 0; part < binding->inputs[ch].width; ++part) {
-                in[offset++] = read_value(inputs[ch], binding->inputs[ch].width, part, index, shape, rank);
+                in[offset++] = read_value(p->inputs[ch], binding->inputs[ch].width, part, index, p->shape, p->rank);
             }
         }
         rm_orbit_error_detail detail = {0};
-        int32_t status = (narrow ? binding->narrow : binding->wide)(in, out, &detail);
-        if (status != 0) {
-            *error = error_detail(status, &detail);
-            discard_output(result, outputs[0]);
-            return mxCreateDoubleMatrix(0, 0, mxREAL);
-        }
+        int32_t status = (p->narrow ? binding->narrow : binding->wide)(in, out, &detail);
+        if (status != 0) { *error = error_detail(status, &detail); return status; }
         offset = 0;
         for (size_t ch = 0; ch < binding->nout; ++ch) {
             put_output(outputs[ch], binding->outputs[ch].width, index, &out[offset]);
             offset += binding->outputs[ch].width;
         }
+    }
+    return 0;
+}
+static mxArray *run(const Binding *binding, const mxArray *const *args, mxArray **error) {
+    Plain p = {{NULL}, {1}, 2, 1, 0};
+    for (size_t dim = 0; dim < COUNT(p.shape); ++dim) { p.shape[dim] = 1; }
+    const char *why = "";
+    if (!plain_inputs(binding, args, &p, &why)) {
+        if (binding->measured_wide != NULL && has_measured_struct(binding, args)) { return run_measured(binding, args, error); }
+        invalid(why);
+    }
+    mxArray *outputs[8] = {NULL};
+    mxArray *result = binding->outputs[0].field[0] == '\0' ? NULL : mxCreateStructMatrix(1, 1, 0, NULL);
+    for (size_t ch = 0; ch < binding->nout; ++ch) {
+        outputs[ch] = make_output(&binding->outputs[ch], p.shape, p.rank, p.narrow);
+        if (result != NULL) { mxSetFieldByNumber(result, 0, mxAddField(result, binding->outputs[ch].field), outputs[ch]); }
+    }
+    if (evaluate(binding, &p, outputs, error) != 0) {
+        discard_output(result, outputs[0]);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     return result == NULL ? outputs[0] : result;
 }
