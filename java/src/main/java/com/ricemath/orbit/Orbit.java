@@ -3302,5 +3302,1073 @@ public final class Orbit {
             throw Native.rethrow(t);
         }
     }
-}
 
+    /**
+     * Propagates the uncertainty of {@code trueFromEccentric}; inputs are independent.
+     *
+     * @param eccentricAnomaly the measured input eccentric_anomaly
+     * @param e the measured input e
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult trueFromEccentric(Measured eccentricAnomaly, Measured e) {
+        return Uncertain.run("rm_orbit_true_from_eccentric_propagate", new String[] {"eccentric_anomaly", "e"}, new String[] {"true_from_eccentric"}, new double[] {eccentricAnomaly.value(), e.value()}, new double[] {eccentricAnomaly.stdDev(), e.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueFromEccentric} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs true_from_eccentric
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] trueFromEccentricPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_true_from_eccentric_propagate", new String[] {"eccentric_anomaly", "e"}, new String[] {"true_from_eccentric"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code eccentricFromTrue}; inputs are independent.
+     *
+     * @param trueAnomaly the measured input true_anomaly
+     * @param e the measured input e
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult eccentricFromTrue(Measured trueAnomaly, Measured e) {
+        return Uncertain.run("rm_orbit_eccentric_from_true_propagate", new String[] {"true_anomaly", "e"}, new String[] {"eccentric_from_true"}, new double[] {trueAnomaly.value(), e.value()}, new double[] {trueAnomaly.stdDev(), e.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code eccentricFromTrue} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs eccentric_from_true
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] eccentricFromTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_eccentric_from_true_propagate", new String[] {"true_anomaly", "e"}, new String[] {"eccentric_from_true"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code meanFromEccentric}; inputs are independent.
+     *
+     * @param eccentricAnomaly the measured input eccentric_anomaly
+     * @param e the measured input e
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult meanFromEccentric(Measured eccentricAnomaly, Measured e) {
+        return Uncertain.run("rm_orbit_mean_from_eccentric_propagate", new String[] {"eccentric_anomaly", "e"}, new String[] {"mean_from_eccentric"}, new double[] {eccentricAnomaly.value(), e.value()}, new double[] {eccentricAnomaly.stdDev(), e.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code meanFromEccentric} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs mean_from_eccentric
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] meanFromEccentricPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_mean_from_eccentric_propagate", new String[] {"eccentric_anomaly", "e"}, new String[] {"mean_from_eccentric"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueFromHyperbolic}; inputs are independent.
+     *
+     * @param hyperbolicAnomaly the measured input hyperbolic_anomaly
+     * @param e the measured input e
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult trueFromHyperbolic(Measured hyperbolicAnomaly, Measured e) {
+        return Uncertain.run("rm_orbit_true_from_hyperbolic_propagate", new String[] {"hyperbolic_anomaly", "e"}, new String[] {"true_from_hyperbolic"}, new double[] {hyperbolicAnomaly.value(), e.value()}, new double[] {hyperbolicAnomaly.stdDev(), e.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueFromHyperbolic} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs true_from_hyperbolic
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] trueFromHyperbolicPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_true_from_hyperbolic_propagate", new String[] {"hyperbolic_anomaly", "e"}, new String[] {"true_from_hyperbolic"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code hyperbolicFromTrue}; inputs are independent.
+     *
+     * @param trueAnomaly the measured input true_anomaly
+     * @param e the measured input e
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult hyperbolicFromTrue(Measured trueAnomaly, Measured e) {
+        return Uncertain.run("rm_orbit_hyperbolic_from_true_propagate", new String[] {"true_anomaly", "e"}, new String[] {"hyperbolic_from_true"}, new double[] {trueAnomaly.value(), e.value()}, new double[] {trueAnomaly.stdDev(), e.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code hyperbolicFromTrue} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs hyperbolic_from_true
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] hyperbolicFromTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_hyperbolic_from_true_propagate", new String[] {"true_anomaly", "e"}, new String[] {"hyperbolic_from_true"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code meanFromHyperbolic}; inputs are independent.
+     *
+     * @param hyperbolicAnomaly the measured input hyperbolic_anomaly
+     * @param e the measured input e
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult meanFromHyperbolic(Measured hyperbolicAnomaly, Measured e) {
+        return Uncertain.run("rm_orbit_mean_from_hyperbolic_propagate", new String[] {"hyperbolic_anomaly", "e"}, new String[] {"mean_from_hyperbolic"}, new double[] {hyperbolicAnomaly.value(), e.value()}, new double[] {hyperbolicAnomaly.stdDev(), e.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code meanFromHyperbolic} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs mean_from_hyperbolic
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] meanFromHyperbolicPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_mean_from_hyperbolic_propagate", new String[] {"hyperbolic_anomaly", "e"}, new String[] {"mean_from_hyperbolic"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code eccentricFromMean}; inputs are independent.
+     *
+     * @param meanAnomaly the measured input mean_anomaly
+     * @param e the measured input e
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult eccentricFromMean(Measured meanAnomaly, Measured e) {
+        return Uncertain.run("rm_orbit_eccentric_from_mean_propagate", new String[] {"mean_anomaly", "e"}, new String[] {"eccentric_from_mean"}, new double[] {meanAnomaly.value(), e.value()}, new double[] {meanAnomaly.stdDev(), e.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code eccentricFromMean} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs eccentric_from_mean
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] eccentricFromMeanPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_eccentric_from_mean_propagate", new String[] {"mean_anomaly", "e"}, new String[] {"eccentric_from_mean"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code hyperbolicFromMean}; inputs are independent.
+     *
+     * @param meanAnomaly the measured input mean_anomaly
+     * @param e the measured input e
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult hyperbolicFromMean(Measured meanAnomaly, Measured e) {
+        return Uncertain.run("rm_orbit_hyperbolic_from_mean_propagate", new String[] {"mean_anomaly", "e"}, new String[] {"hyperbolic_from_mean"}, new double[] {meanAnomaly.value(), e.value()}, new double[] {meanAnomaly.stdDev(), e.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code hyperbolicFromMean} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs hyperbolic_from_mean
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] hyperbolicFromMeanPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_hyperbolic_from_mean_propagate", new String[] {"mean_anomaly", "e"}, new String[] {"hyperbolic_from_mean"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueFromParabolicMean}; inputs are independent.
+     *
+     * @param meanAnomaly the measured input mean_anomaly
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult trueFromParabolicMean(Measured meanAnomaly) {
+        return Uncertain.run("rm_orbit_true_from_parabolic_mean_propagate", new String[] {"mean_anomaly"}, new String[] {"true_from_parabolic_mean"}, new double[] {meanAnomaly.value()}, new double[] {meanAnomaly.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueFromParabolicMean} from arrays, with a correlation matrix.
+     *
+     * @param values the 1 nominal values in plain argument order
+     * @param stdDevs the 1 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs true_from_parabolic_mean
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] trueFromParabolicMeanPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_true_from_parabolic_mean_propagate", new String[] {"mean_anomaly"}, new String[] {"true_from_parabolic_mean"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code parabolicMeanFromTrue}; inputs are independent.
+     *
+     * @param trueAnomaly the measured input true_anomaly
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult parabolicMeanFromTrue(Measured trueAnomaly) {
+        return Uncertain.run("rm_orbit_parabolic_mean_from_true_propagate", new String[] {"true_anomaly"}, new String[] {"parabolic_mean_from_true"}, new double[] {trueAnomaly.value()}, new double[] {trueAnomaly.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code parabolicMeanFromTrue} from arrays, with a correlation matrix.
+     *
+     * @param values the 1 nominal values in plain argument order
+     * @param stdDevs the 1 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs parabolic_mean_from_true
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] parabolicMeanFromTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_parabolic_mean_from_true_propagate", new String[] {"true_anomaly"}, new String[] {"parabolic_mean_from_true"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueFromMean}; inputs are independent.
+     *
+     * @param meanAnomaly the measured input mean_anomaly
+     * @param e the measured input e
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult trueFromMean(Measured meanAnomaly, Measured e) {
+        return Uncertain.run("rm_orbit_true_from_mean_propagate", new String[] {"mean_anomaly", "e"}, new String[] {"true_from_mean"}, new double[] {meanAnomaly.value(), e.value()}, new double[] {meanAnomaly.stdDev(), e.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueFromMean} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs true_from_mean
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] trueFromMeanPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_true_from_mean_propagate", new String[] {"mean_anomaly", "e"}, new String[] {"true_from_mean"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code timeOfFlight}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param e the measured input e
+     * @param nu1 the measured input nu1
+     * @param nu2 the measured input nu2
+     * @param mu the measured input mu
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult timeOfFlight(Measured p, Measured e, Measured nu1, Measured nu2, Measured mu) {
+        return Uncertain.run("rm_orbit_time_of_flight_propagate", new String[] {"p", "e", "nu1", "nu2", "mu"}, new String[] {"time_of_flight"}, new double[] {p.value(), e.value(), nu1.value(), nu2.value(), mu.value()}, new double[] {p.stdDev(), e.stdDev(), nu1.stdDev(), nu2.stdDev(), mu.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code timeOfFlight} from arrays, with a correlation matrix.
+     *
+     * @param values the 5 nominal values in plain argument order
+     * @param stdDevs the 5 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs time_of_flight
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] timeOfFlightPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_time_of_flight_propagate", new String[] {"p", "e", "nu1", "nu2", "mu"}, new String[] {"time_of_flight"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueAtTime}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param e the measured input e
+     * @param nu0 the measured input nu0
+     * @param dt the measured input dt
+     * @param mu the measured input mu
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult trueAtTime(Measured p, Measured e, Measured nu0, Measured dt, Measured mu) {
+        return Uncertain.run("rm_orbit_true_at_time_propagate", new String[] {"p", "e", "nu0", "dt", "mu"}, new String[] {"true_at_time"}, new double[] {p.value(), e.value(), nu0.value(), dt.value(), mu.value()}, new double[] {p.stdDev(), e.stdDev(), nu0.stdDev(), dt.stdDev(), mu.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueAtTime} from arrays, with a correlation matrix.
+     *
+     * @param values the 5 nominal values in plain argument order
+     * @param stdDevs the 5 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs true_at_time
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] trueAtTimePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_true_at_time_propagate", new String[] {"p", "e", "nu0", "dt", "mu"}, new String[] {"true_at_time"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code stumpffC2}; inputs are independent.
+     *
+     * @param psi the measured input psi
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult stumpffC2(Measured psi) {
+        return Uncertain.run("rm_orbit_stumpff_c2_propagate", new String[] {"psi"}, new String[] {"stumpff_c2"}, new double[] {psi.value()}, new double[] {psi.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code stumpffC2} from arrays, with a correlation matrix.
+     *
+     * @param values the 1 nominal values in plain argument order
+     * @param stdDevs the 1 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs stumpff_c2
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] stumpffC2Propagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_stumpff_c2_propagate", new String[] {"psi"}, new String[] {"stumpff_c2"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code stumpffC3}; inputs are independent.
+     *
+     * @param psi the measured input psi
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult stumpffC3(Measured psi) {
+        return Uncertain.run("rm_orbit_stumpff_c3_propagate", new String[] {"psi"}, new String[] {"stumpff_c3"}, new double[] {psi.value()}, new double[] {psi.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code stumpffC3} from arrays, with a correlation matrix.
+     *
+     * @param values the 1 nominal values in plain argument order
+     * @param stdDevs the 1 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs stumpff_c3
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] stumpffC3Propagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_stumpff_c3_propagate", new String[] {"psi"}, new String[] {"stumpff_c3"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code flightPathAngle}; inputs are independent.
+     *
+     * @param e the measured input e
+     * @param nu the measured input nu
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult flightPathAngle(Measured e, Measured nu) {
+        return Uncertain.run("rm_orbit_flight_path_angle_propagate", new String[] {"e", "nu"}, new String[] {"flight_path_angle"}, new double[] {e.value(), nu.value()}, new double[] {e.stdDev(), nu.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code flightPathAngle} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs flight_path_angle
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] flightPathAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_flight_path_angle_propagate", new String[] {"e", "nu"}, new String[] {"flight_path_angle"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code radiusAtTrue}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param e the measured input e
+     * @param nu the measured input nu
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult radiusAtTrue(Measured p, Measured e, Measured nu) {
+        return Uncertain.run("rm_orbit_radius_at_true_propagate", new String[] {"p", "e", "nu"}, new String[] {"radius_at_true"}, new double[] {p.value(), e.value(), nu.value()}, new double[] {p.stdDev(), e.stdDev(), nu.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code radiusAtTrue} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs radius_at_true
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] radiusAtTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_radius_at_true_propagate", new String[] {"p", "e", "nu"}, new String[] {"radius_at_true"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code speedAtTrue}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param e the measured input e
+     * @param nu the measured input nu
+     * @param mu the measured input mu
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult speedAtTrue(Measured p, Measured e, Measured nu, Measured mu) {
+        return Uncertain.run("rm_orbit_speed_at_true_propagate", new String[] {"p", "e", "nu", "mu"}, new String[] {"speed_at_true"}, new double[] {p.value(), e.value(), nu.value(), mu.value()}, new double[] {p.stdDev(), e.stdDev(), nu.stdDev(), mu.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code speedAtTrue} from arrays, with a correlation matrix.
+     *
+     * @param values the 4 nominal values in plain argument order
+     * @param stdDevs the 4 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs speed_at_true
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] speedAtTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_speed_at_true_propagate", new String[] {"p", "e", "nu", "mu"}, new String[] {"speed_at_true"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueAtRadius}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param e the measured input e
+     * @param r the measured input r
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult trueAtRadius(Measured p, Measured e, Measured r) {
+        return Uncertain.run("rm_orbit_true_at_radius_propagate", new String[] {"p", "e", "r"}, new String[] {"true_at_radius"}, new double[] {p.value(), e.value(), r.value()}, new double[] {p.stdDev(), e.stdDev(), r.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueAtRadius} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs true_at_radius
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] trueAtRadiusPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_true_at_radius_propagate", new String[] {"p", "e", "r"}, new String[] {"true_at_radius"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code classicalToState}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param e the measured input e
+     * @param i the measured input i
+     * @param raan the measured input raan
+     * @param argp the measured input argp
+     * @param nu the measured input nu
+     * @param mu the measured input mu
+     * @return the outputs rx, ry, rz, vx, vy, vz
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] classicalToState(Measured p, Measured e, Measured i, Measured raan, Measured argp, Measured nu, Measured mu) {
+        return Uncertain.run("rm_orbit_classical_to_state_propagate", new String[] {"p", "e", "i", "raan", "argp", "nu", "mu"}, new String[] {"rx", "ry", "rz", "vx", "vy", "vz"}, new double[] {p.value(), e.value(), i.value(), raan.value(), argp.value(), nu.value(), mu.value()}, new double[] {p.stdDev(), e.stdDev(), i.stdDev(), raan.stdDev(), argp.stdDev(), nu.stdDev(), mu.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code classicalToState} from arrays, with a correlation matrix.
+     *
+     * @param values the 7 nominal values in plain argument order
+     * @param stdDevs the 7 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs rx, ry, rz, vx, vy, vz
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] classicalToStatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_classical_to_state_propagate", new String[] {"p", "e", "i", "raan", "argp", "nu", "mu"}, new String[] {"rx", "ry", "rz", "vx", "vy", "vz"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code equinoctialToState}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param f the measured input f
+     * @param g the measured input g
+     * @param h the measured input h
+     * @param k the measured input k
+     * @param l the measured input l
+     * @param mu the measured input mu
+     * @return the outputs rx, ry, rz, vx, vy, vz
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] equinoctialToState(Measured p, Measured f, Measured g, Measured h, Measured k, Measured l, Measured mu) {
+        return Uncertain.run("rm_orbit_equinoctial_to_state_propagate", new String[] {"p", "f", "g", "h", "k", "l", "mu"}, new String[] {"rx", "ry", "rz", "vx", "vy", "vz"}, new double[] {p.value(), f.value(), g.value(), h.value(), k.value(), l.value(), mu.value()}, new double[] {p.stdDev(), f.stdDev(), g.stdDev(), h.stdDev(), k.stdDev(), l.stdDev(), mu.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code equinoctialToState} from arrays, with a correlation matrix.
+     *
+     * @param values the 7 nominal values in plain argument order
+     * @param stdDevs the 7 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs rx, ry, rz, vx, vy, vz
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] equinoctialToStatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_equinoctial_to_state_propagate", new String[] {"p", "f", "g", "h", "k", "l", "mu"}, new String[] {"rx", "ry", "rz", "vx", "vy", "vz"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code classicalToDelaunay}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param e the measured input e
+     * @param i the measured input i
+     * @param raan the measured input raan
+     * @param argp the measured input argp
+     * @param nu the measured input nu
+     * @param mu the measured input mu
+     * @return the outputs big_l, big_g, big_h, l, g, h
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] classicalToDelaunay(Measured p, Measured e, Measured i, Measured raan, Measured argp, Measured nu, Measured mu) {
+        return Uncertain.run("rm_orbit_classical_to_delaunay_propagate", new String[] {"p", "e", "i", "raan", "argp", "nu", "mu"}, new String[] {"big_l", "big_g", "big_h", "l", "g", "h"}, new double[] {p.value(), e.value(), i.value(), raan.value(), argp.value(), nu.value(), mu.value()}, new double[] {p.stdDev(), e.stdDev(), i.stdDev(), raan.stdDev(), argp.stdDev(), nu.stdDev(), mu.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code classicalToDelaunay} from arrays, with a correlation matrix.
+     *
+     * @param values the 7 nominal values in plain argument order
+     * @param stdDevs the 7 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs big_l, big_g, big_h, l, g, h
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] classicalToDelaunayPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_classical_to_delaunay_propagate", new String[] {"p", "e", "i", "raan", "argp", "nu", "mu"}, new String[] {"big_l", "big_g", "big_h", "l", "g", "h"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code delaunayToClassical}; inputs are independent.
+     *
+     * @param bigL the measured input big_l
+     * @param bigG the measured input big_g
+     * @param bigH the measured input big_h
+     * @param l the measured input l
+     * @param g the measured input g
+     * @param h the measured input h
+     * @param mu the measured input mu
+     * @return the outputs p, e, i, raan, argp, nu
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] delaunayToClassical(Measured bigL, Measured bigG, Measured bigH, Measured l, Measured g, Measured h, Measured mu) {
+        return Uncertain.run("rm_orbit_delaunay_to_classical_propagate", new String[] {"big_l", "big_g", "big_h", "l", "g", "h", "mu"}, new String[] {"p", "e", "i", "raan", "argp", "nu"}, new double[] {bigL.value(), bigG.value(), bigH.value(), l.value(), g.value(), h.value(), mu.value()}, new double[] {bigL.stdDev(), bigG.stdDev(), bigH.stdDev(), l.stdDev(), g.stdDev(), h.stdDev(), mu.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code delaunayToClassical} from arrays, with a correlation matrix.
+     *
+     * @param values the 7 nominal values in plain argument order
+     * @param stdDevs the 7 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs p, e, i, raan, argp, nu
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] delaunayToClassicalPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_delaunay_to_classical_propagate", new String[] {"big_l", "big_g", "big_h", "l", "g", "h", "mu"}, new String[] {"p", "e", "i", "raan", "argp", "nu"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code meanLongitudeFromTrue}; inputs are independent.
+     *
+     * @param f the measured input f
+     * @param g the measured input g
+     * @param trueLongitude the measured input true_longitude
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult meanLongitudeFromTrue(Measured f, Measured g, Measured trueLongitude) {
+        return Uncertain.run("rm_orbit_mean_longitude_from_true_propagate", new String[] {"f", "g", "true_longitude"}, new String[] {"mean_longitude_from_true"}, new double[] {f.value(), g.value(), trueLongitude.value()}, new double[] {f.stdDev(), g.stdDev(), trueLongitude.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code meanLongitudeFromTrue} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs mean_longitude_from_true
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] meanLongitudeFromTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_mean_longitude_from_true_propagate", new String[] {"f", "g", "true_longitude"}, new String[] {"mean_longitude_from_true"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code eccentricLongitudeFromMean}; inputs are independent.
+     *
+     * @param f the measured input f
+     * @param g the measured input g
+     * @param meanLongitude the measured input mean_longitude
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult eccentricLongitudeFromMean(Measured f, Measured g, Measured meanLongitude) {
+        return Uncertain.run("rm_orbit_eccentric_longitude_from_mean_propagate", new String[] {"f", "g", "mean_longitude"}, new String[] {"eccentric_longitude_from_mean"}, new double[] {f.value(), g.value(), meanLongitude.value()}, new double[] {f.stdDev(), g.stdDev(), meanLongitude.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code eccentricLongitudeFromMean} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs eccentric_longitude_from_mean
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] eccentricLongitudeFromMeanPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_eccentric_longitude_from_mean_propagate", new String[] {"f", "g", "mean_longitude"}, new String[] {"eccentric_longitude_from_mean"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueLongitudeFromMean}; inputs are independent.
+     *
+     * @param f the measured input f
+     * @param g the measured input g
+     * @param meanLongitude the measured input mean_longitude
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult trueLongitudeFromMean(Measured f, Measured g, Measured meanLongitude) {
+        return Uncertain.run("rm_orbit_true_longitude_from_mean_propagate", new String[] {"f", "g", "mean_longitude"}, new String[] {"true_longitude_from_mean"}, new double[] {f.value(), g.value(), meanLongitude.value()}, new double[] {f.stdDev(), g.stdDev(), meanLongitude.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code trueLongitudeFromMean} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs true_longitude_from_mean
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] trueLongitudeFromMeanPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_true_longitude_from_mean_propagate", new String[] {"f", "g", "mean_longitude"}, new String[] {"true_longitude_from_mean"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code j2Rates}; inputs are independent.
+     *
+     * @param a the measured input a
+     * @param e the measured input e
+     * @param i the measured input i
+     * @param mu the measured input mu
+     * @param j2 the measured input j2
+     * @param rEq the measured input r_eq
+     * @return the outputs raan_dot, argp_dot, mean_anomaly_dot
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] j2Rates(Measured a, Measured e, Measured i, Measured mu, Measured j2, Measured rEq) {
+        return Uncertain.run("rm_orbit_j2_rates_propagate", new String[] {"a", "e", "i", "mu", "j2", "r_eq"}, new String[] {"raan_dot", "argp_dot", "mean_anomaly_dot"}, new double[] {a.value(), e.value(), i.value(), mu.value(), j2.value(), rEq.value()}, new double[] {a.stdDev(), e.stdDev(), i.stdDev(), mu.stdDev(), j2.stdDev(), rEq.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code j2Rates} from arrays, with a correlation matrix.
+     *
+     * @param values the 6 nominal values in plain argument order
+     * @param stdDevs the 6 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs raan_dot, argp_dot, mean_anomaly_dot
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] j2RatesPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_j2_rates_propagate", new String[] {"a", "e", "i", "mu", "j2", "r_eq"}, new String[] {"raan_dot", "argp_dot", "mean_anomaly_dot"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code nodalPeriod}; inputs are independent.
+     *
+     * @param a the measured input a
+     * @param e the measured input e
+     * @param i the measured input i
+     * @param mu the measured input mu
+     * @param j2 the measured input j2
+     * @param rEq the measured input r_eq
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult nodalPeriod(Measured a, Measured e, Measured i, Measured mu, Measured j2, Measured rEq) {
+        return Uncertain.run("rm_orbit_nodal_period_propagate", new String[] {"a", "e", "i", "mu", "j2", "r_eq"}, new String[] {"nodal_period"}, new double[] {a.value(), e.value(), i.value(), mu.value(), j2.value(), rEq.value()}, new double[] {a.stdDev(), e.stdDev(), i.stdDev(), mu.stdDev(), j2.stdDev(), rEq.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code nodalPeriod} from arrays, with a correlation matrix.
+     *
+     * @param values the 6 nominal values in plain argument order
+     * @param stdDevs the 6 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs nodal_period
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] nodalPeriodPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_nodal_period_propagate", new String[] {"a", "e", "i", "mu", "j2", "r_eq"}, new String[] {"nodal_period"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code apsidalPeriod}; inputs are independent.
+     *
+     * @param a the measured input a
+     * @param e the measured input e
+     * @param i the measured input i
+     * @param mu the measured input mu
+     * @param j2 the measured input j2
+     * @param rEq the measured input r_eq
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult apsidalPeriod(Measured a, Measured e, Measured i, Measured mu, Measured j2, Measured rEq) {
+        return Uncertain.run("rm_orbit_apsidal_period_propagate", new String[] {"a", "e", "i", "mu", "j2", "r_eq"}, new String[] {"apsidal_period"}, new double[] {a.value(), e.value(), i.value(), mu.value(), j2.value(), rEq.value()}, new double[] {a.stdDev(), e.stdDev(), i.stdDev(), mu.stdDev(), j2.stdDev(), rEq.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code apsidalPeriod} from arrays, with a correlation matrix.
+     *
+     * @param values the 6 nominal values in plain argument order
+     * @param stdDevs the 6 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs apsidal_period
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] apsidalPeriodPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_apsidal_period_propagate", new String[] {"a", "e", "i", "mu", "j2", "r_eq"}, new String[] {"apsidal_period"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code sunSynchronousInclination}; inputs are independent.
+     *
+     * @param a the measured input a
+     * @param e the measured input e
+     * @param raanDot the measured input raan_dot
+     * @param mu the measured input mu
+     * @param j2 the measured input j2
+     * @param rEq the measured input r_eq
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult sunSynchronousInclination(Measured a, Measured e, Measured raanDot, Measured mu, Measured j2, Measured rEq) {
+        return Uncertain.run("rm_orbit_sun_synchronous_inclination_propagate", new String[] {"a", "e", "raan_dot", "mu", "j2", "r_eq"}, new String[] {"sun_synchronous_inclination"}, new double[] {a.value(), e.value(), raanDot.value(), mu.value(), j2.value(), rEq.value()}, new double[] {a.stdDev(), e.stdDev(), raanDot.stdDev(), mu.stdDev(), j2.stdDev(), rEq.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code sunSynchronousInclination} from arrays, with a correlation matrix.
+     *
+     * @param values the 6 nominal values in plain argument order
+     * @param stdDevs the 6 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs sun_synchronous_inclination
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] sunSynchronousInclinationPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_sun_synchronous_inclination_propagate", new String[] {"a", "e", "raan_dot", "mu", "j2", "r_eq"}, new String[] {"sun_synchronous_inclination"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code sunSynchronousSemiMajorAxis}; inputs are independent.
+     *
+     * @param e the measured input e
+     * @param i the measured input i
+     * @param raanDot the measured input raan_dot
+     * @param mu the measured input mu
+     * @param j2 the measured input j2
+     * @param rEq the measured input r_eq
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult sunSynchronousSemiMajorAxis(Measured e, Measured i, Measured raanDot, Measured mu, Measured j2, Measured rEq) {
+        return Uncertain.run("rm_orbit_sun_synchronous_semi_major_axis_propagate", new String[] {"e", "i", "raan_dot", "mu", "j2", "r_eq"}, new String[] {"sun_synchronous_semi_major_axis"}, new double[] {e.value(), i.value(), raanDot.value(), mu.value(), j2.value(), rEq.value()}, new double[] {e.stdDev(), i.stdDev(), raanDot.stdDev(), mu.stdDev(), j2.stdDev(), rEq.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code sunSynchronousSemiMajorAxis} from arrays, with a correlation matrix.
+     *
+     * @param values the 6 nominal values in plain argument order
+     * @param stdDevs the 6 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs sun_synchronous_semi_major_axis
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] sunSynchronousSemiMajorAxisPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_sun_synchronous_semi_major_axis_propagate", new String[] {"e", "i", "raan_dot", "mu", "j2", "r_eq"}, new String[] {"sun_synchronous_semi_major_axis"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code hohmann}; inputs are independent.
+     *
+     * @param r1 the measured input r1
+     * @param r2 the measured input r2
+     * @param mu the measured input mu
+     * @return the outputs dv1, dv2, tof
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] hohmann(Measured r1, Measured r2, Measured mu) {
+        return Uncertain.run("rm_orbit_hohmann_propagate", new String[] {"r1", "r2", "mu"}, new String[] {"dv1", "dv2", "tof"}, new double[] {r1.value(), r2.value(), mu.value()}, new double[] {r1.stdDev(), r2.stdDev(), mu.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code hohmann} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs dv1, dv2, tof
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] hohmannPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_hohmann_propagate", new String[] {"r1", "r2", "mu"}, new String[] {"dv1", "dv2", "tof"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code bielliptic}; inputs are independent.
+     *
+     * @param r1 the measured input r1
+     * @param rb the measured input rb
+     * @param r2 the measured input r2
+     * @param mu the measured input mu
+     * @return the outputs dv1, dv2, dv3, tof
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] bielliptic(Measured r1, Measured rb, Measured r2, Measured mu) {
+        return Uncertain.run("rm_orbit_bielliptic_propagate", new String[] {"r1", "rb", "r2", "mu"}, new String[] {"dv1", "dv2", "dv3", "tof"}, new double[] {r1.value(), rb.value(), r2.value(), mu.value()}, new double[] {r1.stdDev(), rb.stdDev(), r2.stdDev(), mu.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code bielliptic} from arrays, with a correlation matrix.
+     *
+     * @param values the 4 nominal values in plain argument order
+     * @param stdDevs the 4 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs dv1, dv2, dv3, tof
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] biellipticPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_bielliptic_propagate", new String[] {"r1", "rb", "r2", "mu"}, new String[] {"dv1", "dv2", "dv3", "tof"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code planeChange}; inputs are independent.
+     *
+     * @param v the measured input v
+     * @param angle the measured input angle
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult planeChange(Measured v, Measured angle) {
+        return Uncertain.run("rm_orbit_plane_change_propagate", new String[] {"v", "angle"}, new String[] {"plane_change"}, new double[] {v.value(), angle.value()}, new double[] {v.stdDev(), angle.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code planeChange} from arrays, with a correlation matrix.
+     *
+     * @param values the 2 nominal values in plain argument order
+     * @param stdDevs the 2 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs plane_change
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] planeChangePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_plane_change_propagate", new String[] {"v", "angle"}, new String[] {"plane_change"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code combinedPlaneChange}; inputs are independent.
+     *
+     * @param v1 the measured input v1
+     * @param v2 the measured input v2
+     * @param angle the measured input angle
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult combinedPlaneChange(Measured v1, Measured v2, Measured angle) {
+        return Uncertain.run("rm_orbit_combined_plane_change_propagate", new String[] {"v1", "v2", "angle"}, new String[] {"combined_plane_change"}, new double[] {v1.value(), v2.value(), angle.value()}, new double[] {v1.stdDev(), v2.stdDev(), angle.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code combinedPlaneChange} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs combined_plane_change
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] combinedPlaneChangePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_combined_plane_change_propagate", new String[] {"v1", "v2", "angle"}, new String[] {"combined_plane_change"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code departureDeltaV}; inputs are independent.
+     *
+     * @param r the measured input r
+     * @param vInf the measured input v_inf
+     * @param mu the measured input mu
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult departureDeltaV(Measured r, Measured vInf, Measured mu) {
+        return Uncertain.run("rm_orbit_departure_delta_v_propagate", new String[] {"r", "v_inf", "mu"}, new String[] {"departure_delta_v"}, new double[] {r.value(), vInf.value(), mu.value()}, new double[] {r.stdDev(), vInf.stdDev(), mu.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code departureDeltaV} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs departure_delta_v
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] departureDeltaVPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_departure_delta_v_propagate", new String[] {"r", "v_inf", "mu"}, new String[] {"departure_delta_v"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code rendezvousPhaseAngle}; inputs are independent.
+     *
+     * @param r1 the measured input r1
+     * @param r2 the measured input r2
+     * @param mu the measured input mu
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult rendezvousPhaseAngle(Measured r1, Measured r2, Measured mu) {
+        return Uncertain.run("rm_orbit_rendezvous_phase_angle_propagate", new String[] {"r1", "r2", "mu"}, new String[] {"rendezvous_phase_angle"}, new double[] {r1.value(), r2.value(), mu.value()}, new double[] {r1.stdDev(), r2.stdDev(), mu.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code rendezvousPhaseAngle} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs rendezvous_phase_angle
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] rendezvousPhaseAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_rendezvous_phase_angle_propagate", new String[] {"r1", "r2", "mu"}, new String[] {"rendezvous_phase_angle"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code universalAnomaly}; inputs are independent.
+     *
+     * @param r0 the measured input r0
+     * @param rv0 the measured input rv0
+     * @param alpha the measured input alpha
+     * @param dt the measured input dt
+     * @param mu the measured input mu
+     * @return the output
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult universalAnomaly(Measured r0, Measured rv0, Measured alpha, Measured dt, Measured mu) {
+        return Uncertain.run("rm_orbit_universal_anomaly_propagate", new String[] {"r0", "rv0", "alpha", "dt", "mu"}, new String[] {"universal_anomaly"}, new double[] {r0.value(), rv0.value(), alpha.value(), dt.value(), mu.value()}, new double[] {r0.stdDev(), rv0.stdDev(), alpha.stdDev(), dt.stdDev(), mu.stdDev()}, null, -1)[0];
+    }
+
+    /**
+     * Propagates the uncertainty of {@code universalAnomaly} from arrays, with a correlation matrix.
+     *
+     * @param values the 5 nominal values in plain argument order
+     * @param stdDevs the 5 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs universal_anomaly
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] universalAnomalyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_universal_anomaly_propagate", new String[] {"r0", "rv0", "alpha", "dt", "mu"}, new String[] {"universal_anomaly"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code propagateJ2Secular}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param e the measured input e
+     * @param i the measured input i
+     * @param raan the measured input raan
+     * @param argp the measured input argp
+     * @param nu the measured input nu
+     * @param dt the measured input dt
+     * @param mu the measured input mu
+     * @param j2 the measured input j2
+     * @param rEq the measured input r_eq
+     * @return the outputs p, e, i, raan, argp, nu
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] propagateJ2Secular(Measured p, Measured e, Measured i, Measured raan, Measured argp, Measured nu, Measured dt, Measured mu, Measured j2, Measured rEq) {
+        return Uncertain.run("rm_orbit_propagate_j2_secular_propagate", new String[] {"p", "e", "i", "raan", "argp", "nu", "dt", "mu", "j2", "r_eq"}, new String[] {"p", "e", "i", "raan", "argp", "nu"}, new double[] {p.value(), e.value(), i.value(), raan.value(), argp.value(), nu.value(), dt.value(), mu.value(), j2.value(), rEq.value()}, new double[] {p.stdDev(), e.stdDev(), i.stdDev(), raan.stdDev(), argp.stdDev(), nu.stdDev(), dt.stdDev(), mu.stdDev(), j2.stdDev(), rEq.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code propagateJ2Secular} from arrays, with a correlation matrix.
+     *
+     * @param values the 10 nominal values in plain argument order
+     * @param stdDevs the 10 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs p, e, i, raan, argp, nu
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] propagateJ2SecularPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_propagate_j2_secular_propagate", new String[] {"p", "e", "i", "raan", "argp", "nu", "dt", "mu", "j2", "r_eq"}, new String[] {"p", "e", "i", "raan", "argp", "nu"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code phasing}; inputs are independent.
+     *
+     * @param r the measured input r
+     * @param phase the measured input phase
+     * @param revs the exact number of revolutions, not measured
+     * @param mu the measured input mu
+     * @return the outputs dv1, dv2, tof
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] phasing(Measured r, Measured phase, int revs, Measured mu) {
+        return Uncertain.run("rm_orbit_phasing_propagate", new String[] {"r", "phase", "mu"}, new String[] {"dv1", "dv2", "tof"}, new double[] {r.value(), phase.value(), mu.value()}, new double[] {r.stdDev(), phase.stdDev(), mu.stdDev()}, null, revs);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code phasing} from arrays, with a correlation matrix.
+     *
+     * @param values the 3 nominal values in plain argument order
+     * @param stdDevs the 3 standard deviations
+     * @param revs the exact number of revolutions
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs dv1, dv2, tof
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] phasingPropagate(double[] values, double[] stdDevs, int revs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_phasing_propagate", new String[] {"r", "phase", "mu"}, new String[] {"dv1", "dv2", "tof"}, values, stdDevs, correlation, revs);
+    }
+}
