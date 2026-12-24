@@ -112,7 +112,7 @@ func combinedSpec[T Float](v1, v2, angle T, std []T, corr [][]T) smoothSpec[T] {
 			return []T{p}, nil
 		},
 		func() []dual[T] { h, _, _ := build(); return []dual[T]{h} },
-		func(in Inputs[T]) *Warning {
+		func(_ Inputs[T]) *Warning {
 			z, pi := T(0), T(math.Pi)
 			return firstWarning(above0("v1", v1, std[0]), above0("v2", v2, std[1]), nearWarning("angle", angle, std[2], &z, &pi))
 		})
