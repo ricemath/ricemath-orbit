@@ -149,6 +149,28 @@ error: invalid input eccentric_anomaly: must be finite
 - [Dot](#dot)
 - [Cross](#cross)
 - [Norm](#norm)
+- [TrueFromEccentricU](#truefromeccentricu)
+- [TrueFromEccentricPropagate](#truefromeccentricpropagate)
+- [EccentricFromTrueU](#eccentricfromtrueu)
+- [EccentricFromTruePropagate](#eccentricfromtruepropagate)
+- [TrueFromHyperbolicU](#truefromhyperbolicu)
+- [TrueFromHyperbolicPropagate](#truefromhyperbolicpropagate)
+- [TrueFromParabolicMeanU](#truefromparabolicmeanu)
+- [TrueFromParabolicMeanPropagate](#truefromparabolicmeanpropagate)
+- [FlightPathAngleU](#flightpathangleu)
+- [FlightPathAnglePropagate](#flightpathanglepropagate)
+- [RadiusAtTrueU](#radiusattrueu)
+- [RadiusAtTruePropagate](#radiusattruepropagate)
+- [SpeedAtTrueU](#speedattrueu)
+- [SpeedAtTruePropagate](#speedattruepropagate)
+- [PlaneChangeU](#planechangeu)
+- [PlaneChangePropagate](#planechangepropagate)
+- [DepartureDeltaVU](#departuredeltavu)
+- [DepartureDeltaVPropagate](#departuredeltavpropagate)
+- [RendezvousPhaseAngleU](#rendezvousphaseangleu)
+- [RendezvousPhaseAnglePropagate](#rendezvousphaseanglepropagate)
+- [NewHohmannU](#newhohmannu)
+- [NewHohmannPropagate](#newhohmannpropagate)
 
 All calls below use `T` for one number type: `float32`, `float64`, or a defined type with either underlying type.
 Use `float32` inputs or an explicit type argument such as `TrueFromMean[float32]` for single precision.
@@ -2705,6 +2727,904 @@ func main() {
 
 **Method:** A native translation of the Rust fixed-column parser.
 
+
+### TrueFromEccentricU
+
+**In plain words:** Gives the result of `TrueFromEccentric` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func TrueFromEccentricU[T Float](eccentricAnomaly, e Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eccentricAnomaly` | `Measured[T]` | rad | eccentric anomaly, value and standard deviation | finite. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | 1 | eccentricity, value and standard deviation | finite, at least 0 and below 1. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueFromEccentricU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.6697346774459925 +/- 0.0012948371532784193
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call.
+
+### TrueFromEccentricPropagate
+
+**In plain words:** Gives the result of `TrueFromEccentric`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func TrueFromEccentricPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+0.6697346774459925 +/- 0.001463545048658578 [1.2948371532784193 0.6821736259508122]
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call.
+
+### EccentricFromTrueU
+
+**In plain words:** Gives the result of `EccentricFromTrue` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func EccentricFromTrueU[T Float](trueAnomaly, e Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `trueAnomaly` | `Measured[T]` | rad | true anomaly, value and standard deviation | finite. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | 1 | eccentricity, value and standard deviation | finite, at least 0 and below 1. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.EccentricFromTrueU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.3704442314423711 +/- 0.0007551319991128814
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call.
+
+### EccentricFromTruePropagate
+
+**In plain words:** Gives the result of `EccentricFromTrue`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func EccentricFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.EccentricFromTruePropagate([]float64{0.5, 0.3}, []float64{0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+0.3704442314423711 +/- 0.0008535202249851374 [0.7551319991128814 -0.3978346872439139]
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call.
+
+### TrueFromHyperbolicU
+
+**In plain words:** Gives the result of `TrueFromHyperbolic` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func TrueFromHyperbolicU[T Float](hyperbolicAnomaly, e Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hyperbolicAnomaly` | `Measured[T]` | rad | hyperbolic anomaly, value and standard deviation | finite. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | 1 | eccentricity, value and standard deviation | finite and above 1. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueFromHyperbolicU(orbit.Measured[float64]{Value: 0.5, StdDev: 0.001}, orbit.Measured[float64]{Value: 1.6, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.9429753491211194 +/- 0.001553092764476008
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call.
+
+### TrueFromHyperbolicPropagate
+
+**In plain words:** Gives the result of `TrueFromHyperbolic`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func TrueFromHyperbolicPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueFromHyperbolicPropagate([]float64{0.5, 1.6}, []float64{0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+0.9429753491211194 +/- 0.0016374486769407547 [1.553092764476008 -0.5187880439517654]
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call.
+
+### TrueFromParabolicMeanU
+
+**In plain words:** Gives the result of `TrueFromParabolicMean` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func TrueFromParabolicMeanU[T Float](meanAnomaly Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `meanAnomaly` | `Measured[T]` | rad | parabolic mean anomaly, value and standard deviation | finite. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueFromParabolicMeanU(orbit.Measured[float64]{Value: 0.5, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.8725214781631504 +/- 0
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call.
+
+### TrueFromParabolicMeanPropagate
+
+**In plain words:** Gives the result of `TrueFromParabolicMean`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func TrueFromParabolicMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 1 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 1 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.TrueFromParabolicMeanPropagate([]float64{0.5}, []float64{0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+0.8725214781631504 +/- 0.0013495557046130037 [1.3495557046130036]
+```
+
+**Method:** Uses the exact derivative of the plain relation, with the result of the plain call.
+
+### FlightPathAngleU
+
+**In plain words:** Gives the result of `FlightPathAngle` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func FlightPathAngleU[T Float](e, nu Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | `Measured[T]` | 1 | eccentricity, value and standard deviation | finite, at least 0. The standard deviation is finite and at least 0. |
+| `nu` | `Measured[T]` | rad | true anomaly, value and standard deviation | finite; 1+e cos(nu) above 0. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.FlightPathAngleU(orbit.Measured[float64]{Value: 0.3, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.5, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.11336488169812205 +/- 0.0002965733666622527
+```
+
+**Method:** Differentiates the arctangent of the plain formula by the chain rule.
+
+### FlightPathAnglePropagate
+
+**In plain words:** Gives the result of `FlightPathAngle`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func FlightPathAnglePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.FlightPathAnglePropagate([]float64{0.3, 0.5}, []float64{0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+0.11336488169812205 +/- 0.00036839364815936 [0.2965733666622527 0.2185363086326374]
+```
+
+**Method:** Differentiates the arctangent of the plain formula by the chain rule.
+
+### RadiusAtTrueU
+
+**In plain words:** Gives the result of `RadiusAtTrue` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func RadiusAtTrueU[T Float](p, e, nu Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `Measured[T]` | L | semi-latus rectum, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | 1 | eccentricity, value and standard deviation | finite, at least 0. The standard deviation is finite and at least 0. |
+| `nu` | `Measured[T]` | rad | true anomaly, value and standard deviation | finite; 1+e cos(nu) above 0. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.RadiusAtTrueU(orbit.Measured[float64]{Value: 7000.0, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.5, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+5541.153970754798 +/- 3.849376494569529
+```
+
+**Method:** Differentiates the plain formula by the quotient rule.
+
+### RadiusAtTruePropagate
+
+**In plain words:** Gives the result of `RadiusAtTrue`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func RadiusAtTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 3 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 3 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.RadiusAtTruePropagate([]float64{7000.0, 0.3, 0.5}, []float64{0.001, 0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+5541.153970754798 +/- 3.900731393945545 [0.7915934243935426 -3849.3764131771063 630.8771756593839]
+```
+
+**Method:** Differentiates the plain formula by the quotient rule.
+
+### SpeedAtTrueU
+
+**In plain words:** Gives the result of `SpeedAtTrue` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func SpeedAtTrueU[T Float](p, e, nu, mu Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `Measured[T]` | L | semi-latus rectum, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+| `e` | `Measured[T]` | 1 | eccentricity, value and standard deviation | finite, at least 0. The standard deviation is finite and at least 0. |
+| `nu` | `Measured[T]` | rad | true anomaly, value and standard deviation | finite; 1+e cos(nu) above 0. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | L^3/t^2 | gravity strength, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.SpeedAtTrueU(orbit.Measured[float64]{Value: 7000.0, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.3, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.5, StdDev: 0.001}, orbit.Measured[float64]{Value: 398600.4418, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+9.59432391493821 +/- 0.00704096429532534
+```
+
+**Method:** Differentiates the plain formula by the chain rule.
+
+### SpeedAtTruePropagate
+
+**In plain words:** Gives the result of `SpeedAtTrue`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func SpeedAtTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 4 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 4 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.SpeedAtTruePropagate([]float64{7000.0, 0.3, 0.5, 398600.4418}, []float64{0.001, 0.001, 0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+9.59432391493821 +/- 0.007040964295335626 [-0.000685308851067015 6.989027107321435 -0.8536262832904169 1.2035014150526477e-05]
+```
+
+**Method:** Differentiates the plain formula by the chain rule.
+
+### PlaneChangeU
+
+**In plain words:** Gives the result of `PlaneChange` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func PlaneChangeU[T Float](v, angle Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `Measured[T]` | L/t | speed, value and standard deviation | finite, at least 0. The standard deviation is finite and at least 0. |
+| `angle` | `Measured[T]` | rad | plane change angle, value and standard deviation | finite, from 0 to pi. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.PlaneChangeU(orbit.Measured[float64]{Value: 7.5, StdDev: 0.001}, orbit.Measured[float64]{Value: 0.1, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+0.7496875390601749 +/- 9.995833854135666e-05
+```
+
+**Method:** Differentiates 2 v sin(angle/2).
+
+### PlaneChangePropagate
+
+**In plain words:** Gives the result of `PlaneChange`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func PlaneChangePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 2 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 2 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.PlaneChangePropagate([]float64{7.5, 0.1}, []float64{0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+0.7496875390601749 +/- 0.007491293868077024 [0.09995833854135666 7.490626952962247]
+```
+
+**Method:** Differentiates 2 v sin(angle/2).
+
+### DepartureDeltaVU
+
+**In plain words:** Gives the result of `DepartureDeltaV` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func DepartureDeltaVU[T Float](r, vInf, mu Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `Measured[T]` | L | parking radius, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+| `vInf` | `Measured[T]` | L/t | hyperbolic excess speed, value and standard deviation | finite, at least 0. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | L^3/t^2 | gravity strength, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.DepartureDeltaVU(orbit.Measured[float64]{Value: 7000.0, StdDev: 0.001}, orbit.Measured[float64]{Value: 2.5, StdDev: 0.001}, orbit.Measured[float64]{Value: 398600.4418, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+3.4145963491376476 +/- 0.00022808876061865187
+```
+
+**Method:** Differentiates the rationalized difference of speeds by the quotient rule.
+
+### DepartureDeltaVPropagate
+
+**In plain words:** Gives the result of `DepartureDeltaV`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func DepartureDeltaVPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 3 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 3 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.DepartureDeltaVPropagate([]float64{7000.0, 2.5, 398600.4418}, []float64{0.001, 0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+3.4145963491376476 +/- 0.0002280887606465583 [-0.0002031696195576602 0.22808867013216233 3.567952234275776e-06]
+```
+
+**Method:** Differentiates the rationalized difference of speeds by the quotient rule.
+
+### RendezvousPhaseAngleU
+
+**In plain words:** Gives the result of `RendezvousPhaseAngle` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func RendezvousPhaseAngleU[T Float](r1, r2, mu Measured[T]) (Uncertain[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `Measured[T]` | L | radius of the first orbit, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+| `r2` | `Measured[T]` | L | radius of the second orbit, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | L^3/t^2 | gravity strength, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+
+**Result:** `Uncertain[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.RendezvousPhaseAngleU(orbit.Measured[float64]{Value: 7000.0, StdDev: 0.001}, orbit.Measured[float64]{Value: 14000.0, StdDev: 0.001}, orbit.Measured[float64]{Value: 398600.4418, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v\n", r)
+```
+
+```text
+1.101068368826298 +/- 1.6295539323108262e-07
+```
+
+**Method:** Differentiates the power of the radius ratio of the plain formula.
+
+### RendezvousPhaseAnglePropagate
+
+**In plain words:** Gives the result of `RendezvousPhaseAngle`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func RendezvousPhaseAnglePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 3 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 3 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `Propagated[T]`. `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.RendezvousPhaseAnglePropagate([]float64{7000.0, 14000.0, 398600.4418}, []float64{0.001, 0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v\n", r.Output, r.Gradient)
+```
+
+```text
+1.101068368826298 +/- 1.6295539323108262e-07 [-0.00014575173462596394 7.287586731298197e-05 0]
+```
+
+**Method:** Differentiates the power of the radius ratio of the plain formula.
+
+### NewHohmannU
+
+**In plain words:** Gives the result of `NewHohmann` with its standard deviation. Use it when each input is a measured number with a standard deviation.
+
+**Call:** `func NewHohmannU[T Float](r1, r2, mu Measured[T]) (HohmannU[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `Measured[T]` | L | starting circular radius, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+| `r2` | `Measured[T]` | L | ending circular radius, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+| `mu` | `Measured[T]` | L^3/t^2 | gravity strength, value and standard deviation | finite and above 0. The standard deviation is finite and at least 0. |
+
+**Result:** `HohmannU[T]`. The value is the plain result bit for bit; the standard deviation uses the unit of the value (a difference for a temperature). A warning is set when an input is close to its limit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.NewHohmannU(orbit.Measured[float64]{Value: 7000.0, StdDev: 0.001}, orbit.Measured[float64]{Value: 14000.0, StdDev: 0.001}, orbit.Measured[float64]{Value: 398600.4418, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v %v\n", r.Dv1, r.Dv2, r.Tof)
+```
+
+```text
+1.1673785066181588 +/- 3.0879131117581836e-07 0.9791495542672501 +/- 2.1856103949662876e-07 5353.834394869871 +/- 0.0005408189437088947
+```
+
+**Method:** Differentiates the burns and the half period of the plain formulas by the quotient and chain rules.
+
+### NewHohmannPropagate
+
+**In plain words:** Gives the result of `NewHohmann`, its standard deviation and its gradient. Use it when you need the partial derivative for each input too.
+
+**Call:** `func NewHohmannPropagate[T Float](values, stdDev []T, correlation [][]T) (HohmannPropagated[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | plain call | one value for each input, in the order of the plain call | 3 entries, each as the plain call needs. |
+| `stdDev` | `[]T` | same as `values` | one standard deviation for each input | 3 entries, finite and at least 0. |
+| `correlation` | `[][]T` | 1 | correlation of the inputs, or `nil` for independent inputs | square, symmetric, unit diagonal, positive semidefinite. |
+
+**Result:** `HohmannPropagated[T]`. each of `Dv1`, `Dv2` and `Tof` holds `Output` holds the value, the standard deviation and the warning; `Gradient` holds the partial derivative for each input, also for an exact input.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input breaks its limits. Correct the named input.
+- `*BadStdDevError` (`ErrInvalidInput`): a standard deviation is negative, infinite or not a number.
+- `*BadCorrelationError` (`ErrInvalidInput`): the correlation matrix is not valid.
+- `*UnavailableError` (`ErrNoValue`): the output has no correct standard deviation.
+
+Causes for this call: An input breaks the limits above, or a slope is not finite.
+
+**Example:**
+
+```go
+r, err := orbit.NewHohmannPropagate([]float64{7000.0, 14000.0, 398600.4418}, []float64{0.001, 0.001, 0.001}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v %v %v\n", r.Dv1.Output, r.Dv2.Output, r.Tof.Output)
+fmt.Printf("%v\n", r.Dv1.Gradient)
+```
+
+```text
+1.1673785066181588 +/- 3.08794783260704e-07 0.9791495542672501 +/- 2.18564490587114e-07 5353.834394869871 +/- 0.0005408606398334641
+[-0.0002908468408709566 0.0001037313309134012 1.464346729454828e-06]
+```
+
+**Method:** Differentiates the burns and the half period of the plain formulas by the quotient and chain rules.
 
 ## Errors
 
