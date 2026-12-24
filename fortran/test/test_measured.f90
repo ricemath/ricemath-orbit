@@ -248,5 +248,8 @@ contains
     if (st /= 0) call fail('phasing with exact revs')
     call orbit_phasing(m(1.0_dp, 0.01_dp), m(1.0_dp, 0.01_dp), -1, m(1.0_dp, 0.0_dp), p, st)
     if (st == 0) call fail('negative revs')
+    call orbit_time_of_flight(m(1.0_dp, 0.0_dp), m(0.0_dp, 0.0_dp), m(0.0_dp, 0.0_dp), &
+                              m(6.283185307179586_dp - 0.001_dp, 0.01_dp), m(1.0_dp, 0.0_dp), o, st)
+    if (st == 0) call fail('jump with no available output must be an error')
   end subroutine errors_and_notes
 end program test_measured
