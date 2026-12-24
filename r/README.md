@@ -1033,6 +1033,59 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 **It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
 
+## Numbers with an uncertainty
+
+The calls above take plain numbers, and plain calls do not change. A function with a standard
+deviation on an input has a second form of the same call: pass your own object in place of a plain
+number. The object has the S3 class `uncertain`. You supply the functions `nominal(x)` and `std_dev(x)`,
+and the operators `-`, `+` and `*` with a plain number. The package has no new `Imports` entry; it reads
+`nominal` and `std_dev` only when a call finds an object of class `uncertain`.
+
+Plain call and measured call, side by side:
+
+```r
+library(ricemathorbit)
+
+nominal <- function(x) x$nominal
+std_dev <- function(x) abs(x$slope)
+Ops.uncertain <- function(e1, e2) {
+  value <- function(x) if (inherits(x, "uncertain")) x$nominal else x
+  slope <- function(x) if (inherits(x, "uncertain")) x$slope else 0
+  sign <- if (.Generic == "-") -1 else 1
+  if (.Generic == "*") {
+    k <- if (inherits(e1, "uncertain")) e2 else e1
+    u <- if (inherits(e1, "uncertain")) e1 else e2
+    return(structure(list(nominal = u$nominal * k, slope = u$slope * k), class = "uncertain"))
+  }
+  structure(list(nominal = value(e1) + sign * value(e2),
+                 slope = slope(e1) + sign * slope(e2)), class = "uncertain")
+}
+
+r1 <- structure(list(nominal = 6778, slope = 1), class = "uncertain")
+plain <- hohmann(6778, 42164, 398600.4418)
+measured <- hohmann(r1, 42164, 398600.4418)
+cat(sprintf("plain dv1 %.6f\n", plain$dv1))
+cat(sprintf("measured dv1 %.6f +- %.6f\n", nominal(measured$dv1), std_dev(measured$dv1)))
+```
+
+```text
+plain dv1 2.397509
+measured dv1 2.397509 +- 0.000280
+```
+
+- Each output is `value + sum(g[i] * (x[i] - nominal(x[i])))`, worked out with your operators; `g` is
+  the derivative of that output with respect to input `i`. `value` has the bits of the plain result.
+- A function with several outputs gives a list whose fields hold your objects. A field with no standard
+  deviation is `NA`, and the attribute `unavailable` maps its name to the reason. If every output is
+  lost, the call raises an error of class `ricemath_orbit_error` that names the output.
+- If you supply a `covariance(a, b)` function, or the same object is passed twice, the package passes
+  the correlation to the C library.
+- An input within 2 standard deviations of a limit gives a warning of class `near_limit` that names the
+  input; the result is complete. A negative, infinite or `NaN` standard deviation, or a bad nominal
+  value, raises `ricemath_orbit_error` with the field name.
+- The array functions (`lambert*`, `add`, `sub`, `scale`, `dot`, `cross`, `norm` and the functions that
+  take a state) raise an error of class `ricemath_orbit_type_error` for a measured number.
+
 ## Accuracy
 
 Each function returns the same bits as the Rust function.
