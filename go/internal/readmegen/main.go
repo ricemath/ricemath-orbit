@@ -190,11 +190,11 @@ func section(s spec, kind string) string {
 	} else if s.multi != "" {
 		ret = s.retP
 	}
-	fmt.Fprintf(&b, "### %s\n\n", fn)
+	fmt.Fprintf(&b, "### %s\n", fn)
 	if kind == "U" {
-		fmt.Fprintf(&b, "**In plain words:** Gives the result of `%s` with its standard deviation, for measured inputs.\n\n", s.name)
+		fmt.Fprintf(&b, "**In plain words:** Gives the result of `%s` with its standard deviation, for measured inputs.\n", s.name)
 	} else {
-		fmt.Fprintf(&b, "**In plain words:** Gives the result of `%s`, its standard deviation and its gradient.\n\n", s.name)
+		fmt.Fprintf(&b, "**In plain words:** Gives the result of `%s`, its standard deviation and its gradient.\n", s.name)
 	}
 	call := fmt.Sprintf("func %s[T Float](values, stdDev []T, correlation [][]T) (%s, error)", fn, ret)
 	if kind == "U" {
@@ -205,21 +205,16 @@ func section(s spec, kind string) string {
 	} else if s.revs {
 		call = fmt.Sprintf("func %s[T Float](values []T, revs uint32, stdDev []T, correlation [][]T) (%s, error)", fn, ret)
 	}
-	fmt.Fprintf(&b, "**Call:** `%s`\n\n**Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n", call)
+	fmt.Fprintf(&b, "**Call:** `%s`\n**Inputs:**\n| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n", call)
 	if kind == "U" {
-		fmt.Fprintf(&b, "| `%s` | `Measured[T]` | as the plain call | value and standard deviation of each input, in plain order | as the plain call; deviation finite, at least 0. |\n", strings.Join(s.params, "`, `"))
+		fmt.Fprintf(&b, "| `%s` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |\n", strings.Join(s.params, "`, `"))
 	} else {
-		fmt.Fprintf(&b, "| `values`, `stdDev` | `[]T` | as the plain call | %d values and %d standard deviations, in plain order | finite, deviations at least 0. |\n", n, n)
-		b.WriteString("| `correlation` | `[][]T` | 1 | `nil` for independent inputs | square, symmetric, unit diagonal. |\n")
+		fmt.Fprintf(&b, "| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | %d values, %d deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |\n", n, n)
 	}
-	if s.revs {
-		b.WriteString("| `revs` | `uint32` | 1 | whole number of orbits, never differentiated | greater than 0. |\n")
-	}
-	b.WriteString("\n**Result:** `" + ret + "`. The value is the plain result bit for bit. A warning marks an input near a seam; an output without a correct deviation has `Err` set.\n\n")
-	b.WriteString("**Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (all `ErrInvalidInput`) and `*UnavailableError` (`ErrNoValue`).\n\n")
+	b.WriteString("**Result:** `" + ret + "`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value.\n")
 	var out U
 	var err error
-	b.WriteString("**Example:**\n\n```go\n")
+	b.WriteString("**Example:**\n```go\n")
 	field := ""
 	if s.multi != "" {
 		field = "." + s.multi
@@ -252,7 +247,6 @@ func section(s spec, kind string) string {
 	if err != nil {
 		panic(fn + ": " + err.Error())
 	}
-	fmt.Fprintf(&b, "```\n\n```text\n%v\n```\n\n", out)
-	b.WriteString("**Method:** Exact derivative of the plain relation; a seam within 2 standard deviations gives near_limit or an unavailable output.\n\n")
+	fmt.Fprintf(&b, "```\n```text\n%v\n```\n", out)
 	return b.String()
 }
