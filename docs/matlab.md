@@ -2351,6 +2351,70 @@ v2: -7.98545757635 2.98275510091 0.372844387614
 
 - **Method:** Finds the minimum travel time for `revs`, then bisects the selected side; zero revolutions uses `lambert_izzo`.
 
+## Measured inputs
+
+Plain calls are the same as before: the same arguments, the same results (to the last bit), the same errors.
+This section is only for a caller who has a measured number. The rest of the page does not need it.
+
+Replace any real scalar number by a scalar struct with the fields `value` and `std_dev`. Keep the argument
+order and the original names. Numbers and structs can be mixed. A struct inside a record argument, such as the
+`p` field of a classical struct, works the same way. Integer arguments such as `revs` stay exact numbers. The
+functions in scope are listed in [uncertainty-scope.md](uncertainty-scope.md); functions with array inputs and
+the text functions do not take structs. The gateway looks at a struct only after the numeric check of a plain
+call has failed, so a plain call has no extra work.
+
+The two calls side by side:
+
+```matlab
+plain    = ricemath.orbit.hohmann(7000, 42164, 398600.4418);
+measured = ricemath.orbit.hohmann(struct('value', 7000, 'std_dev', 1), ...
+                                  struct('value', 42164, 'std_dev', 2), 398600.4418);
+```
+
+The plain call returns the struct `dv1`, `dv2`, `tof`. The measured call returns a scalar struct with these
+fields:
+
+- `value`: the same structure as the plain result. Each nominal value is bit for bit the plain result.
+- `std_dev`: the standard deviation of each output, in the unit of that output.
+- `gradient`: a matrix with one row for each output and one column for each measured input position, in the
+  plain argument order. A struct argument gives its fields in the order of its Inputs list. Exact integer
+  arguments have no column.
+
+An input with `std_dev` 0 adds no variance. When every input is exact, every `std_dev` is 0. A struct array is an
+error.
+
+**Independent inputs.** The call treats the inputs as independent: the correlation matrix is the identity.
+For correlated inputs, use the returned gradient. For one output, the variance is the sum over all input pairs
+of `g(i) * g(j) * u(i) * u(j) * r(i,j)`, where `g` is the gradient row, `u` holds the input standard
+deviations (in the units of the inputs) and `r` is your correlation matrix:
+
+```matlab
+g = measured.gradient(1, :);
+u = [1, 2, 0];
+r = [1 0.5 0; 0.5 1 0; 0 0 1];
+variance = (g .* u) * r * (g .* u)';
+```
+
+**Warnings and unavailable outputs.**
+
+- If the interval of plus or minus two standard deviations leaves the range of an input, the call returns the
+  full result and issues a warning with the identifier `ricemath:orbit:near_limit` that names the input. The
+  result has a `near_limit` struct from output name to input name.
+- Near a seam, a corner within 0.01 of the largest deviation returns `near_limit`, a larger deviation and the
+  gradient scaled with it. A larger jump gives `NaN` for each affected output in `value`, `std_dev` and
+  `gradient`, and a reason in the `unavailable` struct. Other outputs stay. If no output is left, the call
+  raises `ricemath:orbit:no_value`.
+
+**Errors.** The call raises an error for:
+
+- a struct array;
+- a `std_dev` that is missing, negative, infinite or NaN (the message names `std_dev`);
+- a nominal value that the plain function rejects. The reason is the plain reason.
+
+**Limitation.** A RiceMath uncertain handle that is stored as a `double` looks like any other number. The
+gateway cannot recognise it, and it cannot see the correlations of that handle. Pass the values as structs and
+use the returned gradient for correlations.
+
 ## Errors
 
 A core error means that the library cannot give a result, for example because an input breaks a limit.
