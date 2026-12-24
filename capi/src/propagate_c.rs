@@ -10,7 +10,7 @@ use ricemath_orbit::Float;
 use ricemath_orbit::uncertain::{Propagated, Unavailable, UncertainError};
 
 type Field<T, const N: usize> = Result<Propagated<T, N>, Unavailable>;
-type Rows<T, const N: usize, const M: usize> = Result<[Field<T, N>; M], UncertainError>;
+pub(crate) type Rows<T, const N: usize, const M: usize> = Result<[Field<T, N>; M], UncertainError>;
 
 /// All pointers of one call; `shift` is 1 when an exact integer argument precedes the outputs.
 pub(crate) struct Ptrs<T> {
@@ -177,11 +177,11 @@ pub(crate) unsafe fn run<T: Float, const N: usize, const M: usize>(
     finish(result, p.detail)
 }
 
-fn one<T: Float, const N: usize>(r: Result<Propagated<T, N>, UncertainError>) -> Rows<T, N, 1> {
+pub(crate) fn one<T: Float, const N: usize>(r: Result<Propagated<T, N>, UncertainError>) -> Rows<T, N, 1> {
     r.map(|p| [Ok(p)])
 }
 
-fn state7<T: Float>(
+pub(crate) fn state7<T: Float>(
     r: Result<ricemath_orbit::classical::StatePropagated<T, 7>, UncertainError>,
 ) -> Rows<T, 7, 6> {
     r.map(|p| {
@@ -191,31 +191,31 @@ fn state7<T: Float>(
     })
 }
 
-fn bielliptic4<T: Float>(
+pub(crate) fn bielliptic4<T: Float>(
     r: Result<ricemath_orbit::maneuver::BiEllipticPropagated<T, 4>, UncertainError>,
 ) -> Rows<T, 4, 4> {
     r.map(|p| [p.dv1, p.dv2, p.dv3, p.tof])
 }
 
-fn hohmann_n<T: Float, const N: usize>(
+pub(crate) fn hohmann_n<T: Float, const N: usize>(
     r: Result<ricemath_orbit::maneuver::HohmannPropagated<T, N>, UncertainError>,
 ) -> Rows<T, N, 3> {
     r.map(|p| [p.dv1, p.dv2, p.tof])
 }
 
-fn delaunay7<T: Float>(
+pub(crate) fn delaunay7<T: Float>(
     r: Result<ricemath_orbit::classical::DelaunayPropagated<T, 7>, UncertainError>,
 ) -> Rows<T, 7, 6> {
     r.map(|p| [p.big_l, p.big_g, p.big_h, p.l, p.g, p.h])
 }
 
-fn classical_n<T: Float, const N: usize>(
+pub(crate) fn classical_n<T: Float, const N: usize>(
     r: Result<ricemath_orbit::classical::ClassicalPropagated<T, N>, UncertainError>,
 ) -> Rows<T, N, 6> {
     r.map(|p| [p.p, p.e, p.i, p.raan, p.argp, p.nu])
 }
 
-fn rates6<T: Float>(r: Result<j2::J2RatesPropagated<T>, UncertainError>) -> Rows<T, 6, 3> {
+pub(crate) fn rates6<T: Float>(r: Result<j2::J2RatesPropagated<T>, UncertainError>) -> Rows<T, 6, 3> {
     r.map(|p| [Ok(p.raan_dot), Ok(p.argp_dot), Ok(p.mean_anomaly_dot)])
 }
 

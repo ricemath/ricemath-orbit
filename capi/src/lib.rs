@@ -1152,6 +1152,7 @@ pub unsafe extern "C" fn rm_orbit_sgp4_propagate(model: *const RmOrbitSgp4, minu
 }), detail) }
 
 pub mod propagate_c;
+pub mod measured_c;
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
