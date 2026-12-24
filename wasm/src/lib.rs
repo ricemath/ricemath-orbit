@@ -12,6 +12,8 @@ use ricemath_orbit::{
 };
 use ricemath_orbit_capi::{Fault as CFault, RmOrbitErrorDetail, fault_of};
 
+mod measured;
+
 /// Status of a call with a wrong argument count, an unknown function number or a list too long.
 pub const RM_ORBIT_WASM_BAD_CALL: i32 = 100;
 /// The most values in one list.
@@ -60,6 +62,8 @@ pub enum Fault {
     Core(CFault),
     /// An SGP4 error with its C status code and reason.
     Sgp4(i32, &'static str),
+    /// An error of a measured call: status code, field name and reason.
+    Named(i32, &'static str, &'static str),
 }
 
 /// A float type that is built from an `f64` argument; `f32` rounds.
@@ -688,6 +692,7 @@ struct State {
     args: Vec<f64>,
     result: Vec<f64>,
     error: Box<RmOrbitErrorDetail>,
+    reasons: Vec<Vec<u8>>,
 }
 
 fn detail(code: i32, reason: &str) -> RmOrbitErrorDetail {
@@ -713,7 +718,17 @@ std::thread_local! {
         args: Vec::new(),
         result: Vec::new(),
         error: Box::new(detail(0, "")),
+        reasons: Vec::new(),
     });
+}
+
+fn fault_detail(fault: Fault) -> RmOrbitErrorDetail {
+    match fault {
+        Fault::BadCall(reason) => detail(RM_ORBIT_WASM_BAD_CALL, reason),
+        Fault::Core(fault) => fault.detail(),
+        Fault::Sgp4(code, reason) => detail(code, reason),
+        Fault::Named(code, field, reason) => measured::named_detail(code, field, reason),
+    }
 }
 
 fn with<R>(f: impl FnOnce(&mut State) -> R) -> R {
@@ -729,9 +744,7 @@ fn run_call<T: Wide>(function: u32) -> i32 {
         let outcome = call::<T>(function, &s.args, &mut s.result);
         *s.error = match outcome {
             Ok(()) => detail(0, ""),
-            Err(Fault::BadCall(reason)) => detail(RM_ORBIT_WASM_BAD_CALL, reason),
-            Err(Fault::Core(fault)) => fault.detail(),
-            Err(Fault::Sgp4(code, reason)) => detail(code, reason),
+            Err(e) => fault_detail(e),
         };
         s.error.code
     })
