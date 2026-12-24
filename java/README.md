@@ -950,6 +950,33 @@ Names of inputs are in lowerCamelCase. Each function also has a `float` form.
 
 Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
+## Inputs with uncertainty
+
+Plain calls do not change. Every plain method above keeps its arguments, its result and its errors,
+and it runs no uncertainty calculation. This section adds a second form for inputs that you know only
+within a standard deviation.
+
+A `Measured` input holds a value and its standard deviation, in the same unit as the value.
+`Measured.exact(x)` is an input with standard deviation zero. A measured call takes its inputs in the
+same order as the plain call and returns an `UncertainResult` (or an array of them, one for each output):
+
+```java
+double plain = Orbit.trueFromEccentric(1.0, 0.5);
+UncertainResult measured = Orbit.trueFromEccentric(new Measured(1.0, 0.01), Measured.exact(0.5));
+System.out.println(measured.value() + " +/- " + measured.stdDev() + " (plain " + plain + ")");
+```
+
+With `Measured.exact(1.0)` for each input, `value()` equals the plain result bit for bit and `stdDev()` is zero.
+
+- `value()` is the nominal result and `stdDev()` is its standard deviation, in units of the result.
+  `gradient()` gives the slope of the result for each input, in plain argument order.
+- `warnings()` holds a `near_limit` text when an input lies near a corner or a limit of the function.
+  The result is still given, and the warning is also sent to the logger of the package.
+- An output that has no usable value, for example next to a jump, is unavailable:
+  `isAvailable()` is false and `value()` throws `OrbitException` of kind `UNAVAILABLE_OUTPUT`.
+- A negative, infinite or not-a-number standard deviation throws `OrbitException` of kind `INVALID_STD_DEV`
+  that names `std_dev`. A nominal value that the plain call rejects gives the same error as the plain call.
+
 ## Release notes
 
 Java has no release yet. The first release will hold each function above, with a 64-bit and a 32-bit form.
