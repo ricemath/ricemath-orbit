@@ -260,7 +260,7 @@ func section(s spec, kind string) string {
 			}
 		}
 		out, err = s.u(ms)
-		fmt.Fprintf(&b, "r, _ := orbit.%s(%s)\nfmt.Printf(\"%%v\\n\", r%s)\n", fn, strings.Join(args, ", "), field)
+		fmt.Fprintf(&b, "r, _ := orbit.%s(%s); fmt.Printf(\"%%v\\n\", r%s)\n", fn, strings.Join(args, ", "), field)
 	} else {
 		out, err = s.prop(s.vals, s.std)
 		revs := ""
