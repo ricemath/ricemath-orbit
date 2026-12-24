@@ -3,6 +3,7 @@
 #include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_orbit.h"
+#include "ricemath_orbit_uncertain.h"
 #include <string.h>
 #include <stdint.h>
 #include <limits.h>
