@@ -159,7 +159,7 @@ int32_t rm_orbit_universal_anomaly_propagate_f32(const float *value, const float
 /* Propagate `propagate_j2_secular`; outputs `p`, `e`, `i`, `raan`, `argp`, `nu`. N=10 inputs, 6 outputs. */
 int32_t rm_orbit_propagate_j2_secular_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_propagate_j2_secular_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
-/* Propagate phasing: value is r, phase, mu; revs is exact. N=3 inputs, 3 outputs. */
+/* Propagate phasing: value is r, phase, mu; revs is exact. N=3, 3 outputs. */
 int32_t rm_orbit_phasing_propagate(const double *value, const double *std_dev, const double *corr, uint32_t revs, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_phasing_propagate_f32(const float *value, const float *std_dev, const float *corr, uint32_t revs, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
 /* END propagate exports */

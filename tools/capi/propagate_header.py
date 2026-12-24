@@ -3,6 +3,7 @@
 The block between the two marker lines is replaced; run it again after a change of the exports.
 Standard library only.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -13,7 +14,8 @@ END = "/* END propagate exports */"
 DETAIL = "rm_orbit_error_detail *detail);"
 
 
-def declarations(source):
+def declarations(source: str) -> str:
+    """Return the declaration lines for every export named in the Rust source."""
     lines = []
     pat = re.compile(r'both!\("([^"]*)", (\w+), (\w+), (\d+), (\d+),')
     for doc, f64, f32, n, m in pat.findall(source):
@@ -23,22 +25,26 @@ def declarations(source):
                 f"int32_t {name}(const {c} *value, const {c} *std_dev, const {c} *corr, "
                 f"{c} *out_value, {c} *out_std_dev, int32_t *out_note, {c} *out_grad, {DETAIL}"
             )
-    lines.append("/* Propagate phasing: value is r, phase, mu; revs is exact. N=3 inputs, 3 outputs. */")
-    for name, c in (("rm_orbit_phasing_propagate", "double"), ("rm_orbit_phasing_propagate_f32", "float")):
+    lines.append("/* Propagate phasing: value is r, phase, mu; revs is exact. N=3, 3 outputs. */")
+    pair = (("rm_orbit_phasing_propagate", "double"), ("rm_orbit_phasing_propagate_f32", "float"))
+    for name, c in pair:
         lines.append(
-            f"int32_t {name}(const {c} *value, const {c} *std_dev, const {c} *corr, uint32_t revs, "
+            f"int32_t {name}(const {c} *value, const {c} *std_dev, const {c} *corr, "
+            "uint32_t revs, "
             f"{c} *out_value, {c} *out_std_dev, int32_t *out_note, {c} *out_grad, {DETAIL}"
         )
     return "\n".join(lines)
 
 
-def main():
+def main() -> int:
+    """Rewrite the marked block of the header."""
     src = (ROOT / "capi/src/propagate_c.rs").read_text()
     path = ROOT / "capi/include/ricemath_orbit_uncertain.h"
     text = path.read_text()
     block = f"{BEGIN}\n{declarations(src)}\n{END}"
     if BEGIN in text:
-        text = re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: block, text, flags=re.S)
+        pattern = re.escape(BEGIN) + ".*?" + re.escape(END)
+        text = re.sub(pattern, lambda _: block, text, flags=re.DOTALL)
     else:
         anchor = "const char *rm_orbit_note_text(int32_t note);\n"
         text = text.replace(anchor, anchor + block + "\n")
