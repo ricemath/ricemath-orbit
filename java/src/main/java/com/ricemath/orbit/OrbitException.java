@@ -66,6 +66,10 @@ public final class OrbitException extends RuntimeException {
                 new long[3], new double[2]);
     }
 
+    static OrbitException of(ErrorKind kind, String field, String reason) {
+        return new OrbitException(kind, -1, field, reason, 0, new long[3], new double[2]);
+    }
+
     /**
      * Gives the error kind.
      *
