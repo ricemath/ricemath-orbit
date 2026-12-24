@@ -2209,6 +2209,44 @@ Use these line bodies and append the digit from `tleChecksum` to each:
 **Method:** Calls the Rust fixed-column parser through WebAssembly.
 
 
+## Measured numbers
+
+Every call in the Functions section above is unchanged: plain numbers in, plain results out. Plain calls do not change. This section is only for a call where some inputs come from measurements.
+
+For the functions that have it (the ones that take plain numbers or records of numbers, not vectors), pass `{ value, stdDev }` in place of a number, under the same function name. You can mix measured records and plain numbers in the original argument order. A plain number counts as exact (a deviation of 0). The result is a record with `value` (the same number as the plain call), `stdDev`, `gradient` and `warnings`. A function with more than one result returns one such record for each field.
+
+```js
+import { load } from '@ricemath/orbit';
+const { f64 } = await load();
+
+// Plain call, then the same call with measured inputs.
+const plain = f64.trueFromMean(1.0, 0.1);
+const r = f64.trueFromMean({ value: 1.0, stdDev: 0.01 }, { value: 0.1, stdDev: 0.002 });
+console.log(plain.toFixed(6));
+console.log(r.value.toFixed(6), r.stdDev.toFixed(6));
+console.log(r.gradient.map(g => g.toFixed(6)).join(' '));
+```
+
+```text
+1.179469
+1.179469 0.011584
+1.094108 1.903097
+```
+
+The inputs of this call are independent: no error in one input is tied to an error in another. `gradient` holds the partial derivative of the output for each real input, in argument order. For inputs that are correlated, keep the whole gradient and add the terms yourself: the variance of the output is the sum of `g[i] * g[j] * u[i] * u[j] * r[i][j]` over all input pairs, where `u` holds the deviations (in the units of the inputs) and `r` is the correlation matrix. With `r` equal to the identity matrix you get `stdDev`.
+
+```js
+const u = [0.01, 0.002], corr = [[1, 0.5], [0.5, 1]];
+let variance = 0;
+r.gradient.forEach((gi, i) => r.gradient.forEach((gj, j) => { variance += gi * gj * u[i] * u[j] * corr[i][j]; }));
+console.log(Math.sqrt(variance).toFixed(6)); // 0.013260
+```
+
+- A result of an earlier measured call is not accepted as an input: its correlation with the other inputs would be lost. The call fails with an `OrbitError` that says so. Pass `{ value, stdDev }` and use the gradient instead.
+- A deviation that is negative, infinite or NaN fails with an `OrbitError` whose `input` is `std_dev`. An input outside its range fails with the same reason as the plain call.
+- When the nominal value plus or minus two deviations leaves the range of an input, the result is complete and `warnings` holds `{ kind: "near_limit", input }`. The wrapper also prints `near_limit: <input>` with `console.warn`.
+- Near a seam of the function (a corner or a jump) the module checks every combination of sides. A small corner gives a `near_limit` warning and a larger deviation. A jump gives `value`, `stdDev` and `gradient` of `null` and an `unavailable` text for that output; the other outputs stay. If no output is left, the call fails with an `OrbitError`.
+
 ## Errors
 
 A failed call throws `OrbitError`. It extends `Error` and has four fields:
