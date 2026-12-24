@@ -1,0 +1,1 @@
+- Plan: read Ada binding + C measured ABI, add Measured overloads for in-scope functions. 05:54:36
