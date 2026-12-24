@@ -41,5 +41,5 @@ def test_backend_names_the_module_in_use() -> None:
     else:
         assert pyrmathorbit.BACKEND == "pyrmathorbit._native_pyo3"
         native = sys.modules["pyrmathorbit._native_pyo3"]
-        assert getattr(pyrmathorbit.stumpff_c2, "__wrapped__") is native.stumpff_c2
+        assert vars(pyrmathorbit.stumpff_c2)["__wrapped__"] is native.stumpff_c2
         assert pyrmathorbit.OrbitError is sys.modules["pyrmathorbit._native_pyo3"].OrbitError
