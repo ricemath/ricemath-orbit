@@ -1,0 +1,3 @@
+ORBIT-UNCERTAIN-07-GO-3: compact generated README sections to cut added lines
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
