@@ -108,7 +108,14 @@ def stumpff_c3(psi: Measured | float) -> Any: ...
 @overload
 def j2_rates(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> J2Rates: ...
 @overload
-def j2_rates(a: Measured | float, e: Measured | float, i: Measured | float, mu: Measured | float, j2: Measured | float, r_eq: Measured | float) -> J2Rates: ...
+def j2_rates(
+    a: Measured | float,
+    e: Measured | float,
+    i: Measured | float,
+    mu: Measured | float,
+    j2: Measured | float,
+    r_eq: Measured | float,
+) -> J2Rates: ...
 @overload
 def hohmann(r1: float, r2: float, mu: float) -> Hohmann: ...
 @overload
@@ -116,7 +123,9 @@ def hohmann(r1: Measured | float, r2: Measured | float, mu: Measured | float) ->
 @overload
 def bielliptic(r1: float, rb: float, r2: float, mu: float) -> BiElliptic: ...
 @overload
-def bielliptic(r1: Measured | float, rb: Measured | float, r2: Measured | float, mu: Measured | float) -> BiElliptic: ...
+def bielliptic(
+    r1: Measured | float, rb: Measured | float, r2: Measured | float, mu: Measured | float
+) -> BiElliptic: ...
 @overload
 def plane_change(v: float, angle: float) -> float: ...
 @overload
@@ -124,51 +133,95 @@ def plane_change(v: Measured | float, angle: Measured | float) -> Any: ...
 @overload
 def combined_plane_change(v1: float, v2: float, angle: float) -> float: ...
 @overload
-def combined_plane_change(v1: Measured | float, v2: Measured | float, angle: Measured | float) -> Any: ...
+def combined_plane_change(
+    v1: Measured | float, v2: Measured | float, angle: Measured | float
+) -> Any: ...
 @overload
 def sun_synchronous_inclination(
     a: float, e: float, raan_dot: float, mu: float, j2: float, r_eq: float
 ) -> float: ...
 @overload
 def sun_synchronous_inclination(
-    a: Measured | float, e: Measured | float, raan_dot: Measured | float, mu: Measured | float, j2: Measured | float, r_eq: Measured | float
+    a: Measured | float,
+    e: Measured | float,
+    raan_dot: Measured | float,
+    mu: Measured | float,
+    j2: Measured | float,
+    r_eq: Measured | float,
 ) -> Any: ...
 @overload
 def nodal_period(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> float: ...
 @overload
-def nodal_period(a: Measured | float, e: Measured | float, i: Measured | float, mu: Measured | float, j2: Measured | float, r_eq: Measured | float) -> Any: ...
+def nodal_period(
+    a: Measured | float,
+    e: Measured | float,
+    i: Measured | float,
+    mu: Measured | float,
+    j2: Measured | float,
+    r_eq: Measured | float,
+) -> Any: ...
 @overload
 def apsidal_period(a: float, e: float, i: float, mu: float, j2: float, r_eq: float) -> float: ...
 @overload
-def apsidal_period(a: Measured | float, e: Measured | float, i: Measured | float, mu: Measured | float, j2: Measured | float, r_eq: Measured | float) -> Any: ...
+def apsidal_period(
+    a: Measured | float,
+    e: Measured | float,
+    i: Measured | float,
+    mu: Measured | float,
+    j2: Measured | float,
+    r_eq: Measured | float,
+) -> Any: ...
 @overload
 def sun_synchronous_semi_major_axis(
     e: float, i: float, raan_dot: float, mu: float, j2: float, r_eq: float
 ) -> float: ...
 @overload
 def sun_synchronous_semi_major_axis(
-    e: Measured | float, i: Measured | float, raan_dot: Measured | float, mu: Measured | float, j2: Measured | float, r_eq: Measured | float
+    e: Measured | float,
+    i: Measured | float,
+    raan_dot: Measured | float,
+    mu: Measured | float,
+    j2: Measured | float,
+    r_eq: Measured | float,
 ) -> Any: ...
 @overload
 def time_of_flight(p: float, e: float, nu1: float, nu2: float, mu: float) -> float: ...
 @overload
-def time_of_flight(p: Measured | float, e: Measured | float, nu1: Measured | float, nu2: Measured | float, mu: Measured | float) -> Any: ...
+def time_of_flight(
+    p: Measured | float,
+    e: Measured | float,
+    nu1: Measured | float,
+    nu2: Measured | float,
+    mu: Measured | float,
+) -> Any: ...
 @overload
 def true_at_time(p: float, e: float, nu0: float, dt: float, mu: float) -> float: ...
 @overload
-def true_at_time(p: Measured | float, e: Measured | float, nu0: Measured | float, dt: Measured | float, mu: Measured | float) -> Any: ...
+def true_at_time(
+    p: Measured | float,
+    e: Measured | float,
+    nu0: Measured | float,
+    dt: Measured | float,
+    mu: Measured | float,
+) -> Any: ...
 @overload
 def departure_delta_v(r: float, v_inf: float, mu: float) -> float: ...
 @overload
-def departure_delta_v(r: Measured | float, v_inf: Measured | float, mu: Measured | float) -> Any: ...
+def departure_delta_v(
+    r: Measured | float, v_inf: Measured | float, mu: Measured | float
+) -> Any: ...
 @overload
 def rendezvous_phase_angle(r1: float, r2: float, mu: float) -> float: ...
 @overload
-def rendezvous_phase_angle(r1: Measured | float, r2: Measured | float, mu: Measured | float) -> Any: ...
+def rendezvous_phase_angle(
+    r1: Measured | float, r2: Measured | float, mu: Measured | float
+) -> Any: ...
 @overload
 def phasing(r: float, phase: float, revs: int, mu: float) -> Hohmann: ...
 @overload
-def phasing(r: Measured | float, phase: Measured | float, revs: int, mu: Measured | float) -> Hohmann: ...
+def phasing(
+    r: Measured | float, phase: Measured | float, revs: int, mu: Measured | float
+) -> Hohmann: ...
 
 # Part 2: vectors are three numbers; elements and states are flat sequences in C field order
 # (state: r then v). Structured results are flat tuples of floats in the same order.
@@ -202,7 +255,9 @@ def radius_at_true(p: Measured | float, e: Measured | float, nu: Measured | floa
 @overload
 def speed_at_true(p: float, e: float, nu: float, mu: float) -> float: ...
 @overload
-def speed_at_true(p: Measured | float, e: Measured | float, nu: Measured | float, mu: Measured | float) -> Any: ...
+def speed_at_true(
+    p: Measured | float, e: Measured | float, nu: Measured | float, mu: Measured | float
+) -> Any: ...
 @overload
 def true_at_radius(p: float, e: float, r: float) -> float: ...
 @overload
@@ -217,15 +272,21 @@ def equinoctial_to_classical(elements: Sequence[float]) -> tuple[float, ...]: ..
 @overload
 def mean_longitude_from_true(f: float, g: float, true_longitude: float) -> float: ...
 @overload
-def mean_longitude_from_true(f: Measured | float, g: Measured | float, true_longitude: Measured | float) -> Any: ...
+def mean_longitude_from_true(
+    f: Measured | float, g: Measured | float, true_longitude: Measured | float
+) -> Any: ...
 @overload
 def eccentric_longitude_from_mean(f: float, g: float, mean_longitude: float) -> float: ...
 @overload
-def eccentric_longitude_from_mean(f: Measured | float, g: Measured | float, mean_longitude: Measured | float) -> Any: ...
+def eccentric_longitude_from_mean(
+    f: Measured | float, g: Measured | float, mean_longitude: Measured | float
+) -> Any: ...
 @overload
 def true_longitude_from_mean(f: float, g: float, mean_longitude: float) -> float: ...
 @overload
-def true_longitude_from_mean(f: Measured | float, g: Measured | float, mean_longitude: Measured | float) -> Any: ...
+def true_longitude_from_mean(
+    f: Measured | float, g: Measured | float, mean_longitude: Measured | float
+) -> Any: ...
 def lambert(
     r1: Sequence[float], r2: Sequence[float], tof: float, mu: float, direction: int
 ) -> tuple[float, ...]: ...
@@ -259,7 +320,13 @@ def lambert_izzo_multi(
 @overload
 def universal_anomaly(r0: float, rv0: float, alpha: float, dt: float, mu: float) -> float: ...
 @overload
-def universal_anomaly(r0: Measured | float, rv0: Measured | float, alpha: Measured | float, dt: Measured | float, mu: Measured | float) -> Any: ...
+def universal_anomaly(
+    r0: Measured | float,
+    rv0: Measured | float,
+    alpha: Measured | float,
+    dt: Measured | float,
+    mu: Measured | float,
+) -> Any: ...
 def propagate(state: Sequence[float], dt: float, mu: float) -> tuple[float, ...]: ...
 @overload
 def propagate_j2_secular(
@@ -267,7 +334,11 @@ def propagate_j2_secular(
 ) -> tuple[float, ...]: ...
 @overload
 def propagate_j2_secular(
-    elements: Sequence[float], dt: Measured | float, mu: Measured | float, j2: Measured | float, r_eq: Measured | float
+    elements: Sequence[float],
+    dt: Measured | float,
+    mu: Measured | float,
+    j2: Measured | float,
+    r_eq: Measured | float,
 ) -> MeasuredTuple: ...
 
 true_from_eccentric_f32 = true_from_eccentric

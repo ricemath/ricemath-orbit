@@ -25,7 +25,12 @@ TUPLES = {
     "delaunay_to_classical": CLASSICAL,
     "propagate_j2_secular": CLASSICAL,
 }
-RECORDS = {"hohmann": "Hohmann", "phasing": "Hohmann", "bielliptic": "BiElliptic", "j2_rates": "J2Rates"}
+RECORDS = {
+    "hohmann": "Hohmann",
+    "phasing": "Hohmann",
+    "bielliptic": "BiElliptic",
+    "j2_rates": "J2Rates",
+}
 # Functions that take arrays or records of arrays: they never accept a measured number.
 REJECTED = (
     "state_to_classical state_to_equinoctial classical_to_equinoctial equinoctial_to_classical "
@@ -166,7 +171,11 @@ def measured_call(
         )
     except OrbitError as error:
         raise translate(error) from None
-    labels = [f.name for f in fields(record) if f.name != "unavailable"] if record else TUPLES.get(base, (base,))
+    labels = (
+        [f.name for f in fields(record) if f.name != "unavailable"]
+        if record
+        else TUPLES.get(base, (base,))
+    )
     result, lost, positions = [], {}, set()
     for k in range(outputs):
         note = out_note[k]
@@ -194,11 +203,15 @@ def measured_call(
 def with_unavailable(plain: type) -> type:
     """A result class like the plain one, with a field `unavailable`."""
     extra = dataclass(frozen=True)(
-        type(plain.__name__, (plain,), {
-            "__annotations__": {"unavailable": dict},
-            "unavailable": field(default_factory=dict, compare=False),
-            "__module__": plain.__module__,
-        })  # fmt: skip
+        type(
+            plain.__name__,
+            (plain,),
+            {
+                "__annotations__": {"unavailable": dict},
+                "unavailable": field(default_factory=dict, compare=False),
+                "__module__": plain.__module__,
+            },
+        )  # fmt: skip
     )
     return extra
 

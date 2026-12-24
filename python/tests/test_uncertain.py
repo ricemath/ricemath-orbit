@@ -100,7 +100,15 @@ def table() -> list[tuple[str, int, list[float], float, float]]:
         if line.startswith("#") or not line.strip():
             continue
         name, slot, inputs, value, derivative = line.split("\t")
-        rows.append((name, int(slot), [float(x) for x in inputs.split(",")], float(value), float(derivative)))
+        rows.append(
+            (
+                name,
+                int(slot),
+                [float(x) for x in inputs.split(",")],
+                float(value),
+                float(derivative),
+            )
+        )
     return rows
 
 
