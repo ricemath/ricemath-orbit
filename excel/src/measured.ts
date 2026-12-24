@@ -48,7 +48,7 @@ export function measured(
 ): Cells {
   return call(() => {
     let d = 0;
-    const args = [...kinds].map((kind, n) => {
+    const args = Array.from({ length: kinds.length }, (_unused, n) => kinds.charAt(n)).map((kind, n) => {
       const value = values[n];
       if (kind === "r") return value;
       if (kind === "n") return { value, stdDev: deviation(devs[d++]) };

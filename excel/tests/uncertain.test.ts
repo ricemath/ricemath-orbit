@@ -33,7 +33,7 @@ const named: Record<string, [string, boolean, string[]]> = {
   phasing: ["phasing_u", false, ["dv", "dv2", "tof"]],
 };
 function close(a: number, b: number, relative: number, absolute: number, what: string): void {
-  assert.ok(Math.abs(a - b) <= Math.max(relative * Math.abs(b), absolute), `${what}: ${a} vs ${b}`);
+  assert.ok(Math.abs(a - b) <= Math.max(relative * Math.abs(b), absolute), `${what}: ${String(a)} vs ${String(b)}`);
 }
 const SD = 1e-6;
 await test("each row of the reference table agrees in value and std_dev", (): void => {
@@ -73,7 +73,7 @@ await test("each row of the reference table agrees in value and std_dev", (): vo
   assert.ok(rows >= 200, `rows replayed: ${String(rows)}`);
 });
 await test("the value of a _U result has the bits of the plain result", (): void => {
-  const p = plain["hohmann"]?.(7000, 42000, 398600) as number[][];
+  const p = plain.hohmann?.(7000, 42000, 398600) as number[][];
   const u = udf("hohmann_u")(7000, 42000, 398600, 1, 0, 2);
   assert.equal(u.length, 3);
   [0, 1, 2].forEach((k) => {
@@ -82,8 +82,8 @@ await test("the value of a _U result has the bits of the plain result", (): void
 });
 await test("an empty standard deviation counts as 0 and gives std_dev 0", (): void => {
   const cells = udf("true_from_mean_u")(1, 0.5, "" as unknown as number, 0);
-  assert.equal(cells[0]?.[1], 0);
-  assert.equal(cells[0]?.[2], "");
+  assert.equal(cells[0][1], 0);
+  assert.equal(cells[0][2], "");
 });
 await test("a bad standard deviation names std_dev", (): void => {
   for (const bad of [-1, Infinity, NaN]) {
@@ -103,5 +103,5 @@ await test("a function with several outputs gives one row per output", (): void 
 });
 await test("a nominal value outside the range is an error as in the plain call", (): void => {
   assert.throws(() => udf("true_from_mean_u")(1, -1, 0, 0));
-  assert.throws(() => plain["true_from_mean"]?.(1, -1));
+  assert.throws(() => plain.true_from_mean?.(1, -1));
 });
