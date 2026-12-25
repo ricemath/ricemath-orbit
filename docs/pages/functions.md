@@ -1345,7 +1345,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
 
-**More detail:** The rate is `-(3/2) n da`; one orbit takes `2 pi / n`, which gives [`hill_drift_per_orbit`](#hill_drift_per_orbit).
+**More detail:** The rate is `-(3/2) n da`; one orbit takes `2 pi / n`, which gives [`hill_drift_per_orbit`](#hill_drift_per_orbit). A chaser on a higher orbit falls behind, so the rate is negative.
 
 **How it fits:** Use [`hill_drift_per_orbit`](#hill_drift_per_orbit) for one whole orbit.
 
@@ -1388,7 +1388,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
 
-**More detail:** The angle `b0` has `tan b0 = sin(pi di / 2) / (v0/vf - cos(pi di / 2))` and is found with a two-argument arctangent.
+**More detail:** The angle `b0` has `tan b0 = sin(pi di / 2) / (v0/vf - cos(pi di / 2))` and is found with a two-argument arctangent. The angle is the direction of the first push relative to the track.
 
 **How it fits:** Use [`edelbaum_delta_v`](#edelbaum_delta_v) for the total speed change.
 
@@ -1410,7 +1410,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
 
-**More detail:** The time is the speed change divided by the acceleration.
+**More detail:** The time is the speed change divided by the acceleration. Use it only when the push is steady during the whole transfer.
 
 **How it fits:** Use [`edelbaum_delta_v`](#edelbaum_delta_v) to get the speed change of a slow transfer.
 
@@ -1494,9 +1494,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-### When not to use this
-
-The close-approach functions assume a circular target, small distances from it and no drag. For an elliptic target, a large distance from the target, drag or precise ephemerides, use a numerical propagator such as [Orekit](https://www.orekit.org/).
+**When not to use this:** The close-approach functions assume a circular target, small distances from it and no drag. For an elliptic target, a large distance from the target, drag or precise ephemerides, use a numerical propagator such as [Orekit](https://www.orekit.org/).
 
 ## Read two-line element sets
 
