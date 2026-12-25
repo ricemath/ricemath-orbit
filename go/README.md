@@ -2823,6 +2823,24 @@ The Rust float helper methods are not public functions in this Go package. Use G
 Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
 
+## Numbers with an uncertainty
+
+This section is optional. Everything above works without it.
+
+Plain call:
+
+```go
+nu := orbit.TrueFromMean(1.0, 0.1)
+```
+
+Call with a measured number (value and standard deviation) for each input, in the same order:
+
+```go
+nu, err := orbit.TrueFromMeanU(orbit.Measured[float64]{Value: 1.0, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.1, StdDev: 0.005})
+```
+
+The value is the same as the plain result, bit for bit. The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs.
+
 ## Accuracy
 
 The Go functions follow the calculation steps of the Rust code.

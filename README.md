@@ -3681,6 +3681,24 @@ The sealed `Float` trait supports `f32` and `f64`. Choose the type with a suffix
 or `1.0_f32`. All scalar inputs to one call use the same type. Overflow limits are different for each type.
 Each section above covers `f32` and `f64` together.
 
+## Numbers with an uncertainty
+
+This section is optional. Everything above works without it.
+
+Plain call:
+
+```rust
+let nu = true_from_mean(1.0_f64, 0.1)?;
+```
+
+Call with a measured number (value and standard deviation) for each input, in the same order:
+
+```rust
+let nu = true_from_mean_u(Measured::new(1.0_f64, 0.01)?, Measured::new(0.1_f64, 0.005)?)?;
+```
+
+The value is the same as the plain result, bit for bit. The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs.
+
 ## Accuracy
 
 The authors compared the library with independent reference values.

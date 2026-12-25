@@ -2247,6 +2247,8 @@ console.log(Math.sqrt(variance).toFixed(6)); // 0.013260
 - When the nominal value plus or minus two deviations leaves the range of an input, the result is complete and `warnings` holds `{ kind: "near_limit", input }`. The wrapper also prints `near_limit: <input>` with `console.warn`.
 - Near a seam of the function (a corner or a jump) the module checks every combination of sides. A small corner gives a `near_limit` warning and a larger deviation. A jump gives `value`, `stdDev` and `gradient` of `null` and an `unavailable` text for that output; the other outputs stay. If no output is left, the call fails with an `OrbitError`.
 
+The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs. Without uncertainty nothing changes: the plain calls above stay as they are.
+
 ## Errors
 
 A failed call throws `OrbitError`. It extends `Error` and has four fields:

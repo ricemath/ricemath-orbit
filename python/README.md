@@ -2218,6 +2218,8 @@ measured dv1 2.397509 +- 0.000280
   take a state) raise `TypeError` for a measured number.
 - `classical_to_equinoctial` and `equinoctial_to_classical` have no measured form yet.
 
+The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs. Without uncertainty nothing changes: the plain calls above stay as they are.
+
 ## Accuracy
 
 Each function returns the same bits as the Rust function.

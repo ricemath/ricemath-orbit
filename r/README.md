@@ -1086,6 +1086,8 @@ measured dv1 2.397509 +- 0.000280
 - The array functions (`lambert*`, `add`, `sub`, `scale`, `dot`, `cross`, `norm` and the functions that
   take a state) raise an error of class `ricemath_orbit_type_error` for a measured number.
 
+The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs. Without uncertainty nothing changes: the plain calls above stay as they are.
+
 ## Accuracy
 
 Each function returns the same bits as the Rust function.
