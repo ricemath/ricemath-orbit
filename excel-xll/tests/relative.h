@@ -33,7 +33,7 @@ static int rel_slot(const char *name, const char *variant) {
     if (strcmp(name, "cw_two_impulse") == 0) { return (variant[2] - '1') * 3 + (variant[3] - '0'); }
     return 0;
 }
-static int rel_row(HMODULE library, char *line, unsigned seen[rel_count], unsigned *bad_seen) {
+static int rel_row(HMODULE library, char *line, unsigned hits[rel_count], unsigned *bad_seen) {
     char *f[16] = {0}; size_t n = 0; char *context = NULL;
     for (char *cell = strtok_s(line, "\t\r\n", &context); cell != NULL && n < 16; cell = strtok_s(NULL, "\t\r\n", &context)) { f[n++] = cell; }
     if (n != 14) { return 0; }
@@ -56,7 +56,7 @@ static int rel_row(HMODULE library, char *line, unsigned seen[rel_count], unsign
         have = cell->val.num;
     } else { return 0; }
     const double diff = have > want ? have - want : want - have;
-    if (diff <= k * DBL_EPSILON * scale) { ++seen[id]; return 1; }
+    if (diff <= k * DBL_EPSILON * scale) { ++hits[id]; return 1; }
     (void)printf("XLL relative: %s %s got %.17g want %.17g\n", f[0], f[1], have, want);
     return 0;
 }
@@ -84,13 +84,13 @@ static int rel_edge(HMODULE library) {
 static int rel_check(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)puts("XLL relative: missing reference file"); return 1; }
-    char line[2048]; unsigned seen[rel_count] = {0}; unsigned bad_seen = 0; unsigned wrong = 0;
+    char line[2048]; unsigned hits[rel_count] = {0}; unsigned bad_seen = 0; unsigned wrong = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) { continue; }
-        if (!rel_row(library, line, seen, &bad_seen)) { if (wrong < 10) { (void)printf("XLL relative difference: %s\n", line); } ++wrong; }
+        if (!rel_row(library, line, hits, &bad_seen)) { if (wrong < 10) { (void)printf("XLL relative difference: %s\n", line); } ++wrong; }
     }
     (void)fclose(file);
-    for (size_t i = 0; i < rel_count; ++i) { if (seen[i] == 0) { (void)printf("XLL relative: no valid row for %s\n", rel_functions[i].name); ++wrong; } }
+    for (size_t i = 0; i < rel_count; ++i) { if (hits[i] == 0) { (void)printf("XLL relative: no valid row for %s\n", rel_functions[i].name); ++wrong; } }
     if (bad_seen == 0) { ++wrong; }
     wrong += (unsigned)rel_edge(library);
     (void)printf("XLL relative: %u wrong\n", wrong);
