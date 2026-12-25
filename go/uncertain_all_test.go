@@ -40,7 +40,87 @@ func moreRunners() map[string]replayRunner {
 			return p.Output.Value, []float64{pl.P, pl.E, pl.I, pl.Raan, pl.Argp, pl.Nu}[k], p.Gradient, nil
 		}
 	}
+	moreExtra(m)
 	return m
+}
+
+func init() {
+	moreExtra = func(m map[string]replayRunner) {
+		add := func(name string, n int, prop func([]float64, []float64, [][]float64) (Propagated[float64], error), plain func([]float64) (float64, error)) {
+			m[name] = func(v []float64) (float64, float64, []float64, error) {
+				p, err := prop(v, std(n), nil)
+				pl, perr := plain(v)
+				return fromProp(p, err, pl, perr)
+			}
+		}
+		add("mean_longitude_from_true", 3, MeanLongitudeFromTruePropagate[float64], func(v []float64) (float64, error) { return MeanLongitudeFromTrue(v[0], v[1], v[2]) })
+		add("eccentric_longitude_from_mean", 3, EccentricLongitudeFromMeanPropagate[float64], func(v []float64) (float64, error) { return EccentricLongitudeFromMean(v[0], v[1], v[2]) })
+		add("true_longitude_from_mean", 3, TrueLongitudeFromMeanPropagate[float64], func(v []float64) (float64, error) { return TrueLongitudeFromMean(v[0], v[1], v[2]) })
+		add("universal_anomaly", 5, UniversalAnomalyPropagate[float64], func(v []float64) (float64, error) { return UniversalAnomaly(v[0], v[1], v[2], v[3], v[4]) })
+	}
+}
+
+var moreExtra func(map[string]replayRunner)
+
+// Scenario: equinoctial_to_state gradient against central differences; the wrap of a longitude is unavailable.
+func TestEquinoctialToStateAndWrapUncertain(t *testing.T) {
+	v := []float64{1.0, 0.1, 0.05, 0.2, 0.1, 0.7, 1.0}
+	s := []float64{0.01, 0.01, 0, 0, 0, 0.01, 0}
+	flat := func(x []float64) [6]float64 {
+		st, err := EquinoctialToState(Equinoctial[float64]{P: x[0], F: x[1], G: x[2], H: x[3], K: x[4], L: x[5]}, x[6])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return [6]float64{st.R[0], st.R[1], st.R[2], st.V[0], st.V[1], st.V[2]}
+	}
+	got, err := EquinoctialToStatePropagate(v, s, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain := flat(v)
+	for k, o := range []Propagated[float64]{got.R[0], got.R[1], got.R[2], got.V[0], got.V[1], got.V[2]} {
+		if math.Float64bits(o.Output.Value) != math.Float64bits(plain[k]) {
+			t.Fatalf("output %d value bits differ", k)
+		}
+		for j := range v {
+			h := 1e-6
+			a, b := append([]float64(nil), v...), append([]float64(nil), v...)
+			a[j] += h
+			b[j] -= h
+			fd := (flat(a)[k] - flat(b)[k]) / (2 * h)
+			if math.Abs(fd-o.Gradient[j]) > 1e-7*(1+math.Abs(fd)) {
+				t.Fatalf("output %d input %d: gradient %v finite difference %v", k, j, o.Gradient[j], fd)
+			}
+		}
+	}
+	x := func(a float64) Measured[float64] { return Measured[float64]{a, 0} }
+	if _, err := EquinoctialToStateU(Measured[float64]{1, 0.01}, x(0.1), x(0.05), x(0.2), x(0.1), x(0.7), x(1)); err != nil {
+		t.Fatal(err)
+	}
+	// Seam: the mean longitude is within 2 std of the wrap at 2 pi.
+	if _, err := TrueLongitudeFromMeanU(x(0.1), x(0.2), Measured[float64]{0.001, 0.01}); err == nil {
+		t.Fatal("a wrap seam was not reported")
+	} else if _, ok := err.(*UnavailableError); !ok {
+		t.Fatalf("seam error: %v", err)
+	}
+	// Near-limit: hypot(f, g) near 1.
+	n, err := MeanLongitudeFromTrueU(Measured[float64]{0.9, 0.05}, x(0.2), x(1.0))
+	if err != nil || n.Warning == nil || n.Warning.Kind != WarningNearLimit {
+		t.Fatalf("near-limit %v %v", n, err)
+	}
+	// Correlated universal anomaly.
+	uv := []float64{1, 0.3, 1, 0.7, 1}
+	us := []float64{0.01, 0.01, 0, 0.01, 0}
+	c := [][]float64{{1, 0.7, 0, 0, 0}, {0.7, 1, 0, 0, 0}, {0, 0, 1, 0, 0}, {0, 0, 0, 1, 0}, {0, 0, 0, 0, 1}}
+	a, err := UniversalAnomalyPropagate(uv, us, nil)
+	b, err2 := UniversalAnomalyPropagate(uv, us, c)
+	if err != nil || err2 != nil || a.Output.StdDev == b.Output.StdDev {
+		t.Fatalf("universal correlation %v %v", err, err2)
+	}
+	near, err := UniversalAnomalyU(Measured[float64]{0.01, 0.01}, x(0.3), x(1), x(0.7), x(1))
+	if err != nil || near.Warning == nil {
+		t.Fatalf("universal near-limit %v %v", near, err)
+	}
 }
 
 func errJoin(a, b error) error {
