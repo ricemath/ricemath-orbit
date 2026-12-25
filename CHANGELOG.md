@@ -1,6 +1,7 @@
 # Release notes
 
 - Add the modules `three_body` (circular restricted three-body acceleration, Jacobi constant, Lagrange points, unit changes) and `covariance` (two-body state transition matrix and first-order covariance propagation) with oracle rows in `tests/data/three_body.tsv`; existing functions do not change.
+- Add the three-body and covariance functions to Go, Ada, WebAssembly and JavaScript, and the Excel add-in (`ORBIT.JACOBI_CONSTANT`, `ORBIT.LAGRANGE_POINTS`, `ORBIT.PROPAGATE_COVARIANCE` and nine more), with tests against `tests/data/three_body.tsv`.
 - Add the modules `relative` (Clohessy-Wiltshire transition matrix, propagation, two-impulse transfer, Hill drift) and `low_thrust` (Edelbaum delta-v and yaw, constant-acceleration time, Oberth excess speed, ground-track shift and repeat-track axis) with oracle rows in `tests/data/relative.tsv`; existing functions do not change.
 - Add measured calls to the C# binding: `Measured`, `UncertainResult` and an overload with the same name for each in-scope function, plus `...Propagate` methods with spans and a correlation matrix, over the C `_propagate` functions. Plain C# calls do not change.
 - Add the guide page "Use numbers with an uncertainty" and a later README section on it; the plain calls do not change.

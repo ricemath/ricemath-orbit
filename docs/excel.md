@@ -2028,7 +2028,7 @@ A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
 
 ### `CR3BP_MASS_RATIO`
 
-- **In plain words:** Gives the mass ratio of two bodies for the three-body problem. Use it to set up the other three-body calls.
+- **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
 
 - **Call:** `=ORBIT.CR3BP_MASS_RATIO(m1, m2)`
 
@@ -2091,7 +2091,7 @@ A1:A6 = 0.8, 0, 0.1, 0, 0.2, 0
 
 ### `JACOBI_CONSTANT`
 
-- **In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to check that an integration keeps its energy.
+- **In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
 
 - **Call:** `=ORBIT.JACOBI_CONSTANT(state, m)`
 
@@ -2157,7 +2157,7 @@ A1:A6 = 0.8, 0, 0.1, 0, 0.2, 0
 
 ### `CR3BP_ANGULAR_RATE`
 
-- **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and real units.
+- **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
 
 - **Call:** `=ORBIT.CR3BP_ANGULAR_RATE(mu_total, a)`
 
@@ -2188,7 +2188,7 @@ A1:A6 = 0.8, 0, 0.1, 0, 0.2, 0
 
 ### `CR3BP_TO_SI`
 
-- **In plain words:** Changes a state from three-body units to length and time units. Use it to show a result in metres and seconds.
+- **In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
 
 - **Call:** `=ORBIT.CR3BP_TO_SI(state, a, n)`
 
@@ -2221,7 +2221,7 @@ A1:A6 = 0.8, 0, 0.1, 0, 0.2, 0
 
 ### `CR3BP_FROM_SI`
 
-- **In plain words:** Changes a state from length and time units to three-body units. Use it to start an integration from measured data.
+- **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
 
 - **Call:** `=ORBIT.CR3BP_FROM_SI(state, a, n)`
 
@@ -2254,7 +2254,7 @@ A1:A6 = 307520000, 0, 38440000, 0, 204.1, 0
 
 ### `CR3BP_TIME_TO_SI`
 
-- **In plain words:** Changes a time from three-body units to time units. Use it to read the length of a path.
+- **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
 
 - **Call:** `=ORBIT.CR3BP_TIME_TO_SI(t, n)`
 
@@ -2285,7 +2285,7 @@ A1:A6 = 307520000, 0, 38440000, 0, 204.1, 0
 
 ### `CR3BP_TIME_FROM_SI`
 
-- **In plain words:** Changes a time from time units to three-body units. Use it to set the length of an integration.
+- **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
 
 - **Call:** `=ORBIT.CR3BP_TIME_FROM_SI(t, n)`
 
@@ -2354,7 +2354,7 @@ A1:A6 = 7000, 0, 0, 0, 7.5, 1
 
 ### `PROPAGATE_COVARIANCE`
 
-- **In plain words:** Carries a state covariance forward in time. Use it for a first look at how a tracking error grows.
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
 
 - **Call:** `=ORBIT.PROPAGATE_COVARIANCE(state, cov, dt, mu)`
 
@@ -2393,7 +2393,7 @@ A1:A6 = 7000, 0, 0, 0, 7.5, 1; C1:H6 = diagonal 1, 1, 1, 0.0001, 0.0001, 0.0001
 
 ### `PROPAGATE_COVARIANCE_WITH_NOISE`
 
-- **In plain words:** Carries a state covariance forward in time and adds process noise. Use it for a filter prediction step.
+- **In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
 
 - **Call:** `=ORBIT.PROPAGATE_COVARIANCE_WITH_NOISE(state, cov, noise, dt, mu)`
 

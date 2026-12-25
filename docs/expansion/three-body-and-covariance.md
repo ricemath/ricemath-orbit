@@ -37,3 +37,4 @@ Against the oracle (560 rows, `f64`), the largest error is 5.8 `eps` times the s
 - `_f32` twins: the functions are generic over `f32` and `f64`; `f32` runs through the same code (smoke test for the matrix).
 - Halo orbit design, planet ephemerides, Earth orientation and high-order gravity: use Orekit, Brahe or SatKit.
 - The C library, the other languages: the next tasks. The only change in a language folder is the "Not in this language" line.
+- The twelve functions are now in Rust, Go, Ada, WebAssembly with JavaScript, and the Excel add-in (`ORBIT.*` names; a matrix is a 6 by 6 range). The Excel XLL (`excel-xll/`), C, Fortran, COBOL, C#, Java, MATLAB, Perl, Python and R list them as "Not in this language".
