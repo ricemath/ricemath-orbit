@@ -33,7 +33,11 @@ const names = ["classical_to_equinoctial", "equinoctial_to_classical", "sgp4"];
 
 void test("the XLL folder offers each named conversion, or the exception gives its reason", (): void => {
   for (const name of names) {
-    assert.match(header, new RegExp(`rm_orbit_${name}[_a-z0-9]*\\(`), `${name} is not in the C header`);
+    assert.match(
+      header,
+      new RegExp(`rm_orbit_${name}[_a-z0-9]*\\(`),
+      `${name} is not in the C header`,
+    );
   }
   assert.deepEqual(missing(names, xllList), [], "a function is not in excel-xll/src");
   for (const [name, reason] of Object.entries(exceptions)) {
