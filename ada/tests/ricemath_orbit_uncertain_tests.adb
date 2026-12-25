@@ -407,7 +407,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
                   V     : constant Vec := Parse (Field (Line, 3));
                   Slot  : constant Natural := Natural'Value (Field (Line, 2));
                   Sd    : constant Vec :=
-                    [for I in 1 .. 6 => (if I = Slot + 1 then 1.0 else 0.0)];
+                    [for I in 1 .. 10 => (if I = Slot + 1 then 1.0 else 0.0)];
                   R     : constant U64.Propagated :=
                     Call_Orbit (Field (Line, 1), V, Sd);
                   Plain : constant Long_Float :=

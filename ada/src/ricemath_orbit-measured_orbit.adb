@@ -741,7 +741,7 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
              3 => -F / Raan_Dot.Value,
              4 => F * 0.5 / Mu.Value,
              5 => F / J2.Value,
-             6 => F * 2.0 / R_Eq.Value]);
+             6 => F * 2.0 / R_Eq.Value, others => 0.0]);
       end;
    end Sun_Synchronous_Semi_Major_Axis;
 
