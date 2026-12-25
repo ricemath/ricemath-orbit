@@ -131,7 +131,7 @@
            END-IF.
        REPORT-FAIL.
            ADD 1 TO FAILED
-           IF FAILED < 11
+           IF FAILED < 100000
               DISPLAY "FAIL " FUNCTION TRIM(NAME-TXT) " component "
                  COMP-NO " status " ST " got " OUTBUF(COMP-NO)
                  " want " EXPECT
