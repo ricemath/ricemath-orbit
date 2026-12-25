@@ -2,6 +2,8 @@
 
 - Add Go `U` and `Propagate` forms for the last functions that the C header has them for (`TrueAtRadius`, `ClassicalToState`, `ClassicalToDelaunay`, `DelaunayToClassical`, `EquinoctialToState`, the three equinoctial longitude functions, `UniversalAnomaly`, `PropagateJ2Secular`) and a test that fails when a function with an uncertainty form in the C header has none in `go/`; plain Go calls do not change.
 
+- Add measured Fortran calls (module `ricemath_orbit_measured`: `orbit_measured` inputs, `orbit_measured_out` results with notes, same names as the plain calls) over the C `_propagate` functions; plain Fortran calls do not change.
+- Add the seam rule to the Rust core: near a corner `combined_plane_change` and `phasing` use the larger standard deviation of the two sides, and the wrap of the equinoctial longitudes goes through the same rule. `combined_plane_change` at `v1 = v2` and `angle = 0` now has a value in place of an error. Plain calls and results far from a seam do not change.
 - Add a Python source package (the pyo3 module keeps the C functions, so no built C library is needed) and wheels for free-threaded Python 3.14t, built by `wheels.yml` as `extra-` artifacts; neither goes to PyPI yet.
 - Add a Fortran section to the function reference page and a test that checks every in-scope function has a plain Fortran procedure over the C library.
 - Add C archives for Windows on ARM64 and for the x86-64-v3 and x86-64-v4 levels (Linux and Windows); the normal archives stay baseline.
