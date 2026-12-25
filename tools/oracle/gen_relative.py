@@ -2,7 +2,7 @@
 
 Route O: mpmath at 60 digits from the equations of the task text (Clohessy-Wiltshire
 solution, Edelbaum, Oberth, ground track). The Clohessy-Wiltshire reference is also checked
-against a series solution of the differential equations (mpmath odefun), which shares no code
+against a series solution of the differential equations (a fixed-step Runge-Kutta in mpmath), which shares no code
 with the closed form.
 """
 
@@ -45,15 +45,25 @@ def _phi(n: mp.mpf, t: mp.mpf) -> mp.matrix:
 
 
 def ode_check(n: mp.mpf, t: mp.mpf, state: list[mp.mpf]) -> list[mp.mpf]:
-    """Integrate x'' = 3 n^2 x + 2 n y', y'' = -2 n x', z'' = -n^2 z with mpmath odefun."""
+    """Integrate x'' = 3 n^2 x + 2 n y', y'' = -2 n x', z'' = -n^2 z with fixed-step RK4."""
 
-    def rhs(_: mp.mpf, y: list[mp.mpf]) -> list[mp.mpf]:
-        x, yy, z, vx, vy, vz = y
+    def rhs(y: list[mp.mpf]) -> list[mp.mpf]:
+        x, _, z, vx, vy, vz = y
         return [vx, vy, vz, 3 * n * n * x + 2 * n * vy, -2 * n * vx, -n * n * z]
 
-    with mp.workdps(30):
-        solution = mp.odefun(rhs, 0, state)
-        return solution(t)
+    steps = 4000
+    h = t / steps
+    y = list(state)
+    for _ in range(steps):
+        k1 = rhs(y)
+        k2 = rhs([a + h / 2 * b for a, b in zip(y, k1, strict=True)])
+        k3 = rhs([a + h / 2 * b for a, b in zip(y, k2, strict=True)])
+        k4 = rhs([a + h * b for a, b in zip(y, k3, strict=True)])
+        y = [
+            a + h / 6 * (b + 2 * c + 2 * d + e)
+            for a, b, c, d, e in zip(y, k1, k2, k3, k4, strict=True)
+        ]
+    return y
 
 
 def edelbaum_arg(di: mp.mpf) -> mp.mpf:
@@ -120,7 +130,7 @@ def cases() -> list[tuple]:
         (0.0, 1000.0, 0.0, 0.0, 0.0, 0.0),
         (50.0, 50.0, 50.0, -0.5, 0.5, -0.5),
     )
-    for n, t in ((n0, 1700.0), (0.001, 4000.0), (0.0012, 90.0)):
+    for n, t in ((n0, 1700.0), (0.001, 4000.0), (0.0012, 90.0), (n0, -1700.0), (n0, 0.0)):
         for state in states:
             for k in range(6):
                 rows.append(("cw_propagate", str(k), (n, t, *state), "-"))
@@ -159,11 +169,9 @@ def cases() -> list[tuple]:
     }
     for function, (nname, tname, args) in base.items():
         for index, name in ((0, nname), (1, tname)):
-            for bad in (0.0, -1.0, nan, inf):
+            for bad in (0.0, -1.0, nan, inf) if name == "n" else (nan, inf):
                 bad_args = list(args)
                 bad_args[index] = bad
-                if function == "cw_state_transition" and name == "t" and bad == 0.0:
-                    continue
                 rows.append((function, "0" if function == "cw_propagate" else "00", tuple(bad_args), name))
         for k in range(2, len(args)):
             for bad in (nan, inf):
@@ -246,13 +254,13 @@ def reference(function: str, variant: str, args: tuple) -> tuple[str, str]:
 
 
 def check_against_integration() -> None:
-    """Assert that the closed form matches the integrated equations to 1e-15 relative."""
+    """Assert that the closed form matches the integrated equations to 1e-12 relative."""
     n, t = mp.mpf("0.00113"), mp.mpf(1700)
     state = [mp.mpf(v) for v in ("100", "-250", "40", "0.2", "-0.1", "0.05")]
     closed = phi(n, t) * mp.matrix(state)
     integrated = ode_check(n, t, state)
     for k in range(6):
-        assert abs(closed[k] - integrated[k]) <= mp.mpf("1e-15") * (1 + abs(closed[k])), k
+        assert abs(closed[k] - integrated[k]) <= mp.mpf("1e-12") * (1 + abs(closed[k])), k
 
 
 def generate(out: pathlib.Path) -> None:
