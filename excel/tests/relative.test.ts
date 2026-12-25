@@ -21,9 +21,14 @@ function run(name: string, variant: string, a: number[]): number {
   const at = (index: number): number => a[index] ?? NaN;
   switch (name) {
     case "cw_state_transition":
-      return functions.cw_state_transition(at(0), at(1))[digit(variant, 0)]?.[digit(variant, 1)] ?? NaN;
+      return (
+        functions.cw_state_transition(at(0), at(1))[digit(variant, 0)]?.[digit(variant, 1)] ?? NaN
+      );
     case "cw_propagate":
-      return functions.cw_propagate(three(a, 2), three(a, 5), at(0), at(1))[0]?.[digit(variant, 0)] ?? NaN;
+      return (
+        functions.cw_propagate(three(a, 2), three(a, 5), at(0), at(1))[0]?.[digit(variant, 0)] ??
+        NaN
+      );
     case "cw_two_impulse": {
       const base = variant.startsWith("dv1") ? 0 : 3;
       const out = functions.cw_two_impulse(three(a, 2), three(a, 5), at(0), at(1));
@@ -56,7 +61,10 @@ await test("Given tests/data/relative.tsv, when each Excel function runs, then i
     assert.equal(f.length, 14, line);
     const [name, variant, error, oracle, scale, k] = [f[0], f[1], f[10], f[11], f[12], f[13]];
     assert.ok(name && variant !== undefined && error && oracle && scale && k, line);
-    const args = f.slice(2, 10).filter((x) => x !== "-").map(parse);
+    const args = f
+      .slice(2, 10)
+      .filter((x) => x !== "-")
+      .map(parse);
     seen.add(name);
     if (error === "-") {
       const got = run(name, variant, args);

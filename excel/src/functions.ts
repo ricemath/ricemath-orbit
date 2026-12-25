@@ -611,7 +611,11 @@ export function sgp4_propagate(model: number, minutes: number): Range {
  * @param n Finite positive mean motion of the target in radians/t. @param t Finite time in t; either sign.
  * @returns Six rows of six numbers; the state order is x, y, z, vx, vy, vz. */
 export function cw_state_transition(n: number, t: number): Range {
-  return call(() => engine().f64.cwStateTransition(n, t).map((line) => [...line]));
+  return call(() =>
+    engine()
+      .f64.cwStateTransition(n, t)
+      .map((line) => [...line]),
+  );
 }
 
 /** Advance a relative position and velocity with the Clohessy-Wiltshire equations.
