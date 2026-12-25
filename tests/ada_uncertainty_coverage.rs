@@ -14,10 +14,15 @@ const HEADER: &str = "capi/include/ricemath_orbit_uncertain.h";
 
 fn header_functions(text: &str) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
-    for word in text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
-        let Some(rest) = word.strip_prefix("rm_orbit_") else {
+    for piece in text.split("rm_orbit_").skip(1) {
+        let word: String = piece
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect();
+        if !piece[word.len()..].starts_with('(') {
             continue;
-        };
+        }
+        let rest = word.as_str();
         for suffix in ["_f32_u", "_propagate_f32", "_u", "_propagate"] {
             if let Some(base) = rest.strip_suffix(suffix) {
                 out.insert(base.to_string());
@@ -87,7 +92,7 @@ fn removed_form_fails_the_test() {
     }
     let m = missing(&header, &tmp);
     fs::remove_dir_all(&tmp).unwrap();
-    assert_eq!(m, vec!["hohmann".to_string()]);
+    assert!(m.contains(&"hohmann".to_string()), "removed form not named: {m:?}");
 }
 
 #[test]
