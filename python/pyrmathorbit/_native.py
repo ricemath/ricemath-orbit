@@ -1,6 +1,8 @@
 """C ABI mirrors derived from the repository's generated header."""
 
 import ctypes as c
+import importlib
+import importlib.util
 import os
 import re
 import sys
@@ -9,6 +11,15 @@ from pathlib import Path
 
 class LibraryNotFoundError(OSError):
     """The configured library or repository build could not be loaded."""
+
+
+def _module_file() -> str | None:
+    """Return the path of the pyo3 module file, found without importing it."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return None if spec is None else spec.origin
 
 
 def load() -> c.CDLL:
@@ -20,6 +31,10 @@ def load() -> c.CDLL:
     override = os.environ.get("RICEMATH_ORBIT_LIB")
     # An explicit override is the only candidate, so a wrong path never loads another file.
     candidates = [override] if override is not None else [str(bundled), str(default)]
+    module = _module_file()
+    if override is None and module is not None:
+        # Last place: the pyo3 module file exports the same C functions (no import is needed).
+        candidates.append(module)
     failures: list[OSError] = []
     for candidate in candidates:
         try:
@@ -28,17 +43,20 @@ def load() -> c.CDLL:
             failures.append(error)
     message = (
         f"Library not found: RICEMATH_ORBIT_LIB={override!r}; installed wheel={bundled}; "
-        f"repository build={default}"
+        f"repository build={default}; pyo3 module file={_module_file()}"
     )
     raise LibraryNotFoundError(message) from failures[-1]
 
 
 def header() -> str:
-    """Read the C header from the wheel's _lib/ copy, else from the repository."""
+    """Read the C header from the wheel's _lib/ copy, else the repository, else the pyo3 module."""
     bundled = Path(__file__).resolve().parent / "_lib/ricemath_orbit.h"
     if bundled.is_file():
         return bundled.read_text()
-    return (Path(__file__).resolve().parents[2] / "capi/include/ricemath_orbit.h").read_text()
+    repository = Path(__file__).resolve().parents[2] / "capi/include/ricemath_orbit.h"
+    if repository.is_file():
+        return repository.read_text()
+    return importlib.import_module(f"{__package__}._native_pyo3").C_HEADER
 
 
 # Keep declarations in the header's C export order, including fixed functions.

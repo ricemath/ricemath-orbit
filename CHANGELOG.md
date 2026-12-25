@@ -1,6 +1,7 @@
 # Release notes
 
 - Add measured Fortran calls (module `ricemath_orbit_measured`: `orbit_measured` inputs, `orbit_measured_out` results with notes, same names as the plain calls) over the C `_propagate` functions; plain Fortran calls do not change.
+- Add a Python source package (the pyo3 module keeps the C functions, so no built C library is needed) and wheels for free-threaded Python 3.14t, built by `wheels.yml` as `extra-` artifacts; neither goes to PyPI yet.
 - Add a Fortran section to the function reference page and a test that checks every in-scope function has a plain Fortran procedure over the C library.
 - Add C archives for Windows on ARM64 and for the x86-64-v3 and x86-64-v4 levels (Linux and Windows); the normal archives stay baseline.
 - Add measured Java overloads (one `Measured` for each input, same method name, `UncertainResult` results) and `...Propagate` methods (arrays and a correlation matrix) for the in-scope orbit functions; plain Java calls do not change.
