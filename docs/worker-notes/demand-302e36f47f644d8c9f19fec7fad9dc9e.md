@@ -1,0 +1,1 @@
+- Plan: fix excel lint (unawaited promises), prettier on uncertain.test.ts, functions.json mismatch for CLASSICAL_TO_EQUINOCTIAL_U; run focused checks only.
