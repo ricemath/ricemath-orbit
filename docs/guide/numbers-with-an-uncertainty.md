@@ -69,6 +69,7 @@ The same call in the other languages. The value printed is the same as the plain
 | Go | `orbit.TrueFromMean(1.0, 0.1)` | `orbit.TrueFromMeanU(Measured[float64]{Value: 1.0, StdDev: 0.01}, Measured[float64]{Value: 0.1, StdDev: 0.005})` |
 | JavaScript | `f64.trueFromMean(1, 0.1)` | `f64.trueFromMean({ value: 1, stdDev: 0.01 }, { value: 0.1, stdDev: 0.005 })` |
 | Java | `Orbit.trueFromMean(1.0, 0.1)` | `Orbit.trueFromMean(new Measured(1.0, 0.01), new Measured(0.1, 0.005))` |
+| C# | `Orbit.TrueFromMean(1.0, 0.1)` | `Orbit.TrueFromMean(new Measured(1.0, 0.01), new Measured(0.1, 0.005))` |
 
 In JavaScript, Perl and MATLAB the inputs count as independent. To link inputs, use Rust, Go or C.
 

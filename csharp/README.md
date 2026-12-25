@@ -976,6 +976,52 @@ An initialized `Sgp4` model and a finite time in minutes from the TLE epoch.
 
 Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
+## Inputs with an uncertainty
+
+Plain calls do not change. Every plain method above keeps its arguments, its result and its errors, and it runs no uncertainty calculation.
+This section adds a second form for inputs that you know only within a standard deviation.
+
+A `Measured` input holds a value and its standard deviation, in the same unit as the value. `Measured.Exact(x)` is an input with standard deviation 0.
+An uncertain call has the same name as the plain call. It takes one `Measured` for each input, in the order of the plain call, and returns an `UncertainResult` (or an array of them, one for each output).
+Plain and uncertain call side by side:
+
+```csharp
+using System.Globalization;
+using RiceMath.Orbit;
+
+double plain = Orbit.TrueFromMean(1.0, 0.1);
+UncertainResult r = Orbit.TrueFromMean(new Measured(1.0, 0.01), new Measured(0.1, 0.005));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{plain:F6}"));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{r.Value:F6} +/- {r.StdDev:F6}"));
+```
+
+The program prints:
+
+```text
+1.179469
+1.179469 +/- 0.014500
+```
+
+With `Measured.Exact` for each input, `Value` equals the plain result bit for bit and `StdDev` is 0.
+
+- `Value` is the nominal result and `StdDev` is its standard deviation, in the unit of the result. `Gradient` gives the slope of the result for each input, in plain argument order.
+- `Warnings` holds a `near_limit` text that names the input when the nominal value plus or minus 2 standard deviations leaves its range. The result is still given. `ToString` shows the warning:
+
+```csharp
+UncertainResult w = Orbit.TrueFromMean(new Measured(1.0, 0.01), new Measured(0.99, 0.01));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{w.Value:F6} +/- {w.StdDev:F6} ({w.Warnings[0]})"));
+```
+
+```text
+3.043218 +/- 0.050091 (near_limit: e)
+```
+
+- An output with no usable value, for example next to a jump of the function, is unavailable: `IsAvailable` is false, and reading `Value` throws `OrbitException` of kind `UnavailableOutput` with the reason.
+- A negative, infinite or NaN standard deviation throws `OrbitException` of kind `InvalidInput` with the field `std_dev`. A nominal value that the plain call rejects gives the same error as the plain call.
+- Each uncertain method has a lower-level method with the ending `Propagate`, for example `TrueFromMeanPropagate(values, stdDevs, correlation)`. It takes spans, and the correlation matrix by rows (an empty span means independent inputs).
+
+Plain calls do not change. The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 ## Release notes
 
 C# has no release yet. The first release will hold each function above, with a 64-bit and a 32-bit form.
