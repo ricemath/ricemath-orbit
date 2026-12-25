@@ -2358,11 +2358,11 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 **Inputs:** `period`: orbit period in s, greater than zero. `omega`: rotation rate of the planet in rad/s.
 
-**Result:** Shift in rad.
+**Result:** Shift in rad; negative when the planet turns eastward under the orbit.
 
 **It fails when:** An input breaks the limits (`#NUM!`).
 
-**Example:** `=ORBIT.GROUND_TRACK_SHIFT(5400,0.00007292115)` returns 5400 times 0.00007292115, 0.39377 rad.
+**Example:** `=ORBIT.GROUND_TRACK_SHIFT(5400,0.00007292115)` returns -0.39377421 rad (minus 5400 times 0.00007292115).
 
 **Method:** Calls the Rust function through WebAssembly.
 
