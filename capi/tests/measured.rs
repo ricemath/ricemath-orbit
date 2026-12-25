@@ -5,7 +5,8 @@
 mod tool_present;
 
 /// Build the static library once for every test in this file (tests run in parallel threads).
-#[cfg(all(test, unix, not(target_env = "musl")))]
+#[cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn build_lib() {
     static BUILD: std::sync::Once = std::sync::Once::new();
     BUILD.call_once(|| {
