@@ -37,6 +37,8 @@ const FILES: [(&str, &str, bool); 22] = [
     ("phasing_f32", include_str!("../../tests/data/phasing_f32.tsv"), true),
     ("time_of_flight", include_str!("../../tests/data/time_of_flight.tsv"), false),
     ("time_of_flight_f32", include_str!("../../tests/data/time_of_flight_f32.tsv"), true),
+    ("relative", include_str!("../../tests/data/relative.tsv"), false),
+    ("relative_f32", include_str!("../../tests/data/relative.tsv"), true),
 ];
 
 fn hex(values: &[f64]) -> String {
