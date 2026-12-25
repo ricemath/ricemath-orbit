@@ -169,9 +169,12 @@ def generic_structs(source: str) -> list[str]:
             body = "; ".join(declaration(f.replace("T", scalar)) for f in split(fields))
             kind = ctype(f"{name}<{scalar}>")
             result.append(f"typedef struct {{ {body}; }} {kind};")
-    for name in re.findall(r'^c_matrix!\("[^"\n]*", (\w+)\);$', source, re.MULTILINE):
-        for scalar in ("f64", "f32"):
-            result.append(f"typedef struct {{ {ctype(scalar)} m[36]; }} {ctype(f'{name}<{scalar}>')};")
+    names = re.findall(r'^c_matrix!\("[^"\n]*", (\w+)\);$', source, re.MULTILINE)
+    result.extend(
+        f"typedef struct {{ {ctype(scalar)} m[36]; }} {ctype(f'{name}<{scalar}>')};"
+        for name in names
+        for scalar in ("f64", "f32")
+    )
     return result
 
 
