@@ -1,5 +1,6 @@
 # Release notes
 
+- Add the guide page "Use numbers with an uncertainty" and a later README section on it; the plain calls do not change.
 - Add `_u` and `_propagate` forms (Rust, C f64 and f32, WebAssembly, MATLAB, R, Python) for `classical_to_equinoctial` and `equinoctial_to_classical`, with oracle reference rows, and a gate check that each in-scope function of `docs/uncertainty-scope.md` has these forms in the C header.
 - Add measured COBOL calls (copybook entries ending in `-U` over the C `_propagate` functions, with notes and the text call) and an example program; plain COBOL calls are not changed.
 - Add Go `U` and `Propagate` forms for the last functions that the C header has them for (`TrueAtRadius`, `ClassicalToState`, `ClassicalToDelaunay`, `DelaunayToClassical`, `EquinoctialToState`, the three equinoctial longitude functions, `UniversalAnomaly`, `PropagateJ2Secular`) and a test that fails when a function with an uncertainty form in the C header has none in `go/`; plain Go calls do not change.

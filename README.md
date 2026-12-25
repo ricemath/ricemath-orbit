@@ -3694,7 +3694,7 @@ let nu = true_from_mean(1.0_f64, 0.1)?;
 Call with a measured number (value and standard deviation) for each input, in the same order:
 
 ```rust
-let nu = true_from_mean_u(Measured::new(1.0_f64, 0.01)?, Measured::new(0.1_f64, 0.005)?)?;
+let nu_u = true_from_mean_u(Measured::new(1.0_f64, 0.01)?, Measured::new(0.1_f64, 0.005)?)?;
 ```
 
 The value is the same as the plain result, bit for bit. The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs.

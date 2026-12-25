@@ -1744,3 +1744,21 @@ fn readme_example_sgp4_propagate() -> Result<(), Box<dyn core::error::Error>> {
     assert_eq!(take_out(), "true\n");
     Ok(())
 }
+
+#[test]
+fn readme_uncertainty_blocks() -> Result<(), String> {
+    // Given the README section on uncertainty, when both calls run, then the values have equal bits.
+    use ricemath_orbit::kepler::{true_from_mean, true_from_mean_u};
+    use ricemath_orbit::uncertain::Measured;
+    let run = || -> Result<(f64, f64), ricemath_orbit::uncertain::UncertainError> {
+        let nu = true_from_mean(1.0_f64, 0.1)?;
+        let nu_u = true_from_mean_u(
+            Measured::new(1.0_f64, 0.01)?,
+            Measured::new(0.1_f64, 0.005)?,
+        )?;
+        Ok((nu, nu_u.value))
+    };
+    let (plain, measured) = run().map_err(|e| e.to_string())?;
+    assert_eq!(plain.to_bits(), measured.to_bits());
+    Ok(())
+}

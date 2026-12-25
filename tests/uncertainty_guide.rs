@@ -56,7 +56,10 @@ fn near_limit_warning_is_shown_and_named() -> Result<(), String> {
 fn page_orders_sections_and_links() {
     // Given the page, when read, then the second section is the unchanged plain call.
     let heads: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
-    assert_eq!(heads.get(1), Some(&"## Without uncertainty nothing changes"));
+    assert_eq!(
+        heads.get(1),
+        Some(&"## Without uncertainty nothing changes")
+    );
     assert!(include_str!("../docs/guide/index.md").contains("numbers-with-an-uncertainty.md"));
     assert!(include_str!("../docs/pages/functions.md").contains("numbers-with-an-uncertainty.md"));
 }
