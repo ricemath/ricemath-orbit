@@ -124,7 +124,7 @@ package body Ricemath_Orbit.Covariance with SPARK_Mode => Off is
       C3 := (V => V3.Value, G => Scale (Psi, S3).G);
    end Stumpff_D;
 
-   function Parts_Check (Name : String; V : Ty.Vector) return Boolean is
+   function Parts_Check (V : Ty.Vector) return Boolean is
      (for all X of V => Ops.Is_Finite (X));
 
    function State_Transition_Matrix
@@ -145,7 +145,7 @@ package body Ricemath_Orbit.Covariance with SPARK_Mode => Off is
       Out_D : array (1 .. 6) of Dual;
       M : Matrix6;
    begin
-      if not Parts_Check ("r", State.R) then
+      if not Parts_Check (State.R) then
          return Fail (Invalid_Input_Error ("r", "must be finite"));
       end if;
       if State.R (1) = 0.0 and then State.R (2) = 0.0
@@ -154,7 +154,7 @@ package body Ricemath_Orbit.Covariance with SPARK_Mode => Off is
          return Fail (Invalid_Input_Error
                         ("r", "must not be the zero vector"));
       end if;
-      if not Parts_Check ("v", State.V) then
+      if not Parts_Check (State.V) then
          return Fail (Invalid_Input_Error ("v", "must be finite"));
       end if;
       if not Ops.Is_Finite (Dt) then
@@ -282,7 +282,7 @@ package body Ricemath_Orbit.Covariance with SPARK_Mode => Off is
          for J in 1 .. 6 loop
             if not Ops.Is_Finite (M (I, J)) then
                return Fail (No_Value_Error
-                              ("the result is not a finite value of the type"));
+                              ("the result is not finite"));
             end if;
          end loop;
       end loop;
