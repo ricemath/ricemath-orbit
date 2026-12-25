@@ -31,6 +31,8 @@ const specs = [
   ["true_at_radius", 1],
   ["classical_to_state", 6, "classical"],
   ["equinoctial_to_state", 6, "equinoctial"],
+  ["classical_to_equinoctial", 6, "classical"],
+  ["equinoctial_to_classical", 6, "equinoctial"],
   ["classical_to_delaunay", 6, "classical"],
   ["delaunay_to_classical", 6, "delaunay"],
   ["mean_longitude_from_true", 1],
