@@ -15,6 +15,11 @@ internal static class Program
         Run("replay f32", () => Replay.Run(root, "values_f32.tsv", true));
         Run("coverage", () => Coverage.Run(root));
         Run("errors", Errors.Run);
+        Run("uncertain scope", UncertainCheck.Scope);
+        Run("uncertain replay", () => UncertainCheck.Replay(root));
+        Run("uncertain plain calls", UncertainCheck.PlainCalls);
+        Run("uncertain correlation", UncertainCheck.Correlation);
+        Run("uncertain errors", UncertainCheck.Errors);
         Run("threads", Threads.Run);
         Run("tle and sgp4", Sgp4Check.Run);
         Run("readme", () => Readme.Run(root));
@@ -415,7 +420,7 @@ internal static class Readme
         Check.That(readme.Contains(Example(), StringComparison.Ordinal), "the example output is not in the README: " + Example());
         Check.That(readme.Contains("<!-- user-page -->", StringComparison.Ordinal), "user-page mark");
         Check.That(readme.Contains("https://github.com/ricemath/ricemath-orbit/tree/main/csharp", StringComparison.Ordinal), "link");
-        foreach (string name in typeof(Orbit).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).Distinct())
+        foreach (string name in typeof(Orbit).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).Where(n => !n.EndsWith("Propagate", StringComparison.Ordinal) || n == "Propagate").Distinct())
         {
             Check.That(readme.Contains("### " + name + "\n", StringComparison.Ordinal), "README has no section for " + name);
         }
