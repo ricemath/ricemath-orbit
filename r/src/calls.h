@@ -832,6 +832,260 @@ static int32_t c32_phasing(const double *a, double *o, rm_orbit_error_detail *d)
     return st;
 }
 
+static int32_t c64_hill_drift_per_orbit(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_hill_drift_per_orbit((double)a[0], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_hill_drift_per_orbit(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_hill_drift_per_orbit_f32((float)a[0], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_hill_drift_rate(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_hill_drift_rate((double)a[0], (double)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_hill_drift_rate(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_hill_drift_rate_f32((float)a[0], (float)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_edelbaum_delta_v(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_edelbaum_delta_v((double)a[0], (double)a[1], (double)a[2], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_edelbaum_delta_v(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_edelbaum_delta_v_f32((float)a[0], (float)a[1], (float)a[2], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_edelbaum_start_yaw(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_edelbaum_start_yaw((double)a[0], (double)a[1], (double)a[2], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_edelbaum_start_yaw(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_edelbaum_start_yaw_f32((float)a[0], (float)a[1], (float)a[2], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_constant_acceleration_time(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_constant_acceleration_time((double)a[0], (double)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_constant_acceleration_time(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_constant_acceleration_time_f32((float)a[0], (float)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_oberth_excess_speed(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_oberth_excess_speed((double)a[0], (double)a[1], (double)a[2], (double)a[3], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_oberth_excess_speed(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_oberth_excess_speed_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_ground_track_shift(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_ground_track_shift((double)a[0], (double)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_ground_track_shift(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_ground_track_shift_f32((float)a[0], (float)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_cw_state_transition(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_cw_state_transition((double)a[0], (double)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_cw_state_transition(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_cw_state_transition_f32((float)a[0], (float)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_cw_propagate(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state x0;
+    rm_orbit_state y;
+    RMO_LOAD(double, x0, a + 0, 6);
+    st = rm_orbit_cw_propagate(&x0, (double)a[6], (double)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(double, y, o, 6);
+    }
+    return st;
+}
+
+static int32_t c32_cw_propagate(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state_f32 x0;
+    rm_orbit_state_f32 y;
+    RMO_LOAD(float, x0, a + 0, 6);
+    st = rm_orbit_cw_propagate_f32(&x0, (float)a[6], (float)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(float, y, o, 6);
+    }
+    return st;
+}
+
+static int32_t c64_cw_two_impulse(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state x0;
+    rm_orbit_lambert_result y;
+    RMO_LOAD(double, x0, a + 0, 6);
+    st = rm_orbit_cw_two_impulse(&x0, (double)a[6], (double)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(double, y, o, 6);
+    }
+    return st;
+}
+
+static int32_t c32_cw_two_impulse(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state_f32 x0;
+    rm_orbit_lambert_result_f32 y;
+    RMO_LOAD(float, x0, a + 0, 6);
+    st = rm_orbit_cw_two_impulse_f32(&x0, (float)a[6], (float)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(float, y, o, 6);
+    }
+    return st;
+}
+
+static int32_t c64_repeat_ground_track_semi_major_axis(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    if (!rmo_whole(a[0], 0.0, 4294967295.0)) return rmo_bad(d, 0, "revs");
+    if (!rmo_whole(a[1], 0.0, 4294967295.0)) return rmo_bad(d, 1, "days");
+    st = rm_orbit_repeat_ground_track_semi_major_axis((uint32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_repeat_ground_track_semi_major_axis(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    if (!rmo_whole(a[0], 0.0, 4294967295.0)) return rmo_bad(d, 0, "revs");
+    if (!rmo_whole(a[1], 0.0, 4294967295.0)) return rmo_bad(d, 1, "days");
+    st = rm_orbit_repeat_ground_track_semi_major_axis_f32((uint32_t)a[0], (uint32_t)a[1], (float)a[2], (float)a[3], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
 static int32_t c64_flight_path_angle(const double *a, double *o, rm_orbit_error_detail *d)
 {
     int32_t st;
@@ -2873,6 +3127,17 @@ static const rmo_entry rmo_table[] = {
     {"departure_delta_v", 3, 1, c64_departure_delta_v, c32_departure_delta_v},
     {"rendezvous_phase_angle", 3, 1, c64_rendezvous_phase_angle, c32_rendezvous_phase_angle},
     {"phasing", 4, 3, c64_phasing, c32_phasing},
+    {"hill_drift_per_orbit", 1, 1, c64_hill_drift_per_orbit, c32_hill_drift_per_orbit},
+    {"hill_drift_rate", 2, 1, c64_hill_drift_rate, c32_hill_drift_rate},
+    {"edelbaum_delta_v", 3, 1, c64_edelbaum_delta_v, c32_edelbaum_delta_v},
+    {"edelbaum_start_yaw", 3, 1, c64_edelbaum_start_yaw, c32_edelbaum_start_yaw},
+    {"constant_acceleration_time", 2, 1, c64_constant_acceleration_time, c32_constant_acceleration_time},
+    {"oberth_excess_speed", 4, 1, c64_oberth_excess_speed, c32_oberth_excess_speed},
+    {"ground_track_shift", 2, 1, c64_ground_track_shift, c32_ground_track_shift},
+    {"cw_state_transition", 2, 1, c64_cw_state_transition, c32_cw_state_transition},
+    {"cw_propagate", 8, 6, c64_cw_propagate, c32_cw_propagate},
+    {"cw_two_impulse", 8, 6, c64_cw_two_impulse, c32_cw_two_impulse},
+    {"repeat_ground_track_semi_major_axis", 4, 1, c64_repeat_ground_track_semi_major_axis, c32_repeat_ground_track_semi_major_axis},
     {"flight_path_angle", 2, 1, c64_flight_path_angle, c32_flight_path_angle},
     {"radius_at_true", 3, 1, c64_radius_at_true, c32_radius_at_true},
     {"speed_at_true", 4, 1, c64_speed_at_true, c32_speed_at_true},
