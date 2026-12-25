@@ -211,6 +211,26 @@ call orbit_true_from_eccentric(1.0_dp, 0.1_dp, nu, status)
 
 The full example is `fortran/example/orbit_example.f90`. The page `fortran/README.md` explains how to build it.
 
+**Fortran calls with a standard deviation for each input.**
+
+The module `ricemath_orbit_measured` adds calls with the same names. Pass an `orbit_measured` value (a `value` and a `std_dev`, in the unit of the input; for a temperature, a difference) in place of each plain number, in the same order. The result is an `orbit_measured_out` with `value`, `std_dev` and a `note`. The optional `corr` is a correlation matrix (identity when you omit it). The optional `grad` receives the gradient of each output with respect to each input.
+
+```fortran
+use ricemath_orbit
+use ricemath_orbit_measured
+real(dp) :: nu
+type(orbit_measured_out) :: out
+integer :: status
+! Plain call.
+call orbit_true_from_eccentric(0.5_dp, 0.3_dp, nu, status)
+! Same call with a standard deviation for each input.
+call orbit_true_from_eccentric(orbit_measured(0.5_dp, 0.01_dp), orbit_measured(0.3_dp, 0.01_dp), out, status)
+```
+
+Read the note with `orbit_note_kind(out%note)` (`orbit_note_none`, `orbit_note_near_limit` or `orbit_note_unavailable`), `orbit_note_position(out%note)` (the input it names) and `orbit_note_text(out%note)` (a sentence). A `near_limit` note still returns a full result. When an output is unavailable, its note says why; the call returns an error only when no output is available. An invalid standard deviation returns an error that names `std_dev`.
+
+Plain calls do not change: their results, result bits and errors are the same as before.
+
 ## Convert positions on a path
 
 ### true_from_eccentric
