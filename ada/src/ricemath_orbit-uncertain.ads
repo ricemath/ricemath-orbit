@@ -5,7 +5,7 @@ generic
    type Real is digits <>;
 package Ricemath_Orbit.Uncertain with SPARK_Mode => Off is
 
-   Max_Inputs : constant := 6;
+   Max_Inputs : constant := 10;
 
    type Measured is record
       Value   : Real := 0.0;

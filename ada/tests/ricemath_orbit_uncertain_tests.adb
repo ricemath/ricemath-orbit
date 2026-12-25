@@ -10,7 +10,10 @@ with Ricemath_Orbit.J2;
 with Ricemath_Orbit.Kepler;
 with Ricemath_Orbit.Maneuver;
 with Ricemath_Orbit.Measured_Anomaly;
+with Ricemath_Orbit.Measured_Extra;
 with Ricemath_Orbit.Measured_Orbit;
+with Ricemath_Orbit.Propagate;
+with Ricemath_Orbit.Stumpff;
 with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Uncertain;
 
@@ -29,8 +32,11 @@ package body Ricemath_Orbit_Uncertain_Tests is
    package J64 is new Ricemath_Orbit.J2 (Long_Float, Ty64);
    package Man64 is new Ricemath_Orbit.Maneuver (Long_Float, Ty64);
    package Cl64 is new Ricemath_Orbit.Classical (Long_Float, Ty64, K64, A64);
+   package Pr64 is new Ricemath_Orbit.Propagate (Long_Float, Ty64);
+   package St64 is new Ricemath_Orbit.Stumpff (Long_Float);
    package MO is new Ricemath_Orbit.Measured_Orbit
      (Long_Float, K64, Eq64, J64, Man64, Cl64, U64);
+   package MX is new Ricemath_Orbit.Measured_Extra (Long_Float, Man64, Ty64, K64, Cl64, Eq64, Pr64, St64, U64);
    package Ops is new Ricemath_Orbit.Float_Ops (Long_Float);
    use type U64.Note_Kind;
 
@@ -247,7 +253,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
    end Test_Seams;
 
    --  Measured_Orbit overloads: name, inputs (up to 6), deviations.
-   type Vec is array (1 .. 6) of Long_Float;
+   type Vec is array (1 .. 10) of Long_Float;
 
    function Call_Orbit
      (Name : String; V, Sd : Vec; Corr : U64.Correlation := U64.Identity)
@@ -296,6 +302,54 @@ package body Ricemath_Orbit_Uncertain_Tests is
                     elsif Name = "j2_rates:argp_dot" then H.Argp_Dot
                     else H.Mean_Anomaly_Dot);
          end;
+      elsif Name in "bielliptic:dv1" | "bielliptic:dv2" | "bielliptic:dv3"
+        | "bielliptic:tof"
+      then
+         declare
+            H : constant MX.Bielliptic_Propagated :=
+              MX.Bielliptic (M (1), M (2), M (3), M (4), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "bielliptic:dv1" then H.Dv1
+                    elsif Name = "bielliptic:dv2" then H.Dv2
+                    elsif Name = "bielliptic:dv3" then H.Dv3 else H.Tof);
+         end;
+      elsif Name in "delaunay:big_l" | "delaunay:big_g" | "delaunay:big_h"
+        | "delaunay:l" | "delaunay:g" | "delaunay:h"
+      then
+         declare
+            H : constant MX.Delaunay_Propagated :=
+              MX.Classical_To_Delaunay
+                (M (1), M (2), M (3), M (4), M (5), M (6), M (7), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "delaunay:big_l" then H.Big_L
+                    elsif Name = "delaunay:big_g" then H.Big_G
+                    elsif Name = "delaunay:big_h" then H.Big_H
+                    elsif Name = "delaunay:l" then H.L
+                    elsif Name = "delaunay:g" then H.G else H.H);
+         end;
+      elsif Name in "delaunay_inverse:p" | "delaunay_inverse:e"
+        | "delaunay_inverse:i" | "delaunay_inverse:nu"
+      then
+         declare
+            H : constant MX.Classical_Propagated :=
+              MX.Delaunay_To_Classical
+                (M (1), M (2), M (3), M (4), M (5), M (6), M (7), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "delaunay_inverse:p" then H.P
+                    elsif Name = "delaunay_inverse:e" then H.E
+                    elsif Name = "delaunay_inverse:i" then H.I else H.Nu);
+         end;
+      elsif Name = "universal_anomaly" then
+         return MX.Universal_Anomaly (M (1), M (2), M (3), M (4), M (5), Corr);
       elsif Name = "radius_at_true" then
          return MO.Radius_At_True (M (1), M (2), M (3), Corr);
       elsif Name = "speed_at_true" then
@@ -351,6 +405,12 @@ package body Ricemath_Orbit_Uncertain_Tests is
         | "sun_synchronous_semi_major_axis"
         | "true_longitude_from_mean" | "stumpff_c2" | "stumpff_c3"
         | "phasing:dv" | "phasing:tof"
+        | "bielliptic:dv1" | "bielliptic:dv2" | "bielliptic:dv3"
+        | "bielliptic:tof" | "universal_anomaly"
+        | "delaunay:big_l" | "delaunay:big_g" | "delaunay:big_h"
+        | "delaunay:l" | "delaunay:g" | "delaunay:h"
+        | "delaunay_inverse:p" | "delaunay_inverse:e"
+        | "delaunay_inverse:i" | "delaunay_inverse:nu"
         | "hohmann:tof" | "j2_rates:raan_dot" | "j2_rates:argp_dot"
         | "j2_rates:mean_anomaly_dot");
 
@@ -369,6 +429,79 @@ package body Ricemath_Orbit_Uncertain_Tests is
       R (N) := Long_Float'Value (Ins (First .. Ins'Last));
       return R;
    end Parse;
+
+
+   --  The forms without reference rows: the gradient of each output against
+   --  a central difference of the plain value, with correlated inputs.
+   type Extra_Call is access function (V : Vec) return U64.Propagated;
+
+   function X_Ctos (V : Vec) return U64.Propagated is
+     (MX.Classical_To_State
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0), (V (6), 0.0), (V (7), 0.0)).V (2));
+   function X_Etos (V : Vec) return U64.Propagated is
+     (MX.Equinoctial_To_State
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0), (V (6), 0.0), (V (7), 0.0)).V (1));
+   function X_Tfm (V : Vec) return U64.Propagated is
+     (MX.True_From_Mean ((V (1), 0.0), (V (2), 0.0)));
+   function X_Tof (V : Vec) return U64.Propagated is
+     (MX.Time_Of_Flight
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0)));
+   function X_Tat (V : Vec) return U64.Propagated is
+     (MX.True_At_Time
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0)));
+   function X_J2s (V : Vec) return U64.Propagated is
+     (MX.Propagate_J2_Secular
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0), (V (6), 0.0), (V (7), 0.0), (V (8), 0.0),
+         (V (9), 0.0), (V (10), 0.0)).Argp);
+
+   procedure Check_Gradient (F : Extra_Call; V : Vec; N : Positive) is
+      R : constant U64.Propagated := F (V);
+   begin
+      Assert (R.Ok, "extra form is ok");
+      for I in 1 .. N loop
+         declare
+            H  : constant Long_Float := 1.0e-6 * Long_Float'Max (abs V (I), 1.0);
+            Up : Vec := V;
+            Dn : Vec := V;
+         begin
+            Up (I) := V (I) + H;
+            Dn (I) := V (I) - H;
+            declare
+               A : constant U64.Propagated := F (Up);
+               B : constant U64.Propagated := F (Dn);
+               Fd : constant Long_Float :=
+                 (U64.Value (A.Item) - U64.Value (B.Item)) / (2.0 * H);
+            begin
+               Assert (abs (R.Grad (I) - Fd) <= 1.0e-5 * Long_Float'Max (abs Fd, 1.0),
+                       "gradient against central difference");
+            end;
+         end;
+      end loop;
+   end Check_Gradient;
+
+   procedure Test_Extra_Gradients
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Check_Gradient
+        (X_Ctos'Access, [7000.0, 0.1, 0.5, 1.0, 0.7, 0.9, 398600.4418,
+                         others => 0.0], 7);
+      Check_Gradient
+        (X_Etos'Access, [7000.0, 0.05, 0.03, 0.1, 0.2, 1.1, 398600.4418,
+                         others => 0.0], 7);
+      Check_Gradient (X_Tfm'Access, [1.0, 0.3, others => 0.0], 2);
+      Check_Gradient (X_Tof'Access, [1.0, 0.3, 0.2, 1.0, 1.0, others => 0.0], 5);
+      Check_Gradient (X_Tat'Access, [1.0, 0.3, 0.2, 0.5, 1.0, others => 0.0], 5);
+      Check_Gradient
+        (X_J2s'Access, [7000.0, 0.1, 0.9, 1.0, 0.7, 0.5, 3600.0, 398600.4418,
+                        1.08263e-3, 6378.137], 10);
+   end Test_Extra_Gradients;
 
    procedure Test_Orbit_Reference
      (T : in out AUnit.Test_Cases.Test_Case'Class)
@@ -389,7 +522,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
                   V     : constant Vec := Parse (Field (Line, 3));
                   Slot  : constant Natural := Natural'Value (Field (Line, 2));
                   Sd    : constant Vec :=
-                    [for I in 1 .. 6 => (if I = Slot + 1 then 1.0 else 0.0)];
+                    [for I in 1 .. 10 => (if I = Slot + 1 then 1.0 else 0.0)];
                   R     : constant U64.Propagated :=
                     Call_Orbit (Field (Line, 1), V, Sd);
                   Plain : constant Long_Float :=
@@ -409,7 +542,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (F);
-      Assert (Rows = 150, "orbit rows were checked");
+      Assert (Rows = 150 + 32 + 56 + 10, "orbit rows were checked");
    end Test_Orbit_Reference;
 
    procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -501,6 +634,8 @@ package body Ricemath_Orbit_Uncertain_Tests is
       Register_Routine (T, Test_Seams'Access, "Corners and jumps");
       Register_Routine
         (T, Test_Orbit_Reference'Access, "Orbit measured calls match");
+      Register_Routine
+        (T, Test_Extra_Gradients'Access, "Extra forms: gradient checks");
       Register_Routine
         (T, Test_Orbit_Cases'Access, "Orbit measured cases");
    end Register_Tests;
