@@ -61,6 +61,7 @@ fn oracle_replay() {
     let text = fs::read_to_string(path).unwrap();
     let mut counts = std::collections::BTreeMap::<String, (usize, usize)>::new();
     let mut worst = 0.0_f64;
+    let mut per_function = std::collections::BTreeMap::<String, f64>::new();
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 14, "malformed row: {line}");
@@ -76,7 +77,10 @@ fn oracle_replay() {
                 let got = result.unwrap_or_else(|e| panic!("{line}: {e}"));
                 let diff = (got - oracle).abs();
                 if scale > 0.0 {
-                    worst = worst.max(diff / (f64::EPSILON * scale));
+                    let units = diff / (f64::EPSILON * scale);
+                    worst = worst.max(units);
+                    let slot = per_function.entry(f[0].to_string()).or_default();
+                    *slot = slot.max(units);
                 }
                 assert!(
                     diff <= k * f64::EPSILON * scale,
@@ -107,6 +111,9 @@ fn oracle_replay() {
         );
     }
     println!("worst error: {worst} eps*scale");
+    for (name, units) in &per_function {
+        println!("accuracy {name}: {units:.2} eps*scale");
+    }
     assert!(worst < 64.0);
 }
 
