@@ -91,7 +91,7 @@ func JacobiConstant[T Float](r, v [3]T, m T) (T, error) {
 
 func safeNewton[T Float](f func(T) (T, T), rising bool, lo, hi, start T) (T, error) {
 	g := start
-	if !(start > lo && start < hi) {
+	if !isFinite(start) || start <= lo || start >= hi {
 		g = (lo + hi) / 2
 	}
 	for i := 0; i < threeBodyNewtonSteps; i++ {
@@ -108,7 +108,7 @@ func safeNewton[T Float](f func(T) (T, T), rising bool, lo, hi, start T) (T, err
 			lo = g
 		}
 		next := g - fv/fp
-		if !(next > lo && next < hi) {
+		if !isFinite(next) || next <= lo || next >= hi {
 			next = (lo + hi) / 2
 		}
 		step := abs(next - g)

@@ -144,7 +144,7 @@ func StateTransitionMatrix[T Float](s State[T], dt, mu T) (Matrix6[T], error) {
 		add(c(1).sub(alpha.mul(r0)).mul(chi2).mul(chiC).mul(c3)).
 		add(r0.mul(chiC)).sub(c(sqmu * dt))
 	fchi := chiV*chiV*c2.v + rv.v/sqmu*chiV*(1-psiC.v*c3.v) + r0.v*(1-psiC.v*c2.v)
-	if !(isFinite(fchi) && fchi > 0) {
+	if !isFinite(fchi) || fchi <= 0 {
 		return Matrix6[T]{}, noValue("the universal Kepler slope is not positive")
 	}
 	chi := dual6[T]{chiV, fp.scale(-1 / fchi).g}
