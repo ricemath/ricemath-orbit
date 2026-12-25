@@ -356,6 +356,8 @@ real inputs of the matching Rust function; pointers do not change that scope.
 
 `tests/ada_uncertainty_coverage.rs` (run by `tools/gate.sh`) reads `capi/include/ricemath_orbit_uncertain.h`
 and fails when a function with a `_u` or `_propagate` form has no same-name overload in the Measured
-packages of `ada/src/`. Open gap when this check was added: `bielliptic`, `classical_to_delaunay`,
-`classical_to_state`, `delaunay_to_classical`, `equinoctial_to_state`, `propagate_j2_secular`,
-`time_of_flight`, `true_at_time`, `true_from_mean`, `universal_anomaly` have no Ada Measured overload yet.
+packages of `ada/src/`. No gap is open: the ten forms that were missing (`bielliptic`,
+`classical_to_delaunay`, `classical_to_state`, `delaunay_to_classical`, `equinoctial_to_state`,
+`propagate_j2_secular`, `time_of_flight`, `true_at_time`, `true_from_mean`, `universal_anomaly`) are in
+`Ricemath_Orbit.Measured_Extra`. The anomaly-time forms and `propagate_j2_secular` give a gradient for
+`e < 1` only; for `e >= 1` they return an Invalid_Input error named `e`. The exception list of the test is empty.

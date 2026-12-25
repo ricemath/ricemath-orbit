@@ -841,3 +841,20 @@ The tests replay the shared generated reference values at each row's tolerance.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Measured calls: orbit and state functions
+
+`Ricemath_Orbit.Measured_Extra` has the same names as the plain calls, with a `Measured` record for each
+input and a `Propagated` result (several outputs: one `Propagated` for each output). It covers
+`Bielliptic`, `Classical_To_Delaunay`, `Delaunay_To_Classical`, `Classical_To_State`,
+`Equinoctial_To_State`, `True_From_Mean`, `Time_Of_Flight`, `True_At_Time`, `Universal_Anomaly` and
+`Propagate_J2_Secular`. The value has the same bits as the plain result; the standard deviation uses the
+full gradient and the correlation matrix (`Corr`, default identity). The last three anomaly-time forms
+and `Propagate_J2_Secular` work for `e < 1`.
+
+```ada
+Plain : constant M.Result := K.Time_Of_Flight (1.0, 0.3, 0.2, 1.0, 1.0);
+Meas  : constant U.Propagated := X.Time_Of_Flight
+  ((1.0, 0.01), (0.3, 0.0), (0.2, 0.0), (1.0, 0.0), (1.0, 0.0));
+```
+
