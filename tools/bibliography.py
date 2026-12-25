@@ -308,7 +308,7 @@ def references(reg, name):
                 note += f", {ref['locator']}"
             else:
                 note += ", locator missing"
-            via = f" via {ref['via']}" if ref.get("read") == "via" else ""
+            via = f" via {ref.get('via')}" if ref.get("read") == "via" else ""
             lines.append(f"/// - {note}; role: {ref.get('role')}; read: {ref.get('read')}{via}.")
         lines.append(f"/// - Method: `{entry['method']}`.")
     if name in reg.gaps:
