@@ -128,7 +128,7 @@ sub array_input {
 
 sub array_result {
     my ( $values, $shape ) = @_;
-    return $values if $shape eq 'Vector';
+    return $values                                        if $shape eq 'Vector';
     return [ map { [ splice @{$values}, 0, 6 ] } 1 .. 6 ] if $shape eq 'Matrix6';
     my %result;
     for ( @{ $shapes{$shape} } ) {

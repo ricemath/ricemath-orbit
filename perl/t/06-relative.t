@@ -62,6 +62,7 @@ while ( my $line = <$file> ) {
     my @a = map { $_ eq q{-} ? () : ( $_ + 0 ) } @cells;
     my ( $got, $thrown ) = run_row( $name, $variant, @a );
     $rows{$name}++;
+
     if ( $error eq q{-} ) {
         if ( !defined $got || abs( $got - $oracle ) > $k * $eps * $scale ) {
             push @bad, $line;
