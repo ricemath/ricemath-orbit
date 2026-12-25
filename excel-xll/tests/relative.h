@@ -118,7 +118,7 @@ static int rel_docs_lines(HMODULE library, char lines[3][docs_line_size]) {
     (void)snprintf(lines[2], docs_line_size, "ORBIT.HILL_DRIFT_RATE(-1,10) = #NUM!");
     return 0;
 }
-static int rel_docs_block(FILE *document, char lines[3][docs_line_size], unsigned *number) {
+static int rel_docs_block(FILE *document, const char *const *lines, unsigned *number) {
     char actual[docs_line_size] = {0}; int failed = 0;
     failed |= docs_read_line(document, actual, number) != 1 || strcmp(actual, "```text") != 0;
     for (size_t i = 0; i < 3; ++i) {
@@ -143,7 +143,7 @@ static int rel_docs(HMODULE library) {
     char line[docs_line_size]; unsigned number = 0; unsigned rows[rel_count] = {0}; unsigned examples = 0; int failed = 0;
     while (docs_read_line(document, line, &number) == 1) {
         rel_docs_row(line, rows);
-        if (strcmp(line, "<!-- expected output of the XLL relative example -->") == 0) { ++examples; failed |= rel_docs_block(document, lines, &number); }
+        if (strcmp(line, "<!-- expected output of the XLL relative example -->") == 0) { ++examples; const char *want[3] = {lines[0], lines[1], lines[2]}; failed |= rel_docs_block(document, want, &number); }
     }
     (void)fclose(document);
     for (size_t i = 0; i < rel_count; ++i) { failed |= rows[i] != 1; }
