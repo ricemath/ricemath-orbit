@@ -41,6 +41,7 @@ CITATION = re.compile(rf"^\s*-?\s*({CITATION_ALTERNATIVES}):")
 
 
 def problems_in_line(text: str) -> list[str]:
+    """Return the reasons why one line of user text is not allowed."""
     found = []
     if PLAN_ROW.search(text):
         found.append("`plan row` or `plan rows`")
@@ -52,10 +53,12 @@ def problems_in_line(text: str) -> list[str]:
 
 
 def report(path: pathlib.Path, number: int, text: str) -> list[str]:
+    """Return one problem line per reason found in a line of text."""
     return [f"{path}:{number}: {reason}" for reason in problems_in_line(text)]
 
 
 def scan_markdown(path: pathlib.Path) -> list[str]:
+    """Return the problems in a Markdown file, skipping fenced code blocks."""
     out: list[str] = []
     in_code = False
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -67,6 +70,7 @@ def scan_markdown(path: pathlib.Path) -> list[str]:
 
 
 def scan_spec(path: pathlib.Path) -> list[str]:
+    """Return the problems in the citation fields of a spec file."""
     out: list[str] = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if CITATION.match(line):
@@ -75,6 +79,7 @@ def scan_spec(path: pathlib.Path) -> list[str]:
 
 
 def scan_src(path: pathlib.Path) -> list[str]:
+    """Return the problems in the doc comments of a Rust source file."""
     out: list[str] = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         stripped = line.lstrip()
@@ -86,6 +91,7 @@ def scan_src(path: pathlib.Path) -> list[str]:
 def files_to_check(
     root: pathlib.Path,
 ) -> tuple[list[pathlib.Path], list[pathlib.Path], list[pathlib.Path]]:
+    """List the Markdown, spec and Rust files that users read."""
     md: list[pathlib.Path] = [
         root / name for name in ("README.md", "CHANGELOG.md") if (root / name).is_file()
     ]
@@ -100,6 +106,7 @@ def files_to_check(
 
 
 def check(root: pathlib.Path) -> list[str]:
+    """Return every problem in the repository at root."""
     md, specs, rs = files_to_check(root)
     problems: list[str] = []
     for path in md:
@@ -112,31 +119,33 @@ def check(root: pathlib.Path) -> list[str]:
 
 
 def self_test() -> list[str]:
+    """Check the rules on known strings; return the failures."""
     failures = []
 
-    def expect(text: str, want: bool, label: str) -> None:
+    def expect(text: str, *, want: bool, label: str) -> None:
         got = bool(problems_in_line(text))
         if got != want:
             failures.append(
                 f"self-test: {label}: expected {'fail' if want else 'pass'} for {text!r}"
             )
 
-    expect("the plan row ASTRO-2 names it", True, "plan row")
-    expect("two plan rows", True, "plan rows")
-    expect("see ORBIT-PAGES-SAY-WHAT-A-USER-CAN-DO-TODAY", True, "task name")
-    expect("Row ORBIT-X", True, "Row before task name")
-    expect("task ORBIT-A-B", True, "task before ORBIT- word fails")
-    expect("CALL STATIC RM-ORBIT-ERROR-DETAIL", False, "COBOL name passes")
-    expect("RM-ORBIT-STATUS-OK and RM-ORBIT-CHECK-ANY", False, "COBOL names pass")
+    expect("the plan row ASTRO-2 names it", want=True, label="plan row")
+    expect("two plan rows", want=True, label="plan rows")
+    expect("see ORBIT-PAGES-SAY-WHAT-A-USER-CAN-DO-TODAY", want=True, label="task name")
+    expect("Row ORBIT-X", want=True, label="Row before task name")
+    expect("task ORBIT-A-B", want=True, label="task before ORBIT- word fails")
+    expect("CALL STATIC RM-ORBIT-ERROR-DETAIL", want=False, label="COBOL name passes")
+    expect("RM-ORBIT-STATUS-OK and RM-ORBIT-CHECK-ANY", want=False, label="COBOL names pass")
     expect(
         "Vallado, D. A., Fundamentals (book; not on this machine)",
-        False,
-        "plain citation passes",
+        want=False,
+        label="plain citation passes",
     )
     return failures
 
 
 def main(argv: list[str]) -> int:
+    """Run the check, or the self-test when --self-test is given."""
     if "--self-test" in argv:
         failures = self_test()
         for line in failures:
