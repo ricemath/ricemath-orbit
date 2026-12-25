@@ -142,6 +142,8 @@
               PERFORM BIELLIPTIC-U
            WHEN "classical_to_delaunay"
               PERFORM CLASSICAL-TO-DELAUNAY-U
+           WHEN "classical_to_equinoctial"
+              PERFORM CLASSICAL-TO-EQUINOCTIAL-U
            WHEN "combined_plane_change"
               PERFORM COMBINED-PLANE-CHANGE-U
            WHEN "delaunay_to_classical"
@@ -154,6 +156,8 @@
               PERFORM ECCENTRIC-FROM-TRUE-U
            WHEN "eccentric_longitude_from_mean"
               PERFORM ECCENTRIC-LONGITUDE-FROM-MEAN-U
+           WHEN "equinoctial_to_classical"
+              PERFORM EQUINOCTIAL-TO-CLASSICAL-U
            WHEN "flight_path_angle"
               PERFORM FLIGHT-PATH-ANGLE-U
            WHEN "hohmann"
