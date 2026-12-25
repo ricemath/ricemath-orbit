@@ -151,7 +151,8 @@ class Register:
                 result = self.complete(entry.get("of", ""), depth + 1)
             elif kind in ("definition", "derived"):
                 word = "Definition" if kind == "definition" else "Derivation"
-                result = text is not None and re.search(rf"^{word}\.", text, re.MULTILINE) is not None
+                pattern = re.compile(rf"^{word}\.", re.MULTILINE)
+                result = text is not None and pattern.search(text) is not None
             else:
                 result = any(
                     ref.get("read") in ("direct", "via")

@@ -79,3 +79,7 @@ AIAA 2006-6753 Rev 3 sections IV.A/B/E, Tables 1-3 and Appendices D/E were read
 for safeguards, constants, verification inputs and TEME results. The independent
 extractor `tools/oracle/gen_sgp4.py` reads only the published inputs/results;
 it never calls Rust or another SGP4 implementation. No new outside source was used.
+
+## Register of sources (2026-12-25)
+
+The formal register of works and functions is in `docs/bibliography/`. The Izzo paper (*Revisiting Lambert's problem*) has its publication data checked in the Crossref register on 2026-12-25; that proves the data, not that the paper was read (`read: none`). Owner decision of 2026-12-25 on sources is in `AGENTS.md`, section 1.
