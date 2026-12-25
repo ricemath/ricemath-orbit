@@ -2538,7 +2538,7 @@ fprintf('%.12g\n', result);
 | `rp` | real array | L | distance of the closest point in `L` | finite and greater than zero |
 | `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero |
 
-- **Result:** real array, same size as the broadcast inputs. Excess speed after the burn in `L/t`. A burn that leaves a bound orbit gives `RM_ORBIT_NO_VALUE`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+- **Result:** real array, same size as the broadcast inputs. Excess speed after the burn in `L/t`. A burn that leaves a bound orbit gives no value. Pass a `single` input to use single precision for the whole call; the result is then `single`.
 
 - **Errors:** An input breaks the limits above, or a calculated value is not finite.
   Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
@@ -2677,7 +2677,7 @@ v: 0.0619452716647 -0.849099918567 -0.0596109452826
 |---|---|---|---|---|
 | `state` | scalar struct | - | scalar struct with the fields `r` and `v` in the frame of the target. | - |
 | `n` | real array | rad/t | mean motion of the target in rad/t | finite and greater than zero |
-| `tof` | real array | t | flight time in `t` | finite and greater than zero. A value near a multiple of half an orbit gives `RM_ORBIT_NO_VALUE` |
+| `tof` | real array | t | flight time in `t` | finite and greater than zero. A value near a multiple of half an orbit gives no value |
 
 - **Result:** scalar struct with the fields `v1` (first burn) and `v2` (second burn), each a 3-by-1 vector in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
 

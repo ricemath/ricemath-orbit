@@ -2949,7 +2949,7 @@ For single precision, call C<<< hill_drift_per_orbit_f32 >>> with the same argum
 
 Inputs:
 
-C<<< da >>>: number; unit L; difference of semi-major axis, chaser minus target, in `L`; limits: finite and not zero is allowed.
+C<<< da >>>: number; unit L; difference of semi-major axis, chaser minus target, in C<<< L >>>; limits: finite and not zero is allowed.
 
 Returns: Number. Along-track drift per orbit in C<<< L >>> (negative when the chaser is lower).
 
@@ -2993,7 +2993,7 @@ Inputs:
 
 C<<< n >>>: number; unit rad/t; mean motion of the target in rad/t; limits: finite and greater than zero.
 
-C<<< da >>>: number; unit L; difference of semi-major axis, chaser minus target, in `L`; limits: finite.
+C<<< da >>>: number; unit L; difference of semi-major axis, chaser minus target, in C<<< L >>>; limits: finite.
 
 Returns: Number. Along-track drift speed in C<<< L/t >>>.
 
@@ -3035,9 +3035,9 @@ For single precision, call C<<< edelbaum_delta_v_f32 >>> with the same arguments
 
 Inputs:
 
-C<<< v0 >>>: number; unit L/t; start circular speed in `L/t`; limits: finite and greater than zero.
+C<<< v0 >>>: number; unit L/t; start circular speed in C<<< L/t >>>; limits: finite and greater than zero.
 
-C<<< vf >>>: number; unit L/t; end circular speed in `L/t`; limits: finite and greater than zero.
+C<<< vf >>>: number; unit L/t; end circular speed in C<<< L/t >>>; limits: finite and greater than zero.
 
 C<<< di >>>: number; unit rad; change of inclination in rad; limits: finite.
 
@@ -3081,9 +3081,9 @@ For single precision, call C<<< edelbaum_start_yaw_f32 >>> with the same argumen
 
 Inputs:
 
-C<<< v0 >>>: number; unit L/t; start circular speed in `L/t`; limits: finite and greater than zero.
+C<<< v0 >>>: number; unit L/t; start circular speed in C<<< L/t >>>; limits: finite and greater than zero.
 
-C<<< vf >>>: number; unit L/t; end circular speed in `L/t`; limits: finite and greater than zero.
+C<<< vf >>>: number; unit L/t; end circular speed in C<<< L/t >>>; limits: finite and greater than zero.
 
 C<<< di >>>: number; unit rad; change of inclination in rad; limits: finite.
 
@@ -3127,9 +3127,9 @@ For single precision, call C<<< constant_acceleration_time_f32 >>> with the same
 
 Inputs:
 
-C<<< dv >>>: number; unit L/t; speed change in `L/t`; limits: finite and greater than zero.
+C<<< dv >>>: number; unit L/t; speed change in C<<< L/t >>>; limits: finite and greater than zero.
 
-C<<< a >>>: number; unit L/t^2; acceleration in `L/t^2`; limits: finite and greater than zero.
+C<<< a >>>: number; unit L/t^2; acceleration in C<<< L/t^2 >>>; limits: finite and greater than zero.
 
 Returns: Number. Time in C<<< t >>>.
 
@@ -3171,15 +3171,15 @@ For single precision, call C<<< oberth_excess_speed_f32 >>> with the same argume
 
 Inputs:
 
-C<<< v_inf >>>: number; unit L/t; excess speed before the burn in `L/t`; limits: finite and not negative.
+C<<< v_inf >>>: number; unit L/t; excess speed before the burn in C<<< L/t >>>; limits: finite and not negative.
 
-C<<< dv >>>: number; unit L/t; speed change of the burn in `L/t`; limits: finite.
+C<<< dv >>>: number; unit L/t; speed change of the burn in C<<< L/t >>>; limits: finite.
 
-C<<< rp >>>: number; unit L; distance of the closest point in `L`; limits: finite and greater than zero.
+C<<< rp >>>: number; unit L; distance of the closest point in C<<< L >>>; limits: finite and greater than zero.
 
-C<<< mu >>>: number; unit L^3/t^2; gravity strength in `L^3/t^2`; limits: finite and greater than zero.
+C<<< mu >>>: number; unit L^3/t^2; gravity strength in C<<< L^3/t^2 >>>; limits: finite and greater than zero.
 
-Returns: Number. Excess speed after the burn in C<<< L/t >>>. A burn that leaves a bound orbit gives C<<< RM_ORBIT_NO_VALUE >>>.
+Returns: Number. Excess speed after the burn in C<<< L/t >>>. A burn that leaves a bound orbit gives no value.
 
 Errors:
 
@@ -3219,7 +3219,7 @@ For single precision, call C<<< ground_track_shift_f32 >>> with the same argumen
 
 Inputs:
 
-C<<< period >>>: number; unit t; orbit period in `t`; limits: finite and greater than zero.
+C<<< period >>>: number; unit t; orbit period in C<<< t >>>; limits: finite and greater than zero.
 
 C<<< omega >>>: number; unit rad/t; rotation rate of the central body in rad/t; limits: finite.
 
@@ -3265,7 +3265,7 @@ Inputs:
 
 C<<< n >>>: number; unit rad/t; mean motion of the target in rad/t; limits: finite and greater than zero.
 
-C<<< t >>>: number; unit t; time in `t`; limits: finite and not negative.
+C<<< t >>>: number; unit t; time in C<<< t >>>; limits: finite and not negative.
 
 Returns: Array reference of 6 array references of 6 numbers each: the matrix, row by row. The state order is C<<< x >>>, C<<< y >>>, C<<< z >>>, C<<< vx >>>, C<<< vy >>>, C<<< vz >>>.
 
@@ -3312,11 +3312,11 @@ For single precision, call C<<< cw_propagate_f32 >>> with the same arguments.
 
 Inputs:
 
-C<<< state >>>: State hash; unit L, L/t; start position `r` in `L` and velocity `v` in `L/t` in the frame of the target; limits: none.
+C<<< state >>>: State hash; unit L, L/t; start position C<<< r >>> in C<<< L >>> and velocity C<<< v >>> in C<<< L/t >>> in the frame of the target; limits: none.
 
 C<<< n >>>: number; unit rad/t; mean motion of the target in rad/t; limits: finite and greater than zero.
 
-C<<< t >>>: number; unit t; time in `t`; limits: finite and not negative.
+C<<< t >>>: number; unit t; time in C<<< t >>>; limits: finite and not negative.
 
 Returns: Hash reference with the keys C<<< r >>> (position in C<<< L >>>) and C<<< v >>> (velocity in C<<< L/t >>>) at the time C<<< t >>>.
 
@@ -3358,11 +3358,11 @@ For single precision, call C<<< cw_two_impulse_f32 >>> with the same arguments.
 
 Inputs:
 
-C<<< state >>>: State hash; unit L, L/t; start position `r` in `L` and velocity `v` in `L/t` in the frame of the target; limits: none.
+C<<< state >>>: State hash; unit L, L/t; start position C<<< r >>> in C<<< L >>> and velocity C<<< v >>> in C<<< L/t >>> in the frame of the target; limits: none.
 
 C<<< n >>>: number; unit rad/t; mean motion of the target in rad/t; limits: finite and greater than zero.
 
-C<<< tof >>>: number; unit t; flight time in `t`; limits: finite and greater than zero. A value near a multiple of half an orbit gives `RM_ORBIT_NO_VALUE`.
+C<<< tof >>>: number; unit t; flight time in C<<< t >>>; limits: finite and greater than zero. A value near a multiple of half an orbit gives no value.
 
 Returns: Hash reference. C<<< v1 >>> is the first burn and C<<< v2 >>> the second burn, each an array reference of three numbers in C<<< L/t >>>.
 
@@ -3410,7 +3410,7 @@ C<<< days >>>: unsigned integer; unit none; number of days; limits: greater than
 
 C<<< omega >>>: number; unit rad/t; rotation rate of the central body in rad/t; limits: finite and greater than zero.
 
-C<<< mu >>>: number; unit L^3/t^2; gravity strength in `L^3/t^2`; limits: finite and greater than zero.
+C<<< mu >>>: number; unit L^3/t^2; gravity strength in C<<< L^3/t^2 >>>; limits: finite and greater than zero.
 
 Returns: Number. Semi-major axis in C<<< L >>>.
 

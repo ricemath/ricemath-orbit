@@ -2231,7 +2231,7 @@ constant_acceleration_time( 0.5, 0.0001 )
 | `rp` | number | `L` | distance of the closest point in `L` | finite and greater than zero |
 | `mu` | number | `L^3/t^2` | gravity strength in `L^3/t^2` | finite and greater than zero |
 
-- **Result:** Number. Excess speed after the burn in `L/t`. A burn that leaves a bound orbit gives `RM_ORBIT_NO_VALUE`.
+- **Result:** Number. Excess speed after the burn in `L/t`. A burn that leaves a bound orbit gives no value.
 
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
@@ -2360,7 +2360,7 @@ r=[431.460140958717 -1136.9446519209 27.8385081819947] v=[0.0619452716646888 -0.
 |---|---|---|---|---|
 | `state` | State hash | `L, L/t` | start position `r` in `L` and velocity `v` in `L/t` in the frame of the target | none |
 | `n` | number | `rad/t` | mean motion of the target in rad/t | finite and greater than zero |
-| `tof` | number | `t` | flight time in `t` | finite and greater than zero. A value near a multiple of half an orbit gives `RM_ORBIT_NO_VALUE` |
+| `tof` | number | `t` | flight time in `t` | finite and greater than zero. A value near a multiple of half an orbit gives no value |
 
 - **Result:** Hash reference. `v1` is the first burn and `v2` the second burn, each an array reference of three numbers in `L/t`.
 
