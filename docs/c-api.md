@@ -3268,7 +3268,7 @@ Ask a question or report a problem on [the issues page](https://github.com/ricem
 
 ## Numbers with an uncertainty
 
-Include `ricemath_orbit_uncertain.h` after `ricemath_orbit.h` to give each input a standard deviation. The plain functions above do not change. Every function of this page has two more forms: `rm_orbit_<name>_u` for `double` and `rm_orbit_<name>_f32_u` for `float`. They keep the order of the plain parameters. Inputs are independent of each other.
+Include `ricemath_orbit_uncertain.h` after `ricemath_orbit.h` to give each input a standard deviation. The plain functions above do not change. Every function of this page, except the 4 functions that read two-line element sets, has two more forms: `rm_orbit_<name>_u` for `double` and `rm_orbit_<name>_f32_u` for `float`. They keep the order of the plain parameters. Inputs are independent of each other.
 
 - A real input becomes an `rm_measured` (`rm_measured_f32`): `{value, std_dev}`, passed by value.
 - A struct of reals becomes a struct of measured fields: `rm_orbit_classical_u`, `rm_orbit_equinoctial_u`, `rm_orbit_delaunay_u` (add `_f32` for `float`).
