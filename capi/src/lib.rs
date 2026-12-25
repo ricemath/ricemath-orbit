@@ -470,9 +470,9 @@ macro_rules! structured_export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($pointer: *const $input<$t>,)* $($arg: $t,)* out: *mut $result<$t>, detail: *mut RmOrbitErrorDetail) -> i32 {
             finish(boundary(out, $position, || {
-                #[allow(unused_mut, unused_variables, unused_assignments)]
-                let mut place = -1;
-                $(place += 1; nonnull($pointer, place, stringify!($pointer))?;)*
+                let place = ::core::cell::Cell::new(-1_i32);
+                $(place.set(place.get() + 1); nonnull($pointer, place.get(), stringify!($pointer))?;)*
+                let _ = &place;
                 $(// SAFETY: caller guarantees a readable aligned input; null was checked.
                 let $pointer = unsafe { $pointer.read() };)*
                 $core($($pointer.into(),)* $($arg),*).map(Into::into).map_err(|e| mapped_fault(&e, $table))
@@ -518,7 +518,7 @@ many!("Lengths in L, dimensionless e and j2, rate in radians/t, mu in L^3/t^2; i
 #[rustfmt::skip]
 two!("Mass ratio m2 / (m1 + m2); masses in one unit; dimensionless.", rm_orbit_cr3bp_mass_ratio, rm_orbit_cr3bp_mass_ratio_f32, ricemath_orbit::three_body::cr3bp_mass_ratio, m1, m2);
 #[rustfmt::skip]
-two!("Angular rate sqrt(mu_total / a^3) in radians/t; mu_total in L^3/t^2, a in L.", rm_orbit_cr3bp_angular_rate, rm_orbit_cr3bp_angular_rate_f32, ricemath_orbit::three_body::cr3bp_angular_rate, mu_total, a);
+two!("Angular rate `sqrt(mu_total / a^3)` in radians/t; `mu_total` in L^3/t^2, a in L.", rm_orbit_cr3bp_angular_rate, rm_orbit_cr3bp_angular_rate_f32, ricemath_orbit::three_body::cr3bp_angular_rate, mu_total, a);
 #[rustfmt::skip]
 two!("Convert a CR3BP time to t; n is the angular rate in radians/t.", rm_orbit_cr3bp_time_to_si, rm_orbit_cr3bp_time_to_si_f32, ricemath_orbit::three_body::cr3bp_time_to_si, t, n);
 #[rustfmt::skip]
