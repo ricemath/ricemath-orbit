@@ -1,6 +1,6 @@
 # Release notes
 
-- Add the 11 `relative` and `low_thrust` functions to the C library (`double` and `float`, `docs/c-api.md`) and to R; the other language bindings follow.
+- Add the 11 `relative` and `low_thrust` functions to the C library (`double` and `float`, `docs/c-api.md`), C#, Java, Python, Perl, MATLAB and Octave, R, Fortran and COBOL; the Excel XLL, WebAssembly and Go follow.
 - Add the modules `relative` (Clohessy-Wiltshire transition matrix, propagation, two-impulse transfer, Hill drift) and `low_thrust` (Edelbaum delta-v and yaw, constant-acceleration time, Oberth excess speed, ground-track shift and repeat-track axis) with oracle rows in `tests/data/relative.tsv`; existing functions do not change.
 - Add measured calls to the C# binding: `Measured`, `UncertainResult` and an overload with the same name for each in-scope function, plus `...Propagate` methods with spans and a correlation matrix, over the C `_propagate` functions. Plain C# calls do not change.
 - Add the guide page "Use numbers with an uncertainty" and a later README section on it; the plain calls do not change.
