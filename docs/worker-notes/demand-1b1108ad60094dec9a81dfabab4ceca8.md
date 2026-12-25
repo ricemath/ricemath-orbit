@@ -1,2 +1,3 @@
 - Plan: check excel/ and excel-xll/ state vs base 936933628834; fix udf_u_check.h per owner answer; add missing 5 functions; run focused tests only.
 - Limits: 40 min, 25 turns. Gate not run in full.
+- Excel side: eslint, prettier, coverage tests pass at head. XLL: udf_u_check fix already in head (as_array path). Next: XLL cross build + wine harness.
