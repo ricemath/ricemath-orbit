@@ -16,6 +16,7 @@ const fail = (message) => {
 };
 const shape = (type) => {
   if (type === "string") return { type: "string", dimensionality: "scalar" };
+  if (type === "Cells") return { type: "any", dimensionality: "matrix" };
   if (type === "TleRange") return { type: "any", dimensionality: "matrix" };
   if (!["number", "number[][]", "Range"].includes(type)) fail(`Unsupported type ${type}`);
   return { type: "number", dimensionality: type === "number" ? "scalar" : "matrix" };

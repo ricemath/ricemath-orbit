@@ -1,7 +1,9 @@
 import { load } from "../../wasm/js/orbit.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-type Binding = (typeof functions)[keyof typeof functions];
+import * as uncertain from "./uncertain.ts";
+type Binding =
+  (typeof functions)[keyof typeof functions] | (typeof uncertain)[keyof typeof uncertain];
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: Binding): void;
@@ -9,7 +11,7 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 export const registrations: Record<string, Binding> = Object.fromEntries(
-  Object.entries(functions).map(([name, fn]) => [name.toUpperCase(), fn]),
+  Object.entries({ ...functions, ...uncertain }).map(([name, fn]) => [name.toUpperCase(), fn]),
 );
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_orbit_wasm.wasm", import.meta.url));

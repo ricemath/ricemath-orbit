@@ -113,6 +113,19 @@ function that re-runs the init on each call would be a different function
 (`sgp4_propagate` with TLE text), which is not part of this row.
 `ORBIT.PARSE_TLE` and `ORBIT.TLE_CHECKSUM` are present.
 
+## Uncertainty
+
+Existing formulas do not change. A formula that you wrote before keeps its name, arguments and result.
+
+Beside each function there is a function with `_U` at the end. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. The same name cannot work, because a cell holds one number and the uncertain result is a row of cells.
+
+```excel
+=ORBIT.TRUE_FROM_ECCENTRIC(0.25,0.5)
+=ORBIT.TRUE_FROM_ECCENTRIC_U(0.25,0.5,0.01,0.02)
+```
+
+The `_U` formula gives a row: value, std_dev, note. The note is empty or holds the near_limit warning. An output that is not available has `#N/A` in the first two cells and the reason in the note cell. An empty standard deviation cell counts as 0. A refused call gives `#NUM!`.
+
 ## Errors
 
 | Condition | Excel result |
