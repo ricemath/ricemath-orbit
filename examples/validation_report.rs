@@ -19,7 +19,6 @@ use ricemath_orbit::lambert_izzo::{lambert_izzo, lambert_izzo_multi};
 use ricemath_orbit::maneuver::{departure_delta_v, phasing, rendezvous_phase_angle};
 use ricemath_orbit::propagate::propagate_j2_secular;
 use ricemath_orbit::tle::{parse_tle, tle_checksum};
-use ricemath_orbit::{GravityConstants, sgp4_init, sgp4_propagate};
 use ricemath_orbit::{
     BiElliptic, Classical, Direction, Equinoctial, Error, Float, Hohmann, J2Rates, Lambert, State,
     bielliptic, classical_to_equinoctial, classical_to_state, combined_plane_change,
@@ -29,6 +28,7 @@ use ricemath_orbit::{
     state_to_equinoctial, stumpff_c2, stumpff_c3, sun_synchronous_inclination, true_from_eccentric,
     true_from_hyperbolic, true_from_mean, true_from_parabolic_mean, universal_anomaly,
 };
+use ricemath_orbit::{GravityConstants, sgp4_init, sgp4_propagate};
 
 // Module declaration order in lib.rs, then function declaration order in each module.
 const FUNCTIONS: [&str; 28] = [
@@ -329,7 +329,7 @@ fn text_number(s: &str) -> Result<f64, String> {
     s.parse().map_err(|_| format!("bad number {s:?}"))
 }
 
-fn text_row<'a>(line: &'a str) -> Vec<&'a str> {
+fn text_row(line: &str) -> Vec<&str> {
     line.split('\t').collect()
 }
 
@@ -536,14 +536,23 @@ fn kepler_eval<T: Float + FromStr>(function: &str, c: &[&str]) -> Result<T, Erro
 
 fn lambert_eval<T: Float + FromStr>(function: &str, c: &[&str]) -> Result<T, Error> {
     // Columns: variant r1 r2 tof mu direction revs branch.
-    let (r1, r2, tof, mu) = (vec3::<T>(c, 1)?, vec3::<T>(c, 2)?, num::<T>(c, 3)?, num::<T>(c, 4)?);
+    let (r1, r2, tof, mu) = (
+        vec3::<T>(c, 1)?,
+        vec3::<T>(c, 2)?,
+        num::<T>(c, 3)?,
+        num::<T>(c, 4)?,
+    );
     let d = direction(c, 5)?;
     let revs = num::<u32>(c, 6)?;
     let branch = cell(c, 7)?;
     let l = match function {
         "lambert_min_energy" => {
             let (axis, time) = lambert_min_energy(r1, r2, mu, d)?;
-            return if cell(c, 0)? == "a_m" { Ok(axis) } else { Ok(time) };
+            return if cell(c, 0)? == "a_m" {
+                Ok(axis)
+            } else {
+                Ok(time)
+            };
         }
         "lambert_parabolic_time" => return lambert_parabolic_time(r1, r2, mu, d),
         "lambert_multi" => lambert_multi(r1, r2, tof, mu, d, revs, branch == "1")?,
@@ -585,13 +594,41 @@ fn lambert_files(f32_file: bool) -> Result<Reports, String> {
 fn twin_files<T: Float + FromStr>(suffix: &str) -> Result<Reports, String> {
     let mut all = Vec::new();
     let file = |stem: &str| format!("{stem}{suffix}.tsv");
-    all.extend(replay_file::<T, _>(&file("delaunay"), no_angle, delaunay_eval)?);
-    all.extend(replay_file::<T, _>(&file("conic_point"), no_angle, conic_eval)?);
-    all.extend(replay_file::<T, _>(&file("equinoctial_longitude"), is_angle, equinoctial_eval)?);
-    all.extend(replay_file::<T, _>(&file("j2_periods"), no_angle, periods_eval)?);
-    all.extend(replay_file::<T, _>(&file("time_of_flight"), is_angle, kepler_eval)?);
-    all.extend(replay_file::<T, _>(&file("phasing"), no_angle, maneuver_eval)?);
-    all.extend(replay_file::<T, _>(&file("j2_propagation"), no_angle, secular_eval)?);
+    all.extend(replay_file::<T, _>(
+        &file("delaunay"),
+        no_angle,
+        delaunay_eval,
+    )?);
+    all.extend(replay_file::<T, _>(
+        &file("conic_point"),
+        no_angle,
+        conic_eval,
+    )?);
+    all.extend(replay_file::<T, _>(
+        &file("equinoctial_longitude"),
+        is_angle,
+        equinoctial_eval,
+    )?);
+    all.extend(replay_file::<T, _>(
+        &file("j2_periods"),
+        no_angle,
+        periods_eval,
+    )?);
+    all.extend(replay_file::<T, _>(
+        &file("time_of_flight"),
+        is_angle,
+        kepler_eval,
+    )?);
+    all.extend(replay_file::<T, _>(
+        &file("phasing"),
+        no_angle,
+        maneuver_eval,
+    )?);
+    all.extend(replay_file::<T, _>(
+        &file("j2_propagation"),
+        no_angle,
+        secular_eval,
+    )?);
     Ok(all)
 }
 
@@ -611,11 +648,14 @@ fn sgp4_report(function: &str) -> Result<common::Report, String> {
         if f.first() != Some(&function) {
             continue;
         }
-        let g = |i: usize| -> Result<f64, String> {
-            text_number(f.get(i).ok_or("short sgp4 row")?)
-        };
-        let mut tle = template.clone();
-        tle.satnum = f.get(2).ok_or("short sgp4 row")?.parse().map_err(|_| "satnum")?;
+        let g =
+            |i: usize| -> Result<f64, String> { text_number(f.get(i).ok_or("short sgp4 row")?) };
+        let mut tle = template;
+        tle.satnum = f
+            .get(2)
+            .ok_or("short sgp4 row")?
+            .parse()
+            .map_err(|_| "satnum")?;
         tle.inclination = g(3)?;
         tle.raan = g(4)?;
         tle.eccentricity = g(5)? * 1e-7;
@@ -630,7 +670,9 @@ fn sgp4_report(function: &str) -> Result<common::Report, String> {
             for (n, value) in got.into_iter().enumerate() {
                 let err = (value - g(offset + n)?).abs();
                 if err.is_nan() || err > bound {
-                    return Err(format!("sgp4_init: row {line:?} error {err:e} bound {bound:e}"));
+                    return Err(format!(
+                        "sgp4_init: row {line:?} error {err:e} bound {bound:e}"
+                    ));
                 }
                 report.worst = report.worst.max(err / bound);
             }
@@ -669,7 +711,10 @@ fn tle_reports() -> Result<[common::Report; 2], String> {
                 let want = |i: usize| text_number(at(4 + i)?);
                 for (i, value) in [(0, f64::from(t.satnum)), (1, f64::from(t.epoch_year))]
                     .into_iter()
-                    .chain([(12, f64::from(t.rev_number)), (13, f64::from(t.element_number))])
+                    .chain([
+                        (12, f64::from(t.rev_number)),
+                        (13, f64::from(t.element_number)),
+                    ])
                 {
                     if value.to_bits() != want(i)?.to_bits() {
                         return Err(format!("parse_tle: {line:?}: integer field {i}"));
@@ -705,10 +750,16 @@ fn tle_reports() -> Result<[common::Report; 2], String> {
 }
 
 /// The new entries as `(name, f64 report, f32 report or None)` in `EXTRA` order.
-fn extra() -> Result<Vec<(&'static str, common::Report, Option<common::Report>)>, String> {
+type Extra = Vec<(&'static str, common::Report, Option<common::Report>)>;
+
+fn extra() -> Result<Extra, String> {
     let mut r64 = twin_files::<f64>("")?;
     r64.extend(lambert_files(false)?);
-    r64.extend(replay_file::<f64, _>("lambert_izzo.tsv", no_angle, lambert_eval)?);
+    r64.extend(replay_file::<f64, _>(
+        "lambert_izzo.tsv",
+        no_angle,
+        lambert_eval,
+    )?);
     let mut r32 = twin_files::<f32>("_f32")?;
     r32.extend(lambert_files(true)?);
     let sgp4 = sgp4_report("sgp4_init")?;
@@ -726,7 +777,13 @@ fn extra() -> Result<Vec<(&'static str, common::Report, Option<common::Report>)>
         };
         let a = a.ok_or_else(|| format!("no f64 rows of {name}"))?;
         let both = !matches!(name, "lambert_izzo" | "lambert_izzo_multi");
-        if both && b.is_none() && !matches!(name, "sgp4_init" | "sgp4_propagate" | "parse_tle" | "tle_checksum") {
+        if both
+            && b.is_none()
+            && !matches!(
+                name,
+                "sgp4_init" | "sgp4_propagate" | "parse_tle" | "tle_checksum"
+            )
+        {
             return Err(format!("no f32 rows of {name}"));
         }
         out.push((name, a, b));
@@ -784,7 +841,7 @@ mod tests {
                 .lines()
                 .filter(|line| line.starts_with("  {"))
                 .count(),
-            103
+            104
         );
         let fixture = include_str!("../tests/fixtures/values.tsv");
         let names: std::collections::BTreeSet<_> = fixture
