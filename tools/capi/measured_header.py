@@ -19,6 +19,7 @@ OUT = {
     "state": "rm_orbit_state_out_u",
     "classical": "rm_orbit_classical_out_u",
     "delaunay": "rm_orbit_delaunay_out_u",
+    "equinoctial": "rm_orbit_equinoctial_out_u",
     "hohmann": "rm_orbit_hohmann_result_u",
     "bielliptic": "rm_orbit_bielliptic_result_u",
     "j2rates": "rm_orbit_j2_rates_result_u",
