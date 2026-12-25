@@ -12,7 +12,7 @@ use crate::maneuver::{
 };
 use crate::uncertain::{
     Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
-    check_correlation, check_std_devs, near, std_dev_of, warn_if,
+    check_correlation, check_std_devs, near, seam_gradient, side_combinations, std_dev_of, warn_if,
 };
 
 /// The three outputs of [`hohmann_u`] and [`phasing_u`]: each is available or has a reason.
@@ -62,6 +62,9 @@ pub struct BiEllipticPropagated<T, const N: usize> {
     /// Time of flight.
     pub tof: PropField<T, N>,
 }
+
+const SEAM_JUMP: &str =
+    "the output jumps across a formula seam within 2 standard deviations of the nominal point";
 
 type P<T, const N: usize> = Result<Propagated<T, N>, UncertainError>;
 
@@ -445,19 +448,35 @@ fn combined_core<T: Float>(
     let lateral = D::c(T::TWO) * (x1 * x2).sqrt() * (xa * D::c(T::HALF)).sin();
     let diff = x1 - x2;
     let h = diff.hypot(lateral);
-    // Corner at v1 = v2 and angle = 0: the slope depends on the direction. Unavailable within
-    // 2 standard deviations of that point (the norm of the pair has no single slope there).
+    // Corner at v1 = v2 and angle = 0 (the norm of a pair): the sides are the two signs of the
+    // difference term. Both sides have value 0 at the seam, so the step is 0.
     let sd =
         std_dev_of(&diff.g, &std_dev, correlation) + std_dev_of(&lateral.g, &std_dev, correlation);
-    if sd > T::ZERO && plain <= T::TWO * sd {
-        return Err(UncertainError::Unavailable(Unavailable {
-            reason: "the slope depends on the direction near v1 = v2 and angle = 0",
-        }));
-    }
+    let gradient = if plain <= T::TWO * sd {
+        let [a0, a1, a2] = diff.g;
+        let [l0, l1, l2] = lateral.g;
+        // Two near seams (the sign of each term of the norm): four combinations of sides.
+        let sides = side_combinations(
+            &[[a0, a1, a2], [-a0, -a1, -a2]],
+            &[[l0, l1, l2], [-l0, -l1, -l2]],
+        );
+        seam_gradient(&sides, T::ZERO, &std_dev, correlation, SEAM_JUMP)
+            .map_err(UncertainError::Unavailable)?
+    } else {
+        h.g
+    };
     let w = lo0("v1", v1, std_dev[0])
         .or(lo0("v2", v2, std_dev[1]))
         .or(near("angle", angle, std_dev[2], Some(T::ZERO), Some(T::PI)));
-    single(finish(plain, h.g, &std_dev, &names, correlation, mask, w))
+    single(finish(
+        plain,
+        gradient,
+        &std_dev,
+        &names,
+        correlation,
+        mask,
+        w,
+    ))
 }
 
 /// [`combined_plane_change`] with a gradient and a standard deviation. Use it when you need the gradient too.
@@ -465,7 +484,7 @@ fn combined_core<T: Float>(
 /// # Usage
 ///
 /// Pass values and standard deviations in the order `v1`, `v2`, `angle`. The result is
-/// unavailable at and near `v1 = v2` with `angle = 0`, where the slope depends on the direction.
+/// at and near `v1 = v2` with `angle = 0` (a corner) the larger standard deviation of the two sides is used.
 ///
 /// # Errors
 ///
@@ -637,11 +656,20 @@ fn phasing_core<T: Float>(
     let fraction = -xp / c(T::TAU * turns);
     let gap = (-c(T::TWO / T::from(3)) * fraction.ln_1p()).exp_m1();
     let circular = (xm / xr).sqrt();
+    let signed = circular * gap / ((c(T::ONE) - gap).sqrt() + c(T::ONE));
     let dv = circular * gap.abs() / ((c(T::ONE) - gap).sqrt() + c(T::ONE));
     let tof = (c(T::TAU * turns) - xp) * xr / circular;
-    // Corner at phase = 0 (absolute value of the burn): the slopes of the two sides differ only
-    // in sign, so the standard deviation is the same on both sides and the step is 0.
+    // Corner at phase = 0 (absolute value of the burn): the sides are the two signs of the signed
+    // burn, with step 0. The larger standard deviation of the two sides is used.
     let sp = std_dev[1];
+    let mut dv_g = dv.g;
+    if sp > T::ZERO && phase.abs() <= T::TWO * sp {
+        let [s0, s1, s2] = signed.g;
+        let sides = [[s0, s1, s2], [-s0, -s1, -s2]];
+        dv_g = seam_gradient(&sides, T::ZERO, &std_dev, correlation, SEAM_JUMP)
+            .map_err(UncertainError::Unavailable)?;
+    }
+    let dv = D { g: dv_g, ..dv };
     let w = lo0("r", r, std_dev[0])
         .or(lo0("mu", mu, std_dev[2]))
         .or(warn_if(

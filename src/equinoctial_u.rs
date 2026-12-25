@@ -15,7 +15,7 @@ use crate::float::Float;
 use crate::types::Equinoctial;
 use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, check_correlation,
-    check_std_devs, near, std_dev_of, warn_if,
+    check_std_devs, near, seam_gradient, std_dev_of, warn_if,
 };
 
 fn prep<T: Float, const N: usize>(
@@ -43,14 +43,26 @@ fn ecc_warning<T: Float>(f: T, g: T, sf: T, sg: T) -> Option<Warning> {
 }
 
 /// The output jumps by a whole turn when it lies within 2 standard deviations of the wrap.
-fn wrap_jump<T: Float>(out: T, sd: T) -> Result<(), UncertainError> {
+fn wrap_jump<T: Float>(
+    out: T,
+    g: [T; 3],
+    std_dev: &[T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<[T; 3], UncertainError> {
+    let sd = std_dev_of(&g, std_dev, correlation);
     let edge = out.min(T::TAU - out);
     if sd > T::ZERO && edge <= T::TWO * sd {
-        return Err(UncertainError::Unavailable(Unavailable {
-            reason: "the output jumps by a whole turn within 2 standard deviations of the nominal point",
-        }));
+        // The step of the wrap is a whole turn: the seam rule decides (a jump unless u is huge).
+        return seam_gradient(
+            &[g],
+            T::TAU,
+            std_dev,
+            correlation,
+            "the output jumps by a whole turn within 2 standard deviations of the nominal point",
+        )
+        .map_err(UncertainError::Unavailable);
     }
-    Ok(())
+    Ok(g)
 }
 
 fn longitude_result<T: Float>(
@@ -62,8 +74,8 @@ fn longitude_result<T: Float>(
     mask: bool,
     warning: Option<Warning>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
-    wrap_jump(plain, std_dev_of(&d.g, std_dev, correlation))?;
-    finish(plain, d.g, std_dev, names, correlation, mask, warning)
+    let g = wrap_jump(plain, d.g, std_dev, correlation)?;
+    finish(plain, g, std_dev, names, correlation, mask, warning)
         .map_err(UncertainError::Unavailable)
 }
 
