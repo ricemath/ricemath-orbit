@@ -91,7 +91,10 @@ my %layouts = (
     hohmann                  => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     phasing                  => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     bielliptic               => [ 'Bielliptic', qw(dv1 dv2 dv3 tof) ],
-    j2_rates                 => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ]
+    j2_rates                 => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ],
+    cw_state_transition      => [qw(Matrix6)],
+    cw_propagate             => [qw(State)],
+    cw_two_impulse           => [qw(Lambert)]
 );
 my @functions = (
     [qw(add rm_orbit_add a:Vector b:Vector)],
@@ -153,6 +156,18 @@ my @functions = (
     [qw(stumpff_c3 rm_orbit_stumpff_c3 psi)],
     [qw(lambert_izzo rm_orbit_lambert_izzo r1:Vector r2:Vector tof mu direction)],
     [   qw(lambert_izzo_multi rm_orbit_lambert_izzo_multi r1:Vector r2:Vector tof mu direction revs right_branch)
+    ],
+    [qw(hill_drift_per_orbit rm_orbit_hill_drift_per_orbit da)],
+    [qw(hill_drift_rate rm_orbit_hill_drift_rate n da)],
+    [qw(edelbaum_delta_v rm_orbit_edelbaum_delta_v v0 vf di)],
+    [qw(edelbaum_start_yaw rm_orbit_edelbaum_start_yaw v0 vf di)],
+    [qw(constant_acceleration_time rm_orbit_constant_acceleration_time dv a)],
+    [qw(oberth_excess_speed rm_orbit_oberth_excess_speed v_inf dv rp mu)],
+    [qw(ground_track_shift rm_orbit_ground_track_shift period omega)],
+    [qw(cw_state_transition rm_orbit_cw_state_transition n t)],
+    [qw(cw_propagate rm_orbit_cw_propagate state:State n t)],
+    [qw(cw_two_impulse rm_orbit_cw_two_impulse state:State n tof)],
+    [   qw(repeat_ground_track_semi_major_axis rm_orbit_repeat_ground_track_semi_major_axis revs days omega mu)
     ],
 );
 
