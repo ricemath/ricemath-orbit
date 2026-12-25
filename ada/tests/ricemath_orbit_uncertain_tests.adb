@@ -296,6 +296,41 @@ package body Ricemath_Orbit_Uncertain_Tests is
                     elsif Name = "j2_rates:argp_dot" then H.Argp_Dot
                     else H.Mean_Anomaly_Dot);
          end;
+      elsif Name = "radius_at_true" then
+         return MO.Radius_At_True (M (1), M (2), M (3), Corr);
+      elsif Name = "speed_at_true" then
+         return MO.Speed_At_True (M (1), M (2), M (3), M (4), Corr);
+      elsif Name = "true_at_radius" then
+         return MO.True_At_Radius (M (1), M (2), M (3), Corr);
+      elsif Name = "plane_change" then
+         return MO.Plane_Change (M (1), M (2), Corr);
+      elsif Name = "rendezvous_phase_angle" then
+         return MO.Rendezvous_Phase_Angle (M (1), M (2), M (3), Corr);
+      elsif Name = "true_from_parabolic_mean" then
+         return MO.True_From_Parabolic_Mean (M (1), Corr);
+      elsif Name = "sun_synchronous_inclination" then
+         return MO.Sun_Synchronous_Inclination
+           (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+      elsif Name = "sun_synchronous_semi_major_axis" then
+         return MO.Sun_Synchronous_Semi_Major_Axis
+           (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+      elsif Name = "true_longitude_from_mean" then
+         return MO.True_Longitude_From_Mean (M (1), M (2), M (3), Corr);
+      elsif Name = "stumpff_c2" then
+         return MO.Stumpff_C2 (M (1), Corr);
+      elsif Name = "stumpff_c3" then
+         return MO.Stumpff_C3 (M (1), Corr);
+      elsif Name in "phasing:dv" | "phasing:tof" then
+         --  The reference rows use two revolutions.
+         declare
+            H : constant MO.Hohmann_Propagated :=
+              MO.Phasing (M (1), M (2), 2, M (3), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "phasing:dv" then H.Dv1 else H.Tof);
+         end;
       elsif Name = "nodal_period" then
          return MO.Nodal_Period
            (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
@@ -310,6 +345,12 @@ package body Ricemath_Orbit_Uncertain_Tests is
         | "combined_plane_change" | "departure_delta_v"
         | "mean_longitude_from_true" | "eccentric_longitude_from_mean"
         | "nodal_period" | "apsidal_period" | "hohmann:dv1" | "hohmann:dv2"
+        | "radius_at_true" | "speed_at_true" | "true_at_radius"
+        | "plane_change" | "rendezvous_phase_angle"
+        | "true_from_parabolic_mean" | "sun_synchronous_inclination"
+        | "sun_synchronous_semi_major_axis"
+        | "true_longitude_from_mean" | "stumpff_c2" | "stumpff_c3"
+        | "phasing:dv" | "phasing:tof"
         | "hohmann:tof" | "j2_rates:raan_dot" | "j2_rates:argp_dot"
         | "j2_rates:mean_anomaly_dot");
 
@@ -368,7 +409,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (F);
-      Assert (Rows >= 88, "orbit rows were checked");
+      Assert (Rows = 150, "orbit rows were checked");
    end Test_Orbit_Reference;
 
    procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -402,6 +443,40 @@ package body Ricemath_Orbit_Uncertain_Tests is
       Pole := MO.Combined_Plane_Change ((5.0, 0.1), (5.0, 0.1), (0.0, 0.0));
       Assert (Pole.Ok and then not U64.Is_Available (Pole.Item),
               "corner is unavailable");
+      declare
+         Pl : constant U64.Propagated :=
+           MO.Plane_Change ((7.0, 0.0), (3.1, 0.05));
+         Rd : constant U64.Propagated :=
+           MO.Radius_At_True ((1.2, 0.0), (0.3, 0.0), (0.4, 0.0));
+         Rp : constant Cl64.Result := Cl64.Radius_At_True (1.2, 0.3, 0.4);
+         Ta : constant U64.Propagated :=
+           MO.True_At_Radius ((1.0, 0.1), (0.5, 0.0), (2.0 / 3.0, 0.1));
+         C1 : U64.Propagated;
+         C2 : U64.Propagated;
+      begin
+         Assert (Pl.Ok and then U64.Image (U64.Note_Of (Pl.Item))
+                 = "near_limit: angle", "plane change near limit");
+         Assert (Rd.Ok and then Rp.Ok and then U64.Value (Rd.Item) = Rp.Value,
+                 "second half value bits equal plain result");
+         Assert (Ta.Ok, "true at radius at the acos corner");
+         C1 := MO.Speed_At_True
+           ((1.2, 0.1), (0.3, 0.05), (0.4, 0.02), (2.0, 0.1));
+         Corr (1, 2) := 0.0;
+         Corr (2, 1) := 0.0;
+         Corr (3, 4) := -0.4;
+         Corr (4, 3) := -0.4;
+         C2 := MO.Speed_At_True
+           ((1.2, 0.1), (0.3, 0.05), (0.4, 0.02), (2.0, 0.1), Corr);
+         Assert
+           (Close (U64.Std_Dev (C2.Item),
+                   Ops.Sqrt ((C1.Grad (1) * 0.1) ** 2
+                             + (C1.Grad (2) * 0.05) ** 2
+                             + (C1.Grad (3) * 0.02) ** 2
+                             + (C1.Grad (4) * 0.1) ** 2
+                             + 2.0 * (-0.4) * C1.Grad (3) * 0.02
+                               * C1.Grad (4) * 0.1)),
+            "second half correlated variance");
+      end;
       Bad := MO.Eccentric_From_Mean ((1.0, 0.0), (1.5, 0.0));
       Assert (not Bad.Ok and then Image (Bad.Err.Name) = "e",
               "plain error unchanged");

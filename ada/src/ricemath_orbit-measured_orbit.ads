@@ -6,6 +6,7 @@
 --  unchanged; a bad std_dev is an Invalid_Input error named "std_dev".
 --  An input interval of 2 std_dev that leaves the range of an input gives
 --  the note near_limit. A pole or a corner gives an unavailable output.
+with Interfaces;
 with Ricemath_Orbit.Equinoctial;
 with Ricemath_Orbit.J2;
 with Ricemath_Orbit.Kepler;
@@ -78,5 +79,44 @@ package Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
    function J2_Rates
      (A, E, I, Mu, J2, R_Eq : Measured;
       Corr : U.Correlation := U.Identity) return J2_Rates_Propagated;
+
+   --  Second half of the list of C uncertainty functions.
+   function Radius_At_True
+     (P, E, Nu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Speed_At_True
+     (P, E, Nu, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function True_At_Radius
+     (P, E, R : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Plane_Change
+     (V, Angle : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Rendezvous_Phase_Angle
+     (R1, R2, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function True_From_Parabolic_Mean
+     (Mean_Anomaly : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Sun_Synchronous_Inclination
+     (A, E, Raan_Dot, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return U.Propagated;
+   function Sun_Synchronous_Semi_Major_Axis
+     (E, I, Raan_Dot, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return U.Propagated;
+   function True_Longitude_From_Mean
+     (F, G, Mean_Longitude : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Stumpff_C2
+     (Psi : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Stumpff_C3
+     (Psi : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Phasing
+     (R, Phase : Measured; Revs : Interfaces.Unsigned_32; Mu : Measured;
+      Corr : U.Correlation := U.Identity) return Hohmann_Propagated;
+   --  Revs is exact. Corr covers r, phase, mu, in that order. Dv1 = Dv2.
 
 end Ricemath_Orbit.Measured_Orbit;
