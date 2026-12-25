@@ -8,7 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-# The first 55 names are the public header at b32964dacb69; the last 11 are relative motion and low thrust.
+# The first 55 names are the public header at b32964dacb69.
+# The last 11 are relative motion and low thrust.
 NAMES = [
     "true_from_eccentric", "eccentric_from_true", "mean_from_eccentric", "true_from_hyperbolic",
     "hyperbolic_from_true", "mean_from_hyperbolic", "eccentric_from_mean",
