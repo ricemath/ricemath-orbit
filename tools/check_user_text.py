@@ -36,7 +36,8 @@ TASK_NAME = re.compile(r"(?<![A-Za-z0-9-])ORBIT-[A-Z0-9]+(?:-[A-Z0-9]+){2,}")
 # A task name written after 'Row ' or 'task '.
 TASK_REF = re.compile(r"\b(?:Row|task) ORBIT-[A-Z0-9-]*")
 PLAN_ROW = re.compile(r"\bplan rows?\b")
-CITATION = re.compile(r"^\s*-?\s*(%s):" % "|".join(CITATION_KEYS))
+CITATION_ALTERNATIVES = "|".join(CITATION_KEYS)
+CITATION = re.compile(rf"^\s*-?\s*({CITATION_ALTERNATIVES}):")
 
 
 def problems_in_line(text: str) -> list[str]:
@@ -50,38 +51,35 @@ def problems_in_line(text: str) -> list[str]:
     return found
 
 
+def report(path: pathlib.Path, number: int, text: str) -> list[str]:
+    return [f"{path}:{number}: {reason}" for reason in problems_in_line(text)]
+
+
 def scan_markdown(path: pathlib.Path) -> list[str]:
-    out = []
+    out: list[str] = []
     in_code = False
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if line.lstrip().startswith("```"):
             in_code = not in_code
-            continue
-        if in_code:
-            continue
-        for reason in problems_in_line(line):
-            out.append(f"{path}:{number}: {reason}")
+        elif not in_code:
+            out += report(path, number, line)
     return out
 
 
 def scan_spec(path: pathlib.Path) -> list[str]:
-    out = []
+    out: list[str] = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not CITATION.match(line):
-            continue
-        for reason in problems_in_line(line):
-            out.append(f"{path}:{number}: {reason}")
+        if CITATION.match(line):
+            out += report(path, number, line)
     return out
 
 
 def scan_src(path: pathlib.Path) -> list[str]:
-    out = []
+    out: list[str] = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         stripped = line.lstrip()
-        if not (stripped.startswith("///") or stripped.startswith("//!")):
-            continue
-        for reason in problems_in_line(stripped):
-            out.append(f"{path}:{number}: {reason}")
+        if stripped.startswith(("///", "//!")):
+            out += report(path, number, stripped)
     return out
 
 
