@@ -2331,7 +2331,7 @@ Causes for this call: An input breaks the limits above, or a calculated value is
 **Example:**
 
 ```go
-d, err := orbit.EdelbaumDeltaV(7.726, 3.0747, 28.5*math.Pi/180)
+d, err := orbit.EdelbaumDeltaV(7.726, 3.0747, 0.4974188368183839)
 if err != nil {
 	panic(err)
 }

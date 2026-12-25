@@ -105,8 +105,8 @@ func TestUserPageFunctionSections(t *testing.T) {
 			checkUserFunction(t, document, fn.Name.Name)
 		}
 	}
-	if count != 143 {
-		t.Fatalf("want 143 documented functions, got %d", count)
+	if count != 154 {
+		t.Fatalf("want 154 documented functions, got %d", count)
 	}
 }
 
