@@ -363,13 +363,42 @@ one!("Compute stumpff c2; the result is dimensionless.", rm_orbit_stumpff_c2, rm
 one!("Compute stumpff c3; the result is dimensionless.", rm_orbit_stumpff_c3, rm_orbit_stumpff_c3_f32, ricemath_orbit::stumpff::stumpff_c3, psi);
 
 macro_rules! c_struct {
-    ($doc:literal, $name:ident, $core:ident, $t:ident; $($field:ident: $ty:ty => $unit:literal),+) => {
+    ($doc:literal, $name:ident, $($core:ident)::+, $t:ident; $($field:ident: $ty:ty => $unit:literal),+) => {
         #[doc = $doc]
         #[repr(C)]
         #[derive(Clone, Copy, Debug, PartialEq)]
         pub struct $name<$t> { $(#[doc = $unit] pub $field: $ty,)+ }
-        impl<T> From<ricemath_orbit::$core<T>> for $name<T> {
-            fn from(value: ricemath_orbit::$core<T>) -> Self { Self { $($field: value.$field,)+ } }
+        impl<T> From<ricemath_orbit::$($core)::+<T>> for $name<T> {
+            fn from(value: ricemath_orbit::$($core)::+<T>) -> Self { Self { $($field: value.$field,)+ } }
+        }
+    };
+}
+macro_rules! c_matrix {
+    ($doc:literal, $name:ident) => {
+        #[doc = $doc]
+        #[repr(C)]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub struct $name<T> {
+            /// Row-major entries.
+            pub m: [T; 36],
+        }
+        impl<T: Copy> From<[[T; 6]; 6]> for $name<T> {
+            fn from(value: [[T; 6]; 6]) -> Self {
+                let mut m = [value[0][0]; 36];
+                for (k, slot) in m.iter_mut().enumerate() {
+                    *slot = value[k / 6][k % 6];
+                }
+                Self { m }
+            }
+        }
+        impl<T: Copy> From<$name<T>> for [[T; 6]; 6] {
+            fn from(value: $name<T>) -> Self {
+                let mut out = [[value.m[0]; 6]; 6];
+                for (k, v) in value.m.iter().enumerate() {
+                    out[k / 6][k % 6] = *v;
+                }
+                out
+            }
         }
     };
 }
@@ -397,6 +426,10 @@ c_struct!("Two-burn circular transfer.", RmOrbitHohmann, Hohmann, T; dv1: T => "
 c_struct!("Three-burn circular transfer.", RmOrbitBiElliptic, BiElliptic, T; dv1: T => "Departure burn in L/t.", dv2: T => "Intermediate burn in L/t.", dv3: T => "Arrival burn in L/t.", tof: T => "Flight time in t.");
 #[rustfmt::skip]
 c_struct!("First-order secular rates.", RmOrbitJ2Rates, J2Rates, T; raan_dot: T => "Node rate in radians/t.", argp_dot: T => "Periapsis rate in radians/t.", mean_anomaly_dot: T => "Mean anomaly rate in radians/t.");
+#[rustfmt::skip]
+c_struct!("The five Lagrange points in CR3BP units.", RmOrbitLagrange, three_body::LagrangePoints, T; l1: [T; 3] => "Between the bodies.", l2: [T; 3] => "Beyond body 2.", l3: [T; 3] => "Beyond body 1.", l4: [T; 3] => "Leads body 2 by 60 degrees.", l5: [T; 3] => "Trails body 2 by 60 degrees.");
+#[rustfmt::skip]
+c_matrix!("A 6 by 6 matrix, row-major; order x y z vx vy vz.", RmOrbitMatrix6);
 
 const CLASSICAL_INPUTS: &[(&str, i32)] = &[
     ("p", 0),
@@ -437,7 +470,9 @@ macro_rules! structured_export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($pointer: *const $input<$t>,)* $($arg: $t,)* out: *mut $result<$t>, detail: *mut RmOrbitErrorDetail) -> i32 {
             finish(boundary(out, $position, || {
-                $(nonnull($pointer, 0, stringify!($pointer))?;)*
+                #[allow(unused_mut, unused_variables, unused_assignments)]
+                let mut place = -1;
+                $(place += 1; nonnull($pointer, place, stringify!($pointer))?;)*
                 $(// SAFETY: caller guarantees a readable aligned input; null was checked.
                 let $pointer = unsafe { $pointer.read() };)*
                 $core($($pointer.into(),)* $($arg),*).map(Into::into).map_err(|e| mapped_fault(&e, $table))
@@ -479,6 +514,61 @@ many!("Speeds in L/t, angle in radians; burn in L/t.", rm_orbit_combined_plane_c
 many!("Inputs in L, L^2/t, 1/L, t, L^3/t^2; anomaly in sqrt(L).", rm_orbit_universal_anomaly, rm_orbit_universal_anomaly_f32, ricemath_orbit::universal_anomaly, r0, rv0, alpha, dt, mu);
 #[rustfmt::skip]
 many!("Lengths in L, dimensionless e and j2, rate in radians/t, mu in L^3/t^2; inclination in radians.", rm_orbit_sun_synchronous_inclination, rm_orbit_sun_synchronous_inclination_f32, ricemath_orbit::sun_synchronous_inclination, a, e, raan_dot, mu, j2, r_eq);
+
+#[rustfmt::skip]
+two!("Mass ratio m2 / (m1 + m2); masses in one unit; dimensionless.", rm_orbit_cr3bp_mass_ratio, rm_orbit_cr3bp_mass_ratio_f32, ricemath_orbit::three_body::cr3bp_mass_ratio, m1, m2);
+#[rustfmt::skip]
+two!("Angular rate sqrt(mu_total / a^3) in radians/t; mu_total in L^3/t^2, a in L.", rm_orbit_cr3bp_angular_rate, rm_orbit_cr3bp_angular_rate_f32, ricemath_orbit::three_body::cr3bp_angular_rate, mu_total, a);
+#[rustfmt::skip]
+two!("Convert a CR3BP time to t; n is the angular rate in radians/t.", rm_orbit_cr3bp_time_to_si, rm_orbit_cr3bp_time_to_si_f32, ricemath_orbit::three_body::cr3bp_time_to_si, t, n);
+#[rustfmt::skip]
+two!("Convert a time in t to CR3BP time; n is the angular rate in radians/t.", rm_orbit_cr3bp_time_from_si, rm_orbit_cr3bp_time_from_si_f32, ricemath_orbit::three_body::cr3bp_time_from_si, t, n);
+#[rustfmt::skip]
+structured!("Compute `lagrange_points`; CR3BP units, mass ratio m dimensionless.", rm_orbit_lagrange_points, rm_orbit_lagrange_points_f32, ricemath_orbit::three_body::lagrange_points, RmOrbitLagrange, (), (m), 1, &[("m", 0)]);
+#[rustfmt::skip]
+structured!("Convert a CR3BP state to L and L/t; a in L, n in radians/t.", rm_orbit_cr3bp_to_si, rm_orbit_cr3bp_to_si_f32, ricemath_orbit::three_body::cr3bp_to_si, RmOrbitState, (state: RmOrbitState), (a, n), 3, &[("r", 0), ("v", 0), ("a", 1), ("n", 2)]);
+#[rustfmt::skip]
+structured!("Convert a state in L and L/t to CR3BP units; a in L, n in radians/t.", rm_orbit_cr3bp_from_si, rm_orbit_cr3bp_from_si_f32, ricemath_orbit::three_body::cr3bp_from_si, RmOrbitState, (state: RmOrbitState), (a, n), 3, &[("r", 0), ("v", 0), ("a", 1), ("n", 2)]);
+#[rustfmt::skip]
+structured!("State transition matrix after dt; dt in t, mu in L^3/t^2; row-major 6 by 6.", rm_orbit_state_transition_matrix, rm_orbit_state_transition_matrix_f32, ricemath_orbit::covariance::state_transition_matrix, RmOrbitMatrix6, (state: RmOrbitState), (dt, mu), 3, &[("r", 0), ("v", 0), ("dt", 1), ("mu", 2)]);
+#[rustfmt::skip]
+structured!("Propagate a 6 by 6 covariance (row-major) by first order; dt in t, mu in L^3/t^2.", rm_orbit_propagate_covariance, rm_orbit_propagate_covariance_f32, ricemath_orbit::covariance::propagate_covariance, RmOrbitMatrix6, (state: RmOrbitState, cov: RmOrbitMatrix6), (dt, mu), 4, &[("r", 0), ("v", 0), ("cov", 1), ("dt", 2), ("mu", 3)]);
+#[rustfmt::skip]
+structured!("Propagate a covariance and add a process noise matrix; dt in t, mu in L^3/t^2.", rm_orbit_propagate_covariance_with_noise, rm_orbit_propagate_covariance_with_noise_f32, ricemath_orbit::covariance::propagate_covariance_with_noise, RmOrbitMatrix6, (state: RmOrbitState, cov: RmOrbitMatrix6, noise: RmOrbitMatrix6), (dt, mu), 5, &[("r", 0), ("v", 0), ("cov", 1), ("noise", 2), ("dt", 3), ("mu", 4)]);
+
+/// Acceleration in the rotating frame, CR3BP units; r, v arrays of 3, m dimensionless.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cr3bp_acceleration(r: *const [f64; 3], v: *const [f64; 3], m: f64, out: *mut RmOrbitVector, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 3, || { let (r, v) = (read3(r, 0, "r")?, read3(v, 1, "v")?); ricemath_orbit::three_body::cr3bp_acceleration(r, v, m).map(|a| RmOrbitVector { v: a }).map_err(|e| fault_of(&e, &["r", "v", "m"])) }), detail) }
+/// Jacobi constant, CR3BP units; r, v arrays of 3, m dimensionless.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_jacobi_constant(r: *const [f64; 3], v: *const [f64; 3], m: f64, out: *mut f64, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 3, || { let (r, v) = (read3(r, 0, "r")?, read3(v, 1, "v")?); ricemath_orbit::three_body::jacobi_constant(r, v, m).map_err(|e| fault_of(&e, &["r", "v", "m"])) }), detail) }
+
+/// Acceleration in the rotating frame, CR3BP units; r, v arrays of 3, m dimensionless.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cr3bp_acceleration_f32(r: *const [f32; 3], v: *const [f32; 3], m: f32, out: *mut RmOrbitVectorF32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 3, || { let (r, v) = (read3(r, 0, "r")?, read3(v, 1, "v")?); ricemath_orbit::three_body::cr3bp_acceleration(r, v, m).map(|a| RmOrbitVectorF32 { v: a }).map_err(|e| fault_of(&e, &["r", "v", "m"])) }), detail) }
+/// Jacobi constant, CR3BP units; r, v arrays of 3, m dimensionless.
+///
+/// # Safety
+/// Inputs are null or readable; `out` and `detail` are null or writable and disjoint.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_jacobi_constant_f32(r: *const [f32; 3], v: *const [f32; 3], m: f32, out: *mut f32, detail: *mut RmOrbitErrorDetail) -> i32 { finish(boundary(out, 3, || { let (r, v) = (read3(r, 0, "r")?, read3(v, 1, "v")?); ricemath_orbit::three_body::jacobi_constant(r, v, m).map_err(|e| fault_of(&e, &["r", "v", "m"])) }), detail) }
 
 macro_rules! lambert_export {
     ($name:ident, $t:ty) => {
