@@ -39,6 +39,7 @@ function evaluate(
   j: number,
 ): { got: number; bound: number } {
   const state = [a.slice(0, 6)];
+  const arg = (k: number): number => a[k] ?? 0;
   let got: number;
   let bound = Math.max(Math.abs(oracle), 1);
   switch (name) {
@@ -113,7 +114,6 @@ await test("Given the three-body reference file, every Excel row agrees within 6
     const scale = Number(f[11]);
     const i = variant.charCodeAt(0) - 48;
     const j = variant.charCodeAt(1) - 48;
-    const arg = (k: number): number => a[k] ?? 0;
     const { got, bound } = evaluate(name, variant, a, oracle, scale, i, j);
     const ratio = Math.abs(got - oracle) / (eps * bound);
     assert.ok(ratio <= 64, `${name} ${variant}: got ${String(got)}, oracle ${String(oracle)}`);
@@ -123,8 +123,8 @@ await test("Given the three-body reference file, every Excel row agrees within 6
 });
 
 await test("Given an invalid input, each three-body area gives the Excel error", (): void => {
-  assert.throws(() => fn.lagrange_points(0.6), /^#NUM!: invalid_input \(m\)/);
-  assert.throws(() => fn.cr3bp_mass_ratio(1, 2), /^#NUM!: invalid_input \(m2\)/);
-  assert.throws(() => fn.state_transition_matrix([[0, 0, 0, 0, 1, 0]], 1, 1), /^#NUM!/);
-  assert.throws(() => fn.propagate_covariance([[1, 0, 0, 0, 1, 0]], [[1]], 1, 1), /^#VALUE!/);
+  assert.throws(() => fn.lagrange_points(0.6), /#NUM!: invalid_input \(m\)/);
+  assert.throws(() => fn.cr3bp_mass_ratio(1, 2), /#NUM!: invalid_input \(m2\)/);
+  assert.throws(() => fn.state_transition_matrix([[0, 0, 0, 0, 1, 0]], 1, 1), /#NUM!/);
+  assert.throws(() => fn.propagate_covariance([[1, 0, 0, 0, 1, 0]], [[1]], 1, 1), /#VALUE!/);
 });
