@@ -1506,7 +1506,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
 
-**More detail:** The ratio is the smaller mass divided by the sum; it is at most 1/2, so body 1 is the larger body.
+**More detail:** The ratio is the smaller mass divided by the sum. It is at most 1/2, so body 1 is the larger body.
 
 **How it fits:** Use [`lagrange_points`](#lagrange_points) with the result.
 
@@ -1591,7 +1591,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
 
-**More detail:** The rate is the square root of the summed gravity strength divided by the cube of the distance.
+**More detail:** The rate is the square root of the summed gravity strength divided by the cube of the distance. It is the unit of time in the three-body units.
 
 **How it fits:** Use [`cr3bp_to_si`](#cr3bp_to_si) with the result.
 
@@ -1612,7 +1612,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
 
-**More detail:** Positions are multiplied by the distance `a`, velocities by `a n`.
+**More detail:** Positions are multiplied by the distance `a`. Velocities are multiplied by `a n`.
 
 **How it fits:** Use [`cr3bp_from_si`](#cr3bp_from_si) for the other direction.
 
@@ -1634,7 +1634,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
 
-**More detail:** Positions are divided by the distance `a`, velocities by `a n`.
+**More detail:** Positions are divided by the distance `a`. Velocities are divided by `a n`.
 
 **How it fits:** Use [`cr3bp_to_si`](#cr3bp_to_si) for the other direction.
 
@@ -1656,7 +1656,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
 
-**More detail:** The time unit is the inverse of the angular rate.
+**More detail:** The time unit is the inverse of the angular rate. Both directions use the same rate.
 
 **How it fits:** Use [`cr3bp_time_from_si`](#cr3bp_time_from_si) for the other direction.
 
@@ -1677,7 +1677,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
 
-**More detail:** The time unit is the inverse of the angular rate.
+**More detail:** The time unit is the inverse of the angular rate. Both directions use the same rate.
 
 **How it fits:** Use [`cr3bp_time_to_si`](#cr3bp_time_to_si) for the other direction.
 

@@ -109,8 +109,7 @@ fn scale_d<T: Float>(d: &D6<T>, s: T) -> D6<T> {
     D { v: d.v, g }
 }
 
-/// The 6 by 6 derivative of [`crate::propagate()`] (`state`, `dt`, `mu`) with respect to the
-/// start state.
+/// The 6 by 6 derivative of [`crate::propagate()`] with respect to the start state. Use it to carry an uncertainty forward.
 ///
 /// # Usage
 ///
@@ -255,8 +254,7 @@ fn finite_matrix<T: Float>(m: Matrix6<T>) -> Result<Matrix6<T>, Error> {
     Ok(m)
 }
 
-/// The covariance `M P M^T` after `dt`, to first order, with `M` from
-/// [`state_transition_matrix`].
+/// The covariance `M P M^T` after `dt`, to first order. Use it to see how the uncertainty of an orbit state grows.
 ///
 /// # Usage
 ///
@@ -297,8 +295,7 @@ pub fn propagate_covariance<T: Float>(
     finite_matrix(congruence(&m, &cov))
 }
 
-/// The covariance `M P M^T + Q` after `dt`: [`propagate_covariance`] plus a process noise
-/// matrix `noise` (`Q`, the covariance added over the step, same units as `cov`).
+/// The covariance `M P M^T + Q` after `dt`. Use it for the prediction step of a filter.
 ///
 /// # Usage
 ///

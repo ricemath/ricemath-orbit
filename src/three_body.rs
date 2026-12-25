@@ -81,7 +81,7 @@ fn distances<T: Float>(r: [T; 3], m: T) -> Result<(T, T), Error> {
     }
 }
 
-/// The mass ratio `m = m2 / (m1 + m2)`.
+/// The mass ratio `m = m2 / (m1 + m2)`. Use it to set up the other three-body calls.
 ///
 /// # Usage
 ///
@@ -116,7 +116,7 @@ pub fn cr3bp_mass_ratio<T: Float>(m1: T, m2: T) -> Result<T, Error> {
     value(m2 / (m1 + m2))
 }
 
-/// The acceleration in the rotating frame (CR3BP units) at position `r` with velocity `v`.
+/// The acceleration in the rotating frame (CR3BP units) at position `r` with velocity `v`. Use it to integrate a path.
 ///
 /// # Usage
 ///
@@ -152,7 +152,7 @@ pub fn cr3bp_acceleration<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<[T; 3]
     Ok([value(ax)?, value(ay)?, value(az)?])
 }
 
-/// The Jacobi constant `C = x^2 + y^2 + 2(1-m)/r1 + 2m/r2 - v^2` (CR3BP units).
+/// The Jacobi constant `C = x^2 + y^2 + 2(1-m)/r1 + 2m/r2 - v^2` (CR3BP units). Use it to check an integration.
 ///
 /// # Usage
 ///
@@ -227,7 +227,7 @@ fn safe_newton<T: Float>(
     })
 }
 
-/// The five Lagrange points for the mass ratio `m` (CR3BP units).
+/// The five Lagrange points for the mass ratio `m` (CR3BP units). Use them to see where a small body can rest.
 ///
 /// # Usage
 ///
@@ -320,8 +320,7 @@ fn check_scale<T: Float>(name: &'static str, a: T) -> Result<(), Error> {
     }
 }
 
-/// The angular rate `n = sqrt(mu_total / a^3)` of the two bodies (rad/s), from the sum of
-/// their gravitational parameters `mu_total` (m^3/s^2) and their distance `a` (m).
+/// The angular rate `n = sqrt(mu_total / a^3)` of the two bodies in rad/s. Use it to change between CR3BP units and seconds.
 ///
 /// # Usage
 ///
@@ -348,8 +347,7 @@ pub fn cr3bp_angular_rate<T: Float>(mu_total: T, a: T) -> Result<T, Error> {
     value((mu_total / (a * a * a)).sqrt())
 }
 
-/// A state in CR3BP units to metres and metres per second: position times `a`, velocity
-/// times `a n`, with `a` the distance between the bodies (m) and `n` the angular rate (rad/s).
+/// A state in CR3BP units to metres and metres per second. Use it to show a result in SI units.
 ///
 /// # Usage
 ///
@@ -385,7 +383,7 @@ pub fn cr3bp_to_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Er
     })
 }
 
-/// A state in metres and metres per second to CR3BP units (the inverse of [`cr3bp_to_si`]).
+/// A state in metres and metres per second to CR3BP units. Use it to start an integration from SI data.
 ///
 /// # Usage
 ///
@@ -421,7 +419,7 @@ pub fn cr3bp_from_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, 
     })
 }
 
-/// A time in CR3BP units to seconds: `t / n`.
+/// A time in CR3BP units to seconds: `t / n`. Use it to read the length of a path.
 ///
 /// # Usage
 ///
@@ -447,7 +445,7 @@ pub fn cr3bp_time_to_si<T: Float>(t: T, n: T) -> Result<T, Error> {
     value(t / n)
 }
 
-/// A time in seconds to CR3BP units: `t n`.
+/// A time in seconds to CR3BP units: `t n`. Use it to set the length of an integration.
 ///
 /// # Usage
 ///
