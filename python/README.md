@@ -149,6 +149,17 @@ Words to know:
 | [`lambert_parabolic_time`](#lambert_parabolic_time) | Plan travel between two positions |
 | [`lambert_izzo`](#lambert_izzo) | Plan travel between two positions |
 | [`lambert_izzo_multi`](#lambert_izzo_multi) | Plan travel between two positions |
+| [`cw_state_transition`](#cw_state_transition) | Plan burns |
+| [`cw_propagate`](#cw_propagate) | Plan burns |
+| [`cw_two_impulse`](#cw_two_impulse) | Plan burns |
+| [`hill_drift_per_orbit`](#hill_drift_per_orbit) | Plan burns |
+| [`hill_drift_rate`](#hill_drift_rate) | Plan burns |
+| [`edelbaum_delta_v`](#edelbaum_delta_v) | Plan burns |
+| [`edelbaum_start_yaw`](#edelbaum_start_yaw) | Plan burns |
+| [`constant_acceleration_time`](#constant_acceleration_time) | Plan burns |
+| [`oberth_excess_speed`](#oberth_excess_speed) | Plan burns |
+| [`ground_track_shift`](#ground_track_shift) | Plan burns |
+| [`repeat_ground_track_semi_major_axis`](#repeat_ground_track_semi_major_axis) | Plan burns |
 | [`hohmann`](#hohmann) | Plan burns |
 | [`bielliptic`](#bielliptic) | Plan burns |
 | [`plane_change`](#plane_change) | Plan burns |
