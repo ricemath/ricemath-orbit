@@ -223,6 +223,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         errors.set_item(kind, class)?;
     }
     m.add("ERRORS", errors)?;
+    m.add("_C_HEADER", ricemath_orbit_capi::HEADER)?;
     m.add("ERROR_NAMES", ERROR_NAMES.join(" "))?;
     m.add_function(wrap_pyfunction!(py_error_class, m)?)?;
     m.add_function(wrap_pyfunction!(raise_rust_error, m)?)?;

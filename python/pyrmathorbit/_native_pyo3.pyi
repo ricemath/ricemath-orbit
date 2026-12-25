@@ -2,6 +2,8 @@
 
 from collections.abc import Sequence
 
+_C_HEADER: str
+
 from pyrmathorbit import BiElliptic as BiElliptic
 from pyrmathorbit import Hohmann as Hohmann
 from pyrmathorbit import InvalidInputError as InvalidInputError
