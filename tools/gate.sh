@@ -772,4 +772,25 @@ cp -f target/release/libricemath_orbit_capi.a target/fortran/lib/
 (cd fortran && timeout 120 fpm run --example orbit_example --flag "-std=f2018 -Wall" --link-flag "-L$PWD/../target/fortran/lib" > ../target/fortran/example.actual)
 grep -q '^true anomaly (rad):  1.086653$' target/fortran/example.actual
 
+step "COBOL: generated files are current; replay of tests/data, TLE and uncertain-number tests over the C library"
+require_tool cobc
+cobc --version | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "cobc must be GnuCOBOL 3 or later"
+test -s target/release/libricemath_orbit_capi.a || cargo build --offline --locked $J --release -p ricemath-orbit-capi
+python3 -I cobol/tools/gen_cobol.py --check
+python3 -I cobol/tools/gen_cobol_u.py --check
+mkdir -p target/cobol/lib
+cp -f target/release/libricemath_orbit_capi.a target/cobol/lib/
+python3 -I cobol/tools/gen_cobol.py --cases target/cobol/cases.dat
+python3 -I cobol/tools/gen_cobol_tle.py target/cobol/tle.dat
+python3 -I cobol/tools/gen_cobol_u.py --cases target/cobol/ucases.dat
+for prog in REPLAY TLETEST UREF; do
+  cobc -x -free -Wall -I cobol/copybooks -o "target/cobol/$prog" "cobol/tests/$prog.cob" \
+    target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
+  timeout 120 "target/cobol/$prog" | tee "target/cobol/$prog.out"
+  grep -q 'PASSED' "target/cobol/$prog.out"
+done
+cobc -x -free -Wall -I cobol/copybooks -o target/cobol/uex cobol/example/UEXAMPLE.cob \
+  target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
+timeout 60 target/cobol/uex > target/cobol/example.actual
+
 printf '\nGATE GREEN\n'
