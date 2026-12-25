@@ -6,8 +6,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = ("capi/include/ricemath_orbit.h", "capi/include/ricemath_orbit_uncertain.h")
-SOURCES = (("capi/src/lib.rs", ""), ("capi/src/measured_c.rs", "measured_c::"),
-           ("capi/src/propagate_c.rs", "propagate_c::"))
+# The modules first: lib.rs only repeats their names in its tests.
+SOURCES = (("capi/src/measured_c.rs", "measured_c::exports::"), ("capi/src/propagate_c.rs", "propagate_c::exports::"),
+           ("capi/src/lib.rs", ""))
 OUT = pathlib.Path("python/pyo3/src/keep.rs")
 CRATE = "ricemath_orbit_capi"
 
