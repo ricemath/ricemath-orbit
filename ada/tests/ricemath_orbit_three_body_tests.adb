@@ -38,6 +38,10 @@ package body Ricemath_Orbit_Three_Body_Tests is
       return P;
    end Sample;
 
+   function Digit (S : String; K : Positive) return Natural is
+     (if S'Length >= K and then S (S'First + K - 1) in '0' .. '9'
+      then Character'Pos (S (S'First + K - 1)) - 48 else 0);
+
    function Pick (P : Tb.Points; K : Positive) return Ty.Vector is
      (case K is
          when 1 => P.L1, when 2 => P.L2, when 3 => P.L3, when 4 => P.L4,
@@ -58,13 +62,10 @@ package body Ricemath_Orbit_Three_Body_Tests is
             Present, Seen : Boolean;
             Oracle, Scale, Got, Unit : Long_Float;
             S : Ty.State;
-            Idx0 : constant Natural := Character'Pos (Var (Var'Last)) - 48;
-            Idx1 : constant Natural := Character'Pos (Var (Var'Last)) - 48;
-            Idx2 : constant Natural :=
-              (if Var'Length >= 2 then Character'Pos (Var (Var'Last)) - 48
-               else 0);
-            Row_I : constant Natural :=
-              Character'Pos (Var (Var'First)) - 48;
+            Idx0 : constant Natural := Digit (Var, 1);
+            Idx1 : constant Natural := Digit (Var, 2);
+            Idx2 : constant Natural := Digit (Var, 2);
+            Row_I : constant Natural := Digit (Var, 1);
             Ok : Boolean := True;
          begin
             for I in 1 .. 8 loop
@@ -114,7 +115,7 @@ package body Ricemath_Orbit_Three_Body_Tests is
                begin
                   Ok := Z.Ok;
                   if Ok then
-                     Got := Z.Value (Idx0 + 0);
+                     Got := Z.Value (Idx0 + 1);
                   end if;
                end;
             elsif Name = "state_transition_matrix" then

@@ -156,7 +156,7 @@ Result type names are qualified by the package in the call.
 
 Use `Ops.Abs_Of`, `Ops.F_Max` and `Ops.F_Min` for absolute value, maximum and minimum.
 Use an Ada type conversion to change precision. The Rust names below have no Ada declaration.
-Not in this language: abs, max, min, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+Not in this language: abs, max, min, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
 
 ### True_From_Eccentric
 
@@ -437,6 +437,66 @@ Not in this language: abs, max, min, to_f64, cw_state_transition, cw_propagate, 
 
 **In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
 **Call:** `J.Sun_Synchronous_Semi_Major_Axis(E, I, Raan_Dot, Mu, J2, R_Eq : Real) return Result`. **Inputs:** `e`: dimensionless eccentricity; finite in `[0, 1)`; `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound; `raan_dot`: desired node longitude rate in `rad/t`; any finite value; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero; `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign; `r_eq`: equatorial radius of the central body in `L`; finite and greater than zero. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Semi-major axis in `L`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite. **Example:** `Answer : constant J.Result := J.Sun_Synchronous_Semi_Major_Axis (0.1, 1.7, 2.0E-7, 398600.0, 0.001, 6378.0);`
+
+### Cr3bp_Mass_Ratio
+
+**In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+**Call:** `Tb.Cr3bp_Mass_Ratio(M1, M2 : Real) return Result`. **Inputs:** `m1`: mass of the larger body in any one unit; finite and greater than zero.; `m2`: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. `m1` or `m2` breaks the limits above. **Example:** `Answer : constant Tb.Result := Tb.Cr3bp_Mass_Ratio (5.972E24, 7.342E22);`
+
+### Cr3bp_Acceleration
+
+**In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+**Call:** `Tb.Cr3bp_Acceleration(R, V : Ty.Vector; M : Real) return Vector_Result`. **Inputs:** `r`: position in distance units; three finite numbers, not at a body.; `v`: velocity in the rotating frame; three finite numbers.; `m`: mass ratio; finite, greater than zero and at most 1/2.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The acceleration `[ax, ay, az]` in the same units. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a value is not finite. **Example:** `Answer : constant Tb.Vector_Result := Tb.Cr3bp_Acceleration ([0.8, 0.1, 0.05], [0.0, 0.2, 0.0], 0.01215058560962404);`
+
+### Jacobi_Constant
+
+**In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+**Call:** `Tb.Jacobi_Constant(R, V : Ty.Vector; M : Real) return Result`. **Inputs:** `r`: position in distance units; three finite numbers, not at a body.; `v`: velocity in the rotating frame; three finite numbers.; `m`: mass ratio; finite, greater than zero and at most 1/2.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The Jacobi constant, a number without unit. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a value is not finite. **Example:** `Answer : constant Tb.Result := Tb.Jacobi_Constant ([0.8, 0.1, 0.05], [0.0, 0.2, 0.0], 0.01215058560962404);`
+
+### Lagrange_Points
+
+**In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+**Call:** `Tb.Lagrange_Points(M : Real) return Points_Result`. **Inputs:** `m`: mass ratio; finite, greater than zero and at most 1/2.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. `m` breaks the limits above, or the search does not converge in 200 steps. **Example:** `Answer : constant Tb.Points_Result := Tb.Lagrange_Points (0.01215058560962404);`
+
+### Cr3bp_Angular_Rate
+
+**In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+**Call:** `Tb.Cr3bp_Angular_Rate(Mu_Total, A : Real) return Result`. **Inputs:** `mu_total`: summed gravity strength in `m^3/s^2`; finite and greater than zero.; `a`: distance between the bodies in m; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The angular rate in rad/s. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or the result is not finite. **Example:** `Answer : constant Tb.Result := Tb.Cr3bp_Angular_Rate (4.035032E14, 3.844E8);`
+
+### Cr3bp_To_Si
+
+**In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+**Call:** `Tb.Cr3bp_To_Si(State : Ty.State; A, N : Real) return State_Result`. **Inputs:** `state`: position and velocity in three-body units; finite numbers.; `a`: distance between the bodies in m; finite and greater than zero.; `n`: angular rate in rad/s; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The state in m and m/s. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a value is not finite. **Example:** `Answer : constant Tb.State_Result := Tb.Cr3bp_To_Si (S, 3.844E8, 2.665E-6);`
+
+### Cr3bp_From_Si
+
+**In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+**Call:** `Tb.Cr3bp_From_Si(State : Ty.State; A, N : Real) return State_Result`. **Inputs:** `state`: position in m and velocity in m/s; finite numbers.; `a`: distance between the bodies in m; finite and greater than zero.; `n`: angular rate in rad/s; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The state in three-body units. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a value is not finite. **Example:** `Answer : constant Tb.State_Result := Tb.Cr3bp_From_Si (S, 3.844E8, 2.665E-6);`
+
+### Cr3bp_Time_To_Si
+
+**In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+**Call:** `Tb.Cr3bp_Time_To_Si(T, N : Real) return Result`. **Inputs:** `t`: time in three-body units; finite.; `n`: angular rate in rad/s; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The time in s. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or the result is not finite. **Example:** `Answer : constant Tb.Result := Tb.Cr3bp_Time_To_Si (6.283185307179586, 2.665E-6);`
+
+### Cr3bp_Time_From_Si
+
+**In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+**Call:** `Tb.Cr3bp_Time_From_Si(T, N : Real) return Result`. **Inputs:** `t`: time in s; finite.; `n`: angular rate in rad/s; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The time in three-body units. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or the result is not finite. **Example:** `Answer : constant Tb.Result := Tb.Cr3bp_Time_From_Si (2.358E6, 2.665E-6);`
+
+### State_Transition_Matrix
+
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+**Call:** `Cv.State_Transition_Matrix(State : Ty.State; Dt, Mu : Real) return Matrix_Result`. **Inputs:** `state`: position in `L` and velocity in `L/t`; finite, position not zero.; `dt`: time step in `t`; finite, may be negative.; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** A 6 by 6 matrix of numbers, row by row. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or the propagation or an entry is not finite. **Example:** `Answer : constant Cv.Matrix_Result := Cv.State_Transition_Matrix (S, 600.0, 398600.4418);`
+
+### Propagate_Covariance
+
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+**Call:** `Cv.Propagate_Covariance(State : Ty.State; Cov : Matrix6; Dt, Mu : Real) return Matrix_Result`. **Inputs:** `state`: position in `L` and velocity in `L/t`; finite, position not zero.; `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.; `dt`: time step in `t`; finite, may be negative.; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or an entry is not finite. **Example:** `Answer : constant Cv.Matrix_Result := Cv.Propagate_Covariance (S, P, 600.0, 398600.4418);`
+
+### Propagate_Covariance_With_Noise
+
+**In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+**Call:** `Cv.Propagate_Covariance_With_Noise(State : Ty.State; Cov, Noise : Matrix6; Dt, Mu : Real) return Matrix_Result`. **Inputs:** `state`: position in `L` and velocity in `L/t`; finite, position not zero.; `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.; `noise`: 6 by 6 process noise to add; finite, symmetric, no negative diagonal.; `dt`: time step in `t`; finite, may be negative.; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or an entry is not finite. **Example:** `Answer : constant Cv.Matrix_Result := Cv.Propagate_Covariance_With_Noise (S, P, P, 600.0, 398600.4418);`
 
 ### Newton
 
