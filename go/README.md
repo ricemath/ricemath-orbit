@@ -2830,12 +2830,12 @@ This section is optional. Everything above works without it.
 Plain call:
 
 ```go
-nu := orbit.TrueFromMean(1.0, 0.1)
-fmt.Println(nu)
+nu, err := orbit.TrueFromMean(1.0, 0.1)
+fmt.Println(err == nil, nu)
 ```
 
 ```text
-PLAIN
+true 1.1794692626997687
 ```
 
 Call with a measured number (value and standard deviation) for each input, in the same order:
@@ -2846,7 +2846,7 @@ fmt.Println(err == nil, nu.Value)
 ```
 
 ```text
-UNC
+true 1.1794692626997687
 ```
 
 The value is the same as the plain result, bit for bit. The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs.
