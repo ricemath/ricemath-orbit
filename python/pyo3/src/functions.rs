@@ -128,17 +128,17 @@ impl<T: Real> Out for Lambert<T> {
 }
 
 /// `cw_propagate` with the state of the C library.
-fn cw_propagate<T: Float>(state: State<T>, n: T, t: T) -> Result<State<T>, Error> {
+fn relative_propagate<T: Float>(state: State<T>, n: T, t: T) -> Result<State<T>, Error> {
     rel::cw_propagate(state.r, state.v, n, t).map(|(r, v)| State { r, v })
 }
 
 /// `cw_two_impulse` with the state of the C library: the first burn in `v1`, the second in `v2`.
-fn cw_two_impulse<T: Float>(state: State<T>, n: T, tof: T) -> Result<Lambert<T>, Error> {
+fn relative_two_impulse<T: Float>(state: State<T>, n: T, tof: T) -> Result<Lambert<T>, Error> {
     rel::cw_two_impulse(state.r, state.v, n, tof).map(|(v1, v2)| Lambert { v1, v2 })
 }
 
 /// `cw_state_transition` as 36 numbers, row by row.
-fn cw_state_transition<T: Float>(n: T, t: T) -> Result<[T; 36], Error> {
+fn relative_transition<T: Float>(n: T, t: T) -> Result<[T; 36], Error> {
     let matrix = rel::cw_state_transition(n, t)?;
     Ok(core::array::from_fn(|k| matrix[k / 6][k % 6]))
 }
@@ -296,9 +296,9 @@ functions! {
     tried j2_rates j2_rates_f32 ricemath_orbit::j2_rates => (a num, e num, i num, mu num, j2 num, r_eq num);
     tried hohmann hohmann_f32 ricemath_orbit::hohmann => (r1 num, r2 num, mu num);
     tried bielliptic bielliptic_f32 ricemath_orbit::bielliptic => (r1 num, rb num, r2 num, mu num);
-    tried cw_state_transition cw_state_transition_f32 cw_state_transition => (n num, t num);
-    tried cw_propagate cw_propagate_f32 cw_propagate => (state pack, n num, t num) @ fields("r v", &[("n", 1), ("t", 2)]);
-    tried cw_two_impulse cw_two_impulse_f32 cw_two_impulse => (state pack, n num, tof num) @ fields("r v", &[("n", 1), ("tof", 2)]);
+    tried cw_state_transition cw_state_transition_f32 relative_transition => (n num, t num);
+    tried cw_propagate cw_propagate_f32 relative_propagate => (state pack, n num, t num) @ fields("r v", &[("n", 1), ("t", 2)]);
+    tried cw_two_impulse cw_two_impulse_f32 relative_two_impulse => (state pack, n num, tof num) @ fields("r v", &[("n", 1), ("tof", 2)]);
     tried hill_drift_per_orbit hill_drift_per_orbit_f32 rel::hill_drift_per_orbit => (da num);
     tried hill_drift_rate hill_drift_rate_f32 rel::hill_drift_rate => (n num, da num);
     tried edelbaum_delta_v edelbaum_delta_v_f32 lt::edelbaum_delta_v => (v0 num, vf num, di num);
