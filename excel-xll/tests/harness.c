@@ -39,9 +39,21 @@ static const char *const ids_u[] = {
 #undef UDF
 };
 static unsigned seen_u[sizeof names_u / sizeof names_u[0]];
+static const char *const ids_r[] = {
+#define UDF(name, id, shape, help, args, ...) "ORBIT." #id,
+#include "udf_list_r.h"
+#undef UDF
+};
+static const char *const names_r[] = {
+#define UDF(name, id, shape, help, args, ...) #name,
+#include "udf_list_r.h"
+#undef UDF
+};
+static unsigned seen_r[sizeof names_r / sizeof names_r[0]];
 #include "docs.h"
 #include "udf_u_check.h"
 #include "tle.h"
+#include "relative.h"
 static void check(int condition) {
     if (condition == 0) { ++failures; }
 }
@@ -80,6 +92,13 @@ int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *r
             char procedure[96];
             (void)snprintf(procedure, sizeof procedure, "xll_%s", names_u[i]);
             check(equals(args[1], procedure)); ++seen_u[i]; ++matched;
+        }
+    }
+    for (size_t i = 0; i < sizeof ids_r / sizeof ids_r[0]; ++i) {
+        if (equals(args[3], ids_r[i])) {
+            char procedure[96];
+            (void)snprintf(procedure, sizeof procedure, "xll_%s", names_r[i]);
+            check(equals(args[1], procedure)); ++seen_r[i]; ++matched;
         }
     }
     check(matched == 1); result->xltype = xltypeNum; result->val.num = 1.0;
@@ -154,7 +173,9 @@ int main(int argc, char **argv) {
     Lifecycle open = NULL; memcpy((void *)&open, (const void *)&address, sizeof open);
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == sizeof seen / sizeof seen[0] + sizeof seen_u / sizeof seen_u[0]);
+    check(registrations == sizeof seen / sizeof seen[0] + sizeof seen_u / sizeof seen_u[0] + sizeof seen_r / sizeof seen_r[0]);
+    for (size_t i = 0; i < sizeof seen_r / sizeof seen_r[0]; ++i) { check(seen_r[i] == 1); }
+    check(rel_check(library, "tests/data/relative.tsv") == 0);
     for (size_t i = 0; i < sizeof seen_u / sizeof seen_u[0]; ++i) { check(seen_u[i] == 1); }
     check(u_check(library, "tests/data/uncertain_reference.tsv") == 0);
     check_coverage();
