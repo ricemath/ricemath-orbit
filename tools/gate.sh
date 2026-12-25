@@ -778,6 +778,7 @@ cobc --version | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail 
 test -s target/release/libricemath_orbit_capi.a || cargo build --offline --locked $J --release -p ricemath-orbit-capi
 python3 -I cobol/tools/gen_cobol.py --check
 python3 -I cobol/tools/gen_cobol_u.py --check
+python3 -I cobol/tools/gen_cobol_page.py --check
 mkdir -p target/cobol/lib
 cp -f target/release/libricemath_orbit_capi.a target/cobol/lib/
 python3 -I cobol/tools/gen_cobol.py --cases target/cobol/cases.dat
@@ -792,5 +793,10 @@ done
 cobc -x -free -Wall -I cobol/copybooks -o target/cobol/uex cobol/example/UEXAMPLE.cob \
   target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
 timeout 60 target/cobol/uex > target/cobol/example.actual
+grep -q 'COBOL UEXAMPLE PASSED' target/cobol/example.actual
+cobc -x -free -Wall -I cobol/copybooks -o target/cobol/example cobol/example/EXAMPLE.cob \
+  target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
+timeout 60 target/cobol/example > target/cobol/page-example.actual
+while IFS= read -r line; do grep -qxF -- "$line" cobol/README.md || fail "cobol/README.md lacks example output: $line"; done < target/cobol/page-example.actual
 
 printf '\nGATE GREEN\n'
