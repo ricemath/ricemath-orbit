@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: relative
+module: relative
+status: implemented
+row: ORBIT-RELATIVE-MOTION-AND-LOW-THRUST-RS
+functions: [cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate]
+signatures: |
+  pub fn cw_state_transition<T: Float>(n: T, t: T) -> Result<Matrix6<T>, Error>
+  pub fn cw_propagate<T: Float>(r0: [T; 3], v0: [T; 3], n: T, t: T) -> Result<RelativeState<T>, Error>
+  pub fn cw_two_impulse<T: Float>(r0: [T; 3], v0: [T; 3], n: T, tof: T) -> Result<([T; 3], [T; 3]), Error>
+  pub fn hill_drift_per_orbit<T: Float>(da: T) -> Result<T, Error>
+  pub fn hill_drift_rate<T: Float>(n: T, da: T) -> Result<T, Error>
+summary: "Clohessy-Wiltshire transition matrix, propagation, two-impulse transfer and Hill drift"
+fixture: ../data/relative.tsv cw_propagate
+formula: "x = (4-3c) x0 + (s/n) vx0 + (2/n)(1-c) vy0; y = 6(s-nt) x0 + y0 - (2/n)(1-c) vx0 + ((4s-3nt)/n) vy0; z = c z0 + (s/n) vz0; drift per orbit = -3 pi da (derived); rate = -(3/2) n da (derived)"
+range_note: "n finite and above 0; t finite; tof above 0 and away from the singular times of the position block (n tof = k pi for z; roots of 8(1-cos x) - 3 x sin x in the plane), which give NoValue. Circular target, small distances only."
+citations:
+  - source: "W. H. Clohessy and R. S. Wiltshire, J. Aerospace Sci. 27, 1960"
+    locator: "missing"
+    read: via
+    via: "task ORBIT-RELATIVE-MOTION-AND-LOW-THRUST-RS (the equations in its text); the paper was not opened"
+  - source: "D. A. Vallado, Fundamentals of Astrodynamics and Applications, 4th ed. 2013"
+    locator: "missing"
+    read: none
+  - source: "H. D. Curtis, Orbital Mechanics for Engineering Students, 4th ed. 2020"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the equations of the task text (gen_relative.py); error bound 64 eps times the condition scale; InvalidInput argument names; NoValue rows"
+    test: tests/relative.rs
+  - route: X
+    what: "The Clohessy-Wiltshire closed form is checked by the generator against a fixed-step Runge-Kutta integration of the differential equations at 1e-12; the Rust test also checks the burns by propagation with cw_propagate"
+    test: tests/relative.rs
+  - route: P
+    what: "Determinant 1 and M(t1+t2) = M(t2) M(t1); the task check values; the two burns reach the origin at rest; singular times give NoValue; rate times period equals drift per orbit"
+    test: tests/relative.rs
+types: [f32, f64]
