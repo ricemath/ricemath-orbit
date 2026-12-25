@@ -16,7 +16,7 @@ route in an Excel session to avoid name collisions.
 
 ## Functions
 
-Enter `=ORBIT.<ID>(...)`. All 57 registered functions are listed below; the final
+Enter `=ORBIT.<ID>(...)`. All 57 registered functions are listed below (11 more follow in the section on rendezvous); the final
 column names the underlying C function (double precision, no `_f32` suffix).
 Use one length unit `L` and time unit `t` throughout: `mu` is L^3/t^2, velocity
 is L/t, rates are rad/t and angles are radians. No units are converted.
@@ -133,7 +133,9 @@ Each input that is not allowed gives `#NUM!`. A state range that does not hold s
 
 <!-- expected output of the XLL relative example -->
 ```text
-@@OUT@@
+ORBIT.HILL_DRIFT_RATE(0.00113,10) = -0.01695
+ORBIT.EDELBAUM_DELTA_V(7.5,7.3,0.1) = 1.17818789029
+ORBIT.HILL_DRIFT_RATE(-1,10) = #NUM!
 ```
 
 ## Functions the add-in does not offer

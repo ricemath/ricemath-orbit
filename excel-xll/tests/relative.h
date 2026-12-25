@@ -104,11 +104,15 @@ static int rel_docs(HMODULE library) {
     address = GetProcAddress(library, "xll_edelbaum_delta_v");
     RelD3 edelbaum = NULL; memcpy((void *)&edelbaum, (const void *)&address, sizeof edelbaum);
     if (rate == NULL || edelbaum == NULL) { return 1; }
+    /* Each result is a shared buffer: read it before the next call. */
     const XLOPER12 *first = rate(0.00113, 10.0);
+    if (first == NULL || first->xltype != xltypeNum) { return 1; }
+    const double first_value = first->val.num;
     const XLOPER12 *second = edelbaum(7.5, 7.3, 0.1);
-    if (first == NULL || second == NULL || first->xltype != xltypeNum || second->xltype != xltypeNum) { return 1; }
-    (void)snprintf(lines[0], docs_line_size, "ORBIT.HILL_DRIFT_RATE(0.00113,10) = %.12g", first->val.num);
-    (void)snprintf(lines[1], docs_line_size, "ORBIT.EDELBAUM_DELTA_V(7.5,7.3,0.1) = %.12g", second->val.num);
+    if (second == NULL || second->xltype != xltypeNum) { return 1; }
+    const double second_value = second->val.num;
+    (void)snprintf(lines[0], docs_line_size, "ORBIT.HILL_DRIFT_RATE(0.00113,10) = %.12g", first_value);
+    (void)snprintf(lines[1], docs_line_size, "ORBIT.EDELBAUM_DELTA_V(7.5,7.3,0.1) = %.12g", second_value);
     (void)snprintf(lines[2], docs_line_size, "ORBIT.HILL_DRIFT_RATE(-1,10) = #NUM!");
     for (size_t i = 0; i < 3; ++i) { (void)puts(lines[i]); }
     FILE *document = fopen("docs/excel-xll.md", "r");
