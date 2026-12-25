@@ -1825,7 +1825,7 @@ console.log(JSON.stringify(f64.cr3bpTimeFromSi(2.358e6, 2.665e-6)));
 
 ### `stateTransitionMatrix`
 
-**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error estimate or a filter forward.
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
 
 **Call:** `f64.stateTransitionMatrix(state, dt, mu)`, or `f32.stateTransitionMatrix(state, dt, mu)`
 
@@ -1857,7 +1857,7 @@ console.log(JSON.stringify(f64.stateTransitionMatrix({ r: [7000, 0, 0], v: [0, 7
 
 ### `propagateCovariance`
 
-**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error estimate grows.
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
 
 **Call:** `f64.propagateCovariance(state, cov, dt, mu)`, or `f32.propagateCovariance(state, cov, dt, mu)`
 
