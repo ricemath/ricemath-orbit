@@ -2114,7 +2114,7 @@ fmt.Printf("%+.10g\n", value)
 
 ### CwStateTransition
 
-**In plain words:** Gives the matrix that moves a relative state near a circular target forward in time. Use it to propagate or to study a close approach.
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
 
 **Call:** `func CwStateTransition[T Float](n, t T) (Matrix6[T], error)`
 
@@ -2232,7 +2232,7 @@ fmt.Printf("%+.10g\n", b.Dv1[0])
 
 ### HillDriftPerOrbit
 
-**In plain words:** Gives how far a chaser drifts along the track in one orbit when its semi-major axis differs from the target. Use it to size a coasting phase.
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
 
 **Call:** `func HillDriftPerOrbit[T Float](da T) (T, error)`
 
@@ -2269,7 +2269,7 @@ fmt.Printf("%+.10g\n", d)
 
 ### HillDriftRate
 
-**In plain words:** Gives how fast a chaser drifts along the track when its semi-major axis differs from the target. Use it with a drift time.
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
 
 **Call:** `func HillDriftRate[T Float](n, da T) (T, error)`
 
@@ -2307,7 +2307,7 @@ fmt.Printf("%+.10g\n", d)
 
 ### EdelbaumDeltaV
 
-**In plain words:** Gives the speed change of a slow electric-propulsion transfer between circular orbits with a plane change. Use it to size the transfer.
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
 
 **Call:** `func EdelbaumDeltaV[T Float](v0, vf, di T) (T, error)`
 
@@ -2346,7 +2346,7 @@ fmt.Printf("%+.10g\n", d)
 
 ### EdelbaumStartYaw
 
-**In plain words:** Gives the first steering angle of a low-thrust transfer. Use it with the speed change.
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
 
 **Call:** `func EdelbaumStartYaw[T Float](v0, vf, di T) (T, error)`
 
@@ -2423,7 +2423,7 @@ fmt.Printf("%+.10g\n", d)
 
 ### OberthExcessSpeed
 
-**In plain words:** Gives the excess speed after a burn near a planet. Use it to see how much a burn at periapsis gains.
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
 
 **Call:** `func OberthExcessSpeed[T Float](vInf, dv, rp, mu T) (T, error)`
 
@@ -2463,7 +2463,7 @@ fmt.Printf("%+.10g\n", v)
 
 ### GroundTrackShift
 
-**In plain words:** Gives how far the ground track moves from one pass to the next. Use it to plan coverage.
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
 
 **Call:** `func GroundTrackShift[T Float](period, omega T) (T, error)`
 
@@ -2501,7 +2501,7 @@ fmt.Printf("%+.10g\n", d)
 
 ### RepeatGroundTrackSemiMajorAxis
 
-**In plain words:** Gives the radius of a circular orbit whose ground track repeats. Use it to choose an altitude for a survey. It has no J2 term.
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
 
 **Call:** `func RepeatGroundTrackSemiMajorAxis[T Float](revs, days uint32, omega, mu T) (T, error)`
 
