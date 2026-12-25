@@ -119,7 +119,7 @@ A function returns a number, a vector of 3 numbers, a named number vector, or a 
 Each function name is also its R name.
 Units are in the inputs of each function: lengths in L, time in t, velocities in L/t, `mu` in L^3 / t^2, and angles in radians.
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
 ### true_from_eccentric
 
@@ -660,6 +660,178 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 - `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
 
 **Result:** Departure delta-v magnitude in `L/t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### hill_drift_per_orbit
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+**R call:** `hill_drift_per_orbit(da)`; the single-precision form is `hill_drift_per_orbit_f32`.
+
+**Inputs:**
+
+- `da`: difference of semi-major axis, chaser minus target, in `L`; finite and not zero is allowed.
+
+**Result:** Along-track drift per orbit in L (negative when the chaser is lower).
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### hill_drift_rate
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+**R call:** `hill_drift_rate(n, da)`; the single-precision form is `hill_drift_rate_f32`.
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/t; finite and greater than zero.
+- `da`: difference of semi-major axis, chaser minus target, in `L`; finite.
+
+**Result:** Along-track drift speed in L/t.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### edelbaum_delta_v
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+**R call:** `edelbaum_delta_v(v0, vf, di)`; the single-precision form is `edelbaum_delta_v_f32`.
+
+**Inputs:**
+
+- `v0`: start circular speed in `L/t`; finite and greater than zero.
+- `vf`: end circular speed in `L/t`; finite and greater than zero.
+- `di`: change of inclination in rad; finite.
+
+**Result:** Total speed change in L/t.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### edelbaum_start_yaw
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+**R call:** `edelbaum_start_yaw(v0, vf, di)`; the single-precision form is `edelbaum_start_yaw_f32`.
+
+**Inputs:**
+
+- `v0`: start circular speed in `L/t`; finite and greater than zero.
+- `vf`: end circular speed in `L/t`; finite and greater than zero.
+- `di`: change of inclination in rad; finite.
+
+**Result:** Start yaw angle in rad.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### constant_acceleration_time
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+**R call:** `constant_acceleration_time(dv, a)`; the single-precision form is `constant_acceleration_time_f32`.
+
+**Inputs:**
+
+- `dv`: speed change in `L/t`; finite and greater than zero.
+- `a`: acceleration in `L/t^2`; finite and greater than zero.
+
+**Result:** Time in t.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### oberth_excess_speed
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+**R call:** `oberth_excess_speed(v_inf, dv, rp, mu)`; the single-precision form is `oberth_excess_speed_f32`.
+
+**Inputs:**
+
+- `v_inf`: excess speed before the burn in `L/t`; finite and not negative.
+- `dv`: speed change of the burn in `L/t`; finite.
+- `rp`: distance of the closest point in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Excess speed after the burn in L/t. A burn that leaves a bound orbit gives `RM_ORBIT_NO_VALUE`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### ground_track_shift
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+**R call:** `ground_track_shift(period, omega)`; the single-precision form is `ground_track_shift_f32`.
+
+**Inputs:**
+
+- `period`: orbit period in `t`; finite and greater than zero.
+- `omega`: rotation rate of the central body in rad/t; finite.
+
+**Result:** Shift of the track per orbit in rad.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### cw_state_transition
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+**R call:** `cw_state_transition(n, t)`; the single-precision form is `cw_state_transition_f32`.
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/t; finite and greater than zero.
+- `t`: time in `t`; finite and not negative.
+
+**Result:** A numeric vector of 36 numbers, row by row.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### cw_propagate
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+**R call:** `cw_propagate(state, n, t)`; the single-precision form is `cw_propagate_f32`.
+
+**Inputs:**
+
+- `state`: start position `r` in `L` and velocity `v` in `L/t` in the frame of the target.
+- `n`: mean motion of the target in rad/t; finite and greater than zero.
+- `t`: time in `t`; finite and not negative.
+
+**Result:** A list with `r` and `v`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### cw_two_impulse
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+**R call:** `cw_two_impulse(state, n, tof)`; the single-precision form is `cw_two_impulse_f32`.
+
+**Inputs:**
+
+- `state`: start position `r` in `L` and velocity `v` in `L/t` in the frame of the target.
+- `n`: mean motion of the target in rad/t; finite and greater than zero.
+- `tof`: flight time in `t`; finite and greater than zero. A value near a multiple of half an orbit gives `RM_ORBIT_NO_VALUE`.
+
+**Result:** A list with `r` and `v`: the first burn `r` and the second burn `v`, in `L/t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### repeat_ground_track_semi_major_axis
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+**R call:** `repeat_ground_track_semi_major_axis(revs, days, omega, mu)`; the single-precision form is `repeat_ground_track_semi_major_axis_f32`.
+
+**Inputs:**
+
+- `revs`: number of revolutions; greater than zero.
+- `days`: number of days; greater than zero.
+- `omega`: rotation rate of the central body in rad/t; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Semi-major axis in L.
 
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 

@@ -12,6 +12,18 @@ static const UReference u_references[] = {
     {"bielliptic:dv3", "bielliptic", 2}, {"bielliptic:tof", "bielliptic", 3},
     {"j2_rates:raan_dot", "j2_rates", 0}, {"j2_rates:argp_dot", "j2_rates", 1},
     {"j2_rates:mean_anomaly_dot", "j2_rates", 2},
+    {"classical_to_equinoctial:p", "classical_to_equinoctial", 0},
+    {"classical_to_equinoctial:f", "classical_to_equinoctial", 1},
+    {"classical_to_equinoctial:g", "classical_to_equinoctial", 2},
+    {"classical_to_equinoctial:h", "classical_to_equinoctial", 3},
+    {"classical_to_equinoctial:k", "classical_to_equinoctial", 4},
+    {"classical_to_equinoctial:l", "classical_to_equinoctial", 5},
+    {"equinoctial_to_classical:p", "equinoctial_to_classical", 0},
+    {"equinoctial_to_classical:e", "equinoctial_to_classical", 1},
+    {"equinoctial_to_classical:i", "equinoctial_to_classical", 2},
+    {"equinoctial_to_classical:raan", "equinoctial_to_classical", 3},
+    {"equinoctial_to_classical:argp", "equinoctial_to_classical", 4},
+    {"equinoctial_to_classical:nu", "equinoctial_to_classical", 5},
 };
 static int u_close(double actual, double expected, double relative, double absolute) {
     return fabs(actual - expected) <= (relative * fabs(expected) > absolute ? relative * fabs(expected) : absolute);
@@ -33,6 +45,33 @@ static const XLOPER12 *u_call(UdfU udf, const double *v, size_t n, size_t slot, 
     }
     return udf(args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11]);
 }
+/* The U2 functions take one array of 6 values and one array of 6 standard deviations. */
+static XLOPER12 u_array_arg(XLOPER12 *cells, const double *v, size_t slot, double sd, int is_sd) {
+    XLOPER12 arg = {0};
+    for (size_t i = 0; i < 6; ++i) {
+        double x = v[i];
+        if (is_sd) { x = i == slot ? sd : 0.0; }
+        cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = x};
+    }
+    arg.xltype = xltypeMulti;
+    arg.val.array.rows = 1;
+    arg.val.array.columns = 6;
+    arg.val.array.lparray = cells;
+    return arg;
+}
+/* Call a U2 function: the values and the standard deviations are arrays, the other arguments missing. */
+static const XLOPER12 *u_call_array(UdfU udf, const double *v, size_t slot, double sd) {
+    static XLOPER12 value_cells[6];
+    static XLOPER12 sd_cells[6];
+    static XLOPER12 missing[10];
+    static XLOPER12 values;
+    static XLOPER12 sds;
+    values = u_array_arg(value_cells, v, slot, sd, 0);
+    sds = u_array_arg(sd_cells, v, slot, sd, 1);
+    XLOPER12 *args[10];
+    for (size_t i = 0; i < 10; ++i) { missing[i].xltype = xltypeMissing; args[i] = &missing[i]; }
+    return udf(&values, &sds, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9]);
+}
 /* Split a reference line into its five tab fields. */
 static void u_split(char *line, char *fields[5]) {
     char *save = line;
@@ -53,12 +92,14 @@ static int u_check_line(HMODULE library, char *line) {
     const UReference *reference = u_lookup(fields[0]);
     if (strchr(fields[0], ':') != NULL && reference == NULL) { return -1; }
     const size_t row = reference != NULL ? reference->row : 0;
-    UdfU udf = u_find(library, reference != NULL ? reference->function : fields[0]);
+    const char *function = reference != NULL ? reference->function : fields[0];
+    UdfU udf = u_find(library, function);
     if (udf == NULL) { return -1; }
+    const int as_array = strcmp(function, "classical_to_equinoctial") == 0 || strcmp(function, "equinoctial_to_classical") == 0;
     double v[12] = {0}; size_t n = 0;
     for (const char *part = strtok(fields[2], ","); part != NULL && n < 6; part = strtok(NULL, ",")) { v[n++] = strtod(part, NULL); }
     const size_t slot = (size_t)strtoul(fields[1], NULL, 10);
-    const XLOPER12 *result = u_call(udf, v, n, slot, 1e-6);
+    const XLOPER12 *result = as_array ? u_call_array(udf, v, slot, 1e-6) : u_call(udf, v, n, slot, 1e-6);
     const int good = result != NULL && result->xltype == xltypeMulti && result->val.array.columns == 3 && (size_t)result->val.array.rows > row
         && u_close(result->val.array.lparray[row * 3].val.num, strtod(fields[3], NULL), 1e-9, 1e-12)
         && u_close(result->val.array.lparray[row * 3 + 1].val.num, fabs(strtod(fields[4], NULL)) * 1e-6, 1e-6, 1e-13);
