@@ -44,6 +44,7 @@
        01 LO PIC 9(4).
        01 POS PIC 9(4).
        01 J PIC 9(4).
+       01 BJ PIC 9(4).
        01 N PIC 9(4).
        01 TOTAL PIC 9(6) VALUE 0.
        01 FAILED PIC 9(6) VALUE 0.
@@ -140,12 +141,12 @@
               COMPUTE IVAL(J) = IARG(J)
            END-PERFORM.
        DECODE-HEX.
-           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 8
-              COMPUTE POS = 2 * J - 1
+           PERFORM VARYING BJ FROM 1 BY 1 UNTIL BJ > 8
+              COMPUTE POS = 2 * BJ - 1
               PERFORM HEX-DIGIT-HI
               PERFORM HEX-DIGIT-LO
               COMPUTE N = HI * 16 + LO + 1
-              MOVE FUNCTION CHAR(N) TO ONE-BYTES(J:1)
+              MOVE FUNCTION CHAR(N) TO ONE-BYTES(BJ:1)
            END-PERFORM.
        HEX-DIGIT-HI.
            COMPUTE HI = FUNCTION ORD(ONE-HEX(POS:1)) - 1
