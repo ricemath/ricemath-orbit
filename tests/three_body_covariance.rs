@@ -23,7 +23,7 @@ fn name_of(e: &Error) -> &'static str {
     }
 }
 
-fn sample_covariance() -> Matrix6 {
+fn sample_covariance() -> Matrix6<f64> {
     let mut p = [[0.0; 6]; 6];
     for (i, d) in [1e-6, 2e-6, 1.5e-6, 1e-12, 3e-12, 2e-12].iter().enumerate() {
         p[i][i] = *d;
@@ -42,6 +42,11 @@ fn si_convert(to_si: bool, s: State<f64>, l: f64, t: f64) -> State<f64> {
         cr3bp_from_si(s, l, t)
     }
     .unwrap()
+}
+
+fn points(m: f64) -> [[f64; 3]; 5] {
+    let p = lagrange_points(m).unwrap();
+    [p.l1, p.l2, p.l3, p.l4, p.l5]
 }
 
 #[test]
@@ -69,13 +74,11 @@ fn oracle_replay() {
         };
         let (got, bound_scale) = match f[0] {
             "lagrange_points" => {
-                let p = lagrange_points(a[0]).unwrap();
-                let pts = [p.l1, p.l2, p.l3, p.l4, p.l5];
+                let pts = points(a[0]);
                 (pts[idx(1) - 1][0], oracle.abs().max(1.0))
             }
             "jacobi_constant" if f[1].starts_with('L') => {
-                let p = lagrange_points(a[0]).unwrap();
-                let pts = [p.l1, p.l2, p.l3, p.l4, p.l5];
+                let pts = points(a[0]);
                 (
                     jacobi_constant(pts[idx(1) - 1], [0.0; 3], a[0]).unwrap(),
                     oracle.abs().max(1.0),
