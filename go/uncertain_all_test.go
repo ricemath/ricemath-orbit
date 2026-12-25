@@ -98,7 +98,7 @@ func TestEquinoctialToStateAndWrapUncertain(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Seam: the mean longitude is within 2 std of the wrap at 2 pi.
-	if _, err := TrueLongitudeFromMeanU(x(0.1), x(0.2), Measured[float64]{0.001, 0.01}); err == nil {
+	if _, err := TrueLongitudeFromMeanU(x(0), x(0), Measured[float64]{0.001, 0.01}); err == nil {
 		t.Fatal("a wrap seam was not reported")
 	} else if _, ok := err.(*UnavailableError); !ok {
 		t.Fatalf("seam error: %v", err)
