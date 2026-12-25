@@ -206,6 +206,18 @@ The library has 55 mathematical functions. Each exists in two forms: `rm_orbit_<
 | [`rm_orbit_eccentric_longitude_from_mean`](#rm_orbit_eccentric_longitude_from_mean) | Finds the helper-circle longitude from a mean longitude. |
 | [`rm_orbit_true_longitude_from_mean`](#rm_orbit_true_longitude_from_mean) | Finds the current path direction from a mean longitude. |
 | [`rm_orbit_propagate_j2_secular`](#rm_orbit_propagate_j2_secular) | Estimates the later average path when the central body has a bulge. |
+| [`rm_orbit_cr3bp_mass_ratio`](#rm_orbit_cr3bp_mass_ratio) | Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls. |
+| [`rm_orbit_cr3bp_acceleration`](#rm_orbit_cr3bp_acceleration) | Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon. |
+| [`rm_orbit_jacobi_constant`](#rm_orbit_jacobi_constant) | Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves. |
+| [`rm_orbit_lagrange_points`](#rm_orbit_lagrange_points) | Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame. |
+| [`rm_orbit_cr3bp_angular_rate`](#rm_orbit_cr3bp_angular_rate) | Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds. |
+| [`rm_orbit_cr3bp_to_si`](#rm_orbit_cr3bp_to_si) | Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units. |
+| [`rm_orbit_cr3bp_from_si`](#rm_orbit_cr3bp_from_si) | Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data. |
+| [`rm_orbit_cr3bp_time_to_si`](#rm_orbit_cr3bp_time_to_si) | Changes a time from three-body units to seconds. Use it to read the length of a path. |
+| [`rm_orbit_cr3bp_time_from_si`](#rm_orbit_cr3bp_time_from_si) | Changes a time from seconds to three-body units. Use it to set the length of an integration. |
+| [`rm_orbit_state_transition_matrix`](#rm_orbit_state_transition_matrix) | Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward. |
+| [`rm_orbit_propagate_covariance`](#rm_orbit_propagate_covariance) | Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows. |
+| [`rm_orbit_propagate_covariance_with_noise`](#rm_orbit_propagate_covariance_with_noise) | Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter. |
 | [`rm_orbit_add`](#rm_orbit_add) | Adds two directed amounts. |
 | [`rm_orbit_sub`](#rm_orbit_sub) | Finds the directed change from one amount to another. |
 | [`rm_orbit_scale`](#rm_orbit_scale) | Changes the size of a directed amount. |
@@ -3107,6 +3119,586 @@ The printed result:
 ```
 
 - **Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
+
+### `rm_orbit_cr3bp_mass_ratio`
+
+- **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cr3bp_mass_ratio(double m1, double m2, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cr3bp_mass_ratio_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `m1` | `double` | see Meaning | mass of the larger body in any one unit; finite and greater than zero. |
+| `m2` | `double` | see Meaning | mass of the smaller body in the same unit; finite, greater than zero and at most `m1`. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: `m1` or `m2` breaks the limits above. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out;
+    int32_t code = rm_orbit_cr3bp_mass_ratio(1.0, 0.0123, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("ratio: %.9g\n", out);
+```
+
+The printed result:
+
+```text
+ratio: 0.0121505483
+```
+
+### `rm_orbit_cr3bp_angular_rate`
+
+- **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cr3bp_angular_rate(double mu_total, double a, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cr3bp_angular_rate_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `mu_total` | `double` | see Meaning | summed gravity strength in `m^3/s^2`; finite and greater than zero. |
+| `a` | `double` | see Meaning | distance between the bodies in m; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The angular rate in rad/s. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or the result is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out;
+    int32_t code = rm_orbit_cr3bp_angular_rate(398600.4418, 384400.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("rate: %.9g\n", out);
+```
+
+The printed result:
+
+```text
+rate: 2.64907235e-06
+```
+
+### `rm_orbit_cr3bp_time_to_si`
+
+- **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cr3bp_time_to_si(double t, double n, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cr3bp_time_to_si_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `t` | `double` | see Meaning | time in three-body units; finite. |
+| `n` | `double` | see Meaning | angular rate in rad/s; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The time in s. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or the result is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out;
+    int32_t code = rm_orbit_cr3bp_time_to_si(1.0, 2.6617e-6, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("t: %.9g\n", out);
+```
+
+The printed result:
+
+```text
+t: 375699.741
+```
+
+### `rm_orbit_cr3bp_time_from_si`
+
+- **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cr3bp_time_from_si(double t, double n, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cr3bp_time_from_si_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `t` | `double` | see Meaning | time in s; finite. |
+| `n` | `double` | see Meaning | angular rate in rad/s; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The time in three-body units. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or the result is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out;
+    int32_t code = rm_orbit_cr3bp_time_from_si(375700.0, 2.6617e-6, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("t: %.9g\n", out);
+```
+
+The printed result:
+
+```text
+t: 1.00000069
+```
+
+### `rm_orbit_jacobi_constant`
+
+- **In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_jacobi_constant(const double *r, const double *v, double m, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_jacobi_constant_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r` | `const double *` | see Meaning | position in distance units; three finite numbers, not at a body. |
+| `v` | `const double *` | see Meaning | velocity in the rotating frame; three finite numbers. |
+| `m` | `double` | see Meaning | mass ratio; finite, greater than zero and at most 1/2. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The Jacobi constant, a number without unit. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or a value is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double r[3] = {0.5, 0.3, 0.1};
+    const double v[3] = {0.2, -0.1, 0.05};
+    double out;
+    int32_t code = rm_orbit_jacobi_constant(r, v, 0.01215058560962404, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("c: %.9g\n", out);
+```
+
+The printed result:
+
+```text
+c: 3.61167027
+```
+
+### `rm_orbit_cr3bp_acceleration`
+
+- **In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cr3bp_acceleration(const double *r, const double *v, double m, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cr3bp_acceleration_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `r` | `const double *` | see Meaning | position in distance units; three finite numbers, not at a body. |
+| `v` | `const double *` | see Meaning | velocity in the rotating frame; three finite numbers. |
+| `m` | `double` | see Meaning | mass ratio; finite, greater than zero and at most 1/2. |
+| `out` | `rm_orbit_vector *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The acceleration `[ax, ay, az]` in the same units. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or a value is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const double r[3] = {0.5, 0.3, 0.1};
+    const double v[3] = {0.2, -0.1, 0.05};
+    rm_orbit_vector out;
+    int32_t code = rm_orbit_cr3bp_acceleration(r, v, 0.01215058560962404, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("x: %.9g\n", out.v[0]);
+    (void)printf("y: %.9g\n", out.v[1]);
+    (void)printf("z: %.9g\n", out.v[2]);
+```
+
+The printed result:
+
+```text
+x: -1.98984033
+y: -1.47752907
+z: -0.459176356
+```
+
+### `rm_orbit_lagrange_points`
+
+- **In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_lagrange_points(double m, rm_orbit_lagrange *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_lagrange_points_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `m` | `double` | see Meaning | mass ratio; finite, greater than zero and at most 1/2. |
+| `out` | `rm_orbit_lagrange *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: `m` breaks the limits above, or the search does not converge in 200 steps. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    rm_orbit_lagrange out;
+    int32_t code = rm_orbit_lagrange_points(0.01215058560962404, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("l1_x: %.9g\n", out.l1[0]);
+    (void)printf("l2_x: %.9g\n", out.l2[0]);
+    (void)printf("l3_x: %.9g\n", out.l3[0]);
+    (void)printf("l4_y: %.9g\n", out.l4[1]);
+```
+
+The printed result:
+
+```text
+l1_x: 0.836915126
+l2_x: 1.15568217
+l3_x: -1.00506265
+l4_y: 0.866025404
+```
+
+### `rm_orbit_cr3bp_to_si`
+
+- **In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cr3bp_to_si(const rm_orbit_state *state, double a, double n, rm_orbit_state *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cr3bp_to_si_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | see Meaning | position and velocity in three-body units; finite numbers. |
+| `a` | `double` | see Meaning | distance between the bodies in m; finite and greater than zero. |
+| `n` | `double` | see Meaning | angular rate in rad/s; finite and greater than zero. |
+| `out` | `rm_orbit_state *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The state in m and m/s. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or a value is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_state state = {{0.5, 0.3, 0.1}, {0.2, -0.1, 0.05}};
+    rm_orbit_state out;
+    int32_t code = rm_orbit_cr3bp_to_si(&state, 384400.0, 2.6617e-6, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("x: %.9g\n", out.r[0]);
+    (void)printf("vx: %.9g\n", out.v[0]);
+```
+
+The printed result:
+
+```text
+x: 192200
+vx: 0.204631496
+```
+
+### `rm_orbit_cr3bp_from_si`
+
+- **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cr3bp_from_si(const rm_orbit_state *state, double a, double n, rm_orbit_state *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cr3bp_from_si_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | see Meaning | position in m and velocity in m/s; finite numbers. |
+| `a` | `double` | see Meaning | distance between the bodies in m; finite and greater than zero. |
+| `n` | `double` | see Meaning | angular rate in rad/s; finite and greater than zero. |
+| `out` | `rm_orbit_state *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The state in three-body units. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or a value is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_state state = {{0.5, 0.3, 0.1}, {0.2, -0.1, 0.05}};
+    rm_orbit_state out;
+    int32_t code = rm_orbit_cr3bp_from_si(&state, 384400.0, 2.6617e-6, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("x: %.9g\n", out.r[0]);
+    (void)printf("vx: %.9g\n", out.v[0]);
+```
+
+The printed result:
+
+```text
+x: 1.30072841e-06
+vx: 0.19547333
+```
+
+### `rm_orbit_state_transition_matrix`
+
+- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_state_transition_matrix(const rm_orbit_state *state, double dt, double mu, rm_orbit_matrix6 *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_state_transition_matrix_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | see Meaning | position in `L` and velocity in `L/t`; finite, position not zero. |
+| `dt` | `double` | see Meaning | time step in `t`; finite, may be negative. |
+| `mu` | `double` | see Meaning | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_matrix6 *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** A 6 by 6 matrix of numbers, row by row. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or the propagation or an entry is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_state state = {{7000.0, 0.0, 0.0}, {0.0, 7.5, 1.0}};
+    rm_orbit_matrix6 out;
+    int32_t code = rm_orbit_state_transition_matrix(&state, 600.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("m00: %.9g\n", out.m[0]);
+    (void)printf("m33: %.9g\n", out.m[21]);
+```
+
+The printed result:
+
+```text
+m00: 1.40179807
+m33: 1.32137506
+```
+
+### `rm_orbit_propagate_covariance`
+
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_propagate_covariance(const rm_orbit_state *state, const rm_orbit_matrix6 *cov, double dt, double mu, rm_orbit_matrix6 *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_propagate_covariance_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | see Meaning | position in `L` and velocity in `L/t`; finite, position not zero. |
+| `cov` | `const rm_orbit_matrix6 *` | see Meaning | 6 by 6 covariance of the state; finite, symmetric, no negative diagonal. |
+| `dt` | `double` | see Meaning | time step in `t`; finite, may be negative. |
+| `mu` | `double` | see Meaning | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_matrix6 *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or an entry is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_state state = {{7000.0, 0.0, 0.0}, {0.0, 7.5, 1.0}};
+    rm_orbit_matrix6 cov = {{0}};
+    cov.m[0] = 1e-6;
+    cov.m[7] = 2e-6;
+    cov.m[14] = 1.5e-6;
+    cov.m[21] = 1e-12;
+    cov.m[28] = 3e-12;
+    cov.m[35] = 2e-12;
+    rm_orbit_matrix6 out;
+    int32_t code = rm_orbit_propagate_covariance(&state, &cov, 600.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("p00: %.9g\n", out.m[0]);
+    (void)printf("p33: %.9g\n", out.m[21]);
+```
+
+The printed result:
+
+```text
+p00: 2.4498624e-06
+p33: 4.17353249e-12
+```
+
+### `rm_orbit_propagate_covariance_with_noise`
+
+- **In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_propagate_covariance_with_noise(const rm_orbit_state *state, const rm_orbit_matrix6 *cov, const rm_orbit_matrix6 *noise, double dt, double mu, rm_orbit_matrix6 *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_propagate_covariance_with_noise_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | see Meaning | position in `L` and velocity in `L/t`; finite, position not zero. |
+| `cov` | `const rm_orbit_matrix6 *` | see Meaning | 6 by 6 covariance of the state; finite, symmetric, no negative diagonal. |
+| `noise` | `const rm_orbit_matrix6 *` | see Meaning | 6 by 6 process noise to add; finite, symmetric, no negative diagonal. |
+| `dt` | `double` | see Meaning | time step in `t`; finite, may be negative. |
+| `mu` | `double` | see Meaning | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `rm_orbit_matrix6 *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit. The return value is the status code. A vector, state or point set is one struct; a matrix is 36 numbers, row-major, in the field `m`.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: An input breaks the limits above, or an entry is not finite. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    const rm_orbit_state state = {{7000.0, 0.0, 0.0}, {0.0, 7.5, 1.0}};
+    rm_orbit_matrix6 cov = {{0}};
+    cov.m[0] = 1e-6;
+    cov.m[7] = 2e-6;
+    cov.m[14] = 1.5e-6;
+    cov.m[21] = 1e-12;
+    cov.m[28] = 3e-12;
+    cov.m[35] = 2e-12;
+    rm_orbit_matrix6 out;
+    int32_t code = rm_orbit_propagate_covariance_with_noise(&state, &cov, &cov, 600.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("p00: %.9g\n", out.m[0]);
+    (void)printf("p33: %.9g\n", out.m[21]);
+```
+
+The printed result:
+
+```text
+p00: 3.4498624e-06
+p33: 5.17353249e-12
+```
 
 ## Errors
 
