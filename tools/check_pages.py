@@ -145,7 +145,7 @@ def check(root: pathlib.Path) -> list[str]:
     errors.extend(f"docs/pages/functions.md: missing Rust header: {n}" for n in names - headings)
     paths = [root / p for p in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-              "java/README.md", "csharp/README.md", "fortran/README.md")]
+              "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     # Bindings of these modules are checked where they are implemented.
     lib = (root / "src/lib.rs").read_text()

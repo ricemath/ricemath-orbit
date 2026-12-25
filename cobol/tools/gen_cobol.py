@@ -17,7 +17,16 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 HEADER = ROOT / "capi/include/ricemath_orbit.h"
 FIXTURE = ROOT / "tests/fixtures/values.tsv"
+DATA = ROOT / "tests/data"
 KINDS = {"InvalidInput": 1, "NoValue": 2, "NoConvergence": 3}
+NIN = 12  # input slots of a replay case
+DATA_FILES = (
+    "conic_point", "delaunay", "equinoctial_longitude", "j2_periods", "j2_propagation",
+    "lambert_bounds", "lambert_izzo", "lambert_multi", "phasing", "time_of_flight",
+)
+ALIAS = {"a_m": "axis", "t_m": "time"}
+COLUMN = {"right_branch": "branch"}
+SKIP = ("detail", "out")
 
 
 def cname(text: str) -> str:
@@ -47,6 +56,7 @@ def pic(ctype: str) -> str:
     return {
         "double": "COMP-2", "float": "COMP-1", "int32_t": "PIC S9(9) COMP-5",
         "uint32_t": "PIC 9(9) COMP-5", "uint64_t": "PIC 9(18) COMP-5", "char": "PIC X",
+        "uint8_t": "PIC X",
     }[ctype]
 
 
@@ -60,16 +70,26 @@ def copybooks(consts: list, structs: dict) -> tuple[str, str]:
     for name, value, comment in consts:
         status.append(f"       78 {cname(name)} VALUE {value}.\n*> {comment}\n")
     out = [note]
+    size = {"double": 8, "float": 4, "int32_t": 4, "uint32_t": 4, "uint64_t": 8, "char": 1, "uint8_t": 1}
     for name, fields in structs.items():
         out.append(f"       01 {cname(name)}.\n")
+        offset = 0
         for field, count, ctype in fields:
             item = f"{cname(name)}-{cname(field)}"
-            if ctype == "char":
+            gap = -offset % size[ctype]  # the C layout pads each field to its own size
+            if gap:
+                out.append(f"          05 FILLER PIC X({gap}).\n")
+                offset += gap
+            offset += size[ctype] * count
+            if ctype in ("char", "uint8_t") and count > 1:
                 out.append(f"          05 {item} PIC X({count}).\n")
             elif count > 1:
                 out.append(f"          05 {item} {pic(ctype)} OCCURS {count} TIMES.\n")
             else:
                 out.append(f"          05 {item} {pic(ctype)}.\n")
+        tail = -offset % max(size[c] for _, _, c in fields)
+        if tail:
+            out.append(f"          05 FILLER PIC X({tail}).\n")
     return "".join(status), "".join(out)
 
 
@@ -133,12 +153,97 @@ def cases(structs: dict, funcs: dict) -> list[str]:
             prefix, variant = variant.split("/")
             direction = {"prograde": 0, "retrograde": 1}[prefix]
         comp = comps_of[fn].index(variant) + 1 if variant != "-" else 1
-        ins = [hexd(v) if v != "-" else hexd("0") for v in ins]
-        kind = KINDS[err.split(":")[0]] if err != "-" else 0
-        if kind:
-            o, scale, k = "0", "0", "0"
-        head = [fn, str(comp), str(direction), *ins]
-        lines.append(" ".join([*head, hexd(o), hexd(scale), k, str(kind)]))
+        lines.append(case_line(fn, comp, direction, ins, err, o, scale, k))
+    lines.extend(data_cases(structs, funcs, comps_of))
+    return lines
+
+
+def case_line(fn, comp, direction, ins, err, o, scale, k) -> str:
+    """Return one case line: the inputs are padded to NIN slots."""
+    ins = [hexd(v) if v != "-" else hexd("0") for v in ins]
+    ins += [hexd("0")] * (NIN - len(ins))
+    if err == "-":
+        kind = 0
+    else:
+        kind = KINDS.get(err.split(":")[0], 9)  # 9: any status other than zero
+    if kind:
+        o, scale, k = "0", "0", "0"
+    head = [fn, str(comp), str(direction), *ins]
+    return " ".join([*head, hexd(o), hexd(scale), k, str(kind)])
+
+
+def is_number(text: str) -> bool:
+    """Return True when the text is a decimal number."""
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
+
+
+def read_rows(stem: str) -> tuple[list[str] | None, list[list[str]]]:
+    """Return the header (or None) and the data rows of one reference file."""
+    rows = [r.split("\t") for r in (DATA / f"{stem}.tsv").read_text().splitlines()
+            if r and not r.startswith("#")]
+    head = rows[0] if rows[0][0] == "function" else None
+    return head, rows[1:] if head else rows
+
+
+def split_row(head: list[str] | None, col: list[str]) -> tuple[str, dict, list[str]]:
+    """Return variant, the given cells and the four tail cells (error, o, scale, k)."""
+    if head:
+        named = dict(zip(head, col))
+        ei = head.index("error")
+        given = {"*": col[2:ei]} if head[2] == "a1" else {c: named[c] for c in head[2:ei]}
+        return col[1], given, col[ei:ei + 4]
+    bare = is_number(col[1])  # no variant column: the numbers start at column 1
+    variant = "-" if bare else col[1]
+    start = 1 if bare else 2
+    ei = next(i for i in range(start, len(col)) if not is_number(col[i]))
+    return variant, {"*": col[start:ei]}, col[ei:ei + 4]
+
+
+def arg_values(stem: str, arg_names: list[str], given: dict) -> tuple[list[str], int]:
+    """Return the flat argument values and the direction code of one row."""
+    if "*" in given:
+        return list(given["*"]), 0
+    values, direction = [], 0
+    for arg in arg_names:
+        cell = given.get(COLUMN.get(arg, arg), given.get(arg, ""))
+        if arg == "right_branch" and stem == "lambert_izzo":
+            # In this file branch 0 is the side that the C call names right_branch = 1.
+            values.append("1" if cell == "0" else "0")
+        elif arg == "direction":
+            direction = {"prograde": 0, "retrograde": 1}[cell]
+        else:
+            values += cell.split(",")
+    return values, direction
+
+
+def data_cases(structs: dict, funcs: dict, comps_of: dict) -> list[str]:
+    """Return case lines made from the reference files of tests/data (read in place)."""
+    names = {}
+    for name, args in funcs.items():
+        names[name[len("rm_orbit_"):]] = [
+            a.replace("*", " ").split()[-1] for a in args if a.replace("*", " ").split()[-1] not in SKIP
+        ]
+    lines = []
+    for stem in DATA_FILES:
+        head, body = read_rows(stem)
+        for col in body:
+            fn = col[0]
+            if fn not in comps_of:
+                continue
+            variant, given, (err, o, scale, k) = split_row(head, col)
+            values, direction = arg_values(stem, names[fn], given)
+            if "/" in variant:
+                variant = variant.split("/")[1]
+            variant = ALIAS.get(variant, variant)
+            comps = comps_of[fn]
+            if err == "-" and comps != ["-"] and variant not in comps:
+                raise SystemExit(f"gen_cobol: {stem}: {fn}: unknown variant {variant}")
+            comp = comps.index(variant) + 1 if variant in comps else 1
+            lines.append(case_line(fn, comp, direction, values, err, o, scale, k))
     return lines
 
 
@@ -178,16 +283,16 @@ TEMPLATE = r"""*> Generated by cobol/tools/gen_cobol.py; the dispatch below come
        WORKING-STORAGE SECTION.
        COPY RMORBIT-STATUS.
        COPY RMORBIT-STRUCTS.
-       01 INBUF COMP-2 OCCURS 8 TIMES.
+       01 INBUF COMP-2 OCCURS 12 TIMES.
        01 OUTBUF COMP-2 OCCURS 12 TIMES.
-       01 IARG COMP-2 OCCURS 8 TIMES.
+       01 IARG COMP-2 OCCURS 12 TIMES.
        01 DIRV PIC S9(9) COMP-5.
-       01 IVAL PIC S9(9) COMP-5 OCCURS 8 TIMES.
+       01 IVAL PIC S9(9) COMP-5 OCCURS 12 TIMES.
        01 ST PIC S9(9) COMP-5.
        01 NAME-TXT PIC X(40).
        01 COMP-TXT PIC X(8).
        01 DIR-TXT PIC X(8).
-       01 HEXTXT PIC X(16) OCCURS 10 TIMES.
+       01 HEXTXT PIC X(16) OCCURS 14 TIMES.
        01 K-TXT PIC X(8).
        01 KIND-TXT PIC X(8).
        01 ONE-HEX PIC X(16).
@@ -207,6 +312,7 @@ TEMPLATE = r"""*> Generated by cobol/tools/gen_cobol.py; the dispatch below come
        01 LO PIC 9(4).
        01 POS PIC 9(4).
        01 J PIC 9(4).
+       01 BJ PIC 9(4).
        01 N PIC 9(4).
        01 TOTAL PIC 9(6) VALUE 0.
        01 FAILED PIC 9(6) VALUE 0.
@@ -255,22 +361,23 @@ TEMPLATE = r"""*> Generated by cobol/tools/gen_cobol.py; the dispatch below come
            UNSTRING CASE-REC DELIMITED BY SPACE INTO NAME-TXT COMP-TXT
               DIR-TXT HEXTXT(1) HEXTXT(2) HEXTXT(3) HEXTXT(4) HEXTXT(5)
               HEXTXT(6) HEXTXT(7) HEXTXT(8) HEXTXT(9) HEXTXT(10)
+              HEXTXT(11) HEXTXT(12) HEXTXT(13) HEXTXT(14)
               K-TXT KIND-TXT
            END-UNSTRING
            COMPUTE COMP-NO = FUNCTION NUMVAL(COMP-TXT)
            COMPUTE DIRV = FUNCTION NUMVAL(DIR-TXT)
            COMPUTE K-V = FUNCTION NUMVAL(K-TXT)
            COMPUTE EXPECT-KIND = FUNCTION NUMVAL(KIND-TXT)
-           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 8
+           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 12
               MOVE HEXTXT(J) TO ONE-HEX
               PERFORM DECODE-HEX
               MOVE ONE-VALUE TO INBUF(J)
               MOVE ONE-VALUE TO IARG(J)
            END-PERFORM
-           MOVE HEXTXT(9) TO ONE-HEX
+           MOVE HEXTXT(13) TO ONE-HEX
            PERFORM DECODE-HEX
            MOVE ONE-VALUE TO EXPECT
-           MOVE HEXTXT(10) TO ONE-HEX
+           MOVE HEXTXT(14) TO ONE-HEX
            PERFORM DECODE-HEX
            MOVE ONE-VALUE TO SCALE-V
            MOVE LOW-VALUES TO RM-ORBIT-ERROR-DETAIL
@@ -279,7 +386,8 @@ TEMPLATE = r"""*> Generated by cobol/tools/gen_cobol.py; the dispatch below come
            ADD 1 TO TOTAL
            IF EXPECT-KIND > 0
               COMPUTE CODE-KIND = FUNCTION MOD(ST, 256)
-              IF CODE-KIND NOT = EXPECT-KIND
+              IF CODE-KIND = 0 OR (EXPECT-KIND < 9
+                 AND CODE-KIND NOT = EXPECT-KIND)
                  PERFORM REPORT-FAIL
               END-IF
            ELSE
@@ -291,22 +399,22 @@ TEMPLATE = r"""*> Generated by cobol/tools/gen_cobol.py; the dispatch below come
            END-IF.
        REPORT-FAIL.
            ADD 1 TO FAILED
-           IF FAILED < 11
+           IF FAILED < 100000
               DISPLAY "FAIL " FUNCTION TRIM(NAME-TXT) " component "
                  COMP-NO " status " ST " got " OUTBUF(COMP-NO)
                  " want " EXPECT
            END-IF.
        LOAD-INTS.
-           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 8
+           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 12
               COMPUTE IVAL(J) = IARG(J)
            END-PERFORM.
        DECODE-HEX.
-           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 8
-              COMPUTE POS = 2 * J - 1
+           PERFORM VARYING BJ FROM 1 BY 1 UNTIL BJ > 8
+              COMPUTE POS = 2 * BJ - 1
               PERFORM HEX-DIGIT-HI
               PERFORM HEX-DIGIT-LO
               COMPUTE N = HI * 16 + LO + 1
-              MOVE FUNCTION CHAR(N) TO ONE-BYTES(J:1)
+              MOVE FUNCTION CHAR(N) TO ONE-BYTES(BJ:1)
            END-PERFORM.
        HEX-DIGIT-HI.
            COMPUTE HI = FUNCTION ORD(ONE-HEX(POS:1)) - 1

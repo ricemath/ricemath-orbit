@@ -15,16 +15,16 @@
        WORKING-STORAGE SECTION.
        COPY RMORBIT-STATUS.
        COPY RMORBIT-STRUCTS.
-       01 INBUF COMP-2 OCCURS 8 TIMES.
+       01 INBUF COMP-2 OCCURS 12 TIMES.
        01 OUTBUF COMP-2 OCCURS 12 TIMES.
-       01 IARG COMP-2 OCCURS 8 TIMES.
+       01 IARG COMP-2 OCCURS 12 TIMES.
        01 DIRV PIC S9(9) COMP-5.
-       01 IVAL PIC S9(9) COMP-5 OCCURS 8 TIMES.
+       01 IVAL PIC S9(9) COMP-5 OCCURS 12 TIMES.
        01 ST PIC S9(9) COMP-5.
        01 NAME-TXT PIC X(40).
        01 COMP-TXT PIC X(8).
        01 DIR-TXT PIC X(8).
-       01 HEXTXT PIC X(16) OCCURS 10 TIMES.
+       01 HEXTXT PIC X(16) OCCURS 14 TIMES.
        01 K-TXT PIC X(8).
        01 KIND-TXT PIC X(8).
        01 ONE-HEX PIC X(16).
@@ -44,6 +44,7 @@
        01 LO PIC 9(4).
        01 POS PIC 9(4).
        01 J PIC 9(4).
+       01 BJ PIC 9(4).
        01 N PIC 9(4).
        01 TOTAL PIC 9(6) VALUE 0.
        01 FAILED PIC 9(6) VALUE 0.
@@ -92,22 +93,23 @@
            UNSTRING CASE-REC DELIMITED BY SPACE INTO NAME-TXT COMP-TXT
               DIR-TXT HEXTXT(1) HEXTXT(2) HEXTXT(3) HEXTXT(4) HEXTXT(5)
               HEXTXT(6) HEXTXT(7) HEXTXT(8) HEXTXT(9) HEXTXT(10)
+              HEXTXT(11) HEXTXT(12) HEXTXT(13) HEXTXT(14)
               K-TXT KIND-TXT
            END-UNSTRING
            COMPUTE COMP-NO = FUNCTION NUMVAL(COMP-TXT)
            COMPUTE DIRV = FUNCTION NUMVAL(DIR-TXT)
            COMPUTE K-V = FUNCTION NUMVAL(K-TXT)
            COMPUTE EXPECT-KIND = FUNCTION NUMVAL(KIND-TXT)
-           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 8
+           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 12
               MOVE HEXTXT(J) TO ONE-HEX
               PERFORM DECODE-HEX
               MOVE ONE-VALUE TO INBUF(J)
               MOVE ONE-VALUE TO IARG(J)
            END-PERFORM
-           MOVE HEXTXT(9) TO ONE-HEX
+           MOVE HEXTXT(13) TO ONE-HEX
            PERFORM DECODE-HEX
            MOVE ONE-VALUE TO EXPECT
-           MOVE HEXTXT(10) TO ONE-HEX
+           MOVE HEXTXT(14) TO ONE-HEX
            PERFORM DECODE-HEX
            MOVE ONE-VALUE TO SCALE-V
            MOVE LOW-VALUES TO RM-ORBIT-ERROR-DETAIL
@@ -116,7 +118,8 @@
            ADD 1 TO TOTAL
            IF EXPECT-KIND > 0
               COMPUTE CODE-KIND = FUNCTION MOD(ST, 256)
-              IF CODE-KIND NOT = EXPECT-KIND
+              IF CODE-KIND = 0 OR (EXPECT-KIND < 9
+                 AND CODE-KIND NOT = EXPECT-KIND)
                  PERFORM REPORT-FAIL
               END-IF
            ELSE
@@ -128,22 +131,22 @@
            END-IF.
        REPORT-FAIL.
            ADD 1 TO FAILED
-           IF FAILED < 11
+           IF FAILED < 100000
               DISPLAY "FAIL " FUNCTION TRIM(NAME-TXT) " component "
                  COMP-NO " status " ST " got " OUTBUF(COMP-NO)
                  " want " EXPECT
            END-IF.
        LOAD-INTS.
-           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 8
+           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 12
               COMPUTE IVAL(J) = IARG(J)
            END-PERFORM.
        DECODE-HEX.
-           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 8
-              COMPUTE POS = 2 * J - 1
+           PERFORM VARYING BJ FROM 1 BY 1 UNTIL BJ > 8
+              COMPUTE POS = 2 * BJ - 1
               PERFORM HEX-DIGIT-HI
               PERFORM HEX-DIGIT-LO
               COMPUTE N = HI * 16 + LO + 1
-              MOVE FUNCTION CHAR(N) TO ONE-BYTES(J:1)
+              MOVE FUNCTION CHAR(N) TO ONE-BYTES(BJ:1)
            END-PERFORM.
        HEX-DIGIT-HI.
            COMPUTE HI = FUNCTION ORD(ONE-HEX(POS:1)) - 1
@@ -244,6 +247,78 @@
                    RETURNING ST
            WHEN "lambert"
               CALL STATIC "rm_orbit_lambert" USING BY REFERENCE INBUF(1) BY REFERENCE INBUF(4) BY VALUE INBUF(7) BY VALUE INBUF(8) BY VALUE DIRV BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "nodal_period"
+              CALL STATIC "rm_orbit_nodal_period" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY VALUE INBUF(4) BY VALUE INBUF(5) BY VALUE INBUF(6) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "apsidal_period"
+              CALL STATIC "rm_orbit_apsidal_period" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY VALUE INBUF(4) BY VALUE INBUF(5) BY VALUE INBUF(6) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "sun_synchronous_semi_major_axis"
+              CALL STATIC "rm_orbit_sun_synchronous_semi_major_axis" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY VALUE INBUF(4) BY VALUE INBUF(5) BY VALUE INBUF(6) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "time_of_flight"
+              CALL STATIC "rm_orbit_time_of_flight" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY VALUE INBUF(4) BY VALUE INBUF(5) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "true_at_time"
+              CALL STATIC "rm_orbit_true_at_time" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY VALUE INBUF(4) BY VALUE INBUF(5) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "departure_delta_v"
+              CALL STATIC "rm_orbit_departure_delta_v" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "rendezvous_phase_angle"
+              CALL STATIC "rm_orbit_rendezvous_phase_angle" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "phasing"
+              PERFORM LOAD-INTS
+              CALL STATIC "rm_orbit_phasing" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE IVAL(3) BY VALUE INBUF(4) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "flight_path_angle"
+              CALL STATIC "rm_orbit_flight_path_angle" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "radius_at_true"
+              CALL STATIC "rm_orbit_radius_at_true" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "speed_at_true"
+              CALL STATIC "rm_orbit_speed_at_true" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY VALUE INBUF(4) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "true_at_radius"
+              CALL STATIC "rm_orbit_true_at_radius" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "mean_longitude_from_true"
+              CALL STATIC "rm_orbit_mean_longitude_from_true" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "eccentric_longitude_from_mean"
+              CALL STATIC "rm_orbit_eccentric_longitude_from_mean" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "true_longitude_from_mean"
+              CALL STATIC "rm_orbit_true_longitude_from_mean" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "propagate_j2_secular"
+              CALL STATIC "rm_orbit_propagate_j2_secular" USING BY REFERENCE INBUF(1) BY VALUE INBUF(7) BY VALUE INBUF(8) BY VALUE INBUF(9) BY VALUE INBUF(10) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "classical_to_delaunay"
+              CALL STATIC "rm_orbit_classical_to_delaunay" USING BY REFERENCE INBUF(1) BY VALUE INBUF(7) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "delaunay_to_classical"
+              CALL STATIC "rm_orbit_delaunay_to_classical" USING BY REFERENCE INBUF(1) BY VALUE INBUF(7) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "lambert_multi"
+              PERFORM LOAD-INTS
+              CALL STATIC "rm_orbit_lambert_multi" USING BY REFERENCE INBUF(1) BY REFERENCE INBUF(4) BY VALUE INBUF(7) BY VALUE INBUF(8) BY VALUE DIRV BY VALUE IVAL(9) BY VALUE IVAL(10) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "lambert_izzo"
+              CALL STATIC "rm_orbit_lambert_izzo" USING BY REFERENCE INBUF(1) BY REFERENCE INBUF(4) BY VALUE INBUF(7) BY VALUE INBUF(8) BY VALUE DIRV BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "lambert_izzo_multi"
+              PERFORM LOAD-INTS
+              CALL STATIC "rm_orbit_lambert_izzo_multi" USING BY REFERENCE INBUF(1) BY REFERENCE INBUF(4) BY VALUE INBUF(7) BY VALUE INBUF(8) BY VALUE DIRV BY VALUE IVAL(9) BY VALUE IVAL(10) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "lambert_min_energy"
+              CALL STATIC "rm_orbit_lambert_min_energy" USING BY REFERENCE INBUF(1) BY REFERENCE INBUF(4) BY VALUE INBUF(7) BY VALUE DIRV BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "lambert_parabolic_time"
+              CALL STATIC "rm_orbit_lambert_parabolic_time" USING BY REFERENCE INBUF(1) BY REFERENCE INBUF(4) BY VALUE INBUF(7) BY VALUE DIRV BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
                    RETURNING ST
            WHEN OTHER
               DISPLAY "unknown function " NAME-TXT
