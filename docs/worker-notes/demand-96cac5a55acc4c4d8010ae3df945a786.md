@@ -11,3 +11,4 @@ code+tests+docs done; running gate
 - 2026-12-25T05:10:25Z launcher: no commit for 60 s; 669 s elapsed. Files changed so far: CHANGELOG.md, docs/uncertainty-scope.md, docs/worker-notes/demand-96cac5a55acc4c4d8010ae3df945a786.md, src/equinoctial_u.rs, src/maneuver_u.rs, src/uncertain.rs, tests/uncertain_maneuver_stumpff.rs.
 - 2026-12-25T05:11:25Z launcher: no commit for 60 s; 729 s elapsed. Files changed so far: CHANGELOG.md, docs/uncertainty-scope.md, docs/worker-notes/demand-96cac5a55acc4c4d8010ae3df945a786.md, src/equinoctial_u.rs, src/maneuver_u.rs, src/uncertain.rs, tests/uncertain_maneuver_stumpff.rs.
 - 2026-12-25T05:12:26Z launcher: no commit for 60 s; 790 s elapsed. Files changed so far: CHANGELOG.md, docs/uncertainty-scope.md, docs/worker-notes/demand-96cac5a55acc4c4d8010ae3df945a786.md, src/equinoctial_u.rs, src/maneuver_u.rs, src/uncertain.rs, tests/uncertain_maneuver_stumpff.rs.
+gate green; final
