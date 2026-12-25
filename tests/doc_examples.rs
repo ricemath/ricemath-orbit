@@ -1762,3 +1762,169 @@ fn readme_uncertainty_blocks() -> Result<(), String> {
     assert_eq!(plain.to_bits(), measured.to_bits());
     Ok(())
 }
+
+#[test]
+fn readme_example_cw_state_transition() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::relative::cw_state_transition;
+    let m = cw_state_transition(0.00113_f64, 1700.0)?;
+    println!("{:?}", m[0]);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cw_state_transition`\n")?,
+        "readme_example_cw_state_transition"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cw_propagate() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::relative::cw_propagate;
+    let (r, v) = cw_propagate(
+        [100.0_f64, -250.0, 40.0],
+        [0.2, -0.1, 0.05],
+        0.00113,
+        1700.0,
+    )?;
+    println!("{r:?} {v:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cw_propagate`\n")?,
+        "readme_example_cw_propagate"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cw_two_impulse() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::relative::cw_two_impulse;
+    let (dv1, dv2) = cw_two_impulse(
+        [100.0_f64, -250.0, 40.0],
+        [0.2, -0.1, 0.05],
+        0.00113,
+        1700.0,
+    )?;
+    println!("{dv1:?} {dv2:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cw_two_impulse`\n")?,
+        "readme_example_cw_two_impulse"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_hill_drift_per_orbit() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::relative::hill_drift_per_orbit;
+    let drift = hill_drift_per_orbit(10.0_f64)?;
+    println!("{drift:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `hill_drift_per_orbit`\n")?,
+        "readme_example_hill_drift_per_orbit"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_hill_drift_rate() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::relative::hill_drift_rate;
+    let rate = hill_drift_rate(0.00113_f64, 10.0)?;
+    println!("{rate:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `hill_drift_rate`\n")?,
+        "readme_example_hill_drift_rate"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_edelbaum_delta_v() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::low_thrust::edelbaum_delta_v;
+    let dv = edelbaum_delta_v(7.726_f64, 3.0747, 0.497_418_836_818_383_9)?;
+    println!("{dv:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `edelbaum_delta_v`\n")?,
+        "readme_example_edelbaum_delta_v"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_edelbaum_start_yaw() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::low_thrust::edelbaum_start_yaw;
+    let yaw = edelbaum_start_yaw(7.726_f64, 3.0747, 0.497_418_836_818_383_9)?;
+    println!("{yaw:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `edelbaum_start_yaw`\n")?,
+        "readme_example_edelbaum_start_yaw"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_constant_acceleration_time() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::low_thrust::constant_acceleration_time;
+    let t = constant_acceleration_time(5.95_f64, 0.000_1)?;
+    println!("{t:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `constant_acceleration_time`\n")?,
+        "readme_example_constant_acceleration_time"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_oberth_excess_speed() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::low_thrust::oberth_excess_speed;
+    let mu = 398_600.441_8_f64;
+    let v = oberth_excess_speed(0.0_f64, 1.0, 7000.0, mu)?;
+    println!("{v:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `oberth_excess_speed`\n")?,
+        "readme_example_oberth_excess_speed"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_ground_track_shift() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::low_thrust::ground_track_shift;
+    let shift = ground_track_shift(5400.0_f64, 7.292_115_9e-5)?;
+    println!("{shift:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `ground_track_shift`\n")?,
+        "readme_example_ground_track_shift"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_repeat_ground_track_semi_major_axis() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::low_thrust::repeat_ground_track_semi_major_axis;
+    let mu = 398_600.441_8_f64;
+    let a = repeat_ground_track_semi_major_axis(15, 1, 7.292_115_9e-5_f64, mu)?;
+    println!("{a:?}");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `repeat_ground_track_semi_major_axis`\n")?,
+        "readme_example_repeat_ground_track_semi_major_axis"
+    );
+    Ok(())
+}

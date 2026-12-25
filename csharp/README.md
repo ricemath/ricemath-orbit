@@ -984,7 +984,7 @@ An initialized `Sgp4` model and a finite time in minutes from the TLE epoch.
 
 **Result:** A string.
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cw_state_transition`, `cw_propagate`, `cw_two_impulse`, `hill_drift_per_orbit`, `hill_drift_rate`, `edelbaum_delta_v`, `edelbaum_start_yaw`, `constant_acceleration_time`, `oberth_excess_speed`, `ground_track_shift`, `repeat_ground_track_semi_major_axis`
 
 ## Inputs with an uncertainty
 
