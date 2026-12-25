@@ -40,10 +40,10 @@ State-to-TLE fitting is also open. C, wasm, Python, Go, MATLAB, Excel, Ada,
 Perl and Java SGP4 bindings are not supplied by this Rust row.
 Excel has `ORBIT.PARSE_TLE` and `ORBIT.TLE_CHECKSUM`. It does not offer `sgp4_init`: the model is an opaque struct that a cell cannot hold (see `docs/excel-xll.md`).
 
-To regenerate the table offline:
+To regenerate the table offline: a person fetches the AIAA paper from the address in `PROVENANCE.md`, compares its sha256 with the value there, and keeps the copy outside the repository. The paper is not kept in the repository.
 
 ```sh
-pdftotext -layout docs/sources/aiaa-2006-6753-rev3.pdf /tmp/orbit-aiaa.txt
+pdftotext -layout <downloaded AIAA paper> /tmp/orbit-aiaa.txt
 pdftotext -layout docs/sources/spacetrack-report-3.pdf /tmp/orbit-report3.txt
 python3 tools/oracle/gen_sgp4.py --aiaa-text /tmp/orbit-aiaa.txt --str3-text /tmp/orbit-report3.txt
 ```
