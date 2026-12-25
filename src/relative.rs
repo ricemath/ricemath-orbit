@@ -224,7 +224,9 @@ pub fn cw_two_impulse<T: Float>(
         ));
     }
     if s == T::ZERO {
-        return Err(no_value("the position block is singular at this flight time"));
+        return Err(no_value(
+            "the position block is singular at this flight time",
+        ));
     }
     // In-plane block B = [[s/n, 2 omc/n], [-2 omc/n, (4 s - 3 nt)/n]]; det B = det / n^2.
     let b11 = s / n;

@@ -19,11 +19,14 @@ fn vec3(a: &[f64], at: usize) -> [f64; 3] {
 }
 
 fn run(function: &str, variant: &str, a: &[f64]) -> Result<f64, Error> {
-    let index = |i: usize| variant.as_bytes().get(i).map_or(0, |b| usize::from(b - b'0'));
+    let index = |i: usize| {
+        variant
+            .as_bytes()
+            .get(i)
+            .map_or(0, |b| usize::from(b - b'0'))
+    };
     match function {
-        "cw_state_transition" => {
-            cw_state_transition(a[0], a[1]).map(|m| m[index(0)][index(1)])
-        }
+        "cw_state_transition" => cw_state_transition(a[0], a[1]).map(|m| m[index(0)][index(1)]),
         "cw_propagate" => cw_propagate(vec3(a, 2), vec3(a, 5), a[0], a[1]).map(|(r, v)| {
             let all = [r[0], r[1], r[2], v[0], v[1], v[2]];
             all[index(0)]
@@ -78,7 +81,10 @@ fn oracle_replay() {
             }
             "!" => {
                 entry.1 += 1;
-                assert!(matches!(result, Err(Error::NoValue { .. })), "{line}: {result:?}");
+                assert!(
+                    matches!(result, Err(Error::NoValue { .. })),
+                    "{line}: {result:?}"
+                );
             }
             name => {
                 entry.1 += 1;
@@ -91,17 +97,26 @@ fn oracle_replay() {
     }
     assert_eq!(counts.len(), 11, "every function has rows");
     for (name, (rows, errors)) in &counts {
-        assert!(*rows > *errors && *errors > 0, "{name}: {rows} rows, {errors} errors");
+        assert!(
+            *rows > *errors && *errors > 0,
+            "{name}: {rows} rows, {errors} errors"
+        );
     }
     println!("worst error: {worst} eps*scale");
-    assert!(worst < 2048.0);
+    assert!(worst < 64.0);
 }
 
 #[test]
 fn check_value_of_the_task_text_propagation() {
     let (r, _) = cw_propagate([100.0, -250.0, 40.0], [0.2, -0.1, 0.05], 0.00113, 1700.0).unwrap();
-    for (got, want) in r.iter().zip([431.46014095872, -1136.9446519209, 27.838508181995]) {
-        assert!((got - want).abs() < 1e-9 * want.abs().max(1.0), "{got} vs {want}");
+    for (got, want) in r
+        .iter()
+        .zip([431.46014095872, -1136.9446519209, 27.838508181995])
+    {
+        assert!(
+            (got - want).abs() < 1e-9 * want.abs().max(1.0),
+            "{got} vs {want}"
+        );
     }
 }
 
@@ -126,7 +141,9 @@ fn det(m: &[[f64; 6]; 6]) -> f64 {
     let mut a = *m;
     let mut d = 1.0;
     for c in 0..6 {
-        let p = (c..6).max_by(|&i, &j| a[i][c].abs().total_cmp(&a[j][c].abs())).unwrap();
+        let p = (c..6)
+            .max_by(|&i, &j| a[i][c].abs().total_cmp(&a[j][c].abs()))
+            .unwrap();
         if a[p][c] == 0.0 {
             return 0.0;
         }
@@ -180,8 +197,15 @@ fn two_impulse_reaches_the_origin_at_rest() {
 fn singular_times_are_errors_not_large_numbers() {
     let r0 = [1.0, 2.0, 3.0];
     let v0 = [0.0; 3];
-    for x in [core::f64::consts::PI, core::f64::consts::TAU, 2.0 * core::f64::consts::TAU] {
-        assert!(matches!(cw_two_impulse(r0, v0, 1.0, x), Err(Error::NoValue { .. })));
+    for x in [
+        core::f64::consts::PI,
+        core::f64::consts::TAU,
+        2.0 * core::f64::consts::TAU,
+    ] {
+        assert!(matches!(
+            cw_two_impulse(r0, v0, 1.0, x),
+            Err(Error::NoValue { .. })
+        ));
     }
     // A time near the singular one is an error as well; far from it is a value.
     assert!(cw_two_impulse(r0, v0, 1.0, core::f64::consts::TAU + 1e-12).is_err());
@@ -229,7 +253,11 @@ fn ground_track_values() {
     let shift = ground_track_shift(2.0 * core::f64::consts::PI / omega, omega).unwrap();
     assert!((shift + core::f64::consts::TAU).abs() < 1e-12);
     // The f32 type works as well.
-    assert!(edelbaum_delta_v(7.726_f32, 3.0747, 0.5).unwrap().is_finite());
+    assert!(
+        edelbaum_delta_v(7.726_f32, 3.0747, 0.5)
+            .unwrap()
+            .is_finite()
+    );
     assert!(cw_state_transition(0.001_f32, 100.0).is_ok());
     let _ = <f64 as Float>::PI;
 }
