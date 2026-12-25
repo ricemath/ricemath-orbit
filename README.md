@@ -3702,13 +3702,13 @@ The value is the same as the plain result, bit for bit. The guide [Use numbers w
 ## Accuracy
 
 The authors compared the library with independent reference values.
-[The validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json) covers 28 root functions for both `f64` and `f32`.
+[The validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json) covers each function that has reference rows, for `f64` and, where the library has both, for `f32`.
 A row is one scalar output, such as a field of a struct, or one error case.
-There are 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
+The 28 root functions have 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
 
 - The main check compares each result with a value that the mpmath library calculated with 60 digits.
   The error is measured in units of the machine epsilon of the float type times the size of the result.
-  The largest error is 49.92 of these units for `f64` and 4.562 for `f32`.
+  For the 28 root functions the largest error is 49.92 of these units for `f64` and 4.562 for `f32`.
   Each row has its own bound. This is not a promise for every input.
 - A second check compares some values with numerical integration at 35 digits.
 - A third check compares 2,055 `f64` rows and 1,763 `f32` rows with numpy and scipy in `f64`. It covers some functions only.

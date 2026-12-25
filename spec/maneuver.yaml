@@ -17,10 +17,10 @@ citations:
   - source: "The relations of the two-body problem (conic orbits, Kepler's equation, the universal variable) as the astrodynamics textbooks give them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; named by the plan row ASTRO-2 as a source; not on this machine)"
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; not on this machine)"
     locator: "missing"
     read: none
-  - source: "poliastro (Python package, MIT, archived; named by the plan row ASTRO-2): not installed where the seed was made; no code read or copied"
+  - source: "poliastro (Python package, MIT, archived): not installed where the seed was made; no code read or copied"
     locator: "missing"
     read: none
   - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
