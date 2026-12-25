@@ -1,5 +1,7 @@
 package orbit
 
+import "math"
+
 // Low-thrust transfers, the Oberth effect and repeat ground tracks, ported from
 // src/low_thrust.rs.
 
@@ -12,7 +14,7 @@ func EdelbaumDeltaV[T Float](v0, vf, di T) (T, error) {
 	if err := checkEdelbaum(v0, vf, di); err != nil {
 		return 0, err
 	}
-	quarter := T(pi) * di / 4
+	quarter := T(math.Pi) * di / 4
 	return value(hypot(v0-vf, 2*sqrt(v0*vf)*sin(quarter)))
 }
 
@@ -21,7 +23,7 @@ func EdelbaumStartYaw[T Float](v0, vf, di T) (T, error) {
 	if err := checkEdelbaum(v0, vf, di); err != nil {
 		return 0, err
 	}
-	angle := T(pi) * di * .5
+	angle := T(math.Pi) * di * .5
 	return value(atan2(sin(angle), v0/vf-cos(angle)))
 }
 

@@ -1,5 +1,7 @@
 package orbit
 
+import "math"
+
 // Relative motion near a circular target (Clohessy-Wiltshire), ported from
 // src/relative.rs. Frame: x radial outward, y along the track, z normal to the
 // orbit. State order x, y, z, vx, vy, vz.
@@ -106,7 +108,7 @@ func HillDriftPerOrbit[T Float](da T) (T, error) {
 	if err := checkFinite("da", da); err != nil {
 		return 0, err
 	}
-	return value(-(3 * T(pi) * da))
+	return value(-(3 * T(math.Pi) * da))
 }
 
 // HillDriftRate returns -(3/2) n da, the along-track drift rate, in the unit of da per s for n in rad/s. InvalidInputError names n or da; NoValueError reports a result that is not finite.
