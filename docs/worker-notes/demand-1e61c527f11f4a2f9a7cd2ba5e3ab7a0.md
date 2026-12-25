@@ -1,2 +1,3 @@
 start: run failing test replay_the_propagation_reference (capi tests/propagate), fix cause.
 added table entries in capi/tests/propagate.rs; run gate
+- 2026-12-25T06:24:31Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: capi/tests/propagate.rs, docs/worker-notes/demand-1e61c527f11f4a2f9a7cd2ba5e3ab7a0.md.
