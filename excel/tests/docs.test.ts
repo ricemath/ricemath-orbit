@@ -74,7 +74,9 @@ await test("document lists every metadata id with its parameters and Rust functi
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
   );
   assert.ok(metadata && typeof metadata === "object" && "functions" in metadata);
-  const functions = metadata.functions as { id: string; parameters: { name: string }[] }[];
+  const all = metadata.functions as { id: string; parameters: { name: string }[] }[];
+  const functions = all.filter(({ id }) => !id.endsWith("_U"));
+  assert.equal(all.length, 101);
   assert.equal(functions.length, 61);
   for (const { id, parameters } of functions) {
     const rows = document
