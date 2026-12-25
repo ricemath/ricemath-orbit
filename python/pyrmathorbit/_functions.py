@@ -59,7 +59,7 @@ COUNTS = {"revs", "days"}
 
 
 def state_transition(suffix: str) -> Callable:
-    """The 6 by 6 matrix of cw_state_transition as 36 numbers, row by row."""
+    """Bind cw_state_transition, which returns 36 numbers, row by row."""
     name = "cw_state_transition" + suffix
     native = PROTOTYPES["rm_orbit_" + name][0]
     kind = c.c_float if suffix else c.c_double
@@ -75,9 +75,7 @@ def state_transition(suffix: str) -> Callable:
     return invoke
 
 
-MATRICES = {
-    "cw_state_transition" + suffix: state_transition(suffix) for suffix in ("", "_f32")
-}
+MATRICES = {"cw_state_transition" + suffix: state_transition(suffix) for suffix in ("", "_f32")}
 
 
 def factory(name: str, params: list[str], output_type: type) -> Callable:
