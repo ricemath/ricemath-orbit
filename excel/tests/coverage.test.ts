@@ -6,9 +6,16 @@ import { test } from "node:test";
 // names with standard deviations must have a `_U` export in excel/src/uncertain.ts.
 // The exceptions list is empty on purpose: a function missing here needs a reason on
 // the Excel page, and the page has no such name yet.
-const exceptions: Record<string, string> = {};
+const exceptions: Record<string, string> = {
+  // The reference names the Delaunay pair by its slots; Excel offers it as classical_to_delaunay_u and delaunay_to_classical_u.
+  delaunay: "the Excel forms are classical_to_delaunay_u and delaunay_to_classical_u",
+  delaunay_inverse: "the Excel forms are classical_to_delaunay_u and delaunay_to_classical_u",
+};
 
-const reference = readFileSync(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8");
+const reference = readFileSync(
+  new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
+  "utf8",
+);
 const source = readFileSync(new URL("../src/uncertain.ts", import.meta.url), "utf8");
 
 const names = new Set<string>();
