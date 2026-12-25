@@ -75,12 +75,25 @@ const table = [
   ["norm", "norm", "a:Vector", ""],
   ["lambertIzzo", "lambert_izzo", "r1:Vector r2:Vector tof mu direction", "Lambert"],
   ["lambertIzzoMulti", "lambert_izzo_multi", "r1:Vector r2:Vector tof mu direction revs right_branch", "Lambert"],
+  ["cr3bpMassRatio", "cr3bp_mass_ratio", "m1 m2", ""],
+  ["cr3bpAcceleration", "cr3bp_acceleration", "r:Vector v:Vector m", "Vector"],
+  ["jacobiConstant", "jacobi_constant", "r:Vector v:Vector m", ""],
+  ["lagrangePoints", "lagrange_points", "m", "LagrangePoints"],
+  ["cr3bpAngularRate", "cr3bp_angular_rate", "mu_total a", ""],
+  ["cr3bpToSi", "cr3bp_to_si", "state:State a n", "State"],
+  ["cr3bpFromSi", "cr3bp_from_si", "state:State a n", "State"],
+  ["cr3bpTimeToSi", "cr3bp_time_to_si", "t n", ""],
+  ["cr3bpTimeFromSi", "cr3bp_time_from_si", "t n", ""],
+  ["stateTransitionMatrix", "state_transition_matrix", "state:State dt mu", "Matrix"],
+  ["propagateCovariance", "propagate_covariance", "state:State cov:Matrix dt mu", "Matrix"],
+  ["propagateCovarianceWithNoise", "propagate_covariance_with_noise", "state:State cov:Matrix noise:Matrix dt mu", "Matrix"],
 ];
 /** @type {Record<string, string>} */
 const shapes = { State: "r:Vector v:Vector", Classical: "p e i raan argp nu",
   Equinoctial: "p f g h k l", Delaunay: "big_l big_g big_h l g h",
   Lambert: "v1:Vector v2:Vector", Hohmann: "dv1 dv2 tof", BiElliptic: "dv1 dv2 dv3 tof",
-  J2Rates: "raan_dot argp_dot mean_anomaly_dot", MinEnergy: "semi_major_axis tof" };
+  J2Rates: "raan_dot argp_dot mean_anomaly_dot", MinEnergy: "semi_major_axis tof",
+  LagrangePoints: "l1:Vector l2:Vector l3:Vector l4:Vector l5:Vector" };
 const bad = (/** @type {string} */ reason) => new OrbitError(STATUS.BAD_CALL, "bad_call", "", reason);
 
 /** Flatten a named input; the core validates numerical domains. @returns {number[]} */
@@ -88,6 +101,10 @@ function flatten(/** @type {unknown} */ value, /** @type {string} */ shape = "")
   if (!shape && typeof value === "number") return [value];
   if (shape === "Vector" && Array.isArray(value) && value.length === 3) {
     return value.flatMap(v => flatten(v));
+  }
+  if (shape === "Matrix" && Array.isArray(value) && value.length === 6 &&
+      value.every(row => Array.isArray(row) && row.length === 6)) {
+    return value.flatMap(row => row.flatMap(v => flatten(v)));
   }
   if (shapes[shape] && value !== null && typeof value === "object") {
     const record = /** @type {Record<string, unknown>} */ (value);
@@ -186,6 +203,9 @@ function measuredLeaf(row, reason, names) {
 function result(/** @type {number[]} */ values, /** @type {string} */ shape) {
   if (!shape) return values.shift();
   if (shape === "Vector") return Object.freeze(values.splice(0, 3));
+  if (shape === "Matrix") {
+    return Object.freeze(Array.from({ length: 6 }, () => Object.freeze(values.splice(0, 6))));
+  }
   return Object.freeze(Object.fromEntries(shapes[shape].split(" ").map(field => {
     const [key, kind = ""] = field.split(":");
     return [key, result(values, kind)];
