@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 282] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 290] = [
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_add as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_add_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_apsidal_period as *mut ()),
@@ -29,6 +29,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 282] = [
     AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_classical_to_delaunay_u as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_classical_to_equinoctial as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_classical_to_equinoctial_f32 as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_classical_to_equinoctial_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::propagate_c::exports::rm_orbit_classical_to_equinoctial_propagate as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::propagate_c::exports::rm_orbit_classical_to_equinoctial_propagate_f32 as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_classical_to_equinoctial_u as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_classical_to_state as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_classical_to_state_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_classical_to_state_f32_u as *mut ()),
@@ -77,6 +81,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 282] = [
     AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_eccentric_longitude_from_mean_u as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_equinoctial_to_classical as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_equinoctial_to_classical_f32 as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_equinoctial_to_classical_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::propagate_c::exports::rm_orbit_equinoctial_to_classical_propagate as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::propagate_c::exports::rm_orbit_equinoctial_to_classical_propagate_f32 as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_equinoctial_to_classical_u as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_equinoctial_to_state as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_equinoctial_to_state_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_equinoctial_to_state_f32_u as *mut ()),

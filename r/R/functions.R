@@ -472,7 +472,7 @@ classical_to_equinoctial <- function(elements) {
   if (is.object(elements) || is.list(elements)) {
     if (.rmo_any_u(list(elements))) {
       return(.rmo_measured("classical_to_equinoctial", FALSE, list(elements = elements),
-        list(list(kind = "struct", fields = c("p", "e", "i", "raan", "argp", "nu"), sizes = c(1, 1, 1, 1, 1, 1))), FALSE,
+        list(list(kind = "struct", fields = c("p", "e", "i", "raan", "argp", "nu"), sizes = c(1, 1, 1, 1, 1, 1))), TRUE,
         "named", c("p", "f", "g", "h", "k", "l"), c(1, 1, 1, 1, 1, 1)))
     }
   }
@@ -485,7 +485,7 @@ classical_to_equinoctial_f32 <- function(elements) {
   if (is.object(elements) || is.list(elements)) {
     if (.rmo_any_u(list(elements))) {
       return(.rmo_measured("classical_to_equinoctial", TRUE, list(elements = elements),
-        list(list(kind = "struct", fields = c("p", "e", "i", "raan", "argp", "nu"), sizes = c(1, 1, 1, 1, 1, 1))), FALSE,
+        list(list(kind = "struct", fields = c("p", "e", "i", "raan", "argp", "nu"), sizes = c(1, 1, 1, 1, 1, 1))), TRUE,
         "named", c("p", "f", "g", "h", "k", "l"), c(1, 1, 1, 1, 1, 1)))
     }
   }
@@ -498,7 +498,7 @@ equinoctial_to_classical <- function(elements) {
   if (is.object(elements) || is.list(elements)) {
     if (.rmo_any_u(list(elements))) {
       return(.rmo_measured("equinoctial_to_classical", FALSE, list(elements = elements),
-        list(list(kind = "struct", fields = c("p", "f", "g", "h", "k", "l"), sizes = c(1, 1, 1, 1, 1, 1))), FALSE,
+        list(list(kind = "struct", fields = c("p", "f", "g", "h", "k", "l"), sizes = c(1, 1, 1, 1, 1, 1))), TRUE,
         "named", c("p", "e", "i", "raan", "argp", "nu"), c(1, 1, 1, 1, 1, 1)))
     }
   }
@@ -511,7 +511,7 @@ equinoctial_to_classical_f32 <- function(elements) {
   if (is.object(elements) || is.list(elements)) {
     if (.rmo_any_u(list(elements))) {
       return(.rmo_measured("equinoctial_to_classical", TRUE, list(elements = elements),
-        list(list(kind = "struct", fields = c("p", "f", "g", "h", "k", "l"), sizes = c(1, 1, 1, 1, 1, 1))), FALSE,
+        list(list(kind = "struct", fields = c("p", "f", "g", "h", "k", "l"), sizes = c(1, 1, 1, 1, 1, 1))), TRUE,
         "named", c("p", "e", "i", "raan", "argp", "nu"), c(1, 1, 1, 1, 1, 1)))
     }
   }
