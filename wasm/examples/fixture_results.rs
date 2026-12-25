@@ -8,13 +8,13 @@
 //! is a failure: a message on stderr and exit code 1.
 use core::ffi::c_char;
 use core::fmt::Write as _;
-use ricemath_orbit_wasm::{FUNCTION_NAMES, Fault, call};
+use ricemath_orbit_wasm::{EXTRA_FUNCTION_NAMES, FUNCTION_NAMES, Fault, TEXT_FUNCTION_NAMES, call};
 use std::io::{self, Write as _};
 use std::process::ExitCode;
 
 /// Fixture files by name, and the type of the file.
 #[rustfmt::skip]
-const FILES: [(&str, &str, bool); 22] = [
+const FILES: [(&str, &str, bool); 24] = [
     ("values", include_str!("../../tests/fixtures/values.tsv"), false),
     ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), true),
     ("conic_point", include_str!("../../tests/data/conic_point.tsv"), false),
@@ -167,6 +167,12 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
         let number = FUNCTION_NAMES
             .iter()
             .position(|f| f.to_bytes() == function.as_bytes())
+            .or_else(|| {
+                EXTRA_FUNCTION_NAMES
+                    .iter()
+                    .position(|f| f.to_bytes() == function.as_bytes())
+                    .map(|p| FUNCTION_NAMES.len() + TEXT_FUNCTION_NAMES.len() + p)
+            })
             .and_then(|p| u32::try_from(p).ok())
             .ok_or(format!("{case}: unknown function {function}"))?;
         let mut args = Vec::new();
@@ -190,6 +196,10 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
             .map(|p| p.0);
         if let (Some(option), "lambert") = (option, *function) {
             args.extend(cell_values(option).map_err(|e| format!("{case}: {e}"))?);
+        }
+        // The oracle files give `n, t, r0, v0`; the module takes `r0, v0, n, t`.
+        if matches!(*function, "cw_propagate" | "cw_two_impulse") && args.len() == 8 {
+            args.rotate_left(2);
         }
         // A row may pad its argument columns after the last real argument: use the longest
         // prefix that has the count of the function.

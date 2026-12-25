@@ -25,7 +25,7 @@ const fields = {
 };
 function namedArgs(name, values) {
   const a = [...values];
-  if (name.startsWith('lambert') || ['add', 'sub', 'dot', 'cross'].includes(name)) {
+  if (name.startsWith('lambert') || ['add', 'sub', 'dot', 'cross', 'cw_propagate', 'cw_two_impulse'].includes(name)) {
     return [a.splice(0, 3), a.splice(0, 3), ...a];
   }
   if (name === 'norm') return [a];
