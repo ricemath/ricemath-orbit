@@ -861,7 +861,7 @@ v1=-0.463872004470533 -0.0192964340522653 -0.0334902785642703
 
 ### `hill_drift_per_orbit`
 
-- **In plain words:** Tells you how far a chaser slides along the track in one orbit when its orbit is a little higher or lower than the target. Use it to see how fast a gap grows.
+- **In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
 
 - **Call:** `hill_drift_per_orbit($da)`. For single precision, call `hill_drift_per_orbit_f32` with the same arguments.
 
@@ -891,7 +891,7 @@ hill_drift_per_orbit( 1.0 )
 
 ### `hill_drift_rate`
 
-- **In plain words:** Gives the along-track speed of a chaser on a slightly different orbit than the target. Use it for a quick drift estimate.
+- **In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
 
 - **Call:** `hill_drift_rate($n, $da)`. For single precision, call `hill_drift_rate_f32` with the same arguments.
 
@@ -922,7 +922,7 @@ hill_drift_rate( 0.00113, 1.0 )
 
 ### `edelbaum_delta_v`
 
-- **In plain words:** Gives the speed change for a low-thrust move between two circular orbits with a plane change. Use it to size an electric-propulsion transfer.
+- **In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
 
 - **Call:** `edelbaum_delta_v($v0, $vf, $di)`. For single precision, call `edelbaum_delta_v_f32` with the same arguments.
 
@@ -954,7 +954,7 @@ edelbaum_delta_v( 7.726, 3.0747, 28.5 * 3.14159265358979 / 180 )
 
 ### `edelbaum_start_yaw`
 
-- **In plain words:** Gives the angle of the first push, from the track direction, for an Edelbaum transfer. Use it with the speed change of the same inputs.
+- **In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
 
 - **Call:** `edelbaum_start_yaw($v0, $vf, $di)`. For single precision, call `edelbaum_start_yaw_f32` with the same arguments.
 
@@ -986,7 +986,7 @@ edelbaum_start_yaw( 7.726, 3.0747, 28.5 * 3.14159265358979 / 180 )
 
 ### `constant_acceleration_time`
 
-- **In plain words:** Gives the burn time for a speed change at a constant acceleration. Use it for a first estimate of a low-thrust burn.
+- **In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
 
 - **Call:** `constant_acceleration_time($dv, $a)`. For single precision, call `constant_acceleration_time_f32` with the same arguments.
 
@@ -1017,7 +1017,7 @@ constant_acceleration_time( 1000.0, 0.001 )
 
 ### `oberth_excess_speed`
 
-- **In plain words:** Gives the speed far from the planet after a burn at the lowest point of a flyby. Use it to see why a burn deep in a gravity well pays more.
+- **In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
 
 - **Call:** `oberth_excess_speed($v_inf, $dv, $rp, $mu)`. For single precision, call `oberth_excess_speed_f32` with the same arguments.
 
@@ -1050,7 +1050,7 @@ oberth_excess_speed( 2.0, 1.0, 7000.0, 398600.4418 )
 
 ### `ground_track_shift`
 
-- **In plain words:** Gives how far west the ground track moves in each orbit because the planet turns. Use it to plan coverage.
+- **In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
 
 - **Call:** `ground_track_shift($period, $omega)`. For single precision, call `ground_track_shift_f32` with the same arguments.
 
@@ -1081,7 +1081,7 @@ ground_track_shift( 5800.0, 7.2921159e-5 )
 
 ### `repeat_ground_track_semi_major_axis`
 
-- **In plain words:** Gives the orbit size whose ground track repeats after a number of orbits and days. Use it to choose a repeat orbit.
+- **In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
 
 - **Call:** `repeat_ground_track_semi_major_axis($revs, $days, $omega, $mu)`. For single precision, call `repeat_ground_track_semi_major_axis_f32` with the same arguments.
 

@@ -399,7 +399,7 @@ v1: -0.463872004471 -0.0192964340523 -0.0334902785643
 
 ### `hill_drift_per_orbit`
 
-- **In plain words:** Tells you how far a chaser slides along the track in one orbit when its orbit is a little higher or lower than the target. Use it to see how fast a gap grows.
+- **In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
 
 - **Call:** `result = ricemath.orbit.hill_drift_per_orbit(da)`, or `[result, err] = ricemath.orbit.hill_drift_per_orbit(da)`.
 
@@ -430,7 +430,7 @@ result: -9.42477796077
 
 ### `hill_drift_rate`
 
-- **In plain words:** Gives the along-track speed of a chaser on a slightly different orbit than the target. Use it for a quick drift estimate.
+- **In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
 
 - **Call:** `result = ricemath.orbit.hill_drift_rate(n, da)`, or `[result, err] = ricemath.orbit.hill_drift_rate(n, da)`.
 
@@ -462,7 +462,7 @@ result: -0.001695
 
 ### `edelbaum_delta_v`
 
-- **In plain words:** Gives the speed change for a low-thrust move between two circular orbits with a plane change. Use it to size an electric-propulsion transfer.
+- **In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
 
 - **Call:** `result = ricemath.orbit.edelbaum_delta_v(v0, vf, di)`, or `[result, err] = ricemath.orbit.edelbaum_delta_v(v0, vf, di)`.
 
@@ -495,7 +495,7 @@ result: 5.95097410826
 
 ### `edelbaum_start_yaw`
 
-- **In plain words:** Gives the angle of the first push, from the track direction, for an Edelbaum transfer. Use it with the speed change of the same inputs.
+- **In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
 
 - **Call:** `result = ricemath.orbit.edelbaum_start_yaw(v0, vf, di)`, or `[result, err] = ricemath.orbit.edelbaum_start_yaw(v0, vf, di)`.
 
@@ -528,7 +528,7 @@ result: 0.37240625682
 
 ### `constant_acceleration_time`
 
-- **In plain words:** Gives the burn time for a speed change at a constant acceleration. Use it for a first estimate of a low-thrust burn.
+- **In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
 
 - **Call:** `result = ricemath.orbit.constant_acceleration_time(dv, a)`, or `[result, err] = ricemath.orbit.constant_acceleration_time(dv, a)`.
 
@@ -560,7 +560,7 @@ result: 1000000
 
 ### `oberth_excess_speed`
 
-- **In plain words:** Gives the speed far from the planet after a burn at the lowest point of a flyby. Use it to see why a burn deep in a gravity well pays more.
+- **In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
 
 - **Call:** `result = ricemath.orbit.oberth_excess_speed(v_inf, dv, rp, mu)`, or `[result, err] = ricemath.orbit.oberth_excess_speed(v_inf, dv, rp, mu)`.
 
@@ -594,7 +594,7 @@ result: 5.1686602913
 
 ### `ground_track_shift`
 
-- **In plain words:** Gives how far west the ground track moves in each orbit because the planet turns. Use it to plan coverage.
+- **In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
 
 - **Call:** `result = ricemath.orbit.ground_track_shift(period, omega)`, or `[result, err] = ricemath.orbit.ground_track_shift(period, omega)`.
 
@@ -626,7 +626,7 @@ result: -0.4229427222
 
 ### `repeat_ground_track_semi_major_axis`
 
-- **In plain words:** Gives the orbit size whose ground track repeats after a number of orbits and days. Use it to choose a repeat orbit.
+- **In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
 
 - **Call:** `result = ricemath.orbit.repeat_ground_track_semi_major_axis(revs, days, omega, mu)`, or `[result, err] = ricemath.orbit.repeat_ground_track_semi_major_axis(revs, days, omega, mu)`.
 
