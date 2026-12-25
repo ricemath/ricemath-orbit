@@ -497,4 +497,248 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
       end;
    end J2_Rates;
 
+   function Radius_At_True
+     (P, E, Nu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P, Non_Neg);
+      Add (S, "e", E, Non_Neg);
+      Add (S, "nu", Nu);
+      declare
+         R  : constant Cl.Result := Cl.Radius_At_True (P.Value, E.Value, Nu.Value);
+         Cn : constant Real := Ops.Cos (Nu.Value);
+         D  : constant Real := 1.0 + E.Value * Cn;
+      begin
+         if not R.Ok then
+            return Finish (S, False, R.Err, 0.0, [others => 0.0]);
+         end if;
+         return Finish
+           (S, True, Plain_Err, R.Value,
+            [1 => 1.0 / D, 2 => -P.Value * Cn / (D * D),
+             3 => P.Value * E.Value * Ops.Sin (Nu.Value) / (D * D),
+             others => 0.0]);
+      end;
+   end Radius_At_True;
+
+   function Speed_At_True
+     (P, E, Nu, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P, Non_Neg);
+      Add (S, "e", E, Non_Neg);
+      Add (S, "nu", Nu);
+      Add (S, "mu", Mu, Non_Neg);
+      declare
+         R  : constant Cl.Result :=
+           Cl.Speed_At_True (P.Value, E.Value, Nu.Value, Mu.Value);
+         Cn : constant Real := Ops.Cos (Nu.Value);
+         Sn : constant Real := Ops.Sin (Nu.Value);
+         Ev : constant Real := E.Value;
+         H  : constant Real := Ops.Hypot (1.0 + Ev * Cn, Ev * Sn);
+         Kk : constant Real := Ops.Sqrt (Mu.Value / P.Value);
+      begin
+         if not R.Ok then
+            return Finish (S, False, R.Err, 0.0, [others => 0.0]);
+         end if;
+         return Finish
+           (S, True, Plain_Err, R.Value,
+            [1 => -R.Value / (2.0 * P.Value),
+             2 => Kk * (Cn + Ev) / H,
+             3 => -Kk * Ev * Sn / H,
+             4 => R.Value / (2.0 * Mu.Value), others => 0.0]);
+      end;
+   end Speed_At_True;
+
+   function True_At_Radius
+     (P, E, R : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P, Non_Neg);
+      Add (S, "e", E, Non_Neg);
+      Add (S, "r", R, Non_Neg);
+      declare
+         T : constant Cl.Result := Cl.True_At_Radius (P.Value, E.Value, R.Value);
+      begin
+         if not T.Ok then
+            return Finish (S, False, T.Err, 0.0, [others => 0.0]);
+         end if;
+         declare
+            X  : constant Real := (P.Value / R.Value - 1.0) / E.Value;
+            Sq : constant Real := Ops.Sqrt ((1.0 - X) * (1.0 + X));
+         begin
+            if Sq = 0.0 then
+               return Finish (S, True, Plain_Err, T.Value, [others => 0.0],
+                              Pole => True);
+            end if;
+            return Finish
+              (S, True, Plain_Err, T.Value,
+               [1 => -1.0 / (R.Value * E.Value * Sq),
+                2 => X / (E.Value * Sq),
+                3 => P.Value / (R.Value * R.Value * E.Value * Sq),
+                others => 0.0]);
+         end;
+      end;
+   end True_At_Radius;
+
+   function Plane_Change
+     (V, Angle : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "v", V, Non_Neg);
+      Add (S, "angle", Angle, Angle_P);
+      declare
+         R : constant Man.Result := Man.Plane_Change (V.Value, Angle.Value);
+      begin
+         if not R.Ok then
+            return Finish (S, False, R.Err, 0.0, [others => 0.0]);
+         end if;
+         return Finish
+           (S, True, Plain_Err, R.Value,
+            [1 => 2.0 * Ops.Sin (Angle.Value / 2.0),
+             2 => V.Value * Ops.Cos (Angle.Value / 2.0), others => 0.0]);
+      end;
+   end Plane_Change;
+
+   function Rendezvous_Phase_Angle
+     (R1, R2, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "r1", R1, Non_Neg);
+      Add (S, "r2", R2, Non_Neg);
+      Add (S, "mu", Mu, Non_Neg);
+      declare
+         R : constant Man.Result :=
+           Man.Rendezvous_Phase_Angle (R1.Value, R2.Value, Mu.Value);
+         Q : constant Real := (R1.Value + R2.Value) / (2.0 * R2.Value);
+         C : constant Real := -1.5 * Pi * Ops.Sqrt (Q);
+      begin
+         if not R.Ok then
+            return Finish (S, False, R.Err, 0.0, [others => 0.0]);
+         end if;
+         --  phi = pi (1 - q^(3/2)), q = (r1 + r2) / (2 r2); mu drops out.
+         return Finish
+           (S, True, Plain_Err, R.Value,
+            [1 => C / (2.0 * R2.Value),
+             2 => -C * R1.Value / (2.0 * R2.Value * R2.Value),
+             others => 0.0]);
+      end;
+   end Rendezvous_Phase_Angle;
+
+   function True_From_Parabolic_Mean
+     (Mean_Anomaly : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "mean_anomaly", Mean_Anomaly);
+      declare
+         R  : constant K.Result :=
+           K.True_From_Parabolic_Mean (Mean_Anomaly.Value);
+         M  : constant Real := Mean_Anomaly.Value;
+         A3 : constant Real := Ops.Asinh (1.5 * M) / 3.0;
+         D  : constant Real := 2.0 * Ops.Sinh (A3);
+         Dd : constant Real :=
+           Ops.Cosh (A3) / Ops.Sqrt (1.0 + 2.25 * M * M);
+      begin
+         if not R.Ok then
+            return Finish (S, False, R.Err, 0.0, [others => 0.0]);
+         end if;
+         return Finish (S, True, Plain_Err, R.Value,
+                        [1 => 2.0 * Dd / (1.0 + D * D), others => 0.0]);
+      end;
+   end True_From_Parabolic_Mean;
+
+   function Sun_Synchronous_Inclination
+     (A, E, Raan_Dot, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "a", A, Non_Neg);
+      Add (S, "e", E, Unit_E);
+      Add (S, "raan_dot", Raan_Dot);
+      Add (S, "mu", Mu, Non_Neg);
+      Add (S, "j2", J2);
+      Add (S, "r_eq", R_Eq, Non_Neg);
+      declare
+         R  : constant J.Result :=
+           J.Sun_Synchronous_Inclination
+             (A.Value, E.Value, Raan_Dot.Value, Mu.Value, J2.Value,
+              R_Eq.Value);
+         Ev : constant Real := E.Value;
+         Eta2 : constant Real := (1.0 - Ev) * (1.0 + Ev);
+         Kk : constant Real :=
+           1.5 * (Ops.Sqrt (Mu.Value / A.Value) / A.Value) * J2.Value
+           * (R_Eq.Value / (A.Value * Eta2)) ** 2;
+         C  : constant Real := -Raan_Dot.Value / Kk;
+         Sq : constant Real := Ops.Sqrt ((1.0 - C) * (1.0 + C));
+      begin
+         if not R.Ok then
+            return Finish (S, False, R.Err, 0.0, [others => 0.0]);
+         end if;
+         if Sq = 0.0 then
+            return Finish (S, True, Plain_Err, R.Value, [others => 0.0],
+                           Pole => True);
+         end if;
+         --  i = acos (c), c = -raan_dot / K: di/dx = c (d ln K / dx) / sin i.
+         declare
+            F : constant Real := C / Sq;
+         begin
+            return Finish
+              (S, True, Plain_Err, R.Value,
+               [1 => -3.5 * F / A.Value,
+                2 => 4.0 * Ev / Eta2 * F,
+                3 => 1.0 / (Kk * Sq),
+                4 => 0.5 * F / Mu.Value,
+                5 => F / J2.Value,
+                6 => 2.0 * F / R_Eq.Value]);
+         end;
+      end;
+   end Sun_Synchronous_Inclination;
+
+   function Sun_Synchronous_Semi_Major_Axis
+     (E, I, Raan_Dot, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "e", E, Unit_E);
+      Add (S, "i", I, Angle_P);
+      Add (S, "raan_dot", Raan_Dot);
+      Add (S, "mu", Mu, Non_Neg);
+      Add (S, "j2", J2);
+      Add (S, "r_eq", R_Eq, Non_Neg);
+      declare
+         R  : constant J.Result :=
+           J.Sun_Synchronous_Semi_Major_Axis
+             (E.Value, I.Value, Raan_Dot.Value, Mu.Value, J2.Value,
+              R_Eq.Value);
+         Eta2 : constant Real := (1.0 - E.Value) * (1.0 + E.Value);
+         --  a = B^(2/7); d a / d x = a (2/7) d ln B / d x.
+         F : constant Real := (if R.Ok then 2.0 * R.Value / 7.0 else 0.0);
+      begin
+         if not R.Ok then
+            return Finish (S, False, R.Err, 0.0, [others => 0.0]);
+         end if;
+         return Finish
+           (S, True, Plain_Err, R.Value,
+            [1 => F * 4.0 * E.Value / Eta2,
+             2 => -F * Ops.Tan (I.Value),
+             3 => -F / Raan_Dot.Value,
+             4 => F * 0.5 / Mu.Value,
+             5 => F / J2.Value,
+             6 => F * 2.0 / R_Eq.Value]);
+      end;
+   end Sun_Synchronous_Semi_Major_Axis;
+
 end Ricemath_Orbit.Measured_Orbit;

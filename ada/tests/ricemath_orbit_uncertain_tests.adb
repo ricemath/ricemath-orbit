@@ -296,6 +296,24 @@ package body Ricemath_Orbit_Uncertain_Tests is
                     elsif Name = "j2_rates:argp_dot" then H.Argp_Dot
                     else H.Mean_Anomaly_Dot);
          end;
+      elsif Name = "radius_at_true" then
+         return MO.Radius_At_True (M (1), M (2), M (3), Corr);
+      elsif Name = "speed_at_true" then
+         return MO.Speed_At_True (M (1), M (2), M (3), M (4), Corr);
+      elsif Name = "true_at_radius" then
+         return MO.True_At_Radius (M (1), M (2), M (3), Corr);
+      elsif Name = "plane_change" then
+         return MO.Plane_Change (M (1), M (2), Corr);
+      elsif Name = "rendezvous_phase_angle" then
+         return MO.Rendezvous_Phase_Angle (M (1), M (2), M (3), Corr);
+      elsif Name = "true_from_parabolic_mean" then
+         return MO.True_From_Parabolic_Mean (M (1), Corr);
+      elsif Name = "sun_synchronous_inclination" then
+         return MO.Sun_Synchronous_Inclination
+           (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+      elsif Name = "sun_synchronous_semi_major_axis" then
+         return MO.Sun_Synchronous_Semi_Major_Axis
+           (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
       elsif Name = "nodal_period" then
          return MO.Nodal_Period
            (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
@@ -310,6 +328,10 @@ package body Ricemath_Orbit_Uncertain_Tests is
         | "combined_plane_change" | "departure_delta_v"
         | "mean_longitude_from_true" | "eccentric_longitude_from_mean"
         | "nodal_period" | "apsidal_period" | "hohmann:dv1" | "hohmann:dv2"
+        | "radius_at_true" | "speed_at_true" | "true_at_radius"
+        | "plane_change" | "rendezvous_phase_angle"
+        | "true_from_parabolic_mean" | "sun_synchronous_inclination"
+        | "sun_synchronous_semi_major_axis"
         | "hohmann:tof" | "j2_rates:raan_dot" | "j2_rates:argp_dot"
         | "j2_rates:mean_anomaly_dot");
 
@@ -368,7 +390,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (F);
-      Assert (Rows >= 88, "orbit rows were checked");
+      Assert (Rows >= 120, "orbit rows were checked");
    end Test_Orbit_Reference;
 
    procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is

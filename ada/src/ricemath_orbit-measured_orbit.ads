@@ -79,4 +79,30 @@ package Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
      (A, E, I, Mu, J2, R_Eq : Measured;
       Corr : U.Correlation := U.Identity) return J2_Rates_Propagated;
 
+   --  Second half of the list of C uncertainty functions.
+   function Radius_At_True
+     (P, E, Nu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Speed_At_True
+     (P, E, Nu, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function True_At_Radius
+     (P, E, R : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Plane_Change
+     (V, Angle : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Rendezvous_Phase_Angle
+     (R1, R2, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function True_From_Parabolic_Mean
+     (Mean_Anomaly : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Sun_Synchronous_Inclination
+     (A, E, Raan_Dot, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return U.Propagated;
+   function Sun_Synchronous_Semi_Major_Axis
+     (E, I, Raan_Dot, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return U.Propagated;
+
 end Ricemath_Orbit.Measured_Orbit;
