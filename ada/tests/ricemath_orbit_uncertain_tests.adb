@@ -271,6 +271,31 @@ package body Ricemath_Orbit_Uncertain_Tests is
          return MO.Mean_Longitude_From_True (M (1), M (2), M (3), Corr);
       elsif Name = "eccentric_longitude_from_mean" then
          return MO.Eccentric_Longitude_From_Mean (M (1), M (2), M (3), Corr);
+      elsif Name in "hohmann:dv1" | "hohmann:dv2" | "hohmann:tof" then
+         declare
+            H : constant MO.Hohmann_Propagated :=
+              MO.Hohmann (M (1), M (2), M (3), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "hohmann:dv1" then H.Dv1
+                    elsif Name = "hohmann:dv2" then H.Dv2 else H.Tof);
+         end;
+      elsif Name in "j2_rates:raan_dot" | "j2_rates:argp_dot"
+        | "j2_rates:mean_anomaly_dot"
+      then
+         declare
+            H : constant MO.J2_Rates_Propagated :=
+              MO.J2_Rates (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "j2_rates:raan_dot" then H.Raan_Dot
+                    elsif Name = "j2_rates:argp_dot" then H.Argp_Dot
+                    else H.Mean_Anomaly_Dot);
+         end;
       elsif Name = "nodal_period" then
          return MO.Nodal_Period
            (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
@@ -284,7 +309,9 @@ package body Ricemath_Orbit_Uncertain_Tests is
         | "parabolic_mean_from_true" | "flight_path_angle"
         | "combined_plane_change" | "departure_delta_v"
         | "mean_longitude_from_true" | "eccentric_longitude_from_mean"
-        | "nodal_period" | "apsidal_period");
+        | "nodal_period" | "apsidal_period" | "hohmann:dv1" | "hohmann:dv2"
+        | "hohmann:tof" | "j2_rates:raan_dot" | "j2_rates:argp_dot"
+        | "j2_rates:mean_anomaly_dot");
 
    function Parse (Ins : String) return Vec is
       R     : Vec := [others => 0.0];
@@ -341,7 +368,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (F);
-      Assert (Rows >= 52, "orbit rows were checked");
+      Assert (Rows >= 88, "orbit rows were checked");
    end Test_Orbit_Reference;
 
    procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is

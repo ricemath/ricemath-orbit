@@ -411,4 +411,90 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
       end;
    end Apsidal_Period;
 
+   function Hohmann
+     (R1, R2, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return Hohmann_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "r1", R1, Non_Neg);
+      Add (S, "r2", R2, Non_Neg);
+      Add (S, "mu", Mu, Non_Neg);
+      declare
+         P  : constant Man.Hohmann_Result :=
+           Man.Hohmann (R1.Value, R2.Value, Mu.Value);
+         X1 : constant Real := R1.Value;
+         X2 : constant Real := R2.Value;
+         Mv : constant Real := Mu.Value;
+         Sm : constant Real := X1 + X2;
+         D  : constant Real := (X2 - X1) / Sm;
+         Q  : constant Real := Ops.Sqrt (2.0 * X2 / Sm);
+         Pp : constant Real := Ops.Sqrt (2.0 * X1 / Sm);
+         W  : constant Real := Ops.Sqrt (Mv / X1);
+         Uu : constant Real := Ops.Sqrt (Mv / X2);
+         Dd1 : constant Real := -2.0 * X2 / (Sm * Sm);
+         Dd2 : constant Real := 2.0 * X1 / (Sm * Sm);
+         Dq1 : constant Real := -X2 / (Q * Sm * Sm);
+         Dq2 : constant Real := X1 / (Q * Sm * Sm);
+         Dp1 : constant Real := X2 / (Pp * Sm * Sm);
+         Dp2 : constant Real := -X1 / (Pp * Sm * Sm);
+      begin
+         if not P.Ok then
+            return (Ok => False, Err => P.Err);
+         end if;
+         declare
+            T renames P.Transfer;
+            G1 : constant U.Gradient :=
+              [1 => W * (Dd1 / (Q + 1.0) - D * Dq1 / ((Q + 1.0) ** 2))
+                    - D / (Q + 1.0) * W / (2.0 * X1),
+               2 => W * (Dd2 / (Q + 1.0) - D * Dq2 / ((Q + 1.0) ** 2)),
+               3 => T.Dv1 / (2.0 * Mv), others => 0.0];
+            G2 : constant U.Gradient :=
+              [1 => Uu * (Dd1 / (1.0 + Pp) - D * Dp1 / ((1.0 + Pp) ** 2)),
+               2 => Uu * (Dd2 / (1.0 + Pp) - D * Dp2 / ((1.0 + Pp) ** 2))
+                    - D / (1.0 + Pp) * Uu / (2.0 * X2),
+               3 => T.Dv2 / (2.0 * Mv), others => 0.0];
+            G3 : constant U.Gradient :=
+              [1 => 1.5 * T.Tof / Sm, 2 => 1.5 * T.Tof / Sm,
+               3 => -T.Tof / (2.0 * Mv), others => 0.0];
+         begin
+            return (Ok => True,
+                    Dv1 => Finish (S, True, Plain_Err, T.Dv1, G1),
+                    Dv2 => Finish (S, True, Plain_Err, T.Dv2, G2),
+                    Tof => Finish (S, True, Plain_Err, T.Tof, G3));
+         end;
+      end;
+   end Hohmann;
+
+   function J2_Rates
+     (A, E, I, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return J2_Rates_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add_J2_Inputs (S, A, E, I, Mu, J2, R_Eq);
+      declare
+         P : constant J.Rates_Result :=
+           J.J2_Rates
+             (A.Value, E.Value, I.Value, Mu.Value, J2.Value, R_Eq.Value);
+      begin
+         if not P.Ok then
+            return (Ok => False, Err => P.Err);
+         end if;
+         declare
+            Rg : constant Rate_Gradients := Rate_Grads
+              (A.Value, E.Value, I.Value, Mu.Value, J2.Value, R_Eq.Value);
+         begin
+            return (Ok => True,
+                    Raan_Dot =>
+                      Finish (S, True, Plain_Err, P.Rates.Raan_Dot, Rg.Raan),
+                    Argp_Dot =>
+                      Finish (S, True, Plain_Err, P.Rates.Argp_Dot, Rg.Argp),
+                    Mean_Anomaly_Dot =>
+                      Finish (S, True, Plain_Err, P.Rates.Mean_Anomaly_Dot,
+                              Rg.Mean));
+         end;
+      end;
+   end J2_Rates;
+
 end Ricemath_Orbit.Measured_Orbit;

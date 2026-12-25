@@ -56,4 +56,27 @@ package Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
      (A, E, I, Mu, J2, R_Eq : Measured;
       Corr : U.Correlation := U.Identity) return U.Propagated;
 
+   --  Functions with several outputs return one Propagated per output.
+   --  Each has its own gradient over the inputs, in plain argument order.
+   type Hohmann_Propagated (Ok : Boolean := True) is record
+      case Ok is
+         when True  => Dv1, Dv2, Tof : U.Propagated;
+         when False => Err : Ricemath_Orbit.Error;
+      end case;
+   end record;
+
+   type J2_Rates_Propagated (Ok : Boolean := True) is record
+      case Ok is
+         when True  => Raan_Dot, Argp_Dot, Mean_Anomaly_Dot : U.Propagated;
+         when False => Err : Ricemath_Orbit.Error;
+      end case;
+   end record;
+
+   function Hohmann
+     (R1, R2, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return Hohmann_Propagated;
+   function J2_Rates
+     (A, E, I, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return J2_Rates_Propagated;
+
 end Ricemath_Orbit.Measured_Orbit;
