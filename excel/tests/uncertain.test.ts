@@ -27,6 +27,8 @@ const udf = (name: string): Udf => {
 const named: Record<string, [string, boolean, string[]]> = {
   delaunay: ["classical_to_delaunay_u", true, ["big_l", "big_g", "big_h", "l"]],
   delaunay_inverse: ["delaunay_to_classical_u", true, ["p", "e", "i", "raan", "argp", "nu"]],
+  classical_to_equinoctial: ["classical_to_equinoctial_u", true, ["p", "f", "g", "h", "k", "l"]],
+  equinoctial_to_classical: ["equinoctial_to_classical_u", true, ["p", "e", "i", "raan", "argp", "nu"]],
   j2_rates: ["j2_rates_u", false, ["raan_dot", "argp_dot", "mean_anomaly_dot"]],
   hohmann: ["hohmann_u", false, ["dv1", "dv2", "tof"]],
   bielliptic: ["bielliptic_u", false, ["dv1", "dv2", "dv3", "tof"]],
