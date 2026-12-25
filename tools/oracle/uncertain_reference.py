@@ -349,6 +349,46 @@ PART3_CASES: list[tuple[str, Formula, list[list[str]]]] = [
 CASES += PART3_CASES
 
 
+# ---- classical <-> equinoctial element conversions ---------------------------------------------
+
+
+def _turn(x: Num) -> Num:
+    """Angle in [0, 2 pi)."""
+    a = mp.atan2(sin(x), cos(x))
+    return a + 2 * pi if a < 0 else a
+
+
+def _c2e(k: int) -> Formula:
+    def f(p: Num, e: Num, i: Num, raan: Num, argp: Num, nu: Num) -> Num:
+        t = tan(i / 2)
+        out = (p, e * cos(argp + raan), e * sin(argp + raan), t * cos(raan), t * sin(raan))
+        return (*out, raan + argp + nu)[k]
+
+    return f
+
+
+def _e2c(k: int) -> Formula:
+    def f(p: Num, f_: Num, g: Num, h: Num, k_: Num, lon: Num) -> Num:
+        raan = _turn(mp.atan2(k_, h))
+        lp = mp.atan2(g, f_)
+        nu = mp.atan2(sin(lon - lp), cos(lon - lp))
+        out = (p, sqrt(f_ * f_ + g * g), 2 * atan(sqrt(h * h + k_ * k_)), raan)
+        return (*out, _turn(lp - raan), nu)[k]
+
+    return f
+
+
+C2E = [["1.2", "0.3", "0.9", "0.5", "1.1", "0.7"], ["2.0", "0.05", "2.4", "5.0", "0.3", "-0.6"]]
+E2C = [["1.2", "0.1", "0.2", "0.3", "0.4", "1.0"], ["2.0", "-0.2", "0.1", "-0.5", "0.2", "2.0"]]
+ELEMENT_CASES: list[tuple[str, Formula, list[list[str]]]] = [
+    (f"classical_to_equinoctial:{n}", _c2e(k), C2E) for k, n in enumerate("pfghkl")
+] + [
+    (f"equinoctial_to_classical:{n}", _e2c(k), E2C)
+    for k, n in enumerate(["p", "e", "i", "raan", "argp", "nu"])
+]
+CASES += ELEMENT_CASES
+
+
 def main() -> None:
     """Write the table to standard output."""
     out = sys.stdout
