@@ -360,17 +360,28 @@ def rewrite_page(reg):
                 out.pop()
             continue
         out.append(line)
-    result = []
-    for line in out:
-        heading = re.match(r"^### (\w+)$", line)
-        if heading and heading.group(1) in reg.functions:
-            name = heading.group(1)
-            entry = reg.functions[name]
-            state = "gap: " + reg.gaps[name] if name in reg.gaps else "complete"
-            result.append(line)
-            result.append("")
-            result.append(f"**Sources:** [{name} method](../methods/{entry['method'].split('/', 2)[2]}); {state}.")
+    sections, fence = [], False
+    for index, line in enumerate(out):
+        if line.startswith("```"):
+            fence = not fence
+        if not fence and re.match(r"^#{1,6} ", line):
+            sections.append(index)
+    inserts = {}
+    for position, start in enumerate(sections):
+        heading = re.match(r"^### (\w+)$", out[start])
+        if not heading or heading.group(1) not in reg.functions:
             continue
+        name = heading.group(1)
+        entry = reg.functions[name]
+        end = sections[position + 1] if position + 1 < len(sections) else len(out)
+        while end > start + 1 and out[end - 1] == "":
+            end -= 1
+        state = "gap: " + reg.gaps[name] if name in reg.gaps else "complete"
+        inserts[end] = f"**Sources:** [{name} method](../methods/{entry['method'].split('/', 2)[2]}); {state}."
+    result = []
+    for index, line in enumerate(out):
+        if index in inserts:
+            result.extend(["", inserts[index]])
         result.append(line)
     return {"docs/pages/functions.md": "\n".join(result)}
 
