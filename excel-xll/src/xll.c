@@ -179,7 +179,9 @@ static XLOPER12 string_operand(const char *text, XCHAR buffer[256]) {
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *signature,
                         const char *help, const char *arguments, const char *const *argument_help, size_t count) {
-    XCHAR buffers[18][256]; XLOPER12 values[18]; XLOPER12 *operands[18];
+    enum { max_operands = 40 };
+    if (count > max_operands - 10) { return 0; }
+    XCHAR buffers[max_operands][256]; XLOPER12 values[max_operands]; XLOPER12 *operands[max_operands];
     const char *texts[] = {procedure, signature, name, arguments, "", "ricemath orbit", "", "", help};
     operands[0] = module;
     for (size_t i = 0; i < 9; ++i) { values[i + 1] = string_operand(texts[i], buffers[i + 1]); operands[i + 1] = &values[i + 1]; }
