@@ -4091,6 +4091,487 @@ Printed result:
 
 - **Method:** Splits each line at fixed columns, checks the digit sum, and converts each decimal field.
 
+### `cr3bp_mass_ratio`
+
+- **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+- **Call:**
+
+```rust
+pub fn cr3bp_mass_ratio<T: Float>(
+    m1: T,
+    m2: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `m1` (type `T`, unit see the description): mass of the larger body in any one unit. Limits: finite and greater than zero.
+- `m2` (type `T`, unit see the description): mass of the smaller body in the same unit. Limits: finite, greater than zero and at most `m1`.
+
+- **Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** `m1` or `m2` breaks the limits above. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::three_body::cr3bp_mass_ratio;
+let m = cr3bp_mass_ratio(81.0_f64, 1.0)?;
+println!("{:?}", m);
+```
+
+Printed result:
+
+```text
+0.012195121951219513
+```
+
+- **Method:** Divides the smaller mass by the total mass.
+
+### `cr3bp_acceleration`
+
+- **In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+- **Call:**
+
+```rust
+pub fn cr3bp_acceleration<T: Float>(
+    r: [T; 3],
+    v: [T; 3],
+    m: T,
+) -> Result<[T; 3], Error>
+```
+
+- **Inputs:**
+
+- `r` (type `[T; 3]`, unit see the description): position in distance units. Limits: three finite numbers, not at a body.
+- `v` (type `[T; 3]`, unit see the description): velocity in the rotating frame. Limits: three finite numbers.
+- `m` (type `T`, unit see the description): mass ratio. Limits: finite, greater than zero and at most 1/2.
+
+- **Result:** The acceleration `[ax, ay, az]` in the same units. The Rust type is `Result<[T; 3], Error>`.
+
+- **Errors:** An input breaks the limits above, or a value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::three_body::cr3bp_acceleration;
+let a = cr3bp_acceleration([0.5_f64, 0.0, 0.0], [0.0, 0.0, 0.0], 0.01215058560962404_f64)?;
+println!("{:?}", a);
+```
+
+Printed result:
+
+```text
+[-3.2150772884349186, -0.0, -0.0]
+```
+
+- **Method:** Adds the two gravity terms, the centrifugal term and the Coriolis term.
+
+### `jacobi_constant`
+
+- **In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+- **Call:**
+
+```rust
+pub fn jacobi_constant<T: Float>(
+    r: [T; 3],
+    v: [T; 3],
+    m: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `r` (type `[T; 3]`, unit see the description): position in distance units. Limits: three finite numbers, not at a body.
+- `v` (type `[T; 3]`, unit see the description): velocity in the rotating frame. Limits: three finite numbers.
+- `m` (type `T`, unit see the description): mass ratio. Limits: finite, greater than zero and at most 1/2.
+
+- **Result:** The Jacobi constant, a number without unit. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or a value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::three_body::jacobi_constant;
+let c = jacobi_constant([0.5_f64, 0.0, 0.0], [0.0, 0.0, 0.0], 0.01215058560962404_f64)?;
+println!("{:?}", c);
+```
+
+Printed result:
+
+```text
+4.157465044270684
+```
+
+- **Method:** Evaluates the closed form of the constant.
+
+### `lagrange_points`
+
+- **In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+- **Call:**
+
+```rust
+pub fn lagrange_points<T: Float>(
+    m: T,
+) -> Result<LagrangePoints<T>, Error>
+```
+
+- **Inputs:**
+
+- `m` (type `T`, unit see the description): mass ratio. Limits: finite, greater than zero and at most 1/2.
+
+- **Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units. The Rust type is `Result<LagrangePoints<T>, Error>`.
+
+- **Errors:** `m` breaks the limits above, or the search does not converge in 200 steps. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::three_body::lagrange_points;
+let p = lagrange_points(0.01215058560962404_f64)?;
+println!("{:?}", p.l1);
+```
+
+Printed result:
+
+```text
+[0.8369151257723573, 0.0, 0.0]
+```
+
+- **Method:** Solves the x-axis acceleration for the three line points with Newton steps kept in a bracket.
+
+### `cr3bp_angular_rate`
+
+- **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+- **Call:**
+
+```rust
+pub fn cr3bp_angular_rate<T: Float>(
+    mu_total: T,
+    a: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `mu_total` (type `T`, unit see the description): summed gravity strength in `m^3/s^2`. Limits: finite and greater than zero.
+- `a` (type `T`, unit see the description): distance between the bodies in m. Limits: finite and greater than zero.
+
+- **Result:** The angular rate in rad/s. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::three_body::cr3bp_angular_rate;
+let n = cr3bp_angular_rate(4.035e14_f64, 3.844e8)?;
+println!("{:?}", n);
+```
+
+Printed result:
+
+```text
+2.6653036929202187e-6
+```
+
+- **Method:** Takes the square root of `mu_total / a^3`.
+
+### `cr3bp_to_si`
+
+- **In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+- **Call:**
+
+```rust
+pub fn cr3bp_to_si<T: Float>(
+    state: State<T>,
+    a: T,
+    n: T,
+) -> Result<State<T>, Error>
+```
+
+- **Inputs:**
+
+- `state` (type `State<T>`, unit see the description): position and velocity in three-body units. Limits: finite numbers.
+- `a` (type `T`, unit see the description): distance between the bodies in m. Limits: finite and greater than zero.
+- `n` (type `T`, unit see the description): angular rate in rad/s. Limits: finite and greater than zero.
+
+- **Result:** The state in m and m/s. The Rust type is `Result<State<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or a value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::State;
+use ricemath_orbit::three_body::cr3bp_to_si;
+let s = cr3bp_to_si(State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] }, 3.844e8, 2.6653e-6)?;
+println!("{:?}", s.v);
+```
+
+Printed result:
+
+```text
+[0.0, 1024.54132, 0.0]
+```
+
+- **Method:** Multiplies each part by its unit factor.
+
+### `cr3bp_from_si`
+
+- **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+- **Call:**
+
+```rust
+pub fn cr3bp_from_si<T: Float>(
+    state: State<T>,
+    a: T,
+    n: T,
+) -> Result<State<T>, Error>
+```
+
+- **Inputs:**
+
+- `state` (type `State<T>`, unit see the description): position in m and velocity in m/s. Limits: finite numbers.
+- `a` (type `T`, unit see the description): distance between the bodies in m. Limits: finite and greater than zero.
+- `n` (type `T`, unit see the description): angular rate in rad/s. Limits: finite and greater than zero.
+
+- **Result:** The state in three-body units. The Rust type is `Result<State<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or a value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::State;
+use ricemath_orbit::three_body::cr3bp_from_si;
+let s = cr3bp_from_si(State { r: [3.844e8_f64, 0.0, 0.0], v: [0.0, 1000.0, 0.0] }, 3.844e8, 2.6653e-6)?;
+println!("{:?}", s.v);
+```
+
+Printed result:
+
+```text
+[0.0, 0.9760465297778327, 0.0]
+```
+
+- **Method:** Divides each part by its unit factor.
+
+### `cr3bp_time_to_si`
+
+- **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+- **Call:**
+
+```rust
+pub fn cr3bp_time_to_si<T: Float>(
+    t: T,
+    n: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `t` (type `T`, unit see the description): time in three-body units. Limits: finite.
+- `n` (type `T`, unit see the description): angular rate in rad/s. Limits: finite and greater than zero.
+
+- **Result:** The time in s. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::three_body::cr3bp_time_to_si;
+let t = cr3bp_time_to_si(2.0_f64, 2.6653e-6)?;
+println!("{:?}", t);
+```
+
+Printed result:
+
+```text
+750384.5720931977
+```
+
+- **Method:** Divides the time by the angular rate.
+
+### `cr3bp_time_from_si`
+
+- **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+- **Call:**
+
+```rust
+pub fn cr3bp_time_from_si<T: Float>(
+    t: T,
+    n: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `t` (type `T`, unit see the description): time in s. Limits: finite.
+- `n` (type `T`, unit see the description): angular rate in rad/s. Limits: finite and greater than zero.
+
+- **Result:** The time in three-body units. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::three_body::cr3bp_time_from_si;
+let t = cr3bp_time_from_si(750000.0_f64, 2.6653e-6)?;
+println!("{:?}", t);
+```
+
+Printed result:
+
+```text
+1.9989750000000002
+```
+
+- **Method:** Multiplies the time by the angular rate.
+
+### `state_transition_matrix`
+
+- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+
+- **Call:**
+
+```rust
+pub fn state_transition_matrix<T: Float>(
+    state: State<T>,
+    dt: T,
+    mu: T,
+) -> Result<Matrix6<T>, Error>
+```
+
+- **Inputs:**
+
+- `state` (type `State<T>`, unit see the description): position in `L` and velocity in `L/t`. Limits: finite, position not zero.
+- `dt` (type `T`, unit see the description): time step in `t`. Limits: finite, may be negative.
+- `mu` (type `T`, unit see the description): gravity strength in `L^3/t^2`. Limits: finite and greater than zero.
+
+- **Result:** A 6 by 6 matrix of numbers, row by row. The Rust type is `Result<Matrix6<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or the propagation or an entry is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::State;
+use ricemath_orbit::covariance::state_transition_matrix;
+let m = state_transition_matrix(State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] }, 1.0, 1.0)?;
+println!("{:?}", m[0]);
+```
+
+Printed result:
+
+```text
+[1.8969441478863978, 0.38682227139505565, 0.0, 1.228293256202952, 0.18887072961282655, 0.0]
+```
+
+- **Method:** Takes forward derivatives of the universal-variable step with the implicit derivative of the Kepler equation.
+
+### `propagate_covariance`
+
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+
+- **Call:**
+
+```rust
+pub fn propagate_covariance<T: Float>(
+    state: State<T>,
+    cov: Matrix6<T>,
+    dt: T,
+    mu: T,
+) -> Result<Matrix6<T>, Error>
+```
+
+- **Inputs:**
+
+- `state` (type `State<T>`, unit see the description): position in `L` and velocity in `L/t`. Limits: finite, position not zero.
+- `cov` (type `Matrix6<T>`, unit see the description): 6 by 6 covariance of the state. Limits: finite, symmetric, no negative diagonal.
+- `dt` (type `T`, unit see the description): time step in `t`. Limits: finite, may be negative.
+- `mu` (type `T`, unit see the description): gravity strength in `L^3/t^2`. Limits: finite and greater than zero.
+
+- **Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit. The Rust type is `Result<Matrix6<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or an entry is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::State;
+use ricemath_orbit::covariance::propagate_covariance;
+let p = [[1e-6_f64, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1e-6, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1e-6, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1e-12, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1e-12, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1e-12]];
+let c = propagate_covariance(State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] }, p, 1.0, 1.0)?;
+println!("{:?}", c[0]);
+```
+
+Printed result:
+
+```text
+[3.7480301142241572e-6, 1.2708656977741643e-6, 0.0, 3.3160847091451067e-6, 2.9481041667319185e-6, 0.0]
+```
+
+- **Method:** Multiplies the matrix, the covariance and the transposed matrix.
+
+### `propagate_covariance_with_noise`
+
+- **In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+- **Call:**
+
+```rust
+pub fn propagate_covariance_with_noise<T: Float>(
+    state: State<T>,
+    cov: Matrix6<T>,
+    noise: Matrix6<T>,
+    dt: T,
+    mu: T,
+) -> Result<Matrix6<T>, Error>
+```
+
+- **Inputs:**
+
+- `state` (type `State<T>`, unit see the description): position in `L` and velocity in `L/t`. Limits: finite, position not zero.
+- `cov` (type `Matrix6<T>`, unit see the description): 6 by 6 covariance of the state. Limits: finite, symmetric, no negative diagonal.
+- `noise` (type `Matrix6<T>`, unit see the description): 6 by 6 process noise to add. Limits: finite, symmetric, no negative diagonal.
+- `dt` (type `T`, unit see the description): time step in `t`. Limits: finite, may be negative.
+- `mu` (type `T`, unit see the description): gravity strength in `L^3/t^2`. Limits: finite and greater than zero.
+
+- **Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit. The Rust type is `Result<Matrix6<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or an entry is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::State;
+use ricemath_orbit::covariance::propagate_covariance_with_noise;
+let p = [[1e-6_f64, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1e-6, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1e-6, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1e-12, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1e-12, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1e-12]];
+let c = propagate_covariance_with_noise(State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] }, p, p, 1.0, 1.0)?;
+println!("{:?}", c[0]);
+```
+
+Printed result:
+
+```text
+[4.748030114224157e-6, 1.2708656977741643e-6, 0.0, 3.3160847091451067e-6, 2.9481041667319185e-6, 0.0]
+```
+
+- **Method:** Adds the noise matrix to `M P M^T`.
+
 ## Errors
 
 All orbital functions return `Result<T, Error>` or a result struct wrapped in `Result`.
