@@ -74,6 +74,6 @@ The formulas of the Hill drift, `oberth_excess_speed` and `repeat_ground_track_s
   session). The functions are generic over `f32` and `f64`; a test calls two of them with `f32`. Each has
   a first-order rule (the derivative of the closed forms); `cw_two_impulse` and `oberth_excess_speed` need
   the seam rule at their `NoValue` edges. Rows are in `docs/uncertainty-scope.md` as "out" until then.
-- C, WebAssembly and language bindings: the next tasks.
+- C library (`capi/`, header and `docs/c-api.md`) and R (`r/`): the 11 functions are there now, `double` and `float`. C#, Java, Python, Perl, MATLAB and Octave, Fortran, COBOL, the Excel XLL, WebAssembly and Go: not yet; each page lists the names in its "Not in this language" line.
 - Elliptic targets, large distances, drag and J2 in the relative motion: a numerical propagator such as
   Orekit is the tool. J2 in `repeat_ground_track_semi_major_axis`: use `j2::nodal_period` to correct.
