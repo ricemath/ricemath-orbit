@@ -1,2 +1,0 @@
-- start: fix go lint (QF1001, gocyclo, funlen) and wasm node test fail
-- fixed wasm README wording (measured test); go lint clean; wasm steps pass. done
