@@ -231,6 +231,8 @@ Read the note with `orbit_note_kind(out%note)` (`orbit_note_none`, `orbit_note_n
 
 Plain calls do not change: their results, result bits and errors are the same as before.
 
+**COBOL: new test and calls.** Every function of the C library is a `CALL STATIC "rm_orbit_<name>"` in COBOL. These 29 now have a test against the reference files: `apsidal_period`, `classical_to_delaunay`, `cross`, `delaunay_to_classical`, `departure_delta_v`, `eccentric_longitude_from_mean`, `flight_path_angle`, `lambert_izzo`, `lambert_izzo_multi`, `lambert_min_energy`, `lambert_multi`, `lambert_parabolic_time`, `mean_longitude_from_true`, `nodal_period`, `norm`, `parse_tle`, `phasing`, `propagate_j2_secular`, `radius_at_true`, `rendezvous_phase_angle`, `sgp4_init`, `speed_at_true`, `sub`, `sun_synchronous_semi_major_axis`, `time_of_flight`, `tle_checksum`, `true_at_radius`, `true_at_time` and `true_longitude_from_mean`. Units and errors are the ones in the sections below. Example with `hohmann`, in `cobol/example/EXAMPLE.cob`: radii 7000 and 42164 km with `mu` 398600.4418 give a first burn of 2.336795 km/s, a second burn of 1.433931 km/s and a flight time of 19178.154205 s; a radius of -7000 gives kind 1 (`invalid_input`) and the field `r1`.
+
 ## Use the functions from COBOL
 
 COBOL programs call the C library with `CALL STATIC "rm_orbit_<name>"`. Copy `RMORBIT-STATUS` and `RMORBIT-STRUCTS` from `cobol/copybooks`; pass numbers `BY VALUE` and result areas `BY REFERENCE`, and finish with the error-detail area. The returned status is zero on success.

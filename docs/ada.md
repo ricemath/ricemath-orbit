@@ -829,6 +829,22 @@ signatures, results and errors stay as they were.
 **In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
 **Call:** `U.Unavailable_Output (Reason : String) return Output`. **Inputs:** `reason`: a short text. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Output`. An output with NaN value and the unavailable note. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `O : constant U.Output := U.Unavailable_Output ("jump");`
 
+## Measured calls: orbit and state functions
+
+`Ricemath_Orbit.Measured_Extra` has the same names as the plain calls, with a `Measured` record for each
+input and a `Propagated` result (several outputs: one `Propagated` for each output). It covers
+`Bielliptic`, `Classical_To_Delaunay`, `Delaunay_To_Classical`, `Classical_To_State`,
+`Equinoctial_To_State`, `True_From_Mean`, `Time_Of_Flight`, `True_At_Time`, `Universal_Anomaly` and
+`Propagate_J2_Secular`. The value has the same bits as the plain result; the standard deviation uses the
+full gradient and the correlation matrix (`Corr`, default identity). The last three anomaly-time forms
+and `Propagate_J2_Secular` work for `e < 1`.
+
+```ada
+Plain : constant M.Result := K.Time_Of_Flight (1.0, 0.3, 0.2, 1.0, 1.0);
+Meas  : constant U.Propagated := X.Time_Of_Flight
+  ((1.0, 0.01), (0.3, 0.0), (0.2, 0.0), (1.0, 0.0), (1.0, 0.0));
+```
+
 ## Technical notes
 
 Ada uses Ada.Numerics.Generic_Elementary_Functions. Its last result bits can differ from Rust libm.

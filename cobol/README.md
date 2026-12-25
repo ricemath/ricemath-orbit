@@ -1,17 +1,1090 @@
-# COBOL
+# orbit, for COBOL
 
-The programs call the C library (`libricemath_orbit_capi.a`) with GnuCOBOL (`cobc`).
-Build the library with `cargo build --release -p ricemath-orbit-capi`, then:
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orbit/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orbit/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orbit/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
+
+This library helps you calculate how a satellite moves around a planet.
+It can tell you where the satellite will be after a given time.
+It can also help you plan a change from one path to another.
+Engineers, scientists and students can use it in their programs.
+Most calculations use gravity from one central body and ignore air resistance.
+Some calculations also estimate the slow effect of a planet's bulge.
+
+A COBOL program calls the C library of this project with `CALL STATIC`.
+The call names are `rm_orbit_` and the function name, for example `rm_orbit_hohmann`.
+The copybooks in `cobol/copybooks` give the data items. You need GnuCOBOL 3 or later (`cobc`).
+
+## Install
+
+Build the C library, copy it, and compile your program with the copybook folder:
 
 ```sh
+git clone https://github.com/ricemath/ricemath-orbit
+cd ricemath-orbit
+cargo build --release -p ricemath-orbit-capi
 mkdir -p target/cobol/lib && cp target/release/libricemath_orbit_capi.a target/cobol/lib/
-cobc -x -free -I cobol/copybooks -o target/cobol/uex cobol/example/UEXAMPLE.cob \
+cobc -x -free -I cobol/copybooks -o target/cobol/example cobol/example/EXAMPLE.cob \
   target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
-./target/cobol/uex
+./target/cobol/example
 ```
 
-The copybooks in `cobol/copybooks` are made by `cobol/tools/gen_cobol.py` (plain calls) and
-`cobol/tools/gen_cobol_u.py` (the `-U` entries): do not edit them. `RMORBIT-U-DATA` holds the data items
-and `RMORBIT-U-CALLS` holds one paragraph for each function. `cobol/tests/UREF.cob` replays
-`tests/data/uncertain_reference.tsv`: run `python3 -I cobol/tools/gen_cobol_u.py --cases target/cobol/ucases.dat`
-first. Plain calls do not change.
+Put `COPY RMORBIT-STATUS.` and `COPY RMORBIT-STRUCTS.` in the `WORKING-STORAGE SECTION` of your program.
+Do not edit the copybooks: `cobol/tools/gen_cobol.py` makes them from the C header.
+
+## Quick start
+
+This program plans a transfer between two circular orbits (7000 km and 42164 km from the centre).
+Then it calls the same function with a radius that is not allowed. The file is `cobol/example/EXAMPLE.cob`.
+
+```cobol
+*> One transfer between two circular orbits, then one call with an input that is not allowed.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXAMPLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY RMORBIT-STATUS.
+       COPY RMORBIT-STRUCTS.
+       01 R1 COMP-2 VALUE 7000.0.
+       01 R2 COMP-2 VALUE 42164.0.
+       01 MU COMP-2 VALUE 398600.4418.
+       01 BAD-R1 COMP-2 VALUE -7000.0.
+       01 HOH-OUT.
+          05 HOH-DV1 COMP-2.
+          05 HOH-DV2 COMP-2.
+          05 HOH-TOF COMP-2.
+       01 ST PIC S9(9) COMP-5.
+       01 KIND PIC 9(4).
+       01 SHOWN PIC -(6)9.999999.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE LOW-VALUES TO RM-ORBIT-ERROR-DETAIL
+           CALL STATIC "rm_orbit_hohmann" USING BY VALUE R1 R2 MU
+              BY REFERENCE HOH-OUT RM-ORBIT-ERROR-DETAIL RETURNING ST
+           IF ST NOT = 0
+              DISPLAY "unexpected status " ST
+              MOVE 1 TO RETURN-CODE
+              STOP RUN
+           END-IF
+           MOVE HOH-DV1 TO SHOWN
+           DISPLAY "first burn (km/s):  " SHOWN
+           MOVE HOH-DV2 TO SHOWN
+           DISPLAY "second burn (km/s): " SHOWN
+           MOVE HOH-TOF TO SHOWN
+           DISPLAY "flight time (s):    " SHOWN
+           MOVE LOW-VALUES TO RM-ORBIT-ERROR-DETAIL
+           CALL STATIC "rm_orbit_hohmann" USING BY VALUE BAD-R1 R2 MU
+              BY REFERENCE HOH-OUT RM-ORBIT-ERROR-DETAIL RETURNING ST
+           COMPUTE KIND = FUNCTION MOD(ST, 256)
+           DISPLAY "bad radius: kind " KIND " field "
+              RM-ORBIT-ERROR-DETAIL-FIELD(1:2)
+           STOP RUN.
+```
+
+The program prints:
+
+```text
+first burn (km/s):        2.336795
+second burn (km/s):       1.433931
+flight time (s):      19178.154205
+bad radius: kind 0001 field r1
+```
+
+The three numbers are the first burn, the second burn and the flight time of the transfer.
+The last line shows an error: kind 1 is `invalid_input` and the field is `r1`, the radius that failed.
+
+## How to read an error
+
+Every call returns a status. Use `RETURNING` to get it.
+The status is 0 when the call worked. The result area is then set.
+When the status is not 0, do not use the result area.
+
+- `FUNCTION MOD(status, 256)` gives the kind: `RM-ORBIT-INVALID-INPUT` (1) when an input is not allowed,
+  `RM-ORBIT-NO-VALUE` (2) when the inputs are allowed but no answer exists,
+  `RM-ORBIT-NO-CONVERGENCE` (3) when an iteration did not finish,
+  `RM-ORBIT-NULL-POINTER` (4) when a required pointer is null.
+- `RM-ORBIT-ERROR-DETAIL` is the last argument of each call. Set it to `LOW-VALUES` before the call.
+  `RM-ORBIT-ERROR-DETAIL-FIELD` names the input that failed and `RM-ORBIT-ERROR-DETAIL-REASON` gives a short text.
+- An error in the library never stops your program. The call returns and the status tells what happened.
+
+## Units and types
+
+Lengths, times and gravity use any one set of units you choose, for example km, s and km^3/s^2.
+Angles are in radians. Each number is a `COMP-2` (double precision) item.
+Pass numbers `BY VALUE`, pass vectors and result areas `BY REFERENCE`, and end the list with the error-detail area.
+A function with several results fills a record of `RMORBIT-STRUCTS`, for example `RM-ORBIT-VECTOR` or `RM-ORBIT-LAMBERT-RESULT`.
+A direction is 0 for prograde and 1 for retrograde.
+A vector is three `COMP-2` items one after the other.
+
+## Numbers with a standard deviation
+
+Each function also has a call with a standard deviation for each input. The copybook `RMORBIT-U-CALLS` has
+one paragraph for each function, named with the function name and `-U`, for example `TRUE-FROM-ECCENTRIC-U`.
+`cobol/example/UEXAMPLE.cob` shows the use. The plain calls do not change.
+
+## Tests
+
+The gate builds and runs three programs against the C library:
+`cobol/tests/REPLAY.cob` (every case of the reference files in `tests/data/` and of the main reference file),
+`cobol/tests/TLETEST.cob` (element-set text and its check digit) and `cobol/tests/UREF.cob` (numbers with a standard deviation).
+Each program ends with a line that says PASSED.
+
+## Functions
+
+### true_from_eccentric
+
+**In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+
+**Call:** `CALL STATIC "rm_orbit_true_from_eccentric"`
+
+**Inputs:**
+
+- `eccentric_anomaly`: eccentric anomaly in rad; any finite value.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+
+**Result:** True anomaly in rad, with full turns retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### eccentric_from_true
+
+**In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+
+**Call:** `CALL STATIC "rm_orbit_eccentric_from_true"`
+
+**Inputs:**
+
+- `true_anomaly`: true anomaly in rad; any finite value.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+
+**Result:** Eccentric anomaly in rad, with full turns retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### mean_from_eccentric
+
+**In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+
+**Call:** `CALL STATIC "rm_orbit_mean_from_eccentric"`
+
+**Inputs:**
+
+- `eccentric_anomaly`: eccentric anomaly in rad; any finite value.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+
+**Result:** Elliptic mean anomaly in rad, with full turns retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### true_from_hyperbolic
+
+**In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+
+**Call:** `CALL STATIC "rm_orbit_true_from_hyperbolic"`
+
+**Inputs:**
+
+- `hyperbolic_anomaly`: dimensionless hyperbolic anomaly; any finite value.
+- `e`: dimensionless eccentricity; finite and greater than one.
+
+**Result:** True anomaly in rad.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### hyperbolic_from_true
+
+**In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+
+**Call:** `CALL STATIC "rm_orbit_hyperbolic_from_true"`
+
+**Inputs:**
+
+- `true_anomaly`: true anomaly; it must lie strictly between the hyperbola's asymptotes in rad; any finite value.
+- `e`: dimensionless eccentricity; finite and greater than one.
+
+**Result:** Dimensionless hyperbolic anomaly.
+
+**It fails when:** An input breaks the limits above, the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted.
+
+### mean_from_hyperbolic
+
+**In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+
+**Call:** `CALL STATIC "rm_orbit_mean_from_hyperbolic"`
+
+**Inputs:**
+
+- `hyperbolic_anomaly`: dimensionless hyperbolic anomaly; any finite value.
+- `e`: dimensionless eccentricity; finite and greater than one.
+
+**Result:** Dimensionless hyperbolic mean anomaly.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### eccentric_from_mean
+
+**In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+
+**Call:** `CALL STATIC "rm_orbit_eccentric_from_mean"`
+
+**Inputs:**
+
+- `mean_anomaly`: elliptic mean anomaly in rad; any finite value.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+
+**Result:** Eccentric anomaly in rad, with full turns retained.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+### hyperbolic_from_mean
+
+**In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+
+**Call:** `CALL STATIC "rm_orbit_hyperbolic_from_mean"`
+
+**Inputs:**
+
+- `mean_anomaly`: dimensionless hyperbolic mean anomaly; any finite value.
+- `e`: dimensionless eccentricity; finite and greater than one.
+
+**Result:** Dimensionless hyperbolic anomaly.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+### true_from_parabolic_mean
+
+**In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+
+**Call:** `CALL STATIC "rm_orbit_true_from_parabolic_mean"`
+
+**Inputs:** - `mean_anomaly`: dimensionless parabolic mean anomaly from Barker's equation; any finite value.
+
+**Result:** True anomaly in rad.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### parabolic_mean_from_true
+
+**In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+
+**Call:** `CALL STATIC "rm_orbit_parabolic_mean_from_true"`
+
+**Inputs:** - `true_anomaly`: true anomaly, with magnitude less than mathematical pi in rad; any finite value.
+
+**Result:** Dimensionless parabolic mean anomaly.
+
+**It fails when:** The angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `f32::PI` lies outside.
+
+### true_from_mean
+
+**In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+
+**Call:** `CALL STATIC "rm_orbit_true_from_mean"`
+
+**Inputs:**
+
+- `mean_anomaly`: finite mean anomaly; rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola.
+- `e`: dimensionless eccentricity; finite and at least zero.
+
+**Result:** True anomaly in rad; full turns are retained for an ellipse.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+### time_of_flight
+
+**In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+
+**Call:** `CALL STATIC "rm_orbit_time_of_flight"`
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu1`: starting true anomaly in rad; any finite value.
+- `nu2`: ending true anomaly in rad; any finite value.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Time in `t`; in `[0, period)` for an ellipse, and signed for an open path.
+
+**It fails when:** An input breaks the limits above, an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite.
+
+### true_at_time
+
+**In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+
+**Call:** `CALL STATIC "rm_orbit_true_at_time"`
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu0`: starting true anomaly in rad; any finite value.
+- `dt`: time step in `t`; finite, with either sign or zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** True anomaly in `(-pi, pi]` rad.
+
+**It fails when:** An input breaks the limits above, the starting point is beyond an asymptote, or a calculation or equation search fails.
+
+### universal_anomaly
+
+**In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+
+**Call:** `CALL STATIC "rm_orbit_universal_anomaly"`
+
+**Inputs:**
+
+- `r0`: starting radius in `L`; finite and greater than zero.
+- `rv0`: starting position dot velocity in `L^2/t`; any finite value.
+- `alpha`: reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu`; any finite value.
+- `dt`: time step in `t`; finite, with either sign or zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Universal anomaly `chi` in `sqrt(L)`.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+### propagate
+
+**In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+
+**Call:** `CALL STATIC "rm_orbit_propagate"`
+
+**Inputs:**
+
+- `state`: state input, with the fields and limits above.
+- `dt`: time step in `t`; finite, with either sign or zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A state with position in `L` and velocity in `L/t`, in the input frame.
+
+**It fails when:** An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails.
+
+### propagate_j2_secular
+
+**In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+
+**Call:** `CALL STATIC "rm_orbit_propagate_j2_secular"`
+
+**Inputs:**
+
+- `elements`: elliptic classical input, with the fields and limits above.
+- `dt`: time step in `t`; finite, with either sign or zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value.
+- `r_eq`: central body equatorial radius in `L`; finite and greater than zero.
+
+**Result:** Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+### classical_to_state
+
+**In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+
+**Call:** `CALL STATIC "rm_orbit_classical_to_state"`
+
+**Inputs:**
+
+- `elements`: classical input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A state with position in `L` and velocity in `L/t`.
+
+**It fails when:** An input breaks the limits above, the angle has no point on the conic, or a calculated value is not finite.
+
+### state_to_classical
+
+**In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+
+**Call:** `CALL STATIC "rm_orbit_state_to_classical"`
+
+**Inputs:**
+
+- `state`: state input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Classical elements with the units and principal angle ranges above.
+
+**It fails when:** An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite.
+
+### equinoctial_to_state
+
+**In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+
+**Call:** `CALL STATIC "rm_orbit_equinoctial_to_state"`
+
+**Inputs:**
+
+- `elements`: equinoctial input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A state with position in `L` and velocity in `L/t`.
+
+**It fails when:** An input breaks the limits above, the longitude gives a nonpositive radius denominator, or a calculated value is not finite.
+
+### state_to_equinoctial
+
+**In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+
+**Call:** `CALL STATIC "rm_orbit_state_to_equinoctial"`
+
+**Inputs:**
+
+- `state`: state input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad.
+
+**It fails when:** An input breaks the limits above, motion is radial, inclination is pi, or a calculated value is not finite.
+
+### classical_to_equinoctial
+
+**In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+
+**Call:** `CALL STATIC "rm_orbit_classical_to_equinoctial"`
+
+**Inputs:** - `elements`: classical input, with the fields and limits above.
+
+**Result:** Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### equinoctial_to_classical
+
+**In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+
+**Call:** `CALL STATIC "rm_orbit_equinoctial_to_classical"`
+
+**Inputs:** - `elements`: equinoctial input, with the fields and limits above.
+
+**Result:** Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### classical_to_delaunay
+
+**In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+
+**Call:** `CALL STATIC "rm_orbit_classical_to_delaunay"`
+
+**Inputs:**
+
+- `elements`: elliptic classical input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Delaunay actions `big_l`, `big_g`, `big_h` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### delaunay_to_classical
+
+**In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+
+**Call:** `CALL STATIC "rm_orbit_delaunay_to_classical"`
+
+**Inputs:**
+
+- `d.big_l`: first action in `L^2/t`; finite and positive.
+- `d.big_g`: angular momentum action in `L^2/t`; finite in `(0, d.big_l]`.
+- `d.big_h`: action along `z` in `L^2/t`; finite in `[-d.big_g, d.big_g]`.
+- `d.l`, `d.g`, `d.h`: mean anomaly, periapsis argument, and node longitude in rad; any finite values.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained.
+
+**It fails when:** An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails.
+
+### flight_path_angle
+
+**In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+
+**Call:** `CALL STATIC "rm_orbit_flight_path_angle"`
+
+**Inputs:**
+
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu`: true anomaly in rad; any finite value.
+
+**Result:** Flight-path angle in rad; positive for motion away from the centre.
+
+**It fails when:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+
+### radius_at_true
+
+**In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+
+**Call:** `CALL STATIC "rm_orbit_radius_at_true"`
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu`: true anomaly in rad; any finite value.
+
+**Result:** Radius in `L`, measured from the centre rather than the surface.
+
+**It fails when:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+
+### speed_at_true
+
+**In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+
+**Call:** `CALL STATIC "rm_orbit_speed_at_true"`
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu`: true anomaly in rad; any finite value.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Speed in `L/t`.
+
+**It fails when:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+
+### true_at_radius
+
+**In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+
+**Call:** `CALL STATIC "rm_orbit_true_at_radius"`
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `r`: required radius in `L`; finite and greater than zero.
+
+**Result:** Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing.
+
+**It fails when:** An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite.
+
+### mean_longitude_from_true
+
+**In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+
+**Call:** `CALL STATIC "rm_orbit_mean_longitude_from_true"`
+
+**Inputs:**
+
+- `f`, `g`: dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`.
+- `true_longitude`: true longitude in rad; any finite value.
+
+**Result:** Mean longitude in `[0, 2 pi)` rad.
+
+**It fails when:** A shape coordinate or longitude is not finite, or the shape is not elliptic.
+
+### eccentric_longitude_from_mean
+
+**In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+
+**Call:** `CALL STATIC "rm_orbit_eccentric_longitude_from_mean"`
+
+**Inputs:**
+
+- `f`, `g`: dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`.
+- `mean_longitude`: mean longitude in rad; any finite value.
+
+**Result:** Eccentric longitude in `[0, 2 pi)` rad.
+
+**It fails when:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
+
+### true_longitude_from_mean
+
+**In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+
+**Call:** `CALL STATIC "rm_orbit_true_longitude_from_mean"`
+
+**Inputs:**
+
+- `f`, `g`: dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`.
+- `mean_longitude`: mean longitude in rad; any finite value.
+
+**Result:** True longitude in `[0, 2 pi)` rad.
+
+**It fails when:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
+
+### lambert
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+
+**Call:** `CALL STATIC "rm_orbit_lambert"`
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish.
+
+### lambert_multi
+
+**In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+**Call:** `CALL STATIC "rm_orbit_lambert_multi"`
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+- `revs`: number of full revolutions; integer in `[0, 4294967295]`, dimensionless.
+- `right_branch`: Boolean; `true` selects the higher universal-variable solution, `false` the lower; ignored when `revs = 0`.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable.
+
+### lambert_izzo
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+**Call:** `CALL STATIC "rm_orbit_lambert_izzo"`
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite.
+
+### lambert_izzo_multi
+
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+**Call:** `CALL STATIC "rm_orbit_lambert_izzo_multi"`
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+- `revs`: number of full revolutions; integer in `[0, 65535]`, dimensionless.
+- `right_branch`: Boolean; `true` selects the root with larger `x`, `false` the other; ignored when `revs = 0`. Larger `x` is the low universal-variable branch, so this flag is the opposite of `lambert_multi`.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite. It also fails if `revs` is above 65535 or travel time is below the minimum.
+
+### lambert_min_energy
+
+**In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+
+**Call:** `CALL STATIC "rm_orbit_lambert_min_energy"`
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+
+**Result:** A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
+
+### lambert_parabolic_time
+
+**In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+
+**Call:** `CALL STATIC "rm_orbit_lambert_parabolic_time"`
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+
+**Result:** Parabolic transfer time in `t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
+
+### hohmann
+
+**In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+
+**Call:** `CALL STATIC "rm_orbit_hohmann"`
+
+**Inputs:**
+
+- `r1`: starting circular radius in `L`; finite and greater than zero.
+- `r2`: ending circular radius in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** `Hohmann.dv1`, `dv2` in `L/t` and `tof` in `t`; inward-transfer changes are negative.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### bielliptic
+
+**In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+
+**Call:** `CALL STATIC "rm_orbit_bielliptic"`
+
+**Inputs:**
+
+- `r1`: starting circular radius in `L`; finite and greater than zero.
+- `rb`: intermediate apoapsis radius in `L`; finite and greater than zero. It must be at least both `r1` and `r2`.
+- `r2`: ending circular radius in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** `BiElliptic.dv1`, `dv2`, `dv3` in `L/t` and `tof` in `t`; `dv1` is outward, `dv2` follows the radius change, and `dv3` is braking.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### plane_change
+
+**In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+
+**Call:** `CALL STATIC "rm_orbit_plane_change"`
+
+**Inputs:**
+
+- `v`: speed before and after the turn in `L/t`; finite and at least zero.
+- `angle`: angle between the old and new velocity directions in rad; finite in `[0, pi]`.
+
+**Result:** Nonnegative delta-v magnitude in `L/t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### combined_plane_change
+
+**In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+
+**Call:** `CALL STATIC "rm_orbit_combined_plane_change"`
+
+**Inputs:**
+
+- `v1`: speed before the burn in `L/t`; finite and at least zero.
+- `v2`: speed after the burn in `L/t`; finite and at least zero.
+- `angle`: angle between the old and new velocity directions in rad; finite in `[0, pi]`.
+
+**Result:** Nonnegative delta-v magnitude in `L/t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### departure_delta_v
+
+**In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+
+**Call:** `CALL STATIC "rm_orbit_departure_delta_v"`
+
+**Inputs:**
+
+- `r`: starting circular radius in `L`; finite and greater than zero.
+- `v_inf`: speed remaining far from the central body in `L/t`; finite and at least zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Departure delta-v magnitude in `L/t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### phasing
+
+**In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+
+**Call:** `CALL STATIC "rm_orbit_phasing"`
+
+**Inputs:**
+
+- `r`: circular radius in `L`; finite and greater than zero.
+- `phase`: target angular lead in rad; finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period.
+- `revs`: temporary-orbit revolution count; integer in `[1, 4294967295]`, dimensionless.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** `Hohmann.dv1` and `dv2` are equal burn magnitudes in `L/t`; `tof` is total time in `t`.
+
+**It fails when:** An input breaks the limits above, the temporary period or other apsis is not positive, or a calculated value is not finite.
+
+### rendezvous_phase_angle
+
+**In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+
+**Call:** `CALL STATIC "rm_orbit_rendezvous_phase_angle"`
+
+**Inputs:**
+
+- `r1`: starting circular radius in `L`; finite and greater than zero.
+- `r2`: target circular radius in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Target lead angle in rad, without wrapping; a negative value means the target is behind.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### sgp4_init
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Call:** `CALL STATIC "rm_orbit_sgp4_init"`
+
+**Inputs:** A parsed `Tle` with angles in degrees and mean motion in rev/day, and `GravityConstants::Wgs72` (the default) or `Wgs84`.
+
+**Result:** An immutable `Sgp4` model for TEME position in km and velocity in km/s.
+
+**It fails when:** Eccentricity is outside [0, 1), mean motion is not positive and finite, another used input is invalid, or the recovered period is 225 minutes or more. Deep-space orbits return `Sgp4Error::DeepSpaceNotSupported`.
+
+### sgp4_propagate
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Call:** `CALL STATIC "rm_orbit_sgp4_propagate"`
+
+**Inputs:** An initialized `Sgp4` model and a finite time in minutes from the TLE epoch.
+
+**Result:** `State<f64>` in the TEME frame of date, with position in km and velocity in km/s. The supported recovered period is below 225 minutes.
+
+**It fails when:** The time is nonfinite, the propagated eccentricity is invalid, the satellite has decayed, or the numerical solution fails. Errors return no state vector.
+
+### tle_checksum
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+**Call:** `CALL STATIC "rm_orbit_tle_checksum"`
+
+**Inputs:** - `line`: the first 68 characters of the line, as text.
+
+**Result:** A digit from 0 to 9: the sum of all digits plus one for each minus sign, modulo 10. Letters, spaces, periods and plus signs count zero.
+
+**It fails when:** It never fails.
+
+### parse_tle
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+**Call:** `CALL STATIC "rm_orbit_parse_tle"`
+
+**Inputs:**
+
+- `line1`: line 1, 69 ASCII characters with a correct check digit.
+- `line2`: line 2, 69 ASCII characters with a correct check digit and the same satellite number.
+
+**Result:** The fields in the units of the file: angles in degrees, mean motion in rev/day, drag term `bstar` in 1/earth radii, and the epoch as a four-digit year and a day of the year with fraction.
+
+**It fails when:** A line has the wrong length, line number or check digit, or a field is not a number or is outside its limits. The error names the first bad field.
+
+### j2_rates
+
+**In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+
+**Call:** `CALL STATIC "rm_orbit_j2_rates"`
+
+**Inputs:**
+
+- `a`: semi-major axis in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `r_eq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** `J2Rates.raan_dot`, `argp_dot`, and `mean_anomaly_dot` in `rad/t`; the last includes ordinary mean motion.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### sun_synchronous_inclination
+
+**In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+
+**Call:** `CALL STATIC "rm_orbit_sun_synchronous_inclination"`
+
+**Inputs:**
+
+- `a`: semi-major axis in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `raan_dot`: desired node longitude rate in `rad/t`; any finite value.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `r_eq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** Inclination in `[0, pi]` rad.
+
+**It fails when:** An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite.
+
+### nodal_period
+
+**In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+
+**Call:** `CALL STATIC "rm_orbit_nodal_period"`
+
+**Inputs:**
+
+- `a`: semi-major axis in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `r_eq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** Node-to-node period in `t`.
+
+**It fails when:** An input breaks the limits above, the summed rate is not positive, or a calculated value is not finite.
+
+### apsidal_period
+
+**In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+
+**Call:** `CALL STATIC "rm_orbit_apsidal_period"`
+
+**Inputs:**
+
+- `a`: semi-major axis in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `r_eq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** Periapsis rotation period in `t`, using the magnitude of its rate.
+
+**It fails when:** An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite.
+
+### sun_synchronous_semi_major_axis
+
+**In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+
+**Call:** `CALL STATIC "rm_orbit_sun_synchronous_semi_major_axis"`
+
+**Inputs:**
+
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound.
+- `raan_dot`: desired node longitude rate in `rad/t`; any finite value.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `r_eq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** Semi-major axis in `L`.
+
+**It fails when:** An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite.
+
+### stumpff_c2
+
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+**Call:** `CALL STATIC "rm_orbit_stumpff_c2"`
+
+**Inputs:** - `psi`: dimensionless universal-variable argument `alpha * chi^2`; any finite value.
+
+**Result:** Dimensionless helper value; at zero the value is one half.
+
+**It fails when:** The input is not finite or the result overflows the selected float type.
+
+### stumpff_c3
+
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+**Call:** `CALL STATIC "rm_orbit_stumpff_c3"`
+
+**Inputs:** - `psi`: dimensionless universal-variable argument `alpha * chi^2`; any finite value.
+
+**Result:** Dimensionless helper value; at zero the value is one sixth.
+
+**It fails when:** The input is not finite or the result overflows the selected float type.
+
+### add
+
+**In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+
+**Call:** `CALL STATIC "rm_orbit_add"`
+
+**Inputs:** - `a`, `b`: three-part vectors in the same frame and unit; no range checks.
+
+**Result:** Three-part sum in the input unit.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+### sub
+
+**In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+
+**Call:** `CALL STATIC "rm_orbit_sub"`
+
+**Inputs:** - `a`, `b`: three-part vectors in the same frame and unit; no range checks.
+
+**Result:** Three-part difference in the input unit.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+### scale
+
+**In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+
+**Call:** `CALL STATIC "rm_orbit_scale"`
+
+**Inputs:**
+
+- `s`: multiplier; any float value, with the unit needed for the calculation.
+- `a`: three-part vector; any float parts in a common unit.
+
+**Result:** A vector whose unit is the product of the input units.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+### dot
+
+**In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+
+**Call:** `CALL STATIC "rm_orbit_dot"`
+
+**Inputs:** - `a`, `b`: three-part vectors in the same frame; no range checks.
+
+**Result:** One number with the product of the input units.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+### cross
+
+**In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+
+**Call:** `CALL STATIC "rm_orbit_cross"`
+
+**Inputs:** - `a`, `b`: three-part vectors in the same frame; no range checks.
+
+**Result:** A perpendicular vector with the product of the input units.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+### norm
+
+**In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+
+**Call:** `CALL STATIC "rm_orbit_norm"`
+
+**Inputs:** - `a`: three-part vector with a common unit; no range checks.
+
+**Result:** Nonnegative vector length in the input unit for finite inputs.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+
+Plain maths helpers of the Rust library are not offered: COBOL has its own `FUNCTION` set.
+
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
+
+## Release notes
+
+- 0.1.0: the COBOL calls cover every function of the C library, with the element-set functions
+  (`parse_tle`, `tle_checksum`, `sgp4_init`) and the user page.
+
+Source: https://github.com/ricemath/ricemath-orbit/tree/main/cobol
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
