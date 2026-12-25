@@ -1,6 +1,6 @@
 //! Gate coverage: each C function with a `_u` or `_propagate` form (the `_f32` form counts with its
 //! f64 form) has a same-name overload in the Measured packages of `ada/src/`, or is in `EXCEPTIONS`
-//! with a reason. Scenarios: tests/features/ada_uncertainty_coverage.feature.
+//! with a reason. Scenarios: `tests/features/ada_uncertainty_coverage.feature`.
 //! The removal check works on a copy in a temporary directory, never on the real files.
 
 use std::collections::BTreeSet;
@@ -38,7 +38,11 @@ fn ada_overloads(dir: &Path) -> BTreeSet<String> {
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         let name = path.file_name().unwrap().to_string_lossy().to_string();
-        if !(name.contains("measured") && name.ends_with(".ads")) {
+        if !(name.contains("measured")
+            && std::path::Path::new(&name)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("ads")))
+        {
             continue;
         }
         for line in fs::read_to_string(&path).unwrap().lines() {
@@ -101,7 +105,7 @@ fn removed_form_fails_the_test() {
 #[test]
 fn exceptions_have_reasons() {
     for (name, reason) in EXCEPTIONS {
-        assert!(!name.is_empty());
+        assert_ne!(name, "");
         assert!(reason.len() > 10);
         assert!(!reason.to_ascii_lowercase().contains("not written yet"));
     }
