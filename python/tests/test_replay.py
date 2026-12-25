@@ -45,10 +45,18 @@ FUNCTIONS = {
 }
 # Functions the other languages have and the Python package does not offer yet (numbers 62 to 72).
 NOT_IN_PYTHON = (
-    "cw_state_transition cw_propagate cw_two_impulse hill_drift_per_orbit hill_drift_rate "
-    "edelbaum_delta_v edelbaum_start_yaw constant_acceleration_time oberth_excess_speed "
-    "ground_track_shift repeat_ground_track_semi_major_axis"
-).split()
+    "cw_state_transition",
+    "cw_propagate",
+    "cw_two_impulse",
+    "hill_drift_per_orbit",
+    "hill_drift_rate",
+    "edelbaum_delta_v",
+    "edelbaum_start_yaw",
+    "constant_acceleration_time",
+    "oberth_excess_speed",
+    "ground_track_shift",
+    "repeat_ground_track_semi_major_axis",
+)
 TEXT_NUMBERS = ("tle_checksum", "parse_tle", "sgp4_init", "sgp4_propagate", "sgp4_free")
 NAMES = (*FUNCTIONS, *TEXT_NUMBERS, *NOT_IN_PYTHON)
 _S, _C, _E = "r_x r_y r_z v_x v_y v_z", "p e i raan argp nu", "p f g h k l"
