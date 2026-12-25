@@ -231,6 +231,37 @@ Read the note with `orbit_note_kind(out%note)` (`orbit_note_none`, `orbit_note_n
 
 Plain calls do not change: their results, result bits and errors are the same as before.
 
+## Use the functions from COBOL
+
+COBOL programs call the C library with `CALL STATIC "rm_orbit_<name>"`. Copy `RMORBIT-STATUS` and `RMORBIT-STRUCTS` from `cobol/copybooks`; pass numbers `BY VALUE` and result areas `BY REFERENCE`, and finish with the error-detail area. The returned status is zero on success.
+
+```cobol
+CALL STATIC "rm_orbit_true_from_eccentric" USING BY VALUE
+   ANOMALY ECC BY REFERENCE PLAIN-OUT RM-ORBIT-ERROR-DETAIL
+   RETURNING PLAIN-ST
+```
+
+**COBOL calls with a standard deviation for each input.**
+
+The copybook `RMORBIT-U-CALLS` adds one paragraph for each function, named like the function with `-U` at the end, for example `TRUE-FROM-ECCENTRIC-U`. It calls the C `_propagate` function with arrays passed by reference. Put the values in `U-VALUE(1)`, `U-STD-DEV(1)` and so on, in the same order as the plain arguments (the data items are in `RMORBIT-U-DATA`). Set `U-USE-CORR` to 1 and fill `U-CORR` (row by row) to give a correlation; with 0 the inputs are independent. The results are `U-OUT-VALUE`, `U-OUT-STD-DEV`, `U-OUT-NOTE` for each output and `U-OUT-GRAD` (one row for each output), and `U-STATUS`.
+
+```cobol
+*> Plain call.
+CALL STATIC "rm_orbit_true_from_eccentric" USING BY VALUE
+   ANOMALY ECC BY REFERENCE PLAIN-OUT RM-ORBIT-ERROR-DETAIL
+   RETURNING PLAIN-ST
+*> Same call with a standard deviation for each input.
+MOVE 0.5 TO U-VALUE(1)
+MOVE 0.3 TO U-VALUE(2)
+MOVE 0.01 TO U-STD-DEV(1) U-STD-DEV(2)
+MOVE 0 TO U-USE-CORR
+PERFORM TRUE-FROM-ECCENTRIC-U
+```
+
+Read the note of an output with `MOVE U-OUT-NOTE(1) TO U-NOTE-ARG` and `PERFORM RM-NOTE-TEXT-U`. Then `U-NOTE-KIND` is `U-NOTE-NEAR-LIMIT` or `U-NOTE-UNAVAILABLE`, `U-NOTE-POSITION` is the input it names (counted from one) and `U-NOTE-TEXT` is the text. A `near_limit` note still returns a full result with a zero status. The full example is `cobol/example/UEXAMPLE.cob`; `cobol/README.md` explains how to build it.
+
+Plain calls do not change: their results, result bits and errors are the same as before.
+
 ## Convert positions on a path
 
 ### true_from_eccentric
