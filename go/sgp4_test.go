@@ -40,7 +40,10 @@ func TestSgp4Reference(t *testing.T) {
 			continue
 		}
 		tle := sgp4Sample(t)
-		sat, _ := strconv.ParseUint(f[2], 10, 32)
+		sat, perr := strconv.ParseUint(f[2], 10, 32)
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		tle.Satnum = uint32(sat)
 		tle.Inclination, tle.Raan = sgp4Num(t, f[3]), sgp4Num(t, f[4])
 		tle.Eccentricity = sgp4Num(t, f[5]) * 1e-7
@@ -107,8 +110,8 @@ func TestSgp4Errors(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tm := range []float64{math.NaN(), math.Inf(1)} {
-		if _, err := Sgp4Propagate(model, tm); kind(err) != Sgp4InvalidInput {
-			t.Fatal(err)
+		if _, perr := Sgp4Propagate(model, tm); kind(perr) != Sgp4InvalidInput {
+			t.Fatal(perr)
 		}
 	}
 	tle = sgp4Sample(t)

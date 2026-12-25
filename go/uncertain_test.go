@@ -23,7 +23,10 @@ func TestPropagateIndependentAndCorrelated(t *testing.T) {
 	if err != nil || math.Abs(r[0].Output.StdDev-want) > 1e-15 {
 		t.Fatal(r, err)
 	}
-	r, _ = run(names, []float64{1, 2}, []float64{0, 0}, nil, nil, []Output[float64]{lin(2, 3)})
+	r, err = run(names, []float64{1, 2}, []float64{0, 0}, nil, nil, []Output[float64]{lin(2, 3)})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if r[0].Output.StdDev != 0 || r[0].Gradient[1] != 3 {
 		t.Fatal(r)
 	}
