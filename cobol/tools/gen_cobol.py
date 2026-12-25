@@ -70,16 +70,26 @@ def copybooks(consts: list, structs: dict) -> tuple[str, str]:
     for name, value, comment in consts:
         status.append(f"       78 {cname(name)} VALUE {value}.\n*> {comment}\n")
     out = [note]
+    size = {"double": 8, "float": 4, "int32_t": 4, "uint32_t": 4, "uint64_t": 8, "char": 1, "uint8_t": 1}
     for name, fields in structs.items():
         out.append(f"       01 {cname(name)}.\n")
+        offset = 0
         for field, count, ctype in fields:
             item = f"{cname(name)}-{cname(field)}"
-            if ctype == "char":
+            gap = -offset % size[ctype]  # the C layout pads each field to its own size
+            if gap:
+                out.append(f"          05 FILLER PIC X({gap}).\n")
+                offset += gap
+            offset += size[ctype] * count
+            if ctype in ("char", "uint8_t") and count > 1:
                 out.append(f"          05 {item} PIC X({count}).\n")
             elif count > 1:
                 out.append(f"          05 {item} {pic(ctype)} OCCURS {count} TIMES.\n")
             else:
                 out.append(f"          05 {item} {pic(ctype)}.\n")
+        tail = -offset % max(size[c] for _, _, c in fields)
+        if tail:
+            out.append(f"          05 FILLER PIC X({tail}).\n")
     return "".join(status), "".join(out)
 
 
