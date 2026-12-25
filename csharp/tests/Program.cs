@@ -15,6 +15,11 @@ internal static class Program
         Run("replay f32", () => Replay.Run(root, "values_f32.tsv", true));
         Run("coverage", () => Coverage.Run(root));
         Run("errors", Errors.Run);
+        Run("uncertain scope", UncertainCheck.Scope);
+        Run("uncertain replay", () => UncertainCheck.Replay(root));
+        Run("uncertain plain calls", UncertainCheck.PlainCalls);
+        Run("uncertain correlation", UncertainCheck.Correlation);
+        Run("uncertain errors", UncertainCheck.Errors);
         Run("threads", Threads.Run);
         Run("tle and sgp4", Sgp4Check.Run);
         Run("readme", () => Readme.Run(root));
@@ -409,13 +414,32 @@ internal static class Readme
         return string.Create(CultureInfo.InvariantCulture, $"dv1 = {h.Dv1:F4} km/s, dv2 = {h.Dv2:F4} km/s, tof = {h.Tof:F1} s");
     }
 
+    internal static string[] UncertainExamples()
+    {
+        double plain = Orbit.TrueFromMean(1.0, 0.1);
+        UncertainResult r = Orbit.TrueFromMean(new Measured(1.0, 0.01), new Measured(0.1, 0.005));
+        UncertainResult w = Orbit.TrueFromMean(new Measured(1.0, 0.01), new Measured(0.99, 0.01));
+        CultureInfo c = CultureInfo.InvariantCulture;
+        return new[]
+        {
+            string.Create(c, $"{plain:F6}"),
+            string.Create(c, $"{r.Value:F6} +/- {r.StdDev:F6}"),
+            string.Create(c, $"{w.Value:F6} +/- {w.StdDev:F6} ({w.Warnings[0]})"),
+        };
+    }
+
     internal static void Run(string root)
     {
         string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
+        foreach (string line in UncertainExamples())
+        {
+            Check.That(readme.Contains("\n" + line + "\n", StringComparison.Ordinal), "the uncertain example output is not in the README: " + line + " / " + string.Join(" | ", UncertainExamples()));
+        }
+
         Check.That(readme.Contains(Example(), StringComparison.Ordinal), "the example output is not in the README: " + Example());
         Check.That(readme.Contains("<!-- user-page -->", StringComparison.Ordinal), "user-page mark");
         Check.That(readme.Contains("https://github.com/ricemath/ricemath-orbit/tree/main/csharp", StringComparison.Ordinal), "link");
-        foreach (string name in typeof(Orbit).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).Distinct())
+        foreach (string name in typeof(Orbit).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).Where(n => !n.EndsWith("Propagate", StringComparison.Ordinal) || n == "Propagate").Distinct())
         {
             Check.That(readme.Contains("### " + name + "\n", StringComparison.Ordinal), "README has no section for " + name);
         }

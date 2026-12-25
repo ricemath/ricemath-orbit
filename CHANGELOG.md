@@ -1,5 +1,6 @@
 # Release notes
 
+- Add measured calls to the C# binding: `Measured`, `UncertainResult` and an overload with the same name for each in-scope function, plus `...Propagate` methods with spans and a correlation matrix, over the C `_propagate` functions. Plain C# calls do not change.
 - Add the guide page "Use numbers with an uncertainty" and a later README section on it; the plain calls do not change.
 - Add a COBOL user page (`cobol/README.md`), COBOL replay of every case in `tests/data/` (the 29 functions that had no test now have one: `apsidal_period`, `classical_to_delaunay`, `lambert_izzo`, `parse_tle`, `sgp4_init` and the rest), a TLE test and a gate step that builds and runs the COBOL tests. All 29 calls were already in the C library; the COBOL calls use the C names.
 - Add `_u` and `_propagate` forms (Rust, C f64 and f32, WebAssembly, MATLAB, R, Python) for `classical_to_equinoctial` and `equinoctial_to_classical`, with oracle reference rows, and a gate check that each in-scope function of `docs/uncertainty-scope.md` has these forms in the C header.
