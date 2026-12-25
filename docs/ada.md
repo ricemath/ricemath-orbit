@@ -9,23 +9,29 @@ The native Ada 2022 code does not need the Rust or C library at runtime.
 
 ## Install
 
-With an Alire release available in your index, add the library to your application:
-
-```sh
-alr with ricemath_orbit
-alr build
-```
-
-To build from a clone, use GNAT with Ada 2022 support and GPRbuild:
+The library is not in the Alire index yet. Use a copy of this repository. You need GNAT with Ada 2022 support, GPRbuild and Alire.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-orbit
+```
+
+To add the library to an Alire application, run this in the folder of your application. Give the path of your copy:
+
+```sh
+alr with ricemath_orbit --use=<path of the copy>/ada
+alr build
+```
+
+The crate name `ricemath_orbit` is the name in `ada/alire.toml`. The option `--use` points to the folder `ada` of your copy. Without `--use`, `alr with ricemath_orbit` fails.
+
+To build with GPRbuild only, use the project file of the copy:
+
+```sh
 cd ricemath-orbit
 gprbuild -p -j2 -P ada/ricemath_orbit.gpr
 ```
 
-Add `with "ada/ricemath_orbit.gpr";` to your project file when it is at the clone root.
-The owner publishes releases. A clone works without an Alire index entry.
+Add `with "ada/ricemath_orbit.gpr";` to your project file when it is at the root of the copy.
 For the checked example, install AUnit and run from the clone root:
 
 ```sh
