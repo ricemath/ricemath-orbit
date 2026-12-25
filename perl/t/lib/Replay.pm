@@ -105,12 +105,13 @@ sub decode_line {
     my @cells  = split /\t/xms, $line, -1;
     croak 'Expected eight R columns' if @cells != 8;
     my ( $tag, $precision, $number, $case, $input, $output, $status, $field ) = @cells;
-    croak 'Invalid R header' if $tag ne 'R' || $precision !~ /\Af(?:32|64)\z/xms;
-    croak 'Unknown function number' if $number !~ /\A[0-9]+\z/xms;
+    croak 'Invalid R header'        if $tag ne 'R' || $precision !~ /\Af(?:32|64)\z/xms;
+    croak 'Unknown function number' if $number                   !~ /\A[0-9]+\z/xms;
+
     # Numbers 62 to 72 are functions that the Perl package does not offer yet.
-    return if $number >= 62 && $number <= 72;
+    return                          if $number >= 62 && $number <= 72;
     croak 'Unknown function number' if $number >= @functions;
-    croak 'Invalid status' if $status !~ /\A[0-9]+\z/xms;
+    croak 'Invalid status'          if $status !~ /\A[0-9]+\z/xms;
     my @inputs  = decode($input);
     my @outputs = decode($output);
     return {
