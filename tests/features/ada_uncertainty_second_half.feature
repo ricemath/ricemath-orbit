@@ -31,9 +31,9 @@ Feature: Ada measured overloads, second half of the uncovered C functions
     Then each runs under 1 minute, reads no whole board and changes no Petri net
   # Proof is in ada/tests/ricemath_orbit_uncertain_tests.adb (AUnit), run by tools/gate.sh;
   # this project has no pytest, so no step module exists.
-  # Built (11): radius_at_true speed_at_true true_at_radius plane_change rendezvous_phase_angle
+  # Built (12): phasing radius_at_true speed_at_true true_at_radius plane_change rendezvous_phase_angle
   #   true_from_parabolic_mean sun_synchronous_inclination sun_synchronous_semi_major_axis
   #   true_longitude_from_mean stumpff_c2 stumpff_c3
-  # PARTIAL, not built: bielliptic classical_to_delaunay classical_to_state delaunay_to_classical
-  #   equinoctial_to_state (7 inputs: Max_Inputs is 6) phasing propagate_j2_secular time_of_flight
+  # PARTIAL, not built: classical_to_delaunay classical_to_state delaunay_to_classical
+  #   equinoctial_to_state (7 inputs: Max_Inputs is 6) bielliptic propagate_j2_secular time_of_flight
   #   true_at_time true_from_mean universal_anomaly sgp4
