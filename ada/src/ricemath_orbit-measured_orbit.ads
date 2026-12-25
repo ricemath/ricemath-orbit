@@ -6,6 +6,7 @@
 --  unchanged; a bad std_dev is an Invalid_Input error named "std_dev".
 --  An input interval of 2 std_dev that leaves the range of an input gives
 --  the note near_limit. A pole or a corner gives an unavailable output.
+with Interfaces;
 with Ricemath_Orbit.Equinoctial;
 with Ricemath_Orbit.J2;
 with Ricemath_Orbit.Kepler;
@@ -113,5 +114,9 @@ package Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
    function Stumpff_C3
      (Psi : Measured; Corr : U.Correlation := U.Identity)
       return U.Propagated;
+   function Phasing
+     (R, Phase : Measured; Revs : Interfaces.Unsigned_32; Mu : Measured;
+      Corr : U.Correlation := U.Identity) return Hohmann_Propagated;
+   --  Revs is exact. Corr covers r, phase, mu, in that order. Dv1 = Dv2.
 
 end Ricemath_Orbit.Measured_Orbit;

@@ -320,6 +320,17 @@ package body Ricemath_Orbit_Uncertain_Tests is
          return MO.Stumpff_C2 (M (1), Corr);
       elsif Name = "stumpff_c3" then
          return MO.Stumpff_C3 (M (1), Corr);
+      elsif Name in "phasing:dv" | "phasing:tof" then
+         --  The reference rows use two revolutions.
+         declare
+            H : constant MO.Hohmann_Propagated :=
+              MO.Phasing (M (1), M (2), 2, M (3), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "phasing:dv" then H.Dv1 else H.Tof);
+         end;
       elsif Name = "nodal_period" then
          return MO.Nodal_Period
            (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
@@ -339,6 +350,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
         | "true_from_parabolic_mean" | "sun_synchronous_inclination"
         | "sun_synchronous_semi_major_axis"
         | "true_longitude_from_mean" | "stumpff_c2" | "stumpff_c3"
+        | "phasing:dv" | "phasing:tof"
         | "hohmann:tof" | "j2_rates:raan_dot" | "j2_rates:argp_dot"
         | "j2_rates:mean_anomaly_dot");
 
@@ -397,7 +409,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (F);
-      Assert (Rows = 138, "orbit rows were checked");
+      Assert (Rows = 150, "orbit rows were checked");
    end Test_Orbit_Reference;
 
    procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is

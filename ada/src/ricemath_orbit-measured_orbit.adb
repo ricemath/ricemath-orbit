@@ -867,4 +867,51 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
       end;
    end Stumpff_C3;
 
+   function Phasing
+     (R, Phase : Measured; Revs : Interfaces.Unsigned_32; Mu : Measured;
+      Corr : U.Correlation := U.Identity) return Hohmann_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+      Tau : constant Real := 2.0 * Pi;
+   begin
+      Add (S, "r", R, Non_Neg);
+      Add (S, "phase", Phase);
+      S.Ranges (2) := (Lo => -Tau, Hi => Tau, Has_Lo => True, Has_Hi => True);
+      Add (S, "mu", Mu, Non_Neg);
+      declare
+         P : constant Man.Hohmann_Result :=
+           Man.Phasing (R.Value, Phase.Value, Revs, Mu.Value);
+      begin
+         if not P.Ok then
+            return (Ok => False, Err => P.Err);
+         end if;
+         declare
+            N   : constant Real := Real (Revs);
+            Q   : constant Real := 1.0 - Phase.Value / (Tau * N);
+            Gap : constant Real := Ops.Exp (-2.0 / 3.0 * Ops.Ln (Q)) - 1.0;
+            W   : constant Real := Ops.Sqrt (1.0 - Gap);
+            Sg  : constant Real := (if Gap < 0.0 then -1.0 else 1.0);
+            C   : constant Real := Ops.Sqrt (Mu.Value / R.Value);
+            Dg  : constant Real :=
+              Ops.Exp (-5.0 / 3.0 * Ops.Ln (Q)) / (3.0 * Pi * N);
+            Dd  : constant Real :=
+              Sg * C * ((W + 1.0) + Gap / (2.0 * W)) / ((W + 1.0) ** 2);
+            Dv  : constant Real := P.Transfer.Dv1;
+            Tof : constant Real := P.Transfer.Tof;
+            G1  : constant U.Gradient :=
+              [1 => -Dv / (2.0 * R.Value), 2 => Dd * Dg,
+               3 => Dv / (2.0 * Mu.Value), others => 0.0];
+            G3  : constant U.Gradient :=
+              [1 => 1.5 * Tof / R.Value, 2 => -R.Value / C,
+               3 => -Tof / (2.0 * Mu.Value), others => 0.0];
+            Zero : constant Boolean := Gap = 0.0;
+         begin
+            return (Ok => True,
+                    Dv1 => Finish (S, True, Plain_Err, Dv, G1, Pole => Zero),
+                    Dv2 => Finish (S, True, Plain_Err, Dv, G1, Pole => Zero),
+                    Tof => Finish (S, True, Plain_Err, Tof, G3));
+         end;
+      end;
+   end Phasing;
+
 end Ricemath_Orbit.Measured_Orbit;
