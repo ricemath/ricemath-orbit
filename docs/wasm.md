@@ -189,6 +189,24 @@ invalid count or branch flag gives status 100.
 | 53 | `cross` | a, b | x, y, z |
 | 54 | `norm` | a | value |
 
+Numbers 62 to 72 follow the text functions: the Clohessy-Wiltshire and low-thrust functions of
+`src/relative.rs` and `src/low_thrust.rs`. A vector occupies three values; the matrix of
+number 62 is 36 values, row by row, in the state order `x, y, z, vx, vy, vz`.
+
+| Number | Name | Arguments | Result fields |
+|---|---|---|---|
+| 62 | `cw_state_transition` | n, t | 36 values, row by row |
+| 63 | `cw_propagate` | r0, v0, n, t | r (3), v (3) |
+| 64 | `cw_two_impulse` | r0, v0, n, tof | dv1 (3), dv2 (3) |
+| 65 | `hill_drift_per_orbit` | da | value |
+| 66 | `hill_drift_rate` | n, da | value |
+| 67 | `edelbaum_delta_v` | v0, vf, di | value |
+| 68 | `edelbaum_start_yaw` | v0, vf, di | value |
+| 69 | `constant_acceleration_time` | dv, a | value |
+| 70 | `oberth_excess_speed` | v_inf, dv, rp, mu | value |
+| 71 | `ground_track_shift` | period, omega | value |
+| 72 | `repeat_ground_track_semi_major_axis` | revs, days, omega, mu | value |
+
 ## JavaScript wrapper
 
 `wasm/js/orbit.js` is an ES module for Node 22 and browsers. It exports frozen `STATUS`
