@@ -390,27 +390,55 @@ fn call_extra<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
         }
         63 => {
             let (r0, v0, n, t) = take_relative::<T>(args)?;
-            emit(out, relative::cw_propagate(r0, v0, n, t), &["r0", "v0", "n", "t"], |(r, v)| {
-                [r[0], r[1], r[2], v[0], v[1], v[2]]
-            })
+            emit(
+                out,
+                relative::cw_propagate(r0, v0, n, t),
+                &["r0", "v0", "n", "t"],
+                |(r, v)| [r[0], r[1], r[2], v[0], v[1], v[2]],
+            )
         }
         64 => {
             let (r0, v0, n, tof) = take_relative::<T>(args)?;
-            emit(out, relative::cw_two_impulse(r0, v0, n, tof), &["r0", "v0", "n", "tof"], |(a, b)| {
-                [a[0], a[1], a[2], b[0], b[1], b[2]]
-            })
+            emit(
+                out,
+                relative::cw_two_impulse(r0, v0, n, tof),
+                &["r0", "v0", "n", "tof"],
+                |(a, b)| [a[0], a[1], a[2], b[0], b[1], b[2]],
+            )
         }
         65 => run!(args, out, relative::hill_drift_per_orbit, [da], one),
         66 => run!(args, out, relative::hill_drift_rate, [n, da], one),
         67 => run!(args, out, low_thrust::edelbaum_delta_v, [v0, vf, di], one),
         68 => run!(args, out, low_thrust::edelbaum_start_yaw, [v0, vf, di], one),
-        69 => run!(args, out, low_thrust::constant_acceleration_time, [dv, a], one),
-        70 => run!(args, out, low_thrust::oberth_excess_speed, [v_inf, dv, rp, mu], one),
-        71 => run!(args, out, low_thrust::ground_track_shift, [period, omega], one),
+        69 => run!(
+            args,
+            out,
+            low_thrust::constant_acceleration_time,
+            [dv, a],
+            one
+        ),
+        70 => run!(
+            args,
+            out,
+            low_thrust::oberth_excess_speed,
+            [v_inf, dv, rp, mu],
+            one
+        ),
+        71 => run!(
+            args,
+            out,
+            low_thrust::ground_track_shift,
+            [period, omega],
+            one
+        ),
         72 => {
             let [revs, days, omega, mu] = exact::<4>(args)?;
             let result = low_thrust::repeat_ground_track_semi_major_axis(
-                whole(revs)?, whole(days)?, T::arg(omega), T::arg(mu));
+                whole(revs)?,
+                whole(days)?,
+                T::arg(omega),
+                T::arg(mu),
+            );
             emit(out, result, &["revs", "days", "omega", "mu"], one)
         }
         _ => bad("unknown function number"),
