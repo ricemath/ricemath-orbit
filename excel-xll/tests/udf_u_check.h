@@ -12,6 +12,18 @@ static const UReference u_references[] = {
     {"bielliptic:dv3", "bielliptic", 2}, {"bielliptic:tof", "bielliptic", 3},
     {"j2_rates:raan_dot", "j2_rates", 0}, {"j2_rates:argp_dot", "j2_rates", 1},
     {"j2_rates:mean_anomaly_dot", "j2_rates", 2},
+    {"classical_to_equinoctial:p", "classical_to_equinoctial", 0},
+    {"classical_to_equinoctial:f", "classical_to_equinoctial", 1},
+    {"classical_to_equinoctial:g", "classical_to_equinoctial", 2},
+    {"classical_to_equinoctial:h", "classical_to_equinoctial", 3},
+    {"classical_to_equinoctial:k", "classical_to_equinoctial", 4},
+    {"classical_to_equinoctial:l", "classical_to_equinoctial", 5},
+    {"equinoctial_to_classical:p", "equinoctial_to_classical", 0},
+    {"equinoctial_to_classical:e", "equinoctial_to_classical", 1},
+    {"equinoctial_to_classical:i", "equinoctial_to_classical", 2},
+    {"equinoctial_to_classical:raan", "equinoctial_to_classical", 3},
+    {"equinoctial_to_classical:argp", "equinoctial_to_classical", 4},
+    {"equinoctial_to_classical:nu", "equinoctial_to_classical", 5},
 };
 static int u_close(double actual, double expected, double relative, double absolute) {
     return fabs(actual - expected) <= (relative * fabs(expected) > absolute ? relative * fabs(expected) : absolute);
