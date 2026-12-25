@@ -10,7 +10,6 @@ import (
 	"testing"
 )
 
-
 // replayRunner returns value, plain value and gradient of a reference function at v
 // (standard deviation 0.01 for every input). A nil runner means the function is not in this group.
 type replayRunner func(v []float64) (value, plain float64, gradient []float64, err error)
