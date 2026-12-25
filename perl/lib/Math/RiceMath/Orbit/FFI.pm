@@ -89,7 +89,6 @@ my %shapes = (
     Equinoctial => [qw(p f g h k l)],
     Delaunay    => [qw(big_l big_g big_h l g h)],
     Pair        => [qw(axis time)],
-    Matrix      => [qw(m:36)],
 );
 my $ffi;
 
@@ -129,7 +128,6 @@ sub array_input {
 sub array_result {
     my ( $values, $shape ) = @_;
     return $values if $shape eq 'Vector';
-    return [ map { [ splice @{$values}, 0, 6 ] } 1 .. 6 ] if $shape eq 'Matrix';
     my %result;
     for ( @{ $shapes{$shape} } ) {
         my ( $field, $size ) = split /:/xms, $_;
@@ -235,7 +233,7 @@ sub wrapper {
         push @input_shapes, $shape;
         push @types,
               $shape                                          ? 'opaque'
-            : $name eq 'revs' || $name eq 'days'               ? 'uint32'
+            : $name eq 'revs'                                 ? 'uint32'
             : $name eq 'direction' || $name eq 'right_branch' ? 'sint32'
             :                                                   $type;
     }

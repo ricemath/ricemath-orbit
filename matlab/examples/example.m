@@ -10,7 +10,5 @@ initial = struct('r', [1; 0; 0], 'v', [0; 1; 0]);
 state = ricemath.orbit.propagate(initial, 1, 1);
 fprintf('propagate r: %.12g %.12g %.12g\n', state.r);
 fprintf('propagate v: %.12g %.12g %.12g\n', state.v);
-chaser = ricemath.orbit.cw_propagate(struct('r', [100; -250; 40], 'v', [0.2; -0.1; 0.05]), 0.00113, 1700);
-fprintf('cw_propagate r: %.12g %.12g %.12g\n', chaser.r);
 [value, err] = ricemath.orbit.eccentric_from_true(0, 1);
 fprintf('eccentric_from_true error: %.12g %s %s\n', err.code, err.kind_name, err.field);

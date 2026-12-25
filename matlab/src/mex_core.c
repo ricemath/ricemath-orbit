@@ -315,7 +315,7 @@ static int plain_inputs(const Binding *binding, const mxArray *const *args, Plai
 static int32_t evaluate(const Binding *binding, const Plain *p, mxArray *const *outputs, mxArray **error) {
     for (mwSize index = 0; index < p->total; ++index) {
         double in[64] = {0};
-        double out[64] = {0};
+        double out[32] = {0};
         mwSize offset = 0;
         for (size_t ch = 0; ch < binding->nin; ++ch) {
             for (mwSize part = 0; part < binding->inputs[ch].width; ++part) {
@@ -341,7 +341,7 @@ static mxArray *run(const Binding *binding, const mxArray *const *args, mxArray 
         if (binding->measured_wide != NULL && has_measured_struct(binding, args)) { return run_measured(binding, args, error); }
         invalid(why);
     }
-    mxArray *outputs[40] = {NULL};
+    mxArray *outputs[8] = {NULL};
     mxArray *result = binding->outputs[0].field[0] == '\0' ? NULL : mxCreateStructMatrix(1, 1, 0, NULL);
     for (size_t ch = 0; ch < binding->nout; ++ch) {
         outputs[ch] = make_output(&binding->outputs[ch], p.shape, p.rank, p.narrow);

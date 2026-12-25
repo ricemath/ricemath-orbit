@@ -9,7 +9,7 @@ use lib "$Bin/../lib";
 # Load at runtime so perl -c works before optional dependencies are installed.
 require Math::RiceMath::Orbit;
 Math::RiceMath::Orbit->import(
-    qw(true_from_mean true_from_mean_f32 classical_to_state propagate hohmann lambert eccentric_from_true cw_propagate)
+    qw(true_from_mean true_from_mean_f32 classical_to_state propagate hohmann lambert eccentric_from_true)
 );
 
 my $mu = 398600.4418;
@@ -28,8 +28,6 @@ show( 'classical_to_state r', @{ $state->{r} } );
 show( 'classical_to_state v', @{ $state->{v} } );
 my $next = propagate( $state, 600.0, $mu );
 show( 'propagate r', @{ $next->{r} } );
-my $chaser = cw_propagate( { r => [ 100, -250, 40 ], v => [ 0.2, -0.1, 0.05 ] }, 0.00113, 1700.0 );
-show( 'cw_propagate r', @{ $chaser->{r} } );
 show( 'propagate v', @{ $next->{v} } );
 my $transfer = hohmann( 7000.0, 42164.0, $mu );
 show( 'hohmann', @{$transfer}{qw(dv1 dv2 tof)} );

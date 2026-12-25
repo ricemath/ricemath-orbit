@@ -113,14 +113,6 @@ function that re-runs the init on each call would be a different function
 (`sgp4_propagate` with TLE text), which is not part of this row.
 `ORBIT.PARSE_TLE` and `ORBIT.TLE_CHECKSUM` are present.
 
-The 11 functions of the modules `relative` and `low_thrust` (`cw_state_transition`, `cw_propagate`,
-`cw_two_impulse`, `hill_drift_per_orbit`, `hill_drift_rate`, `edelbaum_delta_v`, `edelbaum_start_yaw`,
-`constant_acceleration_time`, `oberth_excess_speed`, `ground_track_shift`,
-`repeat_ground_track_semi_major_axis`) are not offered yet. The Wine harness of the gate calls each
-registered function with the rows of `tests/fixtures/values.tsv`, and that file has no row for them.
-The C library has them, so a later task adds the cell functions with the rows from the oracle
-generator.
-
 ## Uncertainty
 
 Existing formulas do not change. A formula that you wrote before keeps its name, arguments and result.
