@@ -381,18 +381,21 @@ fn call_extra<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
         62 => {
             let [n, t] = take::<T, 2>(args)?;
             emit(out, relative::cw_state_transition(n, t), &["n", "t"], |m| {
-                let [a, b, c, d, e, f] = m;
-                [a, b, c, d, e, f].map(|row| row).concat_rows()
+                let mut flat = [T::ZERO; 36];
+                for (slot, value) in flat.iter_mut().zip(m.iter().flatten()) {
+                    *slot = *value;
+                }
+                flat
             })
         }
         63 => {
-            let [r0, v0, n, t] = take_relative::<T>(args)?;
+            let (r0, v0, n, t) = take_relative::<T>(args)?;
             emit(out, relative::cw_propagate(r0, v0, n, t), &["r0", "v0", "n", "t"], |(r, v)| {
                 [r[0], r[1], r[2], v[0], v[1], v[2]]
             })
         }
         64 => {
-            let [r0, v0, n, tof] = take_relative::<T>(args)?;
+            let (r0, v0, n, tof) = take_relative::<T>(args)?;
             emit(out, relative::cw_two_impulse(r0, v0, n, tof), &["r0", "v0", "n", "tof"], |(a, b)| {
                 [a[0], a[1], a[2], b[0], b[1], b[2]]
             })
@@ -414,9 +417,11 @@ fn call_extra<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
     }
 }
 
-type Vec3Pair<T> = [[T; 3]; 2];
-
-fn take_relative<T: Wide>(args: &[f64]) -> Result<[T; 4], Fault> { unreachable_placeholder(args) }
+/// The eight values `r0 (3), v0 (3), n, t` of a Clohessy-Wiltshire call.
+fn take_relative<T: Wide>(args: &[f64]) -> Result<([T; 3], [T; 3], T, T), Fault> {
+    let [a, b, c, d, e, f, n, t] = take::<T, 8>(args)?;
+    Ok(([a, b, c], [d, e, f], n, t))
+}
 
 #[rustfmt::skip]
 fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
@@ -855,7 +860,8 @@ pub extern "C" fn rm_orbit_wasm_error_ptr() -> u32 {
 /// The number of functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_orbit_wasm_function_count() -> u32 {
-    u32::try_from(FUNCTION_NAMES.len() + TEXT_FUNCTION_NAMES.len()).unwrap_or(u32::MAX)
+    u32::try_from(FUNCTION_NAMES.len() + TEXT_FUNCTION_NAMES.len() + EXTRA_FUNCTION_NAMES.len())
+        .unwrap_or(u32::MAX)
 }
 
 /// The address of the NUL-terminated name of `function`; 0 for an unknown number.
@@ -867,6 +873,7 @@ pub extern "C" fn rm_orbit_wasm_function_name(function: u32) -> u32 {
             FUNCTION_NAMES
                 .iter()
                 .chain(TEXT_FUNCTION_NAMES.iter())
+                .chain(EXTRA_FUNCTION_NAMES.iter())
                 .nth(n)
         })
         .map_or(0, |name| address(name.as_ptr()))
@@ -1315,10 +1322,11 @@ mod tests {
                 .count();
         assert_eq!(exports, 43);
         assert_eq!(exports + 14, FUNCTION_NAMES.len());
-        assert_eq!(rm_orbit_wasm_function_count(), 62);
+        assert_eq!(rm_orbit_wasm_function_count(), 73);
         assert_ne!(rm_orbit_wasm_function_name(56), 0);
         assert_ne!(rm_orbit_wasm_function_name(61), 0);
-        assert_eq!(rm_orbit_wasm_function_name(62), 0);
+        assert_ne!(rm_orbit_wasm_function_name(72), 0);
+        assert_eq!(rm_orbit_wasm_function_name(73), 0);
         assert_eq!(FUNCTION_NAMES[21].to_str().unwrap(), "hohmann");
     }
 }

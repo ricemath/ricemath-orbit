@@ -75,12 +75,24 @@ const table = [
   ["norm", "norm", "a:Vector", ""],
   ["lambertIzzo", "lambert_izzo", "r1:Vector r2:Vector tof mu direction", "Lambert"],
   ["lambertIzzoMulti", "lambert_izzo_multi", "r1:Vector r2:Vector tof mu direction revs right_branch", "Lambert"],
+  ["cwStateTransition", "cw_state_transition", "n t", "Matrix6"],
+  ["cwPropagate", "cw_propagate", "r0:Vector v0:Vector n t", "State"],
+  ["cwTwoImpulse", "cw_two_impulse", "r0:Vector v0:Vector n tof", "TwoImpulse"],
+  ["hillDriftPerOrbit", "hill_drift_per_orbit", "da", ""],
+  ["hillDriftRate", "hill_drift_rate", "n da", ""],
+  ["edelbaumDeltaV", "edelbaum_delta_v", "v0 vf di", ""],
+  ["edelbaumStartYaw", "edelbaum_start_yaw", "v0 vf di", ""],
+  ["constantAccelerationTime", "constant_acceleration_time", "dv a", ""],
+  ["oberthExcessSpeed", "oberth_excess_speed", "v_inf dv rp mu", ""],
+  ["groundTrackShift", "ground_track_shift", "period omega", ""],
+  ["repeatGroundTrackSemiMajorAxis", "repeat_ground_track_semi_major_axis", "revs days omega mu", ""],
 ];
 /** @type {Record<string, string>} */
 const shapes = { State: "r:Vector v:Vector", Classical: "p e i raan argp nu",
   Equinoctial: "p f g h k l", Delaunay: "big_l big_g big_h l g h",
   Lambert: "v1:Vector v2:Vector", Hohmann: "dv1 dv2 tof", BiElliptic: "dv1 dv2 dv3 tof",
-  J2Rates: "raan_dot argp_dot mean_anomaly_dot", MinEnergy: "semi_major_axis tof" };
+  J2Rates: "raan_dot argp_dot mean_anomaly_dot", MinEnergy: "semi_major_axis tof",
+  TwoImpulse: "dv1:Vector dv2:Vector" };
 const bad = (/** @type {string} */ reason) => new OrbitError(STATUS.BAD_CALL, "bad_call", "", reason);
 
 /** Flatten a named input; the core validates numerical domains. @returns {number[]} */
@@ -186,6 +198,9 @@ function measuredLeaf(row, reason, names) {
 function result(/** @type {number[]} */ values, /** @type {string} */ shape) {
   if (!shape) return values.shift();
   if (shape === "Vector") return Object.freeze(values.splice(0, 3));
+  if (shape === "Matrix6") {
+    return Object.freeze(Array.from({ length: 6 }, () => Object.freeze(values.splice(0, 6))));
+  }
   return Object.freeze(Object.fromEntries(shapes[shape].split(" ").map(field => {
     const [key, kind = ""] = field.split(":");
     return [key, result(values, kind)];
