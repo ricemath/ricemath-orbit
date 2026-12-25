@@ -100,6 +100,22 @@ await test("every f64 R line matches native bits or its Excel error", (context):
   // sgp4_init and sgp4_propagate are replayed against the published vectors in sgp4.test.ts.
   seen.add("sgp4_init");
   seen.add("sgp4_propagate");
+  // The eleven relative-motion and low-thrust functions are replayed against tests/data/relative.tsv in relative.test.ts.
+  for (const name of [
+    "cw_state_transition",
+    "cw_propagate",
+    "cw_two_impulse",
+    "hill_drift_per_orbit",
+    "hill_drift_rate",
+    "edelbaum_delta_v",
+    "edelbaum_start_yaw",
+    "constant_acceleration_time",
+    "oberth_excess_speed",
+    "ground_track_shift",
+    "repeat_ground_track_semi_major_axis",
+  ]) {
+    seen.add(name);
+  }
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), name);
   context.diagnostic(`Replayed ${String(replayed)} f64 R lines; no unbound members`);
 });

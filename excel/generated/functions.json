@@ -1770,6 +1770,313 @@
       }
     },
     {
+      "id": "CW_STATE_TRANSITION",
+      "name": "CW_STATE_TRANSITION",
+      "description": "Give the 6 by 6 Clohessy-Wiltshire state transition matrix for a target on a circle.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Finite positive mean motion of the target in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Finite time in t; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CW_PROPAGATE",
+      "name": "CW_PROPAGATE",
+      "description": "Advance a relative position and velocity with the Clohessy-Wiltshire equations.",
+      "parameters": [
+        {
+          "name": "r0",
+          "description": "Three numbers: x radial, y along the track, z normal, in L.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v0",
+          "description": "Three numbers: vx, vy, vz in L/t.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Finite positive mean motion in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Finite time in t; either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CW_TWO_IMPULSE",
+      "name": "CW_TWO_IMPULSE",
+      "description": "Give the two velocity changes that bring a chaser to the target in a given time.",
+      "parameters": [
+        {
+          "name": "r0",
+          "description": "Three numbers: x, y, z in L.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v0",
+          "description": "Three numbers: vx, vy, vz in L/t.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Finite positive mean motion in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tof",
+          "description": "Finite positive transfer time in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HILL_DRIFT_PER_ORBIT",
+      "name": "HILL_DRIFT_PER_ORBIT",
+      "description": "Give the along-track drift of a chaser in one orbit for a difference in semi-major axis.",
+      "parameters": [
+        {
+          "name": "da",
+          "description": "Finite difference of the semi-major axis (chaser minus target) in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HILL_DRIFT_RATE",
+      "name": "HILL_DRIFT_RATE",
+      "description": "Give the along-track drift rate for a difference in semi-major axis.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Finite positive mean motion in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "da",
+          "description": "Finite difference of the semi-major axis in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EDELBAUM_DELTA_V",
+      "name": "EDELBAUM_DELTA_V",
+      "description": "Give the Edelbaum velocity change for a low-thrust change of circular orbit and inclination.",
+      "parameters": [
+        {
+          "name": "v0",
+          "description": "Finite positive start circular speed in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vf",
+          "description": "Finite positive end circular speed in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "di",
+          "description": "Finite inclination change in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EDELBAUM_START_YAW",
+      "name": "EDELBAUM_START_YAW",
+      "description": "Give the thrust yaw angle at the start of an Edelbaum transfer.",
+      "parameters": [
+        {
+          "name": "v0",
+          "description": "Finite positive start circular speed in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vf",
+          "description": "Finite positive end circular speed in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "di",
+          "description": "Finite inclination change in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONSTANT_ACCELERATION_TIME",
+      "name": "CONSTANT_ACCELERATION_TIME",
+      "description": "Give the burn time of a constant acceleration for a velocity change.",
+      "parameters": [
+        {
+          "name": "dv",
+          "description": "Finite velocity change in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite positive acceleration in L/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBERTH_EXCESS_SPEED",
+      "name": "OBERTH_EXCESS_SPEED",
+      "description": "Give the excess speed after a burn at the periapsis of a hyperbola (Oberth effect).",
+      "parameters": [
+        {
+          "name": "v_inf",
+          "description": "Finite non-negative excess speed before the burn in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dv",
+          "description": "Finite velocity change at periapsis in L/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rp",
+          "description": "Finite positive periapsis radius in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GROUND_TRACK_SHIFT",
+      "name": "GROUND_TRACK_SHIFT",
+      "description": "Give the shift of the ground track in longitude after one orbit.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite positive orbital period in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Finite rotation rate of the planet in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS",
+      "name": "REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS",
+      "description": "Give the semi-major axis of an orbit whose ground track repeats.",
+      "parameters": [
+        {
+          "name": "revs",
+          "description": "Whole number of orbits, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days",
+          "description": "Whole number of days, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Finite positive rotation rate of the planet in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "TRUE_FROM_ECCENTRIC_U",
       "name": "TRUE_FROM_ECCENTRIC_U",
       "description": "The true anomaly of an ellipse from the eccentric anomaly, preserving turns, with standard deviations of the inputs.",
