@@ -44,6 +44,12 @@ public final class ReadmeTest {
         Check.that(readme.contains("Measured.exact(x)") && readme.contains("standard deviation")
                 && readme.contains("near_limit") && readme.contains("UNAVAILABLE_OUTPUT"),
                 "uncertainty topics");
+        for (String name : new String[] {"sgp4Init", "sgp4Propagate", "tleChecksum", "parseTle"}) {
+            Check.that(readme.contains("\n### " + name + "\n\n**In plain words:** "),
+                    "no section for " + name);
+        }
+        Check.that(readme.contains("checksum: 1\nsatnum: 5\nepoch year: 2000\n"),
+                "TLE example output");
         Check.that(readme.contains("<!-- user-page -->"), "user-page mark");
         Check.that(readme.contains("https://github.com/ricemath/ricemath-orbit/tree/main/java"),
                 "link");
