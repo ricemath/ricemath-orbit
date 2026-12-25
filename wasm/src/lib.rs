@@ -7,8 +7,8 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_orbit::{
     Classical, Direction, Equinoctial, Error, Float, Lambert, State as OrbitState, anomaly,
-    classical, equinoctial, j2, kepler, lambert, lambert_izzo, maneuver, propagate, stumpff,
-    vector,
+    classical, equinoctial, j2, kepler, lambert, lambert_izzo, low_thrust, maneuver, propagate,
+    relative, stumpff, vector,
 };
 use ricemath_orbit_capi::{Fault as CFault, RmOrbitErrorDetail, fault_of};
 
@@ -51,6 +51,21 @@ pub const TEXT_FUNCTION_NAMES: [&CStr; 5] = [
     c"sgp4_init",
     c"sgp4_propagate",
     c"sgp4_free",
+];
+
+/// The functions of `relative` and `low_thrust`, numbers 62 to 72 (after the text functions).
+pub const EXTRA_FUNCTION_NAMES: [&CStr; 11] = [
+    c"cw_state_transition",
+    c"cw_propagate",
+    c"cw_two_impulse",
+    c"hill_drift_per_orbit",
+    c"hill_drift_rate",
+    c"edelbaum_delta_v",
+    c"edelbaum_start_yaw",
+    c"constant_acceleration_time",
+    c"oberth_excess_speed",
+    c"ground_track_shift",
+    c"repeat_ground_track_semi_major_axis",
 ];
 
 /// A failed call.
@@ -360,8 +375,52 @@ fn state_record<T>([a, b, c, d, e, f]: [T; 6]) -> OrbitState<T> {
     }
 }
 
+fn call_extra<T: Wide>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let one = |v: T| [v];
+    match function {
+        62 => {
+            let [n, t] = take::<T, 2>(args)?;
+            emit(out, relative::cw_state_transition(n, t), &["n", "t"], |m| {
+                let [a, b, c, d, e, f] = m;
+                [a, b, c, d, e, f].map(|row| row).concat_rows()
+            })
+        }
+        63 => {
+            let [r0, v0, n, t] = take_relative::<T>(args)?;
+            emit(out, relative::cw_propagate(r0, v0, n, t), &["r0", "v0", "n", "t"], |(r, v)| {
+                [r[0], r[1], r[2], v[0], v[1], v[2]]
+            })
+        }
+        64 => {
+            let [r0, v0, n, tof] = take_relative::<T>(args)?;
+            emit(out, relative::cw_two_impulse(r0, v0, n, tof), &["r0", "v0", "n", "tof"], |(a, b)| {
+                [a[0], a[1], a[2], b[0], b[1], b[2]]
+            })
+        }
+        65 => run!(args, out, relative::hill_drift_per_orbit, [da], one),
+        66 => run!(args, out, relative::hill_drift_rate, [n, da], one),
+        67 => run!(args, out, low_thrust::edelbaum_delta_v, [v0, vf, di], one),
+        68 => run!(args, out, low_thrust::edelbaum_start_yaw, [v0, vf, di], one),
+        69 => run!(args, out, low_thrust::constant_acceleration_time, [dv, a], one),
+        70 => run!(args, out, low_thrust::oberth_excess_speed, [v_inf, dv, rp, mu], one),
+        71 => run!(args, out, low_thrust::ground_track_shift, [period, omega], one),
+        72 => {
+            let [revs, days, omega, mu] = exact::<4>(args)?;
+            let result = low_thrust::repeat_ground_track_semi_major_axis(
+                whole(revs)?, whole(days)?, T::arg(omega), T::arg(mu));
+            emit(out, result, &["revs", "days", "omega", "mu"], one)
+        }
+        _ => bad("unknown function number"),
+    }
+}
+
+type Vec3Pair<T> = [[T; 3]; 2];
+
+fn take_relative<T: Wide>(args: &[f64]) -> Result<[T; 4], Fault> { unreachable_placeholder(args) }
+
 #[rustfmt::skip]
 fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if (62..=72).contains(&function) { return call_extra::<T>(function, inputs, out); }
     if function == 57 || function == 58 { return call_tle(function, inputs, out); }
     if (59..=61).contains(&function) { return call_sgp4(function, inputs, out); }
     let one = |v: T| [v];
