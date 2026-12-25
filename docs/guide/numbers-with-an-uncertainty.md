@@ -39,7 +39,7 @@ println!("{nu:.6}");
 
 <!-- output: rust plain -->
 ```text
-PLAIN
+1.179469
 ```
 
 Rust, uncertain:
@@ -56,7 +56,7 @@ println!("{:.6} +/- {:.6}", r.value, r.std_dev);
 
 <!-- output: rust uncertain -->
 ```text
-UNCERTAIN
+1.179469 +/- 0.014500
 ```
 
 The same call in the other languages. The value printed is the same as the plain value.
@@ -74,11 +74,11 @@ In JavaScript, Perl and MATLAB the inputs count as independent. To link inputs, 
 
 If a nominal value plus or minus 2 `std_dev` leaves the range of an input, you get the full result and a
 warning that names the input. The warning is not a failure. A nominal value outside the range is an error,
-as in the plain call. In Rust the warning is in `r.warning` and prints as `near_limit: e`:
+as in the plain call. In Rust the warning is in `r.warning` and prints as `near_limit: e`. Here the eccentricity is 0.99 +/- 0.01:
 
 <!-- output: rust warning -->
 ```text
-WARNING
+3.043218 +/- 0.050091 (warning: near_limit: e)
 ```
 
 Near a place where the formula changes (a corner), the larger `+/-` is given with the same warning.

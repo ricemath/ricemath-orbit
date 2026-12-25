@@ -45,8 +45,10 @@ fn near_limit_warning_is_shown_and_named() -> Result<(), String> {
     let m = Measured::new(1.0_f64, 0.01).map_err(|e| e.to_string())?;
     let e = Measured::new(0.99_f64, 0.01).map_err(|e| e.to_string())?;
     let r = true_from_mean_u(m, e).map_err(|e| e.to_string())?;
-    assert_eq!(format!("{r:.4}").split("(warning: ").nth(1), Some("near_limit: e)"));
-    assert_eq!(block_after("<!-- output: rust warning -->")?, format!("{r:.4}\n"));
+    let w = r.warning.ok_or("no warning")?;
+    let line = format!("{:.6} +/- {:.6} (warning: {w})\n", r.value, r.std_dev);
+    assert_eq!(w.input, "e");
+    assert_eq!(block_after("<!-- output: rust warning -->")?, line);
     Ok(())
 }
 

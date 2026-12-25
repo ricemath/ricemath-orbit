@@ -15,6 +15,7 @@ The task groups follow the [README](../../README.md#what-you-can-compute).
 - [Solve a Lambert transfer with universal variables](solve-lambert-transfer.md): find endpoint velocities from two positions and a time of flight without a full revolution.
 - [Compute Hohmann, bi-elliptic transfers and plane changes](compute-orbit-transfer-maneuvers.md): compute signed circular-orbit burns, transfer times and plane-change delta-v magnitudes.
 - [Compute J2 secular rates and sun-synchronous inclination](compute-j2-rates-and-sun-synchronous-inclination.md): calculate nodal and apsidal precession or an inclination for a supplied node rate.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): a later, optional page on measured inputs and results with a `std_dev`; the plain calls above do not change.
 
 ## Which function do I need?
 
