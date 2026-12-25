@@ -260,7 +260,8 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
                  2.0 * Ops.Atan (Ops.Sqrt ((1.0 - Ec) / (1.0 + Ec))
                                  * Ops.Tan (Nu / 2.0));
                Dm_E  : constant Real :=
-                 Ops.Sin (Ea) * Ec * (Ec - Ops.Cos (Ea)) / Eta2;
+                 -Ops.Sin (Ea)
+                 * (2.0 - Ec * Ops.Cos (Ea) - Ec * Ec) / Eta2;
                Df_E  : constant Real := F.Value / Ec;
                Dg_E  : constant Real := G.Value / Ec;
                Df_V  : constant Real := -G.Value / (Ec * Ec);
