@@ -16,6 +16,8 @@
        01 RHO COMP-2 VALUE 0.5.
        01 VAR COMP-2.
        01 DIFF COMP-2.
+       01 T1 COMP-2.
+       01 T2 COMP-2.
        01 TOL COMP-2.
        01 BITS PIC X(8).
        01 BAD-SD REDEFINES BITS COMP-2.
@@ -66,14 +68,16 @@
               DISPLAY "note text of a clean call: " U-NOTE-TEXT
               ADD 1 TO FAILED
            END-IF
-           COMPUTE VAR = (U-OUT-GRAD(1) * SD1) ** 2
-              + (U-OUT-GRAD(2) * SD2) ** 2
+           COMPUTE T1 = U-OUT-GRAD(1) * SD1
+           COMPUTE T2 = U-OUT-GRAD(2) * SD2
+           COMPUTE VAR = T1 * T1 + T2 * T2
            PERFORM CHECK-VARIANCE.
        CHECK-VARIANCE.
-           COMPUTE DIFF = FUNCTION ABS(U-OUT-STD-DEV(1) ** 2 - VAR)
+           COMPUTE T1 = U-OUT-STD-DEV(1) * U-OUT-STD-DEV(1)
+           COMPUTE DIFF = FUNCTION ABS(T1 - VAR)
            COMPUTE TOL = 0.000000001 * VAR
            IF DIFF > TOL
-              DISPLAY "variance differs from the gradient formula " U-OUT-STD-DEV(1) " " VAR " " U-USE-CORR " g " U-OUT-GRAD(1) " " U-OUT-GRAD(2) " s " SD1 " " SD2
+              DISPLAY "variance differs from the gradient formula " U-OUT-STD-DEV(1) " " VAR
               ADD 1 TO FAILED
            END-IF.
        CHECK-COVARIANCE.
@@ -81,10 +85,11 @@
            PERFORM SET-INPUTS
            MOVE 1 TO U-CORR(1) U-CORR(4)
            MOVE RHO TO U-CORR(2) U-CORR(3)
+           MOVE 1 TO U-USE-CORR
            PERFORM TRUE-FROM-ECCENTRIC-U
-           COMPUTE VAR = (U-OUT-GRAD(1) * SD1) ** 2
-              + (U-OUT-GRAD(2) * SD2) ** 2
-              + 2 * RHO * U-OUT-GRAD(1) * U-OUT-GRAD(2) * SD1 * SD2
+           COMPUTE T1 = U-OUT-GRAD(1) * SD1
+           COMPUTE T2 = U-OUT-GRAD(2) * SD2
+           COMPUTE VAR = T1 * T1 + T2 * T2 + 2 * RHO * T1 * T2
            PERFORM CHECK-VARIANCE.
        CHECK-EXACT.
 *> Given all inputs exact, when it runs, then the deviation is zero.
