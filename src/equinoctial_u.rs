@@ -6,16 +6,17 @@
 //! the output jumps by a whole turn, so the output is unavailable there.
 
 use crate::classical_u::{StatePropagated, StateU};
-use crate::dual::{D, finish};
+use crate::conic_u::{ClassicalPropagated, ClassicalU, to_field};
+use crate::dual::{D, PropField, finish};
 use crate::equinoctial::{
-    eccentric_longitude_from_mean, equinoctial_to_state, mean_longitude_from_true,
-    true_longitude_from_mean,
+    classical_to_equinoctial, eccentric_longitude_from_mean, equinoctial_to_classical,
+    equinoctial_to_state, mean_longitude_from_true, true_longitude_from_mean,
 };
 use crate::float::Float;
-use crate::types::Equinoctial;
+use crate::types::{Classical, Equinoctial};
 use crate::uncertain::{
-    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, check_correlation,
-    check_std_devs, near, std_dev_of, warn_if,
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
+    check_correlation, check_std_devs, near, std_dev_of, warn_if,
 };
 
 fn prep<T: Float, const N: usize>(
@@ -453,11 +454,318 @@ pub fn equinoctial_to_state_u<T: Float>(
 ) -> Result<StateU<T>, UncertainError> {
     let m = [p, f, g, h, k, l, mu];
     let s = state_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true)?;
-    let c = |x: crate::dual::PropField<T, 7>| -> crate::uncertain::Field<T> {
-        x.map(|q| Uncertain { ..q.output })
-    };
+    let c = |x: PropField<T, 7>| -> Field<T> { x.map(|q| Uncertain { ..q.output }) };
     Ok(StateU {
         r: s.r.map(c),
         v: s.v.map(c),
+    })
+}
+
+/// The six outputs of [`classical_to_equinoctial_u`]: each is available or has a reason.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EquinoctialU<T> {
+    /// Semi-latus rectum.
+    pub p: Field<T>,
+    /// `e cos(argp + raan)`.
+    pub f: Field<T>,
+    /// `e sin(argp + raan)`.
+    pub g: Field<T>,
+    /// `tan(i/2) cos(raan)`.
+    pub h: Field<T>,
+    /// `tan(i/2) sin(raan)`.
+    pub k: Field<T>,
+    /// True longitude `raan + argp + nu`.
+    pub l: Field<T>,
+}
+
+/// The six outputs of [`classical_to_equinoctial_propagate`], each with its gradient.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EquinoctialPropagated<T, const N: usize> {
+    /// Semi-latus rectum.
+    pub p: PropField<T, N>,
+    /// `e cos(argp + raan)`.
+    pub f: PropField<T, N>,
+    /// `e sin(argp + raan)`.
+    pub g: PropField<T, N>,
+    /// `tan(i/2) cos(raan)`.
+    pub h: PropField<T, N>,
+    /// `tan(i/2) sin(raan)`.
+    pub k: PropField<T, N>,
+    /// True longitude `raan + argp + nu`.
+    pub l: PropField<T, N>,
+}
+
+const CLASSICAL_NAMES: [&str; 6] = ["p", "e", "i", "raan", "argp", "nu"];
+const ELEMENT_NAMES: [&str; 6] = ["p", "f", "g", "h", "k", "l"];
+
+fn to_equinoctial_core<T: Float>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<&[[T; 6]; 6]>,
+    mask: bool,
+) -> Result<EquinoctialPropagated<T, 6>, UncertainError> {
+    prep(&std_dev, &CLASSICAL_NAMES, correlation)?;
+    let [p, e, i, raan, argp, nu] = values;
+    let plain = classical_to_equinoctial(Classical {
+        p,
+        e,
+        i,
+        raan,
+        argp,
+        nu,
+    })?;
+    let (dp, de, di, dr, da, dn) = (
+        D::<T, 6>::var(p, 0),
+        D::var(e, 1),
+        D::var(i, 2),
+        D::var(raan, 3),
+        D::var(argp, 4),
+        D::var(nu, 5),
+    );
+    let half = di * D::c(T::HALF);
+    let t = half.sin() / half.cos();
+    let lp = da + dr;
+    // The retrograde pole i = pi has an infinite tan(i/2); e = 0 and p = 0 are range ends.
+    let warning = near("i", i, std_dev[2], Some(T::ZERO), Some(T::PI))
+        .or(near("e", e, std_dev[1], Some(T::ZERO), None))
+        .or(near("p", p, std_dev[0], Some(T::ZERO), None));
+    let out = |v: T, d: D<T, 6>| {
+        finish(
+            v,
+            d.g,
+            &std_dev,
+            &CLASSICAL_NAMES,
+            correlation,
+            mask,
+            warning,
+        )
+    };
+    Ok(EquinoctialPropagated {
+        p: out(plain.p, dp),
+        f: out(plain.f, de * lp.cos()),
+        g: out(plain.g, de * lp.sin()),
+        h: out(plain.h, t * dr.cos()),
+        k: out(plain.k, t * dr.sin()),
+        l: out(plain.l, dr + da + dn),
+    })
+}
+
+/// [`classical_to_equinoctial`] with a gradient and a standard deviation for each output. Use it when you need the gradient too.
+///
+/// # Usage
+///
+/// Pass values and standard deviations in the order `p`, `e`, `i`, `raan`, `argp`, `nu`.
+/// Each gradient holds the partial derivative of every input, also of an exact input. The
+/// outputs share the inputs, so the correlation matrix gives the full output covariance when
+/// you combine the gradients. Within 2 standard deviations of `i = pi` or of `e = 0` a
+/// near-limit warning is set.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::equinoctial::classical_to_equinoctial_propagate;
+/// let v = [1.0_f64, 0.1, 0.5, 0.3, 0.2, 0.7];
+/// let s = [0.0, 0.01, 0.0, 0.0, 0.0, 0.0];
+/// let q = classical_to_equinoctial_propagate(v, s, None).unwrap();
+/// assert!(q.f.unwrap().output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`classical_to_equinoctial`] is the plain call.
+pub fn classical_to_equinoctial_propagate<T: Float>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<&[[T; 6]; 6]>,
+) -> Result<EquinoctialPropagated<T, 6>, UncertainError> {
+    to_equinoctial_core(values, std_dev, correlation, false)
+}
+
+/// [`classical_to_equinoctial`] for numbers with an uncertainty. Use it to carry the uncertainty of the classical elements to the equinoctial elements.
+///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of the fields of the elements.
+///
+/// # Errors
+///
+/// As [`classical_to_equinoctial_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::equinoctial::classical_to_equinoctial_u;
+/// use ricemath_orbit::uncertain::Measured;
+/// let x = Measured::exact;
+/// let q = classical_to_equinoctial_u(
+///     x(1.0_f64), Measured::new(0.1, 0.01).unwrap(), x(0.5), x(0.3), x(0.2), x(0.7),
+/// ).unwrap();
+/// assert!(q.f.unwrap().std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`classical_to_equinoctial`] is the plain call.
+pub fn classical_to_equinoctial_u<T: Float>(
+    p: Measured<T>,
+    e: Measured<T>,
+    i: Measured<T>,
+    raan: Measured<T>,
+    argp: Measured<T>,
+    nu: Measured<T>,
+) -> Result<EquinoctialU<T>, UncertainError> {
+    let m = [p, e, i, raan, argp, nu];
+    let s = to_equinoctial_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true)?;
+    Ok(EquinoctialU {
+        p: to_field(s.p),
+        f: to_field(s.f),
+        g: to_field(s.g),
+        h: to_field(s.h),
+        k: to_field(s.k),
+        l: to_field(s.l),
+    })
+}
+
+/// Checks a distance to a wrap seam: the output is unavailable within 2 standard deviations.
+fn seam<T: Float>(
+    edge: T,
+    sd: T,
+    v: T,
+    d: D<T, 6>,
+    ctx: (&[T; 6], Option<&[[T; 6]; 6]>, bool, Option<Warning>),
+) -> PropField<T, 6> {
+    if sd > T::ZERO && edge <= T::TWO * sd {
+        return Err(Unavailable {
+            reason: "the output jumps by a whole turn within 2 standard deviations of the nominal point",
+        });
+    }
+    finish(v, d.g, ctx.0, &ELEMENT_NAMES, ctx.1, ctx.2, ctx.3)
+}
+
+fn to_classical_core<T: Float>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<&[[T; 6]; 6]>,
+    mask: bool,
+) -> Result<ClassicalPropagated<T, 6>, UncertainError> {
+    prep(&std_dev, &ELEMENT_NAMES, correlation)?;
+    let [p, f, g, h, k, l] = values;
+    let plain = equinoctial_to_classical(Equinoctial { p, f, g, h, k, l })?;
+    let (dp, df, dg, dh, dk, dl) = (
+        D::<T, 6>::var(p, 0),
+        D::var(f, 1),
+        D::var(g, 2),
+        D::var(h, 3),
+        D::var(k, 4),
+        D::var(l, 5),
+    );
+    let e = df.hypot(dg);
+    let t = dh.hypot(dk);
+    // The derivative is taken at the nominal point; it has no value at f = g = 0 or h = k = 0.
+    let incl = D::c(T::TWO) * t.atan2(D::c(T::ONE));
+    let raan = dk.atan2(dh);
+    let lp = dg.atan2(df);
+    let argp = lp - raan;
+    let nu = dl - lp;
+    let (se, st) = (std_dev[1].hypot(std_dev[2]), std_dev[3].hypot(std_dev[4]));
+    let warning = warn_if(se > T::ZERO && e.v <= T::TWO * se, "f")
+        .or(warn_if(st > T::ZERO && t.v <= T::TWO * st, "h"))
+        .or(near("p", p, std_dev[0], Some(T::ZERO), None));
+    let ctx = (&std_dev, correlation, mask, warning);
+    let sd = |d: &D<T, 6>| std_dev_of(&d.g, &std_dev, correlation);
+    let plain_field =
+        |v: T, d: D<T, 6>| finish(v, d.g, &std_dev, &ELEMENT_NAMES, correlation, mask, warning);
+    let turn = |v: T, d: D<T, 6>| seam(v.min(T::TAU - v), sd(&d), v, d, ctx);
+    Ok(ClassicalPropagated {
+        p: plain_field(plain.p, dp),
+        e: plain_field(plain.e, e),
+        i: plain_field(plain.i, incl),
+        raan: turn(plain.raan, raan),
+        argp: turn(plain.argp, argp),
+        nu: seam(T::PI - plain.nu.abs(), sd(&nu), plain.nu, nu, ctx),
+    })
+}
+
+/// [`equinoctial_to_classical`] with a gradient and a standard deviation for each output. Use it when you need the gradient too.
+///
+/// # Usage
+///
+/// Pass values and standard deviations in the order `p`, `f`, `g`, `h`, `k`, `l`. Each
+/// gradient holds the partial derivative of every input, also of an exact input. `raan` and
+/// `argp` are wrapped into `[0, 2 pi)` and `nu` into `(-pi, pi]`: within 2 standard deviations
+/// of a wrap the output is unavailable. At `f = g = 0` or `h = k = 0` the angles have no
+/// unique derivative, so the outputs that need it are unavailable.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::equinoctial::equinoctial_to_classical_propagate;
+/// let v = [1.0_f64, 0.1, 0.2, 0.05, 0.03, 0.7];
+/// let s = [0.0, 0.01, 0.0, 0.0, 0.0, 0.0];
+/// let c = equinoctial_to_classical_propagate(v, s, None).unwrap();
+/// assert!(c.e.unwrap().output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`equinoctial_to_classical`] is the plain call.
+pub fn equinoctial_to_classical_propagate<T: Float>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<&[[T; 6]; 6]>,
+) -> Result<ClassicalPropagated<T, 6>, UncertainError> {
+    to_classical_core(values, std_dev, correlation, false)
+}
+
+/// [`equinoctial_to_classical`] for numbers with an uncertainty. Use it to carry the uncertainty of the equinoctial elements to the classical elements.
+///
+/// # Usage
+///
+/// Wrap each real input in `Measured`, in the order of the fields of the elements.
+///
+/// # Errors
+///
+/// As [`equinoctial_to_classical_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orbit::equinoctial::equinoctial_to_classical_u;
+/// use ricemath_orbit::uncertain::Measured;
+/// let x = Measured::exact;
+/// let c = equinoctial_to_classical_u(
+///     x(1.0_f64), Measured::new(0.1, 0.01).unwrap(), x(0.2), x(0.05), x(0.03), x(0.7),
+/// ).unwrap();
+/// assert!(c.e.unwrap().std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`equinoctial_to_classical`] is the plain call.
+pub fn equinoctial_to_classical_u<T: Float>(
+    p: Measured<T>,
+    f: Measured<T>,
+    g: Measured<T>,
+    h: Measured<T>,
+    k: Measured<T>,
+    l: Measured<T>,
+) -> Result<ClassicalU<T>, UncertainError> {
+    let m = [p, f, g, h, k, l];
+    let s = to_classical_core(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, true)?;
+    Ok(ClassicalU {
+        p: to_field(s.p),
+        e: to_field(s.e),
+        i: to_field(s.i),
+        raan: to_field(s.raan),
+        argp: to_field(s.argp),
+        nu: to_field(s.nu),
     })
 }
