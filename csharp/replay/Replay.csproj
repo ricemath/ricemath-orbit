@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
+    <Compile Include="../tests/UncertainCheck.cs" />
     <PackageReference Include="RiceMath.Orbit" Version="$(PackageVersion)" />
   </ItemGroup>
 </Project>
