@@ -37,7 +37,7 @@ def missing(page: str, header: str) -> list[str]:
 
 
 def self_test() -> int:
-    """The check passes on a full header and fails when one form is removed."""
+    """Run the check on a small page: it passes when full and fails when a form is removed."""
     page = "| `rm_orbit_a` | in scope | x |\n| `rm_orbit_a_f32` | in scope | x |\n"
     page += "| `rm_orbit_b` | out: array | x |\n"
     full = (

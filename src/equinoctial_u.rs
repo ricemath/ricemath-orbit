@@ -631,19 +631,13 @@ pub fn classical_to_equinoctial_u<T: Float>(
 }
 
 /// Checks a distance to a wrap seam: the output is unavailable within 2 standard deviations.
-fn seam<T: Float>(
-    edge: T,
-    sd: T,
-    v: T,
-    d: D<T, 6>,
-    ctx: (&[T; 6], Option<&[[T; 6]; 6]>, bool, Option<Warning>),
-) -> PropField<T, 6> {
+fn seam<T: Float>(edge: T, sd: T) -> Result<(), Unavailable> {
     if sd > T::ZERO && edge <= T::TWO * sd {
         return Err(Unavailable {
             reason: "the output jumps by a whole turn within 2 standard deviations of the nominal point",
         });
     }
-    finish(v, d.g, ctx.0, &ELEMENT_NAMES, ctx.1, ctx.2, ctx.3)
+    Ok(())
 }
 
 fn to_classical_core<T: Float>(
@@ -675,18 +669,18 @@ fn to_classical_core<T: Float>(
     let warning = warn_if(se > T::ZERO && e.v <= T::TWO * se, "f")
         .or(warn_if(st > T::ZERO && t.v <= T::TWO * st, "h"))
         .or(near("p", p, std_dev[0], Some(T::ZERO), None));
-    let ctx = (&std_dev, correlation, mask, warning);
     let sd = |d: &D<T, 6>| std_dev_of(&d.g, &std_dev, correlation);
-    let plain_field =
+    let field =
         |v: T, d: D<T, 6>| finish(v, d.g, &std_dev, &ELEMENT_NAMES, correlation, mask, warning);
-    let turn = |v: T, d: D<T, 6>| seam(v.min(T::TAU - v), sd(&d), v, d, ctx);
+    let turn = |v: T, d: D<T, 6>| seam(v.min(T::TAU - v), sd(&d)).and_then(|()| field(v, d));
+    let half_turn = |v: T, d: D<T, 6>| seam(T::PI - v.abs(), sd(&d)).and_then(|()| field(v, d));
     Ok(ClassicalPropagated {
-        p: plain_field(plain.p, dp),
-        e: plain_field(plain.e, e),
-        i: plain_field(plain.i, incl),
+        p: field(plain.p, dp),
+        e: field(plain.e, e),
+        i: field(plain.i, incl),
         raan: turn(plain.raan, raan),
         argp: turn(plain.argp, argp),
-        nu: seam(T::PI - plain.nu.abs(), sd(&nu), plain.nu, nu, ctx),
+        nu: half_turn(plain.nu, nu),
     })
 }
 

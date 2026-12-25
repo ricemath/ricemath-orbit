@@ -359,7 +359,8 @@ def _turn(x: Num) -> Num:
 
 
 def _c2e(k: int) -> Formula:
-    def f(p: Num, e: Num, i: Num, raan: Num, argp: Num, nu: Num) -> Num:
+    def f(*v: Num) -> Num:
+        p, e, i, raan, argp, nu = v
         t = tan(i / 2)
         out = (p, e * cos(argp + raan), e * sin(argp + raan), t * cos(raan), t * sin(raan))
         return (*out, raan + argp + nu)[k]
@@ -368,7 +369,8 @@ def _c2e(k: int) -> Formula:
 
 
 def _e2c(k: int) -> Formula:
-    def f(p: Num, f_: Num, g: Num, h: Num, k_: Num, lon: Num) -> Num:
+    def f(*v: Num) -> Num:
+        p, f_, g, h, k_, lon = v
         raan = _turn(mp.atan2(k_, h))
         lp = mp.atan2(g, f_)
         nu = mp.atan2(sin(lon - lp), cos(lon - lp))
