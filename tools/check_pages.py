@@ -202,16 +202,13 @@ def self_test() -> int:
         bad = ref.replace(f"**{field}:**", "")
         errors = check_page("functions.md", bad, canonical, set(canonical), reference=True)
         assert any(f"missing {field}" in e for e in errors), errors
-    # A TLE page needs a section or an omission line for each TLE function (strict pages).
-    rust_only = {"rafterlength"}
+    # Given a TLE page, when a function has no section and no omission line, then it fails.
     for name in sorted(TLE_PAGES):
         assert name in FULL_PAGES
-        assert check_page(name, good.replace(body, ""), canonical, set(canonical) | rust_only)
-        omitted = good.replace(body, body + "Not in this language: rafter_length\n")
-        assert any("both documented and omitted" in e
-                   for e in check_page(name, omitted, canonical, set(canonical)))
-        assert not check_page(name, good, canonical, set(canonical) | rust_only - rust_only)
-    assert "rafterlength" in {"rafterlength"} - {"x"}
+        none = good.replace(body, "")
+        assert any("missing function section" in e for e in check_page(name, none, canonical, set(canonical)))
+        line = good.replace(body, "Not in this language: rafter_length\n")
+        assert not check_page(name, line, canonical, set(canonical))
     print("check_pages: self-test passed")
     return 0
 
