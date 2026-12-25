@@ -133,8 +133,8 @@ def signatures(source: str) -> dict[int, tuple[str, str, str]]:
     return result
 
 
-def structures(source: str) -> list[str]:
-    """Read the explicit detail struct and the generic repr(C) struct calls."""
+def explicit_structs(source: str) -> list[str]:
+    """Read the explicit repr(C) structs."""
     result = []
     for match in re.finditer(
         r"#\[repr\(C\)\]\s*#\[derive[^\n]+\n(pub struct (\w+) \{.*?\n\})", source, re.DOTALL
@@ -152,6 +152,12 @@ def structures(source: str) -> list[str]:
             except (ValueError, KeyError) as error:
                 fail(index, str(error))
         result.append(f"typedef struct {{ {'; '.join(fields)}; }} {ctype(name)};")
+    return result
+
+
+def generic_structs(source: str) -> list[str]:
+    """Read the c_struct! and c_matrix! declarations."""
+    result = []
     pattern = r'^c_struct!\("[^"\n]*", (\w+), [\w:]+, T; (.*)\);$'
     matches = list(re.finditer(pattern, source, re.MULTILINE))
     if len(matches) != source.count("\nc_struct!("):
@@ -166,6 +172,12 @@ def structures(source: str) -> list[str]:
     for name in re.findall(r'^c_matrix!\("[^"\n]*", (\w+)\);$', source, re.MULTILINE):
         for scalar in ("f64", "f32"):
             result.append(f"typedef struct {{ {ctype(scalar)} m[36]; }} {ctype(f'{name}<{scalar}>')};")
+    return result
+
+
+def structures(source: str) -> list[str]:
+    """Read the explicit detail struct and the generic repr(C) struct calls."""
+    result = explicit_structs(source) + generic_structs(source)
     if len(result) != 27:
         fail(1, "expected 27 repr(C) typedefs including RmOrbitErrorDetail")
     return result
