@@ -117,9 +117,9 @@ phasing revolutions stay exact even when the real arguments are in scope.
 | `three_body::cr3bp_from_si` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/three_body.rs:408](../src/three_body.rs#L408) |
 | `three_body::cr3bp_time_to_si` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/three_body.rs:442](../src/three_body.rs#L442) |
 | `three_body::cr3bp_time_from_si` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/three_body.rs:468](../src/three_body.rs#L468) |
-| `covariance::state_transition_matrix` | in scope | finite state; mu > 0; P symmetric, non-negative diagonal | first order; valid while the uncertainty is small against the orbit curvature | [src/covariance.rs:136](../src/covariance.rs#L136) |
-| `covariance::propagate_covariance` | in scope | finite state; mu > 0; P symmetric, non-negative diagonal | first order; valid while the uncertainty is small against the orbit curvature | [src/covariance.rs:287](../src/covariance.rs#L287) |
-| `covariance::propagate_covariance_with_noise` | in scope | finite state; mu > 0; P symmetric, non-negative diagonal | first order; valid while the uncertainty is small against the orbit curvature | [src/covariance.rs:322](../src/covariance.rs#L322) |
+| `covariance::state_transition_matrix` | out: the function is itself the first-order propagation of a covariance | the covariance form is the uncertainty rule; no separate `_propagate` form | not applicable | [src/covariance.rs:136](../src/covariance.rs#L136) |
+| `covariance::propagate_covariance` | out: the function is itself the first-order propagation of a covariance | the covariance form is the uncertainty rule; no separate `_propagate` form | not applicable | [src/covariance.rs:287](../src/covariance.rs#L287) |
+| `covariance::propagate_covariance_with_noise` | out: the function is itself the first-order propagation of a covariance | the covariance form is the uncertainty rule; no separate `_propagate` form | not applicable | [src/covariance.rs:322](../src/covariance.rs#L322) |
 | `low_thrust::repeat_ground_track_semi_major_axis` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/low_thrust.rs:268](../src/low_thrust.rs#L268) |
 
 ## How to read a seam
