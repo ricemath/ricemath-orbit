@@ -4,6 +4,7 @@
 --  numbers over the formulas (written here, not taken from C).
 --  SPARK_Mode is Off: float arithmetic is not proved.
 with Ricemath_Orbit.Classical;
+with Ricemath_Orbit.Equinoctial;
 with Ricemath_Orbit.Kepler;
 with Ricemath_Orbit.Maneuver;
 with Ricemath_Orbit.Types;
@@ -15,6 +16,7 @@ generic
    with package Ty is new Ricemath_Orbit.Types (Real);
    with package K is new Ricemath_Orbit.Kepler (Real);
    with package Cl is new Ricemath_Orbit.Classical (Real, Ty, K, others => <>);
+   with package Eq is new Ricemath_Orbit.Equinoctial (Real, Ty, others => <>);
    with package U is new Ricemath_Orbit.Uncertain (Real);
 package Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
 
@@ -63,5 +65,21 @@ package Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
    function Delaunay_To_Classical
      (Big_L, Big_G, Big_H, L, G, H, Mu : Measured;
       Corr : U.Correlation := U.Identity) return Classical_Propagated;
+
+   type Vector_Propagated is array (1 .. 3) of U.Propagated;
+
+   type State_Propagated (Ok : Boolean := True) is record
+      case Ok is
+         when True  => R, V : Vector_Propagated;
+         when False => Err : Ricemath_Orbit.Error;
+      end case;
+   end record;
+
+   function Classical_To_State
+     (P, E, I, Raan, Argp, Nu, Mu : Measured;
+      Corr : U.Correlation := U.Identity) return State_Propagated;
+   function Equinoctial_To_State
+     (P, F, G, H, K, L, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return State_Propagated;
 
 end Ricemath_Orbit.Measured_Extra;

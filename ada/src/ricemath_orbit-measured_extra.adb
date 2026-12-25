@@ -446,4 +446,135 @@ package body Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
       end;
    end Delaunay_To_Classical;
 
+   function Classical_To_State
+     (P, E, I, Raan, Argp, Nu, Mu : Measured;
+      Corr : U.Correlation := U.Identity) return State_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P);
+      Add (S, "e", E);
+      Add (S, "i", I);
+      Add (S, "raan", Raan);
+      Add (S, "argp", Argp);
+      Add (S, "nu", Nu);
+      Add (S, "mu", Mu);
+      S.Ranges (2) :=
+        (Lo => 0.0, Hi => 0.0, Has_Lo => True, Has_Hi => False);
+      S.Ranges (3) :=
+        (Lo => 0.0, Hi => Pi, Has_Lo => True, Has_Hi => True);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant Cl.State_Result :=
+           Cl.Classical_To_State
+             ((P => P.Value, E => E.Value, I => I.Value, Raan => Raan.Value,
+               Argp => Argp.Value, Nu => Nu.Value), Mu.Value);
+      begin
+         if not C.Ok then
+            return (Ok => False, Err => C.Err);
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         end if;
+         declare
+            One : constant Dual := Cst (1.0);
+            Dp : constant Dual := Var (P.Value, 1);
+            De : constant Dual := Var (E.Value, 2);
+            Di : constant Dual := Var (I.Value, 3);
+            Dr : constant Dual := Var (Raan.Value, 4);
+            Da : constant Dual := Var (Argp.Value, 5);
+            Dn : constant Dual := Var (Nu.Value, 6);
+            Dm : constant Dual := Var (Mu.Value, 7);
+            D  : constant Dual := One + De * Cos (Dn);
+            Uu : constant Dual := Da + Dn;
+            Co : constant Dual := Cos (Dr);
+            So : constant Dual := Sin (Dr);
+            Cu : constant Dual := Cos (Uu);
+            Su : constant Dual := Sin (Uu);
+            Ci : constant Dual := Cos (Di);
+            Si : constant Dual := Sin (Di);
+            Rad : constant array (1 .. 3) of Dual :=
+              [Co * Cu - So * Su * Ci, So * Cu + Co * Su * Ci, Su * Si];
+            Tra : constant array (1 .. 3) of Dual :=
+              [-(Co * Su) - So * Cu * Ci, -(So * Su) + Co * Cu * Ci,
+               Cu * Si];
+            Kk : constant Dual := Sqrt (Dm / Dp);
+            A  : constant Dual := Dp / D;
+            B  : constant Dual := Kk * De * Sin (Dn);
+            W  : constant Dual := Kk * D;
+            Res : State_Propagated;
+         begin
+            Res := (Ok => True, R => <>, V => <>);
+            for J in 1 .. 3 loop
+               Res.R (J) := Out_Of (S, R.Value.R (J), A * Rad (J));
+               Res.V (J) :=
+                 Out_Of (S, R.Value.V (J), B * Rad (J) + W * Tra (J));
+            end loop;
+            return Res;
+         end;
+      end;
+   end Classical_To_State;
+
+   function Equinoctial_To_State
+     (P, F, G, H, K, L, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return State_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P, True);
+      Add (S, "f", F);
+      Add (S, "g", G);
+      Add (S, "h", H);
+      Add (S, "k", K);
+      Add (S, "l", L);
+      Add (S, "mu", Mu, True);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant Eq.State_Result :=
+           Eq.Equinoctial_To_State
+             ((P => P.Value, F => F.Value, G => G.Value, H => H.Value,
+               K => K.Value, L => L.Value), Mu.Value);
+      begin
+         if not C.Ok then
+            return (Ok => False, Err => C.Err);
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         end if;
+         declare
+            One : constant Dual := Cst (1.0);
+            Two : constant Dual := Cst (2.0);
+            Dp : constant Dual := Var (P.Value, 1);
+            Df : constant Dual := Var (F.Value, 2);
+            Dg : constant Dual := Var (G.Value, 3);
+            Dh : constant Dual := Var (H.Value, 4);
+            Dk : constant Dual := Var (K.Value, 5);
+            Dl : constant Dual := Var (L.Value, 6);
+            Dm : constant Dual := Var (Mu.Value, 7);
+            Cl_D : constant Dual := Cos (Dl);
+            Sl_D : constant Dual := Sin (Dl);
+            W   : constant Dual := One + Df * Cl_D + Dg * Sl_D;
+            Inv : constant Dual := One / (One + Dh * Dh + Dk * Dk);
+            Fh  : constant array (1 .. 3) of Dual :=
+              [Inv * (One - Dk * Dk + Dh * Dh), Inv * (Two * Dh * Dk),
+               Inv * (-(Two * Dk))];
+            Gh  : constant array (1 .. 3) of Dual :=
+              [Inv * (Two * Dh * Dk), Inv * (One + Dk * Dk - Dh * Dh),
+               Inv * (Two * Dh)];
+            Rs  : constant Dual := Dp / W;
+            Vs  : constant Dual := Sqrt (Dm / Dp);
+            Res : State_Propagated;
+         begin
+            Res := (Ok => True, R => <>, V => <>);
+            for J in 1 .. 3 loop
+               Res.R (J) :=
+                 Out_Of (S, R.Value.R (J),
+                         Rs * (Cl_D * Fh (J) + Sl_D * Gh (J)));
+               Res.V (J) :=
+                 Out_Of (S, R.Value.V (J),
+                         Vs * (-(Dg + Sl_D) * Fh (J) + (Df + Cl_D) * Gh (J)));
+            end loop;
+            return Res;
+         end;
+      end;
+   end Equinoctial_To_State;
+
 end Ricemath_Orbit.Measured_Extra;
