@@ -27,6 +27,8 @@ MODULES = [
     "maneuver",
     "j2",
     "relative",
+    "three_body",
+    "covariance",
     "low_thrust",
     "tle",
     "sgp4",

@@ -367,6 +367,8 @@ fn audited_rust_source(path: &std::path::Path) -> bool {
                 "uncertain.rs",
                 "relative.rs",
                 "low_thrust.rs",
+                "three_body.rs",
+                "covariance.rs",
             ]
             .iter()
             .any(|n| name == *n)
@@ -553,6 +555,8 @@ fn recheck_f1_all_spec_functions_have_fresh_points() {
                 || name == "sgp4.yaml"
                 || name == "relative.yaml"
                 || name == "low_thrust.yaml"
+                || name == "three_body.yaml"
+                || name == "covariance.yaml"
         }) {
             continue;
         }

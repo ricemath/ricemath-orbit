@@ -87,6 +87,7 @@ fn squash(text: &str) -> String {
         .collect::<String>()
         .replace(",)", ")")
         .replace(",}", "}")
+        .replace(",]", "]")
 }
 
 #[test]
@@ -1925,6 +1926,241 @@ fn readme_example_repeat_ground_track_semi_major_axis() -> Result<(), Box<dyn co
         take_out(),
         readme_output_after("### `repeat_ground_track_semi_major_axis`\n")?,
         "readme_example_repeat_ground_track_semi_major_axis"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_mass_ratio() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::three_body::cr3bp_mass_ratio;
+    let m = cr3bp_mass_ratio(81.0_f64, 1.0)?;
+    println!("{:?}", m);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_mass_ratio`\n")?,
+        "readme_example_cr3bp_mass_ratio"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_acceleration() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::three_body::cr3bp_acceleration;
+    let a = cr3bp_acceleration(
+        [0.5_f64, 0.0, 0.0],
+        [0.0, 0.0, 0.0],
+        0.012_150_585_609_624_04_f64,
+    )?;
+    println!("{:?}", a);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_acceleration`\n")?,
+        "readme_example_cr3bp_acceleration"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_jacobi_constant() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::three_body::jacobi_constant;
+    let c = jacobi_constant(
+        [0.5_f64, 0.0, 0.0],
+        [0.0, 0.0, 0.0],
+        0.012_150_585_609_624_04_f64,
+    )?;
+    println!("{:?}", c);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `jacobi_constant`\n")?,
+        "readme_example_jacobi_constant"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_lagrange_points() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::three_body::lagrange_points;
+    let p = lagrange_points(0.012_150_585_609_624_04_f64)?;
+    println!("{:?}", p.l1);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `lagrange_points`\n")?,
+        "readme_example_lagrange_points"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_angular_rate() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::three_body::cr3bp_angular_rate;
+    let n = cr3bp_angular_rate(4.035e14_f64, 3.844e8)?;
+    println!("{:?}", n);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_angular_rate`\n")?,
+        "readme_example_cr3bp_angular_rate"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_to_si() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::State;
+    use ricemath_orbit::three_body::cr3bp_to_si;
+    let s = cr3bp_to_si(
+        State {
+            r: [1.0_f64, 0.0, 0.0],
+            v: [0.0, 1.0, 0.0],
+        },
+        3.844e8,
+        2.6653e-6,
+    )?;
+    println!("{:?}", s.v);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_to_si`\n")?,
+        "readme_example_cr3bp_to_si"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_from_si() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::State;
+    use ricemath_orbit::three_body::cr3bp_from_si;
+    let s = cr3bp_from_si(
+        State {
+            r: [3.844e8_f64, 0.0, 0.0],
+            v: [0.0, 1000.0, 0.0],
+        },
+        3.844e8,
+        2.6653e-6,
+    )?;
+    println!("{:?}", s.v);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_from_si`\n")?,
+        "readme_example_cr3bp_from_si"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_time_to_si() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::three_body::cr3bp_time_to_si;
+    let t = cr3bp_time_to_si(2.0_f64, 2.6653e-6)?;
+    println!("{:?}", t);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_time_to_si`\n")?,
+        "readme_example_cr3bp_time_to_si"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_time_from_si() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::three_body::cr3bp_time_from_si;
+    let t = cr3bp_time_from_si(750_000.0_f64, 2.6653e-6)?;
+    println!("{:?}", t);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_time_from_si`\n")?,
+        "readme_example_cr3bp_time_from_si"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_state_transition_matrix() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::State;
+    use ricemath_orbit::covariance::state_transition_matrix;
+    let m = state_transition_matrix(
+        State {
+            r: [1.0_f64, 0.0, 0.0],
+            v: [0.0, 1.0, 0.0],
+        },
+        1.0,
+        1.0,
+    )?;
+    println!("{:?}", m[0]);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `state_transition_matrix`\n")?,
+        "readme_example_state_transition_matrix"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_propagate_covariance() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::State;
+    use ricemath_orbit::covariance::propagate_covariance;
+    let p = [
+        [1e-6_f64, 0.0, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 1e-6, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 1e-6, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 1e-12, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 1e-12, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 0.0, 1e-12],
+    ];
+    let c = propagate_covariance(
+        State {
+            r: [1.0_f64, 0.0, 0.0],
+            v: [0.0, 1.0, 0.0],
+        },
+        p,
+        1.0,
+        1.0,
+    )?;
+    println!("{:?}", c[0]);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `propagate_covariance`\n")?,
+        "readme_example_propagate_covariance"
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_propagate_covariance_with_noise() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README example, when it runs, then its printed result is the block after it.
+    use ricemath_orbit::State;
+    use ricemath_orbit::covariance::propagate_covariance_with_noise;
+    let p = [
+        [1e-6_f64, 0.0, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 1e-6, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 1e-6, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 1e-12, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 1e-12, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 0.0, 1e-12],
+    ];
+    let c = propagate_covariance_with_noise(
+        State {
+            r: [1.0_f64, 0.0, 0.0],
+            v: [0.0, 1.0, 0.0],
+        },
+        p,
+        p,
+        1.0,
+        1.0,
+    )?;
+    println!("{:?}", c[0]);
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `propagate_covariance_with_noise`\n")?,
+        "readme_example_propagate_covariance_with_noise"
     );
     Ok(())
 }
