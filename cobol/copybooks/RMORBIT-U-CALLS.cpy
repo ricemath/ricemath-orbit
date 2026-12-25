@@ -275,6 +275,30 @@
                  U-OUT-NOTE(1) U-OUT-GRAD(1) RM-ORBIT-ERROR-DETAIL
                  RETURNING U-STATUS
            END-IF.
+       CLASSICAL-TO-EQUINOCTIAL-U.
+           IF U-USE-CORR = 1
+              CALL STATIC "rm_orbit_classical_to_equinoctial_propagate" USING BY REFERENCE U-VALUE(1)
+                 U-STD-DEV(1) U-CORR(1) BY REFERENCE U-OUT-VALUE(1) U-OUT-STD-DEV(1)
+                 U-OUT-NOTE(1) U-OUT-GRAD(1) RM-ORBIT-ERROR-DETAIL
+                 RETURNING U-STATUS
+           ELSE
+              CALL STATIC "rm_orbit_classical_to_equinoctial_propagate" USING BY REFERENCE U-VALUE(1)
+                 U-STD-DEV(1) BY VALUE U-NULL BY REFERENCE U-OUT-VALUE(1) U-OUT-STD-DEV(1)
+                 U-OUT-NOTE(1) U-OUT-GRAD(1) RM-ORBIT-ERROR-DETAIL
+                 RETURNING U-STATUS
+           END-IF.
+       EQUINOCTIAL-TO-CLASSICAL-U.
+           IF U-USE-CORR = 1
+              CALL STATIC "rm_orbit_equinoctial_to_classical_propagate" USING BY REFERENCE U-VALUE(1)
+                 U-STD-DEV(1) U-CORR(1) BY REFERENCE U-OUT-VALUE(1) U-OUT-STD-DEV(1)
+                 U-OUT-NOTE(1) U-OUT-GRAD(1) RM-ORBIT-ERROR-DETAIL
+                 RETURNING U-STATUS
+           ELSE
+              CALL STATIC "rm_orbit_equinoctial_to_classical_propagate" USING BY REFERENCE U-VALUE(1)
+                 U-STD-DEV(1) BY VALUE U-NULL BY REFERENCE U-OUT-VALUE(1) U-OUT-STD-DEV(1)
+                 U-OUT-NOTE(1) U-OUT-GRAD(1) RM-ORBIT-ERROR-DETAIL
+                 RETURNING U-STATUS
+           END-IF.
        MEAN-LONGITUDE-FROM-TRUE-U.
            IF U-USE-CORR = 1
               CALL STATIC "rm_orbit_mean_longitude_from_true_propagate" USING BY REFERENCE U-VALUE(1)

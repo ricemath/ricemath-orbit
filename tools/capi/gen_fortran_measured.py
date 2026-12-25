@@ -42,6 +42,8 @@ ARGS: dict[str, list[tuple[str, int]]] = {
     "equinoctial_to_state": [("elements", 6), M6],
     "classical_to_delaunay": [("elements", 6), M6],
     "delaunay_to_classical": [("d", 6), M6],
+    "classical_to_equinoctial": [("elements", 6)],
+    "equinoctial_to_classical": [("elements", 6)],
     "mean_longitude_from_true": [("f", 1), ("g", 1), ("true_longitude", 1)],
     "eccentric_longitude_from_mean": [("f", 1), ("g", 1), ("mean_longitude", 1)],
     "true_longitude_from_mean": [("f", 1), ("g", 1), ("mean_longitude", 1)],

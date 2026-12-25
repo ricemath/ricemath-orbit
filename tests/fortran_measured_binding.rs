@@ -8,7 +8,7 @@ const TEST: &str = include_str!("../fortran/test/test_measured.f90");
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
 const HEADER: &str = include_str!("../capi/include/ricemath_orbit_uncertain.h");
-const NO_PROPAGATE_EXPORT: &[&str] = &["classical_to_equinoctial", "equinoctial_to_classical"];
+const NO_PROPAGATE_EXPORT: &[&str] = &[];
 
 fn in_scope() -> Vec<String> {
     SCOPE

@@ -150,6 +150,10 @@ error: invalid input eccentric_anomaly: must be finite
 - [Dot](#dot)
 - [Cross](#cross)
 - [Norm](#norm)
+- [ClassicalToEquinoctialU](#classicaltoequinoctialu)
+- [ClassicalToEquinoctialPropagate](#classicaltoequinoctialpropagate)
+- [EquinoctialToClassicalU](#equinoctialtoclassicalu)
+- [EquinoctialToClassicalPropagate](#equinoctialtoclassicalpropagate)
 - [TrueAtRadiusU](#trueatradiusu)
 - [TrueAtRadiusPropagate](#trueatradiuspropagate)
 - [ClassicalToStateU](#classicaltostateu)
@@ -3877,6 +3881,58 @@ r, _ := orbit.PropagateJ2SecularPropagate([]float64{1.2e+07, 0.1, 0.9, 0.5, 0.3,
 ```
 ```text
 0.4995155024410024 +/- 1.3458265527711443e-07
+```
+### ClassicalToEquinoctialU
+**In plain words:** Gives the result of `ClassicalToEquinoctial` with its standard deviation, for measured inputs.
+**Call:** `func ClassicalToEquinoctialU[T Float](p, e, i, raan, argp, nu Measured[T]) (EquinoctialU[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p`, `e`, `i`, `raan`, `argp`, `nu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `EquinoctialU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.ClassicalToEquinoctialU(orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0}); fmt.Printf("%v\n", r.F)
+```
+```text
+0.08775825618903728 +/- 0.008775825618903728
+```
+### ClassicalToEquinoctialPropagate
+**In plain words:** Gives the result of `ClassicalToEquinoctial`, its standard deviation and its gradient.
+**Call:** `func ClassicalToEquinoctialPropagate[T Float](values, stdDev []T, correlation [][]T) (EquinoctialPropagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 6 values, 6 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `EquinoctialPropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.ClassicalToEquinoctialPropagate([]float64{1, 0.1, 0.5, 0.3, 0.2, 0.7}, []float64{0, 0.01, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.F.Output)
+```
+```text
+0.08775825618903728 +/- 0.008775825618903728
+```
+### EquinoctialToClassicalU
+**In plain words:** Gives the result of `EquinoctialToClassical` with its standard deviation, for measured inputs.
+**Call:** `func EquinoctialToClassicalU[T Float](p, f, g, h, k, l Measured[T]) (ClassicalU[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p`, `f`, `g`, `h`, `k`, `l` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `ClassicalU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.EquinoctialToClassicalU(orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 0.05, StdDev: 0}, orbit.Measured[float64]{Value: 0.03, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0}); fmt.Printf("%v\n", r.E)
+```
+```text
+0.223606797749979 +/- 0.00447213595499958
+```
+### EquinoctialToClassicalPropagate
+**In plain words:** Gives the result of `EquinoctialToClassical`, its standard deviation and its gradient.
+**Call:** `func EquinoctialToClassicalPropagate[T Float](values, stdDev []T, correlation [][]T) (ClassicalPropagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 6 values, 6 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `ClassicalPropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.EquinoctialToClassicalPropagate([]float64{1, 0.1, 0.2, 0.05, 0.03, 0.7}, []float64{0, 0.01, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.E.Output)
+```
+```text
+0.223606797749979 +/- 0.00447213595499958
 ```
 ### Checkout — no Go release as of 2026-12-13
 
