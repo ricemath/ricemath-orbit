@@ -19,7 +19,7 @@ citations:
   - source: "T. N. Edelbaum, ARS Journal 31(8), 1961"
     locator: "missing"
     read: via
-    via: "task ORBIT-RELATIVE-MOTION-AND-LOW-THRUST-RS (the formula in its text); the paper was not opened"
+    via: "the work description (its formula); the paper was not opened"
   - source: "D. A. Vallado, Fundamentals of Astrodynamics and Applications, 4th ed. 2013"
     locator: "missing"
     read: none

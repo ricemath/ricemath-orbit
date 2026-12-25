@@ -18,7 +18,7 @@ citations:
   - source: "W. H. Clohessy and R. S. Wiltshire, J. Aerospace Sci. 27, 1960"
     locator: "missing"
     read: via
-    via: "task ORBIT-RELATIVE-MOTION-AND-LOW-THRUST-RS (the equations in its text); the paper was not opened"
+    via: "the work description (its equations); the paper was not opened"
   - source: "D. A. Vallado, Fundamentals of Astrodynamics and Applications, 4th ed. 2013"
     locator: "missing"
     read: none

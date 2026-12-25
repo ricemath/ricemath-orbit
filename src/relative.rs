@@ -63,7 +63,7 @@ fn check_vec<T: Float>(name: &'static str, v: [T; 3]) -> Result<(), Error> {
 /// # Precision and provenance
 ///
 /// Clohessy and Wiltshire (J. Aerospace Sci. 27, 1960): `read: via` the task text of
-/// `ORBIT-RELATIVE-MOTION-AND-LOW-THRUST-RS`; locator: missing. See `spec/relative.yaml`.
+/// locator: missing. See `spec/relative.yaml`.
 ///
 /// # Errors
 ///
@@ -185,7 +185,7 @@ pub fn cw_propagate<T: Float>(
 ///
 /// # Precision and provenance
 ///
-/// `read: via` the task text of `ORBIT-RELATIVE-MOTION-AND-LOW-THRUST-RS`; locator: missing.
+/// `read: via` the equations given in the work description; locator: missing.
 ///
 /// # Errors
 ///

@@ -41,8 +41,8 @@ fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 ///
 /// # Precision and provenance
 ///
-/// Edelbaum, ARS Journal 31(8), 1961: `read: via` the task text of
-/// `ORBIT-RELATIVE-MOTION-AND-LOW-THRUST-RS`; locator: missing.
+/// Edelbaum, ARS Journal 31(8), 1961: `read: via` the equations given in the work description;
+/// locator: missing.
 ///
 /// # Errors
 ///
