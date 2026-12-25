@@ -35,6 +35,10 @@ fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 /// `sqrt(v0^2 - 2 v0 vf cos(pi di / 2) + vf^2)` in the unit of `v0`. The code writes it as
 /// `hypot(v0 - vf, 2 sqrt(v0 vf) sin(pi di / 4))`, the same value without cancellation.
 ///
+/// # Usage
+///
+/// Give the circular speeds `v0` and `vf` of the two orbits in one speed unit and the inclination change `di` in rad (0 to 2). The result is in the same speed unit.
+///
 /// # Precision and provenance
 ///
 /// Edelbaum, ARS Journal 31(8), 1961: `read: via` the task text of
@@ -77,6 +81,10 @@ fn check_edelbaum<T: Float>(v0: T, vf: T, di: T) -> Result<(), Error> {
 /// Returns `b0` with `tan b0 = sin(pi di / 2) / (v0 / vf - cos(pi di / 2))`, computed with
 /// `atan2` so that the angle is in `[0, pi]` for the allowed `di`.
 ///
+/// # Usage
+///
+/// Give the same inputs as [`edelbaum_delta_v`]: two circular speeds and the inclination change in rad. The angle is in rad.
+///
 /// # Precision and provenance
 ///
 /// Edelbaum, ARS Journal 31(8), 1961: `read: via` the task text; locator: missing.
@@ -91,6 +99,10 @@ fn check_edelbaum<T: Float>(v0: T, vf: T, di: T) -> Result<(), Error> {
 /// let b = ricemath_orbit::low_thrust::edelbaum_start_yaw(7.0_f64, 7.0, 0.0).unwrap();
 /// assert_eq!(b, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`edelbaum_delta_v`] gives the total speed change.
 pub fn edelbaum_start_yaw<T: Float>(v0: T, vf: T, di: T) -> Result<T, Error> {
     check_edelbaum(v0, vf, di)?;
     let angle = T::PI * di * T::HALF;
@@ -102,6 +114,10 @@ pub fn edelbaum_start_yaw<T: Float>(v0: T, vf: T, di: T) -> Result<T, Error> {
 ///
 /// `dv` is a speed (at least 0) and `a` the acceleration (above 0) in the same length unit
 /// per s squared. Returns seconds when `dv` is in length per second.
+///
+/// # Usage
+///
+/// Give a speed change `dv` and an acceleration `a` in matching units. The result is in seconds when `dv` is per second.
 ///
 /// # Precision and provenance
 ///
@@ -117,6 +133,10 @@ pub fn edelbaum_start_yaw<T: Float>(v0: T, vf: T, di: T) -> Result<T, Error> {
 /// let t = ricemath_orbit::low_thrust::constant_acceleration_time(3.0_f64, 1.0e-3).unwrap();
 /// assert!((t - 3000.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// [`edelbaum_delta_v`] gives the speed change of a slow transfer.
 pub fn constant_acceleration_time<T: Float>(dv: T, a: T) -> Result<T, Error> {
     if !(dv.is_finite() && dv >= T::ZERO) {
         return Err(invalid("dv", "must be finite and at least 0"));
@@ -135,6 +155,10 @@ pub fn constant_acceleration_time<T: Float>(dv: T, a: T) -> Result<T, Error> {
 /// and `a = sqrt(v_inf^2 + q)`, to avoid cancellation. For the burn from a circular orbit see
 /// [`crate::maneuver::departure_delta_v`].
 ///
+/// # Usage
+///
+/// Give the speed `v_inf` far away, the burn `dv`, the periapsis radius `rp` and the gravity strength `mu` in consistent units.
+///
 /// # Precision and provenance
 ///
 /// Derived from the energy equation at periapsis; `read: via` the task text; locator: missing.
@@ -150,6 +174,10 @@ pub fn constant_acceleration_time<T: Float>(dv: T, a: T) -> Result<T, Error> {
 /// let v = ricemath_orbit::low_thrust::oberth_excess_speed(0.0_f64, 1.0, 7000.0, 398600.4418).unwrap();
 /// assert!(v > 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::maneuver::departure_delta_v`] gives the burn from a circular orbit.
 pub fn oberth_excess_speed<T: Float>(v_inf: T, dv: T, rp: T, mu: T) -> Result<T, Error> {
     if !(v_inf.is_finite() && v_inf >= T::ZERO) {
         return Err(invalid("v_inf", "must be finite and at least 0"));
@@ -175,6 +203,10 @@ pub fn oberth_excess_speed<T: Float>(v_inf: T, dv: T, rp: T, mu: T) -> Result<T,
 /// Returns `-omega * period`: `period` in s (above 0) and `omega`, the rotation rate of the
 /// body in rad/s (finite).
 ///
+/// # Usage
+///
+/// Give the orbit period in s and the rotation rate of the body in rad/s. The result is in rad.
+///
 /// # Precision and provenance
 ///
 /// `read: via` the task text; locator: missing.
@@ -189,6 +221,10 @@ pub fn oberth_excess_speed<T: Float>(v_inf: T, dv: T, rp: T, mu: T) -> Result<T,
 /// let d = ricemath_orbit::low_thrust::ground_track_shift(5400.0_f64, 7.2921159e-5).unwrap();
 /// assert!(d < 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`repeat_ground_track_semi_major_axis`] chooses an orbit that repeats its track.
 pub fn ground_track_shift<T: Float>(period: T, omega: T) -> Result<T, Error> {
     check_positive("period", period)?;
     if !omega.is_finite() {
@@ -206,6 +242,10 @@ pub fn ground_track_shift<T: Float>(period: T, omega: T) -> Result<T, Error> {
 /// is at another radius; use [`crate::j2::nodal_period`] to find the nodal period of a trial
 /// orbit and correct the axis.
 ///
+/// # Usage
+///
+/// Give the number of orbits `revs` and of body turns `days` of one repeat cycle, the rotation rate `omega` in rad/s and `mu`. The result is in the length unit of `mu`.
+///
 /// # Precision and provenance
 ///
 /// Derived from Kepler's third law; `read: via` the task text; locator: missing.
@@ -221,6 +261,10 @@ pub fn ground_track_shift<T: Float>(period: T, omega: T) -> Result<T, Error> {
 /// let a = ricemath_orbit::low_thrust::repeat_ground_track_semi_major_axis(15, 1, 7.2921159e-5_f64, 398600.4418).unwrap();
 /// assert!(a > 6378.0 && a < 7000.0);
 /// ```
+///
+/// # See also
+///
+/// [`ground_track_shift`] gives the shift per orbit; [`crate::j2::nodal_period`] gives the nodal period with J2.
 pub fn repeat_ground_track_semi_major_axis<T: Float>(
     revs: u32,
     days: u32,

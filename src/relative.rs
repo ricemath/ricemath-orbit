@@ -56,6 +56,10 @@ fn check_vec<T: Float>(name: &'static str, v: [T; 3]) -> Result<(), Error> {
 /// determinant 1, and `M(t1 + t2) = M(t2) M(t1)`. Rows 0 to 2 are the position lines in the
 /// module doc.
 ///
+/// # Usage
+///
+/// Give the mean motion `n` of the target in rad/s and a time `t` in s. Multiply the matrix with a state in one length unit and that unit per s.
+///
 /// # Precision and provenance
 ///
 /// Clohessy and Wiltshire (J. Aerospace Sci. 27, 1960): `read: via` the task text of
@@ -116,6 +120,10 @@ pub fn cw_state_transition<T: Float>(n: T, t: T) -> Result<Matrix6<T>, Error> {
 /// s) in the frame of the module doc. `n` is the mean motion of the target in rad/s and `t`
 /// the time in s. The result is `(r, v)` at `t`.
 ///
+/// # Usage
+///
+/// Give the position in one length unit, the velocity in that unit per s, the mean motion `n` in rad/s and a time `t` in s. The target must be on a circular orbit and the distances small.
+///
 /// # Precision and provenance
 ///
 /// Same equations as [`cw_state_transition`]; `read: via` the task text; locator: missing.
@@ -170,6 +178,10 @@ pub fn cw_propagate<T: Float>(
 /// s) changes `v0` to the velocity that reaches the origin at `tof`; the second burn `dv2`
 /// cancels the arrival velocity. The method solves the position block of the transition matrix
 /// for the start velocity: the in-plane 2 by 2 block by Cramer's rule, and `z` by a quotient.
+///
+/// # Usage
+///
+/// Give the start position and velocity, the mean motion `n` in rad/s and a flight time `tof` in s. Avoid flight times where the position block is singular; they return an error.
 ///
 /// # Precision and provenance
 ///
@@ -256,6 +268,10 @@ pub fn cw_two_impulse<T: Float>(
 /// Returns `-3 pi da` (same length unit as `da`): a chaser on a higher orbit (`da > 0`) falls
 /// behind (negative along-track drift). The rate is [`hill_drift_rate`].
 ///
+/// # Usage
+///
+/// Give the difference `da` in semi-major axis (chaser minus target) in any length unit. The result is in the same unit.
+///
 /// # Precision and provenance
 ///
 /// Derived: the rate of [`hill_drift_rate`] times the period `2 pi / n`. `read: via` the task
@@ -271,6 +287,10 @@ pub fn cw_two_impulse<T: Float>(
 /// let d = ricemath_orbit::relative::hill_drift_per_orbit(1.0_f64).unwrap();
 /// assert!((d + 3.0 * core::f64::consts::PI).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`hill_drift_rate`] gives the rate; [`cw_propagate`] gives the full motion.
 pub fn hill_drift_per_orbit<T: Float>(da: T) -> Result<T, Error> {
     if !da.is_finite() {
         return Err(invalid("da", "must be finite"));
@@ -282,6 +302,10 @@ pub fn hill_drift_per_orbit<T: Float>(da: T) -> Result<T, Error> {
 /// Use it with [`hill_drift_per_orbit`] for a drift time.
 ///
 /// Returns `-(3/2) n da` (length unit per s, for `n` in rad/s).
+///
+/// # Usage
+///
+/// Give the mean motion `n` of the target in rad/s and the difference `da` in semi-major axis. The result is in the length unit of `da` per s.
 ///
 /// # Precision and provenance
 ///
@@ -298,6 +322,10 @@ pub fn hill_drift_per_orbit<T: Float>(da: T) -> Result<T, Error> {
 /// let v = ricemath_orbit::relative::hill_drift_rate(0.001_f64, 10.0).unwrap();
 /// assert!((v + 0.015).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`hill_drift_per_orbit`] gives the drift for one whole orbit.
 pub fn hill_drift_rate<T: Float>(n: T, da: T) -> Result<T, Error> {
     check_mean_motion(n)?;
     if !da.is_finite() {
