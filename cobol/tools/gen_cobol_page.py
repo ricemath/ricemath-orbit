@@ -12,7 +12,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages  # type: ignore[import-not-found]  # noqa: E402
+import check_pages  # type: ignore[import-not-found]
 
 FIELDS = ("Inputs", "Result", "It fails when")
 EXAMPLE_OUTPUT = """first burn (km/s):        2.336795
