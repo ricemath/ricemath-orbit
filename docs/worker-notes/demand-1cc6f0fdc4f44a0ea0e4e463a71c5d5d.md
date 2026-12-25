@@ -1,1 +1,2 @@
 start: run gate, find Java failure (review says gate exit 1)
+- 2026-12-25T00:08:48Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-1cc6f0fdc4f44a0ea0e4e463a71c5d5d.md.
