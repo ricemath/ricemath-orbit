@@ -18,6 +18,10 @@ fn vec3(a: &[f64], at: usize) -> [f64; 3] {
     [a[at], a[at + 1], a[at + 2]]
 }
 
+fn whole(x: f64) -> u32 {
+    format!("{x}").parse().unwrap()
+}
+
 fn run(function: &str, variant: &str, a: &[f64]) -> Result<f64, Error> {
     let index = |i: usize| {
         variant
@@ -43,7 +47,7 @@ fn run(function: &str, variant: &str, a: &[f64]) -> Result<f64, Error> {
         "oberth_excess_speed" => oberth_excess_speed(a[0], a[1], a[2], a[3]),
         "ground_track_shift" => ground_track_shift(a[0], a[1]),
         "repeat_ground_track_semi_major_axis" => {
-            repeat_ground_track_semi_major_axis(a[0] as u32, a[1] as u32, a[2], a[3])
+            repeat_ground_track_semi_major_axis(whole(a[0]), whole(a[1]), a[2], a[3])
         }
         _ => panic!("unknown function {function}"),
     }
@@ -111,7 +115,7 @@ fn check_value_of_the_task_text_propagation() {
     let (r, _) = cw_propagate([100.0, -250.0, 40.0], [0.2, -0.1, 0.05], 0.00113, 1700.0).unwrap();
     for (got, want) in r
         .iter()
-        .zip([431.46014095872, -1136.9446519209, 27.838508181995])
+        .zip([431.460_140_958_72, -1_136.944_651_920_9, 27.838_508_181_995])
     {
         assert!(
             (got - want).abs() < 1e-9 * want.abs().max(1.0),
@@ -123,7 +127,7 @@ fn check_value_of_the_task_text_propagation() {
 #[test]
 fn check_value_of_the_task_text_edelbaum() {
     let dv = edelbaum_delta_v(7.726, 3.0747, 28.5_f64.to_radians()).unwrap();
-    assert!((dv - 5.95097410826).abs() < 1e-10, "{dv}");
+    assert!((dv - 5.950_974_108_26).abs() < 1e-10, "{dv}");
 }
 
 fn mul(a: &[[f64; 6]; 6], b: &[[f64; 6]; 6]) -> [[f64; 6]; 6] {
@@ -234,7 +238,7 @@ fn edelbaum_limits() {
 
 #[test]
 fn oberth_bound_orbit_is_an_error_and_gain_is_larger_deep() {
-    let mu = 398600.4418;
+    let mu = 398_600.441_8;
     assert!(matches!(
         oberth_excess_speed(0.0, -1.0, 7000.0, mu),
         Err(Error::NoValue { .. })
@@ -247,8 +251,8 @@ fn oberth_bound_orbit_is_an_error_and_gain_is_larger_deep() {
 
 #[test]
 fn ground_track_values() {
-    let omega = 7.2921159e-5;
-    let a = repeat_ground_track_semi_major_axis(1, 1, omega, 398600.4418).unwrap();
+    let omega = 7.292_115_9e-5;
+    let a = repeat_ground_track_semi_major_axis(1, 1, omega, 398_600.441_8).unwrap();
     assert!((a - 42164.0).abs() < 5.0, "geosynchronous radius {a}");
     let shift = ground_track_shift(2.0 * core::f64::consts::PI / omega, omega).unwrap();
     assert!((shift + core::f64::consts::TAU).abs() < 1e-12);
