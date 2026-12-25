@@ -180,7 +180,7 @@ fn invalid_inputs_name_the_argument() {
     assert_eq!(name_of(&jacobi_constant(r, [0.0, nan, 0.0], m).unwrap_err()), "v");
     // A position at a body.
     assert_eq!(name_of(&jacobi_constant([-m, 0.0, 0.0], z, m).unwrap_err()), "r");
-    assert_eq!(name_of(&cr3bp_acceleration([1.0 - m, 0.0, 0.0], z, m).unwrap_err()), "r");
+    assert_eq!(name_of(&cr3bp_acceleration([0.5, 0.0, 0.0], z, 0.5).unwrap_err()), "r");
     let s = State { r, v: z };
     assert_eq!(name_of(&cr3bp_to_si(s, 0.0, 1.0).unwrap_err()), "a");
     assert_eq!(name_of(&cr3bp_to_si(s, 1.0, -1.0).unwrap_err()), "n");

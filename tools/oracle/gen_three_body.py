@@ -102,11 +102,9 @@ def propagate(state: list[Num], dt: Num, mu: Num) -> list[Num]:
     if dt == 0:
         return state.copy()
     lo, hi = mp.mpf(0), sq * dt / r0
-    while (big_f(hi) > 0) == (dt > 0):
-        hi = hi / 2
     while (big_f(hi) > 0) != (dt > 0):
         hi = hi * 2
-    chi = mp.findroot(big_f, (lo, hi), solver="illinois", tol=mp.mpf("1e-110"), maxsteps=2000)
+    chi = mp.findroot(big_f, (lo, hi), solver="illinois", tol=mp.mpf("1e-100"), maxsteps=2000)
     psi = alpha * chi * chi
     c2, c3 = stumpff(psi)
     f = 1 - chi**2 * c2 / r0
