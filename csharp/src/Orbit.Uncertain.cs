@@ -18,7 +18,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: true_from_eccentric.</returns>
-    public static UncertainResult[] TrueFromEccentricPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] TrueFromEccentricPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_true_from_eccentric_propagate", new[] { "eccentric_anomaly", "e" }, new[] { "true_from_eccentric" },
             values, stdDevs, correlation, -1L);
@@ -38,7 +38,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: eccentric_from_true.</returns>
-    public static UncertainResult[] EccentricFromTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] EccentricFromTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_eccentric_from_true_propagate", new[] { "true_anomaly", "e" }, new[] { "eccentric_from_true" },
             values, stdDevs, correlation, -1L);
@@ -58,7 +58,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: mean_from_eccentric.</returns>
-    public static UncertainResult[] MeanFromEccentricPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] MeanFromEccentricPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_mean_from_eccentric_propagate", new[] { "eccentric_anomaly", "e" }, new[] { "mean_from_eccentric" },
             values, stdDevs, correlation, -1L);
@@ -78,7 +78,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: true_from_hyperbolic.</returns>
-    public static UncertainResult[] TrueFromHyperbolicPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] TrueFromHyperbolicPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_true_from_hyperbolic_propagate", new[] { "hyperbolic_anomaly", "e" }, new[] { "true_from_hyperbolic" },
             values, stdDevs, correlation, -1L);
@@ -98,7 +98,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: hyperbolic_from_true.</returns>
-    public static UncertainResult[] HyperbolicFromTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] HyperbolicFromTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_hyperbolic_from_true_propagate", new[] { "true_anomaly", "e" }, new[] { "hyperbolic_from_true" },
             values, stdDevs, correlation, -1L);
@@ -118,7 +118,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: mean_from_hyperbolic.</returns>
-    public static UncertainResult[] MeanFromHyperbolicPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] MeanFromHyperbolicPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_mean_from_hyperbolic_propagate", new[] { "hyperbolic_anomaly", "e" }, new[] { "mean_from_hyperbolic" },
             values, stdDevs, correlation, -1L);
@@ -138,7 +138,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: eccentric_from_mean.</returns>
-    public static UncertainResult[] EccentricFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] EccentricFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_eccentric_from_mean_propagate", new[] { "mean_anomaly", "e" }, new[] { "eccentric_from_mean" },
             values, stdDevs, correlation, -1L);
@@ -158,7 +158,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: hyperbolic_from_mean.</returns>
-    public static UncertainResult[] HyperbolicFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] HyperbolicFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_hyperbolic_from_mean_propagate", new[] { "mean_anomaly", "e" }, new[] { "hyperbolic_from_mean" },
             values, stdDevs, correlation, -1L);
@@ -177,7 +177,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: true_from_parabolic_mean.</returns>
-    public static UncertainResult[] TrueFromParabolicMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] TrueFromParabolicMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_true_from_parabolic_mean_propagate", new[] { "mean_anomaly" }, new[] { "true_from_parabolic_mean" },
             values, stdDevs, correlation, -1L);
@@ -196,7 +196,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: parabolic_mean_from_true.</returns>
-    public static UncertainResult[] ParabolicMeanFromTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] ParabolicMeanFromTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_parabolic_mean_from_true_propagate", new[] { "true_anomaly" }, new[] { "parabolic_mean_from_true" },
             values, stdDevs, correlation, -1L);
@@ -216,7 +216,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: true_from_mean.</returns>
-    public static UncertainResult[] TrueFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] TrueFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_true_from_mean_propagate", new[] { "mean_anomaly", "e" }, new[] { "true_from_mean" },
             values, stdDevs, correlation, -1L);
@@ -239,7 +239,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: time_of_flight.</returns>
-    public static UncertainResult[] TimeOfFlightPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] TimeOfFlightPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_time_of_flight_propagate", new[] { "p", "e", "nu1", "nu2", "mu" }, new[] { "time_of_flight" },
             values, stdDevs, correlation, -1L);
@@ -262,7 +262,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: true_at_time.</returns>
-    public static UncertainResult[] TrueAtTimePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] TrueAtTimePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_true_at_time_propagate", new[] { "p", "e", "nu0", "dt", "mu" }, new[] { "true_at_time" },
             values, stdDevs, correlation, -1L);
@@ -281,7 +281,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: stumpff_c2.</returns>
-    public static UncertainResult[] StumpffC2Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] StumpffC2Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_stumpff_c2_propagate", new[] { "psi" }, new[] { "stumpff_c2" },
             values, stdDevs, correlation, -1L);
@@ -300,7 +300,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: stumpff_c3.</returns>
-    public static UncertainResult[] StumpffC3Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] StumpffC3Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_stumpff_c3_propagate", new[] { "psi" }, new[] { "stumpff_c3" },
             values, stdDevs, correlation, -1L);
@@ -320,7 +320,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: flight_path_angle.</returns>
-    public static UncertainResult[] FlightPathAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] FlightPathAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_flight_path_angle_propagate", new[] { "e", "nu" }, new[] { "flight_path_angle" },
             values, stdDevs, correlation, -1L);
@@ -341,7 +341,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: radius_at_true.</returns>
-    public static UncertainResult[] RadiusAtTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] RadiusAtTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_radius_at_true_propagate", new[] { "p", "e", "nu" }, new[] { "radius_at_true" },
             values, stdDevs, correlation, -1L);
@@ -363,7 +363,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: speed_at_true.</returns>
-    public static UncertainResult[] SpeedAtTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] SpeedAtTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_speed_at_true_propagate", new[] { "p", "e", "nu", "mu" }, new[] { "speed_at_true" },
             values, stdDevs, correlation, -1L);
@@ -384,7 +384,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: true_at_radius.</returns>
-    public static UncertainResult[] TrueAtRadiusPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] TrueAtRadiusPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_true_at_radius_propagate", new[] { "p", "e", "r" }, new[] { "true_at_radius" },
             values, stdDevs, correlation, -1L);
@@ -409,7 +409,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: rx, ry, rz, vx, vy, vz.</returns>
-    public static UncertainResult[] ClassicalToStatePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] ClassicalToStatePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_classical_to_state_propagate", new[] { "p", "e", "i", "raan", "argp", "nu", "mu" }, new[] { "rx", "ry", "rz", "vx", "vy", "vz" },
             values, stdDevs, correlation, -1L);
@@ -434,7 +434,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: rx, ry, rz, vx, vy, vz.</returns>
-    public static UncertainResult[] EquinoctialToStatePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] EquinoctialToStatePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_equinoctial_to_state_propagate", new[] { "p", "f", "g", "h", "k", "l", "mu" }, new[] { "rx", "ry", "rz", "vx", "vy", "vz" },
             values, stdDevs, correlation, -1L);
@@ -458,7 +458,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: p, f, g, h, k, l.</returns>
-    public static UncertainResult[] ClassicalToEquinoctialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] ClassicalToEquinoctialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_classical_to_equinoctial_propagate", new[] { "p", "e", "i", "raan", "argp", "nu" }, new[] { "p", "f", "g", "h", "k", "l" },
             values, stdDevs, correlation, -1L);
@@ -482,7 +482,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: p, e, i, raan, argp, nu.</returns>
-    public static UncertainResult[] EquinoctialToClassicalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] EquinoctialToClassicalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_equinoctial_to_classical_propagate", new[] { "p", "f", "g", "h", "k", "l" }, new[] { "p", "e", "i", "raan", "argp", "nu" },
             values, stdDevs, correlation, -1L);
@@ -507,7 +507,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: big_l, big_g, big_h, l, g, h.</returns>
-    public static UncertainResult[] ClassicalToDelaunayPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] ClassicalToDelaunayPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_classical_to_delaunay_propagate", new[] { "p", "e", "i", "raan", "argp", "nu", "mu" }, new[] { "big_l", "big_g", "big_h", "l", "g", "h" },
             values, stdDevs, correlation, -1L);
@@ -532,7 +532,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: p, e, i, raan, argp, nu.</returns>
-    public static UncertainResult[] DelaunayToClassicalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] DelaunayToClassicalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_delaunay_to_classical_propagate", new[] { "big_l", "big_g", "big_h", "l", "g", "h", "mu" }, new[] { "p", "e", "i", "raan", "argp", "nu" },
             values, stdDevs, correlation, -1L);
@@ -553,7 +553,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: mean_longitude_from_true.</returns>
-    public static UncertainResult[] MeanLongitudeFromTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] MeanLongitudeFromTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_mean_longitude_from_true_propagate", new[] { "f", "g", "true_longitude" }, new[] { "mean_longitude_from_true" },
             values, stdDevs, correlation, -1L);
@@ -574,7 +574,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: eccentric_longitude_from_mean.</returns>
-    public static UncertainResult[] EccentricLongitudeFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] EccentricLongitudeFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_eccentric_longitude_from_mean_propagate", new[] { "f", "g", "mean_longitude" }, new[] { "eccentric_longitude_from_mean" },
             values, stdDevs, correlation, -1L);
@@ -595,7 +595,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: true_longitude_from_mean.</returns>
-    public static UncertainResult[] TrueLongitudeFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] TrueLongitudeFromMeanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_true_longitude_from_mean_propagate", new[] { "f", "g", "mean_longitude" }, new[] { "true_longitude_from_mean" },
             values, stdDevs, correlation, -1L);
@@ -619,7 +619,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: raan_dot, argp_dot, mean_anomaly_dot.</returns>
-    public static UncertainResult[] J2RatesPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] J2RatesPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_j2_rates_propagate", new[] { "a", "e", "i", "mu", "j2", "r_eq" }, new[] { "raan_dot", "argp_dot", "mean_anomaly_dot" },
             values, stdDevs, correlation, -1L);
@@ -643,7 +643,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: nodal_period.</returns>
-    public static UncertainResult[] NodalPeriodPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] NodalPeriodPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_nodal_period_propagate", new[] { "a", "e", "i", "mu", "j2", "r_eq" }, new[] { "nodal_period" },
             values, stdDevs, correlation, -1L);
@@ -667,7 +667,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: apsidal_period.</returns>
-    public static UncertainResult[] ApsidalPeriodPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] ApsidalPeriodPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_apsidal_period_propagate", new[] { "a", "e", "i", "mu", "j2", "r_eq" }, new[] { "apsidal_period" },
             values, stdDevs, correlation, -1L);
@@ -691,7 +691,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: sun_synchronous_inclination.</returns>
-    public static UncertainResult[] SunSynchronousInclinationPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] SunSynchronousInclinationPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_sun_synchronous_inclination_propagate", new[] { "a", "e", "raan_dot", "mu", "j2", "r_eq" }, new[] { "sun_synchronous_inclination" },
             values, stdDevs, correlation, -1L);
@@ -715,7 +715,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: sun_synchronous_semi_major_axis.</returns>
-    public static UncertainResult[] SunSynchronousSemiMajorAxisPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] SunSynchronousSemiMajorAxisPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_sun_synchronous_semi_major_axis_propagate", new[] { "e", "i", "raan_dot", "mu", "j2", "r_eq" }, new[] { "sun_synchronous_semi_major_axis" },
             values, stdDevs, correlation, -1L);
@@ -736,7 +736,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: dv1, dv2, tof.</returns>
-    public static UncertainResult[] HohmannPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] HohmannPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_hohmann_propagate", new[] { "r1", "r2", "mu" }, new[] { "dv1", "dv2", "tof" },
             values, stdDevs, correlation, -1L);
@@ -758,7 +758,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: dv1, dv2, dv3, tof.</returns>
-    public static UncertainResult[] BiellipticPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] BiellipticPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_bielliptic_propagate", new[] { "r1", "rb", "r2", "mu" }, new[] { "dv1", "dv2", "dv3", "tof" },
             values, stdDevs, correlation, -1L);
@@ -778,7 +778,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: plane_change.</returns>
-    public static UncertainResult[] PlaneChangePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] PlaneChangePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_plane_change_propagate", new[] { "v", "angle" }, new[] { "plane_change" },
             values, stdDevs, correlation, -1L);
@@ -799,7 +799,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: combined_plane_change.</returns>
-    public static UncertainResult[] CombinedPlaneChangePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] CombinedPlaneChangePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_combined_plane_change_propagate", new[] { "v1", "v2", "angle" }, new[] { "combined_plane_change" },
             values, stdDevs, correlation, -1L);
@@ -820,7 +820,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: departure_delta_v.</returns>
-    public static UncertainResult[] DepartureDeltaVPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] DepartureDeltaVPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_departure_delta_v_propagate", new[] { "r", "v_inf", "mu" }, new[] { "departure_delta_v" },
             values, stdDevs, correlation, -1L);
@@ -841,7 +841,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: rendezvous_phase_angle.</returns>
-    public static UncertainResult[] RendezvousPhaseAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] RendezvousPhaseAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_rendezvous_phase_angle_propagate", new[] { "r1", "r2", "mu" }, new[] { "rendezvous_phase_angle" },
             values, stdDevs, correlation, -1L);
@@ -864,7 +864,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: universal_anomaly.</returns>
-    public static UncertainResult[] UniversalAnomalyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] UniversalAnomalyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_universal_anomaly_propagate", new[] { "r0", "rv0", "alpha", "dt", "mu" }, new[] { "universal_anomaly" },
             values, stdDevs, correlation, -1L);
@@ -892,7 +892,7 @@ public static partial class Orbit
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: p, e, i, raan, argp, nu.</returns>
-    public static UncertainResult[] PropagateJ2SecularPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, 
+    public static UncertainResult[] PropagateJ2SecularPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_propagate_j2_secular_propagate", new[] { "p", "e", "i", "raan", "argp", "nu", "dt", "mu", "j2", "r_eq" }, new[] { "p", "e", "i", "raan", "argp", "nu" },
             values, stdDevs, correlation, -1L);
@@ -915,7 +915,7 @@ public static partial class Orbit
     /// <param name="revs">The exact number of revolutions.</param>
     /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
     /// <returns>One result for each output: dv1, dv2, tof.</returns>
-    public static UncertainResult[] PhasingPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, uint revs, 
+    public static UncertainResult[] PhasingPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, uint revs,
         ReadOnlySpan<double> correlation) =>
         Uncertain.Run("rm_orbit_phasing_propagate", new[] { "r", "phase", "mu" }, new[] { "dv1", "dv2", "tof" },
             values, stdDevs, correlation, revs);

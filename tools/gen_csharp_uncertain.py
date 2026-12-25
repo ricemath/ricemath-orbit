@@ -77,8 +77,10 @@ def method(sym: str, ins: list[str], outs: list[str]) -> str:
         lines.append('    /// <param name="revs">The exact number of revolutions.</param>')
         pargs += "uint revs, "
     lines += [
-        '    /// <param name="correlation">The correlation matrix by rows, or an empty span for'
-        " the identity.</param>",
+        (
+            '    /// <param name="correlation">The correlation matrix by rows, or an empty span'
+            " for the identity.</param>"
+        ),
         f"    /// <returns>One result for each output: {', '.join(outs)}.</returns>",
         f"    public static UncertainResult[] {cname}Propagate({pargs}",
         "        ReadOnlySpan<double> correlation) =>",
