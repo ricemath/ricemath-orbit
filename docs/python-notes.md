@@ -147,3 +147,11 @@ runs the plain call first and looks for `nominal` and `std_dev` only after a `Ty
 the gradient and the notes; the caller's operators build each output. The two functions
 `classical_to_equinoctial` and `equinoctial_to_classical` are in the scope list but have no C
 `_propagate` export yet, so they reject measured numbers.
+
+## Source package and free-threaded wheels
+
+The source package holds the Rust sources of the library, of `capi/` and of the pyo3 module, and no
+built library. The pyo3 module links the C crate as a Rust library, and `python/pyo3/src/keep.rs`
+(made by `tools/gen_keep.py`) keeps every exported C function in the module file, so the ctypes layer
+loads that file when no `_lib/` copy exists. The free-threaded wheels for Python 3.14t are built with
+`--no-default-features --features free-threaded` (no abi3, and the module declares `gil_used = false`).

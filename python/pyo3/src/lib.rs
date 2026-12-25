@@ -14,6 +14,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_orbit::Error;
 
 mod functions;
+mod keep;
 
 /// The module name that Python imports.
 const MODULE: &str = "pyrmathorbit._native_pyo3";
@@ -179,8 +180,11 @@ fn new_class<'py>(
 }
 
 /// The module `pyrmathorbit._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let annotations = PyDict::new(py);
@@ -222,6 +226,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         errors.set_item(kind, class)?;
     }
     m.add("ERRORS", errors)?;
+    m.add("C_HEADER", ricemath_orbit_capi::HEADER)?;
     m.add("ERROR_NAMES", ERROR_NAMES.join(" "))?;
     m.add_function(wrap_pyfunction!(py_error_class, m)?)?;
     m.add_function(wrap_pyfunction!(raise_rust_error, m)?)?;

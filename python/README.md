@@ -26,6 +26,13 @@ There are wheels (ready-to-install files) for these platforms:
 - Windows: x64.
 
 A wheel has no runtime dependency.
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS, Windows (listed above) | wheel (abi3, Python 3.11 or later) | on PyPI |
+| Other systems with Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | wheel for 3.14t | built on release tags, not on PyPI yet |
+
 Import the package like this:
 
 ```python
