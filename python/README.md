@@ -156,6 +156,9 @@ Words to know:
 | [`departure_delta_v`](#departure_delta_v) | Plan burns |
 | [`phasing`](#phasing) | Plan burns |
 | [`rendezvous_phase_angle`](#rendezvous_phase_angle) | Plan burns |
+| [`sgp4_init`](#sgp4_init) | Read two-line element sets |
+| [`tle_checksum`](#tle_checksum) | Read two-line element sets |
+| [`parse_tle`](#parse_tle) | Read two-line element sets |
 | [`j2_rates`](#j2_rates) | Estimate the effect of a central body bulge |
 | [`sun_synchronous_inclination`](#sun_synchronous_inclination) | Estimate the effect of a central body bulge |
 | [`nodal_period`](#nodal_period) | Estimate the effect of a central body bulge |
@@ -1666,6 +1669,90 @@ print(round(result, 6))
 
 - **Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
 - **Other form:** `rendezvous_phase_angle_f32` is the same function; it rounds each input to `f32` first.
+
+### Read two-line element sets
+
+These functions work with a two-line element set (TLE): the 2 lines of text that give the mean orbit of an Earth satellite. Angles stay in degrees, as in the file. Mean motion is in revolutions per day. Position is in km and velocity is in km/s.
+
+This example reads a TLE, checks one check digit, prepares the model and shows one error:
+
+```python
+import pyrmathorbit as orbit
+
+line1 = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4731"
+line2 = "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 41305"
+print(orbit.tle_checksum(line1[:68]))
+tle = orbit.parse_tle(line1, line2)
+print(tle.satnum, tle.epoch_year, tle.mean_motion)
+model = orbit.sgp4_init(tle)
+print(type(model).__name__)
+try:
+    orbit.parse_tle(line1[:68] + "0", line2)
+except orbit.InvalidInputError as error:
+    print(error.name)
+```
+
+```text
+1
+5 2000 10.82419157
+Sgp4
+line1.checksum
+```
+
+### `sgp4_init`
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+- **Call:** `def sgp4_init(tle: Tle, gravity: str = "wgs72") -> Sgp4`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tle` | `Tle` | degrees; rev/day | The parsed element set from `parse_tle`. | Eccentricity in [0, 1); mean motion positive and finite; recovered period below 225 minutes. |
+| `gravity` | `str` | none | The gravity model. | `"wgs72"` (default) or `"wgs84"`. Other text raises `ValueError`. |
+
+- **Result:** An immutable `Sgp4` model object. It holds its own copy of the state. You cannot read its fields. The model gives TEME position in km and velocity in km/s.
+- **Errors:**
+  - `InvalidInputError` when an element is outside its limits. A deep-space orbit, with a recovered period of 225 minutes or more, also raises `InvalidInputError`.
+- **Example:** The example at the start of this group uses `sgp4_init`.
+- **Method:** Recovers the mean motion and prepares the near-Earth secular, drag and periodic terms of SGP4. SDP4 is not supported.
+
+### `tle_checksum`
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+- **Call:** `def tle_checksum(line: str) -> int`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line` | `str` | none | The first 68 characters of one TLE line. | Text. A value that is not `str` raises `TypeError`. |
+
+- **Result:** An `int` from 0 to 9: the sum of all digits plus 1 for each minus sign, modulo 10. Letters, spaces, periods and plus signs count 0.
+- **Errors:**
+  - No `OrbitError` for text input.
+- **Example:** The example at the start of this group uses `tle_checksum`.
+- **Method:** Adds the digits and the minus signs of the text.
+
+### `parse_tle`
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+- **Call:** `def parse_tle(line1: str, line2: str) -> Tle`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line1` | `str` | none | Line 1 of the element set. | 69 ASCII characters with a correct check digit. |
+| `line2` | `str` | none | Line 2 of the element set. | 69 ASCII characters with a correct check digit and the same satellite number as line 1. |
+
+- **Result:** A frozen `Tle` data class. Its fields are `satnum`, `classification`, `designator`, `epoch_year` (4 digits), `epoch_day` (day of the year with fraction), `ndot`, `nddot`, `bstar` (1/earth radii), `ephemeris_type`, `element_number`, `inclination`, `raan`, `eccentricity`, `arg_perigee`, `mean_anomaly` (angles in degrees), `mean_motion` (rev/day) and `rev_number`.
+- **Errors:**
+  - `InvalidInputError` when a line has the wrong length, line number or check digit, or a field is not a number or is outside its limits. Its `name` attribute names the first bad field, for example `line1.checksum`.
+- **Example:** The example at the start of this group uses `parse_tle`.
+- **Method:** Splits each line at fixed columns, checks the digit sum and converts each decimal field.
+
+Not in this language: sgp4_propagate
 
 ### `j2_rates`
 

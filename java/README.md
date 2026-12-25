@@ -410,6 +410,109 @@ Names of inputs are in lowerCamelCase. Each function also has a `float` form.
 
 **It fails when:** An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails.
 
+### Read two-line element sets
+
+These 4 methods work with a two-line element set (TLE): the 2 lines of text that give the mean orbit of an Earth satellite. They take and give `double` only. Angles stay in degrees, as in the file. Mean motion is in revolutions per day. Position is in km and velocity is in km/s.
+
+This example uses all 4 methods and shows one error:
+
+```java
+import com.ricemath.orbit.Orbit;
+import com.ricemath.orbit.OrbitException;
+
+public final class TleExample {
+    private TleExample() {
+    }
+
+    public static void main(String[] args) {
+        String line1 = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4731";
+        String line2 = "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 41305";
+        System.out.println("checksum: " + Orbit.tleChecksum(line1.substring(0, 68)));
+        Orbit.Tle tle = Orbit.parseTle(line1, line2);
+        System.out.printf("satnum: %d%nepoch year: %d%nmean motion: %.8f%n",
+                tle.satnum(), tle.epochYear(), tle.meanMotion());
+        Orbit.Sgp4Model model = Orbit.sgp4Init(tle, Orbit.GRAVITY_WGS72);
+        Orbit.State state = Orbit.sgp4Propagate(model, 0.0);
+        System.out.printf("%.8f %.8f %.8f%n%.9f %.9f %.9f%n",
+                state.rx(), state.ry(), state.rz(), state.vx(), state.vy(), state.vz());
+        try {
+            Orbit.parseTle(line1.substring(0, 68) + "0", line2);
+        } catch (OrbitException e) {
+            System.out.println("bad line: kind " + e.kind() + ", field " + e.field());
+        }
+    }
+}
+```
+
+```text
+checksum: 1
+satnum: 5
+epoch year: 2000
+mean motion: 10.82419157
+7022.46529266 -1400.08296755 0.03995155
+1.893841015 6.405893759 4.534807250
+bad line: kind INVALID_INPUT, field line1.checksum
+```
+
+### sgp4Init
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Call:** `public static Sgp4Model sgp4Init(Tle tle, int gravity)`
+
+**Inputs:**
+
+- `tle`: the parsed element set from `parseTle`; angles in degrees, mean motion in rev/day. Eccentricity in [0, 1); mean motion positive and finite; recovered period below 225 minutes. Not null.
+- `gravity`: `Orbit.GRAVITY_WGS72` (0, the default of the published cases) or `Orbit.GRAVITY_WGS84` (1).
+
+**Result:** An `Orbit.Sgp4Model`. It is immutable and holds opaque words. Pass it to `sgp4Propagate`.
+
+**It fails when:** An element is outside its limits, `gravity` is not 0 or 1, or the recovered period is 225 minutes or more (deep space). It throws `OrbitException`.
+
+### sgp4Propagate
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Call:** `public static State sgp4Propagate(Sgp4Model model, double minutes)`
+
+**Inputs:**
+
+- `model`: a model from `sgp4Init`. Not null.
+- `minutes`: time from the element set epoch, in minutes; finite, positive or negative.
+
+**Result:** A `State`: position `rx`, `ry`, `rz` in km and velocity `vx`, `vy`, `vz` in km/s, in the TEME frame of date.
+
+**It fails when:** `minutes` is not finite, the propagated eccentricity is not valid, the satellite has decayed, or the calculation fails. It throws `OrbitException`.
+
+### tleChecksum
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+**Call:** `public static int tleChecksum(String line)`
+
+**Inputs:**
+
+- `line`: the first 68 characters of one TLE line. Not null.
+
+**Result:** An `int` from 0 to 9: the sum of all digits plus 1 for each minus sign, modulo 10. Letters, spaces, periods and plus signs count 0.
+
+**It fails when:** It does not fail for text input.
+
+### parseTle
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+**Call:** `public static Tle parseTle(String line1, String line2)`
+
+**Inputs:**
+
+- `line1`: line 1 of the element set: 69 ASCII characters with a correct check digit.
+- `line2`: line 2: 69 ASCII characters with a correct check digit and the same satellite number as line 1.
+
+**Result:** An `Orbit.Tle` record with `satnum`, `classification`, `designator`, `epochYear` (4 digits), `epochDay`, `ndot`, `nddot`, `bstar` (1/earth radii), `ephemerisType`, `elementNumber`, `inclination`, `raan`, `eccentricity`, `argPerigee`, `meanAnomaly` (degrees), `meanMotion` (rev/day) and `revNumber`.
+
+**It fails when:** A line has the wrong length, line number or check digit, or a field is not a number or is outside its limits. It throws `OrbitException`; `field()` names the first bad field, for example `line1.checksum`.
+
 ### j2Rates
 
 **In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
