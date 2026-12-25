@@ -339,6 +339,20 @@ export function equinoctial_to_state_u(
 ): Cells {
   return measured("equinoctialToState", "cn", "equinoctial", [elements, mu], [elements_sd, mu_sd]);
 }
+/** Convert classical to modified equinoctial elements, with standard deviations of the inputs. @customfunction CLASSICAL_TO_EQUINOCTIAL_U
+ * @param elements Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.
+ * @param elements_sd Standard deviation of elements, in its unit, six cells in the same order; an empty cell counts as 0.
+ * @returns 6 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
+export function classical_to_equinoctial_u(elements: Range, elements_sd: Range): Cells {
+  return measured("classicalToEquinoctial", "c", "classical", [elements], [elements_sd]);
+}
+/** Convert modified equinoctial to classical elements, with standard deviations of the inputs. @customfunction EQUINOCTIAL_TO_CLASSICAL_U
+ * @param elements Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians.
+ * @param elements_sd Standard deviation of elements, in its unit, six cells in the same order; an empty cell counts as 0.
+ * @returns 6 rows, one per output in the order of the plain row: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output has #N/A in value and std_dev and the reason in note. */
+export function equinoctial_to_classical_u(elements: Range, elements_sd: Range): Cells {
+  return measured("equinoctialToClassical", "c", "equinoctial", [elements], [elements_sd]);
+}
 /** Convert elliptic elements to Delaunay coordinates, with standard deviations of the inputs. @customfunction CLASSICAL_TO_DELAUNAY_U
  * @param elements Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.
  * @param mu Finite positive gravitational parameter in L^3/t^2.
