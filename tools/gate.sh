@@ -465,6 +465,7 @@ node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 node --test wasm/tests/measured.mjs wasm/tests/measured_jumps.mjs
 node wasm/tests/izzo.mjs target/wasm/ricemath_orbit_wasm.wasm
+node wasm/tests/three_body.mjs target/wasm/ricemath_orbit_wasm.wasm
 node wasm/tests/tle.mjs target/wasm/ricemath_orbit_wasm.wasm
 node wasm/tests/sgp4.mjs target/wasm/ricemath_orbit_wasm.wasm
 
