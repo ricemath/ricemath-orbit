@@ -70,6 +70,21 @@ package Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
      (Big_L, Big_G, Big_H, L, G, H, Mu : Measured;
       Corr : U.Correlation := U.Identity) return Classical_Propagated;
 
+   type Equinoctial_Propagated (Ok : Boolean := True) is record
+      case Ok is
+         when True  => P, F, G, H, K, L : U.Propagated;
+         when False => Err : Ricemath_Orbit.Error;
+      end case;
+   end record;
+
+   function Classical_To_Equinoctial
+     (P, E, I, Raan, Argp, Nu : Measured; Corr : U.Correlation := U.Identity)
+      return Equinoctial_Propagated;
+   --  The gradient is singular at h = k = 0 or f = g = 0 (not available).
+   function Equinoctial_To_Classical
+     (P, F, G, H, K, L : Measured; Corr : U.Correlation := U.Identity)
+      return Classical_Propagated;
+
    type Vector_Propagated is array (1 .. 3) of U.Propagated;
 
    type State_Propagated (Ok : Boolean := True) is record

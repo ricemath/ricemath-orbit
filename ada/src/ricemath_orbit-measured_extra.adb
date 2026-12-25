@@ -514,6 +514,96 @@ package body Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
       end;
    end Classical_To_State;
 
+   function Classical_To_Equinoctial
+     (P, E, I, Raan, Argp, Nu : Measured; Corr : U.Correlation := U.Identity)
+      return Equinoctial_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P, True);
+      Add (S, "e", E, True);
+      Add (S, "i", I);
+      Add (S, "raan", Raan);
+      Add (S, "argp", Argp);
+      Add (S, "nu", Nu);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant Eq.Equinoctial_Result :=
+           Eq.Classical_To_Equinoctial
+             ((P => P.Value, E => E.Value, I => I.Value, Raan => Raan.Value,
+               Argp => Argp.Value, Nu => Nu.Value));
+      begin
+         if not C.Ok then
+            return (Ok => False, Err => C.Err);
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         end if;
+         declare
+            Half : constant Dual := Var (I.Value, 3) * Cst (0.5);
+            De   : constant Dual := Var (E.Value, 2);
+            Dr   : constant Dual := Var (Raan.Value, 4);
+            Lp   : constant Dual := Var (Argp.Value, 5) + Dr;
+            T    : constant Dual := Sin (Half) / Cos (Half);
+            V    : Ty.Equinoctial renames R.Value;
+         begin
+            return (Ok => True,
+                    P => Out_Of (S, V.P, Var (P.Value, 1)),
+                    F => Out_Of (S, V.F, De * Cos (Lp)),
+                    G => Out_Of (S, V.G, De * Sin (Lp)),
+                    H => Out_Of (S, V.H, T * Cos (Dr)),
+                    K => Out_Of (S, V.K, T * Sin (Dr)),
+                    L => Out_Of (S, V.L, Lp + Var (Nu.Value, 6)));
+         end;
+      end;
+   end Classical_To_Equinoctial;
+
+   function Equinoctial_To_Classical
+     (P, F, G, H, K, L : Measured; Corr : U.Correlation := U.Identity)
+      return Classical_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P, True);
+      Add (S, "f", F);
+      Add (S, "g", G);
+      Add (S, "h", H);
+      Add (S, "k", K);
+      Add (S, "l", L);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant Eq.Classical_Result :=
+           Eq.Equinoctial_To_Classical
+             ((P => P.Value, F => F.Value, G => G.Value, H => H.Value,
+               K => K.Value, L => L.Value));
+      begin
+         if not C.Ok then
+            return (Ok => False, Err => C.Err);
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         end if;
+         declare
+            Df   : constant Dual := Var (F.Value, 2);
+            Dg   : constant Dual := Var (G.Value, 3);
+            Dh   : constant Dual := Var (H.Value, 4);
+            Dk   : constant Dual := Var (K.Value, 5);
+            Raan : constant Dual := Atan2 (Dk, Dh);
+            Lp   : constant Dual := Atan2 (Dg, Df);
+            V    : Ty.Classical renames R.Value;
+         begin
+            return (Ok => True,
+                    P => Out_Of (S, V.P, Var (P.Value, 1)),
+                    E => Out_Of (S, V.E, Sqrt (Df * Df + Dg * Dg)),
+                    I => Out_Of
+                      (S, V.I,
+                       Cst (2.0)
+                       * Atan2 (Sqrt (Dh * Dh + Dk * Dk), Cst (1.0))),
+                    Raan => Out_Of (S, V.Raan, Raan),
+                    Argp => Out_Of (S, V.Argp, Lp - Raan),
+                    Nu => Out_Of (S, V.Nu, Var (L.Value, 6) - Lp));
+         end;
+      end;
+   end Equinoctial_To_Classical;
+
    function Equinoctial_To_State
      (P, F, G, H, K, L, Mu : Measured; Corr : U.Correlation := U.Identity)
       return State_Propagated
