@@ -108,8 +108,14 @@
            ELSE
               PERFORM COMPARE-TLE
               IF SAVED = "N"
-                 MOVE RM-ORBIT-TLE TO SAVED-TLE
-                 MOVE "Y" TO SAVED
+                 MOVE 0 TO GRAV
+                 CALL STATIC "rm_orbit_sgp4_init" USING BY REFERENCE
+                    RM-ORBIT-TLE BY VALUE GRAV BY REFERENCE SGP4-OUT
+                    RM-ORBIT-ERROR-DETAIL RETURNING ST
+                 IF ST = 0
+                    MOVE RM-ORBIT-TLE TO SAVED-TLE
+                    MOVE "Y" TO SAVED
+                 END-IF
               END-IF
            END-IF.
        COMPARE-TLE.
@@ -143,6 +149,11 @@
            END-IF.
        RUN-SGP4.
 *> Given a parsed element set, when sgp4_init runs with each gravity set, then it succeeds.
+           ADD 1 TO TOTAL
+           IF SAVED = "N"
+              ADD 1 TO FAILED
+              DISPLAY "FAIL no parsed element set was accepted by sgp4_init"
+           END-IF
            MOVE SAVED-TLE TO RM-ORBIT-TLE
            PERFORM VARYING GRAV FROM 0 BY 1 UNTIL GRAV > 1
               ADD 1 TO TOTAL
