@@ -49,6 +49,8 @@ await test("each row of the reference table agrees in value and std_dev", (): vo
     const [label = "", slotText = "", inputs = ""] = columns;
     const [valueText = "", derivativeText = ""] = columns.slice(3);
     const [base = "", output] = label.split(":");
+    // The equinoctial conversions have no Excel _U form yet; the C, Rust and WebAssembly tests replay them.
+    if (base === "classical_to_equinoctial" || base === "equinoctial_to_classical") continue;
     const [fn, ranged, outputs] = named[base] ?? [`${base}_u`, false, [""]];
     const slot = Number(slotText);
     const v = inputs.split(",").map(Number);
