@@ -27,3 +27,7 @@
 *> Validity bit for `expected_value`.
        78 RM-ORBIT-DETAIL-FOUND-VALUE VALUE 16.
 *> Validity bit for `found_value`.
+       78 RM-ORBIT-GRAVITY-WGS72 VALUE 0.
+*> WGS-72 gravity constants (the default of the published test cases).
+       78 RM-ORBIT-GRAVITY-WGS84 VALUE 1.
+*> WGS-84 gravity constants.
