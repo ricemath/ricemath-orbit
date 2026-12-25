@@ -1,2 +1,0 @@
-Resolving CHANGELOG.md merge conflict keeping both sides.
-Done: markers removed, both lines kept.
