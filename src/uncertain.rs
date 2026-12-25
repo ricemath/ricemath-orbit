@@ -349,6 +349,65 @@ pub(crate) fn std_dev_of<T: Float, const N: usize>(
     if var > T::ZERO { var.sqrt() } else { T::ZERO }
 }
 
+/// The seam rule. `sides` holds the gradient on each side of the seam (for several near seams,
+/// one gradient for each combination of sides) and `step` is the size of the step of the value
+/// at the seam. The side with the largest standard deviation `u` is chosen.
+///
+/// A corner (`step <= 0.01 u`) adds `step` to the standard deviation: the returned gradient is the
+/// chosen one scaled by `(u + step) / u`, so a correlated calculation after this one sees the same
+/// deviation. A jump (`step > 0.01 u`) is unavailable with `reason`.
+pub(crate) fn seam_gradient<T: Float, const N: usize>(
+    sides: &[[T; N]],
+    step: T,
+    std_dev: &[T; N],
+    correlation: Option<&[[T; N]; N]>,
+    reason: &'static str,
+) -> Result<[T; N], Unavailable> {
+    let mut best = [T::ZERO; N];
+    let mut u = T::ZERO;
+    let mut first = true;
+    for g in sides {
+        let ug = std_dev_of(g, std_dev, correlation);
+        if first || ug > u {
+            best = *g;
+            u = ug;
+            first = false;
+        }
+    }
+    let step = step.abs();
+    let corner = step <= (T::ONE / T::from(100)) * u || step == T::ZERO;
+    if !corner {
+        return Err(Unavailable { reason });
+    }
+    if u > T::ZERO && step > T::ZERO {
+        let k = (u + step) / u;
+        for g in &mut best {
+            *g = *g * k;
+        }
+    }
+    Ok(best)
+}
+
+/// The gradients of the four combinations of sides of two near seams (sum of the side slopes).
+pub(crate) fn side_combinations<T: Float, const N: usize>(
+    first: &[[T; N]; 2],
+    second: &[[T; N]; 2],
+) -> [[T; N]; 4] {
+    let mut out = [[T::ZERO; N]; 4];
+    let mut k = 0;
+    for a in first {
+        for b in second {
+            if let Some(o) = out.get_mut(k) {
+                for ((x, y), z) in o.iter_mut().zip(a).zip(b) {
+                    *x = *y + *z;
+                }
+            }
+            k += 1;
+        }
+    }
+    out
+}
+
 /// Checks the standard deviations of a `_propagate` call, naming the input.
 pub(crate) fn check_std_devs<T: Float, const N: usize>(
     std_dev: &[T; N],
