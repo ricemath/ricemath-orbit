@@ -2054,10 +2054,10 @@ An error shows in the cell as an Excel error. Hover over the cell to read the me
 ## Accuracy
 
 Each function returns the same bits as the Rust function. A test replays all 57 functions and compares them with the native results, including errors and spill shapes.
-The [validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json) covers 28 functions of the Rust crate for `f64` and `f32`.
-It has 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
+The [validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json) covers each function of the Rust crate that has reference rows, for `f64` and, where the library has both, for `f32`.
+The 28 root functions have 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
 The reference values come from mpmath at 60 digits.
-The largest error divided by `eps * scale` is 49.92 for `f64`. Each row has its own bound `k * eps * scale`. These numbers do not guarantee a global accuracy.
+For the 28 root functions the largest error divided by `eps * scale` is 49.92 for `f64`. Each row has its own bound `k * eps * scale`. These numbers do not guarantee a global accuracy.
 
 ## Release notes
 

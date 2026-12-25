@@ -2185,8 +2185,8 @@ The Quick start program shows the output of this call.
 
 ## Accuracy
 
-The results of the Rust library were compared with a reference that has 60 digits. The comparison covers 28
-orbit functions, both precisions, and 2,791 double-precision and 2,776 single-precision values (this includes
+The results of the Rust library were compared with a reference that has 60 digits. The comparison covers each
+orbit function that has reference rows. The 28 root functions have 2,791 double-precision and 2,776 single-precision values (this includes
 error cases). The largest error was 49.92 times the rounding step of the number type for double precision and
 4.562 times for single precision. The rounding step is scaled to the size of the result. Each value has its own
 bound; this is not one limit for all inputs. The Perl module passes the numbers of the C library through, so

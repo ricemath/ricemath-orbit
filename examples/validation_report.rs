@@ -257,7 +257,7 @@ fn evaluate<T: Float>(name: &str, option: &str, field: &str, a: &[T]) -> Result<
 // name and these five are passed to the evaluator as `cells`.
 
 /// The functions that this part of the report adds, in report order.
-const EXTRA: [&str; 26] = [
+const EXTRA: [&str; 27] = [
     "classical_to_delaunay",
     "delaunay_to_classical",
     "flight_path_angle",
@@ -282,6 +282,7 @@ const EXTRA: [&str; 26] = [
     "rendezvous_phase_angle",
     "propagate_j2_secular",
     "sgp4_init",
+    "sgp4_propagate",
     "parse_tle",
     "tle_checksum",
 ];
@@ -594,9 +595,9 @@ fn twin_files<T: Float + FromStr>(suffix: &str) -> Result<Reports, String> {
     Ok(all)
 }
 
-/// `sgp4_init` rows: build the model, propagate to the row time, compare with the published
+/// `sgp4_init` or `sgp4_propagate` rows: build the model, propagate to the row time, compare with the published
 /// vector. The unit of `worst` is the tolerance of the row (1 is the limit).
-fn sgp4_report() -> Result<common::Report, String> {
+fn sgp4_report(function: &str) -> Result<common::Report, String> {
     let path = format!("{}/tests/data/sgp4.tsv", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
     let mut report = common::Report::default();
@@ -607,7 +608,7 @@ fn sgp4_report() -> Result<common::Report, String> {
     .map_err(|e| e.to_string())?;
     for line in data_lines(&text) {
         let f = text_row(line);
-        if f.first() != Some(&"sgp4_init") {
+        if f.first() != Some(&function) {
             continue;
         }
         let g = |i: usize| -> Result<f64, String> {
@@ -710,20 +711,22 @@ fn extra() -> Result<Vec<(&'static str, common::Report, Option<common::Report>)>
     r64.extend(replay_file::<f64, _>("lambert_izzo.tsv", no_angle, lambert_eval)?);
     let mut r32 = twin_files::<f32>("_f32")?;
     r32.extend(lambert_files(true)?);
-    let sgp4 = sgp4_report()?;
+    let sgp4 = sgp4_report("sgp4_init")?;
+    let sgp4_prop = sgp4_report("sgp4_propagate")?;
     let [parse, sum] = tle_reports()?;
     let mut out = Vec::new();
     for name in EXTRA {
         let find = |list: &Reports| list.iter().find(|(n, _)| n == name).map(|(_, r)| *r);
         let (a, b) = match name {
             "sgp4_init" => (Some(sgp4), None),
+            "sgp4_propagate" => (Some(sgp4_prop), None),
             "parse_tle" => (Some(parse), None),
             "tle_checksum" => (Some(sum), None),
             _ => (find(&r64), find(&r32)),
         };
         let a = a.ok_or_else(|| format!("no f64 rows of {name}"))?;
         let both = !matches!(name, "lambert_izzo" | "lambert_izzo_multi");
-        if both && b.is_none() && !matches!(name, "sgp4_init" | "parse_tle" | "tle_checksum") {
+        if both && b.is_none() && !matches!(name, "sgp4_init" | "sgp4_propagate" | "parse_tle" | "tle_checksum") {
             return Err(format!("no f32 rows of {name}"));
         }
         out.push((name, a, b));
@@ -781,7 +784,7 @@ mod tests {
                 .lines()
                 .filter(|line| line.starts_with("  {"))
                 .count(),
-            56
+            103
         );
         let fixture = include_str!("../tests/fixtures/values.tsv");
         let names: std::collections::BTreeSet<_> = fixture

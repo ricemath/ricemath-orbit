@@ -100,6 +100,7 @@
   {"name":"propagate_j2_secular","type":"f64","rows":221,"error_rows":41,"x_rows":180,"worst":4.049e-1},
   {"name":"propagate_j2_secular","type":"f32","rows":221,"error_rows":41,"x_rows":180,"worst":4.873e-1},
   {"name":"sgp4_init","type":"f64","rows":158,"error_rows":0,"x_rows":0,"worst":8.400e-1},
+  {"name":"sgp4_propagate","type":"f64","rows":163,"error_rows":0,"x_rows":0,"worst":8.400e-1},
   {"name":"parse_tle","type":"f64","rows":106,"error_rows":26,"x_rows":0,"worst":0.000e0},
   {"name":"tle_checksum","type":"f64","rows":40,"error_rows":0,"x_rows":0,"worst":0.000e0}
 ]
