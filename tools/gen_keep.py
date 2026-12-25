@@ -26,6 +26,9 @@ def module_path(name: str, texts: list[tuple[str, str]]) -> str:
     """Find the Rust path of a function: the first source that names it."""
     for prefix, text in texts:
         if re.search(rf"\b{name}\b", text):
+            # An export macro called outside `mod exports` defines the function in the module itself.
+            if re.search(rf"^\w+_export!\({name},", text, re.MULTILINE):
+                prefix = prefix.removesuffix("exports::")
             return f"{CRATE}::{prefix}{name}"
     raise SystemExit(f"gen_keep: {name} is in no source of capi/src")
 
