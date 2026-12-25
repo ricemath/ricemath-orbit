@@ -6,6 +6,14 @@ internal static class RelativeCheck
 {
     private static double[] Vec(double[] a, int at) => new[] { a[at], a[at + 1], a[at + 2] };
 
+    private static double Num(string s) => s switch
+    {
+        "inf" => double.PositiveInfinity,
+        "-inf" => double.NegativeInfinity,
+        "nan" => double.NaN,
+        _ => double.Parse(s, CultureInfo.InvariantCulture),
+    };
+
     private static State Pair(double[] a) => new(new(a[2], a[3], a[4]), new(a[5], a[6], a[7]));
 
     private static double Call(string function, string variant, double[] a)
@@ -52,7 +60,7 @@ internal static class RelativeCheck
         {
             string[] f = line.Split('\t');
             Check.That(f.Length == 14, "malformed row: " + line);
-            double[] a = f[2..10].Where(x => x != "-").Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            double[] a = f[2..10].Where(x => x != "-").Select(Num).ToArray();
             rows++;
             if (f[10] == "-")
             {
