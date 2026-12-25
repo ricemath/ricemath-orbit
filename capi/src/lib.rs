@@ -384,18 +384,23 @@ macro_rules! c_matrix {
         }
         impl<T: Copy> From<[[T; 6]; 6]> for $name<T> {
             fn from(value: [[T; 6]; 6]) -> Self {
-                let mut m = [value[0][0]; 36];
-                for (k, slot) in m.iter_mut().enumerate() {
-                    *slot = value[k / 6][k % 6];
+                let mut m = [value
+                    .first()
+                    .and_then(|row| row.first())
+                    .copied()
+                    .unwrap_or_else(|| unreachable!()); 36];
+                for (slot, v) in m.iter_mut().zip(value.iter().flatten()) {
+                    *slot = *v;
                 }
                 Self { m }
             }
         }
         impl<T: Copy> From<$name<T>> for [[T; 6]; 6] {
             fn from(value: $name<T>) -> Self {
-                let mut out = [[value.m[0]; 6]; 6];
-                for (k, v) in value.m.iter().enumerate() {
-                    out[k / 6][k % 6] = *v;
+                let first = value.m.first().copied().unwrap_or_else(|| unreachable!());
+                let mut out = [[first; 6]; 6];
+                for (slot, v) in out.iter_mut().flatten().zip(value.m.iter()) {
+                    *slot = *v;
                 }
                 out
             }
