@@ -222,7 +222,11 @@ The index below links to the section of each function.
 
 The Rust float methods have no counterpart in this package. JavaScript has the `Math` object for them.
 
+<<<<<<< HEAD
 Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
+=======
+Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+>>>>>>> ce9a75cb2e1d84865be9ba3aeff79080d4ca435b
 
 **SGP4:** `sgp4Init(line1, line2, gravity = 0)` returns a model handle. `sgp4Propagate(model, minutes)` returns `r` (km) and `v` (km/s) in TEME. `sgp4Free(model)` frees it. See `docs/wasm.md`.
 

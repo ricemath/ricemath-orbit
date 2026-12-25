@@ -1,6 +1,7 @@
 # Release notes
 
 - Add the eleven relative-motion and low-thrust functions to Excel (`ORBIT.CW_PROPAGATE` and ten more), tested against `tests/data/relative.tsv`.
+- Add the modules `three_body` (circular restricted three-body acceleration, Jacobi constant, Lagrange points, unit changes) and `covariance` (two-body state transition matrix and first-order covariance propagation) with oracle rows in `tests/data/three_body.tsv`; existing functions do not change.
 - Add the modules `relative` (Clohessy-Wiltshire transition matrix, propagation, two-impulse transfer, Hill drift) and `low_thrust` (Edelbaum delta-v and yaw, constant-acceleration time, Oberth excess speed, ground-track shift and repeat-track axis) with oracle rows in `tests/data/relative.tsv`; existing functions do not change.
 - Add measured calls to the C# binding: `Measured`, `UncertainResult` and an overload with the same name for each in-scope function, plus `...Propagate` methods with spans and a correlation matrix, over the C `_propagate` functions. Plain C# calls do not change.
 - Add the guide page "Use numbers with an uncertainty" and a later README section on it; the plain calls do not change.

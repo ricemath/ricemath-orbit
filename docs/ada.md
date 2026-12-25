@@ -158,7 +158,7 @@ Result type names are qualified by the package in the call.
 
 Use `Ops.Abs_Of`, `Ops.F_Max` and `Ops.F_Min` for absolute value, maximum and minimum.
 Use an Ada type conversion to change precision. The Rust names below have no Ada declaration.
-Not in this language: abs, max, min, to_f64
+Not in this language: abs, max, min, to_f64, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
 
 ### True_From_Eccentric
 

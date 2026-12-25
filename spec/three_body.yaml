@@ -1,0 +1,44 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: three_body
+module: three_body
+status: implemented
+row: ORBIT-THREE-BODY-AND-COVARIANCE-RS
+functions: [cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si]
+signatures: |
+  pub fn cr3bp_mass_ratio<T: Float>(m1: T, m2: T) -> Result<T, Error>
+  pub fn cr3bp_acceleration<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<[T; 3], Error>
+  pub fn jacobi_constant<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<T, Error>
+  pub fn lagrange_points<T: Float>(m: T) -> Result<LagrangePoints<T>, Error>
+  pub fn cr3bp_angular_rate<T: Float>(mu_total: T, a: T) -> Result<T, Error>
+  pub fn cr3bp_to_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Error>
+  pub fn cr3bp_from_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Error>
+  pub fn cr3bp_time_to_si<T: Float>(t: T, n: T) -> Result<T, Error>
+  pub fn cr3bp_time_from_si<T: Float>(t: T, n: T) -> Result<T, Error>
+summary: "Circular restricted three-body acceleration, Jacobi constant, Lagrange points and unit changes"
+fixture: ../data/three_body.tsv lagrange_points
+formula: "ax = 2 vy + x - (1-m)(x+m)/r1^3 - m(x-1+m)/r2^3; ay = -2 vx + y (1 - (1-m)/r1^3 - m/r2^3); az = -z ((1-m)/r1^3 + m/r2^3); C = x^2 + y^2 + 2(1-m)/r1 + 2m/r2 - v^2; L4, L5 = (1/2 - m, +-sqrt(3)/2); L1 to L3 are roots of ax = 0 on the x axis (derived: the equation in the distance from the near body, monotone on (0, 1))"
+range_note: "0 < m <= 1/2; a position at a body is InvalidInput (r); positions, velocities, scales finite; a, n, mu_total above 0"
+citations:
+  - source: "V. Szebehely, Theory of Orbits, 1967"
+    locator: "missing"
+    read: via
+    via: "the work description of this row (its equations); the book was not opened"
+  - source: "H. D. Curtis, Orbital Mechanics for Engineering Students, 4th ed. 2020"
+    locator: "missing"
+    read: via
+    via: "the work description of this row; the book was not opened"
+  - source: "D. A. Vallado, Fundamentals of Astrodynamics and Applications, 4th ed. 2013"
+    locator: "missing"
+    read: via
+    via: "the work description of this row; the book was not opened"
+validation:
+  - route: O
+    what: "mpmath at 60 digits (tools/oracle/gen_three_body.py), Lagrange points by a bracketed search in x; bound 64 eps times the value"
+    test: tests/three_body_covariance.rs
+  - route: X
+    what: "The acceleration is zero at each Lagrange point, and the Jacobi constant stays constant along a fourth-order Runge-Kutta path"
+    test: tests/three_body_covariance.rs
+  - route: P
+    what: "The task check values (x of L1 to L3 and the five Jacobi constants for m = 0.01215058560962404); m = 3e-6 keeps its digits; one invalid input for each limited argument"
+    test: tests/three_body_covariance.rs
+types: [f32, f64]
