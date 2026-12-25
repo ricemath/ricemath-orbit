@@ -145,6 +145,21 @@ failures are domain boundaries, not a numeric value on the rejected side.
 | H angle reduction | angle=2^23 (f32) | 2.5 | 2.69460822024969 | 0.194608220249695 | 1.0 | 1.0 | 1e-6 | jump |
 | H angle reduction | angle=2^52 (f64) | 2.5 | 2.07777121530127 | -0.42222878469873 | 1.0 | 1.0 | 1e-6 | jump |
 
+## The seam rule in the Rust core
+
+Let u be the standard deviation of the output and s the step of the value at the seam,
+both found at run time. When the interval of an input reaches a seam, the code finds the
+gradient on each side (for several near seams, for each combination of sides) and takes the
+combination with the largest standard deviation.
+If s <= 0.01 u (a corner), s is added to the standard deviation and the chosen gradient
+is scaled by (u + s)/u. A later correlated calculation then gets the same deviation.
+If s > 0.01 u (a jump), only the outputs that this seam changes are unavailable.
+The other outputs of the same call keep their values.
+The code is `seam_gradient` in `src/uncertain.rs`. It is used by `combined_plane_change`
+(C row), `phasing` (P row) and the wrap of the equinoctial longitudes (W row).
+The seams of the other functions (`kepler_u`, `conic_u` and the rest) still use their own
+checks. The C, Go and other ports do not have the rule yet.
+
 ## Inherited and parameterized seams
 
 A uses exactly the ten terms through anomaly power 21 in src/anomaly.rs.
