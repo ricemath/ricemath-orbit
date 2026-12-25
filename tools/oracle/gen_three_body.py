@@ -46,7 +46,7 @@ def jacobi(r: list[Num], v: list[Num], m: Num) -> Num:
 
 
 def collinear(m: Num, which: int) -> Num:
-    """x of L1, L2 or L3 by a bracketed search on ax = 0 (x axis)."""
+    """Return x of L1, L2 or L3 by a bracketed search on ax = 0 (x axis)."""
 
     def f(x: Num) -> Num:
         return acceleration([x, 0, 0], [0, 0, 0], m)[0]
@@ -65,7 +65,7 @@ def collinear(m: Num, which: int) -> Num:
 
 
 def lagrange(m: Num) -> list[list[Num]]:
-    """The five points."""
+    """Return the five points."""
     h = mp.sqrt(3) / 2
     return [
         [collinear(m, 1), 0, 0],
@@ -120,7 +120,7 @@ def propagate(state: list[Num], dt: Num, mu: Num) -> list[Num]:
     return r1 + [fd * a + gd * b for a, b in zip(r, v, strict=True)]
 
 
-def stm(state: list[Num], dt: Num, mu: Num) -> Any:
+def stm(state: list[Num], dt: Num, mu: Num) -> Num:
     """6 by 6 matrix by central differences of the propagation."""
     h = mp.mpf("1e-20")
     out = mp.zeros(6, 6)
@@ -178,8 +178,8 @@ def row(
     return [function, variant, *pad(args), fmt(value), scale]
 
 
-def matrix_rows(function: str, mat: Any, args: list) -> list[list[str]]:
-    """The 36 rows of a 6 by 6 matrix, scaled by its largest entry."""
+def matrix_rows(function: str, mat: Num, args: list) -> list[list[str]]:
+    """Return the 36 rows of a 6 by 6 matrix, scaled by its largest entry."""
     scale = str(max(abs(mat[i, j]) for i in range(6) for j in range(6)))
     return [
         row(function, f"{i}{j}", args, mat[i, j], scale)
