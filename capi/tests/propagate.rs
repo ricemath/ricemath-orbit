@@ -1,6 +1,9 @@
 //! Given the `_propagate` exports of the C library, when they are called with linked inputs, then
 //! values, standard deviations, gradients, notes, errors and threads behave as the uncertainty
 //! scope says. Feature: `tests/features/orbit_uncertain_propagate.feature`.
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
 #[cfg(test)]
 mod tests {
     use ricemath_orbit_capi::RmOrbitErrorDetail;
@@ -414,8 +417,12 @@ mod tests {
     }
 
     /// Scenario: Verify propagation integration: a C99 program with both headers.
+    #[cfg(all(unix, not(target_env = "musl")))]
     #[test]
     fn c99_program_uses_both_headers() {
+        if !crate::tool_present::tool_present("gcc", "--version") {
+            return;
+        }
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
         let built = std::process::Command::new(cargo)

@@ -2,6 +2,8 @@
 
 use std::collections::BTreeSet;
 
+mod tool_present;
+
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
 fn sections() -> Vec<(&'static str, &'static str)> {
@@ -200,6 +202,9 @@ fn given_wikipedia_links_when_fetched_then_english_articles_resolve() {
     }
     let links = article_links(&text);
     assert!(!links.is_empty());
+    if !tool_present::tool_present("node", "--version") {
+        return;
+    }
     let output = std::process::Command::new("node")
         .args([
             "--input-type=module",

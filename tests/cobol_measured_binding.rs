@@ -3,7 +3,11 @@
 //! page shows plain usage first. The numbers are proved by `cobol/tests/UREF.cob` (reference table)
 //! and `cobol/example/UEXAMPLE.cob` (covariance, errors, notes), built with `cobc` and the C archive.
 
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
 
 const SCOPE: &str = include_str!("../docs/uncertainty-scope.md");
 const CALLS: &str = include_str!("../cobol/copybooks/RMORBIT-U-CALLS.cpy");
@@ -45,8 +49,12 @@ fn given_scope_when_read_then_each_function_has_a_u_paragraph_over_propagate() {
     assert!(CALLS.contains("rm_orbit_note_text"));
 }
 
+#[cfg(unix)]
 #[test]
 fn given_generator_when_checked_then_files_are_current() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "cobol/tools/gen_cobol_u.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
