@@ -382,7 +382,10 @@ impl Lcg {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        (f64::from(u32::try_from(self.0 >> 32).unwrap()) * 2_097_152.0 + f64::from(u32::try_from((self.0 >> 11) & 0x1F_FFFF).unwrap()) + 0.5) / 9_007_199_254_740_992.0
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) * 2_097_152.0
+            + f64::from(u32::try_from((self.0 >> 11) & 0x1F_FFFF).unwrap())
+            + 0.5)
+            / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
