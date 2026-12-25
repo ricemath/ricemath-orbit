@@ -150,6 +150,26 @@ error: invalid input eccentric_anomaly: must be finite
 - [Dot](#dot)
 - [Cross](#cross)
 - [Norm](#norm)
+- [TrueAtRadiusU](#trueatradiusu)
+- [TrueAtRadiusPropagate](#trueatradiuspropagate)
+- [ClassicalToStateU](#classicaltostateu)
+- [ClassicalToStatePropagate](#classicaltostatepropagate)
+- [ClassicalToDelaunayU](#classicaltodelaunayu)
+- [ClassicalToDelaunayPropagate](#classicaltodelaunaypropagate)
+- [DelaunayToClassicalU](#delaunaytoclassicalu)
+- [DelaunayToClassicalPropagate](#delaunaytoclassicalpropagate)
+- [EquinoctialToStateU](#equinoctialtostateu)
+- [EquinoctialToStatePropagate](#equinoctialtostatepropagate)
+- [MeanLongitudeFromTrueU](#meanlongitudefromtrueu)
+- [MeanLongitudeFromTruePropagate](#meanlongitudefromtruepropagate)
+- [EccentricLongitudeFromMeanU](#eccentriclongitudefrommeanu)
+- [EccentricLongitudeFromMeanPropagate](#eccentriclongitudefrommeanpropagate)
+- [TrueLongitudeFromMeanU](#truelongitudefrommeanu)
+- [TrueLongitudeFromMeanPropagate](#truelongitudefrommeanpropagate)
+- [UniversalAnomalyU](#universalanomalyu)
+- [UniversalAnomalyPropagate](#universalanomalypropagate)
+- [PropagateJ2SecularU](#propagatej2secularu)
+- [PropagateJ2SecularPropagate](#propagatej2secularpropagate)
 - [StumpffC2U](#stumpffc2u)
 - [StumpffC2Propagate](#stumpffc2propagate)
 - [StumpffC3U](#stumpffc3u)
@@ -3597,6 +3617,266 @@ r, _ := orbit.NewHohmannPropagate([]float64{1, 2, 1}, []float64{0.01, 0, 0}, nil
 ```
 ```text
 0.15470053837925152 +/- 0.0026980035891950105
+```
+### TrueAtRadiusU
+**In plain words:** Gives the result of `TrueAtRadius` with its standard deviation, for measured inputs.
+**Call:** `func TrueAtRadiusU[T Float](p, e, r Measured[T]) (Uncertain[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p`, `e`, `r` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.TrueAtRadiusU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 1.2, StdDev: 0}); fmt.Printf("%v\n", r)
+```
+```text
+1.9106332362490184 +/- 0.017677669529663688
+```
+### TrueAtRadiusPropagate
+**In plain words:** Gives the result of `TrueAtRadius`, its standard deviation and its gradient.
+**Call:** `func TrueAtRadiusPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.TrueAtRadiusPropagate([]float64{1, 0.5, 1.2}, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
+```
+```text
+1.9106332362490184 +/- 0.017677669529663688
+```
+### ClassicalToStateU
+**In plain words:** Gives the result of `ClassicalToState` with its standard deviation, for measured inputs.
+**Call:** `func ClassicalToStateU[T Float](p, e, i, raan, argp, nu, mu Measured[T]) (StateU[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p`, `e`, `i`, `raan`, `argp`, `nu`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `StateU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.ClassicalToStateU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 0.4, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r.R[0])
+```
+```text
+0.5878887971410273 +/- 0.005878887971410273
+```
+### ClassicalToStatePropagate
+**In plain words:** Gives the result of `ClassicalToState`, its standard deviation and its gradient.
+**Call:** `func ClassicalToStatePropagate[T Float](values, stdDev []T, correlation [][]T) (StatePropagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 7 values, 7 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `StatePropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.ClassicalToStatePropagate([]float64{1, 0.1, 0.5, 0.3, 0.2, 0.4, 1}, []float64{0.01, 0, 0, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.R[0].Output)
+```
+```text
+0.5878887971410273 +/- 0.005878887971410273
+```
+### ClassicalToDelaunayU
+**In plain words:** Gives the result of `ClassicalToDelaunay` with its standard deviation, for measured inputs.
+**Call:** `func ClassicalToDelaunayU[T Float](p, e, i, raan, argp, nu, mu Measured[T]) (DelaunayU[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p`, `e`, `i`, `raan`, `argp`, `nu`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `DelaunayU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.ClassicalToDelaunayU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 0.4, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r.BigL)
+```
+```text
+1.005037815259212 +/- 0.005025189076296061
+```
+### ClassicalToDelaunayPropagate
+**In plain words:** Gives the result of `ClassicalToDelaunay`, its standard deviation and its gradient.
+**Call:** `func ClassicalToDelaunayPropagate[T Float](values, stdDev []T, correlation [][]T) (DelaunayPropagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 7 values, 7 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `DelaunayPropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.ClassicalToDelaunayPropagate([]float64{1, 0.1, 0.5, 0.3, 0.2, 0.4, 1}, []float64{0.01, 0, 0, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.BigL.Output)
+```
+```text
+1.005037815259212 +/- 0.005025189076296061
+```
+### DelaunayToClassicalU
+**In plain words:** Gives the result of `DelaunayToClassical` with its standard deviation, for measured inputs.
+**Call:** `func DelaunayToClassicalU[T Float](bigL, bigG, bigH, l, g, h, mu Measured[T]) (ClassicalU[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `bigL`, `bigG`, `bigH`, `l`, `g`, `h`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `ClassicalU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.DelaunayToClassicalU(orbit.Measured[float64]{Value: 1.4, StdDev: 0.01}, orbit.Measured[float64]{Value: 1.2, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 0.8, StdDev: 0}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.6, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r.E)
+```
+```text
+0.5150787536377127 +/- 0.010188370951075635
+```
+### DelaunayToClassicalPropagate
+**In plain words:** Gives the result of `DelaunayToClassical`, its standard deviation and its gradient.
+**Call:** `func DelaunayToClassicalPropagate[T Float](values, stdDev []T, correlation [][]T) (ClassicalPropagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 7 values, 7 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `ClassicalPropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.DelaunayToClassicalPropagate([]float64{1.4, 1.2, 0.5, 0.8, 0.3, 0.6, 1}, []float64{0.01, 0, 0, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.E.Output)
+```
+```text
+0.5150787536377127 +/- 0.010188370951075635
+```
+### EquinoctialToStateU
+**In plain words:** Gives the result of `EquinoctialToState` with its standard deviation, for measured inputs.
+**Call:** `func EquinoctialToStateU[T Float](p, f, g, h, k, l, mu Measured[T]) (StateU[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p`, `f`, `g`, `h`, `k`, `l`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `StateU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.EquinoctialToStateU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.05, StdDev: 0}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r.R[0])
+```
+```text
+0.6988534437379034 +/- 0.006988534437379033
+```
+### EquinoctialToStatePropagate
+**In plain words:** Gives the result of `EquinoctialToState`, its standard deviation and its gradient.
+**Call:** `func EquinoctialToStatePropagate[T Float](values, stdDev []T, correlation [][]T) (StatePropagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 7 values, 7 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `StatePropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.EquinoctialToStatePropagate([]float64{1, 0.1, 0.05, 0.2, 0.1, 0.7, 1}, []float64{0.01, 0, 0, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.R[0].Output)
+```
+```text
+0.6988534437379034 +/- 0.006988534437379033
+```
+### MeanLongitudeFromTrueU
+**In plain words:** Gives the result of `MeanLongitudeFromTrue` with its standard deviation, for measured inputs.
+**Call:** `func MeanLongitudeFromTrueU[T Float](f, g, trueLongitude Measured[T]) (Uncertain[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f`, `g`, `trueLongitude` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.MeanLongitudeFromTrueU(orbit.Measured[float64]{Value: 0.1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
+```
+```text
+1.040836682915919 +/- 0.014516861573404283
+```
+### MeanLongitudeFromTruePropagate
+**In plain words:** Gives the result of `MeanLongitudeFromTrue`, its standard deviation and its gradient.
+**Call:** `func MeanLongitudeFromTruePropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.MeanLongitudeFromTruePropagate([]float64{0.1, 0.2, 1}, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
+```
+```text
+1.040836682915919 +/- 0.014516861573404283
+```
+### EccentricLongitudeFromMeanU
+**In plain words:** Gives the result of `EccentricLongitudeFromMean` with its standard deviation, for measured inputs.
+**Call:** `func EccentricLongitudeFromMeanU[T Float](f, g, meanLongitude Measured[T]) (Uncertain[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f`, `g`, `meanLongitude` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.EccentricLongitudeFromMeanU(orbit.Measured[float64]{Value: 0.1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
+```
+```text
+0.9692661119352454 +/- 0.010590293074062496
+```
+### EccentricLongitudeFromMeanPropagate
+**In plain words:** Gives the result of `EccentricLongitudeFromMean`, its standard deviation and its gradient.
+**Call:** `func EccentricLongitudeFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.EccentricLongitudeFromMeanPropagate([]float64{0.1, 0.2, 1}, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
+```
+```text
+0.9692661119352454 +/- 0.010590293074062496
+```
+### TrueLongitudeFromMeanU
+**In plain words:** Gives the result of `TrueLongitudeFromMean` with its standard deviation, for measured inputs.
+**Call:** `func TrueLongitudeFromMeanU[T Float](f, g, meanLongitude Measured[T]) (Uncertain[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `f`, `g`, `meanLongitude` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.TrueLongitudeFromMeanU(orbit.Measured[float64]{Value: 0.1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.2, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
+```
+```text
+0.9342092662476258 +/- 0.022527564874594376
+```
+### TrueLongitudeFromMeanPropagate
+**In plain words:** Gives the result of `TrueLongitudeFromMean`, its standard deviation and its gradient.
+**Call:** `func TrueLongitudeFromMeanPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 3 values, 3 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.TrueLongitudeFromMeanPropagate([]float64{0.1, 0.2, 1}, []float64{0.01, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
+```
+```text
+0.9342092662476258 +/- 0.022527564874594376
+```
+### UniversalAnomalyU
+**In plain words:** Gives the result of `UniversalAnomaly` with its standard deviation, for measured inputs.
+**Call:** `func UniversalAnomalyU[T Float](r0, rv0, alpha, dt, mu Measured[T]) (Uncertain[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r0`, `rv0`, `alpha`, `dt`, `mu` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `Uncertain[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.UniversalAnomalyU(orbit.Measured[float64]{Value: 1, StdDev: 0.01}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}, orbit.Measured[float64]{Value: 0.7, StdDev: 0}, orbit.Measured[float64]{Value: 1, StdDev: 0}); fmt.Printf("%v\n", r)
+```
+```text
+0.6405331709836273 +/- 0.005067664272582226
+```
+### UniversalAnomalyPropagate
+**In plain words:** Gives the result of `UniversalAnomaly`, its standard deviation and its gradient.
+**Call:** `func UniversalAnomalyPropagate[T Float](values, stdDev []T, correlation [][]T) (Propagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 5 values, 5 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `Propagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.UniversalAnomalyPropagate([]float64{1, 0.3, 1, 0.7, 1}, []float64{0.01, 0, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Output)
+```
+```text
+0.6405331709836273 +/- 0.005067664272582226
+```
+### PropagateJ2SecularU
+**In plain words:** Gives the result of `PropagateJ2Secular` with its standard deviation, for measured inputs.
+**Call:** `func PropagateJ2SecularU[T Float](p, e, i, raan, argp, nu, dt, mu, j2, rEq Measured[T]) (ClassicalU[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p`, `e`, `i`, `raan`, `argp`, `nu`, `dt`, `mu`, `j2`, `rEq` | `Measured[T]` | as the plain call | value and deviation, in plain order | deviation finite, at least 0. |
+**Result:** `ClassicalU[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.PropagateJ2SecularU(orbit.Measured[float64]{Value: 1.2e+07, StdDev: 0}, orbit.Measured[float64]{Value: 0.1, StdDev: 0}, orbit.Measured[float64]{Value: 0.9, StdDev: 0}, orbit.Measured[float64]{Value: 0.5, StdDev: 0}, orbit.Measured[float64]{Value: 0.3, StdDev: 0}, orbit.Measured[float64]{Value: 0.4, StdDev: 0}, orbit.Measured[float64]{Value: 3600, StdDev: 1}, orbit.Measured[float64]{Value: 3.986e+14, StdDev: 0}, orbit.Measured[float64]{Value: 0.00108, StdDev: 0}, orbit.Measured[float64]{Value: 6.378e+06, StdDev: 0}); fmt.Printf("%v\n", r.Raan)
+```
+```text
+0.4995155024410024 +/- 1.3458265527711443e-07
+```
+### PropagateJ2SecularPropagate
+**In plain words:** Gives the result of `PropagateJ2Secular`, its standard deviation and its gradient.
+**Call:** `func PropagateJ2SecularPropagate[T Float](values, stdDev []T, correlation [][]T) (ClassicalPropagated[T], error)` **Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values`, `stdDev`, `correlation` | `[]T`, `[][]T` | as the plain call | 10 values, 10 deviations, `nil` for independent inputs | deviations at least 0; matrix symmetric, unit diagonal. |
+**Result:** `ClassicalPropagated[T]`, the plain value bit for bit; a seam gives a warning, or `Err` on an output without a deviation. **Errors:** `*InvalidInputError`, `*BadStdDevError`, `*BadCorrelationError` (`ErrInvalidInput`), `*UnavailableError` (`ErrNoValue`). **Method:** exact derivative of the plain relation; a seam within 2 deviations gives near_limit or no value. **Example:**
+```go
+r, _ := orbit.PropagateJ2SecularPropagate([]float64{1.2e+07, 0.1, 0.9, 0.5, 0.3, 0.4, 3600, 3.986e+14, 0.00108, 6.378e+06}, []float64{0, 0, 0, 0, 0, 0, 1, 0, 0, 0}, nil); fmt.Printf("%v\n", r.Raan.Output)
+```
+```text
+0.4995155024410024 +/- 1.3458265527711443e-07
 ```
 ### Checkout — no Go release as of 2026-12-13
 
