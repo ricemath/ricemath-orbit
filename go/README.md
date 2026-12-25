@@ -2800,7 +2800,7 @@ fmt.Printf("%.8g\n", v)
 
 ### StateTransitionMatrix
 
-**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 
 **Call:** `func StateTransitionMatrix[T Float](state State[T], dt, mu T) (Matrix6[T], error)`
 
@@ -2839,7 +2839,7 @@ fmt.Printf("%.8g %.8g\n", m[0][0], m[3][4])
 
 ### PropagateCovariance
 
-**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 
 **Call:** `func PropagateCovariance[T Float](state State[T], cov Matrix6[T], dt, mu T) (Matrix6[T], error)`
 

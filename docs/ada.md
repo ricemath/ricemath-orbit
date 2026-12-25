@@ -485,12 +485,12 @@ Not in this language: abs, max, min, to_f64, cw_state_transition, cw_propagate, 
 
 ### State_Transition_Matrix
 
-**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 **Call:** `Cv.State_Transition_Matrix(State : Ty.State; Dt, Mu : Real) return Matrix_Result`. **Inputs:** `state`: position in `L` and velocity in `L/t`; finite, position not zero.; `dt`: time step in `t`; finite, may be negative.; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** A 6 by 6 matrix of numbers, row by row. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or the propagation or an entry is not finite. **Example:** `Answer : constant Cv.Matrix_Result := Cv.State_Transition_Matrix (S, 600.0, 398600.4418);`
 
 ### Propagate_Covariance
 
-**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 **Call:** `Cv.Propagate_Covariance(State : Ty.State; Cov : Matrix6; Dt, Mu : Real) return Matrix_Result`. **Inputs:** `state`: position in `L` and velocity in `L/t`; finite, position not zero.; `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.; `dt`: time step in `t`; finite, may be negative.; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or an entry is not finite. **Example:** `Answer : constant Cv.Matrix_Result := Cv.Propagate_Covariance (S, P, 600.0, 398600.4418);`
 
 ### Propagate_Covariance_With_Noise
