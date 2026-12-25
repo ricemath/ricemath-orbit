@@ -12,7 +12,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages  # noqa: E402  (the shared page words and footer)
+import check_pages
 
 FIELDS = ("Inputs", "Result", "It fails when")
 EXAMPLE_OUTPUT = """first burn (km/s):        2.336795
@@ -120,7 +120,7 @@ Source: https://github.com/ricemath/ricemath-orbit/tree/main/cobol
 
 def field(body: str, name: str) -> str:
     """Return the text of one labelled paragraph or list of a reference section."""
-    match = re.search(rf"\*\*{re.escape(name)}:\*\*[ \t]*\n?(.*?)(?=\n\*\*[A-Z]|\Z)", body, re.S)
+    match = re.search(rf"\*\*{re.escape(name)}:\*\*[ \t]*\n?(.*?)(?=\n\*\*[A-Z]|\Z)", body, re.DOTALL)
     return match.group(1).strip() if match else ""
 
 
