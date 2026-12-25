@@ -1,5 +1,6 @@
 # Release notes
 
+- Add `_u` and `_propagate` forms (Rust, C f64 and f32, WebAssembly, MATLAB, R, Python) for `classical_to_equinoctial` and `equinoctial_to_classical`, with oracle reference rows, and a gate check that each in-scope function of `docs/uncertainty-scope.md` has these forms in the C header.
 - Add a Python source package (the pyo3 module keeps the C functions, so no built C library is needed) and wheels for free-threaded Python 3.14t, built by `wheels.yml` as `extra-` artifacts; neither goes to PyPI yet.
 - Add a Fortran section to the function reference page and a test that checks every in-scope function has a plain Fortran procedure over the C library.
 - Add C archives for Windows on ARM64 and for the x86-64-v3 and x86-64-v4 levels (Linux and Windows); the normal archives stay baseline.
