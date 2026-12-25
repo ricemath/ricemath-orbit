@@ -4681,3 +4681,7 @@ Licence: `MIT OR Apache-2.0`. See [LICENSE-MIT](https://github.com/ricemath/rice
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- bibliography:start -->
+Sources and methods: 16 of 158 public functions have a complete source or derivation and a method section; the others are in [the gap list](docs/missing-citations.txt). See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->

@@ -118,6 +118,12 @@ fn half_period<T: Float>(a: T, mu: T) -> T {
 ///
 /// [`bielliptic`] uses three burns; [`plane_change`] changes the plane at fixed speed;
 /// [`lambert`](crate::lambert()) solves a transfer between arbitrary noncollinear endpoints.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/maneuver.md#hohmann`.
+/// - Status: complete.
 pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
     check_positive("r1", r1)?;
     check_positive("r2", r2)?;
@@ -183,6 +189,12 @@ pub fn hohmann<T: Float>(r1: T, r2: T, mu: T) -> Result<Hohmann<T>, Error> {
 /// # See also
 ///
 /// [`hohmann`] uses two burns; [`combined_plane_change`] combines a speed and plane change.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/maneuver.md#bielliptic`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>, Error> {
     check_positive("r1", r1)?;
     check_positive("rb", rb)?;
@@ -250,6 +262,12 @@ pub fn bielliptic<T: Float>(r1: T, rb: T, r2: T, mu: T) -> Result<BiElliptic<T>,
 /// # See also
 ///
 /// [`combined_plane_change`] also changes speed; [`hohmann`] transfers between circular orbits.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/maneuver.md#plane_change`.
+/// - Status: complete.
 pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
     check_speed("v", v)?;
     check_angle(angle)?;
@@ -296,6 +314,12 @@ pub fn plane_change<T: Float>(v: T, angle: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`plane_change`] keeps the speed fixed; [`hohmann`] gives signed coplanar transfer burns.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/maneuver.md#combined_plane_change`.
+/// - Status: complete.
 pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Error> {
     check_speed("v1", v1)?;
     check_speed("v2", v2)?;
@@ -338,6 +362,12 @@ pub fn combined_plane_change<T: Float>(v1: T, v2: T, angle: T) -> Result<T, Erro
 ///
 /// [`hohmann`] computes burns between circular orbits; [`combined_plane_change`]
 /// combines a speed change with an inclination change.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/maneuver.md#departure_delta_v`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_speed("v_inf", v_inf)?;
@@ -388,6 +418,12 @@ pub fn departure_delta_v<T: Float>(r: T, v_inf: T, mu: T) -> Result<T, Error> {
 ///
 /// [`rendezvous_phase_angle`] gives the lead for a [Hohmann](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) rendezvous;
 /// [`Hohmann`] describes the returned burn magnitudes and time.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/maneuver.md#phasing`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>, Error> {
     check_positive("r", r)?;
     if !phase.is_finite() || phase.abs().to_f64() >= core::f64::consts::TAU {
@@ -453,6 +489,12 @@ pub fn phasing<T: Float>(r: T, phase: T, revs: u32, mu: T) -> Result<Hohmann<T>,
 ///
 /// [`hohmann`] computes the transfer burns and time; [`phasing`] adjusts phase
 /// while returning to the same circular orbit.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/maneuver.md#rendezvous_phase_angle`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn rendezvous_phase_angle<T: Float>(r1: T, r2: T, mu: T) -> Result<T, Error> {
     check_positive("r1", r1)?;
     check_positive("r2", r2)?;

@@ -268,6 +268,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### true_from_eccentric
 
+**Sources:** [true_from_eccentric method](../methods/anomaly.md#true_from_eccentric); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
 
 **More detail:** The helper-circle angle and true anomaly locate the same point on an ellipse, but measure it from different centres. A [half-angle correction](https://en.wikipedia.org/wiki/Trigonometric_identities#Half-angle_formulae) converts between them without losing full turns or subtracting nearly equal terms near a parabola.
@@ -288,6 +290,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `true_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
 
 ### eccentric_from_true
+
+**Sources:** [eccentric_from_true method](../methods/anomaly.md#eccentric_from_true); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
 
@@ -310,6 +314,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### mean_from_eccentric
 
+**Sources:** [mean_from_eccentric method](../methods/anomaly.md#mean_from_eccentric); complete.
+
 **In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
 
 **More detail:** The result is the time coordinate obtained by subtracting eccentricity times the sine of the helper angle from that angle. This is [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation); a series evaluates the small difference accurately near zero and the parabolic boundary.
@@ -330,6 +336,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `mean_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite E; 0 <= e < 1. Corners and jumps: A: E=±1, ten-term residual series. At a jump, the affected output is unavailable and the reason is given.
 
 ### true_from_hyperbolic
+
+**Sources:** [true_from_hyperbolic method](../methods/anomaly.md#true_from_hyperbolic); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
 
@@ -352,6 +360,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### hyperbolic_from_true
 
+**Sources:** [hyperbolic_from_true method](../methods/anomaly.md#hyperbolic_from_true); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
 
 **More detail:** The result is the helper coordinate used to measure progress along a hyperbola. The inverse half-angle relation requires a direction strictly between the asymptotes; at an asymptote there is no finite helper coordinate.
@@ -372,6 +382,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `hyperbolic_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; e > 1; abs(nu) < pi and abs(sqrt((e-1)/(e+1))*tan(nu/2)) < 1. Corners and jumps: D: hyperbolic asymptote; domain edge. At a jump, the affected output is unavailable and the reason is given.
 
 ### mean_from_hyperbolic
+
+**Sources:** [mean_from_hyperbolic method](../methods/anomaly.md#mean_from_hyperbolic); complete.
 
 **In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
 
@@ -396,6 +408,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### eccentric_from_mean
 
+**Sources:** [eccentric_from_mean method](../methods/kepler.md#eccentric_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
 
 **More detail:** The result is the helper-circle angle whose [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) matches the supplied mean anomaly. Bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) solve the equation with a stable residual and preserve complete turns for elliptic motion.
@@ -416,6 +430,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `eccentric_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; 0 <= e < 1; finite output. Corners and jumps: I: e=0, reduced M=0 and ±pi, turn reduction, cubic bracket and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
 
 ### hyperbolic_from_mean
+
+**Sources:** [hyperbolic_from_mean method](../methods/kepler.md#hyperbolic_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
 
@@ -438,6 +454,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### true_from_parabolic_mean
 
+**Sources:** [true_from_parabolic_mean method](../methods/kepler.md#true_from_parabolic_mean); complete.
+
 **In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
 
 **More detail:** The result is the direction corresponding to the dimensionless time coordinate in [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation). Inverse hyperbolic functions solve its cubic for the tangent of half the direction angle, without an iterative root search.
@@ -457,6 +475,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `true_from_parabolic_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; finite intermediate 3*M/2 and output. Corners and jumps: No internal branch; smooth at M=0. At a jump, the affected output is unavailable and the reason is given.
 
 ### parabolic_mean_from_true
+
+**Sources:** [parabolic_mean_from_true method](../methods/kepler.md#parabolic_mean_from_true); complete.
 
 **In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
 
@@ -478,6 +498,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### true_from_mean
 
+**Sources:** [true_from_mean method](../methods/kepler.md#true_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
 
 **More detail:** Eccentricity selects the elliptic, parabolic, or hyperbolic time relation, then the result gives direction from periapsis. [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) handles ellipses and hyperbolas, while [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation) supplies the distinct parabolic time coordinate.
@@ -498,6 +520,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `true_from_mean_u` and `true_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e >= 0; conic-specific M convention. Corners and jumps: E: e=1 regime changes; inherits I and A. At a jump, the affected output is unavailable and the reason is given.
 
 ### time_of_flight
+
+**Sources:** [time_of_flight method](../methods/kepler.md#time_of_flight); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
 
@@ -522,6 +546,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `time_of_flight_u` and `time_of_flight_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu1,nu2; open-conic angles within asymptotes. Corners and jumps: T: e=1; abs(1-e)=1/64; abs((1-e)/(1+e))*tan(nu/2)^2=1/16; ellipse time wraps at each period; inherits A and I. At a jump, the affected output is unavailable and the reason is given.
 
 ### true_at_time
+
+**Sources:** [true_at_time method](../methods/kepler.md#true_at_time); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
 
@@ -549,6 +575,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### universal_anomaly
 
+**Sources:** [universal_anomaly method](../methods/propagate.md#universal_anomaly); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
 
 **More detail:** The result is the shared path coordinate used by the [universal variable formulation](https://en.wikipedia.org/wiki/Universal_variable_formulation) for every conic. The solver widens a bracket around the time-equation root and bounds its [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method); zero elapsed time gives zero anomaly.
@@ -573,6 +601,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### propagate
 
+**Sources:** [propagate method](../methods/propagate.md#propagate); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
 
 **More detail:** The result combines the initial position and velocity with [Lagrange coefficients](https://en.wikipedia.org/wiki/Universal_variable_formulation) from the universal anomaly. This two-body calculation handles every conic and signed time steps; a zero step preserves the input bits, and the stable time coefficient avoids a subtractive loss of accuracy.
@@ -594,6 +624,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** none. This function takes plain numbers only (array fields in State input).
 
 ### propagate_j2_secular
+
+**Sources:** [propagate_j2_secular method](../methods/propagate.md#propagate_j2_secular); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
 
@@ -621,6 +653,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### classical_to_state
 
+**Sources:** [classical_to_state method](../methods/classical.md#classical_to_state); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
 
 **More detail:** The calculation builds radial and sideways motion in the orbit plane, then rotates both into the reference frame. Using the semi-latus rectum for size keeps parabolic inputs valid as well as elliptic and hyperbolic ones, provided the chosen direction has a positive radius denominator.
@@ -641,6 +675,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `classical_to_state_u` and `classical_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; e >= 0; 0 <= i <= f64 pi; 1+e*cos(nu)>0; open-conic abs(nu)<pi. Corners and jumps: No internal branch; D: physical conic boundary. At a jump, the affected output is unavailable and the reason is given.
 
 ### state_to_classical
+
+**Sources:** [state_to_classical method](../methods/classical.md#state_to_classical); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
 
@@ -663,6 +699,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### equinoctial_to_state
 
+**Sources:** [equinoctial_to_state method](../methods/equinoctial.md#equinoctial_to_state); gap: no source was read: the paper is named with locator missing.
+
 **In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
 
 **More detail:** The calculation builds two axes in the equinoctial orbit plane and combines their position and velocity components. Shape and tilt coordinate pairs avoid separate periapsis and node angles, while a nonpositive radius denominator still has no physical state.
@@ -683,6 +721,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `equinoctial_to_state_u` and `equinoctial_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p,mu > 0; 1+f*cos(l)+g*sin(l)>0. Corners and jumps: No internal branch; D: zero radial denominator. At a jump, the affected output is unavailable and the reason is given.
 
 ### state_to_equinoctial
+
+**Sources:** [state_to_equinoctial method](../methods/equinoctial.md#state_to_equinoctial); gap: no source was read: the paper is named with locator missing.
 
 **In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
 
@@ -705,6 +745,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### classical_to_equinoctial
 
+**Sources:** [classical_to_equinoctial method](../methods/equinoctial.md#classical_to_equinoctial); gap: no source was read: the paper is named with locator missing.
+
 **In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
 
 **More detail:** The result stores eccentricity as a pair of components directed by the combined periapsis and node angle. A second pair uses the tangent of half the inclination, so exactly retrograde inclination is excluded even though circular and untilted orbits remain usable.
@@ -724,6 +766,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `classical_to_equinoctial_u` and `classical_to_equinoctial_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; e >= 0; 0 <= i <= f64 pi; finite converted fields. Corners and jumps: W: true longitude [0,2pi); D: retrograde i=pi singularity. At a jump, the affected output is unavailable and the reason is given.
 
 ### equinoctial_to_classical
+
+**Sources:** [equinoctial_to_classical method](../methods/equinoctial.md#equinoctial_to_classical); gap: no source was read: the paper is named with locator missing.
 
 **In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
 
@@ -745,6 +789,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### classical_to_delaunay
 
+**Sources:** [classical_to_delaunay method](../methods/classical.md#classical_to_delaunay); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
 
 **More detail:** The result contains [Delaunay actions and angles](https://en.wikipedia.org/wiki/Orbital_elements#Delaunay_variables), with actions formed from orbit size, angular momentum, and its reference-axis component. Only elliptic inputs are supported, and the supplied orientation angles remain present even in circular or equatorial cases.
@@ -765,6 +811,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `classical_to_delaunay_u` and `classical_to_delaunay_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: No angle wrap; inherits A through eccentric anomaly. At a jump, the affected output is unavailable and the reason is given.
 
 ### delaunay_to_classical
+
+**Sources:** [delaunay_to_classical method](../methods/classical.md#delaunay_to_classical); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
 
@@ -792,6 +840,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### flight_path_angle
 
+**Sources:** [flight_path_angle method](../methods/classical.md#flight_path_angle); complete.
+
 **In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
 
 **More detail:** The result is the angle between the velocity and the local direction perpendicular to the radius in the orbit plane. A two-argument arctangent compares radial and sideways velocity factors, keeping the sign of inward or outward motion on the physical branch.
@@ -812,6 +862,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `flight_path_angle_u` and `flight_path_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
 
 ### radius_at_true
+
+**Sources:** [radius_at_true method](../methods/classical.md#radius_at_true); complete.
 
 **In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
 
@@ -835,6 +887,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### speed_at_true
 
+**Sources:** [speed_at_true method](../methods/classical.md#speed_at_true); complete.
+
 **In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
 
 **More detail:** Radial and sideways velocity factors determine speed at the chosen direction on the conic. A scaled hypotenuse combines those factors without first squaring large components, although the final speed must still fit the selected type.
@@ -857,6 +911,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `speed_at_true_u` and `speed_at_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
 
 ### true_at_radius
+
+**Sources:** [true_at_radius method](../methods/classical.md#true_at_radius); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
 
@@ -882,6 +938,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### mean_longitude_from_true
 
+**Sources:** [mean_longitude_from_true method](../methods/equinoctial.md#mean_longitude_from_true); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
 
 **More detail:** The calculation first recovers eccentric longitude, then subtracts the shape-dependent sine and cosine correction in the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation). Elliptic shape components avoid a separate periapsis angle, and full turns remain in the result.
@@ -903,6 +961,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### eccentric_longitude_from_mean
 
+**Sources:** [eccentric_longitude_from_mean method](../methods/equinoctial.md#eccentric_longitude_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
 
 **More detail:** The result is the helper-circle longitude that satisfies the equinoctial form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation). Bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) solve for elliptic shape components and retain full turns from the mean longitude.
@@ -923,6 +983,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `eccentric_longitude_from_mean_u` and `eccentric_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wraps; I: safeguarded Newton with 2-epsilon step and 100 iterations. At a jump, the affected output is unavailable and the reason is given.
 
 ### true_longitude_from_mean
+
+**Sources:** [true_longitude_from_mean method](../methods/equinoctial.md#true_longitude_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
 
@@ -947,6 +1009,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### lambert
 
+**Sources:** [lambert method](../methods/lambert.md#lambert); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
 
 **More detail:** The result gives the two endpoint velocities for [Lambert's problem](https://en.wikipedia.org/wiki/Lambert%27s_problem), rather than an engine burn magnitude. A universal-variable time equation selects a transfer with no full revolution; collinear endpoints cannot define the required transfer plane.
@@ -970,6 +1034,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
 ### lambert_multi
+
+**Sources:** [lambert_multi method](../methods/lambert.md#lambert_multi); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
 
@@ -997,6 +1063,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### lambert_izzo
 
+**Sources:** [lambert_izzo method](../methods/lambert_izzo.md#lambert_izzo); gap: no source was read: the paper is named with locator missing.
+
 **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
 
 **More detail:** The [Izzo method for Lambert's problem](https://en.wikipedia.org/wiki/Lambert%27s_problem) solves the Lancaster-Blanchard time equation for a dimensionless path variable, then reconstructs radial and sideways endpoint velocities. A bracketed root search selects a zero-revolution transfer, with reduced accuracy near the parabolic case where elliptic time terms cancel.
@@ -1020,6 +1088,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
 ### lambert_izzo_multi
+
+**Sources:** [lambert_izzo_multi method](../methods/lambert_izzo.md#lambert_izzo_multi); gap: no source was read: the paper is named with locator missing.
 
 **In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
 
@@ -1047,6 +1117,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### lambert_min_energy
 
+**Sources:** [lambert_min_energy method](../methods/lambert.md#lambert_min_energy); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
 
 **More detail:** Endpoint radii and chord length set the smallest semi-major axis of an ellipse connecting the positions. The result pairs that axis with its travel time for the selected direction; it minimizes orbital energy rather than the sum of engine burns.
@@ -1069,6 +1141,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
 ### lambert_parabolic_time
+
+**Sources:** [lambert_parabolic_time method](../methods/lambert.md#lambert_parabolic_time); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
 
@@ -1095,6 +1169,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### hohmann
 
+**Sources:** [hohmann method](../methods/maneuver.md#hohmann); complete.
+
 **In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
 
 **More detail:** The [Hohmann transfer](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) joins the circular radii with half an ellipse and returns two signed speed changes plus the travel time. Quotient forms preserve small burn differences when the radii are close; add burn magnitudes when estimating the total velocity budget.
@@ -1116,6 +1192,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `hohmann_u` and `hohmann_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite results. Corners and jumps: No internal branch; signed burns cross zero smoothly at r1=r2. At a jump, the affected output is unavailable and the reason is given.
 
 ### bielliptic
+
+**Sources:** [bielliptic method](../methods/maneuver.md#bielliptic); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
 
@@ -1140,6 +1218,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### plane_change
 
+**Sources:** [plane_change method](../methods/maneuver.md#plane_change); complete.
+
 **In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
 
 **More detail:** The result is twice the unchanged speed times the sine of half the turn angle, the chord length between the velocity vectors. This half-angle form retains small turn costs without subtracting nearly equal squared speeds.
@@ -1160,6 +1240,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `plane_change_u` and `plane_change_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: v >= 0; 0 <= angle <= f64 pi; finite results. Corners and jumps: No internal branch; angle=0,pi and v=0 are domain edges. At a jump, the affected output is unavailable and the reason is given.
 
 ### combined_plane_change
+
+**Sources:** [combined_plane_change method](../methods/maneuver.md#combined_plane_change); complete.
 
 **In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
 
@@ -1183,6 +1265,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 ### departure_delta_v
 
+**Sources:** [departure_delta_v method](../methods/maneuver.md#departure_delta_v); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
 
 **More detail:** The result is hyperbolic periapsis speed minus the initial circular speed at the same radius, using the [vis-viva relation](https://en.wikipedia.org/wiki/Vis-viva_equation). A rationalized difference and scaled products avoid squaring a large excess speed directly.
@@ -1204,6 +1288,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `departure_delta_v_u` and `departure_delta_v_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; v_inf >= 0; finite results. Corners and jumps: No internal branch; hypot/rationalized difference smooth at v_inf=0. At a jump, the affected output is unavailable and the reason is given.
 
 ### phasing
+
+**Sources:** [phasing method](../methods/maneuver.md#phasing); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
 
@@ -1227,6 +1313,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **Uncertain form:** `phasing_u` and `phasing_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; abs(phase) < f64 tau; integer revs > 0; fraction=-phase/(tau*revs) > -1; gap < 1. Corners and jumps: P: phase=0 absolute-value burn corner; fraction=-1 and gap=1 domain edges; revs is exact, never differentiated. At a jump, the affected output is unavailable and the reason is given.
 
 ### rendezvous_phase_angle
+
+**Sources:** [rendezvous_phase_angle method](../methods/maneuver.md#rendezvous_phase_angle); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
 
@@ -1773,6 +1861,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 ### sgp4_init
 
+**Sources:** [sgp4_init method](../methods/sgp4.md#sgp4_init); complete.
+
 **In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
 
 **More detail:** The [SGP4 model](https://en.wikipedia.org/wiki/Simplified_perturbations_models) recovers mean motion and prepares secular, drag, and periodic coefficients from the element set. Initialization supports only recovered periods below 225 minutes and rejects deep-space cases rather than applying SDP4.
@@ -1791,6 +1881,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 ### sgp4_propagate
 
+**Sources:** [sgp4_propagate method](../methods/sgp4.md#sgp4_propagate); complete.
+
 **In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
 
 **More detail:** The [SGP4 model](https://en.wikipedia.org/wiki/Simplified_perturbations_models) applies secular gravity and drag, long-period corrections, a bounded [Kepler solve](https://en.wikipedia.org/wiki/Kepler%27s_equation), and short-period corrections. It returns TEME position and velocity for signed minutes from epoch, and independent calls give the same results regardless of time order.
@@ -1808,6 +1900,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 **Uncertain form:** none. This function takes plain numbers only (initialization/model helper with non-real structured input).
 
 ### tle_checksum
+
+**Sources:** [tle_checksum method](../methods/tle.md#tle_checksum); complete.
 
 **In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
 
@@ -1828,6 +1922,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 **Uncertain form:** none. This function takes plain numbers only (text parsing or exact integer checksum).
 
 ### parse_tle
+
+**Sources:** [parse_tle method](../methods/tle.md#parse_tle); complete.
 
 **In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
 
@@ -1851,6 +1947,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 ## Estimate the effect of a central body bulge
 
 ### j2_rates
+
+**Sources:** [j2_rates method](../methods/j2.md#j2_rates); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
 
@@ -1877,6 +1975,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 ### sun_synchronous_inclination
 
+**Sources:** [sun_synchronous_inclination method](../methods/j2.md#sun_synchronous_inclination); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
 
 **More detail:** The result inverts the cosine dependence of first-order [J2 node precession](https://en.wikipedia.org/wiki/Nodal_precession). A requested rate outside the cosine range has no inclination solution, so not every rate can be achieved at a given size and eccentricity.
@@ -1901,6 +2001,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 **Uncertain form:** `sun_synchronous_inclination_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; finite rate,j2; K != 0; abs(-rate/K) <= 1. Corners and jumps: D: K=0, acos endpoints; no clamp. At a jump, the affected output is unavailable and the reason is given.
 
 ### nodal_period
+
+**Sources:** [nodal_period method](../methods/j2.md#nodal_period); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
 
@@ -1927,6 +2029,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 ### apsidal_period
 
+**Sources:** [apsidal_period method](../methods/j2.md#apsidal_period); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
 **In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
 
 **More detail:** The result divides a full turn by the magnitude of the periapsis argument rate in the first-order J2 model. A zero periapsis rate has no finite turning period, even when the orbital period remains finite.
@@ -1951,6 +2055,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 **Uncertain form:** `apsidal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; abs(argp_dot) > 0. Corners and jumps: D: argp_dot=0 pole (including critical inclinations) and absolute-value regimes. At a jump, the affected output is unavailable and the reason is given.
 
 ### sun_synchronous_semi_major_axis
+
+**Sources:** [sun_synchronous_semi_major_axis method](../methods/j2.md#sun_synchronous_semi_major_axis); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 **In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
 
@@ -1979,6 +2085,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 ### stumpff_c2
 
+**Sources:** [stumpff_c2 method](../methods/stumpff.md#stumpff_c2); complete.
+
 **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
 
 **More detail:** This [Stumpff function](https://en.wikipedia.org/wiki/Stumpff_function) supplies a dimensionless coefficient in universal-variable position calculations, with a limit of one half at zero. A series avoids cancellation near zero, and trigonometric or hyperbolic forms handle other arguments; large negative arguments can overflow the selected type.
@@ -1998,6 +2106,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 **Uncertain form:** `stumpff_c2_u` and `stumpff_c2_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite psi; finite output; negative overflow about -5.24e5 f64, -9.7e3 f32. Corners and jumps: S: psi=±1; no seam at zero. At a jump, the affected output is unavailable and the reason is given.
 
 ### stumpff_c3
+
+**Sources:** [stumpff_c3 method](../methods/stumpff.md#stumpff_c3); complete.
 
 **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
 
