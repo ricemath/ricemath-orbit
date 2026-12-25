@@ -40,17 +40,50 @@ const NOT_IN_REPORT: [(&str, &str); 44] = [
     ("tan", "Float method, checked by properties"),
     ("tanh", "Float method, checked by properties"),
     ("to_f64", "Float method, checked by properties"),
-    ("constant_acceleration_time", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("cw_propagate", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("cw_state_transition", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("cw_two_impulse", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("edelbaum_delta_v", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("edelbaum_start_yaw", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("ground_track_shift", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("hill_drift_per_orbit", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("hill_drift_rate", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("oberth_excess_speed", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
-    ("repeat_ground_track_semi_major_axis", "checked against the oracle rows in tests/data/relative.tsv, not in the report"),
+    (
+        "constant_acceleration_time",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "cw_propagate",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "cw_state_transition",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "cw_two_impulse",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "edelbaum_delta_v",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "edelbaum_start_yaw",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "ground_track_shift",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "hill_drift_per_orbit",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "hill_drift_rate",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "oberth_excess_speed",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "repeat_ground_track_semi_major_axis",
+        "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
 ];
 
 fn documented() -> BTreeSet<String> {
