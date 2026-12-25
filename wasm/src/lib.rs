@@ -7,8 +7,8 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_orbit::{
     Classical, Direction, Equinoctial, Error, Float, Lambert, State as OrbitState, anomaly,
-    classical, equinoctial, j2, kepler, lambert, lambert_izzo, maneuver, propagate, stumpff,
-    vector,
+    classical, covariance, equinoctial, j2, kepler, lambert, lambert_izzo, maneuver, propagate,
+    stumpff, three_body, vector,
 };
 use ricemath_orbit_capi::{Fault as CFault, RmOrbitErrorDetail, fault_of};
 
@@ -51,6 +51,22 @@ pub const TEXT_FUNCTION_NAMES: [&CStr; 5] = [
     c"sgp4_init",
     c"sgp4_propagate",
     c"sgp4_free",
+];
+
+/// Three-body and covariance functions; their numbers follow the text functions (62 to 73).
+pub const THREE_BODY_FUNCTION_NAMES: [&CStr; 12] = [
+    c"cr3bp_mass_ratio",
+    c"cr3bp_acceleration",
+    c"jacobi_constant",
+    c"lagrange_points",
+    c"cr3bp_angular_rate",
+    c"cr3bp_to_si",
+    c"cr3bp_from_si",
+    c"cr3bp_time_to_si",
+    c"cr3bp_time_from_si",
+    c"state_transition_matrix",
+    c"propagate_covariance",
+    c"propagate_covariance_with_noise",
 ];
 
 /// A failed call.
@@ -362,6 +378,7 @@ fn state_record<T>([a, b, c, d, e, f]: [T; 6]) -> OrbitState<T> {
 
 #[rustfmt::skip]
 fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if (62..=73).contains(&function) { return call_three_body::<T>(function, inputs, out); }
     if function == 57 || function == 58 { return call_tle(function, inputs, out); }
     if (59..=61).contains(&function) { return call_sgp4(function, inputs, out); }
     let one = |v: T| [v];
@@ -387,6 +404,93 @@ fn call_remaining<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) ->
         }
         49..=54 => call_vector::<T>(function,inputs,out),
         _ => bad("unknown function number"),
+    }
+}
+
+fn vec3<T: Copy>(a: &[T], at: usize) -> Result<[T; 3], Fault> {
+    match a.get(at..at + 3) {
+        Some(&[x, y, z]) => Ok([x, y, z]),
+        _ => bad("wrong argument count"),
+    }
+}
+
+fn at<T: Copy>(a: &[T], i: usize) -> Result<T, Fault> {
+    a.get(i)
+        .copied()
+        .ok_or(Fault::BadCall("wrong argument count"))
+}
+
+fn matrix6<T: Copy>(a: &[T], first: usize) -> Result<[[T; 6]; 6], Fault> {
+    let cell = |i: usize, j: usize| at(a, first + 6 * i + j);
+    let row = |i: usize| -> Result<[T; 6], Fault> {
+        Ok([
+            cell(i, 0)?,
+            cell(i, 1)?,
+            cell(i, 2)?,
+            cell(i, 3)?,
+            cell(i, 4)?,
+            cell(i, 5)?,
+        ])
+    };
+    Ok([row(0)?, row(1)?, row(2)?, row(3)?, row(4)?, row(5)?])
+}
+
+fn matrix_fields<T: Copy>(m: [[T; 6]; 6]) -> Vec<T> {
+    m.iter().flatten().copied().collect()
+}
+
+fn emit_list<T: Wide, R>(
+    out: &mut Vec<f64>,
+    result: Result<R, Error>,
+    record: &[&str],
+    rest: &[&str],
+    fields: impl FnOnce(R) -> Vec<T>,
+) -> Result<(), Fault> {
+    let value = result.map_err(|e| {
+        let first = match &e {
+            Error::InvalidInput { name, .. } if record.contains(name) => *name,
+            _ => "",
+        };
+        let mut table = vec![first];
+        table.extend_from_slice(rest);
+        Fault::Core(fault_of(&e, &table))
+    })?;
+    out.extend(fields(value).into_iter().map(Float::to_f64));
+    Ok(())
+}
+
+#[rustfmt::skip]
+fn call_three_body<T: Wide>(function: u32, inputs: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let one = |v: T| vec![v];
+    let a: Vec<T> = inputs.iter().map(|&x| T::arg(x)).collect();
+    let want = |n: usize| if a.len() == n { Ok(()) } else { bad("wrong argument count") };
+    match function {
+        62 => { want(2)?; emit_list(out, three_body::cr3bp_mass_ratio(at(&a, 0)?, at(&a, 1)?), &["m1"], &["m2"], one) }
+        63 => { want(7)?; let (r, v) = (vec3(&a, 0)?, vec3(&a, 3)?);
+            emit_list(out, three_body::cr3bp_acceleration(r, v, at(&a, 6)?), &["r", "v"], &["m"], |x| x.to_vec()) }
+        64 => { want(7)?; let (r, v) = (vec3(&a, 0)?, vec3(&a, 3)?);
+            emit_list(out, three_body::jacobi_constant(r, v, at(&a, 6)?), &["r", "v"], &["m"], one) }
+        65 => { want(1)?;
+            emit_list(out, three_body::lagrange_points(at(&a, 0)?), &["m"], &[], |p| {
+                [p.l1, p.l2, p.l3, p.l4, p.l5].into_iter().flatten().collect() }) }
+        66 => { want(2)?; emit_list(out, three_body::cr3bp_angular_rate(at(&a, 0)?, at(&a, 1)?), &["mu_total"], &["a"], one) }
+        67 | 68 => { want(8)?;
+            let s = state_record([at(&a, 0)?, at(&a, 1)?, at(&a, 2)?, at(&a, 3)?, at(&a, 4)?, at(&a, 5)?]);
+            let r = if function == 67 { three_body::cr3bp_to_si(s, at(&a, 6)?, at(&a, 7)?) } else { three_body::cr3bp_from_si(s, at(&a, 6)?, at(&a, 7)?) };
+            emit_list(out, r, &["state"], &["a", "n"], |x| [x.r, x.v].into_iter().flatten().collect()) }
+        69 => { want(2)?; emit_list(out, three_body::cr3bp_time_to_si(at(&a, 0)?, at(&a, 1)?), &["t"], &["n"], one) }
+        70 => { want(2)?; emit_list(out, three_body::cr3bp_time_from_si(at(&a, 0)?, at(&a, 1)?), &["t"], &["n"], one) }
+        71 => { want(8)?;
+            let s = state_record([at(&a, 0)?, at(&a, 1)?, at(&a, 2)?, at(&a, 3)?, at(&a, 4)?, at(&a, 5)?]);
+            emit_list(out, covariance::state_transition_matrix(s, at(&a, 6)?, at(&a, 7)?), &["r", "v"], &["dt", "mu"], matrix_fields) }
+        72 => { want(44)?;
+            let s = state_record([at(&a, 0)?, at(&a, 1)?, at(&a, 2)?, at(&a, 3)?, at(&a, 4)?, at(&a, 5)?]);
+            let p = matrix6(&a, 6)?;
+            emit_list(out, covariance::propagate_covariance(s, p, at(&a, 42)?, at(&a, 43)?), &["r", "v"], &["cov", "dt", "mu"], matrix_fields) }
+        _ => { want(80)?;
+            let s = state_record([at(&a, 0)?, at(&a, 1)?, at(&a, 2)?, at(&a, 3)?, at(&a, 4)?, at(&a, 5)?]);
+            let (p, q) = (matrix6(&a, 6)?, matrix6(&a, 42)?);
+            emit_list(out, covariance::propagate_covariance_with_noise(s, p, q, at(&a, 78)?, at(&a, 79)?), &["r", "v"], &["cov", "noise", "dt", "mu"], matrix_fields) }
     }
 }
 
@@ -796,7 +900,10 @@ pub extern "C" fn rm_orbit_wasm_error_ptr() -> u32 {
 /// The number of functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_orbit_wasm_function_count() -> u32 {
-    u32::try_from(FUNCTION_NAMES.len() + TEXT_FUNCTION_NAMES.len()).unwrap_or(u32::MAX)
+    u32::try_from(
+        FUNCTION_NAMES.len() + TEXT_FUNCTION_NAMES.len() + THREE_BODY_FUNCTION_NAMES.len(),
+    )
+    .unwrap_or(u32::MAX)
 }
 
 /// The address of the NUL-terminated name of `function`; 0 for an unknown number.
@@ -808,6 +915,7 @@ pub extern "C" fn rm_orbit_wasm_function_name(function: u32) -> u32 {
             FUNCTION_NAMES
                 .iter()
                 .chain(TEXT_FUNCTION_NAMES.iter())
+                .chain(THREE_BODY_FUNCTION_NAMES.iter())
                 .nth(n)
         })
         .map_or(0, |name| address(name.as_ptr()))
@@ -1256,10 +1364,11 @@ mod tests {
                 .count();
         assert_eq!(exports, 43);
         assert_eq!(exports + 14, FUNCTION_NAMES.len());
-        assert_eq!(rm_orbit_wasm_function_count(), 62);
+        assert_eq!(rm_orbit_wasm_function_count(), 74);
         assert_ne!(rm_orbit_wasm_function_name(56), 0);
         assert_ne!(rm_orbit_wasm_function_name(61), 0);
-        assert_eq!(rm_orbit_wasm_function_name(62), 0);
+        assert_ne!(rm_orbit_wasm_function_name(73), 0);
+        assert_eq!(rm_orbit_wasm_function_name(74), 0);
         assert_eq!(FUNCTION_NAMES[21].to_str().unwrap(), "hohmann");
     }
 }
