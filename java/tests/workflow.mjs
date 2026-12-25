@@ -27,9 +27,12 @@ function check(text) {
   assert.match(signing, /run: bash java\/publish.sh/);
   // Every publishing command is confined to the tag-gated job.
   assert.doesNotMatch(text.slice(0, text.indexOf("\n  publish:\n")), /publish\.sh|central\.py publish|mvn[^\n]*deploy/);
-  const pairs = source => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map(m => `${m[1]} ${m[2]}`);
+  // Maven ships the baseline natives only: skip level archives and Windows ARM64 (no Java native yet).
+  const pairs = source => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)(?:\n\s+shared: \S+\n\s+static: \S+\n\s+level: (\S+))?/g)]
+    .filter(m => (m[3] === undefined || m[3] === "baseline") && m[1] !== "aarch64-pc-windows-msvc")
+    .map(m => `${m[1]} ${m[2]}`);
   assert.deepEqual(pairs(text), pairs(cRelease));
-  for (const [, runner] of cRelease.matchAll(/\n\s+os: (\S+)/g)) {
+  for (const [, runner] of cRelease.matchAll(/\n\s+os: (?!windows-11-arm)(\S+)/g)) {
     assert.ok(text.includes(`os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]`) && text.includes(runner));
   }
   assert.match(text, /needs: assemble[\s\S]*name: java-maven[\s\S]*bash java\/package.sh --replay/);

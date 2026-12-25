@@ -67,11 +67,15 @@ static int struct_case(void) {
 
 /* Errors: bad deviations, invalid input, NULL pointers; result memory stays as it was. */
 static int error_case(void) {
-    rm_measured_out o = {1.5, 2.5, 77}, keep = {1.5, 2.5, 77};
+    rm_measured_out o, keep;
     rm_measured good = {0.5, 0.01}, e = {0.3, 0.0};
     rm_measured bad[3];
     rm_orbit_error_detail d;
     int i;
+    /* Zero all bytes first: struct padding must compare equal in memcmp. */
+    memset(&o, 0, sizeof o);
+    o.value = 1.5; o.std_dev = 2.5; o.note = 77;
+    keep = o;
     bad[0].value = 0.5; bad[0].std_dev = -1.0;
     bad[1].value = 0.5; bad[1].std_dev = INFINITY;
     bad[2].value = 0.5; bad[2].std_dev = NAN;
