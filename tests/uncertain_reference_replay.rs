@@ -71,6 +71,34 @@ fn run_part3(name: &str, v: &[f64]) -> Option<(f64, Vec<f64>)> {
                 .unwrap(),
             )
         }
+        _ if kind == "classical_to_equinoctial" => {
+            let q = classical_to_equinoctial_propagate(arr::<6>(v), [0.01; 6], None).unwrap();
+            flat(
+                match name.rsplit(':').next() {
+                    Some("p") => q.p,
+                    Some("f") => q.f,
+                    Some("g") => q.g,
+                    Some("h") => q.h,
+                    Some("k") => q.k,
+                    _ => q.l,
+                }
+                .unwrap(),
+            )
+        }
+        _ if kind == "equinoctial_to_classical" => {
+            let c = equinoctial_to_classical_propagate(arr::<6>(v), [0.01; 6], None).unwrap();
+            flat(
+                match name.rsplit(':').next() {
+                    Some("p") => c.p,
+                    Some("e") => c.e,
+                    Some("i") => c.i,
+                    Some("raan") => c.raan,
+                    Some("argp") => c.argp,
+                    _ => c.nu,
+                }
+                .unwrap(),
+            )
+        }
         _ => return None,
     })
 }

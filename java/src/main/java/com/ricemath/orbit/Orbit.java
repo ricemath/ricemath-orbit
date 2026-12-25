@@ -3845,6 +3845,64 @@ public final class Orbit {
     }
 
     /**
+     * Propagates the uncertainty of {@code classicalToEquinoctial}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param e the measured input e
+     * @param i the measured input i
+     * @param raan the measured input raan
+     * @param argp the measured input argp
+     * @param nu the measured input nu
+     * @return the outputs p, f, g, h, k, l
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] classicalToEquinoctial(Measured p, Measured e, Measured i, Measured raan, Measured argp, Measured nu) {
+        return Uncertain.run("rm_orbit_classical_to_equinoctial_propagate", new String[] {"p", "e", "i", "raan", "argp", "nu"}, new String[] {"p", "f", "g", "h", "k", "l"}, new double[] {p.value(), e.value(), i.value(), raan.value(), argp.value(), nu.value()}, new double[] {p.stdDev(), e.stdDev(), i.stdDev(), raan.stdDev(), argp.stdDev(), nu.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code classicalToEquinoctial} from arrays, with a correlation matrix.
+     *
+     * @param values the 6 nominal values in plain argument order
+     * @param stdDevs the 6 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs p, f, g, h, k, l
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] classicalToEquinoctialPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_classical_to_equinoctial_propagate", new String[] {"p", "e", "i", "raan", "argp", "nu"}, new String[] {"p", "f", "g", "h", "k", "l"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code equinoctialToClassical}; inputs are independent.
+     *
+     * @param p the measured input p
+     * @param f the measured input f
+     * @param g the measured input g
+     * @param h the measured input h
+     * @param k the measured input k
+     * @param l the measured input l
+     * @return the outputs p, e, i, raan, argp, nu
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] equinoctialToClassical(Measured p, Measured f, Measured g, Measured h, Measured k, Measured l) {
+        return Uncertain.run("rm_orbit_equinoctial_to_classical_propagate", new String[] {"p", "f", "g", "h", "k", "l"}, new String[] {"p", "e", "i", "raan", "argp", "nu"}, new double[] {p.value(), f.value(), g.value(), h.value(), k.value(), l.value()}, new double[] {p.stdDev(), f.stdDev(), g.stdDev(), h.stdDev(), k.stdDev(), l.stdDev()}, null, -1);
+    }
+
+    /**
+     * Propagates the uncertainty of {@code equinoctialToClassical} from arrays, with a correlation matrix.
+     *
+     * @param values the 6 nominal values in plain argument order
+     * @param stdDevs the 6 standard deviations
+     * @param correlation the correlation matrix, or null for the identity
+     * @return the outputs p, e, i, raan, argp, nu
+     * @throws OrbitException when the C library rejects an input or every output is unavailable
+     */
+    public static UncertainResult[] equinoctialToClassicalPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.run("rm_orbit_equinoctial_to_classical_propagate", new String[] {"p", "f", "g", "h", "k", "l"}, new String[] {"p", "e", "i", "raan", "argp", "nu"}, values, stdDevs, correlation, -1);
+    }
+
+    /**
      * Propagates the uncertainty of {@code classicalToDelaunay}; inputs are independent.
      *
      * @param p the measured input p

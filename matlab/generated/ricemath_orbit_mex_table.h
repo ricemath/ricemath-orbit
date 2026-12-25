@@ -787,6 +787,22 @@ return status;
 }
 static const ChannelSpec in_classical_to_equinoctial[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}};
 static const ChannelSpec out_classical_to_equinoctial[] = {{0, "p", 1}, {0, "f", 1}, {0, "g", 1}, {0, "h", 1}, {0, "k", 1}, {0, "l", 1}};
+static const char *const mlab_classical_to_equinoctial[] = {"elements.p", "elements.e", "elements.i", "elements.raan", "elements.argp", "elements.nu"};
+static int32_t mcall_classical_to_equinoctial(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_classical_to_equinoctial_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_classical_to_equinoctial_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 6; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_classical_to_equinoctial_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_equinoctial_to_classical(const double *in, double *out, rm_orbit_error_detail *detail) {
 rm_orbit_equinoctial a0;
 a0.p = in[0];
@@ -829,6 +845,22 @@ return status;
 }
 static const ChannelSpec in_equinoctial_to_classical[] = {{0, "p", 1}, {0, "f", 1}, {0, "g", 1}, {0, "h", 1}, {0, "k", 1}, {0, "l", 1}};
 static const ChannelSpec out_equinoctial_to_classical[] = {{0, "p", 1}, {0, "e", 1}, {0, "i", 1}, {0, "raan", 1}, {0, "argp", 1}, {0, "nu", 1}};
+static const char *const mlab_equinoctial_to_classical[] = {"elements.p", "elements.f", "elements.g", "elements.h", "elements.k", "elements.l"};
+static int32_t mcall_equinoctial_to_classical(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+return rm_orbit_equinoctial_to_classical_propagate(v, u, NULL, ov, ou, note, grad, detail);
+}
+static int32_t mcall_equinoctial_to_classical_f32(const double *v, const double *u, double revs, double *ov, double *ou, int32_t *note, double *grad, rm_orbit_error_detail *detail) {
+(void)revs;
+float fv[16] = {0}, fu[16] = {0}, fo[8] = {0}, fs[8] = {0}, fg[128] = {0};
+for (size_t k = 0; k < 6; ++k) { fv[k] = (float)v[k]; fu[k] = (float)u[k]; }
+int32_t status = rm_orbit_equinoctial_to_classical_propagate_f32(fv, fu, NULL, fo, fs, note, fg, detail);
+if (status == 0) {
+for (size_t k = 0; k < 8; ++k) { ov[k] = (double)fo[k]; ou[k] = (double)fs[k]; }
+for (size_t k = 0; k < 128; ++k) { grad[k] = (double)fg[k]; }
+}
+return status;
+}
 static int32_t call_propagate(const double *in, double *out, rm_orbit_error_detail *detail) {
 rm_orbit_state a0;
 a0.r[0] = in[0];
@@ -2747,8 +2779,8 @@ static const Binding bindings[] = {
 {"state_to_classical", 2, in_state_to_classical, COUNT(in_state_to_classical), out_state_to_classical, COUNT(out_state_to_classical), call_state_to_classical, call_state_to_classical_f32, NULL, NULL, 0, NULL},
 {"equinoctial_to_state", 2, in_equinoctial_to_state, COUNT(in_equinoctial_to_state), out_equinoctial_to_state, COUNT(out_equinoctial_to_state), call_equinoctial_to_state, call_equinoctial_to_state_f32, mcall_equinoctial_to_state, mcall_equinoctial_to_state_f32, 0, mlab_equinoctial_to_state},
 {"state_to_equinoctial", 2, in_state_to_equinoctial, COUNT(in_state_to_equinoctial), out_state_to_equinoctial, COUNT(out_state_to_equinoctial), call_state_to_equinoctial, call_state_to_equinoctial_f32, NULL, NULL, 0, NULL},
-{"classical_to_equinoctial", 1, in_classical_to_equinoctial, COUNT(in_classical_to_equinoctial), out_classical_to_equinoctial, COUNT(out_classical_to_equinoctial), call_classical_to_equinoctial, call_classical_to_equinoctial_f32, NULL, NULL, 0, NULL},
-{"equinoctial_to_classical", 1, in_equinoctial_to_classical, COUNT(in_equinoctial_to_classical), out_equinoctial_to_classical, COUNT(out_equinoctial_to_classical), call_equinoctial_to_classical, call_equinoctial_to_classical_f32, NULL, NULL, 0, NULL},
+{"classical_to_equinoctial", 1, in_classical_to_equinoctial, COUNT(in_classical_to_equinoctial), out_classical_to_equinoctial, COUNT(out_classical_to_equinoctial), call_classical_to_equinoctial, call_classical_to_equinoctial_f32, mcall_classical_to_equinoctial, mcall_classical_to_equinoctial_f32, 0, mlab_classical_to_equinoctial},
+{"equinoctial_to_classical", 1, in_equinoctial_to_classical, COUNT(in_equinoctial_to_classical), out_equinoctial_to_classical, COUNT(out_equinoctial_to_classical), call_equinoctial_to_classical, call_equinoctial_to_classical_f32, mcall_equinoctial_to_classical, mcall_equinoctial_to_classical_f32, 0, mlab_equinoctial_to_classical},
 {"propagate", 3, in_propagate, COUNT(in_propagate), out_propagate, COUNT(out_propagate), call_propagate, call_propagate_f32, NULL, NULL, 0, NULL},
 {"j2_rates", 6, in_j2_rates, COUNT(in_j2_rates), out_j2_rates, COUNT(out_j2_rates), call_j2_rates, call_j2_rates_f32, mcall_j2_rates, mcall_j2_rates_f32, 0, mlab_j2_rates},
 {"hohmann", 3, in_hohmann, COUNT(in_hohmann), out_hohmann, COUNT(out_hohmann), call_hohmann, call_hohmann_f32, mcall_hohmann, mcall_hohmann_f32, 0, mlab_hohmann},

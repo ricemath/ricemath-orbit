@@ -65,6 +65,43 @@ static int struct_case(void) {
     return 0;
 }
 
+/* Element conversions: both directions against the plain call and the propagation call, f64 and f32. */
+static int element_case(void) {
+    const rm_orbit_classical el = {1.2, 0.3, 0.9, 0.5, 1.1, 0.7};
+    const rm_orbit_classical_u mel = {{1.2, 0.01}, {0.3, 0.01}, {0.9, 0.0}, {0.5, 0.0}, {1.1, 0.0}, {0.7, 0.0}};
+    const double x[6] = {1.2, 0.3, 0.9, 0.5, 1.1, 0.7}, sd[6] = {0.01, 0.01, 0, 0, 0, 0};
+    double v[6], s[6];
+    int32_t n[6];
+    rm_orbit_error_detail d;
+    rm_orbit_equinoctial q;
+    rm_orbit_equinoctial_out_u mq;
+    rm_orbit_classical back;
+    rm_orbit_classical_out_u mb;
+    rm_orbit_equinoctial_u meq;
+    if (rm_orbit_classical_to_equinoctial_propagate(x, sd, NULL, v, s, n, NULL, &d) != 0) return 1;
+    if (rm_orbit_classical_to_equinoctial(&el, &q, &d) != 0) return 2;
+    if (rm_orbit_classical_to_equinoctial_u(&mel, &mq, &d) != 0) return 3;
+    if (!same(mq.f.value, q.f) || !same(mq.l.value, q.l) || !same(mq.h.value, q.h)) return 4;
+    if (!same(mq.f.std_dev, s[1]) || !same(mq.k.std_dev, s[4]) || !same(mq.p.std_dev, s[0])) return 5;
+    meq.p.value = q.p; meq.f.value = q.f; meq.g.value = q.g; meq.h.value = q.h; meq.k.value = q.k; meq.l.value = q.l;
+    meq.p.std_dev = 0.0; meq.f.std_dev = 0.01; meq.g.std_dev = 0.0; meq.h.std_dev = 0.0; meq.k.std_dev = 0.0; meq.l.std_dev = 0.0;
+    if (rm_orbit_equinoctial_to_classical(&q, &back, &d) != 0) return 6;
+    if (rm_orbit_equinoctial_to_classical_u(&meq, &mb, &d) != 0) return 7;
+    if (!same(mb.e.value, back.e) || !same(mb.argp.value, back.argp) || !same(mb.nu.value, back.nu)) return 8;
+    if (!(mb.e.std_dev > 0.0)) return 9;
+    {
+        rm_orbit_classical_f32 elf = {1.2f, 0.3f, 0.9f, 0.5f, 1.1f, 0.7f};
+        rm_orbit_classical_u_f32 melf = {{1.2f, 0.01f}, {0.3f, 0.01f}, {0.9f, 0.0f}, {0.5f, 0.0f}, {1.1f, 0.0f}, {0.7f, 0.0f}};
+        rm_orbit_equinoctial_f32 qf;
+        rm_orbit_equinoctial_out_u_f32 mqf;
+        if (rm_orbit_classical_to_equinoctial_f32(&elf, &qf, &d) != 0) return 10;
+        if (rm_orbit_classical_to_equinoctial_f32_u(&melf, &mqf, &d) != 0) return 11;
+        if (memcmp(&mqf.f.value, &qf.f, sizeof qf.f) != 0) return 12;
+        if (!(mqf.f.std_dev > 0.0f)) return 13;
+    }
+    return 0;
+}
+
 /* Errors: bad deviations, invalid input, NULL pointers; result memory stays as it was. */
 static int error_case(void) {
     rm_measured_out o, keep;
@@ -151,6 +188,8 @@ int main(void) {
     if (k) return 10 + k;
     k = struct_case();
     if (k) return 30 + k;
+    k = element_case();
+    if (k) return 70 + k;
     k = error_case();
     if (k) return 50 + k;
     k = note_case();

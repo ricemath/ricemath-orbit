@@ -217,6 +217,12 @@ pub(crate) fn classical_n<T: Float, const N: usize>(
     r.map(|p| [p.p, p.e, p.i, p.raan, p.argp, p.nu])
 }
 
+pub(crate) fn equinoctial_n<T: Float, const N: usize>(
+    r: Result<ricemath_orbit::equinoctial::EquinoctialPropagated<T, N>, UncertainError>,
+) -> Rows<T, N, 6> {
+    r.map(|p| [p.p, p.f, p.g, p.h, p.k, p.l])
+}
+
 pub(crate) fn rates6<T: Float>(
     r: Result<j2::J2RatesPropagated<T>, UncertainError>,
 ) -> Rows<T, 6, 3> {
@@ -278,7 +284,7 @@ use ricemath_orbit::{
 #[rustfmt::skip]
 /// The `_propagate` exports of the in-scope functions.
 pub mod exports {
-    use super::{Ptrs, RmOrbitErrorDetail, bielliptic4, classical_n, cl, an, delaunay7, eq, hohmann_n, j2, ke, ma, one, pr, rates6, run, st, state7};
+    use super::{Ptrs, RmOrbitErrorDetail, bielliptic4, classical_n, cl, an, delaunay7, eq, equinoctial_n, hohmann_n, j2, ke, ma, one, pr, rates6, run, st, state7};
     both!("Propagate `true_from_eccentric`.", rm_orbit_true_from_eccentric_propagate, rm_orbit_true_from_eccentric_propagate_f32, 2, 1, ["eccentric_anomaly", "e"], one, an::true_from_eccentric_propagate);
     both!("Propagate `eccentric_from_true`.", rm_orbit_eccentric_from_true_propagate, rm_orbit_eccentric_from_true_propagate_f32, 2, 1, ["true_anomaly", "e"], one, an::eccentric_from_true_propagate);
     both!("Propagate `mean_from_eccentric`.", rm_orbit_mean_from_eccentric_propagate, rm_orbit_mean_from_eccentric_propagate_f32, 2, 1, ["eccentric_anomaly", "e"], one, an::mean_from_eccentric_propagate);
@@ -302,6 +308,8 @@ pub mod exports {
     both!("Propagate `equinoctial_to_state`; outputs `r[3]`, `v[3]`.", rm_orbit_equinoctial_to_state_propagate, rm_orbit_equinoctial_to_state_propagate_f32, 7, 6, ["p", "f", "g", "h", "k", "l", "mu"], state7, eq::equinoctial_to_state_propagate);
     both!("Propagate `classical_to_delaunay`; outputs `big_l`, `big_g`, `big_h`, `l`, `g`, `h`.", rm_orbit_classical_to_delaunay_propagate, rm_orbit_classical_to_delaunay_propagate_f32, 7, 6, ["p", "e", "i", "raan", "argp", "nu", "mu"], delaunay7, cl::classical_to_delaunay_propagate);
     both!("Propagate `delaunay_to_classical`; outputs `p`, `e`, `i`, `raan`, `argp`, `nu`.", rm_orbit_delaunay_to_classical_propagate, rm_orbit_delaunay_to_classical_propagate_f32, 7, 6, ["big_l", "big_g", "big_h", "l", "g", "h", "mu"], classical_n, cl::delaunay_to_classical_propagate);
+    both!("Propagate `classical_to_equinoctial`; outputs `p`, `f`, `g`, `h`, `k`, `l`.", rm_orbit_classical_to_equinoctial_propagate, rm_orbit_classical_to_equinoctial_propagate_f32, 6, 6, ["p", "e", "i", "raan", "argp", "nu"], equinoctial_n, eq::classical_to_equinoctial_propagate);
+    both!("Propagate `equinoctial_to_classical`; outputs `p`, `e`, `i`, `raan`, `argp`, `nu`.", rm_orbit_equinoctial_to_classical_propagate, rm_orbit_equinoctial_to_classical_propagate_f32, 6, 6, ["p", "f", "g", "h", "k", "l"], classical_n, eq::equinoctial_to_classical_propagate);
     both!("Propagate `mean_longitude_from_true`.", rm_orbit_mean_longitude_from_true_propagate, rm_orbit_mean_longitude_from_true_propagate_f32, 3, 1, ["f", "g", "true_longitude"], one, eq::mean_longitude_from_true_propagate);
     both!("Propagate `eccentric_longitude_from_mean`.", rm_orbit_eccentric_longitude_from_mean_propagate, rm_orbit_eccentric_longitude_from_mean_propagate_f32, 3, 1, ["f", "g", "mean_longitude"], one, eq::eccentric_longitude_from_mean_propagate);
     both!("Propagate `true_longitude_from_mean`.", rm_orbit_true_longitude_from_mean_propagate, rm_orbit_true_longitude_from_mean_propagate_f32, 3, 1, ["f", "g", "mean_longitude"], one, eq::true_longitude_from_mean_propagate);

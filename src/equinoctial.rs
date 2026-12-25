@@ -40,9 +40,12 @@ use crate::types::{Classical, Equinoctial, State};
 use crate::vector::{add, cross, dot, norm, scale, sub};
 
 pub use crate::equinoctial_u::{
-    eccentric_longitude_from_mean_propagate, eccentric_longitude_from_mean_u,
-    equinoctial_to_state_propagate, equinoctial_to_state_u, mean_longitude_from_true_propagate,
-    mean_longitude_from_true_u, true_longitude_from_mean_propagate, true_longitude_from_mean_u,
+    EquinoctialPropagated, EquinoctialU, classical_to_equinoctial_propagate,
+    classical_to_equinoctial_u, eccentric_longitude_from_mean_propagate,
+    eccentric_longitude_from_mean_u, equinoctial_to_classical_propagate,
+    equinoctial_to_classical_u, equinoctial_to_state_propagate, equinoctial_to_state_u,
+    mean_longitude_from_true_propagate, mean_longitude_from_true_u,
+    true_longitude_from_mean_propagate, true_longitude_from_mean_u,
 };
 
 fn positive<T: Float>(name: &'static str, x: T) -> Result<(), Error> {

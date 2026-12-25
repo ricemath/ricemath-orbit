@@ -7,7 +7,9 @@
 //! Note positions count the real inputs in plain order, struct fields included; an exact integer
 //! (`revs`) takes no part in the count of the note but takes its place in the status position.
 use super::propagate_c::{Ptrs, run};
-use super::propagate_c::{bielliptic4, classical_n, delaunay7, hohmann_n, one, rates6, state7};
+use super::propagate_c::{
+    bielliptic4, classical_n, delaunay7, equinoctial_n, hohmann_n, one, rates6, state7,
+};
 use super::{Fault, RmOrbitErrorDetail, finish, nonnull};
 use ricemath_orbit::Float;
 use ricemath_orbit::{
@@ -195,7 +197,7 @@ macro_rules! mboth {
 #[rustfmt::skip]
 /// The measured exports of the in-scope functions.
 pub mod exports {
-    use super::{Fault, Float, Mo, Mz, RmOrbitErrorDetail, an, cl, classical_n, delaunay7, eq, finish, hohmann_n, j2, ke, ma, measured, nonnull, one, pr, push, push_all, rates6, st, state7, bielliptic4};
+    use super::{Fault, Float, Mo, Mz, RmOrbitErrorDetail, an, cl, classical_n, delaunay7, eq, equinoctial_n, finish, hohmann_n, j2, ke, ma, measured, nonnull, one, pr, push, push_all, rates6, st, state7, bielliptic4};
     mboth!("Measured `true_from_eccentric`.", rm_orbit_true_from_eccentric_u, rm_orbit_true_from_eccentric_f32_u, 2, 1, ["eccentric_anomaly", "e"], ["eccentric_anomaly", "e"], |v, s, c| one(an::true_from_eccentric_propagate(v, s, c)), (eccentric_anomaly: m, e: m), scalar);
     mboth!("Measured `eccentric_from_true`.", rm_orbit_eccentric_from_true_u, rm_orbit_eccentric_from_true_f32_u, 2, 1, ["true_anomaly", "e"], ["true_anomaly", "e"], |v, s, c| one(an::eccentric_from_true_propagate(v, s, c)), (true_anomaly: m, e: m), scalar);
     mboth!("Measured `mean_from_eccentric`.", rm_orbit_mean_from_eccentric_u, rm_orbit_mean_from_eccentric_f32_u, 2, 1, ["eccentric_anomaly", "e"], ["eccentric_anomaly", "e"], |v, s, c| one(an::mean_from_eccentric_propagate(v, s, c)), (eccentric_anomaly: m, e: m), scalar);
@@ -219,6 +221,8 @@ pub mod exports {
     mboth!("Measured `equinoctial_to_state`.", rm_orbit_equinoctial_to_state_u, rm_orbit_equinoctial_to_state_f32_u, 7, 6, ["p", "f", "g", "h", "k", "l", "mu"], ["p", "f", "g", "h", "k", "l", "mu"], |v, s, c| state7(eq::equinoctial_to_state_propagate(v, s, c)), (elements: equinoctial, mu: m), state);
     mboth!("Measured `classical_to_delaunay`.", rm_orbit_classical_to_delaunay_u, rm_orbit_classical_to_delaunay_f32_u, 7, 6, ["p", "e", "i", "raan", "argp", "nu", "mu"], ["p", "e", "i", "raan", "argp", "nu", "mu"], |v, s, c| delaunay7(cl::classical_to_delaunay_propagate(v, s, c)), (elements: classical, mu: m), delaunay);
     mboth!("Measured `delaunay_to_classical`.", rm_orbit_delaunay_to_classical_u, rm_orbit_delaunay_to_classical_f32_u, 7, 6, ["big_l", "big_g", "big_h", "l", "g", "h", "mu"], ["big_l", "big_g", "big_h", "l", "g", "h", "mu"], |v, s, c| classical_n(cl::delaunay_to_classical_propagate(v, s, c)), (d: delaunay, mu: m), classical);
+    mboth!("Measured `classical_to_equinoctial`.", rm_orbit_classical_to_equinoctial_u, rm_orbit_classical_to_equinoctial_f32_u, 6, 6, ["p", "e", "i", "raan", "argp", "nu"], ["p", "e", "i", "raan", "argp", "nu"], |v, s, c| equinoctial_n(eq::classical_to_equinoctial_propagate(v, s, c)), (elements: classical), equinoctial);
+    mboth!("Measured `equinoctial_to_classical`.", rm_orbit_equinoctial_to_classical_u, rm_orbit_equinoctial_to_classical_f32_u, 6, 6, ["p", "f", "g", "h", "k", "l"], ["p", "f", "g", "h", "k", "l"], |v, s, c| classical_n(eq::equinoctial_to_classical_propagate(v, s, c)), (elements: equinoctial), classical);
     mboth!("Measured `mean_longitude_from_true`.", rm_orbit_mean_longitude_from_true_u, rm_orbit_mean_longitude_from_true_f32_u, 3, 1, ["f", "g", "true_longitude"], ["f", "g", "true_longitude"], |v, s, c| one(eq::mean_longitude_from_true_propagate(v, s, c)), (f: m, g: m, true_longitude: m), scalar);
     mboth!("Measured `eccentric_longitude_from_mean`.", rm_orbit_eccentric_longitude_from_mean_u, rm_orbit_eccentric_longitude_from_mean_f32_u, 3, 1, ["f", "g", "mean_longitude"], ["f", "g", "mean_longitude"], |v, s, c| one(eq::eccentric_longitude_from_mean_propagate(v, s, c)), (f: m, g: m, mean_longitude: m), scalar);
     mboth!("Measured `true_longitude_from_mean`.", rm_orbit_true_longitude_from_mean_u, rm_orbit_true_longitude_from_mean_f32_u, 3, 1, ["f", "g", "mean_longitude"], ["f", "g", "mean_longitude"], |v, s, c| one(eq::true_longitude_from_mean_propagate(v, s, c)), (f: m, g: m, mean_longitude: m), scalar);

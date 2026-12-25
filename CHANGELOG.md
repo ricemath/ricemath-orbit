@@ -1,6 +1,7 @@
 # Release notes
 
 - Add a COBOL user page (`cobol/README.md`), COBOL replay of every case in `tests/data/` (the 29 functions that had no test now have one: `apsidal_period`, `classical_to_delaunay`, `lambert_izzo`, `parse_tle`, `sgp4_init` and the rest), a TLE test and a gate step that builds and runs the COBOL tests. All 29 calls were already in the C library; the COBOL calls use the C names.
+- Add `_u` and `_propagate` forms (Rust, C f64 and f32, WebAssembly, MATLAB, R, Python) for `classical_to_equinoctial` and `equinoctial_to_classical`, with oracle reference rows, and a gate check that each in-scope function of `docs/uncertainty-scope.md` has these forms in the C header.
 - Add measured COBOL calls (copybook entries ending in `-U` over the C `_propagate` functions, with notes and the text call) and an example program; plain COBOL calls are not changed.
 - Add Go `U` and `Propagate` forms for the last functions that the C header has them for (`TrueAtRadius`, `ClassicalToState`, `ClassicalToDelaunay`, `DelaunayToClassical`, `EquinoctialToState`, the three equinoctial longitude functions, `UniversalAnomaly`, `PropagateJ2Secular`) and a test that fails when a function with an uncertainty form in the C header has none in `go/`; plain Go calls do not change.
 - Add measured Fortran calls (module `ricemath_orbit_measured`: `orbit_measured` inputs, `orbit_measured_out` results with notes, same names as the plain calls) over the C `_propagate` functions; plain Fortran calls do not change.
