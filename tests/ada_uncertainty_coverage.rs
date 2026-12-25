@@ -92,7 +92,10 @@ fn removed_form_fails_the_test() {
     }
     let m = missing(&header, &tmp);
     fs::remove_dir_all(&tmp).unwrap();
-    assert!(m.contains(&"hohmann".to_string()), "removed form not named: {m:?}");
+    assert!(
+        m.contains(&"hohmann".to_string()),
+        "removed form not named: {m:?}"
+    );
 }
 
 #[test]
