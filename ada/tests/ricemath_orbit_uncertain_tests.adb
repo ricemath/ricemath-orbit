@@ -10,6 +10,7 @@ with Ricemath_Orbit.J2;
 with Ricemath_Orbit.Kepler;
 with Ricemath_Orbit.Maneuver;
 with Ricemath_Orbit.Measured_Anomaly;
+with Ricemath_Orbit.Measured_Extra;
 with Ricemath_Orbit.Measured_Orbit;
 with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Uncertain;
@@ -31,6 +32,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
    package Cl64 is new Ricemath_Orbit.Classical (Long_Float, Ty64, K64, A64);
    package MO is new Ricemath_Orbit.Measured_Orbit
      (Long_Float, K64, Eq64, J64, Man64, Cl64, U64);
+   package MX is new Ricemath_Orbit.Measured_Extra (Long_Float, Man64, U64);
    package Ops is new Ricemath_Orbit.Float_Ops (Long_Float);
    use type U64.Note_Kind;
 
@@ -247,7 +249,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
    end Test_Seams;
 
    --  Measured_Orbit overloads: name, inputs (up to 6), deviations.
-   type Vec is array (1 .. 6) of Long_Float;
+   type Vec is array (1 .. 10) of Long_Float;
 
    function Call_Orbit
      (Name : String; V, Sd : Vec; Corr : U64.Correlation := U64.Identity)
@@ -295,6 +297,20 @@ package body Ricemath_Orbit_Uncertain_Tests is
             return (if Name = "j2_rates:raan_dot" then H.Raan_Dot
                     elsif Name = "j2_rates:argp_dot" then H.Argp_Dot
                     else H.Mean_Anomaly_Dot);
+         end;
+      elsif Name in "bielliptic:dv1" | "bielliptic:dv2" | "bielliptic:dv3"
+        | "bielliptic:tof"
+      then
+         declare
+            H : constant MX.Bielliptic_Propagated :=
+              MX.Bielliptic (M (1), M (2), M (3), M (4), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "bielliptic:dv1" then H.Dv1
+                    elsif Name = "bielliptic:dv2" then H.Dv2
+                    elsif Name = "bielliptic:dv3" then H.Dv3 else H.Tof);
          end;
       elsif Name = "radius_at_true" then
          return MO.Radius_At_True (M (1), M (2), M (3), Corr);
@@ -351,6 +367,8 @@ package body Ricemath_Orbit_Uncertain_Tests is
         | "sun_synchronous_semi_major_axis"
         | "true_longitude_from_mean" | "stumpff_c2" | "stumpff_c3"
         | "phasing:dv" | "phasing:tof"
+        | "bielliptic:dv1" | "bielliptic:dv2" | "bielliptic:dv3"
+        | "bielliptic:tof"
         | "hohmann:tof" | "j2_rates:raan_dot" | "j2_rates:argp_dot"
         | "j2_rates:mean_anomaly_dot");
 
