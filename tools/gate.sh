@@ -482,7 +482,9 @@ find target/wheels -maxdepth 1 -name 'pyrmathorbit-*.whl' -delete 2>/dev/null ||
 command -v maturin >/dev/null || fail "required tool maturin is not installed (wheel step)"
 mkdir -p python/pyrmathorbit/_lib
 cp -f target/release/libricemath_orbit_capi.so capi/include/ricemath_orbit.h python/pyrmathorbit/_lib/
+cp -f LICENSE-MIT LICENSE-APACHE python/
 (cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
+rm -f python/LICENSE-MIT python/LICENSE-APACHE
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathorbit-0.1.2-cp311-abi3-*.whl' | sort)
 [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmathorbit-0.1.2-cp311-abi3-<platform>.whl, found ${#WHEELS[@]}"
 [[ $(find target/wheels -maxdepth 1 -name 'pyrmathorbit-*.whl' | wc -l) -eq 1 ]] || fail "more than one pyrmathorbit wheel"
@@ -528,6 +530,42 @@ PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_PYO3=1 \
   RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" \
   python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py \
   python/tests/test_pyo3_parity.py
+
+step "Python: keep.rs lists every exported C function (gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check
+
+step "Python: source package holds the sources and no built library; install it and replay"
+rm -rf target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PYCODE'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathorbit-*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"source package: expected one archive, found {archives}")
+with tarfile.open(archives[0]) as tar:
+    names = [m.name.split("/", 1)[1] for m in tar.getmembers() if "/" in m.name]
+banned = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
+bad = [n for n in names if n.endswith(banned)]
+if bad:
+    raise SystemExit(f"source package holds built files: {bad}")
+if any(n.startswith("pyrmathorbit/_lib/") for n in names):
+    raise SystemExit("source package holds pyrmathorbit/_lib/")
+required = ("Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs",
+            "capi/Cargo.toml", "capi/src/lib.rs", "capi/include/ricemath_orbit.h",
+            "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+            "python/pyo3/src/keep.rs")
+missing = [r for r in required if r not in names]
+if missing:
+    raise SystemExit(f"source package misses {missing}")
+print(f"source package {archives[0].name}: {len(names)} files, no built library")
+PYCODE
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+
+step "Python: free-threaded feature checks with the normal Python (cargo check)"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do

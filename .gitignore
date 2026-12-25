@@ -29,3 +29,4 @@ __pycache__/
 
 # Octave scratch session dump
 octave-workspace
+/python/LICENSE-*
