@@ -168,16 +168,16 @@ def rows() -> list[list[str]]:
     for ms in (M_EARTH_MOON, "3e-6", "0.5", "0.1"):
         m = mp.mpf(ms)
         for index, p in enumerate(lagrange(m)):
-            out.append(["lagrange_x", str(index + 1), *pad([ms]), mp.nstr(p[0], 62), "64"])
+            out.append(["lagrange_points", f"x{index + 1}", *pad([ms]), mp.nstr(p[0], 62), "64"])
             c = jacobi(p, [0, 0, 0], m)
-            out.append(["lagrange_jacobi", str(index + 1), *pad([ms]), mp.nstr(c, 62), "64"])
+            out.append(["jacobi_constant", f"L{index + 1}", *pad([ms]), mp.nstr(c, 62), "64"])
     for r, v, ms in BODY_STATES:
         m = mp.mpf(ms)
         rr, vv = [mp.mpf(x) for x in r], [mp.mpf(x) for x in v]
         args = [*r, *v, ms]
-        out.append(["jacobi", "-", *pad(args), mp.nstr(jacobi(rr, vv, m), 62), "64"])
+        out.append(["jacobi_constant", "-", *pad(args), mp.nstr(jacobi(rr, vv, m), 62), "64"])
         for i, a in enumerate(acceleration(rr, vv, m)):
-            out.append(["acceleration", str(i), *pad(args), mp.nstr(a, 62), "64"])
+            out.append(["cr3bp_acceleration", str(i), *pad(args), mp.nstr(a, 62), "64"])
     for state, dt, mu in STATES:
         s = [mp.mpf(x) for x in state]
         mat = stm(s, mp.mpf(dt), mp.mpf(mu))
@@ -185,15 +185,52 @@ def rows() -> list[list[str]]:
         scale = max(abs(mat[i, j]) for i in range(6) for j in range(6))
         for i in range(6):
             for j in range(6):
-                out.append(["stm", f"{i}{j}", *pad(args), mp.nstr(mat[i, j], 62), str(scale)])
+                out.append(["state_transition_matrix", f"{i}{j}", *pad(args), mp.nstr(mat[i, j], 62), str(scale)])
         pm = mp.matrix(COV)
         cov = mat * pm * mat.T
         cscale = max(abs(cov[i, j]) for i in range(6) for j in range(6))
         for i in range(6):
             for j in range(6):
                 out.append(
-                    ["covariance", f"{i}{j}", *pad(args), mp.nstr(cov[i, j], 62), str(cscale)]
+                    ["propagate_covariance", f"{i}{j}", *pad(args), mp.nstr(cov[i, j], 62), str(cscale)]
                 )
+        noisy = cov + pm
+        for i in range(6):
+            for j in range(6):
+                out.append(
+                    [
+                        "propagate_covariance_with_noise",
+                        f"{i}{j}",
+                        *pad(args),
+                        mp.nstr(noisy[i, j], 62),
+                        str(cscale),
+                    ]
+                )
+    out += small_rows()
+    return out
+
+
+def small_rows() -> list[list[str]]:
+    """Rows for the mass ratio, the angular rate and the unit changes."""
+    out: list[list[str]] = []
+    for m1, m2 in ((81.0, 1.0), (1.0, 1.0), (332946.0, 1.0)):
+        ratio = mp.mpf(m2) / (mp.mpf(m1) + mp.mpf(m2))
+        out.append(["cr3bp_mass_ratio", "-", *pad([m1, m2]), mp.nstr(ratio, 62), "64"])
+    for mu_total, a in ((4.035e14, 3.844e8), (1.3271244e20, 1.495978707e11)):
+        n = mp.sqrt(mp.mpf(mu_total) / mp.mpf(a) ** 3)
+        out.append(["cr3bp_angular_rate", "-", *pad([mu_total, a]), mp.nstr(n, 62), "64"])
+    a, n = 3.844e8, 2.6653e-6
+    state = [0.2, -0.3, 0.1, 0.4, 0.5, -0.6]
+    for i, x in enumerate(state):
+        factor = mp.mpf(a) if i < 3 else mp.mpf(a) * mp.mpf(n)
+        out.append(
+            ["cr3bp_to_si", str(i), *pad([*state, a, n]), mp.nstr(mp.mpf(x) * factor, 62), "64"]
+        )
+        out.append(
+            ["cr3bp_from_si", str(i), *pad([*state, a, n]), mp.nstr(mp.mpf(x) / factor, 62), "64"]
+        )
+    out.append(["cr3bp_time_to_si", "-", *pad([2.0, n]), mp.nstr(2 / mp.mpf(n), 62), "64"])
+    out.append(["cr3bp_time_from_si", "-", *pad([2.0, n]), mp.nstr(2 * mp.mpf(n), 62), "64"])
     return out
 
 
