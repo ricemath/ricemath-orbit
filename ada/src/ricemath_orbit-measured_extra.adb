@@ -46,6 +46,51 @@ package body Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
                               A.G (I) / (2.0 * R)]);
    end Sqrt;
 
+   function Sin (A : Dual) return Dual is
+      C : constant Real := Ops.Cos (A.V);
+   begin
+      return (V => Ops.Sin (A.V),
+              G => [for I in U.Gradient'Range => C * A.G (I)]);
+   end Sin;
+
+   function Cos (A : Dual) return Dual is
+      S : constant Real := -Ops.Sin (A.V);
+   begin
+      return (V => Ops.Cos (A.V),
+              G => [for I in U.Gradient'Range => S * A.G (I)]);
+   end Cos;
+
+   function Atan2 (Y, X : Dual) return Dual is
+      Q : constant Real := X.V * X.V + Y.V * Y.V;
+   begin
+      return (V => Ops.Atan2 (Y.V, X.V),
+              G => [for I in U.Gradient'Range =>
+                      (X.V * Y.G (I) - Y.V * X.G (I)) / Q]);
+   end Atan2;
+
+   function Abs_D (A : Dual) return Dual is (if A.V < 0.0 then -A else A);
+
+   --  Mean anomaly of a true anomaly on an ellipse.
+   function Mean_Of_True (Nu, E : Dual) return Dual is
+      Q  : constant Dual := Sqrt ((Cst (1.0) - E) * (Cst (1.0) + E));
+      Ea : constant Dual := Atan2 (Q * Sin (Nu), E + Cos (Nu));
+   begin
+      return Ea - E * Sin (Ea);
+   end Mean_Of_True;
+
+   --  True anomaly of a mean anomaly on an ellipse: the eccentric anomaly
+   --  is the plain root, its slopes come from the implicit derivative.
+   function True_Of_Mean (M, E : Dual; Ea : Real) return Dual is
+      D  : constant Real := 1.0 - E.V * Ops.Cos (Ea);
+      Sn : constant Real := Ops.Sin (Ea);
+      Ed : constant Dual :=
+        (V => Ea,
+         G => [for I in U.Gradient'Range => (M.G (I) + Sn * E.G (I)) / D]);
+      Q  : constant Dual := Sqrt ((Cst (1.0) - E) * (Cst (1.0) + E));
+   begin
+      return Atan2 (Q * Sin (Ed), Cos (Ed) - E);
+   end True_Of_Mean;
+
    function Start (Corr : U.Correlation) return U.Input_Set is
      (Count => 0, Names => [others => <>], Values => [others => 0.0],
       Std_Dev => [others => 0.0], Ranges => [others => <>], Corr => Corr);
@@ -134,5 +179,271 @@ package body Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
          end;
       end;
    end Bielliptic;
+
+   function Ellipse_Only return Ricemath_Orbit.Error is
+     (Invalid_Input_Error ("e", "the gradient is written for e < 1"));
+
+   function Mean_Motion (P, E, Mu : Dual) return Dual is
+      Q : constant Dual := (Cst (1.0) - E) * (Cst (1.0) + E);
+   begin
+      return Sqrt (Mu * Q * Q * Q / (P * P * P));
+   end Mean_Motion;
+
+   function True_From_Mean
+     (Mean_Anomaly, E : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "mean_anomaly", Mean_Anomaly);
+      Add (S, "e", E);
+      S.Ranges (2) :=
+        (Lo => 0.0, Hi => 1.0, Has_Lo => True, Has_Hi => True);
+      declare
+         C  : constant U.Propagated := U.Check (S);
+         P  : constant K.Result :=
+           K.True_From_Mean (Mean_Anomaly.Value, E.Value);
+         Ea : constant K.Result :=
+           K.Eccentric_From_Mean (Mean_Anomaly.Value, E.Value);
+      begin
+         if not C.Ok then
+            return C;
+         elsif not P.Ok then
+            return (Ok => False, Err => P.Err);
+         elsif E.Value >= 1.0 or else not Ea.Ok then
+            return (Ok => False, Err => Ellipse_Only);
+         end if;
+         return Out_Of
+           (S, P.Value,
+            True_Of_Mean (Var (Mean_Anomaly.Value, 1), Var (E.Value, 2),
+                          Ea.Value));
+      end;
+   end True_From_Mean;
+
+   function Time_Of_Flight
+     (P, E, Nu1, Nu2, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P, True);
+      Add (S, "e", E);
+      Add (S, "nu1", Nu1);
+      Add (S, "nu2", Nu2);
+      Add (S, "mu", Mu, True);
+      S.Ranges (2) :=
+        (Lo => 0.0, Hi => 1.0, Has_Lo => True, Has_Hi => True);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant K.Result :=
+           K.Time_Of_Flight (P.Value, E.Value, Nu1.Value, Nu2.Value, Mu.Value);
+      begin
+         if not C.Ok then
+            return C;
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         elsif E.Value >= 1.0 then
+            return (Ok => False, Err => Ellipse_Only);
+         end if;
+         declare
+            Dp : constant Dual := Var (P.Value, 1);
+            De : constant Dual := Var (E.Value, 2);
+            Dm : constant Dual := Var (Mu.Value, 5);
+            M1 : constant Dual := Mean_Of_True (Var (Nu1.Value, 3), De);
+            M2 : constant Dual := Mean_Of_True (Var (Nu2.Value, 4), De);
+            N  : constant Dual := Mean_Motion (Dp, De, Dm);
+            --  The whole-period count k of the plain call is a constant:
+            --  t = (m2 - m1) / n + k 2 pi / n with k = round (...).
+            Raw : constant Dual := (M2 - M1) / N;
+            Per : constant Real := 2.0 * Pi / N.V;
+            K_N : constant Real := Ops.Round ((R.Value - Raw.V) / Per);
+            T   : constant Dual :=
+              Raw + Cst (K_N * 2.0 * Pi) / N;
+            O   : constant U.Propagated := Out_Of (S, R.Value, T);
+         begin
+            if O.Ok and then U.Is_Available (O.Item)
+              and then (R.Value - 2.0 * U.Std_Dev (O.Item) < 0.0
+                        or else R.Value + 2.0 * U.Std_Dev (O.Item) >= Per)
+            then
+               return (Ok => True,
+                       Item => U.Unavailable_Output ("jump"),
+                       Grad => [others => 0.0], Count => S.Count);
+            end if;
+            return O;
+         end;
+      end;
+   end Time_Of_Flight;
+
+   function True_At_Time
+     (P, E, Nu0, Dt, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P, True);
+      Add (S, "e", E);
+      Add (S, "nu0", Nu0);
+      Add (S, "dt", Dt);
+      Add (S, "mu", Mu, True);
+      S.Ranges (2) :=
+        (Lo => 0.0, Hi => 1.0, Has_Lo => True, Has_Hi => True);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant K.Result :=
+           K.True_At_Time (P.Value, E.Value, Nu0.Value, Dt.Value, Mu.Value);
+      begin
+         if not C.Ok then
+            return C;
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         elsif E.Value >= 1.0 then
+            return (Ok => False, Err => Ellipse_Only);
+         end if;
+         declare
+            Dp : constant Dual := Var (P.Value, 1);
+            De : constant Dual := Var (E.Value, 2);
+            Dm : constant Dual := Var (Mu.Value, 5);
+            M0 : constant Dual := Mean_Of_True (Var (Nu0.Value, 3), De);
+            N  : constant Dual := Mean_Motion (Dp, De, Dm);
+            Mt : constant Dual := M0 + N * Var (Dt.Value, 4);
+            --  The plain call wraps the mean anomaly to (-pi, pi]; the
+            --  wrap is a constant shift, so the slopes are unchanged.
+            Mw : constant Real :=
+              Mt.V - 2.0 * Pi * Ops.Round (Mt.V / (2.0 * Pi));
+            Ea : constant K.Result := K.Eccentric_From_Mean (Mw, E.Value);
+         begin
+            if not Ea.Ok then
+               return (Ok => False, Err => Ea.Err);
+            end if;
+            declare
+               Mm : constant Dual := (V => Mw, G => Mt.G);
+               T  : constant Dual := True_Of_Mean (Mm, De, Ea.Value);
+               O  : constant U.Propagated := Out_Of (S, R.Value, T);
+            begin
+               if O.Ok and then U.Is_Available (O.Item)
+                 and then Ops.Abs_Of (R.Value) + 2.0 * U.Std_Dev (O.Item) >= Pi
+               then
+                  return (Ok => True,
+                          Item => U.Unavailable_Output ("jump"),
+                          Grad => [others => 0.0], Count => S.Count);
+               end if;
+               return O;
+            end;
+         end;
+      end;
+   end True_At_Time;
+
+   function Classical_To_Delaunay
+     (P, E, I, Raan, Argp, Nu, Mu : Measured;
+      Corr : U.Correlation := U.Identity) return Delaunay_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P);
+      Add (S, "e", E);
+      Add (S, "i", I);
+      Add (S, "raan", Raan);
+      Add (S, "argp", Argp);
+      Add (S, "nu", Nu);
+      Add (S, "mu", Mu);
+      S.Ranges (2) :=
+        (Lo => 0.0, Hi => 1.0, Has_Lo => True, Has_Hi => True);
+      S.Ranges (3) :=
+        (Lo => 0.0, Hi => Pi, Has_Lo => True, Has_Hi => True);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant Cl.Delaunay_Result :=
+           Cl.Classical_To_Delaunay
+             ((P => P.Value, E => E.Value, I => I.Value, Raan => Raan.Value,
+               Argp => Argp.Value, Nu => Nu.Value), Mu.Value);
+      begin
+         if not C.Ok then
+            return (Ok => False, Err => C.Err);
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         end if;
+         declare
+            Dp : constant Dual := Var (P.Value, 1);
+            De : constant Dual := Var (E.Value, 2);
+            Di : constant Dual := Var (I.Value, 3);
+            Dm : constant Dual := Var (Mu.Value, 7);
+            One : constant Dual := Cst (1.0);
+            Gg : constant Dual := Sqrt (Dm) * Sqrt (Dp);
+            Ll : constant Dual := Gg / Sqrt ((One - De) * (One + De));
+            Hh : constant Dual := Gg * Cos (Di);
+            Ml : constant Dual := Mean_Of_True (Var (Nu.Value, 6), De);
+            V  : Cl.Delaunay renames R.Value;
+         begin
+            return (Ok => True,
+                    Big_L => Out_Of (S, V.Big_L, Ll),
+                    Big_G => Out_Of (S, V.Big_G, Gg),
+                    Big_H => Out_Of (S, V.Big_H, Hh),
+                    L => Out_Of (S, V.L, Ml),
+                    G => Out_Of (S, V.G, Var (Argp.Value, 5)),
+                    H => Out_Of (S, V.H, Var (Raan.Value, 4)));
+         end;
+      end;
+   end Classical_To_Delaunay;
+
+   function Delaunay_To_Classical
+     (Big_L, Big_G, Big_H, L, G, H, Mu : Measured;
+      Corr : U.Correlation := U.Identity) return Classical_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "big_l", Big_L, True);
+      Add (S, "big_g", Big_G, True);
+      Add (S, "big_h", Big_H);
+      Add (S, "l", L);
+      Add (S, "g", G);
+      Add (S, "h", H);
+      Add (S, "mu", Mu);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant Cl.Classical_Result :=
+           Cl.Delaunay_To_Classical
+             ((Big_L => Big_L.Value, Big_G => Big_G.Value,
+               Big_H => Big_H.Value, L => L.Value, G => G.Value,
+               H => H.Value), Mu.Value);
+      begin
+         if not C.Ok then
+            return (Ok => False, Err => C.Err);
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         end if;
+         declare
+            One : constant Dual := Cst (1.0);
+            Dl  : constant Dual := Var (Big_L.Value, 1);
+            Dg  : constant Dual := Var (Big_G.Value, 2);
+            Dh  : constant Dual := Var (Big_H.Value, 3);
+            Dm  : constant Dual := Var (Mu.Value, 7);
+            Ratio : constant Dual := Dg / Dl;
+            Ecc : constant Dual := Sqrt ((Dl - Dg) / Dl) * Sqrt (One + Ratio);
+            Rp  : constant Dual := Dg / Sqrt (Dm);
+            Cosine : constant Dual := Dh / Dg;
+            Sine : constant Dual :=
+              Sqrt ((Dg - Abs_D (Dh)) / Dg) * Sqrt (One + Abs_D (Cosine));
+            Ea : constant K.Result :=
+              K.Eccentric_From_Mean (L.Value, R.Value.E);
+         begin
+            if not Ea.Ok then
+               return (Ok => False, Err => Ea.Err);
+            end if;
+            declare
+               Nu : constant Dual :=
+                 True_Of_Mean (Var (L.Value, 4), Ecc, Ea.Value);
+               V  : Ty.Classical renames R.Value;
+            begin
+               return (Ok => True,
+                       P => Out_Of (S, V.P, Rp * Rp),
+                       E => Out_Of (S, V.E, Ecc),
+                       I => Out_Of (S, V.I, Atan2 (Sine, Cosine)),
+                       Raan => Out_Of (S, V.Raan, Var (H.Value, 6)),
+                       Argp => Out_Of (S, V.Argp, Var (G.Value, 5)),
+                       Nu => Out_Of (S, V.Nu, Nu));
+            end;
+         end;
+      end;
+   end Delaunay_To_Classical;
 
 end Ricemath_Orbit.Measured_Extra;

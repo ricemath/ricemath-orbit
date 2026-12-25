@@ -3,12 +3,18 @@
 --  The value is the plain result. The gradient comes from forward-mode dual
 --  numbers over the formulas (written here, not taken from C).
 --  SPARK_Mode is Off: float arithmetic is not proved.
+with Ricemath_Orbit.Classical;
+with Ricemath_Orbit.Kepler;
 with Ricemath_Orbit.Maneuver;
+with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Uncertain;
 
 generic
    type Real is digits <>;
    with package Man is new Ricemath_Orbit.Maneuver (Real, others => <>);
+   with package Ty is new Ricemath_Orbit.Types (Real);
+   with package K is new Ricemath_Orbit.Kepler (Real);
+   with package Cl is new Ricemath_Orbit.Classical (Real, Ty, K, others => <>);
    with package U is new Ricemath_Orbit.Uncertain (Real);
 package Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
 
@@ -24,5 +30,38 @@ package Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
    function Bielliptic
      (R1, Rb, R2, Mu : Measured; Corr : U.Correlation := U.Identity)
       return Bielliptic_Propagated;
+
+   --  The anomaly functions have a gradient for e < 1 (an ellipse); for
+   --  e >= 1 they return an Invalid_Input error named "e".
+   function True_From_Mean
+     (Mean_Anomaly, E : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Time_Of_Flight
+     (P, E, Nu1, Nu2, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function True_At_Time
+     (P, E, Nu0, Dt, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+
+   type Delaunay_Propagated (Ok : Boolean := True) is record
+      case Ok is
+         when True  => Big_L, Big_G, Big_H, L, G, H : U.Propagated;
+         when False => Err : Ricemath_Orbit.Error;
+      end case;
+   end record;
+
+   type Classical_Propagated (Ok : Boolean := True) is record
+      case Ok is
+         when True  => P, E, I, Raan, Argp, Nu : U.Propagated;
+         when False => Err : Ricemath_Orbit.Error;
+      end case;
+   end record;
+
+   function Classical_To_Delaunay
+     (P, E, I, Raan, Argp, Nu, Mu : Measured;
+      Corr : U.Correlation := U.Identity) return Delaunay_Propagated;
+   function Delaunay_To_Classical
+     (Big_L, Big_G, Big_H, L, G, H, Mu : Measured;
+      Corr : U.Correlation := U.Identity) return Classical_Propagated;
 
 end Ricemath_Orbit.Measured_Extra;

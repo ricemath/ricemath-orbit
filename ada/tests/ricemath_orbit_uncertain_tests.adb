@@ -32,7 +32,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
    package Cl64 is new Ricemath_Orbit.Classical (Long_Float, Ty64, K64, A64);
    package MO is new Ricemath_Orbit.Measured_Orbit
      (Long_Float, K64, Eq64, J64, Man64, Cl64, U64);
-   package MX is new Ricemath_Orbit.Measured_Extra (Long_Float, Man64, U64);
+   package MX is new Ricemath_Orbit.Measured_Extra (Long_Float, Man64, Ty64, K64, Cl64, U64);
    package Ops is new Ricemath_Orbit.Float_Ops (Long_Float);
    use type U64.Note_Kind;
 
@@ -312,6 +312,38 @@ package body Ricemath_Orbit_Uncertain_Tests is
                     elsif Name = "bielliptic:dv2" then H.Dv2
                     elsif Name = "bielliptic:dv3" then H.Dv3 else H.Tof);
          end;
+      elsif Name in "delaunay:big_l" | "delaunay:big_g" | "delaunay:big_h"
+        | "delaunay:l" | "delaunay:g" | "delaunay:h"
+      then
+         declare
+            H : constant MX.Delaunay_Propagated :=
+              MX.Classical_To_Delaunay
+                (M (1), M (2), M (3), M (4), M (5), M (6), M (7), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "delaunay:big_l" then H.Big_L
+                    elsif Name = "delaunay:big_g" then H.Big_G
+                    elsif Name = "delaunay:big_h" then H.Big_H
+                    elsif Name = "delaunay:l" then H.L
+                    elsif Name = "delaunay:g" then H.G else H.H);
+         end;
+      elsif Name in "delaunay_inverse:p" | "delaunay_inverse:e"
+        | "delaunay_inverse:i" | "delaunay_inverse:nu"
+      then
+         declare
+            H : constant MX.Classical_Propagated :=
+              MX.Delaunay_To_Classical
+                (M (1), M (2), M (3), M (4), M (5), M (6), M (7), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "delaunay_inverse:p" then H.P
+                    elsif Name = "delaunay_inverse:e" then H.E
+                    elsif Name = "delaunay_inverse:i" then H.I else H.Nu);
+         end;
       elsif Name = "radius_at_true" then
          return MO.Radius_At_True (M (1), M (2), M (3), Corr);
       elsif Name = "speed_at_true" then
@@ -369,6 +401,10 @@ package body Ricemath_Orbit_Uncertain_Tests is
         | "phasing:dv" | "phasing:tof"
         | "bielliptic:dv1" | "bielliptic:dv2" | "bielliptic:dv3"
         | "bielliptic:tof"
+        | "delaunay:big_l" | "delaunay:big_g" | "delaunay:big_h"
+        | "delaunay:l" | "delaunay:g" | "delaunay:h"
+        | "delaunay_inverse:p" | "delaunay_inverse:e"
+        | "delaunay_inverse:i" | "delaunay_inverse:nu"
         | "hohmann:tof" | "j2_rates:raan_dot" | "j2_rates:argp_dot"
         | "j2_rates:mean_anomaly_dot");
 
@@ -427,7 +463,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (F);
-      Assert (Rows = 150 + 32, "orbit rows were checked");
+      Assert (Rows = 150 + 32 + 56, "orbit rows were checked");
    end Test_Orbit_Reference;
 
    procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
