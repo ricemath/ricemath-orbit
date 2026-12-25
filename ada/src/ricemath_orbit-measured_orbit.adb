@@ -507,7 +507,8 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
       Add (S, "e", E, Non_Neg);
       Add (S, "nu", Nu);
       declare
-         R  : constant Cl.Result := Cl.Radius_At_True (P.Value, E.Value, Nu.Value);
+         R  : constant Cl.Result :=
+           Cl.Radius_At_True (P.Value, E.Value, Nu.Value);
          Cn : constant Real := Ops.Cos (Nu.Value);
          D  : constant Real := 1.0 + E.Value * Cn;
       begin
@@ -563,7 +564,8 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
       Add (S, "e", E, Non_Neg);
       Add (S, "r", R, Non_Neg);
       declare
-         T : constant Cl.Result := Cl.True_At_Radius (P.Value, E.Value, R.Value);
+         T : constant Cl.Result :=
+           Cl.True_At_Radius (P.Value, E.Value, R.Value);
       begin
          if not T.Ok then
             return Finish (S, False, T.Err, 0.0, [others => 0.0]);
