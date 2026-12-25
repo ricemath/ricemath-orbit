@@ -96,3 +96,38 @@ static int rel_check(HMODULE library, const char *path) {
     (void)printf("XLL relative: %u wrong\n", wrong);
     return wrong == 0 ? 0 : 1;
 }
+/* Given docs/excel-xll.md, each relative-motion function has one table row and the example block matches the output of the UDFs. */
+static int rel_docs(HMODULE library) {
+    char lines[3][docs_line_size] = {{0}};
+    FARPROC address = GetProcAddress(library, "xll_hill_drift_rate");
+    RelD2 rate = NULL; memcpy((void *)&rate, (const void *)&address, sizeof rate);
+    address = GetProcAddress(library, "xll_edelbaum_delta_v");
+    RelD3 edelbaum = NULL; memcpy((void *)&edelbaum, (const void *)&address, sizeof edelbaum);
+    if (rate == NULL || edelbaum == NULL) { return 1; }
+    const XLOPER12 *first = rate(0.00113, 10.0);
+    const XLOPER12 *second = edelbaum(7.5, 7.3, 0.1);
+    if (first == NULL || second == NULL || first->xltype != xltypeNum || second->xltype != xltypeNum) { return 1; }
+    (void)snprintf(lines[0], docs_line_size, "ORBIT.HILL_DRIFT_RATE(0.00113,10) = %.12g", first->val.num);
+    (void)snprintf(lines[1], docs_line_size, "ORBIT.EDELBAUM_DELTA_V(7.5,7.3,0.1) = %.12g", second->val.num);
+    (void)snprintf(lines[2], docs_line_size, "ORBIT.HILL_DRIFT_RATE(-1,10) = #NUM!");
+    for (size_t i = 0; i < 3; ++i) { (void)puts(lines[i]); }
+    FILE *document = fopen("docs/excel-xll.md", "r");
+    if (document == NULL) { return 1; }
+    char line[docs_line_size]; unsigned number = 0; unsigned rows[rel_count] = {0}; unsigned examples = 0; int failed = 0;
+    while (docs_read_line(document, line, &number) == 1) {
+        for (size_t i = 0; i < sizeof ids_r / sizeof ids_r[0]; ++i) {
+            char prefix[128]; (void)snprintf(prefix, sizeof prefix, "| `%s` |", ids_r[i]);
+            if (strncmp(line, prefix, strlen(prefix)) == 0) { ++rows[i]; }
+        }
+        if (strcmp(line, "<!-- expected output of the XLL relative example -->") == 0) {
+            ++examples; char actual[docs_line_size] = {0};
+            failed |= docs_read_line(document, actual, &number) != 1 || strcmp(actual, "```text") != 0;
+            for (size_t i = 0; i < 3; ++i) { actual[0] = '\0'; failed |= docs_read_line(document, actual, &number) != 1 || strcmp(actual, lines[i]) != 0; }
+            actual[0] = '\0'; failed |= docs_read_line(document, actual, &number) != 1 || strcmp(actual, "```") != 0;
+            if (failed) { (void)printf("docs/excel-xll.md:%u: relative example differs\n", number); }
+        }
+    }
+    (void)fclose(document);
+    for (size_t i = 0; i < rel_count; ++i) { if (rows[i] != 1) { (void)printf("XLL document: expected one table row for %s\n", ids_r[i]); failed = 1; } }
+    return failed || examples != 1;
+}

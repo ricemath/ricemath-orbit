@@ -176,6 +176,7 @@ int main(int argc, char **argv) {
     check(registrations == sizeof seen / sizeof seen[0] + sizeof seen_u / sizeof seen_u[0] + sizeof seen_r / sizeof seen_r[0]);
     for (size_t i = 0; i < sizeof seen_r / sizeof seen_r[0]; ++i) { check(seen_r[i] == 1); }
     check(rel_check(library, "tests/data/relative.tsv") == 0);
+    check(rel_docs(library) == 0);
     for (size_t i = 0; i < sizeof seen_u / sizeof seen_u[0]; ++i) { check(seen_u[i] == 1); }
     check(u_check(library, "tests/data/uncertain_reference.tsv") == 0);
     check_coverage();

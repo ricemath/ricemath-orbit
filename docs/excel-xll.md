@@ -105,6 +105,37 @@ C API's argument order. See [C API](c-api.md) and [specs](../spec/) for domains.
 | `ORBIT.TLE_CHECKSUM` | `line`: Text of one TLE line; digits add their value, each minus adds 1, other characters add 0. | Check digit from 0 to 9, dimensionless. | `rm_orbit_tle_checksum` |
 | `ORBIT.PARSE_TLE` | `line1`: Text, the 69-character TLE line 1; `line2`: Text, the 69-character TLE line 2. | One row of 17 cells: satnum, class (text), designator (text), epoch_year, epoch_day, ndot, nddot, bstar, ephemeris_type, element_number, inclination, raan, eccentricity, arg_perigee, mean_anomaly in degrees, mean_motion in rev/day, rev_number. Bad text gives `#NUM!`. | `rm_orbit_parse_tle` |
 
+## Rendezvous, low thrust and ground tracks
+
+These 11 functions are also registered. Use one length unit `L` and one time unit `t`. The frame of the rendezvous functions has `x` away from the planet, `y` along the track and `z` normal to the orbit. A state is one range of six cells: `x, y, z, vx, vy, vz`. The XLL has no `float` forms, so each row is for `double` only.
+
+| Excel name | Arguments, in order (units and ranges) | Result | C function |
+|---|---|---|---|
+| `ORBIT.CW_STATE_TRANSITION` | `n`: Mean motion of the target in rad/t, finite and greater than zero; `t`: Finite time in t, may be negative. | A 6 by 6 matrix, row by row; it moves a relative state forward by `t`. | `rm_orbit_cw_state_transition` |
+| `ORBIT.CW_PROPAGATE` | `state`: Six finite numbers, `x, y, z` in L, `vx, vy, vz` in L/t; `n`: Mean motion in rad/t, greater than zero; `t`: Finite time in t. | One row: position in L, velocity in L/t at time `t`. | `rm_orbit_cw_propagate` |
+| `ORBIT.CW_TWO_IMPULSE` | `state`: Six finite numbers, `x, y, z` in L, `vx, vy, vz` in L/t; `n`: Mean motion in rad/t, greater than zero; `tof`: Time of flight in t, greater than zero. | One row: first burn dv1 (3 cells), second burn dv2 (3 cells), in L/t. `#NUM!` when `n tof` is a singular value. | `rm_orbit_cw_two_impulse` |
+| `ORBIT.HILL_DRIFT_PER_ORBIT` | `da`: Finite difference of the semi-major axis in L. | Along-track drift in L for each orbit. | `rm_orbit_hill_drift_per_orbit` |
+| `ORBIT.HILL_DRIFT_RATE` | `n`: Mean motion in rad/t, greater than zero; `da`: Finite difference of the semi-major axis in L. | Along-track drift in L/t. | `rm_orbit_hill_drift_rate` |
+| `ORBIT.EDELBAUM_DELTA_V` | `v0`: Start circular speed in L/t, greater than zero; `vf`: End circular speed in L/t, greater than zero; `di`: Inclination change in rad, from 0 to 2. | Total speed change in L/t of the low-thrust transfer. | `rm_orbit_edelbaum_delta_v` |
+| `ORBIT.EDELBAUM_START_YAW` | `v0`: Start circular speed in L/t, greater than zero; `vf`: End circular speed in L/t, greater than zero; `di`: Inclination change in rad, from 0 to 2. | Thrust yaw angle at the start, in rad. | `rm_orbit_edelbaum_start_yaw` |
+| `ORBIT.CONSTANT_ACCELERATION_TIME` | `dv`: Finite speed change in L/t, at least zero; `a`: Acceleration in L/t^2, greater than zero. | Burn time in t. | `rm_orbit_constant_acceleration_time` |
+| `ORBIT.OBERTH_EXCESS_SPEED` | `v_inf`: Speed far away in L/t, at least zero; `dv`: Finite burn along the velocity in L/t, negative for braking; `rp`: Periapsis radius in L, greater than zero; `mu`: Gravitational parameter in L^3/t^2, greater than zero. | Excess speed in L/t after the burn. `#NUM!` when the orbit stays bound. | `rm_orbit_oberth_excess_speed` |
+| `ORBIT.GROUND_TRACK_SHIFT` | `period`: Orbit period in t, greater than zero; `omega`: Finite rotation rate of the planet in rad/t. | Shift of the track at the equator in rad for each orbit. | `rm_orbit_ground_track_shift` |
+| `ORBIT.REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS` | `revs`: Whole number of orbits, 1 or more; `days`: Whole number of planet days, 1 or more; `omega`: Rotation rate in rad/t, greater than zero; `mu`: Gravitational parameter in L^3/t^2. | Semi-major axis in L of a track that repeats. `#NUM!` for a number that is not whole. | `rm_orbit_repeat_ground_track_semi_major_axis` |
+
+Each input that is not allowed gives `#NUM!`. A state range that does not hold six numbers gives `#VALUE!`. Example:
+
+```excel
+=ORBIT.HILL_DRIFT_RATE(0.00113,10)
+=ORBIT.EDELBAUM_DELTA_V(7.5,7.3,0.1)
+=ORBIT.HILL_DRIFT_RATE(-1,10)
+```
+
+<!-- expected output of the XLL relative example -->
+```text
+@@OUT@@
+```
+
 ## Functions the add-in does not offer
 
 `sgp4_init` is not offered. It returns an initialized model (an opaque
