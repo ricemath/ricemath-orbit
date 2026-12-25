@@ -341,7 +341,7 @@ static mxArray *run(const Binding *binding, const mxArray *const *args, mxArray 
         if (binding->measured_wide != NULL && has_measured_struct(binding, args)) { return run_measured(binding, args, error); }
         invalid(why);
     }
-    mxArray *outputs[8] = {NULL};
+    mxArray *outputs[40] = {NULL};
     mxArray *result = binding->outputs[0].field[0] == '\0' ? NULL : mxCreateStructMatrix(1, 1, 0, NULL);
     for (size_t ch = 0; ch < binding->nout; ++ch) {
         outputs[ch] = make_output(&binding->outputs[ch], p.shape, p.rank, p.narrow);

@@ -18,7 +18,8 @@ function test_relative()
         end
         f = strsplit(line, "\t");
         assert(numel(f) == 14, ['malformed row: ' line]);
-        a = cellfun(@str2double, f(3:10)(~strcmp(f(3:10), '-')));
+        cells = f(3:10);
+        a = cellfun(@str2double, cells(~strcmp(cells, '-')));
         rows = rows + 1;
         if strcmp(f{11}, '-')
             got = relative_value(f{1}, f{2}, a);
@@ -59,14 +60,16 @@ function value = relative_value(name, variant, a)
             value = m.(sprintf('m%d%d', digit(1) + 1, digit(2) + 1));
         case 'cw_propagate'
             s = ricemath.orbit.cw_propagate(pair(a), a(1), a(2));
-            value = [s.r_x, s.r_y, s.r_z, s.v_x, s.v_y, s.v_z](digit(1) + 1);
+            both = [s.r(:); s.v(:)];
+            value = both(digit(1) + 1);
         case 'cw_two_impulse'
             s = ricemath.orbit.cw_two_impulse(pair(a), a(1), a(2));
             field = 'v2';
             if strncmp(variant, 'dv1', 3)
                 field = 'v1';
             end
-            value = s.(field)(digit(4) + 1);
+            vec = s.(field);
+            value = vec(digit(4) + 1);
         case 'repeat_ground_track_semi_major_axis'
             value = ricemath.orbit.repeat_ground_track_semi_major_axis(a(1), a(2), a(3), a(4));
         otherwise
@@ -76,5 +79,5 @@ function value = relative_value(name, variant, a)
 end
 
 function s = pair(a)
-    s = struct('r', a(3:5)(:), 'v', a(6:8)(:));
+    s = struct('r', reshape(a(3:5), 3, 1), 'v', reshape(a(6:8), 3, 1));
 end
