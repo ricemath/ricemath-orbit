@@ -55,6 +55,31 @@ def build(kind: type, values: Sequence[float]) -> object:
     return c.byref(pointee(*parts)) if is_struct else parts[0]
 
 
+COUNTS = {"revs", "days"}
+
+
+def state_transition(suffix: str) -> Callable:
+    """The 6 by 6 matrix of cw_state_transition as 36 numbers, row by row."""
+    name = "cw_state_transition" + suffix
+    native = PROTOTYPES["rm_orbit_" + name][0]
+    kind = c.c_float if suffix else c.c_double
+
+    def invoke(n: float, t: float) -> tuple[float, ...]:
+        output, detail = (kind * 36)(), ErrorDetail()
+        check(native(n, t, output, c.byref(detail)), detail)
+        return tuple(output)
+
+    invoke.__name__ = name
+    invoke.__doc__ = f"Compute {name}; L, t, radians. Raises OrbitError on C failure."
+    invoke.__annotations__ = {"n": float, "t": float, "return": tuple[float, ...]}
+    return invoke
+
+
+MATRICES = {
+    "cw_state_transition" + suffix: state_transition(suffix) for suffix in ("", "_f32")
+}
+
+
 def factory(name: str, params: list[str], output_type: type) -> Callable:
     """Bind inputs in C order, with a fresh output and detail per call."""
     result = RESULTS.get(output_type.__name__.removeprefix("rm_orbit_").removesuffix("_f32"))
@@ -69,7 +94,7 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
             Parameter(
                 p,
                 Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=Sequence[float] if p in pointers else int if p == "revs" else float,
+                annotation=Sequence[float] if p in pointers else int if p in COUNTS else float,
             )
             for p in params
         ],
@@ -78,10 +103,11 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
 
     def invoke(*args: float, **kwargs: float) -> object:
         bound = signature.bind(*args, **kwargs)
-        revs = bound.arguments.get("revs", 0)
-        if not isinstance(revs, int) or not 0 <= revs <= 0xFFFFFFFF:
-            message = "revs must be an integer in uint32_t range"
-            raise ValueError(message)
+        for count in COUNTS & bound.arguments.keys():
+            value = bound.arguments[count]
+            if not isinstance(value, int) or not 0 <= value <= 0xFFFFFFFF:
+                message = f"{count} must be an integer in uint32_t range"
+                raise ValueError(message)
         values = [
             build(k, v) if p in pointers else v
             for (p, v), k in zip(bound.arguments.items(), native.argtypes, strict=False)
@@ -111,8 +137,9 @@ PUBLIC = {
 EXPORTS = {
     name: factory(name, params, output)
     for name, (params, output) in DECLARATIONS.items()
-    if name.removesuffix("_f32") in PUBLIC and name not in CUSTOM
+    if name.removesuffix("_f32") in PUBLIC and name not in CUSTOM and name not in MATRICES
 }
+EXPORTS.update(MATRICES)
 EXPORTS.update(CUSTOM)
 EXPORTS.update(MeasuredTuple=MeasuredTuple, NearLimitWarning=NearLimitWarning)
 EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values(), Tle, Sgp4))
