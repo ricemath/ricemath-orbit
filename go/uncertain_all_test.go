@@ -137,7 +137,7 @@ func errJoin(a, b error) error {
 }
 
 func TestMoreReferenceReplay(t *testing.T) {
-	raw, err := os.ReadFile(referencePath)
+	raw, err := os.ReadFile(repoPath(t, "tests/data/uncertain_reference.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}

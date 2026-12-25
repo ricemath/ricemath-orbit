@@ -122,6 +122,18 @@ mod tests {
             "delaunay_inverse:e" => (rm_orbit_delaunay_to_classical_propagate, 6, 1),
             "delaunay_inverse:i" => (rm_orbit_delaunay_to_classical_propagate, 6, 2),
             "delaunay_inverse:nu" => (rm_orbit_delaunay_to_classical_propagate, 6, 5),
+            "classical_to_equinoctial:p" => (rm_orbit_classical_to_equinoctial_propagate, 6, 0),
+            "classical_to_equinoctial:f" => (rm_orbit_classical_to_equinoctial_propagate, 6, 1),
+            "classical_to_equinoctial:g" => (rm_orbit_classical_to_equinoctial_propagate, 6, 2),
+            "classical_to_equinoctial:h" => (rm_orbit_classical_to_equinoctial_propagate, 6, 3),
+            "classical_to_equinoctial:k" => (rm_orbit_classical_to_equinoctial_propagate, 6, 4),
+            "classical_to_equinoctial:l" => (rm_orbit_classical_to_equinoctial_propagate, 6, 5),
+            "equinoctial_to_classical:p" => (rm_orbit_equinoctial_to_classical_propagate, 6, 0),
+            "equinoctial_to_classical:e" => (rm_orbit_equinoctial_to_classical_propagate, 6, 1),
+            "equinoctial_to_classical:i" => (rm_orbit_equinoctial_to_classical_propagate, 6, 2),
+            "equinoctial_to_classical:raan" => (rm_orbit_equinoctial_to_classical_propagate, 6, 3),
+            "equinoctial_to_classical:argp" => (rm_orbit_equinoctial_to_classical_propagate, 6, 4),
+            "equinoctial_to_classical:nu" => (rm_orbit_equinoctial_to_classical_propagate, 6, 5),
             _ => return None,
         })
     }

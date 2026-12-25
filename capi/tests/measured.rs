@@ -40,7 +40,7 @@ mod tests {
             );
             count += 1;
         }
-        assert_eq!(count, 80);
+        assert_eq!(count, 84);
     }
 
     /// Scenario: Preserve the plain C library: the plain header has no measured declaration.
