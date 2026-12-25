@@ -196,8 +196,9 @@ def split_row(head: list[str] | None, col: list[str]) -> tuple[str, dict, list[s
         ei = head.index("error")
         given = {"*": col[2:ei]} if head[2] == "a1" else {c: named[c] for c in head[2:ei]}
         return col[1], given, col[ei:ei + 4]
-    variant = "-" if is_number(col[1]) else col[1]
-    start = 1 if variant == "-" else 2
+    bare = is_number(col[1])  # no variant column: the numbers start at column 1
+    variant = "-" if bare else col[1]
+    start = 1 if bare else 2
     ei = next(i for i in range(start, len(col)) if not is_number(col[i]))
     return variant, {"*": col[start:ei]}, col[ei:ei + 4]
 
