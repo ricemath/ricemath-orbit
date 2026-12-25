@@ -208,10 +208,21 @@ The index below links to the section of each function.
 - [`norm`](#norm)
 - [`lambertIzzo`](#lambertizzo)
 - [`lambertIzzoMulti`](#lambertizzomulti)
+- [`cwStateTransition`](#cwstatetransition)
+- [`cwPropagate`](#cwpropagate)
+- [`cwTwoImpulse`](#cwtwoimpulse)
+- [`hillDriftPerOrbit`](#hilldriftperorbit)
+- [`hillDriftRate`](#hilldriftrate)
+- [`edelbaumDeltaV`](#edelbaumdeltav)
+- [`edelbaumStartYaw`](#edelbaumstartyaw)
+- [`constantAccelerationTime`](#constantaccelerationtime)
+- [`oberthExcessSpeed`](#oberthexcessspeed)
+- [`groundTrackShift`](#groundtrackshift)
+- [`repeatGroundTrackSemiMajorAxis`](#repeatgroundtracksemimajoraxis)
 
 The Rust float methods have no counterpart in this package. JavaScript has the `Math` object for them.
 
-Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
+Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
 
 **SGP4:** `sgp4Init(line1, line2, gravity = 0)` returns a model handle. `sgp4Propagate(model, minutes)` returns `r` (km) and `v` (km/s) in TEME. `sgp4Free(model)` frees it. See `docs/wasm.md`.
 
@@ -2105,6 +2116,356 @@ console.log(JSON.stringify(f64.lambertIzzoMulti(r1, r2, 20000, 398600.4418, 0, 1
 **Method:** Izzo 2015 formulation, with the root found by bisection on the selected side of the minimum travel time.
 
 **Single precision:** `f32.lambertIzzoMulti` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns a JavaScript number. The same example with `f32` gives `{"v1":[-1.8422590494155884,9.188187599182129,0],"v2":[-8.039664268493652,2.9907824993133545,0]}`.
+
+### `cwStateTransition`
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+**Call:** `f64.cwStateTransition(n, t)`, or `f32.cwStateTransition(n, t)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `n` | number | rad/s | mean motion of the target in rad/s | finite and greater than zero |
+| `t` | number | s | elapsed time in s | finite, may be negative |
+
+**Result:** array of 6 arrays of 6 numbers. The matrix with the state order `x, y, z, vx, vy, vz`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cwStateTransition(0.00113, 1700)[0][0]));
+```
+
+```text
+5.029267376179494
+```
+
+**Method:** Evaluates the closed-form Clohessy-Wiltshire solution.
+
+**Single precision:** `f32.cwStateTransition` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `cwPropagate`
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+**Call:** `f64.cwPropagate(r0, v0, n, t)`, or `f32.cwPropagate(r0, v0, n, t)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `r0` | array of 3 numbers | L | start position in `L` | three finite numbers |
+| `v0` | array of 3 numbers | L/t | start velocity in `L/t` | three finite numbers |
+| `n` | number | rad/s | mean motion of the target in rad/s | finite and greater than zero |
+| `t` | number | s | elapsed time in s | finite, may be negative |
+
+**Result:** object `State` with fields `r`, `v`. The position in `L` and the velocity in `L/t` at time `t`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cwPropagate([100, -250, 40], [0.2, -0.1, 0.05], 0.00113, 1700).r[0]));
+```
+
+```text
+431.4601409587169
+```
+
+**Method:** Multiplies the transition matrix with the start state.
+
+**Single precision:** `f32.cwPropagate` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `cwTwoImpulse`
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+**Call:** `f64.cwTwoImpulse(r0, v0, n, tof)`, or `f32.cwTwoImpulse(r0, v0, n, tof)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `r0` | array of 3 numbers | L | start position in `L` | three finite numbers |
+| `v0` | array of 3 numbers | L/t | start velocity in `L/t` | three finite numbers |
+| `n` | number | rad/s | mean motion of the target in rad/s | finite and greater than zero |
+| `tof` | number | s | flight time in s | finite and greater than zero |
+
+**Result:** object `TwoImpulse` with fields `dv1`, `dv2`, each a vector in `L/t`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cwTwoImpulse([100, 0, 0], [0, 0, 0], 0.0011, 2000).dv1[0]));
+```
+
+```text
+-0.10621234126207106
+```
+
+**Method:** Solves the position block of the transition matrix for the start velocity. A singular block gives `no_value`.
+
+**Single precision:** `f32.cwTwoImpulse` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `hillDriftPerOrbit`
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+**Call:** `f64.hillDriftPerOrbit(da)`, or `f32.hillDriftPerOrbit(da)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `da` | number | L | semi-major axis of the chaser minus that of the target in `L` | finite |
+
+**Result:** number. Along-track drift per orbit in `L`; negative when `da` is positive.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.hillDriftPerOrbit(1)));
+```
+
+```text
+-9.42477796076938
+```
+
+**Method:** Returns minus three pi times `da`.
+
+**Single precision:** `f32.hillDriftPerOrbit` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `hillDriftRate`
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+**Call:** `f64.hillDriftRate(n, da)`, or `f32.hillDriftRate(n, da)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `n` | number | rad/s | mean motion of the target in rad/s | finite and greater than zero |
+| `da` | number | L | semi-major axis of the chaser minus that of the target in `L` | finite |
+
+**Result:** number. Along-track drift rate in `L/t`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.hillDriftRate(0.001, 10)));
+```
+
+```text
+-0.015
+```
+
+**Method:** Returns minus one and a half times `n` times `da`.
+
+**Single precision:** `f32.hillDriftRate` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `edelbaumDeltaV`
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+**Call:** `f64.edelbaumDeltaV(v0, vf, di)`, or `f32.edelbaumDeltaV(v0, vf, di)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `v0` | number | L/t | circular speed of the start orbit in `L/t` | finite and greater than zero |
+| `vf` | number | L/t | circular speed of the final orbit in `L/t` | finite and greater than zero |
+| `di` | number | rad | inclination change in rad | finite in `[0, 2]` |
+
+**Result:** number. Delta-v of the whole transfer in `L/t`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.edelbaumDeltaV(7.726, 3.0747, 0.4974188368183839)));
+```
+
+```text
+5.950974108260178
+```
+
+**Method:** Uses the Edelbaum formula written with `hypot`.
+
+**Single precision:** `f32.edelbaumDeltaV` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `edelbaumStartYaw`
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+**Call:** `f64.edelbaumStartYaw(v0, vf, di)`, or `f32.edelbaumStartYaw(v0, vf, di)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `v0` | number | L/t | circular speed of the start orbit in `L/t` | finite and greater than zero |
+| `vf` | number | L/t | circular speed of the final orbit in `L/t` | finite and greater than zero |
+| `di` | number | rad | inclination change in rad | finite in `[0, 2]` |
+
+**Result:** number. Start yaw angle of the thrust in rad, in `[0, pi]`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.edelbaumStartYaw(7, 7, 0.5)));
+```
+
+```text
+1.1780972450961724
+```
+
+**Method:** Uses `atan2` of the sine of the plane-change angle and the speed ratio term.
+
+**Single precision:** `f32.edelbaumStartYaw` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `constantAccelerationTime`
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+**Call:** `f64.constantAccelerationTime(dv, a)`, or `f32.constantAccelerationTime(dv, a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `dv` | number | L/t | speed change in `L/t` | finite and at least zero |
+| `a` | number | L/t^2 | acceleration in `L/t^2` | finite and greater than zero |
+
+**Result:** number. Burn time in s when `dv` is in `L/s`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.constantAccelerationTime(3, 0.001)));
+```
+
+```text
+3000
+```
+
+**Method:** Divides the speed change by the acceleration.
+
+**Single precision:** `f32.constantAccelerationTime` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `oberthExcessSpeed`
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+**Call:** `f64.oberthExcessSpeed(v_inf, dv, rp, mu)`, or `f32.oberthExcessSpeed(v_inf, dv, rp, mu)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `v_inf` | number | L/t | excess speed before the burn in `L/t` | finite and at least zero |
+| `dv` | number | L/t | burn along the velocity at periapsis in `L/t` | finite, may be negative |
+| `rp` | number | L | periapsis radius in `L` | finite and greater than zero |
+| `mu` | number | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero |
+
+**Result:** number. Excess speed after the burn in `L/t`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.oberthExcessSpeed(0, 1, 7000, 398600.4418)));
+```
+
+```text
+4.72688711632935
+```
+
+**Method:** Uses the energy equation at periapsis, written to avoid cancellation. A burn that leaves the orbit bound gives `no_value`.
+
+**Single precision:** `f32.oberthExcessSpeed` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `groundTrackShift`
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+**Call:** `f64.groundTrackShift(period, omega)`, or `f32.groundTrackShift(period, omega)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `period` | number | s | orbit period in s | finite and greater than zero |
+| `omega` | number | rad/s | rotation rate of the body in rad/s | finite |
+
+**Result:** number. Shift of the ground track per orbit in rad; west is negative.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.groundTrackShift(5400, 7.2921159e-5)));
+```
+
+```text
+-0.39377425860000004
+```
+
+**Method:** Returns minus `omega` times the period.
+
+**Single precision:** `f32.groundTrackShift` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
+
+### `repeatGroundTrackSemiMajorAxis`
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+**Call:** `f64.repeatGroundTrackSemiMajorAxis(revs, days, omega, mu)`, or `f32.repeatGroundTrackSemiMajorAxis(revs, days, omega, mu)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `revs` | number | none | orbits in one repeat cycle | whole number above 0 |
+| `days` | number | none | body rotations in one repeat cycle | whole number above 0 |
+| `omega` | number | rad/s | rotation rate of the body in rad/s | finite and greater than zero |
+| `mu` | number | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero |
+
+**Result:** number. Semi-major axis of the circular repeat orbit in `L`.
+
+**Errors:** It throws `OrbitError` when this happens: an input breaks the limits above, or a calculated value is not finite. The `code` is `invalid_input` when an input is outside its limits, or `no_value` when no finite answer exists. `error.input` names the argument that is wrong. Fix that argument.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.repeatGroundTrackSemiMajorAxis(15, 1, 7.2921159e-5, 398600.4418)));
+```
+
+```text
+6932.385588730652
+```
+
+**Method:** Finds the period from the cycle and applies Kepler's third law.
+
+**Single precision:** `f32.repeatGroundTrackSemiMajorAxis` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns the result as JavaScript numbers.
 
 [tleChecksum](#tlechecksum) | [parseTle](#parsetle)
 
