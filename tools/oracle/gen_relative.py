@@ -2,8 +2,8 @@
 
 Route O: mpmath at 60 digits from the equations of the task text (Clohessy-Wiltshire
 solution, Edelbaum, Oberth, ground track). The Clohessy-Wiltshire reference is also checked
-against a series solution of the differential equations (a fixed-step Runge-Kutta in mpmath), which shares no code
-with the closed form.
+against a series solution of the differential equations (a fixed-step Runge-Kutta in
+mpmath), which shares no code with the closed form.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ mp.mp.dps = 60
 
 
 def phi(n: Num, t: Num) -> Mat:
-    """Cached wrapper of the transition matrix (keys are the exact mpf values)."""
+    """Return the cached transition matrix (keys are the exact mpf values)."""
     key = (str(n), str(t), mp.mp.dps)
     if key not in _CACHE:
         _CACHE[key] = _phi(n, t)
@@ -35,7 +35,7 @@ _CACHE: dict = {}
 
 
 def _phi(n: Num, t: Num) -> Mat:
-    """The 6 by 6 state transition matrix from the closed-form solution."""
+    """Return the 6 by 6 state transition matrix from the closed-form solution."""
     c, s, nt = mp.cos(n * t), mp.sin(n * t), n * t
     m = mp.zeros(6, 6)
     m[0, :] = mp.matrix([[4 - 3 * c, 0, 0, s / n, 2 * (1 - c) / n, 0]])
@@ -72,6 +72,7 @@ def ode_check(n: Num, t: Num, state: list[Num]) -> list[Num]:
 
 
 def edelbaum_arg(di: Num) -> Num:
+    """Return the argument of the Edelbaum cosine, pi di / 2."""
     return mp.pi * di / 2
 
 
@@ -243,8 +244,8 @@ def _bad_cw() -> list[Row]:
     for function, args in base.items():
         variant = "0" if function == "cw_propagate" else "00"
         for index, name in ((0, "n"), (1, "t")):
-            for bad in (0.0, -1.0, NAN, INF) if name == "n" else (NAN, INF):
-                rows.append((function, variant, _with(args, index, bad), name))
+            bads = (0.0, -1.0, NAN, INF) if name == "n" else (NAN, INF)
+            rows.extend((function, variant, _with(args, index, bad), name) for bad in bads)
         rows.extend(
             (function, variant, _with(args, k, bad), ("r0", "v0")[(k - 2) // 3])
             for k in range(2, len(args))
@@ -264,7 +265,8 @@ def _bad_two() -> list[Row]:
         ("cw_two_impulse", "dv10", _with(two, k, NAN), ("r0", "v0")[(k - 2) // 3])
         for k in range(2, 8)
     ]
-    # Singular position blocks: n t = pi (z), n t = 2 pi (plane and z), a root of the plane determinant.
+    # Singular position blocks: n t = pi (z), n t = 2 pi (plane and z), a root of the
+    # plane determinant.
     root = mp.findroot(lambda x: 8 * (1 - mp.cos(x)) - 3 * x * mp.sin(x), 8.0)
     for n, tof in ((1.0, mp.pi), (1.0, 2 * mp.pi), (0.5, 4 * mp.pi), (1.0, root)):
         rows.append(("cw_two_impulse", "dv10", (n, float(tof), *STATES[0]), "!"))
@@ -296,15 +298,15 @@ def _bad_other() -> list[Row]:
 def _bad_orbit() -> list[Row]:
     rows: list[Row] = []
     for index, name in ((0, "v_inf"), (1, "dv"), (2, "rp"), (3, "mu")):
-        for bad in (NAN, INF) if index < 2 else (0.0, -1.0, NAN, INF):
-            rows.append(
-                (
-                    "oberth_excess_speed",
-                    "-",
-                    _with((1.0, 0.5, 7000.0, MU), index, bad),
-                    name,
-                )
+        rows.extend(
+            (
+                "oberth_excess_speed",
+                "-",
+                _with((1.0, 0.5, 7000.0, MU), index, bad),
+                name,
             )
+            for bad in ((NAN, INF) if index < 2 else (0.0, -1.0, NAN, INF))
+        )
     rows.extend(
         (
             ("oberth_excess_speed", "-", (-1.0, 0.5, 7000.0, MU), "v_inf"),
