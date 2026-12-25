@@ -1,5 +1,8 @@
-"""Given the three-body and covariance functions, when they run on the reference rows, then each value
-is within 64 eps of the oracle; when an input is invalid, then OrbitError names the argument."""
+"""Check the three-body and covariance functions against the reference rows.
+
+Given the reference rows, when each function runs, then each value is within 64 eps of the
+oracle; when an input is invalid, then OrbitError names the argument.
+"""
 
 from inspect import signature
 from pathlib import Path
@@ -14,7 +17,7 @@ D = (1e-6, 2e-6, 1.5e-6, 1e-12, 3e-12, 2e-12)
 
 
 def covariance() -> tuple[float, ...]:
-    """The sample covariance of the Rust test, row-major."""
+    """Return the sample covariance of the Rust test, row-major."""
     m = [0.0] * 36
     for i, d in enumerate(D):
         m[7 * i] = d
@@ -26,25 +29,27 @@ def covariance() -> tuple[float, ...]:
 def value(name: str, variant: str, a: list[float]) -> tuple[float, float | None]:
     """Compute one table row through the ctypes layer; the second item is a fixed scale or None."""
     f = EXPORTS
-    s, i = a[:6], int(variant[0]) if variant[0].isdigit() else 0
-    if name == "lagrange_points":
-        return f[name](a[0])[3 * (int(variant[1]) - 1)], None
-    if name == "jacobi_constant" and variant.startswith("L"):
-        p = f["lagrange_points"](a[0])[3 * (int(variant[1]) - 1) :][:3]
-        return f[name](p, (0.0, 0.0, 0.0), a[0]), None
+    s = a[:6]
+    i = int(variant[0]) if variant[0].isdigit() else 0
+    cell = 6 * i + (int(variant[1]) if len(variant) > 1 and variant[1].isdigit() else 0)
+    lag = 3 * (int(variant[1]) - 1) if name == "lagrange_points" or variant.startswith("L") else 0
+    p = covariance()
+    calls = {
+        "lagrange_points": lambda: (f[name](a[0])[lag], None),
+        "cr3bp_acceleration": lambda: (f[name](a[:3], a[3:6], a[6])[i], None),
+        "state_transition_matrix": lambda: (f[name](s, a[6], a[7])[cell], 0),
+        "cr3bp_to_si": lambda: (f[name](s, a[6], a[7])[i], None),
+        "cr3bp_from_si": lambda: (f[name](s, a[6], a[7])[i], None),
+        "propagate_covariance": lambda: (f[name](s, p, a[6], a[7])[cell], 0),
+        "propagate_covariance_with_noise": lambda: (f[name](s, p, p, a[6], a[7])[cell], 0),
+    }
     if name == "jacobi_constant":
+        if variant.startswith("L"):
+            point = f["lagrange_points"](a[0])[lag:][:3]
+            return f[name](point, (0.0, 0.0, 0.0), a[0]), None
         return f[name](a[:3], a[3:6], a[6]), None
-    if name == "cr3bp_acceleration":
-        return f[name](a[:3], a[3:6], a[6])[i], None
-    if name == "state_transition_matrix":
-        return f[name](s, a[6], a[7])[6 * int(variant[0]) + int(variant[1])], 0
-    if name in ("cr3bp_to_si", "cr3bp_from_si"):
-        return f[name](s, a[6], a[7])[i], None
-    if name == "propagate_covariance":
-        return f[name](s, covariance(), a[6], a[7])[6 * int(variant[0]) + int(variant[1])], 0
-    if name == "propagate_covariance_with_noise":
-        p = covariance()
-        return f[name](s, p, p, a[6], a[7])[6 * int(variant[0]) + int(variant[1])], 0
+    if name in calls:
+        return calls[name]()
     return f[name](*a[: len(signature(f[name]).parameters)]), None
 
 
