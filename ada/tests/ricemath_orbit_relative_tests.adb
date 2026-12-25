@@ -3,6 +3,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Interfaces;
+with Ricemath_Orbit.Float_Ops;
 with Ricemath_Orbit.Low_Thrust;
 with Ricemath_Orbit.Relative;
 with Ricemath_Orbit.Types;
@@ -10,8 +11,8 @@ with Ricemath_Orbit.Types;
 package body Ricemath_Orbit_Relative_Tests is
 
    use type Ricemath_Orbit.Error_Kind;
-   use type Interfaces.Unsigned_32;
 
+   package Ops is new Ricemath_Orbit.Float_Ops (Long_Float);
    package T64 is new Ricemath_Orbit.Types (Long_Float);
    package R64 is new Ricemath_Orbit.Relative (Long_Float, T64);
    package L64 is new Ricemath_Orbit.Low_Thrust (Long_Float);
@@ -41,10 +42,19 @@ package body Ricemath_Orbit_Relative_Tests is
    end Split;
 
    function Num (F : Fields; I : Positive) return Long_Float is
-     (Long_Float'Value (To_String (F (I))));
-
-   function Has (F : Fields; I : Positive) return Boolean is
-     (To_String (F (I)) /= "-");
+      S : constant String := To_String (F (I));
+   begin
+      if S = "-" then
+         return 0.0;
+      elsif S = "nan" then
+         return Ops.NaN;
+      elsif S = "inf" then
+         return Ops.Infinity;
+      elsif S = "-inf" then
+         return -Ops.Infinity;
+      end if;
+      return Long_Float'Value (S);
+   end Num;
 
    --  One row: the value, or the error that the function gives.
    type Outcome (Ok : Boolean := True) is record
