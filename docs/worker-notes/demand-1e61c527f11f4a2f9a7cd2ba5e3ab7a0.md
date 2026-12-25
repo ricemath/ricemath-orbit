@@ -6,3 +6,4 @@ added table entries in capi/tests/propagate.rs; run gate
 - 2026-12-25T06:27:33Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: capi/tests/propagate.rs, docs/worker-notes/demand-1e61c527f11f4a2f9a7cd2ba5e3ab7a0.md.
 - 2026-12-25T06:28:34Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: capi/tests/propagate.rs, docs/worker-notes/demand-1e61c527f11f4a2f9a7cd2ba5e3ab7a0.md.
 - 2026-12-25T06:29:35Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: capi/tests/propagate.rs, docs/worker-notes/demand-1e61c527f11f4a2f9a7cd2ba5e3ab7a0.md.
+- 2026-12-25T06:30:36Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: capi/tests/propagate.rs, docs/worker-notes/demand-1e61c527f11f4a2f9a7cd2ba5e3ab7a0.md.
