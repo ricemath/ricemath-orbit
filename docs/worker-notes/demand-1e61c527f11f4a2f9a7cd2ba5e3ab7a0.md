@@ -13,3 +13,4 @@ added table entries in capi/tests/propagate.rs; run gate
 - 2026-12-25T06:34:39Z launcher: no commit for 60 s; 697 s elapsed. Files changed so far: capi/tests/propagate.rs, docs/worker-notes/demand-1e61c527f11f4a2f9a7cd2ba5e3ab7a0.md.
 - 2026-12-25T06:35:39Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: capi/tests/propagate.rs, docs/worker-notes/demand-1e61c527f11f4a2f9a7cd2ba5e3ab7a0.md.
 added Java Propagate for 2 equinoctial fns; rerun gate java step
+- 2026-12-25T06:37:10Z launcher: no commit for 60 s; 849 s elapsed. Files changed so far: capi/tests/propagate.rs, docs/worker-notes/demand-1e61c527f11f4a2f9a7cd2ba5e3ab7a0.md, java/src/main/java/com/ricemath/orbit/Orbit.java, java/src/test/java/UncertainTest.java.
