@@ -15,10 +15,10 @@ func relativeRow(fn, variant string, a []float64) (float64, error) {
 		m, e := CwStateTransition(a[0], a[1])
 		return m[variant[0]-'0'][variant[1]-'0'], e
 	case "cw_propagate":
-		s, e := CwPropagate([3]float64{a[0], a[1], a[2]}, [3]float64{a[3], a[4], a[5]}, a[6], a[7])
+		s, e := CwPropagate([3]float64{a[2], a[3], a[4]}, [3]float64{a[5], a[6], a[7]}, a[0], a[1])
 		return append(s.R[:], s.V[:]...)[variant[0]-'0'], e
 	case "cw_two_impulse":
-		d, e := CwTwoImpulse([3]float64{a[0], a[1], a[2]}, [3]float64{a[3], a[4], a[5]}, a[6], a[7])
+		d, e := CwTwoImpulse([3]float64{a[2], a[3], a[4]}, [3]float64{a[5], a[6], a[7]}, a[0], a[1])
 		return append(d.Dv1[:], d.Dv2[:]...)[(variant[2]-'1')*3+variant[3]-'0'], e
 	case "hill_drift_per_orbit":
 		return HillDriftPerOrbit(a[0])
