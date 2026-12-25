@@ -49,7 +49,8 @@ static const XLOPER12 *u_call(UdfU udf, const double *v, size_t n, size_t slot, 
 static XLOPER12 u_array_arg(XLOPER12 *cells, const double *v, size_t slot, double sd, int is_sd) {
     XLOPER12 arg = {0};
     for (size_t i = 0; i < 6; ++i) {
-        const double x = is_sd ? (i == slot ? sd : 0.0) : v[i];
+        double x = v[i];
+        if (is_sd) { x = i == slot ? sd : 0.0; }
         cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = x};
     }
     arg.xltype = xltypeMulti;
@@ -60,9 +61,10 @@ static XLOPER12 u_array_arg(XLOPER12 *cells, const double *v, size_t slot, doubl
 }
 /* Call a U2 function: the values and the standard deviations are arrays, the other arguments missing. */
 static const XLOPER12 *u_call_array(UdfU udf, const double *v, size_t slot, double sd) {
-    XLOPER12 value_cells[6] = {0}, sd_cells[6] = {0}, missing[10] = {0};
-    XLOPER12 values = u_array_arg(value_cells, v, slot, sd, 0);
-    XLOPER12 sds = u_array_arg(sd_cells, v, slot, sd, 1);
+    static XLOPER12 value_cells[6], sd_cells[6], missing[10];
+    static XLOPER12 values, sds;
+    values = u_array_arg(value_cells, v, slot, sd, 0);
+    sds = u_array_arg(sd_cells, v, slot, sd, 1);
     XLOPER12 *args[10];
     for (size_t i = 0; i < 10; ++i) { missing[i].xltype = xltypeMissing; args[i] = &missing[i]; }
     return udf(&values, &sds, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9]);
