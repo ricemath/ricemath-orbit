@@ -577,4 +577,191 @@ package body Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
       end;
    end Equinoctial_To_State;
 
+   --  Slopes of the Stumpff functions at psi (series near zero).
+   function C2_Slope (Psi, C2, C3 : Real) return Real is
+     (if Ops.Abs_Of (Psi) < 1.0e-2
+      then -1.0 / 24.0 + Psi * (1.0 / 360.0 + Psi * (-1.0 / 13440.0
+           + Psi * (1.0 / 907200.0)))
+      else (1.0 - Psi * C3 - 2.0 * C2) / (2.0 * Psi));
+
+   function C3_Slope (Psi, C2, C3 : Real) return Real is
+     (if Ops.Abs_Of (Psi) < 1.0e-2
+      then -1.0 / 120.0 + Psi * (1.0 / 2520.0 + Psi * (-1.0 / 120960.0
+           + Psi * (1.0 / 9979200.0)))
+      else (C2 - 3.0 * C3) / (2.0 * Psi));
+
+   function Universal_Anomaly
+     (R0, Rv0, Alpha, Dt, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "r0", R0, True);
+      Add (S, "rv0", Rv0);
+      Add (S, "alpha", Alpha);
+      Add (S, "dt", Dt);
+      Add (S, "mu", Mu, True);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant Pr.Result :=
+           Pr.Universal_Anomaly
+             (R0.Value, Rv0.Value, Alpha.Value, Dt.Value, Mu.Value);
+      begin
+         if not C.Ok then
+            return C;
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         end if;
+         declare
+            Chi : constant Real := R.Value;
+            Psi : constant Real := Alpha.Value * Chi * Chi;
+            C2r : constant St.Result := St.Stumpff_C2 (Psi);
+            C3r : constant St.Result := St.Stumpff_C3 (Psi);
+         begin
+            if not C2r.Ok then
+               return (Ok => False, Err => C2r.Err);
+            elsif not C3r.Ok then
+               return (Ok => False, Err => C3r.Err);
+            end if;
+            declare
+               C2 : constant Real := C2r.Value;
+               C3 : constant Real := C3r.Value;
+               Dr : constant Dual := Var (R0.Value, 1);
+               Dv : constant Dual := Var (Rv0.Value, 2);
+               Da : constant Dual := Var (Alpha.Value, 3);
+               Dd : constant Dual := Var (Dt.Value, 4);
+               Dm : constant Dual := Var (Mu.Value, 5);
+               Dpsi : constant Dual := Da * Cst (Chi * Chi);
+               S2 : constant Real := C2_Slope (Psi, C2, C3);
+               S3 : constant Real := C3_Slope (Psi, C2, C3);
+               Dc2 : constant Dual :=
+                 (V => C2, G => [for I in U.Gradient'Range =>
+                                   S2 * Dpsi.G (I)]);
+               Dc3 : constant Dual :=
+                 (V => C3, G => [for I in U.Gradient'Range =>
+                                   S3 * Dpsi.G (I)]);
+               Sm : constant Dual := Sqrt (Dm);
+               F  : constant Dual :=
+                 (Dv / Sm) * Cst (Chi * Chi) * Dc2
+                 + (Cst (1.0) - Da * Dr) * Cst (Chi * Chi * Chi) * Dc3
+                 + Dr * Cst (Chi) - Sm * Dd;
+               Fp : constant Real :=
+                 Chi * Chi * C2
+                 + (Rv0.Value / Ops.Sqrt (Mu.Value)) * Chi * (1.0 - Psi * C3)
+                 + R0.Value * (1.0 - Psi * C2);
+            begin
+               return Out_Of
+                 (S, Chi,
+                  (V => Chi,
+                   G => [for I in U.Gradient'Range => -F.G (I) / Fp]));
+            end;
+         end;
+      end;
+   end Universal_Anomaly;
+
+   function Propagate_J2_Secular
+     (P, E, I, Raan, Argp, Nu, Dt, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return Classical_Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "p", P, True);
+      Add (S, "e", E);
+      Add (S, "i", I);
+      Add (S, "raan", Raan);
+      Add (S, "argp", Argp);
+      Add (S, "nu", Nu);
+      Add (S, "dt", Dt);
+      Add (S, "mu", Mu, True);
+      Add (S, "j2", J2);
+      Add (S, "r_eq", R_Eq, True);
+      S.Ranges (2) :=
+        (Lo => 0.0, Hi => 1.0, Has_Lo => True, Has_Hi => True);
+      S.Ranges (3) :=
+        (Lo => 0.0, Hi => Pi, Has_Lo => True, Has_Hi => True);
+      declare
+         C : constant U.Propagated := U.Check (S);
+         R : constant Pr.Classical_Result :=
+           Pr.Propagate_J2_Secular
+             ((P => P.Value, E => E.Value, I => I.Value, Raan => Raan.Value,
+               Argp => Argp.Value, Nu => Nu.Value),
+              Dt.Value, Mu.Value, J2.Value, R_Eq.Value);
+      begin
+         if not C.Ok then
+            return (Ok => False, Err => C.Err);
+         elsif not R.Ok then
+            return (Ok => False, Err => R.Err);
+         end if;
+         declare
+            One : constant Dual := Cst (1.0);
+            Dp : constant Dual := Var (P.Value, 1);
+            De : constant Dual := Var (E.Value, 2);
+            Di : constant Dual := Var (I.Value, 3);
+            Dt_D : constant Dual := Var (Dt.Value, 7);
+            Dm : constant Dual := Var (Mu.Value, 8);
+            Dj : constant Dual := Var (J2.Value, 9);
+            Dq : constant Dual := Var (R_Eq.Value, 10);
+            Gap : constant Dual := One - De;
+            Sum : constant Dual := One + De;
+            A   : constant Dual := Dp / (Gap * Sum);
+            N   : constant Dual := Sqrt (Dm / A) / A;
+            Pa  : constant Dual := A * Gap * Sum;
+            Q   : constant Dual := Dq / Pa;
+            Kk  : constant Dual := Cst (1.5) * N * Dj * Q * Q;
+            Eta : constant Dual := Sqrt (Gap * Sum);
+            Cs  : constant Dual := Cos (Di);
+            C2  : constant Dual := Cs * Cs;
+            Raan_Rate : constant Dual := -(Kk * Cs);
+            Argp_Rate : constant Dual :=
+              Kk * (Cst (5.0) * C2 - One) / Cst (2.0);
+            Mean_Rate : constant Dual :=
+              N + Kk * Eta * (Cst (3.0) * C2 - One) / Cst (2.0);
+            Raan1 : constant Dual := Var (Raan.Value, 4) + Raan_Rate * Dt_D;
+            Argp1 : constant Dual := Var (Argp.Value, 5) + Argp_Rate * Dt_D;
+            Mean0 : constant Dual :=
+              Mean_Of_True (Var (Nu.Value, 6), De);
+            Mean1 : constant Dual := Mean0 + Mean_Rate * Dt_D;
+            Pl : Ty.Classical renames R.Value;
+            --  Wrapped mean anomaly after the step, from the plain result.
+            M1 : constant Dual :=
+              (V => Mean_Of_True (Cst (Pl.Nu), Cst (E.Value)).V,
+               G => Mean1.G);
+            Ea : constant K.Result := K.Eccentric_From_Mean (M1.V, E.Value);
+            Res : Classical_Propagated;
+
+            function Wrapped
+              (Plain : Real; D : Dual; Dist : Real) return U.Propagated
+            is
+               O : constant U.Propagated := Out_Of (S, Plain, D);
+            begin
+               if O.Ok and then U.Is_Available (O.Item)
+                 and then U.Std_Dev (O.Item) > 0.0
+                 and then Dist <= 2.0 * U.Std_Dev (O.Item)
+               then
+                  return (Ok => True,
+                          Item => U.Unavailable_Output ("jump"),
+                          Grad => [others => 0.0], Count => S.Count);
+               end if;
+               return O;
+            end Wrapped;
+         begin
+            if E.Value >= 1.0 or else not Ea.Ok then
+               return (Ok => False, Err => Ellipse_Only);
+            end if;
+            Res := (Ok => True, others => <>);
+            Res.P := Out_Of (S, Pl.P, Dp);
+            Res.E := Out_Of (S, Pl.E, De);
+            Res.I := Out_Of (S, Pl.I, Di);
+            Res.Raan := Wrapped
+              (Pl.Raan, Raan1, Ops.F_Min (Pl.Raan, 2.0 * Pi - Pl.Raan));
+            Res.Argp := Wrapped
+              (Pl.Argp, Argp1, Ops.F_Min (Pl.Argp, 2.0 * Pi - Pl.Argp));
+            Res.Nu := Wrapped
+              (Pl.Nu, True_Of_Mean (M1, De, Ea.Value),
+               Pi - Ops.Abs_Of (Pl.Nu));
+            return Res;
+         end;
+      end;
+   end Propagate_J2_Secular;
+
 end Ricemath_Orbit.Measured_Extra;

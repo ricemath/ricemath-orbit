@@ -12,6 +12,8 @@ with Ricemath_Orbit.Maneuver;
 with Ricemath_Orbit.Measured_Anomaly;
 with Ricemath_Orbit.Measured_Extra;
 with Ricemath_Orbit.Measured_Orbit;
+with Ricemath_Orbit.Propagate;
+with Ricemath_Orbit.Stumpff;
 with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Uncertain;
 
@@ -30,9 +32,11 @@ package body Ricemath_Orbit_Uncertain_Tests is
    package J64 is new Ricemath_Orbit.J2 (Long_Float, Ty64);
    package Man64 is new Ricemath_Orbit.Maneuver (Long_Float, Ty64);
    package Cl64 is new Ricemath_Orbit.Classical (Long_Float, Ty64, K64, A64);
+   package Pr64 is new Ricemath_Orbit.Propagate (Long_Float, Ty64);
+   package St64 is new Ricemath_Orbit.Stumpff (Long_Float);
    package MO is new Ricemath_Orbit.Measured_Orbit
      (Long_Float, K64, Eq64, J64, Man64, Cl64, U64);
-   package MX is new Ricemath_Orbit.Measured_Extra (Long_Float, Man64, Ty64, K64, Cl64, U64);
+   package MX is new Ricemath_Orbit.Measured_Extra (Long_Float, Man64, Ty64, K64, Cl64, Eq64, Pr64, St64, U64);
    package Ops is new Ricemath_Orbit.Float_Ops (Long_Float);
    use type U64.Note_Kind;
 
@@ -344,6 +348,8 @@ package body Ricemath_Orbit_Uncertain_Tests is
                     elsif Name = "delaunay_inverse:e" then H.E
                     elsif Name = "delaunay_inverse:i" then H.I else H.Nu);
          end;
+      elsif Name = "universal_anomaly" then
+         return MX.Universal_Anomaly (M (1), M (2), M (3), M (4), M (5), Corr);
       elsif Name = "radius_at_true" then
          return MO.Radius_At_True (M (1), M (2), M (3), Corr);
       elsif Name = "speed_at_true" then
@@ -400,7 +406,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
         | "true_longitude_from_mean" | "stumpff_c2" | "stumpff_c3"
         | "phasing:dv" | "phasing:tof"
         | "bielliptic:dv1" | "bielliptic:dv2" | "bielliptic:dv3"
-        | "bielliptic:tof"
+        | "bielliptic:tof" | "universal_anomaly"
         | "delaunay:big_l" | "delaunay:big_g" | "delaunay:big_h"
         | "delaunay:l" | "delaunay:g" | "delaunay:h"
         | "delaunay_inverse:p" | "delaunay_inverse:e"
@@ -463,7 +469,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (F);
-      Assert (Rows = 150 + 32 + 56, "orbit rows were checked");
+      Assert (Rows = 150 + 32 + 56 + 10, "orbit rows were checked");
    end Test_Orbit_Reference;
 
    procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is

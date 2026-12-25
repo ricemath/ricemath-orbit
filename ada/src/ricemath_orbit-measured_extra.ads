@@ -7,6 +7,8 @@ with Ricemath_Orbit.Classical;
 with Ricemath_Orbit.Equinoctial;
 with Ricemath_Orbit.Kepler;
 with Ricemath_Orbit.Maneuver;
+with Ricemath_Orbit.Propagate;
+with Ricemath_Orbit.Stumpff;
 with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Uncertain;
 
@@ -17,6 +19,8 @@ generic
    with package K is new Ricemath_Orbit.Kepler (Real);
    with package Cl is new Ricemath_Orbit.Classical (Real, Ty, K, others => <>);
    with package Eq is new Ricemath_Orbit.Equinoctial (Real, Ty, others => <>);
+   with package Pr is new Ricemath_Orbit.Propagate (Real, Ty);
+   with package St is new Ricemath_Orbit.Stumpff (Real);
    with package U is new Ricemath_Orbit.Uncertain (Real);
 package Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
 
@@ -81,5 +85,17 @@ package Ricemath_Orbit.Measured_Extra with SPARK_Mode => Off is
    function Equinoctial_To_State
      (P, F, G, H, K, L, Mu : Measured; Corr : U.Correlation := U.Identity)
       return State_Propagated;
+
+   --  Root search: the gradient is the implicit derivative of the universal
+   --  Kepler equation at the solved chi, never the derivative of the loop.
+   function Universal_Anomaly
+     (R0, Rv0, Alpha, Dt, Mu : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+
+   --  Outputs wrap at a whole turn: within 2 std_dev of the wrap the output
+   --  is unavailable (reason "jump"). The gradient is written for e < 1.
+   function Propagate_J2_Secular
+     (P, E, I, Raan, Argp, Nu, Dt, Mu, J2, R_Eq : Measured;
+      Corr : U.Correlation := U.Identity) return Classical_Propagated;
 
 end Ricemath_Orbit.Measured_Extra;
