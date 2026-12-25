@@ -1073,7 +1073,7 @@ Each program ends with a line that says PASSED.
 
 Plain maths helpers of the Rust library are not offered: COBOL has its own `FUNCTION` set.
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, constant_acceleration_time, copysign, cos, cosh, cw_propagate, cw_state_transition, cw_two_impulse, edelbaum_delta_v, edelbaum_start_yaw, exp, exp_m1, ground_track_shift, hill_drift_per_orbit, hill_drift_rate, hypot, is_finite, is_nan, ln, ln_1p, max, min, oberth_excess_speed, repeat_ground_track_semi_major_axis, round, sin, sinh, sqrt, tan, tanh, to_f64
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, constant_acceleration_time, copysign, cos, cosh, cw_propagate, cw_state_transition, cw_two_impulse, edelbaum_delta_v, edelbaum_start_yaw, exp, exp_m1, ground_track_shift, hill_drift_per_orbit, hill_drift_rate, hypot, is_finite, is_nan, ln, ln_1p, max, min, oberth_excess_speed, repeat_ground_track_semi_major_axis, round, sin, sinh, sqrt, tan, tanh, to_f64, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
 
 ## Release notes
 
