@@ -142,7 +142,7 @@ fn relative_two_impulse<T: Float>(state: State<T>, n: T, tof: T) -> Result<Lambe
 /// `cw_state_transition` as 36 numbers, row by row.
 fn relative_transition<T: Float>(n: T, t: T) -> Result<[T; 36], Error> {
     let matrix = rel::cw_state_transition(n, t)?;
-    let mut flat = [n - n; 36];
+    let mut flat = [t; 36];
     for (slot, value) in flat.iter_mut().zip(matrix.iter().flatten()) {
         *slot = *value;
     }
