@@ -142,6 +142,18 @@ error: invalid input eccentric_anomaly: must be finite
 - [NodalPeriod](#nodalperiod)
 - [ApsidalPeriod](#apsidalperiod)
 - [SunSynchronousSemiMajorAxis](#sunsynchronoussemimajoraxis)
+- [Cr3bpMassRatio](#cr3bpmassratio)
+- [Cr3bpAcceleration](#cr3bpacceleration)
+- [JacobiConstant](#jacobiconstant)
+- [NewLagrangePoints](#newlagrangepoints)
+- [Cr3bpAngularRate](#cr3bpangularrate)
+- [Cr3bpToSI](#cr3bptosi)
+- [Cr3bpFromSI](#cr3bpfromsi)
+- [Cr3bpTimeToSI](#cr3bptimetosi)
+- [Cr3bpTimeFromSI](#cr3bptimefromsi)
+- [StateTransitionMatrix](#statetransitionmatrix)
+- [PropagateCovariance](#propagatecovariance)
+- [PropagateCovarianceWithNoise](#propagatecovariancewithnoise)
 - [StumpffC2](#stumpffc2)
 - [StumpffC3](#stumpffc3)
 - [Add](#add)
@@ -2441,6 +2453,479 @@ fmt.Printf("%+.10g\n", value)
 
 **Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
 
+### Cr3bpMassRatio
+
+**In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+**Call:** `func Cr3bpMassRatio[T Float](m1, m2 T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m1` | `T` | - | mass of the larger body in any one unit | finite and greater than zero. |
+| `m2` | `T` | - | mass of the smaller body in the same unit | finite, greater than zero and at most `m1`. |
+
+**Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: `m1` or `m2` breaks the limits above.
+
+**Example:**
+
+```go
+value, err := orbit.Cr3bpMassRatio(5.972e24, 7.342e22)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.10g\n", value)
+```
+
+```text
+0.01214473105
+```
+
+**Method:** Divides the smaller mass by the total mass.
+
+### Cr3bpAcceleration
+
+**In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+**Call:** `func Cr3bpAcceleration[T Float](r, v [3]T, m T) ([3]T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `T` | - | position in distance units | three finite numbers, not at a body. |
+| `v` | `T` | - | velocity in the rotating frame | three finite numbers. |
+| `m` | `T` | - | mass ratio | finite, greater than zero and at most 1/2. |
+
+**Result:** The acceleration `[ax, ay, az]` in the same units.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or a value is not finite.
+
+**Example:**
+
+```go
+a, err := orbit.Cr3bpAcceleration([3]float64{0.8, 0.1, 0.05}, [3]float64{0, 0.2, 0}, 0.01215058560962404)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.8g %+.8g %+.8g\n", a[0], a[1], a[2])
+```
+
+```text
+-0.037595031 -0.19560058 -0.14780029
+```
+
+**Method:** Adds the two gravity terms, the centrifugal term and the Coriolis term.
+
+### JacobiConstant
+
+**In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+**Call:** `func JacobiConstant[T Float](r, v [3]T, m T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `T` | - | position in distance units | three finite numbers, not at a body. |
+| `v` | `T` | - | velocity in the rotating frame | three finite numbers. |
+| `m` | `T` | - | mass ratio | finite, greater than zero and at most 1/2. |
+
+**Result:** The Jacobi constant, a number without unit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or a value is not finite.
+
+**Example:**
+
+```go
+c, err := orbit.JacobiConstant([3]float64{0.8, 0.1, 0.05}, [3]float64{0, 0.2, 0}, 0.01215058560962404)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.10g\n", c)
+```
+
+```text
+3.131112591
+```
+
+**Method:** Evaluates the closed form of the constant.
+
+### NewLagrangePoints
+
+**In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+**Call:** `func NewLagrangePoints[T Float](m T) (LagrangePoints[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `T` | - | mass ratio | finite, greater than zero and at most 1/2. |
+
+**Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: `m` breaks the limits above, or the search does not converge in 200 steps.
+
+**Example:**
+
+```go
+p, err := orbit.NewLagrangePoints(0.01215058560962404)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.10g %.10g\n", p.L1[0], p.L4[1])
+```
+
+```text
+0.8369151258 0.8660254038
+```
+
+**Method:** Solves the x-axis acceleration for the three line points with Newton steps kept in a bracket.
+
+### Cr3bpAngularRate
+
+**In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+**Call:** `func Cr3bpAngularRate[T Float](muTotal, a T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `muTotal` | `T` | - | summed gravity strength in `m^3/s^2` | finite and greater than zero. |
+| `a` | `T` | - | distance between the bodies in m | finite and greater than zero. |
+
+**Result:** The angular rate in rad/s.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or the result is not finite.
+
+**Example:**
+
+```go
+n, err := orbit.Cr3bpAngularRate(4.035032e14, 3.844e8)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.10g\n", n)
+```
+
+```text
+2.665314262e-06
+```
+
+**Method:** Takes the square root of `mu_total / a^3`.
+
+### Cr3bpToSI
+
+**In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+**Call:** `func Cr3bpToSI[T Float](state State[T], a, n T) (State[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `T` | - | position and velocity in three-body units | finite numbers. |
+| `a` | `T` | - | distance between the bodies in m | finite and greater than zero. |
+| `n` | `T` | - | angular rate in rad/s | finite and greater than zero. |
+
+**Result:** The state in m and m/s.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or a value is not finite.
+
+**Example:**
+
+```go
+s, err := orbit.Cr3bpToSI(orbit.State[float64]{R: [3]float64{0.8, 0.1, 0.05}, V: [3]float64{0, 0.2, 0}}, 3.844e8, 2.665e-6)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.8g %.8g\n", s.R[0], s.V[1])
+```
+
+```text
+3.0752e+08 204.8852
+```
+
+**Method:** Multiplies each part by its unit factor.
+
+### Cr3bpFromSI
+
+**In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+**Call:** `func Cr3bpFromSI[T Float](state State[T], a, n T) (State[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `T` | - | position in m and velocity in m/s | finite numbers. |
+| `a` | `T` | - | distance between the bodies in m | finite and greater than zero. |
+| `n` | `T` | - | angular rate in rad/s | finite and greater than zero. |
+
+**Result:** The state in three-body units.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or a value is not finite.
+
+**Example:**
+
+```go
+s, err := orbit.Cr3bpFromSI(orbit.State[float64]{R: [3]float64{3.0752e8, 3.844e7, 1.922e7}, V: [3]float64{0, 204.9, 0}}, 3.844e8, 2.665e-6)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.8g %.8g\n", s.R[0], s.V[1])
+```
+
+```text
+0.8 0.20001445
+```
+
+**Method:** Divides each part by its unit factor.
+
+### Cr3bpTimeToSI
+
+**In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+**Call:** `func Cr3bpTimeToSI[T Float](t, n T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `T` | - | time in three-body units | finite. |
+| `n` | `T` | - | angular rate in rad/s | finite and greater than zero. |
+
+**Result:** The time in s.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or the result is not finite.
+
+**Example:**
+
+```go
+v, err := orbit.Cr3bpTimeToSI(6.283185307179586, 2.665e-6)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.8g\n", v)
+```
+
+```text
+2357668
+```
+
+**Method:** Divides the time by the angular rate.
+
+### Cr3bpTimeFromSI
+
+**In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+**Call:** `func Cr3bpTimeFromSI[T Float](t, n T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `T` | - | time in s | finite. |
+| `n` | `T` | - | angular rate in rad/s | finite and greater than zero. |
+
+**Result:** The time in three-body units.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or the result is not finite.
+
+**Example:**
+
+```go
+v, err := orbit.Cr3bpTimeFromSI(2.358e6, 2.665e-6)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.8g\n", v)
+```
+
+```text
+6.28407
+```
+
+**Method:** Multiplies the time by the angular rate.
+
+### StateTransitionMatrix
+
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+
+**Call:** `func StateTransitionMatrix[T Float](state State[T], dt, mu T) (Matrix6[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `T` | - | position in `L` and velocity in `L/t` | finite, position not zero. |
+| `dt` | `T` | - | time step in `t` | finite, may be negative. |
+| `mu` | `T` | - | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** A 6 by 6 matrix of numbers, row by row.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or the propagation or an entry is not finite.
+
+**Example:**
+
+```go
+m, err := orbit.StateTransitionMatrix(orbit.State[float64]{R: [3]float64{7000, 0, 0}, V: [3]float64{0, 7.5, 1}}, 600.0, 398600.4418)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.8g %.8g\n", m[0][0], m[3][4])
+```
+
+```text
+1.4017981 0.22536762
+```
+
+**Method:** Takes forward derivatives of the universal-variable step with the implicit derivative of the Kepler equation.
+
+### PropagateCovariance
+
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+
+**Call:** `func PropagateCovariance[T Float](state State[T], cov Matrix6[T], dt, mu T) (Matrix6[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `T` | - | position in `L` and velocity in `L/t` | finite, position not zero. |
+| `cov` | `T` | - | 6 by 6 covariance of the state | finite, symmetric, no negative diagonal. |
+| `dt` | `T` | - | time step in `t` | finite, may be negative. |
+| `mu` | `T` | - | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or an entry is not finite.
+
+**Example:**
+
+```go
+var p orbit.Matrix6[float64]
+for i := range p {
+	p[i][i] = 1e-6
+}
+c, err := orbit.PropagateCovariance(orbit.State[float64]{R: [3]float64{7000, 0, 0}, V: [3]float64{0, 7.5, 1}}, p, 600.0, 398600.4418)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.8g %.8g\n", c[0][0], c[1][1])
+```
+
+```text
+0.45264961 0.33053086
+```
+
+**Method:** Multiplies the matrix, the covariance and the transposed matrix.
+
+### PropagateCovarianceWithNoise
+
+**In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+**Call:** `func PropagateCovarianceWithNoise[T Float](state State[T], cov, noise Matrix6[T], dt, mu T) (Matrix6[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | `T` | - | position in `L` and velocity in `L/t` | finite, position not zero. |
+| `cov` | `T` | - | 6 by 6 covariance of the state | finite, symmetric, no negative diagonal. |
+| `noise` | `T` | - | 6 by 6 process noise to add | finite, symmetric, no negative diagonal. |
+| `dt` | `T` | - | time step in `t` | finite, may be negative. |
+| `mu` | `T` | - | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): a calculated value is not finite. Choose inputs with a representable result.
+
+Causes for this call: An input breaks the limits above, or an entry is not finite.
+
+**Example:**
+
+```go
+var p orbit.Matrix6[float64]
+for i := range p {
+	p[i][i] = 1e-6
+}
+c, err := orbit.PropagateCovarianceWithNoise(orbit.State[float64]{R: [3]float64{7000, 0, 0}, V: [3]float64{0, 7.5, 1}}, p, p, 600.0, 398600.4418)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.8g %.8g\n", c[0][0], c[1][1])
+```
+
+```text
+0.45265061 0.33053186
+```
+
+**Method:** Adds the noise matrix to `M P M^T`.
+
 ### StumpffC2
 
 **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
@@ -2820,7 +3305,7 @@ Use `DirectionPrograde` for nonnegative z angular momentum or `DirectionRetrogra
 
 The Rust float helper methods are not public functions in this Go package. Use Go number operations and the standard `math` package where needed.
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cw_state_transition`, `cw_propagate`, `cw_two_impulse`, `hill_drift_per_orbit`, `hill_drift_rate`, `edelbaum_delta_v`, `edelbaum_start_yaw`, `constant_acceleration_time`, `oberth_excess_speed`, `ground_track_shift`, `repeat_ground_track_semi_major_axis`, `cr3bp_mass_ratio`, `cr3bp_acceleration`, `jacobi_constant`, `lagrange_points`, `cr3bp_angular_rate`, `cr3bp_to_si`, `cr3bp_from_si`, `cr3bp_time_to_si`, `cr3bp_time_from_si`, `state_transition_matrix`, `propagate_covariance`, `propagate_covariance_with_noise`
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cw_state_transition`, `cw_propagate`, `cw_two_impulse`, `hill_drift_per_orbit`, `hill_drift_rate`, `edelbaum_delta_v`, `edelbaum_start_yaw`, `constant_acceleration_time`, `oberth_excess_speed`, `ground_track_shift`, `repeat_ground_track_semi_major_axis`
 
 
 ## Numbers with an uncertainty
