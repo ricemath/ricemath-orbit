@@ -1496,6 +1496,275 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **When not to use this:** The close-approach functions assume a circular target, small distances from it and no drag. For an elliptic target, a large distance from the target, drag or precise ephemerides, use a numerical propagator such as [Orekit](https://www.orekit.org/).
 
+## Find Lagrange points and carry an uncertainty forward
+
+These functions find the rest points of a small body near two large bodies, give the Jacobi constant of a path, and carry the uncertainty of a two-body orbit state forward in time. Mission planners use them for Earth-Moon and Sun-Earth points and for the first look at how a tracking error grows.
+
+The three-body functions use units where the distance between the bodies, the total mass and the angular rate are 1. The covariance functions use a length `L` and a time `t`. The functions give the same numbers for `f32` and `f64` inputs within the accuracy of the type.
+
+### cr3bp_mass_ratio
+
+**In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+**More detail:** The ratio is the smaller mass divided by the sum; it is at most 1/2, so body 1 is the larger body.
+
+**How it fits:** Use [`lagrange_points`](#lagrange_points) with the result.
+
+**Inputs:**
+
+- `m1`: mass of the larger body in any one unit; finite and greater than zero.
+- `m2`: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`.
+
+**Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`.
+
+**It fails when:** `m1` or `m2` breaks the limits above.
+
+**Method:** Divides the smaller mass by the total mass.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### cr3bp_acceleration
+
+**In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+**More detail:** The units are the distance between the bodies, the total mass and the angular rate, all equal to 1. Body 1 is at `(-m, 0, 0)` and body 2 at `(1-m, 0, 0)`.
+
+**How it fits:** Use [`jacobi_constant`](#jacobi_constant) to check an integration.
+
+**Inputs:**
+
+- `r`: position in distance units; three finite numbers, not at a body.
+- `v`: velocity in the rotating frame; three finite numbers.
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The acceleration `[ax, ay, az]` in the same units.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+**Method:** Adds the two gravity terms, the centrifugal term and the Coriolis term.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### jacobi_constant
+
+**In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+**More detail:** The constant is `x^2 + y^2 + 2(1-m)/r1 + 2m/r2 - v^2`. Some books add `m(1-m)`; this value does not.
+
+**How it fits:** Use [`cr3bp_acceleration`](#cr3bp_acceleration) for the force.
+
+**Inputs:**
+
+- `r`: position in distance units; three finite numbers, not at a body.
+- `v`: velocity in the rotating frame; three finite numbers.
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The Jacobi constant, a number without unit.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+**Method:** Evaluates the closed form of the constant.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### lagrange_points
+
+**In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+**More detail:** L4 and L5 are known in closed form. L1, L2 and L3 are on the line of the bodies; each is found by a bracketed Newton method in the distance from the near body, so a very small mass ratio keeps its digits.
+
+**How it fits:** Use [`jacobi_constant`](#jacobi_constant) to rank the points by energy.
+
+**Inputs:**
+
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units.
+
+**It fails when:** `m` breaks the limits above, or the search does not converge in 200 steps.
+
+**Method:** Solves the x-axis acceleration for the three line points with Newton steps kept in a bracket.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### cr3bp_angular_rate
+
+**In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+**More detail:** The rate is the square root of the summed gravity strength divided by the cube of the distance.
+
+**How it fits:** Use [`cr3bp_to_si`](#cr3bp_to_si) with the result.
+
+**Inputs:**
+
+- `mu_total`: summed gravity strength in `m^3/s^2`; finite and greater than zero.
+- `a`: distance between the bodies in m; finite and greater than zero.
+
+**Result:** The angular rate in rad/s.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Takes the square root of `mu_total / a^3`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### cr3bp_to_si
+
+**In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+**More detail:** Positions are multiplied by the distance `a`, velocities by `a n`.
+
+**How it fits:** Use [`cr3bp_from_si`](#cr3bp_from_si) for the other direction.
+
+**Inputs:**
+
+- `state`: position and velocity in three-body units; finite numbers.
+- `a`: distance between the bodies in m; finite and greater than zero.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The state in m and m/s.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+**Method:** Multiplies each part by its unit factor.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### cr3bp_from_si
+
+**In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+**More detail:** Positions are divided by the distance `a`, velocities by `a n`.
+
+**How it fits:** Use [`cr3bp_to_si`](#cr3bp_to_si) for the other direction.
+
+**Inputs:**
+
+- `state`: position in m and velocity in m/s; finite numbers.
+- `a`: distance between the bodies in m; finite and greater than zero.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The state in three-body units.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+**Method:** Divides each part by its unit factor.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### cr3bp_time_to_si
+
+**In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+**More detail:** The time unit is the inverse of the angular rate.
+
+**How it fits:** Use [`cr3bp_time_from_si`](#cr3bp_time_from_si) for the other direction.
+
+**Inputs:**
+
+- `t`: time in three-body units; finite.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The time in s.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Divides the time by the angular rate.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### cr3bp_time_from_si
+
+**In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+**More detail:** The time unit is the inverse of the angular rate.
+
+**How it fits:** Use [`cr3bp_time_to_si`](#cr3bp_time_to_si) for the other direction.
+
+**Inputs:**
+
+- `t`: time in s; finite.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The time in three-body units.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Multiplies the time by the angular rate.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### state_transition_matrix
+
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+
+**More detail:** The 6 by 6 matrix is the derivative of [`propagate`](#propagate) with respect to the start state, in the order `x, y, z, vx, vy, vz`. Its determinant is 1, and the matrix for `-dt` from the end state is its inverse.
+
+**How it fits:** Use [`propagate_covariance`](#propagate_covariance) to apply it to a covariance.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A 6 by 6 matrix of numbers, row by row.
+
+**It fails when:** An input breaks the limits above, or the propagation or an entry is not finite.
+
+**Method:** Takes forward derivatives of the universal-variable step with the implicit derivative of the Kepler equation.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### propagate_covariance
+
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+
+**More detail:** The result is `M P M^T` with `M` from [`state_transition_matrix`](#state_transition_matrix). It is first order and holds while the uncertainty is small against the curvature of the orbit; the along-track error grows with the number of orbits. The tests compare it with a Monte Carlo sample for 1 orbit and for 10 orbits.
+
+**How it fits:** Use [`propagate_covariance_with_noise`](#propagate_covariance_with_noise) to add process noise.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**It fails when:** An input breaks the limits above, or an entry is not finite.
+
+**Method:** Multiplies the matrix, the covariance and the transposed matrix.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### propagate_covariance_with_noise
+
+**In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+**More detail:** The result is `M P M^T + Q`. The same first-order limit applies as for [`propagate_covariance`](#propagate_covariance).
+
+**How it fits:** Use [`propagate_covariance`](#propagate_covariance) when there is no process noise.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+- `noise`: 6 by 6 process noise to add; finite, symmetric, no negative diagonal.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**It fails when:** An input breaks the limits above, or an entry is not finite.
+
+**Method:** Adds the noise matrix to `M P M^T`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**When not to use this:** These functions do not design halo orbits, give planet ephemerides, model Earth orientation or use high-order gravity. For those use [Orekit](https://www.orekit.org/), Brahe or SatKit.
+
 ## Read two-line element sets
 
 These functions exist in Rust only for now. Language pages do not list them.
