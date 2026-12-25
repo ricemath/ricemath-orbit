@@ -206,7 +206,8 @@ def self_test() -> int:
     for name in sorted(TLE_PAGES):
         assert name in FULL_PAGES
         none = good.replace(body, "")
-        assert any("missing function section" in e for e in check_page(name, none, canonical, set(canonical)))
+        errs = check_page(name, none, canonical, set(canonical))
+        assert any("missing function section" in e for e in errs)
         line = good.replace(body, "Not in this language: rafter_length\n")
         assert not check_page(name, line, canonical, set(canonical))
     print("check_pages: self-test passed")
