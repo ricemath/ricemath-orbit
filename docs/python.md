@@ -108,6 +108,17 @@ the same order. `revs` and `right_branch` are integers. `direction` is `Directio
 | `true_at_time`, `true_at_time_f32` | `rm_orbit_true_at_time` | float |
 | `departure_delta_v`, `departure_delta_v_f32` | `rm_orbit_departure_delta_v` | float |
 | `rendezvous_phase_angle`, `rendezvous_phase_angle_f32` | `rm_orbit_rendezvous_phase_angle` | float |
+| `cw_state_transition`, `cw_state_transition_f32` | `rm_orbit_cw_state_transition` | tuple of 36 floats |
+| `cw_propagate`, `cw_propagate_f32` | `rm_orbit_cw_propagate` | tuple of 6 floats |
+| `cw_two_impulse`, `cw_two_impulse_f32` | `rm_orbit_cw_two_impulse` | tuple of floats |
+| `hill_drift_per_orbit`, `hill_drift_per_orbit_f32` | `rm_orbit_hill_drift_per_orbit` | float |
+| `hill_drift_rate`, `hill_drift_rate_f32` | `rm_orbit_hill_drift_rate` | float |
+| `edelbaum_delta_v`, `edelbaum_delta_v_f32` | `rm_orbit_edelbaum_delta_v` | float |
+| `edelbaum_start_yaw`, `edelbaum_start_yaw_f32` | `rm_orbit_edelbaum_start_yaw` | float |
+| `constant_acceleration_time`, `constant_acceleration_time_f32` | `rm_orbit_constant_acceleration_time` | float |
+| `oberth_excess_speed`, `oberth_excess_speed_f32` | `rm_orbit_oberth_excess_speed` | float |
+| `ground_track_shift`, `ground_track_shift_f32` | `rm_orbit_ground_track_shift` | float |
+| `repeat_ground_track_semi_major_axis`, `repeat_ground_track_semi_major_axis_f32` | `rm_orbit_repeat_ground_track_semi_major_axis` | float |
 | `add`, `add_f32` | `rm_orbit_add` | tuple of 3 floats |
 | `sub`, `sub_f32` | `rm_orbit_sub` | tuple of 3 floats |
 | `scale`, `scale_f32` | `rm_orbit_scale` | tuple of 3 floats |
