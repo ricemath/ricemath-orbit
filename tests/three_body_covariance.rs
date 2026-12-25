@@ -81,7 +81,7 @@ fn oracle_replay() {
         let ratio = (got - oracle).abs() / (f64::EPSILON * bound_scale);
         worst = worst.max(ratio);
         assert!(
-            ratio <= 8192.0,
+            ratio <= 64.0,
             "{} {} got {got} oracle {oracle} ratio {ratio}",
             f[0],
             f[1]

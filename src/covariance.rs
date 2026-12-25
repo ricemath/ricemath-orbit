@@ -10,8 +10,7 @@
 //! forward derivatives of the exact steps (`f`, `g`, `fdot`, `gdot`) with the implicit
 //! derivative of the universal Kepler equation for the universal anomaly `chi`, never the
 //! derivative of the root loop. The formula is derived here: `dchi = -(dF/dp) dp / F'(chi)`
-//! with `F'(chi)` the radius after the step, and `d c_k / d psi = -c_(k+2)` for the Stumpff
-//! functions. Then
+//! with `F'(chi)` the radius after the step, and the slopes of the Stumpff functions in `slopes`. Then
 //!
 //! ```text
 //! P(t) = M P(0) M^T            (propagate_covariance)
@@ -42,7 +41,7 @@ pub type Matrix6<T> = [[T; 6]; 6];
 
 type D6<T> = D<T, 6>;
 
-/// Series terms for `c4` and `c5` near 0.
+/// Series terms for the Stumpff slopes near 0.
 const SERIES_TERMS: u16 = 24;
 
 fn at<T: Float>(m: &Matrix6<T>, i: usize, j: usize) -> T {
@@ -52,29 +51,32 @@ fn at<T: Float>(m: &Matrix6<T>, i: usize, j: usize) -> T {
         .unwrap_or(T::ZERO)
 }
 
-/// `c_k(psi)` by its power series (`k` is 4 or 5), for `|psi| < 1`.
-fn stumpff_series<T: Float>(k: u16, psi: T) -> T {
+/// `-sum (i+1) (-psi)^i / (first + 2 i)!`: the slope of `c2` (`first` 4) or `c3` (`first` 5)
+/// from the power series, for `|psi| < 1`.
+fn slope_series<T: Float>(first: u16, psi: T) -> T {
     let mut term = T::ONE;
-    for i in 1..=k {
+    for i in 1..=first {
         term = term / T::from(i);
     }
     let mut sum = term;
     for j in 0..SERIES_TERMS {
-        let a = k + 2 * j + 1;
+        let a = first + 2 * j + 1;
         term = -term * psi / (T::from(a) * T::from(a + 1));
-        sum = sum + term;
+        sum = sum + term * T::from(j + 2);
     }
-    sum
+    -sum
 }
 
-/// `(c4, c5)`; `d c2 / d psi = -c4` and `d c3 / d psi = -c5`.
-fn c4_c5<T: Float>(psi: T, c2: T, c3: T) -> (T, T) {
+/// `(dc2/dpsi, dc3/dpsi)`. Derived from the series: `c2' = (1 - psi c3 - 2 c2) / (2 psi)` and
+/// `c3' = (c2 - 3 c3) / (2 psi)`; near 0 the series is used so that nothing cancels.
+fn slopes<T: Float>(psi: T, c2: T, c3: T) -> (T, T) {
     if psi.abs() < T::ONE {
-        (stumpff_series(4, psi), stumpff_series(5, psi))
+        (slope_series(4, psi), slope_series(5, psi))
     } else {
+        let d = T::TWO * psi;
         (
-            (T::HALF - c2) / psi,
-            (T::ONE / T::from(6_u16) - c3) / psi,
+            (T::ONE - psi * c3 - T::TWO * c2) / d,
+            (c2 - T::from(3_u16) * c3) / d,
         )
     }
 }
@@ -84,7 +86,7 @@ fn stumpff_d<T: Float>(psi: &D6<T>) -> Result<(D6<T>, D6<T>), Error> {
     let fail = |_| no_value("a Stumpff function has no finite value");
     let c2 = stumpff_c2(psi.v).map_err(fail)?;
     let c3 = stumpff_c3(psi.v).map_err(fail)?;
-    let (c4, c5) = c4_c5(psi.v, c2, c3);
+    let (s2, s3) = slopes(psi.v, c2, c3);
     let with = |v: T, slope: T| {
         let mut g = psi.g;
         for x in &mut g {
@@ -92,7 +94,7 @@ fn stumpff_d<T: Float>(psi: &D6<T>) -> Result<(D6<T>, D6<T>), Error> {
         }
         D { v, g }
     };
-    Ok((with(c2, -c4), with(c3, -c5)))
+    Ok((with(c2, s2), with(c3, s3)))
 }
 
 fn check_parts<T: Float>(name: &'static str, v: [T; 3]) -> Result<(), Error> {
