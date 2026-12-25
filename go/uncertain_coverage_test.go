@@ -16,8 +16,10 @@ const uncertainHeaderPath = "../capi/include/ricemath_orbit_uncertain.h"
 // uncertainty form in Go, each with its reason. It is empty: every C function has one.
 var cannotHaveUncertainForm = map[string]string{}
 
-var headerForm = regexp.MustCompile(`\brm_orbit_([a-z0-9_]+?)_(u|propagate)\(`)
-var goForm = regexp.MustCompile(`(?m)^func (?:New)?([A-Z][A-Za-z0-9]*?)(U|Propagate)\[`)
+var (
+	headerForm = regexp.MustCompile(`\brm_orbit_([a-z0-9_]+?)_(u|propagate)\(`)
+	goForm     = regexp.MustCompile(`(?m)^func (?:New)?([A-Z][A-Za-z0-9]*?)(U|Propagate)\[`)
+)
 
 func camel(name string) string {
 	var b strings.Builder

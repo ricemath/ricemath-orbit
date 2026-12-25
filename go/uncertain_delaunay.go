@@ -45,7 +45,7 @@ func delaunaySpec[T Float](v []T) smoothSpec[T] {
 				gn, ge = nan, nan
 			}
 			l := dn.mulC(gn).add(de.mulC(ge))
-			return [][]T{bigL.g, bigG.g, bigH.g, l.g,dvar(7, 4, argp).g, dvar(7, 3, raan).g}
+			return [][]T{bigL.g, bigG.g, bigH.g, l.g, dvar(7, 4, argp).g, dvar(7, 3, raan).g}
 		},
 		warning: func(_ []T, _ [][]T, in Inputs[T]) *Warning {
 			z, one, pi := T(0), T(1), T(math.Pi)

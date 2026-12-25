@@ -234,7 +234,17 @@ p, err := orbit.MeanFromEccentricPropagate([]float64{0.5, 0.3}, []float64{0.01, 
 
 The nominal result of a `U` or `Propagate` call has the same bits as the plain result. A warning is in `Output.Warning` and `Warning.String` gives `near_limit: <input>`. A bad deviation gives `*BadStdDevError`, a bad matrix `*BadCorrelationError`, and a result with no correct deviation gives `*UnavailableError` (use `errors.As`). The forms with several outputs (`NewHohmannU`, `BiellipticU`, `PhasingU`, `NewJ2RatesU`) carry the error of an unavailable output in that output only.
 
-The Go forms follow `docs/uncertainty-scope.md` for these groups: the smooth functions, the Stumpff functions, the anomaly functions, the maneuver functions, the J2 functions and the Kepler solvers. The equinoctial functions, the classical-element conversions with a seam, `UniversalAnomaly` and `PropagateJ2Secular` have no uncertain form in Go yet.
+The Go forms follow `docs/uncertainty-scope.md` for every function that has a `_u` or `_propagate` form in `capi/include/ricemath_orbit_uncertain.h`. The test `TestUncertainFormCoverage` reads that header and fails when a function has no `U` and `Propagate` form in `go/`. The functions with several outputs (`ClassicalToStateU`, `EquinoctialToStateU`, `ClassicalToDelaunayU`, `DelaunayToClassicalU`, `PropagateJ2SecularU`) carry the error of an unavailable output in that output only. A longitude is unavailable within 2 standard deviations of its wrap at 0 and 2 pi; an element of `PropagateJ2SecularU` is unavailable within 2 standard deviations of its wrap.
+
+```go
+// Plain call: the state of classical elements.
+s, err := orbit.ClassicalToState(orbit.Classical[float64]{P: 1, E: 0.1, I: 0.5, Raan: 0.3, Argp: 0.2, Nu: 0.4}, 1)
+
+// U call: the same inputs with a deviation on p.
+m := func(v, sd float64) orbit.Measured[float64] { return orbit.Measured[float64]{Value: v, StdDev: sd} }
+u, err := orbit.ClassicalToStateU(m(1, 0.01), m(0.1, 0), m(0.5, 0), m(0.3, 0), m(0.2, 0), m(0.4, 0), m(1, 0))
+// u.R[0].Value equals s.R[0] bit for bit; u.R[0].StdDev is the propagated deviation.
+```
 
 ## cgo package
 
