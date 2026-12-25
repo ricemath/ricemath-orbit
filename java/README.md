@@ -977,6 +977,8 @@ With `Measured.exact(1.0)` for each input, `value()` equals the plain result bit
 - A negative, infinite or not-a-number standard deviation throws `OrbitException` of kind `INVALID_STD_DEV`
   that names `std_dev`. A nominal value that the plain call rejects gives the same error as the plain call.
 
+The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs. Without uncertainty nothing changes: the plain calls above stay as they are.
+
 ## Release notes
 
 Java has no release yet. The first release will hold each function above, with a 64-bit and a 32-bit form.

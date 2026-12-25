@@ -1,5 +1,6 @@
 # Release notes
 
+- Add the guide page "Use numbers with an uncertainty" and a later README section on it; the plain calls do not change.
 - Add a COBOL user page (`cobol/README.md`), COBOL replay of every case in `tests/data/` (the 29 functions that had no test now have one: `apsidal_period`, `classical_to_delaunay`, `lambert_izzo`, `parse_tle`, `sgp4_init` and the rest), a TLE test and a gate step that builds and runs the COBOL tests. All 29 calls were already in the C library; the COBOL calls use the C names.
 - Add `_u` and `_propagate` forms (Rust, C f64 and f32, WebAssembly, MATLAB, R, Python) for `classical_to_equinoctial` and `equinoctial_to_classical`, with oracle reference rows, and a gate check that each in-scope function of `docs/uncertainty-scope.md` has these forms in the C header.
 - Add measured COBOL calls (copybook entries ending in `-U` over the C `_propagate` functions, with notes and the text call) and an example program; plain COBOL calls are not changed.

@@ -285,6 +285,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Uses a half-angle correction that stays accurate near a parabola.
 
+**Uncertain form:** `true_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
+
 ### eccentric_from_true
 
 **In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
@@ -303,6 +305,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
 **Method:** Uses the inverse half-angle correction.
+
+**Uncertain form:** `eccentric_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
 
 ### mean_from_eccentric
 
@@ -323,6 +327,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Evaluates [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with a series near zero.
 
+**Uncertain form:** `mean_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite E; 0 <= e < 1. Corners and jumps: A: E=±1, ten-term residual series. At a jump, the affected output is unavailable and the reason is given.
+
 ### true_from_hyperbolic
 
 **In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
@@ -341,6 +347,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
 **Method:** Uses hyperbolic half-angle functions.
+
+**Uncertain form:** `true_from_hyperbolic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite H; e > 1. Corners and jumps: No internal branch; asymptote approached only at infinite H. At a jump, the affected output is unavailable and the reason is given.
 
 ### hyperbolic_from_true
 
@@ -361,6 +369,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Uses the inverse hyperbolic half-angle relation.
 
+**Uncertain form:** `hyperbolic_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; e > 1; abs(nu) < pi and abs(sqrt((e-1)/(e+1))*tan(nu/2)) < 1. Corners and jumps: D: hyperbolic asymptote; domain edge. At a jump, the affected output is unavailable and the reason is given.
+
 ### mean_from_hyperbolic
 
 **In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
@@ -379,6 +389,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
 **Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
+
+**Uncertain form:** `mean_from_hyperbolic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite H; e > 1. Corners and jumps: A: H=±1, ten-term residual series. At a jump, the affected output is unavailable and the reason is given.
 
 ## Find a position from time
 
@@ -401,6 +413,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
+**Uncertain form:** `eccentric_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; 0 <= e < 1; finite output. Corners and jumps: I: e=0, reduced M=0 and ±pi, turn reduction, cubic bracket and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
+
 ### hyperbolic_from_mean
 
 **In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
@@ -420,6 +434,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Solves the hyperbolic [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
+**Uncertain form:** `hyperbolic_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e > 1; finite output. Corners and jumps: I: M=0, minimum of linear/cubic/asinh brackets and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
+
 ### true_from_parabolic_mean
 
 **In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
@@ -437,6 +453,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
 **Method:** Solves [Barker](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)'s cubic relation with inverse hyperbolic functions.
+
+**Uncertain form:** `true_from_parabolic_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; finite intermediate 3*M/2 and output. Corners and jumps: No internal branch; smooth at M=0. At a jump, the affected output is unavailable and the reason is given.
 
 ### parabolic_mean_from_true
 
@@ -456,6 +474,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Evaluates [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation) from the tangent of half the angle.
 
+**Uncertain form:** `parabolic_mean_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; abs(nu) < real pi; finite output; f64 PI inside, f32 PI outside. Corners and jumps: D: ±pi domain edges; absolute value/sign restoration is smooth at zero. At a jump, the affected output is unavailable and the reason is given.
+
 ### true_from_mean
 
 **In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
@@ -474,6 +494,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
 
 **Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
+
+**Uncertain form:** `true_from_mean_u` and `true_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e >= 0; conic-specific M convention. Corners and jumps: E: e=1 regime changes; inherits I and A. At a jump, the affected output is unavailable and the reason is given.
 
 ### time_of_flight
 
@@ -497,6 +519,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
 
+**Uncertain form:** `time_of_flight_u` and `time_of_flight_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu1,nu2; open-conic angles within asymptotes. Corners and jumps: T: e=1; abs(1-e)=1/64; abs((1-e)/(1+e))*tan(nu/2)^2=1/16; ellipse time wraps at each period; inherits A and I. At a jump, the affected output is unavailable and the reason is given.
+
 ### true_at_time
 
 **In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
@@ -518,6 +542,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, the starting point is beyond an asymptote, or a calculation or equation search fails.
 
 **Method:** Advances mean anomaly with time and solves for true anomaly.
+
+**Uncertain form:** `true_at_time_u` and `true_at_time_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu0,dt; open-conic initial angle within asymptotes. Corners and jumps: W: output ±pi; T: e=1 (continuous physical time); inherits A, I and E with rescaled mean. At a jump, the affected output is unavailable and the reason is given.
 
 ## Move a state through time
 
@@ -543,6 +569,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Solves the universal [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with a widening interval and bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
+**Uncertain form:** `universal_anomaly_u` and `universal_anomaly_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r0,mu > 0; finite rv0,alpha,dt; bracket/residual representable. Corners and jumps: U: dt=0; doubling bracket, safeguarded Newton, 2-epsilon step/bracket and 256-epsilon cycle stops; inherits S,L. At a jump, the affected output is unavailable and the reason is given.
+
 ### propagate
 
 **In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
@@ -562,6 +590,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails.
 
 **Method:** Uses the universal anomaly and [Lagrange position and velocity coefficients](https://en.wikipedia.org/wiki/Orbit_determination).
+
+**Uncertain form:** none. This function takes plain numbers only (array fields in State input).
 
 ### propagate_j2_secular
 
@@ -585,6 +615,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 
+**Uncertain form:** `propagate_j2_secular_u` and `propagate_j2_secular_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields,dt,j2; p,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: W: raan,argp [0,2pi), nu (-pi,pi]; H: angle reduction changes at abs(angle)>1/epsilon; inherits A,I. At a jump, the affected output is unavailable and the reason is given.
+
 ## Describe the same path in other coordinates
 
 ### classical_to_state
@@ -606,6 +638,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
 
+**Uncertain form:** `classical_to_state_u` and `classical_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; e >= 0; 0 <= i <= f64 pi; 1+e*cos(nu)>0; open-conic abs(nu)<pi. Corners and jumps: No internal branch; D: physical conic boundary. At a jump, the affected output is unavailable and the reason is given.
+
 ### state_to_classical
 
 **In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
@@ -624,6 +658,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite.
 
 **Method:** Uses angular momentum and the eccentricity vector.
+
+**Uncertain form:** none. This function takes plain numbers only (array fields in State input).
 
 ### equinoctial_to_state
 
@@ -644,6 +680,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
 
+**Uncertain form:** `equinoctial_to_state_u` and `equinoctial_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p,mu > 0; 1+f*cos(l)+g*sin(l)>0. Corners and jumps: No internal branch; D: zero radial denominator. At a jump, the affected output is unavailable and the reason is given.
+
 ### state_to_equinoctial
 
 **In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
@@ -663,6 +701,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Builds an equinoctial frame from angular momentum and projects the state into it.
 
+**Uncertain form:** none. This function takes plain numbers only (array fields in State input).
+
 ### classical_to_equinoctial
 
 **In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
@@ -680,6 +720,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
 **Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
+
+**Uncertain form:** `classical_to_equinoctial_u` and `classical_to_equinoctial_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; e >= 0; 0 <= i <= f64 pi; finite converted fields. Corners and jumps: W: true longitude [0,2pi); D: retrograde i=pi singularity. At a jump, the affected output is unavailable and the reason is given.
 
 ### equinoctial_to_classical
 
@@ -699,6 +741,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
 
+**Uncertain form:** `equinoctial_to_classical_u` and `equinoctial_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; finite hypot(f,g),hypot(h,k). Corners and jumps: V: e=0 sets periapsis longitude=0; h=k=0 sets raan=0; W: angles wrap; no unique derivative at circular/equatorial origin. At a jump, the affected output is unavailable and the reason is given.
+
 ### classical_to_delaunay
 
 **In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
@@ -717,6 +761,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
 **Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
+
+**Uncertain form:** `classical_to_delaunay_u` and `classical_to_delaunay_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: No angle wrap; inherits A through eccentric anomaly. At a jump, the affected output is unavailable and the reason is given.
 
 ### delaunay_to_classical
 
@@ -740,6 +786,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Recovers eccentricity and inclination from action ratios, then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 
+**Uncertain form:** `delaunay_to_classical_u` and `delaunay_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; L > 0; 0 < G <= L; abs(H) <= G; mu > 0; computed e<1,p>0. Corners and jumps: D: action boundaries; abs(H) factorization agrees across H=0; inherits I. At a jump, the affected output is unavailable and the reason is given.
+
 ## Find local distance, speed, and direction
 
 ### flight_path_angle
@@ -761,6 +809,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
 
+**Uncertain form:** `flight_path_angle_u` and `flight_path_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
+
 ### radius_at_true
 
 **In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
@@ -780,6 +830,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
 
 **Method:** Evaluates the conic radius relation.
+
+**Uncertain form:** `radius_at_true_u` and `radius_at_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p > 0; e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
 
 ### speed_at_true
 
@@ -802,6 +854,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
 
+**Uncertain form:** `speed_at_true_u` and `speed_at_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
+
 ### true_at_radius
 
 **In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
@@ -821,6 +875,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite.
 
 **Method:** Inverts the conic radius relation with inverse cosine.
+
+**Uncertain form:** `true_at_radius_u` and `true_at_radius_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,r > 0; e >= 0; abs((p/r-1)/e) <= 1 when e > 0; e=0 requires r=p. Corners and jumps: R: e=0 circular convention; acos endpoints are domain edges. At a jump, the affected output is unavailable and the reason is given.
 
 ## Convert equinoctial longitudes
 
@@ -843,6 +899,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Converts true to eccentric longitude and evaluates the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 
+**Uncertain form:** `mean_longitude_from_true_u` and `mean_longitude_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular e=0 shortcut, W: [0,2pi) input/output wraps. At a jump, the affected output is unavailable and the reason is given.
+
 ### eccentric_longitude_from_mean
 
 **In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
@@ -862,6 +920,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Solves the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
+**Uncertain form:** `eccentric_longitude_from_mean_u` and `eccentric_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wraps; I: safeguarded Newton with 2-epsilon step and 100 iterations. At a jump, the affected output is unavailable and the reason is given.
+
 ### true_longitude_from_mean
 
 **In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
@@ -880,6 +940,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
 
 **Method:** Solves for eccentric longitude and applies a half-angle correction.
+
+**Uncertain form:** `true_longitude_from_mean_u` and `true_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wrap; inherits I. At a jump, the affected output is unavailable and the reason is given.
 
 ## Plan travel between two positions
 
@@ -905,6 +967,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Solves the universal-variable time equation in an interval below the first full revolution.
 
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
 ### lambert_multi
 
 **In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
@@ -929,6 +993,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
 
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
 ### lambert_izzo
 
 **In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
@@ -950,6 +1016,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite.
 
 **Method:** Izzo's root search on the [Lancaster-Blanchard](https://en.wikipedia.org/wiki/Lambert%27s_problem) time equation.
+
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
 ### lambert_izzo_multi
 
@@ -975,6 +1043,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Finds the minimum travel time for `revs`, then bisects the selected side; zero revolutions uses `lambert_izzo`.
 
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
 ### lambert_min_energy
 
 **In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
@@ -996,6 +1066,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Uses endpoint distances and chord length in the minimum-energy ellipse relation.
 
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
 ### lambert_parabolic_time
 
 **In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
@@ -1016,6 +1088,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
 
 **Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
+
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
 ## Plan burns
 
@@ -1039,6 +1113,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
 
+**Uncertain form:** `hohmann_u` and `hohmann_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite results. Corners and jumps: No internal branch; signed burns cross zero smoothly at r1=r2. At a jump, the affected output is unavailable and the reason is given.
+
 ### bielliptic
 
 **In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
@@ -1060,6 +1136,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
 
+**Uncertain form:** `bielliptic_u` and `bielliptic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,rb,r2,mu > 0; rb >= max(r1,r2); finite results. Corners and jumps: D: rb=max(r1,r2) domain edge; signed burns remain smooth. At a jump, the affected output is unavailable and the reason is given.
+
 ### plane_change
 
 **In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
@@ -1078,6 +1156,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
 **Method:** Uses the sine of half the turn angle.
+
+**Uncertain form:** `plane_change_u` and `plane_change_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: v >= 0; 0 <= angle <= f64 pi; finite results. Corners and jumps: No internal branch; angle=0,pi and v=0 are domain edges. At a jump, the affected output is unavailable and the reason is given.
 
 ### combined_plane_change
 
@@ -1099,6 +1179,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
 
+**Uncertain form:** `combined_plane_change_u` and `combined_plane_change_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: v1,v2 >= 0; 0 <= angle <= f64 pi; finite results. Corners and jumps: C: angle=0 and v1=v2 gives absolute speed-difference corner. At a jump, the affected output is unavailable and the reason is given.
+
 ### departure_delta_v
 
 **In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
@@ -1118,6 +1200,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
 **Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
+
+**Uncertain form:** `departure_delta_v_u` and `departure_delta_v_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; v_inf >= 0; finite results. Corners and jumps: No internal branch; hypot/rationalized difference smooth at v_inf=0. At a jump, the affected output is unavailable and the reason is given.
 
 ### phasing
 
@@ -1140,6 +1224,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
 
+**Uncertain form:** `phasing_u` and `phasing_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; abs(phase) < f64 tau; integer revs > 0; fraction=-phase/(tau*revs) > -1; gap < 1. Corners and jumps: P: phase=0 absolute-value burn corner; fraction=-1 and gap=1 domain edges; revs is exact, never differentiated. At a jump, the affected output is unavailable and the reason is given.
+
 ### rendezvous_phase_angle
 
 **In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
@@ -1159,6 +1245,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
 **Method:** Compares the target's circular motion during a [Hohmann transfer](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) with half a turn.
+
+**Uncertain form:** `rendezvous_phase_angle_u` and `rendezvous_phase_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite output. Corners and jumps: No internal branch; zero at r1=r2 is smooth. At a jump, the affected output is unavailable and the reason is given.
 
 ## Read two-line element sets
 
@@ -1180,6 +1268,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **Method:** Recovers mean motion and initializes the near-Earth secular gravity, drag and periodic coefficients of SGP4. SDP4 is not supported.
 
+**Uncertain form:** none. This function takes plain numbers only (initialization/model helper with non-real structured input).
+
 ### sgp4_propagate
 
 **In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
@@ -1195,6 +1285,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 **It fails when:** The time is nonfinite, the propagated eccentricity is invalid, the satellite has decayed, or the numerical solution fails. Errors return no state vector.
 
 **Method:** Applies secular gravity and drag, long-period corrections, a bounded [Kepler solve](https://en.wikipedia.org/wiki/Kepler%27s_equation) and short-period corrections. Calls are independent of time order. No deep-space/SDP4 propagation is provided.
+
+**Uncertain form:** none. This function takes plain numbers only (initialization/model helper with non-real structured input).
 
 ### tle_checksum
 
@@ -1214,6 +1306,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **Method:** Adds the digits and minus signs of the text.
 
+**Uncertain form:** none. This function takes plain numbers only (text parsing or exact integer checksum).
+
 ### parse_tle
 
 **In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
@@ -1232,6 +1326,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 **It fails when:** A line has the wrong length, line number or check digit, or a field is not a number or is outside its limits. The error names the first bad field.
 
 **Method:** Splits each line at fixed columns, checks the digit sum, and converts each decimal field.
+
+**Uncertain form:** none. This function takes plain numbers only (text parsing or exact integer checksum).
 
 ## Estimate the effect of a central body bulge
 
@@ -1258,6 +1354,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **Method:** Evaluates the first-order secular J2 relations.
 
+**Uncertain form:** `j2_rates_u` and `j2_rates_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi; finite j2. Corners and jumps: No internal branch; critical inclinations and j2=0 are smooth. At a jump, the affected output is unavailable and the reason is given.
+
 ### sun_synchronous_inclination
 
 **In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
@@ -1280,6 +1378,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 **It fails when:** An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite.
 
 **Method:** Inverts the first-order J2 node rate with inverse cosine.
+
+**Uncertain form:** `sun_synchronous_inclination_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; finite rate,j2; K != 0; abs(-rate/K) <= 1. Corners and jumps: D: K=0, acos endpoints; no clamp. At a jump, the affected output is unavailable and the reason is given.
 
 ### nodal_period
 
@@ -1304,6 +1404,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
 
+**Uncertain form:** `nodal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; mean_anomaly_dot+argp_dot > 0. Corners and jumps: D: rate=0 pole, nonpositive rate returns error. At a jump, the affected output is unavailable and the reason is given.
+
 ### apsidal_period
 
 **In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
@@ -1326,6 +1428,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 **It fails when:** An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite.
 
 **Method:** Divides a full turn by the magnitude of the periapsis argument rate.
+
+**Uncertain form:** `apsidal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; abs(argp_dot) > 0. Corners and jumps: D: argp_dot=0 pole (including critical inclinations) and absolute-value regimes. At a jump, the affected output is unavailable and the reason is given.
 
 ### sun_synchronous_semi_major_axis
 
@@ -1350,6 +1454,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
 
+**Uncertain form:** `sun_synchronous_semi_major_axis_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: 0 <= e < 1; 0 <= i <= f64 pi; mu,r_eq > 0; finite rate,j2; rate != 0; -j2*cos(i)/rate > 0. Corners and jumps: D: rate=0 or base<=0; no clamp. At a jump, the affected output is unavailable and the reason is given.
+
 ## Universal-motion helper functions
 
 ### stumpff_c2
@@ -1370,6 +1476,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
 
+**Uncertain form:** `stumpff_c2_u` and `stumpff_c2_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite psi; finite output; negative overflow about -5.24e5 f64, -9.7e3 f32. Corners and jumps: S: psi=±1; no seam at zero. At a jump, the affected output is unavailable and the reason is given.
+
 ### stumpff_c3
 
 **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
@@ -1387,6 +1495,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 **It fails when:** The input is not finite or the result overflows the selected float type.
 
 **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+**Uncertain form:** `stumpff_c3_u` and `stumpff_c3_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite psi; finite output; negative overflow about -5.33e5 f64, -1.07e4 f32. Corners and jumps: S: psi=±1; L: sinh overflow fallback. At a jump, the affected output is unavailable and the reason is given.
 
 ## Vector helpers
 
@@ -1408,6 +1518,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **Method:** Adds matching parts.
 
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
 ### sub
 
 **In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
@@ -1425,6 +1537,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 **It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
 
 **Method:** Subtracts matching parts.
+
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
 ### scale
 
@@ -1445,6 +1559,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **Method:** Multiplies each vector part by the scalar.
 
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
 ### dot
 
 **In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
@@ -1462,6 +1578,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 **It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
 
 **Method:** Sums the three matching-part products in a fixed order.
+
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
 ### cross
 
@@ -1481,6 +1599,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 **Method:** Uses the three cross-product differences in a fixed order.
 
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
 ### norm
 
 **In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
@@ -1498,6 +1618,8 @@ These functions exist in Rust only for now. Language pages do not list them.
 **It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
 
 **Method:** Scales by the largest part before calculating the square root.
+
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
 ## Float methods
 
@@ -1523,6 +1645,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Uses the exact float conversion.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### abs
 
 **In plain words:** Gives the size of a signed number. Use it when the sign does not matter.
@@ -1540,6 +1664,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; all float values are accepted, including infinity and NaN.
 
 **Method:** Calls the libm absolute-value function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### min
 
@@ -1560,6 +1686,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Compares the two inputs.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### max
 
 **In plain words:** Selects the larger of two numbers. Use it to apply a lower limit.
@@ -1578,6 +1706,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; all float values are accepted, including infinity and NaN.
 
 **Method:** Compares the two inputs.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### copysign
 
@@ -1598,6 +1728,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls the libm sign-copy function.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### round
 
 **In plain words:** Finds the nearest whole number. Use it to count full turns in an angle calculation.
@@ -1615,6 +1747,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm rounding function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### sqrt
 
@@ -1634,6 +1768,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls the libm square-root function.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### cbrt
 
 **In plain words:** Finds the number whose cube gives the input. Use it to recover a length from a volume.
@@ -1651,6 +1787,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm cube-root function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### hypot
 
@@ -1671,6 +1809,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls the libm scaled hypotenuse function.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### exp
 
 **In plain words:** Calculates exponential growth from a number. Use it for a mathematical growth factor.
@@ -1688,6 +1828,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm exponential function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### exp_m1
 
@@ -1707,6 +1849,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls libm expm1 to retain small differences.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### ln
 
 **In plain words:** Finds the number that gives the input through natural exponential growth. Use it to undo an exponential.
@@ -1724,6 +1868,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm natural-logarithm function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### ln_1p
 
@@ -1743,6 +1889,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls libm log1p to retain small changes.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### sin
 
 **In plain words:** Finds the sine of an angle. Use it to find a sideways part of a direction.
@@ -1760,6 +1908,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm sine function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### cos
 
@@ -1779,6 +1929,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls the libm cosine function.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### tan
 
 **In plain words:** Finds the tangent of an angle. Use it to connect a slope to an angle.
@@ -1796,6 +1948,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm tangent function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### asin
 
@@ -1815,6 +1969,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls the libm inverse-sine function.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### acos
 
 **In plain words:** Finds an angle from its cosine. Use it to recover a direction from a known ratio.
@@ -1833,6 +1989,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls the libm inverse-cosine function.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### atan
 
 **In plain words:** Finds an angle from a slope. Use it when you only need a direction within half a turn.
@@ -1850,6 +2008,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm inverse-tangent function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### atan2
 
@@ -1870,6 +2030,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls the libm two-argument inverse-tangent function.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### sinh
 
 **In plain words:** Calculates the hyperbolic sine of a helper coordinate. Use it in an open-path calculation.
@@ -1887,6 +2049,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm hyperbolic-sine function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### cosh
 
@@ -1906,6 +2070,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls the libm hyperbolic-cosine function.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### tanh
 
 **In plain words:** Calculates the hyperbolic tangent of a helper coordinate. Use it to connect an open-path coordinate to an angle.
@@ -1923,6 +2089,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm hyperbolic-tangent function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### asinh
 
@@ -1942,6 +2110,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls the libm inverse-hyperbolic-sine function.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### atanh
 
 **In plain words:** Finds a helper coordinate from its hyperbolic tangent. Use it to undo a bounded open-path relation.
@@ -1959,6 +2129,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; inputs outside the real domain can produce NaN, and poles or overflow can produce infinity.
 
 **Method:** Calls the libm inverse-hyperbolic-tangent function.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ### is_nan
 
@@ -1978,6 +2150,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Uses the primitive float NaN check.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ### is_finite
 
 **In plain words:** Checks whether a number has an ordinary finite value. Use it to reject infinity and NaN.
@@ -1995,6 +2169,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** It returns no error; all float values are accepted, including infinity and NaN.
 
 **Method:** Uses the primitive float finiteness check.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

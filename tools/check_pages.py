@@ -124,7 +124,8 @@ def check_page(name: str, text: str, canonical: dict[str, str], required: set[st
     """Report each page fault with its page name."""
     if "<!-- user-page -->" not in text and not reference:
         return []
-    special = pathlib.Path(name).name in ("functions.md", "under-construction.md")
+    special = pathlib.Path(name).name in ("functions.md", "under-construction.md",
+                                       "numbers-with-an-uncertainty.md")
     faults = page_faults(text, special=special)
     if reference or not special:
         faults.extend(function_faults(name, text, canonical, required, reference=reference))
@@ -147,6 +148,7 @@ def check(root: pathlib.Path) -> list[str]:
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
               "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    paths.append(root / "docs/guide/numbers-with-an-uncertainty.md")
     # Bindings of these modules are checked where they are implemented.
     lib = (root / "src/lib.rs").read_text()
     rust_only = {normalize(n) for m in RUST_ONLY_MODULES if f"pub mod {m};" in lib
