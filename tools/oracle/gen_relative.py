@@ -21,6 +21,17 @@ mp.mp.dps = 60
 
 
 def phi(n: mp.mpf, t: mp.mpf) -> mp.matrix:
+    """Cached wrapper of the transition matrix (keys are the exact mpf values)."""
+    key = (str(n), str(t), mp.mp.dps)
+    if key not in _CACHE:
+        _CACHE[key] = _phi(n, t)
+    return _CACHE[key]
+
+
+_CACHE: dict = {}
+
+
+def _phi(n: mp.mpf, t: mp.mpf) -> mp.matrix:
     """The 6 by 6 state transition matrix from the closed-form solution."""
     c, s, nt = mp.cos(n * t), mp.sin(n * t), n * t
     m = mp.zeros(6, 6)
@@ -40,8 +51,9 @@ def ode_check(n: mp.mpf, t: mp.mpf, state: list[mp.mpf]) -> list[mp.mpf]:
         x, yy, z, vx, vy, vz = y
         return [vx, vy, vz, 3 * n * n * x + 2 * n * vy, -2 * n * vx, -n * n * z]
 
-    solution = mp.odefun(rhs, 0, state)
-    return solution(t)
+    with mp.workdps(30):
+        solution = mp.odefun(rhs, 0, state)
+        return solution(t)
 
 
 def edelbaum_arg(di: mp.mpf) -> mp.mpf:
