@@ -427,7 +427,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (F);
-      Assert (Rows = 150 + 16, "orbit rows were checked");
+      Assert (Rows = 150 + 32, "orbit rows were checked");
    end Test_Orbit_Reference;
 
    procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
