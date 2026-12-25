@@ -5,6 +5,7 @@ import type {
   Equinoctial,
   Delaunay,
   State,
+  Matrix6,
   Sgp4Model,
 } from "../../wasm/js/orbit.js";
 import { call, engine } from "./engine.ts";
@@ -538,12 +539,13 @@ export function universal_anomaly(
 export function propagate(state: Range, dt: number, mu: number): Range {
   return call(() => row(engine().f64.propagate(readState(state), dt, mu)));
 }
-function matrix6(range: Range): number[][] {
-  const rows = range.map((values) => [...values]);
-  if (rows.length !== 6 || rows.some((values) => values.length !== 6)) {
+function matrix6(range: Range): Matrix6 {
+  if (range.length !== 6 || range.some((values) => values.length !== 6)) {
     throw new OrbitError(STATUS.BAD_CALL, "bad_call", "", "expected a range of 6 by 6 numbers");
   }
-  return rows;
+  return range.map(
+    (values) => values.slice(0, 6) as [number, number, number, number, number, number],
+  );
 }
 function matrixOut(value: readonly (readonly number[])[]): number[][] {
   return value.map((values) => [...values]);
@@ -615,9 +617,7 @@ export function cr3bp_time_from_si(t: number, n: number): number {
  * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2.
  * @returns Six rows of six numbers; order rx, ry, rz, vx, vy, vz. */
 export function state_transition_matrix(state: Range, dt: number, mu: number): Range {
-  return call(() =>
-    matrixOut(engine().f64.stateTransitionMatrix(readState(state), dt, mu)),
-  );
+  return call(() => matrixOut(engine().f64.stateTransitionMatrix(readState(state), dt, mu)));
 }
 /** Carry a state covariance forward in time with the first-order rule. @customfunction PROPAGATE_COVARIANCE
  * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param cov Six rows of six finite numbers, symmetric; order rx, ry, rz, vx, vy, vz. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2.
