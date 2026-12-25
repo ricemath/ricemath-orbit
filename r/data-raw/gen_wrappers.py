@@ -17,7 +17,9 @@ SKIP = {
 }
 PROPAGATE: set = set()
 INT_RANGE = {"uint32_t": (0, 4294967295), "int32_t": (-2147483648, 2147483647)}
-FIELD_RE = re.compile(r"\*\*(In plain words|Inputs|Result|It fails when|Method|More detail|How it fits):\*\*")
+FIELD_RE = re.compile(
+    r"\*\*(In plain words|Inputs|Result|It fails when|Method|More detail|How it fits):\*\*"
+)
 
 
 def read_header() -> tuple[dict, dict]:
@@ -50,7 +52,8 @@ def p_adapter(name: str, prec: str, n_in: int, n_out: int, has_revs: bool) -> st
             "rm_orbit_error_detail *d)\n{")
     if prec == "f64":
         return "\n".join([head, "    (void)revs;",
-                           f"    return rm_orbit_{name}_propagate(v, s, c, {revs}ov, os, on, og, d);",
+                          (f"    return rm_orbit_{name}_propagate("
+                           f"v, s, c, {revs}ov, os, on, og, d);"),
                            "}", ""])
     return "\n".join([
         head, "    (void)revs;",
@@ -66,8 +69,8 @@ def p_adapter(name: str, prec: str, n_in: int, n_out: int, has_revs: bool) -> st
         "            fc[k] = (float)c[k];",
         "        }",
         "    }",
-        (f"    st = rm_orbit_{name}_propagate_f32(fv, fs, c != NULL ? fc : NULL, {revs}fov, fos, on, "
-         "fog, d);"),
+        (f"    st = rm_orbit_{name}_propagate_f32(fv, fs, c != NULL ? fc : NULL, "
+         f"{revs}fov, fos, on, fog, d);"),
         "    if (st == 0) {",
         f"        for (int k = 0; k < {n_out}; k++) {{",
         "            ov[k] = (double)fov[k];",
