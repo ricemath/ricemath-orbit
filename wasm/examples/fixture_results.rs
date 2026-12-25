@@ -95,7 +95,7 @@ fn validate(
             let field = text_of(&d.field);
             let kind = d.code & 0xFF;
             // Some files give the bare name of the input; `NoValue` is the other error.
-            let good = if expected == "NoValue" {
+            let good = if expected == "NoValue" || expected == "!" {
                 kind == 2
             } else {
                 kind == 1 && field == expected.strip_prefix("InvalidInput:").unwrap_or(expected)
