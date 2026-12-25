@@ -84,6 +84,54 @@ const NOT_IN_REPORT: [(&str, &str); 44] = [
         "repeat_ground_track_semi_major_axis",
         "checked against the oracle rows in tests/data/relative.tsv, not in the report",
     ),
+    (
+        "cr3bp_acceleration",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_angular_rate",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_from_si",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_mass_ratio",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_time_from_si",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_time_to_si",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_to_si",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "jacobi_constant",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "lagrange_points",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "propagate_covariance",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "propagate_covariance_with_noise",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "state_transition_matrix",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
 ];
 
 fn documented() -> BTreeSet<String> {
