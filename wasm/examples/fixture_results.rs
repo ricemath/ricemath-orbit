@@ -141,6 +141,57 @@ fn vector_rows(args: &[f64], f32_form: bool, out: &mut String) -> Result<usize, 
     Ok(6)
 }
 
+/// The number of a function in the module, from its name.
+fn function_number(function: &str) -> Option<u32> {
+    FUNCTION_NAMES
+        .iter()
+        .position(|f| f.to_bytes() == function.as_bytes())
+        .or_else(|| {
+            EXTRA_FUNCTION_NAMES
+                .iter()
+                .position(|f| f.to_bytes() == function.as_bytes())
+                .map(|p| FUNCTION_NAMES.len() + TEXT_FUNCTION_NAMES.len() + p)
+        })
+        .and_then(|p| u32::try_from(p).ok())
+}
+
+/// The argument values of one row, in the order that the module takes them.
+fn row_arguments(
+    function: &str,
+    cells: &[&str],
+    columns: &[&str],
+    (first, error_at): (usize, usize),
+    variant_at: Option<usize>,
+) -> Result<Vec<f64>, String> {
+    let mut args = Vec::new();
+    let no_tof = matches!(function, "lambert_min_energy" | "lambert_parabolic_time");
+    for (column, cell) in cells
+        .iter()
+        .zip(columns)
+        .skip(first)
+        .take(error_at - first)
+        .map(|(c, n)| (n, c))
+    {
+        // These two functions take no time of flight: the column is a placeholder.
+        if *cell != "-" && !(no_tof && *column == "tof") {
+            args.extend(cell_values(cell)?);
+        }
+    }
+    // The plain Lambert rows give the direction as the option of the variant.
+    let option = variant_at
+        .and_then(|v| cells.get(v))
+        .and_then(|v| v.split_once('/'))
+        .map(|p| p.0);
+    if let (Some(option), "lambert") = (option, function) {
+        args.extend(cell_values(option)?);
+    }
+    // The oracle files give `n, t, r0, v0`; the module takes `r0, v0, n, t`.
+    if matches!(function, "cw_propagate" | "cw_two_impulse") && args.len() == 8 {
+        args.rotate_left(2);
+    }
+    Ok(args)
+}
+
 /// Replays one file; appends the `R` lines to `out`; returns the row count.
 fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<usize, String> {
     let header = text
@@ -164,43 +215,10 @@ fn replay(name: &str, text: &str, f32_form: bool, out: &mut String) -> Result<us
         let cells: Vec<&str> = line.split('\t').collect();
         let case = format!("{name}:{}", n + 1);
         let function = cells.first().ok_or(format!("{case}: empty row"))?;
-        let number = FUNCTION_NAMES
-            .iter()
-            .position(|f| f.to_bytes() == function.as_bytes())
-            .or_else(|| {
-                EXTRA_FUNCTION_NAMES
-                    .iter()
-                    .position(|f| f.to_bytes() == function.as_bytes())
-                    .map(|p| FUNCTION_NAMES.len() + TEXT_FUNCTION_NAMES.len() + p)
-            })
-            .and_then(|p| u32::try_from(p).ok())
-            .ok_or(format!("{case}: unknown function {function}"))?;
-        let mut args = Vec::new();
-        let no_tof = matches!(*function, "lambert_min_energy" | "lambert_parabolic_time");
-        for (column, cell) in cells
-            .iter()
-            .zip(&columns)
-            .skip(first)
-            .take(error_at - first)
-            .map(|(c, n)| (n, c))
-        {
-            // These two functions take no time of flight: the column is a placeholder.
-            if *cell != "-" && !(no_tof && *column == "tof") {
-                args.extend(cell_values(cell).map_err(|e| format!("{case}: {e}"))?);
-            }
-        }
-        // The plain Lambert rows give the direction as the option of the variant.
-        let option = variant_at
-            .and_then(|v| cells.get(v))
-            .and_then(|v| v.split_once('/'))
-            .map(|p| p.0);
-        if let (Some(option), "lambert") = (option, *function) {
-            args.extend(cell_values(option).map_err(|e| format!("{case}: {e}"))?);
-        }
-        // The oracle files give `n, t, r0, v0`; the module takes `r0, v0, n, t`.
-        if matches!(*function, "cw_propagate" | "cw_two_impulse") && args.len() == 8 {
-            args.rotate_left(2);
-        }
+        let number =
+            function_number(function).ok_or(format!("{case}: unknown function {function}"))?;
+        let mut args = row_arguments(function, &cells, &columns, (first, error_at), variant_at)
+            .map_err(|e| format!("{case}: {e}"))?;
         // A row may pad its argument columns after the last real argument: use the longest
         // prefix that has the count of the function.
         let mut used = args.len();
