@@ -431,6 +431,40 @@ package body Ricemath_Orbit_Uncertain_Tests is
       Pole := MO.Combined_Plane_Change ((5.0, 0.1), (5.0, 0.1), (0.0, 0.0));
       Assert (Pole.Ok and then not U64.Is_Available (Pole.Item),
               "corner is unavailable");
+      declare
+         Pl : constant U64.Propagated :=
+           MO.Plane_Change ((7.0, 0.0), (3.1, 0.05));
+         Rd : constant U64.Propagated :=
+           MO.Radius_At_True ((1.2, 0.0), (0.3, 0.0), (0.4, 0.0));
+         Rp : constant Cl64.Result := Cl64.Radius_At_True (1.2, 0.3, 0.4);
+         Ta : constant U64.Propagated :=
+           MO.True_At_Radius ((1.0, 0.1), (0.5, 0.0), (2.0 / 3.0, 0.1));
+         C1 : U64.Propagated;
+         C2 : U64.Propagated;
+      begin
+         Assert (Pl.Ok and then U64.Image (U64.Note_Of (Pl.Item))
+                 = "near_limit: angle", "plane change near limit");
+         Assert (Rd.Ok and then Rp.Ok and then U64.Value (Rd.Item) = Rp.Value,
+                 "second half value bits equal plain result");
+         Assert (Ta.Ok, "true at radius at the acos corner");
+         C1 := MO.Speed_At_True
+           ((1.2, 0.1), (0.3, 0.05), (0.4, 0.02), (2.0, 0.1));
+         Corr (1, 2) := 0.0;
+         Corr (2, 1) := 0.0;
+         Corr (3, 4) := -0.4;
+         Corr (4, 3) := -0.4;
+         C2 := MO.Speed_At_True
+           ((1.2, 0.1), (0.3, 0.05), (0.4, 0.02), (2.0, 0.1), Corr);
+         Assert
+           (Close (U64.Std_Dev (C2.Item),
+                   Ops.Sqrt ((C1.Grad (1) * 0.1) ** 2
+                             + (C1.Grad (2) * 0.05) ** 2
+                             + (C1.Grad (3) * 0.02) ** 2
+                             + (C1.Grad (4) * 0.1) ** 2
+                             + 2.0 * (-0.4) * C1.Grad (3) * 0.02
+                               * C1.Grad (4) * 0.1)),
+            "second half correlated variance");
+      end;
       Bad := MO.Eccentric_From_Mean ((1.0, 0.0), (1.5, 0.0));
       Assert (not Bad.Ok and then Image (Bad.Err.Name) = "e",
               "plain error unchanged");
