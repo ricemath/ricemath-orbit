@@ -241,7 +241,9 @@ def specific(name: str, nm: tuple[int, int], suffix: str) -> str:
     target = "o" if m == 1 else "out"
     arr = "[" + ", ".join(names) + "]"
     if revs:
-        call = f"call core{suffix}(fn_rev=p_{name}{suffix}, inp={arr}, out={target}, status=status, &"
+        call = (
+            f"call core{suffix}(fn_rev=p_{name}{suffix}, inp={arr}, out={target}, status=status, &"
+        )
         rest = "      corr=corr, grad=grad, detail=detail, revs=revs)"
     else:
         call = f"call core{suffix}(fn=p_{name}{suffix}, inp={arr}, out={target}, status=status, &"
@@ -270,7 +272,7 @@ def build() -> str:
         for sfx in ("", "_f32"):
             iface = "c_prop_rev" if name == "phasing" else "c_prop"
             body.append(
-                f"  procedure({iface}{sfx}), &\n    bind(C, name=\"rm_orbit_{name}_propagate{sfx}\") :: p_{name}{sfx}"
+                f'  procedure({iface}{sfx}), &\n    bind(C, name="rm_orbit_{name}_propagate{sfx}") :: p_{name}{sfx}'
             )
     for name in ARGS:
         body.append(
