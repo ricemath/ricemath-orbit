@@ -39,9 +39,7 @@ def _phi(n: Num, t: Num) -> Mat:
     c, s, nt = mp.cos(n * t), mp.sin(n * t), n * t
     m = mp.zeros(6, 6)
     m[0, :] = mp.matrix([[4 - 3 * c, 0, 0, s / n, 2 * (1 - c) / n, 0]])
-    m[1, :] = mp.matrix(
-        [[6 * (s - nt), 1, 0, -2 * (1 - c) / n, (4 * s - 3 * nt) / n, 0]]
-    )
+    m[1, :] = mp.matrix([[6 * (s - nt), 1, 0, -2 * (1 - c) / n, (4 * s - 3 * nt) / n, 0]])
     m[2, :] = mp.matrix([[0, 0, c, 0, 0, s / n]])
     m[3, :] = mp.matrix([[3 * n * s, 0, 0, c, 2 * s, 0]])
     m[4, :] = mp.matrix([[6 * n * (c - 1), 0, 0, -2 * s, 4 * c - 3, 0]])
@@ -167,9 +165,7 @@ def _value_cw() -> list[Row]:
         (1.0, 2.5),
     ):
         rows.extend(
-            ("cw_state_transition", f"{i}{j}", (n, t), "-")
-            for i in range(6)
-            for j in range(6)
+            ("cw_state_transition", f"{i}{j}", (n, t), "-") for i in range(6) for j in range(6)
         )
     for n, t in (
         (N0, 1700.0),
@@ -178,11 +174,7 @@ def _value_cw() -> list[Row]:
         (N0, -1700.0),
         (N0, 0.0),
     ):
-        rows.extend(
-            ("cw_propagate", str(k), (n, t, *st), "-")
-            for st in STATES
-            for k in range(6)
-        )
+        rows.extend(("cw_propagate", str(k), (n, t, *st), "-") for st in STATES for k in range(6))
     for n, tof in (
         (N0, 1700.0),
         (0.001, 2000.0),
@@ -200,9 +192,7 @@ def _value_cw() -> list[Row]:
 
 
 def _value_other() -> list[Row]:
-    rows: list[Row] = [
-        ("hill_drift_per_orbit", "-", (da,), "-") for da in (-10.0, 0.0, 1.5, 200.0)
-    ]
+    rows: list[Row] = [("hill_drift_per_orbit", "-", (da,), "-") for da in (-10.0, 0.0, 1.5, 200.0)]
     rows += [
         ("hill_drift_rate", "-", (n, da), "-")
         for n, da in ((N0, 5.0), (0.0011, -20.0), (1e-3, 0.0))
@@ -212,9 +202,7 @@ def _value_other() -> list[Row]:
         (7.0, 7.0, 0.3), (7.0, 7.0, 1e-9), (3.0, 7.7, 1.0), (5.0, 4.9, 1.9),
     )  # fmt: skip
     for args in edel:
-        rows.extend(
-            (f, "-", args, "-") for f in ("edelbaum_delta_v", "edelbaum_start_yaw")
-        )
+        rows.extend((f, "-", args, "-") for f in ("edelbaum_delta_v", "edelbaum_start_yaw"))
     rows += [
         ("constant_acceleration_time", "-", x, "-")
         for x in ((5.95097410826, 1e-4), (0.0, 1e-3), (3.0, 2e-5))
@@ -280,18 +268,11 @@ def _bad_other() -> list[Row]:
     edel = ("edelbaum_delta_v", "edelbaum_start_yaw")
     for index, name in ((0, "v0"), (1, "vf")):
         for bad in (0.0, -1.0, NAN, INF):
-            rows.extend(
-                (f, "-", _with((7.726, 3.0747, 0.5), index, bad), name) for f in edel
-            )
+            rows.extend((f, "-", _with((7.726, 3.0747, 0.5), index, bad), name) for f in edel)
     for bad in (-0.001, 2.001, NAN, INF):
         rows.extend((f, "-", (7.726, 3.0747, bad), "di") for f in edel)
-    rows += [
-        ("constant_acceleration_time", "-", (b, 1e-3), "dv") for b in (-1.0, NAN, INF)
-    ]
-    rows += [
-        ("constant_acceleration_time", "-", (1.0, b), "a")
-        for b in (0.0, -1.0, NAN, INF)
-    ]
+    rows += [("constant_acceleration_time", "-", (b, 1e-3), "dv") for b in (-1.0, NAN, INF)]
+    rows += [("constant_acceleration_time", "-", (1.0, b), "a") for b in (0.0, -1.0, NAN, INF)]
     return rows
 
 
@@ -313,9 +294,7 @@ def _bad_orbit() -> list[Row]:
             ("oberth_excess_speed", "-", (0.0, -2.0, 7000.0, MU), "!"),
         )
     )
-    rows += [
-        ("ground_track_shift", "-", (b, OMEGA), "period") for b in (0.0, -1.0, NAN, INF)
-    ]
+    rows += [("ground_track_shift", "-", (b, OMEGA), "period") for b in (0.0, -1.0, NAN, INF)]
     rows += [("ground_track_shift", "-", (5400.0, b), "omega") for b in (NAN, INF)]
     for index, name in ((0, "revs"), (1, "days"), (2, "omega"), (3, "mu")):
         for bad in (0, -1.0, NAN, INF) if index >= 2 else (0,):
@@ -332,17 +311,11 @@ def _bad_orbit() -> list[Row]:
 
 def cases() -> list[Row]:
     """All (function, variant, args, error) rows; error "-" is a value, "!" a NoValue error."""
-    return (
-        _value_cw()
-        + _value_other()
-        + _bad_cw()
-        + _bad_two()
-        + _bad_other()
-        + _bad_orbit()
-    )
+    return _value_cw() + _value_other() + _bad_cw() + _bad_two() + _bad_other() + _bad_orbit()
 
 
 def number(value: float) -> str:
+    """Format a float for the data file."""
     return str(value) if isinstance(value, int) else repr(value)
 
 
@@ -352,14 +325,14 @@ def reference(function: str, variant: str, args: tuple) -> tuple[str, str]:
     oracle = evaluate(function, variant, numbers)
     scale = abs(oracle)
     for index, a in enumerate(numbers):
-        if a == 0 or function == "repeat_ground_track_semi_major_axis" and index < 2:
+        if a == 0 or (function == "repeat_ground_track_semi_major_axis" and index < 2):
             continue
         step = abs(a) * mp.mpf("1e-20")
         low, high = numbers.copy(), numbers.copy()
         low[index], high[index] = a - step, a + step
-        derivative = (
-            evaluate(function, variant, high) - evaluate(function, variant, low)
-        ) / (2 * step)
+        derivative = (evaluate(function, variant, high) - evaluate(function, variant, low)) / (
+            2 * step
+        )
         scale += abs(a * derivative)
     return str(mp.nstr(oracle, 65)), str(mp.nstr(scale, 65))
 
@@ -371,19 +344,17 @@ def check_against_integration() -> None:
     closed = phi(n, t) * mp.matrix(state)
     integrated = ode_check(n, t, state)
     for k in range(6):
-        assert abs(closed[k] - integrated[k]) <= mp.mpf("1e-12") * (
-            1 + abs(closed[k])
-        ), k
+        assert abs(closed[k] - integrated[k]) <= mp.mpf("1e-12") * (1 + abs(closed[k])), k
 
 
 def generate(out: pathlib.Path) -> None:
+    """Write the data file to out."""
     check_against_integration()
-    import mpmath
 
     lines = [
         "# generator: tools/oracle/gen_relative.py 1 route O mpmath 60 digits",
-        f"# python {platform.python_version()} mpmath {mpmath.__version__}",
-        "# k: allowed error in units of eps * scale; error: argument name, ! for NoValue, - for a value",
+        f"# python {platform.python_version()} mpmath {mp.__version__}",
+        "# k: allowed error in eps * scale units; error: argument name, ! NoValue, - value",
         "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\terror\toracle\tscale\tk",
     ]
     for function, variant, args, error in cases():
@@ -398,6 +369,7 @@ def generate(out: pathlib.Path) -> None:
 
 
 def main() -> None:
+    """Run the generator from the command line."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=str(ROOT / "tests" / "data" / "relative.tsv"))
     generate(pathlib.Path(parser.parse_args().out))
