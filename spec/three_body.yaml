@@ -22,15 +22,15 @@ citations:
   - source: "V. Szebehely, Theory of Orbits, 1967"
     locator: "missing"
     read: via
-    via: "the work description of ORBIT-THREE-BODY-AND-COVARIANCE-RS (its equations); the book was not opened"
+    via: "the work description of this row (its equations); the book was not opened"
   - source: "H. D. Curtis, Orbital Mechanics for Engineering Students, 4th ed. 2020"
     locator: "missing"
     read: via
-    via: "the work description of ORBIT-THREE-BODY-AND-COVARIANCE-RS; the book was not opened"
+    via: "the work description of this row; the book was not opened"
   - source: "D. A. Vallado, Fundamentals of Astrodynamics and Applications, 4th ed. 2013"
     locator: "missing"
     read: via
-    via: "the work description of ORBIT-THREE-BODY-AND-COVARIANCE-RS; the book was not opened"
+    via: "the work description of this row; the book was not opened"
 validation:
   - route: O
     what: "mpmath at 60 digits (tools/oracle/gen_three_body.py), Lagrange points by a bracketed search in x; bound 64 eps times the value"

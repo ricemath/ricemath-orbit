@@ -130,6 +130,10 @@ fn scale_d<T: Float>(d: &D6<T>, s: T) -> D6<T> {
 /// let m = state_transition_matrix(s, 0.0, 1.0).unwrap();
 /// assert_eq!(m[0][0], 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`propagate_covariance`] uses the matrix; [`crate::propagate()`] is the plain call.
 pub fn state_transition_matrix<T: Float>(
     state: State<T>,
     dt: T,
@@ -278,6 +282,10 @@ fn finite_matrix<T: Float>(m: Matrix6<T>) -> Result<Matrix6<T>, Error> {
 /// let q = propagate_covariance(s, p, 1.0, 1.0).unwrap();
 /// assert_eq!(q[0][1], q[1][0]);
 /// ```
+///
+/// # See also
+///
+/// [`propagate_covariance_with_noise`] adds process noise.
 pub fn propagate_covariance<T: Float>(
     state: State<T>,
     cov: Matrix6<T>,
@@ -291,6 +299,10 @@ pub fn propagate_covariance<T: Float>(
 
 /// The covariance `M P M^T + Q` after `dt`: [`propagate_covariance`] plus a process noise
 /// matrix `noise` (`Q`, the covariance added over the step, same units as `cov`).
+///
+/// # Usage
+///
+/// `noise` is the covariance added over the step, in the units of `cov`.
 ///
 /// # Errors
 ///
@@ -306,6 +318,10 @@ pub fn propagate_covariance<T: Float>(
 /// let q = propagate_covariance_with_noise(s, p, p, 1.0, 1.0).unwrap();
 /// assert!(q[5][5] > 1e-6);
 /// ```
+///
+/// # See also
+///
+/// [`propagate_covariance`] has no process noise.
 pub fn propagate_covariance_with_noise<T: Float>(
     state: State<T>,
     cov: Matrix6<T>,

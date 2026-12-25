@@ -83,6 +83,10 @@ fn distances<T: Float>(r: [T; 3], m: T) -> Result<(T, T), Error> {
 
 /// The mass ratio `m = m2 / (m1 + m2)`.
 ///
+/// # Usage
+///
+/// Pass the two masses in one unit; body 1 is the larger one.
+///
 /// # Errors
 ///
 /// `InvalidInput` (`"m1"`, `"m2"`) unless both are finite and greater than 0, and
@@ -95,6 +99,10 @@ fn distances<T: Float>(r: [T; 3], m: T) -> Result<(T, T), Error> {
 /// let m = cr3bp_mass_ratio(81.0_f64, 1.0).unwrap();
 /// assert!((m - 1.0 / 82.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`lagrange_points`] takes the result.
 pub fn cr3bp_mass_ratio<T: Float>(m1: T, m2: T) -> Result<T, Error> {
     if !(m1.is_finite() && m1 > T::ZERO) {
         return Err(invalid("m1", "must be finite and greater than 0"));
@@ -110,6 +118,10 @@ pub fn cr3bp_mass_ratio<T: Float>(m1: T, m2: T) -> Result<T, Error> {
 
 /// The acceleration in the rotating frame (CR3BP units) at position `r` with velocity `v`.
 ///
+/// # Usage
+///
+/// Use CR3BP units (distance, total mass and angular rate are 1; the frame turns with the bodies). `m` is `m2/(m1+m2)` in `(0, 1/2]`.
+///
 /// # Errors
 ///
 /// `InvalidInput`: `"r"` not finite or at a body, `"v"` not finite, `"m"` outside `(0, 1/2]`.
@@ -121,6 +133,10 @@ pub fn cr3bp_mass_ratio<T: Float>(m1: T, m2: T) -> Result<T, Error> {
 /// let a = cr3bp_acceleration([0.5_f64, 0.0, 0.0], [0.0; 3], 0.01).unwrap();
 /// assert!(a[0].is_finite());
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_constant`] is the conserved quantity of this motion.
 pub fn cr3bp_acceleration<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<[T; 3], Error> {
     check_parts("r", r)?;
     check_parts("v", v)?;
@@ -138,6 +154,10 @@ pub fn cr3bp_acceleration<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<[T; 3]
 
 /// The Jacobi constant `C = x^2 + y^2 + 2(1-m)/r1 + 2m/r2 - v^2` (CR3BP units).
 ///
+/// # Usage
+///
+/// Use CR3BP units, as in [`cr3bp_acceleration`]. The constant has no `m(1-m)` term.
+///
 /// Some books add `m (1 - m)`; this function does not.
 ///
 /// # Errors
@@ -151,6 +171,10 @@ pub fn cr3bp_acceleration<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<[T; 3]
 /// let c = jacobi_constant([0.5_f64, 0.0, 0.0], [0.0; 3], 0.01).unwrap();
 /// assert!(c > 3.0);
 /// ```
+///
+/// # See also
+///
+/// [`cr3bp_acceleration`] is the force; [`lagrange_points`] gives the rest points.
 pub fn jacobi_constant<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<T, Error> {
     check_parts("r", r)?;
     check_parts("v", v)?;
@@ -205,6 +229,10 @@ fn safe_newton<T: Float>(
 
 /// The five Lagrange points for the mass ratio `m` (CR3BP units).
 ///
+/// # Usage
+///
+/// Use CR3BP units. The five points are in the plane of the bodies (`z = 0`).
+///
 /// L1, L2 and L3 are roots of `ax = 0` on the x axis, found in the distance `g` from the near
 /// body so that a small `m` keeps its digits: L1 `x = 1 - m - g`, L2 `x = 1 - m + g`, L3
 /// `x = -m - g`. Each of the three equations is monotone in `g` on `(0, 1)`, so the bracket
@@ -221,6 +249,10 @@ fn safe_newton<T: Float>(
 /// let p = lagrange_points(0.01215058560962404_f64).unwrap();
 /// assert!((p.l1[0] - 0.836915125772357).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// [`jacobi_constant`] gives the constant at each point.
 pub fn lagrange_points<T: Float>(m: T) -> Result<LagrangePoints<T>, Error> {
     check_m(m)?;
     let one = T::ONE;
@@ -291,6 +323,10 @@ fn check_scale<T: Float>(name: &'static str, a: T) -> Result<(), Error> {
 /// The angular rate `n = sqrt(mu_total / a^3)` of the two bodies (rad/s), from the sum of
 /// their gravitational parameters `mu_total` (m^3/s^2) and their distance `a` (m).
 ///
+/// # Usage
+///
+/// Give the sum of the two gravitational parameters in m^3/s^2 and the distance in m.
+///
 /// # Errors
 ///
 /// `InvalidInput` (`"mu_total"`, `"a"`) unless finite and greater than 0; `NoValue` on overflow.
@@ -302,6 +338,10 @@ fn check_scale<T: Float>(name: &'static str, a: T) -> Result<(), Error> {
 /// let n = cr3bp_angular_rate(4.0e14_f64, 3.84e8).unwrap();
 /// assert!(n > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`cr3bp_to_si`] uses the rate.
 pub fn cr3bp_angular_rate<T: Float>(mu_total: T, a: T) -> Result<T, Error> {
     check_scale("mu_total", mu_total)?;
     check_scale("a", a)?;
@@ -310,6 +350,10 @@ pub fn cr3bp_angular_rate<T: Float>(mu_total: T, a: T) -> Result<T, Error> {
 
 /// A state in CR3BP units to metres and metres per second: position times `a`, velocity
 /// times `a n`, with `a` the distance between the bodies (m) and `n` the angular rate (rad/s).
+///
+/// # Usage
+///
+/// Give the distance `a` between the bodies in m and the angular rate `n` in rad/s; the result is in m and m/s.
 ///
 /// # Errors
 ///
@@ -323,6 +367,10 @@ pub fn cr3bp_angular_rate<T: Float>(mu_total: T, a: T) -> Result<T, Error> {
 /// let si = cr3bp_to_si(s, 3.844e8, 2.65e-6).unwrap();
 /// assert_eq!(si.r[0], 3.844e8);
 /// ```
+///
+/// # See also
+///
+/// [`cr3bp_from_si`] is the inverse.
 pub fn cr3bp_to_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Error> {
     check_scale("a", a)?;
     check_scale("n", n)?;
@@ -339,6 +387,10 @@ pub fn cr3bp_to_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Er
 
 /// A state in metres and metres per second to CR3BP units (the inverse of [`cr3bp_to_si`]).
 ///
+/// # Usage
+///
+/// Give the distance `a` between the bodies in m and the angular rate `n` in rad/s; the input is in m and m/s.
+///
 /// # Errors
 ///
 /// As [`cr3bp_to_si`].
@@ -351,6 +403,10 @@ pub fn cr3bp_to_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Er
 /// let u = cr3bp_from_si(s, 3.844e8, 2.65e-6).unwrap();
 /// assert_eq!(u.r[0], 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`cr3bp_to_si`] is the inverse.
 pub fn cr3bp_from_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Error> {
     check_scale("a", a)?;
     check_scale("n", n)?;
@@ -367,6 +423,10 @@ pub fn cr3bp_from_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, 
 
 /// A time in CR3BP units to seconds: `t / n`.
 ///
+/// # Usage
+///
+/// Give the angular rate `n` in rad/s; the time unit of CR3BP is `1/n`.
+///
 /// # Errors
 ///
 /// `InvalidInput` (`"t"` not finite, `"n"` not above 0).
@@ -377,6 +437,10 @@ pub fn cr3bp_from_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, 
 /// use ricemath_orbit::three_body::cr3bp_time_to_si;
 /// assert_eq!(cr3bp_time_to_si(2.0_f64, 0.5).unwrap(), 4.0);
 /// ```
+///
+/// # See also
+///
+/// [`cr3bp_time_from_si`] is the inverse.
 pub fn cr3bp_time_to_si<T: Float>(t: T, n: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_scale("n", n)?;
@@ -384,6 +448,10 @@ pub fn cr3bp_time_to_si<T: Float>(t: T, n: T) -> Result<T, Error> {
 }
 
 /// A time in seconds to CR3BP units: `t n`.
+///
+/// # Usage
+///
+/// Give the angular rate `n` in rad/s; the time unit of CR3BP is `1/n`.
 ///
 /// # Errors
 ///
@@ -395,6 +463,10 @@ pub fn cr3bp_time_to_si<T: Float>(t: T, n: T) -> Result<T, Error> {
 /// use ricemath_orbit::three_body::cr3bp_time_from_si;
 /// assert_eq!(cr3bp_time_from_si(4.0_f64, 0.5).unwrap(), 2.0);
 /// ```
+///
+/// # See also
+///
+/// [`cr3bp_time_to_si`] is the inverse.
 pub fn cr3bp_time_from_si<T: Float>(t: T, n: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_scale("n", n)?;
