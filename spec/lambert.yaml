@@ -15,9 +15,11 @@ citations:
     locator: "missing"
     read: none
   - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; not on this machine)"
+    work: vallado2013
     locator: "missing"
     read: none
   - source: "Izzo, D., Revisiting Lambert's problem (paper, 2015; not read: the 0.1 method is the universal-variable method, not Izzo's)"
+    work: izzo2015
     locator: "missing"
     read: none
   - source: "poliastro (Python package, MIT, archived): not installed where the seed was made; no code read or copied"

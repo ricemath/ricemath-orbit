@@ -12,9 +12,11 @@ formula: "Recover un-Kozai mean motion; secular gravity and drag; long-period J3
 range_note: "Recovered period strictly below 225 minutes. Deep-space/SDP4 is unsupported. Minutes from epoch, positive or negative. WGS-72 default or WGS-84. Named errors return no state. ndot and nddot are unused."
 citations:
   - source: "Hoots and Roehrich, Spacetrack Report No. 3"
+    work: hoots1980
     locator: "section 6, printed pp. 10-15 (equations); section 13, pp. 79 and 81 (verification and precision)"
     read: direct
   - source: "Vallado, Crawford, Hujsak and Kelso, AIAA 2006-6753 Rev 3"
+    work: vallado2006
     locator: "sections IV.A/B/E; Table 1; Appendices D/E"
     read: direct
 validation:
