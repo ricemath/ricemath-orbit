@@ -195,6 +195,22 @@ The `Float` methods and vector helpers return values directly.
 The orbit functions return `Ok(value)` on success or an `Error` on failure.
 `InvalidInput` identifies a bad input; `NoValue` means no finite answer exists in the calculation; `NoConvergence` means a search reached its step limit.
 
+## Use the functions from Fortran
+
+The Fortran module `ricemath_orbit` gives each function above a Fortran name that starts with `orbit_`, for example `orbit_true_from_eccentric`.
+Each call asks the C library for the answer, so the numbers are the same as in the other languages.
+The last arguments are an integer `status` and an optional `detail`.
+A `status` of zero means success; any other value names the kind of error and the position of the bad argument.
+
+```fortran
+use ricemath_orbit
+real(dp) :: nu
+integer :: status
+call orbit_true_from_eccentric(1.0_dp, 0.1_dp, nu, status)
+```
+
+The full example is `fortran/example/orbit_example.f90`. The page `fortran/README.md` explains how to build it.
+
 ## Convert positions on a path
 
 ### true_from_eccentric
