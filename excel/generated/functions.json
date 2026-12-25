@@ -2577,6 +2577,52 @@
       }
     },
     {
+      "id": "CLASSICAL_TO_EQUINOCTIAL_U",
+      "name": "CLASSICAL_TO_EQUINOCTIAL_U",
+      "description": "Convert classical to modified equinoctial elements, with standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Six numbers, row by row: p positive in L, e nonnegative dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "elements_sd",
+          "description": "Standard deviation of elements, in its unit, six cells in the same order; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUINOCTIAL_TO_CLASSICAL_U",
+      "name": "EQUINOCTIAL_TO_CLASSICAL_U",
+      "description": "Convert modified equinoctial to classical elements, with standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Six finite numbers, row by row: p positive in L, f, g, h, k dimensionless, l in radians.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "elements_sd",
+          "description": "Standard deviation of elements, in its unit, six cells in the same order; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "CLASSICAL_TO_DELAUNAY_U",
       "name": "CLASSICAL_TO_DELAUNAY_U",
       "description": "Convert elliptic elements to Delaunay coordinates, with standard deviations of the inputs.",
