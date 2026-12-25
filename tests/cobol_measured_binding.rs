@@ -35,7 +35,10 @@ fn given_scope_when_read_then_each_function_has_a_u_paragraph_over_propagate() {
         }
         let para = format!("       {}-U.\n", n.to_uppercase().replace('_', "-"));
         assert!(CALLS.contains(&para), "{n}: paragraph");
-        assert!(CALLS.contains(&format!("\"rm_orbit_{n}_propagate\"")), "{n}: C call");
+        assert!(
+            CALLS.contains(&format!("\"rm_orbit_{n}_propagate\"")),
+            "{n}: C call"
+        );
     }
     assert_eq!(no_export, NO_PROPAGATE_EXPORT);
     assert!(CALLS.contains("BY REFERENCE U-VALUE(1)"));
@@ -49,7 +52,11 @@ fn given_generator_when_checked_then_files_are_current() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("python3");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
@@ -69,9 +76,14 @@ fn given_example_when_read_then_it_covers_the_rules() {
 
 #[test]
 fn given_page_when_read_then_measured_section_follows_plain_usage() {
-    let sec = PAGE.split("## Use the functions from COBOL").nth(1).expect("section");
+    let sec = PAGE
+        .split("## Use the functions from COBOL")
+        .nth(1)
+        .expect("section");
     let sec = sec.split("\n## ").next().unwrap();
-    let plain = sec.find("CALL STATIC \"rm_orbit_true_from_eccentric\"").expect("plain");
+    let plain = sec
+        .find("CALL STATIC \"rm_orbit_true_from_eccentric\"")
+        .expect("plain");
     let measured = sec.find("TRUE-FROM-ECCENTRIC-U").expect("measured");
     assert!(plain < measured);
     assert!(sec.contains("RM-NOTE-TEXT-U"));
