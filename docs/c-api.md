@@ -233,7 +233,7 @@ The Rust float methods (such as `sqrt` and `sin`) have no C function. Use the C 
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
-Not in this language: lambert_izzo, lambert_izzo_multi
+Not in this language: lambert_izzo, lambert_izzo_multi, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
 
 ### `rm_orbit_true_from_eccentric`
 

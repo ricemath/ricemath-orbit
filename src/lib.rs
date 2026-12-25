@@ -57,6 +57,7 @@ mod types;
 
 pub mod anomaly;
 pub mod classical;
+pub mod covariance;
 pub mod equinoctial;
 pub mod j2;
 pub mod kepler;
@@ -68,6 +69,7 @@ pub mod propagate;
 pub mod relative;
 pub mod sgp4;
 pub mod stumpff;
+pub mod three_body;
 pub mod tle;
 pub mod uncertain;
 pub mod vector;

@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 /// Documented functions that are not in the report. They have no reference rows: each is checked
 /// only by properties, or it is a helper or a method of `Float`. A function that is in the report
 /// must not be here. No function is listed here for an "open fault".
-const NOT_IN_REPORT: [(&str, &str); 44] = [
+const NOT_IN_REPORT: [(&str, &str); 56] = [
     ("add", "vector helper, checked by properties"),
     ("sub", "vector helper, checked by properties"),
     ("scale", "vector helper, checked by properties"),
@@ -83,6 +83,54 @@ const NOT_IN_REPORT: [(&str, &str); 44] = [
     (
         "repeat_ground_track_semi_major_axis",
         "checked against the oracle rows in tests/data/relative.tsv, not in the report",
+    ),
+    (
+        "cr3bp_acceleration",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_angular_rate",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_from_si",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_mass_ratio",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_time_from_si",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_time_to_si",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "cr3bp_to_si",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "jacobi_constant",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "lagrange_points",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "propagate_covariance",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "propagate_covariance_with_noise",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "state_transition_matrix",
+        "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
     ),
 ];
 

@@ -12,7 +12,9 @@ use ricemath_orbit::lambert_izzo::{lambert_izzo as core_izzo, lambert_izzo_multi
 use ricemath_orbit::{BiElliptic, Classical, Equinoctial, Error, Hohmann, J2Rates, State};
 use ricemath_orbit::{Direction, Float, Lambert};
 use ricemath_orbit::{anomaly as an, classical as cl, equinoctial as eq, j2 as jt, kepler as kp};
-use ricemath_orbit::{low_thrust as lt, maneuver as mv, relative as rel, stumpff as st, vector as vc};
+use ricemath_orbit::{
+    low_thrust as lt, maneuver as mv, relative as rel, stumpff as st, vector as vc,
+};
 
 use super::{MODULE, PANIC, status_error};
 

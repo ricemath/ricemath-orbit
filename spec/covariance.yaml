@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: covariance
+module: covariance
+status: implemented
+row: ORBIT-THREE-BODY-AND-COVARIANCE-RS
+functions: [state_transition_matrix, propagate_covariance, propagate_covariance_with_noise]
+signatures: |
+  pub fn state_transition_matrix<T: Float>(state: State<T>, dt: T, mu: T) -> Result<Matrix6<T>, Error>
+  pub fn propagate_covariance<T: Float>(state: State<T>, cov: Matrix6<T>, dt: T, mu: T) -> Result<Matrix6<T>, Error>
+  pub fn propagate_covariance_with_noise<T: Float>(state: State<T>, cov: Matrix6<T>, noise: Matrix6<T>, dt: T, mu: T) -> Result<Matrix6<T>, Error>
+summary: "Two-body state transition matrix and first-order covariance propagation"
+fixture: ../data/three_body.tsv state_transition_matrix
+formula: "M = d propagate / d state (derived: forward derivatives of f, g, fdot, gdot with the implicit derivative of the universal Kepler equation); P(t) = M P M^T (+ Q)"
+range_note: "Same limits as propagate; cov and noise finite, symmetric within 64 eps relative, no negative diagonal; first order only (small uncertainty against the curvature of the orbit)"
+citations:
+  - source: "D. A. Vallado, Fundamentals of Astrodynamics and Applications, 4th ed. 2013"
+    locator: "missing"
+    read: via
+    via: "the work description of this row; the book was not opened"
+  - source: "H. D. Curtis, Orbital Mechanics for Engineering Students, 4th ed. 2020"
+    locator: "missing"
+    read: via
+    via: "the work description of this row; the book was not opened"
+validation:
+  - route: O
+    what: "mpmath at 60 digits: central differences (step 1e-20) of an independent universal-variable propagation, and M P M^T from that matrix; bound 64 eps times the largest entry"
+    test: tests/three_body_covariance.rs
+  - route: X
+    what: "Central differences of the crate propagate in float64, and a Monte Carlo sample of 20000 states for 1 and 10 orbits"
+    test: tests/covariance_finite_difference.rs
+  - route: P
+    what: "Determinant 1, M(-dt) is the inverse of M(dt), dt = 0 gives the identity, the result is symmetric bit for bit, invalid input names"
+    test: tests/three_body_covariance.rs
+types: [f32, f64]
