@@ -590,7 +590,7 @@ many!("Compute `ground_track_shift`; period in t, omega in rad/t, result in radi
 #[must_use]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_cw_state_transition(n: f64, t: f64, out: *mut [f64; 36], detail: *mut RmOrbitErrorDetail) -> i32 {
-    finish(boundary(out, 2, || { ricemath_orbit::relative::cw_state_transition(n, t).map(|m| { let mut f = [0.0; 36]; for (i, row) in m.iter().enumerate() { f[6 * i..6 * i + 6].copy_from_slice(row); } f }).map_err(|e| fault_of(&e, &["n", "t"])) }), detail)
+    finish(boundary(out, 2, || { ricemath_orbit::relative::cw_state_transition(n, t).map(|m| { let mut f = [0.0; 36]; for (c, x) in f.iter_mut().zip(m.iter().flatten()) { *c = *x; } f }).map_err(|e| fault_of(&e, &["n", "t"])) }), detail)
 }
 /// Propagate a relative state (position in L, velocity in L/t) with the Clohessy-Wiltshire equations.
 ///
@@ -601,6 +601,7 @@ pub unsafe extern "C" fn rm_orbit_cw_state_transition(n: f64, t: f64, out: *mut 
 #[must_use]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_cw_propagate(state: *const RmOrbitState<f64>, n: f64, t: f64, out: *mut RmOrbitState<f64>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    // SAFETY: the exporting caller guarantees a readable aligned state; null was checked.
     finish(boundary(out, 3, || { nonnull(state, 0, "state")?; let s = unsafe { state.read() }; ricemath_orbit::relative::cw_propagate(s.r, s.v, n, t).map(|(r, v)| RmOrbitState { r, v }).map_err(|e| mapped_fault(&e, &[("r0", 0), ("v0", 0), ("n", 1), ("t", 2)])) }), detail)
 }
 /// Compute the two burns of a Clohessy-Wiltshire rendezvous: v1 is the first burn, v2 the second, in L/t.
@@ -612,6 +613,7 @@ pub unsafe extern "C" fn rm_orbit_cw_propagate(state: *const RmOrbitState<f64>, 
 #[must_use]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_cw_two_impulse(state: *const RmOrbitState<f64>, n: f64, tof: f64, out: *mut RmOrbitLambert<f64>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    // SAFETY: the exporting caller guarantees a readable aligned state; null was checked.
     finish(boundary(out, 3, || { nonnull(state, 0, "state")?; let s = unsafe { state.read() }; ricemath_orbit::relative::cw_two_impulse(s.r, s.v, n, tof).map(|(v1, v2)| RmOrbitLambert { v1, v2 }).map_err(|e| mapped_fault(&e, &[("r0", 0), ("v0", 0), ("n", 1), ("tof", 2)])) }), detail)
 }
 /// Compute the repeat ground track semi-major axis; omega in rad/t, mu in L^3/t^2, result in L.
@@ -634,7 +636,7 @@ pub unsafe extern "C" fn rm_orbit_repeat_ground_track_semi_major_axis(revs: u32,
 #[must_use]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_cw_state_transition_f32(n: f32, t: f32, out: *mut [f32; 36], detail: *mut RmOrbitErrorDetail) -> i32 {
-    finish(boundary(out, 2, || { ricemath_orbit::relative::cw_state_transition(n, t).map(|m| { let mut f = [0.0; 36]; for (i, row) in m.iter().enumerate() { f[6 * i..6 * i + 6].copy_from_slice(row); } f }).map_err(|e| fault_of(&e, &["n", "t"])) }), detail)
+    finish(boundary(out, 2, || { ricemath_orbit::relative::cw_state_transition(n, t).map(|m| { let mut f = [0.0; 36]; for (c, x) in f.iter_mut().zip(m.iter().flatten()) { *c = *x; } f }).map_err(|e| fault_of(&e, &["n", "t"])) }), detail)
 }
 /// Propagate a relative state (position in L, velocity in L/t) with the Clohessy-Wiltshire equations.
 ///
@@ -645,6 +647,7 @@ pub unsafe extern "C" fn rm_orbit_cw_state_transition_f32(n: f32, t: f32, out: *
 #[must_use]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_cw_propagate_f32(state: *const RmOrbitState<f32>, n: f32, t: f32, out: *mut RmOrbitState<f32>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    // SAFETY: the exporting caller guarantees a readable aligned state; null was checked.
     finish(boundary(out, 3, || { nonnull(state, 0, "state")?; let s = unsafe { state.read() }; ricemath_orbit::relative::cw_propagate(s.r, s.v, n, t).map(|(r, v)| RmOrbitState { r, v }).map_err(|e| mapped_fault(&e, &[("r0", 0), ("v0", 0), ("n", 1), ("t", 2)])) }), detail)
 }
 /// Compute the two burns of a Clohessy-Wiltshire rendezvous: v1 is the first burn, v2 the second, in L/t.
@@ -656,6 +659,7 @@ pub unsafe extern "C" fn rm_orbit_cw_propagate_f32(state: *const RmOrbitState<f3
 #[must_use]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_orbit_cw_two_impulse_f32(state: *const RmOrbitState<f32>, n: f32, tof: f32, out: *mut RmOrbitLambert<f32>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    // SAFETY: the exporting caller guarantees a readable aligned state; null was checked.
     finish(boundary(out, 3, || { nonnull(state, 0, "state")?; let s = unsafe { state.read() }; ricemath_orbit::relative::cw_two_impulse(s.r, s.v, n, tof).map(|(v1, v2)| RmOrbitLambert { v1, v2 }).map_err(|e| mapped_fault(&e, &[("r0", 0), ("v0", 0), ("n", 1), ("tof", 2)])) }), detail)
 }
 /// Compute the repeat ground track semi-major axis; omega in rad/t, mu in L^3/t^2, result in L.
