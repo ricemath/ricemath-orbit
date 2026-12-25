@@ -433,7 +433,7 @@ internal static class Readme
         string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
         foreach (string line in UncertainExamples())
         {
-            Check.That(readme.Contains("\n" + line + "\n", StringComparison.Ordinal), "the uncertain example output is not in the README: " + line);
+            Check.That(readme.Contains("\n" + line + "\n", StringComparison.Ordinal), "the uncertain example output is not in the README: " + line + " / " + string.Join(" | ", UncertainExamples()));
         }
 
         Check.That(readme.Contains(Example(), StringComparison.Ordinal), "the example output is not in the README: " + Example());
