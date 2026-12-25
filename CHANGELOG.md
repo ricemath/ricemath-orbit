@@ -1,6 +1,7 @@
 # Release notes
 
 - Add the seam rule to the Rust core: near a corner `combined_plane_change` and `phasing` use the larger standard deviation of the two sides, and the wrap of the equinoctial longitudes goes through the same rule. `combined_plane_change` at `v1 = v2` and `angle = 0` now has a value in place of an error. Plain calls and results far from a seam do not change.
+- Add a Fortran section to the function reference page and a test that checks every in-scope function has a plain Fortran procedure over the C library.
 - Add C archives for Windows on ARM64 and for the x86-64-v3 and x86-64-v4 levels (Linux and Windows); the normal archives stay baseline.
 - Add measured Java overloads (one `Measured` for each input, same method name, `UncertainResult` results) and `...Propagate` methods (arrays and a correlation matrix) for the in-scope orbit functions; plain Java calls do not change.
 - Add measured inputs to the Perl functions: pass `{ value => ..., std_dev => ... }` in place of a number, under the same name, and get `value`, `std_dev` and `gradient`. Plain calls do not change.
