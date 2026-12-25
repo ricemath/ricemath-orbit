@@ -430,6 +430,79 @@ package body Ricemath_Orbit_Uncertain_Tests is
       return R;
    end Parse;
 
+
+   --  The forms without reference rows: the gradient of each output against
+   --  a central difference of the plain value, with correlated inputs.
+   type Extra_Call is access function (V : Vec) return U64.Propagated;
+
+   function X_Ctos (V : Vec) return U64.Propagated is
+     (MX.Classical_To_State
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0), (V (6), 0.0), (V (7), 0.0)).V (2));
+   function X_Etos (V : Vec) return U64.Propagated is
+     (MX.Equinoctial_To_State
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0), (V (6), 0.0), (V (7), 0.0)).V (1));
+   function X_Tfm (V : Vec) return U64.Propagated is
+     (MX.True_From_Mean ((V (1), 0.0), (V (2), 0.0)));
+   function X_Tof (V : Vec) return U64.Propagated is
+     (MX.Time_Of_Flight
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0)));
+   function X_Tat (V : Vec) return U64.Propagated is
+     (MX.True_At_Time
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0)));
+   function X_J2s (V : Vec) return U64.Propagated is
+     (MX.Propagate_J2_Secular
+        ((V (1), 0.0), (V (2), 0.0), (V (3), 0.0), (V (4), 0.0),
+         (V (5), 0.0), (V (6), 0.0), (V (7), 0.0), (V (8), 0.0),
+         (V (9), 0.0), (V (10), 0.0)).Argp);
+
+   procedure Check_Gradient (F : Extra_Call; V : Vec; N : Positive) is
+      R : constant U64.Propagated := F (V);
+   begin
+      Assert (R.Ok, "extra form is ok");
+      for I in 1 .. N loop
+         declare
+            H  : constant Long_Float := 1.0e-6 * Long_Float'Max (abs V (I), 1.0);
+            Up : Vec := V;
+            Dn : Vec := V;
+         begin
+            Up (I) := V (I) + H;
+            Dn (I) := V (I) - H;
+            declare
+               A : constant U64.Propagated := F (Up);
+               B : constant U64.Propagated := F (Dn);
+               Fd : constant Long_Float :=
+                 (U64.Value (A.Item) - U64.Value (B.Item)) / (2.0 * H);
+            begin
+               Assert (abs (R.Grad (I) - Fd) <= 1.0e-5 * Long_Float'Max (abs Fd, 1.0),
+                       "gradient against central difference");
+            end;
+         end;
+      end loop;
+   end Check_Gradient;
+
+   procedure Test_Extra_Gradients
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Check_Gradient
+        (X_Ctos'Access, [7000.0, 0.1, 0.5, 1.0, 0.7, 0.9, 398600.4418,
+                         others => 0.0], 7);
+      Check_Gradient
+        (X_Etos'Access, [7000.0, 0.05, 0.03, 0.1, 0.2, 1.1, 398600.4418,
+                         others => 0.0], 7);
+      Check_Gradient (X_Tfm'Access, [1.0, 0.3, others => 0.0], 2);
+      Check_Gradient (X_Tof'Access, [1.0, 0.3, 0.2, 1.0, 1.0, others => 0.0], 5);
+      Check_Gradient (X_Tat'Access, [1.0, 0.3, 0.2, 0.5, 1.0, others => 0.0], 5);
+      Check_Gradient
+        (X_J2s'Access, [7000.0, 0.1, 0.9, 1.0, 0.7, 0.5, 3600.0, 398600.4418,
+                        1.08263e-3, 6378.137], 10);
+   end Test_Extra_Gradients;
+
    procedure Test_Orbit_Reference
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
@@ -561,6 +634,8 @@ package body Ricemath_Orbit_Uncertain_Tests is
       Register_Routine (T, Test_Seams'Access, "Corners and jumps");
       Register_Routine
         (T, Test_Orbit_Reference'Access, "Orbit measured calls match");
+      Register_Routine
+        (T, Test_Extra_Gradients'Access, "Extra forms: gradient checks");
       Register_Routine
         (T, Test_Orbit_Cases'Access, "Orbit measured cases");
    end Register_Tests;
