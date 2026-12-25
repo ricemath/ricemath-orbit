@@ -1,71 +1,107 @@
-#!/usr/bin/env python3
-"""Writes csharp/src/Orbit.Uncertain.cs: one Measured overload and one Propagate method for each
-function in scope. The table (C symbol, inputs, outputs, exact revs argument) is read from the
-Java pilot sources, which list the same C functions in the same order."""
+"""Write csharp/src/Orbit.Uncertain.cs: a Measured overload and a Propagate method per function.
+
+The table (C symbol, inputs, outputs, exact revs argument) is read from the Java pilot sources,
+which list the same C functions in the same order. Standard library only.
+
+Run: python3 -I tools/gen_csharp_uncertain.py
+"""
+
 import re
 import sys
 from pathlib import Path
 
-root = Path(__file__).resolve().parent.parent
-java = (root / "java/src/main/java/com/ricemath/orbit/Orbit.java").read_text()
-pat = re.compile(
-    r'public static UncertainResult(?:\[\])? (\w+)\(Measured .*?\) \{\s*return Uncertain\.run\("(\w+)", '
-    r'new String\[\] \{([^}]*)\}, new String\[\] \{([^}]*)\}', re.S)
+ROOT = Path(__file__).resolve().parents[1]
+JAVA = ROOT / "java/src/main/java/com/ricemath/orbit/Orbit.java"
+PATTERN = re.compile(
+    r"public static UncertainResult(?:\[\])? \w+\(Measured .*?\) \{\s*"
+    r'return Uncertain\.run\("(\w+)", new String\[\] \{([^}]*)\}, new String\[\] \{([^}]*)\}',
+    re.DOTALL,
+)
+FUNCTIONS = 42
 
 
-def names(text):
+def names(text: str) -> list[str]:
+    """Split a Java string array body into names."""
     return [t.strip().strip('"') for t in text.split(",") if t.strip()]
 
 
-def pascal(s):
-    return "".join(p[:1].upper() + p[1:] for p in s.split("_"))
+def pascal(text: str) -> str:
+    """Return the PascalCase form of a snake_case name."""
+    return "".join(p[:1].upper() + p[1:] for p in text.split("_"))
 
 
-def camel(s):
-    p = pascal(s)
-    return p[:1].lower() + p[1:]
+def camel(text: str) -> str:
+    """Return the camelCase form of a snake_case name."""
+    word = pascal(text)
+    return word[:1].lower() + word[1:]
 
 
-out = []
-for m in pat.finditer(java):
-    jname, sym, ins, outs = m.group(1), m.group(2), names(m.group(3)), names(m.group(4))
-    base = sym[len("rm_orbit_"):-len("_propagate")]
+def strings(items: list[str]) -> str:
+    """Return a C# array expression of string literals."""
+    return "new[] { " + ", ".join(f'"{i}"' for i in items) + " }"
+
+
+def method(sym: str, ins: list[str], outs: list[str]) -> str:
+    """Return the C# text of the overload and the Propagate method of one C function."""
+    base = sym.removeprefix("rm_orbit_").removesuffix("_propagate")
     revs = base == "phasing"
     cname = pascal(base)
     args = [f"Measured {camel(i)}" for i in ins]
+    docs = [f'    /// <param name="{camel(i)}">The measured input {i}.</param>' for i in ins]
     if revs:
         args.insert(2, "uint revs")
-    ret = "UncertainResult" if len(outs) == 1 else "UncertainResult[]"
-    tail = "[0]" if len(outs) == 1 else ""
-    iarr = ", ".join(f'"{i}"' for i in ins)
-    oarr = ", ".join(f'"{o}"' for o in outs)
+        docs.insert(2, '    /// <param name="revs">The exact number of revolutions.</param>')
+    many = len(outs) != 1
+    ret = "UncertainResult[]" if many else "UncertainResult"
+    tail = "" if many else "[0]"
     vals = ", ".join(f"{camel(i)}.Value" for i in ins)
     sds = ", ".join(f"{camel(i)}.StdDev" for i in ins)
     rv = "revs" if revs else "-1L"
-    doc = "\n".join(f"    /// <param name=\"{camel(i)}\">The measured input {i}.</param>" for i in ins)
+    names_text = f"{strings(ins)}, {strings(outs)}"
+    lines = [
+        f"    /// <summary>The uncertain call of {base}: one measured number for each input,",
+        "    /// in the order of the plain call.</summary>",
+        *docs,
+        f"    /// <returns>The outputs {', '.join(outs)}.</returns>",
+        f"    public static {ret} {cname}({', '.join(args)}) =>",
+        f'        Uncertain.Run("{sym}", {names_text},',
+        f"            new[] {{ {vals} }}, new[] {{ {sds} }}, default, {rv}){tail};",
+        "",
+        f"    /// <summary>The low-level uncertain call of {base}, with spans and a",
+        "    /// correlation matrix.</summary>",
+        '    /// <param name="values">The nominal values in the order of the plain call.</param>',
+        '    /// <param name="stdDevs">The standard deviations.</param>',
+    ]
+    pargs = "ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, "
     if revs:
-        doc += '\n    /// <param name="revs">The exact number of revolutions.</param>'
-    out.append(f'''    /// <summary>The uncertain call of {base}: one measured number for each input, in the order of the plain call.</summary>
-{doc}
-    /// <returns>The outputs {", ".join(outs)}.</returns>
-    public static {ret} {cname}({", ".join(args)}) =>
-        Uncertain.Run("{sym}", new[] {{ {iarr} }}, new[] {{ {oarr} }}, new[] {{ {vals} }}, new[] {{ {sds} }}, default, {rv}){tail};
+        lines.append('    /// <param name="revs">The exact number of revolutions.</param>')
+        pargs += "uint revs, "
+    lines += [
+        '    /// <param name="correlation">The correlation matrix by rows, or an empty span for'
+        " the identity.</param>",
+        f"    /// <returns>One result for each output: {', '.join(outs)}.</returns>",
+        f"    public static UncertainResult[] {cname}Propagate({pargs}",
+        "        ReadOnlySpan<double> correlation) =>",
+        f'        Uncertain.Run("{sym}", {names_text},',
+        f"            values, stdDevs, correlation, {rv});",
+        "",
+    ]
+    return "\n".join(lines)
 
-    /// <summary>The low-level uncertain call of {base}, with spans and a correlation matrix.</summary>
-    /// <param name="values">The nominal values in the order of the plain call.</param>
-    /// <param name="stdDevs">The standard deviations.</param>{'''
-    /// <param name="revs">The exact number of revolutions.</param>''' if revs else ""}
-    /// <param name="correlation">The correlation matrix by rows, or an empty span for the identity.</param>
-    /// <returns>One result for each output: {", ".join(outs)}.</returns>
-    public static UncertainResult[] {cname}Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, {"uint revs, " if revs else ""}ReadOnlySpan<double> correlation) =>
-        Uncertain.Run("{sym}", new[] {{ {iarr} }}, new[] {{ {oarr} }}, values, stdDevs, correlation, {rv});
-''')
-if len(out) != 42:
-    sys.exit(f"expected 42 functions, found {len(out)}")
-head = """namespace RiceMath.Orbit;
 
-// Generated by tools/gen_csharp_uncertain.py. Do not edit by hand.
-public static partial class Orbit
-{
-"""
-(root / "csharp/src/Orbit.Uncertain.cs").write_text(head + "\n".join(out).rstrip() + "\n}\n")
+def main() -> None:
+    """Write the generated file."""
+    found = PATTERN.findall(JAVA.read_text())
+    if len(found) != FUNCTIONS:
+        sys.exit(f"expected {FUNCTIONS} functions, found {len(found)}")
+    body = "\n".join(method(s, names(i), names(o)) for s, i, o in found).rstrip()
+    head = (
+        "namespace RiceMath.Orbit;\n\n"
+        "// Generated by tools/gen_csharp_uncertain.py. Do not edit by hand.\n"
+        "public static partial class Orbit\n{\n"
+    )
+    (ROOT / "csharp/src/Orbit.Uncertain.cs").write_text(head + body + "\n}\n")
+
+
+if __name__ == "__main__":
+    main()
