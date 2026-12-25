@@ -71,7 +71,7 @@ The same call in the other languages. The value printed is the same as the plain
 | Java | `Orbit.trueFromMean(1.0, 0.1)` | `Orbit.trueFromMean(new Measured(1.0, 0.01), new Measured(0.1, 0.005))` |
 | C# | `Orbit.TrueFromMean(1.0, 0.1)` | `Orbit.TrueFromMean(new Measured(1.0, 0.01), new Measured(0.1, 0.005))` |
 
-In JavaScript, Perl and MATLAB the inputs count as independent. To link inputs, use Rust, Go or C.
+In JavaScript, Perl and MATLAB the inputs count as independent. To link inputs, use Rust, Go, C or the `Propagate` methods of C#.
 
 ## A warning
 
