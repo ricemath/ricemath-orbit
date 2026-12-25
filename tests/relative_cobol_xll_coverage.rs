@@ -31,9 +31,18 @@ fn cobol_replays_and_documents_every_function() {
         .collect::<Vec<_>>()
         .join(" ");
     for n in NAMES {
-        assert!(program.contains(&format!("WHEN \"{n}\"")), "REPLAY.cob has no call of {n}");
-        assert!(page.contains(&format!("### {n}")), "cobol/README.md has no section for {n}");
-        assert!(!omitted.contains(n), "cobol/README.md lists {n} as not offered");
+        assert!(
+            program.contains(&format!("WHEN \"{n}\"")),
+            "REPLAY.cob has no call of {n}"
+        );
+        assert!(
+            page.contains(&format!("### {n}")),
+            "cobol/README.md has no section for {n}"
+        );
+        assert!(
+            !omitted.contains(n),
+            "cobol/README.md lists {n} as not offered"
+        );
     }
 }
 
@@ -42,7 +51,10 @@ fn xll_registers_and_documents_every_function() {
     let list = read("excel-xll/src/udf_list_r.h");
     let page = read("docs/excel-xll.md");
     for n in NAMES {
-        assert!(list.contains(&format!("UDF({n}, ")), "excel-xll has no row for {n}");
+        assert!(
+            list.contains(&format!("UDF({n}, ")),
+            "excel-xll has no row for {n}"
+        );
         let id = format!("| `ORBIT.{}` |", n.to_uppercase());
         assert!(page.contains(&id), "docs/excel-xll.md has no row for {n}");
     }
@@ -51,6 +63,12 @@ fn xll_registers_and_documents_every_function() {
 #[test]
 fn xll_test_reads_the_reference_file_in_place() {
     let test = read("excel-xll/tests/relative.h");
-    assert!(test.contains("tests/data/relative.tsv") || read("excel-xll/tests/harness.c").contains("tests/data/relative.tsv"));
-    assert!(test.contains("xltypeMulti"), "the XLL test must pass one range");
+    assert!(
+        test.contains("tests/data/relative.tsv")
+            || read("excel-xll/tests/harness.c").contains("tests/data/relative.tsv")
+    );
+    assert!(
+        test.contains("xltypeMulti"),
+        "the XLL test must pass one range"
+    );
 }
