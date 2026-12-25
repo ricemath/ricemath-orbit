@@ -2,7 +2,7 @@
 // then the value is within k * eps * scale of the oracle (f64) and an error row throws the named error.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { load, OrbitError, STATUS } from '../js/orbit.js';
+import { load, OrbitError } from '../js/orbit.js';
 
 const module = await WebAssembly.compile(readFileSync(process.argv[2] ?? 'target/wasm/ricemath_orbit_wasm.wasm'));
 const { f64 } = await load(module);
@@ -45,7 +45,7 @@ for (const line of rows) {
     assert.ok(Math.abs(got - Number(oracle)) <= Number(k) * Number.EPSILON * Number(scale), `${line}: ${got}`);
   } else {
     assert.throws(() => run(f[0], f[1], args), e => e instanceof OrbitError &&
-      (error === '!' ? e.status === STATUS.NO_VALUE : e.status === STATUS.INVALID_INPUT && e.input === error), line);
+      (error === '!' ? e.code === 'no_value' : e.code === 'invalid_input' && e.input === error), line);
   }
 }
 assert.equal(seen.size, 11);
