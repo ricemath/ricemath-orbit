@@ -20,6 +20,8 @@
     {"true_at_radius_u", rm_orbit_true_at_radius_propagate,"nnn", 1, 3, "p,e,r"},
     {"classical_to_state_u", rm_orbit_classical_to_state_propagate,"cn", 6, 7, "p,e,i,raan,argp,nu,mu"},
     {"equinoctial_to_state_u", rm_orbit_equinoctial_to_state_propagate,"cn", 6, 7, "p,f,g,h,k,l,mu"},
+    {"classical_to_equinoctial_u", rm_orbit_classical_to_equinoctial_propagate,"c", 6, 6, "p,e,i,raan,argp,nu"},
+    {"equinoctial_to_classical_u", rm_orbit_equinoctial_to_classical_propagate,"c", 6, 6, "p,f,g,h,k,l"},
     {"classical_to_delaunay_u", rm_orbit_classical_to_delaunay_propagate,"cn", 6, 7, "p,e,i,raan,argp,nu,mu"},
     {"delaunay_to_classical_u", rm_orbit_delaunay_to_classical_propagate,"cn", 6, 7, "big_l,big_g,big_h,l,g,h,mu"},
     {"mean_longitude_from_true_u", rm_orbit_mean_longitude_from_true_propagate,"nnn", 1, 3, "f,g,true_longitude"},

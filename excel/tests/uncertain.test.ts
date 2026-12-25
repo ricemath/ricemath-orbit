@@ -43,10 +43,7 @@ await test("each row of the reference table agrees in value and std_dev", (): vo
   const table = new URL("../../tests/data/uncertain_reference.tsv", import.meta.url);
   const text = readFileSync(table, "utf8");
   let rows = 0;
-  // The equinoctial conversions have no Excel _U form yet; the C, Rust and WebAssembly tests replay them.
-  const lines = text
-    .split("\n")
-    .filter((l) => !/^(classical_to_equinoctial|equinoctial_to_classical):/.test(l));
+  const lines = text.split("\n");
   for (const line of lines) {
     if (line === "" || line.startsWith("#")) continue;
     const columns = line.split("\t");
