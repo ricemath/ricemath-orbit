@@ -1,6 +1,6 @@
 # orbit, for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orbit/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orbit/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orbit/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orbit/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orbit/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orbit/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-orbit/blob/main/cobol/README.md)
 
 This library helps you calculate how a satellite moves around a planet.
 It can tell you where the satellite will be after a given time.
@@ -10,16 +10,26 @@ The assembly `RiceMath.Orbit` calls the C library `ricemath_orbit_capi`, so the 
 
 ## Install
 
-Add the NuGet package. It targets `net10.0`, has no package dependency and holds the C library, so you install no C library:
+Build it from the source. These steps work today. You need the Rust toolchain and the .NET SDK 10:
+
+```
+cargo build --release -p ricemath-orbit-capi
+dotnet build csharp/src/RiceMath.Orbit.csproj -c Release
+dotnet add reference csharp/src/RiceMath.Orbit.csproj
+export RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so"
+```
+
+Run `dotnet add reference` in the folder of your own project. Give the path of `csharp/src/RiceMath.Orbit.csproj` from that folder. The environment variable `RICEMATH_ORBIT_LIB` names the C library file. On macOS the file is `libricemath_orbit_capi.dylib`, and on Windows it is `ricemath_orbit_capi.dll`.
+
+When the package is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.Orbit
 ```
 
-The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The package targets `net10.0`, has no package dependency and holds the C library, so you install no C library. It has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The platform win-arm64 is not built (the C release workflow has no runner for it), so the package has no library for win-arm64. On that platform, build the C library yourself and set `RICEMATH_ORBIT_LIB`.
 
-You can also add a project reference to `csharp/src/RiceMath.Orbit.csproj`.
 The assembly needs the C library. It looks for the library in this order:
 
 1. The file named by the environment variable `RICEMATH_ORBIT_LIB`.

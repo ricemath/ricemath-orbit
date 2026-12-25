@@ -1,6 +1,6 @@
 # orbit, for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orbit/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orbit/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orbit/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orbit/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orbit/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orbit/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-orbit/blob/main/cobol/README.md)
 
 This library helps you calculate how a satellite moves around a planet.
 It can tell you where the satellite will be after a given time.
@@ -12,7 +12,30 @@ Some calculations also estimate the slow effect of a planet's bulge.
 
 ## Install
 
-The Java package requires Java 22 or newer. Once this version is published, add one dependency:
+The Java package requires Java 22 or newer, and Rust to build the C library.
+
+The package is not on Maven Central yet. Until then, build it from the source:
+
+```sh
+git clone https://github.com/ricemath/ricemath-orbit
+cd ricemath-orbit
+cargo build --release -p ricemath-orbit-capi
+mkdir -p target/java/main
+javac --release 22 -d target/java/main $(find java/src/main/java -name '*.java')
+jar --create --file target/java/ricemath-orbit.jar -C target/java/main .
+```
+
+Put `target/java/ricemath-orbit.jar` on the class path. Name the C library with the system property `ricemath.orbit.lib`:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+     -Dricemath.orbit.lib=target/release/libricemath_orbit_capi.so \
+     -cp target/java/ricemath-orbit.jar:. Example
+```
+
+On macOS the library is `libricemath_orbit_capi.dylib`, and on Windows it is `ricemath_orbit_capi.dll`.
+
+When the package is on Maven Central, this command installs it:
 
 ```xml
 <dependency>
@@ -29,29 +52,11 @@ repositories { mavenCentral() }
 dependencies { implementation 'com.ricemath:ricemath-orbit:0.1.2' }
 ```
 
-Run with `--enable-native-access=ALL-UNNAMED`. The jar includes the C library for
+Run with `--enable-native-access=ALL-UNNAMED`. The published jar includes the C library for
 Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64, and Windows x86_64.
 Windows aarch64 is not bundled. No separate C installation, JNI, or other Java dependency is needed.
 The loader extracts the matching library to a private temporary directory for this process,
 then unloads it and removes the extracted file and directory at JVM shutdown.
-
-You can also build from a checkout with Java 22 or newer and Rust:
-
-```sh
-git clone https://github.com/ricemath/ricemath-orbit
-cd ricemath-orbit
-cargo build --release -p ricemath-orbit-capi
-mkdir -p target/java/main
-javac --release 22 -d target/java/main $(find java/src/main -name '*.java')
-```
-
-Run a program with the class path `target/java/main` and these two options:
-
-```sh
-java --enable-native-access=ALL-UNNAMED \
-     -Dricemath.orbit.lib=target/release/libricemath_orbit_capi.so \
-     -cp target/java/main:. Example
-```
 
 The package is `com.ricemath.orbit`. The class `Orbit` holds each function as a static method.
 

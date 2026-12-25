@@ -23,6 +23,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("COBOL", "cobol/README.md"),
     )
 )
 ADA_LANGUAGES = LANGUAGES.replace(
