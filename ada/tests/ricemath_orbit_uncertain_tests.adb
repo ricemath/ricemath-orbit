@@ -4,7 +4,14 @@ with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Orbit.Anomaly;
 with Ricemath_Orbit.Float_Ops;
+with Ricemath_Orbit.Classical;
+with Ricemath_Orbit.Equinoctial;
+with Ricemath_Orbit.J2;
+with Ricemath_Orbit.Kepler;
+with Ricemath_Orbit.Maneuver;
 with Ricemath_Orbit.Measured_Anomaly;
+with Ricemath_Orbit.Measured_Orbit;
+with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Uncertain;
 
 package body Ricemath_Orbit_Uncertain_Tests is
@@ -16,6 +23,14 @@ package body Ricemath_Orbit_Uncertain_Tests is
    package U64 is new Ricemath_Orbit.Uncertain (Long_Float);
    package M64 is new Ricemath_Orbit.Measured_Anomaly (Long_Float, A64, U64);
    subtype Measured is U64.Measured;
+   package Ty64 is new Ricemath_Orbit.Types (Long_Float);
+   package K64 is new Ricemath_Orbit.Kepler (Long_Float);
+   package Eq64 is new Ricemath_Orbit.Equinoctial (Long_Float, Ty64, A64);
+   package J64 is new Ricemath_Orbit.J2 (Long_Float, Ty64);
+   package Man64 is new Ricemath_Orbit.Maneuver (Long_Float, Ty64);
+   package Cl64 is new Ricemath_Orbit.Classical (Long_Float, Ty64, K64, A64);
+   package MO is new Ricemath_Orbit.Measured_Orbit
+     (Long_Float, K64, Eq64, J64, Man64, Cl64, U64);
    package Ops is new Ricemath_Orbit.Float_Ops (Long_Float);
    use type U64.Note_Kind;
 
@@ -231,6 +246,172 @@ package body Ricemath_Orbit_Uncertain_Tests is
       Assert (R.Ok and then U64.Std_Dev (R.Item) = 0.0, "zero uncertainty");
    end Test_Seams;
 
+   --  Measured_Orbit overloads: name, inputs (up to 6), deviations.
+   type Vec is array (1 .. 6) of Long_Float;
+
+   function Call_Orbit
+     (Name : String; V, Sd : Vec; Corr : U64.Correlation := U64.Identity)
+      return U64.Propagated
+   is
+      function M (N : Positive) return Measured is ((V (N), Sd (N)));
+   begin
+      if Name = "eccentric_from_mean" then
+         return MO.Eccentric_From_Mean (M (1), M (2), Corr);
+      elsif Name = "hyperbolic_from_mean" then
+         return MO.Hyperbolic_From_Mean (M (1), M (2), Corr);
+      elsif Name = "parabolic_mean_from_true" then
+         return MO.Parabolic_Mean_From_True (M (1), Corr);
+      elsif Name = "flight_path_angle" then
+         return MO.Flight_Path_Angle (M (1), M (2), Corr);
+      elsif Name = "combined_plane_change" then
+         return MO.Combined_Plane_Change (M (1), M (2), M (3), Corr);
+      elsif Name = "departure_delta_v" then
+         return MO.Departure_Delta_V (M (1), M (2), M (3), Corr);
+      elsif Name = "mean_longitude_from_true" then
+         return MO.Mean_Longitude_From_True (M (1), M (2), M (3), Corr);
+      elsif Name = "eccentric_longitude_from_mean" then
+         return MO.Eccentric_Longitude_From_Mean (M (1), M (2), M (3), Corr);
+      elsif Name in "hohmann:dv1" | "hohmann:dv2" | "hohmann:tof" then
+         declare
+            H : constant MO.Hohmann_Propagated :=
+              MO.Hohmann (M (1), M (2), M (3), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "hohmann:dv1" then H.Dv1
+                    elsif Name = "hohmann:dv2" then H.Dv2 else H.Tof);
+         end;
+      elsif Name in "j2_rates:raan_dot" | "j2_rates:argp_dot"
+        | "j2_rates:mean_anomaly_dot"
+      then
+         declare
+            H : constant MO.J2_Rates_Propagated :=
+              MO.J2_Rates (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+         begin
+            if not H.Ok then
+               return (Ok => False, Err => H.Err);
+            end if;
+            return (if Name = "j2_rates:raan_dot" then H.Raan_Dot
+                    elsif Name = "j2_rates:argp_dot" then H.Argp_Dot
+                    else H.Mean_Anomaly_Dot);
+         end;
+      elsif Name = "nodal_period" then
+         return MO.Nodal_Period
+           (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+      end if;
+      return MO.Apsidal_Period
+        (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+   end Call_Orbit;
+
+   function Is_Orbit (Name : String) return Boolean is
+     (Name in "eccentric_from_mean" | "hyperbolic_from_mean"
+        | "parabolic_mean_from_true" | "flight_path_angle"
+        | "combined_plane_change" | "departure_delta_v"
+        | "mean_longitude_from_true" | "eccentric_longitude_from_mean"
+        | "nodal_period" | "apsidal_period" | "hohmann:dv1" | "hohmann:dv2"
+        | "hohmann:tof" | "j2_rates:raan_dot" | "j2_rates:argp_dot"
+        | "j2_rates:mean_anomaly_dot");
+
+   function Parse (Ins : String) return Vec is
+      R     : Vec := [others => 0.0];
+      First : Positive := Ins'First;
+      N     : Positive := 1;
+   begin
+      for I in Ins'Range loop
+         if Ins (I) = ',' then
+            R (N) := Long_Float'Value (Ins (First .. I - 1));
+            N := N + 1;
+            First := I + 1;
+         end if;
+      end loop;
+      R (N) := Long_Float'Value (Ins (First .. Ins'Last));
+      return R;
+   end Parse;
+
+   procedure Test_Orbit_Reference
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      F    : Ada.Text_IO.File_Type;
+      Rows : Natural := 0;
+   begin
+      Ada.Text_IO.Open (F, Ada.Text_IO.In_File, Ref_Path);
+      while not Ada.Text_IO.End_Of_File (F) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (F);
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#'
+              and then Is_Orbit (Field (Line, 1))
+            then
+               declare
+                  V     : constant Vec := Parse (Field (Line, 3));
+                  Slot  : constant Natural := Natural'Value (Field (Line, 2));
+                  Sd    : constant Vec :=
+                    [for I in 1 .. 6 => (if I = Slot + 1 then 1.0 else 0.0)];
+                  R     : constant U64.Propagated :=
+                    Call_Orbit (Field (Line, 1), V, Sd);
+                  Plain : constant Long_Float :=
+                    Long_Float'Value (Field (Line, 4));
+                  D     : constant Long_Float :=
+                    Long_Float'Value (Field (Line, 5));
+               begin
+                  Assert (R.Ok, "ok " & Field (Line, 1));
+                  Assert (Close (U64.Value (R.Item), Plain),
+                          "value " & Field (Line, 1));
+                  Assert (Close (R.Grad (Slot + 1), D),
+                          "gradient " & Field (Line, 1));
+                  Assert (Close (U64.Std_Dev (R.Item), abs D), "std_dev");
+                  Rows := Rows + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (F);
+      Assert (Rows >= 88, "orbit rows were checked");
+   end Test_Orbit_Reference;
+
+   procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Corr : U64.Correlation := U64.Identity;
+      P    : constant Man64.Result := Man64.Departure_Delta_V (3.0, 2.0, 1.5);
+      Ex   : constant U64.Propagated :=
+        MO.Departure_Delta_V ((3.0, 0.0), (2.0, 0.0), (1.5, 0.0));
+      Ind  : U64.Propagated;
+      Cor  : U64.Propagated;
+      Near : U64.Propagated;
+      Pole : U64.Propagated;
+      Bad  : U64.Propagated;
+   begin
+      Assert (Ex.Ok and then P.Ok and then U64.Value (Ex.Item) = P.Value,
+              "value bits equal plain result");
+      Ind := MO.Departure_Delta_V ((3.0, 0.1), (2.0, 0.2), (1.5, 0.0));
+      Corr (1, 2) := 0.5;
+      Corr (2, 1) := 0.5;
+      Cor := MO.Departure_Delta_V ((3.0, 0.1), (2.0, 0.2), (1.5, 0.0), Corr);
+      Assert
+        (Close (U64.Std_Dev (Cor.Item),
+                Ops.Sqrt ((Ind.Grad (1) * 0.1) ** 2
+                          + (Ind.Grad (2) * 0.2) ** 2
+                          + 2.0 * 0.5 * Ind.Grad (1) * 0.1
+                            * Ind.Grad (2) * 0.2)),
+         "correlated variance uses the full gradient");
+      Near := MO.Eccentric_From_Mean ((1.0, 0.0), (0.99, 0.01));
+      Assert (Near.Ok and then U64.Image (U64.Note_Of (Near.Item))
+              = "near_limit: e", "near limit note");
+      Pole := MO.Combined_Plane_Change ((5.0, 0.1), (5.0, 0.1), (0.0, 0.0));
+      Assert (Pole.Ok and then not U64.Is_Available (Pole.Item),
+              "corner is unavailable");
+      Bad := MO.Eccentric_From_Mean ((1.0, 0.0), (1.5, 0.0));
+      Assert (not Bad.Ok and then Image (Bad.Err.Name) = "e",
+              "plain error unchanged");
+      Bad := MO.Nodal_Period
+        ((1.3, -1.0), (0.1, 0.0), (0.5, 0.0), (1.0, 0.0), (0.001, 0.0),
+         (0.7, 0.0));
+      Assert (not Bad.Ok and then Image (Bad.Err.Name) = "std_dev",
+              "std_dev named");
+   end Test_Orbit_Cases;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -243,6 +424,10 @@ package body Ricemath_Orbit_Uncertain_Tests is
       Register_Routine
         (T, Test_Errors'Access, "Errors and range warnings");
       Register_Routine (T, Test_Seams'Access, "Corners and jumps");
+      Register_Routine
+        (T, Test_Orbit_Reference'Access, "Orbit measured calls match");
+      Register_Routine
+        (T, Test_Orbit_Cases'Access, "Orbit measured cases");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
