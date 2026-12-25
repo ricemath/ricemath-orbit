@@ -538,6 +538,117 @@ export function universal_anomaly(
 export function propagate(state: Range, dt: number, mu: number): Range {
   return call(() => row(engine().f64.propagate(readState(state), dt, mu)));
 }
+function matrix6(range: Range): number[][] {
+  const rows = range.map((values) => [...values]);
+  if (rows.length !== 6 || rows.some((values) => values.length !== 6)) {
+    throw new OrbitError(STATUS.BAD_CALL, "bad_call", "", "expected a range of 6 by 6 numbers");
+  }
+  return rows;
+}
+function matrixOut(value: readonly (readonly number[])[]): number[][] {
+  return value.map((values) => [...values]);
+}
+/** The mass ratio of a two-body system for the three-body problem. @customfunction CR3BP_MASS_RATIO
+ * @param m1 Finite mass of the larger body in any one unit, greater than zero. @param m2 Finite mass of the smaller body in the same unit, greater than zero and at most m1.
+ * @returns Dimensionless ratio m2/(m1+m2) in (0, 1/2]. */
+export function cr3bp_mass_ratio(m1: number, m2: number): number {
+  return call(() => engine().f64.cr3bpMassRatio(m1, m2));
+}
+/** The acceleration of a small body in the rotating frame of two large bodies. @customfunction CR3BP_ACCELERATION
+ * @param state Six finite numbers, row by row: rx, ry, rz position (not at a body) and vx, vy, vz rotating-frame velocity, in three-body units. @param m Finite dimensionless mass ratio in (0, 1/2].
+ * @returns One row: ax, ay, az in three-body units. */
+export function cr3bp_acceleration(state: Range, m: number): Range {
+  return call(() => {
+    const { r, v } = readState(state);
+    return [[...engine().f64.cr3bpAcceleration(r, v, m)]];
+  });
+}
+/** The Jacobi constant of a small body near two large bodies. @customfunction JACOBI_CONSTANT
+ * @param state Six finite numbers, row by row: rx, ry, rz position (not at a body) and vx, vy, vz rotating-frame velocity, in three-body units. @param m Finite dimensionless mass ratio in (0, 1/2].
+ * @returns Dimensionless Jacobi constant. */
+export function jacobi_constant(state: Range, m: number): number {
+  return call(() => {
+    const { r, v } = readState(state);
+    return engine().f64.jacobiConstant(r, v, m);
+  });
+}
+/** The five Lagrange points of two large bodies. @customfunction LAGRANGE_POINTS
+ * @param m Finite dimensionless mass ratio in (0, 1/2].
+ * @returns Five rows, L1 to L5, each x, y, z in three-body units. */
+export function lagrange_points(m: number): Range {
+  return call(() => {
+    const points = engine().f64.lagrangePoints(m);
+    return [[...points.l1], [...points.l2], [...points.l3], [...points.l4], [...points.l5]];
+  });
+}
+/** The angular rate of two bodies on a circular orbit around each other. @customfunction CR3BP_ANGULAR_RATE
+ * @param mu_total Finite summed gravity strength greater than zero, in L^3/t^2. @param a Finite distance between the bodies greater than zero, in L.
+ * @returns Angular rate in radians/t. */
+export function cr3bp_angular_rate(mu_total: number, a: number): number {
+  return call(() => engine().f64.cr3bpAngularRate(mu_total, a));
+}
+/** Change a state from three-body units to length and time units. @customfunction CR3BP_TO_SI
+ * @param state Six finite numbers, row by row: position and velocity in three-body units. @param a Finite distance between the bodies greater than zero, in L. @param n Finite angular rate greater than zero, in radians/t.
+ * @returns One row: rx, ry, rz in L, vx, vy, vz in L/t. */
+export function cr3bp_to_si(state: Range, a: number, n: number): Range {
+  return call(() => row(engine().f64.cr3bpToSi(readState(state), a, n)));
+}
+/** Change a state from length and time units to three-body units. @customfunction CR3BP_FROM_SI
+ * @param state Six finite numbers, row by row: rx, ry, rz in L and vx, vy, vz in L/t. @param a Finite distance between the bodies greater than zero, in L. @param n Finite angular rate greater than zero, in radians/t.
+ * @returns One row: position and velocity in three-body units. */
+export function cr3bp_from_si(state: Range, a: number, n: number): Range {
+  return call(() => row(engine().f64.cr3bpFromSi(readState(state), a, n)));
+}
+/** Change a time from three-body units to time units. @customfunction CR3BP_TIME_TO_SI
+ * @param t Finite time in three-body units. @param n Finite angular rate greater than zero, in radians/t.
+ * @returns Time in t. */
+export function cr3bp_time_to_si(t: number, n: number): number {
+  return call(() => engine().f64.cr3bpTimeToSi(t, n));
+}
+/** Change a time from time units to three-body units. @customfunction CR3BP_TIME_FROM_SI
+ * @param t Finite time in t. @param n Finite angular rate greater than zero, in radians/t.
+ * @returns Time in three-body units. */
+export function cr3bp_time_from_si(t: number, n: number): number {
+  return call(() => engine().f64.cr3bpTimeFromSi(t, n));
+}
+/** The matrix that carries a small change of a two-body state forward in time. @customfunction STATE_TRANSITION_MATRIX
+ * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns Six rows of six numbers; order rx, ry, rz, vx, vy, vz. */
+export function state_transition_matrix(state: Range, dt: number, mu: number): Range {
+  return call(() =>
+    matrixOut(engine().f64.stateTransitionMatrix(readState(state), dt, mu)),
+  );
+}
+/** Carry a state covariance forward in time with the first-order rule. @customfunction PROPAGATE_COVARIANCE
+ * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param cov Six rows of six finite numbers, symmetric; order rx, ry, rz, vx, vy, vz. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns Six rows of six numbers, the covariance after the step. */
+export function propagate_covariance(state: Range, cov: Range, dt: number, mu: number): Range {
+  return call(() =>
+    matrixOut(engine().f64.propagateCovariance(readState(state), matrix6(cov), dt, mu)),
+  );
+}
+/** Carry a state covariance forward in time and add process noise. @customfunction PROPAGATE_COVARIANCE_WITH_NOISE
+ * @param state Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t. @param cov Six rows of six finite numbers, symmetric; order rx, ry, rz, vx, vy, vz. @param noise Six rows of six finite numbers, symmetric, added after the step. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns Six rows of six numbers, the covariance after the step with the noise added. */
+export function propagate_covariance_with_noise(
+  state: Range,
+  cov: Range,
+  noise: Range,
+  dt: number,
+  mu: number,
+): Range {
+  return call(() =>
+    matrixOut(
+      engine().f64.propagateCovarianceWithNoise(
+        readState(state),
+        matrix6(cov),
+        matrix6(noise),
+        dt,
+        mu,
+      ),
+    ),
+  );
+}
 /** Advance elliptic mean elements with secular J2 rates. @customfunction PROPAGATE_J2_SECULAR
  * @param elements Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite. @param dt Finite signed time step in t. @param mu Finite positive gravitational parameter in L^3/t^2. @param j2 Finite dimensionless J2 of either sign. @param r_eq Finite positive length in L.
  * @returns One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. */
