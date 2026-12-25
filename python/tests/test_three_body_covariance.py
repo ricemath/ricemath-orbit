@@ -1,6 +1,7 @@
 """Given the three-body and covariance functions, when they run on the reference rows, then each value
 is within 64 eps of the oracle; when an input is invalid, then OrbitError names the argument."""
 
+from inspect import signature
 from pathlib import Path
 
 import pyrmathorbit as po
@@ -44,7 +45,7 @@ def value(name: str, variant: str, a: list[float]) -> tuple[float, float | None]
     if name == "propagate_covariance_with_noise":
         p = covariance()
         return f[name](s, p, p, a[6], a[7])[6 * int(variant[0]) + int(variant[1])], 0
-    return f[name](*a), None
+    return f[name](*a[: len(signature(f[name]).parameters)]), None
 
 
 def test_oracle_replay() -> None:
