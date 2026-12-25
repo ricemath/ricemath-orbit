@@ -12,19 +12,15 @@ static const struct { const char *name; char shape; } rel_functions[] = {
     {"oberth_excess_speed", '4'}, {"ground_track_shift", '2'}, {"repeat_ground_track_semi_major_axis", '4'},
 };
 enum { rel_count = sizeof rel_functions / sizeof rel_functions[0] };
-static XLOPER12 *rel_call(FARPROC address, char shape, const double *v, XLOPER12 *cells, int row_swap) {
+/* Call one UDF; r2 shape reads the range that the caller owns. */
+static XLOPER12 *rel_call(FARPROC address, char shape, const double *v, XLOPER12 *range) {
     RelD1 d1 = NULL; RelD2 d2 = NULL; RelD3 d3 = NULL; RelD4 d4 = NULL; RelR2 r2 = NULL;
     switch (shape) {
     case '1': memcpy((void *)&d1, (const void *)&address, sizeof d1); return d1(v[0]);
     case '2': memcpy((void *)&d2, (const void *)&address, sizeof d2); return d2(v[0], v[1]);
     case '3': memcpy((void *)&d3, (const void *)&address, sizeof d3); return d3(v[0], v[1], v[2]);
     case '4': memcpy((void *)&d4, (const void *)&address, sizeof d4); return d4(v[0], v[1], v[2], v[3]);
-    default: {
-        /* The file lists n, t, r0, v0; one range holds r0 and v0. */
-        for (int i = 0; i < 6; ++i) { cells[i] = (XLOPER12){.xltype = xltypeNum}; cells[i].val.num = v[2 + i]; }
-        XLOPER12 range = {.val.array = {cells, row_swap ? 6 : 1, row_swap ? 1 : 6}, .xltype = xltypeMulti};
-        memcpy((void *)&r2, (const void *)&address, sizeof r2); return r2(&range, v[0], v[1]);
-    }
+    default: memcpy((void *)&r2, (const void *)&address, sizeof r2); return r2(range, v[0], v[1]);
     }
 }
 static int rel_slot(const char *name, const char *variant) {
@@ -33,28 +29,35 @@ static int rel_slot(const char *name, const char *variant) {
     if (strcmp(name, "cw_two_impulse") == 0) { return (variant[2] - '1') * 3 + (variant[3] - '0'); }
     return 0;
 }
+/* The file lists n, t, r0, v0; one range holds r0 and v0. */
+static void rel_range(XLOPER12 *range, XLOPER12 *cells, const double *v) {
+    for (int i = 0; i < 6; ++i) { cells[i] = (XLOPER12){.xltype = xltypeNum}; cells[i].val.num = v[2 + i]; }
+    *range = (XLOPER12){.val.array = {cells, 1, 6}, .xltype = xltypeMulti};
+}
+static int rel_value(const XLOPER12 *got, char *const *f, double *have) {
+    if (got->xltype == xltypeNum && f[1][0] == '-') { *have = got->val.num; return 1; }
+    if (got->xltype != xltypeMulti) { return 0; }
+    const int slot = rel_slot(f[0], f[1]);
+    if (slot >= got->val.array.rows * got->val.array.columns) { return 0; }
+    const XLOPER12 *cell = &got->val.array.lparray[slot];
+    if (cell->xltype != xltypeNum) { return 0; }
+    *have = cell->val.num; return 1;
+}
 static int rel_row(HMODULE library, char *line, unsigned hits[rel_count], unsigned *bad_seen) {
     char *f[16] = {0}; size_t n = 0; char *context = NULL;
     for (char *cell = strtok_s(line, "\t\r\n", &context); cell != NULL && n < 16; cell = strtok_s(NULL, "\t\r\n", &context)) { f[n++] = cell; }
-    if (n != 14) { return 0; }
-    size_t id = 0; while (id < rel_count && strcmp(rel_functions[id].name, f[0]) != 0) { ++id; }
-    if (id == rel_count) { return 0; }
+    size_t id = 0; while (n == 14 && id < rel_count && strcmp(rel_functions[id].name, f[0]) != 0) { ++id; }
+    if (n != 14 || id == rel_count) { return 0; }
     double v[8]; for (size_t i = 0; i < 8; ++i) { v[i] = strcmp(f[2 + i], "-") == 0 ? 0.0 : strtod(f[2 + i], NULL); }
     char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", f[0]);
     FARPROC address = GetProcAddress(library, procedure);
-    XLOPER12 cells[6]; XLOPER12 *got = address == NULL ? NULL : rel_call(address, rel_functions[id].shape, v, cells, 0);
+    XLOPER12 cells[6]; XLOPER12 range; rel_range(&range, cells, v);
+    const XLOPER12 *got = address == NULL ? NULL : rel_call(address, rel_functions[id].shape, v, &range);
     if (got == NULL) { return 0; }
     if (strcmp(f[10], "-") != 0) { ++*bad_seen; return got->xltype == xltypeErr && got->val.err == xlerrNum; }
     const double want = strtod(f[11], NULL); const double scale = strtod(f[12], NULL); const double k = strtod(f[13], NULL);
     double have = 0;
-    if (got->xltype == xltypeNum && f[1][0] == '-') { have = got->val.num; }
-    else if (got->xltype == xltypeMulti) {
-        const int slot = rel_slot(f[0], f[1]);
-        if (slot >= got->val.array.rows * got->val.array.columns) { return 0; }
-        const XLOPER12 *cell = &got->val.array.lparray[slot];
-        if (cell->xltype != xltypeNum) { return 0; }
-        have = cell->val.num;
-    } else { return 0; }
+    if (!rel_value(got, f, &have)) { return 0; }
     const double diff = have > want ? have - want : want - have;
     if (diff <= k * DBL_EPSILON * scale) { ++hits[id]; return 1; }
     (void)printf("XLL relative: %s %s got %.17g want %.17g\n", f[0], f[1], have, want);
@@ -97,8 +100,7 @@ static int rel_check(HMODULE library, const char *path) {
     return wrong == 0 ? 0 : 1;
 }
 /* Given docs/excel-xll.md, each relative-motion function has one table row and the example block matches the output of the UDFs. */
-static int rel_docs(HMODULE library) {
-    char lines[3][docs_line_size] = {{0}};
+static int rel_docs_lines(HMODULE library, char lines[3][docs_line_size]) {
     FARPROC address = GetProcAddress(library, "xll_hill_drift_rate");
     RelD2 rate = NULL; memcpy((void *)&rate, (const void *)&address, sizeof rate);
     address = GetProcAddress(library, "xll_edelbaum_delta_v");
@@ -114,24 +116,36 @@ static int rel_docs(HMODULE library) {
     (void)snprintf(lines[0], docs_line_size, "ORBIT.HILL_DRIFT_RATE(0.00113,10) = %.12g", first_value);
     (void)snprintf(lines[1], docs_line_size, "ORBIT.EDELBAUM_DELTA_V(7.5,7.3,0.1) = %.12g", second_value);
     (void)snprintf(lines[2], docs_line_size, "ORBIT.HILL_DRIFT_RATE(-1,10) = #NUM!");
+    return 0;
+}
+static int rel_docs_block(FILE *document, char lines[3][docs_line_size], unsigned *number) {
+    char actual[docs_line_size] = {0}; int failed = 0;
+    failed |= docs_read_line(document, actual, number) != 1 || strcmp(actual, "```text") != 0;
+    for (size_t i = 0; i < 3; ++i) {
+        actual[0] = '\0'; failed |= docs_read_line(document, actual, number) != 1 || strcmp(actual, lines[i]) != 0;
+    }
+    actual[0] = '\0'; failed |= docs_read_line(document, actual, number) != 1 || strcmp(actual, "```") != 0;
+    if (failed) { (void)printf("docs/excel-xll.md:%u: relative example differs\n", *number); }
+    return failed;
+}
+static void rel_docs_row(const char *line, unsigned rows[rel_count]) {
+    for (size_t i = 0; i < rel_count; ++i) {
+        char prefix[128]; (void)snprintf(prefix, sizeof prefix, "| `%s` |", ids_r[i]);
+        if (strncmp(line, prefix, strlen(prefix)) == 0) { ++rows[i]; }
+    }
+}
+static int rel_docs(HMODULE library) {
+    char lines[3][docs_line_size] = {{0}};
+    if (rel_docs_lines(library, lines) != 0) { return 1; }
     for (size_t i = 0; i < 3; ++i) { (void)puts(lines[i]); }
     FILE *document = fopen("docs/excel-xll.md", "r");
     if (document == NULL) { return 1; }
     char line[docs_line_size]; unsigned number = 0; unsigned rows[rel_count] = {0}; unsigned examples = 0; int failed = 0;
     while (docs_read_line(document, line, &number) == 1) {
-        for (size_t i = 0; i < sizeof ids_r / sizeof ids_r[0]; ++i) {
-            char prefix[128]; (void)snprintf(prefix, sizeof prefix, "| `%s` |", ids_r[i]);
-            if (strncmp(line, prefix, strlen(prefix)) == 0) { ++rows[i]; }
-        }
-        if (strcmp(line, "<!-- expected output of the XLL relative example -->") == 0) {
-            ++examples; char actual[docs_line_size] = {0};
-            failed |= docs_read_line(document, actual, &number) != 1 || strcmp(actual, "```text") != 0;
-            for (size_t i = 0; i < 3; ++i) { actual[0] = '\0'; failed |= docs_read_line(document, actual, &number) != 1 || strcmp(actual, lines[i]) != 0; }
-            actual[0] = '\0'; failed |= docs_read_line(document, actual, &number) != 1 || strcmp(actual, "```") != 0;
-            if (failed) { (void)printf("docs/excel-xll.md:%u: relative example differs\n", number); }
-        }
+        rel_docs_row(line, rows);
+        if (strcmp(line, "<!-- expected output of the XLL relative example -->") == 0) { ++examples; failed |= rel_docs_block(document, lines, &number); }
     }
     (void)fclose(document);
-    for (size_t i = 0; i < rel_count; ++i) { if (rows[i] != 1) { (void)printf("XLL document: expected one table row for %s\n", ids_r[i]); failed = 1; } }
+    for (size_t i = 0; i < rel_count; ++i) { failed |= rows[i] != 1; }
     return failed || examples != 1;
 }
