@@ -2208,7 +2208,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### cw_state_transition
 
-**In plain words:** Gives the 6 by 6 matrix that moves a relative state forward in time near a target on a circular orbit.
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
 
 **Call:** `=ORBIT.CW_STATE_TRANSITION(0.00113,1700)`.
 
@@ -2224,7 +2224,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### cw_propagate
 
-**In plain words:** Predicts the relative position and velocity of a chaser after some time.
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
 
 **Call:** `=ORBIT.CW_PROPAGATE(A1:C1,D1:F1,0.00113,1700)`.
 
@@ -2240,7 +2240,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### cw_two_impulse
 
-**In plain words:** Gives the two burns that bring a chaser to the target after a given time.
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
 
 **Call:** `=ORBIT.CW_TWO_IMPULSE(A1:C1,D1:F1,0.00113,1700)`.
 
@@ -2256,7 +2256,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### hill_drift_per_orbit
 
-**In plain words:** Gives the along-track drift of a chaser in one orbit for a difference of the semi-major axis.
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
 
 **Call:** `=ORBIT.HILL_DRIFT_PER_ORBIT(1000)`.
 
@@ -2272,7 +2272,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### hill_drift_rate
 
-**In plain words:** Gives the along-track drift rate for a difference of the semi-major axis.
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
 
 **Call:** `=ORBIT.HILL_DRIFT_RATE(0.00113,1000)`.
 
@@ -2288,7 +2288,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### edelbaum_delta_v
 
-**In plain words:** Gives the velocity change of a low-thrust change of circular orbit and inclination.
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
 
 **Call:** `=ORBIT.EDELBAUM_DELTA_V(7.726,3.0747,0.4974188368)`.
 
@@ -2304,7 +2304,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### edelbaum_start_yaw
 
-**In plain words:** Gives the thrust yaw angle at the start of an Edelbaum transfer.
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
 
 **Call:** `=ORBIT.EDELBAUM_START_YAW(7.726,3.0747,0.4974188368)`.
 
@@ -2320,7 +2320,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### constant_acceleration_time
 
-**In plain words:** Gives the burn time of a constant acceleration for a velocity change.
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
 
 **Call:** `=ORBIT.CONSTANT_ACCELERATION_TIME(5.95,0.0001)`.
 
@@ -2336,7 +2336,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### oberth_excess_speed
 
-**In plain words:** Gives the excess speed after a burn at the periapsis of a hyperbola.
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
 
 **Call:** `=ORBIT.OBERTH_EXCESS_SPEED(2,0.5,6678,398600.4418)`.
 
@@ -2352,7 +2352,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### ground_track_shift
 
-**In plain words:** Gives the shift of the ground track in longitude after one orbit.
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
 
 **Call:** `=ORBIT.GROUND_TRACK_SHIFT(5400,0.00007292115)`.
 
@@ -2368,7 +2368,7 @@ These functions describe a chaser near a target on a circular orbit, a slow tran
 
 ### repeat_ground_track_semi_major_axis
 
-**In plain words:** Gives the semi-major axis of an orbit whose ground track repeats.
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
 
 **Call:** `=ORBIT.REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS(15,1,0.00007292115,398600.4418)`.
 
