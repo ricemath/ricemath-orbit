@@ -1,0 +1,2 @@
+- Plan: check excel/ and excel-xll/ state vs base 936933628834; fix udf_u_check.h per owner answer; add missing 5 functions; run focused tests only.
+- Limits: 40 min, 25 turns. Gate not run in full.
