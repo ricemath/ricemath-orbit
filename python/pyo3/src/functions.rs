@@ -12,7 +12,7 @@ use ricemath_orbit::lambert_izzo::{lambert_izzo as core_izzo, lambert_izzo_multi
 use ricemath_orbit::{BiElliptic, Classical, Equinoctial, Error, Hohmann, J2Rates, State};
 use ricemath_orbit::{Direction, Float, Lambert};
 use ricemath_orbit::{anomaly as an, classical as cl, equinoctial as eq, j2 as jt, kepler as kp};
-use ricemath_orbit::{maneuver as mv, stumpff as st, vector as vc};
+use ricemath_orbit::{low_thrust as lt, maneuver as mv, relative as rel, stumpff as st, vector as vc};
 
 use super::{MODULE, PANIC, status_error};
 
@@ -127,11 +127,34 @@ impl<T: Real> Out for Lambert<T> {
     }
 }
 
+/// `cw_propagate` with the state of the C library.
+fn cw_propagate<T: Float>(state: State<T>, n: T, t: T) -> Result<State<T>, Error> {
+    rel::cw_propagate(state.r, state.v, n, t).map(|(r, v)| State { r, v })
+}
+
+/// `cw_two_impulse` with the state of the C library: the first burn in `v1`, the second in `v2`.
+fn cw_two_impulse<T: Float>(state: State<T>, n: T, tof: T) -> Result<Lambert<T>, Error> {
+    rel::cw_two_impulse(state.r, state.v, n, tof).map(|(v1, v2)| Lambert { v1, v2 })
+}
+
+/// `cw_state_transition` as 36 numbers, row by row.
+fn cw_state_transition<T: Float>(n: T, t: T) -> Result<[T; 36], Error> {
+    let matrix = rel::cw_state_transition(n, t)?;
+    Ok(core::array::from_fn(|k| matrix[k / 6][k % 6]))
+}
+
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
 fn revs_of(revs: &Bound<'_, PyAny>) -> PyResult<u32> {
     let int = revs.is_instance_of::<PyInt>();
     let value = int.then(|| revs.extract().ok()).flatten();
     value.ok_or_else(|| PyValueError::new_err("revs must be an integer in uint32_t range"))
+}
+
+/// The `days` check of the ctypes layer: an `int` in `uint32_t` range.
+fn days_of(days: &Bound<'_, PyAny>) -> PyResult<u32> {
+    let int = days.is_instance_of::<PyInt>();
+    let value = int.then(|| days.extract().ok()).flatten();
+    value.ok_or_else(|| PyValueError::new_err("days must be an integer in uint32_t range"))
 }
 
 /// A core result as the Python value of the ctypes layer: a float, a tuple or a dataclass.
@@ -207,6 +230,7 @@ macro_rules! arg {
     (vec, $t:ident, $a:ident) => { vector::<$t, 3>($a)? };
     (pack, $t:ident, $a:ident) => { Packed::unpack(vector::<$t, 6>($a)?) };
     (revs, $t:ident, $a:ident) => { revs_of($a)? };
+    (days, $t:ident, $a:ident) => { days_of($a)? };
 }
 
 /// Each row: `Ok` (cannot fail) or `tried`, f64 name, f32 name, core path, the arguments in C
@@ -272,6 +296,17 @@ functions! {
     tried j2_rates j2_rates_f32 ricemath_orbit::j2_rates => (a num, e num, i num, mu num, j2 num, r_eq num);
     tried hohmann hohmann_f32 ricemath_orbit::hohmann => (r1 num, r2 num, mu num);
     tried bielliptic bielliptic_f32 ricemath_orbit::bielliptic => (r1 num, rb num, r2 num, mu num);
+    tried cw_state_transition cw_state_transition_f32 cw_state_transition => (n num, t num);
+    tried cw_propagate cw_propagate_f32 cw_propagate => (state pack, n num, t num) @ fields("r v", &[("n", 1), ("t", 2)]);
+    tried cw_two_impulse cw_two_impulse_f32 cw_two_impulse => (state pack, n num, tof num) @ fields("r v", &[("n", 1), ("tof", 2)]);
+    tried hill_drift_per_orbit hill_drift_per_orbit_f32 rel::hill_drift_per_orbit => (da num);
+    tried hill_drift_rate hill_drift_rate_f32 rel::hill_drift_rate => (n num, da num);
+    tried edelbaum_delta_v edelbaum_delta_v_f32 lt::edelbaum_delta_v => (v0 num, vf num, di num);
+    tried edelbaum_start_yaw edelbaum_start_yaw_f32 lt::edelbaum_start_yaw => (v0 num, vf num, di num);
+    tried constant_acceleration_time constant_acceleration_time_f32 lt::constant_acceleration_time => (dv num, a num);
+    tried oberth_excess_speed oberth_excess_speed_f32 lt::oberth_excess_speed => (v_inf num, dv num, rp num, mu num);
+    tried ground_track_shift ground_track_shift_f32 lt::ground_track_shift => (period num, omega num);
+    tried repeat_ground_track_semi_major_axis repeat_ground_track_semi_major_axis_f32 lt::repeat_ground_track_semi_major_axis => (revs revs, days days, omega num, mu num);
     tried phasing phasing_f32 mv::phasing => (r num, phase num, revs revs, mu num);
     tried lambert_izzo lambert_izzo_f32 izzo => (r1 vec, r2 vec, tof num, mu num, direction int);
     tried lambert_izzo_multi lambert_izzo_multi_f32 izzo_multi => (r1 vec, r2 vec, tof num, mu num, direction int, revs revs, right_branch int);
