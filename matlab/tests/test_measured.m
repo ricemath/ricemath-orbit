@@ -26,7 +26,7 @@
 %!     end
 %!     f = strsplit(lines{index}, '\t');
 %!     parts = strsplit(f{1}, ':');
-%!     if any(strncmp(parts{1}, {'delaunay'}, 8))
+%!     if any(strcmp(parts{1}, {'delaunay', 'classical_to_equinoctial', 'equinoctial_to_classical'})) || strncmp(parts{1}, 'delaunay', 8)
 %!         continue
 %!     end
 %!     slot = str2double(f{2}) + 1;
