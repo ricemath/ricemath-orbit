@@ -13,7 +13,11 @@ fn given_sample_faults_when_checked_then_each_fails_and_names_the_fault() {
     let Some(out) = python(&["tests/bibliography/run_tests.py"]) else {
         return;
     };
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
@@ -21,5 +25,9 @@ fn given_this_repository_when_checked_then_the_register_is_consistent() {
     let Some(out) = python(&["tools/bibliography.py", "--check"]) else {
         return;
     };
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 }
