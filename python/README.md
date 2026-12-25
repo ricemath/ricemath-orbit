@@ -2311,10 +2311,10 @@ The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath
 
 Each function returns the same bits as the Rust function.
 The [validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json)
-compares 28 functions of the Rust crate for `f64` and `f32` with reference values.
-It has 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
+compares each function of the Rust crate that has reference rows with reference values, for `f64` and, where the library has both, for `f32`.
+The 28 root functions have 2,791 `f64` rows (405 error rows) and 2,776 `f32` rows (706 error rows).
 The reference values come from mpmath at 60 digits.
-The largest error divided by `eps * scale` is 49.92 for `f64` and 4.562 for `f32`.
+For the 28 root functions the largest error divided by `eps * scale` is 49.92 for `f64` and 4.562 for `f32`.
 Each row has its own bound `k * eps * scale`. These numbers do not guarantee a global accuracy.
 
 ## Release notes

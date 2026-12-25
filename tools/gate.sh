@@ -104,6 +104,9 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 step "user pages: shared plain words and page contract"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+step "user text: no plan row, no task name in user text (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py

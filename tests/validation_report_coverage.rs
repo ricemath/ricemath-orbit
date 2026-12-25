@@ -1,0 +1,132 @@
+//! Every function with a section in `docs/pages/functions.md` is in `docs/validation-report.json`
+//! or is in `NOT_IN_REPORT` with the reason that it has no reference rows.
+
+use std::collections::BTreeSet;
+
+/// Documented functions that are not in the report. They have no reference rows: each is checked
+/// only by properties, or it is a helper or a method of `Float`. A function that is in the report
+/// must not be here. No function is listed here for an "open fault".
+const NOT_IN_REPORT: [(&str, &str); 33] = [
+    ("add", "vector helper, checked by properties"),
+    ("sub", "vector helper, checked by properties"),
+    ("scale", "vector helper, checked by properties"),
+    ("dot", "vector helper, checked by properties"),
+    ("cross", "vector helper, checked by properties"),
+    ("norm", "vector helper, checked by properties"),
+    ("abs", "Float method, checked by properties"),
+    ("acos", "Float method, checked by properties"),
+    ("asin", "Float method, checked by properties"),
+    ("asinh", "Float method, checked by properties"),
+    ("atan", "Float method, checked by properties"),
+    ("atan2", "Float method, checked by properties"),
+    ("atanh", "Float method, checked by properties"),
+    ("cbrt", "Float method, checked by properties"),
+    ("copysign", "Float method, checked by properties"),
+    ("cos", "Float method, checked by properties"),
+    ("cosh", "Float method, checked by properties"),
+    ("exp", "Float method, checked by properties"),
+    ("exp_m1", "Float method, checked by properties"),
+    ("hypot", "Float method, checked by properties"),
+    ("is_finite", "Float method, checked by properties"),
+    ("is_nan", "Float method, checked by properties"),
+    ("ln", "Float method, checked by properties"),
+    ("ln_1p", "Float method, checked by properties"),
+    ("max", "Float method, checked by properties"),
+    ("min", "Float method, checked by properties"),
+    ("round", "Float method, checked by properties"),
+    ("sin", "Float method, checked by properties"),
+    ("sinh", "Float method, checked by properties"),
+    ("sqrt", "Float method, checked by properties"),
+    ("tan", "Float method, checked by properties"),
+    ("tanh", "Float method, checked by properties"),
+    ("to_f64", "Float method, checked by properties"),
+];
+
+fn documented() -> BTreeSet<String> {
+    include_str!("../docs/pages/functions.md")
+        .lines()
+        .filter_map(|l| l.strip_prefix("### "))
+        .map(|name| name.trim().to_string())
+        .collect()
+}
+
+fn reported() -> BTreeSet<String> {
+    include_str!("../docs/validation-report.json")
+        .lines()
+        .filter_map(|l| l.split("\"name\":\"").nth(1))
+        .filter_map(|rest| rest.split('"').next())
+        .map(str::to_string)
+        .collect()
+}
+
+fn listed() -> Vec<&'static str> {
+    NOT_IN_REPORT.iter().map(|(name, _)| *name).collect()
+}
+
+/// Given the functions page, when the report is read, then each documented function is in the
+/// report or in the list with a reason.
+#[test]
+fn every_documented_function_is_in_the_report_or_listed() {
+    let (docs, report, list) = (documented(), reported(), listed());
+    assert!(docs.len() > 80 && report.len() > 50);
+    let missing: Vec<_> = docs
+        .iter()
+        .filter(|n| !report.contains(*n) && !list.contains(&n.as_str()))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "documented, but not in the report or NOT_IN_REPORT: {missing:?}"
+    );
+}
+
+/// Given the list, when it is read, then a name that is in the report too is an error, and every
+/// reason is given.
+#[test]
+fn a_listed_function_is_not_in_the_report_and_has_a_reason() {
+    let (docs, report) = (documented(), reported());
+    for (name, reason) in NOT_IN_REPORT {
+        assert!(
+            !report.contains(name),
+            "{name} is in the report and in NOT_IN_REPORT"
+        );
+        assert!(
+            docs.contains(name),
+            "{name} has no section on the functions page"
+        );
+        assert!(!reason.trim().is_empty(), "{name}: no reason");
+    }
+    assert_eq!(
+        listed().len(),
+        listed().into_iter().collect::<BTreeSet<_>>().len()
+    );
+}
+
+/// Given the report, when each function is read, then it has an `f64` entry, and an `f32` entry
+/// where the reference data has one.
+#[test]
+fn every_reported_function_has_an_f64_entry() {
+    let text = include_str!("../docs/validation-report.json");
+    for name in reported() {
+        assert!(
+            text.contains(&format!("{{\"name\":\"{name}\",\"type\":\"f64\"")),
+            "{name}"
+        );
+    }
+}
+
+/// Given the pages with a sentence about the report, when read, then none gives the old number
+/// of functions.
+#[test]
+fn no_page_gives_a_wrong_number_of_functions() {
+    for (page, text) in [
+        ("README.md", include_str!("../README.md")),
+        ("docs/excel.md", include_str!("../docs/excel.md")),
+    ] {
+        for line in text
+            .lines()
+            .filter(|l| l.contains("validation-report.json"))
+        {
+            assert!(!line.contains("covers 28"), "{page}: {line}");
+        }
+    }
+}
