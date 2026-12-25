@@ -63,7 +63,8 @@ pub struct BiEllipticPropagated<T, const N: usize> {
     pub tof: PropField<T, N>,
 }
 
-const SEAM_JUMP: &str = "the output jumps across a formula seam within 2 standard deviations of the nominal point";
+const SEAM_JUMP: &str =
+    "the output jumps across a formula seam within 2 standard deviations of the nominal point";
 
 type P<T, const N: usize> = Result<Propagated<T, N>, UncertainError>;
 
@@ -467,7 +468,15 @@ fn combined_core<T: Float>(
     let w = lo0("v1", v1, std_dev[0])
         .or(lo0("v2", v2, std_dev[1]))
         .or(near("angle", angle, std_dev[2], Some(T::ZERO), Some(T::PI)));
-    single(finish(plain, gradient, &std_dev, &names, correlation, mask, w))
+    single(finish(
+        plain,
+        gradient,
+        &std_dev,
+        &names,
+        correlation,
+        mask,
+        w,
+    ))
 }
 
 /// [`combined_plane_change`] with a gradient and a standard deviation. Use it when you need the gradient too.

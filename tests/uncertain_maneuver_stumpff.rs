@@ -222,7 +222,11 @@ fn combined_plane_change_corner_takes_larger_side() {
     // Given v1 = v2 and angle = 0, when v1 has a std_dev, then the corner gives that std_dev.
     let r = combined_plane_change_u(m(5.0, 0.01), x(5.0), x(0.0)).unwrap();
     assert_eq!(r.value.to_bits(), 0);
-    assert!(r.std_dev >= 0.01 && r.std_dev <= 0.0100001 * 2.0, "{}", r.std_dev);
+    assert!(
+        r.std_dev >= 0.01 && r.std_dev <= 0.0100001 * 2.0,
+        "{}",
+        r.std_dev
+    );
     // Given a small angle spread too, then both terms add and the larger side wins.
     let q = combined_plane_change_u(m(5.0, 0.01), x(5.0), m(0.001, 0.001)).unwrap();
     assert!(q.std_dev >= r.std_dev);

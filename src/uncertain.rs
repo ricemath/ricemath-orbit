@@ -485,6 +485,40 @@ mod tests {
     use super::*;
 
     #[test]
+    fn seam_corner_adds_the_step_and_scales_the_gradient() {
+        // u = 1e-2 on the larger side; the step 1e-5 is below 1% of u: a corner.
+        let sd = [0.01_f64, 0.0];
+        let sides = [[1.0, 0.0], [-2.0, 0.0]];
+        let g = seam_gradient(&sides, 1e-5, &sd, None, "jump").unwrap();
+        let u = std_dev_of(&g, &sd, None);
+        assert!((u - (0.02 + 1e-5)).abs() < 1e-15, "{u}");
+        // Correlated inputs: a later calculation with the scaled gradient gets the same deviation.
+        let corr = [[1.0, 0.5], [0.5, 1.0]];
+        let sd2 = [0.01_f64, 0.02];
+        let g = seam_gradient(&[[1.0, 1.0], [-1.0, 0.5]], 1e-5, &sd2, Some(&corr), "jump").unwrap();
+        let want = std_dev_of(&[1.0, 1.0], &sd2, Some(&corr)) + 1e-5;
+        assert!((std_dev_of(&g, &sd2, Some(&corr)) - want).abs() < 1e-15);
+    }
+
+    #[test]
+    fn seam_jump_is_unavailable_and_other_outputs_keep_values() {
+        let sd = [0.01_f64];
+        // Step 1 is far above 1% of u = 0.01: a jump for this output only.
+        assert!(seam_gradient(&[[1.0]], 1.0, &sd, None, "jump").is_err());
+        // A second output of the same call with step 0 keeps its value.
+        assert!(seam_gradient(&[[1.0]], 0.0, &sd, None, "jump").is_ok());
+    }
+
+    #[test]
+    fn two_near_seams_take_the_largest_of_four_combinations() {
+        let sd = [0.01_f64, 0.01];
+        let c = side_combinations(&[[1.0, 0.0], [-1.0, 0.0]], &[[0.0, 3.0], [0.0, -3.0]]);
+        let g = seam_gradient(&c, 0.0, &sd, None, "jump").unwrap();
+        let u = std_dev_of(&g, &sd, None);
+        assert!((u - 0.01 * 10.0_f64.sqrt()).abs() < 1e-15);
+    }
+
+    #[test]
     fn measured_checks_std_dev() {
         assert!(Measured::new(1.0_f64, 0.1).is_ok());
         assert!(Measured::new(1.0_f64, -0.1).is_err());
