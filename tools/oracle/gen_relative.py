@@ -105,7 +105,10 @@ def evaluate(function: str, variant: str, a: list[mp.mpf]) -> mp.mpf:
     if function == "oberth_excess_speed":
         v_inf, dv, rp, mu = a[:4]
         escape2 = 2 * mu / rp
-        return mp.sqrt((mp.sqrt(v_inf**2 + escape2) + dv) ** 2 - escape2)
+        radicand = (mp.sqrt(v_inf**2 + escape2) + dv) ** 2 - escape2
+        if abs(radicand) < mp.mpf("1e-45"):
+            return mp.mpf(0)
+        return mp.sqrt(radicand)
     if function == "ground_track_shift":
         return -a[1] * a[0]
     if function == "repeat_ground_track_semi_major_axis":
@@ -156,7 +159,7 @@ def cases() -> list[tuple]:
         rows.append(("edelbaum_start_yaw", "-", (v0, vf, di), "-"))
     for dv, acc in ((5.95097410826, 1e-4), (0.0, 1e-3), (3.0, 2e-5)):
         rows.append(("constant_acceleration_time", "-", (dv, acc), "-"))
-    for v_inf, dv, rp in ((0.0, 1.0, 7000.0), (2.0, 0.5, 6678.0), (5.0, 3.0, 42164.0), (0.0, 0.0, 7000.0), (1.0, -0.5, 7000.0)):
+    for v_inf, dv, rp in ((0.0, 1.0, 7000.0), (2.0, 0.5, 6678.0), (5.0, 3.0, 42164.0), (0.0, 0.0, 7000.0), (1.0, -0.04, 7000.0)):
         rows.append(("oberth_excess_speed", "-", (v_inf, dv, rp, MU), "-"))
     for period, omega in ((5400.0, OMEGA), (86164.0, OMEGA), (0.0 + 1.0, 0.0), (6000.0, -OMEGA)):
         rows.append(("ground_track_shift", "-", (period, omega), "-"))
@@ -277,7 +280,7 @@ def generate(out: pathlib.Path) -> None:
         fields = [number(a) for a in args] + ["-"] * (8 - len(args))
         if error == "-":
             oracle, scale = reference(function, variant, args)
-            k = "2048" if function.startswith(("cw_", "hill")) else "64"
+            k = "64"
         else:
             oracle, scale, k = "-", "-", "-"
         lines.append("\t".join([function, variant, *fields, error, oracle, scale, k]))
