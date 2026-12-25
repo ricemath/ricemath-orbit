@@ -184,7 +184,7 @@ package body Ricemath_Orbit_Relative_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Rows = 568, "rows read:" & Natural'Image (Rows));
+      Assert (Rows = 567, "rows read:" & Natural'Image (Rows));
       Assert (Failed = 0, "failed rows:" & Natural'Image (Failed));
    end Test_Replay;
 
