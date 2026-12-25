@@ -8,6 +8,8 @@ export type Lambert = Readonly<{ v1: Vector; v2: Vector }>;
 export type Hohmann = Readonly<{ dv1: number; dv2: number; tof: number }>;
 export type BiElliptic = Readonly<{ dv1: number; dv2: number; dv3: number; tof: number }>;
 export type J2Rates = Readonly<{ raan_dot: number; argp_dot: number; mean_anomaly_dot: number }>;
+export type Matrix6 = readonly [readonly number[], readonly number[], readonly number[], readonly number[], readonly number[], readonly number[]];
+export type TwoImpulse = Readonly<{ dv1: Vector; dv2: Vector }>;
 export type MinEnergy = Readonly<{ semi_major_axis: number; tof: number }>;
 
 /** A real input with a standard deviation, in the units of the plain argument. */
@@ -150,6 +152,17 @@ export interface Functions {
   norm(a: Vector): number;
   lambertIzzo(r1: Vector, r2: Vector, tof: number, mu: number, direction: number): Lambert;
   lambertIzzoMulti(r1: Vector, r2: Vector, tof: number, mu: number, direction: number, revs: number, right_branch: number): Lambert;
+  cwStateTransition(n: number, t: number): Matrix6;
+  cwPropagate(r0: Vector, v0: Vector, n: number, t: number): State;
+  cwTwoImpulse(r0: Vector, v0: Vector, n: number, tof: number): TwoImpulse;
+  hillDriftPerOrbit(da: number): number;
+  hillDriftRate(n: number, da: number): number;
+  edelbaumDeltaV(v0: number, vf: number, di: number): number;
+  edelbaumStartYaw(v0: number, vf: number, di: number): number;
+  constantAccelerationTime(dv: number, a: number): number;
+  oberthExcessSpeed(v_inf: number, dv: number, rp: number, mu: number): number;
+  groundTrackShift(period: number, omega: number): number;
+  repeatGroundTrackSemiMajorAxis(revs: number, days: number, omega: number, mu: number): number;
 }
 /** Raw exports; calls share argument/result storage within this instance. */
 export interface OrbitExports extends WebAssembly.Exports {
