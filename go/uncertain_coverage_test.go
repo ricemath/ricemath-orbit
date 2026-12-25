@@ -74,11 +74,7 @@ func readGoSource(t *testing.T) string {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		raw, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		b.Write(raw)
+		b.WriteString(readGoFolderFile(t, f))
 		b.WriteString("\n")
 	}
 	return b.String()
@@ -171,13 +167,18 @@ func TestPropagateJ2SecularUncertain(t *testing.T) {
 	if ind.Raan.Output.StdDev == got.Raan.Output.StdDev {
 		t.Fatal("correlation had no effect")
 	}
+}
+
+// Scenario: propagate_j2_secular wrap seam and near-limit cases.
+func TestPropagateJ2SecularSeam(t *testing.T) {
 	// Seam: the nominal raan is within 2 std of the wrap at 0.
 	m := func(x, sd float64) Measured[float64] { return Measured[float64]{x, sd} }
 	seam, err := PropagateJ2SecularU(m(1.2e7, 0), m(0.1, 0), m(0.9, 0), m(0.0001, 0.01), m(0.3, 0), m(0.4, 0), m(0, 0), m(3.986e14, 0), m(1.08e-3, 0), m(6.378e6, 0))
 	if err != nil || seam.Raan.Err == nil {
 		t.Fatalf("seam %v %v", seam.Raan, err)
 	}
-	if _, ok := seam.Raan.Err.(*UnavailableError); !ok {
+	var unavailable *UnavailableError
+	if !errors.As(seam.Raan.Err, &unavailable) {
 		t.Fatalf("seam error %v", seam.Raan.Err)
 	}
 	if seam.P.Err != nil {
