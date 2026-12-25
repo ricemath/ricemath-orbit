@@ -315,7 +315,7 @@ static int plain_inputs(const Binding *binding, const mxArray *const *args, Plai
 static int32_t evaluate(const Binding *binding, const Plain *p, mxArray *const *outputs, mxArray **error) {
     for (mwSize index = 0; index < p->total; ++index) {
         double in[64] = {0};
-        double out[32] = {0};
+        double out[64] = {0};
         mwSize offset = 0;
         for (size_t ch = 0; ch < binding->nin; ++ch) {
             for (mwSize part = 0; part < binding->inputs[ch].width; ++part) {

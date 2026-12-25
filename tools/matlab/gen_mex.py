@@ -24,7 +24,12 @@ NAMES = [
     "propagate_j2_secular", "add", "sub", "scale", "dot", "cross", "norm",
     "classical_to_delaunay", "delaunay_to_classical", "lambert_multi", "lambert_min_energy",
     "lambert_parabolic_time", "lambert", "lambert_izzo", "lambert_izzo_multi",
+    "cw_state_transition", "cw_propagate", "cw_two_impulse", "hill_drift_per_orbit",
+    "hill_drift_rate", "edelbaum_delta_v", "edelbaum_start_yaw", "constant_acceleration_time",
+    "oberth_excess_speed", "ground_track_shift", "repeat_ground_track_semi_major_axis",
 ]
+# The state transition matrix is 36 numbers; the MATLAB result is a struct with m<row><col> fields.
+MATRIX = {"cw_state_transition": [(f"m{i}{j}", 1) for i in range(1, 7) for j in range(1, 7)]}
 HAND_WRITTEN = [
     ("tle_checksum", "line",
      ("Input: one TLE line, a char row. "
@@ -75,15 +80,17 @@ def binding(name: str, declarations: list, structs: dict) -> str:
         suffix = "_f32" if single else ""
         code, actual = invocation(inputs, structs, single=single)
         ctype = output + suffix if output in structs else "float" if single else "double"
+        matrix = name in MATRIX
         chunks.append(f"static int32_t call_{name}{suffix}(const double *in, double *out, "
-                      f"rm_orbit_error_detail *detail) {{\n{code}\n{ctype} result;\n"
+                      f"rm_orbit_error_detail *detail) {{\n{code}\n"
+                      f"{ctype} result{'[36]' if matrix else ''};\n"
                       f"int32_t status = rm_orbit_{name}{suffix}"
-                      f"({', '.join([*actual, '&result', 'detail'])});")
+                      f"({', '.join([*actual, 'result' if matrix else '&result', 'detail'])});")
         chunks.append("if (status == 0) {")
         offset = 0
-        for field, width in fields(output, structs):
+        for field, width in (MATRIX[name] if matrix else fields(output, structs)):
             for component in range(width):
-                value = "result" + (f".{field}" if field else "")
+                value = "result" + (f"[{offset}]" if matrix else f".{field}" if field else "")
                 value += f"[{component}]" if width == 3 else ""
                 cast = "(double)" if single else ""
                 chunks.append(f"out[{offset}] = {cast}{value};")
@@ -94,7 +101,8 @@ def binding(name: str, declarations: list, structs: dict) -> str:
         for field, width in fields(kind.replace("const ", "").replace("*", "").strip()
                                    if "rm_orbit_" in kind else kind, structs):
             channels.append(f'{{{index}, "{field}", {width}}}')
-    outs = [f'{{0, "{field}", {width}}}' for field, width in fields(output, structs)]
+    outs = [f'{{0, "{field}", {width}}}'
+            for field, width in (MATRIX[name] if name in MATRIX else fields(output, structs))]
     chunks.append(f'static const ChannelSpec in_{name}[] = {{{", ".join(channels)}}};\n'
                   f'static const ChannelSpec out_{name}[] = {{{", ".join(outs)}}};')
     return "\n".join(chunks)
