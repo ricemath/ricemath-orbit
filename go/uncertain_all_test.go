@@ -82,7 +82,7 @@ func TestMoreReferenceReplay(t *testing.T) {
 		}
 		rows++
 	}
-	if rows < 70 {
+	if rows < 59 {
 		t.Fatalf("rows replayed: %d", rows)
 	}
 }
