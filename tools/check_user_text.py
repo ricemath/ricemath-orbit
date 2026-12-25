@@ -83,11 +83,12 @@ def scan_src(path: pathlib.Path) -> list[str]:
     return out
 
 
-def files_to_check(root: pathlib.Path) -> tuple[list[pathlib.Path], list[pathlib.Path], list[pathlib.Path]]:
-    md: list[pathlib.Path] = []
-    for name in ("README.md", "CHANGELOG.md"):
-        if (root / name).is_file():
-            md.append(root / name)
+def files_to_check(
+    root: pathlib.Path,
+) -> tuple[list[pathlib.Path], list[pathlib.Path], list[pathlib.Path]]:
+    md: list[pathlib.Path] = [
+        root / name for name in ("README.md", "CHANGELOG.md") if (root / name).is_file()
+    ]
     md += sorted(root.glob("*/README.md"))
     md += sorted(p for p in root.glob("docs/*.md") if p.name not in EXCLUDED_NOTES)
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
@@ -116,7 +117,9 @@ def self_test() -> list[str]:
     def expect(text: str, want: bool, label: str) -> None:
         got = bool(problems_in_line(text))
         if got != want:
-            failures.append(f"self-test: {label}: expected {'fail' if want else 'pass'} for {text!r}")
+            failures.append(
+                f"self-test: {label}: expected {'fail' if want else 'pass'} for {text!r}"
+            )
 
     expect("the plan row ASTRO-2 names it", True, "plan row")
     expect("two plan rows", True, "plan rows")
@@ -125,7 +128,11 @@ def self_test() -> list[str]:
     expect("task ORBIT-A-B", True, "task before ORBIT- word fails")
     expect("CALL STATIC RM-ORBIT-ERROR-DETAIL", False, "COBOL name passes")
     expect("RM-ORBIT-STATUS-OK and RM-ORBIT-CHECK-ANY", False, "COBOL names pass")
-    expect("Vallado, D. A., Fundamentals (book; not on this machine)", False, "plain citation passes")
+    expect(
+        "Vallado, D. A., Fundamentals (book; not on this machine)",
+        False,
+        "plain citation passes",
+    )
     return failures
 
 
@@ -147,7 +154,10 @@ def main(argv: list[str]) -> int:
     for line in problems:
         print(line, file=sys.stderr)
     if problems:
-        print(f"check_user_text: {len(problems)} line(s) with work-task words", file=sys.stderr)
+        print(
+            f"check_user_text: {len(problems)} line(s) with work-task words",
+            file=sys.stderr,
+        )
         return 1
     print("check_user_text: user text is clean")
     return 0
