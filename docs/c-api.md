@@ -154,7 +154,7 @@ eccentric_from_true error: code=513 kind=1 name=invalid_input position=1 field=e
 
 ## Functions
 
-The library has 55 mathematical functions. Each exists in two forms: `rm_orbit_<name>` uses `double`, and `rm_orbit_<name>_f32` uses `float`. The section of each function covers both forms. Click a name to go to its section.
+The library has 55 mathematical functions. Each exists in two forms: `rm_orbit_<name>` uses `double`, and `rm_orbit_<name>_f32` uses `float`. The section of each function covers both forms. Click a name to go to its section. Four more functions read two-line element sets and predict a satellite. They have no `_f32` form.
 
 | Function | In short |
 |---|---|
@@ -178,6 +178,10 @@ The library has 55 mathematical functions. Each exists in two forms: `rm_orbit_<
 | [`rm_orbit_classical_to_equinoctial`](#rm_orbit_classical_to_equinoctial) | Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. |
 | [`rm_orbit_equinoctial_to_classical`](#rm_orbit_equinoctial_to_classical) | Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. |
 | [`rm_orbit_propagate`](#rm_orbit_propagate) | Tells you where a body will be and how fast it will move after a time step. |
+| [`rm_orbit_sgp4_init`](#rm_orbit_sgp4_init) | Prepares an Earth satellite model from a parsed two-line element set. |
+| [`rm_orbit_sgp4_propagate`](#rm_orbit_sgp4_propagate) | Predicts an Earth satellite's position and velocity from its prepared model. |
+| [`rm_orbit_tle_checksum`](#rm_orbit_tle_checksum) | Gives the check digit of one line of a two-line element set. |
+| [`rm_orbit_parse_tle`](#rm_orbit_parse_tle) | Reads the two lines of a two-line element set into named numbers. |
 | [`rm_orbit_j2_rates`](#rm_orbit_j2_rates) | Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. |
 | [`rm_orbit_hohmann`](#rm_orbit_hohmann) | Tells you the two velocity changes and travel time between circular paths in the same plane. |
 | [`rm_orbit_bielliptic`](#rm_orbit_bielliptic) | Tells you the three velocity changes and travel time for a change through an intermediate high point. |
@@ -1187,6 +1191,179 @@ v: 5.0323674759357 -4.87661882345309 -3.75280779351774
 ```
 
 - **Method:** Uses the universal anomaly and Lagrange position and velocity coefficients.
+
+### Read two-line element sets
+
+These 4 functions work with a two-line element set (TLE): the 2 lines of text that give the mean orbit of an Earth satellite. They have no `_f32` form. Angles stay in degrees, as in the file. Mean motion is in revolutions per day. Position is in km and velocity is in km/s. Text is passed as a pointer and a byte length, with no end mark needed.
+
+This example uses all 4 functions and shows one error:
+
+```c
+#include "ricemath_orbit.h"
+#include <stdio.h>
+#include <string.h>
+
+int main(void)
+{
+    const char *line1 = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4731";
+    const char *line2 = "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 41305";
+    uint8_t digit = 0;
+    int32_t code = rm_orbit_tle_checksum(line1, 68, &digit, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("checksum: %u\n", (unsigned)digit);
+    rm_orbit_tle tle;
+    code = rm_orbit_parse_tle(line1, 69, line2, 69, &tle, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("satnum: %u\nepoch year: %u\nmean motion: %.8f\n", (unsigned)tle.satnum, (unsigned)tle.epoch_year, tle.mean_motion);
+    rm_orbit_sgp4 model;
+    code = rm_orbit_sgp4_init(&tle, RM_ORBIT_GRAVITY_WGS72, &model, NULL);
+    (void)printf("init code: %d\n", (int)code);
+    rm_orbit_state out;
+    code = rm_orbit_sgp4_propagate(&model, 0.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.8f %.8f %.8f\n%.9f %.9f %.9f\n", out.r[0], out.r[1], out.r[2], out.v[0], out.v[1], out.v[2]);
+    char bad[70];
+    (void)strcpy(bad, line1);
+    bad[68] = '0';
+    rm_orbit_error_detail detail;
+    code = rm_orbit_parse_tle(bad, 69, line2, 69, &tle, &detail);
+    (void)printf("bad line: kind %d, field %s\n", (int)rm_orbit_error_kind(code), detail.field);
+    return 0;
+}
+```
+
+The printed result:
+
+```text
+checksum: 1
+satnum: 5
+epoch year: 2000
+mean motion: 10.82419157
+init code: 0
+7022.46529266 -1400.08296755 0.03995155
+1.893841015 6.405893759 4.534807250
+bad line: kind 1, field line1.checksum
+```
+
+### `rm_orbit_sgp4_init`
+
+- **In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_sgp4_init(const rm_orbit_tle *tle, int32_t gravity, rm_orbit_sgp4 *out, rm_orbit_error_detail *detail);
+```
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `tle` | `const rm_orbit_tle *` | degrees; rev/day | The parsed element set from `rm_orbit_parse_tle`. Eccentricity in [0, 1); mean motion positive and finite; recovered period below 225 minutes. It must not be null. |
+| `gravity` | `int32_t` | none | `RM_ORBIT_GRAVITY_WGS72` (0, the default of the published cases) or `RM_ORBIT_GRAVITY_WGS84` (1). |
+| `out` | `rm_orbit_sgp4 *` | none | Where the model goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_sgp4` written to `out`: an opaque model of 64 words. Pass it to `rm_orbit_sgp4_propagate`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: an element is outside its limits, `gravity` is not 0 or 1, or the recovered period is 225 minutes or more (deep space). Fix the input.
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** The example at the start of this group uses `rm_orbit_sgp4_init`.
+- **Method:** Recovers the mean motion and prepares the near-Earth secular, drag and periodic terms of SGP4. SDP4 is not supported.
+
+### `rm_orbit_sgp4_propagate`
+
+- **In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_sgp4_propagate(const rm_orbit_sgp4 *model, double minutes, rm_orbit_state *out, rm_orbit_error_detail *detail);
+```
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `model` | `const rm_orbit_sgp4 *` | none | A model made by `rm_orbit_sgp4_init`. It must not be null. |
+| `minutes` | `double` | min | Time from the element set epoch. Finite; positive or negative. |
+| `out` | `rm_orbit_state *` | km; km/s | Where the state goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_state` written to `out`: `r` in km and `v` in km/s, in the TEME frame of date. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: `minutes` is not finite, the propagated eccentricity is not valid, the satellite has decayed, or the calculation fails. Fix the input.
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** The example at the start of this group uses `rm_orbit_sgp4_propagate`.
+- **Method:** Applies secular gravity and drag, long-period corrections, a bounded Kepler solve and short-period corrections. Each call is independent of the order of the times.
+
+### `rm_orbit_tle_checksum`
+
+- **In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_tle_checksum(const char *line, uint64_t len, uint8_t *out, rm_orbit_error_detail *detail);
+```
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `line` | `const char *` | none | The first 68 characters of one TLE line. It must not be null. |
+| `len` | `uint64_t` | bytes | The length of `line`. |
+| `out` | `uint8_t *` | none | Where the digit goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `uint8_t` from 0 to 9 written to `out`: the sum of all digits plus 1 for each minus sign, modulo 10. Letters, spaces, periods and plus signs count 0. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: `len` is not valid for the text. Pass the true length.
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** The example at the start of this group uses `rm_orbit_tle_checksum`.
+- **Method:** Adds the digits and the minus signs of the text.
+
+### `rm_orbit_parse_tle`
+
+- **In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_parse_tle(const char *line1, uint64_t len1, const char *line2, uint64_t len2, rm_orbit_tle *out, rm_orbit_error_detail *detail);
+```
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `line1` | `const char *` | none | Line 1 of the element set: 69 ASCII characters with a correct check digit. It must not be null. |
+| `len1` | `uint64_t` | bytes | The length of `line1`. |
+| `line2` | `const char *` | none | Line 2: 69 ASCII characters with a correct check digit and the same satellite number as line 1. It must not be null. |
+| `len2` | `uint64_t` | bytes | The length of `line2`. |
+| `out` | `rm_orbit_tle *` | see Result | Where the fields go. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** One `rm_orbit_tle` written to `out`, with `satnum`, `classification`, `designator`, `epoch_year` (4 digits), `epoch_day`, `ndot`, `nddot`, `bstar` (1/earth radii), `ephemeris_type`, `element_number`, `inclination`, `raan`, `eccentricity`, `arg_perigee`, `mean_anomaly` (degrees), `mean_motion` (rev/day) and `rev_number`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`: a line has the wrong length, line number or check digit, or a field is not a number or is outside its limits. `detail.field` names the first bad field, for example `line1.checksum`.
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** The example at the start of this group uses `rm_orbit_parse_tle`.
+- **Method:** Splits each line at fixed columns, checks the digit sum and converts each decimal field.
 
 ### `rm_orbit_j2_rates`
 
@@ -3091,7 +3268,7 @@ Ask a question or report a problem on [the issues page](https://github.com/ricem
 
 ## Numbers with an uncertainty
 
-Include `ricemath_orbit_uncertain.h` after `ricemath_orbit.h` to give each input a standard deviation. The plain functions above do not change. Every function of this page has two more forms: `rm_orbit_<name>_u` for `double` and `rm_orbit_<name>_f32_u` for `float`. They keep the order of the plain parameters. Inputs are independent of each other.
+Include `ricemath_orbit_uncertain.h` after `ricemath_orbit.h` to give each input a standard deviation. The plain functions above do not change. Every function of this page, except the 4 functions that read two-line element sets, has two more forms: `rm_orbit_<name>_u` for `double` and `rm_orbit_<name>_f32_u` for `float`. They keep the order of the plain parameters. Inputs are independent of each other.
 
 - A real input becomes an `rm_measured` (`rm_measured_f32`): `{value, std_dev}`, passed by value.
 - A struct of reals becomes a struct of measured fields: `rm_orbit_classical_u`, `rm_orbit_equinoctial_u`, `rm_orbit_delaunay_u` (add `_f32` for `float`).

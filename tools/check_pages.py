@@ -41,6 +41,10 @@ BANNED = (
     "route O", "route X", "not yet published", "names no overlap",
 )
 RUST_ONLY_MODULES = ("tle", "sgp4")
+# Pages that must also cover the TLE and SGP4 functions: a section or a "Not in this language" line.
+TLE_PAGES = {"python/README.md", "docs/c-api.md", "java/README.md"}
+FULL_PAGES = {"go/README.md", "docs/go.md", "docs/ada.md", "wasm/js/README.md", "docs/wasm.md",
+              "docs/excel.md"} | TLE_PAGES
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -157,11 +161,9 @@ def check(root: pathlib.Path) -> list[str]:
                                      re.MULTILINE)}
     for path in paths:
         if path.exists() and path != reference:
-            errors.extend(check_page(path.relative_to(root).as_posix(), path.read_text(),
-                                     canonical, required if path.relative_to(root).as_posix() in {
-                                         "go/README.md", "docs/go.md", "docs/ada.md",
-                                         "wasm/js/README.md", "docs/wasm.md", "docs/excel.md"
-                                     } else required - rust_only))
+            rel = path.relative_to(root).as_posix()
+            errors.extend(check_page(rel, path.read_text(), canonical,
+                                     required if rel in FULL_PAGES else required - rust_only))
     return errors
 
 
@@ -200,6 +202,14 @@ def self_test() -> int:
         bad = ref.replace(f"**{field}:**", "")
         errors = check_page("functions.md", bad, canonical, set(canonical), reference=True)
         assert any(f"missing {field}" in e for e in errors), errors
+    # Given a TLE page, when a function has no section and no omission line, then it fails.
+    for name in sorted(TLE_PAGES):
+        assert name in FULL_PAGES
+        none = good.replace(body, "")
+        errs = check_page(name, none, canonical, set(canonical))
+        assert any("missing function section" in e for e in errs)
+        line = good.replace(body, "Not in this language: rafter_length\n")
+        assert not check_page(name, line, canonical, set(canonical))
     print("check_pages: self-test passed")
     return 0
 

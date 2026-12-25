@@ -91,3 +91,12 @@ def test_no_repository_work_text() -> None:
     """Given the README, when read, then it has no text about the work on the repository."""
     banned = ("factory-progress", "dev-0", "owner", "path/to/", "PLAN.md", "fixture", "mutants")
     assert not [word for word in banned if word in README]
+
+
+def test_tle_functions_have_sections_or_are_named_missing() -> None:
+    """Given the TLE functions, when the README is read, then each has a section or is omitted."""
+    for name in ("sgp4_init", "tle_checksum", "parse_tle"):
+        assert f"\n### `{name}`\n" in README
+        assert hasattr(pyrmathorbit, name)
+    assert not hasattr(pyrmathorbit, "sgp4_propagate")
+    assert re.search(r"(?m)^Not in this language: sgp4_propagate$", README)
