@@ -25,6 +25,8 @@ OUTPUTS = {
     "j2_rates": ["raan_dot", "argp_dot", "mean_anomaly_dot"],
     "classical_to_delaunay": ["big_l", "big_g", "big_h", "l", "g", "h"],
     "delaunay_to_classical": ["p", "e", "i", "raan", "argp", "nu"],
+    "classical_to_equinoctial": ["p", "f", "g", "h", "k", "l"],
+    "equinoctial_to_classical": ["p", "e", "i", "raan", "argp", "nu"],
 }
 
 

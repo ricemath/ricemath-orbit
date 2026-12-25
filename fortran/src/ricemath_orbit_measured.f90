@@ -165,6 +165,14 @@ module ricemath_orbit_measured
   procedure(c_prop_f32), &
     bind(C, name="rm_orbit_delaunay_to_classical_propagate_f32") :: p_delaunay_to_classical_f32
   procedure(c_prop), &
+    bind(C, name="rm_orbit_classical_to_equinoctial_propagate") :: p_classical_to_equinoctial
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_classical_to_equinoctial_propagate_f32") :: p_classical_to_equinoctial_f32
+  procedure(c_prop), &
+    bind(C, name="rm_orbit_equinoctial_to_classical_propagate") :: p_equinoctial_to_classical
+  procedure(c_prop_f32), &
+    bind(C, name="rm_orbit_equinoctial_to_classical_propagate_f32") :: p_equinoctial_to_classical_f32
+  procedure(c_prop), &
     bind(C, name="rm_orbit_mean_longitude_from_true_propagate") :: p_mean_longitude_from_true
   procedure(c_prop_f32), &
     bind(C, name="rm_orbit_mean_longitude_from_true_propagate_f32") :: p_mean_longitude_from_true_f32
@@ -347,6 +355,16 @@ module ricemath_orbit_measured
       orbit_delaunay_to_classical_measured_f32
   end interface orbit_delaunay_to_classical
   public :: orbit_delaunay_to_classical
+  interface orbit_classical_to_equinoctial
+    module procedure orbit_classical_to_equinoctial_measured, &
+      orbit_classical_to_equinoctial_measured_f32
+  end interface orbit_classical_to_equinoctial
+  public :: orbit_classical_to_equinoctial
+  interface orbit_equinoctial_to_classical
+    module procedure orbit_equinoctial_to_classical_measured, &
+      orbit_equinoctial_to_classical_measured_f32
+  end interface orbit_equinoctial_to_classical
+  public :: orbit_equinoctial_to_classical
   interface orbit_mean_longitude_from_true
     module procedure orbit_mean_longitude_from_true_measured, &
       orbit_mean_longitude_from_true_measured_f32
@@ -1136,6 +1154,46 @@ contains
     call core_f32(fn=p_delaunay_to_classical_f32, inp=[d, mu], out=out, status=status, &
       corr=corr, grad=grad, detail=detail)
   end subroutine orbit_delaunay_to_classical_measured_f32
+  subroutine orbit_classical_to_equinoctial_measured(elements, out, status, corr, grad, detail)
+    type(orbit_measured), intent(in) :: elements(6)
+    type(orbit_measured_out), intent(out) :: out(6)
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), intent(out), optional :: grad(:,:)
+    type(orbit_error_detail), intent(out), optional :: detail
+    call core(fn=p_classical_to_equinoctial, inp=[elements], out=out, status=status, &
+      corr=corr, grad=grad, detail=detail)
+  end subroutine orbit_classical_to_equinoctial_measured
+  subroutine orbit_classical_to_equinoctial_measured_f32(elements, out, status, corr, grad, detail)
+    type(orbit_measured_f32), intent(in) :: elements(6)
+    type(orbit_measured_out_f32), intent(out) :: out(6)
+    integer(c_int32_t), intent(out) :: status
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float), intent(out), optional :: grad(:,:)
+    type(orbit_error_detail), intent(out), optional :: detail
+    call core_f32(fn=p_classical_to_equinoctial_f32, inp=[elements], out=out, status=status, &
+      corr=corr, grad=grad, detail=detail)
+  end subroutine orbit_classical_to_equinoctial_measured_f32
+  subroutine orbit_equinoctial_to_classical_measured(elements, out, status, corr, grad, detail)
+    type(orbit_measured), intent(in) :: elements(6)
+    type(orbit_measured_out), intent(out) :: out(6)
+    integer(c_int32_t), intent(out) :: status
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), intent(out), optional :: grad(:,:)
+    type(orbit_error_detail), intent(out), optional :: detail
+    call core(fn=p_equinoctial_to_classical, inp=[elements], out=out, status=status, &
+      corr=corr, grad=grad, detail=detail)
+  end subroutine orbit_equinoctial_to_classical_measured
+  subroutine orbit_equinoctial_to_classical_measured_f32(elements, out, status, corr, grad, detail)
+    type(orbit_measured_f32), intent(in) :: elements(6)
+    type(orbit_measured_out_f32), intent(out) :: out(6)
+    integer(c_int32_t), intent(out) :: status
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float), intent(out), optional :: grad(:,:)
+    type(orbit_error_detail), intent(out), optional :: detail
+    call core_f32(fn=p_equinoctial_to_classical_f32, inp=[elements], out=out, status=status, &
+      corr=corr, grad=grad, detail=detail)
+  end subroutine orbit_equinoctial_to_classical_measured_f32
   subroutine orbit_mean_longitude_from_true_measured(f, g, true_longitude, out, status, corr, grad, detail)
     type(orbit_measured), intent(in) :: f
     type(orbit_measured), intent(in) :: g

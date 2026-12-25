@@ -333,6 +333,10 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
+step "C library: each in-scope function of the scope page has _u and _propagate forms in the header"
+python3 -I tools/check_scope_header.py --self-test
+python3 -I tools/check_scope_header.py
+
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-orbit-capi
 mkdir -p target/capi

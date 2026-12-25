@@ -250,6 +250,30 @@ func remainingSpecs() []spec {
 			},
 		},
 		{
+			name: "ClassicalToEquinoctial", params: []string{"p", "e", "i", "raan", "argp", "nu"}, vals: []float64{1, 0.1, 0.5, 0.3, 0.2, 0.7}, std: []float64{0, 0.01, 0, 0, 0, 0},
+			multi: "F", retP: "EquinoctialPropagated[T]", retU: "EquinoctialU[T]",
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.ClassicalToEquinoctialPropagate(v, s, nil)
+				return r.F.Output, err
+			},
+			u: func(m []M) (U, error) {
+				r, err := orbit.ClassicalToEquinoctialU(m[0], m[1], m[2], m[3], m[4], m[5])
+				return r.F, err
+			},
+		},
+		{
+			name: "EquinoctialToClassical", params: []string{"p", "f", "g", "h", "k", "l"}, vals: []float64{1, 0.1, 0.2, 0.05, 0.03, 0.7}, std: []float64{0, 0.01, 0, 0, 0, 0},
+			multi: "E", retP: "ClassicalPropagated[T]", retU: "ClassicalU[T]",
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.EquinoctialToClassicalPropagate(v, s, nil)
+				return r.E.Output, err
+			},
+			u: func(m []M) (U, error) {
+				r, err := orbit.EquinoctialToClassicalU(m[0], m[1], m[2], m[3], m[4], m[5])
+				return r.E, err
+			},
+		},
+		{
 			name: "EquinoctialToState", params: []string{"p", "f", "g", "h", "k", "l", "mu"}, vals: []float64{1, 0.1, 0.05, 0.2, 0.1, 0.7, 1}, std: one,
 			multi: "R[0]", retP: "StatePropagated[T]", retU: "StateU[T]",
 			prop: func(v, s []float64) (U, error) {

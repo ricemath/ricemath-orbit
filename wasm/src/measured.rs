@@ -75,6 +75,11 @@ fn classical_n<T, const N: usize>(
 ) -> Rows<T, N, 6> {
     r.map(|p| [p.p, p.e, p.i, p.raan, p.argp, p.nu])
 }
+fn equinoctial_n<T, const N: usize>(
+    r: Result<eq::EquinoctialPropagated<T, N>, UncertainError>,
+) -> Rows<T, N, 6> {
+    r.map(|p| [p.p, p.f, p.g, p.h, p.k, p.l])
+}
 fn rates6<T>(r: Result<j2::J2RatesPropagated<T>, UncertainError>) -> Rows<T, 6, 3> {
     r.map(|p| [Ok(p.raan_dot), Ok(p.argp_dot), Ok(p.mean_anomaly_dot)])
 }
@@ -202,6 +207,8 @@ pub(crate) fn call_u<T: Wide>(function: u32, args: &[f64], s: &mut State) -> Res
         "equinoctial_to_state", 7, ["p", "f", "g", "h", "k", "l", "mu"], ["p", "f", "g", "h", "k", "l", "mu"], |v, sd, c| state7(eq::equinoctial_to_state_propagate(v, sd, c));
         "classical_to_delaunay", 7, ["p", "e", "i", "raan", "argp", "nu", "mu"], ["p", "e", "i", "raan", "argp", "nu", "mu"], |v, sd, c| delaunay7(cl::classical_to_delaunay_propagate(v, sd, c));
         "delaunay_to_classical", 7, ["big_l", "big_g", "big_h", "l", "g", "h", "mu"], ["big_l", "big_g", "big_h", "l", "g", "h", "mu"], |v, sd, c| classical_n(cl::delaunay_to_classical_propagate(v, sd, c));
+        "classical_to_equinoctial", 6, ["p", "e", "i", "raan", "argp", "nu"], ["p", "e", "i", "raan", "argp", "nu"], |v, sd, c| equinoctial_n(eq::classical_to_equinoctial_propagate(v, sd, c));
+        "equinoctial_to_classical", 6, ["p", "f", "g", "h", "k", "l"], ["p", "f", "g", "h", "k", "l"], |v, sd, c| classical_n(eq::equinoctial_to_classical_propagate(v, sd, c));
         "mean_longitude_from_true", 3, ["f", "g", "true_longitude"], ["f", "g", "true_longitude"], |v, sd, c| one(eq::mean_longitude_from_true_propagate(v, sd, c));
         "eccentric_longitude_from_mean", 3, ["f", "g", "mean_longitude"], ["f", "g", "mean_longitude"], |v, sd, c| one(eq::eccentric_longitude_from_mean_propagate(v, sd, c));
         "true_longitude_from_mean", 3, ["f", "g", "mean_longitude"], ["f", "g", "mean_longitude"], |v, sd, c| one(eq::true_longitude_from_mean_propagate(v, sd, c));

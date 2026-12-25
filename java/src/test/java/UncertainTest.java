@@ -46,7 +46,7 @@ public final class UncertainTest {
             }
             Check.that(twin, "no measured overload for " + base);
         }
-        Check.that(count == 40, "propagate methods " + count);
+        Check.that(count == 42, "propagate methods " + count);
     }
 
     private static UncertainResult[] call(String fn, double[] v, double s, double[][] corr) {

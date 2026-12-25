@@ -1899,6 +1899,72 @@ static int32_t p32_equinoctial_to_state(const double *v, const double *s, const 
     return st;
 }
 
+static int32_t p64_classical_to_equinoctial(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_classical_to_equinoctial_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_classical_to_equinoctial(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[6], fs[6], fc[36], fov[6], fos[6], fog[36];
+    int32_t st;
+    for (int k = 0; k < 6; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 36; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_classical_to_equinoctial_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 6; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 36; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
+static int32_t p64_equinoctial_to_classical(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    return rm_orbit_equinoctial_to_classical_propagate(v, s, c, ov, os, on, og, d);
+}
+
+static int32_t p32_equinoctial_to_classical(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
+{
+    (void)revs;
+    float fv[6], fs[6], fc[36], fov[6], fos[6], fog[36];
+    int32_t st;
+    for (int k = 0; k < 6; k++) {
+        fv[k] = (float)v[k];
+        fs[k] = (float)s[k];
+    }
+    if (c != NULL) {
+        for (int k = 0; k < 36; k++) {
+            fc[k] = (float)c[k];
+        }
+    }
+    st = rm_orbit_equinoctial_to_classical_propagate_f32(fv, fs, c != NULL ? fc : NULL, fov, fos, on, fog, d);
+    if (st == 0) {
+        for (int k = 0; k < 6; k++) {
+            ov[k] = (double)fov[k];
+            os[k] = (double)fos[k];
+        }
+        for (int k = 0; k < 36; k++) {
+            og[k] = (double)fog[k];
+        }
+    }
+    return st;
+}
+
 static int32_t p64_j2_rates(const double *v, const double *s, const double *c, uint32_t revs, double *ov, double *os, int32_t *on, double *og, rm_orbit_error_detail *d)
 {
     (void)revs;
@@ -2740,6 +2806,8 @@ static const rmo_pentry rmo_ptable[] = {
     {"stumpff_c3", 1, 1, p64_stumpff_c3, p32_stumpff_c3},
     {"classical_to_state", 7, 6, p64_classical_to_state, p32_classical_to_state},
     {"equinoctial_to_state", 7, 6, p64_equinoctial_to_state, p32_equinoctial_to_state},
+    {"classical_to_equinoctial", 6, 6, p64_classical_to_equinoctial, p32_classical_to_equinoctial},
+    {"equinoctial_to_classical", 6, 6, p64_equinoctial_to_classical, p32_equinoctial_to_classical},
     {"j2_rates", 6, 3, p64_j2_rates, p32_j2_rates},
     {"hohmann", 3, 3, p64_hohmann, p32_hohmann},
     {"bielliptic", 4, 4, p64_bielliptic, p32_bielliptic},

@@ -46,6 +46,7 @@ typedef struct { rm_measured big_l, big_g, big_h, l, g, h; } rm_orbit_delaunay_u
 typedef struct { rm_measured_out r[3], v[3]; } rm_orbit_state_out_u;
 typedef struct { rm_measured_out p, e, i, raan, argp, nu; } rm_orbit_classical_out_u;
 typedef struct { rm_measured_out big_l, big_g, big_h, l, g, h; } rm_orbit_delaunay_out_u;
+typedef struct { rm_measured_out p, f, g, h, k, l; } rm_orbit_equinoctial_out_u;
 typedef struct { rm_measured_out dv1, dv2, tof; } rm_orbit_hohmann_result_u;
 typedef struct { rm_measured_out dv1, dv2, dv3, tof; } rm_orbit_bielliptic_result_u;
 typedef struct { rm_measured_out raan_dot, argp_dot, mean_anomaly_dot; } rm_orbit_j2_rates_result_u;
@@ -55,6 +56,7 @@ typedef struct { rm_measured_f32 big_l, big_g, big_h, l, g, h; } rm_orbit_delaun
 typedef struct { rm_measured_out_f32 r[3], v[3]; } rm_orbit_state_out_u_f32;
 typedef struct { rm_measured_out_f32 p, e, i, raan, argp, nu; } rm_orbit_classical_out_u_f32;
 typedef struct { rm_measured_out_f32 big_l, big_g, big_h, l, g, h; } rm_orbit_delaunay_out_u_f32;
+typedef struct { rm_measured_out_f32 p, f, g, h, k, l; } rm_orbit_equinoctial_out_u_f32;
 typedef struct { rm_measured_out_f32 dv1, dv2, tof; } rm_orbit_hohmann_result_u_f32;
 typedef struct { rm_measured_out_f32 dv1, dv2, dv3, tof; } rm_orbit_bielliptic_result_u_f32;
 typedef struct { rm_measured_out_f32 raan_dot, argp_dot, mean_anomaly_dot; } rm_orbit_j2_rates_result_u_f32;
@@ -130,6 +132,12 @@ int32_t rm_orbit_classical_to_delaunay_propagate_f32(const float *value, const f
 /* Propagate `delaunay_to_classical`; outputs `p`, `e`, `i`, `raan`, `argp`, `nu`. N=7 inputs, 6 outputs. */
 int32_t rm_orbit_delaunay_to_classical_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_delaunay_to_classical_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
+/* Propagate `classical_to_equinoctial`; outputs `p`, `f`, `g`, `h`, `k`, `l`. N=6 inputs, 6 outputs. */
+int32_t rm_orbit_classical_to_equinoctial_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
+int32_t rm_orbit_classical_to_equinoctial_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
+/* Propagate `equinoctial_to_classical`; outputs `p`, `e`, `i`, `raan`, `argp`, `nu`. N=6 inputs, 6 outputs. */
+int32_t rm_orbit_equinoctial_to_classical_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
+int32_t rm_orbit_equinoctial_to_classical_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
 /* Propagate `mean_longitude_from_true`. N=3 inputs, 1 outputs. */
 int32_t rm_orbit_mean_longitude_from_true_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_orbit_error_detail *detail);
 int32_t rm_orbit_mean_longitude_from_true_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_orbit_error_detail *detail);
@@ -252,6 +260,12 @@ int32_t rm_orbit_classical_to_delaunay_f32_u(const rm_orbit_classical_u_f32 *ele
 /* Measured `delaunay_to_classical`. N=7 measured inputs, 6 measured outputs. */
 int32_t rm_orbit_delaunay_to_classical_u(const rm_orbit_delaunay_u *d, rm_measured mu, rm_orbit_classical_out_u *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_delaunay_to_classical_f32_u(const rm_orbit_delaunay_u_f32 *d, rm_measured_f32 mu, rm_orbit_classical_out_u_f32 *out, rm_orbit_error_detail *detail);
+/* Measured `classical_to_equinoctial`. N=6 measured inputs, 6 measured outputs. */
+int32_t rm_orbit_classical_to_equinoctial_u(const rm_orbit_classical_u *elements, rm_orbit_equinoctial_out_u *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_classical_to_equinoctial_f32_u(const rm_orbit_classical_u_f32 *elements, rm_orbit_equinoctial_out_u_f32 *out, rm_orbit_error_detail *detail);
+/* Measured `equinoctial_to_classical`. N=6 measured inputs, 6 measured outputs. */
+int32_t rm_orbit_equinoctial_to_classical_u(const rm_orbit_equinoctial_u *elements, rm_orbit_classical_out_u *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_equinoctial_to_classical_f32_u(const rm_orbit_equinoctial_u_f32 *elements, rm_orbit_classical_out_u_f32 *out, rm_orbit_error_detail *detail);
 /* Measured `mean_longitude_from_true`. N=3 measured inputs, 1 measured outputs. */
 int32_t rm_orbit_mean_longitude_from_true_u(rm_measured f, rm_measured g, rm_measured true_longitude, rm_measured_out *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_mean_longitude_from_true_f32_u(rm_measured_f32 f, rm_measured_f32 g, rm_measured_f32 true_longitude, rm_measured_out_f32 *out, rm_orbit_error_detail *detail);
