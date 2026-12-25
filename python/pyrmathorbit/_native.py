@@ -56,7 +56,7 @@ def header() -> str:
     repository = Path(__file__).resolve().parents[2] / "capi/include/ricemath_orbit.h"
     if repository.is_file():
         return repository.read_text()
-    return importlib.import_module(f"{__package__}._native_pyo3")._C_HEADER
+    return importlib.import_module(f"{__package__}._native_pyo3").C_HEADER
 
 
 # Keep declarations in the header's C export order, including fixed functions.

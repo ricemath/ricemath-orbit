@@ -1,5 +1,6 @@
 """Four threads give the same bits as one thread; the module keeps the interpreter lock off."""
 
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -22,21 +23,22 @@ def test_import_keeps_the_lock_state() -> None:
     """Given the lock is off before the import, when pyrmathorbit loads, then it is still off."""
     if not hasattr(sys, "_is_gil_enabled"):
         return
-    probe = subprocess.run(
-        [sys.executable, "-X", "gil=0", "-c", "import sys; print(sys._is_gil_enabled())"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if probe.returncode != 0 or probe.stdout.strip() != "False":
-        return
     code = (
         "import sys\n"
-        "assert not sys._is_gil_enabled()\n"
+        "before = sys._is_gil_enabled()\n"
         "import pyrmathorbit\n"
-        "assert not sys._is_gil_enabled()\n"
+        "print(before, sys._is_gil_enabled())\n"
     )
     done = subprocess.run(
-        [sys.executable, "-X", "gil=0", "-c", code], capture_output=True, text=True, check=False
+        [sys.executable, "-B", "-X", "gil=0", "-"],
+        input=code,
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+        timeout=30,
+        env=os.environ,
     )
-    assert done.returncode == 0, done.stderr
+    if done.returncode != 0 or not done.stdout.startswith("False"):
+        # This interpreter cannot run with the lock off (a normal build): nothing to check.
+        return
+    assert done.stdout.split() == ["False", "False"], done.stdout

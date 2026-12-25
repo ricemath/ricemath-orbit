@@ -2,8 +2,6 @@
 
 from collections.abc import Sequence
 
-_C_HEADER: str
-
 from pyrmathorbit import BiElliptic as BiElliptic
 from pyrmathorbit import Hohmann as Hohmann
 from pyrmathorbit import InvalidInputError as InvalidInputError
@@ -150,3 +148,5 @@ def true_longitude_from_mean(f: float, g: float, mean_longitude: float) -> float
 def true_longitude_from_mean_f32(f: float, g: float, mean_longitude: float) -> float: ...
 def universal_anomaly(r0: float, rv0: float, alpha: float, dt: float, mu: float) -> float: ...
 def universal_anomaly_f32(r0: float, rv0: float, alpha: float, dt: float, mu: float) -> float: ...
+
+C_HEADER: str
