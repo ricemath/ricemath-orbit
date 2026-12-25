@@ -24,7 +24,7 @@ internal static class UncertainCheck
 
     internal static void Scope()
     {
-        int propagate = typeof(Orbit).GetMethods(BindingFlags.Public | BindingFlags.Static).Count(m => m.Name.EndsWith("Propagate", StringComparison.Ordinal) && m.ReturnType == typeof(UncertainResult[]) && m.Name != "Sgp4Propagate" && m.Name != "PropagateJ2Secular" && m.Name != "UniversalAnomaly" || m.Name == "PropagateJ2SecularPropagate");
+        int propagate = typeof(Orbit).GetMethods(BindingFlags.Public | BindingFlags.Static).Count(m => m.Name.EndsWith("Propagate", StringComparison.Ordinal) && m.ReturnType == typeof(UncertainResult[]));
         Check.That(propagate == 42, "propagate methods " + propagate);
     }
 
@@ -77,7 +77,7 @@ internal static class UncertainCheck
     {
         double d = Orbit.RadiusAtTrue(7000.0, 0.1, 0.5);
         float f = Orbit.RadiusAtTrue(7000.0f, 0.1f, 0.5f);
-        HohmannResult h = Orbit.Hohmann(7000, 9000, 398600);
+        HohmannResult h = Orbit.Hohmann(7000.0, 9000.0, 398600.0);
         double mixed = Orbit.TrueFromEccentric(0.5, 0.3);
         Check.That(d > 0 && f > 0 && h.Dv1 != 0 && mixed != 0, "plain calls");
         UncertainResult r = Orbit.RadiusAtTrue(new Measured(7000, 1), new Measured(0.1, 0.001), new Measured(0.5, 0.01));
