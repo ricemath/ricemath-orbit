@@ -109,7 +109,7 @@
            ADD 1 TO FAILED
            IF FAILED < 11
               DISPLAY "FAIL " FUNCTION TRIM(NAME-TXT) " output " WHICH
-                 " slot " SLOT " status " U-STATUS
+                 " slot " SLOT " status " U-STATUS " grad " U-OUT-GRAD(IDX) " want " EXPECT-GRAD " val " U-OUT-VALUE(WHICH) " want " EXPECT-VALUE
            END-IF.
        DECODE-HEX.
            PERFORM VARYING N FROM 1 BY 1 UNTIL N > 8
