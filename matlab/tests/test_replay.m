@@ -30,7 +30,11 @@ function test_replay(mode)
     assert(total == str2double(ending{1}), 'Row count differs from END');
     assert(numel(unique(cells(:, 4))) == size(cells, 1), 'Duplicate case');
     bound = ricemath_orbit_mex('functions');
-    expected = sort([names, {'tle_checksum', 'parse_tle', 'sgp4_init', 'version'}]);
+    relative = {'cw_state_transition', 'cw_propagate', 'cw_two_impulse', 'hill_drift_per_orbit', ...
+                'hill_drift_rate', 'edelbaum_delta_v', 'edelbaum_start_yaw', ...
+                'constant_acceleration_time', 'oberth_excess_speed', 'ground_track_shift', ...
+                'repeat_ground_track_semi_major_axis'};  % replayed by test_relative.m
+    expected = sort([names, relative, {'tle_checksum', 'parse_tle', 'sgp4_init', 'version'}]);
     assert(isequal(expected, sort(bound)), 'Bound function coverage');
     selected = 1:size(cells, 1);
     if strcmp(mode, 'errors')
