@@ -323,7 +323,7 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
       Dk   : constant U.Gradient :=
         [1 => -3.5 * Kk / A, 2 => Kk * 4.0 * E / Eta2,
          3 => 0.0, 4 => Kk / (2.0 * Mu), 5 => Kj,
-         6 => 2.0 * Kk / R_Eq];
+         6 => 2.0 * Kk / R_Eq, others => 0.0];
       Dn   : constant U.Gradient :=
         [1 => -1.5 * N / A, 4 => N / (2.0 * Mu), others => 0.0];
       R    : Rate_Gradients;
@@ -705,7 +705,7 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
                 3 => 1.0 / (Kk * Sq),
                 4 => 0.5 * F / Mu.Value,
                 5 => F / J2.Value,
-                6 => 2.0 * F / R_Eq.Value]);
+                6 => 2.0 * F / R_Eq.Value, others => 0.0]);
          end;
       end;
    end Sun_Synchronous_Inclination;
