@@ -567,6 +567,109 @@ pub unsafe extern "C" fn rm_orbit_phasing_f32(r: f32, phase: f32, revs: u32, mu:
     finish(boundary(out, 4, || ricemath_orbit::maneuver::phasing(r, phase, revs, mu).map(Into::into).map_err(|e| fault_of(&e, &["r", "phase", "revs", "mu"]))), detail)
 }
 
+#[rustfmt::skip]
+many!("Hill drift per orbit `hill_drift_per_orbit`; lengths in L, result in L.", rm_orbit_hill_drift_per_orbit, rm_orbit_hill_drift_per_orbit_f32, ricemath_orbit::relative::hill_drift_per_orbit, da);
+#[rustfmt::skip]
+many!("Hill drift rate `hill_drift_rate`; n in rad/t, lengths in L, result in L/t.", rm_orbit_hill_drift_rate, rm_orbit_hill_drift_rate_f32, ricemath_orbit::relative::hill_drift_rate, n, da);
+#[rustfmt::skip]
+many!("Compute `edelbaum_delta_v`; speeds in L/t, inclination change in radians.", rm_orbit_edelbaum_delta_v, rm_orbit_edelbaum_delta_v_f32, ricemath_orbit::low_thrust::edelbaum_delta_v, v0, vf, di);
+#[rustfmt::skip]
+many!("Compute `edelbaum_start_yaw`; speeds in L/t, angles in radians.", rm_orbit_edelbaum_start_yaw, rm_orbit_edelbaum_start_yaw_f32, ricemath_orbit::low_thrust::edelbaum_start_yaw, v0, vf, di);
+#[rustfmt::skip]
+many!("Compute `constant_acceleration_time`; dv in L/t, a in L/t^2, result in t.", rm_orbit_constant_acceleration_time, rm_orbit_constant_acceleration_time_f32, ricemath_orbit::low_thrust::constant_acceleration_time, dv, a);
+#[rustfmt::skip]
+many!("Compute `oberth_excess_speed`; speeds in L/t, rp in L, mu in L^3/t^2.", rm_orbit_oberth_excess_speed, rm_orbit_oberth_excess_speed_f32, ricemath_orbit::low_thrust::oberth_excess_speed, v_inf, dv, rp, mu);
+#[rustfmt::skip]
+many!("Compute `ground_track_shift`; period in t, omega in rad/t, result in radians.", rm_orbit_ground_track_shift, rm_orbit_ground_track_shift_f32, ricemath_orbit::low_thrust::ground_track_shift, period, omega);
+/// Compute the Clohessy-Wiltshire state transition matrix; `out` has 36 numbers, row by row; n in rad/t, t in t.
+///
+/// # Safety
+/// Non-null input, output and detail must be aligned, readable or writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cw_state_transition(n: f64, t: f64, out: *mut [f64; 36], detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 2, || { ricemath_orbit::relative::cw_state_transition(n, t).map(|m| { let mut f = [0.0; 36]; for (i, row) in m.iter().enumerate() { f[6 * i..6 * i + 6].copy_from_slice(row); } f }).map_err(|e| fault_of(&e, &["n", "t"])) }), detail)
+}
+/// Propagate a relative state (position in L, velocity in L/t) with the Clohessy-Wiltshire equations.
+///
+/// # Safety
+/// Non-null input, output and detail must be aligned, readable or writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cw_propagate(state: *const RmOrbitState<f64>, n: f64, t: f64, out: *mut RmOrbitState<f64>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 3, || { nonnull(state, 0, "state")?; let s = unsafe { state.read() }; ricemath_orbit::relative::cw_propagate(s.r, s.v, n, t).map(|(r, v)| RmOrbitState { r, v }).map_err(|e| mapped_fault(&e, &[("r0", 0), ("v0", 0), ("n", 1), ("t", 2)])) }), detail)
+}
+/// Compute the two burns of a Clohessy-Wiltshire rendezvous: v1 is the first burn, v2 the second, in L/t.
+///
+/// # Safety
+/// Non-null input, output and detail must be aligned, readable or writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cw_two_impulse(state: *const RmOrbitState<f64>, n: f64, tof: f64, out: *mut RmOrbitLambert<f64>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 3, || { nonnull(state, 0, "state")?; let s = unsafe { state.read() }; ricemath_orbit::relative::cw_two_impulse(s.r, s.v, n, tof).map(|(v1, v2)| RmOrbitLambert { v1, v2 }).map_err(|e| mapped_fault(&e, &[("r0", 0), ("v0", 0), ("n", 1), ("tof", 2)])) }), detail)
+}
+/// Compute the repeat ground track semi-major axis; omega in rad/t, mu in L^3/t^2, result in L.
+///
+/// # Safety
+/// Non-null input, output and detail must be aligned, readable or writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_repeat_ground_track_semi_major_axis(revs: u32, days: u32, omega: f64, mu: f64, out: *mut f64, detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 4, || { ricemath_orbit::low_thrust::repeat_ground_track_semi_major_axis(revs, days, omega, mu).map_err(|e| fault_of(&e, &["revs", "days", "omega", "mu"])) }), detail)
+}
+/// Compute the Clohessy-Wiltshire state transition matrix; `out` has 36 numbers, row by row; n in rad/t, t in t.
+///
+/// # Safety
+/// Non-null input, output and detail must be aligned, readable or writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cw_state_transition_f32(n: f32, t: f32, out: *mut [f32; 36], detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 2, || { ricemath_orbit::relative::cw_state_transition(n, t).map(|m| { let mut f = [0.0; 36]; for (i, row) in m.iter().enumerate() { f[6 * i..6 * i + 6].copy_from_slice(row); } f }).map_err(|e| fault_of(&e, &["n", "t"])) }), detail)
+}
+/// Propagate a relative state (position in L, velocity in L/t) with the Clohessy-Wiltshire equations.
+///
+/// # Safety
+/// Non-null input, output and detail must be aligned, readable or writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cw_propagate_f32(state: *const RmOrbitState<f32>, n: f32, t: f32, out: *mut RmOrbitState<f32>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 3, || { nonnull(state, 0, "state")?; let s = unsafe { state.read() }; ricemath_orbit::relative::cw_propagate(s.r, s.v, n, t).map(|(r, v)| RmOrbitState { r, v }).map_err(|e| mapped_fault(&e, &[("r0", 0), ("v0", 0), ("n", 1), ("t", 2)])) }), detail)
+}
+/// Compute the two burns of a Clohessy-Wiltshire rendezvous: v1 is the first burn, v2 the second, in L/t.
+///
+/// # Safety
+/// Non-null input, output and detail must be aligned, readable or writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_cw_two_impulse_f32(state: *const RmOrbitState<f32>, n: f32, tof: f32, out: *mut RmOrbitLambert<f32>, detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 3, || { nonnull(state, 0, "state")?; let s = unsafe { state.read() }; ricemath_orbit::relative::cw_two_impulse(s.r, s.v, n, tof).map(|(v1, v2)| RmOrbitLambert { v1, v2 }).map_err(|e| mapped_fault(&e, &[("r0", 0), ("v0", 0), ("n", 1), ("tof", 2)])) }), detail)
+}
+/// Compute the repeat ground track semi-major axis; omega in rad/t, mu in L^3/t^2, result in L.
+///
+/// # Safety
+/// Non-null input, output and detail must be aligned, readable or writable, and disjoint.
+/// Each active call uses its own detail struct.
+#[rustfmt::skip]
+#[must_use]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orbit_repeat_ground_track_semi_major_axis_f32(revs: u32, days: u32, omega: f32, mu: f32, out: *mut f32, detail: *mut RmOrbitErrorDetail) -> i32 {
+    finish(boundary(out, 4, || { ricemath_orbit::low_thrust::repeat_ground_track_semi_major_axis(revs, days, omega, mu).map_err(|e| fault_of(&e, &["revs", "days", "omega", "mu"])) }), detail)
+}
+
 // Part 2 exports are appended after the first 35, in the order of the Python binding.
 #[rustfmt::skip]
 many!("Compute `flight_path_angle`; angle in radians.", rm_orbit_flight_path_angle, rm_orbit_flight_path_angle_f32, ricemath_orbit::classical::flight_path_angle, e, nu);

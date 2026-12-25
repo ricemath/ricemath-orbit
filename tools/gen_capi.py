@@ -31,6 +31,11 @@ GROUPS = {
     "stumpff (dimensionless)": {"stumpff_c2", "stumpff_c3"},
     "elements": {"classical_to_state", "state_to_classical", "equinoctial_to_state",
                  "state_to_equinoctial", "classical_to_equinoctial", "equinoctial_to_classical"},
+    "relative motion and low thrust (L, t; angles radians)": {
+        "cw_state_transition", "cw_propagate", "cw_two_impulse", "hill_drift_per_orbit",
+        "hill_drift_rate", "edelbaum_delta_v", "edelbaum_start_yaw", "constant_acceleration_time",
+        "oberth_excess_speed", "ground_track_shift", "repeat_ground_track_semi_major_axis",
+    },
     "propagate": {"propagate"}, "j2": {"j2_rates", "sun_synchronous_inclination"},
     "maneuver": {"hohmann", "bielliptic", "plane_change", "combined_plane_change"},
     "universal anomaly (sqrt(L))": {"universal_anomaly"}, "lambert": {"lambert"},
@@ -90,7 +95,7 @@ def ctype(rust: str) -> str:
         return basic[rust]
     if pointer := re.fullmatch(r"\*(const|mut) (.+)", rust):
         kind, target = pointer.groups()
-        target = re.sub(r"^\[(.+); 3\]$", r"\1", target)
+        target = re.sub(r"^\[(.+); (?:3|36)\]$", r"\1", target)
         return ("const " if kind == "const" else "") + ctype(target) + " *"
     if struct := re.fullmatch(r"RmOrbit(\w+)(?:<(f64|f32)>)?", rust):
         name, scalar = struct.groups()
