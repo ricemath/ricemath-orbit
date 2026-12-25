@@ -44,10 +44,10 @@ func TestThreeBodyOracleReplay(t *testing.T) {
 		scale, _ := strconv.ParseFloat(f[11], 64)
 		state := State[float64]{R: [3]float64{a[0], a[1], a[2]}, V: [3]float64{a[3], a[4], a[5]}}
 		got, bound, err := threeBodyRowA(f, a, state, oracle, scale)
-		if err == errNotMine {
+		if errors.Is(err, errNotMine) {
 			got, bound, err = threeBodyRowB(f, a, state, oracle, scale)
 		}
-		if err == errNotMine {
+		if errors.Is(err, errNotMine) {
 			t.Fatalf("unknown function %s", f[0])
 		}
 		if err != nil {
@@ -110,29 +110,29 @@ func threeBodyRowA(f []string, a []float64, state State[float64], oracle, scale 
 	unit := math.Max(math.Abs(oracle), 1)
 	_, _ = unit, scale
 	switch f[0] {
-		case "lagrange_points":
+	case "lagrange_points":
+		var p LagrangePoints[float64]
+		p, err = NewLagrangePoints(a[0])
+		got, bound = [5][3]float64{p.L1, p.L2, p.L3, p.L4, p.L5}[idx(1)-1][0], unit
+	case "jacobi_constant":
+		if f[1][0] == 'L' {
 			var p LagrangePoints[float64]
 			p, err = NewLagrangePoints(a[0])
-			got, bound = [5][3]float64{p.L1, p.L2, p.L3, p.L4, p.L5}[idx(1)-1][0], unit
-		case "jacobi_constant":
-			if f[1][0] == 'L' {
-				var p LagrangePoints[float64]
-				p, err = NewLagrangePoints(a[0])
-				if err == nil {
-					got, err = JacobiConstant([5][3]float64{p.L1, p.L2, p.L3, p.L4, p.L5}[idx(1)-1], [3]float64{}, a[0])
-				}
-			} else {
-				got, err = JacobiConstant([3]float64{a[0], a[1], a[2]}, [3]float64{a[3], a[4], a[5]}, a[6])
+			if err == nil {
+				got, err = JacobiConstant([5][3]float64{p.L1, p.L2, p.L3, p.L4, p.L5}[idx(1)-1], [3]float64{}, a[0])
 			}
-			bound = unit
-		case "cr3bp_acceleration":
-			var acc [3]float64
-			acc, err = Cr3bpAcceleration([3]float64{a[0], a[1], a[2]}, [3]float64{a[3], a[4], a[5]}, a[6])
-			got, bound = acc[idx(0)], unit
-		case "state_transition_matrix":
-			var m Matrix6[float64]
-			m, err = StateTransitionMatrix(state, a[6], a[7])
-			got, bound = m[idx(0)][idx(1)], scale
+		} else {
+			got, err = JacobiConstant([3]float64{a[0], a[1], a[2]}, [3]float64{a[3], a[4], a[5]}, a[6])
+		}
+		bound = unit
+	case "cr3bp_acceleration":
+		var acc [3]float64
+		acc, err = Cr3bpAcceleration([3]float64{a[0], a[1], a[2]}, [3]float64{a[3], a[4], a[5]}, a[6])
+		got, bound = acc[idx(0)], unit
+	case "state_transition_matrix":
+		var m Matrix6[float64]
+		m, err = StateTransitionMatrix(state, a[6], a[7])
+		got, bound = m[idx(0)][idx(1)], scale
 	default:
 		err = errNotMine
 	}
@@ -144,35 +144,35 @@ func threeBodyRowB(f []string, a []float64, state State[float64], oracle, scale 
 	unit := math.Max(math.Abs(oracle), 1)
 	_, _ = unit, scale
 	switch f[0] {
-		case "cr3bp_mass_ratio":
-			got, err = Cr3bpMassRatio(a[0], a[1])
-			bound = math.Abs(oracle)
-		case "cr3bp_angular_rate":
-			got, err = Cr3bpAngularRate(a[0], a[1])
-			bound = math.Abs(oracle)
-		case "cr3bp_to_si", "cr3bp_from_si":
-			var o State[float64]
-			if f[0] == "cr3bp_to_si" {
-				o, err = Cr3bpToSI(state, a[6], a[7])
-			} else {
-				o, err = Cr3bpFromSI(state, a[6], a[7])
-			}
-			got, bound = [6]float64{o.R[0], o.R[1], o.R[2], o.V[0], o.V[1], o.V[2]}[idx(0)], math.Abs(oracle)
-		case "cr3bp_time_to_si":
-			got, err = Cr3bpTimeToSI(a[0], a[1])
-			bound = math.Abs(oracle)
-		case "cr3bp_time_from_si":
-			got, err = Cr3bpTimeFromSI(a[0], a[1])
-			bound = math.Abs(oracle)
-		case "propagate_covariance", "propagate_covariance_with_noise":
-			p := sampleCovariance()
-			var c Matrix6[float64]
-			if f[0] == "propagate_covariance" {
-				c, err = PropagateCovariance(state, p, a[6], a[7])
-			} else {
-				c, err = PropagateCovarianceWithNoise(state, p, p, a[6], a[7])
-			}
-			got, bound = c[idx(0)][idx(1)], scale
+	case "cr3bp_mass_ratio":
+		got, err = Cr3bpMassRatio(a[0], a[1])
+		bound = math.Abs(oracle)
+	case "cr3bp_angular_rate":
+		got, err = Cr3bpAngularRate(a[0], a[1])
+		bound = math.Abs(oracle)
+	case "cr3bp_to_si", "cr3bp_from_si":
+		var o State[float64]
+		if f[0] == "cr3bp_to_si" {
+			o, err = Cr3bpToSI(state, a[6], a[7])
+		} else {
+			o, err = Cr3bpFromSI(state, a[6], a[7])
+		}
+		got, bound = [6]float64{o.R[0], o.R[1], o.R[2], o.V[0], o.V[1], o.V[2]}[idx(0)], math.Abs(oracle)
+	case "cr3bp_time_to_si":
+		got, err = Cr3bpTimeToSI(a[0], a[1])
+		bound = math.Abs(oracle)
+	case "cr3bp_time_from_si":
+		got, err = Cr3bpTimeFromSI(a[0], a[1])
+		bound = math.Abs(oracle)
+	case "propagate_covariance", "propagate_covariance_with_noise":
+		p := sampleCovariance()
+		var c Matrix6[float64]
+		if f[0] == "propagate_covariance" {
+			c, err = PropagateCovariance(state, p, a[6], a[7])
+		} else {
+			c, err = PropagateCovarianceWithNoise(state, p, p, a[6], a[7])
+		}
+		got, bound = c[idx(0)][idx(1)], scale
 	default:
 		err = errNotMine
 	}

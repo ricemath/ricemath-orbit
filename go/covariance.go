@@ -107,18 +107,22 @@ func stumpffDual[T Float](psi dual6[T]) (c2, c3 dual6[T], err error) {
 	return c2, c3, nil
 }
 
-// StateTransitionMatrix returns the 6x6 derivative of the state after dt with respect to the state now, for two-body motion with gravitational parameter mu. Order x y z vx vy vz. Lengths use L, dt t, mu L³/t². InvalidInputError names r (finite, not zero), v, dt or mu; NoValueError and NoConvergenceError report a failed step.
-func StateTransitionMatrix[T Float](s State[T], dt, mu T) (Matrix6[T], error) {
+func checkTransitionInput[T Float](s State[T], dt, mu T) error {
 	if err := checkParts("r", s.R); err != nil {
-		return Matrix6[T]{}, err
+		return err
 	}
 	if s.R == [3]T{} {
-		return Matrix6[T]{}, invalid("r", "must not be the zero vector")
+		return invalid("r", "must not be the zero vector")
 	}
 	if err := firstError(checkParts("v", s.V), checkFinite("dt", dt)); err != nil {
-		return Matrix6[T]{}, err
+		return err
 	}
-	if err := checkPositive("mu", mu); err != nil {
+	return checkPositive("mu", mu)
+}
+
+// StateTransitionMatrix returns the 6x6 derivative of the state after dt with respect to the state now, for two-body motion with gravitational parameter mu. Order x y z vx vy vz. Lengths use L, dt t, mu L³/t². InvalidInputError names r (finite, not zero), v, dt or mu; NoValueError and NoConvergenceError report a failed step.
+func StateTransitionMatrix[T Float](s State[T], dt, mu T) (Matrix6[T], error) {
+	if err := checkTransitionInput(s, dt, mu); err != nil {
 		return Matrix6[T]{}, err
 	}
 	x, y, z := dVar(s.R[0], 0), dVar(s.R[1], 1), dVar(s.R[2], 2)
