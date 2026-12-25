@@ -319,7 +319,11 @@ pub fn propagate_covariance_with_noise<T: Float>(
     let base = congruence(&m, &cov);
     let out: Matrix6<T> = core::array::from_fn(|i| {
         core::array::from_fn(|j| {
-            let n = if i <= j { at(&noise, i, j) } else { at(&noise, j, i) };
+            let n = if i <= j {
+                at(&noise, i, j)
+            } else {
+                at(&noise, j, i)
+            };
             at(&base, i, j) + n
         })
     });

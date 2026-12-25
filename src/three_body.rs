@@ -58,7 +58,10 @@ fn check_m<T: Float>(m: T) -> Result<(), Error> {
     if m.is_finite() && m > T::ZERO && m <= T::HALF {
         Ok(())
     } else {
-        Err(invalid("m", "must be finite, greater than 0 and at most 1/2"))
+        Err(invalid(
+            "m",
+            "must be finite, greater than 0 and at most 1/2",
+        ))
     }
 }
 

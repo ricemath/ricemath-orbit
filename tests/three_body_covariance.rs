@@ -25,9 +25,14 @@ fn name_of(e: &Error) -> &'static str {
 
 #[test]
 fn oracle_replay() {
-    let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "data", "three_body.tsv"]
-        .iter()
-        .collect();
+    let path: PathBuf = [
+        env!("CARGO_MANIFEST_DIR"),
+        "tests",
+        "data",
+        "three_body.tsv",
+    ]
+    .iter()
+    .collect();
     let text = fs::read_to_string(path).unwrap();
     let mut worst = 0.0_f64;
     let mut rows = 0;
@@ -49,7 +54,10 @@ fn oracle_replay() {
                 if f[0] == "lagrange_x" {
                     (pts[k][0], oracle.abs().max(1.0))
                 } else {
-                    (jacobi_constant(pts[k], [0.0; 3], a[0]).unwrap(), oracle.abs().max(1.0))
+                    (
+                        jacobi_constant(pts[k], [0.0; 3], a[0]).unwrap(),
+                        oracle.abs().max(1.0),
+                    )
                 }
             }
             "jacobi" => (
@@ -133,7 +141,8 @@ fn jacobi_is_constant_along_a_short_path() {
     for _ in 0..2000 {
         // Classical fourth-order Runge-Kutta step.
         let f = |r: [f64; 3], v: [f64; 3]| (v, cr3bp_acceleration(r, v, m).unwrap());
-        let add = |a: [f64; 3], b: [f64; 3], s: f64| [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
+        let add =
+            |a: [f64; 3], b: [f64; 3], s: f64| [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
         let (k1r, k1v) = f(r, v);
         let (k2r, k2v) = f(add(r, k1r, h / 2.0), add(v, k1v, h / 2.0));
         let (k3r, k3v) = f(add(r, k2r, h / 2.0), add(v, k2v, h / 2.0));
@@ -152,7 +161,10 @@ fn mass_ratio_and_unit_changes() {
     assert_eq!(cr3bp_mass_ratio(1.0_f64, 1.0).unwrap(), 0.5);
     let n = cr3bp_angular_rate(3.986e14_f64 + 4.9e12, 3.844e8).unwrap();
     assert!((n - 2.665e-6).abs() < 1e-8);
-    let s = State { r: [0.2_f64, -0.3, 0.1], v: [0.4, 0.5, -0.6] };
+    let s = State {
+        r: [0.2_f64, -0.3, 0.1],
+        v: [0.4, 0.5, -0.6],
+    };
     let si = cr3bp_to_si(s, 3.844e8, n).unwrap();
     let back = cr3bp_from_si(si, 3.844e8, n).unwrap();
     for i in 0..3 {
@@ -176,23 +188,41 @@ fn invalid_inputs_name_the_argument() {
         assert_eq!(name_of(&jacobi_constant(r, z, bad).unwrap_err()), "m");
         assert_eq!(name_of(&cr3bp_acceleration(r, z, bad).unwrap_err()), "m");
     }
-    assert_eq!(name_of(&jacobi_constant([nan, 0.0, 0.0], z, m).unwrap_err()), "r");
-    assert_eq!(name_of(&jacobi_constant(r, [0.0, nan, 0.0], m).unwrap_err()), "v");
+    assert_eq!(
+        name_of(&jacobi_constant([nan, 0.0, 0.0], z, m).unwrap_err()),
+        "r"
+    );
+    assert_eq!(
+        name_of(&jacobi_constant(r, [0.0, nan, 0.0], m).unwrap_err()),
+        "v"
+    );
     // A position at a body.
-    assert_eq!(name_of(&jacobi_constant([-m, 0.0, 0.0], z, m).unwrap_err()), "r");
-    assert_eq!(name_of(&cr3bp_acceleration([0.5, 0.0, 0.0], z, 0.5).unwrap_err()), "r");
+    assert_eq!(
+        name_of(&jacobi_constant([-m, 0.0, 0.0], z, m).unwrap_err()),
+        "r"
+    );
+    assert_eq!(
+        name_of(&cr3bp_acceleration([0.5, 0.0, 0.0], z, 0.5).unwrap_err()),
+        "r"
+    );
     let s = State { r, v: z };
     assert_eq!(name_of(&cr3bp_to_si(s, 0.0, 1.0).unwrap_err()), "a");
     assert_eq!(name_of(&cr3bp_to_si(s, 1.0, -1.0).unwrap_err()), "n");
     assert_eq!(name_of(&cr3bp_from_si(s, nan, 1.0).unwrap_err()), "a");
-    assert_eq!(name_of(&cr3bp_angular_rate(0.0, 1.0).unwrap_err()), "mu_total");
+    assert_eq!(
+        name_of(&cr3bp_angular_rate(0.0, 1.0).unwrap_err()),
+        "mu_total"
+    );
     assert_eq!(name_of(&cr3bp_angular_rate(1.0, 0.0).unwrap_err()), "a");
     assert_eq!(name_of(&cr3bp_time_to_si(nan, 1.0).unwrap_err()), "t");
     assert_eq!(name_of(&cr3bp_time_from_si(1.0, 0.0).unwrap_err()), "n");
 }
 
 fn elliptic() -> State<f64> {
-    State { r: [1.2, 0.1, -0.3], v: [-0.2, 0.7, 0.3] }
+    State {
+        r: [1.2, 0.1, -0.3],
+        v: [-0.2, 0.7, 0.3],
+    }
 }
 
 fn matmul(a: &Matrix6<f64>, b: &Matrix6<f64>) -> Matrix6<f64> {
@@ -210,7 +240,9 @@ fn det(m: &Matrix6<f64>) -> f64 {
     let mut a = *m;
     let mut d = 1.0;
     for c in 0..6 {
-        let p = (c..6).max_by(|&i, &j| a[i][c].abs().total_cmp(&a[j][c].abs())).unwrap();
+        let p = (c..6)
+            .max_by(|&i, &j| a[i][c].abs().total_cmp(&a[j][c].abs()))
+            .unwrap();
         if p != c {
             a.swap(p, c);
             d = -d;
@@ -248,7 +280,10 @@ fn matrix_determinant_inverse_and_identity() {
         }
     }
     // f32 works through the type parameter.
-    let s32 = State { r: [1.0_f32, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+    let s32 = State {
+        r: [1.0_f32, 0.0, 0.0],
+        v: [0.0, 1.0, 0.0],
+    };
     let m32 = state_transition_matrix(s32, 1.0, 1.0).unwrap();
     assert!(m32.iter().flatten().all(|x| x.is_finite()));
 }
@@ -275,24 +310,54 @@ fn covariance_errors_and_symmetry() {
     }
     let mut asym = p;
     asym[0][4] = 3e-7;
-    assert_eq!(name_of(&propagate_covariance(s, asym, 3.0, 1.0).unwrap_err()), "cov");
+    assert_eq!(
+        name_of(&propagate_covariance(s, asym, 3.0, 1.0).unwrap_err()),
+        "cov"
+    );
     let mut neg = p;
     neg[2][2] = -1.0;
-    assert_eq!(name_of(&propagate_covariance(s, neg, 3.0, 1.0).unwrap_err()), "cov");
-    assert_eq!(name_of(&propagate_covariance_with_noise(s, p, neg, 3.0, 1.0).unwrap_err()), "noise");
-    let zero = State { r: [0.0; 3], v: [0.0, 1.0, 0.0] };
-    assert_eq!(name_of(&state_transition_matrix(zero, 1.0, 1.0).unwrap_err()), "r");
-    let badv = State { r: [1.0, 0.0, 0.0], v: [f64::NAN, 1.0, 0.0] };
-    assert_eq!(name_of(&state_transition_matrix(badv, 1.0, 1.0).unwrap_err()), "v");
-    assert_eq!(name_of(&state_transition_matrix(s, f64::NAN, 1.0).unwrap_err()), "dt");
-    assert_eq!(name_of(&state_transition_matrix(s, 1.0, 0.0).unwrap_err()), "mu");
+    assert_eq!(
+        name_of(&propagate_covariance(s, neg, 3.0, 1.0).unwrap_err()),
+        "cov"
+    );
+    assert_eq!(
+        name_of(&propagate_covariance_with_noise(s, p, neg, 3.0, 1.0).unwrap_err()),
+        "noise"
+    );
+    let zero = State {
+        r: [0.0; 3],
+        v: [0.0, 1.0, 0.0],
+    };
+    assert_eq!(
+        name_of(&state_transition_matrix(zero, 1.0, 1.0).unwrap_err()),
+        "r"
+    );
+    let badv = State {
+        r: [1.0, 0.0, 0.0],
+        v: [f64::NAN, 1.0, 0.0],
+    };
+    assert_eq!(
+        name_of(&state_transition_matrix(badv, 1.0, 1.0).unwrap_err()),
+        "v"
+    );
+    assert_eq!(
+        name_of(&state_transition_matrix(s, f64::NAN, 1.0).unwrap_err()),
+        "dt"
+    );
+    assert_eq!(
+        name_of(&state_transition_matrix(s, 1.0, 0.0).unwrap_err()),
+        "mu"
+    );
 }
 
 struct Lcg(u64);
 
 impl Lcg {
     fn uniform(&mut self) -> f64 {
-        self.0 = self.0.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         ((self.0 >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
@@ -303,7 +368,10 @@ impl Lcg {
 
 /// Monte Carlo against `M P M^T` on a circular orbit, `orbits` revolutions.
 fn monte_carlo(orbits: f64) {
-    let s = State { r: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+    let s = State {
+        r: [1.0, 0.0, 0.0],
+        v: [0.0, 1.0, 0.0],
+    };
     let sigma = [1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6];
     let mut p = [[0.0; 6]; 6];
     for i in 0..6 {
@@ -317,11 +385,26 @@ fn monte_carlo(orbits: f64) {
     let mut sum = [[0.0; 6]; 6];
     for _ in 0..n {
         let st = State {
-            r: [s.r[0] + sigma[0] * rng.normal(), s.r[1] + sigma[1] * rng.normal(), s.r[2] + sigma[2] * rng.normal()],
-            v: [s.v[0] + sigma[3] * rng.normal(), s.v[1] + sigma[4] * rng.normal(), s.v[2] + sigma[5] * rng.normal()],
+            r: [
+                s.r[0] + sigma[0] * rng.normal(),
+                s.r[1] + sigma[1] * rng.normal(),
+                s.r[2] + sigma[2] * rng.normal(),
+            ],
+            v: [
+                s.v[0] + sigma[3] * rng.normal(),
+                s.v[1] + sigma[4] * rng.normal(),
+                s.v[2] + sigma[5] * rng.normal(),
+            ],
         };
         let o = propagate(st, dt, 1.0).unwrap();
-        let d = [o.r[0] - end.r[0], o.r[1] - end.r[1], o.r[2] - end.r[2], o.v[0] - end.v[0], o.v[1] - end.v[1], o.v[2] - end.v[2]];
+        let d = [
+            o.r[0] - end.r[0],
+            o.r[1] - end.r[1],
+            o.r[2] - end.r[2],
+            o.v[0] - end.v[0],
+            o.v[1] - end.v[1],
+            o.v[2] - end.v[2],
+        ];
         for i in 0..6 {
             for j in 0..6 {
                 sum[i][j] += d[i] * d[j] / f64::from(n);
@@ -330,7 +413,12 @@ fn monte_carlo(orbits: f64) {
     }
     for i in 0..6 {
         let rel = (sum[i][i] - c[i][i]).abs() / c[i][i];
-        assert!(rel < 0.06, "orbits {orbits} diagonal {i}: mc {} first order {} rel {rel}", sum[i][i], c[i][i]);
+        assert!(
+            rel < 0.06,
+            "orbits {orbits} diagonal {i}: mc {} first order {} rel {rel}",
+            sum[i][i],
+            c[i][i]
+        );
     }
     let (i, j) = (0, 1);
     let corr_mc = sum[i][j] / (sum[i][i] * sum[j][j]).sqrt();
