@@ -74,4 +74,4 @@ def test_invalid_input_names_the_argument() -> None:
         orbit.constant_acceleration_time(1.0, -1.0)
     assert raised.value.name == "a"
     with pytest.raises(ValueError, match="days"):
-        orbit.repeat_ground_track_semi_major_axis(15, 1.5, 7.292115e-5, 398600.4418)
+        orbit.repeat_ground_track_semi_major_axis(15, 1.5, 7.292115e-5, 398600.4418)  # pyright: ignore[reportArgumentType]
