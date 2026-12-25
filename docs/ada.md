@@ -89,6 +89,8 @@ procedure Orbit_Example is
    package K is new Ricemath_Orbit.Kepler (Long_Float);
    package M is new Ricemath_Orbit.Maneuver (Long_Float, Ty);
    package P is new Ricemath_Orbit.Propagate (Long_Float, Ty);
+package R is new Ricemath_Orbit.Relative (Long_Float, Ty);
+package T is new Ricemath_Orbit.Low_Thrust (Long_Float);
    package Numbers is new Ada.Text_IO.Float_IO (Long_Float);
    Burn : constant M.Hohmann_Result := M.Hohmann (7000.0, 42164.0, 398600.4418);
    Initial : constant Ty.State := (R => [1.0, 0.0, 0.0], V => [0.0, 1.0, 0.0]);
