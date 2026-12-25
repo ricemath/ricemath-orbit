@@ -39,7 +39,7 @@ fn ada_overloads(dir: &Path) -> BTreeSet<String> {
         let path = entry.unwrap().path();
         let name = path.file_name().unwrap().to_string_lossy().to_string();
         if !(name.contains("measured")
-            && std::path::Path::new(&name)
+            && Path::new(&name)
                 .extension()
                 .is_some_and(|e| e.eq_ignore_ascii_case("ads")))
         {
@@ -105,7 +105,7 @@ fn removed_form_fails_the_test() {
 #[test]
 fn exceptions_have_reasons() {
     for (name, reason) in EXCEPTIONS {
-        assert_ne!(name, "");
+        assert_ne!(*name, "");
         assert!(reason.len() > 10);
         assert!(!reason.to_ascii_lowercase().contains("not written yet"));
     }
