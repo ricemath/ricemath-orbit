@@ -194,9 +194,11 @@ def lagrange_rows() -> list[list[str]]:
     for ms in (M_EARTH_MOON, "3e-6", "0.5", "0.1"):
         m = mp.mpf(ms)
         for index, p in enumerate(lagrange(m)):
-            out.append(row("lagrange_points", f"x{index + 1}", [ms], p[0]))
-            out.append(
-                row("jacobi_constant", f"L{index + 1}", [ms], jacobi(p, [0, 0, 0], m))
+            out.extend(
+                (
+                    row("lagrange_points", f"x{index + 1}", [ms], p[0]),
+                    row("jacobi_constant", f"L{index + 1}", [ms], jacobi(p, [0, 0, 0], m)),
+                )
             )
     return out
 
@@ -240,33 +242,36 @@ def rows() -> list[list[str]]:
 def small_rows() -> list[list[str]]:
     """Rows for the mass ratio, the angular rate and the unit changes."""
     out: list[list[str]] = []
-    for m1, m2 in ((81.0, 1.0), (1.0, 1.0), (332946.0, 1.0)):
-        out.append(
-            row(
-                "cr3bp_mass_ratio",
-                "-",
-                [m1, m2],
-                mp.mpf(m2) / (mp.mpf(m1) + mp.mpf(m2)),
-            )
+    out.extend(
+        row("cr3bp_mass_ratio", "-", [m1, m2], mp.mpf(m2) / (mp.mpf(m1) + mp.mpf(m2)))
+        for m1, m2 in ((81.0, 1.0), (1.0, 1.0), (332946.0, 1.0))
+    )
+    out.extend(
+        row(
+            "cr3bp_angular_rate",
+            "-",
+            [mu_total, a],
+            mp.sqrt(mp.mpf(mu_total) / mp.mpf(a) ** 3),
         )
-    for mu_total, a in ((4.035e14, 3.844e8), (1.3271244e20, 1.495978707e11)):
-        out.append(
-            row(
-                "cr3bp_angular_rate",
-                "-",
-                [mu_total, a],
-                mp.sqrt(mp.mpf(mu_total) / mp.mpf(a) ** 3),
-            )
-        )
+        for mu_total, a in ((4.035e14, 3.844e8), (1.3271244e20, 1.495978707e11))
+    )
     a, n = 3.844e8, 2.6653e-6
     state = [0.2, -0.3, 0.1, 0.4, 0.5, -0.6]
     args = [*state, a, n]
     for i, x in enumerate(state):
         factor = mp.mpf(a) if i < 3 else mp.mpf(a) * mp.mpf(n)
-        out.append(row("cr3bp_to_si", str(i), args, mp.mpf(x) * factor))
-        out.append(row("cr3bp_from_si", str(i), args, mp.mpf(x) / factor))
-    out.append(row("cr3bp_time_to_si", "-", [2.0, n], 2 / mp.mpf(n)))
-    out.append(row("cr3bp_time_from_si", "-", [2.0, n], 2 * mp.mpf(n)))
+        out.extend(
+            (
+                row("cr3bp_to_si", str(i), args, mp.mpf(x) * factor),
+                row("cr3bp_from_si", str(i), args, mp.mpf(x) / factor),
+            )
+        )
+    out.extend(
+        (
+            row("cr3bp_time_to_si", "-", [2.0, n], 2 / mp.mpf(n)),
+            row("cr3bp_time_from_si", "-", [2.0, n], 2 * mp.mpf(n)),
+        )
+    )
     return out
 
 
