@@ -153,7 +153,7 @@ fn wrap_seam_makes_the_angle_unavailable() {
         m(0.2, 0.0),
         m(0.3, 0.0),
         m(0.4, 0.0),
-        m(lp + 3.14, 0.01),
+        m(lp + core::f64::consts::PI - 0.002, 0.01),
     )
     .unwrap();
     assert!(r.nu.is_err());
