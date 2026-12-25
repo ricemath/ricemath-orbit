@@ -136,9 +136,7 @@ internal static unsafe class Uncertain
             new Measured(values[i], stdDevs[i]).Check(inputs[i]);
         }
 
-        // The first call loads the library through the resolver of the assembly.
-        _ = Native.rm_orbit_version();
-        nint handle = NativeLibrary.Load("ricemath_orbit_capi", typeof(Native).Assembly, null);
+        nint handle = Loader.Handle();
         nint address = NativeLibrary.GetExport(handle, symbol);
         double[] ov = new double[m];
         double[] os = new double[m];

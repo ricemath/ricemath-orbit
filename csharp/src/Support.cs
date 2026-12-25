@@ -163,6 +163,18 @@ internal static class Loader
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
     }
 
+    private static nint cached;
+
+    internal static nint Handle()
+    {
+        if (cached == 0)
+        {
+            cached = Resolve("ricemath_orbit_capi", typeof(Loader).Assembly, null);
+        }
+
+        return cached;
+    }
+
     private static nint Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != "ricemath_orbit_capi")
