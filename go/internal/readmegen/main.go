@@ -208,12 +208,6 @@ func smoothSpecs() []spec {
 func remainingSpecs() []spec {
 	one := []float64{0.01, 0, 0, 0, 0, 0, 0}
 	kep := []float64{1, 0.1, 0.5, 0.3, 0.2, 0.4, 1}
-	longs := func(name, last string, plain func(m []M) (U, error), prop func([]float64, []float64, [][]float64) (P, error)) spec {
-		return spec{
-			name: name, params: []string{"f", "g", last}, vals: []float64{0.1, 0.2, 1.0}, std: []float64{0.01, 0, 0},
-			prop: p1(prop), u: plain,
-		}
-	}
 	return []spec{
 		{
 			name: "TrueAtRadius", params: []string{"p", "e", "r"}, vals: []float64{1, 0.5, 1.2}, std: []float64{0.01, 0, 0},
@@ -267,6 +261,18 @@ func remainingSpecs() []spec {
 				return r.R[0], err
 			},
 		},
+	}
+}
+
+// longitudeSpecs lists the longitude, universal anomaly and J2 propagation functions.
+func longitudeSpecs() []spec {
+	longs := func(name, last string, plain func(m []M) (U, error), prop func([]float64, []float64, [][]float64) (P, error)) spec {
+		return spec{
+			name: name, params: []string{"f", "g", last}, vals: []float64{0.1, 0.2, 1.0}, std: []float64{0.01, 0, 0},
+			prop: p1(prop), u: plain,
+		}
+	}
+	return []spec{
 		longs("MeanLongitudeFromTrue", "trueLongitude", func(m []M) (U, error) { return orbit.MeanLongitudeFromTrueU(m[0], m[1], m[2]) }, orbit.MeanLongitudeFromTruePropagate[float64]),
 		longs("EccentricLongitudeFromMean", "meanLongitude", func(m []M) (U, error) { return orbit.EccentricLongitudeFromMeanU(m[0], m[1], m[2]) }, orbit.EccentricLongitudeFromMeanPropagate[float64]),
 		longs("TrueLongitudeFromMean", "meanLongitude", func(m []M) (U, error) { return orbit.TrueLongitudeFromMeanU(m[0], m[1], m[2]) }, orbit.TrueLongitudeFromMeanPropagate[float64]),
@@ -291,7 +297,7 @@ func remainingSpecs() []spec {
 }
 
 func main() {
-	specs := append(append(append(seamSpecs(), j2Specs()...), smoothSpecs()...), remainingSpecs()...)
+	specs := append(append(append(seamSpecs(), j2Specs()...), smoothSpecs()...), append(remainingSpecs(), longitudeSpecs()...)...)
 	raw, err := os.ReadFile("README.md")
 	if err != nil {
 		panic(err)

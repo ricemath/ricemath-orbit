@@ -1,6 +1,7 @@
 package orbit
 
 import (
+	"errors"
 	"math"
 	"os"
 	"path/filepath"

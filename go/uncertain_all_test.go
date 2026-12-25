@@ -1,6 +1,7 @@
 package orbit
 
 import (
+	"errors"
 	"math"
 	"os"
 	"strconv"
@@ -97,10 +98,15 @@ func TestEquinoctialToStateAndWrapUncertain(t *testing.T) {
 	if _, err := EquinoctialToStateU(Measured[float64]{1, 0.01}, x(0.1), x(0.05), x(0.2), x(0.1), x(0.7), x(1)); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// Scenario: longitude seam and near-limit, universal anomaly correlation and near-limit.
+func TestLongitudeAndUniversalDiagnostics(t *testing.T) {
+	x := func(a float64) Measured[float64] { return Measured[float64]{a, 0} }
 	// Seam: the mean longitude is within 2 std of the wrap at 2 pi.
-	if _, err := TrueLongitudeFromMeanU(x(0), x(0), Measured[float64]{0.001, 0.01}); err == nil {
-		t.Fatal("a wrap seam was not reported")
-	} else if _, ok := err.(*UnavailableError); !ok {
+	_, err := TrueLongitudeFromMeanU(x(0), x(0), Measured[float64]{0.001, 0.01})
+	var unavailable *UnavailableError
+	if !errors.As(err, &unavailable) {
 		t.Fatalf("seam error: %v", err)
 	}
 	// Near-limit: hypot(f, g) near 1.
