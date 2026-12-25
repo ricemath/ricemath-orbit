@@ -26,6 +26,8 @@ MODULES = [
     "lambert_izzo",
     "maneuver",
     "j2",
+    "relative",
+    "low_thrust",
     "tle",
     "sgp4",
 ]
