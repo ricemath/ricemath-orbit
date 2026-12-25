@@ -829,19 +829,6 @@ signatures, results and errors stay as they were.
 **In plain words:** Part of the measured-number support. Use it to read or build a result with a standard deviation.
 **Call:** `U.Unavailable_Output (Reason : String) return Output`. **Inputs:** `reason`: a short text. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Output`. An output with NaN value and the unavailable note. **Errors:** No Error record. Reading an unavailable output raises `Unavailable_Error`. **Example:** `O : constant U.Output := U.Unavailable_Output ("jump");`
 
-## Technical notes
-
-Ada uses Ada.Numerics.Generic_Elementary_Functions. Its last result bits can differ from Rust libm.
-Floating-point units are not proved by SPARK. The root text and error package has SPARK_Mode On.
-The tests replay the shared generated reference values at each row's tolerance.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Measured calls: orbit and state functions
 
 `Ricemath_Orbit.Measured_Extra` has the same names as the plain calls, with a `Measured` record for each
@@ -858,3 +845,15 @@ Meas  : constant U.Propagated := X.Time_Of_Flight
   ((1.0, 0.01), (0.3, 0.0), (0.2, 0.0), (1.0, 0.0), (1.0, 0.0));
 ```
 
+## Technical notes
+
+Ada uses Ada.Numerics.Generic_Elementary_Functions. Its last result bits can differ from Rust libm.
+Floating-point units are not proved by SPARK. The root text and error package has SPARK_Mode On.
+The tests replay the shared generated reference values at each row's tolerance.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
