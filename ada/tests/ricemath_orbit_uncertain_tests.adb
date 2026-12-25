@@ -314,6 +314,12 @@ package body Ricemath_Orbit_Uncertain_Tests is
       elsif Name = "sun_synchronous_semi_major_axis" then
          return MO.Sun_Synchronous_Semi_Major_Axis
            (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+      elsif Name = "true_longitude_from_mean" then
+         return MO.True_Longitude_From_Mean (M (1), M (2), M (3), Corr);
+      elsif Name = "stumpff_c2" then
+         return MO.Stumpff_C2 (M (1), Corr);
+      elsif Name = "stumpff_c3" then
+         return MO.Stumpff_C3 (M (1), Corr);
       elsif Name = "nodal_period" then
          return MO.Nodal_Period
            (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
@@ -332,6 +338,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
         | "plane_change" | "rendezvous_phase_angle"
         | "true_from_parabolic_mean" | "sun_synchronous_inclination"
         | "sun_synchronous_semi_major_axis"
+        | "true_longitude_from_mean" | "stumpff_c2" | "stumpff_c3"
         | "hohmann:tof" | "j2_rates:raan_dot" | "j2_rates:argp_dot"
         | "j2_rates:mean_anomaly_dot");
 
@@ -390,7 +397,7 @@ package body Ricemath_Orbit_Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (F);
-      Assert (Rows >= 120, "orbit rows were checked");
+      Assert (Rows >= 140, "orbit rows were checked");
    end Test_Orbit_Reference;
 
    procedure Test_Orbit_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is

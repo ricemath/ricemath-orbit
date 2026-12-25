@@ -1,9 +1,11 @@
 with Ada.Numerics;
 with Ricemath_Orbit.Float_Ops;
+with Ricemath_Orbit.Stumpff;
 
 package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
 
    package Ops is new Ricemath_Orbit.Float_Ops (Real);
+   package St is new Ricemath_Orbit.Stumpff (Real);
 
    Pi : constant Real := Real (Ada.Numerics.Pi);
 
@@ -742,5 +744,127 @@ package body Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
              6 => F * 2.0 / R_Eq.Value]);
       end;
    end Sun_Synchronous_Semi_Major_Axis;
+
+   function True_Longitude_From_Mean
+     (F, G, Mean_Longitude : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "f", F);
+      Add (S, "g", G);
+      Add (S, "mean_longitude", Mean_Longitude);
+      declare
+         P  : constant Eq.Result :=
+           Eq.True_Longitude_From_Mean
+             (F.Value, G.Value, Mean_Longitude.Value);
+         Ec : constant Real := Ops.Hypot (F.Value, G.Value);
+         Gr : U.Gradient := [others => 0.0];
+      begin
+         if not P.Ok then
+            return Finish (S, False, P.Err, 0.0, [others => 0.0]);
+         end if;
+         if Ec = 0.0 then
+            --  Circular limit: l = ml + 2 (f sin ml - g cos ml), first order.
+            Gr := [1 => 2.0 * Ops.Sin (Mean_Longitude.Value),
+                   2 => -2.0 * Ops.Cos (Mean_Longitude.Value),
+                   3 => 1.0, others => 0.0];
+         else
+            declare
+               Varpi : constant Real := Ops.Atan2 (G.Value, F.Value);
+               Nu    : constant Real := P.Value - Varpi;
+               Eta   : constant Real := Ops.Sqrt ((1.0 - Ec) * (1.0 + Ec));
+               Ea    : constant Real :=
+                 2.0 * Ops.Atan (Ops.Sqrt ((1.0 - Ec) / (1.0 + Ec))
+                                 * Ops.Tan (Nu / 2.0));
+               W     : constant Real := 1.0 - Ec * Ops.Cos (Ea);
+               --  nu (M, e): d nu / d M, d nu / d e at constant M.
+               Nm    : constant Real := Eta / (W * W);
+               Ne    : constant Real :=
+                 Ops.Sin (Ea) / W * (Eta / W + 1.0 / Eta);
+            begin
+               Gr := [1 => Ne * F.Value / Ec + (1.0 - Nm) * (-G.Value)
+                           / (Ec * Ec),
+                      2 => Ne * G.Value / Ec + (1.0 - Nm) * F.Value
+                           / (Ec * Ec),
+                      3 => Nm, others => 0.0];
+            end;
+         end if;
+         return Finish (S, True, Plain_Err, P.Value, Gr);
+      end;
+   end True_Longitude_From_Mean;
+
+   --  Series sum (-psi)^k / (2k + first)!, k = 0 .. 20, for abs psi <= 1.
+   function Ser (Psi : Real; First : Positive) return Real is
+      Term : Real := 1.0;
+      Sum  : Real;
+   begin
+      for N in 1 .. First loop
+         Term := Term / Real (N);
+      end loop;
+      Sum := Term;
+      for Kk in 1 .. 20 loop
+         Term := -Term * Psi
+           / (Real (2 * Kk + First - 1) * Real (2 * Kk + First));
+         Sum := Sum + Term;
+      end loop;
+      return Sum;
+   end Ser;
+
+   function Stumpff_C2
+     (Psi : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "psi", Psi);
+      declare
+         P : constant St.Result := St.Stumpff_C2 (Psi.Value);
+         X : constant Real := Psi.Value;
+         D : Real;
+      begin
+         if not P.Ok then
+            return Finish (S, False, P.Err, 0.0, [others => 0.0]);
+         end if;
+         if abs X <= 1.0 then
+            D := -(Ser (X, 3) - 2.0 * Ser (X, 4)) / 2.0;
+         else
+            declare
+               C3 : constant St.Result := St.Stumpff_C3 (X);
+            begin
+               D := (1.0 - X * C3.Value - 2.0 * P.Value) / (2.0 * X);
+            end;
+         end if;
+         return Finish (S, True, Plain_Err, P.Value, [1 => D, others => 0.0]);
+      end;
+   end Stumpff_C2;
+
+   function Stumpff_C3
+     (Psi : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated
+   is
+      S : U.Input_Set := Start (Corr);
+   begin
+      Add (S, "psi", Psi);
+      declare
+         P : constant St.Result := St.Stumpff_C3 (Psi.Value);
+         X : constant Real := Psi.Value;
+         D : Real;
+      begin
+         if not P.Ok then
+            return Finish (S, False, P.Err, 0.0, [others => 0.0]);
+         end if;
+         if abs X <= 1.0 then
+            D := -(Ser (X, 4) - 3.0 * Ser (X, 5)) / 2.0;
+         else
+            declare
+               C2 : constant St.Result := St.Stumpff_C2 (X);
+            begin
+               D := (C2.Value - 3.0 * P.Value) / (2.0 * X);
+            end;
+         end if;
+         return Finish (S, True, Plain_Err, P.Value, [1 => D, others => 0.0]);
+      end;
+   end Stumpff_C3;
 
 end Ricemath_Orbit.Measured_Orbit;

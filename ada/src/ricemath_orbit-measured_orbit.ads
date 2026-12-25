@@ -104,5 +104,14 @@ package Ricemath_Orbit.Measured_Orbit with SPARK_Mode => Off is
    function Sun_Synchronous_Semi_Major_Axis
      (E, I, Raan_Dot, Mu, J2, R_Eq : Measured;
       Corr : U.Correlation := U.Identity) return U.Propagated;
+   function True_Longitude_From_Mean
+     (F, G, Mean_Longitude : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Stumpff_C2
+     (Psi : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
+   function Stumpff_C3
+     (Psi : Measured; Corr : U.Correlation := U.Identity)
+      return U.Propagated;
 
 end Ricemath_Orbit.Measured_Orbit;
