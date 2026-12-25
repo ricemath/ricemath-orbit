@@ -1252,6 +1252,8 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 These functions exist in Rust only for now. Language pages do not list them.
 
+Uncertainty: the SGP4 functions have no form with standard deviations in the C library, so Excel and Excel XLL do not offer one (no `SGP4_U` function). The reason is that the C library has no such form.
+
 ### sgp4_init
 
 **In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
