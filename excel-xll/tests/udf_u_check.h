@@ -61,8 +61,11 @@ static XLOPER12 u_array_arg(XLOPER12 *cells, const double *v, size_t slot, doubl
 }
 /* Call a U2 function: the values and the standard deviations are arrays, the other arguments missing. */
 static const XLOPER12 *u_call_array(UdfU udf, const double *v, size_t slot, double sd) {
-    static XLOPER12 value_cells[6], sd_cells[6], missing[10];
-    static XLOPER12 values, sds;
+    static XLOPER12 value_cells[6];
+    static XLOPER12 sd_cells[6];
+    static XLOPER12 missing[10];
+    static XLOPER12 values;
+    static XLOPER12 sds;
     values = u_array_arg(value_cells, v, slot, sd, 0);
     sds = u_array_arg(sd_cells, v, slot, sd, 1);
     XLOPER12 *args[10];
