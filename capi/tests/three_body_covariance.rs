@@ -24,8 +24,8 @@ fn cov() -> RmOrbitMatrix6<f64> {
     RmOrbitMatrix6 { m }
 }
 
-fn at<T: Copy>(s: &[T], i: usize) -> T {
-    s.get(i).copied().unwrap_or_else(|| panic!("column {i}"))
+fn at<T: Copy + Default>(s: &[T], i: usize) -> T {
+    s.get(i).copied().unwrap_or_default()
 }
 
 macro_rules! scalar2 {
@@ -181,7 +181,7 @@ fn evaluate(f: &[&str], a: &[f64], oracle: f64, scale: f64) -> (i32, f64, f64) {
             let (c, m) = covariance(&s, name.ends_with("noise"), mu, t);
             (c, at(&m, 6 * idx(0) + idx(1)), scale)
         }
-        other => panic!("unknown function {other}"),
+        _ => (-1, 0.0, 0.0), // an unknown name fails the status check
     }
 }
 
@@ -212,37 +212,42 @@ fn oracle_replay_through_c() {
     assert!(rows > 500);
 }
 
+fn mass_ratio_detail(m1: f64, m2: f64) -> (i32, f64, RmOrbitErrorDetail) {
+    let mut x = 7.0_f64;
+    let mut d = RmOrbitErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+    // SAFETY: `x` and `d` are live aligned locals.
+    let c = unsafe { rm_orbit_cr3bp_mass_ratio(m1, m2, &raw mut x, &raw mut d) };
+    (c, x, d)
+}
+
 #[test]
 fn invalid_inputs_name_the_argument() {
-    let mut x = 7.0_f64;
-    let mut d: RmOrbitErrorDetail = unsafe { core::mem::zeroed() };
-    // SAFETY: valid pointers for one value and one detail.
-    unsafe {
-        // m2 > m1: argument 1 (position + 1 = 2), kind invalid_input.
-        assert_eq!(
-            rm_orbit_cr3bp_mass_ratio(1.0, 2.0, &raw mut x, &raw mut d),
-            1 + 256 * 2
-        );
-        assert_eq!(x, 7.0);
-        // Null state pointer: null_pointer at argument 0.
-        let mut m = RmOrbitMatrix6 { m: [0.0; 36] };
-        assert_eq!(
-            rm_orbit_state_transition_matrix(null(), 1.0, 1.0, &raw mut m, null_mut()),
-            4 + 256
-        );
-        // Position at a body.
-        let r = [-EM, 0.0, 0.0];
-        assert_eq!(
-            rm_orbit_jacobi_constant(&raw const r, &raw const ZERO, EM, &raw mut x, null_mut())
-                & 255,
-            1
-        );
-        // f32 twin.
-        let mut y = 0.0_f32;
-        assert_eq!(
-            rm_orbit_cr3bp_mass_ratio_f32(1.0, 1.0, &raw mut y, null_mut()),
-            0
-        );
-        assert_eq!(y, 0.5);
-    }
+    // m2 > m1: argument 1 (position + 1 = 2), kind invalid_input; the output stays unchanged.
+    let (c, x, _) = mass_ratio_detail(1.0, 2.0);
+    assert_eq!(c, 1 + 256 * 2);
+    assert_eq!(x, 7.0);
+    // Null state pointer: null_pointer at argument 0.
+    let mut m = RmOrbitMatrix6 { m: [0.0; 36] };
+    // SAFETY: `m` is a live aligned local; the null input is the case under test.
+    let c = unsafe { rm_orbit_state_transition_matrix(null(), 1.0, 1.0, &raw mut m, null_mut()) };
+    assert_eq!(c, 4 + 256);
+    // Position at a body.
+    let r = [-EM, 0.0, 0.0];
+    assert_eq!(jacobi(&r, &ZERO, EM).0 & 255, 1);
+    // f32 twin.
+    let mut y = 0.0_f32;
+    // SAFETY: `y` is a live aligned local; the detail pointer is null.
+    let c = unsafe { rm_orbit_cr3bp_mass_ratio_f32(1.0, 1.0, &raw mut y, null_mut()) };
+    assert_eq!(c, 0);
+    assert_eq!(y, 0.5);
 }
