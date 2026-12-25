@@ -12,7 +12,7 @@ use crate::maneuver::{
 };
 use crate::uncertain::{
     Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
-    check_correlation, check_std_devs, near, seam_gradient, std_dev_of, warn_if,
+    check_correlation, check_std_devs, near, seam_gradient, side_combinations, std_dev_of, warn_if,
 };
 
 /// The three outputs of [`hohmann_u`] and [`phasing_u`]: each is available or has a reason.
@@ -451,10 +451,14 @@ fn combined_core<T: Float>(
     // difference term. Both sides have value 0 at the seam, so the step is 0.
     let sd =
         std_dev_of(&diff.g, &std_dev, correlation) + std_dev_of(&lateral.g, &std_dev, correlation);
-    let gradient = if sd > T::ZERO && plain <= T::TWO * sd {
+    let gradient = if plain <= T::TWO * sd {
         let [a0, a1, a2] = diff.g;
         let [l0, l1, l2] = lateral.g;
-        let sides = [[a0 + l0, a1 + l1, a2 + l2], [l0 - a0, l1 - a1, l2 - a2]];
+        // Two near seams (the sign of each term of the norm): four combinations of sides.
+        let sides = side_combinations(
+            &[[a0, a1, a2], [-a0, -a1, -a2]],
+            &[[l0, l1, l2], [-l0, -l1, -l2]],
+        );
         seam_gradient(&sides, T::ZERO, &std_dev, correlation, SEAM_JUMP)
             .map_err(UncertainError::Unavailable)?
     } else {

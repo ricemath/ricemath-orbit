@@ -180,16 +180,12 @@ fn limits_give_near_limit_and_names_the_input() {
 
 #[test]
 fn no_slope_points_are_unavailable() {
-    // v1 = v2 and angle = 0: the slope depends on the direction.
-    let e = combined_plane_change_u(m(5.0, 0.01), x(5.0), x(0.0)).unwrap_err();
-    assert!(matches!(e, UncertainError::Unavailable(_)));
-    let e = combined_plane_change_u(m(5.0, 0.01), x(5.0), m(0.001, 0.001)).unwrap_err();
-    assert!(matches!(e, UncertainError::Unavailable(_)));
+    // v1 = v2 and angle = 0 is a corner: it has a value (see the seam rule tests below).
+    assert!(combined_plane_change_u(m(5.0, 0.01), x(5.0), x(0.0)).is_ok());
+    assert!(combined_plane_change_u(m(5.0, 0.01), x(5.0), m(0.001, 0.001)).is_ok());
     // All inputs exact: the plain value with std_dev 0.
     let c = combined_plane_change_u(x(5.0), x(5.0), x(0.0)).unwrap();
     assert_eq!((c.value, c.std_dev), (0.0, 0.0));
-    // _propagate promises the gradient: unavailable also for exact inputs.
-    assert!(combined_plane_change_propagate([5.0_f64, 5.0, 0.0], [0.0; 3], None).is_err());
     // The reason names the input of a square root at 0 (v = 0 in sqrt(v1 v2)).
     let e = combined_plane_change_u(m(0.0, 0.01), x(5.0), x(0.5)).unwrap_err();
     assert!(e.to_string().contains("v1"), "{e}");
@@ -217,4 +213,45 @@ fn gradient_holds_the_derivative_of_an_exact_input() {
     let q = p.dv1.unwrap();
     assert_eq!(q.output.std_dev, 0.0);
     assert!(q.gradient.iter().all(|g| *g != 0.0));
+}
+
+// ---- seam rule (corner, jump, near seams, correlated inputs) ----
+
+#[test]
+fn combined_plane_change_corner_takes_larger_side() {
+    // Given v1 = v2 and angle = 0, when v1 has a std_dev, then the corner gives that std_dev.
+    let r = combined_plane_change_u(m(5.0, 0.01), x(5.0), x(0.0)).unwrap();
+    assert_eq!(r.value.to_bits(), 0);
+    assert!(r.std_dev >= 0.01 && r.std_dev <= 0.0100001 * 2.0, "{}", r.std_dev);
+    // Given a small angle spread too, then both terms add and the larger side wins.
+    let q = combined_plane_change_u(m(5.0, 0.01), x(5.0), m(0.001, 0.001)).unwrap();
+    assert!(q.std_dev >= r.std_dev);
+    // _propagate with exact inputs at the corner has no std_dev to add: the gradient is finite.
+    let p = combined_plane_change_propagate([5.0_f64, 5.0, 0.0], [0.0; 3], None).unwrap();
+    assert_eq!(p.output.std_dev.to_bits(), 0);
+}
+
+#[test]
+fn combined_plane_change_far_from_seam_is_unchanged() {
+    // Far from the seam the standard deviation is the plain gradient one: v1 sensitivity 1 at v2 << v1.
+    let r = combined_plane_change_u(m(7.0, 0.01), x(5.0), x(0.5)).unwrap();
+    let p = combined_plane_change_propagate([7.0_f64, 5.0, 0.5], [0.01, 0.0, 0.0], None).unwrap();
+    assert_eq!(r.std_dev.to_bits(), p.output.std_dev.to_bits());
+}
+
+#[test]
+fn phasing_corner_takes_larger_side_and_keeps_other_outputs() {
+    // Given phase = 0, then the burns have std_dev of the larger side and tof is the plain one.
+    let a = phasing_u(x(1.0), m(0.0, 0.01), 1, x(1.0)).unwrap();
+    let dv = a.dv1.unwrap();
+    assert!(dv.std_dev > 0.0);
+    assert_eq!(dv.value.to_bits(), 0);
+    assert!(a.tof.unwrap().std_dev > 0.0);
+    // Correlated inputs: the same chosen side applies and the std_dev equals the gradient one.
+    let corr = [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]];
+    let p = phasing_propagate([1.0_f64, 0.0, 1.0], 1, [0.01, 0.01, 0.0], Some(&corr)).unwrap();
+    let d = p.dv1.unwrap();
+    let g = d.gradient;
+    let var = (g[0] * 0.01).powi(2) + (g[1] * 0.01).powi(2) + 2.0 * 0.5 * g[0] * g[1] * 1e-4;
+    assert!((d.output.std_dev - var.sqrt()).abs() <= 1e-12 * d.output.std_dev.max(1e-300));
 }
