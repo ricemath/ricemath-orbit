@@ -2168,12 +2168,11 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Uses the primitive float finiteness check.
 
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
-
