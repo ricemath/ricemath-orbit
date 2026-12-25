@@ -4157,7 +4157,7 @@ pub fn cr3bp_acceleration<T: Float>(
 
 ```rust
 use ricemath_orbit::three_body::cr3bp_acceleration;
-let a = cr3bp_acceleration([0.5_f64, 0.0, 0.0], [0.0, 0.0, 0.0], 0.01215058560962404_f64)?;
+let a = cr3bp_acceleration([0.5_f64, 0.0, 0.0], [0.0, 0.0, 0.0], 0.012_150_585_609_624_04_f64)?;
 println!("{:?}", a);
 ```
 
@@ -4197,7 +4197,7 @@ pub fn jacobi_constant<T: Float>(
 
 ```rust
 use ricemath_orbit::three_body::jacobi_constant;
-let c = jacobi_constant([0.5_f64, 0.0, 0.0], [0.0, 0.0, 0.0], 0.01215058560962404_f64)?;
+let c = jacobi_constant([0.5_f64, 0.0, 0.0], [0.0, 0.0, 0.0], 0.012_150_585_609_624_04_f64)?;
 println!("{:?}", c);
 ```
 
@@ -4233,7 +4233,7 @@ pub fn lagrange_points<T: Float>(
 
 ```rust
 use ricemath_orbit::three_body::lagrange_points;
-let p = lagrange_points(0.01215058560962404_f64)?;
+let p = lagrange_points(0.012_150_585_609_624_04_f64)?;
 println!("{:?}", p.l1);
 ```
 
@@ -4429,7 +4429,7 @@ pub fn cr3bp_time_from_si<T: Float>(
 
 ```rust
 use ricemath_orbit::three_body::cr3bp_time_from_si;
-let t = cr3bp_time_from_si(750000.0_f64, 2.6653e-6)?;
+let t = cr3bp_time_from_si(750_000.0_f64, 2.6653e-6)?;
 println!("{:?}", t);
 ```
 

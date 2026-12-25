@@ -1951,7 +1951,7 @@ fn readme_example_cr3bp_acceleration() -> Result<(), Box<dyn core::error::Error>
     let a = cr3bp_acceleration(
         [0.5_f64, 0.0, 0.0],
         [0.0, 0.0, 0.0],
-        0.01215058560962404_f64,
+        0.012_150_585_609_624_04_f64,
     )?;
     println!("{:?}", a);
     assert_eq!(
@@ -1969,7 +1969,7 @@ fn readme_example_jacobi_constant() -> Result<(), Box<dyn core::error::Error>> {
     let c = jacobi_constant(
         [0.5_f64, 0.0, 0.0],
         [0.0, 0.0, 0.0],
-        0.01215058560962404_f64,
+        0.012_150_585_609_624_04_f64,
     )?;
     println!("{:?}", c);
     assert_eq!(
@@ -1984,7 +1984,7 @@ fn readme_example_jacobi_constant() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_example_lagrange_points() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::three_body::lagrange_points;
-    let p = lagrange_points(0.01215058560962404_f64)?;
+    let p = lagrange_points(0.012_150_585_609_624_04_f64)?;
     println!("{:?}", p.l1);
     assert_eq!(
         take_out(),
@@ -2070,7 +2070,7 @@ fn readme_example_cr3bp_time_to_si() -> Result<(), Box<dyn core::error::Error>> 
 fn readme_example_cr3bp_time_from_si() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README example, when it runs, then its printed result is the block after it.
     use ricemath_orbit::three_body::cr3bp_time_from_si;
-    let t = cr3bp_time_from_si(750000.0_f64, 2.6653e-6)?;
+    let t = cr3bp_time_from_si(750_000.0_f64, 2.6653e-6)?;
     println!("{:?}", t);
     assert_eq!(
         take_out(),

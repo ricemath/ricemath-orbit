@@ -137,7 +137,7 @@ fn task_text_check_values() {
     near(c(p.l3), 3.012_147_150_68);
     near(c(p.l4), 2.987_997_051_121);
     near(c(p.l5), 2.987_997_051_121);
-    assert_eq!(p.l4[0], 0.5 - EARTH_MOON);
+    assert_eq!(p.l4[0].to_bits(), (0.5 - EARTH_MOON).to_bits());
     // The acceleration is zero at each point.
     for q in [p.l1, p.l2, p.l3, p.l4, p.l5] {
         let a = cr3bp_acceleration(q, [0.0; 3], EARTH_MOON).unwrap();
@@ -291,16 +291,16 @@ fn matrix_determinant_inverse_and_identity() {
     let end = propagate(s, dt, 1.0).unwrap();
     let back = state_transition_matrix(end, -dt, 1.0).unwrap();
     let id = matmul(&back, &m);
-    for i in 0..6 {
-        for j in 0..6 {
+    for (i, row) in id.iter().enumerate() {
+        for (j, x) in row.iter().enumerate() {
             let want = if i == j { 1.0 } else { 0.0 };
-            assert!((id[i][j] - want).abs() < 1e-10, "{i} {j} {}", id[i][j]);
+            assert!((x - want).abs() < 1e-10, "{i} {j} {x}");
         }
     }
     let m0 = state_transition_matrix(s, 0.0, 1.0).unwrap();
-    for i in 0..6 {
-        for j in 0..6 {
-            assert_eq!(m0[i][j], if i == j { 1.0 } else { 0.0 });
+    for (i, row) in m0.iter().enumerate() {
+        for (j, x) in row.iter().enumerate() {
+            assert_eq!(x.to_bits(), if i == j { 1.0_f64 } else { 0.0 }.to_bits());
         }
     }
     // f32 works through the type parameter.
@@ -317,7 +317,7 @@ fn covariance_errors_and_symmetry() {
     let s = elliptic();
     let mut p = [[0.0; 6]; 6];
     for (i, row) in p.iter_mut().enumerate() {
-        row[i] = 1e-6 * (1.0 + i as f64);
+        row[i] = 1e-6 * f64::from(u16::try_from(i + 1).unwrap());
     }
     p[0][4] = 2e-7;
     p[4][0] = 2e-7;
@@ -382,11 +382,11 @@ impl Lcg {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) * 2_097_152.0 + f64::from(u32::try_from((self.0 >> 11) & 0x1F_FFFF).unwrap()) + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
-        (-2.0 * u.ln()).sqrt() * (std::f64::consts::TAU * v).cos()
+        (-2.0 * u.ln()).sqrt() * (core::f64::consts::TAU * v).cos()
     }
 }
 
@@ -401,7 +401,7 @@ fn monte_carlo(orbits: f64) {
     for i in 0..6 {
         p[i][i] = sigma[i] * sigma[i];
     }
-    let dt = orbits * std::f64::consts::TAU;
+    let dt = orbits * core::f64::consts::TAU;
     let c = propagate_covariance(s, p, dt, 1.0).unwrap();
     let end = propagate(s, dt, 1.0).unwrap();
     let n = 20_000;
