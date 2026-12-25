@@ -40,8 +40,7 @@ HOW = "run python3 -I tools/bibliography.py --write"
 
 def slug(heading: str) -> str:
     """Return the anchor of a heading, as GitHub writes it."""
-    text = re.sub(r"[^\w\- ]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def scan_src(root: pathlib.Path) -> dict[str, tuple[pathlib.Path, int]]:
@@ -349,9 +348,13 @@ def bib(reg: Register) -> str:
             work["kind"],
             "misc",
         )
-        out.append(f"@{kind}{{{key},")
-        out.append("  author = {" + " and ".join(work["authors"]) + "},")
-        out.append("  title = {" + work["title"] + "},")
+        out.extend(
+            (
+                f"@{kind}{{{key},",
+                "  author = {" + " and ".join(work["authors"]) + "},",
+                "  title = {" + work["title"] + "},",
+            ),
+        )
         out.append(f"  year = {{{work['year']}}},")
         tags = (
             ("container", "journal" if kind == "article" else "note"),

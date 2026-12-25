@@ -30,7 +30,7 @@ SPEC = 'citations:\n  - source: "A book"\n    work: {work}\n    locator: "p. 1"\
 
 def run(root: pathlib.Path, flag: str) -> tuple[int, str]:
     """Run the tool on a tree and return the exit code and the output."""
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-I", str(TOOL), flag, "--root", str(root)],
         capture_output=True,
         text=True,
