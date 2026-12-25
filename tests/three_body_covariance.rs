@@ -23,6 +23,27 @@ fn name_of(e: &Error) -> &'static str {
     }
 }
 
+fn sample_covariance() -> Matrix6 {
+    let mut p = [[0.0; 6]; 6];
+    for (i, d) in [1e-6, 2e-6, 1.5e-6, 1e-12, 3e-12, 2e-12].iter().enumerate() {
+        p[i][i] = *d;
+    }
+    p[0][3] = 3e-10;
+    p[3][0] = 3e-10;
+    p[1][4] = -5e-10;
+    p[4][1] = -5e-10;
+    p
+}
+
+fn si_convert(to_si: bool, s: State<f64>, l: f64, t: f64) -> State<f64> {
+    if to_si {
+        cr3bp_to_si(s, l, t)
+    } else {
+        cr3bp_from_si(s, l, t)
+    }
+    .unwrap()
+}
+
 #[test]
 fn oracle_replay() {
     let path: PathBuf = [
@@ -75,16 +96,7 @@ fn oracle_replay() {
             "cr3bp_mass_ratio" => (cr3bp_mass_ratio(a[0], a[1]).unwrap(), oracle.abs()),
             "cr3bp_angular_rate" => (cr3bp_angular_rate(a[0], a[1]).unwrap(), oracle.abs()),
             "cr3bp_to_si" | "cr3bp_from_si" => {
-                let s = State {
-                    r: [a[0], a[1], a[2]],
-                    v: [a[3], a[4], a[5]],
-                };
-                let o = if f[0] == "cr3bp_to_si" {
-                    cr3bp_to_si(s, a[6], a[7])
-                } else {
-                    cr3bp_from_si(s, a[6], a[7])
-                }
-                .unwrap();
+                let o = si_convert(f[0] == "cr3bp_to_si", state(&a), a[6], a[7]);
                 (
                     [o.r[0], o.r[1], o.r[2], o.v[0], o.v[1], o.v[2]][idx(0)],
                     oracle.abs(),
@@ -93,14 +105,7 @@ fn oracle_replay() {
             "cr3bp_time_to_si" => (cr3bp_time_to_si(a[0], a[1]).unwrap(), oracle.abs()),
             "cr3bp_time_from_si" => (cr3bp_time_from_si(a[0], a[1]).unwrap(), oracle.abs()),
             "propagate_covariance" | "propagate_covariance_with_noise" => {
-                let mut p = [[0.0; 6]; 6];
-                for (i, d) in [1e-6, 2e-6, 1.5e-6, 1e-12, 3e-12, 2e-12].iter().enumerate() {
-                    p[i][i] = *d;
-                }
-                p[0][3] = 3e-10;
-                p[3][0] = 3e-10;
-                p[1][4] = -5e-10;
-                p[4][1] = -5e-10;
+                let p = sample_covariance();
                 let c = if f[0] == "propagate_covariance" {
                     propagate_covariance(state(&a), p, a[6], a[7]).unwrap()
                 } else {
