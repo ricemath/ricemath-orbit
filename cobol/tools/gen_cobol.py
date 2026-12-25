@@ -181,6 +181,44 @@ def is_number(text: str) -> bool:
     return True
 
 
+def read_rows(stem: str) -> tuple[list[str] | None, list[list[str]]]:
+    """Return the header (or None) and the data rows of one reference file."""
+    rows = [r.split("\t") for r in (DATA / f"{stem}.tsv").read_text().splitlines()
+            if r and not r.startswith("#")]
+    head = rows[0] if rows[0][0] == "function" else None
+    return head, rows[1:] if head else rows
+
+
+def split_row(head: list[str] | None, col: list[str]) -> tuple[str, dict, list[str]]:
+    """Return variant, the given cells and the four tail cells (error, o, scale, k)."""
+    if head:
+        named = dict(zip(head, col))
+        ei = head.index("error")
+        given = {"*": col[2:ei]} if head[2] == "a1" else {c: named[c] for c in head[2:ei]}
+        return col[1], given, col[ei:ei + 4]
+    variant = "-" if is_number(col[1]) else col[1]
+    start = 1 if variant == "-" else 2
+    ei = next(i for i in range(start, len(col)) if not is_number(col[i]))
+    return variant, {"*": col[start:ei]}, col[ei:ei + 4]
+
+
+def arg_values(stem: str, arg_names: list[str], given: dict) -> tuple[list[str], int]:
+    """Return the flat argument values and the direction code of one row."""
+    if "*" in given:
+        return list(given["*"]), 0
+    values, direction = [], 0
+    for arg in arg_names:
+        cell = given.get(COLUMN.get(arg, arg), given.get(arg, ""))
+        if arg == "right_branch" and stem == "lambert_izzo":
+            # In this file branch 0 is the side that the C call names right_branch = 1.
+            values.append("1" if cell == "0" else "0")
+        elif arg == "direction":
+            direction = {"prograde": 0, "retrograde": 1}[cell]
+        else:
+            values += cell.split(",")
+    return values, direction
+
+
 def data_cases(structs: dict, funcs: dict, comps_of: dict) -> list[str]:
     """Return case lines made from the reference files of tests/data (read in place)."""
     names = {}
@@ -190,40 +228,13 @@ def data_cases(structs: dict, funcs: dict, comps_of: dict) -> list[str]:
         ]
     lines = []
     for stem in DATA_FILES:
-        rows = [r.split("\t") for r in (DATA / f"{stem}.tsv").read_text().splitlines()
-                if r and not r.startswith("#")]
-        head = rows[0] if rows[0][0] == "function" else None
-        for col in rows[1:] if head else rows:
+        head, body = read_rows(stem)
+        for col in body:
             fn = col[0]
             if fn not in comps_of:
                 continue
-            if head:
-                named = dict(zip(head, col))
-                ei = head.index("error")
-                variant = col[1]
-                err, o, scale, k = col[ei], col[ei + 1], col[ei + 2], col[ei + 3]
-                if head[2] == "a1":
-                    given = {"*": col[2:ei]}
-                else:
-                    given = {c: named[c] for c in head[2:ei]}
-            else:
-                variant = "-" if is_number(col[1]) else col[1]
-                start = 1 if variant == "-" and is_number(col[1]) else 2
-                ei = next(i for i in range(start, len(col)) if not is_number(col[i]))
-                err, o, scale, k = col[ei], col[ei + 1], col[ei + 2], col[ei + 3]
-                given = {"*": col[start:ei]}
-            values, direction = [], 0
-            if "*" in given:
-                values = list(given["*"])
-            for arg in [] if "*" in given else names[fn]:
-                cell = given.get(COLUMN.get(arg, arg), given.get(arg))
-                if arg == "right_branch" and stem == "lambert_izzo":
-                    # In this file branch 0 is the side that the C call names right_branch = 1.
-                    values.append("1" if cell == "0" else "0")
-                elif arg == "direction":
-                    direction = {"prograde": 0, "retrograde": 1}[cell]
-                else:
-                    values += cell.split(",")
+            variant, given, (err, o, scale, k) = split_row(head, col)
+            values, direction = arg_values(stem, names[fn], given)
             if "/" in variant:
                 variant = variant.split("/")[1]
             variant = ALIAS.get(variant, variant)

@@ -12,7 +12,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages
+import check_pages  # type: ignore[import-not-found]  # noqa: E402
 
 FIELDS = ("Inputs", "Result", "It fails when")
 EXAMPLE_OUTPUT = """first burn (km/s):        2.336795
@@ -136,8 +136,7 @@ def functions(text: str, header: str) -> tuple[str, list[str]]:
             omitted.append(token)
             continue
         part = [f"### {token}", "", f"**In plain words:** {check_pages.words(body)}", ""]
-        part.append(f'**Call:** `CALL STATIC "rm_orbit_{token}"`')
-        part.append("")
+        part.extend((f'**Call:** `CALL STATIC "rm_orbit_{token}"`', ""))
         for name in FIELDS:
             value = field(body, name)
             part.extend([f"**{name}:** {value}" if "\n" not in value else f"**{name}:**\n\n{value}", ""])
