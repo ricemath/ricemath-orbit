@@ -3,8 +3,13 @@
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+
 #[test]
 fn given_drawings_when_parsed_then_safe_accessible_and_connected() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     // The standard-library XML parser checks actual attributes, including namespaces.
     let output = Command::new("python3")

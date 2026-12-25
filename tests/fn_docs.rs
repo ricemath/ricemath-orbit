@@ -1,7 +1,11 @@
 //! Given Rust source, when the documentation lint runs, then missing sections fail.
 
+#![cfg(unix)]
+
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
+
+mod tool_present;
 
 fn check(source: &str) -> Output {
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py");
@@ -30,6 +34,9 @@ const DOCS: &str = "/// # Usage\n/// Use this function.\n/// # Examples\n/// Exa
 
 #[test]
 fn given_missing_sections_when_checked_then_each_is_reported() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     for section in ["Usage", "Examples", "See also", "Errors"] {
         let docs = format!("{DOCS}/// # Errors\n/// Invalid input.\n");
         let source = format!(
@@ -46,6 +53,9 @@ fn given_missing_sections_when_checked_then_each_is_reported() {
 
 #[test]
 fn given_documented_functions_when_checked_then_attributes_and_multiline_results_work() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let valid = check(&format!("{DOCS}#[must_use]\npub fn plain() -> u32 {{ 1 }}"));
     assert!(valid.status.success(), "{valid:?}");
     let callback = check(&format!(
@@ -65,6 +75,9 @@ fn given_documented_functions_when_checked_then_attributes_and_multiline_results
 
 #[test]
 fn given_non_items_and_fenced_headings_when_checked_then_they_do_not_satisfy_docs() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let ignored = check(
         "pub(crate) fn internal() {}\nfn private() {}\n// pub fn comment() {}\n/* pub fn block() {} */\nconst TEXT: &str = r###\"pub fn raw() {}\"###;\n",
     );
@@ -83,6 +96,9 @@ fn given_non_items_and_fenced_headings_when_checked_then_they_do_not_satisfy_doc
 
 #[test]
 fn given_the_crate_when_linted_from_another_directory_then_it_passes() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let output = Command::new("python3")
         .args([
             "-I",

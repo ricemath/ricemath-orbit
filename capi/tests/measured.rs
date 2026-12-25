@@ -1,8 +1,11 @@
 //! Given the measured `_u` and `_f32_u` exports of the C library, when a C99 program calls them,
 //! then values equal the plain calls, deviations equal the propagation calls, notes and errors
 //! follow the contract and four threads agree. Feature: `tests/features/orbit_uncertain_calls.feature`.
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
 /// Build the static library once for every test in this file (tests run in parallel threads).
-#[cfg(test)]
+#[cfg(all(test, unix, not(target_env = "musl")))]
 fn build_lib() {
     static BUILD: std::sync::Once = std::sync::Once::new();
     BUILD.call_once(|| {
@@ -52,8 +55,12 @@ mod tests {
     }
 
     /// Scenario: Replay both C uncertainty forms, preserve notes and errors, use four threads.
+    #[cfg(all(unix, not(target_env = "musl")))]
     #[test]
     fn c99_program_uses_measured_calls() {
+        if !crate::tool_present::tool_present("gcc", "--version") {
+            return;
+        }
         let root = root();
         super::build_lib();
         let out = root.join("target/debug/measured_probe");
@@ -94,27 +101,33 @@ mod doc {
         let measured = page.find("## Numbers with an uncertainty").unwrap();
         assert!(plain < measured);
         assert!(page.rfind("### Lower-level form").unwrap() > measured);
-        crate::build_lib();
-        let out = root.join("target/debug/measured_example");
-        let ok = std::process::Command::new("gcc")
-            .args([
-                "-std=c99",
-                "-Wall",
-                "-Wextra",
-                "-Wpedantic",
-                "-Werror",
-                "-I",
-            ])
-            .arg(root.join("capi/include"))
-            .arg(root.join("capi/examples/measured.c"))
-            .arg(root.join("target/debug/libricemath_orbit_capi.a"))
-            .args(["-ldl", "-lpthread", "-lm", "-o"])
-            .arg(&out)
-            .status()
-            .unwrap();
-        assert!(ok.success());
-        let run = std::process::Command::new(&out).output().unwrap();
-        let text = String::from_utf8(run.stdout).unwrap();
-        assert!(page.contains(text.trim_end()));
+        #[cfg(all(unix, not(target_env = "musl")))]
+        {
+            if !crate::tool_present::tool_present("gcc", "--version") {
+                return;
+            }
+            crate::build_lib();
+            let out = root.join("target/debug/measured_example");
+            let ok = std::process::Command::new("gcc")
+                .args([
+                    "-std=c99",
+                    "-Wall",
+                    "-Wextra",
+                    "-Wpedantic",
+                    "-Werror",
+                    "-I",
+                ])
+                .arg(root.join("capi/include"))
+                .arg(root.join("capi/examples/measured.c"))
+                .arg(root.join("target/debug/libricemath_orbit_capi.a"))
+                .args(["-ldl", "-lpthread", "-lm", "-o"])
+                .arg(&out)
+                .status()
+                .unwrap();
+            assert!(ok.success());
+            let run = std::process::Command::new(&out).output().unwrap();
+            let text = String::from_utf8(run.stdout).unwrap();
+            assert!(page.contains(text.trim_end()));
+        }
     }
 }

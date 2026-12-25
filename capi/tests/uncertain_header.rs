@@ -2,14 +2,22 @@
 
 use std::fs;
 use std::path::PathBuf;
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_probe_compiles_links_and_runs() {
+    if !tool_present::tool_present("gcc", "--version") {
+        return;
+    }
     let dir = root().join("target/debug");
     let st = dir.join("libricemath_orbit_capi.a");
     // The static library is not a test dependency: build it here so the test stands alone.
@@ -42,8 +50,12 @@ fn c99_probe_compiles_links_and_runs() {
     assert!(Command::new(&out).status().unwrap().success());
 }
 
+#[cfg(unix)]
 #[test]
 fn cpp_includes_in_both_orders() {
+    if !tool_present::tool_present("g++", "--version") {
+        return;
+    }
     let dir = root().join("target");
     for (n, order) in [
         "#include \"ricemath_orbit.h\"\n#include \"ricemath_orbit_uncertain.h\"\n",
