@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-# The 55-function boundary is the public header at b32964dacb69.
+# The first 55 names are the public header at b32964dacb69; the last 11 are relative motion and low thrust.
 NAMES = [
     "true_from_eccentric", "eccentric_from_true", "mean_from_eccentric", "true_from_hyperbolic",
     "hyperbolic_from_true", "mean_from_hyperbolic", "eccentric_from_mean",
@@ -24,7 +24,13 @@ NAMES = [
     "propagate_j2_secular", "add", "sub", "scale", "dot", "cross", "norm",
     "classical_to_delaunay", "delaunay_to_classical", "lambert_multi", "lambert_min_energy",
     "lambert_parabolic_time", "lambert", "lambert_izzo", "lambert_izzo_multi",
+    "hill_drift_per_orbit", "hill_drift_rate", "edelbaum_delta_v", "edelbaum_start_yaw",
+    "constant_acceleration_time", "oberth_excess_speed", "ground_track_shift",
+    "cw_state_transition", "cw_propagate", "cw_two_impulse",
+    "repeat_ground_track_semi_major_axis",
 ]
+# Functions whose result is a plain array of more than one number (row by row in C).
+WIDE_RESULT = {"cw_state_transition": 36}
 HAND_WRITTEN = [
     ("tle_checksum", "line",
      ("Input: one TLE line, a char row. "
@@ -75,16 +81,18 @@ def binding(name: str, declarations: list, structs: dict) -> str:
         suffix = "_f32" if single else ""
         code, actual = invocation(inputs, structs, single=single)
         ctype = output + suffix if output in structs else "float" if single else "double"
+        wide = WIDE_RESULT.get(name, 0)
         chunks.append(f"static int32_t call_{name}{suffix}(const double *in, double *out, "
-                      f"rm_orbit_error_detail *detail) {{\n{code}\n{ctype} result;\n"
+                      f"rm_orbit_error_detail *detail) {{\n{code}\n{ctype} result"
+                      f"{f'[{wide}]' if wide else ''};\n"
                       f"int32_t status = rm_orbit_{name}{suffix}"
-                      f"({', '.join([*actual, '&result', 'detail'])});")
+                      f"({', '.join([*actual, 'result' if wide else '&result', 'detail'])});")
         chunks.append("if (status == 0) {")
         offset = 0
-        for field, width in fields(output, structs):
+        for field, width in ([("", wide)] if wide else fields(output, structs)):
             for component in range(width):
                 value = "result" + (f".{field}" if field else "")
-                value += f"[{component}]" if width == 3 else ""
+                value += f"[{component}]" if width > 1 else ""
                 cast = "(double)" if single else ""
                 chunks.append(f"out[{offset}] = {cast}{value};")
                 offset += 1
@@ -94,7 +102,8 @@ def binding(name: str, declarations: list, structs: dict) -> str:
         for field, width in fields(kind.replace("const ", "").replace("*", "").strip()
                                    if "rm_orbit_" in kind else kind, structs):
             channels.append(f'{{{index}, "{field}", {width}}}')
-    outs = [f'{{0, "{field}", {width}}}' for field, width in fields(output, structs)]
+    outs = [f'{{0, "{field}", {width}}}'
+            for field, width in ([("", wide)] if wide else fields(output, structs))]
     chunks.append(f'static const ChannelSpec in_{name}[] = {{{", ".join(channels)}}};\n'
                   f'static const ChannelSpec out_{name}[] = {{{", ".join(outs)}}};')
     return "\n".join(chunks)
