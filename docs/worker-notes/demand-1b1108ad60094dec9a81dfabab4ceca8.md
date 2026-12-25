@@ -2,3 +2,4 @@
 - Limits: 40 min, 25 turns. Gate not run in full.
 - Excel side: eslint, prettier, coverage tests pass at head. XLL: udf_u_check fix already in head (as_array path). Next: XLL cross build + wine harness.
 - 2026-12-25T22:00:38Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-1b1108ad60094dec9a81dfabab4ceca8.md.
+- XLL: clang-tidy/cppcheck fixed in udf_u_check.h; wine harness 0 failures, no U reference differs. Committing.
