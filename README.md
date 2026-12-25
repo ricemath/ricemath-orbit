@@ -2058,6 +2058,444 @@ Printed result:
 
 - **Method:** Compares the target's circular motion during a Hohmann transfer with half a turn.
 
+### `cw_state_transition`
+
+- **In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+- **Call:**
+
+```rust
+pub fn cw_state_transition<T: Float>(
+    n: T,
+    t: T,
+) -> Result<Matrix6<T>, Error>
+```
+
+- **Inputs:**
+
+- `n` (type `T`, unit rad/s): Mean motion of the target in rad/s. Limits: finite and greater than zero.
+- `t` (type `T`, unit t): Elapsed time in s. Limits: finite, may be negative.
+
+- **Result:** A 6 by 6 matrix of numbers, row by row. The Rust type is `Result<Matrix6<T>, Error>`.
+
+- **Errors:** `n` or `t` breaks the limits above, or an entry is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::relative::cw_state_transition;
+let m = cw_state_transition(0.00113_f64, 1700.0)?;
+println!("{:?}", m[0]);
+```
+
+Printed result:
+
+```text
+[5.029267376179494, 0.0, 0.0, 831.2414639544261, 2377.148894501176, 0.0]
+```
+
+- **Method:** Writes the closed-form Clohessy-Wiltshire solution as matrix rows.
+
+### `cw_propagate`
+
+- **In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+- **Call:**
+
+```rust
+pub fn cw_propagate<T: Float>(
+    r0: [T; 3],
+    v0: [T; 3],
+    n: T,
+    t: T,
+) -> Result<RelativeState<T>, Error>
+```
+
+- **Inputs:**
+
+- `r0` (type `[T; 3]`, unit L): Start position in `L`. Limits: three finite numbers.
+- `v0` (type `[T; 3]`, unit L/t): Start velocity in `L/t`. Limits: three finite numbers.
+- `n` (type `T`, unit rad/s): Mean motion of the target in rad/s. Limits: finite and greater than zero.
+- `t` (type `T`, unit t): Elapsed time in s. Limits: finite, may be negative.
+
+- **Result:** The position in `L` and the velocity in `L/t` at time `t`. The Rust type is `Result<RelativeState<T>, Error>`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::relative::cw_propagate;
+let (r, v) = cw_propagate([100.0_f64, -250.0, 40.0], [0.2, -0.1, 0.05], 0.00113, 1700.0)?;
+println!("{r:?} {v:?}");
+```
+
+Printed result:
+
+```text
+[431.4601409587169, -1136.9446519209048, 27.838508181994726] [0.06194527166468877, -0.8490999185667003, -0.05961094528259449]
+```
+
+- **Method:** Multiplies the transition matrix with the start state.
+
+### `cw_two_impulse`
+
+- **In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+- **Call:**
+
+```rust
+pub fn cw_two_impulse<T: Float>(
+    r0: [T; 3],
+    v0: [T; 3],
+    n: T,
+    tof: T,
+) -> Result<([T; 3], [T; 3]), Error>
+```
+
+- **Inputs:**
+
+- `r0` (type `[T; 3]`, unit L): Start position in `L`. Limits: three finite numbers.
+- `v0` (type `[T; 3]`, unit L/t): Start velocity in `L/t`. Limits: three finite numbers.
+- `n` (type `T`, unit rad/s): Mean motion of the target in rad/s. Limits: finite and greater than zero.
+- `tof` (type `T`, unit t): Flight time in s. Limits: finite and greater than zero.
+
+- **Result:** Two burns, each three numbers in `L/t`: the first at the start and the second at arrival. The Rust type is `Result<([T; 3], [T; 3]), Error>`.
+
+- **Errors:** An input breaks the limits above, the flight time is at a singular time (the function returns an error, not a very large number), or a calculated value is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::relative::cw_two_impulse;
+let (dv1, dv2) = cw_two_impulse([100.0_f64, -250.0, 40.0], [0.2, -0.1, 0.05], 0.00113, 1700.0)?;
+println!("{dv1:?} {dv2:?}");
+```
+
+Printed result:
+
+```text
+[-0.4638720044705329, -0.019296434052265193, -0.03349027856425724] [-0.18484432080786475, -0.10670356594773456, 0.048120794900810025]
+```
+
+- **Method:** Solves the position block of the transition matrix for the start velocity.
+
+### `hill_drift_per_orbit`
+
+- **In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+- **Call:**
+
+```rust
+pub fn hill_drift_per_orbit<T: Float>(
+    da: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `da` (type `T`, unit L): Difference in semi-major axis in `L`. Limits: finite.
+
+- **Result:** The along-track drift per orbit in `L`; negative means the chaser falls behind. The Rust type is `Result<T, Error>`.
+
+- **Errors:** `da` is not finite, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::relative::hill_drift_per_orbit;
+let drift = hill_drift_per_orbit(10.0_f64)?;
+println!("{drift:?}");
+```
+
+Printed result:
+
+```text
+-94.24777960769379
+```
+
+- **Method:** Multiplies the difference by `-3 pi`.
+
+### `hill_drift_rate`
+
+- **In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+- **Call:**
+
+```rust
+pub fn hill_drift_rate<T: Float>(
+    n: T,
+    da: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `n` (type `T`, unit rad/s): Mean motion of the target in rad/s. Limits: finite and greater than zero.
+- `da` (type `T`, unit L): Difference in semi-major axis in `L`. Limits: finite.
+
+- **Result:** The along-track speed in `L/t`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::relative::hill_drift_rate;
+let rate = hill_drift_rate(0.00113_f64, 10.0)?;
+println!("{rate:?}");
+```
+
+Printed result:
+
+```text
+-0.01695
+```
+
+- **Method:** Multiplies the difference by `-(3/2) n`.
+
+### `edelbaum_delta_v`
+
+- **In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+- **Call:**
+
+```rust
+pub fn edelbaum_delta_v<T: Float>(
+    v0: T,
+    vf: T,
+    di: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `v0` (type `T`, unit L/t): Speed on the start circular orbit in `L/t`. Limits: finite and greater than zero.
+- `vf` (type `T`, unit L/t): Speed on the final circular orbit in `L/t`. Limits: finite and greater than zero.
+- `di` (type `T`, unit rad): Inclination change in rad. Limits: finite, from 0 to 2.
+
+- **Result:** The total speed change in `L/t`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::low_thrust::edelbaum_delta_v;
+let dv = edelbaum_delta_v(7.726_f64, 3.0747, 0.497_418_836_818_383_9)?;
+println!("{dv:?}");
+```
+
+Printed result:
+
+```text
+5.950974108260178
+```
+
+- **Method:** Writes the law of cosines as the length of a hypotenuse.
+
+### `edelbaum_start_yaw`
+
+- **In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+- **Call:**
+
+```rust
+pub fn edelbaum_start_yaw<T: Float>(
+    v0: T,
+    vf: T,
+    di: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `v0` (type `T`, unit L/t): Speed on the start circular orbit in `L/t`. Limits: finite and greater than zero.
+- `vf` (type `T`, unit L/t): Speed on the final circular orbit in `L/t`. Limits: finite and greater than zero.
+- `di` (type `T`, unit rad): Inclination change in rad. Limits: finite, from 0 to 2.
+
+- **Result:** The yaw angle in rad. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::low_thrust::edelbaum_start_yaw;
+let yaw = edelbaum_start_yaw(7.726_f64, 3.0747, 0.497_418_836_818_383_9)?;
+println!("{yaw:?}");
+```
+
+Printed result:
+
+```text
+0.3724062568199166
+```
+
+- **Method:** Evaluates the tangent formula with `atan2`.
+
+### `constant_acceleration_time`
+
+- **In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+- **Call:**
+
+```rust
+pub fn constant_acceleration_time<T: Float>(
+    dv: T,
+    a: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `dv` (type `T`, unit L/t): Speed change in `L/t`. Limits: finite and at least zero.
+- `a` (type `T`, unit L/t^2): Acceleration in `L/t^2`. Limits: finite and greater than zero.
+
+- **Result:** The time in s when `dv` is in `L/s`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::low_thrust::constant_acceleration_time;
+let t = constant_acceleration_time(5.95_f64, 0.000_1)?;
+println!("{t:?}");
+```
+
+Printed result:
+
+```text
+59500.0
+```
+
+- **Method:** Divides the speed change by the acceleration.
+
+### `oberth_excess_speed`
+
+- **In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+- **Call:**
+
+```rust
+pub fn oberth_excess_speed<T: Float>(
+    v_inf: T,
+    dv: T,
+    rp: T,
+    mu: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `v_inf` (type `T`, unit L/t): Speed far away before the burn in `L/t`. Limits: finite and at least zero.
+- `dv` (type `T`, unit L/t): Burn along the velocity in `L/t`. Limits: finite, negative for a braking burn.
+- `rp` (type `T`, unit L): Radius of the lowest point in `L`. Limits: finite and greater than zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: finite and greater than zero.
+
+- **Result:** The speed far away after the burn in `L/t`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, the path stays closed after the burn, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::low_thrust::oberth_excess_speed;
+let mu = 398_600.441_8_f64;
+let v = oberth_excess_speed(0.0_f64, 1.0, 7000.0, mu)?;
+println!("{v:?}");
+```
+
+Printed result:
+
+```text
+4.72688711632935
+```
+
+- **Method:** Uses the energy at the lowest point, written without cancellation.
+
+### `ground_track_shift`
+
+- **In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+- **Call:**
+
+```rust
+pub fn ground_track_shift<T: Float>(
+    period: T,
+    omega: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `period` (type `T`, unit t): Orbit period in s. Limits: finite and greater than zero.
+- `omega` (type `T`, unit rad/s): Rotation rate of the planet in rad/s. Limits: finite.
+
+- **Result:** The shift in rad; west is negative. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::low_thrust::ground_track_shift;
+let shift = ground_track_shift(5400.0_f64, 7.292_115_9e-5)?;
+println!("{shift:?}");
+```
+
+Printed result:
+
+```text
+-0.39377425860000004
+```
+
+- **Method:** Multiplies the rotation rate by the period and changes the sign.
+
+### `repeat_ground_track_semi_major_axis`
+
+- **In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+- **Call:**
+
+```rust
+pub fn repeat_ground_track_semi_major_axis<T: Float>(
+    revs: u32,
+    days: u32,
+    omega: T,
+    mu: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `revs` (type `u32`, unit [1, 4294967295]): Orbits in one repeat cycle. Limits: integer in `[1, 4294967295]`.
+- `days` (type `u32`, unit [1, 4294967295]): Planet turns in one repeat cycle. Limits: integer in `[1, 4294967295]`.
+- `omega` (type `T`, unit rad/s): Rotation rate of the planet in rad/s. Limits: finite and greater than zero.
+- `mu` (type `T`, unit L^3/t^2): Gravity strength in `L^3/t^2`. Limits: finite and greater than zero.
+
+- **Result:** The semi-major axis in `L`. The Rust type is `Result<T, Error>`.
+
+- **Errors:** An input breaks the limits above, or the result is not finite. To correct it, change the input that the error names (`InvalidInput { name, reason }` gives the input name), or use values inside the limits above.
+
+- **Example:**
+
+```rust
+use ricemath_orbit::low_thrust::repeat_ground_track_semi_major_axis;
+let mu = 398_600.441_8_f64;
+let a = repeat_ground_track_semi_major_axis(15, 1, 7.292_115_9e-5_f64, mu)?;
+println!("{a:?}");
+```
+
+Printed result:
+
+```text
+6932.385588730652
+```
+
+- **Method:** Finds the period from `days` and `revs`, then uses the third law of Kepler.
+
 ### `j2_rates`
 
 - **In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.

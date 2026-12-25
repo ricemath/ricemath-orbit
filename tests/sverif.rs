@@ -353,15 +353,23 @@ fn anomaly_round_trip_elliptic() {
     }
 }
 
-/// Izzo and the TLE parser are Rust-only until a later language row. The binding audit stays 55
-/// functions.
+/// Izzo, the TLE parser, the relative-motion module and the low-thrust module are Rust-only
+/// until a later language row (their reference rows are in `tests/data/relative.tsv`). The
+/// binding audit stays 55 functions.
 fn audited_rust_source(path: &std::path::Path) -> bool {
     path.extension().is_some_and(|ext| ext == "rs")
         && path.file_name().is_some_and(|name| {
             // The uncertain forms have their own tests (tests/uncertain_*.rs).
-            !["lambert_izzo.rs", "tle.rs", "sgp4.rs", "uncertain.rs"]
-                .iter()
-                .any(|n| name == *n)
+            ![
+                "lambert_izzo.rs",
+                "tle.rs",
+                "sgp4.rs",
+                "uncertain.rs",
+                "relative.rs",
+                "low_thrust.rs",
+            ]
+            .iter()
+            .any(|n| name == *n)
                 && !name.to_string_lossy().ends_with("_u.rs")
         })
 }
@@ -540,7 +548,11 @@ fn recheck_f1_all_spec_functions_have_fresh_points() {
         let path = entry.unwrap().path();
         // Izzo's reference is tests/data/lambert_izzo.tsv, not the fresh-point file.
         if path.file_name().is_some_and(|name| {
-            name == "lambert_izzo.yaml" || name == "tle.yaml" || name == "sgp4.yaml"
+            name == "lambert_izzo.yaml"
+                || name == "tle.yaml"
+                || name == "sgp4.yaml"
+                || name == "relative.yaml"
+                || name == "low_thrust.yaml"
         }) {
             continue;
         }

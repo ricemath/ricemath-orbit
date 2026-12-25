@@ -98,6 +98,17 @@ phasing revolutions stay exact even when the real arguments are in scope.
 | `Float::atanh` | out: floating-point helper; uncertainty plumbing is separate | floating-point helper; uncertainty plumbing is separate | not applicable | [src/float.rs:255](../src/float.rs#L255) |
 | `Float::is_nan` | out: floating-point helper; uncertainty plumbing is separate | floating-point helper; uncertainty plumbing is separate | not applicable | [src/float.rs:262](../src/float.rs#L262) |
 | `Float::is_finite` | out: floating-point helper; uncertainty plumbing is separate | floating-point helper; uncertainty plumbing is separate | not applicable | [src/float.rs:269](../src/float.rs#L269) |
+| `relative::cw_state_transition` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/relative.rs:84](../src/relative.rs#L84) |
+| `relative::cw_propagate` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/relative.rs:147](../src/relative.rs#L147) |
+| `relative::cw_two_impulse` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/relative.rs:211](../src/relative.rs#L211) |
+| `relative::hill_drift_per_orbit` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/relative.rs:294](../src/relative.rs#L294) |
+| `relative::hill_drift_rate` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/relative.rs:329](../src/relative.rs#L329) |
+| `low_thrust::edelbaum_delta_v` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/low_thrust.rs:62](../src/low_thrust.rs#L62) |
+| `low_thrust::edelbaum_start_yaw` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/low_thrust.rs:106](../src/low_thrust.rs#L106) |
+| `low_thrust::constant_acceleration_time` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/low_thrust.rs:140](../src/low_thrust.rs#L140) |
+| `low_thrust::oberth_excess_speed` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/low_thrust.rs:181](../src/low_thrust.rs#L181) |
+| `low_thrust::ground_track_shift` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/low_thrust.rs:228](../src/low_thrust.rs#L228) |
+| `low_thrust::repeat_ground_track_semi_major_axis` | out: uncertainty form not written yet | uncertainty form not written yet; the first-order rule is left for a later task | not applicable | [src/low_thrust.rs:268](../src/low_thrust.rs#L268) |
 
 ## How to read a seam
 

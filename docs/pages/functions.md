@@ -1248,6 +1248,254 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `rendezvous_phase_angle_u` and `rendezvous_phase_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite output. Corners and jumps: No internal branch; zero at r1=r2 is smooth. At a jump, the affected output is unavailable and the reason is given.
 
+## Plan a close approach and a slow transfer
+
+These functions describe a chaser that flies near a target on a circular orbit, a slow transfer with a small engine, and a ground track that repeats. Mission planners use them for the last part of a rendezvous, for electric-propulsion orbit raising and for survey orbits.
+
+The units are a length `L`, a time `t` and rad. The functions give the same numbers for `f32` and `f64` inputs within the accuracy of the type.
+
+### cw_state_transition
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+**More detail:** The 6 by 6 matrix acts on the state `x, y, z, vx, vy, vz` (radial, along the track, normal). Its determinant is 1, and two steps in a row equal one step of the summed time.
+
+**How it fits:** Use [`cw_propagate`](#cw_propagate) to apply it to one state.
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `t`: elapsed time in s; finite, may be negative.
+
+**Result:** A 6 by 6 matrix of numbers, row by row.
+
+**It fails when:** `n` or `t` breaks the limits above, or an entry is not finite.
+
+**Method:** Writes the closed-form Clohessy-Wiltshire solution as matrix rows.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### cw_propagate
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+**More detail:** The target is on a circle; the frame has `x` pointing away from the planet, `y` along the track and `z` normal to the orbit. The solution is exact for the linear equations of motion and holds for small distances.
+
+**How it fits:** Use [`cw_two_impulse`](#cw_two_impulse) to find the burns that end at the target.
+
+**Inputs:**
+
+- `r0`: start position in `L`; three finite numbers.
+- `v0`: start velocity in `L/t`; three finite numbers.
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `t`: elapsed time in s; finite, may be negative.
+
+**Result:** The position in `L` and the velocity in `L/t` at time `t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Multiplies the transition matrix with the start state.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### cw_two_impulse
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+**More detail:** The first burn sets the start velocity so that the position reaches the target at the flight time. The second burn cancels the arrival velocity. At some flight times no start velocity exists: a multiple of half an orbit for the normal direction, and the roots of the in-plane determinant, which include a whole orbit.
+
+**How it fits:** Use [`cw_propagate`](#cw_propagate) to check the path, and [`hill_drift_per_orbit`](#hill_drift_per_orbit) for the drift of a coasting chaser.
+
+**Inputs:**
+
+- `r0`: start position in `L`; three finite numbers.
+- `v0`: start velocity in `L/t`; three finite numbers.
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `tof`: flight time in s; finite and greater than zero.
+
+**Result:** Two burns, each three numbers in `L/t`: the first at the start and the second at arrival.
+
+**It fails when:** An input breaks the limits above, the flight time is at a singular time (the function returns an error, not a very large number), or a calculated value is not finite.
+
+**Method:** Solves the position block of the transition matrix for the start velocity.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### hill_drift_per_orbit
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+**More detail:** A chaser on a higher orbit moves slower and falls behind. The drift per orbit is `-3 pi da` for a difference `da` in semi-major axis.
+
+**How it fits:** Use [`hill_drift_rate`](#hill_drift_rate) for the drift in each second.
+
+**Inputs:**
+
+- `da`: difference in semi-major axis in `L`; finite.
+
+**Result:** The along-track drift per orbit in `L`; negative means the chaser falls behind.
+
+**It fails when:** `da` is not finite, or the result is not finite.
+
+**Method:** Multiplies the difference by `-3 pi`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### hill_drift_rate
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+**More detail:** The rate is `-(3/2) n da`; one orbit takes `2 pi / n`, which gives [`hill_drift_per_orbit`](#hill_drift_per_orbit). A chaser on a higher orbit falls behind, so the rate is negative.
+
+**How it fits:** Use [`hill_drift_per_orbit`](#hill_drift_per_orbit) for one whole orbit.
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `da`: difference in semi-major axis in `L`; finite.
+
+**Result:** The along-track speed in `L/t`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Multiplies the difference by `-(3/2) n`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### edelbaum_delta_v
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+**More detail:** The formula is `sqrt(v0^2 - 2 v0 vf cos(pi di / 2) + vf^2)`. The code uses an equal form without cancellation.
+
+**How it fits:** Use [`constant_acceleration_time`](#constant_acceleration_time) for the duration and [`edelbaum_start_yaw`](#edelbaum_start_yaw) for the first steering angle.
+
+**Inputs:**
+
+- `v0`: speed on the start circular orbit in `L/t`; finite and greater than zero.
+- `vf`: speed on the final circular orbit in `L/t`; finite and greater than zero.
+- `di`: inclination change in rad; finite, from 0 to 2.
+
+**Result:** The total speed change in `L/t`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Writes the law of cosines as the length of a hypotenuse.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### edelbaum_start_yaw
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+**More detail:** The angle `b0` has `tan b0 = sin(pi di / 2) / (v0/vf - cos(pi di / 2))` and is found with a two-argument arctangent. The angle is the direction of the first push relative to the track.
+
+**How it fits:** Use [`edelbaum_delta_v`](#edelbaum_delta_v) for the total speed change.
+
+**Inputs:**
+
+- `v0`: speed on the start circular orbit in `L/t`; finite and greater than zero.
+- `vf`: speed on the final circular orbit in `L/t`; finite and greater than zero.
+- `di`: inclination change in rad; finite, from 0 to 2.
+
+**Result:** The yaw angle in rad.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Evaluates the tangent formula with `atan2`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### constant_acceleration_time
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+**More detail:** The time is the speed change divided by the acceleration. Use it only when the push is steady during the whole transfer.
+
+**How it fits:** Use [`edelbaum_delta_v`](#edelbaum_delta_v) to get the speed change of a slow transfer.
+
+**Inputs:**
+
+- `dv`: speed change in `L/t`; finite and at least zero.
+- `a`: acceleration in `L/t^2`; finite and greater than zero.
+
+**Result:** The time in s when `dv` is in `L/s`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Divides the speed change by the acceleration.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### oberth_excess_speed
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+**More detail:** With `q = 2 mu / rp`, the result is `sqrt((sqrt(v_inf^2 + q) + dv)^2 - q)`. A braking burn that leaves the path closed has no such speed. To find the burn that starts from a circular orbit, use [`departure_delta_v`](#departure_delta_v).
+
+**How it fits:** Use [`departure_delta_v`](#departure_delta_v) for the burn from a circular orbit.
+
+**Inputs:**
+
+- `v_inf`: speed far away before the burn in `L/t`; finite and at least zero.
+- `dv`: burn along the velocity in `L/t`; finite, negative for a braking burn.
+- `rp`: radius of the lowest point in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The speed far away after the burn in `L/t`.
+
+**It fails when:** An input breaks the limits above, the path stays closed after the burn, or the result is not finite.
+
+**Method:** Uses the energy at the lowest point, written without cancellation.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### ground_track_shift
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+**More detail:** The planet turns by `omega` times the orbit period while the satellite goes round. West is negative.
+
+**How it fits:** Use [`repeat_ground_track_semi_major_axis`](#repeat_ground_track_semi_major_axis) to choose an orbit that repeats its track.
+
+**Inputs:**
+
+- `period`: orbit period in s; finite and greater than zero.
+- `omega`: rotation rate of the planet in rad/s; finite.
+
+**Result:** The shift in rad; west is negative.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Multiplies the rotation rate by the period and changes the sign.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+### repeat_ground_track_semi_major_axis
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+**More detail:** The satellite makes `revs` orbits while the planet makes `days` turns. The result does not include the bulge of the planet (J2). The bulge changes the period of the node, so the true orbit has another size; use [`nodal_period`](#nodal_period) to find the period of a trial orbit and correct the result.
+
+**How it fits:** Use [`ground_track_shift`](#ground_track_shift) for the shift in each orbit, and [`nodal_period`](#nodal_period) for the bulge.
+
+**Inputs:**
+
+- `revs`: orbits in one repeat cycle; integer in `[1, 4294967295]`.
+- `days`: planet turns in one repeat cycle; integer in `[1, 4294967295]`.
+- `omega`: rotation rate of the planet in rad/s; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The semi-major axis in `L`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Finds the period from `days` and `revs`, then uses the third law of Kepler.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**When not to use this:** The close-approach functions assume a circular target, small distances from it and no drag. For an elliptic target, a large distance from the target, drag or precise ephemerides, use a numerical propagator such as [Orekit](https://www.orekit.org/).
+
 ## Read two-line element sets
 
 These functions exist in Rust only for now. Language pages do not list them.

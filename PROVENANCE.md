@@ -55,6 +55,9 @@ means that no locator was read.
 A citation in this table does not claim that its text was read.
 | https://celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf | 2026-12-22 | 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d | docs/sources/aiaa-2006-6753-rev3.pdf |
 | https://celestrak.org/NORAD/documentation/spacetrk.pdf | 2026-12-22 | 0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd | docs/sources/spacetrack-report-3.pdf |
+| Clohessy and Wiltshire, J. Aerospace Sci. 27 (1960) | as published | paper (cite, no text copied) | text | named by the task ORBIT-RELATIVE-MOTION-AND-LOW-THRUST-RS; not opened; equations taken from the task text (`read: via`) |
+| Edelbaum, ARS Journal 31(8) (1961) | as published | paper (cite, no text copied) | text | named by the same task; not opened; formula taken from the task text (`read: via`) |
+| Curtis, Orbital Mechanics for Engineering Students, 4th ed. 2020 | as published | book (cite, no text copied) | text | named by the same task; not opened (`read: none`) |
 
 ## SGP4 propagator source review
 
