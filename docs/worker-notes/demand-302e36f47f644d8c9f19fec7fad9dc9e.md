@@ -1,4 +1,0 @@
-- Plan: fix excel lint (unawaited promises), prettier on uncertain.test.ts, functions.json mismatch for CLASSICAL_TO_EQUINOCTIAL_U; run focused checks only.
-- fixed void->await test in coverage tests, long line in uncertain.test; running node --test
-- coverage tests pass (4/4). Committing. Not run: full gate, prettier/eslint (no node_modules offline).
-- Last line: stopping. Open: gate 'Cargo.toml does not exist' step not investigated; prettier/eslint not runnable offline; uncertain.test.ts needs built wasm.
