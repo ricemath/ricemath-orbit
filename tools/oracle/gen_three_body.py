@@ -8,7 +8,8 @@ universal-variable propagation written here; its error is about 1e-40.
 
 from __future__ import annotations
 
-import argparse
+import math
+import sys
 import pathlib
 import platform
 from typing import Any
@@ -17,7 +18,6 @@ import mpmath as mp
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 Num = Any  # mpmath numbers have no static type
-mp.mp.dps = 60
 M_EARTH_MOON = "0.01215058560962404"
 
 
@@ -133,7 +133,7 @@ def stm(state: list[Num], dt: Num, mu: Num) -> Any:
 # (state, dt, mu): circular, eccentric ellipse, hyperbola, back in time, no time
 STATES = [
     ([1, 0, 0, 0, 1, 0], 1.3, 1.0),
-    ([1, 0, 0, 0, 1, 0], 6.283185307179586, 1.0),
+    ([1, 0, 0, 0, 1, 0], math.tau, 1.0),
     ([1.2, 0.1, -0.3, -0.2, 0.7, 0.3], 4.1, 1.0),
     ([1, 0, 0, 0, 1.5, 0.2], 2.5, 1.0),
     ([1.1, 0.2, 0.1, 0.1, 0.6, -0.1], -3.0, 1.0),
@@ -162,75 +162,82 @@ def pad(a: list) -> list[str]:
     return [num(x) for x in a] + ["-"] * (8 - len(a))
 
 
-def rows() -> list[list[str]]:
-    """All data rows: function, variant, inputs a1..a8, oracle, k."""
+def fmt(x: Num) -> str:
+    """Format an mpmath number with 62 digits."""
+    return str(mp.nstr(x, 62))
+
+
+def row(function: str, variant: str, args: list, value: Num, scale: str = "64") -> list[str]:
+    """One data row."""
+    return [function, variant, *pad(args), fmt(value), scale]
+
+
+def matrix_rows(function: str, mat: Any, args: list) -> list[list[str]]:
+    """The 36 rows of a 6 by 6 matrix, scaled by its largest entry."""
+    scale = str(max(abs(mat[i, j]) for i in range(6) for j in range(6)))
+    return [row(function, f"{i}{j}", args, mat[i, j], scale) for i in range(6) for j in range(6)]
+
+
+def lagrange_rows() -> list[list[str]]:
+    """Lagrange points and their Jacobi constants."""
     out: list[list[str]] = []
     for ms in (M_EARTH_MOON, "3e-6", "0.5", "0.1"):
         m = mp.mpf(ms)
         for index, p in enumerate(lagrange(m)):
-            out.append(["lagrange_points", f"x{index + 1}", *pad([ms]), mp.nstr(p[0], 62), "64"])
-            c = jacobi(p, [0, 0, 0], m)
-            out.append(["jacobi_constant", f"L{index + 1}", *pad([ms]), mp.nstr(c, 62), "64"])
+            out.append(row("lagrange_points", f"x{index + 1}", [ms], p[0]))
+            out.append(row("jacobi_constant", f"L{index + 1}", [ms], jacobi(p, [0, 0, 0], m)))
+    return out
+
+
+def body_rows() -> list[list[str]]:
+    """Jacobi constant and acceleration at general states."""
+    out: list[list[str]] = []
     for r, v, ms in BODY_STATES:
         m = mp.mpf(ms)
         rr, vv = [mp.mpf(x) for x in r], [mp.mpf(x) for x in v]
         args = [*r, *v, ms]
-        out.append(["jacobi_constant", "-", *pad(args), mp.nstr(jacobi(rr, vv, m), 62), "64"])
-        for i, a in enumerate(acceleration(rr, vv, m)):
-            out.append(["cr3bp_acceleration", str(i), *pad(args), mp.nstr(a, 62), "64"])
-    for state, dt, mu in STATES:
-        s = [mp.mpf(x) for x in state]
-        mat = stm(s, mp.mpf(dt), mp.mpf(mu))
-        args = [*state, dt, mu]
-        scale = max(abs(mat[i, j]) for i in range(6) for j in range(6))
-        for i in range(6):
-            for j in range(6):
-                out.append(["state_transition_matrix", f"{i}{j}", *pad(args), mp.nstr(mat[i, j], 62), str(scale)])
-        pm = mp.matrix(COV)
-        cov = mat * pm * mat.T
-        cscale = max(abs(cov[i, j]) for i in range(6) for j in range(6))
-        for i in range(6):
-            for j in range(6):
-                out.append(
-                    ["propagate_covariance", f"{i}{j}", *pad(args), mp.nstr(cov[i, j], 62), str(cscale)]
-                )
-        noisy = cov + pm
-        for i in range(6):
-            for j in range(6):
-                out.append(
-                    [
-                        "propagate_covariance_with_noise",
-                        f"{i}{j}",
-                        *pad(args),
-                        mp.nstr(noisy[i, j], 62),
-                        str(cscale),
-                    ]
-                )
-    out += small_rows()
+        out.append(row("jacobi_constant", "-", args, jacobi(rr, vv, m)))
+        out += [row("cr3bp_acceleration", str(i), args, a) for i, a in enumerate(acceleration(rr, vv, m))]
     return out
+
+
+def covariance_rows() -> list[list[str]]:
+    """State transition matrix and covariance rows."""
+    out: list[list[str]] = []
+    pm = mp.matrix(COV)
+    for state, dt, mu in STATES:
+        mat = stm([mp.mpf(x) for x in state], mp.mpf(dt), mp.mpf(mu))
+        args = [*state, dt, mu]
+        cov = mat * pm * mat.T
+        out += matrix_rows("state_transition_matrix", mat, args)
+        out += matrix_rows("propagate_covariance", cov, args)
+        noisy = matrix_rows("propagate_covariance_with_noise", cov + pm, args)
+        cscale = max(abs(cov[i, j]) for i in range(6) for j in range(6))
+        out += [[*r[:-1], str(cscale)] for r in noisy]
+    return out
+
+
+def rows() -> list[list[str]]:
+    """All data rows: function, variant, inputs a1..a8, oracle, k."""
+    return lagrange_rows() + body_rows() + covariance_rows() + small_rows()
 
 
 def small_rows() -> list[list[str]]:
     """Rows for the mass ratio, the angular rate and the unit changes."""
     out: list[list[str]] = []
     for m1, m2 in ((81.0, 1.0), (1.0, 1.0), (332946.0, 1.0)):
-        ratio = mp.mpf(m2) / (mp.mpf(m1) + mp.mpf(m2))
-        out.append(["cr3bp_mass_ratio", "-", *pad([m1, m2]), mp.nstr(ratio, 62), "64"])
+        out.append(row("cr3bp_mass_ratio", "-", [m1, m2], mp.mpf(m2) / (mp.mpf(m1) + mp.mpf(m2))))
     for mu_total, a in ((4.035e14, 3.844e8), (1.3271244e20, 1.495978707e11)):
-        n = mp.sqrt(mp.mpf(mu_total) / mp.mpf(a) ** 3)
-        out.append(["cr3bp_angular_rate", "-", *pad([mu_total, a]), mp.nstr(n, 62), "64"])
+        out.append(row("cr3bp_angular_rate", "-", [mu_total, a], mp.sqrt(mp.mpf(mu_total) / mp.mpf(a) ** 3)))
     a, n = 3.844e8, 2.6653e-6
     state = [0.2, -0.3, 0.1, 0.4, 0.5, -0.6]
+    args = [*state, a, n]
     for i, x in enumerate(state):
         factor = mp.mpf(a) if i < 3 else mp.mpf(a) * mp.mpf(n)
-        out.append(
-            ["cr3bp_to_si", str(i), *pad([*state, a, n]), mp.nstr(mp.mpf(x) * factor, 62), "64"]
-        )
-        out.append(
-            ["cr3bp_from_si", str(i), *pad([*state, a, n]), mp.nstr(mp.mpf(x) / factor, 62), "64"]
-        )
-    out.append(["cr3bp_time_to_si", "-", *pad([2.0, n]), mp.nstr(2 / mp.mpf(n), 62), "64"])
-    out.append(["cr3bp_time_from_si", "-", *pad([2.0, n]), mp.nstr(2 * mp.mpf(n), 62), "64"])
+        out.append(row("cr3bp_to_si", str(i), args, mp.mpf(x) * factor))
+        out.append(row("cr3bp_from_si", str(i), args, mp.mpf(x) / factor))
+    out.append(row("cr3bp_time_to_si", "-", [2.0, n], 2 / mp.mpf(n)))
+    out.append(row("cr3bp_time_from_si", "-", [2.0, n], 2 * mp.mpf(n)))
     return out
 
 
@@ -242,16 +249,10 @@ def generate(path: pathlib.Path) -> None:
         "# last column: scale (stm, covariance: largest entry of the row's matrix) or k (others)",
         "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\toracle\tscale",
     ]
-    lines += ["\t".join(r) for r in rows()]
+    with mp.workdps(60):
+        lines += ["\t".join(r) for r in rows()]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Run the generator from the command line."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--out", default=str(ROOT / "tests" / "data" / "three_body.tsv"))
-    generate(pathlib.Path(parser.parse_args().out))
-
-
 if __name__ == "__main__":
-    main()
+    generate(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "tests" / "data" / "three_body.tsv"))
