@@ -1,6 +1,5 @@
 with Ada.Directories;
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases.Registration; use AUnit.Test_Cases.Registration;
 with Fixture_Reader; use Fixture_Reader;
 with Ricemath_Orbit.Types;
 with Ricemath_Orbit.Stumpff;
@@ -56,7 +55,7 @@ package body Ricemath_Orbit_Three_Body_Tests is
             Name : constant String := Field (Row, 1);
             Var : constant String := Field (Row, 2);
             A : array (1 .. 8) of Long_Float := [others => 0.0];
-            Present : Boolean;
+            Present, Seen : Boolean;
             Oracle, Scale, Got, Unit : Long_Float;
             S : Ty.State;
             Idx0 : constant Natural := Character'Pos (Var (Var'Last)) - 48;
@@ -78,8 +77,8 @@ package body Ricemath_Orbit_Three_Body_Tests is
                   end if;
                end;
             end loop;
-            Oracle := Parse (Field (Row, 11), Present);
-            Scale := Parse (Field (Row, 12), Present);
+            Oracle := Parse (Field (Row, 11), Seen);
+            Scale := Parse (Field (Row, 12), Seen);
             Unit := Long_Float'Max (abs Oracle, 1.0);
             S := (R => [A (1), A (2), A (3)], V => [A (4), A (5), A (6)]);
             Got := 0.0;
@@ -227,6 +226,7 @@ package body Ricemath_Orbit_Three_Body_Tests is
    end Test_Invalid;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
+      use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Replay'Access, "three-body oracle replay");
       Register_Routine (T, Test_Invalid'Access, "three-body invalid input");
