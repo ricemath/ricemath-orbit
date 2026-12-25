@@ -49,7 +49,8 @@ NOT_IN_PYTHON = (
     "edelbaum_delta_v edelbaum_start_yaw constant_acceleration_time oberth_excess_speed "
     "ground_track_shift repeat_ground_track_semi_major_axis"
 ).split()
-NAMES = (*FUNCTIONS, *NOT_IN_PYTHON)
+TEXT_NUMBERS = ("tle_checksum", "parse_tle", "sgp4_init", "sgp4_propagate", "sgp4_free")
+NAMES = (*FUNCTIONS, *TEXT_NUMBERS, *NOT_IN_PYTHON)
 _S, _C, _E = "r_x r_y r_z v_x v_y v_z", "p e i raan argp nu", "p f g h k l"
 TUPLE_FIELDS = {
     name: fields.split()
