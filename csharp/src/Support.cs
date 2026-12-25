@@ -24,6 +24,9 @@ public enum ErrorKind
 
     /// <summary>An unknown error.</summary>
     UnknownError = 6,
+
+    /// <summary>An output of an uncertain call has no value; the reason says why.</summary>
+    UnavailableOutput = 7,
 }
 
 /// <summary>The direction of a transfer.</summary>
@@ -104,6 +107,9 @@ public sealed class OrbitException : Exception
 
     /// <summary>The found value, when the library gave one.</summary>
     public double? FoundValue { get; private init; }
+
+    internal static OrbitException Make(ErrorKind kind, string field, string reason) =>
+        new(kind.ToString() + " (" + field + "): " + reason, kind, null, field, reason);
 
     internal static unsafe OrbitException Create(int status, in ErrorDetail detail)
     {
