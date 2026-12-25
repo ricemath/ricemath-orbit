@@ -280,8 +280,10 @@ def build() -> str:
     for name in ARGS:
         body.extend(
             (
-                f"  interface orbit_{name}\n    module procedure orbit_{name}_measured, &\n"
-                f"      orbit_{name}_measured_f32\n  end interface orbit_{name}",
+                (
+                    f"  interface orbit_{name}\n    module procedure orbit_{name}_measured, &\n"
+                    f"      orbit_{name}_measured_f32\n  end interface orbit_{name}"
+                ),
                 f"  public :: orbit_{name}",
             )
         )
