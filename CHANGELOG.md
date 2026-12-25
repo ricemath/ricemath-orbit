@@ -1,5 +1,6 @@
 # Release notes
 
+- Add a Python source package (the pyo3 module keeps the C functions, so no built C library is needed) and wheels for free-threaded Python 3.14t, built by `wheels.yml` as `extra-` artifacts; neither goes to PyPI yet.
 - Add C archives for Windows on ARM64 and for the x86-64-v3 and x86-64-v4 levels (Linux and Windows); the normal archives stay baseline.
 - Add measured Java overloads (one `Measured` for each input, same method name, `UncertainResult` results) and `...Propagate` methods (arrays and a correlation matrix) for the in-scope orbit functions; plain Java calls do not change.
 - Add measured inputs to the Perl functions: pass `{ value => ..., std_dev => ... }` in place of a number, under the same name, and get `value`, `std_dev` and `gradient`. Plain calls do not change.
