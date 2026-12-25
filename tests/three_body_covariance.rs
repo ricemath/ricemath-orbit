@@ -47,20 +47,20 @@ fn oracle_replay() {
             v: [a[3], a[4], a[5]],
         };
         let (got, bound_scale) = match f[0] {
-            "lagrange_x" | "lagrange_jacobi" => {
+            "lagrange_points" => {
                 let p = lagrange_points(a[0]).unwrap();
                 let pts = [p.l1, p.l2, p.l3, p.l4, p.l5];
-                let k = idx(0) - 1;
-                if f[0] == "lagrange_x" {
-                    (pts[k][0], oracle.abs().max(1.0))
-                } else {
-                    (
-                        jacobi_constant(pts[k], [0.0; 3], a[0]).unwrap(),
-                        oracle.abs().max(1.0),
-                    )
-                }
+                (pts[idx(1) - 1][0], oracle.abs().max(1.0))
             }
-            "jacobi" => (
+            "jacobi_constant" if f[1].starts_with('L') => {
+                let p = lagrange_points(a[0]).unwrap();
+                let pts = [p.l1, p.l2, p.l3, p.l4, p.l5];
+                (
+                    jacobi_constant(pts[idx(1) - 1], [0.0; 3], a[0]).unwrap(),
+                    oracle.abs().max(1.0),
+                )
+            }
+            "jacobi_constant" => (
                 jacobi_constant([a[0], a[1], a[2]], [a[3], a[4], a[5]], a[6]).unwrap(),
                 oracle.abs().max(1.0),
             ),
@@ -75,14 +75,20 @@ fn oracle_replay() {
             "cr3bp_mass_ratio" => (cr3bp_mass_ratio(a[0], a[1]).unwrap(), oracle.abs()),
             "cr3bp_angular_rate" => (cr3bp_angular_rate(a[0], a[1]).unwrap(), oracle.abs()),
             "cr3bp_to_si" | "cr3bp_from_si" => {
-                let s = State { r: [a[0], a[1], a[2]], v: [a[3], a[4], a[5]] };
+                let s = State {
+                    r: [a[0], a[1], a[2]],
+                    v: [a[3], a[4], a[5]],
+                };
                 let o = if f[0] == "cr3bp_to_si" {
                     cr3bp_to_si(s, a[6], a[7])
                 } else {
                     cr3bp_from_si(s, a[6], a[7])
                 }
                 .unwrap();
-                ([o.r[0], o.r[1], o.r[2], o.v[0], o.v[1], o.v[2]][idx(0)], oracle.abs())
+                (
+                    [o.r[0], o.r[1], o.r[2], o.v[0], o.v[1], o.v[2]][idx(0)],
+                    oracle.abs(),
+                )
             }
             "cr3bp_time_to_si" => (cr3bp_time_to_si(a[0], a[1]).unwrap(), oracle.abs()),
             "cr3bp_time_from_si" => (cr3bp_time_from_si(a[0], a[1]).unwrap(), oracle.abs()),
