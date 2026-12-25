@@ -203,19 +203,106 @@ func smoothSpecs() []spec {
 	}
 }
 
+// remainingSpecs lists the functions added by the all-functions task: the state,
+// element, longitude and universal-anomaly conversions.
+func remainingSpecs() []spec {
+	one := []float64{0.01, 0, 0, 0, 0, 0, 0}
+	kep := []float64{1, 0.1, 0.5, 0.3, 0.2, 0.4, 1}
+	longs := func(name, last string, plain func(m []M) (U, error), prop func([]float64, []float64, [][]float64) (P, error)) spec {
+		return spec{
+			name: name, params: []string{"f", "g", last}, vals: []float64{0.1, 0.2, 1.0}, std: []float64{0.01, 0, 0},
+			prop: p1(prop), u: plain,
+		}
+	}
+	return []spec{
+		{
+			name: "TrueAtRadius", params: []string{"p", "e", "r"}, vals: []float64{1, 0.5, 1.2}, std: []float64{0.01, 0, 0},
+			prop: p1(orbit.TrueAtRadiusPropagate[float64]), u: func(m []M) (U, error) { return orbit.TrueAtRadiusU(m[0], m[1], m[2]) },
+		},
+		{
+			name: "ClassicalToState", params: []string{"p", "e", "i", "raan", "argp", "nu", "mu"}, vals: kep, std: one,
+			multi: "R[0]", retP: "StatePropagated[T]", retU: "StateU[T]",
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.ClassicalToStatePropagate(v, s, nil)
+				return r.R[0].Output, err
+			},
+			u: func(m []M) (U, error) {
+				r, err := orbit.ClassicalToStateU(m[0], m[1], m[2], m[3], m[4], m[5], m[6])
+				return r.R[0], err
+			},
+		},
+		{
+			name: "ClassicalToDelaunay", params: []string{"p", "e", "i", "raan", "argp", "nu", "mu"}, vals: kep, std: one,
+			multi: "BigL", retP: "DelaunayPropagated[T]", retU: "DelaunayU[T]",
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.ClassicalToDelaunayPropagate(v, s, nil)
+				return r.BigL.Output, err
+			},
+			u: func(m []M) (U, error) {
+				r, err := orbit.ClassicalToDelaunayU(m[0], m[1], m[2], m[3], m[4], m[5], m[6])
+				return r.BigL, err
+			},
+		},
+		{
+			name: "DelaunayToClassical", params: []string{"bigL", "bigG", "bigH", "l", "g", "h", "mu"}, vals: []float64{1.4, 1.2, 0.5, 0.8, 0.3, 0.6, 1}, std: one,
+			multi: "E", retP: "ClassicalPropagated[T]", retU: "ClassicalU[T]",
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.DelaunayToClassicalPropagate(v, s, nil)
+				return r.E.Output, err
+			},
+			u: func(m []M) (U, error) {
+				r, err := orbit.DelaunayToClassicalU(m[0], m[1], m[2], m[3], m[4], m[5], m[6])
+				return r.E, err
+			},
+		},
+		{
+			name: "EquinoctialToState", params: []string{"p", "f", "g", "h", "k", "l", "mu"}, vals: []float64{1, 0.1, 0.05, 0.2, 0.1, 0.7, 1}, std: one,
+			multi: "R[0]", retP: "StatePropagated[T]", retU: "StateU[T]",
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.EquinoctialToStatePropagate(v, s, nil)
+				return r.R[0].Output, err
+			},
+			u: func(m []M) (U, error) {
+				r, err := orbit.EquinoctialToStateU(m[0], m[1], m[2], m[3], m[4], m[5], m[6])
+				return r.R[0], err
+			},
+		},
+		longs("MeanLongitudeFromTrue", "trueLongitude", func(m []M) (U, error) { return orbit.MeanLongitudeFromTrueU(m[0], m[1], m[2]) }, orbit.MeanLongitudeFromTruePropagate[float64]),
+		longs("EccentricLongitudeFromMean", "meanLongitude", func(m []M) (U, error) { return orbit.EccentricLongitudeFromMeanU(m[0], m[1], m[2]) }, orbit.EccentricLongitudeFromMeanPropagate[float64]),
+		longs("TrueLongitudeFromMean", "meanLongitude", func(m []M) (U, error) { return orbit.TrueLongitudeFromMeanU(m[0], m[1], m[2]) }, orbit.TrueLongitudeFromMeanPropagate[float64]),
+		{
+			name: "UniversalAnomaly", params: []string{"r0", "rv0", "alpha", "dt", "mu"}, vals: []float64{1, 0.3, 1, 0.7, 1}, std: []float64{0.01, 0, 0, 0, 0},
+			prop: p1(orbit.UniversalAnomalyPropagate[float64]), u: func(m []M) (U, error) { return orbit.UniversalAnomalyU(m[0], m[1], m[2], m[3], m[4]) },
+		},
+		{
+			name: "PropagateJ2Secular", params: []string{"p", "e", "i", "raan", "argp", "nu", "dt", "mu", "j2", "rEq"},
+			vals: []float64{1.2e7, 0.1, 0.9, 0.5, 0.3, 0.4, 3600, 3.986e14, 1.08e-3, 6.378e6}, std: []float64{0, 0, 0, 0, 0, 0, 1, 0, 0, 0},
+			multi: "Raan", retP: "ClassicalPropagated[T]", retU: "ClassicalU[T]",
+			prop: func(v, s []float64) (U, error) {
+				r, err := orbit.PropagateJ2SecularPropagate(v, s, nil)
+				return r.Raan.Output, err
+			},
+			u: func(m []M) (U, error) {
+				r, err := orbit.PropagateJ2SecularU(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9])
+				return r.Raan, err
+			},
+		},
+	}
+}
+
 func main() {
-	specs := append(append(seamSpecs(), j2Specs()...), smoothSpecs()...)
+	specs := append(append(append(seamSpecs(), j2Specs()...), smoothSpecs()...), remainingSpecs()...)
 	raw, err := os.ReadFile("README.md")
 	if err != nil {
 		panic(err)
 	}
 	doc := string(raw)
-	if strings.Contains(doc, "### StumpffC2U\n") {
-		panic("sections exist")
-	}
 	var index, body strings.Builder
 	for _, s := range specs {
 		for _, kind := range []string{"U", "Propagate"} {
+			if strings.Contains(doc, "### "+s.name+kind+"\n") {
+				continue
+			}
 			fmt.Fprintf(&index, "- [%s%s](#%s)\n", s.name, kind, strings.ToLower(s.name+kind))
 			body.WriteString(section(s, kind))
 		}
