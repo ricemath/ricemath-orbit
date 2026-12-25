@@ -222,7 +222,7 @@ def specific(name: str, nm: tuple[int, int], suffix: str) -> str:
     to = f"orbit_measured_out{suffix}"
     k = "c_float" if suffix else "c_double"
     revs = name == "phasing"
-    sig = list(names)
+    sig = names.copy()
     if revs:
         sig.insert(2, "revs")
     lines = [f"  subroutine {pname}({', '.join(sig)}, out, status, corr, grad, detail)"]
@@ -278,13 +278,14 @@ def build() -> str:
             for sfx in ("", "_f32")
         )
     for name in ARGS:
-        body.append(
-            f"  interface orbit_{name}\n    module procedure orbit_{name}_measured, &\n"
-            f"      orbit_{name}_measured_f32\n  end interface orbit_{name}"
+        body.extend(
+            (
+                f"  interface orbit_{name}\n    module procedure orbit_{name}_measured, &\n"
+                f"      orbit_{name}_measured_f32\n  end interface orbit_{name}",
+                f"  public :: orbit_{name}",
+            )
         )
-        body.append(f"  public :: orbit_{name}")
-    body.append("contains")
-    body.append(TEXT_FUNCS.rstrip("\n"))
+    body.extend(("contains", TEXT_FUNCS.rstrip("\n")))
     body.extend(kind_text(CORE, sfx).rstrip("\n") for sfx in ("", "_f32"))
     body.extend(specific(name, nm[name], sfx) for name in ARGS for sfx in ("", "_f32"))
     body.append("end module ricemath_orbit_measured")
