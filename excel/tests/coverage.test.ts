@@ -25,7 +25,7 @@ for (const line of reference.split("\n")) {
   if (name !== undefined && name !== "" && name !== "function") names.add(name);
 }
 
-void test("every named function of the uncertain reference table has an Excel _U export", (): void => {
+await test("every named function has an Excel _U export", (): void => {
   const missing: string[] = [];
   for (const name of names) {
     if (exceptions[name] !== undefined) continue;
@@ -35,7 +35,7 @@ void test("every named function of the uncertain reference table has an Excel _U
   assert.deepEqual(missing, [], `functions without an Excel _U export: ${missing.join(", ")}`);
 });
 
-void test("the two equinoctial conversions are named in the reference table and exported", (): void => {
+await test("the two equinoctial conversions are named and exported", (): void => {
   for (const name of ["classical_to_equinoctial", "equinoctial_to_classical"]) {
     assert.ok(names.has(name), `${name} is not in the reference table`);
     assert.match(source, new RegExp(`export function ${name}_u\\(`, "u"));

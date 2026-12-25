@@ -31,7 +31,7 @@ function missing(names: string[], list: string): string[] {
 
 const names = ["classical_to_equinoctial", "equinoctial_to_classical", "sgp4"];
 
-void test("the XLL folder offers each named conversion, or the exception gives its reason", (): void => {
+await test("the XLL folder offers each named function or gives a reason", (): void => {
   for (const name of names) {
     assert.match(
       header,
@@ -45,7 +45,7 @@ void test("the XLL folder offers each named conversion, or the exception gives i
   }
 });
 
-void test("an XLL list without a named function fails and names it", (): void => {
+await test("an XLL list without a named function fails and names it", (): void => {
   const withoutEquinoctial = xllList.replaceAll("UDF(equinoctial_to_classical", "UDF(x_");
   assert.deepEqual(missing(["equinoctial_to_classical"], withoutEquinoctial), [
     "equinoctial_to_classical",
