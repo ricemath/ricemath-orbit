@@ -142,7 +142,11 @@ fn relative_two_impulse<T: Float>(state: State<T>, n: T, tof: T) -> Result<Lambe
 /// `cw_state_transition` as 36 numbers, row by row.
 fn relative_transition<T: Float>(n: T, t: T) -> Result<[T; 36], Error> {
     let matrix = rel::cw_state_transition(n, t)?;
-    Ok(core::array::from_fn(|k| matrix[k / 6][k % 6]))
+    let mut flat = [n - n; 36];
+    for (slot, value) in flat.iter_mut().zip(matrix.iter().flatten()) {
+        *slot = *value;
+    }
+    Ok(flat)
 }
 
 /// The `revs` check of the ctypes layer: an `int` in `uint32_t` range.
