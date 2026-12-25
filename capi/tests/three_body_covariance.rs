@@ -27,7 +27,8 @@ fn oracle_replay_through_c() {
     let mut rows = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
-        let a: Vec<f64> = f[2..10].iter().filter_map(|s| s.parse().ok()).collect();
+        let mut a: Vec<f64> = f[2..10].iter().filter_map(|s| s.parse().ok()).collect();
+        a.resize(8, 0.0);
         let oracle: f64 = f[10].parse().unwrap();
         let scale: f64 = f[11].parse().unwrap();
         let idx = |i: usize| usize::from(f[1].as_bytes()[i] - b'0');
