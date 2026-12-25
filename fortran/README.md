@@ -368,6 +368,11 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
 
+These functions are not in the C library, so this language cannot call them yet.
+
+Not in this language: cr3bp_acceleration, cr3bp_angular_rate, jacobi_constant, lagrange_points, propagate_covariance, propagate_covariance_with_noise, state_transition_matrix
+Not in this language: cr3bp_from_si, cr3bp_mass_ratio, cr3bp_time_from_si, cr3bp_time_to_si, cr3bp_to_si
+
 
 ## Release notes
 

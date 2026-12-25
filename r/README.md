@@ -121,6 +121,11 @@ Units are in the inputs of each function: lengths in L, time in t, velocities in
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
+These functions are not in the C library, so this language cannot call them yet.
+
+Not in this language: cr3bp_time_from_si, cr3bp_time_to_si, cr3bp_to_si, jacobi_constant, lagrange_points, propagate_covariance, propagate_covariance_with_noise, state_transition_matrix
+Not in this language: cr3bp_acceleration, cr3bp_angular_rate, cr3bp_from_si, cr3bp_mass_ratio
+
 ### true_from_eccentric
 
 **In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
