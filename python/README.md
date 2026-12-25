@@ -172,6 +172,18 @@ Words to know:
 | [`dot`](#dot) | Vector helpers |
 | [`cross`](#cross) | Vector helpers |
 | [`norm`](#norm) | Vector helpers |
+| [`cr3bp_mass_ratio`](#cr3bp_mass_ratio) | Work with the three-body problem |
+| [`cr3bp_acceleration`](#cr3bp_acceleration) | Work with the three-body problem |
+| [`jacobi_constant`](#jacobi_constant) | Work with the three-body problem |
+| [`lagrange_points`](#lagrange_points) | Work with the three-body problem |
+| [`cr3bp_angular_rate`](#cr3bp_angular_rate) | Work with the three-body problem |
+| [`cr3bp_to_si`](#cr3bp_to_si) | Work with the three-body problem |
+| [`cr3bp_from_si`](#cr3bp_from_si) | Work with the three-body problem |
+| [`cr3bp_time_to_si`](#cr3bp_time_to_si) | Work with the three-body problem |
+| [`cr3bp_time_from_si`](#cr3bp_time_from_si) | Work with the three-body problem |
+| [`state_transition_matrix`](#state_transition_matrix) | Propagate an uncertainty |
+| [`propagate_covariance`](#propagate_covariance) | Propagate an uncertainty |
+| [`propagate_covariance_with_noise`](#propagate_covariance_with_noise) | Propagate an uncertainty |
 
 ### `true_from_eccentric`
 
@@ -2206,6 +2218,7 @@ print("ratio: %.9g" % (result))
 ratio: 0.0121505483
 ```
 
+- **Method:** Divides the smaller mass by the sum of both masses.
 - **Other form:** `cr3bp_mass_ratio_f32` is the same function; it rounds each input to `f32` first.
 
 ### `cr3bp_angular_rate`
@@ -2231,6 +2244,7 @@ print("rate: %.9g" % (result))
 rate: 2.64907235e-06
 ```
 
+- **Method:** Takes the square root of `mu_total` over `a` cubed.
 - **Other form:** `cr3bp_angular_rate_f32` is the same function; it rounds each input to `f32` first.
 
 ### `cr3bp_time_to_si`
@@ -2256,6 +2270,7 @@ print("t: %.9g" % (result))
 t: 375699.741
 ```
 
+- **Method:** Divides the time by `n`.
 - **Other form:** `cr3bp_time_to_si_f32` is the same function; it rounds each input to `f32` first.
 
 ### `cr3bp_time_from_si`
@@ -2281,6 +2296,7 @@ print("t: %.9g" % (result))
 t: 1.00000069
 ```
 
+- **Method:** Multiplies the time by `n`.
 - **Other form:** `cr3bp_time_from_si_f32` is the same function; it rounds each input to `f32` first.
 
 ### `jacobi_constant`
@@ -2306,6 +2322,7 @@ print("c: %.9g" % (result))
 c: 3.61167027
 ```
 
+- **Method:** Takes twice the effective potential minus the speed squared.
 - **Other form:** `jacobi_constant_f32` is the same function; it rounds each input to `f32` first.
 
 ### `cr3bp_acceleration`
@@ -2335,6 +2352,7 @@ y: -1.47752907
 z: -0.459176356
 ```
 
+- **Method:** Adds the pull of the two bodies, the centrifugal term and the Coriolis term in the rotating frame.
 - **Other form:** `cr3bp_acceleration_f32` is the same function; it rounds each input to `f32` first.
 
 ### `lagrange_points`
@@ -2366,6 +2384,7 @@ l3_x: -1.00506265
 l4_y: 0.866025404
 ```
 
+- **Method:** Solves the collinear points in the distance from the near body, and places L4 and L5 at the triangle points.
 - **Other form:** `lagrange_points_f32` is the same function; it rounds each input to `f32` first.
 
 ### `cr3bp_to_si`
@@ -2393,6 +2412,7 @@ x: 192200
 vx: 0.204631496
 ```
 
+- **Method:** Scales the position by `a` and the speed by `a` times `n`.
 - **Other form:** `cr3bp_to_si_f32` is the same function; it rounds each input to `f32` first.
 
 ### `cr3bp_from_si`
@@ -2420,6 +2440,7 @@ x: 1.30072841e-06
 vx: 0.19547333
 ```
 
+- **Method:** Divides the position by `a` and the speed by `a` times `n`.
 - **Other form:** `cr3bp_from_si_f32` is the same function; it rounds each input to `f32` first.
 
 ### `state_transition_matrix`
@@ -2447,6 +2468,7 @@ m00: 1.40179807
 m33: 1.32137506
 ```
 
+- **Method:** Differentiates the universal-variable step; the anomaly derivative comes from the implicit rule of the Kepler equation.
 - **Other form:** `state_transition_matrix_f32` is the same function; it rounds each input to `f32` first.
 
 ### `propagate_covariance`
@@ -2464,7 +2486,49 @@ m33: 1.32137506
 ```python
 import pyrmathorbit as po
 
-result = po.propagate_covariance((7000.0, 0.0, 0.0, 0.0, 7.5, 1.0), [1e-6, 0, 0, 0, 0, 0, 0, 2e-6, 0, 0, 0, 0, 0, 0, 1.5e-6, 0, 0, 0, 0, 0, 0, 1e-12, 0, 0, 0, 0, 0, 0, 3e-12, 0, 0, 0, 0, 0, 0, 2e-12], 600.0, 398600.4418)
+result = po.propagate_covariance(
+    (7000.0, 0.0, 0.0, 0.0, 7.5, 1.0),
+    [
+        1e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.5e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-12,
+    ],
+    600.0,
+    398600.4418,
+)
 print("p00: %.9g" % (result[0]))
 print("p33: %.9g" % (result[21]))
 ```
@@ -2474,6 +2538,7 @@ p00: 2.4498624e-06
 p33: 4.17353249e-12
 ```
 
+- **Method:** Applies the first-order rule `M C M^T`, with `M` the state transition matrix.
 - **Other form:** `propagate_covariance_f32` is the same function; it rounds each input to `f32` first.
 
 ### `propagate_covariance_with_noise`
@@ -2491,7 +2556,87 @@ p33: 4.17353249e-12
 ```python
 import pyrmathorbit as po
 
-result = po.propagate_covariance_with_noise((7000.0, 0.0, 0.0, 0.0, 7.5, 1.0), [1e-6, 0, 0, 0, 0, 0, 0, 2e-6, 0, 0, 0, 0, 0, 0, 1.5e-6, 0, 0, 0, 0, 0, 0, 1e-12, 0, 0, 0, 0, 0, 0, 3e-12, 0, 0, 0, 0, 0, 0, 2e-12], [1e-6, 0, 0, 0, 0, 0, 0, 2e-6, 0, 0, 0, 0, 0, 0, 1.5e-6, 0, 0, 0, 0, 0, 0, 1e-12, 0, 0, 0, 0, 0, 0, 3e-12, 0, 0, 0, 0, 0, 0, 2e-12], 600.0, 398600.4418)
+result = po.propagate_covariance_with_noise(
+    (7000.0, 0.0, 0.0, 0.0, 7.5, 1.0),
+    [
+        1e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.5e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-12,
+    ],
+    [
+        1e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.5e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-12,
+    ],
+    600.0,
+    398600.4418,
+)
 print("p00: %.9g" % (result[0]))
 print("p33: %.9g" % (result[21]))
 ```
@@ -2501,6 +2646,7 @@ p00: 3.4498624e-06
 p33: 5.17353249e-12
 ```
 
+- **Method:** Applies the first-order rule `M C M^T` and adds the noise matrix.
 - **Other form:** `propagate_covariance_with_noise_f32` is the same function; it rounds each input to `f32` first.
 
 ## Errors

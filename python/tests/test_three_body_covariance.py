@@ -58,8 +58,15 @@ def test_oracle_replay() -> None:
         a += [0.0] * (8 - len(a))
         oracle, scale = float(f[10]), float(f[11])
         got, fixed = value(f[0], f[1], a)
-        bound = scale if fixed == 0 else (max(abs(oracle), 1.0) if f[0] in {
-            "lagrange_points", "jacobi_constant", "cr3bp_acceleration"} else abs(oracle))
+        bound = (
+            scale
+            if fixed == 0
+            else (
+                max(abs(oracle), 1.0)
+                if f[0] in {"lagrange_points", "jacobi_constant", "cr3bp_acceleration"}
+                else abs(oracle)
+            )
+        )
         assert abs(got - oracle) <= 64 * EPS * bound, line
         rows += 1
     assert rows > 500
