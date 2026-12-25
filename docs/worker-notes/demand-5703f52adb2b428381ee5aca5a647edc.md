@@ -27,3 +27,4 @@ Resumed: COBOL work already committed; running full gate to verify (COBOL page, 
 - 2026-12-25T10:17:27Z launcher: no commit for 60 s; 1545 s elapsed. Files changed so far: docs/worker-notes/demand-5703f52adb2b428381ee5aca5a647edc.md.
 - 2026-12-25T10:18:28Z launcher: no commit for 60 s; 1606 s elapsed. Files changed so far: docs/worker-notes/demand-5703f52adb2b428381ee5aca5a647edc.md.
 Fixed gen_cobol.py split_row (variant '-' column start); REPLAY now 0 failed of 6727. Committing.
+- 2026-12-25T10:21:00Z launcher: no commit for 60 s; 1758 s elapsed. Files changed so far: cobol/tools/gen_cobol.py, docs/worker-notes/demand-5703f52adb2b428381ee5aca5a647edc.md.
