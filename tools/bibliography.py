@@ -375,13 +375,17 @@ def rewrite_page(reg):
     return {"docs/pages/functions.md": "\n".join(result)}
 
 
+BASE = "https://github.com/ricemath/ricemath-orbit/blob/main/"
+
+
 def readme_line(reg):
     total = len(reg.src)
     done = sum(1 for name in reg.src if reg.complete(name) or reg.complete(name.partition("::")[0] + "::*"))
     return (
         f"{MARK_START}\n"
-        f"Sources and methods: {done} of {total} public functions have a complete source or derivation and a method section; "
-        f"the others are in [the gap list](docs/missing-citations.txt). See [the bibliography](docs/pages/bibliography.md).\n"
+        f"Sources: {done} of {total} public functions show a complete source or derivation and a method page. "
+        f"The other functions are listed, each with its reason, in the [list of missing sources]({BASE}docs/missing-citations.txt). "
+        f"The [bibliography]({BASE}docs/pages/bibliography.md) names every work.\n"
         f"{MARK_END}"
     )
 
@@ -396,6 +400,9 @@ def rewrite_readme(reg):
         head, _, rest = text.partition(MARK_START)
         _, _, tail = rest.partition(MARK_END)
         text = head + block + tail
+    elif "\n---\n**[justanyone" in text:
+        head, sep, tail = text.rpartition("\n---\n**[justanyone")
+        text = head.rstrip("\n") + "\n\n" + block + "\n" + sep + tail
     else:
         text = text.rstrip("\n") + "\n\n" + block + "\n"
     return {"README.md": text}

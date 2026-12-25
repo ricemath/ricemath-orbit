@@ -4675,13 +4675,13 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 Licence: `MIT OR Apache-2.0`. See [LICENSE-MIT](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE).
 
+<!-- bibliography:start -->
+Sources: 16 of 158 public functions show a complete source or derivation and a method page. The other functions are listed, each with its reason, in the [list of missing sources](https://github.com/ricemath/ricemath-orbit/blob/main/docs/missing-citations.txt). The [bibliography](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/bibliography.md) names every work.
+<!-- bibliography:end -->
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-<!-- bibliography:start -->
-Sources and methods: 16 of 158 public functions have a complete source or derivation and a method section; the others are in [the gap list](docs/missing-citations.txt). See [the bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
