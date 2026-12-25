@@ -169,6 +169,10 @@ func StateTransitionMatrix[T Float](s State[T], dt, mu T) (Matrix6[T], error) {
 		rx, ry, rz,
 		fdot.mul(x).add(gdot.mul(vx)), fdot.mul(y).add(gdot.mul(vy)), fdot.mul(z).add(gdot.mul(vz)),
 	}
+	return gradientRows(out)
+}
+
+func gradientRows[T Float](out [6]dual6[T]) (Matrix6[T], error) {
 	var m Matrix6[T]
 	for i, d := range out {
 		for _, a := range d.g {
