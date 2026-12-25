@@ -161,8 +161,10 @@ func StateTransitionMatrix[T Float](s State[T], dt, mu T) (Matrix6[T], error) {
 	n := rx.mul(rx).add(ry.mul(ry)).add(rz.mul(rz)).sqrt()
 	fdot := c(sqmu).mul(chi).mul(psi.mul(c3).sub(one)).div(r0.mul(n))
 	gdot := one.sub(chiSq.mul(c2).div(n))
-	out := [6]dual6[T]{rx, ry, rz,
-		fdot.mul(x).add(gdot.mul(vx)), fdot.mul(y).add(gdot.mul(vy)), fdot.mul(z).add(gdot.mul(vz))}
+	out := [6]dual6[T]{
+		rx, ry, rz,
+		fdot.mul(x).add(gdot.mul(vx)), fdot.mul(y).add(gdot.mul(vy)), fdot.mul(z).add(gdot.mul(vz)),
+	}
 	var m Matrix6[T]
 	for i, d := range out {
 		for _, a := range d.g {
