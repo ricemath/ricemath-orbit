@@ -14,6 +14,8 @@ internal static class Program
         Run("replay f64", () => Replay.Run(root, "values.tsv", false));
         Run("replay f32", () => Replay.Run(root, "values_f32.tsv", true));
         Run("coverage", () => Coverage.Run(root));
+        Run("relative motion and low thrust", () => RelativeCheck.Replay(root));
+        Run("relative single checks", RelativeCheck.Single);
         Run("errors", Errors.Run);
         Run("uncertain scope", UncertainCheck.Scope);
         Run("uncertain replay", () => UncertainCheck.Replay(root));
