@@ -97,8 +97,8 @@ func retrogradeInclinationCheck[T Float](t *testing.T) {
 	if err != nil || float64(c.I) > math.Pi {
 		t.Fatalf("delaunay i=%v err=%v", c.I, err)
 	}
-	if _, err := ClassicalToState(c, 1); err != nil {
-		t.Fatalf("round trip: %v", err)
+	if _, rtErr := ClassicalToState(c, 1); rtErr != nil {
+		t.Fatalf("round trip: %v", rtErr)
 	}
 	c2, err := StateToClassical(State[T]{R: [3]T{1, 0, 0}, V: [3]T{0, -1, 0}}, 1)
 	if err != nil || float64(c2.I) > math.Pi {

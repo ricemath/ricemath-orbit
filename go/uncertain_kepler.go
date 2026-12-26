@@ -228,8 +228,8 @@ func timeOfFlightSpec[T Float](v, std []T, corr [][]T, strict bool) smoothSpec[T
 		if err != nil {
 			return 0, err
 		}
-		if err := eOne(e, std[1], strict); err != nil {
-			return 0, err
+		if eerr := eOne(e, std[1], strict); eerr != nil {
+			return 0, eerr
 		}
 		g, n, err := grad(t)
 		if err != nil {
@@ -276,8 +276,8 @@ func trueAtTimeSpec[T Float](v, std []T, corr [][]T, strict bool) smoothSpec[T] 
 		if err != nil {
 			return 0, err
 		}
-		if err := eOne(e, std[1], strict); err != nil {
-			return 0, err
+		if eerr := eOne(e, std[1], strict); eerr != nil {
+			return 0, eerr
 		}
 		in := Inputs[T]{StdDev: std, Correlation: corr}
 		g, err := trueAtTimeGradient(p, e, nu0, dt, mu)

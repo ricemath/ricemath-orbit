@@ -80,8 +80,10 @@ failed.
 
 ## Three-body example
 
-This program finds the mass ratio of the Earth and the Moon, the Lagrange points, and the Jacobi constant of a body at rest at L1.
-Then it calls the mass ratio with a mass that is not allowed. The file is `cobol/example/THREEBODY.cob`.
+This program finds the mass ratio of the Earth and the Moon, the Lagrange points, and \
+the Jacobi constant of a body at rest at L1.
+Then it calls the mass ratio with a mass that is not allowed. \
+The file is `cobol/example/THREEBODY.cob`.
 Build it like the first program, with `cobol/example/THREEBODY.cob` as the source.
 
 ```cobol
