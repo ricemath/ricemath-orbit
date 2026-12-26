@@ -10,14 +10,13 @@ keywords = ["orbit", "kepler", "lambert", "astrodynamics", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-orbit"
 # The crates.io package: the crate and its release files. The second group are files that a test
-# reads (tests/doc_examples.rs, tests/sverif.rs, tests/fn_docs.rs); tools/gate.sh checks the list.
+# reads (tests/doc_examples.rs, tests/sgp4.rs); tools/gate.sh checks the list. The package holds no test that
+# reads a file outside it or starts another program: tools/gate.sh unpacks the package and runs its tests.
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "/capi/include/ricemath_orbit.h", "/docs/uncertainty-scope.md", "/benches/plain_calls.rs",
-    "/docs/guide/**", "/docs/sverif/report.md", "/docs/sverif/followups.md", "/spec/**",
-    "/python/tests/test_replay.py", "/capi/tests/replay.rs", "/tools/lint/check_fn_docs.py",
+    "/benches/plain_calls.rs", "/docs/guide/**", "/spec/**",
     # Tests of the repository itself (they read documents, bindings and tools outside the package).
     "!/tests/cobol_measured_binding.rs", "!/tests/docs_drawings.rs", "!/tests/docs_function_page.rs", "!/tests/fortran_measured_binding.rs", "!/tests/fortran_plain_binding.rs", "!/tests/readme_for_users.rs", "!/tests/sverif.rs", "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs", "!/tests/ada_uncertainty_coverage.rs", "!/tests/bibliography.rs", "!/tests/perl_page.rs", "!/tests/plain_api_unchanged.rs", "!/tests/relative_bindings_pages.rs", "!/tests/relative_cobol_xll_coverage.rs", "!/tests/three_body_fortran_cobol_coverage.rs", "!/tests/fn_docs.rs", "!/tests/doc_guide_links.rs",
     # Support files that only these tests use.
