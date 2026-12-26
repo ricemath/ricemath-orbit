@@ -164,7 +164,10 @@ func TestPropagateJ2SecularUncertain(t *testing.T) {
 			}
 		}
 	}
-	ind, _ := PropagateJ2SecularPropagate(v, s, nil)
+	ind, eind := PropagateJ2SecularPropagate(v, s, nil)
+	if eind != nil {
+		t.Fatal(eind)
+	}
 	if ind.Raan.Output.StdDev == got.Raan.Output.StdDev {
 		t.Fatal("correlation had no effect")
 	}

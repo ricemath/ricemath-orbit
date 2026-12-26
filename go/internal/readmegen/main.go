@@ -328,7 +328,8 @@ func main() {
 	}
 	doc := string(raw)
 	var index, body strings.Builder
-	for _, s := range specs {
+	for i := range specs {
+		s := &specs[i]
 		for _, kind := range []string{"U", "Propagate"} {
 			if strings.Contains(doc, "### "+s.name+kind+"\n") {
 				continue
@@ -369,7 +370,7 @@ func floats(v []float64) string {
 	return "[]float64{" + strings.Join(parts, ", ") + "}"
 }
 
-func section(s spec, kind string) string {
+func section(s *spec, kind string) string {
 	var b strings.Builder
 	n := len(s.params)
 	fn := s.name + kind
