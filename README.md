@@ -4443,7 +4443,7 @@ Printed result:
 
 ### `state_transition_matrix`
 
-- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 
 - **Call:**
 
@@ -4484,7 +4484,7 @@ Printed result:
 
 ### `propagate_covariance`
 
-- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 
 - **Call:**
 
@@ -4674,6 +4674,10 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-orbit/issues).
 
 Licence: `MIT OR Apache-2.0`. See [LICENSE-MIT](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE).
+
+<!-- bibliography:start -->
+Sources: 16 of 158 public functions show a complete source or derivation and a method page. The other functions are listed, each with its reason, in the [list of missing sources](https://github.com/ricemath/ricemath-orbit/blob/main/docs/missing-citations.txt). The [bibliography](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/bibliography.md) names every work.
+<!-- bibliography:end -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

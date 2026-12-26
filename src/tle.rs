@@ -79,6 +79,12 @@ pub struct Tle {
 /// # See also
 ///
 /// [`parse_tle`] checks the stored digit with this function.
+///
+/// # References
+///
+/// - Vallado et al. (2006), Revisiting Spacetrack Report #3, Appendix B, Figure 11 (layout) and note 8 (checksum), pp. 30-31; role: algorithm; read: direct.
+/// - Method: `docs/methods/tle.md#tle_checksum`.
+/// - Status: complete.
 #[must_use]
 pub fn tle_checksum(line: &str) -> u8 {
     let mut sum = 0_u32;
@@ -313,6 +319,12 @@ fn parse_line2(row2: &[u8], satnum: u32) -> Result<Line2, Error> {
 /// # See also
 ///
 /// [`tle_checksum`] is the checksum rule.
+///
+/// # References
+///
+/// - Vallado et al. (2006), Revisiting Spacetrack Report #3, Appendix B, Figure 11 (layout) and note 8 (checksum), pp. 30-31; role: algorithm; read: direct.
+/// - Method: `docs/methods/tle.md#parse_tle`.
+/// - Status: complete.
 pub fn parse_tle(line1: &str, line2: &str) -> Result<Tle, Error> {
     let l1 = line1.trim_end_matches(['\r', '\n']);
     let l2 = line2.trim_end_matches(['\r', '\n']);

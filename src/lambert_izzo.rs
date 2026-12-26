@@ -95,6 +95,12 @@ fn bisect<T: Float>(
 /// # See also
 /// [`lambert_izzo_multi`] adds complete revolutions; [`lambert`](fn@crate::lambert) is the
 /// [universal-variable solver](https://en.wikipedia.org/wiki/Universal_variable_formulation).
+///
+/// # References
+///
+/// - Izzo (2014), Revisiting Lambert’s problem, locator missing; role: algorithm; read: none.
+/// - Method: `docs/methods/lambert_izzo.md#lambert_izzo`.
+/// - Gap: no source was read: the paper is named with locator missing.
 pub fn lambert_izzo<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
@@ -136,6 +142,12 @@ pub fn lambert_izzo<T: Float>(
 /// # See also
 /// [`lambert_izzo`] is the zero-revolution form;
 /// [`lambert_multi`](crate::lambert::lambert_multi) is the universal-variable form.
+///
+/// # References
+///
+/// - Izzo (2014), Revisiting Lambert’s problem, locator missing; role: algorithm; read: none.
+/// - Method: `docs/methods/lambert_izzo.md#lambert_izzo_multi`.
+/// - Gap: no source was read: the paper is named with locator missing.
 pub fn lambert_izzo_multi<T: Float>(
     r1: [T; 3],
     r2: [T; 3],

@@ -12,6 +12,7 @@ formula: "checksum = (sum of digits + number of minus signs) mod 10; implied dec
 range_note: "Each line 69 ASCII characters. Inclination 0 to 180 degrees; node, perigee, anomaly 0 up to 360; eccentricity 0 up to 1; mean motion greater than 0; epoch day 1 up to 367. The error names the first bad field."
 citations:
   - source: "Vallado, Crawford, Hujsak, Kelso, AIAA 2006-6753 Rev 3, Appendix B, Figure 11 (layout) and note 8 (checksum)"
+    work: vallado2006
     locator: "p. 30-31"
     read: direct
 validation:

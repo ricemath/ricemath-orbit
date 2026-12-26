@@ -100,6 +100,23 @@ await test("every f64 R line matches native bits or its Excel error", (context):
   // sgp4_init and sgp4_propagate are replayed against the published vectors in sgp4.test.ts.
   seen.add("sgp4_init");
   seen.add("sgp4_propagate");
+  // The three-body and covariance functions are replayed against tests/data/three_body.tsv by three_body.test.ts.
+  for (const name of [
+    "cr3bp_mass_ratio",
+    "cr3bp_acceleration",
+    "jacobi_constant",
+    "lagrange_points",
+    "cr3bp_angular_rate",
+    "cr3bp_to_si",
+    "cr3bp_from_si",
+    "cr3bp_time_to_si",
+    "cr3bp_time_from_si",
+    "state_transition_matrix",
+    "propagate_covariance",
+    "propagate_covariance_with_noise",
+  ]) {
+    seen.add(name);
+  }
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), name);
   context.diagnostic(`Replayed ${String(replayed)} f64 R lines; no unbound members`);
 });
