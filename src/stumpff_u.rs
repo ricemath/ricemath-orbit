@@ -110,6 +110,11 @@ fn core<T: Float>(
 /// # See also
 ///
 /// [`stumpff_c2`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`stumpff_c2`]; see its references.
+/// - Status: complete.
 pub fn stumpff_c2_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -141,6 +146,11 @@ pub fn stumpff_c2_propagate<T: Float>(
 /// # See also
 ///
 /// [`stumpff_c3`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`stumpff_c3`]; see its references.
+/// - Status: complete.
 pub fn stumpff_c3_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -173,6 +183,11 @@ pub fn stumpff_c3_propagate<T: Float>(
 /// # See also
 ///
 /// [`stumpff_c2`] is the plain call; [`stumpff_c2_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`stumpff_c2`]; see its references.
+/// - Status: complete.
 pub fn stumpff_c2_u<T: Float>(psi: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     core(psi.value(), psi.std_dev(), None, true, false).map(|p| p.output)
 }
@@ -199,6 +214,11 @@ pub fn stumpff_c2_u<T: Float>(psi: Measured<T>) -> Result<Uncertain<T>, Uncertai
 /// # See also
 ///
 /// [`stumpff_c3`] is the plain call; [`stumpff_c3_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`stumpff_c3`]; see its references.
+/// - Status: complete.
 pub fn stumpff_c3_u<T: Float>(psi: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     core(psi.value(), psi.std_dev(), None, true, true).map(|p| p.output)
 }

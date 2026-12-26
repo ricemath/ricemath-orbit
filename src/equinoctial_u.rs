@@ -175,6 +175,10 @@ fn true_core<T: Float>(
 /// # See also
 ///
 /// [`mean_longitude_from_true`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`mean_longitude_from_true`]; see its references.
 pub fn mean_longitude_from_true_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -205,6 +209,10 @@ pub fn mean_longitude_from_true_propagate<T: Float>(
 /// # See also
 ///
 /// [`mean_longitude_from_true`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`mean_longitude_from_true`]; see its references.
 pub fn mean_longitude_from_true_u<T: Float>(
     f: Measured<T>,
     g: Measured<T>,
@@ -238,6 +246,10 @@ pub fn mean_longitude_from_true_u<T: Float>(
 /// # See also
 ///
 /// [`eccentric_longitude_from_mean`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`eccentric_longitude_from_mean`]; see its references.
 pub fn eccentric_longitude_from_mean_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -268,6 +280,10 @@ pub fn eccentric_longitude_from_mean_propagate<T: Float>(
 /// # See also
 ///
 /// [`eccentric_longitude_from_mean`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`eccentric_longitude_from_mean`]; see its references.
 pub fn eccentric_longitude_from_mean_u<T: Float>(
     f: Measured<T>,
     g: Measured<T>,
@@ -301,6 +317,10 @@ pub fn eccentric_longitude_from_mean_u<T: Float>(
 /// # See also
 ///
 /// [`true_longitude_from_mean`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`true_longitude_from_mean`]; see its references.
 pub fn true_longitude_from_mean_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -331,6 +351,10 @@ pub fn true_longitude_from_mean_propagate<T: Float>(
 /// # See also
 ///
 /// [`true_longitude_from_mean`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`true_longitude_from_mean`]; see its references.
 pub fn true_longitude_from_mean_u<T: Float>(
     f: Measured<T>,
     g: Measured<T>,
@@ -421,6 +445,10 @@ fn state_core<T: Float>(
 /// # See also
 ///
 /// [`equinoctial_to_state`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`equinoctial_to_state`]; see its references.
 pub fn equinoctial_to_state_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -455,6 +483,10 @@ pub fn equinoctial_to_state_propagate<T: Float>(
 /// # See also
 ///
 /// [`equinoctial_to_state`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`equinoctial_to_state`]; see its references.
 pub fn equinoctial_to_state_u<T: Float>(
     p: Measured<T>,
     f: Measured<T>,
@@ -589,6 +621,10 @@ fn to_equinoctial_core<T: Float>(
 /// # See also
 ///
 /// [`classical_to_equinoctial`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`classical_to_equinoctial`]; see its references.
 pub fn classical_to_equinoctial_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -622,6 +658,10 @@ pub fn classical_to_equinoctial_propagate<T: Float>(
 /// # See also
 ///
 /// [`classical_to_equinoctial`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`classical_to_equinoctial`]; see its references.
 pub fn classical_to_equinoctial_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -723,6 +763,10 @@ fn to_classical_core<T: Float>(
 /// # See also
 ///
 /// [`equinoctial_to_classical`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`equinoctial_to_classical`]; see its references.
 pub fn equinoctial_to_classical_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -756,6 +800,10 @@ pub fn equinoctial_to_classical_propagate<T: Float>(
 /// # See also
 ///
 /// [`equinoctial_to_classical`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`equinoctial_to_classical`]; see its references.
 pub fn equinoctial_to_classical_u<T: Float>(
     p: Measured<T>,
     f: Measured<T>,
