@@ -52,7 +52,7 @@ sub run_row {
 
 ## no critic (InputOutput::RequireBriefOpen) -- Read the small reference file once.
 open my $file, '<', $path or croak "Cannot open $path: $!";
-my ( %rows, %errors, $worst_bad, @bad );
+my ( %rows, %errors, @bad );
 while ( my $line = <$file> ) {
     chomp $line;
     next if $line =~ /\A\#/xms || $line =~ /\Afunction\t/xms;
