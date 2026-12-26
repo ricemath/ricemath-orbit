@@ -96,7 +96,13 @@ for (const line of readFileSync(process.argv[2] ?? 'target/wasm/fixture_results.
 assert.equal(rows, end, 'row count must equal END');
 for (const type of ['f64', 'f32']) {
   replayTle(m[type].tleChecksum, m[type].parseTle);
-  for (const name of ['tle_checksum', 'parse_tle', 'sgp4_init', 'sgp4_propagate', 'sgp4_free']) seen[type].add(m.functionNames.indexOf(name));
+  // The text functions have their own tests; the three-body and covariance functions are
+  // replayed against tests/data/three_body.tsv by three_body.mjs.
+  for (const name of ['tle_checksum', 'parse_tle', 'sgp4_init', 'sgp4_propagate', 'sgp4_free',
+    'cr3bp_mass_ratio', 'cr3bp_acceleration', 'jacobi_constant', 'lagrange_points',
+    'cr3bp_angular_rate', 'cr3bp_to_si', 'cr3bp_from_si', 'cr3bp_time_to_si',
+    'cr3bp_time_from_si', 'state_transition_matrix', 'propagate_covariance',
+    'propagate_covariance_with_noise']) seen[type].add(m.functionNames.indexOf(name));
   for (const [number, name] of m.functionNames.entries()) {
     assert.ok(seen[type].has(number), `${type}: no fixture row for ${number} ${name}`);
   }

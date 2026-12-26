@@ -188,6 +188,18 @@ invalid count or branch flag gives status 100.
 | 52 | `dot` | a, b | value |
 | 53 | `cross` | a, b | x, y, z |
 | 54 | `norm` | a | value |
+| 62 | `cr3bp_mass_ratio` | m1, m2 | value or fields |
+| 63 | `cr3bp_acceleration` | r (x, y, z), v (x, y, z), m | value or fields |
+| 64 | `jacobi_constant` | r (x, y, z), v (x, y, z), m | value or fields |
+| 65 | `lagrange_points` | m | value or fields |
+| 66 | `cr3bp_angular_rate` | mu_total, a | value or fields |
+| 67 | `cr3bp_to_si` | state (r, v), a, n | value or fields |
+| 68 | `cr3bp_from_si` | state (r, v), a, n | value or fields |
+| 69 | `cr3bp_time_to_si` | t, n | value or fields |
+| 70 | `cr3bp_time_from_si` | t, n | value or fields |
+| 71 | `state_transition_matrix` | state (r, v), dt, mu | value or fields |
+| 72 | `propagate_covariance` | state (r, v), cov (36 values, by rows), dt, mu | value or fields |
+| 73 | `propagate_covariance_with_noise` | state (r, v), cov (36 values), noise (36 values), dt, mu | value or fields |
 
 Numbers 62 to 72 follow the text functions: the Clohessy-Wiltshire and low-thrust functions of
 `src/relative.rs` and `src/low_thrust.rs`. A vector occupies three values; the matrix of
@@ -269,6 +281,18 @@ The wrapper only copies and labels module values; f32 rounding occurs inside the
 | `nodalPeriod` | `nodal_period` |
 | `apsidalPeriod` | `apsidal_period` |
 | `sunSynchronousSemiMajorAxis` | `sun_synchronous_semi_major_axis` |
+| `cr3bpMassRatio` | `cr3bp_mass_ratio` |
+| `cr3bpAcceleration` | `cr3bp_acceleration` |
+| `jacobiConstant` | `jacobi_constant` |
+| `lagrangePoints` | `lagrange_points` |
+| `cr3bpAngularRate` | `cr3bp_angular_rate` |
+| `cr3bpToSi` | `cr3bp_to_si` |
+| `cr3bpFromSi` | `cr3bp_from_si` |
+| `cr3bpTimeToSi` | `cr3bp_time_to_si` |
+| `cr3bpTimeFromSi` | `cr3bp_time_from_si` |
+| `stateTransitionMatrix` | `state_transition_matrix` |
+| `propagateCovariance` | `propagate_covariance` |
+| `propagateCovarianceWithNoise` | `propagate_covariance_with_noise` |
 | `timeOfFlight` | `time_of_flight` |
 | `trueAtTime` | `true_at_time` |
 | `lambertMulti` | `lambert_multi` |
@@ -435,6 +459,8 @@ Use these line bodies and append the digit from `tleChecksum` to each:
 **Method:** Calls the Rust fixed-column parser through WebAssembly.
 
 The raw module function numbers 57 and 58 accept UTF-8 bytes as exact integer f64 values. For `tle_checksum`, pass the bytes alone. For `parse_tle`, pass the first line byte count, then the first line bytes and the second line bytes. The 24 results are satnum, classification byte, eight designator bytes, epoch_year, epoch_day, ndot, nddot, bstar, ephemeris_type, element_number, inclination, raan, eccentricity, arg_perigee, mean_anomaly, mean_motion, rev_number. Both precision exports retain f64 parser values. The JavaScript methods handle this encoding.
+
+The functions 62 to 73 are the three-body and covariance functions. A matrix is 36 numbers by rows in the module and an array of six rows in JavaScript. `lagrange_points` returns the points `l1` to `l5` as 15 numbers.
 
 ## SGP4 model handle
 

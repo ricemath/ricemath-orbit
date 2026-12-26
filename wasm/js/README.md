@@ -176,6 +176,18 @@ The index below links to the section of each function.
 - [`nodalPeriod`](#nodalperiod)
 - [`apsidalPeriod`](#apsidalperiod)
 - [`sunSynchronousSemiMajorAxis`](#sunsynchronoussemimajoraxis)
+- [`cr3bpMassRatio`](#cr3bpmassratio)
+- [`cr3bpAcceleration`](#cr3bpacceleration)
+- [`jacobiConstant`](#jacobiconstant)
+- [`lagrangePoints`](#lagrangepoints)
+- [`cr3bpAngularRate`](#cr3bpangularrate)
+- [`cr3bpToSi`](#cr3bptosi)
+- [`cr3bpFromSi`](#cr3bpfromsi)
+- [`cr3bpTimeToSi`](#cr3bptimetosi)
+- [`cr3bpTimeFromSi`](#cr3bptimefromsi)
+- [`stateTransitionMatrix`](#statetransitionmatrix)
+- [`propagateCovariance`](#propagatecovariance)
+- [`propagateCovarianceWithNoise`](#propagatecovariancewithnoise)
 
 **Find a position from time**
 
@@ -222,7 +234,11 @@ The index below links to the section of each function.
 
 The Rust float methods have no counterpart in this package. JavaScript has the `Math` object for them.
 
+<<<<<<< HEAD
 Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+=======
+Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
+>>>>>>> origin/dev-001
 
 **SGP4:** `sgp4Init(line1, line2, gravity = 0)` returns a model handle. `sgp4Propagate(model, minutes)` returns `r` (km) and `v` (km/s) in TEME. `sgp4Free(model)` frees it. See `docs/wasm.md`.
 
@@ -1539,6 +1555,387 @@ console.log(JSON.stringify(f64.sunSynchronousSemiMajorAxis(0.001, 1.7, 0.0000001
 **Single precision:** `f32.sunSynchronousSemiMajorAxis` takes the same arguments. The module rounds each input to `f32`, calculates in `f32`, and returns a JavaScript number. The same example with `f32` gives `6878.427734375`.
 
 **Find a position from time**
+
+### `cr3bpMassRatio`
+
+**In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+**Call:** `f64.cr3bpMassRatio(m1, m2)`, or `f32.cr3bpMassRatio(m1, m2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `m1` | number | see meaning | mass of the larger body in any one unit | finite and greater than zero. |
+| `m2` | number | see meaning | mass of the smaller body in the same unit | finite, greater than zero and at most `m1`. |
+
+**Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`.
+
+**Errors:** It throws `OrbitError` when this happens: `m1` or `m2` breaks the limits above. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cr3bpMassRatio(5.972e24, 7.342e22)));
+```
+
+```text
+0.012144731052598496
+```
+
+**Method:** Divides the smaller mass by the total mass.
+
+**Single precision:** `f32.cr3bpMassRatio` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `cr3bpAcceleration`
+
+**In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+**Call:** `f64.cr3bpAcceleration(r, v, m)`, or `f32.cr3bpAcceleration(r, v, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `r` | array | see meaning | position in distance units | three finite numbers, not at a body. |
+| `v` | array | see meaning | velocity in the rotating frame | three finite numbers. |
+| `m` | number | see meaning | mass ratio | finite, greater than zero and at most 1/2. |
+
+**Result:** The acceleration `[ax, ay, az]` in the same units.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or a value is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cr3bpAcceleration([0.8, 0.1, 0.05], [0, 0.2, 0], 0.01215058560962404)));
+```
+
+```text
+[-0.03759503136511938,-0.19560058200989788,-0.14780029100494893]
+```
+
+**Method:** Adds the two gravity terms, the centrifugal term and the Coriolis term.
+
+**Single precision:** `f32.cr3bpAcceleration` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `jacobiConstant`
+
+**In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+**Call:** `f64.jacobiConstant(r, v, m)`, or `f32.jacobiConstant(r, v, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `r` | array | see meaning | position in distance units | three finite numbers, not at a body. |
+| `v` | array | see meaning | velocity in the rotating frame | three finite numbers. |
+| `m` | number | see meaning | mass ratio | finite, greater than zero and at most 1/2. |
+
+**Result:** The Jacobi constant, a number without unit.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or a value is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.jacobiConstant([0.8, 0.1, 0.05], [0, 0.2, 0], 0.01215058560962404)));
+```
+
+```text
+3.131112590881125
+```
+
+**Method:** Evaluates the closed form of the constant.
+
+**Single precision:** `f32.jacobiConstant` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `lagrangePoints`
+
+**In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+**Call:** `f64.lagrangePoints(m)`, or `f32.lagrangePoints(m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `m` | number | see meaning | mass ratio | finite, greater than zero and at most 1/2. |
+
+**Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units.
+
+**Errors:** It throws `OrbitError` when this happens: `m` breaks the limits above, or the search does not converge in 200 steps. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.lagrangePoints(0.01215058560962404)));
+```
+
+```text
+{"l1":[0.8369151257723573,0,0],"l2":[1.1556821654448841,0,0],"l3":[-1.0050626458102783,0,0],"l4":[0.48784941439037594,0.8660254037844386,0],"l5":[0.48784941439037594,-0.8660254037844386,0]}
+```
+
+**Method:** Solves the x-axis acceleration for the three line points with Newton steps kept in a bracket.
+
+**Single precision:** `f32.lagrangePoints` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `cr3bpAngularRate`
+
+**In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+**Call:** `f64.cr3bpAngularRate(mu_total, a)`, or `f32.cr3bpAngularRate(mu_total, a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `mu_total` | number | see meaning | summed gravity strength in `m^3/s^2` | finite and greater than zero. |
+| `a` | number | see meaning | distance between the bodies in m | finite and greater than zero. |
+
+**Result:** The angular rate in rad/s.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or the result is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cr3bpAngularRate(4.035032e14, 3.844e8)));
+```
+
+```text
+0.0000026653142616375758
+```
+
+**Method:** Takes the square root of `mu_total / a^3`.
+
+**Single precision:** `f32.cr3bpAngularRate` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `cr3bpToSi`
+
+**In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+**Call:** `f64.cr3bpToSi(state, a, n)`, or `f32.cr3bpToSi(state, a, n)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `state` | record | see meaning | position and velocity in three-body units | finite numbers. |
+| `a` | number | see meaning | distance between the bodies in m | finite and greater than zero. |
+| `n` | number | see meaning | angular rate in rad/s | finite and greater than zero. |
+
+**Result:** The state in m and m/s.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or a value is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cr3bpToSi({ r: [0.8, 0.1, 0.05], v: [0, 0.2, 0] }, 3.844e8, 2.665e-6)));
+```
+
+```text
+{"r":[307520000,38440000,19220000],"v":[0,204.8852,0]}
+```
+
+**Method:** Multiplies each part by its unit factor.
+
+**Single precision:** `f32.cr3bpToSi` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `cr3bpFromSi`
+
+**In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+**Call:** `f64.cr3bpFromSi(state, a, n)`, or `f32.cr3bpFromSi(state, a, n)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `state` | record | see meaning | position in m and velocity in m/s | finite numbers. |
+| `a` | number | see meaning | distance between the bodies in m | finite and greater than zero. |
+| `n` | number | see meaning | angular rate in rad/s | finite and greater than zero. |
+
+**Result:** The state in three-body units.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or a value is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cr3bpFromSi({ r: [3.0752e8, 3.844e7, 1.922e7], v: [0, 204.9, 0] }, 3.844e8, 2.665e-6)));
+```
+
+```text
+{"r":[0.8,0.1,0.05],"v":[0,0.20001444711477454,0]}
+```
+
+**Method:** Divides each part by its unit factor.
+
+**Single precision:** `f32.cr3bpFromSi` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `cr3bpTimeToSi`
+
+**In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+**Call:** `f64.cr3bpTimeToSi(t, n)`, or `f32.cr3bpTimeToSi(t, n)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `t` | number | see meaning | time in three-body units | finite. |
+| `n` | number | see meaning | angular rate in rad/s | finite and greater than zero. |
+
+**Result:** The time in s.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or the result is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cr3bpTimeToSi(6.283185307179586, 2.665e-6)));
+```
+
+```text
+2357668.0327127906
+```
+
+**Method:** Divides the time by the angular rate.
+
+**Single precision:** `f32.cr3bpTimeToSi` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `cr3bpTimeFromSi`
+
+**In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+**Call:** `f64.cr3bpTimeFromSi(t, n)`, or `f32.cr3bpTimeFromSi(t, n)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `t` | number | see meaning | time in s | finite. |
+| `n` | number | see meaning | angular rate in rad/s | finite and greater than zero. |
+
+**Result:** The time in three-body units.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or the result is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.cr3bpTimeFromSi(2.358e6, 2.665e-6)));
+```
+
+```text
+6.28407
+```
+
+**Method:** Multiplies the time by the angular rate.
+
+**Single precision:** `f32.cr3bpTimeFromSi` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `stateTransitionMatrix`
+
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
+
+**Call:** `f64.stateTransitionMatrix(state, dt, mu)`, or `f32.stateTransitionMatrix(state, dt, mu)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `state` | record | see meaning | position in `L` and velocity in `L/t` | finite, position not zero. |
+| `dt` | number | see meaning | time step in `t` | finite, may be negative. |
+| `mu` | number | see meaning | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** A 6 by 6 matrix of numbers, row by row.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or the propagation or an entry is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.stateTransitionMatrix({ r: [7000, 0, 0], v: [0, 7.5, 1] }, 600, 398600.4418)[3][4]));
+```
+
+```text
+0.22536762311923522
+```
+
+**Method:** Takes forward derivatives of the universal-variable step with the implicit derivative of the Kepler equation.
+
+**Single precision:** `f32.stateTransitionMatrix` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `propagateCovariance`
+
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
+
+**Call:** `f64.propagateCovariance(state, cov, dt, mu)`, or `f32.propagateCovariance(state, cov, dt, mu)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `state` | record | see meaning | position in `L` and velocity in `L/t` | finite, position not zero. |
+| `cov` | array | see meaning | 6 by 6 covariance of the state | finite, symmetric, no negative diagonal. |
+| `dt` | number | see meaning | time step in `t` | finite, may be negative. |
+| `mu` | number | see meaning | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or an entry is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.propagateCovariance({ r: [7000, 0, 0], v: [0, 7.5, 1] }, Array.from({ length: 6 }, (_, i) => Array.from({ length: 6 }, (_, j) => (i === j ? 1e-6 : 0))), 600, 398600.4418)[0][0]));
+```
+
+```text
+0.45264961426809897
+```
+
+**Method:** Multiplies the matrix, the covariance and the transposed matrix.
+
+**Single precision:** `f32.propagateCovariance` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
+
+### `propagateCovarianceWithNoise`
+
+**In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+**Call:** `f64.propagateCovarianceWithNoise(state, cov, noise, dt, mu)`, or `f32.propagateCovarianceWithNoise(state, cov, noise, dt, mu)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|------|------|------|---------|--------|
+| `state` | record | see meaning | position in `L` and velocity in `L/t` | finite, position not zero. |
+| `cov` | array | see meaning | 6 by 6 covariance of the state | finite, symmetric, no negative diagonal. |
+| `noise` | array | see meaning | 6 by 6 process noise to add | finite, symmetric, no negative diagonal. |
+| `dt` | number | see meaning | time step in `t` | finite, may be negative. |
+| `mu` | number | see meaning | gravity strength in `L^3/t^2` | finite and greater than zero. |
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**Errors:** It throws `OrbitError` when this happens: An input breaks the limits above, or an entry is not finite. The `code` is `invalid_input` when an input is outside its limits and `no_value` for a result that is not finite.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(f64.propagateCovarianceWithNoise({ r: [7000, 0, 0], v: [0, 7.5, 1] }, Array.from({ length: 6 }, (_, i) => Array.from({ length: 6 }, (_, j) => (i === j ? 1e-6 : 0))), Array.from({ length: 6 }, (_, i) => Array.from({ length: 6 }, (_, j) => (i === j ? 1e-6 : 0))), 600, 398600.4418)[0][0]));
+```
+
+```text
+0.45265061426809894
+```
+
+**Method:** Adds the noise matrix to `M P M^T`.
+
+**Single precision:** `f32.propagateCovarianceWithNoise` takes the same arguments. The module rounds each input to `f32` and calculates in `f32`.
 
 ### `timeOfFlight`
 

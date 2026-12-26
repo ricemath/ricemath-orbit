@@ -116,6 +116,20 @@ await test("every f64 R line matches native bits or its Excel error", (context):
     "oberth_excess_speed",
     "ground_track_shift",
     "repeat_ground_track_semi_major_axis",
+  // The three-body and covariance functions are replayed against tests/data/three_body.tsv by three_body.test.ts.
+  for (const name of [
+    "cr3bp_mass_ratio",
+    "cr3bp_acceleration",
+    "jacobi_constant",
+    "lagrange_points",
+    "cr3bp_angular_rate",
+    "cr3bp_to_si",
+    "cr3bp_from_si",
+    "cr3bp_time_to_si",
+    "cr3bp_time_from_si",
+    "state_transition_matrix",
+    "propagate_covariance",
+    "propagate_covariance_with_noise",
   ]) {
     seen.add(name);
   }

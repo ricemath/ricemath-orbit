@@ -1637,6 +1637,324 @@
       }
     },
     {
+      "id": "CR3BP_MASS_RATIO",
+      "name": "CR3BP_MASS_RATIO",
+      "description": "The mass ratio of a two-body system for the three-body problem.",
+      "parameters": [
+        {
+          "name": "m1",
+          "description": "Finite mass of the larger body in any one unit, greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Finite mass of the smaller body in the same unit, greater than zero and at most m1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CR3BP_ACCELERATION",
+      "name": "CR3BP_ACCELERATION",
+      "description": "The acceleration of a small body in the rotating frame of two large bodies.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: rx, ry, rz position (not at a body) and vx, vy, vz rotating-frame velocity, in three-body units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Finite dimensionless mass ratio in (0, 1/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JACOBI_CONSTANT",
+      "name": "JACOBI_CONSTANT",
+      "description": "The Jacobi constant of a small body near two large bodies.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: rx, ry, rz position (not at a body) and vx, vy, vz rotating-frame velocity, in three-body units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Finite dimensionless mass ratio in (0, 1/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAGRANGE_POINTS",
+      "name": "LAGRANGE_POINTS",
+      "description": "The five Lagrange points of two large bodies.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite dimensionless mass ratio in (0, 1/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CR3BP_ANGULAR_RATE",
+      "name": "CR3BP_ANGULAR_RATE",
+      "description": "The angular rate of two bodies on a circular orbit around each other.",
+      "parameters": [
+        {
+          "name": "mu_total",
+          "description": "Finite summed gravity strength greater than zero, in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite distance between the bodies greater than zero, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CR3BP_TO_SI",
+      "name": "CR3BP_TO_SI",
+      "description": "Change a state from three-body units to length and time units.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: position and velocity in three-body units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite distance between the bodies greater than zero, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Finite angular rate greater than zero, in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CR3BP_FROM_SI",
+      "name": "CR3BP_FROM_SI",
+      "description": "Change a state from length and time units to three-body units.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: rx, ry, rz in L and vx, vy, vz in L/t.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Finite distance between the bodies greater than zero, in L.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Finite angular rate greater than zero, in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CR3BP_TIME_TO_SI",
+      "name": "CR3BP_TIME_TO_SI",
+      "description": "Change a time from three-body units to time units.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Finite time in three-body units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Finite angular rate greater than zero, in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CR3BP_TIME_FROM_SI",
+      "name": "CR3BP_TIME_FROM_SI",
+      "description": "Change a time from time units to three-body units.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Finite time in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Finite angular rate greater than zero, in radians/t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STATE_TRANSITION_MATRIX",
+      "name": "STATE_TRANSITION_MATRIX",
+      "description": "The matrix that carries a small change of a two-body state forward in time.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Finite signed time step in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROPAGATE_COVARIANCE",
+      "name": "PROPAGATE_COVARIANCE",
+      "description": "Carry a state covariance forward in time with the first-order rule.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cov",
+          "description": "Six rows of six finite numbers, symmetric; order rx, ry, rz, vx, vy, vz.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Finite signed time step in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROPAGATE_COVARIANCE_WITH_NOISE",
+      "name": "PROPAGATE_COVARIANCE_WITH_NOISE",
+      "description": "Carry a state covariance forward in time and add process noise.",
+      "parameters": [
+        {
+          "name": "state",
+          "description": "Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cov",
+          "description": "Six rows of six finite numbers, symmetric; order rx, ry, rz, vx, vy, vz.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "noise",
+          "description": "Six rows of six finite numbers, symmetric, added after the step.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Finite signed time step in t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Finite positive gravitational parameter in L^3/t^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PROPAGATE_J2_SECULAR",
       "name": "PROPAGATE_J2_SECULAR",
       "description": "Advance elliptic mean elements with secular J2 rates.",
