@@ -387,7 +387,7 @@ pub fn equinoctial_to_classical<T: Float>(elements: Equinoctial<T>) -> Result<Cl
     Ok(Classical {
         p,
         e,
-        i: T::TWO * t.atan(),
+        i: crate::classical::clamp_inclination(T::TWO * t.atan()),
         raan,
         argp: wrap_positive(lp - raan),
         nu: wrap_signed(l - lp),

@@ -236,14 +236,25 @@ pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<
     Ok(Classical {
         p,
         e,
-        i: value(i)?,
+        i: value(clamp_inclination(i))?,
         raan: value(raan)?,
         argp: value(positive_angle(argp))?,
         nu: value(nu)?,
     })
 }
 
-fn check_positive<T: Float>(name: &'static str, x: T) -> Result<(), Error> {
+/// Returns `i` limited to the largest value of `T` that is not above the real pi.
+/// `f32::PI` is 8.74e-8 above real pi; one step down (`2 * EPSILON` in `[2, 4)`) is below it.
+/// `f64::PI` is below real pi, so an `f64` result never changes.
+pub(crate) fn clamp_inclination<T: Float>(i: T) -> T {
+    let mut x = i;
+    while x.to_f64() > core::f64::consts::PI && x.is_finite() {
+        x = x - T::EPSILON * T::TWO;
+    }
+    x
+}
+
+fn check_positive<T: Float>(name(name: &'static str, x: T) -> Result<(), Error> {
     if x.is_finite() && x > T::ZERO {
         Ok(())
     } else {
@@ -445,7 +456,7 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
     Ok(Classical {
         p,
         e,
-        i: sine.atan2(cosine),
+        i: clamp_inclination(sine.atan2(cosine)),
         raan: h,
         argp: g,
         nu: crate::kepler::true_from_mean(l, e)?,

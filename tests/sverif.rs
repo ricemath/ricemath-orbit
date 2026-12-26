@@ -2733,7 +2733,6 @@ fn vectors_every_f32_subnormal_and_f64_subnormal_binades() {
 /// `f32::consts::PI`, which is 8.74e-8 above real pi (f64 PI is below it), and
 /// `classical_to_state` then rejects that output as InvalidInput("i").
 #[test]
-#[ignore = "SVERIF F6: f32 retrograde delaunay_to_classical returns i above real pi"]
 fn delaunay_f32_retrograde_inclination_witness() {
     let d = Delaunay {
         big_l: 1.0_f32,
@@ -2745,5 +2744,27 @@ fn delaunay_f32_retrograde_inclination_witness() {
     };
     let c = delaunay_to_classical(d, 1.0).unwrap();
     assert!(f64::from(c.i) <= core::f64::consts::PI, "i = {}", c.i);
+    assert!(classical::classical_to_state(c, 1.0).is_ok());
+}
+
+/// F6 sibling: an exactly retrograde state gives i <= real pi in both types.
+#[test]
+fn state_to_classical_retrograde_inclination_in_range() {
+    let s32 = State { r: [1.0_f32, 0.0, 0.0], v: [0.0, -1.0, 0.0] };
+    let c32 = classical::state_to_classical(s32, 1.0).unwrap();
+    assert!(f64::from(c32.i) <= core::f64::consts::PI, "i = {}", c32.i);
+    assert!(classical::classical_to_state(c32, 1.0).is_ok());
+    let s64 = State { r: [1.0_f64, 0.0, 0.0], v: [0.0, -1.0, 0.0] };
+    let c64 = classical::state_to_classical(s64, 1.0).unwrap();
+    assert!(c64.i <= core::f64::consts::PI);
+    assert!(classical::classical_to_state(c64, 1.0).is_ok());
+}
+
+/// F6 sibling: f64 Delaunay retrograde stays in range and converts back.
+#[test]
+fn delaunay_f64_retrograde_inclination_in_range() {
+    let d = Delaunay { big_l: 1.0_f64, big_g: 1.0, big_h: -1.0, l: 0.5, g: 1.0, h: 2.0 };
+    let c = delaunay_to_classical(d, 1.0).unwrap();
+    assert!(c.i <= core::f64::consts::PI);
     assert!(classical::classical_to_state(c, 1.0).is_ok());
 }
