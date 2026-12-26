@@ -19,7 +19,9 @@ include = [
     "/docs/guide/**", "/docs/sverif/report.md", "/docs/sverif/followups.md", "/spec/**",
     "/python/tests/test_replay.py", "/capi/tests/replay.rs", "/tools/lint/check_fn_docs.py",
     # Tests of the repository itself (they read documents, bindings and tools outside the package).
-    "!/tests/cobol_measured_binding.rs", "!/tests/docs_drawings.rs", "!/tests/docs_function_page.rs", "!/tests/fortran_measured_binding.rs", "!/tests/fortran_plain_binding.rs", "!/tests/readme_for_users.rs", "!/tests/sverif.rs", "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/cobol_measured_binding.rs", "!/tests/docs_drawings.rs", "!/tests/docs_function_page.rs", "!/tests/fortran_measured_binding.rs", "!/tests/fortran_plain_binding.rs", "!/tests/readme_for_users.rs", "!/tests/sverif.rs", "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs", "!/tests/ada_uncertainty_coverage.rs", "!/tests/bibliography.rs", "!/tests/perl_page.rs", "!/tests/plain_api_unchanged.rs", "!/tests/relative_bindings_pages.rs", "!/tests/relative_cobol_xll_coverage.rs", "!/tests/three_body_fortran_cobol_coverage.rs", "!/tests/fn_docs.rs", "!/tests/doc_guide_links.rs",
+    # Support files that only these tests use.
+    "!/tests/tool_present/**", "!/tests/c_probe/**", "!/tests/features/**", "!/tests/bibliography/**", "!/tests/sverif/**", "!/tests/data/plain_api.txt",
 ]
 
 [lib]
