@@ -44,7 +44,6 @@ GROUPS = {
         "jacobi_constant"},
     "covariance (row-major 6 by 6; x y z vx vy vz)": {
         "state_transition_matrix", "propagate_covariance", "propagate_covariance_with_noise"},
->>>>>>> origin/dev-001
     "propagate": {"propagate"}, "j2": {"j2_rates", "sun_synchronous_inclination"},
     "maneuver": {"hohmann", "bielliptic", "plane_change", "combined_plane_change"},
     "universal anomaly (sqrt(L))": {"universal_anomaly"}, "lambert": {"lambert"},

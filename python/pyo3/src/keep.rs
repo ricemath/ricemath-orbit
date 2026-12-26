@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 314] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 336] = [
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_add as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_add_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_apsidal_period as *mut ()),
