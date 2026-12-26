@@ -37,6 +37,11 @@ use crate::float::Float;
 ///
 /// - [`sub`]: the difference `a - b`.
 /// - [`scale`]: multiplies a vector by a number.
+///
+/// # References
+///
+/// - Method: `docs/methods/vector.md#add`.
+/// - Status: complete.
 #[must_use]
 pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -74,6 +79,11 @@ pub fn add<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 ///
 /// - [`add`]: the sum `a + b`.
 /// - [`norm`]: the length of the difference, for example the size of a velocity change.
+///
+/// # References
+///
+/// - Method: `docs/methods/vector.md#sub`.
+/// - Status: complete.
 #[must_use]
 pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -110,6 +120,11 @@ pub fn sub<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 ///
 /// - [`add`]: adds the scaled vector to another vector.
 /// - [`norm`]: the length, which `scale` by its reciprocal turns into a unit vector.
+///
+/// # References
+///
+/// - Method: `docs/methods/vector.md#scale`.
+/// - Status: complete.
 #[must_use]
 pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3] {
     let [ax, ay, az] = a;
@@ -147,6 +162,11 @@ pub fn scale<T: Float>(s: T, a: [T; 3]) -> [T; 3] {
 ///
 /// - [`cross`]: the vector product of the same two inputs.
 /// - [`norm`]: `sqrt(dot(a, a))` with scaling against overflow and underflow.
+///
+/// # References
+///
+/// - Method: `docs/methods/vector.md#dot`.
+/// - Status: complete.
 #[must_use]
 pub fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -184,6 +204,11 @@ pub fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
 ///
 /// - [`dot`]: the scalar product of the same two inputs.
 /// - [`norm`]: the length of the result.
+///
+/// # References
+///
+/// - Method: `docs/methods/vector.md#cross`.
+/// - Status: complete.
 #[must_use]
 pub fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
@@ -223,6 +248,11 @@ pub fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 /// - [`dot`]: the scalar product, without the scaling.
 /// - [`sub`]: gives the vector between two points, whose norm is their distance.
 /// - [`scale`]: divides a vector by its length when called with the reciprocal.
+///
+/// # References
+///
+/// - Method: `docs/methods/vector.md#norm`.
+/// - Status: complete.
 #[must_use]
 pub fn norm<T: Float>(a: [T; 3]) -> T {
     let [ax, ay, az] = a;

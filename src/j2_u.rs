@@ -151,6 +151,10 @@ pub(crate) fn rates_gradients<T: Float>(v: &[T; 6]) -> ([T; 6], [T; 6], [T; 6]) 
 /// # See also
 ///
 /// [`j2_rates`] is the plain call; [`j2_rates_u`] takes `Measured` arguments.
+///
+/// # References
+///
+/// - Same method as [`j2_rates`]; see its references.
 pub fn j2_rates_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -207,6 +211,10 @@ fn field<T: Float>(
 /// # See also
 ///
 /// [`j2_rates`] is the plain call; [`j2_rates_propagate`] gives the gradient too.
+///
+/// # References
+///
+/// - Same method as [`j2_rates`]; see its references.
 pub fn j2_rates_u<T: Float>(
     a: Measured<T>,
     e: Measured<T>,
@@ -273,6 +281,10 @@ fn period<T: Float>(
 /// # See also
 ///
 /// [`nodal_period`] is the plain call; the `_u` form takes `Measured` arguments.
+///
+/// # References
+///
+/// - Same method as [`nodal_period`]; see its references.
 pub fn nodal_period_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -324,6 +336,10 @@ pub fn nodal_period_propagate<T: Float>(
 /// # See also
 ///
 /// [`apsidal_period`] is the plain call; the `_u` form takes `Measured` arguments.
+///
+/// # References
+///
+/// - Same method as [`apsidal_period`]; see its references.
 pub fn apsidal_period_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -366,6 +382,10 @@ pub fn apsidal_period_propagate<T: Float>(
 /// # See also
 ///
 /// [`sun_synchronous_inclination`] is the plain call; the `_u` form takes `Measured` arguments.
+///
+/// # References
+///
+/// - Same method as [`sun_synchronous_inclination`]; see its references.
 pub fn sun_synchronous_inclination_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -426,6 +446,10 @@ pub fn sun_synchronous_inclination_propagate<T: Float>(
 /// # See also
 ///
 /// [`sun_synchronous_semi_major_axis`] is the plain call; the `_u` form takes `Measured` arguments.
+///
+/// # References
+///
+/// - Same method as [`sun_synchronous_semi_major_axis`]; see its references.
 pub fn sun_synchronous_semi_major_axis_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],

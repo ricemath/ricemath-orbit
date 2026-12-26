@@ -42,3 +42,26 @@ title = "Revisiting Spacetrack Report #3"
 year = 2006
 container = "AIAA 2006-6753 (Rev 3)"
 checked = "no"
+
+[clohessy1960]
+kind = "paper"
+authors = ["Clohessy, W. H.", "Wiltshire, R. S."]
+title = "Terminal guidance system for satellite rendezvous"
+year = 1960
+container = "Journal of the Aerospace Sciences"
+checked = "no"
+
+[edelbaum1961]
+kind = "paper"
+authors = ["Edelbaum, T. N."]
+title = "Propulsion requirements for controllable satellites"
+year = 1961
+container = "ARS Journal"
+checked = "no"
+
+[szebehely1967]
+kind = "book"
+authors = ["Szebehely, V."]
+title = "Theory of Orbits: The Restricted Problem of Three Bodies"
+year = 1967
+checked = "no"

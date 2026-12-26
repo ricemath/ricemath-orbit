@@ -1,5 +1,6 @@
 # Release notes
 
+- Complete the bibliography register, part 2 of 2: entries and method sections for `Measured`, the vector functions, `relative`, `low_thrust`, `three_body` and `covariance`, and same-as entries for the `_u` and `_propagate` forms; no reason "next part" is left. Only doc comments in `src/` change; no result changes.
 - Add the 11 `relative` and `low_thrust` functions to COBOL (replay of `tests/data/relative.tsv` and the page `cobol/README.md`) and to the Excel XLL (`ORBIT.CW_STATE_TRANSITION` and 10 more, `docs/excel-xll.md`); the XLL takes a state as one range and returns the 6 by 6 matrix as one range.
 - Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `docs/missing-citations.txt`) and `tools/bibliography.py --check`, part 1 of 2: 55 public functions of 12 modules have an entry and a method section, 16 are complete and 39 stay in the gap list; the other public functions are in the gap list with the reason "next part". Only doc comments in `src/` change; no result changes.
 - Remove `docs/sources/aiaa-2006-6753-rev3.pdf` from the repository: `PROVENANCE.md` keeps its address and sha256; `tools/oracle/gen_sgp4.py` stops with the address and sha256 when the file is absent (no gate step or test needed it). Data and formulas unchanged.

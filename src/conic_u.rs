@@ -153,6 +153,11 @@ fn true_at_radius_core<T: Float>(
 /// # See also
 ///
 /// [`flight_path_angle`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`flight_path_angle`]; see its references.
+/// - Status: complete.
 pub fn flight_path_angle_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -183,6 +188,11 @@ pub fn flight_path_angle_propagate<T: Float>(
 /// # See also
 ///
 /// [`flight_path_angle`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`flight_path_angle`]; see its references.
+/// - Status: complete.
 pub fn flight_path_angle_u<T: Float>(
     e: Measured<T>,
     nu: Measured<T>,
@@ -215,6 +225,11 @@ pub fn flight_path_angle_u<T: Float>(
 /// # See also
 ///
 /// [`radius_at_true`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`radius_at_true`]; see its references.
+/// - Status: complete.
 pub fn radius_at_true_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -245,6 +260,11 @@ pub fn radius_at_true_propagate<T: Float>(
 /// # See also
 ///
 /// [`radius_at_true`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`radius_at_true`]; see its references.
+/// - Status: complete.
 pub fn radius_at_true_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -277,6 +297,11 @@ pub fn radius_at_true_u<T: Float>(
 /// # See also
 ///
 /// [`speed_at_true`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`speed_at_true`]; see its references.
+/// - Status: complete.
 pub fn speed_at_true_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -307,6 +332,11 @@ pub fn speed_at_true_propagate<T: Float>(
 /// # See also
 ///
 /// [`speed_at_true`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`speed_at_true`]; see its references.
+/// - Status: complete.
 pub fn speed_at_true_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -340,6 +370,10 @@ pub fn speed_at_true_u<T: Float>(
 /// # See also
 ///
 /// [`true_at_radius`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`true_at_radius`]; see its references.
 pub fn true_at_radius_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -370,6 +404,10 @@ pub fn true_at_radius_propagate<T: Float>(
 /// # See also
 ///
 /// [`true_at_radius`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`true_at_radius`]; see its references.
 pub fn true_at_radius_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -524,6 +562,10 @@ fn delaunay_core<T: Float>(
 /// # See also
 ///
 /// [`classical_to_delaunay`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`classical_to_delaunay`]; see its references.
 pub fn classical_to_delaunay_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -558,6 +600,10 @@ pub fn classical_to_delaunay_propagate<T: Float>(
 /// # See also
 ///
 /// [`classical_to_delaunay`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`classical_to_delaunay`]; see its references.
 pub fn classical_to_delaunay_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -659,6 +705,10 @@ fn delaunay_inverse_core<T: Float>(
 /// # See also
 ///
 /// [`delaunay_to_classical`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`delaunay_to_classical`]; see its references.
 pub fn delaunay_to_classical_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -693,6 +743,10 @@ pub fn delaunay_to_classical_propagate<T: Float>(
 /// # See also
 ///
 /// [`delaunay_to_classical`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`delaunay_to_classical`]; see its references.
 pub fn delaunay_to_classical_u<T: Float>(
     big_l: Measured<T>,
     big_g: Measured<T>,
