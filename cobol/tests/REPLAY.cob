@@ -17,6 +17,7 @@
        COPY RMORBIT-STRUCTS.
        01 INBUF COMP-2 OCCURS 12 TIMES.
        01 OUTBUF COMP-2 OCCURS 36 TIMES.
+       01 COVBUF COMP-2 OCCURS 36 TIMES.
        01 IARG COMP-2 OCCURS 12 TIMES.
        01 DIRV PIC S9(9) COMP-5.
        01 IVAL PIC S9(9) COMP-5 OCCURS 12 TIMES.
@@ -72,6 +73,7 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE EPS = 2.0 ** -52
+           PERFORM LOAD-COV
            OPEN INPUT CASES
            PERFORM UNTIL EOF-FLAG = "Y"
               READ CASES
@@ -136,6 +138,63 @@
                  COMP-NO " status " ST " got " OUTBUF(COMP-NO)
                  " want " EXPECT
            END-IF.
+       LOAD-COV.
+           MOVE "8dedb5a0f7c6b03e" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(1)
+           MOVE 0 TO COVBUF(2)
+           MOVE 0 TO COVBUF(3)
+           MOVE "4cce61e3a79df43d" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(4)
+           MOVE 0 TO COVBUF(5)
+           MOVE 0 TO COVBUF(6)
+           MOVE 0 TO COVBUF(7)
+           MOVE "8dedb5a0f7c6c03e" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(8)
+           MOVE 0 TO COVBUF(9)
+           MOVE 0 TO COVBUF(10)
+           MOVE "95d626e80b2e01be" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(11)
+           MOVE 0 TO COVBUF(12)
+           MOVE 0 TO COVBUF(13)
+           MOVE 0 TO COVBUF(14)
+           MOVE "54e41071732ab93e" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(15)
+           MOVE 0 TO COVBUF(16)
+           MOVE 0 TO COVBUF(17)
+           MOVE 0 TO COVBUF(18)
+           MOVE "4cce61e3a79df43d" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(19)
+           MOVE 0 TO COVBUF(20)
+           MOVE 0 TO COVBUF(21)
+           MOVE "11ea2d819997713d" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(22)
+           MOVE 0 TO COVBUF(23)
+           MOVE 0 TO COVBUF(24)
+           MOVE 0 TO COVBUF(25)
+           MOVE "95d626e80b2e01be" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(26)
+           MOVE 0 TO COVBUF(27)
+           MOVE 0 TO COVBUF(28)
+           MOVE "1adfc44166638a3d" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(29)
+           MOVE 0 TO COVBUF(30)
+           MOVE 0 TO COVBUF(31)
+           MOVE 0 TO COVBUF(32)
+           MOVE 0 TO COVBUF(33)
+           MOVE 0 TO COVBUF(34)
+           MOVE 0 TO COVBUF(35)
+           MOVE "11ea2d819997813d" TO ONE-HEX
+           PERFORM DECODE-HEX
+           MOVE ONE-VALUE TO COVBUF(36).
        LOAD-INTS.
            PERFORM VARYING J FROM 1 BY 1 UNTIL J > 12
               COMPUTE IVAL(J) = IARG(J)
@@ -244,6 +303,42 @@
                    RETURNING ST
            WHEN "sun_synchronous_inclination"
               CALL STATIC "rm_orbit_sun_synchronous_inclination" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY VALUE INBUF(4) BY VALUE INBUF(5) BY VALUE INBUF(6) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cr3bp_mass_ratio"
+              CALL STATIC "rm_orbit_cr3bp_mass_ratio" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cr3bp_angular_rate"
+              CALL STATIC "rm_orbit_cr3bp_angular_rate" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cr3bp_time_to_si"
+              CALL STATIC "rm_orbit_cr3bp_time_to_si" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cr3bp_time_from_si"
+              CALL STATIC "rm_orbit_cr3bp_time_from_si" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "lagrange_points"
+              CALL STATIC "rm_orbit_lagrange_points" USING BY VALUE INBUF(1) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cr3bp_to_si"
+              CALL STATIC "rm_orbit_cr3bp_to_si" USING BY REFERENCE INBUF(1) BY VALUE INBUF(7) BY VALUE INBUF(8) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cr3bp_from_si"
+              CALL STATIC "rm_orbit_cr3bp_from_si" USING BY REFERENCE INBUF(1) BY VALUE INBUF(7) BY VALUE INBUF(8) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "state_transition_matrix"
+              CALL STATIC "rm_orbit_state_transition_matrix" USING BY REFERENCE INBUF(1) BY VALUE INBUF(7) BY VALUE INBUF(8) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "propagate_covariance"
+              CALL STATIC "rm_orbit_propagate_covariance" USING BY REFERENCE INBUF(1) BY REFERENCE COVBUF(1) BY VALUE INBUF(7) BY VALUE INBUF(8) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "propagate_covariance_with_noise"
+              CALL STATIC "rm_orbit_propagate_covariance_with_noise" USING BY REFERENCE INBUF(1) BY REFERENCE COVBUF(1) BY REFERENCE COVBUF(1) BY VALUE INBUF(7) BY VALUE INBUF(8) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cr3bp_acceleration"
+              CALL STATIC "rm_orbit_cr3bp_acceleration" USING BY REFERENCE INBUF(1) BY REFERENCE INBUF(4) BY VALUE INBUF(7) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "jacobi_constant"
+              CALL STATIC "rm_orbit_jacobi_constant" USING BY REFERENCE INBUF(1) BY REFERENCE INBUF(4) BY VALUE INBUF(7) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
                    RETURNING ST
            WHEN "lambert"
               CALL STATIC "rm_orbit_lambert" USING BY REFERENCE INBUF(1) BY REFERENCE INBUF(4) BY VALUE INBUF(7) BY VALUE INBUF(8) BY VALUE DIRV BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
