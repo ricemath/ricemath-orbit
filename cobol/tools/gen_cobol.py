@@ -22,7 +22,8 @@ KINDS = {"InvalidInput": 1, "NoValue": 2, "NoConvergence": 3}
 NIN = 12  # input slots of a replay case
 DATA_FILES = (
     "conic_point", "delaunay", "equinoctial_longitude", "j2_periods", "j2_propagation",
-    "lambert_bounds", "lambert_izzo", "lambert_multi", "phasing", "relative", "three_body", "time_of_flight",
+    "lambert_bounds", "lambert_izzo", "lambert_multi", "phasing", "relative", "three_body",
+    "time_of_flight",
 )
 # the file lists n, t, r0, v0; the C call takes state first
 STATE_LAST = ("cw_propagate", "cw_two_impulse")
@@ -238,12 +239,14 @@ def relative_component(fn: str, variant: str) -> int | None:
     return None
 
 
-# The covariance that tests/three_body_covariance.rs uses for every covariance row (diagonal, then the
+# The covariance that tests/three_body_covariance.rs uses for every covariance row (diagonal,
+# then the
 # symmetric pairs (0, 3) and (1, 4)); the flat index is 6 * row + column.
 SAMPLE_COV = {0: 1e-6, 7: 2e-6, 14: 1.5e-6, 21: 1e-12, 28: 3e-12, 35: 2e-12,
               3: 3e-10, 18: 3e-10, 10: -5e-10, 25: -5e-10}
 COVARIANCE = ("propagate_covariance", "propagate_covariance_with_noise")
-# One input that each function rejects (the file has no error rows): the status must be InvalidInput.
+# One input that each function rejects (the file has no error rows): the status must be
+# InvalidInput.
 INVALID = {
     "cr3bp_mass_ratio": [1, 2], "cr3bp_angular_rate": [0, 1], "cr3bp_time_to_si": [1, 0],
     "cr3bp_time_from_si": [1, 0], "lagrange_points": [0.51],
@@ -295,8 +298,8 @@ def load_cov() -> str:
     return "".join(out)
 
 
-def data_cases(funcs: dict, comps_of: dict) -> list[str]:
-    """Return case lines made from the reference files of tests/data (read in place)."""
+def arg_names(funcs: dict) -> dict:
+    """Return the argument names of each function, without the skipped ones."""
     names = {}
     for name, args in funcs.items():
         names[name[len("rm_orbit_"):]] = [
@@ -304,6 +307,12 @@ def data_cases(funcs: dict, comps_of: dict) -> list[str]:
             for a in args
             if a.replace("*", " ").split()[-1] not in SKIP
         ]
+    return names
+
+
+def data_cases(funcs: dict, comps_of: dict) -> list[str]:
+    """Return case lines made from the reference files of tests/data (read in place)."""
+    names = arg_names(funcs)
     lines = []
     for stem in DATA_FILES:
         head, body = read_rows(stem)
@@ -591,7 +600,8 @@ def build() -> tuple[dict, str]:
     status, struct_text = copybooks(consts, structs)
     lines = cases(structs, funcs)
     names = {line.split(" ", 1)[0] for line in lines}
-    program = TEMPLATE.replace("@@LOADCOV@@", load_cov()).replace("@@DISPATCH@@\n", dispatch(structs, funcs, names))
+    program = TEMPLATE.replace("@@LOADCOV@@", load_cov()).replace(
+        "@@DISPATCH@@\n", dispatch(structs, funcs, names))
     return {
         "cobol/copybooks/RMORBIT-STATUS.cpy": status,
         "cobol/copybooks/RMORBIT-STRUCTS.cpy": struct_text,
