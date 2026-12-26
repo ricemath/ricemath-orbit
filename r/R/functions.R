@@ -776,6 +776,360 @@ sun_synchronous_inclination_f32 <- function(a, e, raan_dot, mu, j2, r_eq) {
     "scalar", c(character()), c(integer()))
 }
 
+cr3bp_mass_ratio <- function(m1, m2) {
+  if (is.object(m1) || is.object(m2)) {
+    if (.rmo_any_u(list(m1, m2))) {
+      return(.rmo_measured("cr3bp_mass_ratio", FALSE, list(m1 = m1, m2 = m2),
+        list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("cr3bp_mass_ratio", FALSE, list(
+    .rmo_num(m1, 1L, "m1"),
+    .rmo_num(m2, 1L, "m2")),
+    "scalar", c(character()), c(integer()))
+}
+
+cr3bp_mass_ratio_f32 <- function(m1, m2) {
+  if (is.object(m1) || is.object(m2)) {
+    if (.rmo_any_u(list(m1, m2))) {
+      return(.rmo_measured("cr3bp_mass_ratio", TRUE, list(m1 = m1, m2 = m2),
+        list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("cr3bp_mass_ratio", TRUE, list(
+    .rmo_num(m1, 1L, "m1"),
+    .rmo_num(m2, 1L, "m2")),
+    "scalar", c(character()), c(integer()))
+}
+
+cr3bp_angular_rate <- function(mu_total, a) {
+  if (is.object(mu_total) || is.object(a)) {
+    if (.rmo_any_u(list(mu_total, a))) {
+      return(.rmo_measured("cr3bp_angular_rate", FALSE, list(mu_total = mu_total, a = a),
+        list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("cr3bp_angular_rate", FALSE, list(
+    .rmo_num(mu_total, 1L, "mu_total"),
+    .rmo_num(a, 1L, "a")),
+    "scalar", c(character()), c(integer()))
+}
+
+cr3bp_angular_rate_f32 <- function(mu_total, a) {
+  if (is.object(mu_total) || is.object(a)) {
+    if (.rmo_any_u(list(mu_total, a))) {
+      return(.rmo_measured("cr3bp_angular_rate", TRUE, list(mu_total = mu_total, a = a),
+        list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("cr3bp_angular_rate", TRUE, list(
+    .rmo_num(mu_total, 1L, "mu_total"),
+    .rmo_num(a, 1L, "a")),
+    "scalar", c(character()), c(integer()))
+}
+
+cr3bp_time_to_si <- function(t, n) {
+  if (is.object(t) || is.object(n)) {
+    if (.rmo_any_u(list(t, n))) {
+      return(.rmo_measured("cr3bp_time_to_si", FALSE, list(t = t, n = n),
+        list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("cr3bp_time_to_si", FALSE, list(
+    .rmo_num(t, 1L, "t"),
+    .rmo_num(n, 1L, "n")),
+    "scalar", c(character()), c(integer()))
+}
+
+cr3bp_time_to_si_f32 <- function(t, n) {
+  if (is.object(t) || is.object(n)) {
+    if (.rmo_any_u(list(t, n))) {
+      return(.rmo_measured("cr3bp_time_to_si", TRUE, list(t = t, n = n),
+        list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("cr3bp_time_to_si", TRUE, list(
+    .rmo_num(t, 1L, "t"),
+    .rmo_num(n, 1L, "n")),
+    "scalar", c(character()), c(integer()))
+}
+
+cr3bp_time_from_si <- function(t, n) {
+  if (is.object(t) || is.object(n)) {
+    if (.rmo_any_u(list(t, n))) {
+      return(.rmo_measured("cr3bp_time_from_si", FALSE, list(t = t, n = n),
+        list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("cr3bp_time_from_si", FALSE, list(
+    .rmo_num(t, 1L, "t"),
+    .rmo_num(n, 1L, "n")),
+    "scalar", c(character()), c(integer()))
+}
+
+cr3bp_time_from_si_f32 <- function(t, n) {
+  if (is.object(t) || is.object(n)) {
+    if (.rmo_any_u(list(t, n))) {
+      return(.rmo_measured("cr3bp_time_from_si", TRUE, list(t = t, n = n),
+        list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("cr3bp_time_from_si", TRUE, list(
+    .rmo_num(t, 1L, "t"),
+    .rmo_num(n, 1L, "n")),
+    "scalar", c(character()), c(integer()))
+}
+
+lagrange_points <- function(m) {
+  if (is.object(m)) {
+    if (.rmo_any_u(list(m))) {
+      return(.rmo_measured("lagrange_points", FALSE, list(m = m),
+        list(list(kind = "scalar")), FALSE,
+        "list", c("l1", "l2", "l3", "l4", "l5"), c(3, 3, 3, 3, 3)))
+    }
+  }
+  .rmo_run("lagrange_points", FALSE, list(
+    .rmo_num(m, 1L, "m")),
+    "list", c("l1", "l2", "l3", "l4", "l5"), c(3, 3, 3, 3, 3))
+}
+
+lagrange_points_f32 <- function(m) {
+  if (is.object(m)) {
+    if (.rmo_any_u(list(m))) {
+      return(.rmo_measured("lagrange_points", TRUE, list(m = m),
+        list(list(kind = "scalar")), FALSE,
+        "list", c("l1", "l2", "l3", "l4", "l5"), c(3, 3, 3, 3, 3)))
+    }
+  }
+  .rmo_run("lagrange_points", TRUE, list(
+    .rmo_num(m, 1L, "m")),
+    "list", c("l1", "l2", "l3", "l4", "l5"), c(3, 3, 3, 3, 3))
+}
+
+cr3bp_to_si <- function(state, a, n) {
+  if (is.object(state) || is.list(state) || is.object(a) || is.object(n)) {
+    if (.rmo_any_u(list(state, a, n))) {
+      return(.rmo_measured("cr3bp_to_si", FALSE, list(state = state, a = a, n = n),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("r", "v"), c(3, 3)))
+    }
+  }
+  .rmo_run("cr3bp_to_si", FALSE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_num(a, 1L, "a"),
+    .rmo_num(n, 1L, "n")),
+    "list", c("r", "v"), c(3, 3))
+}
+
+cr3bp_to_si_f32 <- function(state, a, n) {
+  if (is.object(state) || is.list(state) || is.object(a) || is.object(n)) {
+    if (.rmo_any_u(list(state, a, n))) {
+      return(.rmo_measured("cr3bp_to_si", TRUE, list(state = state, a = a, n = n),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("r", "v"), c(3, 3)))
+    }
+  }
+  .rmo_run("cr3bp_to_si", TRUE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_num(a, 1L, "a"),
+    .rmo_num(n, 1L, "n")),
+    "list", c("r", "v"), c(3, 3))
+}
+
+cr3bp_from_si <- function(state, a, n) {
+  if (is.object(state) || is.list(state) || is.object(a) || is.object(n)) {
+    if (.rmo_any_u(list(state, a, n))) {
+      return(.rmo_measured("cr3bp_from_si", FALSE, list(state = state, a = a, n = n),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("r", "v"), c(3, 3)))
+    }
+  }
+  .rmo_run("cr3bp_from_si", FALSE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_num(a, 1L, "a"),
+    .rmo_num(n, 1L, "n")),
+    "list", c("r", "v"), c(3, 3))
+}
+
+cr3bp_from_si_f32 <- function(state, a, n) {
+  if (is.object(state) || is.list(state) || is.object(a) || is.object(n)) {
+    if (.rmo_any_u(list(state, a, n))) {
+      return(.rmo_measured("cr3bp_from_si", TRUE, list(state = state, a = a, n = n),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("r", "v"), c(3, 3)))
+    }
+  }
+  .rmo_run("cr3bp_from_si", TRUE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_num(a, 1L, "a"),
+    .rmo_num(n, 1L, "n")),
+    "list", c("r", "v"), c(3, 3))
+}
+
+state_transition_matrix <- function(state, dt, mu) {
+  if (is.object(state) || is.list(state) || is.object(dt) || is.object(mu)) {
+    if (.rmo_any_u(list(state, dt, mu))) {
+      return(.rmo_measured("state_transition_matrix", FALSE, list(state = state, dt = dt, mu = mu),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("m"), c(36)))
+    }
+  }
+  .rmo_run("state_transition_matrix", FALSE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_num(dt, 1L, "dt"),
+    .rmo_num(mu, 1L, "mu")),
+    "list", c("m"), c(36))
+}
+
+state_transition_matrix_f32 <- function(state, dt, mu) {
+  if (is.object(state) || is.list(state) || is.object(dt) || is.object(mu)) {
+    if (.rmo_any_u(list(state, dt, mu))) {
+      return(.rmo_measured("state_transition_matrix", TRUE, list(state = state, dt = dt, mu = mu),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("m"), c(36)))
+    }
+  }
+  .rmo_run("state_transition_matrix", TRUE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_num(dt, 1L, "dt"),
+    .rmo_num(mu, 1L, "mu")),
+    "list", c("m"), c(36))
+}
+
+propagate_covariance <- function(state, cov, dt, mu) {
+  if (is.object(state) || is.list(state) || is.object(cov) || is.list(cov) || is.object(dt) || is.object(mu)) {
+    if (.rmo_any_u(list(state, cov, dt, mu))) {
+      return(.rmo_measured("propagate_covariance", FALSE, list(state = state, cov = cov, dt = dt, mu = mu),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "struct", fields = c("m"), sizes = c(36)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("m"), c(36)))
+    }
+  }
+  .rmo_run("propagate_covariance", FALSE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_struct(cov, c("m"), c(36), "cov"),
+    .rmo_num(dt, 1L, "dt"),
+    .rmo_num(mu, 1L, "mu")),
+    "list", c("m"), c(36))
+}
+
+propagate_covariance_f32 <- function(state, cov, dt, mu) {
+  if (is.object(state) || is.list(state) || is.object(cov) || is.list(cov) || is.object(dt) || is.object(mu)) {
+    if (.rmo_any_u(list(state, cov, dt, mu))) {
+      return(.rmo_measured("propagate_covariance", TRUE, list(state = state, cov = cov, dt = dt, mu = mu),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "struct", fields = c("m"), sizes = c(36)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("m"), c(36)))
+    }
+  }
+  .rmo_run("propagate_covariance", TRUE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_struct(cov, c("m"), c(36), "cov"),
+    .rmo_num(dt, 1L, "dt"),
+    .rmo_num(mu, 1L, "mu")),
+    "list", c("m"), c(36))
+}
+
+propagate_covariance_with_noise <- function(state, cov, noise, dt, mu) {
+  if (is.object(state) || is.list(state) || is.object(cov) || is.list(cov) || is.object(noise) || is.list(noise) || is.object(dt) || is.object(mu)) {
+    if (.rmo_any_u(list(state, cov, noise, dt, mu))) {
+      return(.rmo_measured("propagate_covariance_with_noise", FALSE, list(state = state, cov = cov, noise = noise, dt = dt, mu = mu),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "struct", fields = c("m"), sizes = c(36)), list(kind = "struct", fields = c("m"), sizes = c(36)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("m"), c(36)))
+    }
+  }
+  .rmo_run("propagate_covariance_with_noise", FALSE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_struct(cov, c("m"), c(36), "cov"),
+    .rmo_struct(noise, c("m"), c(36), "noise"),
+    .rmo_num(dt, 1L, "dt"),
+    .rmo_num(mu, 1L, "mu")),
+    "list", c("m"), c(36))
+}
+
+propagate_covariance_with_noise_f32 <- function(state, cov, noise, dt, mu) {
+  if (is.object(state) || is.list(state) || is.object(cov) || is.list(cov) || is.object(noise) || is.list(noise) || is.object(dt) || is.object(mu)) {
+    if (.rmo_any_u(list(state, cov, noise, dt, mu))) {
+      return(.rmo_measured("propagate_covariance_with_noise", TRUE, list(state = state, cov = cov, noise = noise, dt = dt, mu = mu),
+        list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "struct", fields = c("m"), sizes = c(36)), list(kind = "struct", fields = c("m"), sizes = c(36)), list(kind = "scalar"), list(kind = "scalar")), FALSE,
+        "list", c("m"), c(36)))
+    }
+  }
+  .rmo_run("propagate_covariance_with_noise", TRUE, list(
+    .rmo_struct(state, c("r", "v"), c(3, 3), "state"),
+    .rmo_struct(cov, c("m"), c(36), "cov"),
+    .rmo_struct(noise, c("m"), c(36), "noise"),
+    .rmo_num(dt, 1L, "dt"),
+    .rmo_num(mu, 1L, "mu")),
+    "list", c("m"), c(36))
+}
+
+cr3bp_acceleration <- function(r, v, m) {
+  if (is.object(r) || is.list(r) || is.object(v) || is.list(v) || is.object(m)) {
+    if (.rmo_any_u(list(r, v, m))) {
+      return(.rmo_measured("cr3bp_acceleration", FALSE, list(r = r, v = v, m = m),
+        list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar")), FALSE,
+        "vector", c("v"), c(3)))
+    }
+  }
+  .rmo_run("cr3bp_acceleration", FALSE, list(
+    .rmo_num(r, 3L, "r"),
+    .rmo_num(v, 3L, "v"),
+    .rmo_num(m, 1L, "m")),
+    "vector", c("v"), c(3))
+}
+
+cr3bp_acceleration_f32 <- function(r, v, m) {
+  if (is.object(r) || is.list(r) || is.object(v) || is.list(v) || is.object(m)) {
+    if (.rmo_any_u(list(r, v, m))) {
+      return(.rmo_measured("cr3bp_acceleration", TRUE, list(r = r, v = v, m = m),
+        list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar")), FALSE,
+        "vector", c("v"), c(3)))
+    }
+  }
+  .rmo_run("cr3bp_acceleration", TRUE, list(
+    .rmo_num(r, 3L, "r"),
+    .rmo_num(v, 3L, "v"),
+    .rmo_num(m, 1L, "m")),
+    "vector", c("v"), c(3))
+}
+
+jacobi_constant <- function(r, v, m) {
+  if (is.object(r) || is.list(r) || is.object(v) || is.list(v) || is.object(m)) {
+    if (.rmo_any_u(list(r, v, m))) {
+      return(.rmo_measured("jacobi_constant", FALSE, list(r = r, v = v, m = m),
+        list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("jacobi_constant", FALSE, list(
+    .rmo_num(r, 3L, "r"),
+    .rmo_num(v, 3L, "v"),
+    .rmo_num(m, 1L, "m")),
+    "scalar", c(character()), c(integer()))
+}
+
+jacobi_constant_f32 <- function(r, v, m) {
+  if (is.object(r) || is.list(r) || is.object(v) || is.list(v) || is.object(m)) {
+    if (.rmo_any_u(list(r, v, m))) {
+      return(.rmo_measured("jacobi_constant", TRUE, list(r = r, v = v, m = m),
+        list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar")), FALSE,
+        "scalar", c(character()), c(integer())))
+    }
+  }
+  .rmo_run("jacobi_constant", TRUE, list(
+    .rmo_num(r, 3L, "r"),
+    .rmo_num(v, 3L, "v"),
+    .rmo_num(m, 1L, "m")),
+    "scalar", c(character()), c(integer()))
+}
+
 lambert <- function(r1, r2, tof, mu, direction) {
   if (is.object(r1) || is.list(r1) || is.object(r2) || is.list(r2) || is.object(tof) || is.object(mu) || is.object(direction)) {
     if (.rmo_any_u(list(r1, r2, tof, mu, direction))) {
@@ -1746,6 +2100,18 @@ lambert_parabolic_time_f32 <- function(r1, r2, mu, direction) {
   combined_plane_change = list(list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar")),
   universal_anomaly = list(list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar")),
   sun_synchronous_inclination = list(list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar")),
+  cr3bp_mass_ratio = list(list(kind = "scalar"), list(kind = "scalar")),
+  cr3bp_angular_rate = list(list(kind = "scalar"), list(kind = "scalar")),
+  cr3bp_time_to_si = list(list(kind = "scalar"), list(kind = "scalar")),
+  cr3bp_time_from_si = list(list(kind = "scalar"), list(kind = "scalar")),
+  lagrange_points = list(list(kind = "scalar")),
+  cr3bp_to_si = list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "scalar"), list(kind = "scalar")),
+  cr3bp_from_si = list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "scalar"), list(kind = "scalar")),
+  state_transition_matrix = list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "scalar"), list(kind = "scalar")),
+  propagate_covariance = list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "struct", fields = c("m"), sizes = c(36)), list(kind = "scalar"), list(kind = "scalar")),
+  propagate_covariance_with_noise = list(list(kind = "struct", fields = c("r", "v"), sizes = c(3, 3)), list(kind = "struct", fields = c("m"), sizes = c(36)), list(kind = "struct", fields = c("m"), sizes = c(36)), list(kind = "scalar"), list(kind = "scalar")),
+  cr3bp_acceleration = list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar")),
+  jacobi_constant = list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar")),
   lambert = list(list(kind = "vector"), list(kind = "vector"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar")),
   nodal_period = list(list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar")),
   apsidal_period = list(list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar"), list(kind = "scalar")),

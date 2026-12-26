@@ -1249,6 +1249,8 @@ mod tests {
         let exports = source
             .lines()
             .filter(|l| starts.iter().any(|p| l.starts_with(p)))
+            // The WebAssembly module does not offer the three-body and covariance functions.
+            .filter(|l| !l.contains("::three_body::") && !l.contains("::covariance::"))
             .count()
             + source
                 .lines()

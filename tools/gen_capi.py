@@ -25,12 +25,20 @@ NAMES = {
     "DelaunayF32": "delaunay_f32",
     "Tle": "tle",
     "Sgp4": "sgp4",
+    "Lagrange": "lagrange",
+    "Matrix6": "matrix6",
 }
 GROUPS = {
     "status": {"error_kind", "error_kind_name", "version"},
     "stumpff (dimensionless)": {"stumpff_c2", "stumpff_c3"},
     "elements": {"classical_to_state", "state_to_classical", "equinoctial_to_state",
                  "state_to_equinoctial", "classical_to_equinoctial", "equinoctial_to_classical"},
+    "three-body (CR3BP units unless named)": {
+        "cr3bp_mass_ratio", "cr3bp_angular_rate", "cr3bp_time_to_si", "cr3bp_time_from_si",
+        "lagrange_points", "cr3bp_to_si", "cr3bp_from_si", "cr3bp_acceleration",
+        "jacobi_constant"},
+    "covariance (row-major 6 by 6; x y z vx vy vz)": {
+        "state_transition_matrix", "propagate_covariance", "propagate_covariance_with_noise"},
     "propagate": {"propagate"}, "j2": {"j2_rates", "sun_synchronous_inclination"},
     "maneuver": {"hohmann", "bielliptic", "plane_change", "combined_plane_change"},
     "universal anomaly (sqrt(L))": {"universal_anomaly"}, "lambert": {"lambert"},
@@ -103,7 +111,7 @@ def declaration(field: str) -> str:
     """Translate one Rust named field or argument, preserving fixed arrays."""
     name, rust = field.split(":", 1)
     rust = rust.strip()
-    if array := re.fullmatch(r"\[(\w+); (3|8|32|64|128)\]", rust):
+    if array := re.fullmatch(r"\[(\w+); (3|8|32|36|64|128)\]", rust):
         scalar, length = array.groups()
         return f"{ctype(scalar)} {name}[{length}]"
     kind = ctype(rust)
@@ -125,8 +133,8 @@ def signatures(source: str) -> dict[int, tuple[str, str, str]]:
     return result
 
 
-def structures(source: str) -> list[str]:
-    """Read the explicit detail struct and the generic repr(C) struct calls."""
+def explicit_structs(source: str) -> list[str]:
+    """Read the explicit repr(C) structs."""
     result = []
     for match in re.finditer(
         r"#\[repr\(C\)\]\s*#\[derive[^\n]+\n(pub struct (\w+) \{.*?\n\})", source, re.DOTALL
@@ -144,7 +152,13 @@ def structures(source: str) -> list[str]:
             except (ValueError, KeyError) as error:
                 fail(index, str(error))
         result.append(f"typedef struct {{ {'; '.join(fields)}; }} {ctype(name)};")
-    pattern = r'^c_struct!\("[^"\n]*", (\w+), \w+, T; (.*)\);$'
+    return result
+
+
+def generic_structs(source: str) -> list[str]:
+    """Read the c_struct! and c_matrix! declarations."""
+    result = []
+    pattern = r'^c_struct!\("[^"\n]*", (\w+), [\w:]+, T; (.*)\);$'
     matches = list(re.finditer(pattern, source, re.MULTILINE))
     if len(matches) != source.count("\nc_struct!("):
         fail(1, "unreadable c_struct! declaration")
@@ -155,8 +169,20 @@ def structures(source: str) -> list[str]:
             body = "; ".join(declaration(f.replace("T", scalar)) for f in split(fields))
             kind = ctype(f"{name}<{scalar}>")
             result.append(f"typedef struct {{ {body}; }} {kind};")
-    if len(result) != 23:
-        fail(1, "expected 23 repr(C) typedefs including RmOrbitErrorDetail")
+    names = re.findall(r'^c_matrix!\("[^"\n]*", (\w+)\);$', source, re.MULTILINE)
+    result.extend(
+        f"typedef struct {{ {ctype(scalar)} m[36]; }} {ctype(f'{name}<{scalar}>')};"
+        for name in names
+        for scalar in ("f64", "f32")
+    )
+    return result
+
+
+def structures(source: str) -> list[str]:
+    """Read the explicit detail struct and the generic repr(C) struct calls."""
+    result = explicit_structs(source) + generic_structs(source)
+    if len(result) != 27:
+        fail(1, "expected 27 repr(C) typedefs including RmOrbitErrorDetail")
     return result
 
 
@@ -216,7 +242,7 @@ def line_exports(
             fail(number, f"unsupported export template {name}: {args}")
     if call := re.fullmatch(r"(\w+)!\((.*)\);", line):
         shape, raw = call.groups()
-        if shape not in {"c_struct", "core_input", "delaunay_convert"}:
+        if shape not in {"c_struct", "c_matrix", "core_input", "delaunay_convert"}:
             return macro_exports(shape, raw)
     return []
 

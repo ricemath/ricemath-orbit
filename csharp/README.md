@@ -125,6 +125,33 @@ The status codes of the C library do not go back to the caller as numbers. These
 - `error_kind`: it turns a status code into the kind. The assembly uses it to build `ErrorKind`.
 - `error_kind_name`: it gives the text name of a status code. `ErrorKind` names the kinds instead.
 
+The assembly has no method yet for these functions. Use the C library or Python:
+
+- `cr3bp_mass_ratio`: no C# method yet.
+- `cr3bp_mass_ratio_f32`: no C# method yet.
+- `cr3bp_angular_rate`: no C# method yet.
+- `cr3bp_angular_rate_f32`: no C# method yet.
+- `cr3bp_time_to_si`: no C# method yet.
+- `cr3bp_time_to_si_f32`: no C# method yet.
+- `cr3bp_time_from_si`: no C# method yet.
+- `cr3bp_time_from_si_f32`: no C# method yet.
+- `lagrange_points`: no C# method yet.
+- `lagrange_points_f32`: no C# method yet.
+- `cr3bp_to_si`: no C# method yet.
+- `cr3bp_to_si_f32`: no C# method yet.
+- `cr3bp_from_si`: no C# method yet.
+- `cr3bp_from_si_f32`: no C# method yet.
+- `state_transition_matrix`: no C# method yet.
+- `state_transition_matrix_f32`: no C# method yet.
+- `propagate_covariance`: no C# method yet.
+- `propagate_covariance_f32`: no C# method yet.
+- `propagate_covariance_with_noise`: no C# method yet.
+- `propagate_covariance_with_noise_f32`: no C# method yet.
+- `cr3bp_acceleration`: no C# method yet.
+- `jacobi_constant`: no C# method yet.
+- `cr3bp_acceleration_f32`: no C# method yet.
+- `jacobi_constant_f32`: no C# method yet.
+
 ## Functions
 
 Each function below has the plain words of the shared function page.
