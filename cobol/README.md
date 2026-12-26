@@ -1135,7 +1135,7 @@ Each program ends with a line that says PASSED.
 
 ### state_transition_matrix
 
-**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 
 **Call:** `CALL STATIC "rm_orbit_state_transition_matrix"`
 
@@ -1151,7 +1151,7 @@ Each program ends with a line that says PASSED.
 
 ### propagate_covariance
 
-**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 
 **Call:** `CALL STATIC "rm_orbit_propagate_covariance"`
 

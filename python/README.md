@@ -2815,7 +2815,7 @@ vx: 0.19547333
 
 ### `state_transition_matrix`
 
-**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 
 - **Call:** `def state_transition_matrix(state: Sequence[float], dt: float, mu: float) -> tuple[float, ...]`
 - **Inputs:** `state`, `dt`, `mu`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
@@ -2843,7 +2843,7 @@ m33: 1.32137506
 
 ### `propagate_covariance`
 
-**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 
 - **Call:** `def propagate_covariance(state: Sequence[float], cov: Sequence[float], dt: float, mu: float) -> tuple[float, ...]`
 - **Inputs:** `state`, `cov`, `dt`, `mu`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.

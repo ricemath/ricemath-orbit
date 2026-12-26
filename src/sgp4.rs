@@ -153,6 +153,13 @@ struct Drag {
 /// ```
 /// # See also
 /// [`crate::tle::parse_tle`], [`sgp4_propagate`].
+///
+/// # References
+///
+/// - Hoots and Roehrich (1980), Spacetrack Report No. 3: Models for Propagation of NORAD Element Sets, section 6, printed pp. 10-15 (equations); section 13, pp. 79 and 81 (verification and precision); role: algorithm; read: direct.
+/// - Vallado et al. (2006), Revisiting Spacetrack Report #3, sections IV.A/B/E; Table 1; Appendices D/E; role: algorithm; read: direct.
+/// - Method: `docs/methods/sgp4.md#sgp4_init`.
+/// - Status: complete.
 pub fn sgp4_init(tle: &Tle, constants: GravityConstants) -> Result<Sgp4, Sgp4Error> {
     if !tle.eccentricity.is_finite() || !(0.0..1.0).contains(&tle.eccentricity) {
         return Err(Sgp4Error::EccentricityOutOfRange);
@@ -325,6 +332,13 @@ impl Drag {
 /// See the complete initialization and propagation example in [`sgp4_init`].
 /// # See also
 /// [`sgp4_init`], [`crate::tle::Tle`].
+///
+/// # References
+///
+/// - Hoots and Roehrich (1980), Spacetrack Report No. 3: Models for Propagation of NORAD Element Sets, section 6, printed pp. 10-15 (equations); section 13, pp. 79 and 81 (verification and precision); role: algorithm; read: direct.
+/// - Vallado et al. (2006), Revisiting Spacetrack Report #3, sections IV.A/B/E; Table 1; Appendices D/E; role: algorithm; read: direct.
+/// - Method: `docs/methods/sgp4.md#sgp4_propagate`.
+/// - Status: complete.
 pub fn sgp4_propagate(model: &Sgp4, minutes: f64) -> Result<State<f64>, Sgp4Error> {
     if !minutes.is_finite() {
         return Err(Sgp4Error::InvalidInput);
