@@ -2761,6 +2761,430 @@ return status;
 }
 static const ChannelSpec in_lambert_izzo_multi[] = {{0, "", 3}, {1, "", 3}, {2, "", 1}, {3, "", 1}, {4, "", 1}, {5, "", 1}, {6, "", 1}};
 static const ChannelSpec out_lambert_izzo_multi[] = {{0, "v1", 3}, {0, "v2", 3}};
+static int32_t call_hill_drift_per_orbit(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0;
+a0 = in[0];
+double result;
+int32_t status = rm_orbit_hill_drift_per_orbit(a0, &result, detail);
+if (status == 0) {
+out[0] = result;
+}
+return status;
+}
+static int32_t call_hill_drift_per_orbit_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0;
+a0 = (float)in[0];
+float result;
+int32_t status = rm_orbit_hill_drift_per_orbit_f32(a0, &result, detail);
+if (status == 0) {
+out[0] = (double)result;
+}
+return status;
+}
+static const ChannelSpec in_hill_drift_per_orbit[] = {{0, "", 1}};
+static const ChannelSpec out_hill_drift_per_orbit[] = {{0, "", 1}};
+static int32_t call_hill_drift_rate(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0;
+a0 = in[0];
+double a1;
+a1 = in[1];
+double result;
+int32_t status = rm_orbit_hill_drift_rate(a0, a1, &result, detail);
+if (status == 0) {
+out[0] = result;
+}
+return status;
+}
+static int32_t call_hill_drift_rate_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0;
+a0 = (float)in[0];
+float a1;
+a1 = (float)in[1];
+float result;
+int32_t status = rm_orbit_hill_drift_rate_f32(a0, a1, &result, detail);
+if (status == 0) {
+out[0] = (double)result;
+}
+return status;
+}
+static const ChannelSpec in_hill_drift_rate[] = {{0, "", 1}, {1, "", 1}};
+static const ChannelSpec out_hill_drift_rate[] = {{0, "", 1}};
+static int32_t call_edelbaum_delta_v(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0;
+a0 = in[0];
+double a1;
+a1 = in[1];
+double a2;
+a2 = in[2];
+double result;
+int32_t status = rm_orbit_edelbaum_delta_v(a0, a1, a2, &result, detail);
+if (status == 0) {
+out[0] = result;
+}
+return status;
+}
+static int32_t call_edelbaum_delta_v_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0;
+a0 = (float)in[0];
+float a1;
+a1 = (float)in[1];
+float a2;
+a2 = (float)in[2];
+float result;
+int32_t status = rm_orbit_edelbaum_delta_v_f32(a0, a1, a2, &result, detail);
+if (status == 0) {
+out[0] = (double)result;
+}
+return status;
+}
+static const ChannelSpec in_edelbaum_delta_v[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
+static const ChannelSpec out_edelbaum_delta_v[] = {{0, "", 1}};
+static int32_t call_edelbaum_start_yaw(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0;
+a0 = in[0];
+double a1;
+a1 = in[1];
+double a2;
+a2 = in[2];
+double result;
+int32_t status = rm_orbit_edelbaum_start_yaw(a0, a1, a2, &result, detail);
+if (status == 0) {
+out[0] = result;
+}
+return status;
+}
+static int32_t call_edelbaum_start_yaw_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0;
+a0 = (float)in[0];
+float a1;
+a1 = (float)in[1];
+float a2;
+a2 = (float)in[2];
+float result;
+int32_t status = rm_orbit_edelbaum_start_yaw_f32(a0, a1, a2, &result, detail);
+if (status == 0) {
+out[0] = (double)result;
+}
+return status;
+}
+static const ChannelSpec in_edelbaum_start_yaw[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}};
+static const ChannelSpec out_edelbaum_start_yaw[] = {{0, "", 1}};
+static int32_t call_constant_acceleration_time(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0;
+a0 = in[0];
+double a1;
+a1 = in[1];
+double result;
+int32_t status = rm_orbit_constant_acceleration_time(a0, a1, &result, detail);
+if (status == 0) {
+out[0] = result;
+}
+return status;
+}
+static int32_t call_constant_acceleration_time_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0;
+a0 = (float)in[0];
+float a1;
+a1 = (float)in[1];
+float result;
+int32_t status = rm_orbit_constant_acceleration_time_f32(a0, a1, &result, detail);
+if (status == 0) {
+out[0] = (double)result;
+}
+return status;
+}
+static const ChannelSpec in_constant_acceleration_time[] = {{0, "", 1}, {1, "", 1}};
+static const ChannelSpec out_constant_acceleration_time[] = {{0, "", 1}};
+static int32_t call_oberth_excess_speed(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0;
+a0 = in[0];
+double a1;
+a1 = in[1];
+double a2;
+a2 = in[2];
+double a3;
+a3 = in[3];
+double result;
+int32_t status = rm_orbit_oberth_excess_speed(a0, a1, a2, a3, &result, detail);
+if (status == 0) {
+out[0] = result;
+}
+return status;
+}
+static int32_t call_oberth_excess_speed_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0;
+a0 = (float)in[0];
+float a1;
+a1 = (float)in[1];
+float a2;
+a2 = (float)in[2];
+float a3;
+a3 = (float)in[3];
+float result;
+int32_t status = rm_orbit_oberth_excess_speed_f32(a0, a1, a2, a3, &result, detail);
+if (status == 0) {
+out[0] = (double)result;
+}
+return status;
+}
+static const ChannelSpec in_oberth_excess_speed[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}};
+static const ChannelSpec out_oberth_excess_speed[] = {{0, "", 1}};
+static int32_t call_ground_track_shift(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0;
+a0 = in[0];
+double a1;
+a1 = in[1];
+double result;
+int32_t status = rm_orbit_ground_track_shift(a0, a1, &result, detail);
+if (status == 0) {
+out[0] = result;
+}
+return status;
+}
+static int32_t call_ground_track_shift_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0;
+a0 = (float)in[0];
+float a1;
+a1 = (float)in[1];
+float result;
+int32_t status = rm_orbit_ground_track_shift_f32(a0, a1, &result, detail);
+if (status == 0) {
+out[0] = (double)result;
+}
+return status;
+}
+static const ChannelSpec in_ground_track_shift[] = {{0, "", 1}, {1, "", 1}};
+static const ChannelSpec out_ground_track_shift[] = {{0, "", 1}};
+static int32_t call_cw_state_transition(const double *in, double *out, rm_orbit_error_detail *detail) {
+double a0;
+a0 = in[0];
+double a1;
+a1 = in[1];
+double result[36];
+int32_t status = rm_orbit_cw_state_transition(a0, a1, result, detail);
+if (status == 0) {
+out[0] = result[0];
+out[1] = result[1];
+out[2] = result[2];
+out[3] = result[3];
+out[4] = result[4];
+out[5] = result[5];
+out[6] = result[6];
+out[7] = result[7];
+out[8] = result[8];
+out[9] = result[9];
+out[10] = result[10];
+out[11] = result[11];
+out[12] = result[12];
+out[13] = result[13];
+out[14] = result[14];
+out[15] = result[15];
+out[16] = result[16];
+out[17] = result[17];
+out[18] = result[18];
+out[19] = result[19];
+out[20] = result[20];
+out[21] = result[21];
+out[22] = result[22];
+out[23] = result[23];
+out[24] = result[24];
+out[25] = result[25];
+out[26] = result[26];
+out[27] = result[27];
+out[28] = result[28];
+out[29] = result[29];
+out[30] = result[30];
+out[31] = result[31];
+out[32] = result[32];
+out[33] = result[33];
+out[34] = result[34];
+out[35] = result[35];
+}
+return status;
+}
+static int32_t call_cw_state_transition_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+float a0;
+a0 = (float)in[0];
+float a1;
+a1 = (float)in[1];
+float result[36];
+int32_t status = rm_orbit_cw_state_transition_f32(a0, a1, result, detail);
+if (status == 0) {
+out[0] = (double)result[0];
+out[1] = (double)result[1];
+out[2] = (double)result[2];
+out[3] = (double)result[3];
+out[4] = (double)result[4];
+out[5] = (double)result[5];
+out[6] = (double)result[6];
+out[7] = (double)result[7];
+out[8] = (double)result[8];
+out[9] = (double)result[9];
+out[10] = (double)result[10];
+out[11] = (double)result[11];
+out[12] = (double)result[12];
+out[13] = (double)result[13];
+out[14] = (double)result[14];
+out[15] = (double)result[15];
+out[16] = (double)result[16];
+out[17] = (double)result[17];
+out[18] = (double)result[18];
+out[19] = (double)result[19];
+out[20] = (double)result[20];
+out[21] = (double)result[21];
+out[22] = (double)result[22];
+out[23] = (double)result[23];
+out[24] = (double)result[24];
+out[25] = (double)result[25];
+out[26] = (double)result[26];
+out[27] = (double)result[27];
+out[28] = (double)result[28];
+out[29] = (double)result[29];
+out[30] = (double)result[30];
+out[31] = (double)result[31];
+out[32] = (double)result[32];
+out[33] = (double)result[33];
+out[34] = (double)result[34];
+out[35] = (double)result[35];
+}
+return status;
+}
+static const ChannelSpec in_cw_state_transition[] = {{0, "", 1}, {1, "", 1}};
+static const ChannelSpec out_cw_state_transition[] = {{0, "", 36}};
+static int32_t call_cw_propagate(const double *in, double *out, rm_orbit_error_detail *detail) {
+rm_orbit_state a0;
+a0.r[0] = in[0];
+a0.r[1] = in[1];
+a0.r[2] = in[2];
+a0.v[0] = in[3];
+a0.v[1] = in[4];
+a0.v[2] = in[5];
+double a1;
+a1 = in[6];
+double a2;
+a2 = in[7];
+rm_orbit_state result;
+int32_t status = rm_orbit_cw_propagate(&a0, a1, a2, &result, detail);
+if (status == 0) {
+out[0] = result.r[0];
+out[1] = result.r[1];
+out[2] = result.r[2];
+out[3] = result.v[0];
+out[4] = result.v[1];
+out[5] = result.v[2];
+}
+return status;
+}
+static int32_t call_cw_propagate_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+rm_orbit_state_f32 a0;
+a0.r[0] = (float)in[0];
+a0.r[1] = (float)in[1];
+a0.r[2] = (float)in[2];
+a0.v[0] = (float)in[3];
+a0.v[1] = (float)in[4];
+a0.v[2] = (float)in[5];
+float a1;
+a1 = (float)in[6];
+float a2;
+a2 = (float)in[7];
+rm_orbit_state_f32 result;
+int32_t status = rm_orbit_cw_propagate_f32(&a0, a1, a2, &result, detail);
+if (status == 0) {
+out[0] = (double)result.r[0];
+out[1] = (double)result.r[1];
+out[2] = (double)result.r[2];
+out[3] = (double)result.v[0];
+out[4] = (double)result.v[1];
+out[5] = (double)result.v[2];
+}
+return status;
+}
+static const ChannelSpec in_cw_propagate[] = {{0, "r", 3}, {0, "v", 3}, {1, "", 1}, {2, "", 1}};
+static const ChannelSpec out_cw_propagate[] = {{0, "r", 3}, {0, "v", 3}};
+static int32_t call_cw_two_impulse(const double *in, double *out, rm_orbit_error_detail *detail) {
+rm_orbit_state a0;
+a0.r[0] = in[0];
+a0.r[1] = in[1];
+a0.r[2] = in[2];
+a0.v[0] = in[3];
+a0.v[1] = in[4];
+a0.v[2] = in[5];
+double a1;
+a1 = in[6];
+double a2;
+a2 = in[7];
+rm_orbit_lambert_result result;
+int32_t status = rm_orbit_cw_two_impulse(&a0, a1, a2, &result, detail);
+if (status == 0) {
+out[0] = result.v1[0];
+out[1] = result.v1[1];
+out[2] = result.v1[2];
+out[3] = result.v2[0];
+out[4] = result.v2[1];
+out[5] = result.v2[2];
+}
+return status;
+}
+static int32_t call_cw_two_impulse_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+rm_orbit_state_f32 a0;
+a0.r[0] = (float)in[0];
+a0.r[1] = (float)in[1];
+a0.r[2] = (float)in[2];
+a0.v[0] = (float)in[3];
+a0.v[1] = (float)in[4];
+a0.v[2] = (float)in[5];
+float a1;
+a1 = (float)in[6];
+float a2;
+a2 = (float)in[7];
+rm_orbit_lambert_result_f32 result;
+int32_t status = rm_orbit_cw_two_impulse_f32(&a0, a1, a2, &result, detail);
+if (status == 0) {
+out[0] = (double)result.v1[0];
+out[1] = (double)result.v1[1];
+out[2] = (double)result.v1[2];
+out[3] = (double)result.v2[0];
+out[4] = (double)result.v2[1];
+out[5] = (double)result.v2[2];
+}
+return status;
+}
+static const ChannelSpec in_cw_two_impulse[] = {{0, "r", 3}, {0, "v", 3}, {1, "", 1}, {2, "", 1}};
+static const ChannelSpec out_cw_two_impulse[] = {{0, "v1", 3}, {0, "v2", 3}};
+static int32_t call_repeat_ground_track_semi_major_axis(const double *in, double *out, rm_orbit_error_detail *detail) {
+uint32_t a0;
+a0 = (uint32_t)integer_value(in[0], 1);
+uint32_t a1;
+a1 = (uint32_t)integer_value(in[1], 1);
+double a2;
+a2 = in[2];
+double a3;
+a3 = in[3];
+double result;
+int32_t status = rm_orbit_repeat_ground_track_semi_major_axis(a0, a1, a2, a3, &result, detail);
+if (status == 0) {
+out[0] = result;
+}
+return status;
+}
+static int32_t call_repeat_ground_track_semi_major_axis_f32(const double *in, double *out, rm_orbit_error_detail *detail) {
+uint32_t a0;
+a0 = (uint32_t)integer_value(in[0], 1);
+uint32_t a1;
+a1 = (uint32_t)integer_value(in[1], 1);
+float a2;
+a2 = (float)in[2];
+float a3;
+a3 = (float)in[3];
+float result;
+int32_t status = rm_orbit_repeat_ground_track_semi_major_axis_f32(a0, a1, a2, a3, &result, detail);
+if (status == 0) {
+out[0] = (double)result;
+}
+return status;
+}
+static const ChannelSpec in_repeat_ground_track_semi_major_axis[] = {{0, "", 1}, {1, "", 1}, {2, "", 1}, {3, "", 1}};
+static const ChannelSpec out_repeat_ground_track_semi_major_axis[] = {{0, "", 1}};
 static const Binding bindings[] = {
 {"true_from_eccentric", 2, in_true_from_eccentric, COUNT(in_true_from_eccentric), out_true_from_eccentric, COUNT(out_true_from_eccentric), call_true_from_eccentric, call_true_from_eccentric_f32, mcall_true_from_eccentric, mcall_true_from_eccentric_f32, 0, mlab_true_from_eccentric},
 {"eccentric_from_true", 2, in_eccentric_from_true, COUNT(in_eccentric_from_true), out_eccentric_from_true, COUNT(out_eccentric_from_true), call_eccentric_from_true, call_eccentric_from_true_f32, mcall_eccentric_from_true, mcall_eccentric_from_true_f32, 0, mlab_eccentric_from_true},
@@ -2819,4 +3243,15 @@ static const Binding bindings[] = {
 {"lambert", 5, in_lambert, COUNT(in_lambert), out_lambert, COUNT(out_lambert), call_lambert, call_lambert_f32, NULL, NULL, 0, NULL},
 {"lambert_izzo", 5, in_lambert_izzo, COUNT(in_lambert_izzo), out_lambert_izzo, COUNT(out_lambert_izzo), call_lambert_izzo, call_lambert_izzo_f32, NULL, NULL, 0, NULL},
 {"lambert_izzo_multi", 7, in_lambert_izzo_multi, COUNT(in_lambert_izzo_multi), out_lambert_izzo_multi, COUNT(out_lambert_izzo_multi), call_lambert_izzo_multi, call_lambert_izzo_multi_f32, NULL, NULL, 0, NULL},
+{"hill_drift_per_orbit", 1, in_hill_drift_per_orbit, COUNT(in_hill_drift_per_orbit), out_hill_drift_per_orbit, COUNT(out_hill_drift_per_orbit), call_hill_drift_per_orbit, call_hill_drift_per_orbit_f32, NULL, NULL, 0, NULL},
+{"hill_drift_rate", 2, in_hill_drift_rate, COUNT(in_hill_drift_rate), out_hill_drift_rate, COUNT(out_hill_drift_rate), call_hill_drift_rate, call_hill_drift_rate_f32, NULL, NULL, 0, NULL},
+{"edelbaum_delta_v", 3, in_edelbaum_delta_v, COUNT(in_edelbaum_delta_v), out_edelbaum_delta_v, COUNT(out_edelbaum_delta_v), call_edelbaum_delta_v, call_edelbaum_delta_v_f32, NULL, NULL, 0, NULL},
+{"edelbaum_start_yaw", 3, in_edelbaum_start_yaw, COUNT(in_edelbaum_start_yaw), out_edelbaum_start_yaw, COUNT(out_edelbaum_start_yaw), call_edelbaum_start_yaw, call_edelbaum_start_yaw_f32, NULL, NULL, 0, NULL},
+{"constant_acceleration_time", 2, in_constant_acceleration_time, COUNT(in_constant_acceleration_time), out_constant_acceleration_time, COUNT(out_constant_acceleration_time), call_constant_acceleration_time, call_constant_acceleration_time_f32, NULL, NULL, 0, NULL},
+{"oberth_excess_speed", 4, in_oberth_excess_speed, COUNT(in_oberth_excess_speed), out_oberth_excess_speed, COUNT(out_oberth_excess_speed), call_oberth_excess_speed, call_oberth_excess_speed_f32, NULL, NULL, 0, NULL},
+{"ground_track_shift", 2, in_ground_track_shift, COUNT(in_ground_track_shift), out_ground_track_shift, COUNT(out_ground_track_shift), call_ground_track_shift, call_ground_track_shift_f32, NULL, NULL, 0, NULL},
+{"cw_state_transition", 2, in_cw_state_transition, COUNT(in_cw_state_transition), out_cw_state_transition, COUNT(out_cw_state_transition), call_cw_state_transition, call_cw_state_transition_f32, NULL, NULL, 0, NULL},
+{"cw_propagate", 3, in_cw_propagate, COUNT(in_cw_propagate), out_cw_propagate, COUNT(out_cw_propagate), call_cw_propagate, call_cw_propagate_f32, NULL, NULL, 0, NULL},
+{"cw_two_impulse", 3, in_cw_two_impulse, COUNT(in_cw_two_impulse), out_cw_two_impulse, COUNT(out_cw_two_impulse), call_cw_two_impulse, call_cw_two_impulse_f32, NULL, NULL, 0, NULL},
+{"repeat_ground_track_semi_major_axis", 4, in_repeat_ground_track_semi_major_axis, COUNT(in_repeat_ground_track_semi_major_axis), out_repeat_ground_track_semi_major_axis, COUNT(out_repeat_ground_track_semi_major_axis), call_repeat_ground_track_semi_major_axis, call_repeat_ground_track_semi_major_axis_f32, NULL, NULL, 0, NULL},
 };
