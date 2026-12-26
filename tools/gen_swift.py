@@ -22,7 +22,7 @@ SPECIAL_FUNCTIONS = {
 }
 SCALARS = {"double": "Double", "float": "Float", "uint32_t": "UInt32"}
 FUNC_RE = re.compile(r"^(?:int32_t|const char \*) ?(rm_orbit_\w+)\((.*)\);$")
-SHAPE_RE = re.compile(r"N=(\d+) (?:measured )?inputs?, (\d+) (?:measured )?outputs?")
+SHAPE_RE = re.compile(r"N=(\d+)(?: measured)?(?: inputs?)?, (\d+) (?:measured )?outputs?")
 TYPEDEF_RE = re.compile(r"typedef struct \{([^{}]*)\} (\w+);")
 PARAM_RE = re.compile(r"^(.*?[ *])(\w+)$")
 

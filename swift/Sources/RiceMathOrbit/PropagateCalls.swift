@@ -1479,13 +1479,13 @@ public func propagateJ2SecularPropagate(values: [Float], stdDevs: [Float], corr:
 
 /// Calls `rm_orbit_phasing_propagate`: inputs that are linked by the matrix `corr`, or independent.
 public func phasingPropagate(values: [Double], stdDevs: [Double], corr: [Double]? = nil, revs: UInt32) throws -> PropagateResult {
-    try requireCount(values, 10, "values")
-    try requireCount(stdDevs, 10, "stdDevs")
-    if let corr { try requireCount(corr, 100, "corr") }
-    var outValues = [Double](repeating: 0, count: 6)
-    var outStdDevs = [Double](repeating: 0, count: 6)
-    var outNotes = [Int32](repeating: 0, count: 6)
-    var gradient = [Double](repeating: 0, count: 60)
+    try requireCount(values, 3, "values")
+    try requireCount(stdDevs, 3, "stdDevs")
+    if let corr { try requireCount(corr, 9, "corr") }
+    var outValues = [Double](repeating: 0, count: 3)
+    var outStdDevs = [Double](repeating: 0, count: 3)
+    var outNotes = [Int32](repeating: 0, count: 3)
+    var gradient = [Double](repeating: 0, count: 9)
     var detail = rm_orbit_error_detail()
     let linked = corr ?? []
     let status = linked.withUnsafeBufferPointer { matrix in
@@ -1497,13 +1497,13 @@ public func phasingPropagate(values: [Double], stdDevs: [Double], corr: [Double]
 
 /// Calls `rm_orbit_phasing_propagate_f32`: inputs that are linked by the matrix `corr`, or independent.
 public func phasingPropagate(values: [Float], stdDevs: [Float], corr: [Float]? = nil, revs: UInt32) throws -> PropagateResultF32 {
-    try requireCount(values, 10, "values")
-    try requireCount(stdDevs, 10, "stdDevs")
-    if let corr { try requireCount(corr, 100, "corr") }
-    var outValues = [Float](repeating: 0, count: 6)
-    var outStdDevs = [Float](repeating: 0, count: 6)
-    var outNotes = [Int32](repeating: 0, count: 6)
-    var gradient = [Float](repeating: 0, count: 60)
+    try requireCount(values, 3, "values")
+    try requireCount(stdDevs, 3, "stdDevs")
+    if let corr { try requireCount(corr, 9, "corr") }
+    var outValues = [Float](repeating: 0, count: 3)
+    var outStdDevs = [Float](repeating: 0, count: 3)
+    var outNotes = [Int32](repeating: 0, count: 3)
+    var gradient = [Float](repeating: 0, count: 9)
     var detail = rm_orbit_error_detail()
     let linked = corr ?? []
     let status = linked.withUnsafeBufferPointer { matrix in
