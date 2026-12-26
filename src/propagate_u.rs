@@ -108,6 +108,10 @@ fn universal_core<T: Float>(
 /// # See also
 ///
 /// [`universal_anomaly`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`universal_anomaly`]; see its references.
 pub fn universal_anomaly_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -140,6 +144,10 @@ pub fn universal_anomaly_propagate<T: Float>(
 /// # See also
 ///
 /// [`universal_anomaly`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`universal_anomaly`]; see its references.
 pub fn universal_anomaly_u<T: Float>(
     r0: Measured<T>,
     rv0: Measured<T>,
@@ -282,6 +290,10 @@ fn j2_core<T: Float>(
 /// # See also
 ///
 /// [`propagate_j2_secular`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`propagate_j2_secular`]; see its references.
 pub fn propagate_j2_secular_propagate<T: Float>(
     values: [T; 10],
     std_dev: [T; 10],
@@ -317,6 +329,10 @@ pub fn propagate_j2_secular_propagate<T: Float>(
 /// # See also
 ///
 /// [`propagate_j2_secular`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`propagate_j2_secular`]; see its references.
 #[expect(clippy::too_many_arguments, reason = "one Measured per input")]
 pub fn propagate_j2_secular_u<T: Float>(
     p: Measured<T>,

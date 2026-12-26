@@ -160,6 +160,11 @@ fn hohmann_core<T: Float>(
 /// # See also
 ///
 /// [`hohmann`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`hohmann`]; see its references.
+/// - Status: complete.
 pub fn hohmann_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -190,6 +195,11 @@ pub fn hohmann_propagate<T: Float>(
 /// # See also
 ///
 /// [`hohmann`] is the plain call; [`hohmann_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`hohmann`]; see its references.
+/// - Status: complete.
 pub fn hohmann_u<T: Float>(
     r1: Measured<T>,
     r2: Measured<T>,
@@ -289,6 +299,10 @@ fn bielliptic_core<T: Float>(
 /// # See also
 ///
 /// [`bielliptic`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`bielliptic`]; see its references.
 pub fn bielliptic_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -320,6 +334,10 @@ pub fn bielliptic_propagate<T: Float>(
 /// # See also
 ///
 /// [`bielliptic`] is the plain call; [`bielliptic_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`bielliptic`]; see its references.
 pub fn bielliptic_u<T: Float>(
     r1: Measured<T>,
     rb: Measured<T>,
@@ -387,6 +405,11 @@ fn plane_change_core<T: Float>(
 /// # See also
 ///
 /// [`plane_change`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`plane_change`]; see its references.
+/// - Status: complete.
 pub fn plane_change_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -417,6 +440,11 @@ pub fn plane_change_propagate<T: Float>(
 /// # See also
 ///
 /// [`plane_change`] is the plain call; [`plane_change_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`plane_change`]; see its references.
+/// - Status: complete.
 pub fn plane_change_u<T: Float>(
     v: Measured<T>,
     angle: Measured<T>,
@@ -502,6 +530,11 @@ fn combined_core<T: Float>(
 /// # See also
 ///
 /// [`combined_plane_change`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`combined_plane_change`]; see its references.
+/// - Status: complete.
 pub fn combined_plane_change_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -532,6 +565,11 @@ pub fn combined_plane_change_propagate<T: Float>(
 /// # See also
 ///
 /// [`combined_plane_change`] is the plain call; [`combined_plane_change_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`combined_plane_change`]; see its references.
+/// - Status: complete.
 pub fn combined_plane_change_u<T: Float>(
     v1: Measured<T>,
     v2: Measured<T>,
@@ -591,6 +629,10 @@ fn departure_core<T: Float>(
 /// # See also
 ///
 /// [`departure_delta_v`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`departure_delta_v`]; see its references.
 pub fn departure_delta_v_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -621,6 +663,10 @@ pub fn departure_delta_v_propagate<T: Float>(
 /// # See also
 ///
 /// [`departure_delta_v`] is the plain call; [`departure_delta_v_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`departure_delta_v`]; see its references.
 pub fn departure_delta_v_u<T: Float>(
     r: Measured<T>,
     v_inf: Measured<T>,
@@ -707,6 +753,10 @@ fn phasing_core<T: Float>(
 /// # See also
 ///
 /// [`phasing`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`phasing`]; see its references.
 pub fn phasing_propagate<T: Float>(
     values: [T; 3],
     revs: u32,
@@ -738,6 +788,10 @@ pub fn phasing_propagate<T: Float>(
 /// # See also
 ///
 /// [`phasing`] is the plain call; [`phasing_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`phasing`]; see its references.
 pub fn phasing_u<T: Float>(
     r: Measured<T>,
     phase: Measured<T>,
@@ -801,6 +855,10 @@ fn rendezvous_core<T: Float>(
 /// # See also
 ///
 /// [`rendezvous_phase_angle`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`rendezvous_phase_angle`]; see its references.
 pub fn rendezvous_phase_angle_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -831,6 +889,10 @@ pub fn rendezvous_phase_angle_propagate<T: Float>(
 /// # See also
 ///
 /// [`rendezvous_phase_angle`] is the plain call; [`rendezvous_phase_angle_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`rendezvous_phase_angle`]; see its references.
 pub fn rendezvous_phase_angle_u<T: Float>(
     r1: Measured<T>,
     r2: Measured<T>,

@@ -56,6 +56,10 @@ fn prepare<T: Float, const N: usize>(
 /// # See also
 ///
 /// [`eccentric_from_mean`] is the plain call; the `_u` form takes `Measured` arguments.
+///
+/// # References
+///
+/// - Same method as [`eccentric_from_mean`]; see its references.
 pub fn eccentric_from_mean_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -94,6 +98,10 @@ pub fn eccentric_from_mean_propagate<T: Float>(
 /// # See also
 ///
 /// [`hyperbolic_from_mean`] is the plain call; the `_u` form takes `Measured` arguments.
+///
+/// # References
+///
+/// - Same method as [`hyperbolic_from_mean`]; see its references.
 pub fn hyperbolic_from_mean_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -136,6 +144,11 @@ pub fn hyperbolic_from_mean_propagate<T: Float>(
 /// # See also
 ///
 /// [`true_from_parabolic_mean`] is the plain call; the `_u` form takes a `Measured` argument.
+///
+/// # References
+///
+/// - Same method as [`true_from_parabolic_mean`]; see its references.
+/// - Status: complete.
 pub fn true_from_parabolic_mean_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -172,6 +185,11 @@ pub fn true_from_parabolic_mean_propagate<T: Float>(
 /// # See also
 ///
 /// [`parabolic_mean_from_true`] is the plain call; the `_u` form takes a `Measured` argument.
+///
+/// # References
+///
+/// - Same method as [`parabolic_mean_from_true`]; see its references.
+/// - Status: complete.
 pub fn parabolic_mean_from_true_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -416,6 +434,10 @@ fn true_from_mean_core<T: Float>(
 /// # See also
 ///
 /// [`true_from_mean`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`true_from_mean`]; see its references.
 pub fn true_from_mean_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -446,6 +468,10 @@ pub fn true_from_mean_propagate<T: Float>(
 /// # See also
 ///
 /// [`true_from_mean`] is the plain call; [`true_from_mean_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`true_from_mean`]; see its references.
 pub fn true_from_mean_u<T: Float>(
     mean_anomaly: Measured<T>,
     e: Measured<T>,
@@ -521,6 +547,10 @@ fn time_of_flight_core<T: Float>(
 /// # See also
 ///
 /// [`time_of_flight`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`time_of_flight`]; see its references.
 pub fn time_of_flight_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -552,6 +582,10 @@ pub fn time_of_flight_propagate<T: Float>(
 /// # See also
 ///
 /// [`time_of_flight`] is the plain call; [`time_of_flight_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`time_of_flight`]; see its references.
 pub fn time_of_flight_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -616,6 +650,10 @@ fn true_at_time_core<T: Float>(
 /// # See also
 ///
 /// [`true_at_time`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`true_at_time`]; see its references.
 pub fn true_at_time_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -647,6 +685,10 @@ pub fn true_at_time_propagate<T: Float>(
 /// # See also
 ///
 /// [`true_at_time`] is the plain call; [`true_at_time_propagate`] also gives the gradient.
+///
+/// # References
+///
+/// - Same method as [`true_at_time`]; see its references.
 pub fn true_at_time_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,

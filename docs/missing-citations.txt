@@ -37,106 +37,13 @@ rendezvous_phase_angle	no source was read and no full derivation is written; Val
 universal_anomaly	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
 propagate	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
 propagate_j2_secular	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
-add	next part
-apsidal_period_propagate	next part
-bielliptic_propagate	next part
-bielliptic_u	next part
-classical_to_delaunay_propagate	next part
-classical_to_delaunay_u	next part
-classical_to_equinoctial_propagate	next part
-classical_to_equinoctial_u	next part
-classical_to_state_propagate	next part
-classical_to_state_u	next part
-combined_plane_change_propagate	next part
-combined_plane_change_u	next part
-constant_acceleration_time	next part
-cr3bp_acceleration	next part
-cr3bp_angular_rate	next part
-cr3bp_from_si	next part
-cr3bp_mass_ratio	next part
-cr3bp_time_from_si	next part
-cr3bp_time_to_si	next part
-cr3bp_to_si	next part
-cross	next part
-cw_propagate	next part
-cw_state_transition	next part
-cw_two_impulse	next part
-delaunay_to_classical_propagate	next part
-delaunay_to_classical_u	next part
-departure_delta_v_propagate	next part
-departure_delta_v_u	next part
-dot	next part
-eccentric_from_mean_propagate	next part
-eccentric_from_true_propagate	next part
-eccentric_longitude_from_mean_propagate	next part
-eccentric_longitude_from_mean_u	next part
-edelbaum_delta_v	next part
-edelbaum_start_yaw	next part
-equinoctial_to_classical_propagate	next part
-equinoctial_to_classical_u	next part
-equinoctial_to_state_propagate	next part
-equinoctial_to_state_u	next part
-flight_path_angle_propagate	next part
-flight_path_angle_u	next part
-ground_track_shift	next part
-hill_drift_per_orbit	next part
-hill_drift_rate	next part
-hohmann_propagate	next part
-hohmann_u	next part
-hyperbolic_from_mean_propagate	next part
-hyperbolic_from_true_propagate	next part
-j2_rates_propagate	next part
-j2_rates_u	next part
-jacobi_constant	next part
-lagrange_points	next part
-mean_from_eccentric_propagate	next part
-mean_from_hyperbolic_propagate	next part
-mean_longitude_from_true_propagate	next part
-mean_longitude_from_true_u	next part
-nodal_period_propagate	next part
-norm	next part
-oberth_excess_speed	next part
-parabolic_mean_from_true_propagate	next part
-phasing_propagate	next part
-phasing_u	next part
-plane_change_propagate	next part
-plane_change_u	next part
-propagate_covariance	next part
-propagate_covariance_with_noise	next part
-propagate_j2_secular_propagate	next part
-propagate_j2_secular_u	next part
-radius_at_true_propagate	next part
-radius_at_true_u	next part
-rendezvous_phase_angle_propagate	next part
-rendezvous_phase_angle_u	next part
-repeat_ground_track_semi_major_axis	next part
-scale	next part
-speed_at_true_propagate	next part
-speed_at_true_u	next part
-state_transition_matrix	next part
-stumpff_c2_propagate	next part
-stumpff_c2_u	next part
-stumpff_c3_propagate	next part
-stumpff_c3_u	next part
-sub	next part
-sun_synchronous_inclination_propagate	next part
-sun_synchronous_semi_major_axis_propagate	next part
-time_of_flight_propagate	next part
-time_of_flight_u	next part
-true_at_radius_propagate	next part
-true_at_radius_u	next part
-true_at_time_propagate	next part
-true_at_time_u	next part
-true_from_eccentric_propagate	next part
-true_from_hyperbolic_propagate	next part
-true_from_mean_propagate	next part
-true_from_mean_u	next part
-true_from_parabolic_mean_propagate	next part
-true_longitude_from_mean_propagate	next part
-true_longitude_from_mean_u	next part
-universal_anomaly_propagate	next part
-universal_anomaly_u	next part
+cr3bp_acceleration	no source was read; the equations of motion need a locator
+cw_state_transition	no source was read; the Clohessy-Wiltshire solution needs a locator
+cw_two_impulse	no source was read; the two-impulse solution needs a locator
+edelbaum_delta_v	no source was read; Edelbaum's formula needs a locator
+edelbaum_start_yaw	no source was read; Edelbaum's yaw law needs a locator
+hill_drift_per_orbit	no source was read; the drift formula needs a locator
+hill_drift_rate	no source was read; the drift formula needs a locator
+jacobi_constant	no source was read; the Jacobi integral needs a locator
+lagrange_points	no source was read; the collinear equations and start values need a locator
+state_transition_matrix	no source was read; the universal-variable solution needs a locator

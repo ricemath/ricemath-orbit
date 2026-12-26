@@ -75,6 +75,10 @@ type Prop<T> = Result<Propagated<T, 2>, UncertainError>;
 /// # See also
 ///
 /// [`true_from_eccentric`] is the plain call; the `_u` form takes [`Measured`] arguments.
+///
+/// # References
+///
+/// - Same method as [`true_from_eccentric`]; see its references.
 pub fn true_from_eccentric_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -116,6 +120,10 @@ pub fn true_from_eccentric_propagate<T: Float>(
 /// # See also
 ///
 /// [`eccentric_from_true`] is the plain call; the `_u` form takes [`Measured`] arguments.
+///
+/// # References
+///
+/// - Same method as [`eccentric_from_true`]; see its references.
 pub fn eccentric_from_true_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -158,6 +166,11 @@ pub fn eccentric_from_true_propagate<T: Float>(
 /// # See also
 ///
 /// [`mean_from_eccentric`] is the plain call; the `_u` form takes [`Measured`] arguments.
+///
+/// # References
+///
+/// - Same method as [`mean_from_eccentric`]; see its references.
+/// - Status: complete.
 pub fn mean_from_eccentric_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -198,6 +211,10 @@ pub fn mean_from_eccentric_propagate<T: Float>(
 /// # See also
 ///
 /// [`true_from_hyperbolic`] is the plain call; the `_u` form takes [`Measured`] arguments.
+///
+/// # References
+///
+/// - Same method as [`true_from_hyperbolic`]; see its references.
 pub fn true_from_hyperbolic_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -242,6 +259,10 @@ pub fn true_from_hyperbolic_propagate<T: Float>(
 /// # See also
 ///
 /// [`hyperbolic_from_true`] is the plain call; the `_u` form takes [`Measured`] arguments.
+///
+/// # References
+///
+/// - Same method as [`hyperbolic_from_true`]; see its references.
 pub fn hyperbolic_from_true_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -287,6 +308,11 @@ pub fn hyperbolic_from_true_propagate<T: Float>(
 /// # See also
 ///
 /// [`mean_from_hyperbolic`] is the plain call; the `_u` form takes [`Measured`] arguments.
+///
+/// # References
+///
+/// - Same method as [`mean_from_hyperbolic`]; see its references.
+/// - Status: complete.
 pub fn mean_from_hyperbolic_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
