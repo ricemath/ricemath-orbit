@@ -1,0 +1,390 @@
+# One table for each public function. See docs/bibliography/README.md for the form.
+
+["true_from_eccentric"]
+kind = "textbook"
+method = "docs/methods/anomaly.md#true_from_eccentric"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["eccentric_from_true"]
+kind = "textbook"
+method = "docs/methods/anomaly.md#eccentric_from_true"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["mean_from_eccentric"]
+kind = "definition"
+method = "docs/methods/anomaly.md#mean_from_eccentric"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["true_from_hyperbolic"]
+kind = "textbook"
+method = "docs/methods/anomaly.md#true_from_hyperbolic"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["hyperbolic_from_true"]
+kind = "textbook"
+method = "docs/methods/anomaly.md#hyperbolic_from_true"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["mean_from_hyperbolic"]
+kind = "definition"
+method = "docs/methods/anomaly.md#mean_from_hyperbolic"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["classical_to_state"]
+kind = "textbook"
+method = "docs/methods/classical.md#classical_to_state"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["state_to_classical"]
+kind = "textbook"
+method = "docs/methods/classical.md#state_to_classical"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["classical_to_delaunay"]
+kind = "textbook"
+method = "docs/methods/classical.md#classical_to_delaunay"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["delaunay_to_classical"]
+kind = "textbook"
+method = "docs/methods/classical.md#delaunay_to_classical"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["flight_path_angle"]
+kind = "derived"
+method = "docs/methods/classical.md#flight_path_angle"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["radius_at_true"]
+kind = "definition"
+method = "docs/methods/classical.md#radius_at_true"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["speed_at_true"]
+kind = "derived"
+method = "docs/methods/classical.md#speed_at_true"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["true_at_radius"]
+kind = "textbook"
+method = "docs/methods/classical.md#true_at_radius"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["equinoctial_to_state"]
+kind = "textbook"
+method = "docs/methods/equinoctial.md#equinoctial_to_state"
+refs = [
+  { work = "walker1985", locator = "missing", read = "none", role = "formula" },
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["state_to_equinoctial"]
+kind = "textbook"
+method = "docs/methods/equinoctial.md#state_to_equinoctial"
+refs = [
+  { work = "walker1985", locator = "missing", read = "none", role = "formula" },
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["classical_to_equinoctial"]
+kind = "textbook"
+method = "docs/methods/equinoctial.md#classical_to_equinoctial"
+refs = [
+  { work = "walker1985", locator = "missing", read = "none", role = "formula" },
+]
+
+["equinoctial_to_classical"]
+kind = "textbook"
+method = "docs/methods/equinoctial.md#equinoctial_to_classical"
+refs = [
+  { work = "walker1985", locator = "missing", read = "none", role = "formula" },
+]
+
+["mean_longitude_from_true"]
+kind = "textbook"
+method = "docs/methods/equinoctial.md#mean_longitude_from_true"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["eccentric_longitude_from_mean"]
+kind = "textbook"
+method = "docs/methods/equinoctial.md#eccentric_longitude_from_mean"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["true_longitude_from_mean"]
+kind = "textbook"
+method = "docs/methods/equinoctial.md#true_longitude_from_mean"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["j2_rates"]
+kind = "textbook"
+method = "docs/methods/j2.md#j2_rates"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["sun_synchronous_inclination"]
+kind = "textbook"
+method = "docs/methods/j2.md#sun_synchronous_inclination"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["nodal_period"]
+kind = "textbook"
+method = "docs/methods/j2.md#nodal_period"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["apsidal_period"]
+kind = "textbook"
+method = "docs/methods/j2.md#apsidal_period"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["sun_synchronous_semi_major_axis"]
+kind = "textbook"
+method = "docs/methods/j2.md#sun_synchronous_semi_major_axis"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["eccentric_from_mean"]
+kind = "algorithm"
+method = "docs/methods/kepler.md#eccentric_from_mean"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["hyperbolic_from_mean"]
+kind = "algorithm"
+method = "docs/methods/kepler.md#hyperbolic_from_mean"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["true_from_parabolic_mean"]
+kind = "derived"
+method = "docs/methods/kepler.md#true_from_parabolic_mean"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["parabolic_mean_from_true"]
+kind = "derived"
+method = "docs/methods/kepler.md#parabolic_mean_from_true"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["true_from_mean"]
+kind = "algorithm"
+method = "docs/methods/kepler.md#true_from_mean"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["time_of_flight"]
+kind = "textbook"
+method = "docs/methods/kepler.md#time_of_flight"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["true_at_time"]
+kind = "textbook"
+method = "docs/methods/kepler.md#true_at_time"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert"]
+kind = "algorithm"
+method = "docs/methods/lambert.md#lambert"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["lambert_multi"]
+kind = "algorithm"
+method = "docs/methods/lambert.md#lambert_multi"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["lambert_min_energy"]
+kind = "textbook"
+method = "docs/methods/lambert.md#lambert_min_energy"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_parabolic_time"]
+kind = "textbook"
+method = "docs/methods/lambert.md#lambert_parabolic_time"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_izzo"]
+kind = "algorithm"
+method = "docs/methods/lambert_izzo.md#lambert_izzo"
+refs = [
+  { work = "izzo2015", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["lambert_izzo_multi"]
+kind = "algorithm"
+method = "docs/methods/lambert_izzo.md#lambert_izzo_multi"
+refs = [
+  { work = "izzo2015", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["hohmann"]
+kind = "derived"
+method = "docs/methods/maneuver.md#hohmann"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["bielliptic"]
+kind = "textbook"
+method = "docs/methods/maneuver.md#bielliptic"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["plane_change"]
+kind = "derived"
+method = "docs/methods/maneuver.md#plane_change"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["combined_plane_change"]
+kind = "derived"
+method = "docs/methods/maneuver.md#combined_plane_change"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["departure_delta_v"]
+kind = "textbook"
+method = "docs/methods/maneuver.md#departure_delta_v"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["phasing"]
+kind = "textbook"
+method = "docs/methods/maneuver.md#phasing"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["rendezvous_phase_angle"]
+kind = "textbook"
+method = "docs/methods/maneuver.md#rendezvous_phase_angle"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["universal_anomaly"]
+kind = "algorithm"
+method = "docs/methods/propagate.md#universal_anomaly"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["propagate"]
+kind = "algorithm"
+method = "docs/methods/propagate.md#propagate"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["propagate_j2_secular"]
+kind = "textbook"
+method = "docs/methods/propagate.md#propagate_j2_secular"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["stumpff_c2"]
+kind = "definition"
+method = "docs/methods/stumpff.md#stumpff_c2"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["stumpff_c3"]
+kind = "definition"
+method = "docs/methods/stumpff.md#stumpff_c3"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "see-also" },
+]
+
+["sgp4_init"]
+kind = "published"
+method = "docs/methods/sgp4.md#sgp4_init"
+refs = [
+  { work = "hoots1980", locator = "section 6, printed pp. 10-15 (equations); section 13, pp. 79 and 81 (verification and precision)", read = "direct", role = "algorithm" },
+  { work = "vallado2006", locator = "sections IV.A/B/E; Table 1; Appendices D/E", read = "direct", role = "algorithm" },
+]
+
+["sgp4_propagate"]
+kind = "published"
+method = "docs/methods/sgp4.md#sgp4_propagate"
+refs = [
+  { work = "hoots1980", locator = "section 6, printed pp. 10-15 (equations); section 13, pp. 79 and 81 (verification and precision)", read = "direct", role = "algorithm" },
+  { work = "vallado2006", locator = "sections IV.A/B/E; Table 1; Appendices D/E", read = "direct", role = "algorithm" },
+]
+
+["tle_checksum"]
+kind = "published"
+method = "docs/methods/tle.md#tle_checksum"
+refs = [
+  { work = "vallado2006", locator = "Appendix B, Figure 11 (layout) and note 8 (checksum), pp. 30-31", read = "direct", role = "algorithm" },
+]
+
+["parse_tle"]
+kind = "published"
+method = "docs/methods/tle.md#parse_tle"
+refs = [
+  { work = "vallado2006", locator = "Appendix B, Figure 11 (layout) and note 8 (checksum), pp. 30-31", read = "direct", role = "algorithm" },
+]

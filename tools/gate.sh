@@ -75,6 +75,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "bibliography register: tests of the check, then the check of the real register (standard library only)"
+python3 -I tests/bibliography/run_tests.py
+python3 -I tools/bibliography.py --check
+
 step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows

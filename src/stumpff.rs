@@ -80,6 +80,12 @@ fn series<T: Float>(psi: T, first: u16) -> T {
 ///
 /// [`stumpff_c3`] is the companion coefficient; [`crate::universal_anomaly`] solves
 /// for `chi`; [`propagate`](crate::propagate()) returns the propagated state.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/stumpff.md#stumpff_c2`.
+/// - Status: complete.
 pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error> {
     check_finite("psi", psi)?;
     if psi.abs() <= T::ONE {
@@ -132,6 +138,12 @@ pub fn stumpff_c2<T: Float>(psi: T) -> Result<T, Error> {
 ///
 /// [`stumpff_c2`] is the companion coefficient; [`crate::universal_anomaly`] solves
 /// for `chi`; [`propagate`](crate::propagate()) returns the propagated state.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/stumpff.md#stumpff_c3`.
+/// - Status: complete.
 pub fn stumpff_c3<T: Float>(psi: T) -> Result<T, Error> {
     check_finite("psi", psi)?;
     if psi.abs() <= T::ONE {

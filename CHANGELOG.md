@@ -1,6 +1,7 @@
 # Release notes
 
 - Add the eleven relative-motion and low-thrust functions to Excel (`ORBIT.CW_PROPAGATE` and ten more), tested against `tests/data/relative.tsv`.
+- Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `docs/missing-citations.txt`) and `tools/bibliography.py --check`, part 1 of 2: 55 public functions of 12 modules have an entry and a method section, 16 are complete and 39 stay in the gap list; the other public functions are in the gap list with the reason "next part". Only doc comments in `src/` change; no result changes.
 - Remove `docs/sources/aiaa-2006-6753-rev3.pdf` from the repository: `PROVENANCE.md` keeps its address and sha256; `tools/oracle/gen_sgp4.py` stops with the address and sha256 when the file is absent (no gate step or test needed it). Data and formulas unchanged.
 - Add the 11 `relative` and `low_thrust` functions to the C library (`double` and `float`, `docs/c-api.md`), C#, Java, Python, Perl, MATLAB and Octave, R, Fortran and COBOL; the Excel XLL, WebAssembly and Go follow.
 - Add the C exports (`double` and `_f32`) and the Python (ctypes) functions for the three-body and covariance functions: `cr3bp_mass_ratio`, `cr3bp_acceleration`, `jacobi_constant`, `lagrange_points`, `cr3bp_angular_rate`, `cr3bp_to_si`, `cr3bp_from_si`, `cr3bp_time_to_si`, `cr3bp_time_from_si`, `state_transition_matrix`, `propagate_covariance` and `propagate_covariance_with_noise`; the other languages follow.
