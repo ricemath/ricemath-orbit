@@ -381,6 +381,53 @@ The three-body calls work in units where the two large bodies are 1 apart and tu
 **In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
 **Call:** `call orbit_propagate_covariance_with_noise(state, cov, noise, dt, mu, out, status, detail)` Inputs: `state`: position in `L` and velocity in `L/t`; finite, position not zero; `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal; `noise`: 6 by 6 process noise to add; finite, symmetric, no negative diagonal; `dt`: time step in `t`; finite, may be negative; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. Result: The 6 by 6 covariance after `dt`, symmetric to the last bit. `cov`, `noise` and the result are `real(dp)` arrays of 36 numbers, row by row. Fails when: An input breaks the limits above, or an entry is not finite.
 
+### Example: Lagrange points and a covariance
+
+Run it from the `fortran/` folder: `fpm run --example three_body_example --link-flag "-L$PWD/../target/fortran/lib"`. The gate runs it and checks each output line against this page.
+
+```fortran
+program three_body_example
+  use ricemath_orbit
+  implicit none
+  type(orbit_lagrange) :: points
+  type(orbit_state) :: start
+  real(dp) :: mass_ratio, jacobi, cov(36), later(36)
+  integer :: status, i
+
+  ! The Earth and the Moon: masses in kg.
+  call orbit_cr3bp_mass_ratio(5.972e24_dp, 7.342e22_dp, mass_ratio, status)
+  print '(a,f10.6)', 'mass ratio:', mass_ratio
+
+  ! The five Lagrange points, then the Jacobi constant of a body at rest at L1.
+  call orbit_lagrange_points(mass_ratio, points, status)
+  print '(a,f10.6)', 'L1 x:', points%l1(1)
+  call orbit_jacobi_constant(points%l1, [0.0_dp, 0.0_dp, 0.0_dp], mass_ratio, jacobi, status)
+  print '(a,f10.6)', 'Jacobi constant at L1:', jacobi
+
+  ! A covariance of 1e-6 on each position part and 1e-12 on each velocity part, after a quarter orbit.
+  start = orbit_state([1.0_dp, 0.0_dp, 0.0_dp], [0.0_dp, 1.0_dp, 0.0_dp])
+  cov = 0.0_dp
+  do i = 0, 2
+    cov(7 * i + 1) = 1.0e-6_dp
+    cov(7 * (i + 3) + 1) = 1.0e-12_dp
+  end do
+  call orbit_propagate_covariance(start, cov, 1.5707963267948966_dp, 1.0_dp, later, status)
+  print '(a,es12.4)', 'position variance x:', later(1)
+
+  ! A bad input gives a status that is not zero.
+  call orbit_cr3bp_mass_ratio(1.0_dp, 2.0_dp, mass_ratio, status)
+  print '(a,a)', 'bad input: ', orbit_error_kind_name(status)
+end program three_body_example
+```
+
+```text
+mass ratio:  0.012145
+L1 x:  0.836944
+Jacobi constant at L1:  3.188287
+position variance x:  8.3571E-06
+bad input: invalid_input
+```
+
 ## Vector helpers
 
 ### `add`
