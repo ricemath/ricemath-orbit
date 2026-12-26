@@ -180,7 +180,7 @@ def form_names(methods: list[Method], name: str) -> str:
 def extra_rows(methods: list[Method], documented: set[str]) -> list[str]:
     """Render a table line for each wrapped function that the shared page does not describe."""
     rows = []
-    seen = set(documented)
+    seen = documented.copy()
     for method in methods:
         name = method.name
         if name in seen or name.removesuffix("Propagate") in documented:
