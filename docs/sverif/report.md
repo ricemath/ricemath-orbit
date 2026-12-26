@@ -655,3 +655,5 @@ SVERIF: C 2026-12-06 90d7348585da44977daeb88e231c949a289c863d (historical R1 lin
 SVERIF: C 2026-12-07 351a877a1de264347e84a17998ee79bf99fb7b0a (historical R3 line)
 
 SVERIF: C 2026-12-07 ffc286ea4618cf7c0d4cde2b8befdf444818984e
+
+2026-12-26: F6 CLOSED in Rust, Go and Ada classical: tests `delaunay_f32_retrograde_inclination_witness` (no `#[ignore]`), `state_to_classical_retrograde_inclination_in_range`, `delaunay_f64_retrograde_inclination_in_range`, Go `TestRetrogradeInclinationStaysInRange`, Ada `Test_Retrograde_Inclination`. Still open: Ada `sun_synchronous_inclination` is not clamped. The grade line is not changed.
