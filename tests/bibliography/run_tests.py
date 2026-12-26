@@ -33,6 +33,8 @@ SPEC = 'citations:\n  - source: "A book"\n    work: {work}\n    locator: "p. 1"\
 def run(root: pathlib.Path, flag: str) -> tuple[int, str]:
     """Run the tool on a tree and return the exit code and the output."""
     spec = importlib.util.spec_from_file_location("bibliography_tool", TOOL)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("cannot load " + str(TOOL))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     out = io.StringIO()
