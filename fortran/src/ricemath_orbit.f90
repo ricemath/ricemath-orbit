@@ -446,6 +446,196 @@ module ricemath_orbit
       type(orbit_hohmann_result_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_phasing_f32
+    function c_cw_state_transition(n, t, out, detail) &
+        bind(C, name="rm_orbit_cw_state_transition") result(code)
+      import
+      real(c_double), value :: n
+      real(c_double), value :: t
+      real(c_double), intent(out) :: out(36); type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cw_state_transition
+    function c_cw_state_transition_f32(n, t, out, detail) &
+        bind(C, name="rm_orbit_cw_state_transition_f32") result(code)
+      import
+      real(c_float), value :: n
+      real(c_float), value :: t
+      real(c_float), intent(out) :: out(36); type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cw_state_transition_f32
+    function c_cw_propagate(state, n, t, out, detail) &
+        bind(C, name="rm_orbit_cw_propagate") result(code)
+      import
+      type(orbit_state), intent(in) :: state
+      real(c_double), value :: n
+      real(c_double), value :: t
+      type(orbit_state), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cw_propagate
+    function c_cw_propagate_f32(state, n, t, out, detail) &
+        bind(C, name="rm_orbit_cw_propagate_f32") result(code)
+      import
+      type(orbit_state_f32), intent(in) :: state
+      real(c_float), value :: n
+      real(c_float), value :: t
+      type(orbit_state_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cw_propagate_f32
+    function c_cw_two_impulse(state, n, tof, out, detail) &
+        bind(C, name="rm_orbit_cw_two_impulse") result(code)
+      import
+      type(orbit_state), intent(in) :: state
+      real(c_double), value :: n
+      real(c_double), value :: tof
+      type(orbit_lambert_result), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cw_two_impulse
+    function c_cw_two_impulse_f32(state, n, tof, out, detail) &
+        bind(C, name="rm_orbit_cw_two_impulse_f32") result(code)
+      import
+      type(orbit_state_f32), intent(in) :: state
+      real(c_float), value :: n
+      real(c_float), value :: tof
+      type(orbit_lambert_result_f32), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cw_two_impulse_f32
+    function c_hill_drift_per_orbit(da, out, detail) &
+        bind(C, name="rm_orbit_hill_drift_per_orbit") result(code)
+      import
+      real(c_double), value :: da
+      real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hill_drift_per_orbit
+    function c_hill_drift_per_orbit_f32(da, out, detail) &
+        bind(C, name="rm_orbit_hill_drift_per_orbit_f32") result(code)
+      import
+      real(c_float), value :: da
+      real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hill_drift_per_orbit_f32
+    function c_hill_drift_rate(n, da, out, detail) &
+        bind(C, name="rm_orbit_hill_drift_rate") result(code)
+      import
+      real(c_double), value :: n
+      real(c_double), value :: da
+      real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hill_drift_rate
+    function c_hill_drift_rate_f32(n, da, out, detail) &
+        bind(C, name="rm_orbit_hill_drift_rate_f32") result(code)
+      import
+      real(c_float), value :: n
+      real(c_float), value :: da
+      real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hill_drift_rate_f32
+    function c_edelbaum_delta_v(v0, vf, di, out, detail) &
+        bind(C, name="rm_orbit_edelbaum_delta_v") result(code)
+      import
+      real(c_double), value :: v0
+      real(c_double), value :: vf
+      real(c_double), value :: di
+      real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_edelbaum_delta_v
+    function c_edelbaum_delta_v_f32(v0, vf, di, out, detail) &
+        bind(C, name="rm_orbit_edelbaum_delta_v_f32") result(code)
+      import
+      real(c_float), value :: v0
+      real(c_float), value :: vf
+      real(c_float), value :: di
+      real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_edelbaum_delta_v_f32
+    function c_edelbaum_start_yaw(v0, vf, di, out, detail) &
+        bind(C, name="rm_orbit_edelbaum_start_yaw") result(code)
+      import
+      real(c_double), value :: v0
+      real(c_double), value :: vf
+      real(c_double), value :: di
+      real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_edelbaum_start_yaw
+    function c_edelbaum_start_yaw_f32(v0, vf, di, out, detail) &
+        bind(C, name="rm_orbit_edelbaum_start_yaw_f32") result(code)
+      import
+      real(c_float), value :: v0
+      real(c_float), value :: vf
+      real(c_float), value :: di
+      real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_edelbaum_start_yaw_f32
+    function c_constant_acceleration_time(dv, a, out, detail) &
+        bind(C, name="rm_orbit_constant_acceleration_time") result(code)
+      import
+      real(c_double), value :: dv
+      real(c_double), value :: a
+      real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_constant_acceleration_time
+    function c_constant_acceleration_time_f32(dv, a, out, detail) &
+        bind(C, name="rm_orbit_constant_acceleration_time_f32") result(code)
+      import
+      real(c_float), value :: dv
+      real(c_float), value :: a
+      real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_constant_acceleration_time_f32
+    function c_oberth_excess_speed(v_inf, dv, rp, mu, out, detail) &
+        bind(C, name="rm_orbit_oberth_excess_speed") result(code)
+      import
+      real(c_double), value :: v_inf
+      real(c_double), value :: dv
+      real(c_double), value :: rp
+      real(c_double), value :: mu
+      real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_oberth_excess_speed
+    function c_oberth_excess_speed_f32(v_inf, dv, rp, mu, out, detail) &
+        bind(C, name="rm_orbit_oberth_excess_speed_f32") result(code)
+      import
+      real(c_float), value :: v_inf
+      real(c_float), value :: dv
+      real(c_float), value :: rp
+      real(c_float), value :: mu
+      real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_oberth_excess_speed_f32
+    function c_ground_track_shift(period, omega, out, detail) &
+        bind(C, name="rm_orbit_ground_track_shift") result(code)
+      import
+      real(c_double), value :: period
+      real(c_double), value :: omega
+      real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_ground_track_shift
+    function c_ground_track_shift_f32(period, omega, out, detail) &
+        bind(C, name="rm_orbit_ground_track_shift_f32") result(code)
+      import
+      real(c_float), value :: period
+      real(c_float), value :: omega
+      real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_ground_track_shift_f32
+    function c_repeat_ground_track_semi_major_axis(revs, days, omega, mu, out, detail) &
+        bind(C, name="rm_orbit_repeat_ground_track_semi_major_axis") result(code)
+      import
+      integer(c_int32_t), value :: revs
+      integer(c_int32_t), value :: days
+      real(c_double), value :: omega
+      real(c_double), value :: mu
+      real(c_double), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_repeat_ground_track_semi_major_axis
+    function c_repeat_ground_track_semi_major_axis_f32(revs, days, omega, mu, out, detail) &
+        bind(C, name="rm_orbit_repeat_ground_track_semi_major_axis_f32") result(code)
+      import
+      integer(c_int32_t), value :: revs
+      integer(c_int32_t), value :: days
+      real(c_float), value :: omega
+      real(c_float), value :: mu
+      real(c_float), intent(out) :: out; type(orbit_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_repeat_ground_track_semi_major_axis_f32
     function c_flight_path_angle(e, nu, out, detail) bind(C, name="rm_orbit_flight_path_angle") result(code)
       import; real(c_double), value :: e; real(c_double), value :: nu; real(c_double), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail; integer(c_int32_t) :: code
@@ -735,6 +925,39 @@ module ricemath_orbit
   interface orbit_rendezvous_phase_angle; module procedure orbit_rendezvous_phase_angle_f64, orbit_rendezvous_phase_angle_f32;
   end interface orbit_rendezvous_phase_angle
   interface orbit_phasing; module procedure orbit_phasing_f64, orbit_phasing_f32; end interface orbit_phasing
+  interface orbit_cw_state_transition
+    module procedure orbit_cw_state_transition_f64, orbit_cw_state_transition_f32
+  end interface orbit_cw_state_transition
+  interface orbit_cw_propagate
+    module procedure orbit_cw_propagate_f64, orbit_cw_propagate_f32
+  end interface orbit_cw_propagate
+  interface orbit_cw_two_impulse
+    module procedure orbit_cw_two_impulse_f64, orbit_cw_two_impulse_f32
+  end interface orbit_cw_two_impulse
+  interface orbit_hill_drift_per_orbit
+    module procedure orbit_hill_drift_per_orbit_f64, orbit_hill_drift_per_orbit_f32
+  end interface orbit_hill_drift_per_orbit
+  interface orbit_hill_drift_rate
+    module procedure orbit_hill_drift_rate_f64, orbit_hill_drift_rate_f32
+  end interface orbit_hill_drift_rate
+  interface orbit_edelbaum_delta_v
+    module procedure orbit_edelbaum_delta_v_f64, orbit_edelbaum_delta_v_f32
+  end interface orbit_edelbaum_delta_v
+  interface orbit_edelbaum_start_yaw
+    module procedure orbit_edelbaum_start_yaw_f64, orbit_edelbaum_start_yaw_f32
+  end interface orbit_edelbaum_start_yaw
+  interface orbit_constant_acceleration_time
+    module procedure orbit_constant_acceleration_time_f64, orbit_constant_acceleration_time_f32
+  end interface orbit_constant_acceleration_time
+  interface orbit_oberth_excess_speed
+    module procedure orbit_oberth_excess_speed_f64, orbit_oberth_excess_speed_f32
+  end interface orbit_oberth_excess_speed
+  interface orbit_ground_track_shift
+    module procedure orbit_ground_track_shift_f64, orbit_ground_track_shift_f32
+  end interface orbit_ground_track_shift
+  interface orbit_repeat_ground_track_semi_major_axis
+    module procedure orbit_repeat_ground_track_semi_major_axis_f64, orbit_repeat_ground_track_semi_major_axis_f32
+  end interface orbit_repeat_ground_track_semi_major_axis
   interface orbit_flight_path_angle; module procedure orbit_flight_path_angle_f64, orbit_flight_path_angle_f32;
   end interface orbit_flight_path_angle
   interface orbit_radius_at_true; module procedure orbit_radius_at_true_f64, orbit_radius_at_true_f32;
@@ -795,6 +1018,10 @@ module ricemath_orbit
   public :: orbit_norm, orbit_classical_to_delaunay, orbit_delaunay_to_classical
   public :: orbit_lambert_multi, orbit_lambert_izzo, orbit_lambert_izzo_multi
   public :: orbit_lambert_min_energy, orbit_lambert_parabolic_time
+  public :: orbit_cw_state_transition, orbit_cw_propagate, orbit_cw_two_impulse, &
+    & orbit_hill_drift_per_orbit, orbit_hill_drift_rate, orbit_edelbaum_delta_v, &
+    & orbit_edelbaum_start_yaw, orbit_constant_acceleration_time, orbit_oberth_excess_speed, &
+    & orbit_ground_track_shift, orbit_repeat_ground_track_semi_major_axis
 contains
   function c_string(p) result(s)
     type(c_ptr), intent(in) :: p; character(len=:), allocatable :: s; character(kind=c_char), pointer :: chars(:)
@@ -1247,6 +1474,174 @@ contains
     integer(c_int32_t), intent(out) :: status; type(orbit_error_detail), intent(out), optional :: detail
     status = c_phasing_f32(r, phase, revs, mu, out, detail)
   end subroutine orbit_phasing_f32
+  subroutine orbit_cw_state_transition_f64(n, t, out, status, detail)
+    real(c_double), intent(in) :: n
+    real(c_double), intent(in) :: t
+    real(c_double), intent(out) :: out(36); integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_cw_state_transition(n, t, out, detail)
+  end subroutine orbit_cw_state_transition_f64
+  subroutine orbit_cw_state_transition_f32(n, t, out, status, detail)
+    real(c_float), intent(in) :: n
+    real(c_float), intent(in) :: t
+    real(c_float), intent(out) :: out(36); integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_cw_state_transition_f32(n, t, out, detail)
+  end subroutine orbit_cw_state_transition_f32
+  subroutine orbit_cw_propagate_f64(state, n, t, out, status, detail)
+    type(orbit_state), intent(in) :: state
+    real(c_double), intent(in) :: n
+    real(c_double), intent(in) :: t
+    type(orbit_state), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_cw_propagate(state, n, t, out, detail)
+  end subroutine orbit_cw_propagate_f64
+  subroutine orbit_cw_propagate_f32(state, n, t, out, status, detail)
+    type(orbit_state_f32), intent(in) :: state
+    real(c_float), intent(in) :: n
+    real(c_float), intent(in) :: t
+    type(orbit_state_f32), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_cw_propagate_f32(state, n, t, out, detail)
+  end subroutine orbit_cw_propagate_f32
+  subroutine orbit_cw_two_impulse_f64(state, n, tof, out, status, detail)
+    type(orbit_state), intent(in) :: state
+    real(c_double), intent(in) :: n
+    real(c_double), intent(in) :: tof
+    type(orbit_lambert_result), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_cw_two_impulse(state, n, tof, out, detail)
+  end subroutine orbit_cw_two_impulse_f64
+  subroutine orbit_cw_two_impulse_f32(state, n, tof, out, status, detail)
+    type(orbit_state_f32), intent(in) :: state
+    real(c_float), intent(in) :: n
+    real(c_float), intent(in) :: tof
+    type(orbit_lambert_result_f32), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_cw_two_impulse_f32(state, n, tof, out, detail)
+  end subroutine orbit_cw_two_impulse_f32
+  subroutine orbit_hill_drift_per_orbit_f64(da, out, status, detail)
+    real(c_double), intent(in) :: da
+    real(c_double), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_hill_drift_per_orbit(da, out, detail)
+  end subroutine orbit_hill_drift_per_orbit_f64
+  subroutine orbit_hill_drift_per_orbit_f32(da, out, status, detail)
+    real(c_float), intent(in) :: da
+    real(c_float), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_hill_drift_per_orbit_f32(da, out, detail)
+  end subroutine orbit_hill_drift_per_orbit_f32
+  subroutine orbit_hill_drift_rate_f64(n, da, out, status, detail)
+    real(c_double), intent(in) :: n
+    real(c_double), intent(in) :: da
+    real(c_double), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_hill_drift_rate(n, da, out, detail)
+  end subroutine orbit_hill_drift_rate_f64
+  subroutine orbit_hill_drift_rate_f32(n, da, out, status, detail)
+    real(c_float), intent(in) :: n
+    real(c_float), intent(in) :: da
+    real(c_float), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_hill_drift_rate_f32(n, da, out, detail)
+  end subroutine orbit_hill_drift_rate_f32
+  subroutine orbit_edelbaum_delta_v_f64(v0, vf, di, out, status, detail)
+    real(c_double), intent(in) :: v0
+    real(c_double), intent(in) :: vf
+    real(c_double), intent(in) :: di
+    real(c_double), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_edelbaum_delta_v(v0, vf, di, out, detail)
+  end subroutine orbit_edelbaum_delta_v_f64
+  subroutine orbit_edelbaum_delta_v_f32(v0, vf, di, out, status, detail)
+    real(c_float), intent(in) :: v0
+    real(c_float), intent(in) :: vf
+    real(c_float), intent(in) :: di
+    real(c_float), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_edelbaum_delta_v_f32(v0, vf, di, out, detail)
+  end subroutine orbit_edelbaum_delta_v_f32
+  subroutine orbit_edelbaum_start_yaw_f64(v0, vf, di, out, status, detail)
+    real(c_double), intent(in) :: v0
+    real(c_double), intent(in) :: vf
+    real(c_double), intent(in) :: di
+    real(c_double), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_edelbaum_start_yaw(v0, vf, di, out, detail)
+  end subroutine orbit_edelbaum_start_yaw_f64
+  subroutine orbit_edelbaum_start_yaw_f32(v0, vf, di, out, status, detail)
+    real(c_float), intent(in) :: v0
+    real(c_float), intent(in) :: vf
+    real(c_float), intent(in) :: di
+    real(c_float), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_edelbaum_start_yaw_f32(v0, vf, di, out, detail)
+  end subroutine orbit_edelbaum_start_yaw_f32
+  subroutine orbit_constant_acceleration_time_f64(dv, a, out, status, detail)
+    real(c_double), intent(in) :: dv
+    real(c_double), intent(in) :: a
+    real(c_double), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_constant_acceleration_time(dv, a, out, detail)
+  end subroutine orbit_constant_acceleration_time_f64
+  subroutine orbit_constant_acceleration_time_f32(dv, a, out, status, detail)
+    real(c_float), intent(in) :: dv
+    real(c_float), intent(in) :: a
+    real(c_float), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_constant_acceleration_time_f32(dv, a, out, detail)
+  end subroutine orbit_constant_acceleration_time_f32
+  subroutine orbit_oberth_excess_speed_f64(v_inf, dv, rp, mu, out, status, detail)
+    real(c_double), intent(in) :: v_inf
+    real(c_double), intent(in) :: dv
+    real(c_double), intent(in) :: rp
+    real(c_double), intent(in) :: mu
+    real(c_double), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_oberth_excess_speed(v_inf, dv, rp, mu, out, detail)
+  end subroutine orbit_oberth_excess_speed_f64
+  subroutine orbit_oberth_excess_speed_f32(v_inf, dv, rp, mu, out, status, detail)
+    real(c_float), intent(in) :: v_inf
+    real(c_float), intent(in) :: dv
+    real(c_float), intent(in) :: rp
+    real(c_float), intent(in) :: mu
+    real(c_float), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_oberth_excess_speed_f32(v_inf, dv, rp, mu, out, detail)
+  end subroutine orbit_oberth_excess_speed_f32
+  subroutine orbit_ground_track_shift_f64(period, omega, out, status, detail)
+    real(c_double), intent(in) :: period
+    real(c_double), intent(in) :: omega
+    real(c_double), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_ground_track_shift(period, omega, out, detail)
+  end subroutine orbit_ground_track_shift_f64
+  subroutine orbit_ground_track_shift_f32(period, omega, out, status, detail)
+    real(c_float), intent(in) :: period
+    real(c_float), intent(in) :: omega
+    real(c_float), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_ground_track_shift_f32(period, omega, out, detail)
+  end subroutine orbit_ground_track_shift_f32
+  subroutine orbit_repeat_ground_track_semi_major_axis_f64(revs, days, omega, mu, out, status, detail)
+    integer(c_int32_t), intent(in) :: revs
+    integer(c_int32_t), intent(in) :: days
+    real(c_double), intent(in) :: omega
+    real(c_double), intent(in) :: mu
+    real(c_double), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_repeat_ground_track_semi_major_axis(revs, days, omega, mu, out, detail)
+  end subroutine orbit_repeat_ground_track_semi_major_axis_f64
+  subroutine orbit_repeat_ground_track_semi_major_axis_f32(revs, days, omega, mu, out, status, detail)
+    integer(c_int32_t), intent(in) :: revs
+    integer(c_int32_t), intent(in) :: days
+    real(c_float), intent(in) :: omega
+    real(c_float), intent(in) :: mu
+    real(c_float), intent(out) :: out; integer(c_int32_t), intent(out) :: status
+    type(orbit_error_detail), intent(out), optional :: detail
+    status = c_repeat_ground_track_semi_major_axis_f32(revs, days, omega, mu, out, detail)
+  end subroutine orbit_repeat_ground_track_semi_major_axis_f32
   subroutine orbit_flight_path_angle_f64(e, nu, out, status, detail)
     real(c_double), intent(in) :: e; real(c_double), intent(in) :: nu; real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status; type(orbit_error_detail), intent(out), optional :: detail

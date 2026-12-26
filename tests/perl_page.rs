@@ -25,6 +25,7 @@ enum V {
     N(f64),
     Vec([f64; 3]),
     H(BTreeMap<String, V>),
+    Rows(Vec<Vec<f64>>),
 }
 
 impl V {
@@ -442,11 +443,62 @@ fn call_4(name: &str, a: &[V]) -> Option<V> {
     })
 }
 
+/// Relative motion and low thrust (module `relative` and `low_thrust`).
+fn call_5(name: &str, a: &[V]) -> Option<V> {
+    let num = |i: usize| a[i].n();
+    let ok = |r: Result<f64, ro::Error>| V::N(r.unwrap_or_else(|e| panic!("{name}: {e:?}")));
+    Some(match name {
+        "hill_drift_per_orbit" => ok(ro::relative::hill_drift_per_orbit(num(0))),
+        "hill_drift_rate" => ok(ro::relative::hill_drift_rate(num(0), num(1))),
+        "edelbaum_delta_v" => ok(ro::low_thrust::edelbaum_delta_v(num(0), num(1), num(2))),
+        "edelbaum_start_yaw" => ok(ro::low_thrust::edelbaum_start_yaw(num(0), num(1), num(2))),
+        "constant_acceleration_time" => {
+            ok(ro::low_thrust::constant_acceleration_time(num(0), num(1)))
+        }
+        "oberth_excess_speed" => ok(ro::low_thrust::oberth_excess_speed(
+            num(0),
+            num(1),
+            num(2),
+            num(3),
+        )),
+        "ground_track_shift" => ok(ro::low_thrust::ground_track_shift(num(0), num(1))),
+        "repeat_ground_track_semi_major_axis" => {
+            ok(ro::low_thrust::repeat_ground_track_semi_major_axis(
+                to_u32(num(0)),
+                to_u32(num(1)),
+                num(2),
+                num(3),
+            ))
+        }
+        "cw_state_transition" => V::Rows(
+            ro::relative::cw_state_transition(num(0), num(1))
+                .unwrap_or_else(|e| panic!("{name}: {e:?}"))
+                .iter()
+                .map(|row| row.to_vec())
+                .collect(),
+        ),
+        "cw_propagate" => {
+            let s = state_of(&a[0]);
+            let (r, v) = ro::relative::cw_propagate(s.r, s.v, num(1), num(2))
+                .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+            hash(vec![("r", V::Vec(r)), ("v", V::Vec(v))])
+        }
+        "cw_two_impulse" => {
+            let s = state_of(&a[0]);
+            let (v1, v2) = ro::relative::cw_two_impulse(s.r, s.v, num(1), num(2))
+                .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+            hash(vec![("v1", V::Vec(v1)), ("v2", V::Vec(v2))])
+        }
+        _ => return None,
+    })
+}
+
 fn call(name: &str, a: &[V]) -> V {
     call_1(name, a)
         .or_else(|| call_2(name, a))
         .or_else(|| call_3(name, a))
         .or_else(|| call_4(name, a))
+        .or_else(|| call_5(name, a))
         .unwrap_or_else(|| panic!("no replay for {name}"))
 }
 
@@ -492,6 +544,14 @@ fn show(v: &V) -> String {
             fmt_g(x[1], 15),
             fmt_g(x[2], 15)
         ),
+        V::Rows(rows) => rows
+            .iter()
+            .map(|row| {
+                let cells: Vec<String> = row.iter().map(|x| fmt_g(*x, 15)).collect();
+                format!("[{}]", cells.join(" "))
+            })
+            .collect::<Vec<_>>()
+            .join("\n"),
         V::H(m) => m
             .iter()
             .map(|(k, v)| format!("{k}={}", show(v)))

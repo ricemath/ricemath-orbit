@@ -491,4 +491,91 @@ internal static unsafe partial class Native
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int rm_orbit_sgp4_propagate(NSgp4* model, double minutes, NState* @out, ErrorDetail* detail);
 
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_cw_state_transition(double n, double t, double* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_cw_state_transition_f32(float n, float t, float* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_cw_propagate(NState* state, double n, double t, NState* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_cw_propagate_f32(NStateF32* state, float n, float t, NStateF32* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_cw_two_impulse(NState* state, double n, double tof, NLambertResult* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_cw_two_impulse_f32(NStateF32* state, float n, float tof, NLambertResultF32* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_hill_drift_per_orbit(double da, double* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_hill_drift_per_orbit_f32(float da, float* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_hill_drift_rate(double n, double da, double* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_hill_drift_rate_f32(float n, float da, float* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_edelbaum_delta_v(double v0, double vf, double di, double* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_edelbaum_delta_v_f32(float v0, float vf, float di, float* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_edelbaum_start_yaw(double v0, double vf, double di, double* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_edelbaum_start_yaw_f32(float v0, float vf, float di, float* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_constant_acceleration_time(double dv, double a, double* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_constant_acceleration_time_f32(float dv, float a, float* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_oberth_excess_speed(double vInf, double dv, double rp, double mu, double* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_oberth_excess_speed_f32(float vInf, float dv, float rp, float mu, float* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_ground_track_shift(double period, double omega, double* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_ground_track_shift_f32(float period, float omega, float* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_repeat_ground_track_semi_major_axis(uint revs, uint days, double omega, double mu, double* @out, ErrorDetail* detail);
+
+    [LibraryImport(Lib)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_orbit_repeat_ground_track_semi_major_axis_f32(uint revs, uint days, float omega, float mu, float* @out, ErrorDetail* detail);
 }

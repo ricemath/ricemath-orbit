@@ -16,6 +16,8 @@ SKIP = {
     "rm_orbit_tle_checksum", "rm_orbit_parse_tle", "rm_orbit_sgp4_init", "rm_orbit_sgp4_propagate",
 }
 PROPAGATE: set = set()
+# C functions whose out pointer is an array of doubles: name -> element count.
+ARRAY_OUT = {"cw_state_transition": 36}
 INT_RANGE = {"uint32_t": (0, 4294967295), "int32_t": (-2147483648, 2147483647)}
 FIELD_RE = re.compile(
     r"\*\*(In plain words|Inputs|Result|It fails when|Method|More detail|How it fits):\*\*"
@@ -138,7 +140,11 @@ def c_adapter(name: str, prec: str, args: list, outrec: dict) -> str:
             load.append(f"    RMO_LOAD({real}, {var}, a + {offset}, {arg['size']});")
             call.append(f"&{var}")
         offset += arg["size"]
-    if outrec["shape"] == "scalar":
+    if outrec.get("array"):
+        decl.append(f"    {real} y[{outrec['size']}];")
+        call.append("y")
+        store = f"    RMO_STORE({real}, y, o, {outrec['size']});"
+    elif outrec["shape"] == "scalar":
         decl.append(f"    {real} y;")
         call.append("&y")
         store = "    o[0] = (double)y;"
@@ -163,6 +169,9 @@ def build_model() -> tuple[list, dict]:
         name = full.removeprefix("rm_orbit_")
         args, outrec = parse_args(raw, structs)
         twin_args, twin_out = parse_args(functions[full + "_f32"], structs)
+        for record in (outrec, twin_out):
+            if name in ARRAY_OUT:
+                record.update({"shape": "vector", "size": ARRAY_OUT[name], "array": True})
         assert [a["size"] for a in args] == [a["size"] for a in twin_args], name
         assert twin_out["size"] == outrec["size"], name
         model.append({"name": name, "args": args, "out": outrec, "twin": (twin_args, twin_out),
