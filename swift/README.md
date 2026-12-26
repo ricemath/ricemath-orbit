@@ -186,6 +186,14 @@ share the line of the function.
 | `dot` | `dot` (`Double` and `Float`) | `a`, `b`: three-part vectors in the same frame | One number with the product of the input units. |
 | `cross` | `cross` (`Double` and `Float`) | `a`, `b`: three-part vectors in the same frame | A perpendicular vector with the product of the input units. |
 | `norm` | `norm` (`Double` and `Float`) | `a`: three-part vector with a common unit | Nonnegative vector length in the input unit for finite inputs. |
+| `tle_checksum` | `tleChecksum` (`Double`) | `line`: the first 68 characters of the line, as text. | A digit from 0 to 9: the sum of all digits plus one for each minus sign, modulo 10. Letters, spaces, periods and plus signs count zero. |
+| `parse_tle` | `parseTle` (`Double`) | `line1`: line 1, 69 ASCII characters with a correct check digit.; `line2`: line 2, 69 ASCII characters with a correct check digit and the same satellite number. | The fields in the units of the file: angles in degrees, mean motion in rev/day, drag term `bstar` in 1/earth radii, and the epoch as a four-digit year and a day of the year with fraction. |
+| `sgp4_init` | `sgp4Init` (`Double`) | none | An immutable `Sgp4` model for TEME position in km and velocity in km/s. |
+| `sgp4_propagate` | `sgp4Propagate` (`Double`) | none | `State<f64>` in the TEME frame of date, with position in km and velocity in km/s. The supported recovered period is below 225 minutes. |
+| `version` | `version()` | none | the version text of the C library |
+| `error_kind` | `errorKind(code:)` | `code`: a status code | the `ErrorKind` of the code |
+| `error_kind_name` | `errorKindName(code:)` | `code`: a status code | the kind as text |
+| `note_text` | `noteText(_:)` | `note`: a note of a result with a standard deviation | the note as text |
 
 ### trueFromEccentric
 
@@ -667,13 +675,37 @@ share the line of the function.
 
 **Swift:** `norm(a: [Double]) throws -> Double`
 
-Not in this language: `sgp4_init`, `sgp4_propagate`, `tle_checksum`, `parse_tle`, `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
+### tleChecksum
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+**Swift:** `tleChecksum(line: String) throws -> UInt8`
+
+### parseTle
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+**Swift:** `parseTle(line1: String, line2: String) throws -> Tle`
+
+### sgp4Init
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**Swift:** `sgp4Init(tle: Tle, gravity: Gravity) throws -> Sgp4Model`
+
+### sgp4Propagate
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**Swift:** `sgp4Propagate(model: Sgp4Model, minutes: Double) throws -> State`
+
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
 <!-- END functions -->
 
 ## Release notes
 
-No release yet.
+No release yet. This page is for the source in the repository. The package tests run on Linux with Swift 6. The parts for iPhone and Mac are not in this release.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

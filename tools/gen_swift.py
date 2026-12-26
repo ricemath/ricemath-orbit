@@ -454,6 +454,36 @@ def forms(model: Model, rust: str) -> list[Func]:
     return [f for f in model.functions if f.base == rust]
 
 
+HAND_SIGNATURES = {
+    "tle_checksum": "tleChecksum(line: String) throws -> UInt8",
+    "parse_tle": "parseTle(line1: String, line2: String) throws -> Tle",
+    "sgp4_init": "sgp4Init(tle: Tle, gravity: Gravity) throws -> Sgp4Model",
+    "sgp4_propagate": "sgp4Propagate(model: Sgp4Model, minutes: Double) throws -> State",
+}
+HAND_ROWS = (
+    ("version", "`version()`", "none", "the version text of the C library"),
+    ("error_kind", "`errorKind(code:)`", "`code`: a status code", "the `ErrorKind` of the code"),
+    ("error_kind_name", "`errorKindName(code:)`", "`code`: a status code", "the kind as text"),
+    ("note_text", "`noteText(_:)`", "`note`: a note of a result with a standard deviation",
+     "the note as text"),
+)
+
+
+def hand_lines(entries: dict[str, dict[str, str]]) -> tuple[list[str], list[str]]:
+    """Write the table rows and sections of the calls that are written by hand."""
+    rows, sections = [], []
+    for rust, signature_text in HAND_SIGNATURES.items():
+        info = entries.get(rust, {"words": "", "inputs": "", "result": ""})
+        name = signature_text.split("(")[0]
+        rows.append(f"| `{rust}` | `{name}` (`Double`) | {cell(info['inputs'])} "
+                    f"| {cell(info['result'])} |")
+        sections += [f"### {name}", "", f"**In plain words:** {info['words']}", "",
+                     f"**Swift:** `{signature_text}`", ""]
+    rows += [f"| `{rust}` | {call} | {inputs} | {result} |" for rust, call, inputs, result
+             in HAND_ROWS]
+    return rows, sections
+
+
 def page_block(model: Model) -> str:
     """Write the function table and the function sections of the page."""
     entries = reference_entries()
@@ -475,7 +505,10 @@ def page_block(model: Model) -> str:
                          f"**In plain words:** {info['words']}", "",
                          f"**Swift:** `{signature(plain) if plain.group != 'propagate' else rust}`",
                          ""]
-    missing = [n for n in entries if n not in names]
+    hand_rows, hand_sections = hand_lines(entries)
+    rows += hand_rows
+    sections += hand_sections
+    missing = [n for n in entries if n not in names and n not in HAND_SIGNATURES]
     omitted = f"Not in this language: {', '.join(f'`{n}`' for n in missing)}"
     parts = ["## Functions", "", "Each line of the table is one function.",
              "The `Float` form and the form with a standard deviation (`Measured`, `Propagate`)",
