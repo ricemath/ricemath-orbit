@@ -243,6 +243,40 @@ function freshCall(name: string, values: number[]): number[] {
   return typeof result === "number" ? [result] : result.flat();
 }
 
+function freshRow(columns: string[], line: string): Record<string, string | undefined> {
+  const row: Record<string, string | undefined> = {};
+  line.split("\t").forEach((cell, i) => {
+    const key = columns[i];
+    assert.ok(key !== undefined);
+    row[key] = cell;
+  });
+  return row;
+}
+
+// Open finding F7: this entry loses relative accuracy at a small n t; tests/sverif.rs holds it as ignored.
+function freshIsOpenFinding(row: Record<string, string | undefined>): boolean {
+  return (
+    row.function === "cw_state_transition" &&
+    row.variant === "10" &&
+    Number(row.a1) * Number(row.a2) < 1e-2
+  );
+}
+
+function freshCheck(row: Record<string, string | undefined>): void {
+  const name = row.function;
+  const variant = row.variant;
+  assert.ok(name && variant);
+  const flat = freshCall(name, freshValues(row, name, variant));
+  const component = variant.split("/").at(-1);
+  assert.ok(component);
+  const index = freshIndex(name, component);
+  assert.ok(index !== undefined && index >= 0);
+  const got = flat[index];
+  assert.ok(got !== undefined);
+  const bound = Number(row.k) * Number.EPSILON * Number(row.scale64);
+  assert.ok(Math.abs(got - Number(row.o64)) <= bound, `${name} ${variant}`);
+}
+
 await test("fresh independent O components meet unchanged f64 core bounds", (): void => {
   const lines = readFileSync("tests/sverif/generated/fresh_points.tsv", "utf8")
     .trimEnd()
@@ -253,31 +287,12 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
   let count = 0;
   let skipped = 0;
   for (const line of lines) {
-    const row: Record<string, string | undefined> = {};
-    line.split("\t").forEach((cell, i) => {
-      const key = columns[i];
-      assert.ok(key !== undefined);
-      row[key] = cell;
-    });
-    const name = row.function;
-    const variant = row.variant;
-    assert.ok(name && variant);
-    // Open finding F7: this entry loses relative accuracy at a small n t; tests/sverif.rs holds it as ignored.
-    const first = Number(row.a1);
-    const second = Number(row.a2);
-    if (name === "cw_state_transition" && variant === "10" && first * second < 1e-2) {
+    const row = freshRow(columns, line);
+    if (freshIsOpenFinding(row)) {
       skipped++;
       continue;
     }
-    const flat = freshCall(name, freshValues(row, name, variant));
-    const component = variant.split("/").at(-1);
-    assert.ok(component);
-    const index = freshIndex(name, component);
-    assert.ok(index !== undefined && index >= 0);
-    const got = flat[index];
-    assert.ok(got !== undefined);
-    const bound = Number(row.k) * Number.EPSILON * Number(row.scale64);
-    assert.ok(Math.abs(got - Number(row.o64)) <= bound, `${name} ${variant}`);
+    freshCheck(row);
     count++;
   }
   assert.equal(count + skipped, lines.length);
