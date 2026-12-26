@@ -5,6 +5,9 @@
 //! deviation and an optional [`Warning`]. A `_propagate` call takes arrays of values and standard
 //! deviations and an optional correlation matrix, and gives a [`Propagated`] with the gradient.
 //!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are shared by the
+//! ricemath libraries: they come from `ricemath_core::measured`.
+//!
 //! The output variance is the sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`.
 
 use core::fmt;

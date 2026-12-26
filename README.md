@@ -4610,6 +4610,8 @@ Plain call:
 let nu = true_from_mean(1.0_f64, 0.1)?;
 ```
 
+The `Measured` type is shared by the ricemath libraries: it is the type `ricemath_core::measured::Measured`, and `ricemath_orbit::uncertain::Measured` is the same type, so a value goes from one library to another with no conversion.
+
 Call with a measured number (value and standard deviation) for each input, in the same order:
 
 ```rust
