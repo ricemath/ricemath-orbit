@@ -14,6 +14,17 @@ SKIP = {
     "rm_orbit_error_kind", "rm_orbit_error_kind_name", "rm_orbit_version",
     # Text and opaque-model arguments do not fit the flat numeric R wrappers.
     "rm_orbit_tle_checksum", "rm_orbit_parse_tle", "rm_orbit_sgp4_init", "rm_orbit_sgp4_propagate",
+    # row ORBIT-RELATIVE-MOTION-R-FORTRAN adds it: the 11 relative-motion and low-thrust functions.
+    "rm_orbit_constant_acceleration_time", "rm_orbit_constant_acceleration_time_f32",
+    "rm_orbit_cw_propagate", "rm_orbit_cw_propagate_f32", "rm_orbit_cw_state_transition",
+    "rm_orbit_cw_state_transition_f32", "rm_orbit_cw_two_impulse", "rm_orbit_cw_two_impulse_f32",
+    "rm_orbit_edelbaum_delta_v", "rm_orbit_edelbaum_delta_v_f32", "rm_orbit_edelbaum_start_yaw",
+    "rm_orbit_edelbaum_start_yaw_f32", "rm_orbit_ground_track_shift",
+    "rm_orbit_ground_track_shift_f32", "rm_orbit_hill_drift_per_orbit",
+    "rm_orbit_hill_drift_per_orbit_f32", "rm_orbit_hill_drift_rate",
+    "rm_orbit_hill_drift_rate_f32", "rm_orbit_oberth_excess_speed",
+    "rm_orbit_oberth_excess_speed_f32", "rm_orbit_repeat_ground_track_semi_major_axis",
+    "rm_orbit_repeat_ground_track_semi_major_axis_f32",
 }
 PROPAGATE: set = set()
 INT_RANGE = {"uint32_t": (0, 4294967295), "int32_t": (-2147483648, 2147483647)}

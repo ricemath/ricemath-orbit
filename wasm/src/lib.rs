@@ -1343,6 +1343,11 @@ mod tests {
         let exports = source
             .lines()
             .filter(|l| starts.iter().any(|p| l.starts_with(p)))
+            // Relative-motion and low-thrust exports are not in the wasm table yet.
+            .filter(|l| {
+                !l.contains("ricemath_orbit::relative::")
+                    && !l.contains("ricemath_orbit::low_thrust::")
+            })
             // The WebAssembly module does not offer the three-body and covariance functions.
             .filter(|l| !l.contains("::three_body::") && !l.contains("::covariance::"))
             .count()

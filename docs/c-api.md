@@ -198,6 +198,17 @@ The library has 55 mathematical functions. Each exists in two forms: `rm_orbit_<
 | [`rm_orbit_departure_delta_v`](#rm_orbit_departure_delta_v) | Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. |
 | [`rm_orbit_rendezvous_phase_angle`](#rm_orbit_rendezvous_phase_angle) | Tells you how far ahead a target must be when a direct two-burn transfer starts. |
 | [`rm_orbit_phasing`](#rm_orbit_phasing) | Tells you how to leave a circular path briefly and return at a different time. |
+| [`rm_orbit_hill_drift_per_orbit`](#rm_orbit_hill_drift_per_orbit) | Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. |
+| [`rm_orbit_hill_drift_rate`](#rm_orbit_hill_drift_rate) | Tells how fast a chaser with a slightly different orbit size slips along the track. |
+| [`rm_orbit_edelbaum_delta_v`](#rm_orbit_edelbaum_delta_v) | Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. |
+| [`rm_orbit_edelbaum_start_yaw`](#rm_orbit_edelbaum_start_yaw) | Gives the first steering angle of a slow transfer with a plane change. |
+| [`rm_orbit_constant_acceleration_time`](#rm_orbit_constant_acceleration_time) | Gives the time of a burn at a steady push. |
+| [`rm_orbit_oberth_excess_speed`](#rm_orbit_oberth_excess_speed) | Gives the speed that is left far away after a burn near a planet. |
+| [`rm_orbit_ground_track_shift`](#rm_orbit_ground_track_shift) | Gives how far west the ground track moves in one orbit. |
+| [`rm_orbit_cw_state_transition`](#rm_orbit_cw_state_transition) | Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. |
+| [`rm_orbit_cw_propagate`](#rm_orbit_cw_propagate) | Predicts where a chaser is, relative to a target on a circular orbit, after some time. |
+| [`rm_orbit_cw_two_impulse`](#rm_orbit_cw_two_impulse) | Finds the two burns that take a chaser to the target and leave it at rest there. |
+| [`rm_orbit_repeat_ground_track_semi_major_axis`](#rm_orbit_repeat_ground_track_semi_major_axis) | Gives the size of a circular orbit whose ground track repeats. |
 | [`rm_orbit_flight_path_angle`](#rm_orbit_flight_path_angle) | Tells you how steeply a body moves toward or away from the central body. |
 | [`rm_orbit_radius_at_true`](#rm_orbit_radius_at_true) | Tells you the distance from the central body at a chosen direction on a path. |
 | [`rm_orbit_speed_at_true`](#rm_orbit_speed_at_true) | Tells you how fast a body moves at a chosen direction on a path. |
@@ -234,7 +245,7 @@ The Rust float methods (such as `sqrt` and `sin`) have no C function. Use the C 
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
-Not in this language: lambert_izzo, lambert_izzo_multi, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
+Not in this language: lambert_izzo, lambert_izzo_multi
 
 ### `rm_orbit_true_from_eccentric`
 
@@ -2174,6 +2185,499 @@ tof: 5364.69802079547
 ```
 
 - **Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
+
+### `rm_orbit_hill_drift_per_orbit`
+
+- **In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_hill_drift_per_orbit(double da, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_hill_drift_per_orbit_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `da` | `double` | L | difference of semi-major axis, chaser minus target, in `L`; finite and not zero is allowed. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** Along-track drift per orbit in L (negative when the chaser is lower). The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_hill_drift_per_orbit(1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+-9.42477796076938
+```
+
+### `rm_orbit_hill_drift_rate`
+
+- **In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_hill_drift_rate(double n, double da, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_hill_drift_rate_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `n` | `double` | rad/t | mean motion of the target in rad/t; finite and greater than zero. |
+| `da` | `double` | L | difference of semi-major axis, chaser minus target, in `L`; finite. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** Along-track drift speed in L/t. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_hill_drift_rate(0.00113, 1.0, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+-0.001695
+```
+
+### `rm_orbit_edelbaum_delta_v`
+
+- **In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_edelbaum_delta_v(double v0, double vf, double di, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_edelbaum_delta_v_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `v0` | `double` | L/t | start circular speed in `L/t`; finite and greater than zero. |
+| `vf` | `double` | L/t | end circular speed in `L/t`; finite and greater than zero. |
+| `di` | `double` | rad | change of inclination in rad; finite. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** Total speed change in L/t. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_edelbaum_delta_v(7.726, 3.0747, 0.497418836818384, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+5.95097410826018
+```
+
+### `rm_orbit_edelbaum_start_yaw`
+
+- **In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_edelbaum_start_yaw(double v0, double vf, double di, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_edelbaum_start_yaw_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `v0` | `double` | L/t | start circular speed in `L/t`; finite and greater than zero. |
+| `vf` | `double` | L/t | end circular speed in `L/t`; finite and greater than zero. |
+| `di` | `double` | rad | change of inclination in rad; finite. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** Start yaw angle in rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_edelbaum_start_yaw(7.726, 3.0747, 0.497418836818384, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+0.372406256819917
+```
+
+### `rm_orbit_constant_acceleration_time`
+
+- **In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_constant_acceleration_time(double dv, double a, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_constant_acceleration_time_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `dv` | `double` | L/t | speed change in `L/t`; finite and greater than zero. |
+| `a` | `double` | L/t² | acceleration in `L/t^2`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** Time in t. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_constant_acceleration_time(5.95097410826, 0.0002, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+29754.8705413
+```
+
+### `rm_orbit_oberth_excess_speed`
+
+- **In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_oberth_excess_speed(double v_inf, double dv, double rp, double mu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_oberth_excess_speed_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `v_inf` | `double` | L/t | excess speed before the burn in `L/t`; finite and not negative. |
+| `dv` | `double` | L/t | speed change of the burn in `L/t`; finite. |
+| `rp` | `double` | L | distance of the closest point in `L`; finite and greater than zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** Excess speed after the burn in L/t. A burn that leaves a bound orbit gives `RM_ORBIT_NO_VALUE`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_oberth_excess_speed(3.0, 1.0, 6678.0, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+5.71495684935734
+```
+
+### `rm_orbit_ground_track_shift`
+
+- **In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_ground_track_shift(double period, double omega, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_ground_track_shift_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `period` | `double` | t | orbit period in `t`; finite and greater than zero. |
+| `omega` | `double` | rad/t | rotation rate of the central body in rad/t; finite. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** Shift of the track per orbit in rad. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_ground_track_shift(5400.0, 7.292115e-5, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+-0.39377421
+```
+
+### `rm_orbit_cw_state_transition`
+
+- **In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cw_state_transition(double n, double t, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cw_state_transition_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `n` | `double` | rad/t | mean motion of the target in rad/t; finite and greater than zero. |
+| `t` | `double` | t | time in `t`; finite and not negative. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** 36 numbers written to `out`, row by row (`double out[36]`). The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double m[36];
+    int32_t code = rm_orbit_cw_state_transition(0.00113, 1700.0, m, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", m[0]);
+```
+
+The printed result:
+
+```text
+5.02926737617949
+```
+
+### `rm_orbit_cw_propagate`
+
+- **In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cw_propagate(const rm_orbit_state *state, double n, double t, rm_orbit_state *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cw_propagate_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | L, L/t | start position `r` in `L` and velocity `v` in `L/t` in the frame of the target. |
+| `n` | `double` | rad/t | mean motion of the target in rad/t; finite and greater than zero. |
+| `t` | `double` | t | time in `t`; finite and not negative. |
+| `out` | `rm_orbit_state *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** A `rm_orbit_state` with the position and velocity at the time `t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    rm_orbit_state state = {{100.0, -250.0, 40.0}, {0.2, -0.1, 0.05}};
+    rm_orbit_state state_out;
+    int32_t code = rm_orbit_cw_propagate(&state, 0.00113, 1700.0, &state_out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.14g %.14g %.14g\n", state_out.r[0], state_out.r[1], state_out.r[2]);
+```
+
+The printed result:
+
+```text
+431.46014095872 -1136.9446519209 27.838508181995
+```
+
+### `rm_orbit_cw_two_impulse`
+
+- **In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_cw_two_impulse(const rm_orbit_state *state, double n, double tof, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_cw_two_impulse_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `state` | `const rm_orbit_state *` | L, L/t | start position `r` in `L` and velocity `v` in `L/t` in the frame of the target. |
+| `n` | `double` | rad/t | mean motion of the target in rad/t; finite and greater than zero. |
+| `tof` | `double` | t | flight time in `t`; finite and greater than zero. A value near a multiple of half an orbit gives `RM_ORBIT_NO_VALUE`. |
+| `out` | `rm_orbit_lambert_result *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** A `rm_orbit_lambert_result`: `v1` is the first burn and `v2` the second burn, in `L/t`. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    rm_orbit_state state = {{100.0, -250.0, 40.0}, {0.2, -0.1, 0.05}};
+    rm_orbit_lambert_result burns;
+    int32_t code = rm_orbit_cw_two_impulse(&state, 0.00113, 2000.0, &burns, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.14g %.14g %.14g %.14g\n", burns.v1[0], burns.v1[1], burns.v1[2], burns.v2[0]);
+```
+
+The printed result:
+
+```text
+-0.42410655984109 -0.051175530921943 -0.012755280642881 -0.17079839033353
+```
+
+### `rm_orbit_repeat_ground_track_semi_major_axis`
+
+- **In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+- **Call:**
+
+```c
+int32_t rm_orbit_repeat_ground_track_semi_major_axis(uint32_t revs, uint32_t days, double omega, double mu, double *out, rm_orbit_error_detail *detail);
+```
+
+The call `rm_orbit_repeat_ground_track_semi_major_axis_f32` has the same arguments, with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | C type | Unit | Meaning and limits |
+|---|---|---|---|
+| `revs` | `uint32_t` | none | number of revolutions; greater than zero. |
+| `days` | `uint32_t` | none | number of days; greater than zero. |
+| `omega` | `double` | rad/t | rotation rate of the central body in rad/t; finite and greater than zero. |
+| `mu` | `double` | L³/t² | gravity strength in `L^3/t^2`; finite and greater than zero. |
+| `out` | `double *` | see Result | Where the result goes. It must not be null. |
+| `detail` | `rm_orbit_error_detail *` | none | Where the error detail goes. It may be null. |
+
+- **Result:** Semi-major axis in L. The return value is the status code.
+- **Errors:** The function returns zero on success and leaves `out` unchanged on failure. These are the codes:
+
+  - `RM_ORBIT_INVALID_INPUT`, `RM_ORBIT_NO_VALUE` or `RM_ORBIT_NO_CONVERGENCE`: An input breaks the limits above, or a calculated value is not finite. To fix it, keep each argument inside the limits in the table. The status code also names the wrong argument (see [Errors](#errors)).
+  - `RM_ORBIT_NULL_POINTER`: a required pointer is null. Pass a valid pointer for each argument except `detail`.
+
+- **Example:** Put this code in `main`, after `#include "ricemath_orbit.h"` and `#include <stdio.h>`.
+
+```c
+    double out = 0.0;
+    int32_t code = rm_orbit_repeat_ground_track_semi_major_axis(15, 1, 7.292115e-5, 398600.4418, &out, NULL);
+    if (code != RM_ORBIT_OK) {
+        return 1;
+    }
+    (void)printf("%.15g\n", out);
+```
+
+The printed result:
+
+```text
+6932.38615913187
+```
 
 ### `rm_orbit_flight_path_angle`
 
