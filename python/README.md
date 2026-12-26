@@ -98,7 +98,7 @@ Angles are in radians (rad). The package does no unit conversion.
 Each function name below has a section with its call, inputs, result, errors, example and method.
 The Rust float methods are not part of this package.
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
 Words to know:
 
@@ -149,6 +149,17 @@ Words to know:
 | [`lambert_parabolic_time`](#lambert_parabolic_time) | Plan travel between two positions |
 | [`lambert_izzo`](#lambert_izzo) | Plan travel between two positions |
 | [`lambert_izzo_multi`](#lambert_izzo_multi) | Plan travel between two positions |
+| [`cw_state_transition`](#cw_state_transition) | Plan burns |
+| [`cw_propagate`](#cw_propagate) | Plan burns |
+| [`cw_two_impulse`](#cw_two_impulse) | Plan burns |
+| [`hill_drift_per_orbit`](#hill_drift_per_orbit) | Plan burns |
+| [`hill_drift_rate`](#hill_drift_rate) | Plan burns |
+| [`edelbaum_delta_v`](#edelbaum_delta_v) | Plan burns |
+| [`edelbaum_start_yaw`](#edelbaum_start_yaw) | Plan burns |
+| [`constant_acceleration_time`](#constant_acceleration_time) | Plan burns |
+| [`oberth_excess_speed`](#oberth_excess_speed) | Plan burns |
+| [`ground_track_shift`](#ground_track_shift) | Plan burns |
+| [`repeat_ground_track_semi_major_axis`](#repeat_ground_track_semi_major_axis) | Plan burns |
 | [`hohmann`](#hohmann) | Plan burns |
 | [`bielliptic`](#bielliptic) | Plan burns |
 | [`plane_change`](#plane_change) | Plan burns |
@@ -1448,6 +1459,365 @@ print([round(x, 6) for x in result])
 
 - **Method:** Finds the minimum travel time for `revs`, then bisects the selected side; zero revolutions uses `lambert_izzo`.
 - **Other form:** `lambert_izzo_multi_f32` is the same function; it rounds each input to `f32` first.
+
+### `cw_state_transition`
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+- **Call:** `def cw_state_transition(n: float, t: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | float | rad/t | Mean motion of the target in rad/s. | Finite and greater than zero. |
+| `t` | float | t | Elapsed time in s. | Finite, may be negative. |
+
+- **Result:** A 6 by 6 matrix of numbers, row by row.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: `n` or `t` breaks the limits above, or an entry is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.cw_state_transition(0.00113, 1700.0)
+print(round(result[0], 6))
+```
+
+```text
+5.029267
+```
+
+- **Method:** Writes the closed-form Clohessy-Wiltshire solution as matrix rows.
+- **Other form:** `cw_state_transition_f32` is the same function; it rounds each input to `f32` first.
+
+### `cw_propagate`
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+- **Call:** `def cw_propagate(state: Sequence[float], n: float, t: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | sequence of 6 floats | L, L/t | Start position r (three numbers, `L`) then velocity v (three numbers, `L/t`) in the frame of the target. | Finite. |
+| `n` | float | rad/t | Mean motion of the target in rad/s. | Finite and greater than zero. |
+| `t` | float | t | Elapsed time in s. | Finite, may be negative. |
+
+- **Result:** The position in `L` and the velocity in `L/t` at time `t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: An input breaks the limits above, or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.cw_propagate([100.0, -250.0, 40.0, 0.2, -0.1, 0.05], 0.00113, 1700.0)
+print([round(x, 6) for x in result[:3]])
+```
+
+```text
+[431.460141, -1136.944652, 27.838508]
+```
+
+- **Method:** Multiplies the transition matrix with the start state.
+- **Other form:** `cw_propagate_f32` is the same function; it rounds each input to `f32` first.
+
+### `cw_two_impulse`
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+- **Call:** `def cw_two_impulse(state: Sequence[float], n: float, tof: float) -> tuple[float, ...]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | sequence of 6 floats | L, L/t | Start position r (three numbers, `L`) then velocity v (three numbers, `L/t`) in the frame of the target. | Finite. |
+| `n` | float | rad/t | Mean motion of the target in rad/s. | Finite and greater than zero. |
+| `tof` | float | t | Flight time in s. | Finite and greater than zero. |
+
+- **Result:** Two burns, each three numbers in `L/t`: the first at the start and the second at arrival.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: An input breaks the limits above, the flight time is at a singular time (the function returns an error, not a very large number), or a calculated value is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.cw_two_impulse([100.0, -250.0, 40.0, 0.2, -0.1, 0.05], 0.00113, 2000.0)
+print([round(x, 6) for x in result[:3]])
+```
+
+```text
+[-0.424107, -0.051176, -0.012755]
+```
+
+- **Method:** Solves the position block of the transition matrix for the start velocity.
+- **Other form:** `cw_two_impulse_f32` is the same function; it rounds each input to `f32` first.
+
+### `hill_drift_per_orbit`
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+- **Call:** `def hill_drift_per_orbit(da: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `da` | float | L | Difference in semi-major axis in `L`. | Finite. |
+
+- **Result:** The along-track drift per orbit in `L`; negative means the chaser falls behind.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: `da` is not finite, or the result is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.hill_drift_per_orbit(1.0)
+print(round(result, 6))
+```
+
+```text
+-9.424778
+```
+
+- **Method:** Multiplies the difference by `-3 pi`.
+- **Other form:** `hill_drift_per_orbit_f32` is the same function; it rounds each input to `f32` first.
+
+### `hill_drift_rate`
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+- **Call:** `def hill_drift_rate(n: float, da: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | float | rad/t | Mean motion of the target in rad/s. | Finite and greater than zero. |
+| `da` | float | L | Difference in semi-major axis in `L`. | Finite. |
+
+- **Result:** The along-track speed in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: An input breaks the limits above, or the result is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.hill_drift_rate(0.00113, 1.0)
+print(round(result, 6))
+```
+
+```text
+-0.001695
+```
+
+- **Method:** Multiplies the difference by `-(3/2) n`.
+- **Other form:** `hill_drift_rate_f32` is the same function; it rounds each input to `f32` first.
+
+### `edelbaum_delta_v`
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+- **Call:** `def edelbaum_delta_v(v0: float, vf: float, di: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v0` | float | L/t | Speed on the start circular orbit in `L/t`. | Finite and greater than zero. |
+| `vf` | float | L/t | Speed on the final circular orbit in `L/t`. | Finite and greater than zero. |
+| `di` | float | rad | Inclination change in rad. | Finite, from 0 to 2. |
+
+- **Result:** The total speed change in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: An input breaks the limits above, or the result is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.edelbaum_delta_v(7.726, 3.0747, 0.497418836818384)
+print(round(result, 6))
+```
+
+```text
+5.950974
+```
+
+- **Method:** Writes the law of cosines as the length of a hypotenuse.
+- **Other form:** `edelbaum_delta_v_f32` is the same function; it rounds each input to `f32` first.
+
+### `edelbaum_start_yaw`
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+- **Call:** `def edelbaum_start_yaw(v0: float, vf: float, di: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v0` | float | L/t | Speed on the start circular orbit in `L/t`. | Finite and greater than zero. |
+| `vf` | float | L/t | Speed on the final circular orbit in `L/t`. | Finite and greater than zero. |
+| `di` | float | rad | Inclination change in rad. | Finite, from 0 to 2. |
+
+- **Result:** The yaw angle in rad.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: An input breaks the limits above, or the result is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.edelbaum_start_yaw(7.726, 3.0747, 0.497418836818384)
+print(round(result, 6))
+```
+
+```text
+0.372406
+```
+
+- **Method:** Evaluates the tangent formula with `atan2`.
+- **Other form:** `edelbaum_start_yaw_f32` is the same function; it rounds each input to `f32` first.
+
+### `constant_acceleration_time`
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+- **Call:** `def constant_acceleration_time(dv: float, a: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dv` | float | L/t | Speed change in `L/t`. | Finite and at least zero. |
+| `a` | float | L/t^2 | Acceleration in `L/t^2`. | Finite and greater than zero. |
+
+- **Result:** The time in s when `dv` is in `L/s`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: An input breaks the limits above, or the result is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.constant_acceleration_time(5.95097410826, 0.0002)
+print(round(result, 6))
+```
+
+```text
+29754.870541
+```
+
+- **Method:** Divides the speed change by the acceleration.
+- **Other form:** `constant_acceleration_time_f32` is the same function; it rounds each input to `f32` first.
+
+### `oberth_excess_speed`
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+- **Call:** `def oberth_excess_speed(v_inf: float, dv: float, rp: float, mu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v_inf` | float | L/t | Speed far away before the burn in `L/t`. | Finite and at least zero. |
+| `dv` | float | L/t | Burn along the velocity in `L/t`. | Finite, negative for a braking burn. |
+| `rp` | float | L | Radius of the lowest point in `L`. | Finite and greater than zero. |
+| `mu` | float | L^3/t^2 | Gravity strength in `L^3/t^2`. | Finite and greater than zero. |
+
+- **Result:** The speed far away after the burn in `L/t`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: An input breaks the limits above, the path stays closed after the burn, or the result is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.oberth_excess_speed(3.0, 1.0, 6678.0, 398600.4418)
+print(round(result, 6))
+```
+
+```text
+5.714957
+```
+
+- **Method:** Uses the energy at the lowest point, written without cancellation.
+- **Other form:** `oberth_excess_speed_f32` is the same function; it rounds each input to `f32` first.
+
+### `ground_track_shift`
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+- **Call:** `def ground_track_shift(period: float, omega: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `period` | float | t | Orbit period in s. | Finite and greater than zero. |
+| `omega` | float | rad/t | Rotation rate of the planet in rad/s. | Finite. |
+
+- **Result:** The shift in rad; west is negative.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: An input breaks the limits above, or the result is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.ground_track_shift(5400.0, 7.292115e-5)
+print(round(result, 6))
+```
+
+```text
+-0.393774
+```
+
+- **Method:** Multiplies the rotation rate by the period and changes the sign.
+- **Other form:** `ground_track_shift_f32` is the same function; it rounds each input to `f32` first.
+
+### `repeat_ground_track_semi_major_axis`
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+- **Call:** `def repeat_ground_track_semi_major_axis(revs: int, days: int, omega: float, mu: float) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `revs` | int | count | Orbits in one repeat cycle. | Integer in `[1, 4294967295]`. |
+| `days` | int | count | Planet turns in one repeat cycle. | Integer in `[1, 4294967295]`. |
+| `omega` | float | rad/t | Rotation rate of the planet in rad/s. | Finite and greater than zero. |
+| `mu` | float | L^3/t^2 | Gravity strength in `L^3/t^2`. | Finite and greater than zero. |
+
+- **Result:** The semi-major axis in `L`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the Inputs table. Correct the input.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but no answer exists. Cause: An input breaks the limits above, or the result is not finite. Change the inputs so that this case does not occur.
+- **Example:**
+
+```python
+import pyrmathorbit as orbit
+
+result = orbit.repeat_ground_track_semi_major_axis(15, 1, 7.292115e-5, 398600.4418)
+print(round(result, 6))
+```
+
+```text
+6932.386159
+```
+
+- **Method:** Finds the period from `days` and `revs`, then uses the third law of Kepler.
+- **Other form:** `repeat_ground_track_semi_major_axis_f32` is the same function; it rounds each input to `f32` first.
 
 ### `hohmann`
 

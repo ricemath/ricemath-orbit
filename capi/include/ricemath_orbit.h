@@ -170,6 +170,30 @@ int32_t rm_orbit_rendezvous_phase_angle(double r1, double r2, double mu, double 
 int32_t rm_orbit_rendezvous_phase_angle_f32(float r1, float r2, float mu, float *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_phasing(double r, double phase, uint32_t revs, double mu, rm_orbit_hohmann_result *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_phasing_f32(float r, float phase, uint32_t revs, float mu, rm_orbit_hohmann_result_f32 *out, rm_orbit_error_detail *detail);
+/* relative motion and low thrust (L, t; angles radians): L, t, velocities L/t; angles radians; rates radians/t. */
+int32_t rm_orbit_hill_drift_per_orbit(double da, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_hill_drift_per_orbit_f32(float da, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_hill_drift_rate(double n, double da, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_hill_drift_rate_f32(float n, float da, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_edelbaum_delta_v(double v0, double vf, double di, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_edelbaum_delta_v_f32(float v0, float vf, float di, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_edelbaum_start_yaw(double v0, double vf, double di, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_edelbaum_start_yaw_f32(float v0, float vf, float di, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_constant_acceleration_time(double dv, double a, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_constant_acceleration_time_f32(float dv, float a, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_oberth_excess_speed(double v_inf, double dv, double rp, double mu, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_oberth_excess_speed_f32(float v_inf, float dv, float rp, float mu, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_ground_track_shift(double period, double omega, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_ground_track_shift_f32(float period, float omega, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cw_state_transition(double n, double t, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cw_propagate(const rm_orbit_state *state, double n, double t, rm_orbit_state *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cw_two_impulse(const rm_orbit_state *state, double n, double tof, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_repeat_ground_track_semi_major_axis(uint32_t revs, uint32_t days, double omega, double mu, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cw_state_transition_f32(float n, float t, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cw_propagate_f32(const rm_orbit_state_f32 *state, float n, float t, rm_orbit_state_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cw_two_impulse_f32(const rm_orbit_state_f32 *state, float n, float tof, rm_orbit_lambert_result_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_repeat_ground_track_semi_major_axis_f32(uint32_t revs, uint32_t days, float omega, float mu, float *out, rm_orbit_error_detail *detail);
+/* anomaly/kepler: L, t, velocities L/t; angles radians; rates radians/t. */
 int32_t rm_orbit_flight_path_angle(double e, double nu, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_flight_path_angle_f32(float e, float nu, float *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_radius_at_true(double p, double e, double nu, double *out, rm_orbit_error_detail *detail);
