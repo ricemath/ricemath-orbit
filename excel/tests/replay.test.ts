@@ -36,6 +36,9 @@ function argumentsFor(name: string, values: number[]): Argument[] {
   if (["add", "sub", "dot", "cross"].includes(name) || name.startsWith("lambert")) {
     return [[values.slice(0, 3)], [values.slice(3, 6)], ...values.slice(6)];
   }
+  if (name === "cw_propagate" || name === "cw_two_impulse") {
+    return [[values.slice(0, 3)], [values.slice(3, 6)], ...values.slice(6)];
+  }
   if (name === "norm") return [[values]];
   if (name === "scale") {
     const [scalar, ...parts] = values;
