@@ -261,7 +261,8 @@ def data_cases(funcs: dict, comps_of: dict) -> list[str]:
             variant = ALIAS.get(variant, variant)
             comps = comps_of[fn]
             if stem == "relative" and relative_component(fn, variant) is not None:
-                comp = relative_component(fn, variant) if err == "-" else 1
+                rel = relative_component(fn, variant)
+                comp = rel if err == "-" and rel is not None else 1
                 lines.append(case_line(fn, comp, direction, values, (err, o, scale, k)))
                 continue
             if err == "-" and comps != ["-"] and variant not in comps:
