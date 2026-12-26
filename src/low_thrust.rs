@@ -59,6 +59,12 @@ fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`constant_acceleration_time`] turns the delta-v into a time.
+///
+/// # References
+///
+/// - Edelbaum (1961), Propulsion requirements for controllable satellites, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/low_thrust.md#edelbaum_delta_v`.
+/// - Gap: no source was read; Edelbaum's formula needs a locator.
 pub fn edelbaum_delta_v<T: Float>(v0: T, vf: T, di: T) -> Result<T, Error> {
     check_edelbaum(v0, vf, di)?;
     let quarter = T::PI * di / T::from(4);
@@ -103,6 +109,12 @@ fn check_edelbaum<T: Float>(v0: T, vf: T, di: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`edelbaum_delta_v`] gives the total speed change.
+///
+/// # References
+///
+/// - Edelbaum (1961), Propulsion requirements for controllable satellites, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/low_thrust.md#edelbaum_start_yaw`.
+/// - Gap: no source was read; Edelbaum's yaw law needs a locator.
 pub fn edelbaum_start_yaw<T: Float>(v0: T, vf: T, di: T) -> Result<T, Error> {
     check_edelbaum(v0, vf, di)?;
     let angle = T::PI * di * T::HALF;
@@ -137,6 +149,11 @@ pub fn edelbaum_start_yaw<T: Float>(v0: T, vf: T, di: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`edelbaum_delta_v`] gives the speed change of a slow transfer.
+///
+/// # References
+///
+/// - Method: `docs/methods/low_thrust.md#constant_acceleration_time`.
+/// - Status: complete.
 pub fn constant_acceleration_time<T: Float>(dv: T, a: T) -> Result<T, Error> {
     if !(dv.is_finite() && dv >= T::ZERO) {
         return Err(invalid("dv", "must be finite and at least 0"));
@@ -178,6 +195,11 @@ pub fn constant_acceleration_time<T: Float>(dv: T, a: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`crate::maneuver::departure_delta_v`] gives the burn from a circular orbit.
+///
+/// # References
+///
+/// - Method: `docs/methods/low_thrust.md#oberth_excess_speed`.
+/// - Status: complete.
 pub fn oberth_excess_speed<T: Float>(v_inf: T, dv: T, rp: T, mu: T) -> Result<T, Error> {
     if !(v_inf.is_finite() && v_inf >= T::ZERO) {
         return Err(invalid("v_inf", "must be finite and at least 0"));
@@ -225,6 +247,11 @@ pub fn oberth_excess_speed<T: Float>(v_inf: T, dv: T, rp: T, mu: T) -> Result<T,
 /// # See also
 ///
 /// [`repeat_ground_track_semi_major_axis`] chooses an orbit that repeats its track.
+///
+/// # References
+///
+/// - Method: `docs/methods/low_thrust.md#ground_track_shift`.
+/// - Status: complete.
 pub fn ground_track_shift<T: Float>(period: T, omega: T) -> Result<T, Error> {
     check_positive("period", period)?;
     if !omega.is_finite() {
@@ -265,6 +292,11 @@ pub fn ground_track_shift<T: Float>(period: T, omega: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`ground_track_shift`] gives the shift per orbit; [`crate::j2::nodal_period`] gives the nodal period with J2.
+///
+/// # References
+///
+/// - Method: `docs/methods/low_thrust.md#repeat_ground_track_semi_major_axis`.
+/// - Status: complete.
 pub fn repeat_ground_track_semi_major_axis<T: Float>(
     revs: u32,
     days: u32,

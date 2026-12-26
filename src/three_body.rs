@@ -103,6 +103,11 @@ fn distances<T: Float>(r: [T; 3], m: T) -> Result<(T, T), Error> {
 /// # See also
 ///
 /// [`lagrange_points`] takes the result.
+///
+/// # References
+///
+/// - Method: `docs/methods/three_body.md#cr3bp_mass_ratio`.
+/// - Status: complete.
 pub fn cr3bp_mass_ratio<T: Float>(m1: T, m2: T) -> Result<T, Error> {
     if !(m1.is_finite() && m1 > T::ZERO) {
         return Err(invalid("m1", "must be finite and greater than 0"));
@@ -137,6 +142,12 @@ pub fn cr3bp_mass_ratio<T: Float>(m1: T, m2: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`jacobi_constant`] is the conserved quantity of this motion.
+///
+/// # References
+///
+/// - Szebehely (1967), Theory of Orbits: The Restricted Problem of Three Bodies, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/three_body.md#cr3bp_acceleration`.
+/// - Gap: no source was read; the equations of motion need a locator.
 pub fn cr3bp_acceleration<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<[T; 3], Error> {
     check_parts("r", r)?;
     check_parts("v", v)?;
@@ -175,6 +186,12 @@ pub fn cr3bp_acceleration<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<[T; 3]
 /// # See also
 ///
 /// [`cr3bp_acceleration`] is the force; [`lagrange_points`] gives the rest points.
+///
+/// # References
+///
+/// - Szebehely (1967), Theory of Orbits: The Restricted Problem of Three Bodies, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/three_body.md#jacobi_constant`.
+/// - Gap: no source was read; the Jacobi integral needs a locator.
 pub fn jacobi_constant<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<T, Error> {
     check_parts("r", r)?;
     check_parts("v", v)?;
@@ -253,6 +270,12 @@ fn safe_newton<T: Float>(
 /// # See also
 ///
 /// [`jacobi_constant`] gives the constant at each point.
+///
+/// # References
+///
+/// - Szebehely (1967), Theory of Orbits: The Restricted Problem of Three Bodies, locator missing; role: algorithm; read: none.
+/// - Method: `docs/methods/three_body.md#lagrange_points`.
+/// - Gap: no source was read; the collinear equations and start values need a locator.
 pub fn lagrange_points<T: Float>(m: T) -> Result<LagrangePoints<T>, Error> {
     check_m(m)?;
     let one = T::ONE;
@@ -341,6 +364,11 @@ fn check_scale<T: Float>(name: &'static str, a: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`cr3bp_to_si`] uses the rate.
+///
+/// # References
+///
+/// - Method: `docs/methods/three_body.md#cr3bp_angular_rate`.
+/// - Status: complete.
 pub fn cr3bp_angular_rate<T: Float>(mu_total: T, a: T) -> Result<T, Error> {
     check_scale("mu_total", mu_total)?;
     check_scale("a", a)?;
@@ -369,6 +397,11 @@ pub fn cr3bp_angular_rate<T: Float>(mu_total: T, a: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`cr3bp_from_si`] is the inverse.
+///
+/// # References
+///
+/// - Method: `docs/methods/three_body.md#cr3bp_to_si`.
+/// - Status: complete.
 pub fn cr3bp_to_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Error> {
     check_scale("a", a)?;
     check_scale("n", n)?;
@@ -405,6 +438,11 @@ pub fn cr3bp_to_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Er
 /// # See also
 ///
 /// [`cr3bp_to_si`] is the inverse.
+///
+/// # References
+///
+/// - Method: `docs/methods/three_body.md#cr3bp_from_si`.
+/// - Status: complete.
 pub fn cr3bp_from_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, Error> {
     check_scale("a", a)?;
     check_scale("n", n)?;
@@ -439,6 +477,11 @@ pub fn cr3bp_from_si<T: Float>(state: State<T>, a: T, n: T) -> Result<State<T>, 
 /// # See also
 ///
 /// [`cr3bp_time_from_si`] is the inverse.
+///
+/// # References
+///
+/// - Method: `docs/methods/three_body.md#cr3bp_time_to_si`.
+/// - Status: complete.
 pub fn cr3bp_time_to_si<T: Float>(t: T, n: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_scale("n", n)?;
@@ -465,6 +508,11 @@ pub fn cr3bp_time_to_si<T: Float>(t: T, n: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`cr3bp_time_to_si`] is the inverse.
+///
+/// # References
+///
+/// - Method: `docs/methods/three_body.md#cr3bp_time_from_si`.
+/// - Status: complete.
 pub fn cr3bp_time_from_si<T: Float>(t: T, n: T) -> Result<T, Error> {
     check_finite("t", t)?;
     check_scale("n", n)?;

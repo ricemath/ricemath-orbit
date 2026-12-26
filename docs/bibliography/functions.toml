@@ -388,3 +388,445 @@ method = "docs/methods/tle.md#parse_tle"
 refs = [
   { work = "vallado2006", locator = "Appendix B, Figure 11 (layout) and note 8 (checksum), pp. 30-31", read = "direct", role = "algorithm" },
 ]
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+
+["add"]
+kind = "definition"
+method = "docs/methods/vector.md#add"
+
+["sub"]
+kind = "definition"
+method = "docs/methods/vector.md#sub"
+
+["scale"]
+kind = "definition"
+method = "docs/methods/vector.md#scale"
+
+["dot"]
+kind = "definition"
+method = "docs/methods/vector.md#dot"
+
+["cross"]
+kind = "definition"
+method = "docs/methods/vector.md#cross"
+
+["norm"]
+kind = "definition"
+method = "docs/methods/vector.md#norm"
+
+["cw_state_transition"]
+kind = "textbook"
+method = "docs/methods/relative.md#cw_state_transition"
+refs = [
+  { work = "clohessy1960", locator = "missing", read = "none", role = "formula" },
+]
+
+["cw_propagate"]
+kind = "definition"
+method = "docs/methods/relative.md#cw_propagate"
+
+["cw_two_impulse"]
+kind = "textbook"
+method = "docs/methods/relative.md#cw_two_impulse"
+refs = [
+  { work = "clohessy1960", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["hill_drift_per_orbit"]
+kind = "textbook"
+method = "docs/methods/relative.md#hill_drift_per_orbit"
+refs = [
+  { work = "clohessy1960", locator = "missing", read = "none", role = "formula" },
+]
+
+["hill_drift_rate"]
+kind = "textbook"
+method = "docs/methods/relative.md#hill_drift_rate"
+refs = [
+  { work = "clohessy1960", locator = "missing", read = "none", role = "formula" },
+]
+
+["edelbaum_delta_v"]
+kind = "published"
+method = "docs/methods/low_thrust.md#edelbaum_delta_v"
+refs = [
+  { work = "edelbaum1961", locator = "missing", read = "none", role = "formula" },
+]
+
+["edelbaum_start_yaw"]
+kind = "published"
+method = "docs/methods/low_thrust.md#edelbaum_start_yaw"
+refs = [
+  { work = "edelbaum1961", locator = "missing", read = "none", role = "formula" },
+]
+
+["constant_acceleration_time"]
+kind = "definition"
+method = "docs/methods/low_thrust.md#constant_acceleration_time"
+
+["oberth_excess_speed"]
+kind = "derived"
+method = "docs/methods/low_thrust.md#oberth_excess_speed"
+
+["ground_track_shift"]
+kind = "definition"
+method = "docs/methods/low_thrust.md#ground_track_shift"
+
+["repeat_ground_track_semi_major_axis"]
+kind = "derived"
+method = "docs/methods/low_thrust.md#repeat_ground_track_semi_major_axis"
+
+["cr3bp_mass_ratio"]
+kind = "definition"
+method = "docs/methods/three_body.md#cr3bp_mass_ratio"
+
+["cr3bp_acceleration"]
+kind = "textbook"
+method = "docs/methods/three_body.md#cr3bp_acceleration"
+refs = [
+  { work = "szebehely1967", locator = "missing", read = "none", role = "formula" },
+]
+
+["jacobi_constant"]
+kind = "textbook"
+method = "docs/methods/three_body.md#jacobi_constant"
+refs = [
+  { work = "szebehely1967", locator = "missing", read = "none", role = "formula" },
+]
+
+["lagrange_points"]
+kind = "algorithm"
+method = "docs/methods/three_body.md#lagrange_points"
+refs = [
+  { work = "szebehely1967", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["cr3bp_angular_rate"]
+kind = "definition"
+method = "docs/methods/three_body.md#cr3bp_angular_rate"
+
+["cr3bp_to_si"]
+kind = "definition"
+method = "docs/methods/three_body.md#cr3bp_to_si"
+
+["cr3bp_from_si"]
+kind = "definition"
+method = "docs/methods/three_body.md#cr3bp_from_si"
+
+["cr3bp_time_to_si"]
+kind = "definition"
+method = "docs/methods/three_body.md#cr3bp_time_to_si"
+
+["cr3bp_time_from_si"]
+kind = "definition"
+method = "docs/methods/three_body.md#cr3bp_time_from_si"
+
+["state_transition_matrix"]
+kind = "algorithm"
+method = "docs/methods/covariance.md#state_transition_matrix"
+refs = [
+  { work = "vallado2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["propagate_covariance"]
+kind = "derived"
+method = "docs/methods/covariance.md#propagate_covariance"
+
+["propagate_covariance_with_noise"]
+kind = "derived"
+method = "docs/methods/covariance.md#propagate_covariance_with_noise"
+
+["apsidal_period_propagate"]
+kind = "same-as"
+of = "apsidal_period"
+
+["bielliptic_propagate"]
+kind = "same-as"
+of = "bielliptic"
+
+["bielliptic_u"]
+kind = "same-as"
+of = "bielliptic"
+
+["classical_to_delaunay_propagate"]
+kind = "same-as"
+of = "classical_to_delaunay"
+
+["classical_to_delaunay_u"]
+kind = "same-as"
+of = "classical_to_delaunay"
+
+["classical_to_equinoctial_propagate"]
+kind = "same-as"
+of = "classical_to_equinoctial"
+
+["classical_to_equinoctial_u"]
+kind = "same-as"
+of = "classical_to_equinoctial"
+
+["classical_to_state_propagate"]
+kind = "same-as"
+of = "classical_to_state"
+
+["classical_to_state_u"]
+kind = "same-as"
+of = "classical_to_state"
+
+["combined_plane_change_propagate"]
+kind = "same-as"
+of = "combined_plane_change"
+
+["combined_plane_change_u"]
+kind = "same-as"
+of = "combined_plane_change"
+
+["delaunay_to_classical_propagate"]
+kind = "same-as"
+of = "delaunay_to_classical"
+
+["delaunay_to_classical_u"]
+kind = "same-as"
+of = "delaunay_to_classical"
+
+["departure_delta_v_propagate"]
+kind = "same-as"
+of = "departure_delta_v"
+
+["departure_delta_v_u"]
+kind = "same-as"
+of = "departure_delta_v"
+
+["eccentric_from_mean_propagate"]
+kind = "same-as"
+of = "eccentric_from_mean"
+
+["eccentric_from_true_propagate"]
+kind = "same-as"
+of = "eccentric_from_true"
+
+["eccentric_longitude_from_mean_propagate"]
+kind = "same-as"
+of = "eccentric_longitude_from_mean"
+
+["eccentric_longitude_from_mean_u"]
+kind = "same-as"
+of = "eccentric_longitude_from_mean"
+
+["equinoctial_to_classical_propagate"]
+kind = "same-as"
+of = "equinoctial_to_classical"
+
+["equinoctial_to_classical_u"]
+kind = "same-as"
+of = "equinoctial_to_classical"
+
+["equinoctial_to_state_propagate"]
+kind = "same-as"
+of = "equinoctial_to_state"
+
+["equinoctial_to_state_u"]
+kind = "same-as"
+of = "equinoctial_to_state"
+
+["flight_path_angle_propagate"]
+kind = "same-as"
+of = "flight_path_angle"
+
+["flight_path_angle_u"]
+kind = "same-as"
+of = "flight_path_angle"
+
+["hohmann_propagate"]
+kind = "same-as"
+of = "hohmann"
+
+["hohmann_u"]
+kind = "same-as"
+of = "hohmann"
+
+["hyperbolic_from_mean_propagate"]
+kind = "same-as"
+of = "hyperbolic_from_mean"
+
+["hyperbolic_from_true_propagate"]
+kind = "same-as"
+of = "hyperbolic_from_true"
+
+["j2_rates_propagate"]
+kind = "same-as"
+of = "j2_rates"
+
+["j2_rates_u"]
+kind = "same-as"
+of = "j2_rates"
+
+["mean_from_eccentric_propagate"]
+kind = "same-as"
+of = "mean_from_eccentric"
+
+["mean_from_hyperbolic_propagate"]
+kind = "same-as"
+of = "mean_from_hyperbolic"
+
+["mean_longitude_from_true_propagate"]
+kind = "same-as"
+of = "mean_longitude_from_true"
+
+["mean_longitude_from_true_u"]
+kind = "same-as"
+of = "mean_longitude_from_true"
+
+["nodal_period_propagate"]
+kind = "same-as"
+of = "nodal_period"
+
+["parabolic_mean_from_true_propagate"]
+kind = "same-as"
+of = "parabolic_mean_from_true"
+
+["phasing_propagate"]
+kind = "same-as"
+of = "phasing"
+
+["phasing_u"]
+kind = "same-as"
+of = "phasing"
+
+["plane_change_propagate"]
+kind = "same-as"
+of = "plane_change"
+
+["plane_change_u"]
+kind = "same-as"
+of = "plane_change"
+
+["propagate_j2_secular_propagate"]
+kind = "same-as"
+of = "propagate_j2_secular"
+
+["propagate_j2_secular_u"]
+kind = "same-as"
+of = "propagate_j2_secular"
+
+["radius_at_true_propagate"]
+kind = "same-as"
+of = "radius_at_true"
+
+["radius_at_true_u"]
+kind = "same-as"
+of = "radius_at_true"
+
+["rendezvous_phase_angle_propagate"]
+kind = "same-as"
+of = "rendezvous_phase_angle"
+
+["rendezvous_phase_angle_u"]
+kind = "same-as"
+of = "rendezvous_phase_angle"
+
+["speed_at_true_propagate"]
+kind = "same-as"
+of = "speed_at_true"
+
+["speed_at_true_u"]
+kind = "same-as"
+of = "speed_at_true"
+
+["stumpff_c2_propagate"]
+kind = "same-as"
+of = "stumpff_c2"
+
+["stumpff_c2_u"]
+kind = "same-as"
+of = "stumpff_c2"
+
+["stumpff_c3_propagate"]
+kind = "same-as"
+of = "stumpff_c3"
+
+["stumpff_c3_u"]
+kind = "same-as"
+of = "stumpff_c3"
+
+["sun_synchronous_inclination_propagate"]
+kind = "same-as"
+of = "sun_synchronous_inclination"
+
+["sun_synchronous_semi_major_axis_propagate"]
+kind = "same-as"
+of = "sun_synchronous_semi_major_axis"
+
+["time_of_flight_propagate"]
+kind = "same-as"
+of = "time_of_flight"
+
+["time_of_flight_u"]
+kind = "same-as"
+of = "time_of_flight"
+
+["true_at_radius_propagate"]
+kind = "same-as"
+of = "true_at_radius"
+
+["true_at_radius_u"]
+kind = "same-as"
+of = "true_at_radius"
+
+["true_at_time_propagate"]
+kind = "same-as"
+of = "true_at_time"
+
+["true_at_time_u"]
+kind = "same-as"
+of = "true_at_time"
+
+["true_from_eccentric_propagate"]
+kind = "same-as"
+of = "true_from_eccentric"
+
+["true_from_hyperbolic_propagate"]
+kind = "same-as"
+of = "true_from_hyperbolic"
+
+["true_from_mean_propagate"]
+kind = "same-as"
+of = "true_from_mean"
+
+["true_from_mean_u"]
+kind = "same-as"
+of = "true_from_mean"
+
+["true_from_parabolic_mean_propagate"]
+kind = "same-as"
+of = "true_from_parabolic_mean"
+
+["true_longitude_from_mean_propagate"]
+kind = "same-as"
+of = "true_longitude_from_mean"
+
+["true_longitude_from_mean_u"]
+kind = "same-as"
+of = "true_longitude_from_mean"
+
+["universal_anomaly_propagate"]
+kind = "same-as"
+of = "universal_anomaly"
+
+["universal_anomaly_u"]
+kind = "same-as"
+of = "universal_anomaly"
