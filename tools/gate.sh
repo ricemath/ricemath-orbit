@@ -330,7 +330,7 @@ try:
     env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=str(target_dir))
     env.setdefault("HOME", str(pathlib.Path.home()))
     result = subprocess.run(
-        ["cargo", "test", "--offline", *patch], cwd=folders[0], env=env,
+        ["cargo", "test", "--offline", "--no-fail-fast", *patch], cwd=folders[0], env=env,
         capture_output=True, text=True, check=False,
     )
     if result.returncode != 0:

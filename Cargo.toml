@@ -18,6 +18,8 @@ include = [
     "/capi/include/ricemath_orbit.h", "/docs/uncertainty-scope.md", "/benches/plain_calls.rs",
     "/docs/guide/**", "/docs/sverif/report.md", "/docs/sverif/followups.md", "/spec/**",
     "/python/tests/test_replay.py", "/capi/tests/replay.rs", "/tools/lint/check_fn_docs.py",
+    # Tests of the repository itself (they read documents, bindings and tools outside the package).
+    "!/tests/cobol_measured_binding.rs", "!/tests/docs_drawings.rs", "!/tests/docs_function_page.rs", "!/tests/fortran_measured_binding.rs", "!/tests/fortran_plain_binding.rs", "!/tests/readme_for_users.rs", "!/tests/sverif.rs", "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs",
 ]
 
 [lib]
