@@ -145,10 +145,34 @@ error reason: must be finite
 
 ## Functions without a Java method
 
-The status codes of the C library do not go back to the caller as numbers. These two functions read a status code, so the package calls them inside and gives no method:
+The status codes of the C library do not go back to the caller as numbers. The first two functions read a status code, so the package calls them inside and gives no method. The other functions have no Java method yet:
 
 - `rm_orbit_error_kind`: it turns a status code into the kind. The package uses it to build `ErrorKind`.
 - `rm_orbit_error_kind_name`: it gives the text name of a status code. `ErrorKind` names the kinds instead.
+- `rm_orbit_cr3bp_mass_ratio`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_mass_ratio_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_angular_rate`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_angular_rate_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_time_to_si`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_time_to_si_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_time_from_si`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_time_from_si_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_lagrange_points`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_lagrange_points_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_to_si`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_to_si_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_from_si`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_from_si_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_state_transition_matrix`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_state_transition_matrix_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_propagate_covariance`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_propagate_covariance_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_propagate_covariance_with_noise`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_propagate_covariance_with_noise_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_acceleration`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_jacobi_constant`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_cr3bp_acceleration_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+- `rm_orbit_jacobi_constant_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
 
 ## Functions
 
