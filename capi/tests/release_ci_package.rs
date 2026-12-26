@@ -6,7 +6,8 @@ use std::fs;
 use std::path::PathBuf;
 
 fn workflow() -> std::io::Result<String> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
     fs::read_to_string(path)
 }
 
@@ -33,9 +34,15 @@ fn each_job_tests_the_unpacked_package() -> Result<(), Box<dyn core::error::Erro
     let text = workflow()?;
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name)?;
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}: no cargo package");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}: no cargo package"
+        );
         assert!(body.contains("tar -xzf"), "{name}: no unpack step");
-        assert!(body.contains("\"$LIB_CRATE\"-"), "{name}: the crate name is not LIB_CRATE");
+        assert!(
+            body.contains("\"$LIB_CRATE\"-"),
+            "{name}: the crate name is not LIB_CRATE"
+        );
     }
     assert!(job(&text, "native")?.contains("cargo test --release"));
     assert!(job(&text, "musl")?.contains("cargo test --release"));
@@ -82,7 +89,10 @@ fn cross_config_names_each_target_of_the_job() -> Result<(), Box<dyn core::error
         "powerpc64le-unknown-linux-gnu",
     ] {
         assert!(workflow.contains(target), "{target} is not in the job");
-        assert!(text.contains(&format!("[target.{target}]")), "{target} has no table");
+        assert!(
+            text.contains(&format!("[target.{target}]")),
+            "{target} has no table"
+        );
     }
     assert_eq!(text.matches("runner = \"native\"").count(), 2);
     Ok(())
