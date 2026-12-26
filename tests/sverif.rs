@@ -749,24 +749,29 @@ fn recheck_report_and_followups_agree() {
     assert!((1..=6).contains(&blocks.len()));
     assert!(!followups.contains("SVERIF-FIX-R5-1-") && !followups.contains("F6 (C)"));
     for block in blocks {
-        assert!(block.starts_with("SVERIF-FIX-R4-") || block.starts_with("SVERIF-FIX-R5-"));
-        let key = block.lines().next().unwrap();
-        let words = key.splitn(4, '-').nth(3).unwrap();
-        let words = words.split_once('-').map_or("", |(_, w)| w);
-        assert!(!words.is_empty() && words.len() <= 40, "{key}");
-        assert!(block.contains("SIZE: m\nDEPENDS_ON: none\n"));
-        assert!(block.contains("Files it may change: "));
-        assert!(
-            block.contains("Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.")
-        );
-        let (_, criteria) = block.split_once("CRITERIA:\n").unwrap();
-        let criteria: Vec<_> = criteria.lines().filter(|line| !line.is_empty()).collect();
-        assert!((2..=6).contains(&criteria.len()));
-        for criterion in criteria {
-            assert!(criterion.contains("Given "));
-            assert!(criterion.contains("when "));
-            assert!(criterion.contains("then "));
-        }
+        assert_followup_block(block);
+    }
+}
+
+/// Given one follow-up block, its key, size, files and criteria must be well formed.
+fn assert_followup_block(block: &str) {
+    assert!(block.starts_with("SVERIF-FIX-R4-") || block.starts_with("SVERIF-FIX-R5-"));
+    let key = block.lines().next().unwrap();
+    let words = key.splitn(4, '-').nth(3).unwrap();
+    let words = words.split_once('-').map_or("", |(_, w)| w);
+    assert!(!words.is_empty() && words.len() <= 40, "{key}");
+    assert!(block.contains("SIZE: m\nDEPENDS_ON: none\n"));
+    assert!(block.contains("Files it may change: "));
+    assert!(
+        block.contains("Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.")
+    );
+    let (_, criteria) = block.split_once("CRITERIA:\n").unwrap();
+    let criteria: Vec<_> = criteria.lines().filter(|line| !line.is_empty()).collect();
+    assert!((2..=6).contains(&criteria.len()));
+    for criterion in criteria {
+        assert!(criterion.contains("Given "));
+        assert!(criterion.contains("when "));
+        assert!(criterion.contains("then "));
     }
 }
 
