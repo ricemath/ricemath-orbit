@@ -253,7 +253,9 @@ async function packagedBytes() {
  * @returns {Uint8Array<ArrayBuffer>}
  */
 function copyBytes(view) {
-  return new Uint8Array(new Uint8Array(view.buffer, view.byteOffset, view.byteLength));
+  const copy = new Uint8Array(view.byteLength);
+  copy.set(new Uint8Array(view.buffer, view.byteOffset, view.byteLength));
+  return copy;
 }
 
 /**
