@@ -17,7 +17,10 @@ CTYPES = SimpleNamespace(**EXPORTS)
 ROOT = Path(__file__).resolve().parents[1]
 # Functions of the ctypes layer that a continuation row adds to the pyo3 module.
 BASE = "lambert lambert_multi lambert_min_energy lambert_parabolic_time propagate_j2_secular "
-BASE += "classical_to_delaunay delaunay_to_classical"
+BASE += "classical_to_delaunay delaunay_to_classical cr3bp_mass_ratio cr3bp_acceleration "
+BASE += "jacobi_constant lagrange_points cr3bp_angular_rate cr3bp_to_si cr3bp_from_si "
+BASE += "cr3bp_time_to_si cr3bp_time_from_si state_transition_matrix propagate_covariance "
+BASE += "propagate_covariance_with_noise"
 PENDING = {name + suffix for name in BASE.split() for suffix in ("", "_f32")}
 # The TLE names are written by hand in pyrmathorbit/_tle.py; the pyo3 module has none of them.
 PENDING |= {"parse_tle", "sgp4_init", "tle_checksum", "Tle", "Sgp4"}
