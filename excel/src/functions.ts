@@ -716,3 +716,100 @@ export function sgp4_propagate(model: number, minutes: number): Range {
     return [[...state.r, ...state.v]];
   });
 }
+
+/** Give the 6 by 6 Clohessy-Wiltshire state transition matrix for a target on a circle.
+ * @customfunction CW_STATE_TRANSITION
+ * @param n Finite positive mean motion of the target in radians/t. @param t Finite time in t; either sign.
+ * @returns Six rows of six numbers; the state order is x, y, z, vx, vy, vz. */
+export function cw_state_transition(n: number, t: number): Range {
+  return call(() =>
+    engine()
+      .f64.cwStateTransition(n, t)
+      .map((line) => [...line]),
+  );
+}
+
+/** Advance a relative position and velocity with the Clohessy-Wiltshire equations.
+ * @customfunction CW_PROPAGATE
+ * @param r0 Three numbers: x radial, y along the track, z normal, in L. @param v0 Three numbers: vx, vy, vz in L/t. @param n Finite positive mean motion in radians/t. @param t Finite time in t; either sign.
+ * @returns One row: x, y, z in L, then vx, vy, vz in L/t. */
+export function cw_propagate(r0: Range, v0: Range, n: number, t: number): Range {
+  return call(() => row(engine().f64.cwPropagate(vector(r0), vector(v0), n, t)));
+}
+
+/** Give the two velocity changes that bring a chaser to the target in a given time.
+ * @customfunction CW_TWO_IMPULSE
+ * @param r0 Three numbers: x, y, z in L. @param v0 Three numbers: vx, vy, vz in L/t. @param n Finite positive mean motion in radians/t. @param tof Finite positive transfer time in t.
+ * @returns One row: dv1 x, y, z (at the start), then dv2 x, y, z (at the end), in L/t. */
+export function cw_two_impulse(r0: Range, v0: Range, n: number, tof: number): Range {
+  return call(() => row(engine().f64.cwTwoImpulse(vector(r0), vector(v0), n, tof)));
+}
+
+/** Give the along-track drift of a chaser in one orbit for a difference in semi-major axis.
+ * @customfunction HILL_DRIFT_PER_ORBIT
+ * @param da Finite difference of the semi-major axis (chaser minus target) in L.
+ * @returns Drift per orbit in L; negative for a larger orbit. */
+export function hill_drift_per_orbit(da: number): number {
+  return call(() => engine().f64.hillDriftPerOrbit(da));
+}
+
+/** Give the along-track drift rate for a difference in semi-major axis.
+ * @customfunction HILL_DRIFT_RATE
+ * @param n Finite positive mean motion in radians/t. @param da Finite difference of the semi-major axis in L.
+ * @returns Drift rate in L/t. */
+export function hill_drift_rate(n: number, da: number): number {
+  return call(() => engine().f64.hillDriftRate(n, da));
+}
+
+/** Give the Edelbaum velocity change for a low-thrust change of circular orbit and inclination.
+ * @customfunction EDELBAUM_DELTA_V
+ * @param v0 Finite positive start circular speed in L/t. @param vf Finite positive end circular speed in L/t. @param di Finite inclination change in radians.
+ * @returns Velocity change in L/t. */
+export function edelbaum_delta_v(v0: number, vf: number, di: number): number {
+  return call(() => engine().f64.edelbaumDeltaV(v0, vf, di));
+}
+
+/** Give the thrust yaw angle at the start of an Edelbaum transfer.
+ * @customfunction EDELBAUM_START_YAW
+ * @param v0 Finite positive start circular speed in L/t. @param vf Finite positive end circular speed in L/t. @param di Finite inclination change in radians.
+ * @returns Yaw angle in radians. */
+export function edelbaum_start_yaw(v0: number, vf: number, di: number): number {
+  return call(() => engine().f64.edelbaumStartYaw(v0, vf, di));
+}
+
+/** Give the burn time of a constant acceleration for a velocity change.
+ * @customfunction CONSTANT_ACCELERATION_TIME
+ * @param dv Finite velocity change in L/t. @param a Finite positive acceleration in L/t^2.
+ * @returns Time in t. */
+export function constant_acceleration_time(dv: number, a: number): number {
+  return call(() => engine().f64.constantAccelerationTime(dv, a));
+}
+
+/** Give the excess speed after a burn at the periapsis of a hyperbola (Oberth effect).
+ * @customfunction OBERTH_EXCESS_SPEED
+ * @param v_inf Finite non-negative excess speed before the burn in L/t. @param dv Finite velocity change at periapsis in L/t. @param rp Finite positive periapsis radius in L. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns Excess speed after the burn in L/t. */
+export function oberth_excess_speed(v_inf: number, dv: number, rp: number, mu: number): number {
+  return call(() => engine().f64.oberthExcessSpeed(v_inf, dv, rp, mu));
+}
+
+/** Give the shift of the ground track in longitude after one orbit.
+ * @customfunction GROUND_TRACK_SHIFT
+ * @param period Finite positive orbital period in t. @param omega Finite rotation rate of the planet in radians/t.
+ * @returns Shift in radians. */
+export function ground_track_shift(period: number, omega: number): number {
+  return call(() => engine().f64.groundTrackShift(period, omega));
+}
+
+/** Give the semi-major axis of an orbit whose ground track repeats.
+ * @customfunction REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS
+ * @param revs Whole number of orbits, at least 1. @param days Whole number of days, at least 1. @param omega Finite positive rotation rate of the planet in radians/t. @param mu Finite positive gravitational parameter in L^3/t^2.
+ * @returns Semi-major axis in L, without J2. */
+export function repeat_ground_track_semi_major_axis(
+  revs: number,
+  days: number,
+  omega: number,
+  mu: number,
+): number {
+  return call(() => engine().f64.repeatGroundTrackSemiMajorAxis(revs, days, omega, mu));
+}

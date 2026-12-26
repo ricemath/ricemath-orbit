@@ -134,6 +134,17 @@ error: invalid input eccentric_anomaly: must be finite
 - [Bielliptic](#bielliptic)
 - [PlaneChange](#planechange)
 - [CombinedPlaneChange](#combinedplanechange)
+- [CwStateTransition](#cwstatetransition)
+- [CwPropagate](#cwpropagate)
+- [CwTwoImpulse](#cwtwoimpulse)
+- [HillDriftPerOrbit](#hilldriftperorbit)
+- [HillDriftRate](#hilldriftrate)
+- [EdelbaumDeltaV](#edelbaumdeltav)
+- [EdelbaumStartYaw](#edelbaumstartyaw)
+- [ConstantAccelerationTime](#constantaccelerationtime)
+- [OberthExcessSpeed](#oberthexcessspeed)
+- [GroundTrackShift](#groundtrackshift)
+- [RepeatGroundTrackSemiMajorAxis](#repeatgroundtracksemimajoraxis)
 - [DepartureDeltaV](#departuredeltav)
 - [Phasing](#phasing)
 - [RendezvousPhaseAngle](#rendezvousphaseangle)
@@ -2113,6 +2124,433 @@ fmt.Printf("%+.10g\n", value)
 
 **Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
 
+### CwStateTransition
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+**Call:** `func CwStateTransition[T Float](n, t T) (Matrix6[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `T` | rad/s | mean motion of the target | finite and greater than zero. |
+| `t` | `T` | s | elapsed time | finite, may be negative. |
+
+**Result:** `Matrix6[T]`. A 6 by 6 matrix with the state order `x, y, z, vx, vy, vz`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+m, err := orbit.CwStateTransition(0.00113, 1700.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", m[0][0])
+```
+
+```text
++5.029267376
+```
+
+**Method:** Evaluates the closed-form Clohessy-Wiltshire solution with sine and cosine of `n t`.
+
+### CwPropagate
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+**Call:** `func CwPropagate[T Float](r0, v0 [3]T, n, t T) (State[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r0` | `[3]T` | L | start position of the chaser in the frame of the target | three finite numbers. |
+| `v0` | `[3]T` | L/t | start velocity | three finite numbers. |
+| `n` | `T` | rad/s | mean motion of the target | finite and greater than zero. |
+| `t` | `T` | s | elapsed time | finite, may be negative. |
+
+**Result:** `State[T]`. Position `R` in `L` and velocity `V` in `L/t` at time `t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+s, err := orbit.CwPropagate([3]float64{100, -250, 40}, [3]float64{0.2, -0.1, 0.05}, 0.00113, 1700.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", s.R[0])
+```
+
+```text
++431.460141
+```
+
+**Method:** Multiplies the transition matrix with the start state.
+
+### CwTwoImpulse
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+**Call:** `func CwTwoImpulse[T Float](r0, v0 [3]T, n, tof T) (TwoImpulse[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r0` | `[3]T` | L | start position | three finite numbers. |
+| `v0` | `[3]T` | L/t | start velocity | three finite numbers. |
+| `n` | `T` | rad/s | mean motion of the target | finite and greater than zero. |
+| `tof` | `T` | s | flight time | finite and greater than zero. |
+
+**Result:** `TwoImpulse[T]`. The first burn `Dv1` and the second burn `Dv2`, each three numbers in `L/t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+b, err := orbit.CwTwoImpulse([3]float64{100, 0, 0}, [3]float64{}, 0.0011, 2000.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", b.Dv1[0])
+```
+
+```text
+-0.1062123413
+```
+
+**Method:** Solves the position block of the transition matrix for the start velocity, then cancels the arrival velocity. A singular block (`n tof` near a multiple of pi) gives `NoValueError`.
+
+### HillDriftPerOrbit
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+**Call:** `func HillDriftPerOrbit[T Float](da T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `da` | `T` | L | semi-major axis of the chaser minus that of the target | finite. |
+
+**Result:** `T`. Along-track drift per orbit in `L`; negative when `da` is positive.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+d, err := orbit.HillDriftPerOrbit(1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", d)
+```
+
+```text
+-9.424777961
+```
+
+**Method:** Returns minus three pi times `da`.
+
+### HillDriftRate
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+**Call:** `func HillDriftRate[T Float](n, da T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `T` | rad/s | mean motion of the target | finite and greater than zero. |
+| `da` | `T` | L | semi-major axis of the chaser minus that of the target | finite. |
+
+**Result:** `T`. Along-track drift rate in `L/t`; negative when `da` is positive.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+d, err := orbit.HillDriftRate(0.001, 10.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", d)
+```
+
+```text
+-0.015
+```
+
+**Method:** Returns minus one and a half times `n` times `da`.
+
+### EdelbaumDeltaV
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+**Call:** `func EdelbaumDeltaV[T Float](v0, vf, di T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v0` | `T` | L/t | circular speed of the start orbit | finite and greater than zero. |
+| `vf` | `T` | L/t | circular speed of the final orbit | finite and greater than zero. |
+| `di` | `T` | rad | inclination change | finite in `[0, 2]`. |
+
+**Result:** `T`. Delta-v of the whole low-thrust transfer in `L/t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+d, err := orbit.EdelbaumDeltaV(7.726, 3.0747, 0.4974188368183839)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", d)
+```
+
+```text
++5.950974108
+```
+
+**Method:** Uses the Edelbaum formula written with `hypot` to avoid cancellation.
+
+### EdelbaumStartYaw
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+**Call:** `func EdelbaumStartYaw[T Float](v0, vf, di T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v0` | `T` | L/t | circular speed of the start orbit | finite and greater than zero. |
+| `vf` | `T` | L/t | circular speed of the final orbit | finite and greater than zero. |
+| `di` | `T` | rad | inclination change | finite in `[0, 2]`. |
+
+**Result:** `T`. Yaw angle of the thrust at the start in rad, in `[0, pi]`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+b, err := orbit.EdelbaumStartYaw(7.0, 7.0, 0.5)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", b)
+```
+
+```text
++1.178097245
+```
+
+**Method:** Uses `atan2` of the sine of the plane-change angle and the speed ratio term.
+
+### ConstantAccelerationTime
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+**Call:** `func ConstantAccelerationTime[T Float](dv, a T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dv` | `T` | L/t | speed change | finite and at least zero. |
+| `a` | `T` | L/t^2 | acceleration | finite and greater than zero. |
+
+**Result:** `T`. Burn time in s when `dv` is in `L/t` with `t` in s.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+d, err := orbit.ConstantAccelerationTime(3.0, 0.001)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", d)
+```
+
+```text
++3000
+```
+
+**Method:** Divides the speed change by the acceleration.
+
+### OberthExcessSpeed
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+**Call:** `func OberthExcessSpeed[T Float](vInf, dv, rp, mu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `vInf` | `T` | L/t | excess speed before the burn | finite and at least zero. |
+| `dv` | `T` | L/t | burn along the velocity at periapsis | finite, may be negative. |
+| `rp` | `T` | L | periapsis radius | finite and greater than zero. |
+| `mu` | `T` | L^3/t^2 | gravitational parameter | finite and greater than zero. |
+
+**Result:** `T`. Excess speed after the burn in `L/t`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+v, err := orbit.OberthExcessSpeed(0.0, 1.0, 7000.0, 398600.4418)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", v)
+```
+
+```text
++4.726887116
+```
+
+**Method:** Uses the energy equation at periapsis, written to avoid cancellation. A burn that leaves the orbit bound gives `NoValueError`.
+
+### GroundTrackShift
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+**Call:** `func GroundTrackShift[T Float](period, omega T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `period` | `T` | s | orbit period | finite and greater than zero. |
+| `omega` | `T` | rad/s | rotation rate of the body | finite. |
+
+**Result:** `T`. Shift of the ground track per orbit in rad; west is negative.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+d, err := orbit.GroundTrackShift(5400.0, 7.2921159e-5)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", d)
+```
+
+```text
+-0.3937742586
+```
+
+**Method:** Returns minus `omega` times the period.
+
+### RepeatGroundTrackSemiMajorAxis
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+**Call:** `func RepeatGroundTrackSemiMajorAxis[T Float](revs, days uint32, omega, mu T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `revs` | `uint32` | 1 | orbits in one repeat cycle | greater than zero. |
+| `days` | `uint32` | 1 | body rotations in one repeat cycle | greater than zero. |
+| `omega` | `T` | rad/s | rotation rate of the body | finite and greater than zero. |
+| `mu` | `T` | L^3/t^2 | gravitational parameter | finite and greater than zero. |
+
+**Result:** `T`. Semi-major axis of the circular repeat orbit in `L`.
+
+**Errors:**
+
+- `*InvalidInputError` (`ErrInvalidInput`): an input is not finite or breaks its limits. Correct the named input using the table above.
+- `*NoValueError` (`ErrNoValue`): no finite result exists for this calculation. Use a representable scale and a path that has the requested result.
+
+Causes for this call: An input breaks the limits above, or a calculated value is not finite.
+
+**Example:**
+
+```go
+a, err := orbit.RepeatGroundTrackSemiMajorAxis(15, 1, 7.2921159e-5, 398600.4418)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%+.10g\n", a)
+```
+
+```text
++6932.385589
+```
+
+**Method:** Finds the period from the cycle and applies Kepler's third law.
+
 ### DepartureDeltaV
 
 **In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
@@ -3305,7 +3743,7 @@ Use `DirectionPrograde` for nonnegative z angular momentum or `DirectionRetrogra
 
 The Rust float helper methods are not public functions in this Go package. Use Go number operations and the standard `math` package where needed.
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cw_state_transition`, `cw_propagate`, `cw_two_impulse`, `hill_drift_per_orbit`, `hill_drift_rate`, `edelbaum_delta_v`, `edelbaum_start_yaw`, `constant_acceleration_time`, `oberth_excess_speed`, `ground_track_shift`, `repeat_ground_track_semi_major_axis`
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
 
 ## Numbers with an uncertainty

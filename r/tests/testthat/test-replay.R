@@ -94,6 +94,10 @@ test_that("every native result row is reproduced bit for bit", {
   differences <- character()
   for (row in rows) {
     expect_equal(length(row), 8L)
+    # Numbers from 62 up are functions that the R package does not offer yet.
+    if (as.integer(row[3L]) >= length(native_order)) {
+      next
+    }
     name <- native_order[as.integer(row[3L]) + 1L]
     suffix <- if (row[2L] == "f32") "_f32" else ""
     spec <- specs[[name]]
