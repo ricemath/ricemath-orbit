@@ -3,8 +3,10 @@
 Each case builds a sample tree, breaks one rule and checks that --check fails and names it.
 """
 
+import contextlib
+import importlib.util
+import io
 import pathlib
-import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
@@ -30,13 +32,20 @@ SPEC = 'citations:\n  - source: "A book"\n    work: {work}\n    locator: "p. 1"\
 
 def run(root: pathlib.Path, flag: str) -> tuple[int, str]:
     """Run the tool on a tree and return the exit code and the output."""
-    done = subprocess.run(
-        [sys.executable, "-I", str(TOOL), flag, "--root", str(root)],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return done.returncode, done.stdout + done.stderr
+    spec = importlib.util.spec_from_file_location("bibliography_tool", TOOL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    out = io.StringIO()
+    old_argv = sys.argv
+    sys.argv = [str(TOOL), flag, "--root", str(root)]
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = module.main()
+    except SystemExit as stop:
+        code = stop.code if isinstance(stop.code, int) else 1
+    finally:
+        sys.argv = old_argv
+    return code, out.getvalue()
 
 
 def put(root: pathlib.Path, rel: str, text: str) -> None:
