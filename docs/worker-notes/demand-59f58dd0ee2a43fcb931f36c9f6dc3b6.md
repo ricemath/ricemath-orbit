@@ -1,3 +1,0 @@
-- Plan: change ci.yml on: line to branch-filtered text, add CHANGELOG line under Unreleased, check tools/tests reading old line. Gate only changed-file checks.
-- Edited ci.yml, gate-prerequisites.mjs assertion, CHANGELOG. Running node test for that file.
-- node test: 99/99 pass. Committing.
