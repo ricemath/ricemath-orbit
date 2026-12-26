@@ -46,7 +46,7 @@ def read_propagate() -> set:
     return set(re.findall(r"^int32_t rm_orbit_(\w+)_propagate\(", text, re.MULTILINE))
 
 
-def p_adapter(name: str, prec: str, n_in: int, n_out: int, has_revs: bool) -> str:
+def p_adapter(name: str, prec: str, n_in: int, n_out: int, *, has_revs: bool) -> str:
     """Write one C adapter for a `_propagate` export; the f32 form converts the buffers."""
     revs = "revs, " if has_revs else ""
     head = (f"static int32_t p{prec[1:]}_{name}(const double *v, const double *s, const double *c, "
@@ -309,8 +309,8 @@ def rd_page(entry: dict, docs: dict) -> str:
 
 def generate() -> dict:
     """Return a map from path to text for every generated file."""
-    global PROPAGATE
-    PROPAGATE = read_propagate()
+    PROPAGATE.clear()
+    PROPAGATE.update(read_propagate())
     model, structs = build_model()
     docs = read_docs()
     files = {}
@@ -329,8 +329,10 @@ def generate() -> dict:
             n_in = sum(a["size"] for a in entry["args"] if a["kind"] not in INT_RANGE)
             revs = any(a["kind"] in INT_RANGE for a in entry["args"])
             n_out = entry["out"]["size"]
-            for prec in ("f64", "f32"):
-                c_text.append(p_adapter(entry["name"], prec, n_in, n_out, revs))
+            c_text.extend(
+                p_adapter(entry["name"], prec, n_in, n_out, has_revs=revs)
+                for prec in ("f64", "f32")
+            )
             ptable.append(f'    {{"{entry["name"]}", {n_in}, {n_out}, p64_{entry["name"]}, '
                           f'p32_{entry["name"]}}},')
     c_text.append("static const rmo_pentry rmo_ptable[] = {")
