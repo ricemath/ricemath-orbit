@@ -133,6 +133,12 @@ fn scale_d<T: Float>(d: &D6<T>, s: T) -> D6<T> {
 /// # See also
 ///
 /// [`propagate_covariance`] uses the matrix; [`crate::propagate()`] is the plain call.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: algorithm; read: none.
+/// - Method: `docs/methods/covariance.md#state_transition_matrix`.
+/// - Gap: no source was read; the universal-variable solution needs a locator.
 pub fn state_transition_matrix<T: Float>(
     state: State<T>,
     dt: T,
@@ -284,6 +290,11 @@ fn finite_matrix<T: Float>(m: Matrix6<T>) -> Result<Matrix6<T>, Error> {
 /// # See also
 ///
 /// [`propagate_covariance_with_noise`] adds process noise.
+///
+/// # References
+///
+/// - Method: `docs/methods/covariance.md#propagate_covariance`.
+/// - Status: complete.
 pub fn propagate_covariance<T: Float>(
     state: State<T>,
     cov: Matrix6<T>,
@@ -319,6 +330,11 @@ pub fn propagate_covariance<T: Float>(
 /// # See also
 ///
 /// [`propagate_covariance`] has no process noise.
+///
+/// # References
+///
+/// - Method: `docs/methods/covariance.md#propagate_covariance_with_noise`.
+/// - Status: complete.
 pub fn propagate_covariance_with_noise<T: Float>(
     state: State<T>,
     cov: Matrix6<T>,
