@@ -288,6 +288,12 @@ impl<T: Float> TimeEquation<T> {
 ///
 /// [`lambert_multi`] permits complete revolutions; [`propagate`](crate::propagate()) advances
 /// a known state; [`crate::hohmann`] plans a circular coplanar transfer.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: algorithm; read: none.
+/// - Method: `docs/methods/lambert.md#lambert`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn lambert<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
@@ -337,6 +343,12 @@ pub fn lambert<T: Float>(
 /// # See also
 ///
 /// [`lambert`] solves the zero-revolution case; [`Direction`] selects the orbit direction.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: algorithm; read: none.
+/// - Method: `docs/methods/lambert.md#lambert_multi`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn lambert_multi<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
@@ -495,6 +507,12 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
 ///
 /// # See also
 /// [`lambert_parabolic_time`] gives the zero-energy threshold; [`lambert`] gives velocities.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/lambert.md#lambert_min_energy`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn lambert_min_energy<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
@@ -534,6 +552,12 @@ pub fn lambert_min_energy<T: Float>(
 ///
 /// # See also
 /// [`lambert`] gives endpoint velocities; direction conventions match both bounds.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/lambert.md#lambert_parabolic_time`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn lambert_parabolic_time<T: Float>(
     r1: [T; 3],
     r2: [T; 3],

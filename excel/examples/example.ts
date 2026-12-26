@@ -29,3 +29,9 @@ print("=ORBIT.HOHMANN(1,2,1)", (): Cell => orbit.hohmann(1, 2, 1));
 print("=ORBIT.J2_RATES(1,0,0,1,0.001,1)", (): Cell => orbit.j2_rates(1, 0, 0, 1, 0.001, 1));
 print("=ORBIT.TRUE_FROM_MEAN(0,-1)", (): Cell => orbit.true_from_mean(0, -1));
 print("=ORBIT.NORM(A1:A2)", (): Cell => orbit.norm([[3], [4]]));
+print("=ORBIT.CR3BP_MASS_RATIO(1,0.5)", (): Cell => orbit.cr3bp_mass_ratio(1, 0.5));
+print("=ORBIT.JACOBI_CONSTANT(A1:A6,0.01)", (): Cell =>
+  orbit.jacobi_constant([[0.8], [0], [0.1], [0], [0.2], [0]], 0.01),
+);
+print("=ORBIT.LAGRANGE_POINTS(0.01)", (): Cell => orbit.lagrange_points(0.01));
+print("=ORBIT.CR3BP_MASS_RATIO(1,2)", (): Cell => orbit.cr3bp_mass_ratio(1, 2));

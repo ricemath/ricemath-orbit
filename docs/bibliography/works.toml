@@ -1,0 +1,44 @@
+# Register of works. See docs/bibliography/README.md for the form.
+
+[vallado2013]
+kind = "book"
+authors = ["Vallado, D. A."]
+title = "Fundamentals of Astrodynamics and Applications"
+year = 2013
+edition = "4th"
+checked = "no"
+
+[walker1985]
+kind = "paper"
+authors = ["Walker, M. J. H.", "Ireland, B.", "Owens, J."]
+title = "A set of modified equinoctial orbit elements"
+year = 1985
+container = "Celestial Mechanics"
+checked = "no"
+
+[izzo2015]
+kind = "paper"
+authors = ["Izzo, D."]
+title = "Revisiting Lambert’s problem"
+year = 2014
+container = "Celestial Mechanics and Dynamical Astronomy"
+volume = "121"
+issue = "1"
+pages = "1-15"
+doi = "10.1007/s10569-014-9587-y"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"
+
+[hoots1980]
+kind = "report"
+authors = ["Hoots, F. R.", "Roehrich, R. L."]
+title = "Spacetrack Report No. 3: Models for Propagation of NORAD Element Sets"
+year = 1980
+checked = "no"
+
+[vallado2006]
+kind = "paper"
+authors = ["Vallado, D. A.", "Crawford, P.", "Hujsak, R.", "Kelso, T. S."]
+title = "Revisiting Spacetrack Report #3"
+year = 2006
+container = "AIAA 2006-6753 (Rev 3)"
+checked = "no"

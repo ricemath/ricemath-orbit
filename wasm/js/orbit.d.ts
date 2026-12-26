@@ -8,6 +8,9 @@ export type Lambert = Readonly<{ v1: Vector; v2: Vector }>;
 export type Hohmann = Readonly<{ dv1: number; dv2: number; tof: number }>;
 export type BiElliptic = Readonly<{ dv1: number; dv2: number; dv3: number; tof: number }>;
 export type J2Rates = Readonly<{ raan_dot: number; argp_dot: number; mean_anomaly_dot: number }>;
+export type LagrangePoints = Readonly<{ l1: Vector; l2: Vector; l3: Vector; l4: Vector; l5: Vector }>;
+/** A 6 by 6 matrix of rows, in the order x y z vx vy vz. */
+export type Matrix6 = readonly (readonly [number, number, number, number, number, number])[];
 export type MinEnergy = Readonly<{ semi_major_axis: number; tof: number }>;
 
 /** A real input with a standard deviation, in the units of the plain argument. */
@@ -121,6 +124,18 @@ export interface Functions {
   eccentricLongitudeFromMean(f: Input, g: Input, mean_longitude: Input): Output;
   trueLongitudeFromMean(f: number, g: number, mean_longitude: number): number;
   trueLongitudeFromMean(f: Input, g: Input, mean_longitude: Input): Output;
+  cr3bpMassRatio(m1: number, m2: number): number;
+  cr3bpAcceleration(r: Vector, v: Vector, m: number): Vector;
+  jacobiConstant(r: Vector, v: Vector, m: number): number;
+  lagrangePoints(m: number): LagrangePoints;
+  cr3bpAngularRate(mu_total: number, a: number): number;
+  cr3bpToSi(state: State, a: number, n: number): State;
+  cr3bpFromSi(state: State, a: number, n: number): State;
+  cr3bpTimeToSi(t: number, n: number): number;
+  cr3bpTimeFromSi(t: number, n: number): number;
+  stateTransitionMatrix(state: State, dt: number, mu: number): Matrix6;
+  propagateCovariance(state: State, cov: Matrix6, dt: number, mu: number): Matrix6;
+  propagateCovarianceWithNoise(state: State, cov: Matrix6, noise: Matrix6, dt: number, mu: number): Matrix6;
   nodalPeriod(a: number, e: number, i: number, mu: number, j2: number, r_eq: number): number;
   nodalPeriod(a: Input, e: Input, i: Input, mu: Input, j2: Input, r_eq: Input): Output;
   apsidalPeriod(a: number, e: number, i: number, mu: number, j2: number, r_eq: number): number;

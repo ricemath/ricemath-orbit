@@ -16,6 +16,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; not on this machine)"
+    work: vallado2013
     locator: "missing"
     read: none
   - source: "poliastro (Python package, MIT, archived): not installed where the seed was made; no code read or copied"

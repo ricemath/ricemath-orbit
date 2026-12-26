@@ -178,8 +178,20 @@ Index of the functions. Click a name to go to its section.
 | [`ORBIT.UNIVERSAL_ANOMALY`](#universal_anomaly) | `r0`: Finite positive length in L; `rv0`: Finite position dot velocity in L^2/t; `alpha`: Finite reciprocal semi-major axis in 1/L; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | Universal anomaly in sqrt(L). | `universal_anomaly` |
 | [`ORBIT.PROPAGATE`](#propagate) | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `propagate` |
 | [`ORBIT.PROPAGATE_J2_SECULAR`](#propagate_j2_secular) | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `j2`: Finite dimensionless J2 of either sign; `r_eq`: Finite positive length in L. | One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. | `propagate_j2_secular` |
+| [`ORBIT.CR3BP_MASS_RATIO`](#cr3bp_mass_ratio) | `m1`: mass of the larger body; `m2`: mass of the smaller body. | The ratio m2/(m1+m2), dimensionless, in (0, 1/2]. | `cr3bp_mass_ratio` |
+| [`ORBIT.CR3BP_ACCELERATION`](#cr3bp_acceleration) | `state`: position (rx, ry, rz) then rotating-frame velocity (vx, vy, vz); `m`: mass ratio. | ax, ay, az in three-body units. | `cr3bp_acceleration` |
+| [`ORBIT.JACOBI_CONSTANT`](#jacobi_constant) | `state`: position (rx, ry, rz) then rotating-frame velocity (vx, vy, vz); `m`: mass ratio. | The Jacobi constant, dimensionless. | `jacobi_constant` |
+| [`ORBIT.LAGRANGE_POINTS`](#lagrange_points) | `m`: mass ratio. | Rows L1 to L5, each x, y, z in three-body units. | `lagrange_points` |
+| [`ORBIT.CR3BP_ANGULAR_RATE`](#cr3bp_angular_rate) | `mu_total`: summed gravity strength of both bodies; `a`: distance between the bodies. | Angular rate in radians/t. | `cr3bp_angular_rate` |
+| [`ORBIT.CR3BP_TO_SI`](#cr3bp_to_si) | `state`: position then velocity; `a`: distance between the bodies; `n`: angular rate. | rx, ry, rz in L, vx, vy, vz in L/t. | `cr3bp_to_si` |
+| [`ORBIT.CR3BP_FROM_SI`](#cr3bp_from_si) | `state`: position then velocity; `a`: distance between the bodies; `n`: angular rate. | Position and velocity in three-body units. | `cr3bp_from_si` |
+| [`ORBIT.CR3BP_TIME_TO_SI`](#cr3bp_time_to_si) | `t`: time; `n`: angular rate. | Time in t. | `cr3bp_time_to_si` |
+| [`ORBIT.CR3BP_TIME_FROM_SI`](#cr3bp_time_from_si) | `t`: time; `n`: angular rate. | Time in three-body units. | `cr3bp_time_from_si` |
+| [`ORBIT.STATE_TRANSITION_MATRIX`](#state_transition_matrix) | `state`: start position then velocity; `dt`: time step; `mu`: gravity strength. | Order rx, ry, rz, vx, vy, vz. | `state_transition_matrix` |
+| [`ORBIT.PROPAGATE_COVARIANCE`](#propagate_covariance) | `state`: start position then velocity; `cov`: covariance at the start; `dt`: time step; `mu`: gravity strength. | The covariance after the step. | `propagate_covariance` |
+| [`ORBIT.PROPAGATE_COVARIANCE_WITH_NOISE`](#propagate_covariance_with_noise) | `state`: start position then velocity; `cov`: covariance at the start; `noise`: process noise added after the step; `dt`: time step; `mu`: gravity strength. | The covariance after the step plus the noise. | `propagate_covariance_with_noise` |
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
 
 
 ### `TRUE_FROM_ECCENTRIC`
@@ -2014,6 +2026,411 @@ A1:A6 = 7000, 0.01, 0.9, 0.5, 0.3, 0.2
 
 - **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves Kepler's equation.
 
+### `CR3BP_MASS_RATIO`
+
+- **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+- **Call:** `=ORBIT.CR3BP_MASS_RATIO(m1, m2)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m1` | number | any one mass unit | mass of the larger body | finite and greater than zero |
+| `m2` | number | same as m1 | mass of the smaller body | finite, greater than zero and at most m1 |
+
+- **Result:** number. The ratio m2/(m1+m2), dimensionless, in (0, 1/2].
+
+- **Errors:**
+  - `#NUM!`: `m1` or `m2` breaks the limits above. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.CR3BP_MASS_RATIO(5.972E24,7.342E22)
+```
+
+```text
+0.0121447310526
+```
+
+- **Method:** Divides the smaller mass by the total mass.
+
+### `CR3BP_ACCELERATION`
+
+- **In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+- **Call:** `=ORBIT.CR3BP_ACCELERATION(state, m)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | three-body units | position (rx, ry, rz) then rotating-frame velocity (vx, vy, vz) | finite; position not at a body |
+| `m` | number | none | mass ratio | finite, greater than zero and at most 1/2 |
+
+- **Result:** row of 3 numbers (spills across 3 cells). ax, ay, az in three-body units.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.CR3BP_ACCELERATION(A1:A6,0.01)
+A1:A6 = 0.8, 0, 0.1, 0, 0.2, 0
+```
+
+```text
+-0.0831084458571  0.00000000000  -0.283136345136
+```
+
+- **Method:** Adds the two gravity terms, the centrifugal term and the Coriolis term.
+
+### `JACOBI_CONSTANT`
+
+- **In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+- **Call:** `=ORBIT.JACOBI_CONSTANT(state, m)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | three-body units | position (rx, ry, rz) then rotating-frame velocity (vx, vy, vz) | finite; position not at a body |
+| `m` | number | none | mass ratio | finite, greater than zero and at most 1/2 |
+
+- **Result:** number. The Jacobi constant, dimensionless.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.JACOBI_CONSTANT(A1:A6,0.01)
+A1:A6 = 0.8, 0, 0.1, 0, 0.2, 0
+```
+
+```text
+3.11917541222
+```
+
+- **Method:** Evaluates the closed form x² + y² + 2(1-m)/r1 + 2m/r2 - v².
+
+### `LAGRANGE_POINTS`
+
+- **In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+- **Call:** `=ORBIT.LAGRANGE_POINTS(m)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | number | none | mass ratio | finite, greater than zero and at most 1/2 |
+
+- **Result:** 5 rows of 3 numbers (spills across 15 cells). Rows L1 to L5, each x, y, z in three-body units.
+
+- **Errors:**
+  - `#NUM!`: `m` breaks the limits above, or the search does not converge. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.LAGRANGE_POINTS(0.01215058560962404)
+```
+
+```text
+0.836915125772  0.00000000000  0.00000000000
+1.15568216544  0.00000000000  0.00000000000
+-1.00506264581  0.00000000000  0.00000000000
+0.487849414390  0.866025403784  0.00000000000
+0.487849414390  -0.866025403784  0.00000000000
+```
+
+- **Method:** Solves the line points with bracketed Newton steps; L4 and L5 are in closed form.
+
+### `CR3BP_ANGULAR_RATE`
+
+- **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+- **Call:** `=ORBIT.CR3BP_ANGULAR_RATE(mu_total, a)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mu_total` | number | L³/t² | summed gravity strength of both bodies | finite and greater than zero |
+| `a` | number | L | distance between the bodies | finite and greater than zero |
+
+- **Result:** number. Angular rate in radians/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or the result is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.CR3BP_ANGULAR_RATE(4.0350323550225981E14,384400000)
+```
+
+```text
+0.00000266531437889
+```
+
+- **Method:** Takes the square root of mu_total / a³.
+
+### `CR3BP_TO_SI`
+
+- **In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+- **Call:** `=ORBIT.CR3BP_TO_SI(state, a, n)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | three-body units | position then velocity | finite |
+| `a` | number | L | distance between the bodies | finite and greater than zero |
+| `n` | number | radians/t | angular rate | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). rx, ry, rz in L, vx, vy, vz in L/t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.CR3BP_TO_SI(A1:A6,384400000,2.6617E-6)
+A1:A6 = 0.8, 0, 0.1, 0, 0.2, 0
+```
+
+```text
+307520000.000  0.00000000000  38440000.0000  0.00000000000  204.631496000  0.00000000000
+```
+
+- **Method:** Multiplies positions by a and velocities by a n.
+
+### `CR3BP_FROM_SI`
+
+- **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+- **Call:** `=ORBIT.CR3BP_FROM_SI(state, a, n)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | L and L/t | position then velocity | finite |
+| `a` | number | L | distance between the bodies | finite and greater than zero |
+| `n` | number | radians/t | angular rate | finite and greater than zero |
+
+- **Result:** row of 6 numbers (spills across 6 cells). Position and velocity in three-body units.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.CR3BP_FROM_SI(A1:A6,384400000,2.6617E-6)
+A1:A6 = 307520000, 0, 38440000, 0, 204.1, 0
+```
+
+```text
+0.800000000000  0.00000000000  0.100000000000  0.00000000000  0.199480533534  0.00000000000
+```
+
+- **Method:** Divides positions by a and velocities by a n.
+
+### `CR3BP_TIME_TO_SI`
+
+- **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+- **Call:** `=ORBIT.CR3BP_TIME_TO_SI(t, n)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | three-body time | time | finite |
+| `n` | number | radians/t | angular rate | finite and greater than zero |
+
+- **Result:** number. Time in t.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or the result is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.CR3BP_TIME_TO_SI(1,2.6617E-6)
+```
+
+```text
+375699.740767
+```
+
+- **Method:** Divides the time by the angular rate.
+
+### `CR3BP_TIME_FROM_SI`
+
+- **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+- **Call:** `=ORBIT.CR3BP_TIME_FROM_SI(t, n)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | t | time | finite |
+| `n` | number | radians/t | angular rate | finite and greater than zero |
+
+- **Result:** number. Time in three-body units.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or the result is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.CR3BP_TIME_FROM_SI(86400,2.6617E-6)
+```
+
+```text
+0.229970880000
+```
+
+- **Method:** Multiplies the time by the angular rate.
+
+### `STATE_TRANSITION_MATRIX`
+
+- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
+
+- **Call:** `=ORBIT.STATE_TRANSITION_MATRIX(state, dt, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | L and L/t | start position then velocity | finite; position nonzero |
+| `dt` | number | t | time step | finite, with either sign or zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** 6 rows of 6 numbers (spills across 36 cells). Order rx, ry, rz, vx, vy, vz.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.STATE_TRANSITION_MATRIX(A1:A6,600,398600.4418)
+A1:A6 = 7000, 0, 0, 0, 7.5, 1
+```
+
+```text
+1.40179806568  0.120796251776  0.0161061669034  671.813945477  35.9264675031  4.79019566708
+0.136650037706  0.838335053847  0.00536217486185  37.5352240329  573.687585662  1.94890780125
+0.0182200050275  0.00536217486185  0.798833699032  5.00469653773  1.94890780125  559.330631527
+0.00127939820650  0.000560396541591  0.0000747195388787  1.32137506324  0.225367623119  0.0300490164159
+0.000689200470589  -0.000390562816364  0.0000344569347933  0.241198543553  0.917092409104  0.0158338824022
+0.0000918933960786  0.0000344569347933  -0.000644395569342  0.0321598058071  0.0158338824022  0.800449475407
+```
+
+- **Method:** Differentiates the universal-variable step with the implicit rule of the Kepler equation.
+
+### `PROPAGATE_COVARIANCE`
+
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
+
+- **Call:** `=ORBIT.PROPAGATE_COVARIANCE(state, cov, dt, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | L and L/t | start position then velocity | finite; position nonzero |
+| `cov` | range of 6 by 6 numbers | L and L/t squared | covariance at the start | finite and symmetric |
+| `dt` | number | t | time step | finite, with either sign or zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** 6 rows of 6 numbers (spills across 36 cells). The covariance after the step.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.PROPAGATE_COVARIANCE(A1:A6,C1:H6,600,398600.4418)
+A1:A6 = 7000, 0, 0, 0, 7.5, 1; C1:H6 = diagonal 1, 1, 1, 0.0001, 0.0001, 0.0001
+```
+
+```text
+47.2446523979  4.87656895534  0.650209194045  0.0914582349728  0.0204259246529  0.00272345662039
+4.87656895534  33.7745213710  0.250868594325  0.0185397584759  0.0532878245501  0.00122307128160
+0.650209194045  0.250868594325  31.9264560595  0.00247196779679  0.00122307128160  0.0442778661090
+0.0914582349728  0.0185397584759  0.00247196779679  0.000181729043733  0.0000532527133760  0.00000710036178347
+0.0204259246529  0.0532878245501  0.00122307128160  0.0000532527133760  0.0000905773174906  0.00000352289693240
+0.00272345662039  0.00122307128160  0.0442778661090  0.00000710036178347  0.00000352289693240  0.0000646253100885
+```
+
+- **Method:** Computes M P Mᵀ with the state transition matrix M. The rule is first order.
+
+### `PROPAGATE_COVARIANCE_WITH_NOISE`
+
+- **In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+- **Call:** `=ORBIT.PROPAGATE_COVARIANCE_WITH_NOISE(state, cov, noise, dt, mu)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | range of 6 numbers (one column or one row) | L and L/t | start position then velocity | finite; position nonzero |
+| `cov` | range of 6 by 6 numbers | L and L/t squared | covariance at the start | finite and symmetric |
+| `noise` | range of 6 by 6 numbers | L and L/t squared | process noise added after the step | finite and symmetric |
+| `dt` | number | t | time step | finite, with either sign or zero |
+| `mu` | number | L³/t² | gravity strength | finite and greater than zero |
+
+- **Result:** 6 rows of 6 numbers (spills across 36 cells). The covariance after the step plus the noise.
+
+- **Errors:**
+  - `#NUM!`: An input breaks the limits above, or a calculated value is not finite. Correct the input that breaks a limit in the Inputs table.
+  - `#VALUE!`: a range does not hold exactly the number of values in the Inputs table. Give a range of the right size.
+
+- **Example:**
+
+```excel
+=ORBIT.PROPAGATE_COVARIANCE_WITH_NOISE(A1:A6,C1:H6,J1:O6,600,398600.4418)
+A1:A6 = 7000, 0, 0, 0, 7.5, 1; C1:H6 = diagonal 1, 1, 1, 0.0001, 0.0001, 0.0001; J1:O6 = diagonal 0.5, 0.5, 0.5, 0.00005, 0.00005, 0.00005
+```
+
+```text
+47.7446523979  4.87656895534  0.650209194045  0.0914582349728  0.0204259246529  0.00272345662039
+4.87656895534  34.2745213710  0.250868594325  0.0185397584759  0.0532878245501  0.00122307128160
+0.650209194045  0.250868594325  32.4264560595  0.00247196779679  0.00122307128160  0.0442778661090
+0.0914582349728  0.0185397584759  0.00247196779679  0.000231729043733  0.0000532527133760  0.00000710036178347
+0.0204259246529  0.0532878245501  0.00122307128160  0.0000532527133760  0.000140577317491  0.00000352289693240
+0.00272345662039  0.00122307128160  0.0442778661090  0.00000710036178347  0.00000352289693240  0.000114625310089
+```
+
+- **Method:** Computes M P Mᵀ + Q.
+
 ## Uncertainty
 
 Existing formulas do not change. A formula that you wrote before keeps its name, arguments and result.
@@ -2267,6 +2684,10 @@ Formula | Result (12 significant digits; spilled cells separated by spaces)
 =ORBIT.J2_RATES(1,0,0,1,0.001,1) | -0.00150000000000  0.00300000000000  1.00150000000
 =ORBIT.TRUE_FROM_MEAN(0,-1) | #NUM!: invalid_input (e): must be finite and at least 0
 =ORBIT.NORM(A1:A2) | #VALUE!: bad_call: expected a range of three numbers
+=ORBIT.CR3BP_MASS_RATIO(1,0.5) | 0.333333333333
+=ORBIT.JACOBI_CONSTANT(A1:A6,0.01) | 3.11917541222
+=ORBIT.LAGRANGE_POINTS(0.01) | 0.848078712976  0.00000000000  0.00000000000; 1.14676504212  0.00000000000  0.00000000000; -1.00416661200  0.00000000000  0.00000000000; 0.490000000000  0.866025403784  0.00000000000; 0.490000000000  -0.866025403784  0.00000000000
+=ORBIT.CR3BP_MASS_RATIO(1,2) | #NUM!: invalid_input (m2): must not exceed m1
 ```
 
 The complete source, kept equal to the file by `excel/tests/docs.test.ts`:
@@ -2303,6 +2724,12 @@ print("=ORBIT.HOHMANN(1,2,1)", (): Cell => orbit.hohmann(1, 2, 1));
 print("=ORBIT.J2_RATES(1,0,0,1,0.001,1)", (): Cell => orbit.j2_rates(1, 0, 0, 1, 0.001, 1));
 print("=ORBIT.TRUE_FROM_MEAN(0,-1)", (): Cell => orbit.true_from_mean(0, -1));
 print("=ORBIT.NORM(A1:A2)", (): Cell => orbit.norm([[3], [4]]));
+print("=ORBIT.CR3BP_MASS_RATIO(1,0.5)", (): Cell => orbit.cr3bp_mass_ratio(1, 0.5));
+print("=ORBIT.JACOBI_CONSTANT(A1:A6,0.01)", (): Cell =>
+  orbit.jacobi_constant([[0.8], [0], [0.1], [0], [0.2], [0]], 0.01),
+);
+print("=ORBIT.LAGRANGE_POINTS(0.01)", (): Cell => orbit.lagrange_points(0.01));
+print("=ORBIT.CR3BP_MASS_RATIO(1,2)", (): Cell => orbit.cr3bp_mass_ratio(1, 2));
 ```
 
 ---

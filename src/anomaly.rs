@@ -100,6 +100,12 @@ fn odd_tail<T: Float>(x: T, sign: T) -> T {
 ///
 /// [`eccentric_from_true`] is the inverse; [`mean_from_eccentric`] gives mean
 /// anomaly from the same input; [`crate::true_from_mean`] starts from mean anomaly.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/anomaly.md#true_from_eccentric`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("eccentric_anomaly", eccentric_anomaly)?;
     check_elliptic_e(e)?;
@@ -144,6 +150,12 @@ pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 ///
 /// [`true_from_eccentric`] is the inverse; [`mean_from_eccentric`] gives mean
 /// anomaly from the result; [`hyperbolic_from_true`] handles hyperbolas.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/anomaly.md#eccentric_from_true`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("true_anomaly", true_anomaly)?;
     check_elliptic_e(e)?;
@@ -189,6 +201,12 @@ pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> 
 ///
 /// [`crate::eccentric_from_mean`] is the inverse; [`true_from_eccentric`] gives
 /// true anomaly; [`mean_from_hyperbolic`] evaluates hyperbolic [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/anomaly.md#mean_from_eccentric`.
+/// - Status: complete.
 pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("eccentric_anomaly", eccentric_anomaly)?;
     check_elliptic_e(e)?;
@@ -237,6 +255,12 @@ pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 ///
 /// [`hyperbolic_from_true`] is the inverse; [`mean_from_hyperbolic`] gives mean
 /// anomaly from the same input; [`true_from_eccentric`] handles ellipses.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/anomaly.md#true_from_hyperbolic`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("hyperbolic_anomaly", hyperbolic_anomaly)?;
     check_hyperbolic_e(e)?;
@@ -283,6 +307,12 @@ pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, 
 ///
 /// [`true_from_hyperbolic`] is the inverse; [`mean_from_hyperbolic`] gives mean
 /// anomaly from the result; [`eccentric_from_true`] handles ellipses.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/anomaly.md#hyperbolic_from_true`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("true_anomaly", true_anomaly)?;
     check_hyperbolic_e(e)?;
@@ -335,6 +365,12 @@ pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error>
 ///
 /// [`crate::hyperbolic_from_mean`] is the inverse; [`true_from_hyperbolic`] gives
 /// true anomaly; [`mean_from_eccentric`] evaluates elliptic [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/anomaly.md#mean_from_hyperbolic`.
+/// - Status: complete.
 pub fn mean_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("hyperbolic_anomaly", hyperbolic_anomaly)?;
     check_hyperbolic_e(e)?;
