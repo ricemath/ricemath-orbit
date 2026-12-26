@@ -14,39 +14,50 @@ import sys
 DEFAULT = "vendor/generated/num-core"
 
 
+def read_expected(snap):
+    """Return {path: sha256} from the SNAPSHOT file."""
+    expected = {}
+    for line in snap.read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ", 2)
+        if len(parts) == 3 and parts[0] == "file":
+            expected[parts[2]] = parts[1]
+    return expected
+
+
+def walk(root):
+    """Return (problems, seen): links found and the relative paths of plain files."""
+    problems = []
+    seen = set()
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        base = pathlib.Path(dirpath)
+        problems += [f"{base / n}: is a link" for n in dirnames + filenames if (base / n).is_symlink()]
+        for name in filenames:
+            full = base / name
+            rel = full.relative_to(root).as_posix()
+            if rel != "SNAPSHOT" and not full.is_symlink():
+                seen.add(rel)
+    return problems, seen
+
+
+def compare(root, expected, seen):
+    """Return problems for extra, missing and changed files."""
+    problems = [f"{rel}: extra file" for rel in sorted(seen - expected.keys())]
+    for rel, digest in sorted(expected.items()):
+        if rel not in seen:
+            problems.append(f"{rel}: missing file")
+        elif hashlib.sha256((root / rel).read_bytes()).hexdigest() != digest:
+            problems.append(f"{rel}: changed file")
+    return problems
+
+
 def check(folder):
     """Return a list of problems for the folder (empty when it matches)."""
     root = pathlib.Path(folder)
     snap = root / "SNAPSHOT"
     if not snap.is_file() or snap.is_symlink():
         return [f"{snap}: SNAPSHOT is missing"]
-    expected = {}
-    for line in snap.read_text(encoding="utf-8").splitlines():
-        parts = line.split(" ", 2)
-        if len(parts) == 3 and parts[0] == "file":
-            expected[parts[2]] = parts[1]
-    problems = []
-    seen = set()
-    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        for name in dirnames + filenames:
-            full = pathlib.Path(dirpath) / name
-            if full.is_symlink():
-                problems.append(f"{full}: is a link")
-        for name in filenames:
-            full = pathlib.Path(dirpath) / name
-            rel = full.relative_to(root).as_posix()
-            if rel == "SNAPSHOT" or full.is_symlink():
-                continue
-            seen.add(rel)
-            if rel not in expected:
-                problems.append(f"{rel}: extra file")
-    for rel, digest in sorted(expected.items()):
-        full = root / rel
-        if rel not in seen:
-            problems.append(f"{rel}: missing file")
-        elif hashlib.sha256(full.read_bytes()).hexdigest() != digest:
-            problems.append(f"{rel}: changed file")
-    return problems
+    problems, seen = walk(root)
+    return problems + compare(root, read_expected(snap), seen)
 
 
 def self_test():
