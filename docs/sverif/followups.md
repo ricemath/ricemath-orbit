@@ -1,15 +1,3 @@
-KEY_TAIL: SVERIF-FIX-R4-1-DELAUNAY-F32-RETROGRADE-INCLINATION
-TITLE: SVERIF: keep f32 Delaunay inclination inside [0, pi]
-SIZE: m
-DEPENDS_ON: none
-TEXT: F6 (C): f32 `delaunay_to_classical` with L=G=1, H=-1 returns i=`f32::consts::PI`, which is 8.74e-8 above real pi, so `classical_to_state` rejects the output as InvalidInput("i"). Turn on the ignored test `delaunay_f32_retrograde_inclination_witness` in tests/sverif.rs and make it pass without a change of its assertions.
-Files it may change: src/classical.rs, tests/sverif.rs, docs/sverif/report.md.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given L=G=1, H=-1 in f32, when `delaunay_f32_retrograde_inclination_witness` runs without `#[ignore]`, then i is at most real pi and `classical_to_state` accepts the output.
-2. Given the existing Delaunay tests, fresh rows and fixtures, when `cargo test --offline` runs, then every test that passed before still passes with unchanged tolerances.
-3. Given docs/sverif/report.md, when it is read, then F6 is marked closed with the test name as evidence.
-
 KEY_TAIL: SVERIF-FIX-R4-2-CORE-CROSSING-MATRICES
 TITLE: SVERIF: check the full core crossing matrices
 SIZE: m
@@ -49,19 +37,6 @@ CRITERIA:
 1. Given each open row of the D5 table, when the binding tests run, then the row is closed with a test name or stays named with a reason that a test in tests/sverif.rs checks.
 2. Given the D6 findings on the shared binding guides, when report.md is read, then each finding names the guide file and the statement to correct in a later docs row.
 3. Given docs/sverif/report.md, when it is read, then F2 is closed or each remaining gap is named.
-
-KEY_TAIL: SVERIF-FIX-R5-1-CW-TRANSITION-SMALL-ANGLE
-TITLE: SVERIF: keep relative accuracy of the Clohessy-Wiltshire matrix for small n t
-SIZE: m
-DEPENDS_ON: none
-TEXT: F7 (C): `cw_state_transition(n, t)` entry [1][0] = 6 (sin(n t) - n t) loses relative accuracy for n t below about 1e-2 (f64 relative error 1.3e-9 at n t = 5.4e-4; f32 returns 0). Turn on the ignored test `cw_transition_small_angle_witness`. Check the entry [4][0] = 6 n (cos(n t) - 1) and the entries with (4 sin - 3 n t) and (1 - cos) in the same way, and use a series for small n t.
-Files it may change: src/relative.rs, tests/sverif.rs, tests/relative.rs, docs/sverif/report.md.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given n = 1.6984453778138502 and t = 0.0003208948180339685 in f64 and f32, when `cw_transition_small_angle_witness` runs without `#[ignore]`, then entry [1][0] meets the O bound of the fresh row.
-2. Given fresh points of `cw_state_transition` with n t from 1e-6 to 1e-2 for every entry of the matrix, when the fresh replay runs, then every entry meets its bound.
-3. Given the existing relative tests and fixtures, when `cargo test --offline` runs, then every test that passed before still passes with unchanged tolerances.
-4. Given docs/sverif/report.md, when it is read, then F7 is marked closed with the test name as evidence.
 
 KEY_TAIL: SVERIF-FIX-R5-2-NEW-SCOPE-SKIPPED-CHECKS
 TITLE: SVERIF: check the uncertainty forms and the remaining new-scope statements
