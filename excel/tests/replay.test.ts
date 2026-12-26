@@ -213,7 +213,11 @@ function freshIndex(name: string, component: string): number | undefined {
   return freshShapes[name]?.indexOf(component);
 }
 
-function freshValues(row: Record<string, string | undefined>, name: string, variant: string): number[] {
+function freshValues(
+  row: Record<string, string | undefined>,
+  name: string,
+  variant: string,
+): number[] {
   const values = Array.from({ length: 10 }, (_, i) => row[`a${String(i + 1)}`])
     .filter((cell): cell is string => cell !== undefined && cell !== "-")
     .map(Number);
