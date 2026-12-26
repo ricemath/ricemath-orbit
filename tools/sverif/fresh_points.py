@@ -462,7 +462,7 @@ NT_WINDOWS = ((1e-8, 1e-6), (1e-6, 1e-4), (1e-4, 1e-2), (1e-2, 0.3), (0.45, 0.49
               (0.5001, 0.55), (0.55, 0.9), (0.9, 1.0))
 
 
-def extra_rows(rng_extra, kk: dict) -> None:
+def extra_rows(rng_extra, kk: "dict[str, str]") -> None:
     """Print rows with extra inputs drawn from a second generator; earlier rows stay as they are."""
     cw_fn = FUNCS["cw_state_transition"][0]
     dl_fn = FUNCS["delaunay_to_classical"][0]
@@ -484,8 +484,8 @@ def extra_rows(rng_extra, kk: dict) -> None:
         o32, s32 = reference(fn, [mp.mpf(f32(a)) for a in args])
         pad = [repr(a) for a in args] + ["-"] * (10 - len(args))
         for field in o64:
-            vals = [mp.nstr(v[field], 17) for v in (o64, s64, o32, s32)]
-            print("\t".join([name, field, *pad, *vals, kk[name], "-"]))
+            vals = [str(mp.nstr(v[field], 17)) for v in (o64, s64, o32, s32)]
+            print("\t".join([name, str(field), *pad, *vals, str(kk[name]), "-"]))
 
 
 if __name__ == "__main__":
