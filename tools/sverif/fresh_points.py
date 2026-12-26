@@ -368,6 +368,51 @@ def check_available_x() -> None:
                          for key in ("retained", "dropped", "unavailable")})
 
 
+# Added since 2026-12-07: low thrust, Clohessy-Wiltshire, three-body (gen_relative, gen_three_body).
+RELATIVE = importlib.import_module("gen_relative")
+THREE = importlib.import_module("gen_three_body")
+INTEGER_ARGS = {"repeat_ground_track_semi_major_axis": (0, 1)}
+EARTH = ((6.0e-5, 8.0e-5), (3.9e5, 4.0e5))
+EDELBAUM = [((0.5, 3.0), (0.5, 3.0), (0.05, 1.9)), ((0.5, 3.0), (0.5, 3.0), (1e-6, 1e-3)),
+            ((0.5, 3.0), (0.5, 3.0), (1.995, 2.0))]
+for _name in ("edelbaum_delta_v", "edelbaum_start_yaw"):
+    FUNCS[_name] = (lambda *a, name=_name: RELATIVE.evaluate(name, "-", list(a)), EDELBAUM)
+FUNCS.update({
+    "constant_acceleration_time": (lambda *a: RELATIVE.evaluate(
+        "constant_acceleration_time", "-", list(a)), [((0.1, 5.0), (1e-4, 1e-2))]),
+    "oberth_excess_speed": (lambda *a: RELATIVE.evaluate("oberth_excess_speed", "-", list(a)),
+                            [((0.0, 2.0), (0.1, 2.0), (1.1, 3.0), *MU),
+                             ((1e-6, 1e-3), (0.1, 2.0), (1.1, 3.0), *MU)]),
+    "ground_track_shift": (lambda *a: RELATIVE.evaluate("ground_track_shift", "-", list(a)),
+                           [((1.0, 5.0), (-1e-2, 1e-2))]),
+    "repeat_ground_track_semi_major_axis": (
+        lambda *a: RELATIVE.evaluate("repeat_ground_track_semi_major_axis", "-", list(a)),
+        [((3.0, 15.0), (1.0, 4.0), *EARTH)]),
+    "hill_drift_per_orbit": (lambda *a: RELATIVE.evaluate("hill_drift_per_orbit", "-", list(a)),
+                             [((-5.0, 5.0),)]),
+    "hill_drift_rate": (lambda *a: RELATIVE.evaluate("hill_drift_rate", "-", list(a)),
+                        [((0.001, 0.01), (-5.0, 5.0))]),
+    "cw_state_transition": (
+        lambda *a: {v: RELATIVE.evaluate("cw_state_transition", v, list(a))
+                    for v in ("00", "01", "03", "04", "10", "13", "14", "22", "25", "41", "52")},
+        [((0.5, 2.0), (0.1, 3.0)), ((0.5, 2.0), (1e-6, 1e-3)), ((0.5, 2.0), (50.0, 100.0))]),
+    "cw_propagate": (
+        lambda *a: {str(i): RELATIVE.evaluate("cw_propagate", str(i), list(a)) for i in range(6)},
+        [((0.5, 2.0), (0.1, 3.0), *((-1.0, 1.0),) * 6)]),
+})
+_R = ((0.2, 0.8), (-0.4, 0.4), (-0.3, 0.3))
+FUNCS.update({
+    "jacobi_constant": (lambda *a: THREE.jacobi(list(a[:3]), list(a[3:6]), a[6]),
+                        [(*_R, *((-0.5, 0.5),) * 3, (0.001, 0.5)),
+                         (*_R, *((-0.5, 0.5),) * 3, (1e-6, 1e-4))]),
+    "cr3bp_acceleration": (lambda *a: named(("0", "1", "2"), tuple(
+        THREE.acceleration(list(a[:3]), list(a[3:6]), a[6]))),
+                           [(*_R, *((-0.5, 0.5),) * 3, (0.001, 0.5))]),
+    "lagrange_points": (lambda m: {f"x{i + 1}": p[0] for i, p in enumerate(THREE.lagrange(m))}
+                        | {"y4": THREE.lagrange(m)[3][1]}, [((0.001, 0.5),), ((1e-6, 1e-4),)]),
+})
+
+
 def main() -> None:
     """Write deterministic fresh route O rows to stdout."""
     upstream = "none"
@@ -394,6 +439,8 @@ def main() -> None:
                     existing = seen.get(name, set())
                     if args not in existing and tuple(f32(a) for a in args) not in existing:
                         break
+                for _i in INTEGER_ARGS.get(name, ()):
+                    args = args[:_i] + (float(round(args[_i])),) + args[_i + 1:]
                 o64, s64 = reference(fn, [mp.mpf(a) for a in args])
                 o32, s32 = reference(fn, [mp.mpf(f32(a)) for a in args])
                 pad = [repr(a) for a in args] + ["-"] * (10 - len(args))
