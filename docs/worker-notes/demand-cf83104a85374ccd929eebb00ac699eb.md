@@ -1,1 +1,2 @@
 - start: check Excel test ENOENT relative_f32.tsv, range.flat, MATLAB near_limit
+- fixtures.ts: relative_f32 -> relative.tsv; excel node tests 87 pass
