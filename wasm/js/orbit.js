@@ -116,7 +116,7 @@ function flatten(/** @type {unknown} */ value, /** @type {string} */ shape = "")
   }
   if (shape === "Matrix" && Array.isArray(value) && value.length === 6 &&
       value.every(row => Array.isArray(row) && row.length === 6)) {
-    return value.flatMap(row => row.flatMap(v => flatten(v)));
+    return value.flatMap(row => row.flatMap((/** @type {unknown} */ v) => flatten(v)));
   }
   if (shapes[shape] && value !== null && typeof value === "object") {
     const record = /** @type {Record<string, unknown>} */ (value);
@@ -346,14 +346,14 @@ export async function load(given) {
       if (!live.has(/** @type {object} */ (model))) throw bad("expected a live SGP4 model");
       return /** @type {{ handle: number }} */ (model).handle;
     };
-    members.sgp4Init = (/** @type {unknown} */ line1, /** @type {unknown} */ line2, gravity = 0) => {
+    members.sgp4Init = (/** @type {unknown} */ line1, /** @type {unknown} */ line2, /** @type {number} */ gravity = 0) => {
       const a = bytes(line1), b = bytes(line2);
       const model = Object.freeze({ handle: call("sgp4_init", [gravity, a.length, ...a, ...b])[0] });
       live.add(model);
       return model;
     };
-    members.sgp4Propagate = (/** @type {unknown} */ model, /** @type {number} */ minutes) => {
-      const v = call("sgp4_propagate", [handleOf(model), minutes]);
+    members.sgp4Propagate = (/** @type {unknown} */ model, /** @type {unknown} */ minutes) => {
+      const v = call("sgp4_propagate", [handleOf(model), /** @type {number} */ (minutes)]);
       return Object.freeze({ r: Object.freeze(v.slice(0, 3)), v: Object.freeze(v.slice(3, 6)) });
     };
     members.sgp4Free = (/** @type {unknown} */ model) => {
