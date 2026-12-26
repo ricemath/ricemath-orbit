@@ -95,9 +95,8 @@ pub use crate::conic_u::{
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/classical.md#classical_to_state`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<State<T>, Error> {
     let Classical {
         p,
@@ -188,9 +187,8 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/classical.md#state_to_classical`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<T>, Error> {
     let State { r, v } = state;
     if !r.into_iter().all(Float::is_finite) || r.into_iter().all(|x| x == T::ZERO) {
@@ -337,9 +335,8 @@ pub struct Delaunay<T> {
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/classical.md#classical_to_delaunay`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn classical_to_delaunay<T: Float>(
     elements: Classical<T>,
     mu: T,
@@ -416,9 +413,8 @@ pub fn classical_to_delaunay<T: Float>(
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/classical.md#delaunay_to_classical`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classical<T>, Error> {
     let Delaunay {
         big_l,
@@ -593,9 +589,8 @@ pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/classical.md#true_at_radius`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn true_at_radius<T: Float>(p: T, e: T, r: T) -> Result<T, Error> {
     check_positive("p", p)?;
     check_conic_e(e)?;

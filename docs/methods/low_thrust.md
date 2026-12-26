@@ -12,7 +12,7 @@ Steps: test v0, vf above 0 and di in [0, 2]; form the quarter angle pi di / 4; r
 
 Valid range: v0 and vf finite and above 0; di finite in [0, 2] rad (`InvalidInput`); `NoValue` for a non finite result.
 
-Source. Edelbaum's analysis of low-thrust transfers between circular orbits. No source was read for this row, so the function stays in the gap list.
+Derivation. Assume a small constant thrust acceleration f, circular orbits, and a yaw angle b that is constant in each half turn with a change of sign at the antinodes. Averaged over one turn the circular speed and the inclination change as dv/dt = -f cos b and di/dt = (2/pi) f sin b/v. Take the plane with the polar coordinates (v, theta = (pi/2) i): then v dtheta/dt = (pi/2) v di/dt = f sin b, and the radial rate is dv/dt = -f cos b, so the point moves at the speed f in the direction fixed by b. The least time (the least delta-v, which is f times the time) is the straight line between the two points (v0, 0) and (vf, theta_f = pi di/2), and its length is, by the law of cosines, dv^2 = v0^2 + vf^2 - 2 v0 vf cos(pi di/2). Since v0^2 + vf^2 - 2 v0 vf cos(x) = (v0 - vf)^2 + 2 v0 vf (1 - cos x) = (v0 - vf)^2 + 4 v0 vf sin^2(x/2) with x = pi di/2, dv = hypot(v0 - vf, 2 sqrt(v0 vf) sin(pi di/4)), the form of the code.
 
 ## edelbaum_start_yaw
 
@@ -24,7 +24,7 @@ Steps: test as `edelbaum_delta_v`; form the angle pi di / 2; return atan2 of its
 
 Valid range: as `edelbaum_delta_v`.
 
-Source. Edelbaum's analysis of low-thrust transfers. No source was read for this row, so the function stays in the gap list.
+Derivation. In the plane of `edelbaum_delta_v` (polar coordinates (v, theta = pi i/2)) the point moves in the direction (-cos b, sin b) in (radial, tangential) components: the radial rate is -f cos b and the tangential rate v dtheta/dt = f sin b. On the straight line from (v0, 0) to (vf, theta_f) with theta_f = pi di/2, the vector is (vf cos theta_f - v0, vf sin theta_f) in Cartesian axes, whose tangential part at the start point is vf sin theta_f and whose radial part is vf cos theta_f - v0. So tan b0 = (vf sin theta_f)/(v0 - vf cos theta_f) = sin theta_f/(v0/vf - cos theta_f), and the code returns atan2(sin theta_f, v0/vf - cos theta_f), which lies in [0, pi].
 
 ## constant_acceleration_time
 

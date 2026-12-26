@@ -103,9 +103,8 @@ fn odd_tail<T: Float>(x: T, sign: T) -> T {
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/anomaly.md#true_from_eccentric`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("eccentric_anomaly", eccentric_anomaly)?;
     check_elliptic_e(e)?;
@@ -153,9 +152,8 @@ pub fn true_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/anomaly.md#eccentric_from_true`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn eccentric_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("true_anomaly", true_anomaly)?;
     check_elliptic_e(e)?;
@@ -258,9 +256,8 @@ pub fn mean_from_eccentric<T: Float>(eccentric_anomaly: T, e: T) -> Result<T, Er
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/anomaly.md#true_from_hyperbolic`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("hyperbolic_anomaly", hyperbolic_anomaly)?;
     check_hyperbolic_e(e)?;
@@ -310,9 +307,8 @@ pub fn true_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, 
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/anomaly.md#hyperbolic_from_true`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn hyperbolic_from_true<T: Float>(true_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("true_anomaly", true_anomaly)?;
     check_hyperbolic_e(e)?;

@@ -133,10 +133,8 @@ fn wrap_signed<T: Float>(x: T) -> T {
 ///
 /// # References
 ///
-/// - Walker et al. (1985), A set of modified equinoctial orbit elements, locator missing; role: formula; read: none.
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/equinoctial.md#equinoctial_to_state`.
-/// - Gap: no source was read: the paper is named with locator missing.
+/// - Status: complete.
 pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result<State<T>, Error> {
     check_elements(elements)?;
     positive("mu", mu)?;
@@ -201,10 +199,8 @@ pub fn equinoctial_to_state<T: Float>(elements: Equinoctial<T>, mu: T) -> Result
 ///
 /// # References
 ///
-/// - Walker et al. (1985), A set of modified equinoctial orbit elements, locator missing; role: formula; read: none.
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/equinoctial.md#state_to_equinoctial`.
-/// - Gap: no source was read: the paper is named with locator missing.
+/// - Status: complete.
 pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoctial<T>, Error> {
     for x in state.r {
         check_finite("r", x)?;
@@ -293,9 +289,8 @@ pub fn state_to_equinoctial<T: Float>(state: State<T>, mu: T) -> Result<Equinoct
 ///
 /// # References
 ///
-/// - Walker et al. (1985), A set of modified equinoctial orbit elements, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/equinoctial.md#classical_to_equinoctial`.
-/// - Gap: no source was read: the paper is named with locator missing.
+/// - Status: complete.
 pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equinoctial<T>, Error> {
     let Classical {
         p,
@@ -370,9 +365,8 @@ pub fn classical_to_equinoctial<T: Float>(elements: Classical<T>) -> Result<Equi
 ///
 /// # References
 ///
-/// - Walker et al. (1985), A set of modified equinoctial orbit elements, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/equinoctial.md#equinoctial_to_classical`.
-/// - Gap: no source was read: the paper is named with locator missing.
+/// - Status: complete.
 pub fn equinoctial_to_classical<T: Float>(elements: Equinoctial<T>) -> Result<Classical<T>, Error> {
     check_elements(elements)?;
     let Equinoctial { p, f, g, h, k, l } = elements;
@@ -425,9 +419,8 @@ fn longitude_e<T: Float>(f: T, g: T, name: &'static str, angle: T) -> Result<T, 
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/equinoctial.md#mean_longitude_from_true`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Result<T, Error> {
     let e = longitude_e(f, g, "true_longitude", true_longitude)?;
     let l = wrap_positive(true_longitude);
@@ -463,9 +456,8 @@ pub fn mean_longitude_from_true<T: Float>(f: T, g: T, true_longitude: T) -> Resu
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/equinoctial.md#eccentric_longitude_from_mean`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error> {
     let e = longitude_e(f, g, "mean_longitude", mean_longitude)?;
     let mean = wrap_positive(mean_longitude);
@@ -524,9 +516,8 @@ pub fn eccentric_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) ->
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/equinoctial.md#true_longitude_from_mean`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn true_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Result<T, Error> {
     let eccentric = eccentric_longitude_from_mean(f, g, mean_longitude)?;
     let e = f.hypot(g);

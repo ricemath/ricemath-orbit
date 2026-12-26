@@ -62,9 +62,8 @@ fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - Edelbaum (1961), Propulsion requirements for controllable satellites, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/low_thrust.md#edelbaum_delta_v`.
-/// - Gap: no source was read; Edelbaum's formula needs a locator.
+/// - Status: complete.
 pub fn edelbaum_delta_v<T: Float>(v0: T, vf: T, di: T) -> Result<T, Error> {
     check_edelbaum(v0, vf, di)?;
     let quarter = T::PI * di / T::from(4);
@@ -112,9 +111,8 @@ fn check_edelbaum<T: Float>(v0: T, vf: T, di: T) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - Edelbaum (1961), Propulsion requirements for controllable satellites, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/low_thrust.md#edelbaum_start_yaw`.
-/// - Gap: no source was read; Edelbaum's yaw law needs a locator.
+/// - Status: complete.
 pub fn edelbaum_start_yaw<T: Float>(v0: T, vf: T, di: T) -> Result<T, Error> {
     check_edelbaum(v0, vf, di)?;
     let angle = T::PI * di * T::HALF;

@@ -24,7 +24,7 @@ Steps: check the inputs and rb >= max(r1, r2); evaluate the quotient forms of th
 
 Valid range: radii and mu finite and > 0. Errors: `InvalidInput` (named field); `NoValue` for a nonfinite result. rb >= max(r1, r2) (`InvalidInput` for rb).
 
-Source: the vis-viva equation applied to two ellipses. No source was read and the full derivation is not written; Vallado 2013 is named with locator missing.
+Derivation. Start from the energy equation v^2/2 - mu/r = -mu/(2 a), so v^2 = mu (2/r - 1/a). The transfer uses two ellipses with the apsides (r1, rb) and (rb, r2): a1 = (r1 + rb)/2, a2 = (r2 + rb)/2. At r1 the circle has the speed sqrt(mu/r1) and the first ellipse has v^2 = mu (2/r1 - 2/(r1 + rb)) = 2 mu rb/(r1 (r1 + rb)), so dv1 = sqrt(mu/r1)(sqrt(2 rb/(r1 + rb)) - 1). At rb the first ellipse has v^2 = 2 mu r1/(rb (r1 + rb)) and the second has v^2 = 2 mu r2/(rb (r2 + rb)), so dv2 = sqrt(2 mu/rb)(sqrt(r2/(r2 + rb)) - sqrt(r1/(r1 + rb))). At r2 the second ellipse has v^2 = 2 mu rb/(r2 (r2 + rb)) and the circle has mu/r2, so the burn has the size sqrt(mu/r2)(sqrt(2 rb/(r2 + rb)) - 1); the code gives it the sign of the speed change (negative when rb > r2, since the ellipse is faster than the circle). The time is half the period of each ellipse, T/2 = pi a sqrt(a/mu), so tof = pi (a1 sqrt(a1/mu) + a2 sqrt(a2/mu)). The quotient forms of the code are the same numbers with the differences written as (x - y) = (x^2 - y^2)/(x + y) to avoid cancellation.
 
 ## plane_change
 
@@ -60,7 +60,7 @@ Steps: form the circular speed vc = sqrt(mu / r) and the hyperbolic speed vh = h
 
 Valid range: r, mu > 0; v_inf >= 0. Errors: `InvalidInput`; `NoValue`.
 
-Source: the energy equation of the hyperbola at the circle. No source was read; Vallado 2013 is named with locator missing.
+Derivation. The energy equation v^2/2 - mu/r = v_inf^2/2 (the energy of the hyperbola with the speed v_inf at infinity) gives the speed at the pericentre radius r: v^2 = v_inf^2 + 2 mu/r. The circular speed there is vc = sqrt(mu/r), so dv = sqrt(v_inf^2 + 2 mu/r) - sqrt(mu/r). With vh = sqrt(v_inf^2 + 2 vc^2) = hypot(v_inf, sqrt(2) vc), the difference is vh - vc = (vh^2 - vc^2)/(vh + vc) = (v_inf^2 + vc^2)/(vh + vc); dividing top and bottom by vh gives the form of the code (v_inf (v_inf/vh) + vc (vc/vh))/(1 + vc/vh), which has no cancellation for small v_inf.
 
 ## phasing
 
@@ -72,7 +72,7 @@ Steps: check the inputs (|phase| below 2 pi); convert revs to the type; reject f
 
 Valid range: r, mu > 0; |phase| < 2 pi; revs >= 1. Errors: `InvalidInput`; `NoValue`.
 
-Source: the period relation of the phasing orbit. No source was read; Vallado 2013 is named with locator missing.
+Derivation. Start from the energy equation v^2 = mu (2/r - 1/a) and Kepler's third law (the period is proportional to a^(3/2)). The chaser flies revs turns on a phasing orbit that has its apsis at the circle r and the period T (1 + fraction), where T = 2 pi sqrt(r^3/mu) is the period of the circle. In revs turns the chaser gains the angle -2 pi revs fraction on the target, which must close the angle phase, so fraction = -phase/(2 pi revs). From T proportional to a^(3/2): a/r = (1 + fraction)^(2/3), so the code takes gap = r/a - 1 = (1 + fraction)^(-2/3) - 1 = expm1(-(2/3) ln1p(fraction)), which keeps its digits for a small phase. The energy equation at r on the phasing orbit gives v^2 = (mu/r)(2 - r/a) = vc^2 (1 - gap) with vc = sqrt(mu/r), so the burn is the size vc |1 - sqrt(1 - gap)| = vc |gap|/(sqrt(1 - gap) + 1). The same size is needed at the end of the orbit to return to the circle, so dv1 = dv2. The time is revs periods of the phasing orbit. The condition is that 1 + fraction > 0 and 1 - gap > 0 (the other apsis 2a - r is positive); otherwise the orbit does not exist. The time of flight is revs periods of the phasing orbit: revs T (1 + fraction) = T (revs - phase/(2 pi)) = (2 pi revs - phase) r/vc, because T = 2 pi r/vc.
 
 ## rendezvous_phase_angle
 
@@ -84,4 +84,4 @@ Steps: form the offset; evaluate -pi expm1(1.5 ln1p(offset)).
 
 Valid range: radii and mu finite and > 0. Errors: `InvalidInput` (named field); `NoValue` for a nonfinite result.
 
-Source: the transfer time of the Hohmann ellipse compared with the target period. No source was read; Vallado 2013 is named with locator missing.
+Derivation. The Hohmann ellipse between the circles r1 and r2 has a = (r1 + r2)/2 and the half period pi sqrt(a^3/mu), the flight time of the transfer; the chaser moves by pi in that time. The target on the circle r2 has the rate sqrt(mu/r2^3), so in that time it moves by pi sqrt(a^3/mu) sqrt(mu/r2^3) = pi (a/r2)^(3/2) = pi ((r1 + r2)/(2 r2))^(3/2). The target must lead the chaser at the departure by pi less this angle: lead = pi (1 - ((r1 + r2)/(2 r2))^(3/2)). The code writes (r1 + r2)/(2 r2) = 1 + offset with offset = (r1 - r2)/(2 r2), so the angle is pi (1 - (1 + offset)^(3/2)) = -pi expm1((3/2) ln1p(offset)); the angle is 0 for r1 = r2, and no digits cancel for r1 near r2.

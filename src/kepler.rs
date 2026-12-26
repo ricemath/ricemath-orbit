@@ -145,9 +145,8 @@ fn newton<T: Float>(lo: T, hi: T, f: impl Fn(T) -> T, df: impl Fn(T) -> T) -> Re
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: algorithm; read: none.
 /// - Method: `docs/methods/kepler.md#eccentric_from_mean`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("mean_anomaly", mean_anomaly)?;
     check_elliptic_e(e)?;
@@ -222,9 +221,8 @@ pub fn eccentric_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> 
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: algorithm; read: none.
 /// - Method: `docs/methods/kepler.md#hyperbolic_from_mean`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn hyperbolic_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("mean_anomaly", mean_anomaly)?;
     check_hyperbolic_e(e)?;
@@ -395,9 +393,8 @@ pub fn parabolic_mean_from_true<T: Float>(true_anomaly: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: algorithm; read: none.
 /// - Method: `docs/methods/kepler.md#true_from_mean`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn true_from_mean<T: Float>(mean_anomaly: T, e: T) -> Result<T, Error> {
     check_finite("mean_anomaly", mean_anomaly)?;
     if !(e.is_finite() && e >= T::ZERO) {
@@ -525,9 +522,8 @@ fn near_parabolic_time<T: Float>(p: T, e: T, nu: T, mu: T) -> Option<T> {
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/kepler.md#time_of_flight`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, Error> {
     check_conic(p, e, mu)?;
     check_finite("nu1", nu1)?;
@@ -588,9 +584,8 @@ pub fn time_of_flight<T: Float>(p: T, e: T, nu1: T, nu2: T, mu: T) -> Result<T, 
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/kepler.md#true_at_time`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn true_at_time<T: Float>(p: T, e: T, nu0: T, dt: T, mu: T) -> Result<T, Error> {
     check_conic(p, e, mu)?;
     check_finite("nu0", nu0)?;

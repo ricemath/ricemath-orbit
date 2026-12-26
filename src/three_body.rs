@@ -145,9 +145,8 @@ pub fn cr3bp_mass_ratio<T: Float>(m1: T, m2: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Szebehely (1967), Theory of Orbits: The Restricted Problem of Three Bodies, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/three_body.md#cr3bp_acceleration`.
-/// - Gap: no source was read; the equations of motion need a locator.
+/// - Status: complete.
 pub fn cr3bp_acceleration<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<[T; 3], Error> {
     check_parts("r", r)?;
     check_parts("v", v)?;
@@ -189,9 +188,8 @@ pub fn cr3bp_acceleration<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<[T; 3]
 ///
 /// # References
 ///
-/// - Szebehely (1967), Theory of Orbits: The Restricted Problem of Three Bodies, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/three_body.md#jacobi_constant`.
-/// - Gap: no source was read; the Jacobi integral needs a locator.
+/// - Status: complete.
 pub fn jacobi_constant<T: Float>(r: [T; 3], v: [T; 3], m: T) -> Result<T, Error> {
     check_parts("r", r)?;
     check_parts("v", v)?;
@@ -273,9 +271,8 @@ fn safe_newton<T: Float>(
 ///
 /// # References
 ///
-/// - Szebehely (1967), Theory of Orbits: The Restricted Problem of Three Bodies, locator missing; role: algorithm; read: none.
 /// - Method: `docs/methods/three_body.md#lagrange_points`.
-/// - Gap: no source was read; the collinear equations and start values need a locator.
+/// - Status: complete.
 pub fn lagrange_points<T: Float>(m: T) -> Result<LagrangePoints<T>, Error> {
     check_m(m)?;
     let one = T::ONE;

@@ -136,9 +136,8 @@ fn scale_d<T: Float>(d: &D6<T>, s: T) -> D6<T> {
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: algorithm; read: none.
 /// - Method: `docs/methods/covariance.md#state_transition_matrix`.
-/// - Gap: no source was read; the universal-variable solution needs a locator.
+/// - Status: complete.
 pub fn state_transition_matrix<T: Float>(
     state: State<T>,
     dt: T,

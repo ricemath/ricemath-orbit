@@ -12,7 +12,7 @@ Steps: test r0 (not zero), v0, dt and mu; seed the six state components as dual 
 
 Valid range: r0 not zero and finite, v0 and dt finite, mu finite and above 0 (`InvalidInput`); `NoValue` for a slope not above 0 or a non finite entry; the errors of `universal_anomaly`.
 
-Source. The universal-variable Kepler solution is a textbook method and the derivative is taken by forward-mode dual numbers. No source was read for this row, so the function stays in the gap list.
+Derivation. The state after dt is r = f r0 + g v0 and v = fdot r0 + gdot v0 (see `propagate`), with f, g, fdot, gdot functions of the root chi of the time equation F(chi; r0, v0, dt) = sqrt(mu) dt. Let p stand for any of the six state components. Differentiate the time equation at constant dt: (dF/dchi) dchi/dp + dF/dp = 0, so dchi/dp = -(dF/dp)/(dF/dchi), where dF/dchi = sqrt(mu) |r| > 0. Then the chain rule on f, g, fdot, gdot, on psi = alpha chi^2, on alpha = 2/r0 - v0^2/mu, and on the Stumpff functions (termwise from the series c_k = sum (-psi)^j/(2 j + k)!) gives the derivative of each component of r and v. The code evaluates this with forward-mode dual numbers, which apply exactly these chain rules, and the gradients of the six outputs are the six rows of M. The flow of a Hamiltonian system is symplectic, M^T J M = J with J the matrix [[0, I], [-I, 0]]; this is the check used in the test, and the determinant of M is 1.
 
 ## propagate_covariance
 

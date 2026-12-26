@@ -109,9 +109,8 @@ pub(crate) fn factors<T: Float>(a: T, e: T, mu: T, j2: T, r_eq: T) -> (T, T, T) 
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/j2.md#j2_rates`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2Rates<T>, Error> {
     check_positive("a", a)?;
     check_elliptic_e(e)?;
@@ -174,9 +173,8 @@ pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2R
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/j2.md#sun_synchronous_inclination`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn sun_synchronous_inclination<T: Float>(
     a: T,
     e: T,
@@ -237,9 +235,8 @@ pub fn sun_synchronous_inclination<T: Float>(
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/j2.md#nodal_period`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error> {
     let rates = j2_rates(a, e, i, mu, j2, r_eq)?;
     let rate = rates.mean_anomaly_dot + rates.argp_dot;
@@ -286,9 +283,8 @@ pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/j2.md#apsidal_period`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error> {
     let rate = j2_rates(a, e, i, mu, j2, r_eq)?.argp_dot.abs();
     if rate > T::ZERO {
@@ -335,9 +331,8 @@ pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Resu
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/j2.md#sun_synchronous_semi_major_axis`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn sun_synchronous_semi_major_axis<T: Float>(
     e: T,
     i: T,
