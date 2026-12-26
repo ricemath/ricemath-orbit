@@ -177,6 +177,21 @@ def form_names(methods: list[Method], name: str) -> str:
     return ", ".join(dict.fromkeys(forms)) or "Double"
 
 
+def extra_rows(methods: list[Method], documented: set[str]) -> list[str]:
+    """Render a table line for each wrapped function that the shared page does not describe."""
+    rows = []
+    seen = set(documented)
+    for method in methods:
+        name = method.name
+        if name in seen or name.removesuffix("Propagate") in documented:
+            continue
+        seen.add(name)
+        inputs = "; ".join(f"`{n}` ({kt_type(t)})" for t, n in method.params if t != "Orbit")
+        rows.append(f"| `{name}` | {form_names(methods, name)} | {inputs or 'none'} | "
+                    f"{kt_type(method.returns)} |")
+    return rows
+
+
 def render_page_block(methods: list[Method]) -> str:
     """Render the function table and the function sections of the page."""
     names = {m.name for m in methods}
@@ -195,6 +210,7 @@ def render_page_block(methods: list[Method]) -> str:
                     f"{'; '.join(inputs) or 'none'} | {result} |")
         words = plain.group(1).strip() if plain else ""
         detail.append(f"### {name}\n\n**In plain words:** {words}")
+    rows.extend(extra_rows(methods, set(sections)))
     tail = [f"Not in this language: {', '.join(omitted)}"] if omitted else []
     return "\n".join([BEGIN, "", *rows, "", *tail, "", "\n\n".join(detail), "", END])
 

@@ -195,6 +195,7 @@ The `Measured` form and the `Propagate` form are the uncertain forms of the same
 | `dot` | Double, Float | none | One number with the product of the input units |
 | `cross` | Double, Float | none | A perpendicular vector with the product of the input units |
 | `norm` | Double, Float | `a` (three-part vector with a common unit) | Nonnegative vector length in the input unit for finite inputs |
+| `version` | Double | none | String |
 
 Not in this language: toF64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, expM1, ln, ln1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, isNan, isFinite
 
