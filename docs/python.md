@@ -138,6 +138,18 @@ the same order. `revs` and `right_branch` are integers. `direction` is `Directio
 | `universal_anomaly`, `universal_anomaly_f32` | `rm_orbit_universal_anomaly` | float |
 | `propagate`, `propagate_f32` | `rm_orbit_propagate` | tuple of 6 floats |
 | `propagate_j2_secular`, `propagate_j2_secular_f32` | `rm_orbit_propagate_j2_secular` | tuple of 6 floats |
+| `cr3bp_mass_ratio`, `cr3bp_mass_ratio_f32` | `rm_orbit_cr3bp_mass_ratio` | float |
+| `cr3bp_acceleration`, `cr3bp_acceleration_f32` | `rm_orbit_cr3bp_acceleration` | tuple of 3 floats |
+| `jacobi_constant`, `jacobi_constant_f32` | `rm_orbit_jacobi_constant` | float |
+| `lagrange_points`, `lagrange_points_f32` | `rm_orbit_lagrange_points` | tuple of 15 floats (L1 to L5) |
+| `cr3bp_angular_rate`, `cr3bp_angular_rate_f32` | `rm_orbit_cr3bp_angular_rate` | float |
+| `cr3bp_to_si`, `cr3bp_to_si_f32` | `rm_orbit_cr3bp_to_si` | tuple of 6 floats |
+| `cr3bp_from_si`, `cr3bp_from_si_f32` | `rm_orbit_cr3bp_from_si` | tuple of 6 floats |
+| `cr3bp_time_to_si`, `cr3bp_time_to_si_f32` | `rm_orbit_cr3bp_time_to_si` | float |
+| `cr3bp_time_from_si`, `cr3bp_time_from_si_f32` | `rm_orbit_cr3bp_time_from_si` | float |
+| `state_transition_matrix`, `state_transition_matrix_f32` | `rm_orbit_state_transition_matrix` | tuple of 36 floats, row-major |
+| `propagate_covariance`, `propagate_covariance_f32` | `rm_orbit_propagate_covariance` | tuple of 36 floats, row-major |
+| `propagate_covariance_with_noise`, `propagate_covariance_with_noise_f32` | `rm_orbit_propagate_covariance_with_noise` | tuple of 36 floats, row-major |
 
 Result types: the frozen dataclasses `Hohmann` (`dv1`, `dv2`, `tof`), `BiElliptic` (`dv1`, `dv2`,
 `dv3`, `tof`) and `J2Rates` (`raan_dot`, `argp_dot`, `mean_anomaly_dot`); the enum `Direction`. A measured call (see the section below) gives `MeasuredTuple` for tuple

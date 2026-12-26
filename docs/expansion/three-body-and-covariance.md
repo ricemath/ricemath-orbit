@@ -36,4 +36,4 @@ Against the oracle (560 rows, `f64`), the largest error is 5.8 `eps` times the s
 - `_u` and `_propagate` forms: the inputs and outputs are vectors and matrices; the scalar forms of `crate::uncertain` do not describe them. The covariance functions are the first-order propagation of the uncertainty.
 - `_f32` twins: the functions are generic over `f32` and `f64`; `f32` runs through the same code (smoke test for the matrix).
 - Halo orbit design, planet ephemerides, Earth orientation and high-order gravity: use Orekit, Brahe or SatKit.
-- The C library, the other languages: the next tasks. The only change in a language folder is the "Not in this language" line.
+- The C library and Python (ctypes) have the functions now (`capi/tests/three_body_covariance.rs`, `python/tests/test_three_body_covariance.py`). Not yet: the pyo3 module, C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL; each keeps the names in its "Not in this language" line. The matrix is passed row-major as `rm_orbit_matrix6.m[36]`.
