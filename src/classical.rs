@@ -254,7 +254,7 @@ pub(crate) fn clamp_inclination<T: Float>(i: T) -> T {
     x
 }
 
-fn check_positive<T: Float>(name(name: &'static str, x: T) -> Result<(), Error> {
+fn check_positive<T: Float>(name: &'static str, x: T) -> Result<(), Error> {
     if x.is_finite() && x > T::ZERO {
         Ok(())
     } else {

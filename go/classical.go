@@ -77,7 +77,7 @@ func StateToClassical[T Float](s State[T], mu T) (Classical[T], error) {
 		return Classical[T]{}, err
 	}
 	nn := hypot(h[0], h[1])
-	i := atan2(nn, h[2])
+	i := clampInclination(atan2(nn, h[2]))
 	raan := T(0)
 	xhat := [3]T{1, 0, 0}
 	if nn > 0 {
@@ -145,7 +145,7 @@ func DelaunayToClassical[T Float](d Delaunay[T], mu T) (Classical[T], error) {
 	cosine := d.BigH / d.BigG
 	sine := sqrt((d.BigG-abs(d.BigH))/d.BigG) * sqrt(1+abs(cosine))
 	nu, err := TrueFromMean(d.L, e)
-	return Classical[T]{p, e, atan2(sine, cosine), d.H, d.G, nu}, err
+	return Classical[T]{p, e, clampInclination(atan2(sine, cosine)), d.H, d.G, nu}, err
 }
 
 func conicComponents[T Float](e, nu T) (denominator, radialComponent T, err error) {
@@ -200,4 +200,13 @@ func TrueAtRadius[T Float](p, e, r T) (T, error) {
 		return 0, noValue("the radius is not reachable on this conic")
 	}
 	return value(acos(cosine))
+}
+
+// clampInclination returns the largest value of T that is not above the real pi
+// when x is above it. float32(math.Pi) is 8.74e-8 above real pi; float64 is below it.
+func clampInclination[T Float](x T) T {
+	for float64(x) > math.Pi {
+		x = T(math.Nextafter32(float32(x), 0))
+	}
+	return x
 }
