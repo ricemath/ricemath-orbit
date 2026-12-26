@@ -96,6 +96,7 @@ pub fn cw_state_transition<T: Float>(n: T, t: T) -> Result<Matrix6<T>, Error> {
     let c = nt.cos();
     let s = nt.sin();
     let omc = T::TWO * (nt * T::HALF).sin() * (nt * T::HALF).sin();
+    let sd = sin_minus_arg(nt);
     let z = T::ZERO;
     let one = T::ONE;
     let three = T::from(3);
@@ -104,11 +105,11 @@ pub fn cw_state_transition<T: Float>(n: T, t: T) -> Result<Matrix6<T>, Error> {
     let sn = s / n;
     let kn = T::TWO * omc / n;
     let m = [
-        [four - three * c, z, z, sn, kn, z],
-        [six * (s - nt), one, z, -kn, (four * s - three * nt) / n, z],
+        [one + three * omc, z, z, sn, kn, z],
+        [six * sd, one, z, -kn, (nt + four * sd) / n, z],
         [z, z, c, z, z, sn],
         [three * n * s, z, z, c, T::TWO * s, z],
-        [-(six * n * omc), z, z, -(T::TWO * s), four * c - three, z],
+        [-(six * n * omc), z, z, -(T::TWO * s), one - four * omc, z],
         [z, z, -(n * s), z, z, c],
     ];
     for row in &m {
@@ -117,6 +118,24 @@ pub fn cw_state_transition<T: Float>(n: T, t: T) -> Result<Matrix6<T>, Error> {
         }
     }
     Ok(m)
+}
+
+/// `sin(x) - x` without cancellation: a Maclaurin series for `|x| < 1/2`, the direct form otherwise.
+/// The two forms agree within rounding at the change.
+fn sin_minus_arg<T: Float>(x: T) -> T {
+    if x.abs() >= T::HALF {
+        return x.sin() - x;
+    }
+    let x2 = x * x;
+    let mut term = -(x * x2) / T::from(6);
+    let mut sum = term;
+    for k in 2_u16..12 {
+        let a = T::from(2 * k);
+        let b = T::from(2 * k + 1);
+        term = -term * x2 / (a * b);
+        sum = sum + term;
+    }
+    sum
 }
 
 /// Propagates a relative state `(r0, v0)` by the time `t` with the Clohessy-Wiltshire solution.

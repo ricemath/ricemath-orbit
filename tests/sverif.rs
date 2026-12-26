@@ -346,7 +346,6 @@ fn replay_rows<T: Float + core::str::FromStr>(f7: bool) -> (usize, Vec<String>) 
 /// F7 (grade C): `cw_state_transition(n, t)[1][0] = 6 (sin(n t) - n t)` keeps no relative
 /// accuracy for `n t` below about 1e-2 (the subtraction cancels). Fails when run.
 #[test]
-#[ignore = "F7"]
 fn cw_transition_small_angle_witness() {
     let (n, bad) = replay_rows::<f64>(true);
     assert!(n >= 2, "rows: {n}");
