@@ -2,14 +2,2286 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orbit/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-orbit/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-orbit/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orbit/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-orbit/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-orbit/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-orbit/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-orbit/blob/main/cobol/README.md)
 
-<!-- package: in preparation -->
-The PHP package is in preparation. A PHP program can call the C library of this project now with the FFI extension of PHP.
+This library helps you calculate how a satellite moves around a planet.
+It can tell you where the satellite will be after a given time.
+It can also help you plan a change from one path to another.
+Engineers, scientists, and students can use it in their programs.
+For example, you can estimate where a satellite will be ten minutes after a measured position and speed.
+Most calculations use gravity from one central body and ignore air resistance.
+Some calculations also estimate the slow effect of a planet's bulge.
 
-Use the page [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md).
+This package calls the C library of this project with the FFI extension of PHP.
+Each C function has a static method of the class `RiceMath\Orbit\Orbit`.
+
+## Install
+
+You need PHP 8.2 or later with the `ffi` extension, and `cargo` to build the C library.
+The package is not on Packagist. Use a copy of the files.
+
+1. Copy the `php/` folder of the repository into your project, for example to `libs/orbit-php`.
+2. Build the C library in the repository: `cargo build --release -p ricemath-orbit-capi`.
+   Copy `target/release/libricemath_orbit_capi.so` (on macOS `.dylib`, on Windows `.dll`) into the folder `libs/orbit-php/lib/`.
+3. Add a Composer path repository to the `composer.json` of your project, and ask for the package:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "libs/orbit-php"}],
+    "require": {"ricemath/orbit": "*@dev"}
+}
+```
+
+Then run `composer update ricemath/orbit`.
+
+The package looks for the C library in this order:
+
+1. The file that the environment variable `RICEMATH_ORBIT_LIB` names.
+2. The folder `lib/` of the package.
+3. The search path of the system.
+
+If it finds no library, it throws `OrbitException` of kind `ErrorKind::Library`. The text names each place that it tried.
+
+### Allow FFI
+
+The `ffi` extension must be on. In the command line, `ffi.enable` is `true` by default.
+In a web server (PHP-FPM or Apache), `ffi.enable` is `preload` by default, and a normal request cannot use FFI.
+There are two safe ways:
+
+- Set `ffi.enable=1` in the `php.ini` of the web server, or
+- keep `ffi.enable=preload` and load the package in a preload script (`opcache.preload`) that calls `FFI::load()`.
+  The package uses `FFI::cdef()`, so with `preload` you must write your own `.h` file and `FFI::load()` it. Use `ffi.enable=1` unless you know why not.
+
+`ffi.enable=1` lets every script of that server use FFI. Turn it on only for code that you trust.
+
+## Quick start
+
+Run this program with `php -d ffi.enable=1 example.php`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use RiceMath\Orbit\Measured;
+use RiceMath\Orbit\Orbit;
+use RiceMath\Orbit\OrbitException;
+
+require __DIR__ . '/vendor/autoload.php';
+
+printf("true anomaly: %.9f rad\n", Orbit::trueFromEccentric(1.0, 0.5));
+
+$s = Orbit::hohmann(7000.0, 42164.0, 398600.4418);
+printf("transfer: dv1 %.6f, dv2 %.6f, time %.3f\n", $s->dv1, $s->dv2, $s->tof);
+
+try {
+    Orbit::trueFromEccentric(1.0, 1.5);
+} catch (OrbitException $e) {
+    printf("error: %s, field %s\n", $e->kind->name, $e->field);
+}
+
+$m = Orbit::trueFromEccentricU(new Measured(1.0, 0.01), new Measured(0.5, 0.0));
+printf("measured: %.9f +/- %.9f, note %d\n", $m->value, $m->stdDev, $m->note);
+```
+
+Output:
+
+```text
+true anomaly: 1.515548153 rad
+transfer: dv1 2.336796, dv2 1.433931, time 19178.154
+error: InvalidInput, field e
+measured: 1.515548153 +/- 0.011865819, note 0
+```
+
+## How to call a function
+
+- Each method is `static`. The name is the lowerCamelCase form of the C name, without `rm_orbit_`:
+  `rm_orbit_true_from_eccentric` is `Orbit::trueFromEccentric`.
+- The `float` form (32-bit) has the suffix `F32`, for example `trueFromEccentricF32`.
+- The form with an uncertainty has the suffix `U`, and for 32-bit `F32U`, for example `trueFromEccentricU`.
+- A vector is a list of 3 numbers. A result with many fields is a `readonly` object, for example `State` with `r` and `v`.
+- A direction is `Direction::Prograde` or `Direction::Retrograde`. A gravity set is `Gravity::Wgs72` or `Gravity::Wgs84`.
+- Angles are in radians. Lengths, times and the gravity strength use one consistent set of units that you choose.
+
+## How to read an error
+
+A call that fails throws `RiceMath\Orbit\OrbitException`. It has these fields:
+
+- `kind`: an `ErrorKind`: `InvalidInput`, `NoValue`, `NoConvergence`, `NullPointer`, `Panic`, `UnknownError` or `Library`.
+- `field`: the name of the input that is wrong, or an empty text.
+- `position`: the place of that input in the call, counted from zero, or `null`.
+- `reason`: a short text from the library.
+- `expected`, `found`, `index`, `expectedValue`, `foundValue`: more facts, when `detailSet` has the bit for them.
+- `status`: the status code of the C library.
+
+The package checks the length of each list before the call. A list with a wrong length throws `InvalidInput` and names the input.
+
+## How to read a result with a standard deviation
+
+A function with the suffix `U` takes `Measured` inputs: a value and its standard deviation in the unit of the value.
+`new Measured(1.0, 0.0)` is an exact input. The result is a `MeasuredOut` (or an object with `MeasuredOut` fields):
+
+- `value`: the result.
+- `stdDev`: its standard deviation, in the unit of the result.
+- `note`: `0` when there is nothing to report. A note of kind 1 (`near_limit`) means that an input is near a limit; the result is still valid.
+  A note of kind 2 (`unavailable`) means that `value` and `stdDev` are `NAN`. Read the kind with `$note % 256`
+  and the input position with `intdiv($note, 256) - 1` when `$note >= 256`. `Orbit::noteText($note)` gives a text.
+
+## Functions
+
+The table has one line for each C function. The 32-bit form and the uncertain form share the line of the plain function.
+Each section below it has the plain words of the shared function page. A list of 3 numbers is a vector.
+
+<!-- php-table:begin -->
+
+| Function | Inputs, with units | Result, with unit | Other forms |
+| --- | --- | --- | --- |
+| `errorKind` | none | see the page of C | none |
+| `errorKindName` | none | see the page of C | none |
+| `version` | none | see the page of C | none |
+| `trueFromEccentric` | `eccentric_anomaly`: eccentric anomaly in rad<br>`e`: dimensionless eccentricity | True anomaly in rad, with full turns retained. | `trueFromEccentricF32`, `trueFromEccentricF32U`, `trueFromEccentricU` |
+| `eccentricFromTrue` | `true_anomaly`: true anomaly in rad<br>`e`: dimensionless eccentricity | Eccentric anomaly in rad, with full turns retained. | `eccentricFromTrueF32`, `eccentricFromTrueF32U`, `eccentricFromTrueU` |
+| `meanFromEccentric` | `eccentric_anomaly`: eccentric anomaly in rad<br>`e`: dimensionless eccentricity | Elliptic mean anomaly in rad, with full turns retained. | `meanFromEccentricF32`, `meanFromEccentricF32U`, `meanFromEccentricU` |
+| `trueFromHyperbolic` | `hyperbolic_anomaly`: dimensionless hyperbolic anomaly<br>`e`: dimensionless eccentricity | True anomaly in rad. | `trueFromHyperbolicF32`, `trueFromHyperbolicF32U`, `trueFromHyperbolicU` |
+| `hyperbolicFromTrue` | `true_anomaly`: true anomaly<br>`e`: dimensionless eccentricity | Dimensionless hyperbolic anomaly. | `hyperbolicFromTrueF32`, `hyperbolicFromTrueF32U`, `hyperbolicFromTrueU` |
+| `meanFromHyperbolic` | `hyperbolic_anomaly`: dimensionless hyperbolic anomaly<br>`e`: dimensionless eccentricity | Dimensionless hyperbolic mean anomaly. | `meanFromHyperbolicF32`, `meanFromHyperbolicF32U`, `meanFromHyperbolicU` |
+| `eccentricFromMean` | `mean_anomaly`: elliptic mean anomaly in rad<br>`e`: dimensionless eccentricity | Eccentric anomaly in rad, with full turns retained. | `eccentricFromMeanF32`, `eccentricFromMeanF32U`, `eccentricFromMeanU` |
+| `hyperbolicFromMean` | `mean_anomaly`: dimensionless hyperbolic mean anomaly<br>`e`: dimensionless eccentricity | Dimensionless hyperbolic anomaly. | `hyperbolicFromMeanF32`, `hyperbolicFromMeanF32U`, `hyperbolicFromMeanU` |
+| `trueFromParabolicMean` | `mean_anomaly`: dimensionless parabolic mean anomaly from Barker's equation | True anomaly in rad. | `trueFromParabolicMeanF32`, `trueFromParabolicMeanF32U`, `trueFromParabolicMeanU` |
+| `parabolicMeanFromTrue` | `true_anomaly`: true anomaly, with magnitude less than mathematical pi in rad | Dimensionless parabolic mean anomaly. | `parabolicMeanFromTrueF32`, `parabolicMeanFromTrueF32U`, `parabolicMeanFromTrueU` |
+| `trueFromMean` | `mean_anomaly`: finite mean anomaly<br>`e`: dimensionless eccentricity | True anomaly in rad | `trueFromMeanF32`, `trueFromMeanF32U`, `trueFromMeanU` |
+| `stumpffC2` | `psi`: dimensionless universal-variable argument `alpha * chi^2` | Dimensionless helper value | `stumpffC2F32`, `stumpffC2F32U`, `stumpffC2U` |
+| `stumpffC3` | `psi`: dimensionless universal-variable argument `alpha * chi^2` | Dimensionless helper value | `stumpffC3F32`, `stumpffC3F32U`, `stumpffC3U` |
+| `classicalToState` | `elements`: classical input, with the fields and limits above.<br>`mu`: gravity strength in `L^3/t^2` | A state with position in `L` and velocity in `L/t`. | `classicalToStateF32`, `classicalToStateF32U`, `classicalToStateU` |
+| `stateToClassical` | `state`: state input, with the fields and limits above.<br>`mu`: gravity strength in `L^3/t^2` | Classical elements with the units and principal angle ranges above. | `stateToClassicalF32` |
+| `equinoctialToState` | `elements`: equinoctial input, with the fields and limits above.<br>`mu`: gravity strength in `L^3/t^2` | A state with position in `L` and velocity in `L/t`. | `equinoctialToStateF32`, `equinoctialToStateF32U`, `equinoctialToStateU` |
+| `stateToEquinoctial` | `state`: state input, with the fields and limits above.<br>`mu`: gravity strength in `L^3/t^2` | Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad. | `stateToEquinoctialF32` |
+| `classicalToEquinoctial` | `elements`: classical input, with the fields and limits above. | Modified equinoctial elements | `classicalToEquinoctialF32`, `classicalToEquinoctialF32U`, `classicalToEquinoctialU` |
+| `equinoctialToClassical` | `elements`: equinoctial input, with the fields and limits above. | Classical elements | `equinoctialToClassicalF32`, `equinoctialToClassicalF32U`, `equinoctialToClassicalU` |
+| `propagate` | `state`: state input, with the fields and limits above.<br>`dt`: time step in `t`<br>`mu`: gravity strength in `L^3/t^2` | A state with position in `L` and velocity in `L/t`, in the input frame. | `propagateF32` |
+| `j2Rates` | `a`: semi-major axis in `L`<br>`e`: dimensionless eccentricity<br>`i`: inclination in rad<br>`mu`: gravity strength in `L^3/t^2`<br>`j2`: dimensionless bulge coefficient<br>`r_eq`: equatorial radius of the central body in `L` | `J2Rates.raan_dot`, `argp_dot`, and `mean_anomaly_dot` in `rad/t` | `j2RatesF32`, `j2RatesF32U`, `j2RatesU` |
+| `hohmann` | `r1`: starting circular radius in `L`<br>`r2`: ending circular radius in `L`<br>`mu`: gravity strength in `L^3/t^2` | `Hohmann.dv1`, `dv2` in `L/t` and `tof` in `t` | `hohmannF32`, `hohmannF32U`, `hohmannU` |
+| `bielliptic` | `r1`: starting circular radius in `L`<br>`rb`: intermediate apoapsis radius in `L`<br>`r2`: ending circular radius in `L`<br>`mu`: gravity strength in `L^3/t^2` | `BiElliptic.dv1`, `dv2`, `dv3` in `L/t` and `tof` in `t` | `biellipticF32`, `biellipticF32U`, `biellipticU` |
+| `planeChange` | `v`: speed before and after the turn in `L/t`<br>`angle`: angle between the old and new velocity directions in rad | Nonnegative delta-v magnitude in `L/t`. | `planeChangeF32`, `planeChangeF32U`, `planeChangeU` |
+| `combinedPlaneChange` | `v1`: speed before the burn in `L/t`<br>`v2`: speed after the burn in `L/t`<br>`angle`: angle between the old and new velocity directions in rad | Nonnegative delta-v magnitude in `L/t`. | `combinedPlaneChangeF32`, `combinedPlaneChangeF32U`, `combinedPlaneChangeU` |
+| `universalAnomaly` | `r0`: starting radius in `L`<br>`rv0`: starting position dot velocity in `L^2/t`<br>`alpha`: reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu`<br>`dt`: time step in `t`<br>`mu`: gravity strength in `L^3/t^2` | Universal anomaly `chi` in `sqrt(L)`. | `universalAnomalyF32`, `universalAnomalyF32U`, `universalAnomalyU` |
+| `sunSynchronousInclination` | `a`: semi-major axis in `L`<br>`e`: dimensionless eccentricity<br>`raan_dot`: desired node longitude rate in `rad/t`<br>`mu`: gravity strength in `L^3/t^2`<br>`j2`: dimensionless bulge coefficient<br>`r_eq`: equatorial radius of the central body in `L` | Inclination in `[0, pi]` rad. | `sunSynchronousInclinationF32`, `sunSynchronousInclinationF32U`, `sunSynchronousInclinationU` |
+| `cr3bpMassRatio` | `m1`: mass of the larger body in any one unit<br>`m2`: mass of the smaller body in the same unit | The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`. | `cr3bpMassRatioF32` |
+| `cr3bpAngularRate` | `mu_total`: summed gravity strength in `m^3/s^2`<br>`a`: distance between the bodies in m | The angular rate in rad/s. | `cr3bpAngularRateF32` |
+| `cr3bpTimeToSi` | `t`: time in three-body units<br>`n`: angular rate in rad/s | The time in s. | `cr3bpTimeToSiF32` |
+| `cr3bpTimeFromSi` | `t`: time in s<br>`n`: angular rate in rad/s | The time in three-body units. | `cr3bpTimeFromSiF32` |
+| `lagrangePoints` | `m`: mass ratio | The five points `l1` to `l5`, each as `[x, y, z]` in distance units. | `lagrangePointsF32` |
+| `cr3bpToSi` | `state`: position and velocity in three-body units<br>`a`: distance between the bodies in m<br>`n`: angular rate in rad/s | The state in m and m/s. | `cr3bpToSiF32` |
+| `cr3bpFromSi` | `state`: position in m and velocity in m/s<br>`a`: distance between the bodies in m<br>`n`: angular rate in rad/s | The state in three-body units. | `cr3bpFromSiF32` |
+| `stateTransitionMatrix` | `state`: position in `L` and velocity in `L/t`<br>`dt`: time step in `t`<br>`mu`: gravity strength in `L^3/t^2` | A 6 by 6 matrix of numbers, row by row. | `stateTransitionMatrixF32` |
+| `propagateCovariance` | `state`: position in `L` and velocity in `L/t`<br>`cov`: 6 by 6 covariance of the state<br>`dt`: time step in `t`<br>`mu`: gravity strength in `L^3/t^2` | The 6 by 6 covariance after `dt`, symmetric to the last bit. | `propagateCovarianceF32` |
+| `propagateCovarianceWithNoise` | `state`: position in `L` and velocity in `L/t`<br>`cov`: 6 by 6 covariance of the state<br>`noise`: 6 by 6 process noise to add<br>`dt`: time step in `t`<br>`mu`: gravity strength in `L^3/t^2` | The 6 by 6 covariance after `dt`, symmetric to the last bit. | `propagateCovarianceWithNoiseF32` |
+| `cr3bpAcceleration` | `r`: position in distance units<br>`v`: velocity in the rotating frame<br>`m`: mass ratio | The acceleration `[ax, ay, az]` in the same units. | `cr3bpAccelerationF32` |
+| `jacobiConstant` | `r`: position in distance units<br>`v`: velocity in the rotating frame<br>`m`: mass ratio | The Jacobi constant, a number without unit. | `jacobiConstantF32` |
+| `lambert` | `r1`: starting position vector in `L`<br>`r2`: ending position vector in `L`<br>`tof`: travel time in `t`<br>`mu`: gravity strength in `L^3/t^2`<br>`direction`: `Direction::Prograde` or `Direction::Retrograde` | `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. | `lambertF32` |
+| `nodalPeriod` | `a`: semi-major axis in `L`<br>`e`: dimensionless eccentricity<br>`i`: inclination in rad<br>`mu`: gravity strength in `L^3/t^2`<br>`j2`: dimensionless bulge coefficient<br>`r_eq`: equatorial radius of the central body in `L` | Node-to-node period in `t`. | `nodalPeriodF32`, `nodalPeriodF32U`, `nodalPeriodU` |
+| `apsidalPeriod` | `a`: semi-major axis in `L`<br>`e`: dimensionless eccentricity<br>`i`: inclination in rad<br>`mu`: gravity strength in `L^3/t^2`<br>`j2`: dimensionless bulge coefficient<br>`r_eq`: equatorial radius of the central body in `L` | Periapsis rotation period in `t`, using the magnitude of its rate. | `apsidalPeriodF32`, `apsidalPeriodF32U`, `apsidalPeriodU` |
+| `sunSynchronousSemiMajorAxis` | `e`: dimensionless eccentricity<br>`i`: inclination in rad<br>`raan_dot`: desired node longitude rate in `rad/t`<br>`mu`: gravity strength in `L^3/t^2`<br>`j2`: dimensionless bulge coefficient<br>`r_eq`: equatorial radius of the central body in `L` | Semi-major axis in `L`. | `sunSynchronousSemiMajorAxisF32`, `sunSynchronousSemiMajorAxisF32U`, `sunSynchronousSemiMajorAxisU` |
+| `timeOfFlight` | `p`: semi-latus rectum in `L`<br>`e`: dimensionless eccentricity<br>`nu1`: starting true anomaly in rad<br>`nu2`: ending true anomaly in rad<br>`mu`: gravity strength in `L^3/t^2` | Time in `t` | `timeOfFlightF32`, `timeOfFlightF32U`, `timeOfFlightU` |
+| `trueAtTime` | `p`: semi-latus rectum in `L`<br>`e`: dimensionless eccentricity<br>`nu0`: starting true anomaly in rad<br>`dt`: time step in `t`<br>`mu`: gravity strength in `L^3/t^2` | True anomaly in `(-pi, pi]` rad. | `trueAtTimeF32`, `trueAtTimeF32U`, `trueAtTimeU` |
+| `departureDeltaV` | `r`: starting circular radius in `L`<br>`v_inf`: speed remaining far from the central body in `L/t`<br>`mu`: gravity strength in `L^3/t^2` | Departure delta-v magnitude in `L/t`. | `departureDeltaVF32`, `departureDeltaVF32U`, `departureDeltaVU` |
+| `rendezvousPhaseAngle` | `r1`: starting circular radius in `L`<br>`r2`: target circular radius in `L`<br>`mu`: gravity strength in `L^3/t^2` | Target lead angle in rad, without wrapping | `rendezvousPhaseAngleF32`, `rendezvousPhaseAngleF32U`, `rendezvousPhaseAngleU` |
+| `phasing` | `r`: circular radius in `L`<br>`phase`: target angular lead in rad<br>`revs`: temporary-orbit revolution count<br>`mu`: gravity strength in `L^3/t^2` | `Hohmann.dv1` and `dv2` are equal burn magnitudes in `L/t` | `phasingF32`, `phasingF32U`, `phasingU` |
+| `hillDriftPerOrbit` | `da`: difference in semi-major axis in `L` | The along-track drift per orbit in `L` | `hillDriftPerOrbitF32` |
+| `hillDriftRate` | `n`: mean motion of the target in rad/s<br>`da`: difference in semi-major axis in `L` | The along-track speed in `L/t`. | `hillDriftRateF32` |
+| `edelbaumDeltaV` | `v0`: speed on the start circular orbit in `L/t`<br>`vf`: speed on the final circular orbit in `L/t`<br>`di`: inclination change in rad | The total speed change in `L/t`. | `edelbaumDeltaVF32` |
+| `edelbaumStartYaw` | `v0`: speed on the start circular orbit in `L/t`<br>`vf`: speed on the final circular orbit in `L/t`<br>`di`: inclination change in rad | The yaw angle in rad. | `edelbaumStartYawF32` |
+| `constantAccelerationTime` | `dv`: speed change in `L/t`<br>`a`: acceleration in `L/t^2` | The time in s when `dv` is in `L/s`. | `constantAccelerationTimeF32` |
+| `oberthExcessSpeed` | `v_inf`: speed far away before the burn in `L/t`<br>`dv`: burn along the velocity in `L/t`<br>`rp`: radius of the lowest point in `L`<br>`mu`: gravity strength in `L^3/t^2` | The speed far away after the burn in `L/t`. | `oberthExcessSpeedF32` |
+| `groundTrackShift` | `period`: orbit period in s<br>`omega`: rotation rate of the planet in rad/s | The shift in rad | `groundTrackShiftF32` |
+| `cwStateTransition` | `n`: mean motion of the target in rad/s<br>`t`: elapsed time in s | A 6 by 6 matrix of numbers, row by row. | `cwStateTransitionF32` |
+| `cwPropagate` | `r0`: start position in `L`<br>`v0`: start velocity in `L/t`<br>`n`: mean motion of the target in rad/s<br>`t`: elapsed time in s | The position in `L` and the velocity in `L/t` at time `t`. | `cwPropagateF32` |
+| `cwTwoImpulse` | `r0`: start position in `L`<br>`v0`: start velocity in `L/t`<br>`n`: mean motion of the target in rad/s<br>`tof`: flight time in s | Two burns, each three numbers in `L/t`: the first at the start and the second at arrival. | `cwTwoImpulseF32` |
+| `repeatGroundTrackSemiMajorAxis` | `revs`: orbits in one repeat cycle<br>`days`: planet turns in one repeat cycle<br>`omega`: rotation rate of the planet in rad/s<br>`mu`: gravity strength in `L^3/t^2` | The semi-major axis in `L`. | `repeatGroundTrackSemiMajorAxisF32` |
+| `flightPathAngle` | `e`: dimensionless eccentricity<br>`nu`: true anomaly in rad | Flight-path angle in rad | `flightPathAngleF32`, `flightPathAngleF32U`, `flightPathAngleU` |
+| `radiusAtTrue` | `p`: semi-latus rectum in `L`<br>`e`: dimensionless eccentricity<br>`nu`: true anomaly in rad | Radius in `L`, measured from the centre rather than the surface. | `radiusAtTrueF32`, `radiusAtTrueF32U`, `radiusAtTrueU` |
+| `speedAtTrue` | `p`: semi-latus rectum in `L`<br>`e`: dimensionless eccentricity<br>`nu`: true anomaly in rad<br>`mu`: gravity strength in `L^3/t^2` | Speed in `L/t`. | `speedAtTrueF32`, `speedAtTrueF32U`, `speedAtTrueU` |
+| `trueAtRadius` | `p`: semi-latus rectum in `L`<br>`e`: dimensionless eccentricity<br>`r`: required radius in `L` | Nonnegative true anomaly in `[0, pi]` rad | `trueAtRadiusF32`, `trueAtRadiusF32U`, `trueAtRadiusU` |
+| `meanLongitudeFromTrue` | `f`, `g`: dimensionless equinoctial shape coordinates<br>`true_longitude`: true longitude in rad | Mean longitude in `[0, 2 pi)` rad. | `meanLongitudeFromTrueF32`, `meanLongitudeFromTrueF32U`, `meanLongitudeFromTrueU` |
+| `eccentricLongitudeFromMean` | `f`, `g`: dimensionless equinoctial shape coordinates<br>`mean_longitude`: mean longitude in rad | Eccentric longitude in `[0, 2 pi)` rad. | `eccentricLongitudeFromMeanF32`, `eccentricLongitudeFromMeanF32U`, `eccentricLongitudeFromMeanU` |
+| `trueLongitudeFromMean` | `f`, `g`: dimensionless equinoctial shape coordinates<br>`mean_longitude`: mean longitude in rad | True longitude in `[0, 2 pi)` rad. | `trueLongitudeFromMeanF32`, `trueLongitudeFromMeanF32U`, `trueLongitudeFromMeanU` |
+| `propagateJ2Secular` | `elements`: elliptic classical input, with the fields and limits above.<br>`dt`: time step in `t`<br>`mu`: gravity strength in `L^3/t^2`<br>`j2`: dimensionless bulge coefficient<br>`r_eq`: central body equatorial radius in `L` | Classical mean elements | `propagateJ2SecularF32`, `propagateJ2SecularF32U`, `propagateJ2SecularU` |
+| `add` | `a`, `b`: three-part vectors in the same frame and unit | Three-part sum in the input unit. | `addF32` |
+| `sub` | `a`, `b`: three-part vectors in the same frame and unit | Three-part difference in the input unit. | `subF32` |
+| `scale` | `s`: multiplier<br>`a`: three-part vector | A vector whose unit is the product of the input units. | `scaleF32` |
+| `dot` | `a`, `b`: three-part vectors in the same frame | One number with the product of the input units. | `dotF32` |
+| `cross` | `a`, `b`: three-part vectors in the same frame | A perpendicular vector with the product of the input units. | `crossF32` |
+| `norm` | `a`: three-part vector with a common unit | Nonnegative vector length in the input unit for finite inputs. | `normF32` |
+| `classicalToDelaunay` | `elements`: elliptic classical input, with the fields and limits above.<br>`mu`: gravity strength in `L^3/t^2` | Delaunay actions `big_l`, `big_g`, `big_h` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad | `classicalToDelaunayF32`, `classicalToDelaunayF32U`, `classicalToDelaunayU` |
+| `delaunayToClassical` | `d.big_l`: first action in `L^2/t`<br>`d.big_g`: angular momentum action in `L^2/t`<br>`d.big_h`: action along `z` in `L^2/t`<br>`d.l`, `d.g`, `d.h`: mean anomaly, periapsis argument, and node longitude in rad<br>`mu`: gravity strength in `L^3/t^2` | Elliptic classical elements | `delaunayToClassicalF32`, `delaunayToClassicalF32U`, `delaunayToClassicalU` |
+| `lambertMulti` | `r1`: starting position vector in `L`<br>`r2`: ending position vector in `L`<br>`tof`: travel time in `t`<br>`mu`: gravity strength in `L^3/t^2`<br>`direction`: `Direction::Prograde` or `Direction::Retrograde`<br>`revs`: number of full revolutions<br>`right_branch`: Boolean | `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. | `lambertMultiF32` |
+| `lambertIzzo` | `r1`: starting position vector in `L`<br>`r2`: ending position vector in `L`<br>`tof`: travel time in `t`<br>`mu`: gravity strength in `L^3/t^2`<br>`direction`: `Direction::Prograde` or `Direction::Retrograde` | `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. | `lambertIzzoF32` |
+| `lambertIzzoMulti` | `r1`: starting position vector in `L`<br>`r2`: ending position vector in `L`<br>`tof`: travel time in `t`<br>`mu`: gravity strength in `L^3/t^2`<br>`direction`: `Direction::Prograde` or `Direction::Retrograde`<br>`revs`: number of full revolutions<br>`right_branch`: Boolean | `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`. | `lambertIzzoMultiF32` |
+| `lambertMinEnergy` | `r1`: starting position vector in `L`<br>`r2`: ending position vector in `L`<br>`mu`: gravity strength in `L^3/t^2`<br>`direction`: `Direction::Prograde` or `Direction::Retrograde` | A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`. | `lambertMinEnergyF32` |
+| `lambertParabolicTime` | `r1`: starting position vector in `L`<br>`r2`: ending position vector in `L`<br>`mu`: gravity strength in `L^3/t^2`<br>`direction`: `Direction::Prograde` or `Direction::Retrograde` | Parabolic transfer time in `t`. | `lambertParabolicTimeF32` |
+| `tleChecksum` | `line`: the first 68 characters of the line, as text. | A digit from 0 to 9: the sum of all digits plus one for each minus sign, modulo 10. Letters, spaces, periods and plus signs count zero. | none |
+| `parseTle` | `line1`: line 1, 69 ASCII characters with a correct check digit.<br>`line2`: line 2, 69 ASCII characters with a correct check digit and the same satellite number. | The fields in the units of the file: angles in degrees, mean motion in rev/day, drag term `bstar` in 1/earth radii, and the epoch as a four-digit year and a day of the year with fraction. | none |
+| `sgp4Init` | none | An immutable `Sgp4` model for TEME position in km and velocity in km/s. | none |
+| `sgp4Propagate` | none | `State<f64>` in the TEME frame of date, with position in km and velocity in km/s. The supported recovered period is below 225 minutes. | none |
+| `noteText` | none | see the page of C | none |
+| `trueFromEccentricPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `eccentricFromTruePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `meanFromEccentricPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `trueFromHyperbolicPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `hyperbolicFromTruePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `meanFromHyperbolicPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `eccentricFromMeanPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `hyperbolicFromMeanPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `trueFromParabolicMeanPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `parabolicMeanFromTruePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `trueFromMeanPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `timeOfFlightPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `trueAtTimePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `stumpffC2Propagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `stumpffC3Propagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `flightPathAnglePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `radiusAtTruePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `speedAtTruePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `trueAtRadiusPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `classicalToStatePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `equinoctialToStatePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `classicalToDelaunayPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `delaunayToClassicalPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `classicalToEquinoctialPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `equinoctialToClassicalPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `meanLongitudeFromTruePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `eccentricLongitudeFromMeanPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `trueLongitudeFromMeanPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `j2RatesPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `nodalPeriodPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `apsidalPeriodPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `sunSynchronousInclinationPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `sunSynchronousSemiMajorAxisPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `hohmannPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `biellipticPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `planeChangePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `combinedPlaneChangePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `departureDeltaVPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `rendezvousPhaseAnglePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `universalAnomalyPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `propagateJ2SecularPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+| `phasingPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
+
+<!-- php-table:end -->
+
+<!-- php-sections:begin -->
+
+### trueFromEccentric
+
+**In plain words:** Tells you where a body is on an oval path from its helper-circle angle. Use it to turn that angle into a direction from the central body.
+
+**More detail:** The helper-circle angle and true anomaly locate the same point on an ellipse, but measure it from different centres. A [half-angle correction](https://en.wikipedia.org/wiki/Trigonometric_identities#Half-angle_formulae) converts between them without losing full turns or subtracting nearly equal terms near a parabola.
+
+**How it fits:** Use [`eccentric_from_mean`](#eccentric_from_mean) first when the starting information is time, or [`eccentric_from_true`](#eccentric_from_true) to reverse this conversion.
+
+**Inputs:**
+
+- `eccentricAnomaly`: eccentric anomaly in rad; any finite value.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+
+**Result:** True anomaly in rad, with full turns retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Uses a half-angle correction that stays accurate near a parabola.
+
+**Uncertain form:** `true_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [true_from_eccentric method](../methods/anomaly.md#true_from_eccentric); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### eccentricFromTrue
+
+**In plain words:** Finds the helper-circle angle for a known direction on an oval path. Use it before you calculate elapsed time.
+
+**More detail:** The result locates the same point on the helper circle used to describe an ellipse. The inverse [half-angle correction](https://en.wikipedia.org/wiki/Trigonometric_identities#Half-angle_formulae) keeps full turns and avoids cancellation as eccentricity approaches the parabolic boundary.
+
+**How it fits:** Pass the result to [`mean_from_eccentric`](#mean_from_eccentric) for a time coordinate, or use [`true_from_eccentric`](#true_from_eccentric) to reverse the conversion.
+
+**Inputs:**
+
+- `trueAnomaly`: true anomaly in rad; any finite value.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+
+**Result:** Eccentric anomaly in rad, with full turns retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Uses the inverse half-angle correction.
+
+**Uncertain form:** `eccentric_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [eccentric_from_true method](../methods/anomaly.md#eccentric_from_true); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### meanFromEccentric
+
+**In plain words:** Turns an oval path location into a time coordinate. Use it to connect that location to time.
+
+**More detail:** The result is the time coordinate obtained by subtracting eccentricity times the sine of the helper angle from that angle. This is [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation); a series evaluates the small difference accurately near zero and the parabolic boundary.
+
+**How it fits:** Start with [`eccentric_from_true`](#eccentric_from_true) if you know true anomaly; [`eccentric_from_mean`](#eccentric_from_mean) solves the inverse problem.
+
+**Inputs:**
+
+- `eccentricAnomaly`: eccentric anomaly in rad; any finite value.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+
+**Result:** Elliptic mean anomaly in rad, with full turns retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Evaluates [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with a series near zero.
+
+**Uncertain form:** `mean_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite E; 0 <= e < 1. Corners and jumps: A: E=±1, ten-term residual series. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [mean_from_eccentric method](../methods/anomaly.md#mean_from_eccentric); complete.
+
+### trueFromHyperbolic
+
+**In plain words:** Tells you the direction to a body on an open escape path. Use it when its location is given by the hyperbolic helper coordinate.
+
+**More detail:** The result measures direction from periapsis on the physical branch of a hyperbola. Hyperbolic half-angle functions map the helper coordinate toward the asymptotes, where rounding can limit the angular distinction between very distant points.
+
+**How it fits:** Use [`hyperbolic_from_mean`](#hyperbolic_from_mean) first to start from time, or [`hyperbolic_from_true`](#hyperbolic_from_true) to reverse this conversion.
+
+**Inputs:**
+
+- `hyperbolicAnomaly`: dimensionless hyperbolic anomaly; any finite value.
+- `e`: dimensionless eccentricity; finite and greater than one.
+
+**Result:** True anomaly in rad.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Uses hyperbolic half-angle functions.
+
+**Uncertain form:** `true_from_hyperbolic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite H; e > 1. Corners and jumps: No internal branch; asymptote approached only at infinite H. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [true_from_hyperbolic method](../methods/anomaly.md#true_from_hyperbolic); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### hyperbolicFromTrue
+
+**In plain words:** Finds the helper coordinate for a known direction on an open escape path. Use it before you calculate the time at that location.
+
+**More detail:** The result is the helper coordinate used to measure progress along a hyperbola. The inverse half-angle relation requires a direction strictly between the asymptotes; at an asymptote there is no finite helper coordinate.
+
+**How it fits:** Pass the result to [`mean_from_hyperbolic`](#mean_from_hyperbolic) for a time coordinate; [`true_from_hyperbolic`](#true_from_hyperbolic) reverses this conversion.
+
+**Inputs:**
+
+- `trueAnomaly`: true anomaly; it must lie strictly between the hyperbola's asymptotes in rad; any finite value.
+- `e`: dimensionless eccentricity; finite and greater than one.
+
+**Result:** Dimensionless hyperbolic anomaly.
+
+**It fails when:** An input breaks the limits above, the direction is at or beyond an asymptote, or the answer is not finite; full turns are not accepted.
+
+**Method:** Uses the inverse hyperbolic half-angle relation.
+
+**Uncertain form:** `hyperbolic_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; e > 1; abs(nu) < pi and abs(sqrt((e-1)/(e+1))*tan(nu/2)) < 1. Corners and jumps: D: hyperbolic asymptote; domain edge. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [hyperbolic_from_true method](../methods/anomaly.md#hyperbolic_from_true); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### meanFromHyperbolic
+
+**In plain words:** Turns a location on an open escape path into a time coordinate. Use it to connect that location to time.
+
+**More detail:** The result is eccentricity times the hyperbolic sine of the helper coordinate, minus that coordinate. This hyperbolic form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) uses a series near zero to avoid cancellation; large helper coordinates can overflow.
+
+**How it fits:** Use [`hyperbolic_from_true`](#hyperbolic_from_true) first if you know direction, or [`hyperbolic_from_mean`](#hyperbolic_from_mean) for the inverse calculation.
+
+**Inputs:**
+
+- `hyperbolicAnomaly`: dimensionless hyperbolic anomaly; any finite value.
+- `e`: dimensionless eccentricity; finite and greater than one.
+
+**Result:** Dimensionless hyperbolic mean anomaly.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
+
+**Uncertain form:** `mean_from_hyperbolic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite H; e > 1. Corners and jumps: A: H=±1, ten-term residual series. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [mean_from_hyperbolic method](../methods/anomaly.md#mean_from_hyperbolic); complete.
+
+### eccentricFromMean
+
+**In plain words:** Finds the helper-circle angle after a known amount of progress around an oval path. Use it to solve for position from a time coordinate.
+
+**More detail:** The result is the helper-circle angle whose [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) matches the supplied mean anomaly. Bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) solve the equation with a stable residual and preserve complete turns for elliptic motion.
+
+**How it fits:** Pass the result to [`true_from_eccentric`](#true_from_eccentric), or use [`true_from_mean`](#true_from_mean) to combine both operations.
+
+**Inputs:**
+
+- `meanAnomaly`: elliptic mean anomaly in rad; any finite value.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+
+**Result:** Eccentric anomaly in rad, with full turns retained.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Method:** Solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
+
+**Uncertain form:** `eccentric_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; 0 <= e < 1; finite output. Corners and jumps: I: e=0, reduced M=0 and ±pi, turn reduction, cubic bracket and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [eccentric_from_mean method](../methods/kepler.md#eccentric_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### hyperbolicFromMean
+
+**In plain words:** Finds the helper coordinate after a known amount of progress along an open escape path. Use it to solve for position from time.
+
+**More detail:** The result is the hyperbolic helper coordinate whose [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) matches the supplied mean anomaly. Bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) use a stable residual, with opposite mean anomalies giving opposite helper coordinates.
+
+**How it fits:** Pass the result to [`true_from_hyperbolic`](#true_from_hyperbolic), or use [`true_from_mean`](#true_from_mean) to obtain direction directly.
+
+**Inputs:**
+
+- `meanAnomaly`: dimensionless hyperbolic mean anomaly; any finite value.
+- `e`: dimensionless eccentricity; finite and greater than one.
+
+**Result:** Dimensionless hyperbolic anomaly.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Method:** Solves the hyperbolic [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
+
+**Uncertain form:** `hyperbolic_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e > 1; finite output. Corners and jumps: I: M=0, minimum of linear/cubic/asinh brackets and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [hyperbolic_from_mean method](../methods/kepler.md#hyperbolic_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### trueFromParabolicMean
+
+**In plain words:** Tells you the direction to a body on the boundary between a bound orbit and escape. Use it when you know the parabolic time coordinate.
+
+**More detail:** The result is the direction corresponding to the dimensionless time coordinate in [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation). Inverse hyperbolic functions solve its cubic for the tangent of half the direction angle, without an iterative root search.
+
+**How it fits:** Use [`parabolic_mean_from_true`](#parabolic_mean_from_true) to reverse the conversion, or [`true_from_mean`](#true_from_mean) when eccentricity selects the path shape.
+
+**Inputs:**
+
+- `meanAnomaly`: dimensionless parabolic mean anomaly from Barker's equation; any finite value.
+
+**Result:** True anomaly in rad.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Solves [Barker](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)'s cubic relation with inverse hyperbolic functions.
+
+**Uncertain form:** `true_from_parabolic_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; finite intermediate 3*M/2 and output. Corners and jumps: No internal branch; smooth at M=0. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [true_from_parabolic_mean method](../methods/kepler.md#true_from_parabolic_mean); complete.
+
+### parabolicMeanFromTrue
+
+**In plain words:** Finds the time coordinate at a known direction on a parabolic path. Use it to connect a location to time.
+
+**More detail:** The result is the tangent of half the direction angle plus one third of its cube, as in [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation). Directions must stay inside the parabolic asymptote, and the time coordinate can overflow as the direction approaches it.
+
+**How it fits:** Use [`true_from_parabolic_mean`](#true_from_parabolic_mean) for the inverse, or [`time_of_flight`](#time_of_flight) to convert two directions into elapsed time.
+
+**Inputs:**
+
+- `trueAnomaly`: true anomaly, with magnitude less than mathematical pi in rad; any finite value.
+
+**Result:** Dimensionless parabolic mean anomaly.
+
+**It fails when:** The angle is not finite, lies at or beyond the parabolic asymptote, or gives an answer that is not finite; `f64::PI` lies inside mathematical pi, while `f32::PI` lies outside.
+
+**Method:** Evaluates [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation) from the tangent of half the angle.
+
+**Uncertain form:** `parabolic_mean_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; abs(nu) < real pi; finite output; f64 PI inside, f32 PI outside. Corners and jumps: D: ±pi domain edges; absolute value/sign restoration is smooth at zero. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [parabolic_mean_from_true method](../methods/kepler.md#parabolic_mean_from_true); complete.
+
+### trueFromMean
+
+**In plain words:** Tells you the direction to a body from its time coordinate. Use it when the path can be closed or open.
+
+**More detail:** Eccentricity selects the elliptic, parabolic, or hyperbolic time relation, then the result gives direction from periapsis. [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) handles ellipses and hyperbolas, while [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation) supplies the distinct parabolic time coordinate.
+
+**How it fits:** Use [`true_at_time`](#true_at_time) when the input is elapsed time rather than mean anomaly, or [`eccentric_from_mean`](#eccentric_from_mean) when you need the elliptic helper angle.
+
+**Inputs:**
+
+- `meanAnomaly`: finite mean anomaly; rad for an ellipse, dimensionless hyperbolic mean anomaly for a hyperbola, or Barker's parabolic mean anomaly for a parabola.
+- `e`: dimensionless eccentricity; finite and at least zero.
+
+**Result:** True anomaly in rad; full turns are retained for an ellipse.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
+
+**Uncertain form:** `true_from_mean_u` and `true_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e >= 0; conic-specific M convention. Corners and jumps: E: e=1 regime changes; inherits I and A. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [true_from_mean method](../methods/kepler.md#true_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### timeOfFlight
+
+**In plain words:** Tells you how long travel takes between two directions on the same path. Use it to schedule arrival at a chosen location.
+
+**More detail:** The result divides the difference between endpoint mean anomalies by the rate at which that coordinate advances. Elliptic motion returns the next forward passage within one period, while open paths retain the sign of the travel time.
+
+**How it fits:** Use [`true_at_time`](#true_at_time) for the inverse question, or [`propagate`](#propagate) when you need position and velocity together.
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu1`: starting true anomaly in rad; any finite value.
+- `nu2`: ending true anomaly in rad; any finite value.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Time in `t`; in `[0, period)` for an ellipse, and signed for an open path.
+
+**It fails when:** An input breaks the limits above, an endpoint is at or beyond an open-path asymptote, or a calculated value is not finite.
+
+**Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
+
+**Uncertain form:** `time_of_flight_u` and `time_of_flight_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu1,nu2; open-conic angles within asymptotes. Corners and jumps: T: e=1; abs(1-e)=1/64; abs((1-e)/(1+e))*tan(nu/2)^2=1/16; ellipse time wraps at each period; inherits A and I. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [time_of_flight method](../methods/kepler.md#time_of_flight); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### trueAtTime
+
+**In plain words:** Tells you the direction to a body after a time step. Use it when you know its path and starting direction.
+
+**More detail:** The calculation advances the initial mean anomaly by mean motion times elapsed time, then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) or [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation). Negative time moves backward, and the returned direction is wrapped to the stated angle interval.
+
+**How it fits:** Use [`time_of_flight`](#time_of_flight) to find elapsed time from two directions, or [`radius_at_true`](#radius_at_true) to find the resulting distance.
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu0`: starting true anomaly in rad; any finite value.
+- `dt`: time step in `t`; finite, with either sign or zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** True anomaly in `(-pi, pi]` rad.
+
+**It fails when:** An input breaks the limits above, the starting point is beyond an asymptote, or a calculation or equation search fails.
+
+**Method:** Advances mean anomaly with time and solves for true anomaly.
+
+**Uncertain form:** `true_at_time_u` and `true_at_time_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu0,dt; open-conic initial angle within asymptotes. Corners and jumps: W: output ±pi; T: e=1 (continuous physical time); inherits A, I and E with rescaled mean. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [true_at_time method](../methods/kepler.md#true_at_time); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### universalAnomaly
+
+**In plain words:** Finds the shared helper coordinate for travel during a time step. Use it when you build a position calculation that must handle every path shape.
+
+**More detail:** The result is the shared path coordinate used by the [universal variable formulation](https://en.wikipedia.org/wiki/Universal_variable_formulation) for every conic. The solver widens a bracket around the time-equation root and bounds its [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method); zero elapsed time gives zero anomaly.
+
+**How it fits:** Use [`propagate`](#propagate) for a complete state calculation, or evaluate [`stumpff_c2`](#stumpff_c2) and [`stumpff_c3`](#stumpff_c3) when assembling the coefficients yourself.
+
+**Inputs:**
+
+- `r0`: starting radius in `L`; finite and greater than zero.
+- `rv0`: starting position dot velocity in `L^2/t`; any finite value.
+- `alpha`: reciprocal semi-major axis in `1/L`, calculated as `2/r0 - speed^2/mu`; any finite value.
+- `dt`: time step in `t`; finite, with either sign or zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Universal anomaly `chi` in `sqrt(L)`.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Method:** Solves the universal [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with a widening interval and bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
+
+**Uncertain form:** `universal_anomaly_u` and `universal_anomaly_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r0,mu > 0; finite rv0,alpha,dt; bracket/residual representable. Corners and jumps: U: dt=0; doubling bracket, safeguarded Newton, 2-epsilon step/bracket and 256-epsilon cycle stops; inherits S,L. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [universal_anomaly method](../methods/propagate.md#universal_anomaly); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### propagate
+
+**In plain words:** Tells you where a body will be and how fast it will move after a time step. Use it to predict a satellite location from a measured position and velocity.
+
+**More detail:** The result combines the initial position and velocity with [Lagrange coefficients](https://en.wikipedia.org/wiki/Universal_variable_formulation) from the universal anomaly. This two-body calculation handles every conic and signed time steps; a zero step preserves the input bits, and the stable time coefficient avoids a subtractive loss of accuracy.
+
+**How it fits:** Use [`classical_to_state`](#classical_to_state) first when starting from elements, then [`state_to_classical`](#state_to_classical) to interpret the result; [`propagate_j2_secular`](#propagate_j2_secular) estimates average bulge effects.
+
+**Inputs:**
+
+- `state`: state input, with the fields and limits above.
+- `dt`: time step in `t`; finite, with either sign or zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A state with position in `L` and velocity in `L/t`, in the input frame.
+
+**It fails when:** An input breaks the limits above, the new radius is zero, a calculated value is not finite, or the universal-anomaly search fails.
+
+**Method:** Uses the universal anomaly and [Lagrange position and velocity coefficients](https://en.wikipedia.org/wiki/Orbit_determination).
+
+**Uncertain form:** none. This function takes plain numbers only (array fields in State input).
+
+**Sources:** [propagate method](../methods/propagate.md#propagate); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### propagateJ2Secular
+
+**In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
+
+**More detail:** The result advances node, periapsis, and mean anomaly using first-order [J2 precession](https://en.wikipedia.org/wiki/Nodal_precession), then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation). It keeps orbit size, shape, and tilt fixed, so it describes elliptic mean elements and omits changes within each orbit.
+
+**How it fits:** Use [`j2_rates`](#j2_rates) to inspect the rates alone, or [`propagate`](#propagate) for an unperturbed state calculation.
+
+**Inputs:**
+
+- `elements`: elliptic classical input, with the fields and limits above.
+- `dt`: time step in `t`; finite, with either sign or zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value.
+- `rEq`: central body equatorial radius in `L`; finite and greater than zero.
+
+**Result:** Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad.
+
+**It fails when:** An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits.
+
+**Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
+
+**Uncertain form:** `propagate_j2_secular_u` and `propagate_j2_secular_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields,dt,j2; p,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: W: raan,argp [0,2pi), nu (-pi,pi]; H: angle reduction changes at abs(angle)>1/epsilon; inherits A,I. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [propagate_j2_secular method](../methods/propagate.md#propagate_j2_secular); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### classicalToState
+
+**In plain words:** Gives position and velocity from six path coordinates. Use it when your orbit data describes the size, shape, tilt, and current angle.
+
+**More detail:** The calculation builds radial and sideways motion in the orbit plane, then rotates both into the reference frame. Using the semi-latus rectum for size keeps parabolic inputs valid as well as elliptic and hyperbolic ones, provided the chosen direction has a positive radius denominator.
+
+**How it fits:** Use [`state_to_classical`](#state_to_classical) for the reverse conversion, or pass the state to [`propagate`](#propagate) to advance it in time.
+
+**Inputs:**
+
+- `elements`: classical input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A state with position in `L` and velocity in `L/t`.
+
+**It fails when:** An input breaks the limits above, the angle has no point on the conic, or a calculated value is not finite.
+
+**Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
+
+**Uncertain form:** `classical_to_state_u` and `classical_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; e >= 0; 0 <= i <= f64 pi; 1+e*cos(nu)>0; open-conic abs(nu)<pi. Corners and jumps: No internal branch; D: physical conic boundary. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [classical_to_state method](../methods/classical.md#classical_to_state); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### stateToClassical
+
+**In plain words:** Finds the size, shape, and orientation of a path from position and velocity. Use it to interpret a measured state.
+
+**More detail:** Angular momentum sets the orbit plane, while the eccentricity vector sets its shape and periapsis direction. The calculation uses a two-argument arctangent for tilt, which avoids the loss of accuracy of inverse cosine near an equatorial plane; circular and equatorial cases use the stated angle conventions.
+
+**How it fits:** Use [`classical_to_state`](#classical_to_state) to rebuild a state, or [`state_to_equinoctial`](#state_to_equinoctial) to avoid ambiguous classical orientation angles.
+
+**Inputs:**
+
+- `state`: state input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Classical elements with the units and principal angle ranges above.
+
+**It fails when:** An input breaks the limits above, motion is purely radial and has no orbit plane, or a calculated value is not finite.
+
+**Method:** Uses angular momentum and the eccentricity vector.
+
+**Uncertain form:** none. This function takes plain numbers only (array fields in State input).
+
+**Sources:** [state_to_classical method](../methods/classical.md#state_to_classical); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### equinoctialToState
+
+**In plain words:** Gives position and velocity from path coordinates that also work for circular or untilted orbits. Use it when your data uses modified equinoctial elements.
+
+**More detail:** The calculation builds two axes in the equinoctial orbit plane and combines their position and velocity components. Shape and tilt coordinate pairs avoid separate periapsis and node angles, while a nonpositive radius denominator still has no physical state.
+
+**How it fits:** Use [`state_to_equinoctial`](#state_to_equinoctial) for the reverse map, then [`propagate`](#propagate) when you need to move the resulting state.
+
+**Inputs:**
+
+- `elements`: equinoctial input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A state with position in `L` and velocity in `L/t`.
+
+**It fails when:** An input breaks the limits above, the longitude gives a nonpositive radius denominator, or a calculated value is not finite.
+
+**Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
+
+**Uncertain form:** `equinoctial_to_state_u` and `equinoctial_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p,mu > 0; 1+f*cos(l)+g*sin(l)>0. Corners and jumps: No internal branch; D: zero radial denominator. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [equinoctial_to_state method](../methods/equinoctial.md#equinoctial_to_state); gap: no source was read: the paper is named with locator missing.
+
+### stateToEquinoctial
+
+**In plain words:** Describes a measured path with coordinates that stay useful near a circle or an untilted plane. Use it to avoid poorly defined classical orientation angles.
+
+**More detail:** Angular momentum defines an equinoctial frame, and projections into that frame recover shape and true longitude. The coordinates remain useful at zero eccentricity and zero inclination, but the exactly retrograde equatorial plane is singular.
+
+**How it fits:** Use [`equinoctial_to_state`](#equinoctial_to_state) to rebuild a state, or [`state_to_classical`](#state_to_classical) when you need familiar orientation angles.
+
+**Inputs:**
+
+- `state`: state input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Modified equinoctial elements, with `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in `[0, 2 pi)` rad.
+
+**It fails when:** An input breaks the limits above, motion is radial, inclination is pi, or a calculated value is not finite.
+
+**Method:** Builds an equinoctial frame from angular momentum and projects the state into it.
+
+**Uncertain form:** none. This function takes plain numbers only (array fields in State input).
+
+**Sources:** [state_to_equinoctial method](../methods/equinoctial.md#state_to_equinoctial); gap: no source was read: the paper is named with locator missing.
+
+### classicalToEquinoctial
+
+**In plain words:** Changes a description by size and angles into coordinates suited to nearly circular or untilted paths. Use it before calculations that need those coordinates.
+
+**More detail:** The result stores eccentricity as a pair of components directed by the combined periapsis and node angle. A second pair uses the tangent of half the inclination, so exactly retrograde inclination is excluded even though circular and untilted orbits remain usable.
+
+**How it fits:** Use [`equinoctial_to_classical`](#equinoctial_to_classical) for the inverse, or [`equinoctial_to_state`](#equinoctial_to_state) for position and velocity.
+
+**Inputs:**
+
+- `elements`: classical input, with the fields and limits above.
+
+**Result:** Modified equinoctial elements; `p` in `L`, `f`, `g`, `h`, `k` dimensionless, and `l` in rad with turns retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
+
+**Uncertain form:** `classical_to_equinoctial_u` and `classical_to_equinoctial_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; e >= 0; 0 <= i <= f64 pi; finite converted fields. Corners and jumps: W: true longitude [0,2pi); D: retrograde i=pi singularity. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [classical_to_equinoctial method](../methods/equinoctial.md#classical_to_equinoctial); gap: no source was read: the paper is named with locator missing.
+
+### equinoctialToClassical
+
+**In plain words:** Changes modified equinoctial coordinates into familiar size, shape, and orientation angles. Use it to display or exchange orbit data.
+
+**More detail:** Lengths of the shape and tilt pairs recover eccentricity and inclination, while their directions recover the orientation angles. Circular and untilted cases use fixed conventions because some of those angles have no unique physical meaning.
+
+**How it fits:** Use [`classical_to_equinoctial`](#classical_to_equinoctial) for the reverse map, or [`classical_to_state`](#classical_to_state) to build a state.
+
+**Inputs:**
+
+- `elements`: equinoctial input, with the fields and limits above.
+
+**Result:** Classical elements; `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`, `i` in `[0, pi]` rad; zero tilt or eccentricity uses zero node or periapsis longitude.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
+
+**Uncertain form:** `equinoctial_to_classical_u` and `equinoctial_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; finite hypot(f,g),hypot(h,k). Corners and jumps: V: e=0 sets periapsis longitude=0; h=k=0 sets raan=0; W: angles wrap; no unique derivative at circular/equatorial origin. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [equinoctial_to_classical method](../methods/equinoctial.md#equinoctial_to_classical); gap: no source was read: the paper is named with locator missing.
+
+### classicalToDelaunay
+
+**In plain words:** Changes an oval path description into size and angle coordinates used in orbit theory. Use it when a calculation needs Delaunay coordinates.
+
+**More detail:** The result contains [Delaunay actions and angles](https://en.wikipedia.org/wiki/Orbital_elements#Delaunay_variables), with actions formed from orbit size, angular momentum, and its reference-axis component. Only elliptic inputs are supported, and the supplied orientation angles remain present even in circular or equatorial cases.
+
+**How it fits:** Use [`delaunay_to_classical`](#delaunay_to_classical) to return to the classical description, or [`classical_to_state`](#classical_to_state) when a state is needed instead.
+
+**Inputs:**
+
+- `elements`: elliptic classical input, with the fields and limits above.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Delaunay actions `big_l`, `big_g`, `big_h` in `L^2/t`, and angles `l` (mean anomaly), `g` (periapsis argument), `h` (node longitude) in rad; supplied angle turns are retained.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
+
+**Uncertain form:** `classical_to_delaunay_u` and `classical_to_delaunay_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: No angle wrap; inherits A through eccentric anomaly. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [classical_to_delaunay method](../methods/classical.md#classical_to_delaunay); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### delaunayToClassical
+
+**In plain words:** Recovers an oval path description from its Delaunay coordinates. Use it to get size, shape, and orientation for other orbit calculations.
+
+**More detail:** Ratios of the [Delaunay actions](https://en.wikipedia.org/wiki/Orbital_elements#Delaunay_variables) recover eccentricity and inclination, and [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) converts mean anomaly into direction. The action ordering enforces an ellipse and bounds the reference-axis angular momentum by the total angular momentum.
+
+**How it fits:** Use [`classical_to_delaunay`](#classical_to_delaunay) for the inverse, then [`classical_to_state`](#classical_to_state) if you need position and velocity.
+
+**Inputs:**
+
+- `d.big_l`: first action in `L^2/t`; finite and positive.
+- `d.big_g`: angular momentum action in `L^2/t`; finite in `(0, d.big_l]`.
+- `d.big_h`: action along `z` in `L^2/t`; finite in `[-d.big_g, d.big_g]`.
+- `d.l`, `d.g`, `d.h`: mean anomaly, periapsis argument, and node longitude in rad; any finite values.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Elliptic classical elements; `p` in `L`, `e` dimensionless, angles in rad, with supplied angle turns retained.
+
+**It fails when:** An input breaks the limits above, the ellipse is not representable, a calculated value is not finite, or the equation search fails.
+
+**Method:** Recovers eccentricity and inclination from action ratios, then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
+
+**Uncertain form:** `delaunay_to_classical_u` and `delaunay_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; L > 0; 0 < G <= L; abs(H) <= G; mu > 0; computed e<1,p>0. Corners and jumps: D: action boundaries; abs(H) factorization agrees across H=0; inherits I. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [delaunay_to_classical method](../methods/classical.md#delaunay_to_classical); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### flightPathAngle
+
+**In plain words:** Tells you how steeply a body moves toward or away from the central body. Use it to compare the motion direction with a direction across the radius.
+
+**More detail:** The result is the angle between the velocity and the local direction perpendicular to the radius in the orbit plane. A two-argument arctangent compares radial and sideways velocity factors, keeping the sign of inward or outward motion on the physical branch.
+
+**How it fits:** Use [`speed_at_true`](#speed_at_true) for the velocity magnitude, or [`radius_at_true`](#radius_at_true) for the distance at the same direction.
+
+**Inputs:**
+
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu`: true anomaly in rad; any finite value.
+
+**Result:** Flight-path angle in rad; positive for motion away from the centre.
+
+**It fails when:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+
+**Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
+
+**Uncertain form:** `flight_path_angle_u` and `flight_path_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [flight_path_angle method](../methods/classical.md#flight_path_angle); complete.
+
+### radiusAtTrue
+
+**In plain words:** Tells you the distance from the central body at a chosen direction on a path. Use it to check height or clearance.
+
+**More detail:** The result is the semi-latus rectum divided by one plus eccentricity times the cosine of true anomaly. This conic relation needs a positive denominator, which excludes locations at or beyond an open path's asymptote.
+
+**How it fits:** Use [`true_at_radius`](#true_at_radius) to find a direction for a chosen radius, or [`speed_at_true`](#speed_at_true) to add speed at that location.
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu`: true anomaly in rad; any finite value.
+
+**Result:** Radius in `L`, measured from the centre rather than the surface.
+
+**It fails when:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+
+**Method:** Evaluates the conic radius relation.
+
+**Uncertain form:** `radius_at_true_u` and `radius_at_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p > 0; e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [radius_at_true method](../methods/classical.md#radius_at_true); complete.
+
+### speedAtTrue
+
+**In plain words:** Tells you how fast a body moves at a chosen direction on a path. Use it to estimate speed near or far from the central body.
+
+**More detail:** Radial and sideways velocity factors determine speed at the chosen direction on the conic. A scaled hypotenuse combines those factors without first squaring large components, although the final speed must still fit the selected type.
+
+**How it fits:** Use [`flight_path_angle`](#flight_path_angle) for the motion direction relative to the local sideways direction, or [`classical_to_state`](#classical_to_state) for the full velocity vector.
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `nu`: true anomaly in rad; any finite value.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Speed in `L/t`.
+
+**It fails when:** An input breaks the limits above, the conic radius denominator is nonpositive, or a calculated value is not finite.
+
+**Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
+
+**Uncertain form:** `speed_at_true_u` and `speed_at_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [speed_at_true method](../methods/classical.md#speed_at_true); complete.
+
+### trueAtRadius
+
+**In plain words:** Finds a direction on a path that reaches a chosen distance. Use it to locate an outward crossing of that distance.
+
+**More detail:** The result inverts the conic radius relation with inverse cosine and selects its nonnegative, outward branch. A circle cannot supply a unique crossing angle, and a radius outside the reachable part of the path has no result.
+
+**How it fits:** Use [`radius_at_true`](#radius_at_true) to check the returned crossing, or [`time_of_flight`](#time_of_flight) to schedule travel to it.
+
+**Inputs:**
+
+- `p`: semi-latus rectum in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite and at least zero.
+- `r`: required radius in `L`; finite and greater than zero.
+
+**Result:** Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing.
+
+**It fails when:** An input breaks the limits above, the path is a circle, the radius is unreachable, or a calculated value is not finite.
+
+**Method:** Inverts the conic radius relation with inverse cosine.
+
+**Uncertain form:** `true_at_radius_u` and `true_at_radius_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,r > 0; e >= 0; abs((p/r-1)/e) <= 1 when e > 0; e=0 requires r=p. Corners and jumps: R: e=0 circular convention; acos endpoints are domain edges. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [true_at_radius method](../methods/classical.md#true_at_radius); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### meanLongitudeFromTrue
+
+**In plain words:** Turns a current path direction into a mean longitude. Use it to connect an equinoctial position to time.
+
+**More detail:** The calculation first recovers eccentric longitude, then subtracts the shape-dependent sine and cosine correction in the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation). Elliptic shape components avoid a separate periapsis angle, and full turns remain in the result.
+
+**How it fits:** Use [`true_longitude_from_mean`](#true_longitude_from_mean) for the inverse, or [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean) when you need the intermediate longitude.
+
+**Inputs:**
+
+- `f`, `g`: dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`.
+- `trueLongitude`: true longitude in rad; any finite value.
+
+**Result:** Mean longitude in `[0, 2 pi)` rad.
+
+**It fails when:** A shape coordinate or longitude is not finite, or the shape is not elliptic.
+
+**Method:** Converts true to eccentric longitude and evaluates the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
+
+**Uncertain form:** `mean_longitude_from_true_u` and `mean_longitude_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular e=0 shortcut, W: [0,2pi) input/output wraps. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [mean_longitude_from_true method](../methods/equinoctial.md#mean_longitude_from_true); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### eccentricLongitudeFromMean
+
+**In plain words:** Finds the helper-circle longitude from a mean longitude. Use it as an intermediate step in an equinoctial position calculation.
+
+**More detail:** The result is the helper-circle longitude that satisfies the equinoctial form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation). Bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) solve for elliptic shape components and retain full turns from the mean longitude.
+
+**How it fits:** Use [`true_longitude_from_mean`](#true_longitude_from_mean) for the final position direction, or [`mean_longitude_from_true`](#mean_longitude_from_true) to return from true longitude to time.
+
+**Inputs:**
+
+- `f`, `g`: dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`.
+- `meanLongitude`: mean longitude in rad; any finite value.
+
+**Result:** Eccentric longitude in `[0, 2 pi)` rad.
+
+**It fails when:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
+
+**Method:** Solves the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
+
+**Uncertain form:** `eccentric_longitude_from_mean_u` and `eccentric_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wraps; I: safeguarded Newton with 2-epsilon step and 100 iterations. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [eccentric_longitude_from_mean method](../methods/equinoctial.md#eccentric_longitude_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### trueLongitudeFromMean
+
+**In plain words:** Finds the current path direction from a mean longitude. Use it to recover position in an equinoctial orbit calculation.
+
+**More detail:** The calculation solves for eccentric longitude, then applies a half-angle correction to recover the actual position direction. This keeps full turns and handles circular ellipses without assigning a separate periapsis direction.
+
+**How it fits:** Use [`eccentric_longitude_from_mean`](#eccentric_longitude_from_mean) for the intermediate answer, or [`mean_longitude_from_true`](#mean_longitude_from_true) for the reverse map.
+
+**Inputs:**
+
+- `f`, `g`: dimensionless equinoctial shape coordinates; both finite, with `hypot(f, g) < 1`.
+- `meanLongitude`: mean longitude in rad; any finite value.
+
+**Result:** True longitude in `[0, 2 pi)` rad.
+
+**It fails when:** A shape coordinate or longitude is not finite, the shape is not elliptic, or the equation search reaches its 100-step limit.
+
+**Method:** Solves for eccentric longitude and applies a half-angle correction.
+
+**Uncertain form:** `true_longitude_from_mean_u` and `true_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wrap; inherits I. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [true_longitude_from_mean method](../methods/equinoctial.md#true_longitude_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### lambert
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time. Use it to plan travel with less than one full revolution.
+
+**More detail:** The result gives the two endpoint velocities for [Lambert's problem](https://en.wikipedia.org/wiki/Lambert%27s_problem), rather than an engine burn magnitude. A universal-variable time equation selects a transfer with no full revolution; collinear endpoints cannot define the required transfer plane.
+
+**How it fits:** Use [`propagate`](#propagate) to follow the departure state, or [`lambert_multi`](#lambert_multi) for complete revolutions and [`lambert_izzo`](#lambert_izzo) for an alternative solver.
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish.
+
+**Method:** Solves the universal-variable time equation in an interval below the first full revolution.
+
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
+**Sources:** [lambert method](../methods/lambert.md#lambert); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### lambertMulti
+
+**In plain words:** Finds departure and arrival velocities for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+**More detail:** For a chosen revolution count, [bisection](https://en.wikipedia.org/wiki/Bisection_method) locates the minimum of the universal-variable travel-time curve and then the requested root. The two branches meet at the minimum time, and a shorter requested time has no solution in that revolution interval.
+
+**How it fits:** Use [`lambert`](#lambert) for zero revolutions, or [`lambert_izzo_multi`](#lambert_izzo_multi) for an alternative time equation.
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+- `revs`: number of full revolutions; integer in `[0, 4294967295]`, dimensionless.
+- `rightBranch`: Boolean; `true` selects the higher universal-variable solution, `false` the lower; ignored when `revs = 0`.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite, or the equation search cannot finish. It also fails if travel time is below the minimum or the revolution interval is not representable.
+
+**Method:** Finds the minimum travel time in the revolution interval, then bisects the selected side; zero revolutions uses `lambert`.
+
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
+**Sources:** [lambert_multi method](../methods/lambert.md#lambert_multi); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### lambertIzzo
+
+**In plain words:** Finds the departure and arrival velocities needed to reach a chosen place at a chosen time, by the Izzo method. Use it to plan travel with less than one full revolution.
+
+**More detail:** The [Izzo method for Lambert's problem](https://en.wikipedia.org/wiki/Lambert%27s_problem) solves the Lancaster-Blanchard time equation for a dimensionless path variable, then reconstructs radial and sideways endpoint velocities. A bracketed root search selects a zero-revolution transfer, with reduced accuracy near the parabolic case where elliptic time terms cancel.
+
+**How it fits:** Compare with [`lambert`](#lambert) for the universal-variable formulation, or use [`lambert_izzo_multi`](#lambert_izzo_multi) for full revolutions.
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite.
+
+**Method:** Izzo's root search on the [Lancaster-Blanchard](https://en.wikipedia.org/wiki/Lambert%27s_problem) time equation.
+
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
+**Sources:** [lambert_izzo method](../methods/lambert_izzo.md#lambert_izzo); gap: no source was read: the paper is named with locator missing.
+
+### lambertIzzoMulti
+
+**In plain words:** Finds departure and arrival velocities by the Izzo method for travel that can include full trips around the central body. Use it to compare longer travel options.
+
+**More detail:** The [Izzo method for Lambert's problem](https://en.wikipedia.org/wiki/Lambert%27s_problem) uses a [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) to find the minimum travel time, then [bisection](https://en.wikipedia.org/wiki/Bisection_method) selects the requested side. Both branches meet at that minimum, and zero revolutions delegate to the single-transfer solver.
+
+**How it fits:** Use [`lambert_izzo`](#lambert_izzo) for no full revolution, or [`lambert_multi`](#lambert_multi) to compare the universal-variable solver.
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `tof`: travel time in `t`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+- `revs`: number of full revolutions; integer in `[0, 65535]`, dimensionless.
+- `rightBranch`: Boolean; `true` selects the root with larger `x`, `false` the other; ignored when `revs = 0`. Larger `x` is the low universal-variable branch, so this flag is the opposite of `lambert_multi`.
+
+**Result:** `Lambert.v1` and `Lambert.v2`, each a velocity vector in `L/t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, or a calculation is not finite. It also fails if `revs` is above 65535 or travel time is below the minimum.
+
+**Method:** Finds the minimum travel time for `revs`, then bisects the selected side; zero revolutions uses `lambert_izzo`.
+
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
+**Sources:** [lambert_izzo_multi method](../methods/lambert_izzo.md#lambert_izzo_multi); gap: no source was read: the paper is named with locator missing.
+
+### lambertMinEnergy
+
+**In plain words:** Finds the oval transfer path with the least orbital energy between two positions. Use its size and travel time as a reference when you compare transfers.
+
+**More detail:** Endpoint radii and chord length set the smallest semi-major axis of an ellipse connecting the positions. The result pairs that axis with its travel time for the selected direction; it minimizes orbital energy rather than the sum of engine burns.
+
+**How it fits:** Pass a chosen flight time to [`lambert`](#lambert) to obtain velocities, or compare with [`lambert_parabolic_time`](#lambert_parabolic_time) at the escape boundary.
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+
+**Result:** A pair `(axis, time)`: semi-major axis in `L` and transfer time in `t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
+
+**Method:** Uses endpoint distances and chord length in the minimum-energy ellipse relation.
+
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
+**Sources:** [lambert_min_energy method](../methods/lambert.md#lambert_min_energy); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### lambertParabolicTime
+
+**In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
+
+**More detail:** The result is the travel time for a parabolic transfer with the selected endpoint geometry and direction. Factoring the difference of cubes in the endpoint relation avoids subtracting nearly equal cube terms.
+
+**How it fits:** Compare with [`lambert_min_energy`](#lambert_min_energy), or supply the time to [`lambert`](#lambert) when you need endpoint velocities.
+
+**Inputs:**
+
+- `r1`: starting position vector in `L`; three finite parts and a nonzero vector.
+- `r2`: ending position vector in `L`; three finite parts and a nonzero vector.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `direction`: `Direction::Prograde` or `Direction::Retrograde`; no physical unit.
+
+**Result:** Parabolic transfer time in `t`.
+
+**It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
+
+**Method:** Uses the parabolic endpoint distance relation with a factored difference of cubes.
+
+**Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
+
+**Sources:** [lambert_parabolic_time method](../methods/lambert.md#lambert_parabolic_time); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### hohmann
+
+**In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
+
+**More detail:** The [Hohmann transfer](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) joins the circular radii with half an ellipse and returns two signed speed changes plus the travel time. Quotient forms preserve small burn differences when the radii are close; add burn magnitudes when estimating the total velocity budget.
+
+**How it fits:** Compare with [`bielliptic`](#bielliptic) for a three-burn route, or use [`rendezvous_phase_angle`](#rendezvous_phase_angle) to time a meeting with a target.
+
+**Inputs:**
+
+- `r1`: starting circular radius in `L`; finite and greater than zero.
+- `r2`: ending circular radius in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** `Hohmann.dv1`, `dv2` in `L/t` and `tof` in `t`; inward-transfer changes are negative.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
+
+**Uncertain form:** `hohmann_u` and `hohmann_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite results. Corners and jumps: No internal branch; signed burns cross zero smoothly at r1=r2. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [hohmann method](../methods/maneuver.md#hohmann); complete.
+
+### bielliptic
+
+**In plain words:** Tells you the three velocity changes and travel time for a change through an intermediate high point. Use it to compare this route with a direct two-burn transfer.
+
+**More detail:** The [bi-elliptic transfer](https://en.wikipedia.org/wiki/Bi-elliptic_transfer) uses two half-ellipses that meet at a chosen high point. It returns three signed speed changes and their combined travel time, with the intermediate radius at least as large as both endpoint radii.
+
+**How it fits:** Compare burn magnitudes and flight time with [`hohmann`](#hohmann), or use [`combined_plane_change`](#combined_plane_change) to assess an additional plane turn.
+
+**Inputs:**
+
+- `r1`: starting circular radius in `L`; finite and greater than zero.
+- `rb`: intermediate apoapsis radius in `L`; finite and greater than zero. It must be at least both `r1` and `r2`.
+- `r2`: ending circular radius in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** `BiElliptic.dv1`, `dv2`, `dv3` in `L/t` and `tof` in `t`; `dv1` is outward, `dv2` follows the radius change, and `dv3` is braking.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
+
+**Uncertain form:** `bielliptic_u` and `bielliptic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,rb,r2,mu > 0; rb >= max(r1,r2); finite results. Corners and jumps: D: rb=max(r1,r2) domain edge; signed burns remain smooth. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [bielliptic method](../methods/maneuver.md#bielliptic); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### planeChange
+
+**In plain words:** Tells you the velocity change needed to turn the direction of motion without a speed change. Use it to estimate the cost of a change of orbit plane.
+
+**More detail:** The result is twice the unchanged speed times the sine of half the turn angle, the chord length between the velocity vectors. This half-angle form retains small turn costs without subtracting nearly equal squared speeds.
+
+**How it fits:** Use [`combined_plane_change`](#combined_plane_change) when the speed changes too, or [`speed_at_true`](#speed_at_true) to obtain the local orbital speed.
+
+**Inputs:**
+
+- `v`: speed before and after the turn in `L/t`; finite and at least zero.
+- `angle`: angle between the old and new velocity directions in rad; finite in `[0, pi]`.
+
+**Result:** Nonnegative delta-v magnitude in `L/t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Uses the sine of half the turn angle.
+
+**Uncertain form:** `plane_change_u` and `plane_change_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: v >= 0; 0 <= angle <= f64 pi; finite results. Corners and jumps: No internal branch; angle=0,pi and v=0 are domain edges. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [plane_change method](../methods/maneuver.md#plane_change); complete.
+
+### combinedPlaneChange
+
+**In plain words:** Tells you the velocity change needed to turn and change speed in one burn. Use it to compare one combined burn with separate burns.
+
+**More detail:** The result combines a speed difference with a half-angle turn term using a scaled hypotenuse. This form of the [law of cosines](https://en.wikipedia.org/wiki/Law_of_cosines) avoids cancellation for nearly equal speeds and a small turn angle.
+
+**How it fits:** Use [`plane_change`](#plane_change) when both speeds are the same, or [`hohmann`](#hohmann) to estimate the speeds and burns of a coplanar transfer.
+
+**Inputs:**
+
+- `v1`: speed before the burn in `L/t`; finite and at least zero.
+- `v2`: speed after the burn in `L/t`; finite and at least zero.
+- `angle`: angle between the old and new velocity directions in rad; finite in `[0, pi]`.
+
+**Result:** Nonnegative delta-v magnitude in `L/t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
+
+**Uncertain form:** `combined_plane_change_u` and `combined_plane_change_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: v1,v2 >= 0; 0 <= angle <= f64 pi; finite results. Corners and jumps: C: angle=0 and v1=v2 gives absolute speed-difference corner. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [combined_plane_change method](../methods/maneuver.md#combined_plane_change); complete.
+
+### departureDeltaV
+
+**In plain words:** Tells you the speed increase needed to leave a circular orbit with a chosen escape speed. Use it to estimate a departure burn.
+
+**More detail:** The result is hyperbolic periapsis speed minus the initial circular speed at the same radius, using the [vis-viva relation](https://en.wikipedia.org/wiki/Vis-viva_equation). A rationalized difference and scaled products avoid squaring a large excess speed directly.
+
+**How it fits:** Use [`lambert`](#lambert) to plan a transfer between endpoint positions, or [`hohmann`](#hohmann) when the destination is another circular orbit.
+
+**Inputs:**
+
+- `r`: starting circular radius in `L`; finite and greater than zero.
+- `vInf`: speed remaining far from the central body in `L/t`; finite and at least zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Departure delta-v magnitude in `L/t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
+
+**Uncertain form:** `departure_delta_v_u` and `departure_delta_v_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; v_inf >= 0; finite results. Corners and jumps: No internal branch; hypot/rationalized difference smooth at v_inf=0. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [departure_delta_v method](../methods/maneuver.md#departure_delta_v); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### phasing
+
+**In plain words:** Tells you how to leave a circular path briefly and return at a different time. Use it to close an angular gap to another body.
+
+**More detail:** A temporary ellipse changes the time at which the chaser returns to the shared circular radius, closing the specified target lead over the chosen revolutions. The [vis-viva relation](https://en.wikipedia.org/wiki/Vis-viva_equation) gives two equal burn magnitudes, and logarithmic forms retain small phase changes without subtracting nearly equal speeds.
+
+**How it fits:** Use [`rendezvous_phase_angle`](#rendezvous_phase_angle) for a meeting between different circular radii, or [`hohmann`](#hohmann) for that transfer itself.
+
+**Inputs:**
+
+- `r`: circular radius in `L`; finite and greater than zero.
+- `phase`: target angular lead in rad; finite with magnitude less than mathematical `2 pi`; positive shortens the temporary period.
+- `revs`: temporary-orbit revolution count; integer in `[1, 4294967295]`, dimensionless.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** `Hohmann.dv1` and `dv2` are equal burn magnitudes in `L/t`; `tof` is total time in `t`.
+
+**It fails when:** An input breaks the limits above, the temporary period or other apsis is not positive, or a calculated value is not finite.
+
+**Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
+
+**Uncertain form:** `phasing_u` and `phasing_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; abs(phase) < f64 tau; integer revs > 0; fraction=-phase/(tau*revs) > -1; gap < 1. Corners and jumps: P: phase=0 absolute-value burn corner; fraction=-1 and gap=1 domain edges; revs is exact, never differentiated. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [phasing method](../methods/maneuver.md#phasing); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### rendezvousPhaseAngle
+
+**In plain words:** Tells you how far ahead a target must be when a direct two-burn transfer starts. Use it to time a meeting between circular paths in the same plane.
+
+**More detail:** The result subtracts the target's angular travel during half a transfer ellipse from a half-turn. A logarithmic form preserves small leads for nearly equal radii, and the angle is independent of the checked gravitational parameter.
+
+**How it fits:** Use [`hohmann`](#hohmann) for the matching burns and flight time, or [`phasing`](#phasing) to close a gap on a shared circular orbit.
+
+**Inputs:**
+
+- `r1`: starting circular radius in `L`; finite and greater than zero.
+- `r2`: target circular radius in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Target lead angle in rad, without wrapping; a negative value means the target is behind.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Compares the target's circular motion during a [Hohmann transfer](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) with half a turn.
+
+**Uncertain form:** `rendezvous_phase_angle_u` and `rendezvous_phase_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite output. Corners and jumps: No internal branch; zero at r1=r2 is smooth. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [rendezvous_phase_angle method](../methods/maneuver.md#rendezvous_phase_angle); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### cwStateTransition
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+**More detail:** The 6 by 6 matrix acts on the state `x, y, z, vx, vy, vz` (radial, along the track, normal). Its determinant is 1, and two steps in a row equal one step of the summed time.
+
+**How it fits:** Use [`cw_propagate`](#cw_propagate) to apply it to one state.
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `t`: elapsed time in s; finite, may be negative.
+
+**Result:** A 6 by 6 matrix of numbers, row by row.
+
+**It fails when:** `n` or `t` breaks the limits above, or an entry is not finite.
+
+**Method:** Writes the closed-form Clohessy-Wiltshire solution as matrix rows.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cw_state_transition method](../methods/relative.md#cw_state_transition); gap: no source was read; the Clohessy-Wiltshire solution needs a locator.
+
+### cwPropagate
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+**More detail:** The target is on a circle; the frame has `x` pointing away from the planet, `y` along the track and `z` normal to the orbit. The solution is exact for the linear equations of motion and holds for small distances.
+
+**How it fits:** Use [`cw_two_impulse`](#cw_two_impulse) to find the burns that end at the target.
+
+**Inputs:**
+
+- `r0`: start position in `L`; three finite numbers.
+- `v0`: start velocity in `L/t`; three finite numbers.
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `t`: elapsed time in s; finite, may be negative.
+
+**Result:** The position in `L` and the velocity in `L/t` at time `t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Multiplies the transition matrix with the start state.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cw_propagate method](../methods/relative.md#cw_propagate); complete.
+
+### cwTwoImpulse
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+**More detail:** The first burn sets the start velocity so that the position reaches the target at the flight time. The second burn cancels the arrival velocity. At some flight times no start velocity exists: a multiple of half an orbit for the normal direction, and the roots of the in-plane determinant, which include a whole orbit.
+
+**How it fits:** Use [`cw_propagate`](#cw_propagate) to check the path, and [`hill_drift_per_orbit`](#hill_drift_per_orbit) for the drift of a coasting chaser.
+
+**Inputs:**
+
+- `r0`: start position in `L`; three finite numbers.
+- `v0`: start velocity in `L/t`; three finite numbers.
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `tof`: flight time in s; finite and greater than zero.
+
+**Result:** Two burns, each three numbers in `L/t`: the first at the start and the second at arrival.
+
+**It fails when:** An input breaks the limits above, the flight time is at a singular time (the function returns an error, not a very large number), or a calculated value is not finite.
+
+**Method:** Solves the position block of the transition matrix for the start velocity.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cw_two_impulse method](../methods/relative.md#cw_two_impulse); gap: no source was read; the two-impulse solution needs a locator.
+
+### hillDriftPerOrbit
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+**More detail:** A chaser on a higher orbit moves slower and falls behind. The drift per orbit is `-3 pi da` for a difference `da` in semi-major axis.
+
+**How it fits:** Use [`hill_drift_rate`](#hill_drift_rate) for the drift in each second.
+
+**Inputs:**
+
+- `da`: difference in semi-major axis in `L`; finite.
+
+**Result:** The along-track drift per orbit in `L`; negative means the chaser falls behind.
+
+**It fails when:** `da` is not finite, or the result is not finite.
+
+**Method:** Multiplies the difference by `-3 pi`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [hill_drift_per_orbit method](../methods/relative.md#hill_drift_per_orbit); gap: no source was read; the drift formula needs a locator.
+
+### hillDriftRate
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+**More detail:** The rate is `-(3/2) n da`; one orbit takes `2 pi / n`, which gives [`hill_drift_per_orbit`](#hill_drift_per_orbit). A chaser on a higher orbit falls behind, so the rate is negative.
+
+**How it fits:** Use [`hill_drift_per_orbit`](#hill_drift_per_orbit) for one whole orbit.
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `da`: difference in semi-major axis in `L`; finite.
+
+**Result:** The along-track speed in `L/t`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Multiplies the difference by `-(3/2) n`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [hill_drift_rate method](../methods/relative.md#hill_drift_rate); gap: no source was read; the drift formula needs a locator.
+
+### edelbaumDeltaV
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+**More detail:** The formula is `sqrt(v0^2 - 2 v0 vf cos(pi di / 2) + vf^2)`. The code uses an equal form without cancellation.
+
+**How it fits:** Use [`constant_acceleration_time`](#constant_acceleration_time) for the duration and [`edelbaum_start_yaw`](#edelbaum_start_yaw) for the first steering angle.
+
+**Inputs:**
+
+- `v0`: speed on the start circular orbit in `L/t`; finite and greater than zero.
+- `vf`: speed on the final circular orbit in `L/t`; finite and greater than zero.
+- `di`: inclination change in rad; finite, from 0 to 2.
+
+**Result:** The total speed change in `L/t`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Writes the law of cosines as the length of a hypotenuse.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [edelbaum_delta_v method](../methods/low_thrust.md#edelbaum_delta_v); gap: no source was read; Edelbaum's formula needs a locator.
+
+### edelbaumStartYaw
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+**More detail:** The angle `b0` has `tan b0 = sin(pi di / 2) / (v0/vf - cos(pi di / 2))` and is found with a two-argument arctangent. The angle is the direction of the first push relative to the track.
+
+**How it fits:** Use [`edelbaum_delta_v`](#edelbaum_delta_v) for the total speed change.
+
+**Inputs:**
+
+- `v0`: speed on the start circular orbit in `L/t`; finite and greater than zero.
+- `vf`: speed on the final circular orbit in `L/t`; finite and greater than zero.
+- `di`: inclination change in rad; finite, from 0 to 2.
+
+**Result:** The yaw angle in rad.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Evaluates the tangent formula with `atan2`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [edelbaum_start_yaw method](../methods/low_thrust.md#edelbaum_start_yaw); gap: no source was read; Edelbaum's yaw law needs a locator.
+
+### constantAccelerationTime
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+**More detail:** The time is the speed change divided by the acceleration. Use it only when the push is steady during the whole transfer.
+
+**How it fits:** Use [`edelbaum_delta_v`](#edelbaum_delta_v) to get the speed change of a slow transfer.
+
+**Inputs:**
+
+- `dv`: speed change in `L/t`; finite and at least zero.
+- `a`: acceleration in `L/t^2`; finite and greater than zero.
+
+**Result:** The time in s when `dv` is in `L/s`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Divides the speed change by the acceleration.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [constant_acceleration_time method](../methods/low_thrust.md#constant_acceleration_time); complete.
+
+### oberthExcessSpeed
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+**More detail:** With `q = 2 mu / rp`, the result is `sqrt((sqrt(v_inf^2 + q) + dv)^2 - q)`. A braking burn that leaves the path closed has no such speed. To find the burn that starts from a circular orbit, use [`departure_delta_v`](#departure_delta_v).
+
+**How it fits:** Use [`departure_delta_v`](#departure_delta_v) for the burn from a circular orbit.
+
+**Inputs:**
+
+- `vInf`: speed far away before the burn in `L/t`; finite and at least zero.
+- `dv`: burn along the velocity in `L/t`; finite, negative for a braking burn.
+- `rp`: radius of the lowest point in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The speed far away after the burn in `L/t`.
+
+**It fails when:** An input breaks the limits above, the path stays closed after the burn, or the result is not finite.
+
+**Method:** Uses the energy at the lowest point, written without cancellation.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [oberth_excess_speed method](../methods/low_thrust.md#oberth_excess_speed); complete.
+
+### groundTrackShift
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+**More detail:** The planet turns by `omega` times the orbit period while the satellite goes round. West is negative.
+
+**How it fits:** Use [`repeat_ground_track_semi_major_axis`](#repeat_ground_track_semi_major_axis) to choose an orbit that repeats its track.
+
+**Inputs:**
+
+- `period`: orbit period in s; finite and greater than zero.
+- `omega`: rotation rate of the planet in rad/s; finite.
+
+**Result:** The shift in rad; west is negative.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Multiplies the rotation rate by the period and changes the sign.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [ground_track_shift method](../methods/low_thrust.md#ground_track_shift); complete.
+
+### repeatGroundTrackSemiMajorAxis
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+**More detail:** The satellite makes `revs` orbits while the planet makes `days` turns. The result does not include the bulge of the planet (J2). The bulge changes the period of the node, so the true orbit has another size; use [`nodal_period`](#nodal_period) to find the period of a trial orbit and correct the result.
+
+**How it fits:** Use [`ground_track_shift`](#ground_track_shift) for the shift in each orbit, and [`nodal_period`](#nodal_period) for the bulge.
+
+**Inputs:**
+
+- `revs`: orbits in one repeat cycle; integer in `[1, 4294967295]`.
+- `days`: planet turns in one repeat cycle; integer in `[1, 4294967295]`.
+- `omega`: rotation rate of the planet in rad/s; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The semi-major axis in `L`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Finds the period from `days` and `revs`, then uses the third law of Kepler.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**When not to use this:** The close-approach functions assume a circular target, small distances from it and no drag. For an elliptic target, a large distance from the target, drag or precise ephemerides, use a numerical propagator such as [Orekit](https://www.orekit.org/).
+
+**Sources:** [repeat_ground_track_semi_major_axis method](../methods/low_thrust.md#repeat_ground_track_semi_major_axis); complete.
+
+### cr3bpMassRatio
+
+**In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+**More detail:** The ratio is the smaller mass divided by the sum. It is at most 1/2, so body 1 is the larger body.
+
+**How it fits:** Use [`lagrange_points`](#lagrange_points) with the result.
+
+**Inputs:**
+
+- `m1`: mass of the larger body in any one unit; finite and greater than zero.
+- `m2`: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`.
+
+**Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`.
+
+**It fails when:** `m1` or `m2` breaks the limits above.
+
+**Method:** Divides the smaller mass by the total mass.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_mass_ratio method](../methods/three_body.md#cr3bp_mass_ratio); complete.
+
+### cr3bpAcceleration
+
+**In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+**More detail:** The units are the distance between the bodies, the total mass and the angular rate, all equal to 1. Body 1 is at `(-m, 0, 0)` and body 2 at `(1-m, 0, 0)`.
+
+**How it fits:** Use [`jacobi_constant`](#jacobi_constant) to check an integration.
+
+**Inputs:**
+
+- `r`: position in distance units; three finite numbers, not at a body.
+- `v`: velocity in the rotating frame; three finite numbers.
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The acceleration `[ax, ay, az]` in the same units.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+**Method:** Adds the two gravity terms, the centrifugal term and the Coriolis term.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_acceleration method](../methods/three_body.md#cr3bp_acceleration); gap: no source was read; the equations of motion need a locator.
+
+### jacobiConstant
+
+**In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+**More detail:** The constant is `x^2 + y^2 + 2(1-m)/r1 + 2m/r2 - v^2`. Some books add `m(1-m)`; this value does not.
+
+**How it fits:** Use [`cr3bp_acceleration`](#cr3bp_acceleration) for the force.
+
+**Inputs:**
+
+- `r`: position in distance units; three finite numbers, not at a body.
+- `v`: velocity in the rotating frame; three finite numbers.
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The Jacobi constant, a number without unit.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+**Method:** Evaluates the closed form of the constant.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [jacobi_constant method](../methods/three_body.md#jacobi_constant); gap: no source was read; the Jacobi integral needs a locator.
+
+### lagrangePoints
+
+**In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+**More detail:** L4 and L5 are known in closed form. L1, L2 and L3 are on the line of the bodies; each is found by a bracketed Newton method in the distance from the near body, so a very small mass ratio keeps its digits.
+
+**How it fits:** Use [`jacobi_constant`](#jacobi_constant) to rank the points by energy.
+
+**Inputs:**
+
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units.
+
+**It fails when:** `m` breaks the limits above, or the search does not converge in 200 steps.
+
+**Method:** Solves the x-axis acceleration for the three line points with Newton steps kept in a bracket.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [lagrange_points method](../methods/three_body.md#lagrange_points); gap: no source was read; the collinear equations and start values need a locator.
+
+### cr3bpAngularRate
+
+**In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+**More detail:** The rate is the square root of the summed gravity strength divided by the cube of the distance. It is the unit of time in the three-body units.
+
+**How it fits:** Use [`cr3bp_to_si`](#cr3bp_to_si) with the result.
+
+**Inputs:**
+
+- `muTotal`: summed gravity strength in `m^3/s^2`; finite and greater than zero.
+- `a`: distance between the bodies in m; finite and greater than zero.
+
+**Result:** The angular rate in rad/s.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Takes the square root of `mu_total / a^3`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_angular_rate method](../methods/three_body.md#cr3bp_angular_rate); complete.
+
+### cr3bpToSi
+
+**In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+**More detail:** Positions are multiplied by the distance `a`. Velocities are multiplied by `a n`.
+
+**How it fits:** Use [`cr3bp_from_si`](#cr3bp_from_si) for the other direction.
+
+**Inputs:**
+
+- `state`: position and velocity in three-body units; finite numbers.
+- `a`: distance between the bodies in m; finite and greater than zero.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The state in m and m/s.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+**Method:** Multiplies each part by its unit factor.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_to_si method](../methods/three_body.md#cr3bp_to_si); complete.
+
+### cr3bpFromSi
+
+**In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+**More detail:** Positions are divided by the distance `a`. Velocities are divided by `a n`.
+
+**How it fits:** Use [`cr3bp_to_si`](#cr3bp_to_si) for the other direction.
+
+**Inputs:**
+
+- `state`: position in m and velocity in m/s; finite numbers.
+- `a`: distance between the bodies in m; finite and greater than zero.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The state in three-body units.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+**Method:** Divides each part by its unit factor.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_from_si method](../methods/three_body.md#cr3bp_from_si); complete.
+
+### cr3bpTimeToSi
+
+**In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+**More detail:** The time unit is the inverse of the angular rate. Both directions use the same rate.
+
+**How it fits:** Use [`cr3bp_time_from_si`](#cr3bp_time_from_si) for the other direction.
+
+**Inputs:**
+
+- `t`: time in three-body units; finite.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The time in s.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Divides the time by the angular rate.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_time_to_si method](../methods/three_body.md#cr3bp_time_to_si); complete.
+
+### cr3bpTimeFromSi
+
+**In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+**More detail:** The time unit is the inverse of the angular rate. Both directions use the same rate.
+
+**How it fits:** Use [`cr3bp_time_to_si`](#cr3bp_time_to_si) for the other direction.
+
+**Inputs:**
+
+- `t`: time in s; finite.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The time in three-body units.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+**Method:** Multiplies the time by the angular rate.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_time_from_si method](../methods/three_body.md#cr3bp_time_from_si); complete.
+
+### stateTransitionMatrix
+
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
+
+**More detail:** The 6 by 6 matrix is the derivative of [`propagate`](#propagate) with respect to the start state, in the order `x, y, z, vx, vy, vz`. Its determinant is 1, and the matrix for `-dt` from the end state is its inverse.
+
+**How it fits:** Use [`propagate_covariance`](#propagate_covariance) to apply it to a covariance.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A 6 by 6 matrix of numbers, row by row.
+
+**It fails when:** An input breaks the limits above, or the propagation or an entry is not finite.
+
+**Method:** Takes forward derivatives of the universal-variable step with the implicit derivative of the Kepler equation.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [state_transition_matrix method](../methods/covariance.md#state_transition_matrix); gap: no source was read; the universal-variable solution needs a locator.
+
+### propagateCovariance
+
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
+
+**More detail:** The result is `M P M^T` with `M` from [`state_transition_matrix`](#state_transition_matrix). It is first order and holds while the uncertainty is small against the curvature of the orbit; the along-track error grows with the number of orbits. The tests compare it with a Monte Carlo sample for 1 orbit and for 10 orbits.
+
+**How it fits:** Use [`propagate_covariance_with_noise`](#propagate_covariance_with_noise) to add process noise.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**It fails when:** An input breaks the limits above, or an entry is not finite.
+
+**Method:** Multiplies the matrix, the covariance and the transposed matrix.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [propagate_covariance method](../methods/covariance.md#propagate_covariance); complete.
+
+### propagateCovarianceWithNoise
+
+**In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+**More detail:** The result is `M P M^T + Q`. The same first-order limit applies as for [`propagate_covariance`](#propagate_covariance).
+
+**How it fits:** Use [`propagate_covariance`](#propagate_covariance) when there is no process noise.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+- `noise`: 6 by 6 process noise to add; finite, symmetric, no negative diagonal.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**It fails when:** An input breaks the limits above, or an entry is not finite.
+
+**Method:** Adds the noise matrix to `M P M^T`.
+
+**Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**When not to use this:** These functions do not design halo orbits, give planet ephemerides, model Earth orientation or use high-order gravity. For those use [Orekit](https://www.orekit.org/), Brahe or SatKit.
+
+**Sources:** [propagate_covariance_with_noise method](../methods/covariance.md#propagate_covariance_with_noise); complete.
+
+### sgp4Init
+
+**In plain words:** Prepares an Earth satellite model from a parsed two-line element set. Use it for orbits whose recovered period is below 225 minutes.
+
+**More detail:** The [SGP4 model](https://en.wikipedia.org/wiki/Simplified_perturbations_models) recovers mean motion and prepares secular, drag, and periodic coefficients from the element set. Initialization supports only recovered periods below 225 minutes and rejects deep-space cases rather than applying SDP4.
+
+**How it fits:** Use [`parse_tle`](#parse_tle) to obtain the input, then pass the initialized model to [`sgp4_propagate`](#sgp4_propagate).
+
+**Inputs:** A parsed `Tle` with angles in degrees and mean motion in rev/day, and `GravityConstants::Wgs72` (the default) or `Wgs84`.
+
+**Result:** An immutable `Sgp4` model for TEME position in km and velocity in km/s.
+
+**It fails when:** Eccentricity is outside [0, 1), mean motion is not positive and finite, another used input is invalid, or the recovered period is 225 minutes or more. Deep-space orbits return `Sgp4Error::DeepSpaceNotSupported`.
+
+**Method:** Recovers mean motion and initializes the near-Earth secular gravity, drag and periodic coefficients of SGP4. SDP4 is not supported.
+
+**Uncertain form:** none. This function takes plain numbers only (initialization/model helper with non-real structured input).
+
+**Sources:** [sgp4_init method](../methods/sgp4.md#sgp4_init); complete.
+
+### sgp4Propagate
+
+**In plain words:** Predicts an Earth satellite's position and velocity from its prepared model. Use positive or negative minutes from the element set's epoch.
+
+**More detail:** The [SGP4 model](https://en.wikipedia.org/wiki/Simplified_perturbations_models) applies secular gravity and drag, long-period corrections, a bounded [Kepler solve](https://en.wikipedia.org/wiki/Kepler%27s_equation), and short-period corrections. It returns TEME position and velocity for signed minutes from epoch, and independent calls give the same results regardless of time order.
+
+**How it fits:** Call [`sgp4_init`](#sgp4_init) first; use [`propagate`](#propagate) instead when starting from a two-body state rather than a satellite element set.
+
+**Inputs:** An initialized `Sgp4` model and a finite time in minutes from the TLE epoch.
+
+**Result:** `State<f64>` in the TEME frame of date, with position in km and velocity in km/s. The supported recovered period is below 225 minutes.
+
+**It fails when:** The time is nonfinite, the propagated eccentricity is invalid, the satellite has decayed, or the numerical solution fails. Errors return no state vector.
+
+**Method:** Applies secular gravity and drag, long-period corrections, a bounded [Kepler solve](https://en.wikipedia.org/wiki/Kepler%27s_equation) and short-period corrections. Calls are independent of time order. No deep-space/SDP4 propagation is provided.
+
+**Uncertain form:** none. This function takes plain numbers only (initialization/model helper with non-real structured input).
+
+**Sources:** [sgp4_propagate method](../methods/sgp4.md#sgp4_propagate); complete.
+
+### tleChecksum
+
+**In plain words:** Gives the check digit of one line of a two-line element set. Use it to test a line or to add the last digit to a line you build.
+
+**More detail:** The result is the remainder after dividing the digit sum by ten, with each minus sign contributing one. Only the first 68 characters belong in this calculation; the stored final check digit is compared separately.
+
+**How it fits:** Use [`parse_tle`](#parse_tle) for complete layout, checksum, and field validation before [`sgp4_init`](#sgp4_init).
+
+**Inputs:**
+
+- `line`: the first 68 characters of the line, as text.
+
+**Result:** A digit from 0 to 9: the sum of all digits plus one for each minus sign, modulo 10. Letters, spaces, periods and plus signs count zero.
+
+**It fails when:** It never fails.
+
+**Method:** Adds the digits and minus signs of the text.
+
+**Uncertain form:** none. This function takes plain numbers only (text parsing or exact integer checksum).
+
+**Sources:** [tle_checksum method](../methods/tle.md#tle_checksum); complete.
+
+### parseTle
+
+**In plain words:** Reads the two lines of a two-line element set into named numbers. Use it before you propagate a satellite with its mean elements.
+
+**More detail:** The result names the fields stored at fixed columns in the two-line text, after checking its layout and digit sums. Decimal conversion retains the TLE units, including degrees and revolutions per day, so these fields differ from the radian inputs of most orbit calls.
+
+**How it fits:** Use [`tle_checksum`](#tle_checksum) to inspect an individual check digit, then [`sgp4_init`](#sgp4_init) to prepare a parsed element set for prediction.
+
+**Inputs:**
+
+- `line1`: line 1, 69 ASCII characters with a correct check digit.
+- `line2`: line 2, 69 ASCII characters with a correct check digit and the same satellite number.
+
+**Result:** The fields in the units of the file: angles in degrees, mean motion in rev/day, drag term `bstar` in 1/earth radii, and the epoch as a four-digit year and a day of the year with fraction.
+
+**It fails when:** A line has the wrong length, line number or check digit, or a field is not a number or is outside its limits. The error names the first bad field.
+
+**Method:** Splits each line at fixed columns, checks the digit sum, and converts each decimal field.
+
+**Uncertain form:** none. This function takes plain numbers only (text parsing or exact integer checksum).
+
+**Sources:** [parse_tle method](../methods/tle.md#parse_tle); complete.
+
+### j2Rates
+
+**In plain words:** Estimates how a planet's bulge slowly turns an oval orbit and changes its timing. Use it to estimate average changes rather than changes within one orbit.
+
+**More detail:** First-order [J2 precession](https://en.wikipedia.org/wiki/Nodal_precession) gives average rates for node, periapsis, and mean anomaly of an ellipse. The rates omit variations within an orbit and depend on orbit size, eccentricity, inclination, the gravity coefficient, and the central body's equatorial radius.
+
+**How it fits:** Pass the same orbit and gravity data to [`propagate_j2_secular`](#propagate_j2_secular) for later elements, or use [`sun_synchronous_inclination`](#sun_synchronous_inclination) to solve for a chosen node rate.
+
+**Inputs:**
+
+- `a`: semi-major axis in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `rEq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** `J2Rates.raan_dot`, `argp_dot`, and `mean_anomaly_dot` in `rad/t`; the last includes ordinary mean motion.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+**Method:** Evaluates the first-order secular J2 relations.
+
+**Uncertain form:** `j2_rates_u` and `j2_rates_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi; finite j2. Corners and jumps: No internal branch; critical inclinations and j2=0 are smooth. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [j2_rates method](../methods/j2.md#j2_rates); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### sunSynchronousInclination
+
+**In plain words:** Finds the tilt that makes an orbit plane turn at a chosen rate. Use it to design a path that follows the Sun's apparent motion.
+
+**More detail:** The result inverts the cosine dependence of first-order [J2 node precession](https://en.wikipedia.org/wiki/Nodal_precession). A requested rate outside the cosine range has no inclination solution, so not every rate can be achieved at a given size and eccentricity.
+
+**How it fits:** Check the resulting rate with [`j2_rates`](#j2_rates), or use [`sun_synchronous_semi_major_axis`](#sun_synchronous_semi_major_axis) when inclination is fixed instead.
+
+**Inputs:**
+
+- `a`: semi-major axis in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `raanDot`: desired node longitude rate in `rad/t`; any finite value.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `rEq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** Inclination in `[0, pi]` rad.
+
+**It fails when:** An input breaks the limits above, the J2 rate factor is zero, the desired rate is unreachable, or a calculated value is not finite.
+
+**Method:** Inverts the first-order J2 node rate with inverse cosine.
+
+**Uncertain form:** `sun_synchronous_inclination_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; finite rate,j2; K != 0; abs(-rate/K) <= 1. Corners and jumps: D: K=0, acos endpoints; no clamp. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [sun_synchronous_inclination method](../methods/j2.md#sun_synchronous_inclination); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### nodalPeriod
+
+**In plain words:** Estimates the time between two upward crossings of the reference plane. Use it when the central body's bulge changes the crossing time.
+
+**More detail:** The result divides a full turn by the sum of mean-anomaly and periapsis rates in the first-order J2 model. This gives an average crossing interval rather than a prediction of the individual within-orbit variations.
+
+**How it fits:** Use [`j2_rates`](#j2_rates) for the underlying rates, or [`apsidal_period`](#apsidal_period) for the slower turning of periapsis itself.
+
+**Inputs:**
+
+- `a`: semi-major axis in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `rEq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** Node-to-node period in `t`.
+
+**It fails when:** An input breaks the limits above, the summed rate is not positive, or a calculated value is not finite.
+
+**Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
+
+**Uncertain form:** `nodal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; mean_anomaly_dot+argp_dot > 0. Corners and jumps: D: rate=0 pole, nonpositive rate returns error. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [nodal_period method](../methods/j2.md#nodal_period); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### apsidalPeriod
+
+**In plain words:** Estimates how long the nearest point of an orbit takes to turn once in the orbit plane. Use it to compare slow changes caused by a planet's bulge.
+
+**More detail:** The result divides a full turn by the magnitude of the periapsis argument rate in the first-order J2 model. A zero periapsis rate has no finite turning period, even when the orbital period remains finite.
+
+**How it fits:** Use [`j2_rates`](#j2_rates) to retain the rate's sign, or [`nodal_period`](#nodal_period) for the average node-crossing interval.
+
+**Inputs:**
+
+- `a`: semi-major axis in `L`; finite and greater than zero.
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `rEq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** Periapsis rotation period in `t`, using the magnitude of its rate.
+
+**It fails when:** An input breaks the limits above, the periapsis argument rate is zero, or a calculated value is not finite.
+
+**Method:** Divides a full turn by the magnitude of the periapsis argument rate.
+
+**Uncertain form:** `apsidal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; abs(argp_dot) > 0. Corners and jumps: D: argp_dot=0 pole (including critical inclinations) and absolute-value regimes. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [apsidal_period method](../methods/j2.md#apsidal_period); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### sunSynchronousSemiMajorAxis
+
+**In plain words:** Finds the size of an oval path whose plane turns at a chosen rate. Use it when you have already chosen the shape and tilt.
+
+**More detail:** The result inverts the size dependence of first-order [J2 node precession](https://en.wikipedia.org/wiki/Nodal_precession) for a fixed shape and tilt. Logarithms and an exponential evaluate the required power, while incompatible rate and tilt signs have no positive size solution.
+
+**How it fits:** Use [`j2_rates`](#j2_rates) to check the resulting node rate, or [`sun_synchronous_inclination`](#sun_synchronous_inclination) when size is fixed instead.
+
+**Inputs:**
+
+- `e`: dimensionless eccentricity; finite in `[0, 1)`.
+- `i`: inclination in rad; finite in `[0, pi]` with mathematical pi as the upper bound.
+- `raanDot`: desired node longitude rate in `rad/t`; any finite value.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+- `j2`: dimensionless bulge coefficient; any finite value, including zero and either sign.
+- `rEq`: equatorial radius of the central body in `L`; finite and greater than zero.
+
+**Result:** Semi-major axis in `L`.
+
+**It fails when:** An input breaks the limits above, the desired rate is zero, no positive axis can give that rate, or a calculated value is not finite.
+
+**Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
+
+**Uncertain form:** `sun_synchronous_semi_major_axis_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: 0 <= e < 1; 0 <= i <= f64 pi; mu,r_eq > 0; finite rate,j2; rate != 0; -j2*cos(i)/rate > 0. Corners and jumps: D: rate=0 or base<=0; no clamp. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [sun_synchronous_semi_major_axis method](../methods/j2.md#sun_synchronous_semi_major_axis); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+
+### stumpffC2
+
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+**More detail:** This [Stumpff function](https://en.wikipedia.org/wiki/Stumpff_function) supplies a dimensionless coefficient in universal-variable position calculations, with a limit of one half at zero. A series avoids cancellation near zero, and trigonometric or hyperbolic forms handle other arguments; large negative arguments can overflow the selected type.
+
+**How it fits:** Use it with [`stumpff_c3`](#stumpff_c3) when building coefficients, or call [`propagate`](#propagate) for the complete state calculation.
+
+**Inputs:**
+
+- `psi`: dimensionless universal-variable argument `alpha * chi^2`; any finite value.
+
+**Result:** Dimensionless helper value; at zero the value is one half.
+
+**It fails when:** The input is not finite or the result overflows the selected float type.
+
+**Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+**Uncertain form:** `stumpff_c2_u` and `stumpff_c2_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite psi; finite output; negative overflow about -5.24e5 f64, -9.7e3 f32. Corners and jumps: S: psi=±1; no seam at zero. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [stumpff_c2 method](../methods/stumpff.md#stumpff_c2); complete.
+
+### stumpffC3
+
+**In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
+
+**More detail:** This [Stumpff function](https://en.wikipedia.org/wiki/Stumpff_function) supplies a dimensionless coefficient in universal-variable time calculations, with a limit of one sixth at zero. A series avoids cancellation near zero, and trigonometric or hyperbolic forms handle other arguments; large negative arguments can overflow the selected type.
+
+**How it fits:** Use it with [`stumpff_c2`](#stumpff_c2) when building coefficients, or call [`propagate`](#propagate) for the complete state calculation.
+
+**Inputs:**
+
+- `psi`: dimensionless universal-variable argument `alpha * chi^2`; any finite value.
+
+**Result:** Dimensionless helper value; at zero the value is one sixth.
+
+**It fails when:** The input is not finite or the result overflows the selected float type.
+
+**Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
+
+**Uncertain form:** `stumpff_c3_u` and `stumpff_c3_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite psi; finite output; negative overflow about -5.33e5 f64, -1.07e4 f32. Corners and jumps: S: psi=±1; L: sinh overflow fallback. At a jump, the affected output is unavailable and the reason is given.
+
+**Sources:** [stumpff_c3 method](../methods/stumpff.md#stumpff_c3); complete.
+
+### add
+
+**In plain words:** Adds two directed amounts. Use it to combine two position changes or two velocity changes.
+
+**More detail:** Each output component is the sum of the matching input components in the same frame. The operation uses ordinary float arithmetic without range checks, so the input units must agree and overflow can give infinity.
+
+**How it fits:** Use [`scale`](#scale) first to turn velocity times time into a displacement, or [`sub`](#sub) to find a directed difference.
+
+**Inputs:**
+
+- `a`, `b`: three-part vectors in the same frame and unit; no range checks.
+
+**Result:** Three-part sum in the input unit.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+**Method:** Adds matching parts.
+
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
+**Sources:** [add method](../methods/vector.md#add); complete.
+
+### sub
+
+**In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
+
+**More detail:** Each output component is the first input component minus the second, preserving direction through its sign. Subtraction can lose relative accuracy when corresponding components are nearly equal, so the selected float precision matters.
+
+**How it fits:** Pass the difference to [`norm`](#norm) for distance or velocity-change magnitude, or use [`add`](#add) to combine changes.
+
+**Inputs:**
+
+- `a`, `b`: three-part vectors in the same frame and unit; no range checks.
+
+**Result:** Three-part difference in the input unit.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+**Method:** Subtracts matching parts.
+
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
+**Sources:** [sub method](../methods/vector.md#sub); complete.
+
+### scale
+
+**In plain words:** Changes the size of a directed amount. Use it to turn a velocity into a position change by multiplying by time.
+
+**More detail:** Each output component is the scalar times the matching vector component. The result carries the product of their units, and an oversized product becomes infinite under ordinary float arithmetic.
+
+**How it fits:** Use [`add`](#add) to combine the scaled vector with another, or [`norm`](#norm) to check its length.
+
+**Inputs:**
+
+- `s`: multiplier; any float value, with the unit needed for the calculation.
+- `a`: three-part vector; any float parts in a common unit.
+
+**Result:** A vector whose unit is the product of the input units.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+**Method:** Multiplies each vector part by the scalar.
+
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
+**Sources:** [scale method](../methods/vector.md#scale); complete.
+
+### dot
+
+**In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
+
+**More detail:** The [dot product](https://en.wikipedia.org/wiki/Dot_product) adds the three matching-component products in a fixed order and returns a scalar. The products are not scaled against overflow or underflow, and the result is a cosine only after division by both vector lengths.
+
+**How it fits:** Use [`norm`](#norm) for a scaled length calculation, or [`cross`](#cross) for a vector normal to the input plane.
+
+**Inputs:**
+
+- `a`, `b`: three-part vectors in the same frame; no range checks.
+
+**Result:** One number with the product of the input units.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+**Method:** Sums the three matching-part products in a fixed order.
+
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
+**Sources:** [dot method](../methods/vector.md#dot); complete.
+
+### cross
+
+**In plain words:** Finds a direction perpendicular to two directed amounts. Use it to find the plane of orbital motion from position and velocity.
+
+**More detail:** The [cross product](https://en.wikipedia.org/wiki/Cross_product) forms three differences of component products to return a vector perpendicular to both inputs. Its direction reverses when the arguments are swapped, and nearly parallel inputs can lose relative accuracy.
+
+**How it fits:** Use [`norm`](#norm) for the result's magnitude, or [`dot`](#dot) to measure alignment instead.
+
+**Inputs:**
+
+- `a`, `b`: three-part vectors in the same frame; no range checks.
+
+**Result:** A perpendicular vector with the product of the input units.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+**Method:** Uses the three cross-product differences in a fixed order.
+
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
+**Sources:** [cross method](../methods/vector.md#cross); complete.
+
+### norm
+
+**In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
+
+**More detail:** The [Euclidean norm](https://en.wikipedia.org/wiki/Euclidean_space#Distance) is the square root of the sum of squared components. Scaling by the largest component avoids overflow or underflow in those squares when the final length is representable; a NaN component still makes the result NaN.
+
+**How it fits:** Use [`sub`](#sub) first for the distance between points, or [`scale`](#scale) with a nonzero reciprocal length to form a unit vector.
+
+**Inputs:**
+
+- `a`: three-part vector with a common unit; no range checks.
+
+**Result:** Nonnegative vector length in the input unit for finite inputs.
+
+**It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
+
+**Method:** Scales by the largest part before calculating the square root.
+
+**Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
+**Sources:** [norm method](../methods/vector.md#norm); complete.
+
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
+
+<!-- php-sections:end -->
 
 ## Release notes
 
-No release yet.
+PHP has no release yet. The first release will hold each function above, with a 64-bit and a 32-bit form.
+
+More: [the PHP files in the repository](https://github.com/ricemath/ricemath-orbit/tree/main/php).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
