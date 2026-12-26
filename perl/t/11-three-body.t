@@ -21,8 +21,8 @@ Math::RiceMath::Orbit->import(
 my $eps = 2.220446049250313e-16;
 my @cov = (0) x 36;
 @cov[ 0, 7, 14, 21, 28, 35 ] = ( 1e-6, 2e-6, 1.5e-6, 1e-12, 3e-12, 2e-12 );
-@cov[ 3, 18 ] = ( 3e-10, 3e-10 );
-@cov[ 10, 25 ] = ( -5e-10, -5e-10 );
+@cov[ 3, 18 ]                = ( 3e-10, 3e-10 );
+@cov[ 10, 25 ]               = ( -5e-10, -5e-10 );
 
 sub rows {
     my $path = "$Bin/../../tests/data/three_body.tsv";
@@ -40,7 +40,8 @@ sub value {
     my $first = substr $variant, 0, 1;
     my $at    = 6 * $first + substr( $variant, -1 ) if $first =~ /\d/xms;
     my $cov   = { m => [@cov] };
-    return lagrange_points( $a[0] )->{ 'l' . substr $variant, 1, 1 }[0] if $name eq 'lagrange_points';
+    return lagrange_points( $a[0] )->{ 'l' . substr $variant, 1, 1 }[0]
+        if $name eq 'lagrange_points';
     if ( $name eq 'jacobi_constant' ) {
         return jacobi_constant( lagrange_points( $a[0] )->{ 'l' . substr $variant, 1, 1 },
             [ 0, 0, 0 ], $a[0] )
@@ -56,7 +57,10 @@ sub value {
     return propagate_covariance_with_noise( $state, $cov, { m => [@cov] }, @a[ 6, 7 ] )->{m}[$at]
         if $name eq 'propagate_covariance_with_noise';
     if ( $name =~ /\Acr3bp_(to|from)_si\z/xms ) {
-        my $out = $name eq 'cr3bp_to_si' ? cr3bp_to_si( $state, @a[ 6, 7 ] ) : cr3bp_from_si( $state, @a[ 6, 7 ] );
+        my $out
+            = $name eq 'cr3bp_to_si'
+            ? cr3bp_to_si( $state, @a[ 6, 7 ] )
+            : cr3bp_from_si( $state, @a[ 6, 7 ] );
         return [ @{ $out->{r} }, @{ $out->{v} } ]->[$first];
     }
     my %plain = (

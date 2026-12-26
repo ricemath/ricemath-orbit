@@ -128,8 +128,7 @@ sub array_input {
     my @values;
     for ( @{ $shapes{$shape} } ) {
         my ( $field, $size ) = split /:/xms, $_;
-        push @values,
-            $size ? @{ sized_input( $value->{$field}, $size ) // [] } : $value->{$field};
+        push @values, $size ? @{ sized_input( $value->{$field}, $size ) // [] } : $value->{$field};
     }
     croak Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Incomplete input record' )
         if @values != width($shape) || grep { !defined } @values;
