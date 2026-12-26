@@ -2682,7 +2682,7 @@ l1=[0.836915125772357 0 0] l2=[1.15568216544488 0 0] l3=[-1.00506264581028 0 0] 
 
 ### `state_transition_matrix`
 
-- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry a filter forward.
+- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
 
 - **Call:** `state_transition_matrix($state, $dt, $mu)`. For single precision, call `state_transition_matrix_f32` with the same arguments.
 
@@ -2711,7 +2711,7 @@ m=[-4.29891538144429 -6.71837145325946 -2.28675860948401 -0.369243613086479 0.14
 
 ### `propagate_covariance`
 
-- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error spread grows.
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
 
 - **Call:** `propagate_covariance($state, $cov, $dt, $mu)`. For single precision, call `propagate_covariance_f32` with the same arguments.
 
