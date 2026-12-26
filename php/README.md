@@ -85,7 +85,10 @@ printf("measured: %.9f +/- %.9f, note %d\n", $m->value, $m->stdDev, $m->note);
 Output:
 
 ```text
-OUTPUT
+true anomaly: 1.515548153 rad
+transfer: dv1 2.336796, dv2 1.433931, time 19178.154
+error: InvalidInput, field e
+measured: 1.515548153 +/- 0.011865819, note 0
 ```
 
 ## How to call a function

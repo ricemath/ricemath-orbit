@@ -105,10 +105,10 @@ def declarations(text: str) -> str:
     """Return the C declarations for FFI::cdef, with each type once."""
     seen: set[str] = set()
     out = [f"/* {BANNER} */"]
-    for stmt in re.findall(r"typedef struct \{.*?\} \w+;|[^\n]*\);", text, flags=re.DOTALL):
-        stmt = " ".join(stmt.split())
+    for raw in re.findall(r"typedef struct \{.*?\} \w+;|[^\n]*\);", text, flags=re.DOTALL):
+        stmt = " ".join(raw.split())
         if stmt.startswith("typedef"):
-            if stmt in seen or stmt.rsplit(None, 1)[-1] in seen:
+            if stmt.rsplit(None, 1)[-1] in seen:
                 continue
             seen.add(stmt.rsplit(None, 1)[-1])
         out.append(stmt)
@@ -184,7 +184,7 @@ def pair_strings(params: list[Param]) -> list[Param]:
     return out
 
 
-def arg_setup(p: Param, ctypes: dict[str, list[Field]]) -> tuple[list[str], str, str]:
+def arg_setup(p: Param) -> tuple[list[str], str, str]:
     """Return the PHP type, setup lines and call argument of an input parameter."""
     n = camel(p.name)
     if p.name in ENUMS:
@@ -195,7 +195,8 @@ def arg_setup(p: Param, ctypes: dict[str, list[Field]]) -> tuple[list[str], str,
         return [], f"string ${n}", f"${n}"
     base = p.ctype.removeprefix("const ").rstrip(" *")
     if base in SCALARS:
-        return [f"${n}C = Native::vector($ffi, '{base}', ${n}, '{p.name}');"], f"array ${n}", f"${n}C"
+        setup = f"${n}C = Native::vector($ffi, '{base}', ${n}, '{p.name}');"
+        return [setup], f"array ${n}", f"${n}C"
     pointer = p.ctype.endswith("*")
     cls = class_name(base)
     if pointer:
@@ -220,7 +221,7 @@ def php_function(f: Func, types: dict[str, list[Field]]) -> str:
     params = pair_strings(f.params[:-2])
     sigs, lines, args = [], [], []
     for p in params:
-        setup, sig, arg = arg_setup(p, types)
+        setup, sig, arg = arg_setup(p)
         sigs.append(sig)
         lines += setup
         args.append(arg)
@@ -228,7 +229,8 @@ def php_function(f: Func, types: dict[str, list[Field]]) -> str:
             args.append(f"strlen(${camel(p.name)})")
     rtype, alloc, expr = out_info(f.params[-2])
     call = ", ".join([*args, "$out", "$detail"])
-    body = [*lines, f"$out = $ffi->new('{alloc}');", "$detail = $ffi->new('rm_orbit_error_detail[1]');",
+    body = [*lines, f"$out = $ffi->new('{alloc}');",
+            "$detail = $ffi->new('rm_orbit_error_detail[1]');",
             f"$status = $ffi->{f.name}({call});",
             "if ($status !== 0) {",
             f"    throw OrbitException::fromCall($ffi, $status, $detail[0], '{method}');", "}",
