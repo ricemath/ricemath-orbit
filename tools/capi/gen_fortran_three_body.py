@@ -95,14 +95,18 @@ def interfaces() -> list[str]:
         for sfx in ("f64", "f32"):
             cn = "c_" + name + SUFFIX[sfx]
             al = ", ".join([a for a, _ in args] + ["out", "detail"])
-            out.append(f"    function {cn}({al}) &")
-            out.append(f'      bind(C, name="rm_orbit_{name}{SUFFIX[sfx]}") result(code)')
+            out.extend((
+                f"    function {cn}({al}) &",
+                f'      bind(C, name="rm_orbit_{name}{SUFFIX[sfx]}") result(code)',
+            ))
             out.append("      import")
             out += ["      " + cdecl(k, sfx, a, is_out=False) for a, k in args]
-            out.append("      " + cdecl(res, sfx, "out", is_out=True))
-            out.append("      type(orbit_error_detail), intent(out), optional :: detail")
-            out.append("      integer(c_int32_t) :: code")
-            out.append(f"    end function {cn}")
+            out.extend((
+                "      " + cdecl(res, sfx, "out", is_out=True),
+                "      type(orbit_error_detail), intent(out), optional :: detail",
+                "      integer(c_int32_t) :: code",
+                f"    end function {cn}",
+            ))
     out.append("  end interface")
     return out
 
@@ -116,12 +120,16 @@ def procedures() -> list[str]:
             al = ", ".join([a for a, _ in args] + ["out", "status", "detail"])
             out.append(f"  subroutine orbit_{name}_{sfx}({al})")
             out += ["    " + decl(k, sfx, "in", a) for a, k in args]
-            out.append("    " + decl(res, sfx, "out", "out"))
-            out.append("    integer(c_int32_t), intent(out) :: status")
-            out.append("    type(orbit_error_detail), intent(out), optional :: detail")
+            out.extend((
+                "    " + decl(res, sfx, "out", "out"),
+                "    integer(c_int32_t), intent(out) :: status",
+                "    type(orbit_error_detail), intent(out), optional :: detail",
+            ))
             cl = ", ".join([a for a, _ in args] + ["out", "detail"])
-            out.append(f"    status = {cn}({cl})")
-            out.append(f"  end subroutine orbit_{name}_{sfx}")
+            out.extend((
+                f"    status = {cn}({cl})",
+                f"  end subroutine orbit_{name}_{sfx}",
+            ))
     out.append("end module ricemath_orbit_three_body")
     return out
 
