@@ -2854,9 +2854,18 @@ mod added {
         invalid(lt::constant_acceleration_time(1.0, 0.0), "a");
         invalid(lt::constant_acceleration_time(-1.0, 1.0), "dv");
         invalid(lt::constant_acceleration_time(f64::NAN, 1.0), "dv");
-        invalid(lt::repeat_ground_track_semi_major_axis(0, 1, 1e-4, 4e5), "revs");
-        invalid(lt::repeat_ground_track_semi_major_axis(1, 0, 1e-4, 4e5), "days");
-        invalid(lt::repeat_ground_track_semi_major_axis(1, 1, 0.0, 4e5), "omega");
+        invalid(
+            lt::repeat_ground_track_semi_major_axis(0, 1, 1e-4, 4e5),
+            "revs",
+        );
+        invalid(
+            lt::repeat_ground_track_semi_major_axis(1, 0, 1e-4, 4e5),
+            "days",
+        );
+        invalid(
+            lt::repeat_ground_track_semi_major_axis(1, 1, 0.0, 4e5),
+            "omega",
+        );
         invalid(lt::ground_track_shift(1.0, f64::NAN), "omega");
         assert_eq!(lt::constant_acceleration_time(0.0, 1.0).unwrap(), 0.0);
         // Subnormal acceleration and the largest dv: a finite value or an error, never infinity.
@@ -2896,7 +2905,10 @@ mod added {
         }
         for di in [0.0, 1e-300, 1.0, 2.0 - f64::EPSILON, 2.0] {
             let b = lt::edelbaum_start_yaw(v0, vf, di).unwrap();
-            assert!((0.0..=core::f64::consts::PI).contains(&b), "yaw {b} at di {di}");
+            assert!(
+                (0.0..=core::f64::consts::PI).contains(&b),
+                "yaw {b} at di {di}"
+            );
             let b = lt::edelbaum_start_yaw(v0, v0, di).unwrap();
             assert!(b.is_finite());
         }
@@ -2946,8 +2958,14 @@ mod added {
         invalid(rel::cw_state_transition(1.0, f64::INFINITY), "t");
         invalid(rel::cw_two_impulse([1.0; 3], [0.0; 3], 1.0, 0.0), "tof");
         invalid(rel::cw_two_impulse([1.0; 3], [0.0; 3], 1.0, -1.0), "tof");
-        invalid(rel::cw_two_impulse([f64::NAN, 0.0, 0.0], [0.0; 3], 1.0, 1.0), "r0");
-        invalid(rel::cw_propagate([0.0; 3], [f64::INFINITY, 0.0, 0.0], 1.0, 1.0), "v0");
+        invalid(
+            rel::cw_two_impulse([f64::NAN, 0.0, 0.0], [0.0; 3], 1.0, 1.0),
+            "r0",
+        );
+        invalid(
+            rel::cw_propagate([0.0; 3], [f64::INFINITY, 0.0, 0.0], 1.0, 1.0),
+            "v0",
+        );
         let id = rel::cw_state_transition(1.3, 0.0).unwrap();
         for i in 0..6 {
             for j in 0..6 {
@@ -2996,12 +3014,18 @@ mod added {
             assert!(p.l4[1] > 0.0 && p.l5[1] < 0.0);
             for q in [p.l1, p.l2, p.l3, p.l4, p.l5] {
                 let acc = tb::cr3bp_acceleration(q, [0.0; 3], m).unwrap();
-                assert!(acc.iter().all(|x| x.abs() < 1e-9), "residual {acc:?} at m={m}");
+                assert!(
+                    acc.iter().all(|x| x.abs() < 1e-9),
+                    "residual {acc:?} at m={m}"
+                );
             }
         }
         let m = tb::cr3bp_mass_ratio(5.0_f64, 1.0).unwrap();
         assert!((m - 1.0 / 6.0).abs() < 1e-16);
-        let s = State { r: [0.3, -0.2, 0.1], v: [0.05, 0.4, -0.2] };
+        let s = State {
+            r: [0.3, -0.2, 0.1],
+            v: [0.05, 0.4, -0.2],
+        };
         let (a, n) = (3.844e5_f64, 2.665e-6_f64);
         let back = tb::cr3bp_from_si(tb::cr3bp_to_si(s, a, n).unwrap(), a, n).unwrap();
         for k in 0..3 {
@@ -3011,7 +3035,9 @@ mod added {
         let t = tb::cr3bp_time_from_si(tb::cr3bp_time_to_si(12.5, n).unwrap(), n).unwrap();
         assert!((t - 12.5).abs() <= 4.0 * f64::EPSILON * 12.5);
         let rate = tb::cr3bp_angular_rate(3.986e5, 4.2e4).unwrap();
-        assert!((rate - (3.986e5_f64 / 4.2e4_f64.powi(3)).sqrt()).abs() <= 2.0 * f64::EPSILON * rate);
+        assert!(
+            (rate - (3.986e5_f64 / 4.2e4_f64.powi(3)).sqrt()).abs() <= 2.0 * f64::EPSILON * rate
+        );
     }
 
     /// D4.25: the Jacobi constant is constant along a fourth-order Runge-Kutta path.
@@ -3033,7 +3059,9 @@ mod added {
             let k2 = f(add(s, k1, h / 2.0));
             let k3 = f(add(s, k2, h / 2.0));
             let k4 = f(add(s, k3, h));
-            s = core::array::from_fn(|i| s[i] + h / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]));
+            s = core::array::from_fn(|i| {
+                s[i] + h / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
+            });
         }
         let c1 = tb::jacobi_constant([s[0], s[1], s[2]], [s[3], s[4], s[5]], m).unwrap();
         assert!((c1 - c0).abs() < 1e-9, "{c0} -> {c1}");
@@ -3042,7 +3070,10 @@ mod added {
     /// D2.28, D3.30, D4.26.
     #[test]
     fn covariance_edges_and_properties() {
-        let s = State { r: [1.0, 0.1, 0.2], v: [0.1, 0.9, 0.05] };
+        let s = State {
+            r: [1.0, 0.1, 0.2],
+            v: [0.1, 0.9, 0.05],
+        };
         let mu = 1.0_f64;
         let id = state_transition_matrix(s, 0.0, mu).unwrap();
         for i in 0..6 {
@@ -3058,7 +3089,10 @@ mod added {
         let p = matmul(&mb, &m);
         for i in 0..6 {
             for j in 0..6 {
-                assert!((p[i][j] - f64::from(u8::from(i == j))).abs() < 1e-9, "inverse {i}{j}");
+                assert!(
+                    (p[i][j] - f64::from(u8::from(i == j))).abs() < 1e-9,
+                    "inverse {i}{j}"
+                );
             }
         }
         let _ = mi;
@@ -3069,7 +3103,10 @@ mod added {
                 let mut x = [s.r[0], s.r[1], s.r[2], s.v[0], s.v[1], s.v[2]];
                 x[col] += d;
                 let e = propagate(
-                    State { r: [x[0], x[1], x[2]], v: [x[3], x[4], x[5]] },
+                    State {
+                        r: [x[0], x[1], x[2]],
+                        v: [x[3], x[4], x[5]],
+                    },
                     0.8,
                     mu,
                 )
@@ -3079,7 +3116,11 @@ mod added {
             let (up, dn) = (shift(h), shift(-h));
             for row in 0..6 {
                 let fd = (up[row] - dn[row]) / (2.0 * h);
-                assert!((fd - m[row][col]).abs() < 1e-7, "M[{row}][{col}] {fd} vs {}", m[row][col]);
+                assert!(
+                    (fd - m[row][col]).abs() < 1e-7,
+                    "M[{row}][{col}] {fd} vs {}",
+                    m[row][col]
+                );
             }
         }
         let mut cov = [[0.0; 6]; 6];
