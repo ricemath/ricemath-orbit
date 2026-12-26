@@ -108,8 +108,8 @@ sub decode_line {
     croak 'Invalid R header'        if $tag ne 'R' || $precision !~ /\Af(?:32|64)\z/xms;
     croak 'Unknown function number' if $number                   !~ /\A[0-9]+\z/xms;
 
-    # Numbers 62 and up are functions that the Perl package does not offer yet.
-    return                          if $number >= 62;
+    # Numbers 62 to 84 are functions that the Perl package does not offer yet.
+    return                          if $number >= 62 && $number <= 84;
     croak 'Unknown function number' if $number >= @functions;
     croak 'Invalid status'          if $status !~ /\A[0-9]+\z/xms;
     my @inputs  = decode($input);
