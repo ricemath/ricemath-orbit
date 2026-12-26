@@ -1991,4 +1991,331 @@ public static unsafe partial class Orbit
         return rmOut;
     }
 
+    /// <summary>Calls the orbit library function: cw state transition.</summary>
+    public static double[,] CwStateTransition(double n, double t)
+    {
+        double* rmBuf = stackalloc double[36];
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_cw_state_transition(n, t, rmBuf, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        double[,] rmM = new double[6, 6];
+        for (int k = 0; k < 36; k++)
+        {
+            rmM[k / 6, k % 6] = rmBuf[k];
+        }
+
+        return rmM;
+    }
+
+    /// <summary>Calls the orbit library function: cw state transition.</summary>
+    public static float[,] CwStateTransition(float n, float t)
+    {
+        float* rmBuf = stackalloc float[36];
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_cw_state_transition_f32(n, t, rmBuf, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        float[,] rmM = new float[6, 6];
+        for (int k = 0; k < 36; k++)
+        {
+            rmM[k / 6, k % 6] = rmBuf[k];
+        }
+
+        return rmM;
+    }
+
+    /// <summary>Calls the orbit library function: cw propagate.</summary>
+    public static State CwPropagate(State state, double n, double t)
+    {
+        NState n_state = Conv.To(state);
+
+        NState rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_cw_propagate(&n_state, n, t, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return Conv.From(rmOut);
+    }
+
+    /// <summary>Calls the orbit library function: cw propagate.</summary>
+    public static StateF32 CwPropagate(StateF32 state, float n, float t)
+    {
+        NStateF32 n_state = Conv.To(state);
+
+        NStateF32 rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_cw_propagate_f32(&n_state, n, t, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return Conv.From(rmOut);
+    }
+
+    /// <summary>Calls the orbit library function: cw two impulse.</summary>
+    public static LambertResult CwTwoImpulse(State state, double n, double tof)
+    {
+        NState n_state = Conv.To(state);
+
+        NLambertResult rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_cw_two_impulse(&n_state, n, tof, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return Conv.From(rmOut);
+    }
+
+    /// <summary>Calls the orbit library function: cw two impulse.</summary>
+    public static LambertResultF32 CwTwoImpulse(StateF32 state, float n, float tof)
+    {
+        NStateF32 n_state = Conv.To(state);
+
+        NLambertResultF32 rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_cw_two_impulse_f32(&n_state, n, tof, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return Conv.From(rmOut);
+    }
+
+    /// <summary>Calls the orbit library function: hill drift per orbit.</summary>
+    public static double HillDriftPerOrbit(double da)
+    {
+        double rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_hill_drift_per_orbit(da, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: hill drift per orbit.</summary>
+    public static float HillDriftPerOrbit(float da)
+    {
+        float rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_hill_drift_per_orbit_f32(da, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: hill drift rate.</summary>
+    public static double HillDriftRate(double n, double da)
+    {
+        double rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_hill_drift_rate(n, da, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: hill drift rate.</summary>
+    public static float HillDriftRate(float n, float da)
+    {
+        float rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_hill_drift_rate_f32(n, da, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: edelbaum delta v.</summary>
+    public static double EdelbaumDeltaV(double v0, double vf, double di)
+    {
+        double rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_edelbaum_delta_v(v0, vf, di, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: edelbaum delta v.</summary>
+    public static float EdelbaumDeltaV(float v0, float vf, float di)
+    {
+        float rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_edelbaum_delta_v_f32(v0, vf, di, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: edelbaum start yaw.</summary>
+    public static double EdelbaumStartYaw(double v0, double vf, double di)
+    {
+        double rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_edelbaum_start_yaw(v0, vf, di, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: edelbaum start yaw.</summary>
+    public static float EdelbaumStartYaw(float v0, float vf, float di)
+    {
+        float rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_edelbaum_start_yaw_f32(v0, vf, di, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: constant acceleration time.</summary>
+    public static double ConstantAccelerationTime(double dv, double a)
+    {
+        double rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_constant_acceleration_time(dv, a, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: constant acceleration time.</summary>
+    public static float ConstantAccelerationTime(float dv, float a)
+    {
+        float rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_constant_acceleration_time_f32(dv, a, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: oberth excess speed.</summary>
+    public static double OberthExcessSpeed(double vInf, double dv, double rp, double mu)
+    {
+        double rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_oberth_excess_speed(vInf, dv, rp, mu, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: oberth excess speed.</summary>
+    public static float OberthExcessSpeed(float vInf, float dv, float rp, float mu)
+    {
+        float rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_oberth_excess_speed_f32(vInf, dv, rp, mu, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: ground track shift.</summary>
+    public static double GroundTrackShift(double period, double omega)
+    {
+        double rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_ground_track_shift(period, omega, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: ground track shift.</summary>
+    public static float GroundTrackShift(float period, float omega)
+    {
+        float rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_ground_track_shift_f32(period, omega, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: repeat ground track semi major axis.</summary>
+    public static double RepeatGroundTrackSemiMajorAxis(uint revs, uint days, double omega, double mu)
+    {
+        double rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_repeat_ground_track_semi_major_axis(revs, days, omega, mu, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
+
+    /// <summary>Calls the orbit library function: repeat ground track semi major axis.</summary>
+    public static float RepeatGroundTrackSemiMajorAxis(uint revs, uint days, float omega, float mu)
+    {
+        float rmOut = default;
+        ErrorDetail rmDetail = default;
+        int rmStatus = Native.rm_orbit_repeat_ground_track_semi_major_axis_f32(revs, days, omega, mu, &rmOut, &rmDetail);
+        if (rmStatus != 0)
+        {
+            throw OrbitException.Create(rmStatus, rmDetail);
+        }
+
+        return rmOut;
+    }
 }
