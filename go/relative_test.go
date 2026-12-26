@@ -110,3 +110,30 @@ func TestRelativeCheckValues(t *testing.T) {
 		t.Fatal(v, err)
 	}
 }
+
+// Given the fresh rows of entry [1][0] with n t below 1e-2, when CwStateTransition runs, then each value is within k*eps*scale of the oracle.
+func TestCwTransitionSmallAngle(t *testing.T) {
+	count := 0
+	for _, line := range strings.Split(string(repoFile(t, "tests/sverif/generated/fresh_points.tsv")), "\n") {
+		f := strings.Split(line, "\t")
+		if len(f) != 18 || f[0] != "cw_state_transition" || f[1] != "10" {
+			continue
+		}
+		n, e1 := strconv.ParseFloat(f[2], 64)
+		tt, e2 := strconv.ParseFloat(f[3], 64)
+		o, e3 := strconv.ParseFloat(f[12], 64)
+		scale, e4 := strconv.ParseFloat(f[13], 64)
+		k, e5 := strconv.ParseFloat(f[16], 64)
+		if e1 != nil || e2 != nil || e3 != nil || e4 != nil || e5 != nil || n*tt >= 1e-2 {
+			continue
+		}
+		count++
+		m, err := CwStateTransition(n, tt)
+		if got := m[1][0]; err != nil || math.Abs(got-o) > k*0x1p-52*scale {
+			t.Errorf("%s: got %v (%v), oracle %v", line, got, err, o)
+		}
+	}
+	if count < 1 {
+		t.Fatalf("no small-angle rows")
+	}
+}
