@@ -87,7 +87,7 @@ func slopeSeries[T Float](first int, psi T) T {
 	return -sum
 }
 
-func stumpffSlopes[T Float](psi, c2, c3 T) (T, T) {
+func stumpffSlopes[T Float](psi, c2, c3 T) (dc2, dc3 T) {
 	if abs(psi) < 1 {
 		return slopeSeries(4, psi), slopeSeries(5, psi)
 	}

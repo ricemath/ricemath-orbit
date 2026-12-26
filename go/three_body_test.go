@@ -40,8 +40,11 @@ func TestThreeBodyOracleReplay(t *testing.T) {
 		for len(a) < 8 {
 			a = append(a, 0)
 		}
-		oracle, _ := strconv.ParseFloat(f[10], 64)
-		scale, _ := strconv.ParseFloat(f[11], 64)
+		oracle, e1 := strconv.ParseFloat(f[10], 64)
+		scale, e2 := strconv.ParseFloat(f[11], 64)
+		if e1 != nil || e2 != nil {
+			t.Fatalf("bad oracle field in %v", f)
+		}
 		state := State[float64]{R: [3]float64{a[0], a[1], a[2]}, V: [3]float64{a[3], a[4], a[5]}}
 		got, bound, err := threeBodyRowA(f, a, state, oracle, scale)
 		if errors.Is(err, errNotMine) {

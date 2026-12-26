@@ -63,9 +63,12 @@ func TestRelativeAndLowThrustReplay(t *testing.T) {
 		var in *InvalidInputError
 		switch f[10] {
 		case "-":
-			o, _ := strconv.ParseFloat(f[11], 64)
-			scale, _ := strconv.ParseFloat(f[12], 64)
-			k, _ := strconv.ParseFloat(f[13], 64)
+			o, e1 := strconv.ParseFloat(f[11], 64)
+			scale, e2 := strconv.ParseFloat(f[12], 64)
+			k, e3 := strconv.ParseFloat(f[13], 64)
+			if e1 != nil || e2 != nil || e3 != nil {
+				t.Fatalf("%s: bad oracle field", line)
+			}
 			if err != nil || math.Abs(got-o) > k*0x1p-52*scale {
 				t.Errorf("%s: got %v (%v), oracle %v", line, got, err, o)
 			}
