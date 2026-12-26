@@ -15,14 +15,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
-        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
         ("COBOL", "cobol/README.md"),
     )
 )
@@ -45,6 +45,8 @@ RUST_ONLY_MODULES = ("tle", "sgp4")
 TLE_PAGES = {"python/README.md", "docs/c-api.md", "java/README.md"}
 FULL_PAGES = {"go/README.md", "docs/go.md", "docs/ada.md", "wasm/js/README.md", "docs/wasm.md",
               "docs/excel.md"} | TLE_PAGES
+PREPARING = "<!-- package: in preparation -->"
+PREPARING_PAGES = {"kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"}
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -132,7 +134,8 @@ def check_page(name: str, text: str, canonical: dict[str, str], required: set[st
     special = pathlib.Path(name).name in ("functions.md", "under-construction.md",
                                        "numbers-with-an-uncertainty.md")
     faults = page_faults(text, special=special)
-    if reference or not special:
+    preparing = name in PREPARING_PAGES and PREPARING in text.splitlines()
+    if (reference or not special) and not preparing:
         faults.extend(function_faults(name, text, canonical, required, reference=reference))
     return [f"{name}: {fault}" for fault in faults]
 
@@ -151,7 +154,8 @@ def check(root: pathlib.Path) -> list[str]:
     errors.extend(f"docs/pages/functions.md: missing Rust header: {n}" for n in names - headings)
     paths = [root / p for p in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-              "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md")]
+              "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
+              "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     paths.append(root / "docs/guide/numbers-with-an-uncertainty.md")
     # Bindings of these modules are checked where they are implemented.
@@ -210,6 +214,13 @@ def self_test() -> int:
         assert any("missing function section" in e for e in errs)
         line = good.replace(body, "Not in this language: rafter_length\n")
         assert not check_page(name, line, canonical, set(canonical))
+    # Given a language page in preparation, when checked, then functions are not required.
+    for name in sorted(PREPARING_PAGES):
+        page = good.replace(body, PREPARING + "\n")
+        assert not check_page(name, page, canonical, set(canonical))
+        # Given the same page without the marker line, then it is a fault.
+        errs = check_page(name, page.replace(PREPARING, ""), canonical, set(canonical))
+        assert any("missing function section" in e for e in errs), errs
     print("check_pages: self-test passed")
     return 0
 
