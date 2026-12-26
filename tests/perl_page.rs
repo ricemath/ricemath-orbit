@@ -476,9 +476,7 @@ fn call_5(name: &str, a: &[V]) -> Option<V> {
         "cr3bp_time_from_si" => ok(tb::cr3bp_time_from_si(num(0), num(1))),
         "cr3bp_to_si" => un(tb::cr3bp_to_si(state_of(&a[0]), num(1), num(2)).map(state_v)),
         "cr3bp_from_si" => un(tb::cr3bp_from_si(state_of(&a[0]), num(1), num(2)).map(state_v)),
-        "cr3bp_acceleration" => {
-            un(tb::cr3bp_acceleration(vec3(0), vec3(1), num(2)).map(V::Vec))
-        }
+        "cr3bp_acceleration" => un(tb::cr3bp_acceleration(vec3(0), vec3(1), num(2)).map(V::Vec)),
         "jacobi_constant" => ok(tb::jacobi_constant(vec3(0), vec3(1), num(2))),
         "lagrange_points" => un(tb::lagrange_points(num(0)).map(|p| {
             hash(vec![
@@ -489,16 +487,15 @@ fn call_5(name: &str, a: &[V]) -> Option<V> {
                 ("l5", V::Vec(p.l5)),
             ])
         })),
-        "state_transition_matrix" => un(
-            cov::state_transition_matrix(state_of(&a[0]), num(1), num(2)).map(matrix_v),
-        ),
-        "propagate_covariance" => un(cov::propagate_covariance(
-            state_of(&a[0]),
-            matrix_of(&a[1]),
-            num(2),
-            num(3),
-        )
-        .map(matrix_v)),
+        "state_transition_matrix" => {
+            un(cov::state_transition_matrix(state_of(&a[0]), num(1), num(2)).map(matrix_v))
+        }
+        "propagate_covariance" => {
+            un(
+                cov::propagate_covariance(state_of(&a[0]), matrix_of(&a[1]), num(2), num(3))
+                    .map(matrix_v),
+            )
+        }
         "propagate_covariance_with_noise" => un(cov::propagate_covariance_with_noise(
             state_of(&a[0]),
             matrix_of(&a[1]),
@@ -564,7 +561,10 @@ fn show(v: &V) -> String {
         ),
         V::List(x) => format!(
             "[{}]",
-            x.iter().map(|y| fmt_g(*y, 15)).collect::<Vec<_>>().join(" ")
+            x.iter()
+                .map(|y| fmt_g(*y, 15))
+                .collect::<Vec<_>>()
+                .join(" ")
         ),
         V::H(m) => m
             .iter()
