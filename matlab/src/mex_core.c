@@ -63,8 +63,8 @@ static double read_value(const mxArray *value, mwSize width, mwSize component,
 }
 static mxArray *make_output(const ChannelSpec *spec, const mwSize *shape, mwSize rank, int narrow) {
     mwSize dims[33];
-    mwSize extra = spec->width == 3 ? 1 : 0;
-    dims[0] = 3;
+    mwSize extra = spec->width > 1 ? 1 : 0;
+    dims[0] = spec->width;
     for (mwSize dim = 0; dim < rank; ++dim) { dims[dim + extra] = shape[dim]; }
     return mxCreateNumericArray(rank + extra, dims, narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
 }
