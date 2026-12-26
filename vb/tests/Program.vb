@@ -66,9 +66,9 @@ Module Program
     End Function
 
     ' Rows of a replay file of one function: columns 0 to 14 of the fixture format.
-    Private Function Rows(root As String, file As String, [function] As String) As List(Of String())
+    Private Function Rows(root As String, fileName As String, [function] As String) As List(Of String())
         Dim result As New List(Of String())
-        For Each line As String In File.ReadAllLines(Path.Combine(root, "tests", "fixtures", file))
+        For Each line As String In File.ReadAllLines(Path.Combine(root, "tests", "fixtures", fileName))
             If line.StartsWith("#", StringComparison.Ordinal) Then
                 Continue For
             End If
@@ -95,13 +95,13 @@ Module Program
     End Sub
 
     ' Numbers only, Double and Single: TrueFromEccentric.
-    Private Sub Numbers(root As String, file As String, useSingle As Boolean)
+    Private Sub Numbers(root As String, fileName As String, useSingle As Boolean)
         Dim eps As Double = If(useSingle, Math.Pow(2, -23), Math.Pow(2, -52))
         Dim n As Integer = 0
-        For Each c As String() In Rows(root, file, "true_from_eccentric")
+        For Each c As String() In Rows(root, fileName, "true_from_eccentric")
             Dim a As Double = Num(c(2))
             Dim e As Double = Num(c(3))
-            Dim where As String = file & " " & String.Join(" ", c)
+            Dim where As String = fileName & " " & String.Join(" ", c)
             If c(10) <> "-" Then
                 Continue For
             End If

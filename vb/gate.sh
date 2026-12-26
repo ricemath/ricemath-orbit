@@ -19,7 +19,7 @@ for proj in vb/tests/RiceMath.Orbit.Vb.Tests.vbproj vb/example/Example.vbproj; d
   dotnet build "$proj" -c Release -warnaserror --no-restore --nologo -v quiet
 done
 dotnet target/vb/bin/RiceMath.Orbit.Vb.Tests/Release/net10.0/RiceMath.Orbit.Vb.Tests.dll
-dotnet target/vb/bin/RiceMath.Orbit.Vb.Example/Release/net10.0/RiceMath.Orbit.Vb.Example.dll > target/vb/example.out
+dotnet target/vb/bin/Example/Release/net10.0/RiceMath.Orbit.Vb.Example.dll > target/vb/example.out
 # The example and its output come from the page.
 python3 -I - target/vb/example.out <<'PY'
 import re, sys
