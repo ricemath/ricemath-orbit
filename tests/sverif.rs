@@ -187,6 +187,49 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
         "rendezvous_phase_angle" => maneuver::rendezvous_phase_angle(a[0], a[1], a[2]),
         "time_of_flight" => kepler::time_of_flight(a[0], a[1], a[2], a[3], a[4]),
         "true_at_time" => kepler::true_at_time(a[0], a[1], a[2], a[3], a[4]),
+        _ => call_added(name, option, field, a),
+    }
+}
+
+/// Families added since 2026-12-07 (relative motion, low thrust, three-body).
+fn call_added<T: Float>(name: &str, option: &str, field: &str, a: &[T]) -> Result<T, Error> {
+    use ricemath_orbit::{low_thrust as lt, relative as rel, three_body as tb};
+    let v3 = |i: usize| [a[i], a[i + 1], a[i + 2]];
+    match name {
+        "edelbaum_delta_v" => lt::edelbaum_delta_v(a[0], a[1], a[2]),
+        "edelbaum_start_yaw" => lt::edelbaum_start_yaw(a[0], a[1], a[2]),
+        "constant_acceleration_time" => lt::constant_acceleration_time(a[0], a[1]),
+        "oberth_excess_speed" => lt::oberth_excess_speed(a[0], a[1], a[2], a[3]),
+        "ground_track_shift" => lt::ground_track_shift(a[0], a[1]),
+        "repeat_ground_track_semi_major_axis" => lt::repeat_ground_track_semi_major_axis(
+            a[0].to_f64() as u32,
+            a[1].to_f64() as u32,
+            a[2],
+            a[3],
+        ),
+        "hill_drift_per_orbit" => rel::hill_drift_per_orbit(a[0]),
+        "hill_drift_rate" => rel::hill_drift_rate(a[0], a[1]),
+        "cw_state_transition" => rel::cw_state_transition(a[0], a[1]).map(|m| {
+            let b = field.as_bytes();
+            m[usize::from(b[0] - b'0')][usize::from(b[1] - b'0')]
+        }),
+        "cw_propagate" => rel::cw_propagate(v3(2), v3(5), a[0], a[1]).map(|(r, v)| {
+            let i: usize = field.parse().unwrap();
+            if i < 3 { r[i] } else { v[i - 3] }
+        }),
+        "jacobi_constant" => tb::jacobi_constant(v3(0), v3(3), a[6]),
+        "cr3bp_acceleration" => {
+            tb::cr3bp_acceleration(v3(0), v3(3), a[6]).map(|x| x[field.parse::<usize>().unwrap()])
+        }
+        "lagrange_points" => tb::lagrange_points(a[0]).map(|p| match field {
+            "x1" => p.l1[0],
+            "x2" => p.l2[0],
+            "x3" => p.l3[0],
+            "x4" => p.l4[0],
+            "x5" => p.l5[0],
+            "y4" => p.l4[1],
+            _ => panic!("unknown lagrange field {field}"),
+        }),
         _ => call_extensions(name, option, field, a),
     }
 }
