@@ -1,0 +1,3 @@
+Fix TS1137 in excel replay test: restore closing of relative-motion name loop
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
