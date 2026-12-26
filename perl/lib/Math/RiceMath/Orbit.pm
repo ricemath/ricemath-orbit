@@ -69,32 +69,39 @@ sub find_library {
 }
 
 my %layouts = (
-    propagate_j2_secular     => [qw(Classical)],
-    propagate                => [qw(State)],
-    lambert_min_energy       => [qw(Pair)],
-    lambert_multi            => [qw(Lambert)],
-    lambert                  => [qw(Lambert)],
-    lambert_izzo             => [qw(Lambert)],
-    lambert_izzo_multi       => [qw(Lambert)],
-    equinoctial_to_classical => [qw(Classical)],
-    classical_to_equinoctial => [qw(Equinoctial)],
-    state_to_equinoctial     => [qw(Equinoctial)],
-    equinoctial_to_state     => [qw(State)],
-    delaunay_to_classical    => [qw(Classical)],
-    classical_to_delaunay    => [qw(Delaunay)],
-    state_to_classical       => [qw(Classical)],
-    classical_to_state       => [qw(State)],
-    cross                    => [qw(Vector)],
-    scale                    => [qw(Vector)],
-    sub                      => [qw(Vector)],
-    add                      => [qw(Vector)],
-    hohmann                  => [ 'Hohmann',    qw(dv1 dv2 tof) ],
-    phasing                  => [ 'Hohmann',    qw(dv1 dv2 tof) ],
-    bielliptic               => [ 'Bielliptic', qw(dv1 dv2 dv3 tof) ],
-    j2_rates                 => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ],
-    cw_state_transition      => [qw(Matrix6)],
-    cw_propagate             => [qw(State)],
-    cw_two_impulse           => [qw(Lambert)]
+    propagate_j2_secular            => [qw(Classical)],
+    propagate                       => [qw(State)],
+    lambert_min_energy              => [qw(Pair)],
+    lambert_multi                   => [qw(Lambert)],
+    lambert                         => [qw(Lambert)],
+    lambert_izzo                    => [qw(Lambert)],
+    lambert_izzo_multi              => [qw(Lambert)],
+    equinoctial_to_classical        => [qw(Classical)],
+    classical_to_equinoctial        => [qw(Equinoctial)],
+    state_to_equinoctial            => [qw(Equinoctial)],
+    equinoctial_to_state            => [qw(State)],
+    delaunay_to_classical           => [qw(Classical)],
+    classical_to_delaunay           => [qw(Delaunay)],
+    state_to_classical              => [qw(Classical)],
+    classical_to_state              => [qw(State)],
+    cross                           => [qw(Vector)],
+    scale                           => [qw(Vector)],
+    sub                             => [qw(Vector)],
+    add                             => [qw(Vector)],
+    hohmann                         => [ 'Hohmann',    qw(dv1 dv2 tof) ],
+    phasing                         => [ 'Hohmann',    qw(dv1 dv2 tof) ],
+    bielliptic                      => [ 'Bielliptic', qw(dv1 dv2 dv3 tof) ],
+    j2_rates                        => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ],
+    cr3bp_acceleration              => [qw(Vector)],
+    cr3bp_to_si                     => [qw(State)],
+    cr3bp_from_si                   => [qw(State)],
+    lagrange_points                 => [qw(Lagrange)],
+    state_transition_matrix         => [qw(Covariance)],
+    propagate_covariance            => [qw(Covariance)],
+    propagate_covariance_with_noise => [qw(Covariance)],
+    cw_state_transition             => [qw(Matrix6)],
+    cw_propagate                    => [qw(State)],
+    cw_two_impulse                  => [qw(Lambert)],
 );
 my @functions = (
     [qw(add rm_orbit_add a:Vector b:Vector)],
@@ -156,6 +163,19 @@ my @functions = (
     [qw(stumpff_c3 rm_orbit_stumpff_c3 psi)],
     [qw(lambert_izzo rm_orbit_lambert_izzo r1:Vector r2:Vector tof mu direction)],
     [   qw(lambert_izzo_multi rm_orbit_lambert_izzo_multi r1:Vector r2:Vector tof mu direction revs right_branch)
+    ],
+    [qw(cr3bp_mass_ratio rm_orbit_cr3bp_mass_ratio m1 m2)],
+    [qw(cr3bp_angular_rate rm_orbit_cr3bp_angular_rate a mu)],
+    [qw(cr3bp_time_to_si rm_orbit_cr3bp_time_to_si t n)],
+    [qw(cr3bp_time_from_si rm_orbit_cr3bp_time_from_si t n)],
+    [qw(cr3bp_to_si rm_orbit_cr3bp_to_si state:State a n)],
+    [qw(cr3bp_from_si rm_orbit_cr3bp_from_si state:State a n)],
+    [qw(cr3bp_acceleration rm_orbit_cr3bp_acceleration r:Vector v:Vector m)],
+    [qw(jacobi_constant rm_orbit_jacobi_constant r:Vector v:Vector m)],
+    [qw(lagrange_points rm_orbit_lagrange_points m)],
+    [qw(state_transition_matrix rm_orbit_state_transition_matrix state:State dt mu)],
+    [qw(propagate_covariance rm_orbit_propagate_covariance state:State cov:Covariance dt mu)],
+    [   qw(propagate_covariance_with_noise rm_orbit_propagate_covariance_with_noise state:State cov:Covariance noise:Covariance dt mu)
     ],
     [qw(hill_drift_per_orbit rm_orbit_hill_drift_per_orbit da)],
     [qw(hill_drift_rate rm_orbit_hill_drift_rate n da)],
@@ -3440,6 +3460,528 @@ Call form: C<<< repeat_ground_track_semi_major_axis_f32(...) >>> with the argume
 The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
 
 Errors: the same classes as L</repeat_ground_track_semi_major_axis>.
+
+
+=head2 cr3bp_mass_ratio
+
+Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+Call form: C<<< cr3bp_mass_ratio($m1, $m2) >>>.
+
+For single precision, call C<<< cr3bp_mass_ratio_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< m1 >>>: mass of the larger body in any one unit; finite and greater than zero.
+
+C<<< m2 >>>: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`.
+
+Returns: Number: the mass ratio.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    cr3bp_mass_ratio( 81.0, 1.0 )
+
+Printed result:
+
+    0.0121951219512195
+
+
+=head2 cr3bp_mass_ratio_f32
+
+Single-precision twin of L</cr3bp_mass_ratio>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cr3bp_mass_ratio_f32(...) >>> with the arguments of L</cr3bp_mass_ratio>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cr3bp_mass_ratio>.
+
+
+=head2 cr3bp_angular_rate
+
+Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+Call form: C<<< cr3bp_angular_rate($a, $mu) >>>.
+
+For single precision, call C<<< cr3bp_angular_rate_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< mu_total >>>: summed gravity strength in `m^3/s^2`; finite and greater than zero.
+
+C<<< a >>>: distance between the bodies in m; finite and greater than zero.
+
+Returns: Number: the rate in radians per time unit.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    cr3bp_angular_rate( 384400000.0, 4.0350e14 )
+
+Printed result:
+
+    2.66530369292022e-06
+
+
+=head2 cr3bp_angular_rate_f32
+
+Single-precision twin of L</cr3bp_angular_rate>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cr3bp_angular_rate_f32(...) >>> with the arguments of L</cr3bp_angular_rate>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cr3bp_angular_rate>.
+
+
+=head2 cr3bp_time_to_si
+
+Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+Call form: C<<< cr3bp_time_to_si($t, $n) >>>.
+
+For single precision, call C<<< cr3bp_time_to_si_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< t >>>: time in three-body units; finite.
+
+C<<< n >>>: angular rate in rad/s; finite and greater than zero.
+
+Returns: Number: the time in seconds.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    cr3bp_time_to_si( 2.0, 2.6653e-06 )
+
+Printed result:
+
+    750384.572093198
+
+
+=head2 cr3bp_time_to_si_f32
+
+Single-precision twin of L</cr3bp_time_to_si>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cr3bp_time_to_si_f32(...) >>> with the arguments of L</cr3bp_time_to_si>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cr3bp_time_to_si>.
+
+
+=head2 cr3bp_time_from_si
+
+Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+Call form: C<<< cr3bp_time_from_si($t, $n) >>>.
+
+For single precision, call C<<< cr3bp_time_from_si_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< t >>>: time in s; finite.
+
+C<<< n >>>: angular rate in rad/s; finite and greater than zero.
+
+Returns: Number: the normalized time.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    cr3bp_time_from_si( 750384.572093, 2.6653e-06 )
+
+Printed result:
+
+    1.99999999999947
+
+
+=head2 cr3bp_time_from_si_f32
+
+Single-precision twin of L</cr3bp_time_from_si>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cr3bp_time_from_si_f32(...) >>> with the arguments of L</cr3bp_time_from_si>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cr3bp_time_from_si>.
+
+
+=head2 cr3bp_to_si
+
+Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+Call form: C<<< cr3bp_to_si($state, $a, $n) >>>.
+
+For single precision, call C<<< cr3bp_to_si_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< state >>>: position and velocity in three-body units; finite numbers.
+
+C<<< a >>>: distance between the bodies in m; finite and greater than zero.
+
+C<<< n >>>: angular rate in rad/s; finite and greater than zero.
+
+Returns: Hash reference with C<<< r >>> and C<<< v >>>, each an array of three numbers.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    cr3bp_to_si( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, 384400000.0, 2.6653e-06 )
+
+Printed result:
+
+    r=[76880000 115320000 38440000] v=[102.454132 -204.908264 51.227066]
+
+
+=head2 cr3bp_to_si_f32
+
+Single-precision twin of L</cr3bp_to_si>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cr3bp_to_si_f32(...) >>> with the arguments of L</cr3bp_to_si>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cr3bp_to_si>.
+
+
+=head2 cr3bp_from_si
+
+Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+Call form: C<<< cr3bp_from_si($state, $a, $n) >>>.
+
+For single precision, call C<<< cr3bp_from_si_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< state >>>: position in m and velocity in m/s; finite numbers.
+
+C<<< a >>>: distance between the bodies in m; finite and greater than zero.
+
+C<<< n >>>: angular rate in rad/s; finite and greater than zero.
+
+Returns: Hash reference with C<<< r >>> and C<<< v >>>, each an array of three numbers.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    cr3bp_from_si( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, 384400000.0, 2.6653e-06 )
+
+Printed result:
+
+    r=[5.20291363163372e-10 7.80437044745057e-10 2.60145681581686e-10] v=[9.76046529777833e-05 -0.000195209305955567 4.88023264888916e-05]
+
+
+=head2 cr3bp_from_si_f32
+
+Single-precision twin of L</cr3bp_from_si>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cr3bp_from_si_f32(...) >>> with the arguments of L</cr3bp_from_si>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cr3bp_from_si>.
+
+
+=head2 cr3bp_acceleration
+
+Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+Call form: C<<< cr3bp_acceleration($r, $v, $m) >>>.
+
+For single precision, call C<<< cr3bp_acceleration_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< r >>>: position in distance units; three finite numbers, not at a body.
+
+C<<< v >>>: velocity in the rotating frame; three finite numbers.
+
+C<<< m >>>: mass ratio; finite, greater than zero and at most 1/2.
+
+Returns: Array reference of three numbers: the acceleration.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    cr3bp_acceleration( [0.2, 0.3, 0.1], [0.1, -0.2, 0.05], 0.01215058560962404 )
+
+Printed result:
+
+    [-3.97966719501566 -5.27287173917374 -1.79095724639125]
+
+
+=head2 cr3bp_acceleration_f32
+
+Single-precision twin of L</cr3bp_acceleration>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cr3bp_acceleration_f32(...) >>> with the arguments of L</cr3bp_acceleration>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cr3bp_acceleration>.
+
+
+=head2 jacobi_constant
+
+Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+Call form: C<<< jacobi_constant($r, $v, $m) >>>.
+
+For single precision, call C<<< jacobi_constant_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< r >>>: position in distance units; three finite numbers, not at a body.
+
+C<<< v >>>: velocity in the rotating frame; three finite numbers.
+
+C<<< m >>>: mass ratio; finite, greater than zero and at most 1/2.
+
+Returns: Number: the Jacobi constant.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    jacobi_constant( [0.2, 0.3, 0.1], [0.1, -0.2, 0.05], 0.01215058560962404 )
+
+Printed result:
+
+    5.29442365722478
+
+
+=head2 jacobi_constant_f32
+
+Single-precision twin of L</jacobi_constant>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< jacobi_constant_f32(...) >>> with the arguments of L</jacobi_constant>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</jacobi_constant>.
+
+
+=head2 lagrange_points
+
+Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+Call form: C<<< lagrange_points($m) >>>.
+
+For single precision, call C<<< lagrange_points_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< m >>>: mass ratio; finite, greater than zero and at most 1/2.
+
+Returns: Hash reference with C<<< l1 >>> to C<<< l5 >>>, each an array of three numbers.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    lagrange_points( 0.01215058560962404 )
+
+Printed result:
+
+    l1=[0.836915125772357 0 0] l2=[1.15568216544488 0 0] l3=[-1.00506264581028 0 0] l4=[0.487849414390376 0.866025403784439 0] l5=[0.487849414390376 -0.866025403784439 0]
+
+
+=head2 lagrange_points_f32
+
+Single-precision twin of L</lagrange_points>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< lagrange_points_f32(...) >>> with the arguments of L</lagrange_points>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</lagrange_points>.
+
+
+=head2 state_transition_matrix
+
+Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+
+Call form: C<<< state_transition_matrix($state, $dt, $mu) >>>.
+
+For single precision, call C<<< state_transition_matrix_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< state >>>: position in `L` and velocity in `L/t`; finite, position not zero.
+
+C<<< dt >>>: time step in `t`; finite, may be negative.
+
+C<<< mu >>>: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+Returns: Hash reference with C<<< m >>>, an array of 36 numbers (6 by 6, row by row).
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+    state_transition_matrix( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, 1.3, 1.0 )
+
+Printed result:
+
+    m=[-4.29891538144429 -6.71837145325946 -2.28675860948401 -0.369243613086479 0.143032750132351 -0.106710375129364 -7.98057944074206 -11.409298072642 -3.99028972037103 -0.395540481787331 0.0613195988521431 -0.197770240893665 -2.28675860948401 -3.35918572662973 -0.86877746721828 -0.106710375129364 0.0715163750661754 -0.209178050392434 67.5513834163499 84.7029276857389 29.4839786515499 2.53822033107848 -0.0364850963997222 1.88362540855532 174.826811700156 261.453491471959 87.413405850078 10.1523021219021 -2.79333034678637 5.07615106095106 29.4839786515499 42.3514638428695 23.3254154390251 1.88362540855532 -0.0182425481998611 -0.287217781754498]
+
+
+=head2 state_transition_matrix_f32
+
+Single-precision twin of L</state_transition_matrix>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< state_transition_matrix_f32(...) >>> with the arguments of L</state_transition_matrix>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</state_transition_matrix>.
+
+
+=head2 propagate_covariance
+
+Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+
+Call form: C<<< propagate_covariance($state, $cov, $dt, $mu) >>>.
+
+For single precision, call C<<< propagate_covariance_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< state >>>: position in `L` and velocity in `L/t`; finite, position not zero.
+
+C<<< cov >>>: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+
+C<<< dt >>>: time step in `t`; finite, may be negative.
+
+C<<< mu >>>: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+Returns: Hash reference with C<<< m >>>, an array of 36 numbers (6 by 6, row by row).
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+        propagate_covariance( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, { m => [1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6] }, 1.3, 1.0 )
+
+Printed result:
+
+    m=[6.9014639696415e-05 0.000120260493200077 3.44574763813319e-05 -0.000928029597184515 -0.00271269059020097 -0.000465289066408149 0.000120260493200077 0.000209983468207005 6.01302466000387e-05 -0.00162452847940208 -0.00473221573425449 -0.000812264239701038 3.44574763813319e-05 6.01302466000387e-05 1.73284251244172e-05 -0.000465289066408149 -0.00135634529510048 -0.000230095997572291 -0.000928029597184515 -0.00162452847940208 -0.000465289066408149 0.0126170722954144 0.0365683964235876 0.00627094328781859 -0.00271269059020097 -0.00473221573425449 -0.00135634529510048 0.0365683964235876 0.106700085056824 0.0182841982117938 -0.000465289066408149 -0.000812264239701038 -0.000230095997572291 0.00627094328781859 0.0182841982117938 0.00321065736368651]
+
+
+=head2 propagate_covariance_f32
+
+Single-precision twin of L</propagate_covariance>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< propagate_covariance_f32(...) >>> with the arguments of L</propagate_covariance>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</propagate_covariance>.
+
+
+=head2 propagate_covariance_with_noise
+
+Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+Call form: C<<< propagate_covariance_with_noise($state, $cov, $noise, $dt, $mu) >>>.
+
+For single precision, call C<<< propagate_covariance_with_noise_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< state >>>: position in `L` and velocity in `L/t`; finite, position not zero.
+
+C<<< cov >>>: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+
+C<<< noise >>>: 6 by 6 process noise to add; finite, symmetric, no negative diagonal.
+
+C<<< dt >>>: time step in `t`; finite, may be negative.
+
+C<<< mu >>>: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+Returns: Hash reference with C<<< m >>>, an array of 36 numbers (6 by 6, row by row).
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite. Use smaller or less extreme inputs.
+
+Example:
+
+        propagate_covariance_with_noise( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, { m => [1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6] }, { m => [1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6] }, 1.3, 1.0 )
+
+Printed result:
+
+    m=[7.0014639696415e-05 0.000120260493200077 3.44574763813319e-05 -0.000928029597184515 -0.00271269059020097 -0.000465289066408149 0.000120260493200077 0.000210983468207005 6.01302466000387e-05 -0.00162452847940208 -0.00473221573425449 -0.000812264239701038 3.44574763813319e-05 6.01302466000387e-05 1.83284251244172e-05 -0.000465289066408149 -0.00135634529510048 -0.000230095997572291 -0.000928029597184515 -0.00162452847940208 -0.000465289066408149 0.0126180722954144 0.0365683964235876 0.00627094328781859 -0.00271269059020097 -0.00473221573425449 -0.00135634529510048 0.0365683964235876 0.106701085056824 0.0182841982117938 -0.000465289066408149 -0.000812264239701038 -0.000230095997572291 0.00627094328781859 0.0182841982117938 0.00321165736368652]
+
+
+=head2 propagate_covariance_with_noise_f32
+
+Single-precision twin of L</propagate_covariance_with_noise>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< propagate_covariance_with_noise_f32(...) >>> with the arguments of L</propagate_covariance_with_noise>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</propagate_covariance_with_noise>.
 
 
 =head1 ERRORS

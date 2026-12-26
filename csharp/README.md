@@ -118,6 +118,171 @@ InvalidInput r1: must be finite and greater than 0
 
 The program stays alive after the error.
 
+### Cr3bpMassRatio
+
+**In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+**Inputs:**
+
+- `m1`: mass of the larger body in any one unit; finite and greater than zero.
+- `m2`: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`.
+
+**Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`.
+
+**It fails when:** `m1` or `m2` breaks the limits above.
+
+### Cr3bpAngularRate
+
+**In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+**Inputs:**
+
+- `mu_total`: summed gravity strength in `m^3/s^2`; finite and greater than zero.
+- `a`: distance between the bodies in m; finite and greater than zero.
+
+**Result:** The angular rate in rad/s.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### Cr3bpTimeToSi
+
+**In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+**Inputs:**
+
+- `t`: time in three-body units; finite.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The time in s.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### Cr3bpTimeFromSi
+
+**In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+**Inputs:**
+
+- `t`: time in s; finite.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The time in three-body units.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### Cr3bpToSi
+
+**In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+**Inputs:**
+
+- `state`: position and velocity in three-body units; finite numbers.
+- `a`: distance between the bodies in m; finite and greater than zero.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The state in m and m/s.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+### Cr3bpFromSi
+
+**In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+**Inputs:**
+
+- `state`: position in m and velocity in m/s; finite numbers.
+- `a`: distance between the bodies in m; finite and greater than zero.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The state in three-body units.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+### Cr3bpAcceleration
+
+**In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+**Inputs:**
+
+- `r`: position in distance units; three finite numbers, not at a body.
+- `v`: velocity in the rotating frame; three finite numbers.
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The acceleration `[ax, ay, az]` in the same units.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+### JacobiConstant
+
+**In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+**Inputs:**
+
+- `r`: position in distance units; three finite numbers, not at a body.
+- `v`: velocity in the rotating frame; three finite numbers.
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The Jacobi constant, a number without unit.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+### LagrangePoints
+
+**In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+**Inputs:**
+
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units.
+
+**It fails when:** `m` breaks the limits above, or the search does not converge in 200 steps.
+
+### StateTransitionMatrix
+
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A 6 by 6 matrix of numbers, row by row.
+
+**It fails when:** An input breaks the limits above, or the propagation or an entry is not finite.
+
+### PropagateCovariance
+
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**It fails when:** An input breaks the limits above, or an entry is not finite.
+
+### PropagateCovarianceWithNoise
+
+**In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+- `noise`: 6 by 6 process noise to add; finite, symmetric, no negative diagonal.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**It fails when:** An input breaks the limits above, or an entry is not finite.
+
 ## Functions without a C# method
 
 The status codes of the C library do not go back to the caller as numbers. These two functions read a status code, so the assembly calls them inside and gives no method:
@@ -125,32 +290,20 @@ The status codes of the C library do not go back to the caller as numbers. These
 - `error_kind`: it turns a status code into the kind. The assembly uses it to build `ErrorKind`.
 - `error_kind_name`: it gives the text name of a status code. `ErrorKind` names the kinds instead.
 
-The assembly has no method yet for these functions. Use the C library or Python:
+The three-body and covariance functions have a method of the same name in `Orbit` (`Cr3bpMassRatio`, `Cr3bpAngularRate`, `Cr3bpTimeToSi`, `Cr3bpTimeFromSi`, `Cr3bpToSi`, `Cr3bpFromSi`, `Cr3bpAcceleration`, `JacobiConstant`, `LagrangePoints`, `StateTransitionMatrix`, `PropagateCovariance` and `PropagateCovarianceWithNoise`). A 6 by 6 matrix is a `Matrix6` (36 numbers in `Values`, row by row); the five rest points are a `Lagrange`. Each has a 32-bit form with `F32` types. This example finds the first rest point of the Earth-Moon system and its Jacobi constant:
 
-- `cr3bp_mass_ratio`: no C# method yet.
-- `cr3bp_mass_ratio_f32`: no C# method yet.
-- `cr3bp_angular_rate`: no C# method yet.
-- `cr3bp_angular_rate_f32`: no C# method yet.
-- `cr3bp_time_to_si`: no C# method yet.
-- `cr3bp_time_to_si_f32`: no C# method yet.
-- `cr3bp_time_from_si`: no C# method yet.
-- `cr3bp_time_from_si_f32`: no C# method yet.
-- `lagrange_points`: no C# method yet.
-- `lagrange_points_f32`: no C# method yet.
-- `cr3bp_to_si`: no C# method yet.
-- `cr3bp_to_si_f32`: no C# method yet.
-- `cr3bp_from_si`: no C# method yet.
-- `cr3bp_from_si_f32`: no C# method yet.
-- `state_transition_matrix`: no C# method yet.
-- `state_transition_matrix_f32`: no C# method yet.
-- `propagate_covariance`: no C# method yet.
-- `propagate_covariance_f32`: no C# method yet.
-- `propagate_covariance_with_noise`: no C# method yet.
-- `propagate_covariance_with_noise_f32`: no C# method yet.
-- `cr3bp_acceleration`: no C# method yet.
-- `jacobi_constant`: no C# method yet.
-- `cr3bp_acceleration_f32`: no C# method yet.
-- `jacobi_constant_f32`: no C# method yet.
+```csharp
+double m = 0.01215058560962404;
+Lagrange p = Orbit.LagrangePoints(m);
+double c = Orbit.JacobiConstant(new double[] { p.L1.X, p.L1.Y, p.L1.Z }, new double[] { 0, 0, 0 }, m);
+Console.WriteLine($"L1 x = {p.L1.X:F9}, Jacobi constant at L1 = {c:F9}");
+```
+
+Output:
+
+```text
+L1 x = 0.836915126, Jacobi constant at L1 = 3.188341118
+```
 
 ## Functions
 
@@ -1161,7 +1314,7 @@ An initialized `Sgp4` model and a finite time in minutes from the TLE epoch.
 
 **Result:** A string.
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cr3bp_mass_ratio`, `cr3bp_acceleration`, `jacobi_constant`, `lagrange_points`, `cr3bp_angular_rate`, `cr3bp_to_si`, `cr3bp_from_si`, `cr3bp_time_to_si`, `cr3bp_time_from_si`, `state_transition_matrix`, `propagate_covariance`, `propagate_covariance_with_noise`
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
 ## Inputs with an uncertainty
 

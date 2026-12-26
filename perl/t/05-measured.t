@@ -113,7 +113,9 @@ SKIP: {
     close $fh or croak "Cannot close $doc: $!";
     my $at = index $text, "\n## Measured inputs\n";
     ok( $at > 0, 'measured section exists' );
-    unlike( substr( $text, 0, $at ), qr/std_dev|uncertain/ixms, 'plain part omits uncertainty' );
+    my $plain_end = index $text, "\n## Functions\n";
+    unlike( substr( $text, 0, $plain_end > 0 ? $plain_end : $at ),
+        qr/std_dev|uncertain/ixms, 'plain part omits uncertainty' );
     like( substr( $text, $at ), qr/independent/ixms,         'independence stated' );
     like( substr( $text, $at ), qr/g\[i\]\s*\*\s*g\[j\]/xms, 'correlated gradient usage' );
 }

@@ -17,6 +17,7 @@ internal static class Program
         Run("relative motion and low thrust", () => RelativeCheck.Replay(root));
         Run("relative single checks", RelativeCheck.Single);
         Run("errors", Errors.Run);
+        Run("three-body and covariance", () => ThreeBodyCheck.Run(root));
         Run("uncertain scope", UncertainCheck.Scope);
         Run("uncertain replay", () => UncertainCheck.Replay(root));
         Run("uncertain plain calls", UncertainCheck.PlainCalls);
@@ -278,30 +279,6 @@ internal static class Coverage
     {
         ["error_kind"] = "the error kind is the Kind property of OrbitException; a status code is never returned",
         ["error_kind_name"] = "the name of the kind is the text of OrbitException; a status code is never returned",
-        ["cr3bp_mass_ratio"] = "the C# assembly has no method for it yet",
-        ["cr3bp_mass_ratio_f32"] = "the C# assembly has no method for it yet",
-        ["cr3bp_angular_rate"] = "the C# assembly has no method for it yet",
-        ["cr3bp_angular_rate_f32"] = "the C# assembly has no method for it yet",
-        ["cr3bp_time_to_si"] = "the C# assembly has no method for it yet",
-        ["cr3bp_time_to_si_f32"] = "the C# assembly has no method for it yet",
-        ["cr3bp_time_from_si"] = "the C# assembly has no method for it yet",
-        ["cr3bp_time_from_si_f32"] = "the C# assembly has no method for it yet",
-        ["lagrange_points"] = "the C# assembly has no method for it yet",
-        ["lagrange_points_f32"] = "the C# assembly has no method for it yet",
-        ["cr3bp_to_si"] = "the C# assembly has no method for it yet",
-        ["cr3bp_to_si_f32"] = "the C# assembly has no method for it yet",
-        ["cr3bp_from_si"] = "the C# assembly has no method for it yet",
-        ["cr3bp_from_si_f32"] = "the C# assembly has no method for it yet",
-        ["state_transition_matrix"] = "the C# assembly has no method for it yet",
-        ["state_transition_matrix_f32"] = "the C# assembly has no method for it yet",
-        ["propagate_covariance"] = "the C# assembly has no method for it yet",
-        ["propagate_covariance_f32"] = "the C# assembly has no method for it yet",
-        ["propagate_covariance_with_noise"] = "the C# assembly has no method for it yet",
-        ["propagate_covariance_with_noise_f32"] = "the C# assembly has no method for it yet",
-        ["cr3bp_acceleration"] = "the C# assembly has no method for it yet",
-        ["jacobi_constant"] = "the C# assembly has no method for it yet",
-        ["cr3bp_acceleration_f32"] = "the C# assembly has no method for it yet",
-        ["jacobi_constant_f32"] = "the C# assembly has no method for it yet",
     };
 
     internal static string Pascal(string s) =>
