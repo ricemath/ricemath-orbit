@@ -346,9 +346,9 @@ export async function load(given) {
       if (!live.has(/** @type {object} */ (model))) throw bad("expected a live SGP4 model");
       return /** @type {{ handle: number }} */ (model).handle;
     };
-    members.sgp4Init = (/** @type {unknown} */ line1, /** @type {unknown} */ line2, /** @type {number} */ gravity = 0) => {
+    members.sgp4Init = (/** @type {unknown} */ line1, /** @type {unknown} */ line2, /** @type {unknown} */ gravity = 0) => {
       const a = bytes(line1), b = bytes(line2);
-      const model = Object.freeze({ handle: call("sgp4_init", [gravity, a.length, ...a, ...b])[0] });
+      const model = Object.freeze({ handle: call("sgp4_init", [/** @type {number} */ (gravity), a.length, ...a, ...b])[0] });
       live.add(model);
       return model;
     };
