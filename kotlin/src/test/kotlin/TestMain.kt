@@ -211,12 +211,12 @@ private fun replayThreeBody(): Int {
         val got: Double = when (name) {
             "lagrange_points" -> {
                 bound = maxOf(bound, 1.0)
-                lagrangePoint(lagrangePoints(mu = a[0]), variant[1] - '0').vx()
+                lagrangePoint(lagrangePoints(m = a[0]), variant[1] - '0').vx()
             }
             "jacobi_constant" -> {
                 bound = maxOf(bound, 1.0)
                 if (variant[0] == 'L') {
-                    val q = lagrangePoint(lagrangePoints(mu = a[0]), variant[1] - '0')
+                    val q = lagrangePoint(lagrangePoints(m = a[0]), variant[1] - '0')
                     jacobiConstant(doubleArrayOf(q.vx(), q.vy(), q.vz()), doubleArrayOf(0.0, 0.0, 0.0), a[0])
                 } else {
                     jacobiConstant(doubleArrayOf(a[0], a[1], a[2]), doubleArrayOf(a[3], a[4], a[5]), a[6])
