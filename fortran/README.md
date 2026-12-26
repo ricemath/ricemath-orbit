@@ -331,6 +331,39 @@ These functions exist in Rust only for now. Language pages do not list them.
 
 These functions are in the module `ricemath_orbit_three_body` (`use ricemath_orbit_three_body`). Matrices are the type `orbit_matrix6`: the field `m(36)` holds the 6 by 6 matrix row by row. The five Lagrange points are the type `orbit_lagrange` (fields `l1` to `l5`, each with three parts). A state is `orbit_state` (fields `r` and `v`).
 
+Example: the mass ratio of the Earth and the Moon, the first Lagrange point, its Jacobi constant and one error:
+
+```fortran
+program three_body_example
+  use ricemath_orbit
+  use ricemath_orbit_three_body
+  implicit none
+  type(orbit_lagrange) :: points
+  type(orbit_error_detail) :: detail
+  integer :: status
+  real(dp) :: m, c
+
+  ! The mass ratio of the Earth and the Moon, then the first Lagrange point and its Jacobi constant.
+  call orbit_cr3bp_mass_ratio(81.30056_dp, 1.0_dp, m, status)
+  print '(a,f10.7)', 'mass ratio:', m
+  call orbit_lagrange_points(m, points, status)
+  print '(a,f10.6)', 'L1 x (distance unit):', points%l1(1)
+  call orbit_jacobi_constant(points%l1, [0.0_dp, 0.0_dp, 0.0_dp], m, c, status)
+  print '(a,f10.6)', 'Jacobi constant at L1:', c
+
+  ! A mass ratio above one half gives a status that is not zero.
+  call orbit_cr3bp_mass_ratio(1.0_dp, 2.0_dp, m, status, detail)
+  print '(a,a)', 'bad input: ', orbit_error_kind_name(status)
+end program three_body_example
+```
+
+```text
+mass ratio: 0.0121506
+L1 x (distance unit):  0.836915
+Jacobi constant at L1:  3.188341
+bad input: invalid_input
+```
+
 ### `cr3bp_mass_ratio`
 **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
 **Call:** `call orbit_cr3bp_mass_ratio(m1, m2, out, status, detail)` Inputs: `m1`: mass of the larger body in any one unit; finite and greater than zero; `m2`: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`. Result: The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`. Fails when: `m1` or `m2` breaks the limits above.

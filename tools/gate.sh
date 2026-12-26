@@ -782,6 +782,8 @@ cp -f target/release/libricemath_orbit_capi.a target/fortran/lib/
 (cd fortran && timeout 300 fpm test --flag "-std=f2018 -Wall" --link-flag "-L$PWD/../target/fortran/lib")
 (cd fortran && timeout 120 fpm run --example orbit_example --flag "-std=f2018 -Wall" --link-flag "-L$PWD/../target/fortran/lib" > ../target/fortran/example.actual)
 grep -q '^true anomaly (rad):  1.086653$' target/fortran/example.actual
+(cd fortran && timeout 120 fpm run --example three_body_example --flag "-std=f2018 -Wall" --link-flag "-L$PWD/../target/fortran/lib" > ../target/fortran/three_body_example.actual)
+while IFS= read -r line; do grep -qxF -- "$line" fortran/README.md || fail "fortran/README.md lacks example output: $line"; done < target/fortran/three_body_example.actual
 
 step "COBOL: generated files are current; replay of tests/data, TLE and uncertain-number tests over the C library"
 require_tool cobc
@@ -795,7 +797,8 @@ cp -f target/release/libricemath_orbit_capi.a target/cobol/lib/
 python3 -I cobol/tools/gen_cobol.py --cases target/cobol/cases.dat
 python3 -I cobol/tools/gen_cobol_tle.py target/cobol/tle.dat
 python3 -I cobol/tools/gen_cobol_u.py --cases target/cobol/ucases.dat
-for prog in REPLAY TLETEST UREF; do
+python3 -I cobol/tools/gen_cobol_three_body.py target/cobol/three_body.dat
+for prog in REPLAY TLETEST UREF THREEBODY; do
   cobc -x -free -Wall -I cobol/copybooks -o "target/cobol/$prog" "cobol/tests/$prog.cob" \
     target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
   timeout 120 "target/cobol/$prog" | tee "target/cobol/$prog.out"
