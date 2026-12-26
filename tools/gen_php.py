@@ -213,7 +213,7 @@ def out_info(p: Param) -> tuple[str, str, str]:
     return class_name(base), f"{base}[1]", f"{class_name(base)}::fromC($out[0])"
 
 
-def php_function(f: Func, types: dict[str, list[Field]]) -> str:
+def php_function(f: Func) -> str:
     """Return the PHP source of one static method."""
     method = camel(f.name.removeprefix("rm_orbit_"))
     if not any(p.name == "detail" for p in f.params):
@@ -249,12 +249,12 @@ def plain_function(f: Func, method: str) -> str:
             f"    {{\n        return Library::ffi()->{f.name}({args});\n    }}\n")
 
 
-def php_orbit(funcs: list[Func], types: dict[str, list[Field]]) -> str:
+def php_orbit(funcs: list[Func]) -> str:
     """Return the PHP source file with all wrapper methods."""
     head = (f"<?php\n\n// {BANNER}\n\ndeclare(strict_types=1);\n\n"
             "namespace RiceMath\\Orbit;\n\n/** Functions of the C library. */\n"
             "final class Orbit\n{\n    private function __construct()\n    {\n    }\n\n")
-    body = "\n".join(php_function(f, types) for f in funcs if not is_matrix(f))
+    body = "\n".join(php_function(f) for f in funcs if not is_matrix(f))
     return head + body + "}\n"
 
 
@@ -284,7 +284,7 @@ def base_name(name: str) -> str:
 
 def first_clause(text: str) -> str:
     """Return the text before the first semicolon, without table breaks."""
-    return text.split(";")[0].replace("|", "/").strip()
+    return text.partition(";")[0].replace("|", "/").strip()
 
 
 def row(base: str, forms: list[Func], section: str | None) -> str:
@@ -355,7 +355,7 @@ def outputs() -> dict[str, str]:
     page = replace_between(page, SECTION_MARKS, sections(funcs))
     return {"php/src/declarations.h": declarations(text),
             "php/src/Types.php": php_types(types),
-            "php/src/Orbit.php": php_orbit(funcs, types),
+            "php/src/Orbit.php": php_orbit(funcs),
             "php/not-in-this-package.tsv": skipped(funcs),
             "php/README.md": page}
 
