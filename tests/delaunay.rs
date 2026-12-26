@@ -261,7 +261,7 @@ fn invalid_domains<T: ricemath_orbit::Float>() -> Result<(), Error> {
         h: T::ZERO,
     };
     let retrograde = delaunay_to_classical(d, T::ONE)?;
-    assert!((retrograde.i - T::PI).abs() <= T::EPSILON);
+    assert!((retrograde.i - T::PI).abs() <= T::TWO * T::EPSILON);
     Ok(())
 }
 

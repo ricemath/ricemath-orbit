@@ -73,7 +73,7 @@ func SunSynchronousInclination[T Float](a, e, raanDot, mu, j2, rEq T) (T, error)
 	if abs(c) > 1 {
 		return 0, noValue("no inclination has this nodal rate")
 	}
-	return value(acos(c))
+	return value(clampInclination(acos(c)))
 }
 
 // NodalPeriod returns 2 pi/(meanAnomalyDot+argpDot) in t, with NewJ2Rates units and InvalidInputError checks. NoValueError reports a nonpositive argument-of-latitude rate or a nonfinite result.

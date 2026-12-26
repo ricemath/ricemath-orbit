@@ -1,3 +1,4 @@
+with Ada.Numerics;
 with Propagate_Checks;
 with Equinoctial_Checks, Ricemath_Orbit.Equinoctial;
 with Ada.Directories;
@@ -191,6 +192,24 @@ package body Ricemath_Orbit_Part5_Tests is
               "norm infinite");
    end Test_Vector;
 
+   --  F6: an exactly retrograde orbit gives i not above the real pi, and it converts back.
+   procedure Test_Retrograde_Inclination (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      D32 : constant C32.Classical_Result := C32.Delaunay_To_Classical
+        ((Big_L => 1.0, Big_G => 1.0, Big_H => -1.0, L => 0.5, G => 1.0, H => 2.0), 1.0);
+      S32 : constant C32.Classical_Result :=
+        C32.State_To_Classical ((R => [1.0, 0.0, 0.0], V => [0.0, -1.0, 0.0]), 1.0);
+      D64 : constant C64.Classical_Result := C64.Delaunay_To_Classical
+        ((Big_L => 1.0, Big_G => 1.0, Big_H => -1.0, L => 0.5, G => 1.0, H => 2.0), 1.0);
+   begin
+      Assert (D32.Ok and then Long_Float (D32.Value.I) <= Ada.Numerics.Pi, "f32 delaunay i");
+      Assert (C32.Classical_To_State (D32.Value, 1.0).Ok, "f32 delaunay back");
+      Assert (S32.Ok and then Long_Float (S32.Value.I) <= Ada.Numerics.Pi, "f32 state i");
+      Assert (C32.Classical_To_State (S32.Value, 1.0).Ok, "f32 state back");
+      Assert (D64.Ok and then D64.Value.I <= Ada.Numerics.Pi, "f64 delaunay i");
+      Assert (C64.Classical_To_State (D64.Value, 1.0).Ok, "f64 delaunay back");
+   end Test_Retrograde_Inclination;
+
    --  The unit circle is exact; a general state round-trips.
    procedure Test_Classical (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -281,6 +300,7 @@ package body Ricemath_Orbit_Part5_Tests is
       Register_Routine (T, Test_C3_Large'Access, "Stumpff c3 large");
       Register_Routine (T, Test_Vector'Access, "Vector arithmetic and norm");
       Register_Routine (T, Test_Classical'Access, "Classical round trip");
+      Register_Routine (T, Test_Retrograde_Inclination'Access, "Retrograde inclination in range");
       Register_Routine (T, Test_Classical_Errors'Access, "Classical errors");
       Register_Routine (T, Test_Delaunay_And_Conic'Access, "Delaunay and conic point");
    end Register_Tests;
