@@ -24,6 +24,7 @@ use ro::{Classical, Direction, Equinoctial, State};
 enum V {
     N(f64),
     Vec([f64; 3]),
+    List(Vec<f64>),
     H(BTreeMap<String, V>),
 }
 
@@ -38,6 +39,12 @@ impl V {
         match self {
             V::Vec(x) => *x,
             other => panic!("expected a vector, got {other:?}"),
+        }
+    }
+    fn list(&self) -> &[f64] {
+        match self {
+            V::List(x) => x,
+            other => panic!("expected a list, got {other:?}"),
         }
     }
     fn f(&self, key: &str) -> &V {
@@ -85,7 +92,9 @@ impl Parser<'_> {
                 parts.push(self.value().n());
                 self.eat(b',');
             }
-            assert_eq!(parts.len(), 3, "a vector has three parts");
+            if parts.len() != 3 {
+                return V::List(parts);
+            }
             return V::Vec([parts[0], parts[1], parts[2]]);
         }
         if self.eat(b'{') {
@@ -190,6 +199,16 @@ fn direction(v: &V) -> Direction {
     } else {
         Direction::Retrograde
     }
+}
+
+fn matrix_of(v: &V) -> ro::covariance::Matrix6<f64> {
+    let m = v.f("m").list();
+    assert_eq!(m.len(), 36, "a matrix has 36 numbers");
+    core::array::from_fn(|i| core::array::from_fn(|j| m[i * 6 + j]))
+}
+fn matrix_v(m: ro::covariance::Matrix6<f64>) -> V {
+    let flat: Vec<f64> = m.iter().flat_map(|row| row.iter().copied()).collect();
+    hash(vec![("m", V::List(flat))])
 }
 
 /// Call the named function with the parsed arguments.
@@ -442,11 +461,62 @@ fn call_4(name: &str, a: &[V]) -> Option<V> {
     })
 }
 
+/// The three-body and covariance functions.
+fn call_5(name: &str, a: &[V]) -> Option<V> {
+    use ro::covariance as cov;
+    use ro::three_body as tb;
+    let num = |i: usize| a[i].n();
+    let vec3 = |i: usize| a[i].v();
+    let ok = |r: Result<f64, ro::Error>| V::N(r.unwrap_or_else(|e| panic!("{name}: {e:?}")));
+    let un = |r: Result<V, ro::Error>| r.unwrap_or_else(|e| panic!("{name}: {e:?}"));
+    Some(match name {
+        "cr3bp_mass_ratio" => ok(tb::cr3bp_mass_ratio(num(0), num(1))),
+        "cr3bp_angular_rate" => ok(tb::cr3bp_angular_rate(num(1), num(0))),
+        "cr3bp_time_to_si" => ok(tb::cr3bp_time_to_si(num(0), num(1))),
+        "cr3bp_time_from_si" => ok(tb::cr3bp_time_from_si(num(0), num(1))),
+        "cr3bp_to_si" => un(tb::cr3bp_to_si(state_of(&a[0]), num(1), num(2)).map(state_v)),
+        "cr3bp_from_si" => un(tb::cr3bp_from_si(state_of(&a[0]), num(1), num(2)).map(state_v)),
+        "cr3bp_acceleration" => {
+            un(tb::cr3bp_acceleration(vec3(0), vec3(1), num(2)).map(V::Vec))
+        }
+        "jacobi_constant" => ok(tb::jacobi_constant(vec3(0), vec3(1), num(2))),
+        "lagrange_points" => un(tb::lagrange_points(num(0)).map(|p| {
+            hash(vec![
+                ("l1", V::Vec(p.l1)),
+                ("l2", V::Vec(p.l2)),
+                ("l3", V::Vec(p.l3)),
+                ("l4", V::Vec(p.l4)),
+                ("l5", V::Vec(p.l5)),
+            ])
+        })),
+        "state_transition_matrix" => un(
+            cov::state_transition_matrix(state_of(&a[0]), num(1), num(2)).map(matrix_v),
+        ),
+        "propagate_covariance" => un(cov::propagate_covariance(
+            state_of(&a[0]),
+            matrix_of(&a[1]),
+            num(2),
+            num(3),
+        )
+        .map(matrix_v)),
+        "propagate_covariance_with_noise" => un(cov::propagate_covariance_with_noise(
+            state_of(&a[0]),
+            matrix_of(&a[1]),
+            matrix_of(&a[2]),
+            num(3),
+            num(4),
+        )
+        .map(matrix_v)),
+        _ => return None,
+    })
+}
+
 fn call(name: &str, a: &[V]) -> V {
     call_1(name, a)
         .or_else(|| call_2(name, a))
         .or_else(|| call_3(name, a))
         .or_else(|| call_4(name, a))
+        .or_else(|| call_5(name, a))
         .unwrap_or_else(|| panic!("no replay for {name}"))
 }
 
@@ -491,6 +561,10 @@ fn show(v: &V) -> String {
             fmt_g(x[0], 15),
             fmt_g(x[1], 15),
             fmt_g(x[2], 15)
+        ),
+        V::List(x) => format!(
+            "[{}]",
+            x.iter().map(|y| fmt_g(*y, 15)).collect::<Vec<_>>().join(" ")
         ),
         V::H(m) => m
             .iter()
