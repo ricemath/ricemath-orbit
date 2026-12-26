@@ -4429,4 +4429,598 @@ public final class Orbit {
     public static UncertainResult[] phasingPropagate(double[] values, double[] stdDevs, int revs, double[][] correlation) {
         return Uncertain.run("rm_orbit_phasing_propagate", new String[] {"r", "phase", "mu"}, new String[] {"dv1", "dv2", "tof"}, values, stdDevs, correlation, revs);
     }
+
+    /**
+     * Five Lagrange equilibrium points in CR3BP rotating coordinates.
+     *
+     * @param l1 the L1 collinear point
+     * @param l2 the L2 collinear point
+     * @param l3 the L3 collinear point
+     * @param l4 the L4 triangular point
+     * @param l5 the L5 triangular point
+     */
+    public record Lagrange(Vector l1, Vector l2, Vector l3, Vector l4, Vector l5) {
+        static Lagrange read(MemorySegment s) {
+            return new Lagrange(
+                    Vector.read(s.asSlice(0, 24)),
+                    Vector.read(s.asSlice(24, 24)),
+                    Vector.read(s.asSlice(48, 24)),
+                    Vector.read(s.asSlice(72, 24)),
+                    Vector.read(s.asSlice(96, 24)));
+        }
+    }
+
+    /**
+     * Single-precision five Lagrange equilibrium points in CR3BP rotating coordinates.
+     *
+     * @param l1 the L1 collinear point
+     * @param l2 the L2 collinear point
+     * @param l3 the L3 collinear point
+     * @param l4 the L4 triangular point
+     * @param l5 the L5 triangular point
+     */
+    public record LagrangeF32(VectorF32 l1, VectorF32 l2, VectorF32 l3, VectorF32 l4, VectorF32 l5) {
+        static LagrangeF32 read(MemorySegment s) {
+            return new LagrangeF32(
+                    VectorF32.read(s.asSlice(0, 12)),
+                    VectorF32.read(s.asSlice(12, 12)),
+                    VectorF32.read(s.asSlice(24, 12)),
+                    VectorF32.read(s.asSlice(36, 12)),
+                    VectorF32.read(s.asSlice(48, 12)));
+        }
+    }
+
+    private static MemorySegment matrix6(Arena arena, String name, double[] value) {
+        Native.notNull(name, value);
+        if (value.length != 36) {
+            throw OrbitException.invalid(name, "the array must have 36 numbers");
+        }
+        return arena.allocateFrom(JAVA_DOUBLE, value);
+    }
+
+    private static MemorySegment matrix6(Arena arena, String name, float[] value) {
+        Native.notNull(name, value);
+        if (value.length != 36) {
+            throw OrbitException.invalid(name, "the array must have 36 numbers");
+        }
+        return arena.allocateFrom(JAVA_FLOAT, value);
+    }
+
+    private static double[] readMatrix6(MemorySegment s) {
+        double[] out = new double[36];
+        for (int i = 0; i < 36; i++) {
+            out[i] = s.getAtIndex(JAVA_DOUBLE, i);
+        }
+        return out;
+    }
+
+    private static float[] readMatrix6F32(MemorySegment s) {
+        float[] out = new float[36];
+        for (int i = 0; i < 36; i++) {
+            out[i] = s.getAtIndex(JAVA_FLOAT, i);
+        }
+        return out;
+    }
+
+    private static double scalar2(String symbol, double a, double b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle(symbol,
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS))
+                    .invoke(a, b, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    private static float scalar2F32(String symbol, float a, float b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle(symbol,
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS))
+                    .invoke(a, b, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    private static State state2(String symbol, State state, double a, double n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(6 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle(symbol,
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS))
+                    .invoke(stateSeg, a, n, out, detail);
+            Native.check(status, detail);
+            return State.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    private static StateF32 state2F32(String symbol, StateF32 state, float a, float n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 4L, 4);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(6 * 4L, 4);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle(symbol,
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS))
+                    .invoke(stateSeg, a, n, out, detail);
+            Native.check(status, detail);
+            return StateF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives the mass ratio of a two-body system for the three-body problem.
+     *
+     * @param m1 mass of the larger body in any one unit; finite and greater than zero
+     * @param m2 mass of the smaller body in the same unit; finite, greater than zero and at most m1
+     * @return the mass ratio m2 / (m1 + m2) in (0, 1/2]
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static double cr3bpMassRatio(double m1, double m2) {
+        return scalar2("rm_orbit_cr3bp_mass_ratio", m1, m2);
+    }
+
+    /**
+     * Single-precision form of {@link #cr3bpMassRatio(double, double)}.
+     *
+     * @param m1 mass of the larger body in any one unit; finite and greater than zero
+     * @param m2 mass of the smaller body in the same unit; finite, greater than zero and at most m1
+     * @return the mass ratio m2 / (m1 + m2) in (0, 1/2]
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static float cr3bpMassRatio(float m1, float m2) {
+        return scalar2F32("rm_orbit_cr3bp_mass_ratio_f32", m1, m2);
+    }
+
+    /**
+     * Gives the angular rate of two bodies on a circular orbit around each other.
+     *
+     * @param muTotal summed gravity strength in m^3/s^2; finite and greater than zero
+     * @param a distance between the bodies in m; finite and greater than zero
+     * @return the angular rate in rad/s
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static double cr3bpAngularRate(double muTotal, double a) {
+        return scalar2("rm_orbit_cr3bp_angular_rate", muTotal, a);
+    }
+
+    /**
+     * Single-precision form of {@link #cr3bpAngularRate(double, double)}.
+     *
+     * @param muTotal summed gravity strength in m^3/s^2; finite and greater than zero
+     * @param a distance between the bodies in m; finite and greater than zero
+     * @return the angular rate in rad/s
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static float cr3bpAngularRate(float muTotal, float a) {
+        return scalar2F32("rm_orbit_cr3bp_angular_rate_f32", muTotal, a);
+    }
+
+    /**
+     * Changes a time from three-body units to seconds.
+     *
+     * @param t time in three-body units; finite
+     * @param n angular rate in rad/s; finite and greater than zero
+     * @return the time in seconds
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static double cr3bpTimeToSi(double t, double n) {
+        return scalar2("rm_orbit_cr3bp_time_to_si", t, n);
+    }
+
+    /**
+     * Single-precision form of {@link #cr3bpTimeToSi(double, double)}.
+     *
+     * @param t time in three-body units; finite
+     * @param n angular rate in rad/s; finite and greater than zero
+     * @return the time in seconds
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static float cr3bpTimeToSi(float t, float n) {
+        return scalar2F32("rm_orbit_cr3bp_time_to_si_f32", t, n);
+    }
+
+    /**
+     * Changes a time from seconds to three-body units.
+     *
+     * @param t time in seconds; finite
+     * @param n angular rate in rad/s; finite and greater than zero
+     * @return the time in three-body units
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static double cr3bpTimeFromSi(double t, double n) {
+        return scalar2("rm_orbit_cr3bp_time_from_si", t, n);
+    }
+
+    /**
+     * Single-precision form of {@link #cr3bpTimeFromSi(double, double)}.
+     *
+     * @param t time in seconds; finite
+     * @param n angular rate in rad/s; finite and greater than zero
+     * @return the time in three-body units
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static float cr3bpTimeFromSi(float t, float n) {
+        return scalar2F32("rm_orbit_cr3bp_time_from_si_f32", t, n);
+    }
+
+    /**
+     * Changes a state from three-body units to metres and metres per second.
+     *
+     * @param state position and velocity in three-body units; finite numbers
+     * @param a distance between the bodies in m; finite and greater than zero
+     * @param n angular rate in rad/s; finite and greater than zero
+     * @return the state in m and m/s
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static State cr3bpToSi(State state, double a, double n) {
+        return state2("rm_orbit_cr3bp_to_si", state, a, n);
+    }
+
+    /**
+     * Single-precision form of {@link #cr3bpToSi(State, double, double)}.
+     *
+     * @param state position and velocity in three-body units; finite numbers
+     * @param a distance between the bodies in m; finite and greater than zero
+     * @param n angular rate in rad/s; finite and greater than zero
+     * @return the state in m and m/s
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static StateF32 cr3bpToSi(StateF32 state, float a, float n) {
+        return state2F32("rm_orbit_cr3bp_to_si_f32", state, a, n);
+    }
+
+    /**
+     * Changes a state from metres and metres per second to three-body units.
+     *
+     * @param state position in m and velocity in m/s; finite numbers
+     * @param a distance between the bodies in m; finite and greater than zero
+     * @param n angular rate in rad/s; finite and greater than zero
+     * @return the state in three-body units
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static State cr3bpFromSi(State state, double a, double n) {
+        return state2("rm_orbit_cr3bp_from_si", state, a, n);
+    }
+
+    /**
+     * Single-precision form of {@link #cr3bpFromSi(State, double, double)}.
+     *
+     * @param state position in m and velocity in m/s; finite numbers
+     * @param a distance between the bodies in m; finite and greater than zero
+     * @param n angular rate in rad/s; finite and greater than zero
+     * @return the state in three-body units
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static StateF32 cr3bpFromSi(StateF32 state, float a, float n) {
+        return state2F32("rm_orbit_cr3bp_from_si_f32", state, a, n);
+    }
+
+    /**
+     * Gives the acceleration of a small body in the rotating frame of two large bodies.
+     *
+     * @param r position in distance units; three finite numbers, not at a body
+     * @param v velocity in the rotating frame; three finite numbers
+     * @param m mass ratio; finite, greater than zero and at most 1/2
+     * @return the acceleration vector in the same units
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static Vector cr3bpAcceleration(double[] r, double[] v, double m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment rSeg = Native.vector(arena, "r", r);
+            MemorySegment vSeg = Native.vector(arena, "v", v);
+            MemorySegment out = arena.allocate(3 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cr3bp_acceleration",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS))
+                    .invoke(rSeg, vSeg, m, out, detail);
+            Native.check(status, detail);
+            return Vector.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Single-precision form of {@link #cr3bpAcceleration(double[], double[], double)}.
+     *
+     * @param r position in distance units; three finite numbers, not at a body
+     * @param v velocity in the rotating frame; three finite numbers
+     * @param m mass ratio; finite, greater than zero and at most 1/2
+     * @return the acceleration vector in the same units
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static VectorF32 cr3bpAcceleration(float[] r, float[] v, float m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment rSeg = Native.vector(arena, "r", r);
+            MemorySegment vSeg = Native.vector(arena, "v", v);
+            MemorySegment out = arena.allocate(3 * 4L, 4);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cr3bp_acceleration_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, ADDRESS, ADDRESS))
+                    .invoke(rSeg, vSeg, m, out, detail);
+            Native.check(status, detail);
+            return VectorF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives the Jacobi constant of a small body near two large bodies.
+     *
+     * @param r position in distance units; three finite numbers, not at a body
+     * @param v velocity in the rotating frame; three finite numbers
+     * @param m mass ratio; finite, greater than zero and at most 1/2
+     * @return the Jacobi constant
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static double jacobiConstant(double[] r, double[] v, double m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment rSeg = Native.vector(arena, "r", r);
+            MemorySegment vSeg = Native.vector(arena, "v", v);
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_jacobi_constant",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS))
+                    .invoke(rSeg, vSeg, m, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Single-precision form of {@link #jacobiConstant(double[], double[], double)}.
+     *
+     * @param r position in distance units; three finite numbers, not at a body
+     * @param v velocity in the rotating frame; three finite numbers
+     * @param m mass ratio; finite, greater than zero and at most 1/2
+     * @return the Jacobi constant
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static float jacobiConstant(float[] r, float[] v, float m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment rSeg = Native.vector(arena, "r", r);
+            MemorySegment vSeg = Native.vector(arena, "v", v);
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_jacobi_constant_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, ADDRESS, ADDRESS))
+                    .invoke(rSeg, vSeg, m, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Finds the five Lagrange points of two large bodies.
+     *
+     * @param m mass ratio; finite, greater than zero and at most 1/2
+     * @return the five Lagrange points L1 to L5
+     * @throws OrbitException when the C library rejects the input or does not converge
+     */
+    public static Lagrange lagrangePoints(double m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(15 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lagrange_points",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, ADDRESS, ADDRESS))
+                    .invoke(m, out, detail);
+            Native.check(status, detail);
+            return Lagrange.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Single-precision form of {@link #lagrangePoints(double)}.
+     *
+     * @param m mass ratio; finite, greater than zero and at most 1/2
+     * @return the five Lagrange points L1 to L5
+     * @throws OrbitException when the C library rejects the input or does not converge
+     */
+    public static LagrangeF32 lagrangePoints(float m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(15 * 4L, 4);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_lagrange_points_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, ADDRESS, ADDRESS))
+                    .invoke(m, out, detail);
+            Native.check(status, detail);
+            return LagrangeF32.read(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives the two-body state transition matrix after a time step.
+     *
+     * @param state position in L and velocity in L/t; finite, position not zero
+     * @param dt time step in t; finite, may be negative
+     * @param mu gravity strength in L^3/t^2; finite and greater than zero
+     * @return a 36-element row-major 6 by 6 matrix
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static double[] stateTransitionMatrix(State state, double dt, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(36 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_state_transition_matrix",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS))
+                    .invoke(stateSeg, dt, mu, out, detail);
+            Native.check(status, detail);
+            return readMatrix6(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Single-precision form of {@link #stateTransitionMatrix(State, double, double)}.
+     *
+     * @param state position in L and velocity in L/t; finite, position not zero
+     * @param dt time step in t; finite, may be negative
+     * @param mu gravity strength in L^3/t^2; finite and greater than zero
+     * @return a 36-element row-major 6 by 6 matrix
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static float[] stateTransitionMatrix(StateF32 state, float dt, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 4L, 4);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(36 * 4L, 4);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_state_transition_matrix_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS))
+                    .invoke(stateSeg, dt, mu, out, detail);
+            Native.check(status, detail);
+            return readMatrix6F32(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives the covariance of an orbit state after a time step.
+     *
+     * @param state position in L and velocity in L/t; finite, position not zero
+     * @param cov 36-element row-major 6 by 6 covariance matrix; finite, symmetric, no negative diagonal
+     * @param dt time step in t; finite, may be negative
+     * @param mu gravity strength in L^3/t^2; finite and greater than zero
+     * @return a 36-element row-major 6 by 6 covariance matrix after dt
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static double[] propagateCovariance(State state, double[] cov, double dt, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment covSeg = matrix6(arena, "cov", cov);
+            MemorySegment out = arena.allocate(36 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_propagate_covariance",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS))
+                    .invoke(stateSeg, covSeg, dt, mu, out, detail);
+            Native.check(status, detail);
+            return readMatrix6(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Single-precision form of {@link #propagateCovariance(State, double[], double, double)}.
+     *
+     * @param state position in L and velocity in L/t; finite, position not zero
+     * @param cov 36-element row-major 6 by 6 covariance matrix; finite, symmetric, no negative diagonal
+     * @param dt time step in t; finite, may be negative
+     * @param mu gravity strength in L^3/t^2; finite and greater than zero
+     * @return a 36-element row-major 6 by 6 covariance matrix after dt
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static float[] propagateCovariance(StateF32 state, float[] cov, float dt, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 4L, 4);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment covSeg = matrix6(arena, "cov", cov);
+            MemorySegment out = arena.allocate(36 * 4L, 4);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_propagate_covariance_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS))
+                    .invoke(stateSeg, covSeg, dt, mu, out, detail);
+            Native.check(status, detail);
+            return readMatrix6F32(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Gives the covariance of an orbit state after a time step with process noise added.
+     *
+     * @param state position in L and velocity in L/t; finite, position not zero
+     * @param cov 36-element row-major 6 by 6 covariance matrix; finite, symmetric, no negative diagonal
+     * @param noise 36-element row-major 6 by 6 process noise matrix; finite, symmetric, no negative diagonal
+     * @param dt time step in t; finite, may be negative
+     * @param mu gravity strength in L^3/t^2; finite and greater than zero
+     * @return a 36-element row-major 6 by 6 covariance matrix after dt
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static double[] propagateCovarianceWithNoise(
+            State state, double[] cov, double[] noise, double dt, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment covSeg = matrix6(arena, "cov", cov);
+            MemorySegment noiseSeg = matrix6(arena, "noise", noise);
+            MemorySegment out = arena.allocate(36 * 8L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_propagate_covariance_with_noise",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS))
+                    .invoke(stateSeg, covSeg, noiseSeg, dt, mu, out, detail);
+            Native.check(status, detail);
+            return readMatrix6(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
+
+    /**
+     * Single-precision form of {@link #propagateCovarianceWithNoise(State, double[], double[], double, double)}.
+     *
+     * @param state position in L and velocity in L/t; finite, position not zero
+     * @param cov 36-element row-major 6 by 6 covariance matrix; finite, symmetric, no negative diagonal
+     * @param noise 36-element row-major 6 by 6 process noise matrix; finite, symmetric, no negative diagonal
+     * @param dt time step in t; finite, may be negative
+     * @param mu gravity strength in L^3/t^2; finite and greater than zero
+     * @return a 36-element row-major 6 by 6 covariance matrix after dt
+     * @throws OrbitException when the C library rejects the input
+     */
+    public static float[] propagateCovarianceWithNoise(
+            StateF32 state, float[] cov, float[] noise, float dt, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 4L, 4);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment covSeg = matrix6(arena, "cov", cov);
+            MemorySegment noiseSeg = matrix6(arena, "noise", noise);
+            MemorySegment out = arena.allocate(36 * 4L, 4);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_propagate_covariance_with_noise_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS))
+                    .invoke(stateSeg, covSeg, noiseSeg, dt, mu, out, detail);
+            Native.check(status, detail);
+            return readMatrix6F32(out);
+        } catch (Throwable t) {
+            throw Native.rethrow(t);
+        }
+    }
 }
