@@ -66,7 +66,15 @@ results_path <- Sys.getenv("RICEMATH_ORBIT_RESULTS")
 
 test_that("the function list is the exported list", {
   specs <- ricemathorbit:::.rmo_specs
-  expect_setequal(names(specs), c(native_order, relative_names))
+  # The three-body and covariance functions have no row in the native fixture replay;
+  # test-three-body.R covers them against tests/data.
+  not_in_fixtures <- c(
+    "cr3bp_mass_ratio", "cr3bp_acceleration", "jacobi_constant", "lagrange_points",
+    "cr3bp_angular_rate", "cr3bp_to_si", "cr3bp_from_si", "cr3bp_time_to_si",
+    "cr3bp_time_from_si", "state_transition_matrix", "propagate_covariance",
+    "propagate_covariance_with_noise"
+  )
+  expect_setequal(setdiff(names(specs), not_in_fixtures), c(native_order, relative_names))
   for (name in c(native_order, relative_names)) {
     expect_true(is.function(get(name, envir = asNamespace("ricemathorbit"))))
     expect_true(is.function(get(paste0(name, "_f32"), envir = asNamespace("ricemathorbit"))))

@@ -1254,6 +1254,8 @@ mod tests {
                 !l.contains("ricemath_orbit::relative::")
                     && !l.contains("ricemath_orbit::low_thrust::")
             })
+            // The WebAssembly module does not offer the three-body and covariance functions.
+            .filter(|l| !l.contains("::three_body::") && !l.contains("::covariance::"))
             .count()
             + source
                 .lines()

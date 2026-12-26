@@ -622,6 +622,318 @@ static int32_t c32_sun_synchronous_inclination(const double *a, double *o, rm_or
     return st;
 }
 
+static int32_t c64_cr3bp_mass_ratio(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_cr3bp_mass_ratio((double)a[0], (double)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_cr3bp_mass_ratio(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_cr3bp_mass_ratio_f32((float)a[0], (float)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_cr3bp_angular_rate(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_cr3bp_angular_rate((double)a[0], (double)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_cr3bp_angular_rate(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_cr3bp_angular_rate_f32((float)a[0], (float)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_cr3bp_time_to_si(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_cr3bp_time_to_si((double)a[0], (double)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_cr3bp_time_to_si(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_cr3bp_time_to_si_f32((float)a[0], (float)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_cr3bp_time_from_si(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double y;
+    st = rm_orbit_cr3bp_time_from_si((double)a[0], (double)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_cr3bp_time_from_si(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float y;
+    st = rm_orbit_cr3bp_time_from_si_f32((float)a[0], (float)a[1], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c64_lagrange_points(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_lagrange y;
+    st = rm_orbit_lagrange_points((double)a[0], &y, d);
+    if (st == 0) {
+        RMO_STORE(double, y, o, 15);
+    }
+    return st;
+}
+
+static int32_t c32_lagrange_points(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_lagrange_f32 y;
+    st = rm_orbit_lagrange_points_f32((float)a[0], &y, d);
+    if (st == 0) {
+        RMO_STORE(float, y, o, 15);
+    }
+    return st;
+}
+
+static int32_t c64_cr3bp_to_si(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state x0;
+    rm_orbit_state y;
+    RMO_LOAD(double, x0, a + 0, 6);
+    st = rm_orbit_cr3bp_to_si(&x0, (double)a[6], (double)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(double, y, o, 6);
+    }
+    return st;
+}
+
+static int32_t c32_cr3bp_to_si(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state_f32 x0;
+    rm_orbit_state_f32 y;
+    RMO_LOAD(float, x0, a + 0, 6);
+    st = rm_orbit_cr3bp_to_si_f32(&x0, (float)a[6], (float)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(float, y, o, 6);
+    }
+    return st;
+}
+
+static int32_t c64_cr3bp_from_si(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state x0;
+    rm_orbit_state y;
+    RMO_LOAD(double, x0, a + 0, 6);
+    st = rm_orbit_cr3bp_from_si(&x0, (double)a[6], (double)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(double, y, o, 6);
+    }
+    return st;
+}
+
+static int32_t c32_cr3bp_from_si(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state_f32 x0;
+    rm_orbit_state_f32 y;
+    RMO_LOAD(float, x0, a + 0, 6);
+    st = rm_orbit_cr3bp_from_si_f32(&x0, (float)a[6], (float)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(float, y, o, 6);
+    }
+    return st;
+}
+
+static int32_t c64_state_transition_matrix(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state x0;
+    rm_orbit_matrix6 y;
+    RMO_LOAD(double, x0, a + 0, 6);
+    st = rm_orbit_state_transition_matrix(&x0, (double)a[6], (double)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(double, y, o, 36);
+    }
+    return st;
+}
+
+static int32_t c32_state_transition_matrix(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state_f32 x0;
+    rm_orbit_matrix6_f32 y;
+    RMO_LOAD(float, x0, a + 0, 6);
+    st = rm_orbit_state_transition_matrix_f32(&x0, (float)a[6], (float)a[7], &y, d);
+    if (st == 0) {
+        RMO_STORE(float, y, o, 36);
+    }
+    return st;
+}
+
+static int32_t c64_propagate_covariance(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state x0;
+    rm_orbit_matrix6 x1;
+    rm_orbit_matrix6 y;
+    RMO_LOAD(double, x0, a + 0, 6);
+    RMO_LOAD(double, x1, a + 6, 36);
+    st = rm_orbit_propagate_covariance(&x0, &x1, (double)a[42], (double)a[43], &y, d);
+    if (st == 0) {
+        RMO_STORE(double, y, o, 36);
+    }
+    return st;
+}
+
+static int32_t c32_propagate_covariance(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state_f32 x0;
+    rm_orbit_matrix6_f32 x1;
+    rm_orbit_matrix6_f32 y;
+    RMO_LOAD(float, x0, a + 0, 6);
+    RMO_LOAD(float, x1, a + 6, 36);
+    st = rm_orbit_propagate_covariance_f32(&x0, &x1, (float)a[42], (float)a[43], &y, d);
+    if (st == 0) {
+        RMO_STORE(float, y, o, 36);
+    }
+    return st;
+}
+
+static int32_t c64_propagate_covariance_with_noise(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state x0;
+    rm_orbit_matrix6 x1;
+    rm_orbit_matrix6 x2;
+    rm_orbit_matrix6 y;
+    RMO_LOAD(double, x0, a + 0, 6);
+    RMO_LOAD(double, x1, a + 6, 36);
+    RMO_LOAD(double, x2, a + 42, 36);
+    st = rm_orbit_propagate_covariance_with_noise(&x0, &x1, &x2, (double)a[78], (double)a[79], &y, d);
+    if (st == 0) {
+        RMO_STORE(double, y, o, 36);
+    }
+    return st;
+}
+
+static int32_t c32_propagate_covariance_with_noise(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    rm_orbit_state_f32 x0;
+    rm_orbit_matrix6_f32 x1;
+    rm_orbit_matrix6_f32 x2;
+    rm_orbit_matrix6_f32 y;
+    RMO_LOAD(float, x0, a + 0, 6);
+    RMO_LOAD(float, x1, a + 6, 36);
+    RMO_LOAD(float, x2, a + 42, 36);
+    st = rm_orbit_propagate_covariance_with_noise_f32(&x0, &x1, &x2, (float)a[78], (float)a[79], &y, d);
+    if (st == 0) {
+        RMO_STORE(float, y, o, 36);
+    }
+    return st;
+}
+
+static int32_t c64_cr3bp_acceleration(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double x0[3];
+    double x1[3];
+    rm_orbit_vector y;
+    RMO_LOAD(double, x0, a + 0, 3);
+    RMO_LOAD(double, x1, a + 3, 3);
+    st = rm_orbit_cr3bp_acceleration(x0, x1, (double)a[6], &y, d);
+    if (st == 0) {
+        RMO_STORE(double, y, o, 3);
+    }
+    return st;
+}
+
+static int32_t c32_cr3bp_acceleration(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float x0[3];
+    float x1[3];
+    rm_orbit_vector_f32 y;
+    RMO_LOAD(float, x0, a + 0, 3);
+    RMO_LOAD(float, x1, a + 3, 3);
+    st = rm_orbit_cr3bp_acceleration_f32(x0, x1, (float)a[6], &y, d);
+    if (st == 0) {
+        RMO_STORE(float, y, o, 3);
+    }
+    return st;
+}
+
+static int32_t c64_jacobi_constant(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    double x0[3];
+    double x1[3];
+    double y;
+    RMO_LOAD(double, x0, a + 0, 3);
+    RMO_LOAD(double, x1, a + 3, 3);
+    st = rm_orbit_jacobi_constant(x0, x1, (double)a[6], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
+static int32_t c32_jacobi_constant(const double *a, double *o, rm_orbit_error_detail *d)
+{
+    int32_t st;
+    float x0[3];
+    float x1[3];
+    float y;
+    RMO_LOAD(float, x0, a + 0, 3);
+    RMO_LOAD(float, x1, a + 3, 3);
+    st = rm_orbit_jacobi_constant_f32(x0, x1, (float)a[6], &y, d);
+    if (st == 0) {
+        o[0] = (double)y;
+    }
+    return st;
+}
+
 static int32_t c64_lambert(const double *a, double *o, rm_orbit_error_detail *d)
 {
     int32_t st;
@@ -3118,6 +3430,18 @@ static const rmo_entry rmo_table[] = {
     {"combined_plane_change", 3, 1, c64_combined_plane_change, c32_combined_plane_change},
     {"universal_anomaly", 5, 1, c64_universal_anomaly, c32_universal_anomaly},
     {"sun_synchronous_inclination", 6, 1, c64_sun_synchronous_inclination, c32_sun_synchronous_inclination},
+    {"cr3bp_mass_ratio", 2, 1, c64_cr3bp_mass_ratio, c32_cr3bp_mass_ratio},
+    {"cr3bp_angular_rate", 2, 1, c64_cr3bp_angular_rate, c32_cr3bp_angular_rate},
+    {"cr3bp_time_to_si", 2, 1, c64_cr3bp_time_to_si, c32_cr3bp_time_to_si},
+    {"cr3bp_time_from_si", 2, 1, c64_cr3bp_time_from_si, c32_cr3bp_time_from_si},
+    {"lagrange_points", 1, 15, c64_lagrange_points, c32_lagrange_points},
+    {"cr3bp_to_si", 8, 6, c64_cr3bp_to_si, c32_cr3bp_to_si},
+    {"cr3bp_from_si", 8, 6, c64_cr3bp_from_si, c32_cr3bp_from_si},
+    {"state_transition_matrix", 8, 36, c64_state_transition_matrix, c32_state_transition_matrix},
+    {"propagate_covariance", 44, 36, c64_propagate_covariance, c32_propagate_covariance},
+    {"propagate_covariance_with_noise", 80, 36, c64_propagate_covariance_with_noise, c32_propagate_covariance_with_noise},
+    {"cr3bp_acceleration", 7, 3, c64_cr3bp_acceleration, c32_cr3bp_acceleration},
+    {"jacobi_constant", 7, 1, c64_jacobi_constant, c32_jacobi_constant},
     {"lambert", 9, 6, c64_lambert, c32_lambert},
     {"nodal_period", 6, 1, c64_nodal_period, c32_nodal_period},
     {"apsidal_period", 6, 1, c64_apsidal_period, c32_apsidal_period},
