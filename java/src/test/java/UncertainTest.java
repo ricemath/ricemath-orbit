@@ -29,7 +29,8 @@ public final class UncertainTest {
     private static void scope() {
         int count = 0;
         for (Method m : Orbit.class.getMethods()) {
-            if (!m.getName().endsWith("Propagate") || m.getName().equals("sgp4Propagate")) {
+            if (!m.getName().endsWith("Propagate")
+                || m.getName().equals("sgp4Propagate") || m.getName().equals("cwPropagate")) {
                 continue;
             }
             count++;
