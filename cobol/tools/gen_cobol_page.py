@@ -20,6 +20,11 @@ second burn (km/s):       1.433931
 flight time (s):      19178.154205
 bad radius: kind 0001 field r1"""
 
+THREE_OUTPUT = """mass ratio:           0.012144
+L1 x:                 0.836943
+Jacobi at L1:         3.188287
+bad mass: kind 0001 field m2"""
+
 HEAD = """# orbit, for COBOL
 
 {languages}
@@ -68,6 +73,21 @@ The program prints:
 
 The three numbers are the first burn, the second burn and the flight time of the transfer.
 The last line shows an error: kind 1 is `invalid_input` and the field is `r1`, the radius that failed.
+
+## Three-body example
+
+This program finds the mass ratio of the Earth and the Moon, the Lagrange points, and the Jacobi constant of a body at rest at L1.
+Then it calls the mass ratio with a mass that is not allowed. The file is `cobol/example/THREEBODY.cob`.
+Build it like the first program, with `cobol/example/THREEBODY.cob` as the source.
+
+```cobol
+@@THREE@@```
+
+The program prints:
+
+```text
+@@THREEOUT@@
+```
 
 ## How to read an error
 
@@ -153,6 +173,8 @@ def build() -> str:
     example = (ROOT / "cobol/example/EXAMPLE.cob").read_text()
     head = HEAD.replace("{languages}", check_pages.LANGUAGES)
     head = head.replace("@@EXAMPLE@@", example).replace("@@OUTPUT@@", EXAMPLE_OUTPUT)
+    three = (ROOT / "cobol/example/THREEBODY.cob").read_text()
+    head = head.replace("@@THREE@@", three).replace("@@THREEOUT@@", THREE_OUTPUT)
     note = ""
     if omitted:
         note = (

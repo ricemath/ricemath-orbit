@@ -816,5 +816,9 @@ cobc -x -free -Wall -I cobol/copybooks -o target/cobol/example cobol/example/EXA
   target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
 timeout 60 target/cobol/example > target/cobol/page-example.actual
 while IFS= read -r line; do grep -qxF -- "$line" cobol/README.md || fail "cobol/README.md lacks example output: $line"; done < target/cobol/page-example.actual
+cobc -x -free -Wall -I cobol/copybooks -o target/cobol/threebody cobol/example/THREEBODY.cob \
+  target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
+timeout 60 target/cobol/threebody > target/cobol/threebody.actual
+while IFS= read -r line; do grep -qxF -- "$line" cobol/README.md || fail "cobol/README.md lacks three-body example output: $line"; done < target/cobol/threebody.actual
 
 printf '\nGATE GREEN\n'
