@@ -230,8 +230,11 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
       skipped++;
       continue;
     }
+    // The fresh table lists n and t first; the call takes the two vectors first.
+    if (name === "cw_propagate") values.push(...values.splice(0, 2));
     const fn = bindings[name];
     assert.ok(fn);
+    console.log("DBG", name);
     const result = fn(...argumentsFor(name, values));
     const flat = typeof result === "number" ? [result] : result.flat();
     const component = variant.split("/").at(-1);
