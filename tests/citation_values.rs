@@ -117,7 +117,7 @@ fn kepler_equations_hold_at_the_root() {
 fn energy_equation_gives_the_burns() {
     let (r1, rb, r2) = (7_000.0_f64, 40_000.0_f64, 20_000.0_f64);
     let b = bielliptic(r1, rb, r2, MU).unwrap();
-    let a1 = (r1 + rb) / 2.0;
+    let a1 = f64::midpoint(r1, rb);
     let v_circle = (MU / r1).sqrt();
     let v_ellipse = (MU * (2.0 / r1 - 1.0 / a1)).sqrt();
     near(b.dv1, v_ellipse - v_circle, 1e-12);
@@ -169,7 +169,7 @@ fn clohessy_wiltshire_rows_and_drift() {
     near(m[1][4], (4.0 * s - 3.0 * n * t) / n, 1e-13);
     near(
         hill_drift_per_orbit(2.0).unwrap(),
-        -3.0 * std::f64::consts::PI * 2.0,
+        -3.0 * core::f64::consts::PI * 2.0,
         1e-14,
     );
 }
@@ -194,7 +194,8 @@ fn jacobi_constant_changes_along_the_motion_like_the_derivation() {
 #[test]
 fn edelbaum_uses_the_law_of_cosines() {
     let (v0, vf, di) = (7.5_f64, 3.1_f64, 0.4_f64);
-    let law = (v0 * v0 + vf * vf - 2.0 * v0 * vf * (std::f64::consts::FRAC_PI_2 * di).cos()).sqrt();
+    let law =
+        (v0 * v0 + vf * vf - 2.0 * v0 * vf * (core::f64::consts::FRAC_PI_2 * di).cos()).sqrt();
     near(edelbaum_delta_v(v0, vf, di).unwrap(), law, 1e-13);
 }
 
