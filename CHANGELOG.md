@@ -1,5 +1,6 @@
 # Release notes
 
+- Fix SVERIF F6: an f32 inclination of an exactly retrograde orbit is never above the real pi (`delaunay_to_classical`, `state_to_classical`, `sun_synchronous_inclination`, `equinoctial_to_classical` in Rust; the same in Go and Ada classical); f64 results and reference files do not change.
 - Add the 12 three-body and covariance functions (`cr3bp_mass_ratio` to `propagate_covariance_with_noise`) to Fortran (`fortran/test/test_three_body.f90`, checked example) and to COBOL (replay of `tests/data/three_body.tsv`, checked example `cobol/example/THREEBODY.cob`); both pages no longer list them as not offered.
 - Add the three-body and covariance functions (`cr3bp_mass_ratio`, `cr3bp_angular_rate`, `cr3bp_time_to_si`, `cr3bp_time_from_si`, `cr3bp_to_si`, `cr3bp_from_si`, `cr3bp_acceleration`, `jacobi_constant`, `lagrange_points`, `state_transition_matrix`, `propagate_covariance` and `propagate_covariance_with_noise`, `double` and `float` forms) to C#, Java, Perl and MATLAB with replay tests and documentation.
 - Add the eleven relative-motion and low-thrust functions to Excel (`ORBIT.CW_PROPAGATE` and ten more), tested against `tests/data/relative.tsv`.

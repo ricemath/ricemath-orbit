@@ -114,6 +114,7 @@ protection. Metadata lookup of kinds 3/5/6 does not count as an error-call witne
 Date 2026-12-07. Tests only; implementation, specs, fixtures and generator unchanged. New tests in `tests/sverif.rs` (f64 and f32): `unit_change_matrix_all_api_families` (D4.21), `equinoctial_fresh_round_trips_and_singular_continuity` (D4.8), `delaunay_fresh_action_identities_and_limits` (D4.10), `lambert_multi_zero_revolutions_bit_identical_on_fresh_points` (D4.13), `extension_conic_delaunay_longitude_crossings` (D3.10-D3.12), `vectors_every_f32_subnormal_and_f64_subnormal_binades` (D4.22). `cargo test --offline --test sverif`: 35 passed, 5 ignored.
 
 F6, grade C, OPEN: f32 `delaunay_to_classical` with L=G=1, H=-1 returns i=`f32::consts::PI`, 8.74e-8 above real pi, outside [0, pi]; `classical_to_state` then rejects it. Ignored witness `delaunay_f32_retrograde_inclination_witness`. D3.1-D3.9 and D3.13-D3.21 full matrices stay SKIPPED with the reasons in the statement table; D1.24 is handled by SVERIF-FIX-R3-5.
+2026-12-26: F6 CLOSED in Rust, Go and Ada classical: tests `delaunay_f32_retrograde_inclination_witness` (no `#[ignore]`), `state_to_classical_retrograde_inclination_in_range`, `delaunay_f64_retrograde_inclination_in_range`, Go `TestRetrogradeInclinationStaysInRange`, Ada `Test_Retrograde_Inclination`. Still open: Ada `sun_synchronous_inclination` is not clamped. The grade line is not changed.
 
 ## R2 original-core edge and property evidence
 

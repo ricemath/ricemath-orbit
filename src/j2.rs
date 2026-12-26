@@ -199,7 +199,7 @@ pub fn sun_synchronous_inclination<T: Float>(
     if c.abs() > T::ONE {
         return Err(no_value("no inclination has this nodal rate"));
     }
-    value(Float::acos(c))
+    value(crate::classical::clamp_inclination(Float::acos(c)))
 }
 
 /// The period of the node-to-node passage, `2 pi / (mean_anomaly_dot + argp_dot)`.
