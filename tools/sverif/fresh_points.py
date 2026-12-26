@@ -485,7 +485,7 @@ def extra_rows(rng_extra, kk: "dict[str, str]") -> None:
         pad = [repr(a) for a in args] + ["-"] * (10 - len(args))
         for field in o64:
             vals = [str(mp.nstr(v[field], 17)) for v in (o64, s64, o32, s32)]
-            print("\t".join([name, str(field), *pad, *vals, str(kk[name]), "-"]))
+            print("\t".join([name, str(field), *pad, *vals, kk[name], "-"]))
 
 
 if __name__ == "__main__":
