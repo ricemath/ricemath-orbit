@@ -1,5 +1,6 @@
 # Release notes
 
+- Add the 12 three-body and covariance functions (`cr3bp_mass_ratio` to `propagate_covariance_with_noise`) to Fortran (`fortran/test/test_three_body.f90`, checked example) and to COBOL (replay of `tests/data/three_body.tsv`, checked example `cobol/example/THREEBODY.cob`); both pages no longer list them as not offered.
 - Add the eleven relative-motion and low-thrust functions to Excel (`ORBIT.CW_PROPAGATE` and ten more), tested against `tests/data/relative.tsv`.
 - Complete the bibliography register, part 2 of 2: entries and method sections for `Measured`, the vector functions, `relative`, `low_thrust`, `three_body` and `covariance`, and same-as entries for the `_u` and `_propagate` forms; no reason "next part" is left. Only doc comments in `src/` change; no result changes.
 - Add the 11 `relative` and `low_thrust` functions to COBOL (replay of `tests/data/relative.tsv` and the page `cobol/README.md`) and to the Excel XLL (`ORBIT.CW_STATE_TRANSITION` and 10 more, `docs/excel-xll.md`); the XLL takes a state as one range and returns the 6 by 6 matrix as one range.
