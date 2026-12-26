@@ -121,8 +121,7 @@ def render_orbit(methods: list[Method]) -> str:
     """Render Orbit.kt."""
     out = [HEADER, "package com.ricemath.orbit.kotlin\n",
            "import com.ricemath.orbit.Orbit as JavaOrbit\n"]
-    for method in methods:
-        out.append("\n".join(render_method(method)) + "\n")
+    out.extend("\n".join(render_method(method)) + "\n" for method in methods)
     return "\n".join(out)
 
 
@@ -194,7 +193,8 @@ def render_page_block(methods: list[Method]) -> str:
         plain = PLAIN.search(body)
         rows.append(f"| `{name}` | {form_names(methods, name)} | "
                     f"{'; '.join(inputs) or 'none'} | {result} |")
-        detail.append(f"### {name}\n\n**In plain words:** {plain.group(1).strip() if plain else ''}")
+        words = plain.group(1).strip() if plain else ""
+        detail.append(f"### {name}\n\n**In plain words:** {words}")
     tail = [f"Not in this language: {', '.join(omitted)}"] if omitted else []
     return "\n".join([BEGIN, "", *rows, "", *tail, "", "\n\n".join(detail), "", END])
 
