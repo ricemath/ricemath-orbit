@@ -2,7 +2,7 @@
 \alias{state_transition_matrix}
 \alias{state_transition_matrix_f32}
 \title{Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later}
-\description{Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+\description{Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 
 The function \code{state_transition_matrix_f32} does the same in single precision: it rounds each input to a 32-bit float and returns the result as a double.}
 \usage{

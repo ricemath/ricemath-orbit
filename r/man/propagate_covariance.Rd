@@ -2,7 +2,7 @@
 \alias{propagate_covariance}
 \alias{propagate_covariance_f32}
 \title{Gives the covariance of an orbit state after some time}
-\description{Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+\description{Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 
 The function \code{propagate_covariance_f32} does the same in single precision: it rounds each input to a 32-bit float and returns the result as a double.}
 \usage{
