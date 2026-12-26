@@ -277,8 +277,6 @@ internal static class Coverage
     {
         ["error_kind"] = "the error kind is the Kind property of OrbitException; a status code is never returned",
         ["error_kind_name"] = "the name of the kind is the text of OrbitException; a status code is never returned",
-        ["lagrange_points"] = "the C# assembly has no method for it yet",
-        ["lagrange_points_f32"] = "the C# assembly has no method for it yet",
     };
 
     internal static string Pascal(string s) =>
