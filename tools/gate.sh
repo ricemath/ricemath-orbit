@@ -787,6 +787,8 @@ cp -f target/release/libricemath_orbit_capi.a target/fortran/lib/
 (cd fortran && timeout 300 fpm test --flag "-std=f2018 -Wall" --link-flag "-L$PWD/../target/fortran/lib")
 (cd fortran && timeout 120 fpm run --example orbit_example --flag "-std=f2018 -Wall" --link-flag "-L$PWD/../target/fortran/lib" > ../target/fortran/example.actual)
 grep -q '^true anomaly (rad):  1.086653$' target/fortran/example.actual
+(cd fortran && timeout 120 fpm run --example three_body_example --flag "-std=f2018 -Wall" --link-flag "-L$PWD/../target/fortran/lib" > ../target/fortran/three_body.actual)
+while IFS= read -r line; do grep -qxF -- "$line" fortran/README.md || fail "fortran/README.md lacks example output: $line"; done < target/fortran/three_body.actual
 
 step "COBOL: generated files are current; replay of tests/data, TLE and uncertain-number tests over the C library"
 require_tool cobc
@@ -814,5 +816,9 @@ cobc -x -free -Wall -I cobol/copybooks -o target/cobol/example cobol/example/EXA
   target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
 timeout 60 target/cobol/example > target/cobol/page-example.actual
 while IFS= read -r line; do grep -qxF -- "$line" cobol/README.md || fail "cobol/README.md lacks example output: $line"; done < target/cobol/page-example.actual
+cobc -x -free -Wall -I cobol/copybooks -o target/cobol/threebody cobol/example/THREEBODY.cob \
+  target/cobol/lib/libricemath_orbit_capi.a -lm -ldl -lpthread
+timeout 60 target/cobol/threebody > target/cobol/threebody.actual
+while IFS= read -r line; do grep -qxF -- "$line" cobol/README.md || fail "cobol/README.md lacks three-body example output: $line"; done < target/cobol/threebody.actual
 
 printf '\nGATE GREEN\n'

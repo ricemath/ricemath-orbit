@@ -98,6 +98,7 @@ Angles are in radians. Rates are in radians per unit of time.
 A vector is an array of three numbers. A state is `type(orbit_state)` with `r(3)` and `v(3)`.
 The element sets are `type(orbit_classical)` (`p`, `e`, `i`, `raan`, `argp`, `nu`),
 `type(orbit_equinoctial)` (`p`, `f`, `g`, `h`, `k`, `l`) and `type(orbit_delaunay)`.
+The five Lagrange points are `type(orbit_lagrange)` (`l1` to `l5`, each an array of three numbers).
 Add `_f32` to a type name for the single-precision type, for example `orbit_state_f32`.
 A direction for the Lambert functions is `orbit_prograde` or `orbit_retrograde`.
 The gravity set for the SGP4 functions is `orbit_wgs72` or `orbit_wgs84`.
@@ -339,6 +340,94 @@ These functions exist in Rust only for now. Language pages do not list them.
 **In plain words:** Calculates a helper value for a calculation of time and position that works for open and closed paths. Use it when you implement a universal-variable calculation.
 **Call:** `call orbit_stumpff_c3(psi, out, status, detail)` Inputs: `psi`: dimensionless universal-variable argument `alpha * chi^2`; any finite value. Result: Dimensionless helper value; at zero the value is one sixth. Fails when: The input is not finite or the result overflows the selected float type.
 
+## Three-body problem and uncertainty
+
+The three-body calls work in units where the two large bodies are 1 apart and turn once in 2 pi. The covariance calls carry a 6 by 6 matrix as an array of 36 numbers, row by row.
+
+### `cr3bp_mass_ratio`
+**In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+**Call:** `call orbit_cr3bp_mass_ratio(m1, m2, value, status, detail)` Inputs: `m1`: mass of the larger body in any one unit; finite and greater than zero; `m2`: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`. Result: The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`. Fails when: `m1` or `m2` breaks the limits above.
+### `cr3bp_angular_rate`
+**In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+**Call:** `call orbit_cr3bp_angular_rate(mu_total, a, value, status, detail)` Inputs: `mu_total`: summed gravity strength in `m^3/s^2`; finite and greater than zero; `a`: distance between the bodies in m; finite and greater than zero. Result: The angular rate in rad/s. Fails when: An input breaks the limits above, or the result is not finite.
+### `cr3bp_time_to_si`
+**In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+**Call:** `call orbit_cr3bp_time_to_si(t, n, value, status, detail)` Inputs: `t`: time in three-body units; finite; `n`: angular rate in rad/s; finite and greater than zero. Result: The time in s. Fails when: An input breaks the limits above, or the result is not finite.
+### `cr3bp_time_from_si`
+**In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+**Call:** `call orbit_cr3bp_time_from_si(t, n, value, status, detail)` Inputs: `t`: time in s; finite; `n`: angular rate in rad/s; finite and greater than zero. Result: The time in three-body units. Fails when: An input breaks the limits above, or the result is not finite.
+### `lagrange_points`
+**In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+**Call:** `call orbit_lagrange_points(m, out, status, detail)` Inputs: `m`: mass ratio; finite, greater than zero and at most 1/2. Result: The five points `l1` to `l5`, each as `[x, y, z]` in distance units. The result is a `type(orbit_lagrange)` with the points `l1` to `l5`, each as three numbers. Fails when: `m` breaks the limits above, or the search does not converge in 200 steps.
+### `cr3bp_to_si`
+**In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+**Call:** `call orbit_cr3bp_to_si(state, a, n, out, status, detail)` Inputs: `state`: position and velocity in three-body units; finite numbers; `a`: distance between the bodies in m; finite and greater than zero; `n`: angular rate in rad/s; finite and greater than zero. Result: The state in m and m/s. Fails when: An input breaks the limits above, or a value is not finite.
+### `cr3bp_from_si`
+**In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+**Call:** `call orbit_cr3bp_from_si(state, a, n, out, status, detail)` Inputs: `state`: position in m and velocity in m/s; finite numbers; `a`: distance between the bodies in m; finite and greater than zero; `n`: angular rate in rad/s; finite and greater than zero. Result: The state in three-body units. Fails when: An input breaks the limits above, or a value is not finite.
+### `cr3bp_acceleration`
+**In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+**Call:** `call orbit_cr3bp_acceleration(r, v, m, out, status, detail)` Inputs: `r`: position in distance units; three finite numbers, not at a body; `v`: velocity in the rotating frame; three finite numbers; `m`: mass ratio; finite, greater than zero and at most 1/2. Result: The acceleration `[ax, ay, az]` in the same units. The result is a `type(orbit_vector)`; read it as `out%v`. Fails when: An input breaks the limits above, or a value is not finite.
+### `jacobi_constant`
+**In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+**Call:** `call orbit_jacobi_constant(r, v, m, value, status, detail)` Inputs: `r`: position in distance units; three finite numbers, not at a body; `v`: velocity in the rotating frame; three finite numbers; `m`: mass ratio; finite, greater than zero and at most 1/2. Result: The Jacobi constant, a number without unit. Fails when: An input breaks the limits above, or a value is not finite.
+### `state_transition_matrix`
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
+**Call:** `call orbit_state_transition_matrix(state, dt, mu, out, status, detail)` Inputs: `state`: position in `L` and velocity in `L/t`; finite, position not zero; `dt`: time step in `t`; finite, may be negative; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. Result: A 6 by 6 matrix of numbers, row by row. The result is `real(dp) :: out(36)`, row by row: entry `(i, j)` counted from 0 is `out(6*i + j + 1)`. Fails when: An input breaks the limits above, or the propagation or an entry is not finite.
+### `propagate_covariance`
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
+**Call:** `call orbit_propagate_covariance(state, cov, dt, mu, out, status, detail)` Inputs: `state`: position in `L` and velocity in `L/t`; finite, position not zero; `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal; `dt`: time step in `t`; finite, may be negative; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. Result: The 6 by 6 covariance after `dt`, symmetric to the last bit. `cov` and the result are `real(dp)` arrays of 36 numbers, row by row. Fails when: An input breaks the limits above, or an entry is not finite.
+### `propagate_covariance_with_noise`
+**In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+**Call:** `call orbit_propagate_covariance_with_noise(state, cov, noise, dt, mu, out, status, detail)` Inputs: `state`: position in `L` and velocity in `L/t`; finite, position not zero; `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal; `noise`: 6 by 6 process noise to add; finite, symmetric, no negative diagonal; `dt`: time step in `t`; finite, may be negative; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. Result: The 6 by 6 covariance after `dt`, symmetric to the last bit. `cov`, `noise` and the result are `real(dp)` arrays of 36 numbers, row by row. Fails when: An input breaks the limits above, or an entry is not finite.
+
+### Example: Lagrange points and a covariance
+
+Run it from the `fortran/` folder: `fpm run --example three_body_example --link-flag "-L$PWD/../target/fortran/lib"`. The gate runs it and checks each output line against this page.
+
+```fortran
+program three_body_example
+  use ricemath_orbit
+  implicit none
+  type(orbit_lagrange) :: points
+  type(orbit_state) :: start
+  real(dp) :: mass_ratio, jacobi, cov(36), later(36)
+  integer :: status, i
+
+  ! The Earth and the Moon: masses in kg.
+  call orbit_cr3bp_mass_ratio(5.972e24_dp, 7.342e22_dp, mass_ratio, status)
+  print '(a,f10.6)', 'mass ratio:', mass_ratio
+
+  ! The five Lagrange points, then the Jacobi constant of a body at rest at L1.
+  call orbit_lagrange_points(mass_ratio, points, status)
+  print '(a,f10.6)', 'L1 x:', points%l1(1)
+  call orbit_jacobi_constant(points%l1, [0.0_dp, 0.0_dp, 0.0_dp], mass_ratio, jacobi, status)
+  print '(a,f10.6)', 'Jacobi constant at L1:', jacobi
+
+  ! A covariance of 1e-6 on each position part and 1e-12 on each velocity part, after a quarter orbit.
+  start = orbit_state([1.0_dp, 0.0_dp, 0.0_dp], [0.0_dp, 1.0_dp, 0.0_dp])
+  cov = 0.0_dp
+  do i = 0, 2
+    cov(7 * i + 1) = 1.0e-6_dp
+    cov(7 * (i + 3) + 1) = 1.0e-12_dp
+  end do
+  call orbit_propagate_covariance(start, cov, 1.5707963267948966_dp, 1.0_dp, later, status)
+  print '(a,es12.4)', 'position variance x:', later(1)
+
+  ! A bad input gives a status that is not zero.
+  call orbit_cr3bp_mass_ratio(1.0_dp, 2.0_dp, mass_ratio, status)
+  print '(a,a)', 'bad input: ', orbit_error_kind_name(status)
+end program three_body_example
+```
+
+```text
+mass ratio:  0.012145
+L1 x:  0.836944
+Jacobi constant at L1:  3.188287
+position variance x:  8.3571E-06
+bad input: invalid_input
+```
+
 ## Vector helpers
 
 ### `add`
@@ -370,8 +459,6 @@ Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot,
 
 These functions are not in the C library, so this language cannot call them yet.
 
-Not in this language: cr3bp_acceleration, cr3bp_angular_rate, jacobi_constant, lagrange_points, propagate_covariance, propagate_covariance_with_noise, state_transition_matrix
-Not in this language: cr3bp_from_si, cr3bp_mass_ratio, cr3bp_time_from_si, cr3bp_time_to_si, cr3bp_to_si
 
 
 ## Release notes

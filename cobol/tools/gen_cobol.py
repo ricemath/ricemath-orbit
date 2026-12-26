@@ -22,7 +22,7 @@ KINDS = {"InvalidInput": 1, "NoValue": 2, "NoConvergence": 3}
 NIN = 12  # input slots of a replay case
 DATA_FILES = (
     "conic_point", "delaunay", "equinoctial_longitude", "j2_periods", "j2_propagation",
-    "lambert_bounds", "lambert_izzo", "lambert_multi", "phasing", "relative", "time_of_flight",
+    "lambert_bounds", "lambert_izzo", "lambert_multi", "phasing", "relative", "three_body", "time_of_flight",
 )
 # the file lists n, t, r0, v0; the C call takes state first
 STATE_LAST = ("cw_propagate", "cw_two_impulse")
@@ -118,6 +118,8 @@ def shape(args: list[str], structs: dict) -> tuple[list[str], int, list[str]]:
         elif pname == "out":
             comps = flat(structs[ctype]) if ctype in structs else ["-"]
             parts.append("BY REFERENCE OUTBUF(1)")
+        elif ptr and ctype == "rm_orbit_matrix6":
+            parts.append("BY REFERENCE COVBUF(1)")  # the sample covariance, loaded once by LOAD-COV
         elif ptr:
             n = sum(c for _, c, _ in structs[ctype]) if ctype in structs else 3
             parts.append(f"BY REFERENCE INBUF({used + 1})")
@@ -236,6 +238,63 @@ def relative_component(fn: str, variant: str) -> int | None:
     return None
 
 
+# The covariance that tests/three_body_covariance.rs uses for every covariance row (diagonal, then the
+# symmetric pairs (0, 3) and (1, 4)); the flat index is 6 * row + column.
+SAMPLE_COV = {0: 1e-6, 7: 2e-6, 14: 1.5e-6, 21: 1e-12, 28: 3e-12, 35: 2e-12,
+              3: 3e-10, 18: 3e-10, 10: -5e-10, 25: -5e-10}
+COVARIANCE = ("propagate_covariance", "propagate_covariance_with_noise")
+# One input that each function rejects (the file has no error rows): the status must be InvalidInput.
+INVALID = {
+    "cr3bp_mass_ratio": [1, 2], "cr3bp_angular_rate": [0, 1], "cr3bp_time_to_si": [1, 0],
+    "cr3bp_time_from_si": [1, 0], "lagrange_points": [0.51],
+    "cr3bp_to_si": [0.2, 0.1, 0, 0, 0, 0, 0, 1], "cr3bp_from_si": [0.2, 0.1, 0, 0, 0, 0, 0, 1],
+    "cr3bp_acceleration": [0.2, 0.1, 0, 0, 0, 0, 0], "jacobi_constant": [0.2, 0.1, 0, 0, 0, 0, 0],
+    "state_transition_matrix": [0, 0, 0, 0, 1, 0, 1, 1],
+    "propagate_covariance": [0, 0, 0, 0, 1, 0, 1, 1],
+    "propagate_covariance_with_noise": [0, 0, 0, 0, 1, 0, 1, 1],
+}
+UNIT_SCALE = ("lagrange_points", "jacobi_constant", "cr3bp_acceleration")  # bound: max(|oracle|, 1)
+MATRIX = ("state_transition_matrix", *COVARIANCE)  # bound: the largest entry of the row's matrix
+
+
+def three_body_case(col: list[str], comps_of: dict) -> str | None:
+    """Return the case line of one row of three_body.tsv (no error column), or None to skip it."""
+    fn, variant, o, scale = col[0], col[1], col[10], col[11]
+    if fn == "jacobi_constant" and variant.startswith("L"):
+        return None  # the point comes from lagrange_points; the Fortran test composes the two calls
+    values = [c for c in col[2:10] if c != "-"]
+    if fn in MATRIX:
+        comp, bound = 6 * int(variant[0]) + int(variant[1]) + 1, scale
+    else:
+        comp = 1
+        if fn == "lagrange_points":
+            comp = comps_of[fn].index(f"l{variant[1]}_x") + 1
+        elif fn in ("cr3bp_acceleration", "cr3bp_to_si", "cr3bp_from_si"):
+            comp = int(variant) + 1
+        bound = str(max(abs(float(o)), 1.0)) if fn in UNIT_SCALE else str(abs(float(o)))
+    return case_line(fn, comp, 0, values, ("-", o, bound, "64"))
+
+
+def invalid_cases() -> list[str]:
+    """Return one case line per three-body or covariance function with an input it must reject."""
+    return [case_line(fn, 1, 0, [str(v) for v in values], ("InvalidInput", "0", "0", "0"))
+            for fn, values in INVALID.items()]
+
+
+def load_cov() -> str:
+    """Return the COBOL paragraph that fills COVBUF with the sample covariance (exact bits)."""
+    out = ["       LOAD-COV.\n"]
+    for i in range(36):
+        if i in SAMPLE_COV:
+            out.append(f'           MOVE "{hexd(repr(SAMPLE_COV[i]))}" TO ONE-HEX\n'
+                       "           PERFORM DECODE-HEX\n"
+                       f"           MOVE ONE-VALUE TO COVBUF({i + 1})\n")
+        else:
+            out.append(f"           MOVE 0 TO COVBUF({i + 1})\n")
+    out[-1] = out[-1].rstrip("\n") + ".\n"
+    return "".join(out)
+
+
 def data_cases(funcs: dict, comps_of: dict) -> list[str]:
     """Return case lines made from the reference files of tests/data (read in place)."""
     names = {}
@@ -251,6 +310,11 @@ def data_cases(funcs: dict, comps_of: dict) -> list[str]:
         for col in body:
             fn = col[0]
             if fn not in comps_of:
+                continue
+            if stem == "three_body":
+                line = three_body_case(col, comps_of)
+                if line:
+                    lines.append(line)
                 continue
             variant, given, (err, o, scale, k) = split_row(head, col)
             values, direction = arg_values(stem, names[fn], given)
@@ -270,6 +334,7 @@ def data_cases(funcs: dict, comps_of: dict) -> list[str]:
                 raise SystemExit(msg)
             comp = comps.index(variant) + 1 if variant in comps else 1
             lines.append(case_line(fn, comp, direction, values, (err, o, scale, k)))
+    lines.extend(invalid_cases())
     return lines
 
 
@@ -311,6 +376,7 @@ TEMPLATE = r"""*> Generated by cobol/tools/gen_cobol.py; the dispatch below come
        COPY RMORBIT-STRUCTS.
        01 INBUF COMP-2 OCCURS 12 TIMES.
        01 OUTBUF COMP-2 OCCURS 36 TIMES.
+       01 COVBUF COMP-2 OCCURS 36 TIMES.
        01 IARG COMP-2 OCCURS 12 TIMES.
        01 DIRV PIC S9(9) COMP-5.
        01 IVAL PIC S9(9) COMP-5 OCCURS 12 TIMES.
@@ -366,6 +432,7 @@ TEMPLATE = r"""*> Generated by cobol/tools/gen_cobol.py; the dispatch below come
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE EPS = 2.0 ** -52
+           PERFORM LOAD-COV
            OPEN INPUT CASES
            PERFORM UNTIL EOF-FLAG = "Y"
               READ CASES
@@ -430,7 +497,7 @@ TEMPLATE = r"""*> Generated by cobol/tools/gen_cobol.py; the dispatch below come
                  COMP-NO " status " ST " got " OUTBUF(COMP-NO)
                  " want " EXPECT
            END-IF.
-       LOAD-INTS.
+@@LOADCOV@@       LOAD-INTS.
            PERFORM VARYING J FROM 1 BY 1 UNTIL J > 12
               COMPUTE IVAL(J) = IARG(J)
            END-PERFORM.
@@ -524,7 +591,7 @@ def build() -> tuple[dict, str]:
     status, struct_text = copybooks(consts, structs)
     lines = cases(structs, funcs)
     names = {line.split(" ", 1)[0] for line in lines}
-    program = TEMPLATE.replace("@@DISPATCH@@\n", dispatch(structs, funcs, names))
+    program = TEMPLATE.replace("@@LOADCOV@@", load_cov()).replace("@@DISPATCH@@\n", dispatch(structs, funcs, names))
     return {
         "cobol/copybooks/RMORBIT-STATUS.cpy": status,
         "cobol/copybooks/RMORBIT-STRUCTS.cpy": struct_text,
