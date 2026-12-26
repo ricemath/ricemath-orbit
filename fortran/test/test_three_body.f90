@@ -86,7 +86,7 @@ contains
       p(7 * i + 1) = d(i + 1)
     end do
     p(4) = 3.0e-10_dp; p(19) = 3.0e-10_dp
-    p(11) = -5.0e-10_dp; p(29) = -5.0e-10_dp
+    p(11) = -5.0e-10_dp; p(26) = -5.0e-10_dp
   end function sample_covariance
 
   subroutine evaluate(name, variant, v, oracle, scale, value, bound, status)
