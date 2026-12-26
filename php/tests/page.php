@@ -28,7 +28,7 @@ $table = explode('<!-- php-table:end -->', explode('<!-- php-table:begin -->', $
 $names = headerFunctions();
 check(count($names) > 0, 'the headers have no function');
 foreach ($names as $c) {
-    $method = camelName(baseName($c));
+    $method = camelName(formBase($c));
     check(str_contains($table, "| `$method` |"), "the table of the page has no line for $method ($c)");
 }
 echo "page ok: " . count($names) . " functions in the table check\n";

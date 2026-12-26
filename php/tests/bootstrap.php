@@ -45,7 +45,7 @@ function headerFunctions(): array
 }
 
 /** The name of a function without the form suffixes, as the page lists it. */
-function baseName(string $c): string
+function formBase(string $c): string
 {
     $base = substr($c, strlen('rm_orbit_'));
     $base = (string) preg_replace('/_u$/', '', $base);
