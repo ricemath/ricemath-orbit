@@ -453,6 +453,39 @@ def main() -> None:
                     vals = [mp.nstr(v[field], 17) for v in (o64, s64, o32, s32)]
                     variant = f"{option}/{field}" if option else field
                     print("\t".join([name, variant, *pad, *vals, kk[name], "-"]))
+    extra_rows(rng_extra=np.random.default_rng(20261226), kk=kk)
+
+
+# F6/F7 closing check: cw_state_transition at n t on both sides of each change of method
+# (series below 1/2, direct form above) and exactly retrograde Delaunay variables.
+NT_WINDOWS = ((1e-8, 1e-6), (1e-6, 1e-4), (1e-4, 1e-2), (1e-2, 0.3), (0.45, 0.4999),
+              (0.5001, 0.55), (0.55, 0.9), (0.9, 1.0))
+
+
+def extra_rows(rng_extra: "np.random.Generator", kk: "dict[str, str]") -> None:
+    """Print rows with extra inputs drawn from a second generator; earlier rows stay as they are."""
+    cw_fn = FUNCS["cw_state_transition"][0]
+    dl_fn = FUNCS["delaunay_to_classical"][0]
+    cases = []
+    for lo, hi in NT_WINDOWS:
+        for _ in range(2):
+            n = float(repr(rng_extra.uniform(0.5, 2.0)))
+            nt = float(np.exp(rng_extra.uniform(np.log(lo), np.log(hi))))
+            cases.append(("cw_state_transition", cw_fn, (n, float(repr(nt / n)))))
+    for _ in range(12):
+        big_g = float(repr(rng_extra.uniform(0.5, 0.9)))
+        cases.append(("delaunay_to_classical", dl_fn,
+                      (float(repr(rng_extra.uniform(1.0, 1.5))), big_g, -big_g,
+                       float(repr(rng_extra.uniform(0.1, 3.0))),
+                       float(repr(rng_extra.uniform(0.2, 5.8))),
+                       float(repr(rng_extra.uniform(0.2, 5.8))), 1.0)))
+    for name, fn, args in cases:
+        o64, s64 = reference(fn, [mp.mpf(a) for a in args])
+        o32, s32 = reference(fn, [mp.mpf(f32(a)) for a in args])
+        pad = [repr(a) for a in args] + ["-"] * (10 - len(args))
+        for field in o64:
+            vals = [str(mp.nstr(v[field], 17)) for v in (o64, s64, o32, s32)]
+            print("\t".join([name, str(field), *pad, *vals, kk[name], "-"]))
 
 
 if __name__ == "__main__":

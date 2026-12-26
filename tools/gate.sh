@@ -222,9 +222,16 @@ import tempfile
 # Paths that a test reads outside src/, tests/ and examples/ (the include list of Cargo.toml).
 # A path that ends in "/" is a folder: each file under it is allowed.
 EXTRA = (
+    "capi/include/ricemath_orbit.h",
+    "docs/uncertainty-scope.md",
     "benches/plain_calls.rs",
     "docs/guide/",
+    "docs/sverif/report.md",
+    "docs/sverif/followups.md",
     "spec/",
+    "python/tests/test_replay.py",
+    "capi/tests/replay.rs",
+    "tools/lint/check_fn_docs.py",
 )
 ALLOWED = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
