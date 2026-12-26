@@ -116,7 +116,8 @@ static int replay_line(HMODULE library, char *line, unsigned seen_valid[57], uns
     if (strcmp(fields[1], "f32") == 0) { return 1; }
     if (strcmp(fields[1], "f64") != 0) { return 0; }
     char *end = NULL; const unsigned long id = strtoul(fields[2], &end, 10);
-    if (end == NULL || *end != '\0' || id >= 57) { return 0; }
+    if (end == NULL || *end != '\0') { return 0; }
+    if (id >= 57) { ++*skipped; return 1; } /* the XLL does not offer the functions 57 and above yet */
     char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_functions[id].name);
     FARPROC address = GetProcAddress(library, procedure);
     if (address == NULL) { ++*skipped; return 1; }

@@ -1,0 +1,1 @@
+- Resolved CHANGELOG.md conflict: kept both entry lines (Fortran three-body from head, Excel relative from base).

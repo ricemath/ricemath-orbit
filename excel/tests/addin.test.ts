@@ -58,7 +58,7 @@ await test("manifest rejects wrong namespace, missing resource and malformed XML
     assert.notEqual(run(root, "check-manifest").status, 0);
   }
 });
-await test("registration map matches all 73 metadata ids and function names", async (): Promise<void> => {
+await test("registration map matches all 84 metadata ids and function names", async (): Promise<void> => {
   const globals = globalThis as unknown as {
     Office: { onReady: (fn: () => Promise<void>) => void };
   };
@@ -74,7 +74,7 @@ await test("registration map matches all 73 metadata ids and function names", as
   );
   assert.ok(metadata && typeof metadata === "object" && "functions" in metadata);
   const rows = metadata.functions as { id: string; name: string }[];
-  assert.equal(rows.length, 115);
+  assert.equal(rows.length, 126);
   assert.deepEqual(Object.keys(registrations).sort(), rows.map((row) => row.id).sort());
   for (const { id, name } of rows) assert.equal(registrations[id]?.name.toUpperCase(), name);
   assert.ok(ready);

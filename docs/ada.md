@@ -156,7 +156,7 @@ Result type names are qualified by the package in the call.
 
 Use `Ops.Abs_Of`, `Ops.F_Max` and `Ops.F_Min` for absolute value, maximum and minimum.
 Use an Ada type conversion to change precision. The Rust names below have no Ada declaration.
-Not in this language: abs, max, min, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
+Not in this language: abs, max, min, to_f64
 
 ### True_From_Eccentric
 
@@ -617,6 +617,61 @@ Not in this language: abs, max, min, to_f64, cw_state_transition, cw_propagate, 
 
 **In plain words:** Estimates the later average path when the central body has a bulge. Use it for slow changes over many orbits.
 **Call:** `P.Propagate_J2_Secular(Elements : Ty.Classical; Dt, Mu, J2, R_Eq : Real) return Classical_Result`. **Inputs:** `elements`: elliptic classical input, with the fields and limits above; `dt`: time step in `t`; finite, with either sign or zero; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero; `j2`: dimensionless bulge coefficient; any finite value; `r_eq`: central body equatorial radius in `L`; finite and greater than zero. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Classical_Result`. Classical mean elements; `p`, `e`, and `i` stay fixed; `raan` and `argp` are in `[0, 2 pi)`, and `nu` is in `(-pi, pi]` rad. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, a calculated value is not finite, or the equation search cannot finish within its limits. No_Convergence can report a search step limit. **Example:** `Answer : constant P.Classical_Result := P.Propagate_J2_Secular (Cl, 60.0, 398600.0, 0.001, 6378.0);`
+
+### Cw_State_Transition
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+**Call:** `R.Cw_State_Transition(N, T : Real) return Matrix_Result`. **Inputs:** `n`: mean motion of the target in rad/s; finite and greater than zero; `t`: elapsed time in s; finite, may be negative. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Matrix_Result`. A 6 by 6 `Matrix6` with the state order x, y, z, vx, vy, vz. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant R.Matrix_Result := R.Cw_State_Transition (0.00113, 1700.0);`
+
+### Cw_Propagate
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+**Call:** `R.Cw_Propagate(R0, V0 : Ty.Vector; N, T : Real) return State_Result`. **Inputs:** `r0`: start position in `L`; three finite numbers; `v0`: start velocity in `L/t`; three finite numbers; `n`: mean motion of the target in rad/s; finite and greater than zero; `t`: elapsed time in s; finite, may be negative. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `State_Result`. Position in `L` and velocity in `L/t` at time `t`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant R.State_Result := R.Cw_Propagate ([100.0, -250.0, 40.0], [0.2, -0.1, 0.05], 0.00113, 1700.0);`
+
+### Cw_Two_Impulse
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+**Call:** `R.Cw_Two_Impulse(R0, V0 : Ty.Vector; N, Tof : Real) return Two_Impulse_Result`. **Inputs:** `r0`: start position in `L`; three finite numbers; `v0`: start velocity in `L/t`; three finite numbers; `n`: mean motion of the target in rad/s; finite and greater than zero; `tof`: flight time in s; finite and greater than zero. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Two_Impulse_Result`. The burns `Dv1` and `Dv2`, each a vector in `L/t`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant R.Two_Impulse_Result := R.Cw_Two_Impulse ([100.0, 0.0, 0.0], [0.0, 0.0, 0.0], 0.0011, 2000.0);`
+
+### Hill_Drift_Per_Orbit
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+**Call:** `R.Hill_Drift_Per_Orbit(Da : Real) return Result`. **Inputs:** `da`: semi-major axis of the chaser minus that of the target in `L`; finite. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Along-track drift per orbit in `L`; negative when `da` is positive. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant R.Result := R.Hill_Drift_Per_Orbit (1.0);`
+
+### Hill_Drift_Rate
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+**Call:** `R.Hill_Drift_Rate(N, Da : Real) return Result`. **Inputs:** `n`: mean motion of the target in rad/s; finite and greater than zero; `da`: semi-major axis of the chaser minus that of the target in `L`; finite. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Along-track drift rate in `L/t`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant R.Result := R.Hill_Drift_Rate (0.001, 10.0);`
+
+### Edelbaum_Delta_V
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+**Call:** `T.Edelbaum_Delta_V(V0, Vf, Di : Real) return Result`. **Inputs:** `v0`: circular speed of the start orbit in `L/t`; finite and greater than zero; `vf`: circular speed of the final orbit in `L/t`; finite and greater than zero; `di`: inclination change in rad; finite in `[0, 2]`. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Delta-v of the whole transfer in `L/t`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant T.Result := T.Edelbaum_Delta_V (7.726, 3.0747, 0.497418836818);`
+
+### Edelbaum_Start_Yaw
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+**Call:** `T.Edelbaum_Start_Yaw(V0, Vf, Di : Real) return Result`. **Inputs:** `v0`: circular speed of the start orbit in `L/t`; finite and greater than zero; `vf`: circular speed of the final orbit in `L/t`; finite and greater than zero; `di`: inclination change in rad; finite in `[0, 2]`. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Start yaw angle of the thrust in rad, in `[0, pi]`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant T.Result := T.Edelbaum_Start_Yaw (7.0, 7.0, 0.5);`
+
+### Constant_Acceleration_Time
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+**Call:** `T.Constant_Acceleration_Time(Dv, A : Real) return Result`. **Inputs:** `dv`: speed change in `L/t`; finite and at least zero; `a`: acceleration in `L/t^2`; finite and greater than zero. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Burn time in s when `dv` is in `L/s`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant T.Result := T.Constant_Acceleration_Time (3.0, 0.001);`
+
+### Oberth_Excess_Speed
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+**Call:** `T.Oberth_Excess_Speed(V_Inf, Dv, Rp, Mu : Real) return Result`. **Inputs:** `v_inf`: excess speed before the burn in `L/t`; finite and at least zero; `dv`: burn along the velocity at periapsis in `L/t`; finite, may be negative; `rp`: periapsis radius in `L`; finite and greater than zero; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Excess speed after the burn in `L/t`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant T.Result := T.Oberth_Excess_Speed (0.0, 1.0, 7000.0, 398600.4418);`
+
+### Ground_Track_Shift
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+**Call:** `T.Ground_Track_Shift(Period, Omega : Real) return Result`. **Inputs:** `period`: orbit period in s; finite and greater than zero; `omega`: rotation rate of the body in rad/s; finite. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Shift of the ground track per orbit in rad; west is negative. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant T.Result := T.Ground_Track_Shift (5400.0, 7.2921159E-5);`
+
+### Repeat_Ground_Track_Semi_Major_Axis
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+**Call:** `T.Repeat_Ground_Track_Semi_Major_Axis(Revs, Days : Interfaces.Unsigned_32; Omega, Mu : Real) return Result`. **Inputs:** `revs`: orbits in one repeat cycle; integer in `[1, 4294967295]`; `days`: body rotations in one repeat cycle; integer in `[1, 4294967295]`; `omega`: rotation rate of the body in rad/s; finite and greater than zero; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `Result`. Semi-major axis of the circular repeat orbit in `L`. **Errors:** Invalid_Input for bad inputs. No_Value for absent or nonfinite results. An input breaks the limits above, or a calculated value is not finite. **Example:** `Answer : constant T.Result := T.Repeat_Ground_Track_Semi_Major_Axis (15, 1, 7.2921159E-5, 398600.4418);`
 
 ### Stumpff_C2
 

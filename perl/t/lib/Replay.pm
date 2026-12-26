@@ -105,10 +105,13 @@ sub decode_line {
     my @cells  = split /\t/xms, $line, -1;
     croak 'Expected eight R columns' if @cells != 8;
     my ( $tag, $precision, $number, $case, $input, $output, $status, $field ) = @cells;
-    croak 'Invalid R header' if $tag ne 'R' || $precision !~ /\Af(?:32|64)\z/xms;
-    croak 'Unknown function number'
-        if $number !~ /\A[0-9]+\z/xms || $number >= @functions;
-    croak 'Invalid status' if $status !~ /\A[0-9]+\z/xms;
+    croak 'Invalid R header'        if $tag ne 'R' || $precision !~ /\Af(?:32|64)\z/xms;
+    croak 'Unknown function number' if $number                   !~ /\A[0-9]+\z/xms;
+
+    # Numbers 62 to 72 are functions that the Perl package does not offer yet.
+    return                          if $number >= 62 && $number <= 72;
+    croak 'Unknown function number' if $number >= @functions;
+    croak 'Invalid status'          if $status !~ /\A[0-9]+\z/xms;
     my @inputs  = decode($input);
     my @outputs = decode($output);
     return {
@@ -128,6 +131,7 @@ sub read_replay {
 ## no critic (InputOutput::RequireBriefOpen) -- Parse the reference stream before closing its handle.
     open my $input, '<', $path or croak "Cannot open $path: $!";
     my ( @rows, %cases, $end );
+    my $skipped = 0;
     while ( my $line = <$input> ) {
         chomp $line;
         croak 'END must be last' if defined $end;
@@ -137,12 +141,16 @@ sub read_replay {
         }
 
         my $row = decode_line($line);
+        if ( !defined $row ) {
+            $skipped++;
+            next;
+        }
         croak 'Duplicate fixture case' if $cases{ $row->{case} }++;
         push @rows, $row;
     }
     close $input or croak "Cannot close $path: $!";
     croak 'One final END <count> is required' if !defined $end;
-    return ( \@rows, $end );
+    return ( \@rows, $end - $skipped );
 }
 
 sub take_argument {

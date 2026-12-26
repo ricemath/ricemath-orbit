@@ -105,6 +105,8 @@ The table maps all 55 public Rust functions. `New` avoids collisions with Go res
 | `cross` | `Cross` |
 | `norm` | `Norm` |
 
+The functions of `src/relative.rs` and `src/low_thrust.rs` have the same Go names in PascalCase: `CwStateTransition`, `CwPropagate`, `CwTwoImpulse`, `HillDriftPerOrbit`, `HillDriftRate`, `EdelbaumDeltaV`, `EdelbaumStartYaw`, `ConstantAccelerationTime`, `OberthExcessSpeed`, `GroundTrackShift` and `RepeatGroundTrackSemiMajorAxis`. `CwStateTransition` returns `Matrix6[T]` (a `[6][6]T`), `CwPropagate` returns `State[T]` and `CwTwoImpulse` returns `TwoImpulse[T]` with `Dv1` and `Dv2`. The Go tests replay `tests/data/relative.tsv` with the tolerance of the Rust test.
+
 | Rust type or constant | Go name and fields |
 |---|---|
 | `Float` | `Float` (type constraint) |
