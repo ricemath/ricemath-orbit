@@ -262,15 +262,15 @@ foreach (array_keys($without) as $name) {
 // The rows of tests/data/tle.tsv: the parsed fields agree, and SGP4 gives a finite state.
 $tleRows = 0;
 foreach (file(root('tests/data/tle.tsv'), FILE_IGNORE_NEW_LINES) as $line) {
-    $c = explode("\t", $line);
-    if ($line === '' || $line[0] === '#' || $c[0] !== 'parse_tle' || $c[1] !== '-') {
+    $t = explode("\t", $line);
+    if ($line === '' || $line[0] === '#' || $t[0] !== 'parse_tle' || $t[1] !== '-') {
         continue;
     }
-    $tle = Orbit::parseTle($c[2], $c[3]);
-    check(abs($tle->satnum - num($c[4])) < 0.5, "satnum of $c[2]");
-    check(abs($tle->eccentricity - num($c[10])) <= 1e-9, "eccentricity of $c[2]");
-    $sum = Orbit::tleChecksum($c[2]);
-    check($sum >= 0 && $sum <= 9, "checksum of $c[2]");
+    $tle = Orbit::parseTle($t[2], $t[3]);
+    check(abs($tle->satnum - num($t[4])) < 0.5, "satnum of $t[2]");
+    check(abs($tle->eccentricity - num($t[10])) <= 1e-9, "eccentricity of $t[2]");
+    $sum = Orbit::tleChecksum($t[2]);
+    check($sum >= 0 && $sum <= 9, "checksum of $t[2]");
     $tleRows++;
 }
 check($tleRows > 0, 'no TLE rows');
