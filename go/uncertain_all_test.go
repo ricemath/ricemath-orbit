@@ -157,9 +157,9 @@ func TestMoreReferenceReplay(t *testing.T) {
 		}
 		var v []float64
 		for _, s := range strings.Split(f[2], ",") {
-			x, perr := strconv.ParseFloat(s, 64)
-			if perr != nil {
-				t.Fatal(perr)
+			x, xerr := strconv.ParseFloat(s, 64)
+			if xerr != nil {
+				t.Fatal(xerr)
 			}
 			v = append(v, x)
 		}
