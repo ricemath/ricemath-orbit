@@ -2,6 +2,101 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-orbit/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orbit/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orbit/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orbit/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orbit/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orbit/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orbit/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orbit/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-orbit/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-orbit/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orbit/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orbit/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-orbit/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-orbit/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-orbit/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-orbit/blob/main/cobol/README.md)
 
+This package lets a Swift 6 program on Linux call the orbit functions of the ricemath-orbit C library. It gives you the same numbers as the other languages of this project.
+
+- Each function has a `Double` form and a `Float` form.
+- A function that can fail is a function that throws. The error tells you the kind of the fault and the input that caused it.
+- A result is a `struct` that you can send to another thread (`Sendable`).
+- A call with a standard deviation (`Measured`) gives a result with its standard deviation and a note.
+
+The package is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release. The package is not on a package index. You build it from the source.
+
+## Install
+
+1. Build the C library with cargo, from the root of the repository:
+
+   ```text
+   cargo build --release -p ricemath-orbit-capi
+   ```
+
+   This makes `target/release/libricemath_orbit_capi.so`.
+
+2. In your own `Package.swift`, add the `swift/` folder of the repository as a path dependency:
+
+   ```text
+   dependencies: [.package(path: "../ricemath-orbit/swift")],
+   targets: [.executableTarget(name: "App", dependencies: [.product(name: "RiceMathOrbit", package: "swift")])]
+   ```
+
+3. Tell the linker where the library is. Use the full path of `target/release`:
+
+   ```text
+   swift build -Xlinker -L -Xlinker /path/to/ricemath-orbit/target/release -Xlinker -rpath -Xlinker /path/to/ricemath-orbit/target/release
+   ```
+
+The package has no other dependency.
+
+## Example
+
+This program finds the two burns and the flight time of a transfer from a low orbit to a geostationary orbit. It also shows a result with a standard deviation, and an error. Distances are in km, speeds in km/s, times in s.
+
+```swift
+import Foundation
+import RiceMathOrbit
+
+// Earth gravity: 398600.4418 km^3/s^2. A low orbit and a geostationary orbit, radii in km.
+let mu = 398_600.4418
+do {
+    let transfer = try hohmann(r1: 6678.137, r2: 42164.169, mu: mu)
+    print(String(format: "first burn  %.4f km/s", transfer.dv1))
+    print(String(format: "second burn %.4f km/s", transfer.dv2))
+    print(String(format: "flight time %.1f s", transfer.tof))
+
+    let measured = try hohmannMeasured(
+        r1: Measured(value: 6678.137, stdDev: 1.0),
+        r2: Measured(value: 42164.169, stdDev: 1.0),
+        mu: Measured(value: mu, stdDev: 0.001))
+    print(String(format: "first burn  %.4f +/- %.6f km/s, note: %@",
+                 measured.dv1.value, measured.dv1.stdDev, measured.dv1.noteDescription))
+
+    _ = try hohmann(r1: -1.0, r2: 42164.169, mu: mu)
+} catch let error as OrbitError {
+    print("error: \(error.kind), input \(error.field ?? "unknown")")
+}
+```
+
+Output:
+
+```text
+first burn  2.4257 km/s
+second burn 1.4668 km/s
+flight time 18990.2 s
+first burn  2.4257 +/- 0.000286 km/s, note: none
+error: invalidInput, input r1
+```
+
+## How to read an error
+
+A call that fails throws an `OrbitError`. Catch it as in the example. It has these parts:
+
+- `kind`: an `ErrorKind`. `invalidInput` means that an input breaks the limits of the function. `noValue` means that no finite value exists. `noConvergence` means that the iteration did not end. The other kinds (`nullPointer`, `panic`, `unknownError`) should not occur.
+- `field`: the name of the input that caused the fault, or `nil`.
+- `argumentIndex`: the position of that input, counted from zero, or `nil`.
+- `reason`: a short text from the library, or `nil`.
+
+A vector (`[Double]`) must have 3 numbers, and a 6 by 6 matrix has 36 numbers, row by row. A wrong count throws `invalidInput` with the name of the input.
+
+## How to read a result with a standard deviation
+
+A function with the ending `Measured` takes `Measured(value:stdDev:)` for each input. It gives `MeasuredOut` values: `value`, `stdDev` and `note`. A note of 0 means that there is nothing to report.
+
+- `noteKind` 1 is `near_limit`: an input is near a limit of the function.
+- `noteKind` 2 is `unavailable`: there is no uncertainty value, and `value` and `stdDev` are not numbers.
+- `inputPosition` tells which input the note is about, counted from zero, or `nil`.
+- `noteDescription` gives the note as text.
+
+A function with the ending `Propagate` takes inputs that are linked. Give `values`, `stdDevs` and, if you know it, the matrix `corr` (row by row). It gives `values`, `stdDevs`, `notes` and a `gradient` with one row of partial derivatives for each result.
+
 <!-- BEGIN functions (written by tools/gen_swift.py) -->
 ## Functions
 
