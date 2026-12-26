@@ -726,8 +726,8 @@ fn assert_finding_status(report: &str) {
         assert!(report.contains(&format!("{finding}, grade B, OPEN")));
     }
     assert!(report.contains("F3, grade B, CLOSED"));
-    assert!(report.contains("F6, grade C, OPEN"));
-    assert!(report.contains("F7, grade C, OPEN"));
+    assert!(report.contains("F6, grade C, CLOSED"));
+    assert!(report.contains("F7, grade C, CLOSED"));
 }
 
 /// Given this recheck, the report and follow-ups must preserve every open finding.
@@ -738,7 +738,7 @@ fn recheck_report_and_followups_agree() {
     let words: Vec<_> = last.split_whitespace().collect();
     assert_eq!(words.len(), 4);
     assert_eq!(words[0], "SVERIF:");
-    assert_eq!(words[1], "C");
+    assert_eq!(words[1], "B");
     assert_eq!(words[2].len(), 10);
     assert_eq!(words[2], "2026-12-26");
     assert_eq!(words[3].len(), 40);
@@ -747,6 +747,7 @@ fn recheck_report_and_followups_agree() {
     let followups = include_str!("../docs/sverif/followups.md");
     let blocks: Vec<_> = followups.split("KEY_TAIL: ").skip(1).collect();
     assert!((1..=6).contains(&blocks.len()));
+    assert!(!followups.contains("SVERIF-FIX-R5-1-") && !followups.contains("F6 (C)"));
     for block in blocks {
         assert!(block.starts_with("SVERIF-FIX-R4-") || block.starts_with("SVERIF-FIX-R5-"));
         let key = block.lines().next().unwrap();

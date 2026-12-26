@@ -19,7 +19,7 @@ Not checked in this row (SKIPPED in the table): the `_u` and `_propagate` forms 
 | F6 (C) | Unchanged: `delaunay_f32_retrograde_inclination_witness` still fails. | OPEN, grade C |
 | F1, F2 (B) | Unchanged; F1 now also covers the SKIPPED rows named above. | OPEN, grade B |
 
-F7, grade C, OPEN (R5): the ignored test names it. The grade is the lowest grade of the open findings: C. Follow-ups: docs/sverif/followups.md (R5 rows).
+F7, grade C, CLOSED (R5-5): the ignored test names it. The grade is the lowest grade of the open findings: C. Follow-ups: docs/sverif/followups.md (R5 rows).
 2026-12-26: F7 closed in code: `cw_state_transition` uses a series for `sin(n t) - n t` and the form `1 + 3 omc`, `1 - 4 omc` (no cancellation); tests `cw_transition_small_angle_witness` (no `#[ignore]`, f32 and f64), Go `TestCwTransitionSmallAngle`, Ada `small-angle transition entry`. The grade line is unchanged; a new check gives the grade.
 
 ## Recheck R4 (2026-12-07)
@@ -114,7 +114,7 @@ protection. Metadata lookup of kinds 3/5/6 does not count as an error-call witne
 
 Date 2026-12-07. Tests only; implementation, specs, fixtures and generator unchanged. New tests in `tests/sverif.rs` (f64 and f32): `unit_change_matrix_all_api_families` (D4.21), `equinoctial_fresh_round_trips_and_singular_continuity` (D4.8), `delaunay_fresh_action_identities_and_limits` (D4.10), `lambert_multi_zero_revolutions_bit_identical_on_fresh_points` (D4.13), `extension_conic_delaunay_longitude_crossings` (D3.10-D3.12), `vectors_every_f32_subnormal_and_f64_subnormal_binades` (D4.22). `cargo test --offline --test sverif`: 35 passed, 5 ignored.
 
-F6, grade C, OPEN: f32 `delaunay_to_classical` with L=G=1, H=-1 returns i=`f32::consts::PI`, 8.74e-8 above real pi, outside [0, pi]; `classical_to_state` then rejects it. Ignored witness `delaunay_f32_retrograde_inclination_witness`. D3.1-D3.9 and D3.13-D3.21 full matrices stay SKIPPED with the reasons in the statement table; D1.24 is handled by SVERIF-FIX-R3-5.
+F6, grade C, CLOSED (R5-5): f32 `delaunay_to_classical` with L=G=1, H=-1 returns i=`f32::consts::PI`, 8.74e-8 above real pi, outside [0, pi]; `classical_to_state` then rejects it. Ignored witness `delaunay_f32_retrograde_inclination_witness`. D3.1-D3.9 and D3.13-D3.21 full matrices stay SKIPPED with the reasons in the statement table; D1.24 is handled by SVERIF-FIX-R3-5.
 2026-12-26: F6 CLOSED in Rust, Go and Ada classical: tests `delaunay_f32_retrograde_inclination_witness` (no `#[ignore]`), `state_to_classical_retrograde_inclination_in_range`, `delaunay_f64_retrograde_inclination_in_range`, Go `TestRetrogradeInclinationStaysInRange`, Ada `Test_Retrograde_Inclination`. Still open: Ada `sun_synchronous_inclination` is not clamped. The grade line is not changed.
 
 ## R2 original-core edge and property evidence
@@ -318,8 +318,8 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
   earlier sessions, or lacks complete matrix/source evidence. R1 successfully retried scipy; adapter limitations and the current gate outcome are recorded above. D5 replay tests have been read; concrete gaps remain inventoried below. Proof: the table below.
 
 - F2, grade B, OPEN: the C operation omissions are repaired by R2; Go pure vector replay and other bindings' convergence/error fallback paths remain incomplete. Full inventories and non-replay evidence are below.
-- F7, grade C, OPEN (R5): `cw_state_transition` entry [1][0] loses relative accuracy for n t below about 1e-2; ignored witness `cw_transition_small_angle_witness`.
-- F6, grade C, OPEN (R3-3, rechecked R4): f32 `delaunay_to_classical` with L=G=1, H=-1 returns i above real pi; ignored witness `delaunay_f32_retrograde_inclination_witness`. F4 and F5 are CLOSED (R3-1, R3-2).
+- F7, grade C, CLOSED (R5-5): `cw_state_transition` entry [1][0] loses relative accuracy for n t below about 1e-2; ignored witness `cw_transition_small_angle_witness`.
+- F6, grade C, CLOSED (R5-5) (R3-3, rechecked R4): f32 `delaunay_to_classical` with L=G=1, H=-1 returns i above real pi; ignored witness `delaunay_f32_retrograde_inclination_witness`. F4 and F5 are CLOSED (R3-1, R3-2).
 - F3, grade B, CLOSED (R3-5): every one of the 55 core free functions has local citation provenance (`read: none`, `locator: missing`, spec file named) and an explicit f32 computation rule in its rustdoc; evidence: `recheck_f3_function_docs_state_precision_and_provenance`. Remaining item named, not repaired by R3-5: the shared binding guides still contain stale or incomplete statements. Units/domains and inherited conventions are assessed below.
 
 ## Statements
@@ -431,7 +431,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D2.21 | yes | `fresh_points_f64`, `fresh_points_f32` (rows `edelbaum_delta_v`, `edelbaum_start_yaw`: 6 each, incl. di near 0 and near 2). |
 | D2.22 | yes | `fresh_points_f64`, `fresh_points_f32` (rows `constant_acceleration_time`, `ground_track_shift`, `repeat_ground_track_semi_major_axis`). |
 | D2.23 | yes | `fresh_points_f64`, `fresh_points_f32` (4 `oberth_excess_speed` rows, one with v_inf near 0). |
-| D2.24 | no | F7: `cw_state_transition` entry [1][0] at n t below 1e-2 loses relative accuracy (`cw_transition_small_angle_witness`, ignored, fails). All other sampled entries and `cw_propagate` pass. |
+| D2.24 | yes | F7 closed (R5-5): `cw_state_transition` entry [1][0] at n t below 1e-2 keeps relative accuracy (`cw_transition_small_angle_witness`, passes). All other sampled entries and `cw_propagate` pass. |
 | D2.25 | yes | `tests/sverif.rs::added::clohessy_wiltshire_edges_and_properties` (burns reach the origin at rest); fresh rows `hill_drift_per_orbit`, `hill_drift_rate`. |
 | D2.26 | yes | Fresh rows `jacobi_constant`, `cr3bp_acceleration`, `lagrange_points` pass in f32 and f64; acceleration residual at each point below 1e-9 in `tests/sverif.rs::added::three_body_edges_scales_and_lagrange_points`. |
 | D2.27 | yes | `tests/sverif.rs::added::three_body_edges_scales_and_lagrange_points` (single points, not fresh rows): mass ratio, angular rate and unit round trips. |
@@ -723,3 +723,15 @@ SVERIF: C 2026-12-07 351a877a1de264347e84a17998ee79bf99fb7b0a (historical R3 lin
 SVERIF: C 2026-12-07 ffc286ea4618cf7c0d4cde2b8befdf444818984e
 
 SVERIF: C 2026-12-26 649460dee52d857328561e07561e4ac8e141db42
+
+## Recheck R5-5 (2026-12-26)
+
+Closing check of F6 and F7 on the head after the repair rows. No line of `src/`, `go/` or `ada/` is changed in this row.
+New fresh points: `tools/sverif/fresh_points.py` (function `extra_rows`, own generator seed, mpmath 60 digits, never the crate) adds 248 rows to `tests/sverif/generated/fresh_points.tsv`; the 707 older rows are byte for byte unchanged. They are 16 inputs of `cw_state_transition` (two for each window of n t: 1e-8 to 1e-6, 1e-6 to 1e-4, 1e-4 to 1e-2, 1e-2 to 0.3, 0.45 to 0.4999, 0.5001 to 0.55, 0.55 to 0.9, 0.9 to 1; the series and the direct form of `sin(x) - x` change at n t = 1/2, so both sides of it are covered) and 12 inputs of `delaunay_to_classical` with H = -G exactly (retrograde), all in f32 and f64.
+- F7 closed: `cw_transition_small_angle_witness` runs without `#[ignore]` and passes on the old rows and on the 8 new small-angle rows of entry [1][0] (n t below 1e-2, 6 of them below 1e-4); `fresh_points_f64` and `fresh_points_f32` pass for every other entry and every window.
+- F6 closed: `delaunay_f32_retrograde_inclination_witness` runs without `#[ignore]` and passes; `state_to_classical_retrograde_inclination_in_range` and `delaunay_f64_retrograde_inclination_in_range` pass; the 12 new retrograde inputs (component `i` and the five others) pass in f32 and f64 through `fresh_points_f32` and `fresh_points_f64`.
+- Other statements: the code changed in `src/classical.rs` and `src/relative.rs` only (plus the shared-type work in `src/float.rs` and `src/uncertain.rs`, which no statement of `docs/sverif/dod.md` names); the statements that name those two files are the ones behind the tests above and the F6 and F7 rows. No other finding is closed here.
+Command: `cargo test --offline --test sverif`: 52 passed; 0 failed; 0 ignored. The whole gate is run by the factory.
+Open findings: F1 and F2 (grade B). The lowest grade of the open findings is B.
+
+SVERIF: B 2026-12-26 804e2675bbc437ed9aab1b7f6e6d9ef78eee6c23
