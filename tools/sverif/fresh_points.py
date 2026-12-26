@@ -462,7 +462,7 @@ NT_WINDOWS = ((1e-8, 1e-6), (1e-6, 1e-4), (1e-4, 1e-2), (1e-2, 0.3), (0.45, 0.49
               (0.5001, 0.55), (0.55, 0.9), (0.9, 1.0))
 
 
-def extra_rows(rng_extra, kk: "dict[str, str]") -> None:
+def extra_rows(rng_extra: "np.random.Generator", kk: "dict[str, str]") -> None:
     """Print rows with extra inputs drawn from a second generator; earlier rows stay as they are."""
     cw_fn = FUNCS["cw_state_transition"][0]
     dl_fn = FUNCS["delaunay_to_classical"][0]
