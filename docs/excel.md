@@ -178,7 +178,6 @@ Index of the functions. Click a name to go to its section.
 | [`ORBIT.UNIVERSAL_ANOMALY`](#universal_anomaly) | `r0`: Finite positive length in L; `rv0`: Finite position dot velocity in L^2/t; `alpha`: Finite reciprocal semi-major axis in 1/L; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | Universal anomaly in sqrt(L). | `universal_anomaly` |
 | [`ORBIT.PROPAGATE`](#propagate) | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `propagate` |
 | [`ORBIT.PROPAGATE_J2_SECULAR`](#propagate_j2_secular) | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `j2`: Finite dimensionless J2 of either sign; `r_eq`: Finite positive length in L. | One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. | `propagate_j2_secular` |
-<<<<<<< HEAD
 | [`ORBIT.CW_STATE_TRANSITION`](#cw_state_transition) | `n`, `t` | `cw_state_transition` |
 | [`ORBIT.CW_PROPAGATE`](#cw_propagate) | `r0`, `v0`, `n`, `t` | `cw_propagate` |
 | [`ORBIT.CW_TWO_IMPULSE`](#cw_two_impulse) | `r0`, `v0`, `n`, `tof` | `cw_two_impulse` |
@@ -190,9 +189,6 @@ Index of the functions. Click a name to go to its section.
 | [`ORBIT.OBERTH_EXCESS_SPEED`](#oberth_excess_speed) | `v_inf`, `dv`, `rp`, `mu` | `oberth_excess_speed` |
 | [`ORBIT.GROUND_TRACK_SHIFT`](#ground_track_shift) | `period`, `omega` | `ground_track_shift` |
 | [`ORBIT.REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS`](#repeat_ground_track_semi_major_axis) | `revs`, `days`, `omega`, `mu` | `repeat_ground_track_semi_major_axis` |
-
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
-=======
 | [`ORBIT.CR3BP_MASS_RATIO`](#cr3bp_mass_ratio) | `m1`: mass of the larger body; `m2`: mass of the smaller body. | The ratio m2/(m1+m2), dimensionless, in (0, 1/2]. | `cr3bp_mass_ratio` |
 | [`ORBIT.CR3BP_ACCELERATION`](#cr3bp_acceleration) | `state`: position (rx, ry, rz) then rotating-frame velocity (vx, vy, vz); `m`: mass ratio. | ax, ay, az in three-body units. | `cr3bp_acceleration` |
 | [`ORBIT.JACOBI_CONSTANT`](#jacobi_constant) | `state`: position (rx, ry, rz) then rotating-frame velocity (vx, vy, vz); `m`: mass ratio. | The Jacobi constant, dimensionless. | `jacobi_constant` |
@@ -205,9 +201,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 | [`ORBIT.STATE_TRANSITION_MATRIX`](#state_transition_matrix) | `state`: start position then velocity; `dt`: time step; `mu`: gravity strength. | Order rx, ry, rz, vx, vy, vz. | `state_transition_matrix` |
 | [`ORBIT.PROPAGATE_COVARIANCE`](#propagate_covariance) | `state`: start position then velocity; `cov`: covariance at the start; `dt`: time step; `mu`: gravity strength. | The covariance after the step. | `propagate_covariance` |
 | [`ORBIT.PROPAGATE_COVARIANCE_WITH_NOISE`](#propagate_covariance_with_noise) | `state`: start position then velocity; `cov`: covariance at the start; `noise`: process noise added after the step; `dt`: time step; `mu`: gravity strength. | The covariance after the step plus the noise. | `propagate_covariance_with_noise` |
-
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
->>>>>>> origin/dev-001
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
 
 ### `TRUE_FROM_ECCENTRIC`

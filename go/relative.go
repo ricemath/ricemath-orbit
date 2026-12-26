@@ -6,9 +6,6 @@ import "math"
 // src/relative.rs. Frame: x radial outward, y along the track, z normal to the
 // orbit. State order x, y, z, vx, vy, vz.
 
-// Matrix6 is a 6 by 6 matrix, row major, with the state order x, y, z, vx, vy, vz.
-type Matrix6[T Float] [6][6]T
-
 // TwoImpulse holds the two burns Dv1 and Dv2 of CwTwoImpulse, in L/t.
 type TwoImpulse[T Float] struct{ Dv1, Dv2 [3]T }
 
