@@ -43,7 +43,22 @@ FUNCTIONS = {
     for entry in _SPEC.replace("\n", "").split(";")
     if entry.strip()
 }
-NAMES = tuple(FUNCTIONS)
+# Functions the other languages have and the Python package does not offer yet (numbers 62 to 72).
+NOT_IN_PYTHON = (
+    "cw_state_transition",
+    "cw_propagate",
+    "cw_two_impulse",
+    "hill_drift_per_orbit",
+    "hill_drift_rate",
+    "edelbaum_delta_v",
+    "edelbaum_start_yaw",
+    "constant_acceleration_time",
+    "oberth_excess_speed",
+    "ground_track_shift",
+    "repeat_ground_track_semi_major_axis",
+)
+TEXT_NUMBERS = ("tle_checksum", "parse_tle", "sgp4_init", "sgp4_propagate", "sgp4_free")
+NAMES = (*FUNCTIONS, *TEXT_NUMBERS, *NOT_IN_PYTHON)
 _S, _C, _E = "r_x r_y r_z v_x v_y v_z", "p e i raan argp nu", "p f g h k l"
 TUPLE_FIELDS = {
     name: fields.split()
@@ -103,9 +118,10 @@ def read_replay() -> tuple[list[ReplayRow], int]:
     lines = Path(path).read_text().splitlines()
     assert lines, "native Rust fixture results must not be empty"
     assert re.fullmatch(r"END \d+", lines[-1]), "one final END <count> is required"
-    rows = [decode_line(line) for line in lines[:-1]]
-    assert len({row.case for row in rows}) == len(rows), "duplicate fixture case"
-    return rows, int(lines[-1].split()[1])
+    every = [decode_line(line) for line in lines[:-1]]
+    assert len({row.case for row in every}) == len(every), "duplicate fixture case"
+    rows = [row for row in every if row.name not in NOT_IN_PYTHON]
+    return rows, int(lines[-1].split()[1]) - (len(every) - len(rows))
 
 
 def arguments(row: ReplayRow) -> list:

@@ -5,6 +5,7 @@ with Ricemath_Orbit_Lambert_Tests;
 with Ricemath_Orbit_Anomaly_Tests;
 with Ricemath_Orbit_Part4_Tests;
 with Ricemath_Orbit_Part5_Tests;
+with Ricemath_Orbit_Relative_Tests;
 with Ricemath_Orbit_Three_Body_Tests;
 with Ricemath_Orbit_Tests;
 with Ricemath_Orbit_Uncertain_Tests;
@@ -18,6 +19,7 @@ package body Ricemath_Orbit_Suite is
       Result.Add_Test (new Ricemath_Orbit_Anomaly_Tests.Test_Case);
       Result.Add_Test (new Ricemath_Orbit_Part4_Tests.Test_Case);
       Result.Add_Test (new Ricemath_Orbit_Part5_Tests.Test_Case);
+      Result.Add_Test (new Ricemath_Orbit_Relative_Tests.Test_Case);
       Result.Add_Test (new Ricemath_Orbit_Lambert_Tests.Test_Case);
       Result.Add_Test (new Ricemath_Orbit_Izzo_Tests.Test_Case);
       Result.Add_Test (new Ricemath_Orbit_Tle_Tests.Test_Case);

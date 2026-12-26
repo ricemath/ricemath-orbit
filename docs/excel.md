@@ -178,6 +178,17 @@ Index of the functions. Click a name to go to its section.
 | [`ORBIT.UNIVERSAL_ANOMALY`](#universal_anomaly) | `r0`: Finite positive length in L; `rv0`: Finite position dot velocity in L^2/t; `alpha`: Finite reciprocal semi-major axis in 1/L; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | Universal anomaly in sqrt(L). | `universal_anomaly` |
 | [`ORBIT.PROPAGATE`](#propagate) | `state`: Six finite numbers, row by row: rx, ry, rz in L (nonzero position), vx, vy, vz in L/t; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2. | One row: rx, ry, rz in L, vx, vy, vz in L/t. | `propagate` |
 | [`ORBIT.PROPAGATE_J2_SECULAR`](#propagate_j2_secular) | `elements`: Six numbers, row by row: p positive in L, e in [0, 1) dimensionless, i in [0, pi] radians, raan, argp, nu in radians; all finite; `dt`: Finite signed time step in t; `mu`: Finite positive gravitational parameter in L^3/t^2; `j2`: Finite dimensionless J2 of either sign; `r_eq`: Finite positive length in L. | One row: p in L, e dimensionless, i, raan, argp, nu in radians; node/periapsis in [0, 2 pi), nu in (-pi, pi]. | `propagate_j2_secular` |
+| [`ORBIT.CW_STATE_TRANSITION`](#cw_state_transition) | `n`, `t` | `cw_state_transition` |
+| [`ORBIT.CW_PROPAGATE`](#cw_propagate) | `r0`, `v0`, `n`, `t` | `cw_propagate` |
+| [`ORBIT.CW_TWO_IMPULSE`](#cw_two_impulse) | `r0`, `v0`, `n`, `tof` | `cw_two_impulse` |
+| [`ORBIT.HILL_DRIFT_PER_ORBIT`](#hill_drift_per_orbit) | `da` | `hill_drift_per_orbit` |
+| [`ORBIT.HILL_DRIFT_RATE`](#hill_drift_rate) | `n`, `da` | `hill_drift_rate` |
+| [`ORBIT.EDELBAUM_DELTA_V`](#edelbaum_delta_v) | `v0`, `vf`, `di` | `edelbaum_delta_v` |
+| [`ORBIT.EDELBAUM_START_YAW`](#edelbaum_start_yaw) | `v0`, `vf`, `di` | `edelbaum_start_yaw` |
+| [`ORBIT.CONSTANT_ACCELERATION_TIME`](#constant_acceleration_time) | `dv`, `a` | `constant_acceleration_time` |
+| [`ORBIT.OBERTH_EXCESS_SPEED`](#oberth_excess_speed) | `v_inf`, `dv`, `rp`, `mu` | `oberth_excess_speed` |
+| [`ORBIT.GROUND_TRACK_SHIFT`](#ground_track_shift) | `period`, `omega` | `ground_track_shift` |
+| [`ORBIT.REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS`](#repeat_ground_track_semi_major_axis) | `revs`, `days`, `omega`, `mu` | `repeat_ground_track_semi_major_axis` |
 | [`ORBIT.CR3BP_MASS_RATIO`](#cr3bp_mass_ratio) | `m1`: mass of the larger body; `m2`: mass of the smaller body. | The ratio m2/(m1+m2), dimensionless, in (0, 1/2]. | `cr3bp_mass_ratio` |
 | [`ORBIT.CR3BP_ACCELERATION`](#cr3bp_acceleration) | `state`: position (rx, ry, rz) then rotating-frame velocity (vx, vy, vz); `m`: mass ratio. | ax, ay, az in three-body units. | `cr3bp_acceleration` |
 | [`ORBIT.JACOBI_CONSTANT`](#jacobi_constant) | `state`: position (rx, ry, rz) then rotating-frame velocity (vx, vy, vz); `m`: mass ratio. | The Jacobi constant, dimensionless. | `jacobi_constant` |
@@ -190,8 +201,7 @@ Index of the functions. Click a name to go to its section.
 | [`ORBIT.STATE_TRANSITION_MATRIX`](#state_transition_matrix) | `state`: start position then velocity; `dt`: time step; `mu`: gravity strength. | Order rx, ry, rz, vx, vy, vz. | `state_transition_matrix` |
 | [`ORBIT.PROPAGATE_COVARIANCE`](#propagate_covariance) | `state`: start position then velocity; `cov`: covariance at the start; `dt`: time step; `mu`: gravity strength. | The covariance after the step. | `propagate_covariance` |
 | [`ORBIT.PROPAGATE_COVARIANCE_WITH_NOISE`](#propagate_covariance_with_noise) | `state`: start position then velocity; `cov`: covariance at the start; `noise`: process noise added after the step; `dt`: time step; `mu`: gravity strength. | The covariance after the step plus the noise. | `propagate_covariance_with_noise` |
-
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
 
 ### `TRUE_FROM_ECCENTRIC`
@@ -2481,6 +2491,7 @@ For the 28 root functions the largest error divided by `eps * scale` is 49.92 fo
 Excel has no release in a package registry. These notes list what an Excel user can see. The newest is first.
 
 - **Unreleased:** the Office add-in and the XLL give 57 functions with the names `ORBIT.<NAME>`. You build them from a checkout of the repository. The two added names are `ORBIT.LAMBERT_IZZO` and `ORBIT.LAMBERT_IZZO_MULTI`.
+- **Unreleased:** `ORBIT.CW_STATE_TRANSITION`, `ORBIT.CW_PROPAGATE`, `ORBIT.CW_TWO_IMPULSE`, `ORBIT.HILL_DRIFT_PER_ORBIT`, `ORBIT.HILL_DRIFT_RATE`, `ORBIT.EDELBAUM_DELTA_V`, `ORBIT.EDELBAUM_START_YAW`, `ORBIT.CONSTANT_ACCELERATION_TIME`, `ORBIT.OBERTH_EXCESS_SPEED`, `ORBIT.GROUND_TRACK_SHIFT` and `ORBIT.REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS` are added.
 - **Unreleased:** read the [plain-language function guide](https://github.com/ricemath/ricemath-orbit/blob/main/docs/pages/functions.md) for input units, limits, results and error causes.
 - The Rust (0.1.0 and 0.1.1, 2026-12-08), Python (0.1.1, 2026-12-11) and JavaScript (0.1.1, 2026-12-10) releases do not change the Excel files.
 
@@ -2604,6 +2615,188 @@ Put the satellite 5 lines of `tests/data/sgp4.tsv` in A1 and A2. `=ORBIT.SGP4_IN
 With the handle in B1, `=ORBIT.SGP4_PROPAGATE(B1,0)` returns x 7022.46529266, y -1400.08296755, z 0.03995155 km; vx 1.893841015, vy 6.405893759, vz 4.534807250 km/s (reference row of tests/data/sgp4.tsv, satellite 5, minute 0).
 
 **Method:** Calls the Rust SGP4 propagator with the stored model.
+
+## Relative motion and low thrust
+
+[cw_state_transition](#cw_state_transition) | [cw_propagate](#cw_propagate) | [cw_two_impulse](#cw_two_impulse) | [hill_drift_per_orbit](#hill_drift_per_orbit) | [hill_drift_rate](#hill_drift_rate) | [edelbaum_delta_v](#edelbaum_delta_v) | [edelbaum_start_yaw](#edelbaum_start_yaw) | [constant_acceleration_time](#constant_acceleration_time) | [oberth_excess_speed](#oberth_excess_speed) | [ground_track_shift](#ground_track_shift) | [repeat_ground_track_semi_major_axis](#repeat_ground_track_semi_major_axis)
+
+These functions describe a chaser near a target on a circular orbit, a slow transfer with a small engine and a ground track that repeats. Each has the same inputs as the Rust function, and `#NUM!` for a value out of range. Each is tested in `excel/tests/relative.test.ts` against `tests/data/relative.tsv`.
+
+### cw_state_transition
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+**Call:** `=ORBIT.CW_STATE_TRANSITION(0.00113,1700)`.
+
+**Inputs:** `n`: mean motion in rad/s, finite and greater than zero. `t`: time in s, finite, either sign.
+
+**Result:** Six rows of six numbers; the state order is x, y, z, vx, vy, vz.
+
+**It fails when:** `n` or `t` breaks the limits (`#NUM!`).
+
+**Example:** The matrix has determinant 1; its first row starts with 4 - 3 cos(n t).
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### cw_propagate
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+**Call:** `=ORBIT.CW_PROPAGATE(A1:C1,D1:F1,0.00113,1700)`.
+
+**Inputs:** `r0`: x, y, z in L (three cells). `v0`: vx, vy, vz in L/t (three cells). `n`: mean motion in rad/s, greater than zero. `t`: time in s.
+
+**Result:** One row: x, y, z, vx, vy, vz.
+
+**It fails when:** An input breaks the limits (`#NUM!`), or a range does not hold three numbers (`#VALUE!`).
+
+**Example:** With r0 = (100, -250, 40), v0 = (0.2, -0.1, 0.05), n = 0.00113 and t = 1700 the first three cells are 431.46014095872, -1136.9446519209, 27.838508181995.
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### cw_two_impulse
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+**Call:** `=ORBIT.CW_TWO_IMPULSE(A1:C1,D1:F1,0.00113,1700)`.
+
+**Inputs:** `r0`, `v0`: as for `cw_propagate`. `n`: mean motion in rad/s. `tof`: transfer time in s, greater than zero.
+
+**Result:** One row: the first burn dv1 x, y, z, then the second burn dv2 x, y, z, in L/t.
+
+**It fails when:** An input breaks the limits, or `n` times `tof` is at a singular value such as a multiple of pi (`#NUM!`).
+
+**Example:** The rows of tests/data/relative.tsv check this function in `excel/tests/relative.test.ts`.
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### hill_drift_per_orbit
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+**Call:** `=ORBIT.HILL_DRIFT_PER_ORBIT(1000)`.
+
+**Inputs:** `da`: difference in L, finite.
+
+**Result:** Drift in L; negative for a larger orbit.
+
+**It fails when:** `da` is not finite (`#NUM!`).
+
+**Example:** `=ORBIT.HILL_DRIFT_PER_ORBIT(1000)` returns -3 pi times 1000, about -9424.78.
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### hill_drift_rate
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+**Call:** `=ORBIT.HILL_DRIFT_RATE(0.00113,1000)`.
+
+**Inputs:** `n`: mean motion in rad/s, greater than zero. `da`: difference in L.
+
+**Result:** Drift rate in L/s.
+
+**It fails when:** An input breaks the limits (`#NUM!`).
+
+**Example:** `=ORBIT.HILL_DRIFT_RATE(0.00113,1000)` returns about -1.695 L/s.
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### edelbaum_delta_v
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+**Call:** `=ORBIT.EDELBAUM_DELTA_V(7.726,3.0747,0.4974188368)`.
+
+**Inputs:** `v0`, `vf`: circular speeds in L/t, greater than zero. `di`: inclination change in rad.
+
+**Result:** Velocity change in L/t.
+
+**It fails when:** An input breaks the limits (`#NUM!`).
+
+**Example:** With v0 = 7.726, vf = 3.0747 and di = 28.5 degrees (0.4974188368 rad) the result is 5.95097410826.
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### edelbaum_start_yaw
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+**Call:** `=ORBIT.EDELBAUM_START_YAW(7.726,3.0747,0.4974188368)`.
+
+**Inputs:** `v0`, `vf`, `di`: as for `edelbaum_delta_v`.
+
+**Result:** Yaw angle in rad.
+
+**It fails when:** An input breaks the limits (`#NUM!`).
+
+**Example:** The rows of tests/data/relative.tsv check this function in `excel/tests/relative.test.ts`.
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### constant_acceleration_time
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+**Call:** `=ORBIT.CONSTANT_ACCELERATION_TIME(5.95,0.0001)`.
+
+**Inputs:** `dv`: velocity change in L/t. `a`: acceleration in L/t^2, greater than zero.
+
+**Result:** Time in t.
+
+**It fails when:** An input breaks the limits (`#NUM!`).
+
+**Example:** `=ORBIT.CONSTANT_ACCELERATION_TIME(5.95,0.0001)` returns 59500.
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### oberth_excess_speed
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+**Call:** `=ORBIT.OBERTH_EXCESS_SPEED(2,0.5,6678,398600.4418)`.
+
+**Inputs:** `v_inf`: excess speed before the burn in L/t. `dv`: burn in L/t. `rp`: periapsis radius in L. `mu`: gravitational parameter in L^3/t^2.
+
+**Result:** Excess speed after the burn in L/t.
+
+**It fails when:** An input breaks the limits, or the orbit is still bound after the burn (`#NUM!`).
+
+**Example:** The rows of tests/data/relative.tsv check this function in `excel/tests/relative.test.ts`.
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### ground_track_shift
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+**Call:** `=ORBIT.GROUND_TRACK_SHIFT(5400,0.00007292115)`.
+
+**Inputs:** `period`: orbit period in s, greater than zero. `omega`: rotation rate of the planet in rad/s.
+
+**Result:** Shift in rad; negative when the planet turns eastward under the orbit.
+
+**It fails when:** An input breaks the limits (`#NUM!`).
+
+**Example:** `=ORBIT.GROUND_TRACK_SHIFT(5400,0.00007292115)` returns -0.39377421 rad (minus 5400 times 0.00007292115).
+
+**Method:** Calls the Rust function through WebAssembly.
+
+### repeat_ground_track_semi_major_axis
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+**Call:** `=ORBIT.REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS(15,1,0.00007292115,398600.4418)`.
+
+**Inputs:** `revs`, `days`: whole numbers of at least 1. `omega`: rotation rate in rad/s. `mu`: gravitational parameter in L^3/t^2.
+
+**Result:** Semi-major axis in L, without J2.
+
+**It fails when:** An input breaks the limits (`#NUM!`).
+
+**Example:** The rows of tests/data/relative.tsv check this function in `excel/tests/relative.test.ts`.
+
+**Method:** Calls the Rust function through WebAssembly.
 
 ## Technical notes
 
