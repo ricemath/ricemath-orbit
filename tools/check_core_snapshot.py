@@ -14,7 +14,7 @@ import sys
 DEFAULT = "vendor/generated/num-core"
 
 
-def read_expected(snap):
+def read_expected(snap: pathlib.Path) -> dict[str, str]:
     """Return {path: sha256} from the SNAPSHOT file."""
     expected = {}
     for line in snap.read_text(encoding="utf-8").splitlines():
@@ -24,13 +24,15 @@ def read_expected(snap):
     return expected
 
 
-def walk(root):
+def walk(root: pathlib.Path) -> tuple[list[str], set[str]]:
     """Return (problems, seen): links found and the relative paths of plain files."""
     problems = []
     seen = set()
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         base = pathlib.Path(dirpath)
-        problems += [f"{base / n}: is a link" for n in dirnames + filenames if (base / n).is_symlink()]
+        problems += [
+            f"{base / n}: is a link" for n in dirnames + filenames if (base / n).is_symlink()
+        ]
         for name in filenames:
             full = base / name
             rel = full.relative_to(root).as_posix()
@@ -39,7 +41,7 @@ def walk(root):
     return problems, seen
 
 
-def compare(root, expected, seen):
+def compare(root: pathlib.Path, expected: dict[str, str], seen: set[str]) -> list[str]:
     """Return problems for extra, missing and changed files."""
     problems = [f"{rel}: extra file" for rel in sorted(seen - expected.keys())]
     for rel, digest in sorted(expected.items()):
@@ -50,7 +52,7 @@ def compare(root, expected, seen):
     return problems
 
 
-def check(folder):
+def check(folder: str | pathlib.Path) -> list[str]:
     """Return a list of problems for the folder (empty when it matches)."""
     root = pathlib.Path(folder)
     snap = root / "SNAPSHOT"
@@ -60,7 +62,7 @@ def check(folder):
     return problems + compare(root, read_expected(snap), seen)
 
 
-def self_test():
+def self_test() -> str | None:
     """Check that a clean copy passes and each kind of damage fails and names the file."""
     base = pathlib.Path("target/check_core_snapshot_selftest")
     if base.exists():
@@ -90,7 +92,8 @@ def self_test():
     return None
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check or the self-test; return the exit code."""
     if argv[1:] == ["--self-test"]:
         err = self_test()
         if err:
