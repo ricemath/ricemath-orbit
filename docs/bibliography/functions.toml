@@ -389,22 +389,6 @@ refs = [
   { work = "vallado2006", locator = "Appendix B, Figure 11 (layout) and note 8 (checksum), pp. 30-31", read = "direct", role = "algorithm" },
 ]
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-
-["Measured::value"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredvalue"
-
-["Measured::std_dev"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredstd_dev"
-
 ["add"]
 kind = "definition"
 method = "docs/methods/vector.md#add"
