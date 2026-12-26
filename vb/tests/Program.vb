@@ -95,8 +95,8 @@ Module Program
     End Sub
 
     ' Numbers only, Double and Single: TrueFromEccentric.
-    Private Sub Numbers(root As String, file As String, single As Boolean)
-        Dim eps As Double = If(single, Math.Pow(2, -23), Math.Pow(2, -52))
+    Private Sub Numbers(root As String, file As String, useSingle As Boolean)
+        Dim eps As Double = If(useSingle, Math.Pow(2, -23), Math.Pow(2, -52))
         Dim n As Integer = 0
         For Each c As String() In Rows(root, file, "true_from_eccentric")
             Dim a As Double = Num(c(2))
@@ -106,7 +106,7 @@ Module Program
                 Continue For
             End If
             Dim got As Double
-            If single Then
+            If useSingle Then
                 got = Orbit.TrueFromEccentric(CSng(a), CSng(e))
             Else
                 got = Orbit.TrueFromEccentric(a, e)
