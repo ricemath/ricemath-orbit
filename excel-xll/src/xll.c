@@ -7,15 +7,16 @@
 #include <stdint.h>
 #include <limits.h>
 static Excel12Callback excel;
-static XLOPER12 *finish_result(int32_t status, const void *output, size_t bytes) {
-    static _Thread_local XLOPER12 result; static _Thread_local XLOPER12 cells[6];
+static XLOPER12 *finish_shaped(int32_t status, const void *output, size_t bytes, int32_t rows) {
+    static _Thread_local XLOPER12 result; static _Thread_local XLOPER12 cells[36];
     const int32_t kind = rm_orbit_error_kind(status); result = (XLOPER12){0};
     if (kind != RM_ORBIT_OK) { result.xltype = xltypeErr; result.val.err = kind == RM_ORBIT_INVALID_INPUT || kind == RM_ORBIT_NO_VALUE ? xlerrNum : xlerrValue; return &result; }
     const size_t count = bytes / sizeof(double);
     for (size_t i = 0; i < count; ++i) { cells[i] = (XLOPER12){.xltype = xltypeNum}; memcpy(&cells[i].val.num, (const unsigned char *)output + i * sizeof(double), sizeof(double)); }
-    if (count == 1) { result = cells[0]; } else { result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)count; }
+    if (count == 1) { result = cells[0]; } else { result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = rows; result.val.array.columns = (int32_t)count / rows; }
     return &result;
 }
+static XLOPER12 *finish_result(int32_t status, const void *output, size_t bytes) { return finish_shaped(status, output, bytes, 1); }
 static int read_range(XLOPER12 *input, double *values, size_t count) {
     if (excel == NULL || input == NULL) { return 0; }
     XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
@@ -165,10 +166,20 @@ static XLOPER12 *adapt_T1(int32_t (*function)(const char *, uint64_t, const char
 }
 #define DEFINE_T1(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, XLOPER12 *a1) { return adapt_T1(rm_orbit_##name, a0, a1); }
 #define TYPE_T1 "QQQ$"
+static XLOPER12 *adapt_S28(int32_t (*function)(uint32_t, uint32_t, double, double, double *, rm_orbit_error_detail *), double a0, double a1, double a2, double a3) { if (!(a0 >= 0 && a0 <= UINT32_MAX) || (double)(uint32_t)a0 != a0 || !(a1 >= 0 && a1 <= UINT32_MAX) || (double)(uint32_t)a1 != a1) { return finish_result(RM_ORBIT_INVALID_INPUT, NULL, 0); } double output = {0}; const int32_t status = function((uint32_t)a0, (uint32_t)a1, a2, a3, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S28(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3); XLOPER12 *__stdcall xll_##name(double a0, double a1, double a2, double a3) { return adapt_S28(rm_orbit_##name, a0, a1, a2, a3); }
+#define TYPE_S28 "QBBBB$"
+static XLOPER12 *adapt_S29(int32_t (*function)(double, double, double *, rm_orbit_error_detail *), double a0, double a1) { double output[36] = {0}; const int32_t status = function(a0, a1, output, NULL); return finish_shaped(status, output, sizeof output, 6); }
+#define DEFINE_S29(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double a0, double a1); XLOPER12 *__stdcall xll_##name(double a0, double a1) { return adapt_S29(rm_orbit_##name, a0, a1); }
+#define TYPE_S29 "QBB$"
+static XLOPER12 *adapt_S30(int32_t (*function)(const rm_orbit_state *, double, double, rm_orbit_lambert_result *, rm_orbit_error_detail *), XLOPER12 *a0, double a1, double a2) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_state in0; memcpy(&in0, v0, sizeof in0); rm_orbit_lambert_result output = {0}; const int32_t status = function(&in0, a1, a2, &output, NULL); return finish_result(status, &output, sizeof output); }
+#define DEFINE_S30(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1, double a2); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1, double a2) { return adapt_S30(rm_orbit_##name, a0, a1, a2); }
+#define TYPE_S30 "QQBB$"
 #include "udf_u_run.h"
 #define UDF(name, id, shape, help, args, ...) DEFINE_##shape(name)
 #include "udf_list.h"
 #include "udf_list_u.h"
+#include "udf_list_r.h"
 #undef UDF
 static XLOPER12 string_operand(const char *text, XCHAR buffer[256]) {
     const size_t length = strlen(text);
@@ -204,6 +215,7 @@ int __stdcall xlAutoOpen(void) {
     success &= register_udf(&module, "xll_" #name, "ORBIT." #id, TYPE_##shape, help, args, (const char *const[]){__VA_ARGS__}, sizeof((const char *const[]){__VA_ARGS__}) / sizeof(const char *));
 #include "udf_list.h"
 #include "udf_list_u.h"
+#include "udf_list_r.h"
 #undef UDF
     XLOPER12 *release[] = {&module};
     if (excel(xlFree, 1, release, NULL) != xlretSuccess) { success = 0; }
