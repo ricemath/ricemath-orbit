@@ -1,7 +1,5 @@
 //! Runnable README examples and checks of the documentation contract.
 
-const BASE: &str = "https://github.com/ricemath/ricemath-orbit/blob/main/";
-
 thread_local! {
     static OUT: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
 }
