@@ -112,13 +112,21 @@
            MOVE 0.0 TO GOT
            PERFORM CALL-FUNCTION
            ADD 1 TO TOTAL
-           COMPUTE DIFF = FUNCTION ABS(GOT - EXPECT)
+*> A negative zero from C breaks the decimal subtraction of the runtime: test equality first.
+           IF GOT = EXPECT
+              MOVE 0 TO DIFF
+           ELSE
+              COMPUTE DIFF = GOT - EXPECT
+              IF DIFF < 0
+                 COMPUTE DIFF = 0 - DIFF
+              END-IF
+           END-IF
            COMPUTE TOL = 64 * EPS * BOUND-V
            IF ST NOT = 0 OR DIFF > TOL
               ADD 1 TO FAILED
               IF FAILED < 100
                  DISPLAY "FAIL " FUNCTION TRIM(NAME-TXT) " " SEL-TXT
-                    " status " ST " got " GOT " want " EXPECT " diff " DIFF " tol " TOL
+                    " status " ST " got " GOT " want " EXPECT
               END-IF
            END-IF.
        DECODE-HEX.
