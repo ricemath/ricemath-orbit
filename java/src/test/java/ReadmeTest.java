@@ -44,10 +44,25 @@ public final class ReadmeTest {
         Check.that(readme.contains("Measured.exact(x)") && readme.contains("standard deviation")
                 && readme.contains("near_limit") && readme.contains("UNAVAILABLE_OUTPUT"),
                 "uncertainty topics");
-        for (String name : new String[] {"sgp4Init", "sgp4Propagate", "tleChecksum", "parseTle"}) {
+        for (String name : new String[] {
+            "sgp4Init", "sgp4Propagate", "tleChecksum", "parseTle",
+            "cr3bpMassRatio", "cr3bpAngularRate", "cr3bpTimeToSi", "cr3bpTimeFromSi",
+            "cr3bpToSi", "cr3bpFromSi", "cr3bpAcceleration", "jacobiConstant",
+            "lagrangePoints", "stateTransitionMatrix", "propagateCovariance",
+            "propagateCovarianceWithNoise"
+        }) {
             Check.that(readme.contains("\n### " + name + "\n\n**In plain words:** "),
                     "no section for " + name);
         }
+        double m = 0.01215058560962404;
+        com.ricemath.orbit.Orbit.Lagrange lp = com.ricemath.orbit.Orbit.lagrangePoints(m);
+        double jc = com.ricemath.orbit.Orbit.jacobiConstant(
+                new double[] {lp.l1().vx(), lp.l1().vy(), lp.l1().vz()},
+                new double[] {0.0, 0.0, 0.0}, m);
+        String threeBodyOut = String.format(java.util.Locale.ROOT,
+                "L1 x = %.9f, Jacobi constant at L1 = %.9f", lp.l1().vx(), jc);
+        Check.that(readme.contains(threeBodyOut),
+                "three-body example output not in README: " + threeBodyOut);
         Check.that(readme.contains("checksum: 1\nsatnum: 5\nepoch year: 2000\n"),
                 "TLE example output");
         Check.that(readme.contains("<!-- user-page -->"), "user-page mark");
