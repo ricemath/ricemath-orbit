@@ -20,6 +20,7 @@ Not checked in this row (SKIPPED in the table): the `_u` and `_propagate` forms 
 | F1, F2 (B) | Unchanged; F1 now also covers the SKIPPED rows named above. | OPEN, grade B |
 
 F7, grade C, OPEN (R5): the ignored test names it. The grade is the lowest grade of the open findings: C. Follow-ups: docs/sverif/followups.md (R5 rows).
+2026-12-26: F7 closed in code: `cw_state_transition` uses a series for `sin(n t) - n t` and the form `1 + 3 omc`, `1 - 4 omc` (no cancellation); tests `cw_transition_small_angle_witness` (no `#[ignore]`, f32 and f64), Go `TestCwTransitionSmallAngle`, Ada `small-angle transition entry`. The grade line is unchanged; a new check gives the grade.
 
 ## Recheck R4 (2026-12-07)
 

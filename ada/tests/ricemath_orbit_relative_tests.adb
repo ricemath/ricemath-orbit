@@ -3,6 +3,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Interfaces;
+with Fixture_Reader;
 with Ricemath_Orbit.Float_Ops;
 with Ricemath_Orbit.Low_Thrust;
 with Ricemath_Orbit.Relative;
@@ -206,11 +207,53 @@ package body Ricemath_Orbit_Relative_Tests is
               "revs = 0");
    end Test_Errors;
 
+   --  Given the fresh rows of entry [1][0] with n t below 1e-2, when
+   --  Cw_State_Transition runs, then each value is within k*eps*scale.
+   procedure Test_Small_Angle (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab   : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read (Root & "sverif/generated/fresh_points.tsv");
+      Count : Natural := 0;
+      Present : Boolean;
+   begin
+      for Row of Tab.Rows loop
+         if Fixture_Reader.Field (Row, 1) = "cw_state_transition"
+           and then Fixture_Reader.Field (Row, 2) = "10"
+         then
+            declare
+               N  : constant Long_Float :=
+                 Fixture_Reader.Parse (Fixture_Reader.Field (Row, 3), Present);
+               Tt : constant Long_Float :=
+                 Fixture_Reader.Parse (Fixture_Reader.Field (Row, 4), Present);
+               O  : constant Long_Float :=
+                 Fixture_Reader.Parse (Fixture_Reader.Field (Row, 13), Present);
+               Sc : constant Long_Float :=
+                 Fixture_Reader.Parse (Fixture_Reader.Field (Row, 14), Present);
+               K  : constant Long_Float :=
+                 Fixture_Reader.Parse (Fixture_Reader.Field (Row, 17), Present);
+            begin
+               if N * Tt < 1.0E-2 then
+                  declare
+                     M : constant R64.Matrix_Result :=
+                       R64.Cw_State_Transition (N, Tt);
+                  begin
+                     Count := Count + 1;
+                     Assert (M.Ok and then abs (M.Value (2, 1) - O) <= K * Eps * Sc,
+                             "small angle entry [1][0]");
+                  end;
+               end if;
+            end;
+         end if;
+      end loop;
+      Assert (Count >= 1, "small-angle rows exist");
+   end Test_Small_Angle;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Replay'Access, "relative and low-thrust replay");
       Register_Routine (T, Test_Errors'Access, "relative and low-thrust errors");
+      Register_Routine (T, Test_Small_Angle'Access, "small-angle transition entry");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
