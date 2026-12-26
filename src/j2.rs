@@ -106,6 +106,12 @@ pub(crate) fn factors<T: Float>(a: T, e: T, mu: T, j2: T, r_eq: T) -> (T, T, T) 
 /// # See also
 ///
 /// [`sun_synchronous_inclination`] solves for an inclination at a required node rate.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/j2.md#j2_rates`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2Rates<T>, Error> {
     check_positive("a", a)?;
     check_elliptic_e(e)?;
@@ -165,6 +171,12 @@ pub fn j2_rates<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<J2R
 /// # See also
 ///
 /// [`j2_rates`] evaluates the node, periapsis and mean-anomaly rates at the result.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/j2.md#sun_synchronous_inclination`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn sun_synchronous_inclination<T: Float>(
     a: T,
     e: T,
@@ -222,6 +234,12 @@ pub fn sun_synchronous_inclination<T: Float>(
 /// # See also
 ///
 /// [`apsidal_period`] gives the period of the periapsis rotation.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/j2.md#nodal_period`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error> {
     let rates = j2_rates(a, e, i, mu, j2, r_eq)?;
     let rate = rates.mean_anomaly_dot + rates.argp_dot;
@@ -265,6 +283,12 @@ pub fn nodal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result
 /// # See also
 ///
 /// [`nodal_period`] gives the period between node passages.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/j2.md#apsidal_period`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Result<T, Error> {
     let rate = j2_rates(a, e, i, mu, j2, r_eq)?.argp_dot.abs();
     if rate > T::ZERO {
@@ -308,6 +332,12 @@ pub fn apsidal_period<T: Float>(a: T, e: T, i: T, mu: T, j2: T, r_eq: T) -> Resu
 /// # See also
 ///
 /// [`sun_synchronous_inclination`] is the inverse for the inclination.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/j2.md#sun_synchronous_semi_major_axis`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn sun_synchronous_semi_major_axis<T: Float>(
     e: T,
     i: T,

@@ -13,6 +13,7 @@ formula: "T=sqrt(2mu/s^3)tof; Lagrange time equation in x; bisection for the roo
 range_note: "Finite nonzero positions, positive finite time and mu; collinearity, time below the multi-revolution minimum and revs above 65535 give errors"
 citations:
   - source: "Izzo, Revisiting Lambert's problem, Celest. Mech. Dyn. Astron. 121 (2015)"
+    work: izzo2015
     locator: "missing"
     read: none
 validation:

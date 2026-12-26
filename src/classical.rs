@@ -92,6 +92,12 @@ pub use crate::conic_u::{
 ///
 /// [`state_to_classical`] is the inverse; [`crate::equinoctial_to_state`] accepts
 /// modified equinoctial elements; [`crate::classical_to_equinoctial`] changes element sets.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/classical.md#classical_to_state`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<State<T>, Error> {
     let Classical {
         p,
@@ -179,6 +185,12 @@ pub fn classical_to_state<T: Float>(elements: Classical<T>, mu: T) -> Result<Sta
 ///
 /// [`classical_to_state`] reconstructs a state; [`crate::state_to_equinoctial`]
 /// avoids circular/equatorial angle singularities.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/classical.md#state_to_classical`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn state_to_classical<T: Float>(state: State<T>, mu: T) -> Result<Classical<T>, Error> {
     let State { r, v } = state;
     if !r.into_iter().all(Float::is_finite) || r.into_iter().all(|x| x == T::ZERO) {
@@ -311,6 +323,12 @@ pub struct Delaunay<T> {
 /// # See also
 ///
 /// [`delaunay_to_classical`] performs the inverse conversion; [`Delaunay`] describes the fields.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/classical.md#classical_to_delaunay`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn classical_to_delaunay<T: Float>(
     elements: Classical<T>,
     mu: T,
@@ -384,6 +402,12 @@ pub fn classical_to_delaunay<T: Float>(
 /// # See also
 ///
 /// [`classical_to_delaunay`] performs the inverse conversion; [`Classical`] describes the fields.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/classical.md#delaunay_to_classical`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classical<T>, Error> {
     let Delaunay {
         big_l,
@@ -450,6 +474,12 @@ pub fn delaunay_to_classical<T: Float>(d: Delaunay<T>, mu: T) -> Result<Classica
 /// ```
 /// # See also
 /// [`radius_at_true`] and [`speed_at_true`] describe the same conic point.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/classical.md#flight_path_angle`.
+/// - Status: complete.
 pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error> {
     check_conic_e(e)?;
     check_finite("nu", nu)?;
@@ -478,6 +508,12 @@ pub fn flight_path_angle<T: Float>(e: T, nu: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`true_at_radius`] returns the nonnegative anomaly at a radius.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/classical.md#radius_at_true`.
+/// - Status: complete.
 pub fn radius_at_true<T: Float>(p: T, e: T, nu: T) -> Result<T, Error> {
     check_positive("p", p)?;
     check_conic_e(e)?;
@@ -507,6 +543,12 @@ pub fn radius_at_true<T: Float>(p: T, e: T, nu: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`flight_path_angle`] returns the velocity direction relative to the transverse axis.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: see-also; read: none.
+/// - Method: `docs/methods/classical.md#speed_at_true`.
+/// - Status: complete.
 pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error> {
     check_positive("p", p)?;
     check_conic_e(e)?;
@@ -537,6 +579,12 @@ pub fn speed_at_true<T: Float>(p: T, e: T, nu: T, mu: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`radius_at_true`] evaluates the forward conic equation.
+///
+/// # References
+///
+/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
+/// - Method: `docs/methods/classical.md#true_at_radius`.
+/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 pub fn true_at_radius<T: Float>(p: T, e: T, r: T) -> Result<T, Error> {
     check_positive("p", p)?;
     check_conic_e(e)?;
