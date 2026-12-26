@@ -279,6 +279,7 @@ Select a function in the index to go to its section.
 | [`lambert`](#lambert) | `ricemath.orbit.lambert(r1, r2, tof, mu, direction)` | `v1`, `v2` |
 | [`lambert_izzo`](#lambert_izzo) | `ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction)` | `v1`, `v2` |
 | [`lambert_izzo_multi`](#lambert_izzo_multi) | `ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, right_branch)` | `v1`, `v2` |
+<<<<<<< HEAD
 | [`cr3bp_mass_ratio`](#cr3bp_mass_ratio) | `ricemath.orbit.cr3bp_mass_ratio(m1, m2)` | see the section |
 | [`cr3bp_angular_rate`](#cr3bp_angular_rate) | `ricemath.orbit.cr3bp_angular_rate(a, mu)` | see the section |
 | [`cr3bp_time_to_si`](#cr3bp_time_to_si) | `ricemath.orbit.cr3bp_time_to_si(t, n)` | see the section |
@@ -291,11 +292,28 @@ Select a function in the index to go to its section.
 | [`state_transition_matrix`](#state_transition_matrix) | `ricemath.orbit.state_transition_matrix(state, dt, mu)` | see the section |
 | [`propagate_covariance`](#propagate_covariance) | `ricemath.orbit.propagate_covariance(state, cov, dt, mu)` | see the section |
 | [`propagate_covariance_with_noise`](#propagate_covariance_with_noise) | `ricemath.orbit.propagate_covariance_with_noise(state, cov, noise, dt, mu)` | see the section |
+=======
+| [`hill_drift_per_orbit`](#hill_drift_per_orbit) | `ricemath.orbit.hill_drift_per_orbit(da)` | numeric array |
+| [`hill_drift_rate`](#hill_drift_rate) | `ricemath.orbit.hill_drift_rate(n, da)` | numeric array |
+| [`edelbaum_delta_v`](#edelbaum_delta_v) | `ricemath.orbit.edelbaum_delta_v(v0, vf, di)` | numeric array |
+| [`edelbaum_start_yaw`](#edelbaum_start_yaw) | `ricemath.orbit.edelbaum_start_yaw(v0, vf, di)` | numeric array |
+| [`constant_acceleration_time`](#constant_acceleration_time) | `ricemath.orbit.constant_acceleration_time(dv, a)` | numeric array |
+| [`oberth_excess_speed`](#oberth_excess_speed) | `ricemath.orbit.oberth_excess_speed(v_inf, dv, rp, mu)` | numeric array |
+| [`ground_track_shift`](#ground_track_shift) | `ricemath.orbit.ground_track_shift(period, omega)` | numeric array |
+| [`cw_state_transition`](#cw_state_transition) | `ricemath.orbit.cw_state_transition(n, t)` | numeric array |
+| [`cw_propagate`](#cw_propagate) | `ricemath.orbit.cw_propagate(state, n, t)` | `r`, `v` |
+| [`cw_two_impulse`](#cw_two_impulse) | `ricemath.orbit.cw_two_impulse(state, n, tof)` | `v1`, `v2` |
+| [`repeat_ground_track_semi_major_axis`](#repeat_ground_track_semi_major_axis) | `ricemath.orbit.repeat_ground_track_semi_major_axis(revs, days, omega, mu)` | numeric array |
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 | [`tle_checksum`](#tle_checksum) | `ricemath.orbit.tle_checksum(line)` | numeric array |
 | [`parse_tle`](#parse_tle) | `ricemath.orbit.parse_tle(line1, line2)` | struct |
 | [`sgp4_init`](#sgp4_init) | `ricemath.orbit.sgp4_init(tle, gravity)` | struct |
 
+<<<<<<< HEAD
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
+=======
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 ### `tle_checksum`
 
@@ -2363,6 +2381,7 @@ v2: -7.98545757635 2.98275510091 0.372844387614
 
 - **Method:** Finds the minimum travel time for `revs`, then bisects the selected side; zero revolutions uses `lambert_izzo`.
 
+<<<<<<< HEAD
 ### `cr3bp_mass_ratio`
 
 - **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
@@ -2380,16 +2399,39 @@ v2: -7.98545757635 2.98275510091 0.372844387614
 
 - **Errors:** An input breaks the limits above or a calculated value is not finite.
   Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+=======
+### `hill_drift_per_orbit`
+
+- **In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+- **Call:** `result = ricemath.orbit.hill_drift_per_orbit(da)`, or `[result, err] = ricemath.orbit.hill_drift_per_orbit(da)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `da` | real array | L | difference of semi-major axis, chaser minus target, in `L` | finite and not zero is allowed |
+
+- **Result:** real array, same size as the broadcast inputs. Along-track drift per orbit in L (negative when the chaser is lower). Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```matlab
+<<<<<<< HEAD
 result = ricemath.orbit.cr3bp_mass_ratio(81, 1);
+=======
+result = ricemath.orbit.hill_drift_per_orbit(1);
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 fprintf('%.12g\n', result);
 ```
 
 <!-- example output -->
 ```text
+<<<<<<< HEAD
 0.0121951219512
 ```
 
@@ -2412,16 +2454,45 @@ fprintf('%.12g\n', result);
 
 - **Errors:** An input breaks the limits above or a calculated value is not finite.
   Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+=======
+-9.42477796077
+```
+
+- **Method:** Multiplies the semi-major axis difference by minus three pi.
+
+### `hill_drift_rate`
+
+- **In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+- **Call:** `result = ricemath.orbit.hill_drift_rate(n, da)`, or `[result, err] = ricemath.orbit.hill_drift_rate(n, da)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real array | rad/t | mean motion of the target in rad/t | finite and greater than zero |
+| `da` | real array | L | difference of semi-major axis, chaser minus target, in `L` | finite |
+
+- **Result:** real array, same size as the broadcast inputs. Along-track drift speed in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```matlab
+<<<<<<< HEAD
 result = ricemath.orbit.cr3bp_angular_rate(384400000, 3.986e14 + 4.905e12);
+=======
+result = ricemath.orbit.hill_drift_rate(0.00113, 5);
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 fprintf('%.12g\n', result);
 ```
 
 <!-- example output -->
 ```text
+<<<<<<< HEAD
 2.41890219477e-18
 ```
 
@@ -2444,16 +2515,46 @@ fprintf('%.12g\n', result);
 
 - **Errors:** An input breaks the limits above or a calculated value is not finite.
   Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+=======
+-0.008475
+```
+
+- **Method:** Multiplies the semi-major axis difference by minus three halves of the mean motion.
+
+### `edelbaum_delta_v`
+
+- **In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+- **Call:** `result = ricemath.orbit.edelbaum_delta_v(v0, vf, di)`, or `[result, err] = ricemath.orbit.edelbaum_delta_v(v0, vf, di)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v0` | real array | L/t | start circular speed in `L/t` | finite and greater than zero |
+| `vf` | real array | L/t | end circular speed in `L/t` | finite and greater than zero |
+| `di` | real array | rad | change of inclination in rad | finite |
+
+- **Result:** real array, same size as the broadcast inputs. Total speed change in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```matlab
+<<<<<<< HEAD
 result = ricemath.orbit.cr3bp_time_to_si(2, 2.6653e-06);
+=======
+result = ricemath.orbit.edelbaum_delta_v(7.726, 3.0747, 0.4974188368183839);
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 fprintf('%.12g\n', result);
 ```
 
 <!-- example output -->
 ```text
+<<<<<<< HEAD
 750384.572093
 ```
 
@@ -2476,16 +2577,46 @@ fprintf('%.12g\n', result);
 
 - **Errors:** An input breaks the limits above or a calculated value is not finite.
   Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+=======
+5.95097410826
+```
+
+- **Method:** Applies the Edelbaum formula for a transfer with constant thrust and a plane change.
+
+### `edelbaum_start_yaw`
+
+- **In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+- **Call:** `result = ricemath.orbit.edelbaum_start_yaw(v0, vf, di)`, or `[result, err] = ricemath.orbit.edelbaum_start_yaw(v0, vf, di)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v0` | real array | L/t | start circular speed in `L/t` | finite and greater than zero |
+| `vf` | real array | L/t | end circular speed in `L/t` | finite and greater than zero |
+| `di` | real array | rad | change of inclination in rad | finite |
+
+- **Result:** real array, same size as the broadcast inputs. Start yaw angle in rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```matlab
+<<<<<<< HEAD
 result = ricemath.orbit.cr3bp_time_from_si(750384.572093, 2.6653e-06);
+=======
+result = ricemath.orbit.edelbaum_start_yaw(7.726, 3.0747, 0.4974188368183839);
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 fprintf('%.12g\n', result);
 ```
 
 <!-- example output -->
 ```text
+<<<<<<< HEAD
 2
 ```
 
@@ -2509,18 +2640,187 @@ fprintf('%.12g\n', result);
 
 - **Errors:** An input breaks the limits above or a calculated value is not finite.
   Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+=======
+0.37240625682
+```
+
+- **Method:** Applies the Edelbaum formula for the steering angle at the start of the transfer.
+
+### `constant_acceleration_time`
+
+- **In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+- **Call:** `result = ricemath.orbit.constant_acceleration_time(dv, a)`, or `[result, err] = ricemath.orbit.constant_acceleration_time(dv, a)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dv` | real array | L/t | speed change in `L/t` | finite and greater than zero |
+| `a` | real array | L/t^2 | acceleration in `L/t^2` | finite and greater than zero |
+
+- **Result:** real array, same size as the broadcast inputs. Time in t. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```matlab
+<<<<<<< HEAD
 state = struct('r', [0.2; 0.3; 0.1], 'v', [0.1; -0.2; 0.05]);
 result = ricemath.orbit.cr3bp_to_si(state, 384400000, 2.6653e-06);
+=======
+result = ricemath.orbit.constant_acceleration_time(0.5, 0.0001);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+5000
+```
+
+- **Method:** Divides the speed change by the acceleration.
+
+### `oberth_excess_speed`
+
+- **In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+- **Call:** `result = ricemath.orbit.oberth_excess_speed(v_inf, dv, rp, mu)`, or `[result, err] = ricemath.orbit.oberth_excess_speed(v_inf, dv, rp, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v_inf` | real array | L/t | excess speed before the burn in `L/t` | finite and not negative |
+| `dv` | real array | L/t | speed change of the burn in `L/t` | finite |
+| `rp` | real array | L | distance of the closest point in `L` | finite and greater than zero |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero |
+
+- **Result:** real array, same size as the broadcast inputs. Excess speed after the burn in `L/t`. A burn that leaves a bound orbit gives no value. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.oberth_excess_speed(3, 1, 6678, 398600.4418);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+5.71495684936
+```
+
+- **Method:** Keeps the energy of the hyperbola: the speed at the closest point rises by the burn and the escape energy is taken away.
+
+### `ground_track_shift`
+
+- **In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+- **Call:** `result = ricemath.orbit.ground_track_shift(period, omega)`, or `[result, err] = ricemath.orbit.ground_track_shift(period, omega)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `period` | real array | t | orbit period in `t` | finite and greater than zero |
+| `omega` | real array | rad/t | rotation rate of the central body in rad/t | finite |
+
+- **Result:** real array, same size as the broadcast inputs. Shift of the track per orbit in rad. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.ground_track_shift(5400, 7.2921159e-05);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+-0.3937742586
+```
+
+- **Method:** Multiplies the period by the rotation rate of the central body.
+
+### `cw_state_transition`
+
+- **In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+- **Call:** `result = ricemath.orbit.cw_state_transition(n, t)`, or `[result, err] = ricemath.orbit.cw_state_transition(n, t)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real array | rad/t | mean motion of the target in rad/t | finite and greater than zero |
+| `t` | real array | t | time in `t` | finite and not negative |
+
+- **Result:** numeric array with 36 rows, the matrix row by row. Use `reshape(result, 6, 6).'` to get the 6-by-6 matrix. The state order is `x`, `y`, `z`, `vx`, `vy`, `vz`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.cw_state_transition(0.00113, 1700);
+matrix = reshape(result, 6, 6).';
+for row = 1:6
+    fprintf(' %.12g', matrix(row, :)); fprintf('\n');
+end
+```
+
+<!-- example output -->
+```text
+ 5.02926737618 0 0 831.241463954 2377.1488945 0
+ -5.89018287439 1 0 -2377.1488945 -1775.03414418 0
+ 0 0 -0.343089125393 0 0 831.241463954
+ 0.00318423667597 0 0 -0.343089125393 1.87860570854 0
+ -0.00910614427017 0 0 -1.87860570854 -4.37235650157 0
+ 0 0 -0.00106141222532 0 0 -0.343089125393
+```
+
+- **Method:** Builds the closed-form Clohessy-Wiltshire matrix for the time.
+
+### `cw_propagate`
+
+- **In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+- **Call:** `result = ricemath.orbit.cw_propagate(state, n, t)`, or `[result, err] = ricemath.orbit.cw_propagate(state, n, t)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | scalar struct | - | scalar struct with the fields `r` and `v` in the frame of the target. | - |
+| `n` | real array | rad/t | mean motion of the target in rad/t | finite and greater than zero |
+| `t` | real array | t | time in `t` | finite and not negative |
+
+- **Result:** scalar struct with the fields `r` (position in `L`) and `v` (velocity in `L/t`) at the time `t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+state = struct('r', [100; -250; 40], 'v', [0.2; -0.1; 0.05]);
+result = ricemath.orbit.cw_propagate(state, 0.00113, 1700);
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 fprintf('r:'); fprintf(' %.12g', result.r); fprintf('\n');
 fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
 ```
 
 <!-- example output -->
 ```text
+<<<<<<< HEAD
 r: 76880000 115320000 38440000
 v: 102.454132 -204.908264 51.227066
 ```
@@ -2545,18 +2845,52 @@ v: 102.454132 -204.908264 51.227066
 
 - **Errors:** An input breaks the limits above or a calculated value is not finite.
   Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+=======
+r: 431.460140959 -1136.94465192 27.838508182
+v: 0.0619452716647 -0.849099918567 -0.0596109452826
+```
+
+- **Method:** Multiplies the start state by the Clohessy-Wiltshire transition matrix.
+
+### `cw_two_impulse`
+
+- **In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+- **Call:** `result = ricemath.orbit.cw_two_impulse(state, n, tof)`, or `[result, err] = ricemath.orbit.cw_two_impulse(state, n, tof)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | scalar struct | - | scalar struct with the fields `r` and `v` in the frame of the target. | - |
+| `n` | real array | rad/t | mean motion of the target in rad/t | finite and greater than zero |
+| `tof` | real array | t | flight time in `t` | finite and greater than zero. A value near a multiple of half an orbit gives no value |
+
+- **Result:** scalar struct with the fields `v1` (first burn) and `v2` (second burn), each a 3-by-1 vector in `L/t`. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite. A `tof` near a multiple of half an orbit, or a root of `8 (1 - cos x) - 3 x sin x`, gives no value.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```matlab
+<<<<<<< HEAD
 state = struct('r', [0.2; 0.3; 0.1], 'v', [0.1; -0.2; 0.05]);
 result = ricemath.orbit.cr3bp_from_si(state, 384400000, 2.6653e-06);
 fprintf('r:'); fprintf(' %.12g', result.r); fprintf('\n');
 fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+=======
+state = struct('r', [100; -250; 40], 'v', [0.2; -0.1; 0.05]);
+result = ricemath.orbit.cw_two_impulse(state, 0.00113, 2000);
+fprintf('v1:'); fprintf(' %.12g', result.v1); fprintf('\n');
+fprintf('v2:'); fprintf(' %.12g', result.v2); fprintf('\n');
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 ```
 
 <!-- example output -->
 ```text
+<<<<<<< HEAD
 r: 5.20291363163e-10 7.80437044745e-10 2.60145681582e-10
 v: 9.76046529778e-05 -0.000195209305956 4.88023264889e-05
 ```
@@ -2581,10 +2915,38 @@ v: 9.76046529778e-05 -0.000195209305956 4.88023264889e-05
 
 - **Errors:** An input breaks the limits above or a calculated value is not finite.
   Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+=======
+v1: -0.424106559841 -0.0511755309219 -0.0127552806429
+v2: -0.170798390334 -0.0748244690781 0.0585679871601
+```
+
+- **Method:** Solves the Clohessy-Wiltshire equations for the start velocity that reaches the origin at the flight time.
+
+### `repeat_ground_track_semi_major_axis`
+
+- **In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+- **Call:** `result = ricemath.orbit.repeat_ground_track_semi_major_axis(revs, days, omega, mu)`, or `[result, err] = ricemath.orbit.repeat_ground_track_semi_major_axis(revs, days, omega, mu)`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `revs` | integer-valued `double` | dimensionless | number of revolutions | greater than zero; a whole number in `[0, 4294967295]` |
+| `days` | integer-valued `double` | dimensionless | number of days | greater than zero; a whole number in `[0, 4294967295]` |
+| `omega` | real array | rad/t | rotation rate of the central body in rad/t | finite and greater than zero |
+| `mu` | real array | L^3/t^2 | gravity strength in `L^3/t^2` | finite and greater than zero |
+
+- **Result:** real array, same size as the broadcast inputs. Semi-major axis in L. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above, or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit; `ricemath:orbit:no_value` when no finite answer exists. Read `err.field` and `err.reason` and correct that input.
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```matlab
+<<<<<<< HEAD
 result = ricemath.orbit.cr3bp_acceleration([0.2; 0.3; 0.1], [0.1; -0.2; 0.05], 0.01215058560962404);
 fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
 ```
@@ -2619,11 +2981,15 @@ v: -3.97966719502 -5.27287173917 -1.79095724639
 
 ```matlab
 result = ricemath.orbit.jacobi_constant([0.2; 0.3; 0.1], [0.1; -0.2; 0.05], 0.01215058560962404);
+=======
+result = ricemath.orbit.repeat_ground_track_semi_major_axis(15, 1, 7.2921159e-05, 398600.4418);
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 fprintf('%.12g\n', result);
 ```
 
 <!-- example output -->
 ```text
+<<<<<<< HEAD
 5.29442365722
 ```
 
@@ -2770,6 +3136,12 @@ m(1:3): 0.000117597601052 0.00020129888493 5.7947123388e-05
 ```
 
 - **Method:** Computes `F P F^T + Q`.
+=======
+6932.38558873
+```
+
+- **Method:** Sets the period to the repeat time divided by the number of revolutions, then solves for the semi-major axis.
+>>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 ## Measured inputs
 

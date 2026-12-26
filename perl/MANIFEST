@@ -22,3 +22,4 @@ README.md
 t/01-smoke.t
 lib/Math/RiceMath/Orbit/Measured.pm
 t/05-measured.t
+t/06-relative.t

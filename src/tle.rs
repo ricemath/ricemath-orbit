@@ -1,7 +1,8 @@
 //! Two-line element sets (TLE): the checksum and the parser.
 //!
 //! The format is the one of Figure 11 and Appendix B of Vallado, Crawford, Hujsak and Kelso,
-//! AIAA 2006-6753 Rev 3 (`docs/sources/aiaa-2006-6753-rev3.pdf`; read: direct). The parser
+//! "Revisiting Spacetrack Report #3", AIAA 2006-6753 Rev 3 (address and sha256 in
+//! `PROVENANCE.md`; the paper is not kept in the repository; read: direct). The parser
 //! allocates nothing and works on `&str` lines of 69 ASCII characters. Angles in the result are
 //! in degrees, as in the file; the mean motion is in revolutions per day.
 

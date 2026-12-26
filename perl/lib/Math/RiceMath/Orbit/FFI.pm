@@ -137,7 +137,8 @@ sub array_input {
 
 sub array_result {
     my ( $values, $shape ) = @_;
-    return $values if $shape eq 'Vector';
+    return $values                                        if $shape eq 'Vector';
+    return [ map { [ splice @{$values}, 0, 6 ] } 1 .. 6 ] if $shape eq 'Matrix6';
     my %result;
     for ( @{ $shapes{$shape} } ) {
         my ( $field, $size ) = split /:/xms, $_;
@@ -243,7 +244,7 @@ sub wrapper {
         push @input_shapes, $shape;
         push @types,
               $shape                                          ? 'opaque'
-            : $name eq 'revs'                                 ? 'uint32'
+            : $name eq 'revs' || $name eq 'days'              ? 'uint32'
             : $name eq 'direction' || $name eq 'right_branch' ? 'sint32'
             :                                                   $type;
     }

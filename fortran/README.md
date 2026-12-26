@@ -240,6 +240,39 @@ The last arguments are always the result, then `status`, then the optional `deta
 
 ## Plan burns
 
+### `cw_state_transition`
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+**Call:** `call orbit_cw_state_transition(n, t, m, status)` Inputs: `n`: mean motion of the target in rad/s; finite and greater than zero; `t`: elapsed time in s; finite, may be negative. Result: A 6 by 6 matrix of numbers, row by row. Fails when: `n` or `t` breaks the limits above, or an entry is not finite.
+### `cw_propagate`
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+**Call:** `call orbit_cw_propagate(state, n, t, out, status)` Inputs: `r0`: start position in `L`; three finite numbers; `v0`: start velocity in `L/t`; three finite numbers; `n`: mean motion of the target in rad/s; finite and greater than zero; `t`: elapsed time in s; finite, may be negative. Result: The position in `L` and the velocity in `L/t` at time `t`. Fails when: An input breaks the limits above, or a calculated value is not finite.
+### `cw_two_impulse`
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+**Call:** `call orbit_cw_two_impulse(state, n, tof, out, status)` Inputs: `r0`: start position in `L`; three finite numbers; `v0`: start velocity in `L/t`; three finite numbers; `n`: mean motion of the target in rad/s; finite and greater than zero; `tof`: flight time in s; finite and greater than zero. Result: Two burns, each three numbers in `L/t`: the first at the start and the second at arrival. Fails when: An input breaks the limits above, the flight time is at a singular time (the function returns an error, not a very large number), or a calculated value is not finite.
+### `hill_drift_per_orbit`
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+**Call:** `call orbit_hill_drift_per_orbit(da, value, status)` Inputs: `da`: difference in semi-major axis in `L`; finite. Result: The along-track drift per orbit in `L`; negative means the chaser falls behind. Fails when: `da` is not finite, or the result is not finite.
+### `hill_drift_rate`
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+**Call:** `call orbit_hill_drift_rate(n, da, value, status)` Inputs: `n`: mean motion of the target in rad/s; finite and greater than zero; `da`: difference in semi-major axis in `L`; finite. Result: The along-track speed in `L/t`. Fails when: An input breaks the limits above, or the result is not finite.
+### `edelbaum_delta_v`
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+**Call:** `call orbit_edelbaum_delta_v(v0, vf, di, value, status)` Inputs: `v0`: speed on the start circular orbit in `L/t`; finite and greater than zero; `vf`: speed on the final circular orbit in `L/t`; finite and greater than zero; `di`: inclination change in rad; finite, from 0 to 2. Result: The total speed change in `L/t`. Fails when: An input breaks the limits above, or the result is not finite.
+### `edelbaum_start_yaw`
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+**Call:** `call orbit_edelbaum_start_yaw(v0, vf, di, value, status)` Inputs: `v0`: speed on the start circular orbit in `L/t`; finite and greater than zero; `vf`: speed on the final circular orbit in `L/t`; finite and greater than zero; `di`: inclination change in rad; finite, from 0 to 2. Result: The yaw angle in rad. Fails when: An input breaks the limits above, or the result is not finite.
+### `constant_acceleration_time`
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+**Call:** `call orbit_constant_acceleration_time(dv, a, value, status)` Inputs: `dv`: speed change in `L/t`; finite and at least zero; `a`: acceleration in `L/t^2`; finite and greater than zero. Result: The time in s when `dv` is in `L/s`. Fails when: An input breaks the limits above, or the result is not finite.
+### `oberth_excess_speed`
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+**Call:** `call orbit_oberth_excess_speed(v_inf, dv, rp, mu, value, status)` Inputs: `v_inf`: speed far away before the burn in `L/t`; finite and at least zero; `dv`: burn along the velocity in `L/t`; finite, negative for a braking burn; `rp`: radius of the lowest point in `L`; finite and greater than zero; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. Result: The speed far away after the burn in `L/t`. Fails when: An input breaks the limits above, the path stays closed after the burn, or the result is not finite.
+### `ground_track_shift`
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+**Call:** `call orbit_ground_track_shift(period, omega, value, status)` Inputs: `period`: orbit period in s; finite and greater than zero; `omega`: rotation rate of the planet in rad/s; finite. Result: The shift in rad; west is negative. Fails when: An input breaks the limits above, or the result is not finite.
+### `repeat_ground_track_semi_major_axis`
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+**Call:** `call orbit_repeat_ground_track_semi_major_axis(revs, days, omega, mu, value, status)` Inputs: `revs`: orbits in one repeat cycle; integer in `[1, 4294967295]`; `days`: planet turns in one repeat cycle; integer in `[1, 4294967295]`; `omega`: rotation rate of the planet in rad/s; finite and greater than zero; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. Result: The semi-major axis in `L`. Fails when: An input breaks the limits above, or the result is not finite.
 ### `hohmann`
 **In plain words:** Tells you the two velocity changes and travel time between circular paths in the same plane. Use it to plan a direct change of orbit height.
 **Call:** `call orbit_hohmann(r1, r2, mu, out, status, detail)` Inputs: `r1`: starting circular radius in `L`; finite and greater than zero; `r2`: ending circular radius in `L`; finite and greater than zero; `mu`: gravity strength in `L^3/t^2`; finite and greater than zero. Result: `Hohmann.dv1`, `dv2` in `L/t` and `tof` in `t`; inward-transfer changes are negative. Fails when: An input breaks the limits above, or a calculated value is not finite.
@@ -333,7 +366,12 @@ Call these methods through the public `Float` trait.
 They operate on `f32` and `f64` without an orbit input check.
 Unless stated otherwise, a result has the same float type as `self`.
 
-Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite
+
+These functions are not in the C library, so this language cannot call them yet.
+
+Not in this language: cr3bp_acceleration, cr3bp_angular_rate, jacobi_constant, lagrange_points, propagate_covariance, propagate_covariance_with_noise, state_transition_matrix
+Not in this language: cr3bp_from_si, cr3bp_mass_ratio, cr3bp_time_from_si, cr3bp_time_to_si, cr3bp_to_si
 
 
 ## Release notes
