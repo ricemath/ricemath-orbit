@@ -293,8 +293,14 @@ repo = pathlib.Path.cwd().resolve()
 target_dir = repo / "target" / "package-test"
 work = pathlib.Path(tempfile.mkdtemp(prefix="orbit-package-test-"))
 try:
+    # Until ricemath-core 0.1.3 is published, the packaged manifest has no [patch] table: give the
+    # checked copy in vendor/ on the command line (see AGENTS.md section 1, point 4).
+    patch = []
+    vendored = repo / "vendor" / "generated" / "num-core"
+    if vendored.is_dir():
+        patch = ["--config", f"patch.crates-io.ricemath-core.path='{vendored}'"]
     packed = subprocess.run(
-        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
         capture_output=True, text=True, check=False,
     )
     if packed.returncode != 0:
@@ -324,7 +330,7 @@ try:
     env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=str(target_dir))
     env.setdefault("HOME", str(pathlib.Path.home()))
     result = subprocess.run(
-        ["cargo", "test", "--offline"], cwd=folders[0], env=env,
+        ["cargo", "test", "--offline", *patch], cwd=folders[0], env=env,
         capture_output=True, text=True, check=False,
     )
     if result.returncode != 0:
