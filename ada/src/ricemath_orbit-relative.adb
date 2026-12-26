@@ -23,8 +23,27 @@ package body Ricemath_Orbit.Relative with SPARK_Mode => Off is
    function Not_Finite return Ricemath_Orbit.Error is
      (No_Value_Error ("the result is not a finite value of the type"));
 
+   --  sin (X) - X without cancellation: a Maclaurin series for |X| < 1/2.
+   function Sin_Minus_Arg (X : Real) return Real is
+      X2   : Real;
+      Term : Real;
+      Sum  : Real;
+   begin
+      if Ops.Abs_Of (X) >= 0.5 then
+         return Ops.Sin (X) - X;
+      end if;
+      X2 := X * X;
+      Term := -(X * X2) / 6.0;
+      Sum := Term;
+      for K in 2 .. 11 loop
+         Term := -Term * X2 / (Real (2 * K) * Real (2 * K + 1));
+         Sum := Sum + Term;
+      end loop;
+      return Sum;
+   end Sin_Minus_Arg;
+
    function Cw_State_Transition (N, T : Real) return Matrix_Result is
-      Nt, C, S, Half, Omc, Sn, Kn : Real;
+      Nt, C, S, Half, Omc, Sn, Kn, Sd : Real;
       M : Matrix6 := [others => [others => 0.0]];
    begin
       if not Mean_Motion_Ok (N) then
@@ -34,19 +53,20 @@ package body Ricemath_Orbit.Relative with SPARK_Mode => Off is
                  Err => Invalid_Input_Error ("t", "must be finite"));
       end if;
       Nt := N * T;
+      Sd := Sin_Minus_Arg (Nt);
       C := Ops.Cos (Nt);
       S := Ops.Sin (Nt);
       Half := Ops.Sin (Nt * 0.5);
       Omc := 2.0 * Half * Half;
       Sn := S / N;
       Kn := 2.0 * Omc / N;
-      M (1, 1) := 4.0 - 3.0 * C;
+      M (1, 1) := 1.0 + 3.0 * Omc;
       M (1, 4) := Sn;
       M (1, 5) := Kn;
-      M (2, 1) := 6.0 * (S - Nt);
+      M (2, 1) := 6.0 * Sd;
       M (2, 2) := 1.0;
       M (2, 4) := -Kn;
-      M (2, 5) := (4.0 * S - 3.0 * Nt) / N;
+      M (2, 5) := (Nt + 4.0 * Sd) / N;
       M (3, 3) := C;
       M (3, 6) := Sn;
       M (4, 1) := 3.0 * N * S;
@@ -54,7 +74,7 @@ package body Ricemath_Orbit.Relative with SPARK_Mode => Off is
       M (4, 5) := 2.0 * S;
       M (5, 1) := -(6.0 * N * Omc);
       M (5, 4) := -(2.0 * S);
-      M (5, 5) := 4.0 * C - 3.0;
+      M (5, 5) := 1.0 - 4.0 * Omc;
       M (6, 3) := -(N * S);
       M (6, 6) := C;
       for I in M'Range (1) loop

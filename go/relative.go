@@ -17,6 +17,21 @@ func checkVec3[T Float](name string, v [3]T) error {
 	return inputError(isFinite(v[0]) && isFinite(v[1]) && isFinite(v[2]), name, "must have three finite components")
 }
 
+// sinMinusArg returns sin(x) - x without cancellation: a Maclaurin series for |x| below 1/2, the direct form otherwise.
+func sinMinusArg[T Float](x T) T {
+	if x >= .5 || x <= -.5 {
+		return sin(x) - x
+	}
+	x2 := x * x
+	term := -(x * x2) / 6
+	sum := term
+	for k := 2; k < 12; k++ {
+		term = -term * x2 / T((2*k)*(2*k+1))
+		sum += term
+	}
+	return sum
+}
+
 // CwStateTransition returns the 6 by 6 state transition matrix of the Clohessy-Wiltshire equations for time t. n is the mean motion of the target in rad/s (above 0), t is in s (finite, may be negative). InvalidInputError names n or t; NoValueError reports an entry that is not finite.
 func CwStateTransition[T Float](n, t T) (Matrix6[T], error) {
 	if err := firstError(checkMeanMotion(n), checkFinite("t", t)); err != nil {
@@ -27,12 +42,13 @@ func CwStateTransition[T Float](n, t T) (Matrix6[T], error) {
 	half := sin(nt * .5)
 	omc := 2 * half * half
 	sn, kn := s/n, 2*omc/n
+	sd := sinMinusArg(nt)
 	m := Matrix6[T]{
-		{4 - 3*c, 0, 0, sn, kn, 0},
-		{6 * (s - nt), 1, 0, -kn, (4*s - 3*nt) / n, 0},
+		{1 + 3*omc, 0, 0, sn, kn, 0},
+		{6 * sd, 1, 0, -kn, (nt + 4*sd) / n, 0},
 		{0, 0, c, 0, 0, sn},
 		{3 * n * s, 0, 0, c, 2 * s, 0},
-		{-(6 * n * omc), 0, 0, -(2 * s), 4*c - 3, 0},
+		{-(6 * n * omc), 0, 0, -(2 * s), 1 - 4*omc, 0},
 		{0, 0, -(n * s), 0, 0, c},
 	}
 	for _, row := range m {
