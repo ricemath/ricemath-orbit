@@ -2365,7 +2365,7 @@ v2: -7.98545757635 2.98275510091 0.372844387614
 
 ### `cr3bp_mass_ratio`
 
-- **In plain words:** Finds the mass ratio of a two-body pair. Use it to turn two masses into the single number the three-body functions take.
+- **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
 
 - **Call:** `result = ricemath.orbit.cr3bp_mass_ratio(m1, m2)`, or `[result, err] = ricemath.orbit.cr3bp_mass_ratio(m1, m2)`.
 
@@ -2397,7 +2397,7 @@ fprintf('%.12g\n', result);
 
 ### `cr3bp_angular_rate`
 
-- **In plain words:** Finds the rate at which the two main bodies turn about each other. Use it with a distance and the total gravity strength.
+- **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
 
 - **Call:** `result = ricemath.orbit.cr3bp_angular_rate(a, mu)`, or `[result, err] = ricemath.orbit.cr3bp_angular_rate(a, mu)`.
 
@@ -2429,7 +2429,7 @@ fprintf('%.12g\n', result);
 
 ### `cr3bp_time_to_si`
 
-- **In plain words:** Changes a time from normalized units to seconds. Use it after a calculation in the normalized frame.
+- **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
 
 - **Call:** `result = ricemath.orbit.cr3bp_time_to_si(t, n)`, or `[result, err] = ricemath.orbit.cr3bp_time_to_si(t, n)`.
 
@@ -2461,7 +2461,7 @@ fprintf('%.12g\n', result);
 
 ### `cr3bp_time_from_si`
 
-- **In plain words:** Changes a time from seconds to normalized units. Use it before a calculation in the normalized frame.
+- **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
 
 - **Call:** `result = ricemath.orbit.cr3bp_time_from_si(t, n)`, or `[result, err] = ricemath.orbit.cr3bp_time_from_si(t, n)`.
 
@@ -2493,7 +2493,7 @@ fprintf('%.12g\n', result);
 
 ### `cr3bp_to_si`
 
-- **In plain words:** Changes a normalized state to length and velocity units. Use it after a calculation in the normalized frame.
+- **In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
 
 - **Call:** `result = ricemath.orbit.cr3bp_to_si(state, a, n)`, or `[result, err] = ricemath.orbit.cr3bp_to_si(state, a, n)`.
 
@@ -2529,7 +2529,7 @@ v: 102.454132 -204.908264 51.227066
 
 ### `cr3bp_from_si`
 
-- **In plain words:** Changes a state in length and velocity units to the normalized frame. Use it before a calculation in the normalized frame.
+- **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
 
 - **Call:** `result = ricemath.orbit.cr3bp_from_si(state, a, n)`, or `[result, err] = ricemath.orbit.cr3bp_from_si(state, a, n)`.
 
@@ -2565,7 +2565,7 @@ v: 9.76046529778e-05 -0.000195209305956 4.88023264889e-05
 
 ### `cr3bp_acceleration`
 
-- **In plain words:** Finds the acceleration of a light body in the rotating frame. Use it to step a path in the three-body problem.
+- **In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
 
 - **Call:** `result = ricemath.orbit.cr3bp_acceleration(r, v, m)`, or `[result, err] = ricemath.orbit.cr3bp_acceleration(r, v, m)`.
 
@@ -2598,7 +2598,7 @@ v: -3.97966719502 -5.27287173917 -1.79095724639
 
 ### `jacobi_constant`
 
-- **In plain words:** Finds the Jacobi constant, the one conserved number of the motion. Use it to check a path.
+- **In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
 
 - **Call:** `result = ricemath.orbit.jacobi_constant(r, v, m)`, or `[result, err] = ricemath.orbit.jacobi_constant(r, v, m)`.
 
@@ -2631,7 +2631,7 @@ fprintf('%.12g\n', result);
 
 ### `lagrange_points`
 
-- **In plain words:** Finds the five rest points of the rotating frame. Use it to place a path near a libration point.
+- **In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
 
 - **Call:** `result = ricemath.orbit.lagrange_points(m)`, or `[result, err] = ricemath.orbit.lagrange_points(m)`.
 
@@ -2664,7 +2664,7 @@ l4: 0.48784941439 0.866025403784 0
 
 ### `state_transition_matrix`
 
-- **In plain words:** Finds the 6-by-6 matrix that maps a small state change forward in time. Use it to see how an error grows.
+- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
 
 - **Call:** `result = ricemath.orbit.state_transition_matrix(state, dt, mu)`, or `[result, err] = ricemath.orbit.state_transition_matrix(state, dt, mu)`.
 
@@ -2698,7 +2698,7 @@ m(1:3): -4.29891538144 -6.71837145326 -2.28675860948
 
 ### `propagate_covariance`
 
-- **In plain words:** Moves a 6-by-6 covariance matrix forward in time. Use it to see how the uncertainty of a state grows.
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
 
 - **Call:** `result = ricemath.orbit.propagate_covariance(state, cov, dt, mu)`, or `[result, err] = ricemath.orbit.propagate_covariance(state, cov, dt, mu)`.
 
@@ -2735,7 +2735,7 @@ m(1:3): 0.000116597601052 0.00020129888493 5.7947123388e-05
 
 ### `propagate_covariance_with_noise`
 
-- **In plain words:** Moves a covariance matrix forward and adds process noise. Use it when the model has its own error.
+- **In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
 
 - **Call:** `result = ricemath.orbit.propagate_covariance_with_noise(state, cov, noise, dt, mu)`, or `[result, err] = ricemath.orbit.propagate_covariance_with_noise(state, cov, noise, dt, mu)`.
 
