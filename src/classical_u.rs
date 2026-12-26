@@ -125,6 +125,10 @@ fn core<T: Float>(
 /// # See also
 ///
 /// [`classical_to_state`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`classical_to_state`]; see its references.
 pub fn classical_to_state_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -158,6 +162,10 @@ pub fn classical_to_state_propagate<T: Float>(
 /// # See also
 ///
 /// [`classical_to_state`] is the plain call.
+///
+/// # References
+///
+/// - Same method as [`classical_to_state`]; see its references.
 pub fn classical_to_state_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,

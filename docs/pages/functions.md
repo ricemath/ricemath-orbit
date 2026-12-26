@@ -1363,6 +1363,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [cw_state_transition method](../methods/relative.md#cw_state_transition); gap: no source was read; the Clohessy-Wiltshire solution needs a locator.
+
 ### cw_propagate
 
 **In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
@@ -1385,6 +1387,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 **Method:** Multiplies the transition matrix with the start state.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cw_propagate method](../methods/relative.md#cw_propagate); complete.
 
 ### cw_two_impulse
 
@@ -1409,6 +1413,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [cw_two_impulse method](../methods/relative.md#cw_two_impulse); gap: no source was read; the two-impulse solution needs a locator.
+
 ### hill_drift_per_orbit
 
 **In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
@@ -1428,6 +1434,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 **Method:** Multiplies the difference by `-3 pi`.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [hill_drift_per_orbit method](../methods/relative.md#hill_drift_per_orbit); gap: no source was read; the drift formula needs a locator.
 
 ### hill_drift_rate
 
@@ -1449,6 +1457,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 **Method:** Multiplies the difference by `-(3/2) n`.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [hill_drift_rate method](../methods/relative.md#hill_drift_rate); gap: no source was read; the drift formula needs a locator.
 
 ### edelbaum_delta_v
 
@@ -1472,6 +1482,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [edelbaum_delta_v method](../methods/low_thrust.md#edelbaum_delta_v); gap: no source was read; Edelbaum's formula needs a locator.
+
 ### edelbaum_start_yaw
 
 **In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
@@ -1494,6 +1506,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [edelbaum_start_yaw method](../methods/low_thrust.md#edelbaum_start_yaw); gap: no source was read; Edelbaum's yaw law needs a locator.
+
 ### constant_acceleration_time
 
 **In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
@@ -1514,6 +1528,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 **Method:** Divides the speed change by the acceleration.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [constant_acceleration_time method](../methods/low_thrust.md#constant_acceleration_time); complete.
 
 ### oberth_excess_speed
 
@@ -1538,6 +1554,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [oberth_excess_speed method](../methods/low_thrust.md#oberth_excess_speed); complete.
+
 ### ground_track_shift
 
 **In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
@@ -1558,6 +1576,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 **Method:** Multiplies the rotation rate by the period and changes the sign.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [ground_track_shift method](../methods/low_thrust.md#ground_track_shift); complete.
 
 ### repeat_ground_track_semi_major_axis
 
@@ -1583,6 +1603,8 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
 **When not to use this:** The close-approach functions assume a circular target, small distances from it and no drag. For an elliptic target, a large distance from the target, drag or precise ephemerides, use a numerical propagator such as [Orekit](https://www.orekit.org/).
+
+**Sources:** [repeat_ground_track_semi_major_axis method](../methods/low_thrust.md#repeat_ground_track_semi_major_axis); complete.
 
 ## Find Lagrange points and carry an uncertainty forward
 
@@ -1611,6 +1633,8 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [cr3bp_mass_ratio method](../methods/three_body.md#cr3bp_mass_ratio); complete.
+
 ### cr3bp_acceleration
 
 **In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
@@ -1632,6 +1656,8 @@ The three-body functions use units where the distance between the bodies, the to
 **Method:** Adds the two gravity terms, the centrifugal term and the Coriolis term.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_acceleration method](../methods/three_body.md#cr3bp_acceleration); gap: no source was read; the equations of motion need a locator.
 
 ### jacobi_constant
 
@@ -1655,6 +1681,8 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [jacobi_constant method](../methods/three_body.md#jacobi_constant); gap: no source was read; the Jacobi integral needs a locator.
+
 ### lagrange_points
 
 **In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
@@ -1674,6 +1702,8 @@ The three-body functions use units where the distance between the bodies, the to
 **Method:** Solves the x-axis acceleration for the three line points with Newton steps kept in a bracket.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [lagrange_points method](../methods/three_body.md#lagrange_points); gap: no source was read; the collinear equations and start values need a locator.
 
 ### cr3bp_angular_rate
 
@@ -1695,6 +1725,8 @@ The three-body functions use units where the distance between the bodies, the to
 **Method:** Takes the square root of `mu_total / a^3`.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_angular_rate method](../methods/three_body.md#cr3bp_angular_rate); complete.
 
 ### cr3bp_to_si
 
@@ -1718,6 +1750,8 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [cr3bp_to_si method](../methods/three_body.md#cr3bp_to_si); complete.
+
 ### cr3bp_from_si
 
 **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
@@ -1740,6 +1774,8 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [cr3bp_from_si method](../methods/three_body.md#cr3bp_from_si); complete.
+
 ### cr3bp_time_to_si
 
 **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
@@ -1761,6 +1797,8 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [cr3bp_time_to_si method](../methods/three_body.md#cr3bp_time_to_si); complete.
+
 ### cr3bp_time_from_si
 
 **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
@@ -1781,6 +1819,8 @@ The three-body functions use units where the distance between the bodies, the to
 **Method:** Multiplies the time by the angular rate.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [cr3bp_time_from_si method](../methods/three_body.md#cr3bp_time_from_si); complete.
 
 ### state_transition_matrix
 
@@ -1804,6 +1844,8 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
+**Sources:** [state_transition_matrix method](../methods/covariance.md#state_transition_matrix); gap: no source was read; the universal-variable solution needs a locator.
+
 ### propagate_covariance
 
 **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
@@ -1826,6 +1868,8 @@ The three-body functions use units where the distance between the bodies, the to
 **Method:** Multiplies the matrix, the covariance and the transposed matrix.
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
+
+**Sources:** [propagate_covariance method](../methods/covariance.md#propagate_covariance); complete.
 
 ### propagate_covariance_with_noise
 
@@ -1852,6 +1896,8 @@ The three-body functions use units where the distance between the bodies, the to
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
 **When not to use this:** These functions do not design halo orbits, give planet ephemerides, model Earth orientation or use high-order gravity. For those use [Orekit](https://www.orekit.org/), Brahe or SatKit.
+
+**Sources:** [propagate_covariance_with_noise method](../methods/covariance.md#propagate_covariance_with_noise); complete.
 
 ## Read two-line element sets
 
@@ -2149,6 +2195,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
+**Sources:** [add method](../methods/vector.md#add); complete.
+
 ### sub
 
 **In plain words:** Finds the directed change from one amount to another. Use the new vector first and the old vector second.
@@ -2168,6 +2216,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 **Method:** Subtracts matching parts.
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
+**Sources:** [sub method](../methods/vector.md#sub); complete.
 
 ### scale
 
@@ -2190,6 +2240,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
+**Sources:** [scale method](../methods/vector.md#scale); complete.
+
 ### dot
 
 **In plain words:** Measures how much two directed amounts point along each other. Use it to find the part of one vector along another.
@@ -2209,6 +2261,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 **Method:** Sums the three matching-part products in a fixed order.
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
+**Sources:** [dot method](../methods/vector.md#dot); complete.
 
 ### cross
 
@@ -2230,6 +2284,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
+**Sources:** [cross method](../methods/vector.md#cross); complete.
+
 ### norm
 
 **In plain words:** Tells you the size of a directed amount. Use it to get distance from a position vector or speed from a velocity vector.
@@ -2249,6 +2305,8 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 **Method:** Scales by the largest part before calculating the square root.
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
+
+**Sources:** [norm method](../methods/vector.md#norm); complete.
 
 ## Float methods
 
