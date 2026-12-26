@@ -98,7 +98,7 @@ Angles are in radians (rad). The package does no unit conversion.
 Each function name below has a section with its call, inputs, result, errors, example and method.
 The Rust float methods are not part of this package.
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
 Words to know:
 
@@ -183,6 +183,18 @@ Words to know:
 | [`dot`](#dot) | Vector helpers |
 | [`cross`](#cross) | Vector helpers |
 | [`norm`](#norm) | Vector helpers |
+| [`cr3bp_mass_ratio`](#cr3bp_mass_ratio) | Work with the three-body problem |
+| [`cr3bp_acceleration`](#cr3bp_acceleration) | Work with the three-body problem |
+| [`jacobi_constant`](#jacobi_constant) | Work with the three-body problem |
+| [`lagrange_points`](#lagrange_points) | Work with the three-body problem |
+| [`cr3bp_angular_rate`](#cr3bp_angular_rate) | Work with the three-body problem |
+| [`cr3bp_to_si`](#cr3bp_to_si) | Work with the three-body problem |
+| [`cr3bp_from_si`](#cr3bp_from_si) | Work with the three-body problem |
+| [`cr3bp_time_to_si`](#cr3bp_time_to_si) | Work with the three-body problem |
+| [`cr3bp_time_from_si`](#cr3bp_time_from_si) | Work with the three-body problem |
+| [`state_transition_matrix`](#state_transition_matrix) | Propagate an uncertainty |
+| [`propagate_covariance`](#propagate_covariance) | Propagate an uncertainty |
+| [`propagate_covariance_with_noise`](#propagate_covariance_with_noise) | Propagate an uncertainty |
 
 ### `true_from_eccentric`
 
@@ -2552,6 +2564,460 @@ print(round(result, 6))
 
 - **Method:** Scales by the largest part before calculating the square root.
 - **Other form:** `norm_f32` is the same function; it rounds each input to `f32` first.
+
+### `cr3bp_mass_ratio`
+
+**In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+- **Call:** `def cr3bp_mass_ratio(m1: float, m2: float) -> float`
+- **Inputs:** `m1`, `m2`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`. A float.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `m1` or `m2` breaks the limits above. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.cr3bp_mass_ratio(1.0, 0.0123)
+print("ratio: %.9g" % (result))
+```
+
+```text
+ratio: 0.0121505483
+```
+
+- **Method:** Divides the smaller mass by the sum of both masses.
+- **Other form:** `cr3bp_mass_ratio_f32` is the same function; it rounds each input to `f32` first.
+
+### `cr3bp_angular_rate`
+
+**In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+- **Call:** `def cr3bp_angular_rate(mu_total: float, a: float) -> float`
+- **Inputs:** `mu_total`, `a`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The angular rate in rad/s. A float.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or the result is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.cr3bp_angular_rate(398600.4418, 384400.0)
+print("rate: %.9g" % (result))
+```
+
+```text
+rate: 2.64907235e-06
+```
+
+- **Method:** Takes the square root of `mu_total` over `a` cubed.
+- **Other form:** `cr3bp_angular_rate_f32` is the same function; it rounds each input to `f32` first.
+
+### `cr3bp_time_to_si`
+
+**In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+- **Call:** `def cr3bp_time_to_si(t: float, n: float) -> float`
+- **Inputs:** `t`, `n`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The time in s. A float.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or the result is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.cr3bp_time_to_si(1.0, 2.6617e-6)
+print("t: %.9g" % (result))
+```
+
+```text
+t: 375699.741
+```
+
+- **Method:** Divides the time by `n`.
+- **Other form:** `cr3bp_time_to_si_f32` is the same function; it rounds each input to `f32` first.
+
+### `cr3bp_time_from_si`
+
+**In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+- **Call:** `def cr3bp_time_from_si(t: float, n: float) -> float`
+- **Inputs:** `t`, `n`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The time in three-body units. A float.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or the result is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.cr3bp_time_from_si(375700.0, 2.6617e-6)
+print("t: %.9g" % (result))
+```
+
+```text
+t: 1.00000069
+```
+
+- **Method:** Multiplies the time by `n`.
+- **Other form:** `cr3bp_time_from_si_f32` is the same function; it rounds each input to `f32` first.
+
+### `jacobi_constant`
+
+**In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+- **Call:** `def jacobi_constant(r: Sequence[float], v: Sequence[float], m: float) -> float`
+- **Inputs:** `r`, `v`, `m`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The Jacobi constant, a number without unit. A float.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or a value is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.jacobi_constant((0.5, 0.3, 0.1), (0.2, -0.1, 0.05), 0.01215058560962404)
+print("c: %.9g" % (result))
+```
+
+```text
+c: 3.61167027
+```
+
+- **Method:** Takes twice the effective potential minus the speed squared.
+- **Other form:** `jacobi_constant_f32` is the same function; it rounds each input to `f32` first.
+
+### `cr3bp_acceleration`
+
+**In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+- **Call:** `def cr3bp_acceleration(r: Sequence[float], v: Sequence[float], m: float) -> tuple[float, ...]`
+- **Inputs:** `r`, `v`, `m`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The acceleration `[ax, ay, az]` in the same units. A tuple of floats: a vector is 3 numbers, a state is 6, the five points are 15 (l1 to l5, each x y z), a matrix is 36 (row-major).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or a value is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.cr3bp_acceleration((0.5, 0.3, 0.1), (0.2, -0.1, 0.05), 0.01215058560962404)
+print("x: %.9g" % (result[0]))
+print("y: %.9g" % (result[1]))
+print("z: %.9g" % (result[2]))
+```
+
+```text
+x: -1.98984033
+y: -1.47752907
+z: -0.459176356
+```
+
+- **Method:** Adds the pull of the two bodies, the centrifugal term and the Coriolis term in the rotating frame.
+- **Other form:** `cr3bp_acceleration_f32` is the same function; it rounds each input to `f32` first.
+
+### `lagrange_points`
+
+**In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+- **Call:** `def lagrange_points(m: float) -> tuple[float, ...]`
+- **Inputs:** `m`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units. A tuple of floats: a vector is 3 numbers, a state is 6, the five points are 15 (l1 to l5, each x y z), a matrix is 36 (row-major).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `m` breaks the limits above, or the search does not converge in 200 steps. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.lagrange_points(0.01215058560962404)
+print("l1_x: %.9g" % (result[0]))
+print("l2_x: %.9g" % (result[3]))
+print("l3_x: %.9g" % (result[6]))
+print("l4_y: %.9g" % (result[10]))
+```
+
+```text
+l1_x: 0.836915126
+l2_x: 1.15568217
+l3_x: -1.00506265
+l4_y: 0.866025404
+```
+
+- **Method:** Solves the collinear points in the distance from the near body, and places L4 and L5 at the triangle points.
+- **Other form:** `lagrange_points_f32` is the same function; it rounds each input to `f32` first.
+
+### `cr3bp_to_si`
+
+**In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+- **Call:** `def cr3bp_to_si(state: Sequence[float], a: float, n: float) -> tuple[float, ...]`
+- **Inputs:** `state`, `a`, `n`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The state in m and m/s. A tuple of floats: a vector is 3 numbers, a state is 6, the five points are 15 (l1 to l5, each x y z), a matrix is 36 (row-major).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or a value is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.cr3bp_to_si((0.5, 0.3, 0.1, 0.2, -0.1, 0.05), 384400.0, 2.6617e-6)
+print("x: %.9g" % (result[0]))
+print("vx: %.9g" % (result[3]))
+```
+
+```text
+x: 192200
+vx: 0.204631496
+```
+
+- **Method:** Scales the position by `a` and the speed by `a` times `n`.
+- **Other form:** `cr3bp_to_si_f32` is the same function; it rounds each input to `f32` first.
+
+### `cr3bp_from_si`
+
+**In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+- **Call:** `def cr3bp_from_si(state: Sequence[float], a: float, n: float) -> tuple[float, ...]`
+- **Inputs:** `state`, `a`, `n`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The state in three-body units. A tuple of floats: a vector is 3 numbers, a state is 6, the five points are 15 (l1 to l5, each x y z), a matrix is 36 (row-major).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or a value is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.cr3bp_from_si((0.5, 0.3, 0.1, 0.2, -0.1, 0.05), 384400.0, 2.6617e-6)
+print("x: %.9g" % (result[0]))
+print("vx: %.9g" % (result[3]))
+```
+
+```text
+x: 1.30072841e-06
+vx: 0.19547333
+```
+
+- **Method:** Divides the position by `a` and the speed by `a` times `n`.
+- **Other form:** `cr3bp_from_si_f32` is the same function; it rounds each input to `f32` first.
+
+### `state_transition_matrix`
+
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+
+- **Call:** `def state_transition_matrix(state: Sequence[float], dt: float, mu: float) -> tuple[float, ...]`
+- **Inputs:** `state`, `dt`, `mu`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** A 6 by 6 matrix of numbers, row by row. A tuple of floats: a vector is 3 numbers, a state is 6, the five points are 15 (l1 to l5, each x y z), a matrix is 36 (row-major).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or the propagation or an entry is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.state_transition_matrix((7000.0, 0.0, 0.0, 0.0, 7.5, 1.0), 600.0, 398600.4418)
+print("m00: %.9g" % (result[0]))
+print("m33: %.9g" % (result[21]))
+```
+
+```text
+m00: 1.40179807
+m33: 1.32137506
+```
+
+- **Method:** Differentiates the universal-variable step; the anomaly derivative comes from the implicit rule of the Kepler equation.
+- **Other form:** `state_transition_matrix_f32` is the same function; it rounds each input to `f32` first.
+
+### `propagate_covariance`
+
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+
+- **Call:** `def propagate_covariance(state: Sequence[float], cov: Sequence[float], dt: float, mu: float) -> tuple[float, ...]`
+- **Inputs:** `state`, `cov`, `dt`, `mu`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit. A tuple of floats: a vector is 3 numbers, a state is 6, the five points are 15 (l1 to l5, each x y z), a matrix is 36 (row-major).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or an entry is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.propagate_covariance(
+    (7000.0, 0.0, 0.0, 0.0, 7.5, 1.0),
+    [
+        1e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.5e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-12,
+    ],
+    600.0,
+    398600.4418,
+)
+print("p00: %.9g" % (result[0]))
+print("p33: %.9g" % (result[21]))
+```
+
+```text
+p00: 2.4498624e-06
+p33: 4.17353249e-12
+```
+
+- **Method:** Applies the first-order rule `M C M^T`, with `M` the state transition matrix.
+- **Other form:** `propagate_covariance_f32` is the same function; it rounds each input to `f32` first.
+
+### `propagate_covariance_with_noise`
+
+**In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+- **Call:** `def propagate_covariance_with_noise(state: Sequence[float], cov: Sequence[float], noise: Sequence[float], dt: float, mu: float) -> tuple[float, ...]`
+- **Inputs:** `state`, `cov`, `noise`, `dt`, `mu`. Units and limits are as in the C page (`docs/c-api.md`). A state is a sequence of 6 floats, a covariance or noise matrix is a sequence of 36 floats (row-major), a position or velocity is 3 floats.
+- **Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit. A tuple of floats: a vector is 3 numbers, a state is 6, the five points are 15 (l1 to l5, each x y z), a matrix is 36 (row-major).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): An input breaks the limits above, or an entry is not finite. Correct the input.
+  - `ValueError`: a sequence has the wrong length.
+- **Example:**
+
+```python
+import pyrmathorbit as po
+
+result = po.propagate_covariance_with_noise(
+    (7000.0, 0.0, 0.0, 0.0, 7.5, 1.0),
+    [
+        1e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.5e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-12,
+    ],
+    [
+        1e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.5e-6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3e-12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2e-12,
+    ],
+    600.0,
+    398600.4418,
+)
+print("p00: %.9g" % (result[0]))
+print("p33: %.9g" % (result[21]))
+```
+
+```text
+p00: 3.4498624e-06
+p33: 5.17353249e-12
+```
+
+- **Method:** Applies the first-order rule `M C M^T` and adds the noise matrix.
+- **Other form:** `propagate_covariance_with_noise_f32` is the same function; it rounds each input to `f32` first.
 
 ## Errors
 
