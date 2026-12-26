@@ -18,6 +18,13 @@ native_order <- c(
   "norm", "lambert_izzo", "lambert_izzo_multi"
 )
 
+# The relative-motion and low-thrust functions have no native replay rows; test-relative.R runs them.
+relative_names <- c(
+  "hill_drift_per_orbit", "hill_drift_rate", "edelbaum_delta_v", "edelbaum_start_yaw",
+  "constant_acceleration_time", "oberth_excess_speed", "ground_track_shift",
+  "cw_state_transition", "cw_propagate", "cw_two_impulse", "repeat_ground_track_semi_major_axis"
+)
+
 to_hex <- function(x) {
   paste(as.character(writeBin(x, raw(), size = 8L, endian = "big")), collapse = "")
 }
@@ -67,8 +74,8 @@ test_that("the function list is the exported list", {
     "cr3bp_time_from_si", "state_transition_matrix", "propagate_covariance",
     "propagate_covariance_with_noise"
   )
-  expect_setequal(setdiff(names(specs), not_in_fixtures), native_order)
-  for (name in native_order) {
+  expect_setequal(setdiff(names(specs), not_in_fixtures), c(native_order, relative_names))
+  for (name in c(native_order, relative_names)) {
     expect_true(is.function(get(name, envir = asNamespace("ricemathorbit"))))
     expect_true(is.function(get(paste0(name, "_f32"), envir = asNamespace("ricemathorbit"))))
   }

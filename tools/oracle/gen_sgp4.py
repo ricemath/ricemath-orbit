@@ -16,11 +16,20 @@ import platform
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+AIAA_NAME = "aiaa-2006-6753-rev3.pdf"
+AIAA_ADDRESS = "https://celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf"
+AIAA_SHA256 = "3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
 
 
 def report(name: str, text_path: pathlib.Path) -> tuple[str, str]:
     """Return the report text and digest, without executing any report code."""
     path = ROOT / "docs" / "sources" / name
+    if name == AIAA_NAME and not path.exists():
+        msg = (
+            "AIAA paper is not in the repository. Fetch it from "
+            f"{AIAA_ADDRESS} and check its sha256 is {AIAA_SHA256}."
+        )
+        raise SystemExit(msg)
     return text_path.read_text(encoding="utf-8"), hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -111,7 +120,7 @@ def main() -> None:
     parser.add_argument("--aiaa-text", type=pathlib.Path, required=True)
     parser.add_argument("--str3-text", type=pathlib.Path, required=True)
     args = parser.parse_args()
-    aiaa, digest_aiaa = report("aiaa-2006-6753-rev3.pdf", args.aiaa_text)
+    aiaa, digest_aiaa = report(AIAA_NAME, args.aiaa_text)
     str3, digest_str3 = report("spacetrack-report-3.pdf", args.str3_text)
     elements = inputs(aiaa)
     rows = results(aiaa, elements) + legacy(str3, elements)

@@ -151,7 +151,7 @@ The test `tests/perl_page.rs` runs each call and compares the result with the te
 
 The Rust float methods are not in the Perl module. Use the Perl operators and functions for the same work.
 
-Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
 
 ### Index of functions
 
@@ -203,6 +203,17 @@ Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot,
 | [`lambert_multi`](#lambert_multi), `lambert_multi_f32` | r1, r2, tof, mu, direction, revs, right_branch | hash v1, v2 (vectors) |
 | [`lambert_izzo`](#lambert_izzo), `lambert_izzo_f32` | r1, r2, tof, mu, direction | hash v1, v2 (vectors) |
 | [`lambert_izzo_multi`](#lambert_izzo_multi), `lambert_izzo_multi_f32` | r1, r2, tof, mu, direction, revs, right_branch | hash v1, v2 (vectors) |
+| [`hill_drift_per_orbit`](#hill_drift_per_orbit), `hill_drift_per_orbit_f32` | da | number |
+| [`hill_drift_rate`](#hill_drift_rate), `hill_drift_rate_f32` | n, da | number |
+| [`edelbaum_delta_v`](#edelbaum_delta_v), `edelbaum_delta_v_f32` | v0, vf, di | number |
+| [`edelbaum_start_yaw`](#edelbaum_start_yaw), `edelbaum_start_yaw_f32` | v0, vf, di | number |
+| [`constant_acceleration_time`](#constant_acceleration_time), `constant_acceleration_time_f32` | dv, a | number |
+| [`oberth_excess_speed`](#oberth_excess_speed), `oberth_excess_speed_f32` | v_inf, dv, rp, mu | number |
+| [`ground_track_shift`](#ground_track_shift), `ground_track_shift_f32` | period, omega | number |
+| [`cw_state_transition`](#cw_state_transition), `cw_state_transition_f32` | n, t | array of 6 arrays |
+| [`cw_propagate`](#cw_propagate), `cw_propagate_f32` | state, n, t | hash r, v |
+| [`cw_two_impulse`](#cw_two_impulse), `cw_two_impulse_f32` | state, n, tof | hash v1, v2 |
+| [`repeat_ground_track_semi_major_axis`](#repeat_ground_track_semi_major_axis), `repeat_ground_track_semi_major_axis_f32` | revs, days, omega, mu | number |
 | [`lambert_min_energy`](#lambert_min_energy), `lambert_min_energy_f32` | r1, r2, mu, direction | hash axis, time |
 | [`lambert_parabolic_time`](#lambert_parabolic_time), `lambert_parabolic_time_f32` | r1, r2, mu, direction | number |
 | [`universal_anomaly`](#universal_anomaly), `universal_anomaly_f32` | r0, rv0, alpha, dt, mu | number |
@@ -2048,6 +2059,359 @@ norm( [3.0, 4.0, 0.0] )
 ```
 
 - **Method:** Scales by the largest part before calculating the square root.
+
+### `hill_drift_per_orbit`
+
+- **In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+- **Call:** `hill_drift_per_orbit($da)`. For single precision, call `hill_drift_per_orbit_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `da` | number | `L` | difference of semi-major axis, chaser minus target, in `L` | finite and not zero is allowed |
+
+- **Result:** Number. Along-track drift per orbit in `L` (negative when the chaser is lower).
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+hill_drift_per_orbit( 1.0 )
+```
+
+```text
+-9.42477796076938
+```
+
+- **Method:** Multiplies the semi-major axis difference by minus three pi.
+
+### `hill_drift_rate`
+
+- **In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+- **Call:** `hill_drift_rate($n, $da)`. For single precision, call `hill_drift_rate_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | `rad/t` | mean motion of the target in rad/t | finite and greater than zero |
+| `da` | number | `L` | difference of semi-major axis, chaser minus target, in `L` | finite |
+
+- **Result:** Number. Along-track drift speed in `L/t`.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+hill_drift_rate( 0.00113, 5.0 )
+```
+
+```text
+-0.008475
+```
+
+- **Method:** Multiplies the semi-major axis difference by minus three halves of the mean motion.
+
+### `edelbaum_delta_v`
+
+- **In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+- **Call:** `edelbaum_delta_v($v0, $vf, $di)`. For single precision, call `edelbaum_delta_v_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v0` | number | `L/t` | start circular speed in `L/t` | finite and greater than zero |
+| `vf` | number | `L/t` | end circular speed in `L/t` | finite and greater than zero |
+| `di` | number | `rad` | change of inclination in rad | finite |
+
+- **Result:** Number. Total speed change in `L/t`.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+edelbaum_delta_v( 7.726, 3.0747, 0.4974188368183839 )
+```
+
+```text
+5.95097410826018
+```
+
+- **Method:** Applies the Edelbaum formula for a transfer with constant thrust and a plane change.
+
+### `edelbaum_start_yaw`
+
+- **In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+- **Call:** `edelbaum_start_yaw($v0, $vf, $di)`. For single precision, call `edelbaum_start_yaw_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v0` | number | `L/t` | start circular speed in `L/t` | finite and greater than zero |
+| `vf` | number | `L/t` | end circular speed in `L/t` | finite and greater than zero |
+| `di` | number | `rad` | change of inclination in rad | finite |
+
+- **Result:** Number. Start yaw angle in rad.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+edelbaum_start_yaw( 7.726, 3.0747, 0.4974188368183839 )
+```
+
+```text
+0.372406256819917
+```
+
+- **Method:** Applies the Edelbaum formula for the steering angle at the start of the transfer.
+
+### `constant_acceleration_time`
+
+- **In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+- **Call:** `constant_acceleration_time($dv, $a)`. For single precision, call `constant_acceleration_time_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dv` | number | `L/t` | speed change in `L/t` | finite and greater than zero |
+| `a` | number | `L/t^2` | acceleration in `L/t^2` | finite and greater than zero |
+
+- **Result:** Number. Time in `t`.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+constant_acceleration_time( 0.5, 0.0001 )
+```
+
+```text
+5000
+```
+
+- **Method:** Divides the speed change by the acceleration.
+
+### `oberth_excess_speed`
+
+- **In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+- **Call:** `oberth_excess_speed($v_inf, $dv, $rp, $mu)`. For single precision, call `oberth_excess_speed_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v_inf` | number | `L/t` | excess speed before the burn in `L/t` | finite and not negative |
+| `dv` | number | `L/t` | speed change of the burn in `L/t` | finite |
+| `rp` | number | `L` | distance of the closest point in `L` | finite and greater than zero |
+| `mu` | number | `L^3/t^2` | gravity strength in `L^3/t^2` | finite and greater than zero |
+
+- **Result:** Number. Excess speed after the burn in `L/t`. A burn that leaves a bound orbit gives no value.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+oberth_excess_speed( 3.0, 1.0, 6678.0, 398600.4418 )
+```
+
+```text
+5.71495684935734
+```
+
+- **Method:** Keeps the energy of the hyperbola: the speed at the closest point rises by the burn and the escape energy is taken away.
+
+### `ground_track_shift`
+
+- **In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+- **Call:** `ground_track_shift($period, $omega)`. For single precision, call `ground_track_shift_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `period` | number | `t` | orbit period in `t` | finite and greater than zero |
+| `omega` | number | `rad/t` | rotation rate of the central body in rad/t | finite |
+
+- **Result:** Number. Shift of the track per orbit in rad.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+ground_track_shift( 5400.0, 7.2921159e-05 )
+```
+
+```text
+-0.3937742586
+```
+
+- **Method:** Multiplies the period by the rotation rate of the central body.
+
+### `cw_state_transition`
+
+- **In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+- **Call:** `cw_state_transition($n, $t)`. For single precision, call `cw_state_transition_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | `rad/t` | mean motion of the target in rad/t | finite and greater than zero |
+| `t` | number | `t` | time in `t` | finite and not negative |
+
+- **Result:** Array reference of 6 array references of 6 numbers each: the matrix, row by row. The state order is `x`, `y`, `z`, `vx`, `vy`, `vz`.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cw_state_transition( 0.00113, 1700.0 )
+```
+
+```text
+[5.02926737617949 0 0 831.241463954426 2377.14889450118 0]
+[-5.89018287438899 1 0 -2377.14889450118 -1775.0341441823 0]
+[0 0 -0.343089125393164 0 0 831.241463954426]
+[0.00318423667597022 0 0 -0.343089125393164 1.878605708537 0]
+[-0.00910614427016566 0 0 -1.878605708537 -4.37235650157266 0]
+[0 0 -0.00106141222532341 0 0 -0.343089125393164]
+```
+
+- **Method:** Builds the closed-form Clohessy-Wiltshire matrix for the time.
+
+### `cw_propagate`
+
+- **In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+- **Call:** `cw_propagate($state, $n, $t)`. For single precision, call `cw_propagate_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | State hash | `L, L/t` | start position `r` in `L` and velocity `v` in `L/t` in the frame of the target | none |
+| `n` | number | `rad/t` | mean motion of the target in rad/t | finite and greater than zero |
+| `t` | number | `t` | time in `t` | finite and not negative |
+
+- **Result:** Hash reference with the keys `r` (position in `L`) and `v` (velocity in `L/t`) at the time `t`.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cw_propagate( { r => [100.0, -250.0, 40.0], v => [0.2, -0.1, 0.05] }, 0.00113, 1700.0 )
+```
+
+```text
+r=[431.460140958717 -1136.9446519209 27.8385081819947] v=[0.0619452716646888 -0.8490999185667 -0.0596109452825945]
+```
+
+- **Method:** Multiplies the start state by the Clohessy-Wiltshire transition matrix.
+
+### `cw_two_impulse`
+
+- **In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+- **Call:** `cw_two_impulse($state, $n, $tof)`. For single precision, call `cw_two_impulse_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | State hash | `L, L/t` | start position `r` in `L` and velocity `v` in `L/t` in the frame of the target | none |
+| `n` | number | `rad/t` | mean motion of the target in rad/t | finite and greater than zero |
+| `tof` | number | `t` | flight time in `t` | finite and greater than zero. A value near a multiple of half an orbit gives no value |
+
+- **Result:** Hash reference. `v1` is the first burn and `v2` the second burn, each an array reference of three numbers in `L/t`.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cw_two_impulse( { r => [100.0, -250.0, 40.0], v => [0.2, -0.1, 0.05] }, 0.00113, 2000.0 )
+```
+
+```text
+v1=[-0.424106559841086 -0.0511755309219425 -0.0127552806428813] v2=[-0.170798390333529 -0.0748244690780578 0.0585679871601418]
+```
+
+- **Method:** Solves the Clohessy-Wiltshire equations for the start velocity that reaches the origin at the flight time.
+
+### `repeat_ground_track_semi_major_axis`
+
+- **In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+- **Call:** `repeat_ground_track_semi_major_axis($revs, $days, $omega, $mu)`. For single precision, call `repeat_ground_track_semi_major_axis_f32` with the same arguments.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `revs` | unsigned integer | none | number of revolutions | greater than zero |
+| `days` | unsigned integer | none | number of days | greater than zero |
+| `omega` | number | `rad/t` | rotation rate of the central body in rad/t | finite and greater than zero |
+| `mu` | number | `L^3/t^2` | gravity strength in `L^3/t^2` | finite and greater than zero |
+
+- **Result:** Number. Semi-major axis in `L`.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+repeat_ground_track_semi_major_axis( 15, 1, 7.2921159e-05, 398600.4418 )
+```
+
+```text
+6932.38558873065
+```
+
+- **Method:** Sets the period to the repeat time divided by the number of revolutions, then solves for the semi-major axis.
 
 ## Measured inputs
 

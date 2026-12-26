@@ -91,7 +91,10 @@ my %layouts = (
     hohmann                  => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     phasing                  => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     bielliptic               => [ 'Bielliptic', qw(dv1 dv2 dv3 tof) ],
-    j2_rates                 => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ]
+    j2_rates                 => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ],
+    cw_state_transition      => [qw(Matrix6)],
+    cw_propagate             => [qw(State)],
+    cw_two_impulse           => [qw(Lambert)]
 );
 my @functions = (
     [qw(add rm_orbit_add a:Vector b:Vector)],
@@ -153,6 +156,18 @@ my @functions = (
     [qw(stumpff_c3 rm_orbit_stumpff_c3 psi)],
     [qw(lambert_izzo rm_orbit_lambert_izzo r1:Vector r2:Vector tof mu direction)],
     [   qw(lambert_izzo_multi rm_orbit_lambert_izzo_multi r1:Vector r2:Vector tof mu direction revs right_branch)
+    ],
+    [qw(hill_drift_per_orbit rm_orbit_hill_drift_per_orbit da)],
+    [qw(hill_drift_rate rm_orbit_hill_drift_rate n da)],
+    [qw(edelbaum_delta_v rm_orbit_edelbaum_delta_v v0 vf di)],
+    [qw(edelbaum_start_yaw rm_orbit_edelbaum_start_yaw v0 vf di)],
+    [qw(constant_acceleration_time rm_orbit_constant_acceleration_time dv a)],
+    [qw(oberth_excess_speed rm_orbit_oberth_excess_speed v_inf dv rp mu)],
+    [qw(ground_track_shift rm_orbit_ground_track_shift period omega)],
+    [qw(cw_state_transition rm_orbit_cw_state_transition n t)],
+    [qw(cw_propagate rm_orbit_cw_propagate state:State n t)],
+    [qw(cw_two_impulse rm_orbit_cw_two_impulse state:State n tof)],
+    [   qw(repeat_ground_track_semi_major_axis rm_orbit_repeat_ground_track_semi_major_axis revs days omega mu)
     ],
 );
 
@@ -2922,6 +2937,509 @@ Call form: C<<< norm_f32(...) >>> with the arguments of L</norm>.
 The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
 
 Errors: the same classes as L</norm>.
+
+
+=head2 hill_drift_per_orbit
+
+Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+Call form: C<<< hill_drift_per_orbit($da) >>>.
+
+For single precision, call C<<< hill_drift_per_orbit_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< da >>>: number; unit L; difference of semi-major axis, chaser minus target, in C<<< L >>>; limits: finite and not zero is allowed.
+
+Returns: Number. Along-track drift per orbit in C<<< L >>> (negative when the chaser is lower).
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    hill_drift_per_orbit( 1.0 )
+
+Printed result:
+
+    -9.42477796076938
+
+Method: Multiplies the semi-major axis difference by minus three pi.
+
+
+=head2 hill_drift_per_orbit_f32
+
+Single-precision twin of L</hill_drift_per_orbit>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< hill_drift_per_orbit_f32(...) >>> with the arguments of L</hill_drift_per_orbit>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</hill_drift_per_orbit>.
+
+
+=head2 hill_drift_rate
+
+Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+Call form: C<<< hill_drift_rate($n, $da) >>>.
+
+For single precision, call C<<< hill_drift_rate_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< n >>>: number; unit rad/t; mean motion of the target in rad/t; limits: finite and greater than zero.
+
+C<<< da >>>: number; unit L; difference of semi-major axis, chaser minus target, in C<<< L >>>; limits: finite.
+
+Returns: Number. Along-track drift speed in C<<< L/t >>>.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    hill_drift_rate( 0.00113, 5.0 )
+
+Printed result:
+
+    -0.008475
+
+Method: Multiplies the semi-major axis difference by minus three halves of the mean motion.
+
+
+=head2 hill_drift_rate_f32
+
+Single-precision twin of L</hill_drift_rate>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< hill_drift_rate_f32(...) >>> with the arguments of L</hill_drift_rate>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</hill_drift_rate>.
+
+
+=head2 edelbaum_delta_v
+
+Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+Call form: C<<< edelbaum_delta_v($v0, $vf, $di) >>>.
+
+For single precision, call C<<< edelbaum_delta_v_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< v0 >>>: number; unit L/t; start circular speed in C<<< L/t >>>; limits: finite and greater than zero.
+
+C<<< vf >>>: number; unit L/t; end circular speed in C<<< L/t >>>; limits: finite and greater than zero.
+
+C<<< di >>>: number; unit rad; change of inclination in rad; limits: finite.
+
+Returns: Number. Total speed change in C<<< L/t >>>.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    edelbaum_delta_v( 7.726, 3.0747, 0.4974188368183839 )
+
+Printed result:
+
+    5.95097410826018
+
+Method: Applies the Edelbaum formula for a transfer with constant thrust and a plane change.
+
+
+=head2 edelbaum_delta_v_f32
+
+Single-precision twin of L</edelbaum_delta_v>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< edelbaum_delta_v_f32(...) >>> with the arguments of L</edelbaum_delta_v>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</edelbaum_delta_v>.
+
+
+=head2 edelbaum_start_yaw
+
+Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+Call form: C<<< edelbaum_start_yaw($v0, $vf, $di) >>>.
+
+For single precision, call C<<< edelbaum_start_yaw_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< v0 >>>: number; unit L/t; start circular speed in C<<< L/t >>>; limits: finite and greater than zero.
+
+C<<< vf >>>: number; unit L/t; end circular speed in C<<< L/t >>>; limits: finite and greater than zero.
+
+C<<< di >>>: number; unit rad; change of inclination in rad; limits: finite.
+
+Returns: Number. Start yaw angle in rad.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    edelbaum_start_yaw( 7.726, 3.0747, 0.4974188368183839 )
+
+Printed result:
+
+    0.372406256819917
+
+Method: Applies the Edelbaum formula for the steering angle at the start of the transfer.
+
+
+=head2 edelbaum_start_yaw_f32
+
+Single-precision twin of L</edelbaum_start_yaw>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< edelbaum_start_yaw_f32(...) >>> with the arguments of L</edelbaum_start_yaw>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</edelbaum_start_yaw>.
+
+
+=head2 constant_acceleration_time
+
+Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+Call form: C<<< constant_acceleration_time($dv, $a) >>>.
+
+For single precision, call C<<< constant_acceleration_time_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< dv >>>: number; unit L/t; speed change in C<<< L/t >>>; limits: finite and greater than zero.
+
+C<<< a >>>: number; unit L/t^2; acceleration in C<<< L/t^2 >>>; limits: finite and greater than zero.
+
+Returns: Number. Time in C<<< t >>>.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    constant_acceleration_time( 0.5, 0.0001 )
+
+Printed result:
+
+    5000
+
+Method: Divides the speed change by the acceleration.
+
+
+=head2 constant_acceleration_time_f32
+
+Single-precision twin of L</constant_acceleration_time>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< constant_acceleration_time_f32(...) >>> with the arguments of L</constant_acceleration_time>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</constant_acceleration_time>.
+
+
+=head2 oberth_excess_speed
+
+Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+Call form: C<<< oberth_excess_speed($v_inf, $dv, $rp, $mu) >>>.
+
+For single precision, call C<<< oberth_excess_speed_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< v_inf >>>: number; unit L/t; excess speed before the burn in C<<< L/t >>>; limits: finite and not negative.
+
+C<<< dv >>>: number; unit L/t; speed change of the burn in C<<< L/t >>>; limits: finite.
+
+C<<< rp >>>: number; unit L; distance of the closest point in C<<< L >>>; limits: finite and greater than zero.
+
+C<<< mu >>>: number; unit L^3/t^2; gravity strength in C<<< L^3/t^2 >>>; limits: finite and greater than zero.
+
+Returns: Number. Excess speed after the burn in C<<< L/t >>>. A burn that leaves a bound orbit gives no value.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    oberth_excess_speed( 3.0, 1.0, 6678.0, 398600.4418 )
+
+Printed result:
+
+    5.71495684935734
+
+Method: Keeps the energy of the hyperbola: the speed at the closest point rises by the burn and the escape energy is taken away.
+
+
+=head2 oberth_excess_speed_f32
+
+Single-precision twin of L</oberth_excess_speed>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< oberth_excess_speed_f32(...) >>> with the arguments of L</oberth_excess_speed>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</oberth_excess_speed>.
+
+
+=head2 ground_track_shift
+
+Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+Call form: C<<< ground_track_shift($period, $omega) >>>.
+
+For single precision, call C<<< ground_track_shift_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< period >>>: number; unit t; orbit period in C<<< t >>>; limits: finite and greater than zero.
+
+C<<< omega >>>: number; unit rad/t; rotation rate of the central body in rad/t; limits: finite.
+
+Returns: Number. Shift of the track per orbit in rad.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    ground_track_shift( 5400.0, 7.2921159e-05 )
+
+Printed result:
+
+    -0.3937742586
+
+Method: Multiplies the period by the rotation rate of the central body.
+
+
+=head2 ground_track_shift_f32
+
+Single-precision twin of L</ground_track_shift>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< ground_track_shift_f32(...) >>> with the arguments of L</ground_track_shift>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</ground_track_shift>.
+
+
+=head2 cw_state_transition
+
+Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+Call form: C<<< cw_state_transition($n, $t) >>>.
+
+For single precision, call C<<< cw_state_transition_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< n >>>: number; unit rad/t; mean motion of the target in rad/t; limits: finite and greater than zero.
+
+C<<< t >>>: number; unit t; time in C<<< t >>>; limits: finite and not negative.
+
+Returns: Array reference of 6 array references of 6 numbers each: the matrix, row by row. The state order is C<<< x >>>, C<<< y >>>, C<<< z >>>, C<<< vx >>>, C<<< vy >>>, C<<< vz >>>.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    cw_state_transition( 0.00113, 1700.0 )
+
+Printed result:
+
+    [5.02926737617949 0 0 831.241463954426 2377.14889450118 0]
+    [-5.89018287438899 1 0 -2377.14889450118 -1775.0341441823 0]
+    [0 0 -0.343089125393164 0 0 831.241463954426]
+    [0.00318423667597022 0 0 -0.343089125393164 1.878605708537 0]
+    [-0.00910614427016566 0 0 -1.878605708537 -4.37235650157266 0]
+    [0 0 -0.00106141222532341 0 0 -0.343089125393164]
+
+Method: Builds the closed-form Clohessy-Wiltshire matrix for the time.
+
+
+=head2 cw_state_transition_f32
+
+Single-precision twin of L</cw_state_transition>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cw_state_transition_f32(...) >>> with the arguments of L</cw_state_transition>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cw_state_transition>.
+
+
+=head2 cw_propagate
+
+Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+Call form: C<<< cw_propagate($state, $n, $t) >>>.
+
+For single precision, call C<<< cw_propagate_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< state >>>: State hash; unit L, L/t; start position C<<< r >>> in C<<< L >>> and velocity C<<< v >>> in C<<< L/t >>> in the frame of the target; limits: none.
+
+C<<< n >>>: number; unit rad/t; mean motion of the target in rad/t; limits: finite and greater than zero.
+
+C<<< t >>>: number; unit t; time in C<<< t >>>; limits: finite and not negative.
+
+Returns: Hash reference with the keys C<<< r >>> (position in C<<< L >>>) and C<<< v >>> (velocity in C<<< L/t >>>) at the time C<<< t >>>.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    cw_propagate( { r => [100.0, -250.0, 40.0], v => [0.2, -0.1, 0.05] }, 0.00113, 1700.0 )
+
+Printed result:
+
+    r=[431.460140958717 -1136.9446519209 27.8385081819947] v=[0.0619452716646888 -0.8490999185667 -0.0596109452825945]
+
+Method: Multiplies the start state by the Clohessy-Wiltshire transition matrix.
+
+
+=head2 cw_propagate_f32
+
+Single-precision twin of L</cw_propagate>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cw_propagate_f32(...) >>> with the arguments of L</cw_propagate>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cw_propagate>.
+
+
+=head2 cw_two_impulse
+
+Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+Call form: C<<< cw_two_impulse($state, $n, $tof) >>>.
+
+For single precision, call C<<< cw_two_impulse_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< state >>>: State hash; unit L, L/t; start position C<<< r >>> in C<<< L >>> and velocity C<<< v >>> in C<<< L/t >>> in the frame of the target; limits: none.
+
+C<<< n >>>: number; unit rad/t; mean motion of the target in rad/t; limits: finite and greater than zero.
+
+C<<< tof >>>: number; unit t; flight time in C<<< t >>>; limits: finite and greater than zero. A value near a multiple of half an orbit gives no value.
+
+Returns: Hash reference. C<<< v1 >>> is the first burn and C<<< v2 >>> the second burn, each an array reference of three numbers in C<<< L/t >>>.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    cw_two_impulse( { r => [100.0, -250.0, 40.0], v => [0.2, -0.1, 0.05] }, 0.00113, 2000.0 )
+
+Printed result:
+
+    v1=[-0.424106559841086 -0.0511755309219425 -0.0127552806428813] v2=[-0.170798390333529 -0.0748244690780578 0.0585679871601418]
+
+Method: Solves the Clohessy-Wiltshire equations for the start velocity that reaches the origin at the flight time.
+
+
+=head2 cw_two_impulse_f32
+
+Single-precision twin of L</cw_two_impulse>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< cw_two_impulse_f32(...) >>> with the arguments of L</cw_two_impulse>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</cw_two_impulse>.
+
+
+=head2 repeat_ground_track_semi_major_axis
+
+Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+Call form: C<<< repeat_ground_track_semi_major_axis($revs, $days, $omega, $mu) >>>.
+
+For single precision, call C<<< repeat_ground_track_semi_major_axis_f32 >>> with the same arguments.
+
+Inputs:
+
+C<<< revs >>>: unsigned integer; unit none; number of revolutions; limits: greater than zero.
+
+C<<< days >>>: unsigned integer; unit none; number of days; limits: greater than zero.
+
+C<<< omega >>>: number; unit rad/t; rotation rate of the central body in rad/t; limits: finite and greater than zero.
+
+C<<< mu >>>: number; unit L^3/t^2; gravity strength in C<<< L^3/t^2 >>>; limits: finite and greater than zero.
+
+Returns: Number. Semi-major axis in C<<< L >>>.
+
+Errors:
+
+C<<< Math::RiceMath::Orbit::Error::InvalidInput >>>: an input breaks a limit in the Inputs table. Correct the input and call again.
+
+C<<< Math::RiceMath::Orbit::Error::NoValue >>>: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
+
+Example:
+
+    repeat_ground_track_semi_major_axis( 15, 1, 7.2921159e-05, 398600.4418 )
+
+Printed result:
+
+    6932.38558873065
+
+Method: Sets the period to the repeat time divided by the number of revolutions, then solves for the semi-major axis.
+
+
+=head2 repeat_ground_track_semi_major_axis_f32
+
+Single-precision twin of L</repeat_ground_track_semi_major_axis>. It takes the same arguments and gives the same kind of result.
+
+Call form: C<<< repeat_ground_track_semi_major_axis_f32(...) >>> with the arguments of L</repeat_ground_track_semi_major_axis>.
+
+The arguments pass as 32-bit floats. The result has about 7 digits. Print it with C<<< %.6g >>>.
+
+Errors: the same classes as L</repeat_ground_track_semi_major_axis>.
 
 
 =head1 ERRORS
