@@ -211,7 +211,7 @@ func TrueFromMeanU[T Float](meanAnomaly, e Measured[T]) (Uncertain[T], error) {
 
 func timeOfFlightSpec[T Float](v, std []T, corr [][]T, strict bool) smoothSpec[T] {
 	p, e, nu1, nu2, mu := v[0], v[1], v[2], v[3], v[4]
-	grad := func(t T) ([]T, T, error) {
+	grad := func(t T) (gradient []T, rate T, failure error) {
 		_, d1n, d1e, err := meanSlopes(nu1, e)
 		if err != nil {
 			return nil, 0, err
@@ -228,7 +228,7 @@ func timeOfFlightSpec[T Float](v, std []T, corr [][]T, strict bool) smoothSpec[T
 		if err != nil {
 			return 0, err
 		}
-		if err := eOne(e, std[1], strict); err != nil {
+		if err = eOne(e, std[1], strict); err != nil {
 			return 0, err
 		}
 		g, n, err := grad(t)
@@ -276,7 +276,7 @@ func trueAtTimeSpec[T Float](v, std []T, corr [][]T, strict bool) smoothSpec[T] 
 		if err != nil {
 			return 0, err
 		}
-		if err := eOne(e, std[1], strict); err != nil {
+		if err = eOne(e, std[1], strict); err != nil {
 			return 0, err
 		}
 		in := Inputs[T]{StdDev: std, Correlation: corr}
@@ -289,12 +289,12 @@ func trueAtTimeSpec[T Float](v, std []T, corr [][]T, strict bool) smoothSpec[T] 
 		}
 		return r, nil
 	}, func(T) []T {
-			g, err := trueAtTimeGradient(p, e, nu0, dt, mu)
-			if err != nil {
-				return nil
-			}
-			return g
-		},
+		g, err := trueAtTimeGradient(p, e, nu0, dt, mu)
+		if err != nil {
+			return nil
+		}
+		return g
+	},
 		func(_ T, _ []T, in Inputs[T]) *Warning {
 			z, s := T(0), in.StdDev
 			return firstWarning(nearWarning("p", p, s[0], &z, nil), nearWarning("mu", mu, s[4], &z, nil), eWarning(e, s[1]),

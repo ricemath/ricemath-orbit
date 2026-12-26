@@ -98,7 +98,10 @@ func periodSpec[T Float](v, std []T, corr [][]T, apsidal bool) smoothSpec[T] {
 		plainFn = ApsidalPeriod[T]
 	}
 	rateAndGradient := func() (T, []T) {
-		r, _ := NewJ2Rates(v[0], v[1], v[2], v[3], v[4], v[5])
+		r, err := NewJ2Rates(v[0], v[1], v[2], v[3], v[4], v[5])
+		if err != nil {
+			r = J2Rates[T]{}
+		}
 		_, argp, mean := j2RatesGradients(v)
 		if apsidal {
 			return r.ArgpDot, argp
@@ -156,19 +159,19 @@ func ApsidalPeriodU[T Float](a, e, i, mu, j2, rEq Measured[T]) (Uncertain[T], er
 }
 
 // sunInclinationDc returns c = -raan/K and its gradient; inputs a, e, raan_dot, mu, j2, r_eq.
-func sunInclinationDc[T Float](v []T) (T, []T) {
+func sunInclinationDc[T Float](v []T) (c T, grad []T) {
 	_, k, _ := j2Factors(v[0], v[1], v[3], v[4], v[5])
-	c := -v[2] / k
+	c = -v[2] / k
 	dk := j2KGradient(v[0], v[1], v[3], v[4], v[5])
-	dc := make([]T, 6)
-	for i := range dc {
+	grad = make([]T, 6)
+	for i := range grad {
 		if i == 2 {
-			dc[i] = -1 / k
+			grad[i] = -1 / k
 		} else {
-			dc[i] = -c * dk[i] / k
+			grad[i] = -c * dk[i] / k
 		}
 	}
-	return c, dc
+	return c, grad
 }
 
 func sunInclinationSpec[T Float](v []T) smoothSpec[T] {
