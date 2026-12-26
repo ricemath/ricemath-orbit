@@ -825,6 +825,178 @@ Each program ends with a line that says PASSED.
 
 **It fails when:** An input breaks the limits above, or a calculated value is not finite.
 
+### cw_state_transition
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+**Call:** `CALL STATIC "rm_orbit_cw_state_transition"`
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `t`: elapsed time in s; finite, may be negative.
+
+**Result:** A 6 by 6 matrix of numbers, row by row.
+
+**It fails when:** `n` or `t` breaks the limits above, or an entry is not finite.
+
+### cw_propagate
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+**Call:** `CALL STATIC "rm_orbit_cw_propagate"`
+
+**Inputs:**
+
+- `r0`: start position in `L`; three finite numbers.
+- `v0`: start velocity in `L/t`; three finite numbers.
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `t`: elapsed time in s; finite, may be negative.
+
+**Result:** The position in `L` and the velocity in `L/t` at time `t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### cw_two_impulse
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+**Call:** `CALL STATIC "rm_orbit_cw_two_impulse"`
+
+**Inputs:**
+
+- `r0`: start position in `L`; three finite numbers.
+- `v0`: start velocity in `L/t`; three finite numbers.
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `tof`: flight time in s; finite and greater than zero.
+
+**Result:** Two burns, each three numbers in `L/t`: the first at the start and the second at arrival.
+
+**It fails when:** An input breaks the limits above, the flight time is at a singular time (the function returns an error, not a very large number), or a calculated value is not finite.
+
+### hill_drift_per_orbit
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+**Call:** `CALL STATIC "rm_orbit_hill_drift_per_orbit"`
+
+**Inputs:** - `da`: difference in semi-major axis in `L`; finite.
+
+**Result:** The along-track drift per orbit in `L`; negative means the chaser falls behind.
+
+**It fails when:** `da` is not finite, or the result is not finite.
+
+### hill_drift_rate
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+**Call:** `CALL STATIC "rm_orbit_hill_drift_rate"`
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/s; finite and greater than zero.
+- `da`: difference in semi-major axis in `L`; finite.
+
+**Result:** The along-track speed in `L/t`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### edelbaum_delta_v
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+**Call:** `CALL STATIC "rm_orbit_edelbaum_delta_v"`
+
+**Inputs:**
+
+- `v0`: speed on the start circular orbit in `L/t`; finite and greater than zero.
+- `vf`: speed on the final circular orbit in `L/t`; finite and greater than zero.
+- `di`: inclination change in rad; finite, from 0 to 2.
+
+**Result:** The total speed change in `L/t`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### edelbaum_start_yaw
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+**Call:** `CALL STATIC "rm_orbit_edelbaum_start_yaw"`
+
+**Inputs:**
+
+- `v0`: speed on the start circular orbit in `L/t`; finite and greater than zero.
+- `vf`: speed on the final circular orbit in `L/t`; finite and greater than zero.
+- `di`: inclination change in rad; finite, from 0 to 2.
+
+**Result:** The yaw angle in rad.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### constant_acceleration_time
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+**Call:** `CALL STATIC "rm_orbit_constant_acceleration_time"`
+
+**Inputs:**
+
+- `dv`: speed change in `L/t`; finite and at least zero.
+- `a`: acceleration in `L/t^2`; finite and greater than zero.
+
+**Result:** The time in s when `dv` is in `L/s`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### oberth_excess_speed
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+**Call:** `CALL STATIC "rm_orbit_oberth_excess_speed"`
+
+**Inputs:**
+
+- `v_inf`: speed far away before the burn in `L/t`; finite and at least zero.
+- `dv`: burn along the velocity in `L/t`; finite, negative for a braking burn.
+- `rp`: radius of the lowest point in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The speed far away after the burn in `L/t`.
+
+**It fails when:** An input breaks the limits above, the path stays closed after the burn, or the result is not finite.
+
+### ground_track_shift
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+**Call:** `CALL STATIC "rm_orbit_ground_track_shift"`
+
+**Inputs:**
+
+- `period`: orbit period in s; finite and greater than zero.
+- `omega`: rotation rate of the planet in rad/s; finite.
+
+**Result:** The shift in rad; west is negative.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### repeat_ground_track_semi_major_axis
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+**Call:** `CALL STATIC "rm_orbit_repeat_ground_track_semi_major_axis"`
+
+**Inputs:**
+
+- `revs`: orbits in one repeat cycle; integer in `[1, 4294967295]`.
+- `days`: planet turns in one repeat cycle; integer in `[1, 4294967295]`.
+- `omega`: rotation rate of the planet in rad/s; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The semi-major axis in `L`.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
 ### cr3bp_mass_ratio
 
 **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
@@ -1260,7 +1432,7 @@ Each program ends with a line that says PASSED.
 
 Plain maths helpers of the Rust library are not offered: COBOL has its own `FUNCTION` set.
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, constant_acceleration_time, copysign, cos, cosh, cw_propagate, cw_state_transition, cw_two_impulse, edelbaum_delta_v, edelbaum_start_yaw, exp, exp_m1, ground_track_shift, hill_drift_per_orbit, hill_drift_rate, hypot, is_finite, is_nan, ln, ln_1p, max, min, oberth_excess_speed, repeat_ground_track_semi_major_axis, round, sin, sinh, sqrt, tan, tanh, to_f64
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
 ## Release notes
 

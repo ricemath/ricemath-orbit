@@ -124,21 +124,6 @@ def field(body: str, name: str) -> str:
     return match.group(1).strip() if match else ""
 
 
-# Row ORBIT-RELATIVE-MOTION-COBOL-XLL adds it: these C functions have no COBOL call yet.
-LATER = {
-    "constant_acceleration_time",
-    "cw_propagate",
-    "cw_state_transition",
-    "cw_two_impulse",
-    "edelbaum_delta_v",
-    "edelbaum_start_yaw",
-    "ground_track_shift",
-    "hill_drift_per_orbit",
-    "hill_drift_rate",
-    "oberth_excess_speed",
-    "repeat_ground_track_semi_major_axis",
-}
-
 
 def functions(text: str, header: str) -> tuple[str, list[str]]:
     """Return the function sections and the names that C does not have."""
@@ -148,7 +133,7 @@ def functions(text: str, header: str) -> tuple[str, list[str]]:
         token = re.split(r"[\s(]", heading.strip("` "), maxsplit=1)[0].strip("`")
         if check_pages.normalize(token) not in {check_pages.normalize(n) for n in c_names} or (
             token not in c_names
-        ) or token in LATER:
+        ):
             omitted.append(token)
             continue
         part = [f"### {token}", "", f"**In plain words:** {check_pages.words(body)}", ""]
