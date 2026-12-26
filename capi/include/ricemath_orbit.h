@@ -53,6 +53,10 @@ typedef struct { double dv1; double dv2; double dv3; double tof; } rm_orbit_biel
 typedef struct { float dv1; float dv2; float dv3; float tof; } rm_orbit_bielliptic_result_f32;
 typedef struct { double raan_dot; double argp_dot; double mean_anomaly_dot; } rm_orbit_j2_rates_result;
 typedef struct { float raan_dot; float argp_dot; float mean_anomaly_dot; } rm_orbit_j2_rates_result_f32;
+typedef struct { double l1[3]; double l2[3]; double l3[3]; double l4[3]; double l5[3]; } rm_orbit_lagrange;
+typedef struct { float l1[3]; float l2[3]; float l3[3]; float l4[3]; float l5[3]; } rm_orbit_lagrange_f32;
+typedef struct { double m[36]; } rm_orbit_matrix6;
+typedef struct { float m[36]; } rm_orbit_matrix6_f32;
 /* status: L, t, velocities L/t; angles radians; rates radians/t. */
 int32_t rm_orbit_error_kind(int32_t code);
 const char *rm_orbit_error_kind_name(int32_t code);
@@ -119,6 +123,33 @@ int32_t rm_orbit_universal_anomaly_f32(float r0, float rv0, float alpha, float d
 /* j2: L, t, velocities L/t; angles radians; rates radians/t. */
 int32_t rm_orbit_sun_synchronous_inclination(double a, double e, double raan_dot, double mu, double j2, double r_eq, double *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_sun_synchronous_inclination_f32(float a, float e, float raan_dot, float mu, float j2, float r_eq, float *out, rm_orbit_error_detail *detail);
+/* three-body (CR3BP units unless named): L, t, velocities L/t; angles radians; rates radians/t. */
+int32_t rm_orbit_cr3bp_mass_ratio(double m1, double m2, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_mass_ratio_f32(float m1, float m2, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_angular_rate(double mu_total, double a, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_angular_rate_f32(float mu_total, float a, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_time_to_si(double t, double n, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_time_to_si_f32(float t, float n, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_time_from_si(double t, double n, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_time_from_si_f32(float t, float n, float *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lagrange_points(double m, rm_orbit_lagrange *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_lagrange_points_f32(float m, rm_orbit_lagrange_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_to_si(const rm_orbit_state *state, double a, double n, rm_orbit_state *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_to_si_f32(const rm_orbit_state_f32 *state, float a, float n, rm_orbit_state_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_from_si(const rm_orbit_state *state, double a, double n, rm_orbit_state *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_from_si_f32(const rm_orbit_state_f32 *state, float a, float n, rm_orbit_state_f32 *out, rm_orbit_error_detail *detail);
+/* covariance (row-major 6 by 6; x y z vx vy vz): L, t, velocities L/t; angles radians; rates radians/t. */
+int32_t rm_orbit_state_transition_matrix(const rm_orbit_state *state, double dt, double mu, rm_orbit_matrix6 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_state_transition_matrix_f32(const rm_orbit_state_f32 *state, float dt, float mu, rm_orbit_matrix6_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_propagate_covariance(const rm_orbit_state *state, const rm_orbit_matrix6 *cov, double dt, double mu, rm_orbit_matrix6 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_propagate_covariance_f32(const rm_orbit_state_f32 *state, const rm_orbit_matrix6_f32 *cov, float dt, float mu, rm_orbit_matrix6_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_propagate_covariance_with_noise(const rm_orbit_state *state, const rm_orbit_matrix6 *cov, const rm_orbit_matrix6 *noise, double dt, double mu, rm_orbit_matrix6 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_propagate_covariance_with_noise_f32(const rm_orbit_state_f32 *state, const rm_orbit_matrix6_f32 *cov, const rm_orbit_matrix6_f32 *noise, float dt, float mu, rm_orbit_matrix6_f32 *out, rm_orbit_error_detail *detail);
+/* three-body (CR3BP units unless named): L, t, velocities L/t; angles radians; rates radians/t. */
+int32_t rm_orbit_cr3bp_acceleration(const double *r, const double *v, double m, rm_orbit_vector *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_jacobi_constant(const double *r, const double *v, double m, double *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_acceleration_f32(const float *r, const float *v, float m, rm_orbit_vector_f32 *out, rm_orbit_error_detail *detail);
+int32_t rm_orbit_jacobi_constant_f32(const float *r, const float *v, float m, float *out, rm_orbit_error_detail *detail);
 /* lambert: L, t, velocities L/t; angles radians; rates radians/t. */
 int32_t rm_orbit_lambert(const double *r1, const double *r2, double tof, double mu, int32_t direction, rm_orbit_lambert_result *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_lambert_f32(const float *r1, const float *r2, float tof, float mu, int32_t direction, rm_orbit_lambert_result_f32 *out, rm_orbit_error_detail *detail);
