@@ -37,10 +37,6 @@ rendezvous_phase_angle
 universal_anomaly
 propagate
 propagate_j2_secular
-Measured::exact
-Measured::new
-Measured::std_dev
-Measured::value
 add
 apsidal_period_propagate
 bielliptic_propagate

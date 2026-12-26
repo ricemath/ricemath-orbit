@@ -44,6 +44,8 @@ println!("{nu:.6}");
 1.179469
 ```
 
+The `Measured` type is shared by the ricemath libraries: it is the type `ricemath_core::measured::Measured`, and `ricemath_orbit::uncertain::Measured` is the same type, so a value goes from one library to another with no conversion.
+
 Rust, uncertain:
 
 ```rust
