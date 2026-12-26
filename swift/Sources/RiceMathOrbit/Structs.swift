@@ -9,13 +9,13 @@ public struct Vector: Sendable, Equatable {
     }
 
     init(c: rm_orbit_vector) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.v = Array(raw[0..<3])
     }
 
     func toC() throws -> rm_orbit_vector {
         try requireCount(v, 3, "v")
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(contentsOf: v)
         var c = rm_orbit_vector()
         raw.withUnsafeBytes { source in
@@ -46,13 +46,13 @@ public struct VectorF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_vector_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.v = Array(raw[0..<3])
     }
 
     func toC() throws -> rm_orbit_vector_f32 {
         try requireCount(v, 3, "v")
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(contentsOf: v)
         var c = rm_orbit_vector_f32()
         raw.withUnsafeBytes { source in
@@ -85,13 +85,13 @@ public struct Pair: Sendable, Equatable {
     }
 
     init(c: rm_orbit_pair) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.axis = raw[0]
         self.time = raw[1]
     }
 
     func toC() throws -> rm_orbit_pair {
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(axis)
         raw.append(time)
         var c = rm_orbit_pair()
@@ -127,13 +127,13 @@ public struct PairF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_pair_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.axis = raw[0]
         self.time = raw[1]
     }
 
     func toC() throws -> rm_orbit_pair_f32 {
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(axis)
         raw.append(time)
         var c = rm_orbit_pair_f32()
@@ -177,7 +177,7 @@ public struct Delaunay: Sendable, Equatable {
     }
 
     init(c: rm_orbit_delaunay) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.bigL = raw[0]
         self.bigG = raw[1]
         self.bigH = raw[2]
@@ -187,7 +187,7 @@ public struct Delaunay: Sendable, Equatable {
     }
 
     func toC() throws -> rm_orbit_delaunay {
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(bigL)
         raw.append(bigG)
         raw.append(bigH)
@@ -243,7 +243,7 @@ public struct DelaunayF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_delaunay_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.bigL = raw[0]
         self.bigG = raw[1]
         self.bigH = raw[2]
@@ -253,7 +253,7 @@ public struct DelaunayF32: Sendable, Equatable {
     }
 
     func toC() throws -> rm_orbit_delaunay_f32 {
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(bigL)
         raw.append(bigG)
         raw.append(bigH)
@@ -301,7 +301,7 @@ public struct State: Sendable, Equatable {
     }
 
     init(c: rm_orbit_state) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.r = Array(raw[0..<3])
         self.v = Array(raw[3..<6])
     }
@@ -309,7 +309,7 @@ public struct State: Sendable, Equatable {
     func toC() throws -> rm_orbit_state {
         try requireCount(r, 3, "r")
         try requireCount(v, 3, "v")
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(contentsOf: r)
         raw.append(contentsOf: v)
         var c = rm_orbit_state()
@@ -345,7 +345,7 @@ public struct StateF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_state_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.r = Array(raw[0..<3])
         self.v = Array(raw[3..<6])
     }
@@ -353,7 +353,7 @@ public struct StateF32: Sendable, Equatable {
     func toC() throws -> rm_orbit_state_f32 {
         try requireCount(r, 3, "r")
         try requireCount(v, 3, "v")
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(contentsOf: r)
         raw.append(contentsOf: v)
         var c = rm_orbit_state_f32()
@@ -397,7 +397,7 @@ public struct Classical: Sendable, Equatable {
     }
 
     init(c: rm_orbit_classical) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.p = raw[0]
         self.e = raw[1]
         self.i = raw[2]
@@ -407,7 +407,7 @@ public struct Classical: Sendable, Equatable {
     }
 
     func toC() throws -> rm_orbit_classical {
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(p)
         raw.append(e)
         raw.append(i)
@@ -463,7 +463,7 @@ public struct ClassicalF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_classical_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.p = raw[0]
         self.e = raw[1]
         self.i = raw[2]
@@ -473,7 +473,7 @@ public struct ClassicalF32: Sendable, Equatable {
     }
 
     func toC() throws -> rm_orbit_classical_f32 {
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(p)
         raw.append(e)
         raw.append(i)
@@ -529,7 +529,7 @@ public struct Equinoctial: Sendable, Equatable {
     }
 
     init(c: rm_orbit_equinoctial) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.p = raw[0]
         self.f = raw[1]
         self.g = raw[2]
@@ -539,7 +539,7 @@ public struct Equinoctial: Sendable, Equatable {
     }
 
     func toC() throws -> rm_orbit_equinoctial {
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(p)
         raw.append(f)
         raw.append(g)
@@ -595,7 +595,7 @@ public struct EquinoctialF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_equinoctial_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.p = raw[0]
         self.f = raw[1]
         self.g = raw[2]
@@ -605,7 +605,7 @@ public struct EquinoctialF32: Sendable, Equatable {
     }
 
     func toC() throws -> rm_orbit_equinoctial_f32 {
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(p)
         raw.append(f)
         raw.append(g)
@@ -653,7 +653,7 @@ public struct LambertResult: Sendable, Equatable {
     }
 
     init(c: rm_orbit_lambert_result) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.v1 = Array(raw[0..<3])
         self.v2 = Array(raw[3..<6])
     }
@@ -661,7 +661,7 @@ public struct LambertResult: Sendable, Equatable {
     func toC() throws -> rm_orbit_lambert_result {
         try requireCount(v1, 3, "v1")
         try requireCount(v2, 3, "v2")
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(contentsOf: v1)
         raw.append(contentsOf: v2)
         var c = rm_orbit_lambert_result()
@@ -697,7 +697,7 @@ public struct LambertResultF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_lambert_result_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.v1 = Array(raw[0..<3])
         self.v2 = Array(raw[3..<6])
     }
@@ -705,7 +705,7 @@ public struct LambertResultF32: Sendable, Equatable {
     func toC() throws -> rm_orbit_lambert_result_f32 {
         try requireCount(v1, 3, "v1")
         try requireCount(v2, 3, "v2")
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(contentsOf: v1)
         raw.append(contentsOf: v2)
         var c = rm_orbit_lambert_result_f32()
@@ -743,14 +743,14 @@ public struct HohmannResult: Sendable, Equatable {
     }
 
     init(c: rm_orbit_hohmann_result) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.dv1 = raw[0]
         self.dv2 = raw[1]
         self.tof = raw[2]
     }
 
     func toC() throws -> rm_orbit_hohmann_result {
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(dv1)
         raw.append(dv2)
         raw.append(tof)
@@ -791,14 +791,14 @@ public struct HohmannResultF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_hohmann_result_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.dv1 = raw[0]
         self.dv2 = raw[1]
         self.tof = raw[2]
     }
 
     func toC() throws -> rm_orbit_hohmann_result_f32 {
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(dv1)
         raw.append(dv2)
         raw.append(tof)
@@ -841,7 +841,7 @@ public struct BiellipticResult: Sendable, Equatable {
     }
 
     init(c: rm_orbit_bielliptic_result) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.dv1 = raw[0]
         self.dv2 = raw[1]
         self.dv3 = raw[2]
@@ -849,7 +849,7 @@ public struct BiellipticResult: Sendable, Equatable {
     }
 
     func toC() throws -> rm_orbit_bielliptic_result {
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(dv1)
         raw.append(dv2)
         raw.append(dv3)
@@ -895,7 +895,7 @@ public struct BiellipticResultF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_bielliptic_result_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.dv1 = raw[0]
         self.dv2 = raw[1]
         self.dv3 = raw[2]
@@ -903,7 +903,7 @@ public struct BiellipticResultF32: Sendable, Equatable {
     }
 
     func toC() throws -> rm_orbit_bielliptic_result_f32 {
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(dv1)
         raw.append(dv2)
         raw.append(dv3)
@@ -947,14 +947,14 @@ public struct J2RatesResult: Sendable, Equatable {
     }
 
     init(c: rm_orbit_j2_rates_result) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.raanDot = raw[0]
         self.argpDot = raw[1]
         self.meanAnomalyDot = raw[2]
     }
 
     func toC() throws -> rm_orbit_j2_rates_result {
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(raanDot)
         raw.append(argpDot)
         raw.append(meanAnomalyDot)
@@ -995,14 +995,14 @@ public struct J2RatesResultF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_j2_rates_result_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.raanDot = raw[0]
         self.argpDot = raw[1]
         self.meanAnomalyDot = raw[2]
     }
 
     func toC() throws -> rm_orbit_j2_rates_result_f32 {
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(raanDot)
         raw.append(argpDot)
         raw.append(meanAnomalyDot)
@@ -1047,7 +1047,7 @@ public struct Lagrange: Sendable, Equatable {
     }
 
     init(c: rm_orbit_lagrange) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.l1 = Array(raw[0..<3])
         self.l2 = Array(raw[3..<6])
         self.l3 = Array(raw[6..<9])
@@ -1061,7 +1061,7 @@ public struct Lagrange: Sendable, Equatable {
         try requireCount(l3, 3, "l3")
         try requireCount(l4, 3, "l4")
         try requireCount(l5, 3, "l5")
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(contentsOf: l1)
         raw.append(contentsOf: l2)
         raw.append(contentsOf: l3)
@@ -1112,7 +1112,7 @@ public struct LagrangeF32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_lagrange_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.l1 = Array(raw[0..<3])
         self.l2 = Array(raw[3..<6])
         self.l3 = Array(raw[6..<9])
@@ -1126,7 +1126,7 @@ public struct LagrangeF32: Sendable, Equatable {
         try requireCount(l3, 3, "l3")
         try requireCount(l4, 3, "l4")
         try requireCount(l5, 3, "l5")
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(contentsOf: l1)
         raw.append(contentsOf: l2)
         raw.append(contentsOf: l3)
@@ -1169,13 +1169,13 @@ public struct Matrix6: Sendable, Equatable {
     }
 
     init(c: rm_orbit_matrix6) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: double.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Double.self)) }
         self.m = Array(raw[0..<36])
     }
 
     func toC() throws -> rm_orbit_matrix6 {
         try requireCount(m, 36, "m")
-        var raw: [double] = []
+        var raw: [Double] = []
         raw.append(contentsOf: m)
         var c = rm_orbit_matrix6()
         raw.withUnsafeBytes { source in
@@ -1206,13 +1206,13 @@ public struct Matrix6F32: Sendable, Equatable {
     }
 
     init(c: rm_orbit_matrix6_f32) {
-        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: float.self)) }
+        let raw = withUnsafeBytes(of: c) { Array($0.bindMemory(to: Float.self)) }
         self.m = Array(raw[0..<36])
     }
 
     func toC() throws -> rm_orbit_matrix6_f32 {
         try requireCount(m, 36, "m")
-        var raw: [float] = []
+        var raw: [Float] = []
         raw.append(contentsOf: m)
         var c = rm_orbit_matrix6_f32()
         raw.withUnsafeBytes { source in

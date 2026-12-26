@@ -190,7 +190,7 @@ def struct_init_lines(struct: Struct) -> list[str]:
     lines += [f"        self.{camel_lower(n)} = {camel_lower(n)}" for n, _ in struct.fields]
     lines += ["    }", "", f"    init(c: {struct.cname}) {{"]
     lines.append(f"        let raw = withUnsafeBytes(of: c) {{ Array($0.bindMemory(to: "
-                 f"{struct.element}.self)) }}")
+                 f"{SCALARS.get(struct.element, struct.element)}.self)) }}")
     at = 0
     for name, count in struct.fields:
         swift = camel_lower(name)
@@ -212,7 +212,7 @@ def struct_to_c_lines(struct: Struct) -> list[str]:
     for name, count in struct.fields:
         if count > 1:
             lines.append(f'        try requireCount({camel_lower(name)}, {count}, "{name}")')
-    lines.append(f"        var raw: [{struct.element}] = []")
+    lines.append(f"        var raw: [{SCALARS.get(struct.element, struct.element)}] = []")
     for name, count in struct.fields:
         swift = camel_lower(name)
         if count == 1:
