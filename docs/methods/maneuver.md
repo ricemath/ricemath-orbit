@@ -78,7 +78,7 @@ Source: the period relation of the phasing orbit. No source was read; Vallado 20
 
 Calculates the lead angle of the target at the start of a Hohmann rendezvous from radius r1 to r2.
 
-Equation: the angle is pi (1 - (1/2) ((r1 + r2) / (2 r2))^(3/2)) written in the stable form -pi expm1((3/2) ln1p(offset)) with offset = (r1 - r2) / (2 r2).
+Equation: the angle is pi (1 - ((r1 + r2) / (2 r2))^(3/2)) written in the stable form -pi expm1((3/2) ln1p(offset)) with offset = (r1 - r2) / (2 r2).
 
 Steps: form the offset; evaluate -pi expm1(1.5 ln1p(offset)).
 
