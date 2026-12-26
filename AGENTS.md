@@ -135,3 +135,7 @@ Use compact `Fault` results and call `finish` for the single whole-struct detail
 The write order is null checks, core call, output on success, detail, return.
 The code gives the C argument position; `field` gives the core name, also for a field of an input struct.
 Each call in progress uses its own detail struct; the library stores no error state.
+
+## Language folders kotlin, php, swift and vb
+
+Each folder has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
