@@ -1,9 +1,10 @@
-! Fortran binding of the three-body and covariance functions of the ricemath orbit C library.
+! Fortran binding of the three-body and covariance functions of the orbit C library.
 ! Written by tools/capi/gen_fortran_three_body.py; do not edit by hand.
 ! Every subroutine ends with "status" (0 = success) and an optional "detail".
 module ricemath_orbit_three_body
   use, intrinsic :: iso_c_binding
-  use ricemath_orbit, only: orbit_error_detail, orbit_state, orbit_state_f32, orbit_vector, orbit_vector_f32
+  use ricemath_orbit, only: orbit_error_detail, orbit_state, orbit_state_f32, &
+    orbit_vector, orbit_vector_f32
   implicit none
   private
   type, bind(C), public :: orbit_matrix6

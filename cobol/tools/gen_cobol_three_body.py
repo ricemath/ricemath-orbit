@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the case file of cobol/tests/THREEBODY.cob from tests/data/three_body.tsv (read in place).
 
 Usage: python3 -I cobol/tools/gen_cobol_three_body.py target/cobol/three_body.dat
