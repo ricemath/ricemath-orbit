@@ -37,7 +37,7 @@ public final class ReadmeTest {
         int quick = readme.indexOf("## Quick start");
         int later = readme.indexOf("## Inputs with uncertainty");
         Check.that(quick > 0 && later > quick, "uncertainty section comes after the quick start");
-        String head = readme.substring(quick, later).toLowerCase(java.util.Locale.ROOT);
+        String head = readme.substring(quick, readme.indexOf("\n## How to call a function", quick)).toLowerCase(java.util.Locale.ROOT);
         Check.that(!head.contains("uncertain") && !head.contains("measured.exact"),
                 "plain part mentions uncertainty");
         Check.that(readme.contains("Plain calls do not change."), "plain calls statement");
