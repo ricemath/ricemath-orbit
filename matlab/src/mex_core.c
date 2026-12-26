@@ -37,7 +37,7 @@ static const mxArray *channel_try(const mxArray *input, const ChannelSpec *spec,
     return value;
 }
 static void merge_shape(const mxArray *value, mwSize width, mwSize *shape, mwSize *rank) {
-    mwSize skip = width == 3 ? 1 : 0;
+    mwSize skip = width > 1 ? 1 : 0;
     mwSize count = mxGetNumberOfDimensions(value) - skip;
     if (count > 31) { invalid("at most 31 broadcast dimensions"); }
     if (count > *rank) { *rank = count; }
@@ -51,7 +51,7 @@ static double read_value(const mxArray *value, mwSize width, mwSize component,
                          mwSize index, const mwSize *shape, mwSize rank) {
     mwSize offset = component;
     mwSize stride = width;
-    mwSize skip = width == 3 ? 1 : 0;
+    mwSize skip = width > 1 ? 1 : 0;
     mwSize count = mxGetNumberOfDimensions(value) - skip;
     for (mwSize dim = 0; dim < rank; ++dim) {
         mwSize size = dim < count ? mxGetDimensions(value)[dim + skip] : 1;
@@ -63,8 +63,8 @@ static double read_value(const mxArray *value, mwSize width, mwSize component,
 }
 static mxArray *make_output(const ChannelSpec *spec, const mwSize *shape, mwSize rank, int narrow) {
     mwSize dims[33];
-    mwSize extra = spec->width == 3 ? 1 : 0;
-    dims[0] = 3;
+    mwSize extra = spec->width > 1 ? 1 : 0;
+    dims[0] = spec->width;
     for (mwSize dim = 0; dim < rank; ++dim) { dims[dim + extra] = shape[dim]; }
     return mxCreateNumericArray(rank + extra, dims, narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
 }
@@ -304,7 +304,7 @@ static int plain_inputs(const Binding *binding, const mxArray *const *args, Plai
         const ChannelSpec *spec = &binding->inputs[ch];
         p->inputs[ch] = channel_try(args[spec->argument], spec, why);
         if (p->inputs[ch] == NULL) { return 0; }
-        if (spec->width == 3 && mxGetDimensions(p->inputs[ch])[0] != 3) { invalid("expected 3-by-... vector"); }
+        if (spec->width > 1 && mxGetDimensions(p->inputs[ch])[0] != spec->width) { invalid("expected 3-by-... vector"); }
         p->narrow |= mxIsSingle(p->inputs[ch]);
         merge_shape(p->inputs[ch], spec->width, p->shape, &p->rank);
     }

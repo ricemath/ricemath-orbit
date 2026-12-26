@@ -24,6 +24,10 @@ NAMES = [
     "propagate_j2_secular", "add", "sub", "scale", "dot", "cross", "norm",
     "classical_to_delaunay", "delaunay_to_classical", "lambert_multi", "lambert_min_energy",
     "lambert_parabolic_time", "lambert", "lambert_izzo", "lambert_izzo_multi",
+    "cr3bp_mass_ratio", "cr3bp_angular_rate", "cr3bp_time_to_si", "cr3bp_time_from_si",
+    "cr3bp_to_si", "cr3bp_from_si", "cr3bp_acceleration", "jacobi_constant",
+    "lagrange_points", "state_transition_matrix", "propagate_covariance",
+    "propagate_covariance_with_noise",
 ]
 HAND_WRITTEN = [
     ("tle_checksum", "line",
@@ -55,7 +59,7 @@ def invocation(args: list, structs: dict, *, single: bool) -> tuple[str, list]:
         for field, width in fields(base if not vector else kind, structs):
             for component in range(width):
                 target = f"a{index}" + (f".{field}" if field else "")
-                target += f"[{component}]" if width == 3 else ""
+                target += f"[{component}]" if width > 1 else ""
                 value = f"in[{offset}]"
                 if base in {"uint32_t", "int32_t"}:
                     value = f"integer_value({value}, {'1' if base == 'uint32_t' else '0'})"
@@ -84,7 +88,7 @@ def binding(name: str, declarations: list, structs: dict) -> str:
         for field, width in fields(output, structs):
             for component in range(width):
                 value = "result" + (f".{field}" if field else "")
-                value += f"[{component}]" if width == 3 else ""
+                value += f"[{component}]" if width > 1 else ""
                 cast = "(double)" if single else ""
                 chunks.append(f"out[{offset}] = {cast}{value};")
                 offset += 1
@@ -139,8 +143,8 @@ def measured_wrappers(name: str, args: list, structs: dict) -> tuple[str, int]:
 def generate() -> dict:
     """Build every generated artifact in memory."""
     header = (ROOT / "capi/include/ricemath_orbit.h").read_text()
-    structs = {name: [(field, 3 if size else 1) for field, size in
-                     re.findall(r"double (\w+)(\[3\])?;", body)]
+    structs = {name: [(field, int(size) if size else 1) for field, size in
+                     re.findall(r"double (\w+)(?:\[(\d+)\])?;", body)]
                for body, name in re.findall(r"typedef struct \{ ([^}]+) \} (\w+);", header)
                if "double " in body}
     functions = {name: [tuple(part.strip().rsplit(" ", 1)) for part in args.split(", ")]
