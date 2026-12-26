@@ -37,7 +37,7 @@ static const mxArray *channel_try(const mxArray *input, const ChannelSpec *spec,
     return value;
 }
 static void merge_shape(const mxArray *value, mwSize width, mwSize *shape, mwSize *rank) {
-    mwSize skip = width == 3 ? 1 : 0;
+    mwSize skip = width > 1 ? 1 : 0;
     mwSize count = mxGetNumberOfDimensions(value) - skip;
     if (count > 31) { invalid("at most 31 broadcast dimensions"); }
     if (count > *rank) { *rank = count; }
@@ -51,7 +51,7 @@ static double read_value(const mxArray *value, mwSize width, mwSize component,
                          mwSize index, const mwSize *shape, mwSize rank) {
     mwSize offset = component;
     mwSize stride = width;
-    mwSize skip = width == 3 ? 1 : 0;
+    mwSize skip = width > 1 ? 1 : 0;
     mwSize count = mxGetNumberOfDimensions(value) - skip;
     for (mwSize dim = 0; dim < rank; ++dim) {
         mwSize size = dim < count ? mxGetDimensions(value)[dim + skip] : 1;
@@ -304,7 +304,7 @@ static int plain_inputs(const Binding *binding, const mxArray *const *args, Plai
         const ChannelSpec *spec = &binding->inputs[ch];
         p->inputs[ch] = channel_try(args[spec->argument], spec, why);
         if (p->inputs[ch] == NULL) { return 0; }
-        if (spec->width == 3 && mxGetDimensions(p->inputs[ch])[0] != 3) { invalid("expected 3-by-... vector"); }
+        if (spec->width > 1 && mxGetDimensions(p->inputs[ch])[0] != spec->width) { invalid("expected 3-by-... vector"); }
         p->narrow |= mxIsSingle(p->inputs[ch]);
         merge_shape(p->inputs[ch], spec->width, p->shape, &p->rank);
     }
@@ -314,8 +314,8 @@ static int plain_inputs(const Binding *binding, const mxArray *const *args, Plai
 /* Evaluates every element; returns the C status (0 on success). */
 static int32_t evaluate(const Binding *binding, const Plain *p, mxArray *const *outputs, mxArray **error) {
     for (mwSize index = 0; index < p->total; ++index) {
-        double in[64] = {0};
-        double out[32] = {0};
+        double in[96] = {0};
+        double out[48] = {0};
         mwSize offset = 0;
         for (size_t ch = 0; ch < binding->nin; ++ch) {
             for (mwSize part = 0; part < binding->inputs[ch].width; ++part) {

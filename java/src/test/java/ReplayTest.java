@@ -202,6 +202,158 @@ public final class ReplayTest {
         return rows;
     }
 
+    private static Orbit.Vector lagrangePoint(Orbit.Lagrange p, int n) {
+        return switch (n) {
+            case 1 -> p.l1();
+            case 2 -> p.l2();
+            case 3 -> p.l3();
+            case 4 -> p.l4();
+            default -> p.l5();
+        };
+    }
+
+    private static void expectInvalid(Runnable call, String what) {
+        try {
+            call.run();
+        } catch (OrbitException e) {
+            Check.that(e.kind() == ErrorKind.INVALID_INPUT, what + " kind " + e.kind());
+            return;
+        }
+        throw new AssertionError("no OrbitException for " + what);
+    }
+
+    private static int replayThreeBody() throws Exception {
+        double eps = Math.pow(2, -52);
+        double[] cov = new double[36];
+        double[] diagonal = {1e-6, 2e-6, 1.5e-6, 1e-12, 3e-12, 2e-12};
+        for (int i = 0; i < 6; i++) {
+            cov[i * 7] = diagonal[i];
+        }
+        cov[3] = cov[18] = 3e-10;
+        cov[10] = cov[25] = -5e-10;
+        int rows = 0;
+        for (String line : Files.readAllLines(Path.of(Check.root("tests/data/three_body.tsv")),
+                StandardCharsets.UTF_8)) {
+            if (line.startsWith("#") || line.startsWith("function\t")) {
+                continue;
+            }
+            String[] f = line.split("\t", -1);
+            double[] a = new double[8];
+            for (int i = 0; i < 8; i++) {
+                a[i] = f[2 + i].equals("-") ? 0.0 : num(f[2 + i]);
+            }
+            double oracle = num(f[10]);
+            double scale = num(f[11]);
+            String name = f[0];
+            String variant = f[1];
+            Orbit.State state = new Orbit.State(a[0], a[1], a[2], a[3], a[4], a[5]);
+            int first = Character.isDigit(variant.charAt(0)) ? variant.charAt(0) - '0' : 0;
+            int at = 6 * first + (variant.charAt(variant.length() - 1) - '0');
+            double got;
+            double bound = Math.abs(oracle);
+            switch (name) {
+                case "lagrange_points" -> {
+                    got = lagrangePoint(Orbit.lagrangePoints(a[0]), variant.charAt(1) - '0').vx();
+                    bound = Math.max(bound, 1.0);
+                }
+                case "jacobi_constant" -> {
+                    if (variant.charAt(0) == 'L') {
+                        Orbit.Vector q = lagrangePoint(Orbit.lagrangePoints(a[0]),
+                                variant.charAt(1) - '0');
+                        got = Orbit.jacobiConstant(new double[] {q.vx(), q.vy(), q.vz()},
+                                new double[] {0.0, 0.0, 0.0}, a[0]);
+                    } else {
+                        got = Orbit.jacobiConstant(new double[] {a[0], a[1], a[2]},
+                                new double[] {a[3], a[4], a[5]}, a[6]);
+                    }
+                    bound = Math.max(bound, 1.0);
+                }
+                case "cr3bp_acceleration" -> {
+                    Orbit.Vector w = Orbit.cr3bpAcceleration(new double[] {a[0], a[1], a[2]},
+                            new double[] {a[3], a[4], a[5]}, a[6]);
+                    got = new double[] {w.vx(), w.vy(), w.vz()}[first];
+                    bound = Math.max(bound, 1.0);
+                }
+                case "state_transition_matrix" -> {
+                    got = Orbit.stateTransitionMatrix(state, a[6], a[7])[at];
+                    bound = scale;
+                }
+                case "propagate_covariance" -> {
+                    got = Orbit.propagateCovariance(state, cov, a[6], a[7])[at];
+                    bound = scale;
+                }
+                case "propagate_covariance_with_noise" -> {
+                    got = Orbit.propagateCovarianceWithNoise(state, cov, cov, a[6], a[7])[at];
+                    bound = scale;
+                }
+                case "cr3bp_mass_ratio" -> got = Orbit.cr3bpMassRatio(a[0], a[1]);
+                case "cr3bp_angular_rate" -> got = Orbit.cr3bpAngularRate(a[0], a[1]);
+                case "cr3bp_time_to_si" -> got = Orbit.cr3bpTimeToSi(a[0], a[1]);
+                case "cr3bp_time_from_si" -> got = Orbit.cr3bpTimeFromSi(a[0], a[1]);
+                case "cr3bp_to_si" -> {
+                    Orbit.State s = Orbit.cr3bpToSi(state, a[6], a[7]);
+                    got = new double[] {s.rx(), s.ry(), s.rz(), s.vx(), s.vy(), s.vz()}[first];
+                }
+                case "cr3bp_from_si" -> {
+                    Orbit.State s = Orbit.cr3bpFromSi(state, a[6], a[7]);
+                    got = new double[] {s.rx(), s.ry(), s.rz(), s.vx(), s.vy(), s.vz()}[first];
+                }
+                default -> throw new AssertionError("unknown function " + name);
+            }
+            Check.that(Math.abs(got - oracle) <= 64.0 * eps * bound,
+                    name + " " + variant + ": " + got + " vs " + oracle);
+            rows++;
+        }
+        Check.that(rows > 500, "three_body rows " + rows);
+
+        // Single-precision smoke checks
+        Check.that(Orbit.cr3bpMassRatio(1.0f, 1.0f) == 0.5f, "cr3bpMassRatio f32");
+        Check.that(Orbit.cr3bpAngularRate(1.0f, 1.0f) == 1.0f, "cr3bpAngularRate f32");
+        Check.that(Orbit.cr3bpTimeToSi(2.0f, 0.5f) == 4.0f, "cr3bpTimeToSi f32");
+        Check.that(Orbit.cr3bpTimeFromSi(4.0f, 0.5f) == 2.0f, "cr3bpTimeFromSi f32");
+        Orbit.StateF32 stF32 = new Orbit.StateF32(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+        Check.that(Orbit.cr3bpToSi(stF32, 2.0f, 1.0f).rx() == 2.0f, "cr3bpToSi f32");
+        Check.that(Orbit.cr3bpFromSi(stF32, 2.0f, 1.0f).rx() == 0.5f, "cr3bpFromSi f32");
+        Orbit.LagrangeF32 lpF32 = Orbit.lagrangePoints(0.0121505856f);
+        Check.that(Math.abs(lpF32.l1().vx() - 0.8369151f) < 1e-5f, "lagrangePoints f32");
+        Orbit.VectorF32 accF32 = Orbit.cr3bpAcceleration(
+                new float[] {0.5f, 0.0f, 0.0f}, new float[] {0.0f, 0.0f, 0.0f}, 0.01f);
+        Check.that(Float.isFinite(accF32.vx()), "cr3bpAcceleration f32");
+        float jcF32 = Orbit.jacobiConstant(
+                new float[] {0.5f, 0.0f, 0.0f}, new float[] {0.0f, 0.0f, 0.0f}, 0.01f);
+        Check.that(Float.isFinite(jcF32), "jacobiConstant f32");
+        float[] covF32 = new float[36];
+        for (int i = 0; i < 6; i++) {
+            covF32[i * 7] = 1e-6f;
+        }
+        Check.that(Orbit.stateTransitionMatrix(stF32, 0.0f, 1.0f)[0] == 1.0f, "stm f32");
+        Check.that(Orbit.propagateCovariance(stF32, covF32, 0.0f, 1.0f)[0] == 1e-6f, "cov f32");
+        Check.that(Orbit.propagateCovarianceWithNoise(stF32, covF32, covF32, 0.0f, 1.0f)[0]
+                == 2e-6f, "covNoise f32");
+
+        // One invalid input for each of the 12 functions
+        Orbit.State okState = new Orbit.State(1.0, 0.0, 0.0, 0.0, 1.0, 0.0);
+        expectInvalid(() -> Orbit.cr3bpMassRatio(1.0, 2.0), "cr3bpMassRatio");
+        expectInvalid(() -> Orbit.cr3bpAngularRate(-1.0, 1.0), "cr3bpAngularRate");
+        expectInvalid(() -> Orbit.cr3bpTimeToSi(1.0, 0.0), "cr3bpTimeToSi");
+        expectInvalid(() -> Orbit.cr3bpTimeFromSi(1.0, 0.0), "cr3bpTimeFromSi");
+        expectInvalid(() -> Orbit.cr3bpToSi(okState, 0.0, 1.0), "cr3bpToSi");
+        expectInvalid(() -> Orbit.cr3bpFromSi(okState, 0.0, 1.0), "cr3bpFromSi");
+        expectInvalid(() -> Orbit.cr3bpAcceleration(
+                new double[] {0.5, 0.0, 0.0}, new double[] {0.0, 0.0, 0.0}, 0.0),
+                "cr3bpAcceleration");
+        expectInvalid(() -> Orbit.jacobiConstant(
+                new double[] {0.5, 0.0}, new double[] {0.0, 0.0, 0.0}, 0.1), "jacobiConstant");
+        expectInvalid(() -> Orbit.lagrangePoints(0.6), "lagrangePoints");
+        expectInvalid(() -> Orbit.stateTransitionMatrix(okState, 1.0, 0.0),
+                "stateTransitionMatrix");
+        expectInvalid(() -> Orbit.propagateCovariance(okState, new double[3], 1.0, 1.0),
+                "propagateCovariance");
+        expectInvalid(() -> Orbit.propagateCovarianceWithNoise(
+                okState, cov, new double[3], 1.0, 1.0), "propagateCovarianceWithNoise");
+        return rows;
+    }
+
     /**
      * Runs the replay.
      *
@@ -211,6 +363,7 @@ public final class ReplayTest {
     public static void main(String[] args) throws Exception {
         int a = replay("values.tsv", false);
         int b = replay("values_f32.tsv", true);
-        System.out.println("ReplayTest ok: " + a + " + " + b + " rows");
+        int c = replayThreeBody();
+        System.out.println("ReplayTest ok: " + a + " + " + b + " + " + c + " rows");
     }
 }

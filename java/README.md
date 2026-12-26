@@ -145,34 +145,27 @@ error reason: must be finite
 
 ## Functions without a Java method
 
-The status codes of the C library do not go back to the caller as numbers. The first two functions read a status code, so the package calls them inside and gives no method. The other functions have no Java method yet:
+The status codes of the C library do not go back to the caller as numbers. These two functions read a status code, so the package calls them inside and gives no method:
 
 - `rm_orbit_error_kind`: it turns a status code into the kind. The package uses it to build `ErrorKind`.
 - `rm_orbit_error_kind_name`: it gives the text name of a status code. `ErrorKind` names the kinds instead.
-- `rm_orbit_cr3bp_mass_ratio`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_mass_ratio_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_angular_rate`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_angular_rate_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_time_to_si`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_time_to_si_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_time_from_si`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_time_from_si_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_lagrange_points`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_lagrange_points_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_to_si`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_to_si_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_from_si`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_from_si_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_state_transition_matrix`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_state_transition_matrix_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_propagate_covariance`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_propagate_covariance_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_propagate_covariance_with_noise`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_propagate_covariance_with_noise_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_acceleration`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_jacobi_constant`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_cr3bp_acceleration_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
-- `rm_orbit_jacobi_constant_f32`: the Java package has no method for it yet. Use the C library or Python. A later task adds it.
+
+The three-body and covariance functions have a method of the same name in `Orbit` (`cr3bpMassRatio`, `cr3bpAngularRate`, `cr3bpTimeToSi`, `cr3bpTimeFromSi`, `cr3bpToSi`, `cr3bpFromSi`, `cr3bpAcceleration`, `jacobiConstant`, `lagrangePoints`, `stateTransitionMatrix`, `propagateCovariance` and `propagateCovarianceWithNoise`). A 6 by 6 matrix is a `double[]` of 36 numbers, row by row; the five rest points are an `Orbit.Lagrange`. Each has a `float` form with `F32` types. This example finds the first rest point of the Earth-Moon system and its Jacobi constant:
+
+```java
+double m = 0.01215058560962404;
+Orbit.Lagrange p = Orbit.lagrangePoints(m);
+double c = Orbit.jacobiConstant(
+        new double[] {p.l1().vx(), p.l1().vy(), p.l1().vz()},
+        new double[] {0.0, 0.0, 0.0}, m);
+System.out.printf(java.util.Locale.ROOT, "L1 x = %.9f, Jacobi constant at L1 = %.9f%n", p.l1().vx(), c);
+```
+
+Output:
+
+```text
+L1 x = 0.836915126, Jacobi constant at L1 = 3.188341118
+```
 
 ## Functions
 
@@ -1230,7 +1223,172 @@ bad line: kind INVALID_INPUT, field line1.checksum
 
 **It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cr3bp_mass_ratio`, `cr3bp_acceleration`, `jacobi_constant`, `lagrange_points`, `cr3bp_angular_rate`, `cr3bp_to_si`, `cr3bp_from_si`, `cr3bp_time_to_si`, `cr3bp_time_from_si`, `state_transition_matrix`, `propagate_covariance`, `propagate_covariance_with_noise`
+### cr3bpMassRatio
+
+**In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+**Inputs:**
+
+- `m1`: mass of the larger body in any one unit; finite and greater than zero.
+- `m2`: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`.
+
+**Result:** The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`.
+
+**It fails when:** `m1` or `m2` breaks the limits above.
+
+### cr3bpAngularRate
+
+**In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+**Inputs:**
+
+- `muTotal`: summed gravity strength in `m^3/s^2`; finite and greater than zero.
+- `a`: distance between the bodies in m; finite and greater than zero.
+
+**Result:** The angular rate in rad/s.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### cr3bpTimeToSi
+
+**In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+**Inputs:**
+
+- `t`: time in three-body units; finite.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The time in s.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### cr3bpTimeFromSi
+
+**In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+**Inputs:**
+
+- `t`: time in s; finite.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The time in three-body units.
+
+**It fails when:** An input breaks the limits above, or the result is not finite.
+
+### cr3bpToSi
+
+**In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+**Inputs:**
+
+- `state`: position and velocity in three-body units; finite numbers.
+- `a`: distance between the bodies in m; finite and greater than zero.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The state in m and m/s.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+### cr3bpFromSi
+
+**In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+**Inputs:**
+
+- `state`: position in m and velocity in m/s; finite numbers.
+- `a`: distance between the bodies in m; finite and greater than zero.
+- `n`: angular rate in rad/s; finite and greater than zero.
+
+**Result:** The state in three-body units.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+### cr3bpAcceleration
+
+**In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+**Inputs:**
+
+- `r`: position in distance units; three finite numbers, not at a body.
+- `v`: velocity in the rotating frame; three finite numbers.
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The acceleration `[ax, ay, az]` in the same units.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+### jacobiConstant
+
+**In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+**Inputs:**
+
+- `r`: position in distance units; three finite numbers, not at a body.
+- `v`: velocity in the rotating frame; three finite numbers.
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The Jacobi constant, a number without unit.
+
+**It fails when:** An input breaks the limits above, or a value is not finite.
+
+### lagrangePoints
+
+**In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+**Inputs:**
+
+- `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+**Result:** The five points `l1` to `l5`, each as `[x, y, z]` in distance units.
+
+**It fails when:** `m` breaks the limits above, or the search does not converge in 200 steps.
+
+### stateTransitionMatrix
+
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** A 6 by 6 matrix of numbers, row by row.
+
+**It fails when:** An input breaks the limits above, or the propagation or an entry is not finite.
+
+### propagateCovariance
+
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**It fails when:** An input breaks the limits above, or an entry is not finite.
+
+### propagateCovarianceWithNoise
+
+**In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+**Inputs:**
+
+- `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+- `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+- `noise`: 6 by 6 process noise to add; finite, symmetric, no negative diagonal.
+- `dt`: time step in `t`; finite, may be negative.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** The 6 by 6 covariance after `dt`, symmetric to the last bit.
+
+**It fails when:** An input breaks the limits above, or an entry is not finite.
+
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
 ## Inputs with uncertainty
 

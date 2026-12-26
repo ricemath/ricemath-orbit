@@ -279,6 +279,18 @@ Select a function in the index to go to its section.
 | [`lambert`](#lambert) | `ricemath.orbit.lambert(r1, r2, tof, mu, direction)` | `v1`, `v2` |
 | [`lambert_izzo`](#lambert_izzo) | `ricemath.orbit.lambert_izzo(r1, r2, tof, mu, direction)` | `v1`, `v2` |
 | [`lambert_izzo_multi`](#lambert_izzo_multi) | `ricemath.orbit.lambert_izzo_multi(r1, r2, tof, mu, direction, revs, right_branch)` | `v1`, `v2` |
+| [`cr3bp_mass_ratio`](#cr3bp_mass_ratio) | `ricemath.orbit.cr3bp_mass_ratio(m1, m2)` | see the section |
+| [`cr3bp_angular_rate`](#cr3bp_angular_rate) | `ricemath.orbit.cr3bp_angular_rate(a, mu)` | see the section |
+| [`cr3bp_time_to_si`](#cr3bp_time_to_si) | `ricemath.orbit.cr3bp_time_to_si(t, n)` | see the section |
+| [`cr3bp_time_from_si`](#cr3bp_time_from_si) | `ricemath.orbit.cr3bp_time_from_si(t, n)` | see the section |
+| [`cr3bp_to_si`](#cr3bp_to_si) | `ricemath.orbit.cr3bp_to_si(state, a, n)` | see the section |
+| [`cr3bp_from_si`](#cr3bp_from_si) | `ricemath.orbit.cr3bp_from_si(state, a, n)` | see the section |
+| [`cr3bp_acceleration`](#cr3bp_acceleration) | `ricemath.orbit.cr3bp_acceleration(r, v, m)` | see the section |
+| [`jacobi_constant`](#jacobi_constant) | `ricemath.orbit.jacobi_constant(r, v, m)` | see the section |
+| [`lagrange_points`](#lagrange_points) | `ricemath.orbit.lagrange_points(m)` | see the section |
+| [`state_transition_matrix`](#state_transition_matrix) | `ricemath.orbit.state_transition_matrix(state, dt, mu)` | see the section |
+| [`propagate_covariance`](#propagate_covariance) | `ricemath.orbit.propagate_covariance(state, cov, dt, mu)` | see the section |
+| [`propagate_covariance_with_noise`](#propagate_covariance_with_noise) | `ricemath.orbit.propagate_covariance_with_noise(state, cov, noise, dt, mu)` | see the section |
 | [`hill_drift_per_orbit`](#hill_drift_per_orbit) | `ricemath.orbit.hill_drift_per_orbit(da)` | numeric array |
 | [`hill_drift_rate`](#hill_drift_rate) | `ricemath.orbit.hill_drift_rate(n, da)` | numeric array |
 | [`edelbaum_delta_v`](#edelbaum_delta_v) | `ricemath.orbit.edelbaum_delta_v(v0, vf, di)` | numeric array |
@@ -294,7 +306,7 @@ Select a function in the index to go to its section.
 | [`parse_tle`](#parse_tle) | `ricemath.orbit.parse_tle(line1, line2)` | struct |
 | [`sgp4_init`](#sgp4_init) | `ricemath.orbit.sgp4_init(tle, gravity)` | struct |
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
 
 ### `tle_checksum`
 
@@ -2734,6 +2746,414 @@ fprintf('%.12g\n', result);
 ```
 
 - **Method:** Sets the period to the repeat time divided by the number of revolutions, then solves for the semi-major axis.
+
+### `cr3bp_mass_ratio`
+
+- **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+- **Call:** `result = ricemath.orbit.cr3bp_mass_ratio(m1, m2)`, or `[result, err] = ricemath.orbit.cr3bp_mass_ratio(m1, m2)`.
+
+- **Inputs:** `m1` and `m2`, masses in one unit.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m1` | real array or struct | - | see the list above | finite and greater than zero. |
+| `m2` | real array or struct | - | see the list above | finite and greater than zero. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.cr3bp_mass_ratio(81, 1);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+0.0121951219512
+```
+
+- **Method:** m2 / (m1 + m2).
+
+### `cr3bp_angular_rate`
+
+- **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+- **Call:** `result = ricemath.orbit.cr3bp_angular_rate(a, mu)`, or `[result, err] = ricemath.orbit.cr3bp_angular_rate(a, mu)`.
+
+- **Inputs:** `a` distance in `L`, `mu` gravity strength in `L^3/t^2`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real array or struct | - | see the list above | finite and greater than zero. |
+| `mu` | real array or struct | - | see the list above | finite and greater than zero. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.cr3bp_angular_rate(384400000, 3.986e14 + 4.905e12);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+2.41890219477e-18
+```
+
+- **Method:** sqrt(mu / a^3).
+
+### `cr3bp_time_to_si`
+
+- **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+- **Call:** `result = ricemath.orbit.cr3bp_time_to_si(t, n)`, or `[result, err] = ricemath.orbit.cr3bp_time_to_si(t, n)`.
+
+- **Inputs:** `t` normalized time, `n` angular rate in radians per second.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | real array or struct | - | see the list above | finite; `n` greater than zero. |
+| `n` | real array or struct | - | see the list above | finite; `n` greater than zero. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.cr3bp_time_to_si(2, 2.6653e-06);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+750384.572093
+```
+
+- **Method:** t / n.
+
+### `cr3bp_time_from_si`
+
+- **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+- **Call:** `result = ricemath.orbit.cr3bp_time_from_si(t, n)`, or `[result, err] = ricemath.orbit.cr3bp_time_from_si(t, n)`.
+
+- **Inputs:** `t` time in seconds, `n` angular rate in radians per second.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | real array or struct | - | see the list above | finite; `n` greater than zero. |
+| `n` | real array or struct | - | see the list above | finite; `n` greater than zero. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.cr3bp_time_from_si(750384.572093, 2.6653e-06);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+2
+```
+
+- **Method:** t * n.
+
+### `cr3bp_to_si`
+
+- **In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+- **Call:** `result = ricemath.orbit.cr3bp_to_si(state, a, n)`, or `[result, err] = ricemath.orbit.cr3bp_to_si(state, a, n)`.
+
+- **Inputs:** `state` struct with `r` and `v`, `a` distance unit, `n` angular rate.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | real array or struct | - | see the list above | finite; `a` and `n` greater than zero. |
+| `a` | real array or struct | - | see the list above | finite; `a` and `n` greater than zero. |
+| `n` | real array or struct | - | see the list above | finite; `a` and `n` greater than zero. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+state = struct('r', [0.2; 0.3; 0.1], 'v', [0.1; -0.2; 0.05]);
+result = ricemath.orbit.cr3bp_to_si(state, 384400000, 2.6653e-06);
+fprintf('r:'); fprintf(' %.12g', result.r); fprintf('\n');
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+r: 76880000 115320000 38440000
+v: 102.454132 -204.908264 51.227066
+```
+
+- **Method:** Scales positions by `a` and velocities by `a * n`.
+
+### `cr3bp_from_si`
+
+- **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+- **Call:** `result = ricemath.orbit.cr3bp_from_si(state, a, n)`, or `[result, err] = ricemath.orbit.cr3bp_from_si(state, a, n)`.
+
+- **Inputs:** `state` struct with `r` and `v`, `a` distance unit, `n` angular rate.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | real array or struct | - | see the list above | finite; `a` and `n` greater than zero. |
+| `a` | real array or struct | - | see the list above | finite; `a` and `n` greater than zero. |
+| `n` | real array or struct | - | see the list above | finite; `a` and `n` greater than zero. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+state = struct('r', [0.2; 0.3; 0.1], 'v', [0.1; -0.2; 0.05]);
+result = ricemath.orbit.cr3bp_from_si(state, 384400000, 2.6653e-06);
+fprintf('r:'); fprintf(' %.12g', result.r); fprintf('\n');
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+r: 5.20291363163e-10 7.80437044745e-10 2.60145681582e-10
+v: 9.76046529778e-05 -0.000195209305956 4.88023264889e-05
+```
+
+- **Method:** Divides positions by `a` and velocities by `a * n`.
+
+### `cr3bp_acceleration`
+
+- **In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+- **Call:** `result = ricemath.orbit.cr3bp_acceleration(r, v, m)`, or `[result, err] = ricemath.orbit.cr3bp_acceleration(r, v, m)`.
+
+- **Inputs:** `r` and `v` 3-by-N vectors, `m` mass ratio.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | real array or struct | - | see the list above | `m` in (0, 1); finite vectors. |
+| `v` | real array or struct | - | see the list above | `m` in (0, 1); finite vectors. |
+| `m` | real array or struct | - | see the list above | `m` in (0, 1); finite vectors. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.cr3bp_acceleration([0.2; 0.3; 0.1], [0.1; -0.2; 0.05], 0.01215058560962404);
+fprintf('v:'); fprintf(' %.12g', result.v); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+v: -3.97966719502 -5.27287173917 -1.79095724639
+```
+
+- **Method:** Gravity of both bodies plus the rotating-frame terms.
+
+### `jacobi_constant`
+
+- **In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+- **Call:** `result = ricemath.orbit.jacobi_constant(r, v, m)`, or `[result, err] = ricemath.orbit.jacobi_constant(r, v, m)`.
+
+- **Inputs:** `r` and `v` 3-by-N vectors, `m` mass ratio.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | real array or struct | - | see the list above | `m` in (0, 1); finite vectors. |
+| `v` | real array or struct | - | see the list above | `m` in (0, 1); finite vectors. |
+| `m` | real array or struct | - | see the list above | `m` in (0, 1); finite vectors. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.jacobi_constant([0.2; 0.3; 0.1], [0.1; -0.2; 0.05], 0.01215058560962404);
+fprintf('%.12g\n', result);
+```
+
+<!-- example output -->
+```text
+5.29442365722
+```
+
+- **Method:** Twice the potential minus the squared speed.
+
+### `lagrange_points`
+
+- **In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+- **Call:** `result = ricemath.orbit.lagrange_points(m)`, or `[result, err] = ricemath.orbit.lagrange_points(m)`.
+
+- **Inputs:** `m` mass ratio.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | real array or struct | - | see the list above | `m` in (0, 0.5]. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+result = ricemath.orbit.lagrange_points(0.01215058560962404);
+fprintf('l1:'); fprintf(' %.12g', result.l1); fprintf('\n');
+fprintf('l4:'); fprintf(' %.12g', result.l4); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+l1: 0.836915125772 0 0
+l4: 0.48784941439 0.866025403784 0
+```
+
+- **Method:** Solves the collinear points by root finding; the triangular points have a closed form.
+
+### `state_transition_matrix`
+
+- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
+
+- **Call:** `result = ricemath.orbit.state_transition_matrix(state, dt, mu)`, or `[result, err] = ricemath.orbit.state_transition_matrix(state, dt, mu)`.
+
+- **Inputs:** `state` struct with `r` and `v`, `dt` time step, `mu` gravity strength.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+| `dt` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+| `mu` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+state = struct('r', [0.2; 0.3; 0.1], 'v', [0.1; -0.2; 0.05]);
+result = ricemath.orbit.state_transition_matrix(state, 1.3, 1);
+fprintf('m(1:3):'); fprintf(' %.12g', result.m(1:3)); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+m(1:3): -4.29891538144 -6.71837145326 -2.28675860948
+```
+
+- **Method:** Two-body variational matrix; `m` holds 36 numbers, row by row.
+
+### `propagate_covariance`
+
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
+
+- **Call:** `result = ricemath.orbit.propagate_covariance(state, cov, dt, mu)`, or `[result, err] = ricemath.orbit.propagate_covariance(state, cov, dt, mu)`.
+
+- **Inputs:** `state`, `cov` struct with the field `m` (36 numbers), `dt`, `mu`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+| `cov` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+| `dt` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+| `mu` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+state = struct('r', [0.2; 0.3; 0.1], 'v', [0.1; -0.2; 0.05]);
+cov = struct('m', zeros(36, 1));
+cov.m([1, 8, 15, 22, 29, 36]) = [1e-6, 2e-6, 1.5e-6, 1e-12, 3e-12, 2e-12];
+result = ricemath.orbit.propagate_covariance(state, cov, 1.3, 1);
+fprintf('m(1:3):'); fprintf(' %.12g', result.m(1:3)); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+m(1:3): 0.000116597601052 0.00020129888493 5.7947123388e-05
+```
+
+- **Method:** Computes `P' = F P F^T` with the state transition matrix `F`.
+
+### `propagate_covariance_with_noise`
+
+- **In plain words:** Gives the covariance of an orbit state after some time with process noise added. Use it for the prediction step of a filter.
+
+- **Call:** `result = ricemath.orbit.propagate_covariance_with_noise(state, cov, noise, dt, mu)`, or `[result, err] = ricemath.orbit.propagate_covariance_with_noise(state, cov, noise, dt, mu)`.
+
+- **Inputs:** `state`, `cov` and `noise` structs with the field `m`, `dt`, `mu`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `state` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+| `cov` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+| `noise` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+| `dt` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+| `mu` | real array or struct | - | see the list above | finite; `mu` greater than zero. |
+
+- **Result:** numeric array or scalar struct with the C field names. Pass a `single` input to use single precision for the whole call; the result is then `single`.
+
+- **Errors:** An input breaks the limits above or a calculated value is not finite.
+  Identifiers: `ricemath:orbit:invalid_input` when an input breaks a limit. Read `err.field` and `err.reason` and correct that input.
+
+- **Example:**
+
+```matlab
+state = struct('r', [0.2; 0.3; 0.1], 'v', [0.1; -0.2; 0.05]);
+cov = struct('m', zeros(36, 1));
+cov.m([1, 8, 15, 22, 29, 36]) = [1e-6, 2e-6, 1.5e-6, 1e-12, 3e-12, 2e-12];
+result = ricemath.orbit.propagate_covariance_with_noise(state, cov, cov, 1.3, 1);
+fprintf('m(1:3):'); fprintf(' %.12g', result.m(1:3)); fprintf('\n');
+```
+
+<!-- example output -->
+```text
+m(1:3): 0.000117597601052 0.00020129888493 5.7947123388e-05
+```
+
+- **Method:** Computes `F P F^T + Q`.
 
 ## Measured inputs
 
