@@ -24,7 +24,8 @@ DATA_FILES = (
     "conic_point", "delaunay", "equinoctial_longitude", "j2_periods", "j2_propagation",
     "lambert_bounds", "lambert_izzo", "lambert_multi", "phasing", "relative", "three_body", "time_of_flight",
 )
-STATE_LAST = ("cw_propagate", "cw_two_impulse")  # the file lists n, t, r0, v0; the C call takes state first
+# the file lists n, t, r0, v0; the C call takes state first
+STATE_LAST = ("cw_propagate", "cw_two_impulse")
 ALIAS = {"a_m": "axis", "t_m": "time"}
 COLUMN = {"right_branch": "branch"}
 SKIP = ("detail", "out")
@@ -71,7 +72,10 @@ def copybooks(consts: list, structs: dict) -> tuple[str, str]:
     for name, value, comment in consts:
         status.append(f"       78 {cname(name)} VALUE {value}.\n*> {comment}\n")
     out = [note]
-    size = {"double": 8, "float": 4, "int32_t": 4, "uint32_t": 4, "uint64_t": 8, "char": 1, "uint8_t": 1}
+    size = {
+        "double": 8, "float": 4, "int32_t": 4, "uint32_t": 4,
+        "uint64_t": 8, "char": 1, "uint8_t": 1,
+    }
     for name, fields in structs.items():
         out.append(f"       01 {cname(name)}.\n")
         offset = 0
@@ -156,19 +160,19 @@ def cases(structs: dict, funcs: dict) -> list[str]:
             prefix, variant = variant.split("/")
             direction = {"prograde": 0, "retrograde": 1}[prefix]
         comp = comps_of[fn].index(variant) + 1 if variant != "-" else 1
-        lines.append(case_line(fn, comp, direction, ins, err, o, scale, k))
-    lines.extend(data_cases(structs, funcs, comps_of))
+        lines.append(case_line(fn, comp, direction, ins, (err, o, scale, k)))
+    lines.extend(data_cases(funcs, comps_of))
     return lines
 
 
-def case_line(fn, comp, direction, ins, err, o, scale, k) -> str:
+def case_line(
+    fn: str, comp: int, direction: int, ins: list[str], tail: tuple[str, str, str, str],
+) -> str:
     """Return one case line: the inputs are padded to NIN slots."""
+    err, o, scale, k = tail
     ins = [hexd(v) if v != "-" else hexd("0") for v in ins]
     ins += [hexd("0")] * (NIN - len(ins))
-    if err == "-":
-        kind = 0
-    else:
-        kind = KINDS.get(err.split(":")[0], 9)  # 9: any status other than zero
+    kind = 0 if err == "-" else KINDS.get(err.split(":")[0], 9)  # 9: any status other than zero
     if kind:
         o, scale, k = "0", "0", "0"
     head = [fn, str(comp), str(direction), *ins]
@@ -195,7 +199,7 @@ def read_rows(stem: str) -> tuple[list[str] | None, list[list[str]]]:
 def split_row(head: list[str] | None, col: list[str]) -> tuple[str, dict, list[str]]:
     """Return variant, the given cells and the four tail cells (error, o, scale, k)."""
     if head:
-        named = dict(zip(head, col))
+        named = dict(zip(head, col, strict=False))
         ei = head.index("error")
         given = {"*": col[2:ei]} if head[2] == "a1" else {c: named[c] for c in head[2:ei]}
         return col[1], given, col[ei:ei + 4]
@@ -268,12 +272,12 @@ def three_body_case(col: list[str], comps_of: dict) -> str | None:
         elif fn in ("cr3bp_acceleration", "cr3bp_to_si", "cr3bp_from_si"):
             comp = int(variant) + 1
         bound = str(max(abs(float(o)), 1.0)) if fn in UNIT_SCALE else str(abs(float(o)))
-    return case_line(fn, comp, 0, values, "-", o, bound, "64")
+    return case_line(fn, comp, 0, values, ("-", o, bound, "64"))
 
 
 def invalid_cases() -> list[str]:
     """Return one case line per three-body or covariance function with an input it must reject."""
-    return [case_line(fn, 1, 0, [str(v) for v in values], "InvalidInput", "0", "0", "0")
+    return [case_line(fn, 1, 0, [str(v) for v in values], ("InvalidInput", "0", "0", "0"))
             for fn, values in INVALID.items()]
 
 
@@ -291,12 +295,14 @@ def load_cov() -> str:
     return "".join(out)
 
 
-def data_cases(structs: dict, funcs: dict, comps_of: dict) -> list[str]:
+def data_cases(funcs: dict, comps_of: dict) -> list[str]:
     """Return case lines made from the reference files of tests/data (read in place)."""
     names = {}
     for name, args in funcs.items():
         names[name[len("rm_orbit_"):]] = [
-            a.replace("*", " ").split()[-1] for a in args if a.replace("*", " ").split()[-1] not in SKIP
+            a.replace("*", " ").split()[-1]
+            for a in args
+            if a.replace("*", " ").split()[-1] not in SKIP
         ]
     lines = []
     for stem in DATA_FILES:
@@ -319,13 +325,15 @@ def data_cases(structs: dict, funcs: dict, comps_of: dict) -> list[str]:
             variant = ALIAS.get(variant, variant)
             comps = comps_of[fn]
             if stem == "relative" and relative_component(fn, variant) is not None:
-                comp = relative_component(fn, variant) if err == "-" else 1
-                lines.append(case_line(fn, comp, direction, values, err, o, scale, k))
+                rel = relative_component(fn, variant)
+                comp = rel if err == "-" and rel is not None else 1
+                lines.append(case_line(fn, comp, direction, values, (err, o, scale, k)))
                 continue
             if err == "-" and comps != ["-"] and variant not in comps:
-                raise SystemExit(f"gen_cobol: {stem}: {fn}: unknown variant {variant}")
+                msg = f"gen_cobol: {stem}: {fn}: unknown variant {variant}"
+                raise SystemExit(msg)
             comp = comps.index(variant) + 1 if variant in comps else 1
-            lines.append(case_line(fn, comp, direction, values, err, o, scale, k))
+            lines.append(case_line(fn, comp, direction, values, (err, o, scale, k)))
     lines.extend(invalid_cases())
     return lines
 

@@ -92,7 +92,7 @@ func longitudeRun[T Float](sp smoothSpec[T], values, std []T, corr [][]T, mask b
 	if err != nil {
 		return Propagated[T]{}, err
 	}
-	if err := wrapJump(pv[0], in.StdDevOf(sp.grads(pv)[0])); err != nil {
+	if err = wrapJump(pv[0], in.StdDevOf(sp.grads(pv)[0])); err != nil {
 		return Propagated[T]{}, err
 	}
 	r, err := smoothRun(sp, values, std, corr, mask)

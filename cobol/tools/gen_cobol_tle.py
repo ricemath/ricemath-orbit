@@ -33,7 +33,8 @@ def build() -> str:
             nums += [hexd("0")] * (14 - len(nums))
             line1, line2 = col[2], col[3]
             out.append(
-                f"P{len(line1):03d}{len(line2):03d}{line1:<{WIDTH}}{line2:<{WIDTH}}{flag}" + "".join(nums)
+                f"P{len(line1):03d}{len(line2):03d}{line1:<{WIDTH}}{line2:<{WIDTH}}{flag}"
+                + "".join(nums)
             )
         elif col[0] == "tle_checksum":
             text, digit = col[2], col[3]

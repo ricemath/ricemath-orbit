@@ -28,7 +28,7 @@ func std(n int) []float64 {
 	return s
 }
 
-func fromProp(p Propagated[float64], err error, plain float64, perr error) (float64, float64, []float64, error) {
+func fromProp(p Propagated[float64], err error, plain float64, perr error) (value, plainOut float64, grad []float64, failure error) {
 	if perr != nil {
 		return 0, 0, nil, perr
 	}
@@ -100,14 +100,26 @@ func TestSmoothReferenceReplay(t *testing.T) {
 		if !ok {
 			continue
 		}
-		slot, _ := strconv.Atoi(f[1])
+		slot, perr := strconv.Atoi(f[1])
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		var v []float64
 		for _, s := range strings.Split(f[2], ",") {
-			x, _ := strconv.ParseFloat(s, 64)
+			x, perr := strconv.ParseFloat(s, 64)
+			if perr != nil {
+				t.Fatal(perr)
+			}
 			v = append(v, x)
 		}
-		want, _ := strconv.ParseFloat(f[3], 64)
-		wantD, _ := strconv.ParseFloat(f[4], 64)
+		want, perr := strconv.ParseFloat(f[3], 64)
+		if perr != nil {
+			t.Fatal(perr)
+		}
+		wantD, perr := strconv.ParseFloat(f[4], 64)
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		value, plain, g, err := run(v)
 		if err != nil {
 			t.Fatalf("%s %v: %v", f[0], v, err)
@@ -127,18 +139,30 @@ func TestSmoothUAndDiagnostics(t *testing.T) {
 	m := func(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
 	// Exact inputs contribute no variance, and all-exact results have zero deviation.
 	exact, err := RadiusAtTrueU(m(7, 0), m(0.1, 0), m(0.5, 0))
-	pl, _ := RadiusAtTrue(7.0, 0.1, 0.5)
+	pl, epl := RadiusAtTrue(7.0, 0.1, 0.5)
+	if epl != nil {
+		t.Fatal(epl)
+	}
 	if err != nil || exact.StdDev != 0 || exact.Value != pl {
 		t.Fatal(exact, err)
 	}
-	mixed, _ := RadiusAtTrueU(m(7, 0.01), m(0.1, 0), m(0.5, 0))
-	prop, _ := RadiusAtTruePropagate([]float64{7, 0.1, 0.5}, []float64{0.01, 0, 0}, [][]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}})
+	mixed, emixed := RadiusAtTrueU(m(7, 0.01), m(0.1, 0), m(0.5, 0))
+	if emixed != nil {
+		t.Fatal(emixed)
+	}
+	prop, eprop := RadiusAtTruePropagate([]float64{7, 0.1, 0.5}, []float64{0.01, 0, 0}, [][]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}})
+	if eprop != nil {
+		t.Fatal(eprop)
+	}
 	if mixed.StdDev != prop.Output.StdDev || mixed.StdDev <= 0 {
 		t.Fatal(mixed, prop)
 	}
 	// A linked pair: a full correlation of p and mu doubles the deviation of a ratio-free sum.
 	lk, err := SpeedAtTruePropagate([]float64{7, 0.1, 0.5, 400}, []float64{0.1, 0, 0, 1}, [][]float64{{1, 0, 0, 1}, {0, 1, 0, 0}, {0, 0, 1, 0}, {1, 0, 0, 1}})
-	ind, _ := SpeedAtTruePropagate([]float64{7, 0.1, 0.5, 400}, []float64{0.1, 0, 0, 1}, nil)
+	ind, eind := SpeedAtTruePropagate([]float64{7, 0.1, 0.5, 400}, []float64{0.1, 0, 0, 1}, nil)
+	if eind != nil {
+		t.Fatal(eind)
+	}
 	if err != nil || lk.Output.StdDev == ind.Output.StdDev {
 		t.Fatal(lk, ind, err)
 	}
@@ -147,7 +171,10 @@ func TestSmoothUAndDiagnostics(t *testing.T) {
 // Scenario: Smooth diagnostic parity.
 func TestSmoothDiagnostics(t *testing.T) {
 	m := func(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
-	w, _ := TrueFromEccentricU(m(0.5, 0), m(0.01, 0.01))
+	w, ew := TrueFromEccentricU(m(0.5, 0), m(0.01, 0.01))
+	if ew != nil {
+		t.Fatal(ew)
+	}
 	if w.Warning == nil || w.Warning.String() != "near_limit: e" || w.Err != nil {
 		t.Fatal(w)
 	}

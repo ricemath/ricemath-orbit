@@ -60,7 +60,10 @@ func stumpffSpec[T Float](psi T, c3 bool) smoothSpec[T] {
 			return []T{stumpffSeriesDerivative(psi, 2)}
 		}
 		if c3 {
-			c2, _ := StumpffC2(psi)
+			c2, err := StumpffC2(psi)
+			if err != nil {
+				c2 = 0
+			}
 			return []T{(c2 - 3*v) / (2 * psi)}
 		}
 		return []T{(stumpffC1(psi) - 2*v) / (2 * psi)}
