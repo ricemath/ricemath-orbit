@@ -298,7 +298,7 @@ private fun testErrors() {
     for ((i, f) in bad.withIndex()) {
         try {
             val unused = f()
-            check(unused == null || unused != null, "call")
+            println("call $i returned ${unused?.javaClass?.simpleName}")
             throw AssertionError("no OrbitException for call $i")
         } catch (e: OrbitException) {
             check(e.kind() == ErrorKind.INVALID_INPUT, "kind of call $i is ${e.kind()}")
