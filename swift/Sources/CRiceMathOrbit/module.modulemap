@@ -1,0 +1,6 @@
+module CRiceMathOrbit [system] {
+    header "../../../capi/include/ricemath_orbit.h"
+    header "../../../capi/include/ricemath_orbit_uncertain.h"
+    link "ricemath_orbit_capi"
+    export *
+}
