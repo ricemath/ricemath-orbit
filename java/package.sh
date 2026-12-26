@@ -40,7 +40,7 @@ else
   classpath="$dependency:$out/test"
 fi
 unset RICEMATH_ORBIT_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
-for test in ReplayTest CoverageTest ErrorTest MeasuredTest UncertainTest CompatTest ThreadTest ReadmeTest; do
+for test in ReplayTest RelativeTest CoverageTest ErrorTest MeasuredTest UncertainTest CompatTest ThreadTest ReadmeTest; do
   private_tmp=$(mktemp -d)
   if [ "$os" = windows ]; then private_tmp=$(cygpath -m "$private_tmp"); fi
   java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$private_tmp" \
