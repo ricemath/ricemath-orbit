@@ -20,6 +20,14 @@ Each file has one `env` block at the top. Change only these values for another l
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
 
+## Tests of the package
+
+Each job of `release-ci.yml` runs `cargo package`, unpacks the one `.crate` file of `LIB_CRATE` in a new folder and
+runs the tests there, as a user gets the package. The `include` list of `Cargo.toml` leaves out each test that reads a
+file outside the package or starts another program (`!/tests/<name>.rs`); `tools/gate.sh` runs those tests in the
+repository. The emulated job needs `.github/cross.toml` (one table for each target; `runner = "native"` for
+`s390x-unknown-linux-gnu` and `powerpc64le-unknown-linux-gnu`).
+
 ## Layers a library may lack
 
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.
