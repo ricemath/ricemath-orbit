@@ -151,14 +151,26 @@ func TestMoreReferenceReplay(t *testing.T) {
 		if !ok {
 			continue
 		}
-		slot, _ := strconv.Atoi(f[1])
+		slot, perr := strconv.Atoi(f[1])
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		var v []float64
 		for _, s := range strings.Split(f[2], ",") {
-			x, _ := strconv.ParseFloat(s, 64)
+			x, perr := strconv.ParseFloat(s, 64)
+			if perr != nil {
+				t.Fatal(perr)
+			}
 			v = append(v, x)
 		}
-		want, _ := strconv.ParseFloat(f[3], 64)
-		wantD, _ := strconv.ParseFloat(f[4], 64)
+		want, perr := strconv.ParseFloat(f[3], 64)
+		if perr != nil {
+			t.Fatal(perr)
+		}
+		wantD, perr := strconv.ParseFloat(f[4], 64)
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		value, plain, g, err := run(v)
 		if err != nil {
 			t.Fatalf("%s %v: %v", f[0], v, err)
@@ -215,7 +227,10 @@ func TestClassicalToStateUncertain(t *testing.T) {
 		}
 	}
 	// The correlation changes the variance of an output that depends on p and e.
-	ind, _ := ClassicalToStatePropagate(v, s, nil)
+	ind, perr := ClassicalToStatePropagate(v, s, nil)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	if ind.R[0].Output.StdDev == got.R[0].Output.StdDev {
 		t.Fatal("correlation had no effect")
 	}
@@ -252,7 +267,7 @@ func TestTrueAtRadiusAndDelaunayUncertain(t *testing.T) {
 	if err != nil || edge.Warning == nil || edge.Warning.Input != "r" {
 		t.Fatalf("edge %v %v", edge, err)
 	}
-	if _, err := TrueAtRadiusPropagate([]float64{1, 0.5}, []float64{0, 0}, nil); err == nil {
+	if _, err = TrueAtRadiusPropagate([]float64{1, 0.5}, []float64{0, 0}, nil); err == nil {
 		t.Fatal("short input accepted")
 	}
 	d, err := ClassicalToDelaunayU(Measured[float64]{1.3, 0.01}, Measured[float64]{0.2, 0.01}, Measured[float64]{0.7, 0}, Measured[float64]{0.5, 0}, Measured[float64]{0.9, 0}, Measured[float64]{1.1, 0}, Measured[float64]{1, 0})
