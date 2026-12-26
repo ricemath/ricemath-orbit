@@ -234,8 +234,18 @@ await test("fresh independent O components meet unchanged f64 core bounds", (): 
     if (name === "cw_propagate") values.push(...values.splice(0, 2));
     const fn = bindings[name];
     assert.ok(fn);
-    console.log("DBG", name);
-    const result = fn(...argumentsFor(name, values));
+    const stateFirst = [
+      "jacobi_constant",
+      "cr3bp_acceleration",
+      "state_transition_matrix",
+      "cr3bp_to_si",
+      "cr3bp_from_si",
+    ];
+    const result = fn(
+      ...(stateFirst.includes(name)
+        ? [[values.slice(0, 6)], ...values.slice(6)]
+        : argumentsFor(name, values)),
+    );
     const flat = typeof result === "number" ? [result] : result.flat();
     const component = variant.split("/").at(-1);
     assert.ok(component);
