@@ -231,7 +231,8 @@ def row_args(row: dict, cols: list[str]) -> tuple[float, ...]:
                 + tuple(float(row[key]) for key in keys))
     if "p" in row:
         return tuple(float(row[key]) for key in SECULAR.NAMES)
-    first, last = cols.index("function") + 1, cols.index("error")
+    first = cols.index("function") + 1
+    last = cols.index("error") if "error" in cols else cols.index("oracle")
     return tuple(float(row[c]) for c in cols[first:last]
                  if c != "variant" and row[c] != "-")
 
@@ -244,7 +245,8 @@ def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]
              for name in ("values.tsv", "values_f32.tsv")]
     # tests/uncertain.rs replays uncertain_reference.tsv (derivative rows, not plain results).
     paths.extend(p for p in sorted((ROOT / "tests" / "data").glob("*.tsv"))
-                 if p.name != "uncertain_reference.tsv")
+                 if p.name not in {"uncertain_reference.tsv", "tle.tsv", "sgp4.tsv",
+                                   "lambert_izzo.tsv"})
     for path in paths:
         cols = None
         for line in path.read_text().splitlines():
@@ -261,8 +263,11 @@ def fixture_inputs() -> tuple[dict[str, set[tuple[float, ...]]], dict[str, str]]
             d = seen.setdefault(row["function"], set())
             d.add(args)
             d.add(tuple(f32(a) for a in args))
-            if row.get("k", "-") != "-":
-                k.setdefault(row["function"], row["k"])
+            # three_body.tsv has no k column: its last column holds the bound factor.
+            kval = row.get("k", row.get("scale") if "oracle" in row and "error" not in row
+                           else "-")
+            if kval != "-":
+                k.setdefault(row["function"], kval)
             if row["function"] in ("departure_delta_v", "rendezvous_phase_angle"):
                 d.add(args[:3])
                 d.add(tuple(f32(a) for a in args[:3]))
