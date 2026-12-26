@@ -32,6 +32,11 @@ struct Row {
     k: f64,
 }
 
+/// Whole-number test argument as `u32`; the value is a small non-negative integer by construction.
+fn small_u32(x: f64) -> u32 {
+    format!("{x:.0}").parse().unwrap()
+}
+
 fn rows() -> Vec<Row> {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
@@ -202,8 +207,8 @@ fn call_added<T: Float>(name: &str, option: &str, field: &str, a: &[T]) -> Resul
         "oberth_excess_speed" => lt::oberth_excess_speed(a[0], a[1], a[2], a[3]),
         "ground_track_shift" => lt::ground_track_shift(a[0], a[1]),
         "repeat_ground_track_semi_major_axis" => lt::repeat_ground_track_semi_major_axis(
-            a[0].to_f64() as u32,
-            a[1].to_f64() as u32,
+            small_u32(a[0].to_f64()),
+            small_u32(a[1].to_f64()),
             a[2],
             a[3],
         ),
@@ -2825,7 +2830,7 @@ mod added {
     use ricemath_orbit::tle::{parse_tle, tle_checksum};
     use ricemath_orbit::{low_thrust as lt, relative as rel, three_body as tb};
 
-    fn invalid<T: core::fmt::Debug>(r: Result<T, Error>, name: &str) {
+    fn invalid<T: core::fmt::Debug>(r: &Result<T, Error>, name: &str) {
         assert!(
             matches!(&r, Err(Error::InvalidInput { name: n, .. }) if *n == name),
             "expected InvalidInput({name}), got {r:?}"
@@ -2840,33 +2845,33 @@ mod added {
     #[test]
     fn low_thrust_invalid_inputs_and_edges() {
         for x in bad_numbers().into_iter().chain([0.0, -1.0]) {
-            invalid(lt::edelbaum_delta_v(x, 1.0, 0.5), "v0");
-            invalid(lt::edelbaum_delta_v(1.0, x, 0.5), "vf");
-            invalid(lt::edelbaum_start_yaw(x, 1.0, 0.5), "v0");
-            invalid(lt::ground_track_shift(x, 1.0), "period");
-            invalid(lt::oberth_excess_speed(1.0, 1.0, x, 1.0), "rp");
-            invalid(lt::oberth_excess_speed(1.0, 1.0, 1.0, x), "mu");
+            invalid(&lt::edelbaum_delta_v(x, 1.0, 0.5), "v0");
+            invalid(&lt::edelbaum_delta_v(1.0, x, 0.5), "vf");
+            invalid(&lt::edelbaum_start_yaw(x, 1.0, 0.5), "v0");
+            invalid(&lt::ground_track_shift(x, 1.0), "period");
+            invalid(&lt::oberth_excess_speed(1.0, 1.0, x, 1.0), "rp");
+            invalid(&lt::oberth_excess_speed(1.0, 1.0, 1.0, x), "mu");
         }
-        for x in bad_numbers().into_iter().chain([-1e-300, 2.0000001]) {
-            invalid(lt::edelbaum_delta_v(1.0, 2.0, x), "di");
-            invalid(lt::edelbaum_start_yaw(1.0, 2.0, x), "di");
+        for x in bad_numbers().into_iter().chain([-1e-300, 2.000_000_1]) {
+            invalid(&lt::edelbaum_delta_v(1.0, 2.0, x), "di");
+            invalid(&lt::edelbaum_start_yaw(1.0, 2.0, x), "di");
         }
-        invalid(lt::constant_acceleration_time(1.0, 0.0), "a");
-        invalid(lt::constant_acceleration_time(-1.0, 1.0), "dv");
-        invalid(lt::constant_acceleration_time(f64::NAN, 1.0), "dv");
+        invalid(&lt::constant_acceleration_time(1.0, 0.0), "a");
+        invalid(&lt::constant_acceleration_time(-1.0, 1.0), "dv");
+        invalid(&lt::constant_acceleration_time(f64::NAN, 1.0), "dv");
         invalid(
-            lt::repeat_ground_track_semi_major_axis(0, 1, 1e-4, 4e5),
+            &lt::repeat_ground_track_semi_major_axis(0, 1, 1e-4, 4e5),
             "revs",
         );
         invalid(
-            lt::repeat_ground_track_semi_major_axis(1, 0, 1e-4, 4e5),
+            &lt::repeat_ground_track_semi_major_axis(1, 0, 1e-4, 4e5),
             "days",
         );
         invalid(
-            lt::repeat_ground_track_semi_major_axis(1, 1, 0.0, 4e5),
+            &lt::repeat_ground_track_semi_major_axis(1, 1, 0.0, 4e5),
             "omega",
         );
-        invalid(lt::ground_track_shift(1.0, f64::NAN), "omega");
+        invalid(&lt::ground_track_shift(1.0, f64::NAN), "omega");
         assert_eq!(lt::constant_acceleration_time(0.0, 1.0).unwrap(), 0.0);
         // Subnormal acceleration and the largest dv: a finite value or an error, never infinity.
         for (dv, a) in [(1.0, 5e-324), (f64::MAX, 1.0), (f64::MAX, 0.5)] {
@@ -2928,10 +2933,10 @@ mod added {
         let s2 = lt::ground_track_shift(5000.0_f64, 2e-4).unwrap();
         assert_eq!(s2.to_bits(), (2.0 * s1).to_bits());
         assert_eq!(rel::hill_drift_per_orbit(0.0).unwrap(), 0.0);
-        invalid(rel::hill_drift_per_orbit(f64::NAN), "da");
-        invalid(rel::hill_drift_per_orbit(f64::INFINITY), "da");
-        invalid(rel::hill_drift_rate(0.0, 1.0), "n");
-        invalid(rel::hill_drift_rate(1e-3, f64::NAN), "da");
+        invalid(&rel::hill_drift_per_orbit(f64::NAN), "da");
+        invalid(&rel::hill_drift_per_orbit(f64::INFINITY), "da");
+        invalid(&rel::hill_drift_rate(0.0, 1.0), "n");
+        invalid(&rel::hill_drift_rate(1e-3, f64::NAN), "da");
         let n = 1.1e-3_f64;
         let per_orbit = rel::hill_drift_rate(n, 2.5).unwrap() * (2.0 * core::f64::consts::PI / n);
         let direct = rel::hill_drift_per_orbit(2.5).unwrap();
@@ -2952,24 +2957,24 @@ mod added {
     #[test]
     fn clohessy_wiltshire_edges_and_properties() {
         for x in bad_numbers().into_iter().chain([0.0, -1.0]) {
-            invalid(rel::cw_state_transition(x, 1.0), "n");
+            invalid(&rel::cw_state_transition(x, 1.0), "n");
         }
-        invalid(rel::cw_state_transition(1.0, f64::NAN), "t");
-        invalid(rel::cw_state_transition(1.0, f64::INFINITY), "t");
-        invalid(rel::cw_two_impulse([1.0; 3], [0.0; 3], 1.0, 0.0), "tof");
-        invalid(rel::cw_two_impulse([1.0; 3], [0.0; 3], 1.0, -1.0), "tof");
+        invalid(&rel::cw_state_transition(1.0, f64::NAN), "t");
+        invalid(&rel::cw_state_transition(1.0, f64::INFINITY), "t");
+        invalid(&rel::cw_two_impulse([1.0; 3], [0.0; 3], 1.0, 0.0), "tof");
+        invalid(&rel::cw_two_impulse([1.0; 3], [0.0; 3], 1.0, -1.0), "tof");
         invalid(
-            rel::cw_two_impulse([f64::NAN, 0.0, 0.0], [0.0; 3], 1.0, 1.0),
+            &rel::cw_two_impulse([f64::NAN, 0.0, 0.0], [0.0; 3], 1.0, 1.0),
             "r0",
         );
         invalid(
-            rel::cw_propagate([0.0; 3], [f64::INFINITY, 0.0, 0.0], 1.0, 1.0),
+            &rel::cw_propagate([0.0; 3], [f64::INFINITY, 0.0, 0.0], 1.0, 1.0),
             "v0",
         );
         let id = rel::cw_state_transition(1.3, 0.0).unwrap();
-        for i in 0..6 {
-            for j in 0..6 {
-                assert_eq!(id[i][j], f64::from(u8::from(i == j)), "identity at {i}{j}");
+        for (i, row) in id.iter().enumerate() {
+            for (j, v) in row.iter().enumerate() {
+                assert_eq!(*v, f64::from(u8::from(i == j)), "identity at {i}{j}");
             }
         }
         let (n, t1, t2) = (1.1, 0.7, 1.9);
@@ -2995,15 +3000,15 @@ mod added {
     /// D3.28, D3.29, D2.27, D4.25.
     #[test]
     fn three_body_edges_scales_and_lagrange_points() {
-        for m in bad_numbers().into_iter().chain([0.0, -0.1, 0.5000001]) {
-            invalid(tb::lagrange_points(m), "m");
-            invalid(tb::jacobi_constant([0.3, 0.1, 0.0], [0.0; 3], m), "m");
-            invalid(tb::cr3bp_acceleration([0.3, 0.1, 0.0], [0.0; 3], m), "m");
+        for m in bad_numbers().into_iter().chain([0.0, -0.1, 0.500_000_1]) {
+            invalid(&tb::lagrange_points(m), "m");
+            invalid(&tb::jacobi_constant([0.3, 0.1, 0.0], [0.0; 3], m), "m");
+            invalid(&tb::cr3bp_acceleration([0.3, 0.1, 0.0], [0.0; 3], m), "m");
         }
         for x in bad_numbers().into_iter().chain([0.0, -2.0]) {
-            invalid(tb::cr3bp_angular_rate(x, 1.0), "mu_total");
-            invalid(tb::cr3bp_angular_rate(1.0, x), "a");
-            invalid(tb::cr3bp_time_to_si(1.0, x), "n");
+            invalid(&tb::cr3bp_angular_rate(x, 1.0), "mu_total");
+            invalid(&tb::cr3bp_angular_rate(1.0, x), "a");
+            invalid(&tb::cr3bp_time_to_si(1.0, x), "n");
         }
         for m in [3e-6_f64, 0.01215, 0.3, 0.5] {
             let p = tb::lagrange_points(m).unwrap();
@@ -3076,9 +3081,9 @@ mod added {
         };
         let mu = 1.0_f64;
         let id = state_transition_matrix(s, 0.0, mu).unwrap();
-        for i in 0..6 {
-            for j in 0..6 {
-                assert_eq!(id[i][j], f64::from(u8::from(i == j)));
+        for (i, row) in id.iter().enumerate() {
+            for (j, v) in row.iter().enumerate() {
+                assert_eq!(*v, f64::from(u8::from(i == j)));
             }
         }
         let m = state_transition_matrix(s, 0.8, mu).unwrap();
@@ -3087,10 +3092,10 @@ mod added {
         let end = propagate(s, 0.8, mu).unwrap();
         let mb = state_transition_matrix(end, -0.8, mu).unwrap();
         let p = matmul(&mb, &m);
-        for i in 0..6 {
-            for j in 0..6 {
+        for (i, row) in p.iter().enumerate() {
+            for (j, v) in row.iter().enumerate() {
                 assert!(
-                    (p[i][j] - f64::from(u8::from(i == j))).abs() < 1e-9,
+                    (*v - f64::from(u8::from(i == j))).abs() < 1e-9,
                     "inverse {i}{j}"
                 );
             }
@@ -3124,8 +3129,8 @@ mod added {
             }
         }
         let mut cov = [[0.0; 6]; 6];
-        for i in 0..6 {
-            cov[i][i] = 1e-4 * (1.0 + i as f64);
+        for (i, row) in cov.iter_mut().enumerate() {
+            row[i] = 1e-4 * (1.0 + f64::from(u8::try_from(i).unwrap()));
         }
         cov[0][1] = 2e-5;
         cov[1][0] = 2e-5;
@@ -3143,15 +3148,15 @@ mod added {
         assert_eq!(same, cov);
         let mut skew = cov;
         skew[0][2] = 1e-3;
-        invalid(propagate_covariance(s, skew, 0.8, mu), "cov");
+        invalid(&propagate_covariance(s, skew, 0.8, mu), "cov");
         let mut neg = cov;
         neg[3][3] = -1e-4;
-        invalid(propagate_covariance(s, neg, 0.8, mu), "cov");
+        invalid(&propagate_covariance(s, neg, 0.8, mu), "cov");
         let mut nan = cov;
         nan[4][4] = f64::NAN;
-        invalid(propagate_covariance(s, nan, 0.8, mu), "cov");
-        invalid(state_transition_matrix(s, 0.8, 0.0), "mu");
-        invalid(state_transition_matrix(s, f64::NAN, mu), "dt");
+        invalid(&propagate_covariance(s, nan, 0.8, mu), "cov");
+        invalid(&state_transition_matrix(s, 0.8, 0.0), "mu");
+        invalid(&state_transition_matrix(s, f64::NAN, mu), "dt");
     }
 
     /// D2.29 and D3.31: the checksum rule written here is independent of the crate.
@@ -3188,8 +3193,8 @@ mod added {
         broken.replace_range(68..69, if l1.ends_with('0') { "1" } else { "0" });
         assert!(parse_tle(&broken, l2).is_err());
         assert!(parse_tle(&l1.replace('1', "é"), l2).is_err());
-        assert!(tle_checksum("") == 0);
-        assert!(tle_checksum("é-é") == 1);
+        assert_eq!(tle_checksum(""), 0);
+        assert_eq!(tle_checksum("é-é"), 1);
     }
 
     /// D2.30 and D3.33.
