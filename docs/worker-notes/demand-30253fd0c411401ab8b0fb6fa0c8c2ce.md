@@ -1,2 +1,0 @@
-- Only conflict is CHANGELOG.md (lines 3-7). Plan: keep both sides' entries, remove markers.
-- Resolved CHANGELOG.md: kept both bullets, no markers left. Done.
