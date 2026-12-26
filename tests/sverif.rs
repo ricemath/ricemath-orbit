@@ -32,6 +32,11 @@ struct Row {
     k: f64,
 }
 
+/// Whole-number test argument as `u32`; the value is a small non-negative integer by construction.
+fn small_u32(x: f64) -> u32 {
+    format!("{x:.0}").parse().unwrap()
+}
+
 fn rows() -> Vec<Row> {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
@@ -187,6 +192,49 @@ fn call<T: Float + core::str::FromStr>(name: &str, variant: &str, a: &[T]) -> Re
         "rendezvous_phase_angle" => maneuver::rendezvous_phase_angle(a[0], a[1], a[2]),
         "time_of_flight" => kepler::time_of_flight(a[0], a[1], a[2], a[3], a[4]),
         "true_at_time" => kepler::true_at_time(a[0], a[1], a[2], a[3], a[4]),
+        _ => call_added(name, option, field, a),
+    }
+}
+
+/// Families added since 2026-12-07 (relative motion, low thrust, three-body).
+fn call_added<T: Float>(name: &str, option: &str, field: &str, a: &[T]) -> Result<T, Error> {
+    use ricemath_orbit::{low_thrust as lt, relative as rel, three_body as tb};
+    let v3 = |i: usize| [a[i], a[i + 1], a[i + 2]];
+    match name {
+        "edelbaum_delta_v" => lt::edelbaum_delta_v(a[0], a[1], a[2]),
+        "edelbaum_start_yaw" => lt::edelbaum_start_yaw(a[0], a[1], a[2]),
+        "constant_acceleration_time" => lt::constant_acceleration_time(a[0], a[1]),
+        "oberth_excess_speed" => lt::oberth_excess_speed(a[0], a[1], a[2], a[3]),
+        "ground_track_shift" => lt::ground_track_shift(a[0], a[1]),
+        "repeat_ground_track_semi_major_axis" => lt::repeat_ground_track_semi_major_axis(
+            small_u32(a[0].to_f64()),
+            small_u32(a[1].to_f64()),
+            a[2],
+            a[3],
+        ),
+        "hill_drift_per_orbit" => rel::hill_drift_per_orbit(a[0]),
+        "hill_drift_rate" => rel::hill_drift_rate(a[0], a[1]),
+        "cw_state_transition" => rel::cw_state_transition(a[0], a[1]).map(|m| {
+            let b = field.as_bytes();
+            m[usize::from(b[0] - b'0')][usize::from(b[1] - b'0')]
+        }),
+        "cw_propagate" => rel::cw_propagate(v3(2), v3(5), a[0], a[1]).map(|(r, v)| {
+            let i: usize = field.parse().unwrap();
+            if i < 3 { r[i] } else { v[i - 3] }
+        }),
+        "jacobi_constant" => tb::jacobi_constant(v3(0), v3(3), a[6]),
+        "cr3bp_acceleration" => {
+            tb::cr3bp_acceleration(v3(0), v3(3), a[6]).map(|x| x[field.parse::<usize>().unwrap()])
+        }
+        "lagrange_points" => tb::lagrange_points(a[0]).map(|p| match field {
+            "x1" => p.l1[0],
+            "x2" => p.l2[0],
+            "x3" => p.l3[0],
+            "x4" => p.l4[0],
+            "x5" => p.l5[0],
+            "y4" => p.l4[1],
+            _ => panic!("unknown lagrange field {field}"),
+        }),
         _ => call_extensions(name, option, field, a),
     }
 }
@@ -250,10 +298,21 @@ fn call_scalar<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     }
 }
 
+/// F7: rows of the transition-matrix entry `[1][0]` at a small `n t` (cancellation of `sin - x`).
+fn is_f7_row(r: &Row) -> bool {
+    r.function == "cw_state_transition"
+        && r.variant == "10"
+        && r.args[0].parse::<f64>().unwrap() * r.args[1].parse::<f64>().unwrap() < 1e-2
+}
+
 fn replay<T: Float + core::str::FromStr>() -> (usize, Vec<String>) {
+    replay_rows::<T>(false)
+}
+
+fn replay_rows<T: Float + core::str::FromStr>(f7: bool) -> (usize, Vec<String>) {
     let mut n = 0;
     let mut bad = Vec::new();
-    for r in rows() {
+    for r in rows().into_iter().filter(|r| is_f7_row(r) == f7) {
         let args: Vec<T> = r.args.iter().map(|s| s.parse().ok().unwrap()).collect();
         let (o, scale) = if T::MANTISSA_DIGITS == 53 {
             (r.o64, r.scale64)
@@ -282,6 +341,16 @@ fn replay<T: Float + core::str::FromStr>() -> (usize, Vec<String>) {
         }
     }
     (n, bad)
+}
+
+/// F7 (grade C): `cw_state_transition(n, t)[1][0] = 6 (sin(n t) - n t)` keeps no relative
+/// accuracy for `n t` below about 1e-2 (the subtraction cancels). Fails when run.
+#[test]
+#[ignore = "F7"]
+fn cw_transition_small_angle_witness() {
+    let (n, bad) = replay_rows::<f64>(true);
+    assert!(n >= 2, "rows: {n}");
+    assert!(bad.is_empty(), "{} failed:\n{}", bad.len(), bad.join("\n"));
 }
 
 #[test]
@@ -659,6 +728,7 @@ fn assert_finding_status(report: &str) {
     }
     assert!(report.contains("F3, grade B, CLOSED"));
     assert!(report.contains("F6, grade C, OPEN"));
+    assert!(report.contains("F7, grade C, OPEN"));
 }
 
 /// Given this recheck, the report and follow-ups must preserve every open finding.
@@ -671,6 +741,7 @@ fn recheck_report_and_followups_agree() {
     assert_eq!(words[0], "SVERIF:");
     assert_eq!(words[1], "C");
     assert_eq!(words[2].len(), 10);
+    assert_eq!(words[2], "2026-12-26");
     assert_eq!(words[3].len(), 40);
     assert!(words[3].chars().all(|c| c.is_ascii_hexdigit()));
     assert_finding_status(report);
@@ -678,7 +749,7 @@ fn recheck_report_and_followups_agree() {
     let blocks: Vec<_> = followups.split("KEY_TAIL: ").skip(1).collect();
     assert!((1..=6).contains(&blocks.len()));
     for block in blocks {
-        assert!(block.starts_with("SVERIF-FIX-R4-"));
+        assert!(block.starts_with("SVERIF-FIX-R4-") || block.starts_with("SVERIF-FIX-R5-"));
         let key = block.lines().next().unwrap();
         let words = key.splitn(4, '-').nth(3).unwrap();
         let words = words.split_once('-').map_or("", |(_, w)| w);
@@ -2745,6 +2816,407 @@ fn delaunay_f32_retrograde_inclination_witness() {
     let c = delaunay_to_classical(d, 1.0).unwrap();
     assert!(f64::from(c.i) <= core::f64::consts::PI, "i = {}", c.i);
     assert!(classical::classical_to_state(c, 1.0).is_ok());
+}
+
+// ---- SVERIF-4: statements added since 2026-12-07 (D1.25 to D7.10 of docs/sverif/dod.md) ----
+
+mod added {
+    use super::*;
+    use ricemath_orbit::covariance::{
+        propagate_covariance, propagate_covariance_with_noise, state_transition_matrix,
+    };
+    use ricemath_orbit::lambert_izzo::lambert_izzo;
+    use ricemath_orbit::tle::{parse_tle, tle_checksum};
+    use ricemath_orbit::{low_thrust as lt, relative as rel, three_body as tb};
+
+    fn invalid<T: core::fmt::Debug>(r: &Result<T, Error>, name: &str) {
+        assert!(
+            matches!(&r, Err(Error::InvalidInput { name: n, .. }) if *n == name),
+            "expected InvalidInput({name}), got {r:?}"
+        );
+    }
+
+    fn bad_numbers() -> [f64; 3] {
+        [f64::NAN, f64::INFINITY, f64::NEG_INFINITY]
+    }
+
+    /// D3.23 to D3.25.
+    #[test]
+    fn low_thrust_invalid_inputs_and_edges() {
+        for x in bad_numbers().into_iter().chain([0.0, -1.0]) {
+            invalid(&lt::edelbaum_delta_v(x, 1.0, 0.5), "v0");
+            invalid(&lt::edelbaum_delta_v(1.0, x, 0.5), "vf");
+            invalid(&lt::edelbaum_start_yaw(x, 1.0, 0.5), "v0");
+            invalid(&lt::ground_track_shift(x, 1.0), "period");
+            invalid(&lt::oberth_excess_speed(1.0, 1.0, x, 1.0), "rp");
+            invalid(&lt::oberth_excess_speed(1.0, 1.0, 1.0, x), "mu");
+        }
+        for x in bad_numbers().into_iter().chain([-1e-300, 2.000_000_1]) {
+            invalid(&lt::edelbaum_delta_v(1.0, 2.0, x), "di");
+            invalid(&lt::edelbaum_start_yaw(1.0, 2.0, x), "di");
+        }
+        invalid(&lt::constant_acceleration_time(1.0, 0.0), "a");
+        invalid(&lt::constant_acceleration_time(-1.0, 1.0), "dv");
+        invalid(&lt::constant_acceleration_time(f64::NAN, 1.0), "dv");
+        invalid(
+            &lt::repeat_ground_track_semi_major_axis(0, 1, 1e-4, 4e5),
+            "revs",
+        );
+        invalid(
+            &lt::repeat_ground_track_semi_major_axis(1, 0, 1e-4, 4e5),
+            "days",
+        );
+        invalid(
+            &lt::repeat_ground_track_semi_major_axis(1, 1, 0.0, 4e5),
+            "omega",
+        );
+        invalid(&lt::ground_track_shift(1.0, f64::NAN), "omega");
+        assert_eq!(lt::constant_acceleration_time(0.0, 1.0).unwrap(), 0.0);
+        // Subnormal acceleration and the largest dv: a finite value or an error, never infinity.
+        for (dv, a) in [(1.0, 5e-324), (f64::MAX, 1.0), (f64::MAX, 0.5)] {
+            if let Ok(t) = lt::constant_acceleration_time(dv, a) {
+                assert!(t.is_finite(), "dv={dv} a={a} gave {t}");
+            }
+        }
+        for (r, d) in [(u32::MAX, 1), (1, u32::MAX), (u32::MAX, u32::MAX)] {
+            if let Ok(x) = lt::repeat_ground_track_semi_major_axis(r, d, 7.3e-5, 4e5) {
+                assert!(x.is_finite() && x > 0.0, "{r} {d}: {x}");
+            }
+        }
+        let v = lt::oberth_excess_speed(0.0, 0.0, 1.5, 1.0).unwrap();
+        assert!(v.abs() < 1e-12, "{v}");
+    }
+
+    /// D3.24 and D4.23.
+    #[test]
+    fn edelbaum_ends_and_growth() {
+        let (v0, vf) = (1.7_f64, 0.9_f64);
+        let at0 = lt::edelbaum_delta_v(v0, vf, 0.0).unwrap();
+        assert!((at0 - (v0 - vf).abs()).abs() <= 4.0 * f64::EPSILON * v0);
+        let at2 = lt::edelbaum_delta_v(v0, vf, 2.0).unwrap();
+        assert!((at2 - (v0 + vf)).abs() <= 4.0 * f64::EPSILON * (v0 + vf));
+        let at1 = lt::edelbaum_delta_v(v0, vf, 1.0).unwrap();
+        assert!((at1 - v0.hypot(vf)).abs() <= 4.0 * f64::EPSILON * v0);
+        assert_eq!(
+            lt::edelbaum_delta_v(v0, vf, 0.7).unwrap().to_bits(),
+            lt::edelbaum_delta_v(vf, v0, 0.7).unwrap().to_bits()
+        );
+        let mut last = at0;
+        for k in 1..=40 {
+            let x = lt::edelbaum_delta_v(v0, vf, 2.0 * f64::from(k) / 40.0).unwrap();
+            assert!(x >= last, "dv fell at step {k}");
+            last = x;
+        }
+        for di in [0.0, 1e-300, 1.0, 2.0 - f64::EPSILON, 2.0] {
+            let b = lt::edelbaum_start_yaw(v0, vf, di).unwrap();
+            assert!(
+                (0.0..=core::f64::consts::PI).contains(&b),
+                "yaw {b} at di {di}"
+            );
+            let b = lt::edelbaum_start_yaw(v0, v0, di).unwrap();
+            assert!(b.is_finite());
+        }
+        // f32 ends
+        let x = lt::edelbaum_delta_v(1.5_f32, 1.5_f32, 0.0).unwrap();
+        assert!(x.abs() < 1e-6);
+    }
+
+    /// D2.27, D4.27.
+    #[test]
+    fn ground_track_and_hill_properties() {
+        let (mu, omega) = (3.986e5_f64, 7.29e-5_f64);
+        let a = lt::repeat_ground_track_semi_major_axis(1, 1, omega, mu).unwrap();
+        let want = (mu / (omega * omega)).cbrt();
+        assert!((a - want).abs() <= 1e-14 * want);
+        let s1 = lt::ground_track_shift(5000.0_f64, 1e-4).unwrap();
+        let s2 = lt::ground_track_shift(5000.0_f64, 2e-4).unwrap();
+        assert_eq!(s2.to_bits(), (2.0 * s1).to_bits());
+        assert_eq!(rel::hill_drift_per_orbit(0.0).unwrap(), 0.0);
+        invalid(&rel::hill_drift_per_orbit(f64::NAN), "da");
+        invalid(&rel::hill_drift_per_orbit(f64::INFINITY), "da");
+        invalid(&rel::hill_drift_rate(0.0, 1.0), "n");
+        invalid(&rel::hill_drift_rate(1e-3, f64::NAN), "da");
+        let n = 1.1e-3_f64;
+        let per_orbit = rel::hill_drift_rate(n, 2.5).unwrap() * (2.0 * core::f64::consts::PI / n);
+        let direct = rel::hill_drift_per_orbit(2.5).unwrap();
+        assert!((per_orbit - direct).abs() <= 8.0 * f64::EPSILON * direct.abs());
+    }
+
+    fn matmul(a: &[[f64; 6]; 6], b: &[[f64; 6]; 6]) -> [[f64; 6]; 6] {
+        let mut c = [[0.0; 6]; 6];
+        for i in 0..6 {
+            for j in 0..6 {
+                c[i][j] = (0..6).map(|k| a[i][k] * b[k][j]).sum();
+            }
+        }
+        c
+    }
+
+    /// D3.26, D4.24, D2.25.
+    #[test]
+    fn clohessy_wiltshire_edges_and_properties() {
+        for x in bad_numbers().into_iter().chain([0.0, -1.0]) {
+            invalid(&rel::cw_state_transition(x, 1.0), "n");
+        }
+        invalid(&rel::cw_state_transition(1.0, f64::NAN), "t");
+        invalid(&rel::cw_state_transition(1.0, f64::INFINITY), "t");
+        invalid(&rel::cw_two_impulse([1.0; 3], [0.0; 3], 1.0, 0.0), "tof");
+        invalid(&rel::cw_two_impulse([1.0; 3], [0.0; 3], 1.0, -1.0), "tof");
+        invalid(
+            &rel::cw_two_impulse([f64::NAN, 0.0, 0.0], [0.0; 3], 1.0, 1.0),
+            "r0",
+        );
+        invalid(
+            &rel::cw_propagate([0.0; 3], [f64::INFINITY, 0.0, 0.0], 1.0, 1.0),
+            "v0",
+        );
+        let id = rel::cw_state_transition(1.3, 0.0).unwrap();
+        for (i, row) in id.iter().enumerate() {
+            for (j, v) in row.iter().enumerate() {
+                assert_eq!(*v, f64::from(u8::from(i == j)), "identity at {i}{j}");
+            }
+        }
+        let (n, t1, t2) = (1.1, 0.7, 1.9);
+        let m1 = rel::cw_state_transition(n, t1).unwrap();
+        let m2 = rel::cw_state_transition(n, t2).unwrap();
+        let m12 = rel::cw_state_transition(n, t1 + t2).unwrap();
+        let prod = matmul(&m2, &m1);
+        for i in 0..6 {
+            for j in 0..6 {
+                assert!((prod[i][j] - m12[i][j]).abs() < 1e-12, "semigroup {i}{j}");
+            }
+        }
+        let (r0, v0, tof) = ([0.8, -0.3, 0.2], [0.01, 0.02, -0.01], 2.2);
+        let (dv1, dv2) = rel::cw_two_impulse(r0, v0, n, tof).unwrap();
+        let start = [v0[0] + dv1[0], v0[1] + dv1[1], v0[2] + dv1[2]];
+        let (r, v) = rel::cw_propagate(r0, start, n, tof).unwrap();
+        for k in 0..3 {
+            assert!(r[k].abs() < 1e-12, "position {k}: {}", r[k]);
+            assert!((v[k] + dv2[k]).abs() < 1e-12, "velocity {k}");
+        }
+    }
+
+    /// D3.28, D3.29, D2.27, D4.25.
+    #[test]
+    fn three_body_edges_scales_and_lagrange_points() {
+        for m in bad_numbers().into_iter().chain([0.0, -0.1, 0.500_000_1]) {
+            invalid(&tb::lagrange_points(m), "m");
+            invalid(&tb::jacobi_constant([0.3, 0.1, 0.0], [0.0; 3], m), "m");
+            invalid(&tb::cr3bp_acceleration([0.3, 0.1, 0.0], [0.0; 3], m), "m");
+        }
+        for x in bad_numbers().into_iter().chain([0.0, -2.0]) {
+            invalid(&tb::cr3bp_angular_rate(x, 1.0), "mu_total");
+            invalid(&tb::cr3bp_angular_rate(1.0, x), "a");
+            invalid(&tb::cr3bp_time_to_si(1.0, x), "n");
+        }
+        for m in [3e-6_f64, 0.01215, 0.3, 0.5] {
+            let p = tb::lagrange_points(m).unwrap();
+            let body2 = 1.0 - m;
+            assert!(p.l1[0] < body2 && p.l1[0] > -m, "L1 between at m={m}");
+            assert!(p.l2[0] > body2, "L2 beyond body 2 at m={m}");
+            assert!(p.l3[0] < -m, "L3 beyond body 1 at m={m}");
+            assert!(p.l4[1] > 0.0 && p.l5[1] < 0.0);
+            for q in [p.l1, p.l2, p.l3, p.l4, p.l5] {
+                let acc = tb::cr3bp_acceleration(q, [0.0; 3], m).unwrap();
+                assert!(
+                    acc.iter().all(|x| x.abs() < 1e-9),
+                    "residual {acc:?} at m={m}"
+                );
+            }
+        }
+        let m = tb::cr3bp_mass_ratio(5.0_f64, 1.0).unwrap();
+        assert!((m - 1.0 / 6.0).abs() < 1e-16);
+        let s = State {
+            r: [0.3, -0.2, 0.1],
+            v: [0.05, 0.4, -0.2],
+        };
+        let (a, n) = (3.844e5_f64, 2.665e-6_f64);
+        let back = tb::cr3bp_from_si(tb::cr3bp_to_si(s, a, n).unwrap(), a, n).unwrap();
+        for k in 0..3 {
+            assert!((back.r[k] - s.r[k]).abs() <= 8.0 * f64::EPSILON * s.r[k].abs());
+            assert!((back.v[k] - s.v[k]).abs() <= 8.0 * f64::EPSILON * s.v[k].abs());
+        }
+        let t = tb::cr3bp_time_from_si(tb::cr3bp_time_to_si(12.5, n).unwrap(), n).unwrap();
+        assert!((t - 12.5).abs() <= 4.0 * f64::EPSILON * 12.5);
+        let rate = tb::cr3bp_angular_rate(3.986e5, 4.2e4).unwrap();
+        assert!(
+            (rate - (3.986e5_f64 / 4.2e4_f64.powi(3)).sqrt()).abs() <= 2.0 * f64::EPSILON * rate
+        );
+    }
+
+    /// D4.25: the Jacobi constant is constant along a fourth-order Runge-Kutta path.
+    #[test]
+    fn jacobi_constant_is_conserved_along_a_path() {
+        let m = 0.0121_f64;
+        let f = |s: [f64; 6]| -> [f64; 6] {
+            let a = tb::cr3bp_acceleration([s[0], s[1], s[2]], [s[3], s[4], s[5]], m).unwrap();
+            [s[3], s[4], s[5], a[0], a[1], a[2]]
+        };
+        let mut s = [0.5, 0.3, 0.05, -0.1, 0.4, 0.02];
+        let c0 = tb::jacobi_constant([s[0], s[1], s[2]], [s[3], s[4], s[5]], m).unwrap();
+        let h = 1e-3;
+        for _ in 0..2000 {
+            let add = |a: [f64; 6], b: [f64; 6], w: f64| -> [f64; 6] {
+                core::array::from_fn(|i| a[i] + w * b[i])
+            };
+            let k1 = f(s);
+            let k2 = f(add(s, k1, h / 2.0));
+            let k3 = f(add(s, k2, h / 2.0));
+            let k4 = f(add(s, k3, h));
+            s = core::array::from_fn(|i| {
+                s[i] + h / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
+            });
+        }
+        let c1 = tb::jacobi_constant([s[0], s[1], s[2]], [s[3], s[4], s[5]], m).unwrap();
+        assert!((c1 - c0).abs() < 1e-9, "{c0} -> {c1}");
+    }
+
+    /// D2.28, D3.30, D4.26.
+    #[test]
+    fn covariance_edges_and_properties() {
+        let s = State {
+            r: [1.0, 0.1, 0.2],
+            v: [0.1, 0.9, 0.05],
+        };
+        let mu = 1.0_f64;
+        let id = state_transition_matrix(s, 0.0, mu).unwrap();
+        for (i, row) in id.iter().enumerate() {
+            for (j, v) in row.iter().enumerate() {
+                assert_eq!(*v, f64::from(u8::from(i == j)));
+            }
+        }
+        let m = state_transition_matrix(s, 0.8, mu).unwrap();
+        let mi = state_transition_matrix(s, -0.8, mu).unwrap();
+        // The inverse of M(dt) is the matrix of the propagated state going back by dt.
+        let end = propagate(s, 0.8, mu).unwrap();
+        let mb = state_transition_matrix(end, -0.8, mu).unwrap();
+        let p = matmul(&mb, &m);
+        for (i, row) in p.iter().enumerate() {
+            for (j, v) in row.iter().enumerate() {
+                assert!(
+                    (*v - f64::from(u8::from(i == j))).abs() < 1e-9,
+                    "inverse {i}{j}"
+                );
+            }
+        }
+        let _ = mi;
+        // Central differences of the crate propagate against M.
+        for col in 0..6 {
+            let h = 1e-6;
+            let shift = |d: f64| {
+                let mut x = [s.r[0], s.r[1], s.r[2], s.v[0], s.v[1], s.v[2]];
+                x[col] += d;
+                let e = propagate(
+                    State {
+                        r: [x[0], x[1], x[2]],
+                        v: [x[3], x[4], x[5]],
+                    },
+                    0.8,
+                    mu,
+                )
+                .unwrap();
+                [e.r[0], e.r[1], e.r[2], e.v[0], e.v[1], e.v[2]]
+            };
+            let (up, dn) = (shift(h), shift(-h));
+            for row in 0..6 {
+                let fd = (up[row] - dn[row]) / (2.0 * h);
+                assert!(
+                    (fd - m[row][col]).abs() < 1e-7,
+                    "M[{row}][{col}] {fd} vs {}",
+                    m[row][col]
+                );
+            }
+        }
+        let mut cov = [[0.0; 6]; 6];
+        for (i, row) in cov.iter_mut().enumerate() {
+            row[i] = 1e-4 * (1.0 + f64::from(u8::try_from(i).unwrap()));
+        }
+        cov[0][1] = 2e-5;
+        cov[1][0] = 2e-5;
+        let out = propagate_covariance(s, cov, 0.8, mu).unwrap();
+        for i in 0..6 {
+            assert!(out[i][i] >= 0.0);
+            for j in 0..6 {
+                assert_eq!(out[i][j].to_bits(), out[j][i].to_bits(), "symmetry {i}{j}");
+            }
+        }
+        let zero = [[0.0; 6]; 6];
+        let with = propagate_covariance_with_noise(s, cov, zero, 0.8, mu).unwrap();
+        assert_eq!(with, out);
+        let same = propagate_covariance(s, cov, 0.0, mu).unwrap();
+        assert_eq!(same, cov);
+        let mut skew = cov;
+        skew[0][2] = 1e-3;
+        invalid(&propagate_covariance(s, skew, 0.8, mu), "cov");
+        let mut neg = cov;
+        neg[3][3] = -1e-4;
+        invalid(&propagate_covariance(s, neg, 0.8, mu), "cov");
+        let mut nan = cov;
+        nan[4][4] = f64::NAN;
+        invalid(&propagate_covariance(s, nan, 0.8, mu), "cov");
+        invalid(&state_transition_matrix(s, 0.8, 0.0), "mu");
+        invalid(&state_transition_matrix(s, f64::NAN, mu), "dt");
+    }
+
+    /// D2.29 and D3.31: the checksum rule written here is independent of the crate.
+    #[test]
+    fn tle_checksum_and_bad_lines() {
+        let data = include_str!("data/tle.tsv");
+        let (mut l1, mut l2) = ("", "");
+        for line in data.lines().filter(|l| l.starts_with("parse_tle")) {
+            let f: Vec<&str> = line.split('\t').collect();
+            if f[1] == "-" {
+                (l1, l2) = (f[2], f[3]);
+                break;
+            }
+        }
+        assert_eq!((l1.len(), l2.len()), (69, 69));
+        for text in [l1, l2] {
+            let own: u32 = text[..68]
+                .bytes()
+                .map(|b| match b {
+                    b'0'..=b'9' => u32::from(b - b'0'),
+                    b'-' => 1,
+                    _ => 0,
+                })
+                .sum();
+            let digit = u32::from(text.as_bytes()[68] - b'0');
+            assert_eq!(own % 10, digit);
+            assert_eq!(u32::from(tle_checksum(&text[..68])), digit);
+        }
+        assert!(parse_tle(l1, l2).is_ok());
+        assert!(parse_tle("", "").is_err());
+        assert!(parse_tle(&l1[..68], l2).is_err());
+        assert!(parse_tle(l1, &l2[..60]).is_err());
+        let mut broken = l1.to_string();
+        broken.replace_range(68..69, if l1.ends_with('0') { "1" } else { "0" });
+        assert!(parse_tle(&broken, l2).is_err());
+        assert!(parse_tle(&l1.replace('1', "é"), l2).is_err());
+        assert_eq!(tle_checksum(""), 0);
+        assert_eq!(tle_checksum("é-é"), 1);
+    }
+
+    /// D2.30 and D3.33.
+    #[test]
+    fn izzo_reaches_the_end_point() {
+        let (r1, r2, tof, mu) = ([1.0_f64, 0.0, 0.0], [0.1, 1.3, 0.2], 1.8, 1.0);
+        for dir in [Direction::Prograde, Direction::Retrograde] {
+            let l = lambert_izzo(r1, r2, tof, mu, dir).unwrap();
+            let end = propagate(State { r: r1, v: l.v1 }, tof, mu).unwrap();
+            for k in 0..3 {
+                assert!((end.r[k] - r2[k]).abs() < 1e-9, "r {k}");
+                assert!((end.v[k] - l.v2[k]).abs() < 1e-9, "v {k}");
+            }
+        }
+        for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            assert!(lambert_izzo(r1, r2, bad, mu, Direction::Prograde).is_err());
+            assert!(lambert_izzo(r1, r2, tof, bad, Direction::Prograde).is_err());
+        }
+        assert!(lambert_izzo(r1, [0.0; 3], tof, mu, Direction::Prograde).is_err());
+        if let Ok(l) = lambert_izzo(r1, [-1.0, 0.0, 0.0], tof, mu, Direction::Prograde) {
+            assert!(l.v1.iter().all(|x| x.is_finite()));
+        }
+    }
 }
 
 /// F6 sibling: an exactly retrograde state gives i <= real pi in both types.

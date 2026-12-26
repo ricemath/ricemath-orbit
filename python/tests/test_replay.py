@@ -43,7 +43,7 @@ FUNCTIONS = {
     for entry in _SPEC.replace("\n", "").split(";")
     if entry.strip()
 }
-# Functions the other languages have and the Python package does not offer yet (numbers 62 to 72).
+# Functions the other languages have and the Python package does not offer yet (numbers 62 to 84).
 NOT_IN_PYTHON = (
     "cw_state_transition",
     "cw_propagate",
@@ -56,6 +56,18 @@ NOT_IN_PYTHON = (
     "oberth_excess_speed",
     "ground_track_shift",
     "repeat_ground_track_semi_major_axis",
+    "cr3bp_mass_ratio",
+    "cr3bp_acceleration",
+    "jacobi_constant",
+    "lagrange_points",
+    "cr3bp_angular_rate",
+    "cr3bp_to_si",
+    "cr3bp_from_si",
+    "cr3bp_time_to_si",
+    "cr3bp_time_from_si",
+    "state_transition_matrix",
+    "propagate_covariance",
+    "propagate_covariance_with_noise",
 )
 TEXT_NUMBERS = ("tle_checksum", "parse_tle", "sgp4_init", "sgp4_propagate", "sgp4_free")
 NAMES = (*FUNCTIONS, *TEXT_NUMBERS, *NOT_IN_PYTHON)
@@ -204,9 +216,12 @@ def test_fresh_independent_o() -> None:
     path = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
     lines = [line for line in path.read_text().splitlines() if not line.startswith("#")]
     columns = lines.pop(0).split("\t")
-    count = 0
+    count = skipped = 0
     for line in lines:
         row = dict(zip(columns, line.split("\t"), strict=True))
+        if row["function"] not in FUNCTIONS:  # the Python package does not offer it yet
+            skipped += 1
+            continue
         values = [float(row[f"a{i}"]) for i in range(1, 11) if row[f"a{i}"] != "-"]
         if row["function"].startswith("lambert"):
             direction, revs, branch = [*row["variant"].split("/")[0].split(":"), "", ""][:3]
@@ -233,7 +248,7 @@ def test_fresh_independent_o() -> None:
             )
             assert abs(result - float(row["o" + precision])) <= bound, (name, component)
             count += 1
-    assert count == 2 * (len(lines))
+    assert count == 2 * (len(lines) - skipped) > 0
 
 
 @pytest.mark.parametrize("kind", [1, 2, 3, 4, 5, 6, 99])

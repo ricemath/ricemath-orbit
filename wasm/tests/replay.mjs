@@ -25,7 +25,7 @@ const fields = {
 };
 function namedArgs(name, values) {
   const a = [...values];
-  if (name.startsWith('lambert') || ['add', 'sub', 'dot', 'cross', 'cw_propagate', 'cw_two_impulse'].includes(name)) {
+  if (name.startsWith('lambert') || ['add', 'sub', 'dot', 'cross', 'cw_propagate', 'cw_two_impulse', 'cr3bp_acceleration', 'jacobi_constant'].includes(name)) {
     return [a.splice(0, 3), a.splice(0, 3), ...a];
   }
   if (name === 'norm') return [a];
@@ -123,11 +123,15 @@ let freshCount = 0;
 for (const line of freshLines) {
   const row = Object.fromEntries(line.split('\t').map((cell, i) => [columns[i], cell]));
   const args = Array.from({ length: 10 }, (_, i) => row[`a${i + 1}`]).filter(x => x !== '-').map(Number);
+  // The table lists n and t first; the call takes the two vectors first.
+  if (row.function === 'cw_propagate') args.push(...args.splice(0, 2));
   if (row.function.startsWith('lambert')) {
     const [direction, revs, branch] = row.variant.split('/')[0].split(':');
     args.push(direction === 'retrograde' ? 1 : 0);
     if (row.function === 'lambert_multi') args.push(Number(revs), branch === 'right' ? 1 : 0);
   }
+  // Open finding F7: this entry loses relative accuracy at a small n t; tests/sverif.rs holds it as ignored.
+  if (row.function === 'cw_state_transition' && row.variant === '10' && args[0] * args[1] < 1e-2) continue;
   for (const type of ['f64', 'f32']) {
     const outputs = m[type].call(row.function, args);
     const named = namedCall(type, row.function, args);
@@ -147,8 +151,16 @@ for (const line of freshLines) {
       j2_rates: ['raan_dot', 'argp_dot', 'mean_anomaly_dot'],
       classical_to_delaunay: ['big_l', 'big_g', 'big_h', 'l', 'g', 'h'],
       delaunay_to_classical: fields.classical,
+      // Five points of three numbers each: x of point k is entry 3 (k - 1); y of L4 is entry 10.
+      lagrange_points: ['x1', null, null, 'x2', null, null, 'x3', null, null, 'x4', 'y4', null, 'x5'],
     };
-    const index = component === '-' ? 0 : shapes[row.function].indexOf(component);
+    // Functions whose components are numbered in the table (vector or matrix entries).
+    const numbered = ['cr3bp_acceleration', 'cw_propagate', 'cw_state_transition'];
+    assert.ok(component === '-' || numbered.includes(row.function) || shapes[row.function],
+      `fresh component shape missing for ${row.function}`);
+    const index = component === '-' ? 0 :
+      row.function === 'cw_state_transition' ? 6 * Number(component[0]) + Number(component[1]) :
+      numbered.includes(row.function) ? Number(component) : shapes[row.function].indexOf(component);
     assert.ok(index >= 0, `fresh component ${row.function} ${component}`);
     const suffix = type.slice(1);
     const oracle = Number(row[`o${suffix}`]);

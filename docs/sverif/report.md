@@ -2,6 +2,25 @@
 
 The merged report retains the F1 numerical verification and the subsequent D5–D7 binding/documentation audit. Current fresh-point coverage is described first; earlier counts and gate results are historical. No independent binding accuracy evidence is inferred from parity tests.
 
+## Recheck R5 (2026-12-26)
+
+Base: `649460dee52d857328561e07561e4ac8e141db42`; the earlier check was at `ffc286ea4618cf7c0d4cde2b8befdf444818984e`. Current grade: **C**.
+Scope: `src/` grew from 55 to 158 public function names (103 added). `docs/sverif/dod.md` has a new section "Scope added since 2026-12-07" with 44 statements (D1.25 to D1.32, D2.21 to D2.31, D3.23 to D3.35, D4.23 to D4.28, D5.14, D5.15, D6.6, D6.7, D7.9, D7.10); each added name is in one of them. No line of `src/`, `capi/`, `wasm/`, `go/`, `python/`, `spec/`, `tests/fixtures/`, `tests/common/`, `tools/oracle/` was changed.
+New fresh points: 138 rows (`edelbaum_*`, `constant_acceleration_time`, `oberth_excess_speed`, `ground_track_shift`, `repeat_ground_track_semi_major_axis`, `hill_drift_*`, `cw_state_transition`, `cw_propagate`, `jacobi_constant`, `cr3bp_acceleration`, `lagrange_points`); the file keeps the 567 older rows byte for byte, so the limit of 400 rows is read as 400 added rows. The generator also had to skip `tle.tsv`, `sgp4.tsv` and `lambert_izzo.tsv` when it reads fixture inputs, and read the `oracle` column of `relative.tsv` and `three_body.tsv`.
+Command: `cargo test --offline --test sverif`: 48 passed; 0 failed; 2 ignored (15.6 s). The ignored tests are `delaunay_f32_retrograde_inclination_witness` (F6) and `cw_transition_small_angle_witness` (F7); with `-- --ignored` both fail.
+Old statements: all tests behind the old yes rows ran again on the head and pass. The old SKIPPED rows (D1.23, D1.24, D2.20, D3.1 to D3.9, D3.13 to D3.21, D4.1 to D4.3, D4.6 and the others of the table) were not checked again: not checked in this row. They stay SKIPPED with their old reasons; F1 stays open.
+Definition note: D3.30 first said that a negative dt is invalid; D4.26 and `spec/covariance.yaml` allow it, so the new statement was corrected before any check (no old statement changed).
+Order note: while the signatures were listed, the doc comments of three low-thrust functions and the argument check of `edelbaum_delta_v` were seen before the definitions were written; no other body was read first.
+Not checked in this row (SKIPPED in the table): the `_u` and `_propagate` forms against first-order propagation (D2.31, D3.34, D3.35, D4.28), the bindings of the new modules (D5.14, D5.15), the doc audit of the new names (D6.6, D6.7), `lambert_izzo_multi`, the SGP4 error edges, and the CR3BP body-position and singular-time edges.
+
+| Finding | Check and evidence | Status |
+|---|---|---|
+| F7 (C) | Input: `cw_state_transition(n = 1.6984453778138502, t = 0.0003208948180339685)`, entry [1][0] (`6 (sin(n t) - n t)`). Expected (mpmath, 60 digits): -1.618985126087157e-10. Found (f64): -1.6189851282516488e-10, relative error 1.3e-9; for f32 the entry is 0 where the oracle is -1.6e-10. Second input: n = 0.6947563058839719, t = 0.0009368441570465341: expected -2.7573985330562463e-10, found -2.7573985347632834e-10. The subtraction cancels for n t below about 1e-2. Ignored test `cw_transition_small_angle_witness`. | OPEN, grade C |
+| F6 (C) | Unchanged: `delaunay_f32_retrograde_inclination_witness` still fails. | OPEN, grade C |
+| F1, F2 (B) | Unchanged; F1 now also covers the SKIPPED rows named above. | OPEN, grade B |
+
+F7, grade C, OPEN (R5): the ignored test names it. The grade is the lowest grade of the open findings: C. Follow-ups: docs/sverif/followups.md (R5 rows).
+
 ## Recheck R4 (2026-12-07)
 
 Base: `ffc286ea4618cf7c0d4cde2b8befdf444818984e`, after the R3 fix rows (R3-1 to R3-6). Current grade: **C**.
@@ -298,6 +317,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
   earlier sessions, or lacks complete matrix/source evidence. R1 successfully retried scipy; adapter limitations and the current gate outcome are recorded above. D5 replay tests have been read; concrete gaps remain inventoried below. Proof: the table below.
 
 - F2, grade B, OPEN: the C operation omissions are repaired by R2; Go pure vector replay and other bindings' convergence/error fallback paths remain incomplete. Full inventories and non-replay evidence are below.
+- F7, grade C, OPEN (R5): `cw_state_transition` entry [1][0] loses relative accuracy for n t below about 1e-2; ignored witness `cw_transition_small_angle_witness`.
 - F6, grade C, OPEN (R3-3, rechecked R4): f32 `delaunay_to_classical` with L=G=1, H=-1 returns i above real pi; ignored witness `delaunay_f32_retrograde_inclination_witness`. F4 and F5 are CLOSED (R3-1, R3-2).
 - F3, grade B, CLOSED (R3-5): every one of the 55 core free functions has local citation provenance (`read: none`, `locator: missing`, spec file named) and an explicit f32 computation rule in its rustdoc; evidence: `recheck_f3_function_docs_state_precision_and_provenance`. Remaining item named, not repaired by R3-5: the shared binding guides still contain stale or incomplete statements. Units/domains and inherited conventions are assessed below.
 
@@ -399,6 +419,50 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D7.1–D7.5 | CHECKED WITH GAPS | Oracle provenance, parity dependence, tolerance rules, missing error cases and skips reviewed below; no new independent oracle generation is claimed. |
 | D7.6, D7.7 | CHECKED | Three new audit tests run below one minute; only report/tests and the required worker note changed. No board access or Petri change. Checklist structure retained. |
 | D7.8 | CHECKED | `build_pkg.m` accepts staging only under the checkout's `target/` tree and still rejects source paths, `..` and `target-sibling`; `matlab/tests/test_pkg.m` stages in `target/matlab-pkg-test` and checks the source tree is unchanged. Recheck 2026-12-07: `tools/gate.sh` exits 0 with last line `GATE GREEN`, including XLL (55 registrations, 0 failures). |
+| D1.25 | yes | `src/uncertain.rs:46,71,95,116` define `Measured::new`, `exact`, `value`, `std_dev`; `tests/uncertain_part3.rs` calls them for f32 and f64. |
+| D1.26 | yes | `tests/sverif.rs` `call_added` compiles all eleven for f32 and f64 (`fresh_points_f32`, `fresh_points_f64`); signature text not diffed against the spec in this row. |
+| D1.27 | yes | `call_added` and `tests/sverif.rs::added::three_body_edges_scales_and_lagrange_points` call nine items (f64; f32 by `fresh_points_f32` for `jacobi_constant`, `cr3bp_acceleration`, `lagrange_points`). |
+| D1.28 | yes | `tests/sverif.rs::added::covariance_edges_and_properties` calls all three in f64; f32 not newly compiled in this row. |
+| D1.29 | yes | `tests/sverif.rs::added::tle_checksum_and_bad_lines`, `tests/sverif.rs::added::izzo_reaches_the_end_point` (f64); `tests/sgp4.rs` calls the SGP4 pair. f32 of the Lambert items not newly compiled. |
+| D1.30 | yes | `git grep` on HEAD lists every name in `src/kepler_u.rs`, `src/anomaly_u.rs`; the crate builds with them public (`cargo test --offline` compiles all tests). |
+| D1.31 | yes | Same `git grep` list: all 34 names are `pub fn` in `src/conic_u.rs`, `src/classical_u.rs`, `src/equinoctial_u.rs`, `src/stumpff_u.rs`, `src/propagate_u.rs`. |
+| D1.32 | yes | Same `git grep` list: all 20 names are `pub fn` in `src/maneuver_u.rs`, `src/j2_u.rs`. |
+| D2.21 | yes | `fresh_points_f64`, `fresh_points_f32` (rows `edelbaum_delta_v`, `edelbaum_start_yaw`: 6 each, incl. di near 0 and near 2). |
+| D2.22 | yes | `fresh_points_f64`, `fresh_points_f32` (rows `constant_acceleration_time`, `ground_track_shift`, `repeat_ground_track_semi_major_axis`). |
+| D2.23 | yes | `fresh_points_f64`, `fresh_points_f32` (4 `oberth_excess_speed` rows, one with v_inf near 0). |
+| D2.24 | no | F7: `cw_state_transition` entry [1][0] at n t below 1e-2 loses relative accuracy (`cw_transition_small_angle_witness`, ignored, fails). All other sampled entries and `cw_propagate` pass. |
+| D2.25 | yes | `tests/sverif.rs::added::clohessy_wiltshire_edges_and_properties` (burns reach the origin at rest); fresh rows `hill_drift_per_orbit`, `hill_drift_rate`. |
+| D2.26 | yes | Fresh rows `jacobi_constant`, `cr3bp_acceleration`, `lagrange_points` pass in f32 and f64; acceleration residual at each point below 1e-9 in `tests/sverif.rs::added::three_body_edges_scales_and_lagrange_points`. |
+| D2.27 | yes | `tests/sverif.rs::added::three_body_edges_scales_and_lagrange_points` (single points, not fresh rows): mass ratio, angular rate and unit round trips. |
+| D2.28 | SKIPPED | not checked in this row: M against central differences of `propagate` passes (`tests/sverif.rs::added::covariance_edges_and_properties`, 1e-7); P = M P M^T was not recomputed independently. |
+| D2.29 | yes | `tests/sverif.rs::added::tle_checksum_and_bad_lines`: independent checksum over the first 68 characters equals check digit and `tle_checksum` on both lines. |
+| D2.30 | SKIPPED | not checked in this row: `lambert_izzo` reaches the end point (`tests/sverif.rs::added::izzo_reaches_the_end_point`), SGP4 stays on `tests/sgp4.rs`; `lambert_izzo_multi` was not checked. |
+| D2.31 | SKIPPED | not checked in this row. |
+| D3.23 | yes | `tests/sverif.rs::added::low_thrust_invalid_inputs_and_edges` (f64). |
+| D3.24 | yes | `tests/sverif.rs::added::edelbaum_ends_and_growth`. |
+| D3.25 | yes | `tests/sverif.rs::added::low_thrust_invalid_inputs_and_edges`. |
+| D3.26 | SKIPPED | not checked in this row: singular times (n tof = k pi) were not checked; invalid arguments and t = 0 identity pass. |
+| D3.27 | SKIPPED | not checked in this row: 0, NaN and infinity pass; subnormal and largest-finite da were not run. |
+| D3.28 | SKIPPED | not checked in this row: invalid m, mu_total, a, n pass; a position at a body was not run. |
+| D3.29 | SKIPPED | not checked in this row: m = 3e-6, 0.01215, 0.3, 0.5 pass; the f32 smallest normal m was not run. |
+| D3.30 | yes | `tests/sverif.rs::added::covariance_edges_and_properties`: dt = 0 identity, skew, negative diagonal, NaN entry, mu = 0, NaN dt. |
+| D3.31 | yes | `tests/sverif.rs::added::tle_checksum_and_bad_lines`. |
+| D3.32 | SKIPPED | not checked in this row (the SGP4 named errors stay on `tests/sgp4.rs`). |
+| D3.33 | SKIPPED | not checked in this row: bad tof, mu and a zero end point error out; `lambert_izzo_multi` and range of revs were not run. |
+| D3.34 | SKIPPED | not checked in this row. |
+| D3.35 | SKIPPED | not checked in this row. |
+| D4.23 | yes | `tests/sverif.rs::added::edelbaum_ends_and_growth` (40 steps monotone, symmetry bit for bit, di = 1 gives hypot). |
+| D4.24 | SKIPPED | not checked in this row: semigroup M(t1+t2) = M(t2) M(t1) and the two-impulse path pass; the determinant was not computed. |
+| D4.25 | yes | `tests/sverif.rs::added::jacobi_constant_is_conserved_along_a_path` (RK4, 2000 steps, drift below 1e-9) and the unit round trips. |
+| D4.26 | SKIPPED | not checked in this row: inverse by the returned state, symmetry bit for bit and non-negative diagonal pass; the determinant was not computed. |
+| D4.27 | yes | `tests/sverif.rs::added::ground_track_and_hill_properties`. |
+| D4.28 | SKIPPED | not checked in this row. |
+| D5.14 | SKIPPED | not checked in this row. |
+| D5.15 | SKIPPED | not checked in this row. |
+| D6.6 | SKIPPED | not checked in this row. |
+| D6.7 | SKIPPED | not checked in this row; `tools/gate.sh` runs `tools/bibliography.py --check` (see the gate line below). |
+| D7.9 | yes | `cargo test --offline --test sverif` ran in 15.6 s in all; the nine new tests ran in 0.01 s; `git diff` shows no change in `src/`. |
+| D7.10 | yes | First line of `tests/sverif/generated/fresh_points.tsv` names the generator, date and mpmath version; the oracle is `tools/oracle` (mpmath at 60 digits); new rows 138. |
 
 
 ## Binding replay audit (D5)
@@ -656,3 +720,5 @@ SVERIF: C 2026-12-06 90d7348585da44977daeb88e231c949a289c863d (historical R1 lin
 SVERIF: C 2026-12-07 351a877a1de264347e84a17998ee79bf99fb7b0a (historical R3 line)
 
 SVERIF: C 2026-12-07 ffc286ea4618cf7c0d4cde2b8befdf444818984e
+
+SVERIF: C 2026-12-26 649460dee52d857328561e07561e4ac8e141db42
