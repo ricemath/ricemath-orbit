@@ -66,7 +66,8 @@ for name, args, res in F:
         cn = "c_" + name + ("_f32" if sfx == "f32" else "")
         cname = "rm_orbit_" + name + ("_f32" if sfx == "f32" else "")
         al = ", ".join([a for a, _ in args] + ["out", "detail"])
-        out.append(f'    function {cn}({al}) bind(C, name="{cname}") result(code)')
+        out.append(f"    function {cn}({al}) &")
+        out.append(f'      bind(C, name="{cname}") result(code)')
         out.append("      import")
         for a, k in args:
             out.append("      " + cdecl(k, sfx, a, False).replace("intent(in) :: " + a + "(3)", "intent(in) :: " + a + "(3)"))

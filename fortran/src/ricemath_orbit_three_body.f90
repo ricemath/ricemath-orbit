@@ -69,7 +69,8 @@ module ricemath_orbit_three_body
   end interface orbit_jacobi_constant
   public :: orbit_jacobi_constant
   interface
-    function c_cr3bp_mass_ratio(m1, m2, out, detail) bind(C, name="rm_orbit_cr3bp_mass_ratio") result(code)
+    function c_cr3bp_mass_ratio(m1, m2, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_mass_ratio") result(code)
       import
       real(c_double), value :: m1
       real(c_double), value :: m2
@@ -77,7 +78,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_mass_ratio
-    function c_cr3bp_mass_ratio_f32(m1, m2, out, detail) bind(C, name="rm_orbit_cr3bp_mass_ratio_f32") result(code)
+    function c_cr3bp_mass_ratio_f32(m1, m2, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_mass_ratio_f32") result(code)
       import
       real(c_float), value :: m1
       real(c_float), value :: m2
@@ -85,7 +87,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_mass_ratio_f32
-    function c_cr3bp_angular_rate(mu_total, a, out, detail) bind(C, name="rm_orbit_cr3bp_angular_rate") result(code)
+    function c_cr3bp_angular_rate(mu_total, a, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_angular_rate") result(code)
       import
       real(c_double), value :: mu_total
       real(c_double), value :: a
@@ -93,7 +96,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_angular_rate
-    function c_cr3bp_angular_rate_f32(mu_total, a, out, detail) bind(C, name="rm_orbit_cr3bp_angular_rate_f32") result(code)
+    function c_cr3bp_angular_rate_f32(mu_total, a, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_angular_rate_f32") result(code)
       import
       real(c_float), value :: mu_total
       real(c_float), value :: a
@@ -101,7 +105,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_angular_rate_f32
-    function c_cr3bp_time_to_si(t, n, out, detail) bind(C, name="rm_orbit_cr3bp_time_to_si") result(code)
+    function c_cr3bp_time_to_si(t, n, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_time_to_si") result(code)
       import
       real(c_double), value :: t
       real(c_double), value :: n
@@ -109,7 +114,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_time_to_si
-    function c_cr3bp_time_to_si_f32(t, n, out, detail) bind(C, name="rm_orbit_cr3bp_time_to_si_f32") result(code)
+    function c_cr3bp_time_to_si_f32(t, n, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_time_to_si_f32") result(code)
       import
       real(c_float), value :: t
       real(c_float), value :: n
@@ -117,7 +123,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_time_to_si_f32
-    function c_cr3bp_time_from_si(t, n, out, detail) bind(C, name="rm_orbit_cr3bp_time_from_si") result(code)
+    function c_cr3bp_time_from_si(t, n, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_time_from_si") result(code)
       import
       real(c_double), value :: t
       real(c_double), value :: n
@@ -125,7 +132,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_time_from_si
-    function c_cr3bp_time_from_si_f32(t, n, out, detail) bind(C, name="rm_orbit_cr3bp_time_from_si_f32") result(code)
+    function c_cr3bp_time_from_si_f32(t, n, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_time_from_si_f32") result(code)
       import
       real(c_float), value :: t
       real(c_float), value :: n
@@ -133,21 +141,24 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_time_from_si_f32
-    function c_lagrange_points(m, out, detail) bind(C, name="rm_orbit_lagrange_points") result(code)
+    function c_lagrange_points(m, out, detail) &
+      bind(C, name="rm_orbit_lagrange_points") result(code)
       import
       real(c_double), value :: m
       type(orbit_lagrange), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_lagrange_points
-    function c_lagrange_points_f32(m, out, detail) bind(C, name="rm_orbit_lagrange_points_f32") result(code)
+    function c_lagrange_points_f32(m, out, detail) &
+      bind(C, name="rm_orbit_lagrange_points_f32") result(code)
       import
       real(c_float), value :: m
       type(orbit_lagrange_f32), intent(out) :: out
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_lagrange_points_f32
-    function c_cr3bp_to_si(state, a, n, out, detail) bind(C, name="rm_orbit_cr3bp_to_si") result(code)
+    function c_cr3bp_to_si(state, a, n, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_to_si") result(code)
       import
       type(orbit_state), intent(in) :: state
       real(c_double), value :: a
@@ -156,7 +167,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_to_si
-    function c_cr3bp_to_si_f32(state, a, n, out, detail) bind(C, name="rm_orbit_cr3bp_to_si_f32") result(code)
+    function c_cr3bp_to_si_f32(state, a, n, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_to_si_f32") result(code)
       import
       type(orbit_state_f32), intent(in) :: state
       real(c_float), value :: a
@@ -165,7 +177,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_to_si_f32
-    function c_cr3bp_from_si(state, a, n, out, detail) bind(C, name="rm_orbit_cr3bp_from_si") result(code)
+    function c_cr3bp_from_si(state, a, n, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_from_si") result(code)
       import
       type(orbit_state), intent(in) :: state
       real(c_double), value :: a
@@ -174,7 +187,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_from_si
-    function c_cr3bp_from_si_f32(state, a, n, out, detail) bind(C, name="rm_orbit_cr3bp_from_si_f32") result(code)
+    function c_cr3bp_from_si_f32(state, a, n, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_from_si_f32") result(code)
       import
       type(orbit_state_f32), intent(in) :: state
       real(c_float), value :: a
@@ -183,7 +197,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_from_si_f32
-    function c_state_transition_matrix(state, dt, mu, out, detail) bind(C, name="rm_orbit_state_transition_matrix") result(code)
+    function c_state_transition_matrix(state, dt, mu, out, detail) &
+      bind(C, name="rm_orbit_state_transition_matrix") result(code)
       import
       type(orbit_state), intent(in) :: state
       real(c_double), value :: dt
@@ -192,7 +207,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_state_transition_matrix
-    function c_state_transition_matrix_f32(state, dt, mu, out, detail) bind(C, name="rm_orbit_state_transition_matrix_f32") result(code)
+    function c_state_transition_matrix_f32(state, dt, mu, out, detail) &
+      bind(C, name="rm_orbit_state_transition_matrix_f32") result(code)
       import
       type(orbit_state_f32), intent(in) :: state
       real(c_float), value :: dt
@@ -201,7 +217,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_state_transition_matrix_f32
-    function c_propagate_covariance(state, cov, dt, mu, out, detail) bind(C, name="rm_orbit_propagate_covariance") result(code)
+    function c_propagate_covariance(state, cov, dt, mu, out, detail) &
+      bind(C, name="rm_orbit_propagate_covariance") result(code)
       import
       type(orbit_state), intent(in) :: state
       type(orbit_matrix6), intent(in) :: cov
@@ -211,7 +228,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_propagate_covariance
-    function c_propagate_covariance_f32(state, cov, dt, mu, out, detail) bind(C, name="rm_orbit_propagate_covariance_f32") result(code)
+    function c_propagate_covariance_f32(state, cov, dt, mu, out, detail) &
+      bind(C, name="rm_orbit_propagate_covariance_f32") result(code)
       import
       type(orbit_state_f32), intent(in) :: state
       type(orbit_matrix6_f32), intent(in) :: cov
@@ -221,7 +239,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_propagate_covariance_f32
-    function c_propagate_covariance_with_noise(state, cov, noise, dt, mu, out, detail) bind(C, name="rm_orbit_propagate_covariance_with_noise") result(code)
+    function c_propagate_covariance_with_noise(state, cov, noise, dt, mu, out, detail) &
+      bind(C, name="rm_orbit_propagate_covariance_with_noise") result(code)
       import
       type(orbit_state), intent(in) :: state
       type(orbit_matrix6), intent(in) :: cov
@@ -232,7 +251,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_propagate_covariance_with_noise
-    function c_propagate_covariance_with_noise_f32(state, cov, noise, dt, mu, out, detail) bind(C, name="rm_orbit_propagate_covariance_with_noise_f32") result(code)
+    function c_propagate_covariance_with_noise_f32(state, cov, noise, dt, mu, out, detail) &
+      bind(C, name="rm_orbit_propagate_covariance_with_noise_f32") result(code)
       import
       type(orbit_state_f32), intent(in) :: state
       type(orbit_matrix6_f32), intent(in) :: cov
@@ -243,7 +263,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_propagate_covariance_with_noise_f32
-    function c_cr3bp_acceleration(r, v, m, out, detail) bind(C, name="rm_orbit_cr3bp_acceleration") result(code)
+    function c_cr3bp_acceleration(r, v, m, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_acceleration") result(code)
       import
       real(c_double), intent(in) :: r(3)
       real(c_double), intent(in) :: v(3)
@@ -252,7 +273,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_acceleration
-    function c_cr3bp_acceleration_f32(r, v, m, out, detail) bind(C, name="rm_orbit_cr3bp_acceleration_f32") result(code)
+    function c_cr3bp_acceleration_f32(r, v, m, out, detail) &
+      bind(C, name="rm_orbit_cr3bp_acceleration_f32") result(code)
       import
       real(c_float), intent(in) :: r(3)
       real(c_float), intent(in) :: v(3)
@@ -261,7 +283,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_cr3bp_acceleration_f32
-    function c_jacobi_constant(r, v, m, out, detail) bind(C, name="rm_orbit_jacobi_constant") result(code)
+    function c_jacobi_constant(r, v, m, out, detail) &
+      bind(C, name="rm_orbit_jacobi_constant") result(code)
       import
       real(c_double), intent(in) :: r(3)
       real(c_double), intent(in) :: v(3)
@@ -270,7 +293,8 @@ module ricemath_orbit_three_body
       type(orbit_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: code
     end function c_jacobi_constant
-    function c_jacobi_constant_f32(r, v, m, out, detail) bind(C, name="rm_orbit_jacobi_constant_f32") result(code)
+    function c_jacobi_constant_f32(r, v, m, out, detail) &
+      bind(C, name="rm_orbit_jacobi_constant_f32") result(code)
       import
       real(c_float), intent(in) :: r(3)
       real(c_float), intent(in) :: v(3)
