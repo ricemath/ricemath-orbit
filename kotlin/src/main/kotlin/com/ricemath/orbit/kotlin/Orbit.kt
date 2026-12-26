@@ -1552,7 +1552,7 @@ fun trueFromMeanPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation
  * @return the output
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun timeOfFlight(p: Measured, e: Measured, nu1: Measured, nu2: Measured, mu: Measured = EARTH_MU_F32): UncertainResult = JavaOrbit.timeOfFlight(p, e, nu1, nu2, mu)
+fun timeOfFlight(p: Measured, e: Measured, nu1: Measured, nu2: Measured, mu: Measured): UncertainResult = JavaOrbit.timeOfFlight(p, e, nu1, nu2, mu)
 
 /**
  * Propagates the uncertainty of `timeOfFlight` from arrays, with a correlation matrix.
@@ -1576,7 +1576,7 @@ fun timeOfFlightPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation
  * @return the output
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun trueAtTime(p: Measured, e: Measured, nu0: Measured, dt: Measured, mu: Measured = EARTH_MU_F32): UncertainResult = JavaOrbit.trueAtTime(p, e, nu0, dt, mu)
+fun trueAtTime(p: Measured, e: Measured, nu0: Measured, dt: Measured, mu: Measured): UncertainResult = JavaOrbit.trueAtTime(p, e, nu0, dt, mu)
 
 /**
  * Propagates the uncertainty of `trueAtTime` from arrays, with a correlation matrix.
@@ -1682,7 +1682,7 @@ fun radiusAtTruePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation
  * @return the output
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun speedAtTrue(p: Measured, e: Measured, nu: Measured, mu: Measured = EARTH_MU_F32): UncertainResult = JavaOrbit.speedAtTrue(p, e, nu, mu)
+fun speedAtTrue(p: Measured, e: Measured, nu: Measured, mu: Measured): UncertainResult = JavaOrbit.speedAtTrue(p, e, nu, mu)
 
 /**
  * Propagates the uncertainty of `speedAtTrue` from arrays, with a correlation matrix.
@@ -1730,7 +1730,7 @@ fun trueAtRadiusPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation
  * @return the outputs rx, ry, rz, vx, vy, vz
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun classicalToState(p: Measured, e: Measured, i: Measured, raan: Measured, argp: Measured, nu: Measured, mu: Measured = EARTH_MU_F32): Array<UncertainResult> = JavaOrbit.classicalToState(p, e, i, raan, argp, nu, mu)
+fun classicalToState(p: Measured, e: Measured, i: Measured, raan: Measured, argp: Measured, nu: Measured, mu: Measured): Array<UncertainResult> = JavaOrbit.classicalToState(p, e, i, raan, argp, nu, mu)
 
 /**
  * Propagates the uncertainty of `classicalToState` from arrays, with a correlation matrix.
@@ -1756,7 +1756,7 @@ fun classicalToStatePropagate(values: DoubleArray, stdDevs: DoubleArray, correla
  * @return the outputs rx, ry, rz, vx, vy, vz
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun equinoctialToState(p: Measured, f: Measured, g: Measured, h: Measured, k: Measured, l: Measured, mu: Measured = EARTH_MU_F32): Array<UncertainResult> = JavaOrbit.equinoctialToState(p, f, g, h, k, l, mu)
+fun equinoctialToState(p: Measured, f: Measured, g: Measured, h: Measured, k: Measured, l: Measured, mu: Measured): Array<UncertainResult> = JavaOrbit.equinoctialToState(p, f, g, h, k, l, mu)
 
 /**
  * Propagates the uncertainty of `equinoctialToState` from arrays, with a correlation matrix.
@@ -1832,7 +1832,7 @@ fun equinoctialToClassicalPropagate(values: DoubleArray, stdDevs: DoubleArray, c
  * @return the outputs big_l, big_g, big_h, l, g, h
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun classicalToDelaunay(p: Measured, e: Measured, i: Measured, raan: Measured, argp: Measured, nu: Measured, mu: Measured = EARTH_MU_F32): Array<UncertainResult> = JavaOrbit.classicalToDelaunay(p, e, i, raan, argp, nu, mu)
+fun classicalToDelaunay(p: Measured, e: Measured, i: Measured, raan: Measured, argp: Measured, nu: Measured, mu: Measured): Array<UncertainResult> = JavaOrbit.classicalToDelaunay(p, e, i, raan, argp, nu, mu)
 
 /**
  * Propagates the uncertainty of `classicalToDelaunay` from arrays, with a correlation matrix.
@@ -1858,7 +1858,7 @@ fun classicalToDelaunayPropagate(values: DoubleArray, stdDevs: DoubleArray, corr
  * @return the outputs p, e, i, raan, argp, nu
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun delaunayToClassical(bigL: Measured, bigG: Measured, bigH: Measured, l: Measured, g: Measured, h: Measured, mu: Measured = EARTH_MU_F32): Array<UncertainResult> = JavaOrbit.delaunayToClassical(bigL, bigG, bigH, l, g, h, mu)
+fun delaunayToClassical(bigL: Measured, bigG: Measured, bigH: Measured, l: Measured, g: Measured, h: Measured, mu: Measured): Array<UncertainResult> = JavaOrbit.delaunayToClassical(bigL, bigG, bigH, l, g, h, mu)
 
 /**
  * Propagates the uncertainty of `delaunayToClassical` from arrays, with a correlation matrix.
@@ -2071,7 +2071,7 @@ fun sunSynchronousSemiMajorAxisPropagate(values: DoubleArray, stdDevs: DoubleArr
  * @return the outputs dv1, dv2, tof
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun hohmann(r1: Measured, r2: Measured, mu: Measured = EARTH_MU_F32): Array<UncertainResult> = JavaOrbit.hohmann(r1, r2, mu)
+fun hohmann(r1: Measured, r2: Measured, mu: Measured): Array<UncertainResult> = JavaOrbit.hohmann(r1, r2, mu)
 
 /**
  * Propagates the uncertainty of `hohmann` from arrays, with a correlation matrix.
@@ -2094,7 +2094,7 @@ fun hohmannPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Arr
  * @return the outputs dv1, dv2, dv3, tof
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun bielliptic(r1: Measured, rb: Measured, r2: Measured, mu: Measured = EARTH_MU_F32): Array<UncertainResult> = JavaOrbit.bielliptic(r1, rb, r2, mu)
+fun bielliptic(r1: Measured, rb: Measured, r2: Measured, mu: Measured): Array<UncertainResult> = JavaOrbit.bielliptic(r1, rb, r2, mu)
 
 /**
  * Propagates the uncertainty of `bielliptic` from arrays, with a correlation matrix.
@@ -2159,7 +2159,7 @@ fun combinedPlaneChangePropagate(values: DoubleArray, stdDevs: DoubleArray, corr
  * @return the output
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun departureDeltaV(r: Measured, vInf: Measured, mu: Measured = EARTH_MU_F32): UncertainResult = JavaOrbit.departureDeltaV(r, vInf, mu)
+fun departureDeltaV(r: Measured, vInf: Measured, mu: Measured): UncertainResult = JavaOrbit.departureDeltaV(r, vInf, mu)
 
 /**
  * Propagates the uncertainty of `departureDeltaV` from arrays, with a correlation matrix.
@@ -2181,7 +2181,7 @@ fun departureDeltaVPropagate(values: DoubleArray, stdDevs: DoubleArray, correlat
  * @return the output
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun rendezvousPhaseAngle(r1: Measured, r2: Measured, mu: Measured = EARTH_MU_F32): UncertainResult = JavaOrbit.rendezvousPhaseAngle(r1, r2, mu)
+fun rendezvousPhaseAngle(r1: Measured, r2: Measured, mu: Measured): UncertainResult = JavaOrbit.rendezvousPhaseAngle(r1, r2, mu)
 
 /**
  * Propagates the uncertainty of `rendezvousPhaseAngle` from arrays, with a correlation matrix.
@@ -2205,7 +2205,7 @@ fun rendezvousPhaseAnglePropagate(values: DoubleArray, stdDevs: DoubleArray, cor
  * @return the output
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun universalAnomaly(r0: Measured, rv0: Measured, alpha: Measured, dt: Measured, mu: Measured = EARTH_MU_F32): UncertainResult = JavaOrbit.universalAnomaly(r0, rv0, alpha, dt, mu)
+fun universalAnomaly(r0: Measured, rv0: Measured, alpha: Measured, dt: Measured, mu: Measured): UncertainResult = JavaOrbit.universalAnomaly(r0, rv0, alpha, dt, mu)
 
 /**
  * Propagates the uncertainty of `universalAnomaly` from arrays, with a correlation matrix.
@@ -2257,7 +2257,7 @@ fun propagateJ2SecularPropagate(values: DoubleArray, stdDevs: DoubleArray, corre
  * @return the outputs dv1, dv2, tof
  * @throws OrbitException when the C library rejects an input or every output is unavailable
  */
-fun phasing(r: Measured, phase: Measured, revs: Int, mu: Measured = EARTH_MU_F32): Array<UncertainResult> = JavaOrbit.phasing(r, phase, revs, mu)
+fun phasing(r: Measured, phase: Measured, revs: Int, mu: Measured): Array<UncertainResult> = JavaOrbit.phasing(r, phase, revs, mu)
 
 /**
  * Propagates the uncertainty of `phasing` from arrays, with a correlation matrix.

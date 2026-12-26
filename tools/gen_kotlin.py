@@ -95,7 +95,7 @@ def param_name(name: str) -> str:
 def default_for(kind: str, name: str, *, last: bool) -> str:
     """Give the default value text of a parameter, or an empty text."""
     if name == "mu" and last:
-        return " = EARTH_MU" if kind == "Double" else " = EARTH_MU_F32"
+        return {"Double": " = EARTH_MU", "Float": " = EARTH_MU_F32"}.get(kind, "")
     if kind == "Direction":
         return " = Direction.PROGRADE"
     return ""
