@@ -11,8 +11,8 @@
 #include "ricemath_orbit.h"
 #include "ricemath_orbit_uncertain.h"
 
-#define RMO_MAX_OUT 8
-#define RMO_MAX_IN 16
+#define RMO_MAX_OUT 36
+#define RMO_MAX_IN 80
 
 typedef int32_t (*rmo_fn)(const double *, double *, rm_orbit_error_detail *);
 typedef struct {
