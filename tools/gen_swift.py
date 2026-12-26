@@ -190,7 +190,7 @@ def struct_init_lines(struct: Struct) -> list[str]:
     lines += [f"        self.{camel_lower(n)} = {camel_lower(n)}" for n, _ in struct.fields]
     lines += ["    }", "", f"    init(c: {struct.cname}) {{"]
     lines.append(f"        let raw = withUnsafeBytes(of: c) {{ Array($0.bindMemory(to: "
-                 f"{struct.element if struct.element in SCALARS else struct.element}.self)) }}")
+                 f"{struct.element}.self)) }}")
     at = 0
     for name, count in struct.fields:
         swift = camel_lower(name)
@@ -254,9 +254,9 @@ def struct_code(struct: Struct) -> str:
     """Write the Swift struct of one C struct."""
     lines = [f"public struct {swift_struct(struct.cname)}: Sendable, Equatable {{"]
     lines += [f"    public var {camel_lower(n)}: {field_type(struct, c)}" for n, c in struct.fields]
-    lines += [""] + struct_init_lines(struct) + [""] + struct_to_c_lines(struct)
+    lines += ["", *struct_init_lines(struct), "", *struct_to_c_lines(struct)]
     if struct.element in SCALARS:
-        lines += [""] + struct_values_lines(struct)
+        lines += ["", *struct_values_lines(struct)]
     return "\n".join([*lines, "}", ""])
 
 
@@ -361,12 +361,12 @@ def propagate_code(func: Func) -> str:
         "    var detail = rm_orbit_error_detail()",
         "    let linked = corr ?? []",
         "    let status = linked.withUnsafeBufferPointer { matrix in",
-        f"        {func.cname}(values, stdDevs, corr == nil ? nil : matrix.baseAddress, "
-        f"{middle}&outValues, &outStdDevs, &outNotes, &gradient, &detail)",
+        (f"        {func.cname}(values, stdDevs, corr == nil ? nil : matrix.baseAddress, "
+         f"{middle}&outValues, &outStdDevs, &outNotes, &gradient, &detail)"),
         "    }",
         "    try checkStatus(status, detail)",
-        f"    return {result}(values: outValues, stdDevs: outStdDevs, notes: outNotes, "
-        "gradient: gradient)",
+        (f"    return {result}(values: outValues, stdDevs: outStdDevs, notes: outNotes, "
+         "gradient: gradient)"),
         "}",
         "",
     ]
