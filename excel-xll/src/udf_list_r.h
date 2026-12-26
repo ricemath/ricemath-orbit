@@ -1,0 +1,12 @@
+/* Relative motion and low thrust: function, Excel id, shape, help, argument names, argument help */
+UDF(cw_state_transition, CW_STATE_TRANSITION, S29, "cw state transition: 6 by 6 matrix, state order x,y,z,vx,vy,vz.", "n,t", "n: rad/t.", "t: t.")
+UDF(cw_propagate, CW_PROPAGATE, S8, "cw propagate: position L; velocity L/t.", "state,n,t", "state: x,y,z L; vx,vy,vz L/t, one range of 6 cells.", "n: rad/t.", "t: t.")
+UDF(cw_two_impulse, CW_TWO_IMPULSE, S30, "cw two impulse: row dv1 (3 cells) then dv2 (3 cells), L/t.", "state,n,tof", "state: x,y,z L; vx,vy,vz L/t, one range of 6 cells.", "n: rad/t.", "tof: t.")
+UDF(hill_drift_per_orbit, HILL_DRIFT_PER_ORBIT, S1, "hill drift per orbit: along-track drift, L.", "da", "da: L.")
+UDF(hill_drift_rate, HILL_DRIFT_RATE, S0, "hill drift rate: along-track drift, L/t.", "n,da", "n: rad/t.", "da: L.")
+UDF(edelbaum_delta_v, EDELBAUM_DELTA_V, S12, "edelbaum delta v: speed change, L/t.", "v0,vf,di", "v0: L/t.", "vf: L/t.", "di: rad.")
+UDF(edelbaum_start_yaw, EDELBAUM_START_YAW, S12, "edelbaum start yaw: angle, rad.", "v0,vf,di", "v0: L/t.", "vf: L/t.", "di: rad.")
+UDF(constant_acceleration_time, CONSTANT_ACCELERATION_TIME, S0, "constant acceleration time: time, t.", "dv,a", "dv: L/t.", "a: L/t^2.")
+UDF(oberth_excess_speed, OBERTH_EXCESS_SPEED, S18, "oberth excess speed: speed after the burn, L/t.", "v_inf,dv,rp,mu", "v_inf: L/t.", "dv: L/t.", "rp: L.", "mu: L^3/t^2.")
+UDF(ground_track_shift, GROUND_TRACK_SHIFT, S0, "ground track shift: shift of the track per orbit, rad.", "period,omega", "period: t.", "omega: rad/t.")
+UDF(repeat_ground_track_semi_major_axis, REPEAT_GROUND_TRACK_SEMI_MAJOR_AXIS, S28, "repeat ground track semi major axis: L.", "revs,days,omega,mu", "revs: uint32 count.", "days: uint32 count.", "omega: rad/t.", "mu: L^3/t^2.")

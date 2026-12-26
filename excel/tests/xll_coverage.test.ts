@@ -11,6 +11,7 @@ const header = readFileSync(
 const xllList = [
   readFileSync(new URL("../../excel-xll/src/udf_list.h", import.meta.url), "utf8"),
   readFileSync(new URL("../../excel-xll/src/udf_list_u.h", import.meta.url), "utf8"),
+  readFileSync(new URL("../../excel-xll/src/udf_list_r.h", import.meta.url), "utf8"),
 ].join("\n");
 
 // Each exception names its reason; "not written yet" is not a reason.
@@ -29,7 +30,22 @@ function missing(names: string[], list: string): string[] {
   return names.filter((name) => exceptions[name] === undefined && !offered(name, list));
 }
 
-const names = ["classical_to_equinoctial", "equinoctial_to_classical", "sgp4"];
+const names = [
+  "classical_to_equinoctial",
+  "equinoctial_to_classical",
+  "sgp4",
+  "cw_state_transition",
+  "cw_propagate",
+  "cw_two_impulse",
+  "hill_drift_per_orbit",
+  "hill_drift_rate",
+  "edelbaum_delta_v",
+  "edelbaum_start_yaw",
+  "constant_acceleration_time",
+  "oberth_excess_speed",
+  "ground_track_shift",
+  "repeat_ground_track_semi_major_axis",
+];
 
 await test("the XLL folder offers each named function or gives a reason", (): void => {
   for (const name of names) {
