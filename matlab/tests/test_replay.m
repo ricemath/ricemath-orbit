@@ -218,10 +218,15 @@ function fresh_o()
     columns = strsplit(lines{1}, '\t');
     [names, inputs, unused] = catalog();
     checked = 0;
+    skipped = 0;
     for line = lines(2:end)
         cells = strsplit(line{1}, '\t');
         row = cell2struct(cells, columns, 2);
         number = find(strcmp(names, row.function));
+        if isempty(number)
+            skipped = skipped + 1;
+            continue  % the MATLAB package does not offer this function yet
+        end
         values = {};
         for index = 1:10
             text = row.(['a' num2str(index)]);
@@ -269,7 +274,7 @@ function fresh_o()
             checked = checked + 1;
         end
     end
-    assert(checked == 2 * (numel(lines) - 1));
+    assert(checked == 2 * (numel(lines) - 1 - skipped));
 end
 
 %!test

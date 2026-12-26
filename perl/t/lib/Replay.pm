@@ -108,8 +108,8 @@ sub decode_line {
     croak 'Invalid R header'        if $tag ne 'R' || $precision !~ /\Af(?:32|64)\z/xms;
     croak 'Unknown function number' if $number                   !~ /\A[0-9]+\z/xms;
 
-    # Numbers 62 to 72 are functions that the Perl package does not offer yet.
-    return                          if $number >= 62 && $number <= 72;
+    # Numbers 62 and up are functions that the Perl package does not offer yet.
+    return                          if $number >= 62;
     croak 'Unknown function number' if $number >= @functions;
     croak 'Invalid status'          if $status !~ /\A[0-9]+\z/xms;
     my @inputs  = decode($input);
@@ -254,16 +254,20 @@ sub fresh_points {
     close $input or croak "Cannot close fresh O: $!";
     chomp @lines;
     my @columns = split /\t/xms, shift @lines;
-    my ( $count, $failed ) = ( 0, 0 );
+    my ( $count, $failed, $offered ) = ( 0, 0, 0 );
     for my $line (@lines) {
         my %row;
         @row{@columns} = split /\t/xms, $line;
+
+        # The Perl package does not offer every function of the table yet.
+        next if !exists $table{ $row{function} };
+        $offered++;
         for my $precision (qw(64 32)) {
             $failed++ if !fresh_row( \%row, $precision );
             $count++;
         }
     }
-    return ( $count, $failed, 2 * scalar @lines );
+    return ( $count, $failed, 2 * $offered );
 }
 
 1;
