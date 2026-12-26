@@ -206,7 +206,7 @@ fn matrix_of(v: &V) -> ro::covariance::Matrix6<f64> {
     assert_eq!(m.len(), 36, "a matrix has 36 numbers");
     core::array::from_fn(|i| core::array::from_fn(|j| m[i * 6 + j]))
 }
-fn matrix_v(m: ro::covariance::Matrix6<f64>) -> V {
+fn matrix_v(m: &ro::covariance::Matrix6<f64>) -> V {
     let flat: Vec<f64> = m.iter().flat_map(|row| row.iter().copied()).collect();
     hash(vec![("m", V::List(flat))])
 }
@@ -488,12 +488,12 @@ fn call_5(name: &str, a: &[V]) -> Option<V> {
             ])
         })),
         "state_transition_matrix" => {
-            un(cov::state_transition_matrix(state_of(&a[0]), num(1), num(2)).map(matrix_v))
+            un(cov::state_transition_matrix(state_of(&a[0]), num(1), num(2)).map(|m| matrix_v(&m)))
         }
         "propagate_covariance" => {
             un(
                 cov::propagate_covariance(state_of(&a[0]), matrix_of(&a[1]), num(2), num(3))
-                    .map(matrix_v),
+                    .map(|m| matrix_v(&m)),
             )
         }
         "propagate_covariance_with_noise" => un(cov::propagate_covariance_with_noise(
@@ -503,7 +503,7 @@ fn call_5(name: &str, a: &[V]) -> Option<V> {
             num(3),
             num(4),
         )
-        .map(matrix_v)),
+        .map(|m| matrix_v(&m))),
         _ => return None,
     })
 }
