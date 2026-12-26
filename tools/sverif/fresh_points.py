@@ -445,7 +445,7 @@ def main() -> None:
                     if args not in existing and tuple(f32(a) for a in args) not in existing:
                         break
                 for _i in INTEGER_ARGS.get(name, ()):
-                    args = args[:_i] + (float(round(args[_i])),) + args[_i + 1:]
+                    args = (*args[:_i], float(round(args[_i])), *args[_i + 1:])
                 o64, s64 = reference(fn, [mp.mpf(a) for a in args])
                 o32, s32 = reference(fn, [mp.mpf(f32(a)) for a in args])
                 pad = [repr(a) for a in args] + ["-"] * (10 - len(args))
