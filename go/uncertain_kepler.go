@@ -75,7 +75,7 @@ func jumpError() error {
 }
 
 // trueSlopes returns the derivatives of the true anomaly by the mean anomaly and by e.
-func trueSlopes[T Float](m, e T) (T, T, error) {
+func trueSlopes[T Float](m, e T) (dm, de T, failure error) {
 	zero2 := []T{0, 0}
 	switch {
 	case e < 1:
@@ -115,7 +115,7 @@ func trueSlopes[T Float](m, e T) (T, T, error) {
 }
 
 // meanSlopes returns the mean anomaly and its derivatives by the true anomaly and by e.
-func meanSlopes[T Float](nu, e T) (T, T, T, error) {
+func meanSlopes[T Float](nu, e T) (mean, dnu, de T, failure error) {
 	zero2 := []T{0, 0}
 	switch {
 	case e < 1:
@@ -158,7 +158,7 @@ func meanSlopes[T Float](nu, e T) (T, T, T, error) {
 }
 
 // motion returns the mean motion and the derivatives of its logarithm by p, e and mu.
-func motion[T Float](p, e, mu T) (T, [3]T) {
+func motion[T Float](p, e, mu T) (n T, dlog [3]T) {
 	p3 := p * p * p
 	dp, dmu := -T(1.5)/p, 0.5/mu
 	switch {
@@ -191,7 +191,10 @@ func trueFromMeanSpec[T Float](m, e T, strict bool, se T) smoothSpec[T] {
 		}
 		return v, eOne(e, se, strict)
 	}, func(T) []T {
-		gm, ge, _ := trueSlopes(m, e)
+		gm, ge, err := trueSlopes(m, e)
+		if err != nil {
+			return []T{0, 0}
+		}
 		return []T{gm, ge}
 	}, func(_ T, _ []T, in Inputs[T]) *Warning { return eWarning(e, in.StdDev[1]) })
 }
@@ -240,7 +243,13 @@ func timeOfFlightSpec[T Float](v, std []T, corr [][]T, strict bool) smoothSpec[T
 			}
 		}
 		return t, nil
-	}, func(t T) []T { g, _, _ := grad(t); return g }, func(_ T, _ []T, in Inputs[T]) *Warning {
+	}, func(t T) []T {
+		g, _, err := grad(t)
+		if err != nil {
+			return nil
+		}
+		return g
+	}, func(_ T, _ []T, in Inputs[T]) *Warning {
 		z, s := T(0), in.StdDev
 		return firstWarning(nearWarning("p", p, s[0], &z, nil), nearWarning("mu", mu, s[4], &z, nil), eWarning(e, s[1]),
 			asymptoteWarning(nu1, s[2], e, "nu1"), asymptoteWarning(nu2, s[3], e, "nu2"))
@@ -279,7 +288,13 @@ func trueAtTimeSpec[T Float](v, std []T, corr [][]T, strict bool) smoothSpec[T] 
 			return 0, jumpError()
 		}
 		return r, nil
-	}, func(T) []T { g, _ := trueAtTimeGradient(p, e, nu0, dt, mu); return g },
+	}, func(T) []T {
+			g, err := trueAtTimeGradient(p, e, nu0, dt, mu)
+			if err != nil {
+				return nil
+			}
+			return g
+		},
 		func(_ T, _ []T, in Inputs[T]) *Warning {
 			z, s := T(0), in.StdDev
 			return firstWarning(nearWarning("p", p, s[0], &z, nil), nearWarning("mu", mu, s[4], &z, nil), eWarning(e, s[1]),
