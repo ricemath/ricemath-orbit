@@ -35,7 +35,10 @@ fn fortran_has_each_function_a_replay_and_a_page_section() {
     let test = read("fortran/test/test_three_body.f90");
     let page = read("fortran/README.md");
     let omitted = omitted(&page);
-    assert!(test.contains("three_body.tsv"), "the test reads the file in place");
+    assert!(
+        test.contains("three_body.tsv"),
+        "the test reads the file in place"
+    );
     for n in NAMES {
         for kind in ["f64", "f32"] {
             assert!(
@@ -57,7 +60,10 @@ fn fortran_has_each_function_a_replay_and_a_page_section() {
             page.contains(&format!("### `{n}`")),
             "fortran/README.md has no section for {n}"
         );
-        assert!(!omitted.contains(n), "fortran/README.md lists {n} as not offered");
+        assert!(
+            !omitted.contains(n),
+            "fortran/README.md lists {n} as not offered"
+        );
     }
 }
 
@@ -67,7 +73,10 @@ fn cobol_replays_and_documents_each_function() {
     let page = read("cobol/README.md");
     let generator = read("cobol/tools/gen_cobol.py");
     let omitted = omitted(&page);
-    assert!(generator.contains("\"three_body\""), "the generator reads three_body.tsv");
+    assert!(
+        generator.contains("\"three_body\""),
+        "the generator reads three_body.tsv"
+    );
     for n in NAMES {
         assert!(
             program.contains(&format!("WHEN \"{n}\"")),
@@ -77,7 +86,13 @@ fn cobol_replays_and_documents_each_function() {
             generator.contains(&format!("\"{n}\"")),
             "gen_cobol.py has no invalid input for {n}"
         );
-        assert!(page.contains(&format!("### {n}")), "cobol/README.md has no section for {n}");
-        assert!(!omitted.contains(n), "cobol/README.md lists {n} as not offered");
+        assert!(
+            page.contains(&format!("### {n}")),
+            "cobol/README.md has no section for {n}"
+        );
+        assert!(
+            !omitted.contains(n),
+            "cobol/README.md lists {n} as not offered"
+        );
     }
 }
