@@ -1,1 +1,0 @@
-- fixed ruff ANN/D103/E501 in tools/check_core_snapshot.py; baseline untouched
