@@ -3048,7 +3048,7 @@ l4: 0.48784941439 0.866025403784 0
 
 ### `state_transition_matrix`
 
-- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 
 - **Call:** `result = ricemath.orbit.state_transition_matrix(state, dt, mu)`, or `[result, err] = ricemath.orbit.state_transition_matrix(state, dt, mu)`.
 
@@ -3082,7 +3082,7 @@ m(1:3): -4.29891538144 -6.71837145326 -2.28675860948
 
 ### `propagate_covariance`
 
-- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 
 - **Call:** `result = ricemath.orbit.propagate_covariance(state, cov, dt, mu)`, or `[result, err] = ricemath.orbit.propagate_covariance(state, cov, dt, mu)`.
 

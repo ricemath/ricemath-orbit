@@ -240,7 +240,7 @@ The program stays alive after the error.
 
 ### StateTransitionMatrix
 
-**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 
 **Inputs:**
 
@@ -254,7 +254,7 @@ The program stays alive after the error.
 
 ### PropagateCovariance
 
-**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 
 **Inputs:**
 
