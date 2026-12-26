@@ -38,7 +38,7 @@ sub value {
     my ( $name, $variant, @a ) = @_;
     my $state = { r => [ @a[ 0 .. 2 ] ], v => [ @a[ 3 .. 5 ] ] };
     my $first = substr $variant, 0, 1;
-    my $at = $first =~ /\d/xms ? 6 * $first + substr( $variant, -1 ) : 0;
+    my $at    = $first =~ /\d/xms ? 6 * $first + substr( $variant, -1 ) : 0;
     my $cov   = { m => [@cov] };
     return lagrange_points( $a[0] )->{ 'l' . substr $variant, 1, 1 }[0]
         if $name eq 'lagrange_points';
