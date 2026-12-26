@@ -91,7 +91,14 @@ my %layouts = (
     hohmann                  => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     phasing                  => [ 'Hohmann',    qw(dv1 dv2 tof) ],
     bielliptic               => [ 'Bielliptic', qw(dv1 dv2 dv3 tof) ],
-    j2_rates                 => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ]
+    j2_rates                 => [ 'Rates',      qw(raan_dot argp_dot mean_anomaly_dot) ],
+    cr3bp_acceleration       => [qw(Vector)],
+    cr3bp_to_si              => [qw(State)],
+    cr3bp_from_si            => [qw(State)],
+    lagrange_points          => [qw(Lagrange)],
+    state_transition_matrix  => [qw(Matrix6)],
+    propagate_covariance     => [qw(Matrix6)],
+    propagate_covariance_with_noise => [qw(Matrix6)],
 );
 my @functions = (
     [qw(add rm_orbit_add a:Vector b:Vector)],
@@ -153,6 +160,19 @@ my @functions = (
     [qw(stumpff_c3 rm_orbit_stumpff_c3 psi)],
     [qw(lambert_izzo rm_orbit_lambert_izzo r1:Vector r2:Vector tof mu direction)],
     [   qw(lambert_izzo_multi rm_orbit_lambert_izzo_multi r1:Vector r2:Vector tof mu direction revs right_branch)
+    ],
+    [qw(cr3bp_mass_ratio rm_orbit_cr3bp_mass_ratio m1 m2)],
+    [qw(cr3bp_angular_rate rm_orbit_cr3bp_angular_rate a mu)],
+    [qw(cr3bp_time_to_si rm_orbit_cr3bp_time_to_si t n)],
+    [qw(cr3bp_time_from_si rm_orbit_cr3bp_time_from_si t n)],
+    [qw(cr3bp_to_si rm_orbit_cr3bp_to_si state:State a n)],
+    [qw(cr3bp_from_si rm_orbit_cr3bp_from_si state:State a n)],
+    [qw(cr3bp_acceleration rm_orbit_cr3bp_acceleration r:Vector v:Vector m)],
+    [qw(jacobi_constant rm_orbit_jacobi_constant r:Vector v:Vector m)],
+    [qw(lagrange_points rm_orbit_lagrange_points m)],
+    [qw(state_transition_matrix rm_orbit_state_transition_matrix state:State dt mu)],
+    [qw(propagate_covariance rm_orbit_propagate_covariance state:State cov:Matrix6 dt mu)],
+    [   qw(propagate_covariance_with_noise rm_orbit_propagate_covariance_with_noise state:State cov:Matrix6 noise:Matrix6 dt mu)
     ],
 );
 

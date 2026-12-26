@@ -89,6 +89,8 @@ my %shapes = (
     Equinoctial => [qw(p f g h k l)],
     Delaunay    => [qw(big_l big_g big_h l g h)],
     Pair        => [qw(axis time)],
+    Lagrange    => [qw(l1:3 l2:3 l3:3 l4:3 l5:3)],
+    Matrix6     => [qw(m:36)],
 );
 my $ffi;
 
@@ -100,6 +102,15 @@ sub width {
         $n += $size // 1;
     }
     return $n;
+}
+
+sub sized_input {
+    my ( $value, $size ) = @_;
+    return if !defined $value;
+    croak Math::RiceMath::Orbit::Error::InvalidInput->new(
+        message => $size == 3 ? 'Vector requires three values' : "Expected $size values" )
+        if ref $value ne 'ARRAY' || @{$value} != $size;
+    return [ @{$value} ];
 }
 
 sub array_input {
@@ -118,7 +129,7 @@ sub array_input {
     for ( @{ $shapes{$shape} } ) {
         my ( $field, $size ) = split /:/xms, $_;
         push @values,
-            $size ? @{ array_input( $value->{$field}, 'Vector' ) // [] } : $value->{$field};
+            $size ? @{ sized_input( $value->{$field}, $size ) // [] } : $value->{$field};
     }
     croak Math::RiceMath::Orbit::Error::InvalidInput->new( message => 'Incomplete input record' )
         if @values != width($shape) || grep { !defined } @values;
