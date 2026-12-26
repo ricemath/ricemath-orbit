@@ -989,10 +989,10 @@ static int32_t c32_ground_track_shift(const double *a, double *o, rm_orbit_error
 static int32_t c64_cw_state_transition(const double *a, double *o, rm_orbit_error_detail *d)
 {
     int32_t st;
-    double y;
-    st = rm_orbit_cw_state_transition((double)a[0], (double)a[1], &y, d);
+    double y[36];
+    st = rm_orbit_cw_state_transition((double)a[0], (double)a[1], y, d);
     if (st == 0) {
-        o[0] = (double)y;
+        RMO_STORE(double, y, o, 36);
     }
     return st;
 }
@@ -1000,10 +1000,10 @@ static int32_t c64_cw_state_transition(const double *a, double *o, rm_orbit_erro
 static int32_t c32_cw_state_transition(const double *a, double *o, rm_orbit_error_detail *d)
 {
     int32_t st;
-    float y;
-    st = rm_orbit_cw_state_transition_f32((float)a[0], (float)a[1], &y, d);
+    float y[36];
+    st = rm_orbit_cw_state_transition_f32((float)a[0], (float)a[1], y, d);
     if (st == 0) {
-        o[0] = (double)y;
+        RMO_STORE(float, y, o, 36);
     }
     return st;
 }
@@ -3134,7 +3134,7 @@ static const rmo_entry rmo_table[] = {
     {"constant_acceleration_time", 2, 1, c64_constant_acceleration_time, c32_constant_acceleration_time},
     {"oberth_excess_speed", 4, 1, c64_oberth_excess_speed, c32_oberth_excess_speed},
     {"ground_track_shift", 2, 1, c64_ground_track_shift, c32_ground_track_shift},
-    {"cw_state_transition", 2, 1, c64_cw_state_transition, c32_cw_state_transition},
+    {"cw_state_transition", 2, 36, c64_cw_state_transition, c32_cw_state_transition},
     {"cw_propagate", 8, 6, c64_cw_propagate, c32_cw_propagate},
     {"cw_two_impulse", 8, 6, c64_cw_two_impulse, c32_cw_two_impulse},
     {"repeat_ground_track_semi_major_axis", 4, 1, c64_repeat_ground_track_semi_major_axis, c32_repeat_ground_track_semi_major_axis},

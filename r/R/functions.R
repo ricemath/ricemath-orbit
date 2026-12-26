@@ -1285,13 +1285,13 @@ cw_state_transition <- function(n, t) {
     if (.rmo_any_u(list(n, t))) {
       return(.rmo_measured("cw_state_transition", FALSE, list(n = n, t = t),
         list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
-        "scalar", c(character()), c(integer())))
+        "vector", c(character()), c(integer())))
     }
   }
   .rmo_run("cw_state_transition", FALSE, list(
     .rmo_num(n, 1L, "n"),
     .rmo_num(t, 1L, "t")),
-    "scalar", c(character()), c(integer()))
+    "vector", c(character()), c(integer()))
 }
 
 cw_state_transition_f32 <- function(n, t) {
@@ -1299,13 +1299,13 @@ cw_state_transition_f32 <- function(n, t) {
     if (.rmo_any_u(list(n, t))) {
       return(.rmo_measured("cw_state_transition", TRUE, list(n = n, t = t),
         list(list(kind = "scalar"), list(kind = "scalar")), FALSE,
-        "scalar", c(character()), c(integer())))
+        "vector", c(character()), c(integer())))
     }
   }
   .rmo_run("cw_state_transition", TRUE, list(
     .rmo_num(n, 1L, "n"),
     .rmo_num(t, 1L, "t")),
-    "scalar", c(character()), c(integer()))
+    "vector", c(character()), c(integer()))
 }
 
 cw_propagate <- function(state, n, t) {
