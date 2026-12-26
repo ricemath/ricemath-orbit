@@ -96,9 +96,9 @@ my %layouts = (
     cr3bp_to_si                     => [qw(State)],
     cr3bp_from_si                   => [qw(State)],
     lagrange_points                 => [qw(Lagrange)],
-    state_transition_matrix         => [qw(Matrix6)],
-    propagate_covariance            => [qw(Matrix6)],
-    propagate_covariance_with_noise => [qw(Matrix6)],
+    state_transition_matrix         => [qw(Covariance)],
+    propagate_covariance            => [qw(Covariance)],
+    propagate_covariance_with_noise => [qw(Covariance)],
     cw_state_transition             => [qw(Matrix6)],
     cw_propagate                    => [qw(State)],
     cw_two_impulse                  => [qw(Lambert)],
@@ -174,8 +174,8 @@ my @functions = (
     [qw(jacobi_constant rm_orbit_jacobi_constant r:Vector v:Vector m)],
     [qw(lagrange_points rm_orbit_lagrange_points m)],
     [qw(state_transition_matrix rm_orbit_state_transition_matrix state:State dt mu)],
-    [qw(propagate_covariance rm_orbit_propagate_covariance state:State cov:Matrix6 dt mu)],
-    [   qw(propagate_covariance_with_noise rm_orbit_propagate_covariance_with_noise state:State cov:Matrix6 noise:Matrix6 dt mu)
+    [qw(propagate_covariance rm_orbit_propagate_covariance state:State cov:Covariance dt mu)],
+    [   qw(propagate_covariance_with_noise rm_orbit_propagate_covariance_with_noise state:State cov:Covariance noise:Covariance dt mu)
     ],
     [qw(hill_drift_per_orbit rm_orbit_hill_drift_per_orbit da)],
     [qw(hill_drift_rate rm_orbit_hill_drift_rate n da)],

@@ -91,6 +91,7 @@ my %shapes = (
     Pair        => [qw(axis time)],
     Lagrange    => [qw(l1:3 l2:3 l3:3 l4:3 l5:3)],
     Matrix6     => [qw(m:36)],
+    Covariance  => [qw(m:36)],
 );
 my $ffi;
 
