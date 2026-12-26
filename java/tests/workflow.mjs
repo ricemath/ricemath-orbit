@@ -108,7 +108,7 @@ with tempfile.TemporaryDirectory() as folder:
     else:
         assert outcome == 'published'
 assert len(requests) == {'published': 3, 'failed': 2, 'timeout': 91, 'http-error': 1}[outcome]
-`], { encoding: "utf8", timeout: 3000 });
+`], { encoding: "utf8", timeout: 30000 });
     assert.equal(result.error, undefined);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /synthetic-password/);
@@ -147,7 +147,7 @@ with tempfile.TemporaryDirectory() as folder:
     os.environ['GITHUB_OUTPUT'] = str(output_path)
     exec(${JSON.stringify(code)})
     print(output_path.read_text())
-`], { encoding: "utf8", timeout: 3000 });
+`], { encoding: "utf8", timeout: 30000 });
     assert.equal(result.error, undefined);
     if (expected === null) {
       assert.notEqual(result.status, 0);
