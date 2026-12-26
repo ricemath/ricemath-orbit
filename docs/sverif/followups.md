@@ -49,3 +49,30 @@ CRITERIA:
 1. Given each open row of the D5 table, when the binding tests run, then the row is closed with a test name or stays named with a reason that a test in tests/sverif.rs checks.
 2. Given the D6 findings on the shared binding guides, when report.md is read, then each finding names the guide file and the statement to correct in a later docs row.
 3. Given docs/sverif/report.md, when it is read, then F2 is closed or each remaining gap is named.
+
+KEY_TAIL: SVERIF-FIX-R5-1-CW-TRANSITION-SMALL-ANGLE
+TITLE: SVERIF: keep relative accuracy of the Clohessy-Wiltshire matrix for small n t
+SIZE: m
+DEPENDS_ON: none
+TEXT: F7 (C): `cw_state_transition(n, t)` entry [1][0] = 6 (sin(n t) - n t) loses relative accuracy for n t below about 1e-2 (f64 relative error 1.3e-9 at n t = 5.4e-4; f32 returns 0). Turn on the ignored test `cw_transition_small_angle_witness`. Check the entry [4][0] = 6 n (cos(n t) - 1) and the entries with (4 sin - 3 n t) and (1 - cos) in the same way, and use a series for small n t.
+Files it may change: src/relative.rs, tests/sverif.rs, tests/relative.rs, docs/sverif/report.md.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given n = 1.6984453778138502 and t = 0.0003208948180339685 in f64 and f32, when `cw_transition_small_angle_witness` runs without `#[ignore]`, then entry [1][0] meets the O bound of the fresh row.
+2. Given fresh points of `cw_state_transition` with n t from 1e-6 to 1e-2 for every entry of the matrix, when the fresh replay runs, then every entry meets its bound.
+3. Given the existing relative tests and fixtures, when `cargo test --offline` runs, then every test that passed before still passes with unchanged tolerances.
+4. Given docs/sverif/report.md, when it is read, then F7 is marked closed with the test name as evidence.
+
+KEY_TAIL: SVERIF-FIX-R5-2-NEW-SCOPE-SKIPPED-CHECKS
+TITLE: SVERIF: check the uncertainty forms and the remaining new-scope statements
+SIZE: m
+DEPENDS_ON: none
+TEXT: F1 (B): R5 left D2.28 (M P M^T), D2.30 (`lambert_izzo_multi`), D2.31, D3.26 (singular times), D3.27, D3.28 (position at a body), D3.29 (f32 smallest normal), D3.32, D3.33, D3.34, D3.35, D4.24 (determinant), D4.26 (determinant), D4.28, D5.14, D5.15, D6.6 and D6.7 as SKIPPED with the reason "not checked in this row".
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given the `_u` and `_propagate` forms of one function per module, when tests/sverif.rs compares value and standard deviation with the plain function and a central-difference derivative, then each meets its bound or has an ignored test naming a finding (D2.31, D3.34, D3.35, D4.28).
+2. Given the covariance, CW and CR3BP functions, when tests/sverif.rs runs the determinant, M P M^T, singular-time and body-position cases, then each passes or has an ignored test naming a finding (D2.28, D3.26, D3.28, D4.24, D4.26).
+3. Given `lambert_izzo_multi` and the SGP4 error cases, when tests/sverif.rs runs them, then each passes or has an ignored test naming a finding (D2.30, D3.32, D3.33).
+4. Given docs/sverif/report.md, when it is read, then each statement named in TEXT is yes, no with a finding, or SKIPPED with a new reason.
