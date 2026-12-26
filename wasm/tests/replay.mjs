@@ -151,7 +151,8 @@ for (const line of freshLines) {
       j2_rates: ['raan_dot', 'argp_dot', 'mean_anomaly_dot'],
       classical_to_delaunay: ['big_l', 'big_g', 'big_h', 'l', 'g', 'h'],
       delaunay_to_classical: fields.classical,
-      lagrange_points: ['x1', 'x2', 'x3', 'x4', 'x5', 'y4'],
+      // Five points of three numbers each: x of point k is entry 3 (k - 1); y of L4 is entry 10.
+      lagrange_points: ['x1', null, null, 'x2', null, null, 'x3', null, null, 'x4', 'y4', null, 'x5'],
     };
     // Functions whose components are numbered in the table (vector or matrix entries).
     const numbered = ['cr3bp_acceleration', 'cw_propagate', 'cw_state_transition'];
