@@ -1058,6 +1058,156 @@ bad line: kind INVALID_INPUT, field line1.checksum
 
 **It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
 
+### cwStateTransition
+
+**In plain words:** Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/t; finite and greater than zero.
+- `t`: time in `t`; finite and not negative.
+
+**Result:** A `double[6][6]` matrix (`float[6][6]` for single precision); state order x, y, z, vx, vy, vz.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### cwPropagate
+
+**In plain words:** Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+
+**Inputs:**
+
+- `state`: start position `r` in `L` and velocity `v` in `L/t` in the frame of the target.
+- `n`: mean motion of the target in rad/t; finite and greater than zero.
+- `t`: time in `t`; finite and not negative.
+
+**Result:** A `State` with `rx`, `ry`, `rz`, `vx`, `vy`, `vz`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### cwTwoImpulse
+
+**In plain words:** Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+
+**Inputs:**
+
+- `state`: start position `r` in `L` and velocity `v` in `L/t` in the frame of the target.
+- `n`: mean motion of the target in rad/t; finite and greater than zero.
+- `tof`: flight time in `t`; finite and greater than zero. A value near a multiple of half an orbit gives a no-value error.
+
+**Result:** A `LambertResult`: `v1x`, `v1y`, `v1z` is the first burn and `v2x`, `v2y`, `v2z` is the second burn, in `L/t`.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### hillDriftPerOrbit
+
+**In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+
+**Inputs:**
+
+- `da`: difference of semi-major axis, chaser minus target, in `L`; finite and not zero is allowed.
+
+**Result:** Along-track drift per orbit in L (negative when the chaser is lower).
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### hillDriftRate
+
+**In plain words:** Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+
+**Inputs:**
+
+- `n`: mean motion of the target in rad/t; finite and greater than zero.
+- `da`: difference of semi-major axis, chaser minus target, in `L`; finite.
+
+**Result:** Along-track drift speed in L/t.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### edelbaumDeltaV
+
+**In plain words:** Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+
+**Inputs:**
+
+- `v0`: start circular speed in `L/t`; finite and greater than zero.
+- `vf`: end circular speed in `L/t`; finite and greater than zero.
+- `di`: change of inclination in rad; finite.
+
+**Result:** Total speed change in L/t.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### edelbaumStartYaw
+
+**In plain words:** Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+
+**Inputs:**
+
+- `v0`: start circular speed in `L/t`; finite and greater than zero.
+- `vf`: end circular speed in `L/t`; finite and greater than zero.
+- `di`: change of inclination in rad; finite.
+
+**Result:** Start yaw angle in rad.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### constantAccelerationTime
+
+**In plain words:** Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+
+**Inputs:**
+
+- `dv`: speed change in `L/t`; finite and greater than zero.
+- `a`: acceleration in `L/t^2`; finite and greater than zero.
+
+**Result:** Time in t.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### oberthExcessSpeed
+
+**In plain words:** Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+
+**Inputs:**
+
+- `v_inf`: excess speed before the burn in `L/t`; finite and not negative.
+- `dv`: speed change of the burn in `L/t`; finite.
+- `rp`: distance of the closest point in `L`; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Excess speed after the burn in L/t. A burn that leaves a bound orbit gives a no-value error.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### groundTrackShift
+
+**In plain words:** Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+
+**Inputs:**
+
+- `period`: orbit period in `t`; finite and greater than zero.
+- `omega`: rotation rate of the central body in rad/t; finite.
+
+**Result:** Shift of the track per orbit in rad.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
+### repeatGroundTrackSemiMajorAxis
+
+**In plain words:** Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+
+**Inputs:**
+
+- `revs`: number of revolutions; greater than zero.
+- `days`: number of days; greater than zero.
+- `omega`: rotation rate of the central body in rad/t; finite and greater than zero.
+- `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+**Result:** Semi-major axis in L.
+
+**It fails when:** An input breaks the limits above, or a calculated value is not finite.
+
 ### lambertParabolicTime
 
 **In plain words:** Finds the travel time at the boundary between a bound transfer and an escape transfer. Use it to compare a proposed transfer time with that boundary.
@@ -1073,6 +1223,7 @@ bad line: kind INVALID_INPUT, field line1.checksum
 
 **It fails when:** An input breaks the limits above, the positions are collinear and do not fix a plane, a calculation is not finite.
 
+<<<<<<< HEAD
 ### cr3bpMassRatio
 
 **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
@@ -1239,6 +1390,9 @@ bad line: kind INVALID_INPUT, field line1.checksum
 **It fails when:** An input breaks the limits above, or an entry is not finite.
 
 Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cw_state_transition`, `cw_propagate`, `cw_two_impulse`, `hill_drift_per_orbit`, `hill_drift_rate`, `edelbaum_delta_v`, `edelbaum_start_yaw`, `constant_acceleration_time`, `oberth_excess_speed`, `ground_track_shift`, `repeat_ground_track_semi_major_axis`
+=======
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cr3bp_mass_ratio`, `cr3bp_acceleration`, `jacobi_constant`, `lagrange_points`, `cr3bp_angular_rate`, `cr3bp_to_si`, `cr3bp_from_si`, `cr3bp_time_to_si`, `cr3bp_time_from_si`, `state_transition_matrix`, `propagate_covariance`, `propagate_covariance_with_noise`
+>>>>>>> 789a2da5ffd3c988e1f2ff30293603e6370eb6c6
 
 ## Inputs with uncertainty
 

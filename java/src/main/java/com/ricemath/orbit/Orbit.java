@@ -5023,4 +5023,504 @@ public final class Orbit {
             throw Native.rethrow(t);
         }
     }
+
+    /**
+     * Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+     *
+     * @param n mean motion of the target in rad/t; finite and greater than zero
+     * @param t time in `t`; finite and not negative
+     * @return A numeric vector of 36 numbers, row by row
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double[][] cwStateTransition(double n, double t) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(288L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cw_state_transition",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(n, t, out, detail);
+            Native.check(status, detail);
+            double[][] m = new double[6][6];
+            for (int k = 0; k < 36; k++) {
+                m[k / 6][k % 6] = out.getAtIndex(JAVA_DOUBLE, k);
+            }
+            return m;
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the matrix that moves a small relative state forward in time near a target on a circular orbit. Use it to propagate many states with one matrix.
+     *
+     * @param n mean motion of the target in rad/t; finite and greater than zero
+     * @param t time in `t`; finite and not negative
+     * @return A numeric vector of 36 numbers, row by row
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float[][] cwStateTransition(float n, float t) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(144L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cw_state_transition_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(n, t, out, detail);
+            Native.check(status, detail);
+            float[][] m = new float[6][6];
+            for (int k = 0; k < 36; k++) {
+                m[k / 6][k % 6] = out.getAtIndex(JAVA_FLOAT, k);
+            }
+            return m;
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+     *
+     * @param state start position `r` in `L` and velocity `v` in `L/t` in the frame of the target
+     * @param n mean motion of the target in rad/t; finite and greater than zero
+     * @param t time in `t`; finite and not negative
+     * @return A list with `r` and `v`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static State cwPropagate(State state, double n, double t) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(48L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cw_propagate",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(stateSeg, n, t, out, detail);
+            Native.check(status, detail);
+            return State.read(out);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Predicts where a chaser is, relative to a target on a circular orbit, after some time. Use it to follow a close approach.
+     *
+     * @param state start position `r` in `L` and velocity `v` in `L/t` in the frame of the target
+     * @param n mean motion of the target in rad/t; finite and greater than zero
+     * @param t time in `t`; finite and not negative
+     * @return A list with `r` and `v`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static StateF32 cwPropagate(StateF32 state, float n, float t) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(24L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cw_propagate_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(stateSeg, n, t, out, detail);
+            Native.check(status, detail);
+            return StateF32.read(out);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+     *
+     * @param state start position `r` in `L` and velocity `v` in `L/t` in the frame of the target
+     * @param n mean motion of the target in rad/t; finite and greater than zero
+     * @param tof flight time in `t`; finite and greater than zero. A value near a multiple of half an orbit gives `RM_ORBIT_NO_VALUE`
+     * @return A list with `r` and `v`: the first burn `r` and the second burn `v`, in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResult cwTwoImpulse(State state, double n, double tof) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 8L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(48L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cw_two_impulse",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(stateSeg, n, tof, out, detail);
+            Native.check(status, detail);
+            return LambertResult.read(out);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Finds the two burns that take a chaser to the target and leave it at rest there. Use it to plan the last part of a rendezvous.
+     *
+     * @param state start position `r` in `L` and velocity `v` in `L/t` in the frame of the target
+     * @param n mean motion of the target in rad/t; finite and greater than zero
+     * @param tof flight time in `t`; finite and greater than zero. A value near a multiple of half an orbit gives `RM_ORBIT_NO_VALUE`
+     * @return A list with `r` and `v`: the first burn `r` and the second burn `v`, in `L/t`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static LambertResultF32 cwTwoImpulse(StateF32 state, float n, float tof) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment stateSeg = arena.allocate(6 * 4L, 8);
+            Native.notNull("state", state);
+            state.write(stateSeg);
+            MemorySegment out = arena.allocate(24L, 8);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_cw_two_impulse_f32",
+                    FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(stateSeg, n, tof, out, detail);
+            Native.check(status, detail);
+            return LambertResultF32.read(out);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+     *
+     * @param da difference of semi-major axis, chaser minus target, in `L`; finite and not zero is allowed
+     * @return Along-track drift per orbit in L (negative when the chaser is lower)
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double hillDriftPerOrbit(double da) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hill_drift_per_orbit",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(da, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
+     *
+     * @param da difference of semi-major axis, chaser minus target, in `L`; finite and not zero is allowed
+     * @return Along-track drift per orbit in L (negative when the chaser is lower)
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float hillDriftPerOrbit(float da) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hill_drift_per_orbit_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(da, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+     *
+     * @param n mean motion of the target in rad/t; finite and greater than zero
+     * @param da difference of semi-major axis, chaser minus target, in `L`; finite
+     * @return Along-track drift speed in L/t
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double hillDriftRate(double n, double da) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hill_drift_rate",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(n, da, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Tells how fast a chaser with a slightly different orbit size slips along the track. Use it with a drift time.
+     *
+     * @param n mean motion of the target in rad/t; finite and greater than zero
+     * @param da difference of semi-major axis, chaser minus target, in `L`; finite
+     * @return Along-track drift speed in L/t
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float hillDriftRate(float n, float da) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_hill_drift_rate_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(n, da, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+     *
+     * @param v0 start circular speed in `L/t`; finite and greater than zero
+     * @param vf end circular speed in `L/t`; finite and greater than zero
+     * @param di change of inclination in rad; finite
+     * @return Total speed change in L/t
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double edelbaumDeltaV(double v0, double vf, double di) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_edelbaum_delta_v",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(v0, vf, di, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the total speed change of a slow transfer with a small engine push between two circular orbits and a tilt of the plane. Use it to size an electric-propulsion orbit raise.
+     *
+     * @param v0 start circular speed in `L/t`; finite and greater than zero
+     * @param vf end circular speed in `L/t`; finite and greater than zero
+     * @param di change of inclination in rad; finite
+     * @return Total speed change in L/t
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float edelbaumDeltaV(float v0, float vf, float di) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_edelbaum_delta_v_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(v0, vf, di, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+     *
+     * @param v0 start circular speed in `L/t`; finite and greater than zero
+     * @param vf end circular speed in `L/t`; finite and greater than zero
+     * @param di change of inclination in rad; finite
+     * @return Start yaw angle in rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double edelbaumStartYaw(double v0, double vf, double di) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_edelbaum_start_yaw",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(v0, vf, di, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the first steering angle of a slow transfer with a plane change. Use it with the total speed change.
+     *
+     * @param v0 start circular speed in `L/t`; finite and greater than zero
+     * @param vf end circular speed in `L/t`; finite and greater than zero
+     * @param di change of inclination in rad; finite
+     * @return Start yaw angle in rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float edelbaumStartYaw(float v0, float vf, float di) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_edelbaum_start_yaw_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(v0, vf, di, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+     *
+     * @param dv speed change in `L/t`; finite and greater than zero
+     * @param a acceleration in `L/t^2`; finite and greater than zero
+     * @return Time in t
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double constantAccelerationTime(double dv, double a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_constant_acceleration_time",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(dv, a, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the time of a burn at a steady push. Use it to turn a speed change into a duration.
+     *
+     * @param dv speed change in `L/t`; finite and greater than zero
+     * @param a acceleration in `L/t^2`; finite and greater than zero
+     * @return Time in t
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float constantAccelerationTime(float dv, float a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_constant_acceleration_time_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(dv, a, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+     *
+     * @param vInf excess speed before the burn in `L/t`; finite and not negative
+     * @param dv speed change of the burn in `L/t`; finite
+     * @param rp distance of the closest point in `L`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Excess speed after the burn in L/t. A burn that leaves a bound orbit gives `RM_ORBIT_NO_VALUE`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double oberthExcessSpeed(double vInf, double dv, double rp, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_oberth_excess_speed",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(vInf, dv, rp, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the speed that is left far away after a burn near a planet. Use it to see why a burn at the lowest point of a path gains more.
+     *
+     * @param vInf excess speed before the burn in `L/t`; finite and not negative
+     * @param dv speed change of the burn in `L/t`; finite
+     * @param rp distance of the closest point in `L`; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Excess speed after the burn in L/t. A burn that leaves a bound orbit gives `RM_ORBIT_NO_VALUE`
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float oberthExcessSpeed(float vInf, float dv, float rp, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_oberth_excess_speed_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(vInf, dv, rp, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+     *
+     * @param period orbit period in `t`; finite and greater than zero
+     * @param omega rotation rate of the central body in rad/t; finite
+     * @return Shift of the track per orbit in rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double groundTrackShift(double period, double omega) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_ground_track_shift",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(period, omega, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives how far west the ground track moves in one orbit. Use it to see how passes line up.
+     *
+     * @param period orbit period in `t`; finite and greater than zero
+     * @param omega rotation rate of the central body in rad/t; finite
+     * @return Shift of the track per orbit in rad
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float groundTrackShift(float period, float omega) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_ground_track_shift_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(period, omega, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+     *
+     * @param revs number of revolutions; greater than zero
+     * @param days number of days; greater than zero
+     * @param omega rotation rate of the central body in rad/t; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Semi-major axis in L
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static double repeatGroundTrackSemiMajorAxis(int revs, int days, double omega, double mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            Native.unsigned("revs", revs);
+            Native.unsigned("days", days);
+            MemorySegment out = arena.allocate(JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_repeat_ground_track_semi_major_axis",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS)).invoke(revs, days, omega, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_DOUBLE, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
+
+    /**
+     * Gives the size of a circular orbit whose ground track repeats. Use it to choose a height for a survey mission.
+     *
+     * @param revs number of revolutions; greater than zero
+     * @param days number of days; greater than zero
+     * @param omega rotation rate of the central body in rad/t; finite and greater than zero
+     * @param mu gravity strength in `L^3/t^2`; finite and greater than zero
+     * @return Semi-major axis in L
+     * @throws OrbitException when the C library rejects the input or finds no value
+     */
+    public static float repeatGroundTrackSemiMajorAxis(int revs, int days, float omega, float mu) {
+        try (Arena arena = Arena.ofConfined()) {
+            Native.unsigned("revs", revs);
+            Native.unsigned("days", days);
+            MemorySegment out = arena.allocate(JAVA_FLOAT);
+            MemorySegment detail = arena.allocate(Native.DETAIL_SIZE, 8L);
+            int status = (int) Native.handle("rm_orbit_repeat_ground_track_semi_major_axis_f32",
+                    FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS)).invoke(revs, days, omega, mu, out, detail);
+            Native.check(status, detail);
+            return out.get(JAVA_FLOAT, 0);
+        } catch (Throwable failure) {
+            throw Native.rethrow(failure);
+        }
+    }
 }
