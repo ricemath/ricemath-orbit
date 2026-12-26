@@ -3,6 +3,7 @@
 import ast
 import ctypes as c
 import os
+import re
 import subprocess
 import sys
 from dataclasses import astuple, is_dataclass
@@ -17,10 +18,15 @@ from pyrmathorbit._errors import ERRORS
 
 ROOT = Path(__file__).resolve().parents[2]
 # C exports follow the original core dispatch order, then the appended functions.
+# The three-body and covariance exports have no native fixture rows; test_three_body_covariance.py
+# covers them.
+LATER = re.compile(
+    r"cr3bp_|jacobi_constant|lagrange_points|state_transition_matrix|propagate_covariance"
+)
 NUMBERS = dict(
     zip(
         (*range(28), 37, 38, 39, 40, 41, 45, 47, 46),
-        list(_native.DECLARATIONS)[::2][:36],
+        [name for name in _native.DECLARATIONS if not LATER.match(name)][::2][:36],
         strict=True,
     )
 )

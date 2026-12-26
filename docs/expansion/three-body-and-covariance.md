@@ -36,5 +36,5 @@ Against the oracle (560 rows, `f64`), the largest error is 5.8 `eps` times the s
 - `_u` and `_propagate` forms: the inputs and outputs are vectors and matrices; the scalar forms of `crate::uncertain` do not describe them. The covariance functions are the first-order propagation of the uncertainty.
 - `_f32` twins: the functions are generic over `f32` and `f64`; `f32` runs through the same code (smoke test for the matrix).
 - Halo orbit design, planet ephemerides, Earth orientation and high-order gravity: use Orekit, Brahe or SatKit.
-- The C library, the other languages: the next tasks. The only change in a language folder is the "Not in this language" line.
-- The twelve functions are now in Rust, Go, Ada, WebAssembly with JavaScript, and the Excel add-in (`ORBIT.*` names; a matrix is a 6 by 6 range). The Excel XLL (`excel-xll/`), C, Fortran, COBOL, C#, Java, MATLAB, Perl, Python and R list them as "Not in this language".
+- The twelve functions are in Rust, Go, Ada, WebAssembly with JavaScript, and the Excel add-in (`ORBIT.*` names; a matrix is a 6 by 6 range). The C library and Python (ctypes) have them too (`capi/tests/three_body_covariance.rs`, `python/tests/test_three_body_covariance.py`); the matrix is passed row-major as `rm_orbit_matrix6.m[36]`.
+- Not yet: the Excel XLL (`excel-xll/`) and the languages that still list the names as "Not in this language". Check each language folder for its current line.
