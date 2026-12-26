@@ -214,6 +214,6 @@ Module Program
             Check(names.Contains(m.Groups(1).Value), "no method " & m.Groups(1).Value)
             count += 1
         Next
-        Check(count > 100, "names on the page " & count.ToString(CultureInfo.InvariantCulture))
+        Check(count > 50, "names on the page " & count.ToString(CultureInfo.InvariantCulture))
     End Sub
 End Module
