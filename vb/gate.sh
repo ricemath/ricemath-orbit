@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Visual Basic: build, tests and the example of the page, over the C# assembly. Run from any folder.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_CLI_HOME="$PWD/target/vb/home"
 mkdir -p "$DOTNET_CLI_HOME" target/vb/nosrc
