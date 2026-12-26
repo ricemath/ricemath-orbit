@@ -71,7 +71,9 @@ fn other_pages_name_the_functions_as_not_offered() {
             .join(" ");
         for n in NAMES {
             assert!(
-                lines.contains(n) || text.contains(&format!("### {n}")),
+                lines.contains(n)
+                    || text.contains(&format!("### {n}"))
+                    || text.contains(&format!("### `{n}`")),
                 "{path} omits {n}"
             );
         }
