@@ -16,7 +16,7 @@
        COPY RMORBIT-STATUS.
        COPY RMORBIT-STRUCTS.
        01 INBUF COMP-2 OCCURS 12 TIMES.
-       01 OUTBUF COMP-2 OCCURS 12 TIMES.
+       01 OUTBUF COMP-2 OCCURS 36 TIMES.
        01 IARG COMP-2 OCCURS 12 TIMES.
        01 DIRV PIC S9(9) COMP-5.
        01 IVAL PIC S9(9) COMP-5 OCCURS 12 TIMES.
@@ -272,6 +272,40 @@
            WHEN "phasing"
               PERFORM LOAD-INTS
               CALL STATIC "rm_orbit_phasing" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE IVAL(3) BY VALUE INBUF(4) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "hill_drift_per_orbit"
+              CALL STATIC "rm_orbit_hill_drift_per_orbit" USING BY VALUE INBUF(1) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "hill_drift_rate"
+              CALL STATIC "rm_orbit_hill_drift_rate" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "edelbaum_delta_v"
+              CALL STATIC "rm_orbit_edelbaum_delta_v" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "edelbaum_start_yaw"
+              CALL STATIC "rm_orbit_edelbaum_start_yaw" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "constant_acceleration_time"
+              CALL STATIC "rm_orbit_constant_acceleration_time" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "oberth_excess_speed"
+              CALL STATIC "rm_orbit_oberth_excess_speed" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY VALUE INBUF(3) BY VALUE INBUF(4) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "ground_track_shift"
+              CALL STATIC "rm_orbit_ground_track_shift" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cw_state_transition"
+              CALL STATIC "rm_orbit_cw_state_transition" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cw_propagate"
+              CALL STATIC "rm_orbit_cw_propagate" USING BY REFERENCE INBUF(1) BY VALUE INBUF(7) BY VALUE INBUF(8) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "cw_two_impulse"
+              CALL STATIC "rm_orbit_cw_two_impulse" USING BY REFERENCE INBUF(1) BY VALUE INBUF(7) BY VALUE INBUF(8) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
+                   RETURNING ST
+           WHEN "repeat_ground_track_semi_major_axis"
+              PERFORM LOAD-INTS
+              CALL STATIC "rm_orbit_repeat_ground_track_semi_major_axis" USING BY VALUE IVAL(1) BY VALUE IVAL(2) BY VALUE INBUF(3) BY VALUE INBUF(4) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL
                    RETURNING ST
            WHEN "flight_path_angle"
               CALL STATIC "rm_orbit_flight_path_angle" USING BY VALUE INBUF(1) BY VALUE INBUF(2) BY REFERENCE OUTBUF(1) BY REFERENCE RM-ORBIT-ERROR-DETAIL

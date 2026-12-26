@@ -1,6 +1,7 @@
 # Release notes
 
 - Add the eleven relative-motion and low-thrust functions to Excel (`ORBIT.CW_PROPAGATE` and ten more), tested against `tests/data/relative.tsv`.
+- Add the 11 `relative` and `low_thrust` functions to COBOL (replay of `tests/data/relative.tsv` and the page `cobol/README.md`) and to the Excel XLL (`ORBIT.CW_STATE_TRANSITION` and 10 more, `docs/excel-xll.md`); the XLL takes a state as one range and returns the 6 by 6 matrix as one range.
 - Add the bibliography register (`docs/bibliography/`, `docs/methods/`, `docs/missing-citations.txt`) and `tools/bibliography.py --check`, part 1 of 2: 55 public functions of 12 modules have an entry and a method section, 16 are complete and 39 stay in the gap list; the other public functions are in the gap list with the reason "next part". Only doc comments in `src/` change; no result changes.
 - Remove `docs/sources/aiaa-2006-6753-rev3.pdf` from the repository: `PROVENANCE.md` keeps its address and sha256; `tools/oracle/gen_sgp4.py` stops with the address and sha256 when the file is absent (no gate step or test needed it). Data and formulas unchanged.
 - Add the 11 `relative` and `low_thrust` functions to the C library (`double` and `float`, `docs/c-api.md`), C#, Java, Python, Perl, MATLAB and Octave, R, Fortran and COBOL; the Excel XLL, WebAssembly and Go follow.
