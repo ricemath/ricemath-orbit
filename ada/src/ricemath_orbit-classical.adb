@@ -7,11 +7,13 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
    package Ops is new Ricemath_Orbit.Float_Ops (Real);
    package V is new Ricemath_Orbit.Vector (Real, Ty);
 
-   --  Largest Real not above the real pi when I is above it (Real'Pred steps down).
+   --  Largest Real not above the real pi (Real'Pred steps down).
    function Clamp_Inclination (I : Real) return Real is
       X : Real := I;
    begin
-      while Ops.Is_Finite (X) and then Long_Float (X) > Long_Float (Ada.Numerics.Pi) loop
+      while Ops.Is_Finite (X)
+        and then Long_Float (X) > Long_Float (Ada.Numerics.Pi)
+      loop
          X := Real'Pred (X);
       end loop;
       return X;
@@ -333,7 +335,8 @@ package body Ricemath_Orbit.Classical with SPARK_Mode => Off is
             return (Ok => False, Err => Nu.Err);
          end if;
          return (Ok => True,
-                 Value => (P => P, E => E, I => Clamp_Inclination (Ops.Atan2 (Sine, Cosine)),
+                 Value => (P => P, E => E, I => Clamp_Inclination
+                                  (Ops.Atan2 (Sine, Cosine)),
                            Raan => D.H, Argp => D.G, Nu => Nu.Value));
       end;
    end Delaunay_To_Classical;
