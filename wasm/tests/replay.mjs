@@ -147,8 +147,15 @@ for (const line of freshLines) {
       j2_rates: ['raan_dot', 'argp_dot', 'mean_anomaly_dot'],
       classical_to_delaunay: ['big_l', 'big_g', 'big_h', 'l', 'g', 'h'],
       delaunay_to_classical: fields.classical,
+      lagrange_points: ['x1', 'x2', 'x3', 'x4', 'x5', 'y4'],
     };
-    const index = component === '-' ? 0 : shapes[row.function].indexOf(component);
+    // Functions whose components are numbered in the table (vector or matrix entries).
+    const numbered = ['cr3bp_acceleration', 'cw_propagate', 'cw_state_transition'];
+    assert.ok(component === '-' || numbered.includes(row.function) || shapes[row.function],
+      `fresh component shape missing for ${row.function}`);
+    const index = component === '-' ? 0 :
+      row.function === 'cw_state_transition' ? 6 * Number(component[0]) + Number(component[1]) :
+      numbered.includes(row.function) ? Number(component) : shapes[row.function].indexOf(component);
     assert.ok(index >= 0, `fresh component ${row.function} ${component}`);
     const suffix = type.slice(1);
     const oracle = Number(row[`o${suffix}`]);
