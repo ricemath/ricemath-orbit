@@ -151,11 +151,8 @@ The test `tests/perl_page.rs` runs each call and compares the result with the te
 
 The Rust float methods are not in the Perl module. Use the Perl operators and functions for the same work.
 
-<<<<<<< HEAD
 Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, cw_state_transition, cw_propagate, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate, edelbaum_delta_v, edelbaum_start_yaw, constant_acceleration_time, oberth_excess_speed, ground_track_shift, repeat_ground_track_semi_major_axis
-=======
 Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, is_nan, is_finite, cr3bp_mass_ratio, cr3bp_acceleration, jacobi_constant, lagrange_points, cr3bp_angular_rate, cr3bp_to_si, cr3bp_from_si, cr3bp_time_to_si, cr3bp_time_from_si, state_transition_matrix, propagate_covariance, propagate_covariance_with_noise
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 ### Index of functions
 
@@ -207,7 +204,6 @@ Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot,
 | [`lambert_multi`](#lambert_multi), `lambert_multi_f32` | r1, r2, tof, mu, direction, revs, right_branch | hash v1, v2 (vectors) |
 | [`lambert_izzo`](#lambert_izzo), `lambert_izzo_f32` | r1, r2, tof, mu, direction | hash v1, v2 (vectors) |
 | [`lambert_izzo_multi`](#lambert_izzo_multi), `lambert_izzo_multi_f32` | r1, r2, tof, mu, direction, revs, right_branch | hash v1, v2 (vectors) |
-<<<<<<< HEAD
 | [`cr3bp_mass_ratio`](#cr3bp_mass_ratio), `cr3bp_mass_ratio_f32` | m1, m2 | see the section |
 | [`cr3bp_angular_rate`](#cr3bp_angular_rate), `cr3bp_angular_rate_f32` | a, mu | see the section |
 | [`cr3bp_time_to_si`](#cr3bp_time_to_si), `cr3bp_time_to_si_f32` | t, n | see the section |
@@ -220,7 +216,6 @@ Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot,
 | [`state_transition_matrix`](#state_transition_matrix), `state_transition_matrix_f32` | state, dt, mu | see the section |
 | [`propagate_covariance`](#propagate_covariance), `propagate_covariance_f32` | state, cov, dt, mu | see the section |
 | [`propagate_covariance_with_noise`](#propagate_covariance_with_noise), `propagate_covariance_with_noise_f32` | state, cov, noise, dt, mu | see the section |
-=======
 | [`hill_drift_per_orbit`](#hill_drift_per_orbit), `hill_drift_per_orbit_f32` | da | number |
 | [`hill_drift_rate`](#hill_drift_rate), `hill_drift_rate_f32` | n, da | number |
 | [`edelbaum_delta_v`](#edelbaum_delta_v), `edelbaum_delta_v_f32` | v0, vf, di | number |
@@ -232,7 +227,6 @@ Not in this language: to_f64, abs, min, max, copysign, round, sqrt, cbrt, hypot,
 | [`cw_propagate`](#cw_propagate), `cw_propagate_f32` | state, n, t | hash r, v |
 | [`cw_two_impulse`](#cw_two_impulse), `cw_two_impulse_f32` | state, n, tof | hash v1, v2 |
 | [`repeat_ground_track_semi_major_axis`](#repeat_ground_track_semi_major_axis), `repeat_ground_track_semi_major_axis_f32` | revs, days, omega, mu | number |
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 | [`lambert_min_energy`](#lambert_min_energy), `lambert_min_energy_f32` | r1, r2, mu, direction | hash axis, time |
 | [`lambert_parabolic_time`](#lambert_parabolic_time), `lambert_parabolic_time_f32` | r1, r2, mu, direction | number |
 | [`universal_anomaly`](#universal_anomaly), `universal_anomaly_f32` | r0, rv0, alpha, dt, mu | number |
@@ -2079,23 +2073,6 @@ norm( [3.0, 4.0, 0.0] )
 
 - **Method:** Scales by the largest part before calculating the square root.
 
-<<<<<<< HEAD
-### `cr3bp_mass_ratio`
-
-- **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
-
-- **Call:** `cr3bp_mass_ratio($m1, $m2)`. For single precision, call `cr3bp_mass_ratio_f32` with the same arguments.
-
-- **Inputs:**
-  - `m1`: mass of the larger body in any one unit; finite and greater than zero.
-  - `m2`: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`.
-
-- **Result:** Number: the mass ratio.
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 ### `hill_drift_per_orbit`
 
 - **In plain words:** Tells how far a chaser with a slightly different orbit size slips along the track in one orbit. Use it to size a coasting phase.
@@ -2113,37 +2090,10 @@ norm( [3.0, 4.0, 0.0] )
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-cr3bp_mass_ratio( 81.0, 1.0 )
-```
-
-```text
-0.0121951219512195
-```
-
-- **Method:** m2 / (m1 + m2).
-
-### `cr3bp_angular_rate`
-
-- **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
-
-- **Call:** `cr3bp_angular_rate($a, $mu)`. For single precision, call `cr3bp_angular_rate_f32` with the same arguments.
-
-- **Inputs:**
-  - `mu_total`: summed gravity strength in `m^3/s^2`; finite and greater than zero.
-  - `a`: distance between the bodies in m; finite and greater than zero.
-
-- **Result:** Number: the rate in radians per time unit.
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 hill_drift_per_orbit( 1.0 )
 ```
 
@@ -2171,37 +2121,10 @@ hill_drift_per_orbit( 1.0 )
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-cr3bp_angular_rate( 384400000.0, 4.0350e14 )
-```
-
-```text
-2.66530369292022e-06
-```
-
-- **Method:** sqrt(mu / a^3).
-
-### `cr3bp_time_to_si`
-
-- **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
-
-- **Call:** `cr3bp_time_to_si($t, $n)`. For single precision, call `cr3bp_time_to_si_f32` with the same arguments.
-
-- **Inputs:**
-  - `t`: time in three-body units; finite.
-  - `n`: angular rate in rad/s; finite and greater than zero.
-
-- **Result:** Number: the time in seconds.
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 hill_drift_rate( 0.00113, 5.0 )
 ```
 
@@ -2230,37 +2153,10 @@ hill_drift_rate( 0.00113, 5.0 )
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-cr3bp_time_to_si( 2.0, 2.6653e-06 )
-```
-
-```text
-750384.572093198
-```
-
-- **Method:** t / n.
-
-### `cr3bp_time_from_si`
-
-- **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
-
-- **Call:** `cr3bp_time_from_si($t, $n)`. For single precision, call `cr3bp_time_from_si_f32` with the same arguments.
-
-- **Inputs:**
-  - `t`: time in s; finite.
-  - `n`: angular rate in rad/s; finite and greater than zero.
-
-- **Result:** Number: the normalized time.
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 edelbaum_delta_v( 7.726, 3.0747, 0.4974188368183839 )
 ```
 
@@ -2289,38 +2185,10 @@ edelbaum_delta_v( 7.726, 3.0747, 0.4974188368183839 )
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-cr3bp_time_from_si( 750384.572093, 2.6653e-06 )
-```
-
-```text
-1.99999999999947
-```
-
-- **Method:** t * n.
-
-### `cr3bp_to_si`
-
-- **In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
-
-- **Call:** `cr3bp_to_si($state, $a, $n)`. For single precision, call `cr3bp_to_si_f32` with the same arguments.
-
-- **Inputs:**
-  - `state`: position and velocity in three-body units; finite numbers.
-  - `a`: distance between the bodies in m; finite and greater than zero.
-  - `n`: angular rate in rad/s; finite and greater than zero.
-
-- **Result:** Hash reference with `r` and `v`, each an array of three numbers.
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 edelbaum_start_yaw( 7.726, 3.0747, 0.4974188368183839 )
 ```
 
@@ -2348,38 +2216,10 @@ edelbaum_start_yaw( 7.726, 3.0747, 0.4974188368183839 )
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-cr3bp_to_si( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, 384400000.0, 2.6653e-06 )
-```
-
-```text
-r=[76880000 115320000 38440000] v=[102.454132 -204.908264 51.227066]
-```
-
-- **Method:** Scales positions by `a` and velocities by `a * n`.
-
-### `cr3bp_from_si`
-
-- **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
-
-- **Call:** `cr3bp_from_si($state, $a, $n)`. For single precision, call `cr3bp_from_si_f32` with the same arguments.
-
-- **Inputs:**
-  - `state`: position in m and velocity in m/s; finite numbers.
-  - `a`: distance between the bodies in m; finite and greater than zero.
-  - `n`: angular rate in rad/s; finite and greater than zero.
-
-- **Result:** Hash reference with `r` and `v`, each an array of three numbers.
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 constant_acceleration_time( 0.5, 0.0001 )
 ```
 
@@ -2409,38 +2249,10 @@ constant_acceleration_time( 0.5, 0.0001 )
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-cr3bp_from_si( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, 384400000.0, 2.6653e-06 )
-```
-
-```text
-r=[5.20291363163372e-10 7.80437044745057e-10 2.60145681581686e-10] v=[9.76046529777833e-05 -0.000195209305955567 4.88023264888916e-05]
-```
-
-- **Method:** Divides positions by `a` and velocities by `a * n`.
-
-### `cr3bp_acceleration`
-
-- **In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
-
-- **Call:** `cr3bp_acceleration($r, $v, $m)`. For single precision, call `cr3bp_acceleration_f32` with the same arguments.
-
-- **Inputs:**
-  - `r`: position in distance units; three finite numbers, not at a body.
-  - `v`: velocity in the rotating frame; three finite numbers.
-  - `m`: mass ratio; finite, greater than zero and at most 1/2.
-
-- **Result:** Array reference of three numbers: the acceleration.
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 oberth_excess_speed( 3.0, 1.0, 6678.0, 398600.4418 )
 ```
 
@@ -2468,38 +2280,10 @@ oberth_excess_speed( 3.0, 1.0, 6678.0, 398600.4418 )
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-cr3bp_acceleration( [0.2, 0.3, 0.1], [0.1, -0.2, 0.05], 0.01215058560962404 )
-```
-
-```text
-[-3.97966719501566 -5.27287173917374 -1.79095724639125]
-```
-
-- **Method:** Gravity of both bodies plus the rotating-frame terms.
-
-### `jacobi_constant`
-
-- **In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
-
-- **Call:** `jacobi_constant($r, $v, $m)`. For single precision, call `jacobi_constant_f32` with the same arguments.
-
-- **Inputs:**
-  - `r`: position in distance units; three finite numbers, not at a body.
-  - `v`: velocity in the rotating frame; three finite numbers.
-  - `m`: mass ratio; finite, greater than zero and at most 1/2.
-
-- **Result:** Number: the Jacobi constant.
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 ground_track_shift( 5400.0, 7.2921159e-05 )
 ```
 
@@ -2527,36 +2311,10 @@ ground_track_shift( 5400.0, 7.2921159e-05 )
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-jacobi_constant( [0.2, 0.3, 0.1], [0.1, -0.2, 0.05], 0.01215058560962404 )
-```
-
-```text
-5.29442365722478
-```
-
-- **Method:** Twice the potential minus the squared speed.
-
-### `lagrange_points`
-
-- **In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
-
-- **Call:** `lagrange_points($m)`. For single precision, call `lagrange_points_f32` with the same arguments.
-
-- **Inputs:**
-  - `m`: mass ratio; finite, greater than zero and at most 1/2.
-
-- **Result:** Hash reference with `l1` to `l5`, each an array of three numbers.
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 cw_state_transition( 0.00113, 1700.0 )
 ```
 
@@ -2590,38 +2348,10 @@ cw_state_transition( 0.00113, 1700.0 )
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-lagrange_points( 0.01215058560962404 )
-```
-
-```text
-l1=[0.836915125772357 0 0] l2=[1.15568216544488 0 0] l3=[-1.00506264581028 0 0] l4=[0.487849414390376 0.866025403784439 0] l5=[0.487849414390376 -0.866025403784439 0]
-```
-
-- **Method:** Solves the collinear points by root finding; the triangular points have a closed form.
-
-### `state_transition_matrix`
-
-- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
-
-- **Call:** `state_transition_matrix($state, $dt, $mu)`. For single precision, call `state_transition_matrix_f32` with the same arguments.
-
-- **Inputs:**
-  - `state`: position in `L` and velocity in `L/t`; finite, position not zero.
-  - `dt`: time step in `t`; finite, may be negative.
-  - `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
-
-- **Result:** Hash reference with `m`, an array of 36 numbers (6 by 6, row by row).
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 cw_propagate( { r => [100.0, -250.0, 40.0], v => [0.2, -0.1, 0.05] }, 0.00113, 1700.0 )
 ```
 
@@ -2650,39 +2380,10 @@ r=[431.460140958717 -1136.9446519209 27.8385081819947] v=[0.0619452716646888 -0.
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
-state_transition_matrix( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, 1.3, 1.0 )
-```
-
-```text
-m=[-4.29891538144429 -6.71837145325946 -2.28675860948401 -0.369243613086479 0.143032750132351 -0.106710375129364 -7.98057944074206 -11.409298072642 -3.99028972037103 -0.395540481787331 0.0613195988521431 -0.197770240893665 -2.28675860948401 -3.35918572662973 -0.86877746721828 -0.106710375129364 0.0715163750661754 -0.209178050392434 67.5513834163499 84.7029276857389 29.4839786515499 2.53822033107848 -0.0364850963997222 1.88362540855532 174.826811700156 261.453491471959 87.413405850078 10.1523021219021 -2.79333034678637 5.07615106095106 29.4839786515499 42.3514638428695 23.3254154390251 1.88362540855532 -0.0182425481998611 -0.287217781754498]
-```
-
-- **Method:** Two-body variational matrix; `m` holds 36 numbers, row by row.
-
-### `propagate_covariance`
-
-- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
-
-- **Call:** `propagate_covariance($state, $cov, $dt, $mu)`. For single precision, call `propagate_covariance_f32` with the same arguments.
-
-- **Inputs:**
-  - `state`: position in `L` and velocity in `L/t`; finite, position not zero.
-  - `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
-  - `dt`: time step in `t`; finite, may be negative.
-  - `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
-
-- **Result:** Hash reference with `m`, an array of 36 numbers (6 by 6, row by row).
-
-- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
-  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
-  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
-=======
 cw_two_impulse( { r => [100.0, -250.0, 40.0], v => [0.2, -0.1, 0.05] }, 0.00113, 2000.0 )
 ```
 
@@ -2712,12 +2413,324 @@ v1=[-0.424106559841086 -0.0511755309219425 -0.0127552806428813] v2=[-0.170798390
 - **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
   - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs table. Correct the input and call again.
   - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite, or the case has no answer (see the Result). Use smaller or less extreme inputs.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 - **Example:**
 
 ```perl
-<<<<<<< HEAD
+repeat_ground_track_semi_major_axis( 15, 1, 7.2921159e-05, 398600.4418 )
+```
+
+```text
+6932.38558873065
+```
+
+- **Method:** Sets the period to the repeat time divided by the number of revolutions, then solves for the semi-major axis.
+
+### `cr3bp_mass_ratio`
+
+- **In plain words:** Gives the mass ratio of a two-body system for the three-body problem. Use it to set up the other three-body calls.
+
+- **Call:** `cr3bp_mass_ratio($m1, $m2)`. For single precision, call `cr3bp_mass_ratio_f32` with the same arguments.
+
+- **Inputs:**
+  - `m1`: mass of the larger body in any one unit; finite and greater than zero.
+  - `m2`: mass of the smaller body in the same unit; finite, greater than zero and at most `m1`.
+
+- **Result:** Number: the mass ratio.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cr3bp_mass_ratio( 81.0, 1.0 )
+```
+
+```text
+0.0121951219512195
+```
+
+- **Method:** m2 / (m1 + m2).
+
+### `cr3bp_angular_rate`
+
+- **In plain words:** Gives the angular rate of two bodies on a circular orbit around each other. Use it to change between three-body units and seconds.
+
+- **Call:** `cr3bp_angular_rate($a, $mu)`. For single precision, call `cr3bp_angular_rate_f32` with the same arguments.
+
+- **Inputs:**
+  - `mu_total`: summed gravity strength in `m^3/s^2`; finite and greater than zero.
+  - `a`: distance between the bodies in m; finite and greater than zero.
+
+- **Result:** Number: the rate in radians per time unit.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cr3bp_angular_rate( 384400000.0, 4.0350e14 )
+```
+
+```text
+2.66530369292022e-06
+```
+
+- **Method:** sqrt(mu / a^3).
+
+### `cr3bp_time_to_si`
+
+- **In plain words:** Changes a time from three-body units to seconds. Use it to read the length of a path.
+
+- **Call:** `cr3bp_time_to_si($t, $n)`. For single precision, call `cr3bp_time_to_si_f32` with the same arguments.
+
+- **Inputs:**
+  - `t`: time in three-body units; finite.
+  - `n`: angular rate in rad/s; finite and greater than zero.
+
+- **Result:** Number: the time in seconds.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cr3bp_time_to_si( 2.0, 2.6653e-06 )
+```
+
+```text
+750384.572093198
+```
+
+- **Method:** t / n.
+
+### `cr3bp_time_from_si`
+
+- **In plain words:** Changes a time from seconds to three-body units. Use it to set the length of an integration.
+
+- **Call:** `cr3bp_time_from_si($t, $n)`. For single precision, call `cr3bp_time_from_si_f32` with the same arguments.
+
+- **Inputs:**
+  - `t`: time in s; finite.
+  - `n`: angular rate in rad/s; finite and greater than zero.
+
+- **Result:** Number: the normalized time.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cr3bp_time_from_si( 750384.572093, 2.6653e-06 )
+```
+
+```text
+1.99999999999947
+```
+
+- **Method:** t * n.
+
+### `cr3bp_to_si`
+
+- **In plain words:** Changes a state from three-body units to metres and metres per second. Use it to show a result in SI units.
+
+- **Call:** `cr3bp_to_si($state, $a, $n)`. For single precision, call `cr3bp_to_si_f32` with the same arguments.
+
+- **Inputs:**
+  - `state`: position and velocity in three-body units; finite numbers.
+  - `a`: distance between the bodies in m; finite and greater than zero.
+  - `n`: angular rate in rad/s; finite and greater than zero.
+
+- **Result:** Hash reference with `r` and `v`, each an array of three numbers.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cr3bp_to_si( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, 384400000.0, 2.6653e-06 )
+```
+
+```text
+r=[76880000 115320000 38440000] v=[102.454132 -204.908264 51.227066]
+```
+
+- **Method:** Scales positions by `a` and velocities by `a * n`.
+
+### `cr3bp_from_si`
+
+- **In plain words:** Changes a state from metres and metres per second to three-body units. Use it to start an integration from SI data.
+
+- **Call:** `cr3bp_from_si($state, $a, $n)`. For single precision, call `cr3bp_from_si_f32` with the same arguments.
+
+- **Inputs:**
+  - `state`: position in m and velocity in m/s; finite numbers.
+  - `a`: distance between the bodies in m; finite and greater than zero.
+  - `n`: angular rate in rad/s; finite and greater than zero.
+
+- **Result:** Hash reference with `r` and `v`, each an array of three numbers.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cr3bp_from_si( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, 384400000.0, 2.6653e-06 )
+```
+
+```text
+r=[5.20291363163372e-10 7.80437044745057e-10 2.60145681581686e-10] v=[9.76046529777833e-05 -0.000195209305955567 4.88023264888916e-05]
+```
+
+- **Method:** Divides positions by `a` and velocities by `a * n`.
+
+### `cr3bp_acceleration`
+
+- **In plain words:** Gives the acceleration of a small body in the rotating frame of two large bodies. Use it to integrate a path near the Earth and the Moon.
+
+- **Call:** `cr3bp_acceleration($r, $v, $m)`. For single precision, call `cr3bp_acceleration_f32` with the same arguments.
+
+- **Inputs:**
+  - `r`: position in distance units; three finite numbers, not at a body.
+  - `v`: velocity in the rotating frame; three finite numbers.
+  - `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+- **Result:** Array reference of three numbers: the acceleration.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+cr3bp_acceleration( [0.2, 0.3, 0.1], [0.1, -0.2, 0.05], 0.01215058560962404 )
+```
+
+```text
+[-3.97966719501566 -5.27287173917374 -1.79095724639125]
+```
+
+- **Method:** Gravity of both bodies plus the rotating-frame terms.
+
+### `jacobi_constant`
+
+- **In plain words:** Gives the Jacobi constant of a small body near two large bodies. Use it to see if an integration keeps its energy or to compare a path with the zero-velocity curves.
+
+- **Call:** `jacobi_constant($r, $v, $m)`. For single precision, call `jacobi_constant_f32` with the same arguments.
+
+- **Inputs:**
+  - `r`: position in distance units; three finite numbers, not at a body.
+  - `v`: velocity in the rotating frame; three finite numbers.
+  - `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+- **Result:** Number: the Jacobi constant.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+jacobi_constant( [0.2, 0.3, 0.1], [0.1, -0.2, 0.05], 0.01215058560962404 )
+```
+
+```text
+5.29442365722478
+```
+
+- **Method:** Twice the potential minus the squared speed.
+
+### `lagrange_points`
+
+- **In plain words:** Finds the five Lagrange points of two large bodies. Use it to see where a small body can rest in the rotating frame.
+
+- **Call:** `lagrange_points($m)`. For single precision, call `lagrange_points_f32` with the same arguments.
+
+- **Inputs:**
+  - `m`: mass ratio; finite, greater than zero and at most 1/2.
+
+- **Result:** Hash reference with `l1` to `l5`, each an array of three numbers.
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+lagrange_points( 0.01215058560962404 )
+```
+
+```text
+l1=[0.836915125772357 0 0] l2=[1.15568216544488 0 0] l3=[-1.00506264581028 0 0] l4=[0.487849414390376 0.866025403784439 0] l5=[0.487849414390376 -0.866025403784439 0]
+```
+
+- **Method:** Solves the collinear points by root finding; the triangular points have a closed form.
+
+### `state_transition_matrix`
+
+- **In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+
+- **Call:** `state_transition_matrix($state, $dt, $mu)`. For single precision, call `state_transition_matrix_f32` with the same arguments.
+
+- **Inputs:**
+  - `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+  - `dt`: time step in `t`; finite, may be negative.
+  - `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+- **Result:** Hash reference with `m`, an array of 36 numbers (6 by 6, row by row).
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
+state_transition_matrix( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, 1.3, 1.0 )
+```
+
+```text
+m=[-4.29891538144429 -6.71837145325946 -2.28675860948401 -0.369243613086479 0.143032750132351 -0.106710375129364 -7.98057944074206 -11.409298072642 -3.99028972037103 -0.395540481787331 0.0613195988521431 -0.197770240893665 -2.28675860948401 -3.35918572662973 -0.86877746721828 -0.106710375129364 0.0715163750661754 -0.209178050392434 67.5513834163499 84.7029276857389 29.4839786515499 2.53822033107848 -0.0364850963997222 1.88362540855532 174.826811700156 261.453491471959 87.413405850078 10.1523021219021 -2.79333034678637 5.07615106095106 29.4839786515499 42.3514638428695 23.3254154390251 1.88362540855532 -0.0182425481998611 -0.287217781754498]
+```
+
+- **Method:** Two-body variational matrix; `m` holds 36 numbers, row by row.
+
+### `propagate_covariance`
+
+- **In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+
+- **Call:** `propagate_covariance($state, $cov, $dt, $mu)`. For single precision, call `propagate_covariance_f32` with the same arguments.
+
+- **Inputs:**
+  - `state`: position in `L` and velocity in `L/t`; finite, position not zero.
+  - `cov`: 6 by 6 covariance of the state; finite, symmetric, no negative diagonal.
+  - `dt`: time step in `t`; finite, may be negative.
+  - `mu`: gravity strength in `L^3/t^2`; finite and greater than zero.
+
+- **Result:** Hash reference with `m`, an array of 36 numbers (6 by 6, row by row).
+
+- **Errors:** The call throws an object that you catch with `eval`; see [Errors](#errors). Each error has a cause and a correction:
+  - `Math::RiceMath::Orbit::Error::InvalidInput`: an input breaks a limit in the Inputs list. Correct the input and call again.
+  - `Math::RiceMath::Orbit::Error::NoValue`: a calculated value is not finite. Use smaller or less extreme inputs.
+
+- **Example:**
+
+```perl
 propagate_covariance( { r => [0.2, 0.3, 0.1], v => [0.1, -0.2, 0.05] }, { m => [1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6, 0, 0, 0, 0, 0, 0, 1e-6] }, 1.3, 1.0 )
 ```
 
@@ -2757,16 +2770,6 @@ m=[7.0014639696415e-05 0.000120260493200077 3.44574763813319e-05 -0.000928029597
 ```
 
 - **Method:** Computes `F P F^T + Q`.
-=======
-repeat_ground_track_semi_major_axis( 15, 1, 7.2921159e-05, 398600.4418 )
-```
-
-```text
-6932.38558873065
-```
-
-- **Method:** Sets the period to the repeat time divided by the number of revolutions, then solves for the semi-major axis.
->>>>>>> ad6089ded54e7935331fb75d9f5f1d0a29568932
 
 ## Measured inputs
 
