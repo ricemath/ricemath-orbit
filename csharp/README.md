@@ -1314,11 +1314,7 @@ An initialized `Sgp4` model and a finite time in minutes from the TLE epoch.
 
 **Result:** A string.
 
-<<<<<<< HEAD
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cw_state_transition`, `cw_propagate`, `cw_two_impulse`, `hill_drift_per_orbit`, `hill_drift_rate`, `edelbaum_delta_v`, `edelbaum_start_yaw`, `constant_acceleration_time`, `oberth_excess_speed`, `ground_track_shift`, `repeat_ground_track_semi_major_axis`
-=======
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `cr3bp_mass_ratio`, `cr3bp_acceleration`, `jacobi_constant`, `lagrange_points`, `cr3bp_angular_rate`, `cr3bp_to_si`, `cr3bp_from_si`, `cr3bp_time_to_si`, `cr3bp_time_from_si`, `state_transition_matrix`, `propagate_covariance`, `propagate_covariance_with_noise`
->>>>>>> 789a2da5ffd3c988e1f2ff30293603e6370eb6c6
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
 ## Inputs with an uncertainty
 
