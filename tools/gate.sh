@@ -278,6 +278,67 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYCODE
 
+step "crates.io package: unpack it outside the repository and run its tests with no python3, node or git"
+python3 -I - <<'PYCODE'
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = pathlib.Path.cwd().resolve()
+target_dir = repo / "target" / "package-test"
+work = pathlib.Path(tempfile.mkdtemp(prefix="orbit-package-test-"))
+try:
+    packed = subprocess.run(
+        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    if packed.returncode != 0:
+        raise SystemExit(f"package test: cargo package failed: {packed.stderr.strip()}")
+    crates = sorted((repo / "target" / "package").glob("ricemath-orbit-*.crate"))
+    if len(crates) != 1:
+        raise SystemExit(f"package test: expected one .crate file, found {len(crates)}")
+    unpacked = work / "unpacked"
+    unpacked.mkdir()
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(unpacked, filter="data")
+    folders = [path for path in unpacked.iterdir() if path.is_dir()]
+    if len(folders) != 1:
+        raise SystemExit("package test: the crate file must hold one folder")
+    # PATH with the build tools only; python3, node and git print a message and end with 127.
+    bin_dir = work / "bin"
+    bin_dir.mkdir()
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found is None:
+            raise SystemExit(f"package test: {tool} not found")
+        os.symlink(found, bin_dir / tool)
+    for tool in ("python3", "node", "git"):
+        script = bin_dir / tool
+        script.write_text(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        script.chmod(0o755)
+    env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=str(target_dir))
+    env.setdefault("HOME", str(pathlib.Path.home()))
+    result = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=folders[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode != 0:
+        sys.stdout.write(result.stdout)
+        sys.stderr.write(result.stderr)
+        raise SystemExit("package test: cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        raise SystemExit("package test: no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PYCODE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
