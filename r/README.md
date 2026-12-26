@@ -1345,7 +1345,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 ### state_transition_matrix
 
-**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 
 **R call:** `state_transition_matrix(state, dt, mu)`; the single-precision form is `state_transition_matrix_f32`.
 
@@ -1361,7 +1361,7 @@ Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign
 
 ### propagate_covariance
 
-**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 
 **R call:** `propagate_covariance(state, cov, dt, mu)`; the single-precision form is `propagate_covariance_f32`.
 

@@ -1824,7 +1824,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 ### state_transition_matrix
 
-**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an uncertainty or a filter forward.
+**In plain words:** Gives the matrix that shows how a small change of the start state of a two-body orbit changes the state later. Use it to carry an error margin or a filter forward.
 
 **More detail:** The 6 by 6 matrix is the derivative of [`propagate`](#propagate) with respect to the start state, in the order `x, y, z, vx, vy, vz`. Its determinant is 1, and the matrix for `-dt` from the end state is its inverse.
 
@@ -1848,7 +1848,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 ### propagate_covariance
 
-**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the uncertainty grows.
+**In plain words:** Gives the covariance of an orbit state after some time. Use it to see how the error margin grows.
 
 **More detail:** The result is `M P M^T` with `M` from [`state_transition_matrix`](#state_transition_matrix). It is first order and holds while the uncertainty is small against the curvature of the orbit; the along-track error grows with the number of orbits. The tests compare it with a Monte Carlo sample for 1 orbit and for 10 orbits.
 
