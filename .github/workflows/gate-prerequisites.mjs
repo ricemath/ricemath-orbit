@@ -430,6 +430,7 @@ function checkProvision(output) {
     ["ruff", /python3 -m pip install [^\n]* ruff==\d+\.\d+\.\d+(?: |$)/m],
     ["pytest", /python3 -m pip install [^\n]* pytest==\d+\.\d+\.\d+(?: |$)/m],
     ["miss_hit", /python3 -m pip install [^\n]* miss_hit==\d+\.\d+\.\d+(?: |$)/m],
+    ["pyright", /python3 -m pip install [^\n]* pyright==\d+\.\d+\.\d+(?: |$)/m],
     ["python3-venv", /sudo apt-get --snapshot \d{8}T\d{6}Z install [^\n]* python3-venv(?: |$)/m],
     ["python3-dev", /sudo apt-get --snapshot \d{8}T\d{6}Z install [^\n]* python3-dev(?: |$)/m],
     ["python3-pip", /sudo apt-get --snapshot \d{8}T\d{6}Z install [^\n]* python3-pip(?: |$)/m],
