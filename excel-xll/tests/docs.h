@@ -102,7 +102,7 @@ static void docs_policy_line(const char *line, const char *const *required,
 static int docs_scan(FILE *document, char lines[docs_example_count][docs_line_size]) {
     static const char *const required[] = {
         "64-bit Excel for Windows only", "not signed", "not published",
-        "Owner steps", "never signed (D55)", "Properties", "Unblock", "SmartScreen",
+        "Do these steps by hand", "never code-signed", "Properties", "Unblock", "SmartScreen",
         "File > Options > Add-ins > Excel Add-ins > Browse",
         "public reference", "MIT OR Apache-2.0", "no Microsoft SDK file",
         "size checks", "no signing step", "certificate"
