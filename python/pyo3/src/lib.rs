@@ -189,8 +189,19 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let annotations = PyDict::new(py);
     let union = py.import("operator")?.getattr("or_")?;
-    annotations.set_item("position", py.import("operator")?.getattr("or_")?.call1((py.import("builtins")?.getattr("int")?, py.None()))?)?;
-    for (field, base) in [("status", "int"), ("kind", "int"), ("kind_name", "str"), ("name", "str"), ("reason", "str")] {
+    annotations.set_item(
+        "position",
+        py.import("operator")?
+            .getattr("or_")?
+            .call1((py.import("builtins")?.getattr("int")?, py.None()))?,
+    )?;
+    for (field, base) in [
+        ("status", "int"),
+        ("kind", "int"),
+        ("kind_name", "str"),
+        ("name", "str"),
+        ("reason", "str"),
+    ] {
         annotations.set_item(field, py.import("builtins")?.getattr(base)?)?;
     }
     for (field, base) in NUMERIC_FIELDS {
