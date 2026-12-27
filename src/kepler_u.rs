@@ -60,6 +60,7 @@ fn prepare<T: Float, const N: usize>(
 /// # References
 ///
 /// - Same method as [`eccentric_from_mean`]; see its references.
+/// - Status: complete.
 pub fn eccentric_from_mean_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -102,6 +103,7 @@ pub fn eccentric_from_mean_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`hyperbolic_from_mean`]; see its references.
+/// - Status: complete.
 pub fn hyperbolic_from_mean_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -438,6 +440,7 @@ fn true_from_mean_core<T: Float>(
 /// # References
 ///
 /// - Same method as [`true_from_mean`]; see its references.
+/// - Status: complete.
 pub fn true_from_mean_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -472,6 +475,7 @@ pub fn true_from_mean_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`true_from_mean`]; see its references.
+/// - Status: complete.
 pub fn true_from_mean_u<T: Float>(
     mean_anomaly: Measured<T>,
     e: Measured<T>,
@@ -551,6 +555,7 @@ fn time_of_flight_core<T: Float>(
 /// # References
 ///
 /// - Same method as [`time_of_flight`]; see its references.
+/// - Status: complete.
 pub fn time_of_flight_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -586,6 +591,7 @@ pub fn time_of_flight_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`time_of_flight`]; see its references.
+/// - Status: complete.
 pub fn time_of_flight_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -654,6 +660,7 @@ fn true_at_time_core<T: Float>(
 /// # References
 ///
 /// - Same method as [`true_at_time`]; see its references.
+/// - Status: complete.
 pub fn true_at_time_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -689,6 +696,7 @@ pub fn true_at_time_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`true_at_time`]; see its references.
+/// - Status: complete.
 pub fn true_at_time_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,

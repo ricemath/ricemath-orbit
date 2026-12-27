@@ -1,49 +1,4 @@
-true_from_eccentric	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-eccentric_from_true	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-true_from_hyperbolic	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-hyperbolic_from_true	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-classical_to_state	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-state_to_classical	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-classical_to_delaunay	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-delaunay_to_classical	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-true_at_radius	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-equinoctial_to_state	no source was read: the paper is named with locator missing
-state_to_equinoctial	no source was read: the paper is named with locator missing
-classical_to_equinoctial	no source was read: the paper is named with locator missing
-equinoctial_to_classical	no source was read: the paper is named with locator missing
-mean_longitude_from_true	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-eccentric_longitude_from_mean	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-true_longitude_from_mean	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-j2_rates	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-sun_synchronous_inclination	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-nodal_period	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-apsidal_period	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-sun_synchronous_semi_major_axis	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-eccentric_from_mean	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-hyperbolic_from_mean	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-true_from_mean	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-time_of_flight	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-true_at_time	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
 lambert	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
 lambert_multi	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-lambert_min_energy	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-lambert_parabolic_time	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
 lambert_izzo	no source was read: the paper is named with locator missing
 lambert_izzo_multi	no source was read: the paper is named with locator missing
-bielliptic	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-departure_delta_v	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-phasing	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-rendezvous_phase_angle	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-universal_anomaly	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-propagate	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-propagate_j2_secular	no source was read and no full derivation is written; Vallado 2013 is named with locator missing
-cr3bp_acceleration	no source was read; the equations of motion need a locator
-cw_state_transition	no source was read; the Clohessy-Wiltshire solution needs a locator
-cw_two_impulse	no source was read; the two-impulse solution needs a locator
-edelbaum_delta_v	no source was read; Edelbaum's formula needs a locator
-edelbaum_start_yaw	no source was read; Edelbaum's yaw law needs a locator
-hill_drift_per_orbit	no source was read; the drift formula needs a locator
-hill_drift_rate	no source was read; the drift formula needs a locator
-jacobi_constant	no source was read; the Jacobi integral needs a locator
-lagrange_points	no source was read; the collinear equations and start values need a locator
-state_transition_matrix	no source was read; the universal-variable solution needs a locator

@@ -34,7 +34,7 @@ Steps: check the inputs; form the geometry; form delta with the atan2 form; eval
 
 Valid range: positions finite and not zero; mu > 0. Errors: `InvalidInput`; `NoValue`.
 
-Source: Lambert's time equation at the minimum-energy ellipse. No source was read; Vallado 2013 is named with locator missing.
+Derivation. Let the triangle have the sides r1, r2 and the chord c, with s = (r1 + r2 + c)/2. For a point on an ellipse the distances to the two foci add to 2 a. The empty focus lies on the circles of the radii 2 a - r1 and 2 a - r2 about the two points; the circles meet only if their radii add to at least c, that is 4 a - r1 - r2 >= c, so a >= (r1 + r2 + c)/4 = s/2, and a_min = s/2. Lagrange's time equation is sqrt(mu) t = a^(3/2) ((A - sin A) - (B - sin B)) with sin^2(A/2) = s/(2 a) and sin^2(B/2) = (s - c)/(2 a) (the sign of B is reversed for the long way). At a = s/2, sin^2(A/2) = 1 so A = pi, and sin^2(B/2) = (s - c)/s. The code takes delta = 2 atan2(sqrt(c), sqrt(s - c)), for which sin^2(delta/2) = c/s, so delta = pi - B. For the short way sqrt(mu) t = a^(3/2) (pi - (B - sin B)) = a^(3/2)(delta + sin delta), since B - sin B = pi - delta - sin delta. For the long way the sign of B is reversed: a^(3/2)(pi + B - sin B) = a^(3/2)(2 pi - delta - sin delta). Divide by sqrt(mu): t = a sqrt(a/mu) (...), the equation of the code.
 
 ## lambert_parabolic_time
 
@@ -46,4 +46,4 @@ Steps: check the inputs; form the geometry; evaluate the formula.
 
 Valid range: positions finite and not zero; mu > 0. Errors: `InvalidInput`; `NoValue`.
 
-Source: Euler's parabolic time equation. No source was read; Vallado 2013 is named with locator missing.
+Derivation. Start from Lagrange's time equation sqrt(mu) t = a^(3/2) ((A - sin A) - (B - sin B)) with sin^2(A/2) = s/(2 a) and sin^2(B/2) = (s - c)/(2 a) (the sign of B is reversed for the long way), see `lambert_min_energy`. Let a go to infinity: A and B go to 0, and with x - sin x = x^3/6 + O(x^5) and A = 2 sqrt(s/(2 a)) + ..., B = 2 sqrt((s - c)/(2 a)) + ..., a^(3/2) (A^3 - B^3)/6 = a^(3/2) (8/6) ((s/(2a))^(3/2) - ((s - c)/(2a))^(3/2)) = (sqrt(2)/3)(s^(3/2) - (s - c)^(3/2)). So t = (sqrt(2)/(3 sqrt(mu))) (s^(3/2) -/+ (s - c)^(3/2)), with the minus sign for the short way and the plus sign for the long way (B changes sign). For the short way, with d = s - c, s^(3/2) - d^(3/2) = (s^3 - d^3)/(s^(3/2) + d^(3/2)); the code uses s - d = c and s^3 - d^3 = c (s^2 + s d + d^2), written as c (s + sqrt(s d) + d)/(sqrt(s) + sqrt(d)), which is the same number (s^(3/2) - d^(3/2) = (sqrt(s) - sqrt(d))(s + sqrt(s d) + d) and sqrt(s) - sqrt(d) = c/(sqrt(s) + sqrt(d))) and has no cancellation.

@@ -24,7 +24,7 @@ Steps: test r and v finite and m in (0, 1/2]; form r1 and r2 and refuse a positi
 
 Valid range: r, v finite; m finite in (0, 1/2]; r not at a body (`InvalidInput`); `NoValue` for a non finite result.
 
-Source. These are the standard equations of motion of the restricted problem. No source was read for this row, so the function stays in the gap list.
+Derivation. In the frame that turns with the unit rate w = (0, 0, 1), with the masses 1 - m at (-m, 0, 0) and m at (1 - m, 0, 0), the acceleration is a = -2 w x v - w x (w x r) + g, where g is the gravity. Here w x v = (-vy, vx, 0) so -2 w x v = (2 vy, -2 vx, 0), and w x (w x r) = (-x, -y, 0), so the centrifugal term is (x, y, 0). The gravity is g = -(1 - m)(r + (m, 0, 0))/r1^3 - m (r - (1 - m, 0, 0))/r2^3 with r1 = |(x + m, y, z)| and r2 = |(x - 1 + m, y, z)|. The components are ax = 2 vy + x - (1 - m)(x + m)/r1^3 - m (x - 1 + m)/r2^3, ay = -2 vx + y - (1 - m) y/r1^3 - m y/r2^3 = -2 vx + y (1 - (1 - m)/r1^3 - m/r2^3) and az = -z ((1 - m)/r1^3 + m/r2^3), the equations of the code. A position at a body (r1 or r2 equal to 0) has no value.
 
 ## jacobi_constant
 
@@ -36,7 +36,7 @@ Steps: test r, v and m; form r1 and r2; form the square of the speed; return the
 
 Valid range: as `cr3bp_acceleration`.
 
-Source. The Jacobi integral of the restricted problem. No source was read for this row, so the function stays in the gap list.
+Derivation. Start from the acceleration of `cr3bp_acceleration`. With U = (x^2 + y^2)/2 + (1 - m)/r1 + m/r2 the acceleration is a = (2 vy, -2 vx, 0) + grad U (the gradient of (x^2 + y^2)/2 is (x, y, 0), and the gradient of (1 - m)/r1 is -(1 - m)(x + m, y, z)/r1^3, and the same for m/r2). The product v.(2 vy, -2 vx, 0) = 2 vx vy - 2 vy vx = 0, so v.a = v.grad U = dU/dt along the motion. Then d(v^2/2)/dt = v.a = dU/dt, and C = 2 U - v^2 is constant. In the code C = x^2 + y^2 + 2 (1 - m)/r1 + 2 m/r2 - v^2.
 
 ## lagrange_points
 
@@ -48,7 +48,7 @@ Steps: test m in (0, 1/2]; solve three equations by a safeguarded Newton iterati
 
 Valid range: m finite in (0, 1/2] (`InvalidInput`); `NoValue` when an iterate is not finite; `NoConvergence` after 200 steps.
 
-Source. The libration points are the equilibria of the restricted problem; the collinear equations are the standard ones. No source was read for this row, so the function stays in the gap list.
+Derivation. An equilibrium is a rest point with v = 0 and a = 0, so by `cr3bp_acceleration` it is a zero of grad U, with U = (x^2 + y^2)/2 + (1 - m)/r1 + m/r2. Put A = (1 - m)/r1^3 and B = m/r2^3. Off the x axis (y not 0) the y component gives A + B = 1 and the z component gives z = 0. The x component gives x = A (x + m) + B (x - 1 + m) = (A + B) x + m (A + B) - B = x + m - B, so B = m, r2 = 1, A = 1 - m, r1 = 1. From (x + m)^2 + y^2 = 1 = (x - 1 + m)^2 + y^2 we get x + m = 1/2, so x = 1/2 - m and y = +-sqrt(3)/2: the points L4 and L5. On the x axis (y = z = 0) dU/dx = x - (1 - m)(x + m)/|x + m|^3 - m (x - 1 + m)/|x - 1 + m|^3. Its derivative is 1 + 2 (1 - m)/|x + m|^3 + 2 m/|x - 1 + m|^3 > 0, so dU/dx is increasing in each of the three intervals x < -m, -m < x < 1 - m and x > 1 - m. In each interval it goes from minus infinity to plus infinity (near a body the term of that body gives plus or minus infinity; far away it behaves like x), so there is one root in each interval: L3, L1 and L2. The code writes the root in the distance g from the smaller body (L1, L2) or from the larger body (L3), solves it by a safeguarded Newton iteration in a bracket in (0, 1), and places L1 = 1 - m - g1, L2 = 1 - m + g2, L3 = -m - g3.
 
 ## cr3bp_angular_rate
 

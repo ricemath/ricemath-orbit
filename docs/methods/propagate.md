@@ -12,7 +12,7 @@ Steps: check the inputs; return 0 for dt = 0; form the scaled target sqrt(mu) dt
 
 Valid range: r0, mu > 0; rv0, alpha, dt finite. Errors: `InvalidInput`; `NoValue` (scale or bracket not finite); `NoConvergence`.
 
-Source: the universal-variable formulation. No source was read; Vallado 2013 is named with locator missing.
+Derivation. Regularise the time with ds/dt = sqrt(mu)/r. Two-body motion r'' = -mu r/|r|^3 gives, for the radius in the variable s with chi = s, the equation d^2 r/ds^2 = 1 - alpha r with alpha = 2/r0 - v0^2/mu = 1/a (the energy equation). Proof: with ' = d/ds and dt/ds = r/sqrt(mu), r' = (dr/dt) r/sqrt(mu) = (r.v)/sqrt(mu); d(r.v)/dt = v^2 + r.r'' = v^2 - mu/r, so r'' = (v^2 - mu/r) r/mu = (r v^2 - mu)/mu = 1 - alpha r, because v^2 = mu (2/r - alpha). Its solution with the Stumpff functions c_k(psi) = sum_j (-psi)^j/(2 j + k)!, psi = alpha chi^2, is r = r0 c0 + (rv0/sqrt(mu)) chi c1 + chi^2 c2 with rv0 = r0.v0. Since dt = r ds/sqrt(mu), integrate: sqrt(mu) dt = r0 chi c1 + (rv0/sqrt(mu)) chi^2 c2 + chi^3 c3 (using the relations d(chi^k c_k)/dchi = chi^(k-1) c_(k-1) and c0 = 1 - psi c2). Replace c1 = 1 - psi c3: r0 chi c1 = r0 chi - alpha r0 chi^3 c3, so the equation is (rv0/sqrt(mu)) chi^2 c2 + (1 - alpha r0) chi^3 c3 + r0 chi = sqrt(mu) dt, the equation of the code. The left side F(chi) has the derivative sqrt(mu) r(chi) > 0, so F is increasing and the root is unique. The code brackets the root, then takes safeguarded Newton steps (a midpoint step when the Newton point leaves the bracket).
 
 ## propagate
 
@@ -24,7 +24,7 @@ Steps: check the state parts and r0 not zero; return the input state for dt = 0;
 
 Valid range: r, v finite, r not zero; dt finite; mu > 0. Errors: `InvalidInput` (r, v, dt, mu); `NoValue` for an overflow; `NoConvergence`.
 
-Source: the f and g functions of the universal-variable method. No source was read; Vallado 2013 is named with locator missing.
+Derivation. The motion stays in the plane of r0 and v0 (h is constant), so r = f r0 + g v0 and v = fdot r0 + gdot v0 with scalar functions of time. Take the dot and cross products with r0 and v0 and the solution of `universal_anomaly`: r = r0 c0 + (rv0/sqrt(mu)) chi c1 + chi^2 c2 as vector coefficients: the part along r0 is f = 1 - chi^2 c2/r0, and the part along v0 is g = dt - chi^3 c3/sqrt(mu); using the time equation of `universal_anomaly` to put dt in g gives g = chi (r0 (1 - psi c3) + (rv0/sqrt(mu)) chi c2)/sqrt(mu), the form of the code. Differentiate in time with d chi/dt = sqrt(mu)/|r|: fdot = sqrt(mu) chi (psi c3 - 1)/(r0 |r|) and gdot = 1 - chi^2 c2/|r|. The constancy of h = r x v gives f gdot - g fdot = 1, which is a check of these four. The code forms |r| from the new position and rejects a length that is not positive and finite.
 
 ## propagate_j2_secular
 
@@ -36,4 +36,4 @@ Steps: check the inputs; form a and the rates; form M from nu; advance the three
 
 Valid range: p, mu, r_eq > 0; e in [0, 1); i in [0, pi]; angles, dt and j2 finite. Errors: `InvalidInput`; `NoValue`; `NoConvergence`.
 
-Source: the first-order secular theory of the J2 perturbation. No source was read; Vallado 2013 is named with locator missing.
+Derivation. The secular rates of the elements under J2 are derived for `j2_rates`: they are constant at first order. With p, e and i unchanged, the three angles move linearly: raan' = raan + raan_dot dt, argp' = argp + argp_dot dt and M' = M + mean_anomaly_dot dt, where M is the mean anomaly of nu (from `eccentric_from_true` and Kepler's equation) and a = p/(1 - e^2). The new true anomaly is nu' = true_from_mean(M', e). The angles raan and argp are put in [0, 2 pi) and nu in (-pi, pi].

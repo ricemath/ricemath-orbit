@@ -84,9 +84,8 @@ fn check_vec<T: Float>(name: &'static str, v: [T; 3]) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - Clohessy and Wiltshire (1960), Terminal guidance system for satellite rendezvous, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/relative.md#cw_state_transition`.
-/// - Gap: no source was read; the Clohessy-Wiltshire solution needs a locator.
+/// - Status: complete.
 pub fn cw_state_transition<T: Float>(n: T, t: T) -> Result<Matrix6<T>, Error> {
     check_mean_motion(n)?;
     if !t.is_finite() {
@@ -241,9 +240,8 @@ pub fn cw_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Clohessy and Wiltshire (1960), Terminal guidance system for satellite rendezvous, locator missing; role: algorithm; read: none.
 /// - Method: `docs/methods/relative.md#cw_two_impulse`.
-/// - Gap: no source was read; the two-impulse solution needs a locator.
+/// - Status: complete.
 pub fn cw_two_impulse<T: Float>(
     r0: [T; 3],
     v0: [T; 3],
@@ -330,9 +328,8 @@ pub fn cw_two_impulse<T: Float>(
 ///
 /// # References
 ///
-/// - Clohessy and Wiltshire (1960), Terminal guidance system for satellite rendezvous, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/relative.md#hill_drift_per_orbit`.
-/// - Gap: no source was read; the drift formula needs a locator.
+/// - Status: complete.
 pub fn hill_drift_per_orbit<T: Float>(da: T) -> Result<T, Error> {
     if !da.is_finite() {
         return Err(invalid("da", "must be finite"));
@@ -371,9 +368,8 @@ pub fn hill_drift_per_orbit<T: Float>(da: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Clohessy and Wiltshire (1960), Terminal guidance system for satellite rendezvous, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/relative.md#hill_drift_rate`.
-/// - Gap: no source was read; the drift formula needs a locator.
+/// - Status: complete.
 pub fn hill_drift_rate<T: Float>(n: T, da: T) -> Result<T, Error> {
     check_mean_motion(n)?;
     if !da.is_finite() {

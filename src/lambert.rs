@@ -510,9 +510,8 @@ fn check_inputs<T: Float>(r1: [T; 3], r2: [T; 3], tof: T, mu: T) -> Result<(), E
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/lambert.md#lambert_min_energy`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn lambert_min_energy<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
@@ -555,9 +554,8 @@ pub fn lambert_min_energy<T: Float>(
 ///
 /// # References
 ///
-/// - Vallado (2013), Fundamentals of Astrodynamics and Applications, locator missing; role: formula; read: none.
 /// - Method: `docs/methods/lambert.md#lambert_parabolic_time`.
-/// - Gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+/// - Status: complete.
 pub fn lambert_parabolic_time<T: Float>(
     r1: [T; 3],
     r2: [T; 3],
