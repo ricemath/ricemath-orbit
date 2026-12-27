@@ -66,7 +66,7 @@ jobs:
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p python/$LIB_PYTHON_PACKAGE/_lib
           cp "target/release/lib${LIB_CAPI_FILE}.so" capi/include/$LIB_HEADER python/$LIB_PYTHON_PACKAGE/_lib/
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -103,7 +103,7 @@ jobs:
           mkdir -p python/$LIB_PYTHON_PACKAGE/_lib
           if [[ "$RUNNER_OS" == macOS ]]; then lib=lib${LIB_CAPI_FILE}.dylib; else lib=${LIB_CAPI_FILE}.dll; fi
           cp "target/release/$lib" capi/include/$LIB_HEADER python/$LIB_PYTHON_PACKAGE/_lib/
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -183,7 +183,7 @@ jobs:
           mkdir -p python/$LIB_PYTHON_PACKAGE/_lib
           if [[ "$RUNNER_OS" == macOS ]]; then lib=lib${LIB_CAPI_FILE}.dylib; elif [[ "$RUNNER_OS" == Windows ]]; then lib=${LIB_CAPI_FILE}.dll; else lib=lib${LIB_CAPI_FILE}.so; fi
           cp "target/release/$lib" capi/include/$LIB_HEADER python/$LIB_PYTHON_PACKAGE/_lib/
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the wheel
         shell: bash

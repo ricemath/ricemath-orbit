@@ -120,6 +120,9 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "NOTICE: holds the licence texts of the crates that compiled packages contain (third_party_notices.py --check)"
+python3 -I tools/third_party_notices.py --check
+
 step "wheels.yml: py-v tag publish job and trusted publishing"
 python3 -I - <<'PYCODE'
 import pathlib
@@ -587,9 +590,9 @@ find target/wheels -maxdepth 1 -name 'pyrmathorbit-*.whl' -delete 2>/dev/null ||
 command -v maturin >/dev/null || fail "required tool maturin is not installed (wheel step)"
 mkdir -p python/pyrmathorbit/_lib
 cp -f target/release/libricemath_orbit_capi.so capi/include/ricemath_orbit.h python/pyrmathorbit/_lib/
-cp -f LICENSE-MIT LICENSE-APACHE python/
+cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --release --locked --offline --compatibility linux --out ../target/wheels)
-rm -f python/LICENSE-MIT python/LICENSE-APACHE
+rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathorbit-0.1.2-cp311-abi3-*.whl' | sort)
 [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected one pyrmathorbit-0.1.2-cp311-abi3-<platform>.whl, found ${#WHEELS[@]}"
 [[ $(find target/wheels -maxdepth 1 -name 'pyrmathorbit-*.whl' | wc -l) -eq 1 ]] || fail "more than one pyrmathorbit wheel"
