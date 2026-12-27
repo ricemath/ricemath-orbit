@@ -11,7 +11,7 @@ sudo apt-get --snapshot "$APT_SNAPSHOT" install -y build-essential clang-tidy cp
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages \
-  ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.16.0
+  ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.16.0 pyright==1.1.414
 # Office.js lint and type tools are installed outside the checkout.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 npm install --prefix "$JS_TOOLS" --no-audit --no-fund \

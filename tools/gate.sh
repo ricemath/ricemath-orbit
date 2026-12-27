@@ -55,7 +55,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports \
   golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl \
-  perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine \
+  perlcritic perltidy prove pyright python3 ruff rustup staticcheck tsc wine \
   x86_64-w64-mingw32-gcc eslint prettier R Rscript; do
   require_tool "$tool"
 done
@@ -579,6 +579,10 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
+
+step "Python: pyright --verifytypes reports 100 percent type completeness"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (verifytypes step)"
+PYTHONPATH=python pyright --verifytypes pyrmathorbit --ignoreexternal
 
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python

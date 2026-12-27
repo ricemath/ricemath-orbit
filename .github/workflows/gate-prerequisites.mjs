@@ -12,7 +12,7 @@ const tools = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "dotnet", "g++", "gcc", "go",
   "gofumpt", "goimports", "golangci-lint", "java", "javac", "javadoc", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "node", "octave", "perl", "perlcritic", "perltidy", "prove",
-  "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
+  "python3", "pyright", "ruff", "rustup", "staticcheck", "tsc", "wine",
   "x86_64-w64-mingw32-gcc", "eslint", "prettier", "R", "Rscript",
 ];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
@@ -430,6 +430,7 @@ function checkProvision(output) {
     ["ruff", /python3 -m pip install [^\n]* ruff==\d+\.\d+\.\d+(?: |$)/m],
     ["pytest", /python3 -m pip install [^\n]* pytest==\d+\.\d+\.\d+(?: |$)/m],
     ["miss_hit", /python3 -m pip install [^\n]* miss_hit==\d+\.\d+\.\d+(?: |$)/m],
+    ["pyright", /python3 -m pip install [^\n]* pyright==\d+\.\d+\.\d+(?: |$)/m],
     ["python3-venv", /sudo apt-get --snapshot \d{8}T\d{6}Z install [^\n]* python3-venv(?: |$)/m],
     ["python3-dev", /sudo apt-get --snapshot \d{8}T\d{6}Z install [^\n]* python3-dev(?: |$)/m],
     ["python3-pip", /sudo apt-get --snapshot \d{8}T\d{6}Z install [^\n]* python3-pip(?: |$)/m],
