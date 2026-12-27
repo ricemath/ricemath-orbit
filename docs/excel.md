@@ -29,7 +29,7 @@ The text below explains both. Nothing is published to a package registry; you bu
 ### Install the Office add-in
 
 You need a checkout of the repository, Rust with the `wasm32-unknown-unknown` target, Node 22 or later, the TypeScript compiler `tsc`, and a trusted local HTTPS certificate.
-The steps are owner steps. Owner steps are not run by the gate: the test gate does not run Excel.
+Do these steps by hand on your computer.
 
 1. Follow [the wasm build steps](https://github.com/ricemath/ricemath-orbit/blob/main/docs/wasm.md#build), then copy the module:
 
@@ -48,24 +48,22 @@ The steps are owner steps. Owner steps are not run by the gate: the test gate do
    If it prints `SKIPPED: wasm module is not built`, complete step 1 and rebuild.
 
 3. Serve `target/excel/dist` as the HTTPS web root on `localhost:3000`, using an
-   owner-provided HTTPS server and a certificate trusted by the Excel host.
+   HTTPS server from the maker of this library and a certificate trusted by the Excel host.
    URLs in `excel/manifest.xml` are sideload placeholders; preserve the built
    directory layout, including `/excel/src/ricemath_orbit_wasm.wasm`.
 
 4. In Excel, choose **Insert > Add-ins > Upload My Add-in** and select
    `target/excel/dist/excel/manifest.xml`. Allow the runtime page to load, then
    enter `=ORBIT.STUMPFF_C2(0)`; the cell should show `0.5`.
-   The gate does not launch Excel or check HTTPS trust or host availability.
 
 5. `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an
-   optional online owner check with that tool installed separately. The gate checks
-   XML structure, namespace, resource ids and local resources offline.
+   optional check that you can run with that tool installed separately.
 
 ### Install the XLL
 
 Read the [XLL page](https://github.com/ricemath/ricemath-orbit/blob/main/docs/excel-xll.md) for the full steps. In short:
 
-1. Build `ricemath_orbit.xll` on a host that has Rust with the `x86_64-pc-windows-gnu` target, `x86_64-w64-mingw32-gcc` and Wine. Run `tools/gate.sh` from the repository root.
+1. Build `ricemath_orbit.xll` on a host that has Rust with the `x86_64-pc-windows-gnu` target, `x86_64-w64-mingw32-gcc` and Wine.
 2. Copy `target/xll/ricemath_orbit.xll` to a trusted folder on the Windows host. Keep it there.
 3. Unblock the file: right-click it, choose **Properties**, tick **Unblock**, then choose **Apply**.
 4. In Excel choose **File > Options > Add-ins > Excel Add-ins > Browse**, select the XLL and enable it.

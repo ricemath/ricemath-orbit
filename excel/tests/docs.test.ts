@@ -108,7 +108,7 @@ await test("document covers status, errors, runtime, owner setup and checks", ()
     assert.ok(document.includes(`## ${heading}\n`), `missing section: ${heading}`);
   }
   assert.doesNotMatch(document, /TODO/u);
-  assert.match(document, /Owner steps[^\n]*not run by the gate/iu);
+  assert.match(document, /Do these steps by hand on your computer/u);
   assert.match(document, /nothing (?:is )?published/iu);
   for (const heading of ["How it works", "Lint and tests", "Example program"]) {
     assert.ok(document.includes(`### ${heading}\n`), `missing section: ${heading}`);
