@@ -9,11 +9,9 @@ class OrbitError(Exception):
     """Base failure with C status, field, reason, and optional numeric details."""
 
     status: int
-    kind: int
     kind_name: str
     name: str
     reason: str
-    position: int | None
     expected: int | None
     found: int | None
     index: int | None
@@ -22,10 +20,11 @@ class OrbitError(Exception):
 
     def __init__(self, status: int, detail: c.Structure) -> None:
         """Copy error details so subsequent calls cannot alter this exception."""
-        self.status, self.kind = status, status & 255
+        self.status = status
+        self.kind: int = status & 255
         self.kind_name = LIB.rm_orbit_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position: int | None = (status >> 8) - 1 if status >= 256 else None
         for bit, field in enumerate(
             ("expected", "found", "index", "expected_value", "found_value")
         ):

@@ -1,0 +1,3 @@
+- Plan: vulture reports unused params 'kind' and 'position' in python/pyrmathorbit/_errors.py (lines 12, 16).
+- Fix the bloat without changing behaviour: read the class, keep public names, and use the parameters or drop only truly unused ones.
+- Run the focused check only (not the full gate).
